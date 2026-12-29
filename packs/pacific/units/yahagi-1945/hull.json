@@ -1,7 +1,7 @@
 {
   "id": "pacific.yahagi-1945",
   "schema": 1,
-  "from": {"zonesSrc": "e82d73a31dc5012e", "params": "005d4939d5577db0", "zoneList": "17ffbf696a326c6c"},
+  "from": {"zonesSrc": "e82d73a31dc5012e", "params": "8f414fdc9b77607c", "zoneList": "17ffbf696a326c6c"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-7.62,-5.63,-87.25], "hi": [7.62,33,87.25]},
   "zones": [
@@ -392,8 +392,8 @@
       "zone": "catapult",
       "kind": "catapult",
       "shape": "box",
-      "at": [0,9.14,37.4],
-      "size": [2.6,2,19],
+      "at": [0,9.93,38.3],
+      "size": [2.8,2.6,19.6],
       "hp": 30,
       "effects": [],
       "recoverSec": 0,
@@ -435,6 +435,8 @@
     "T3g1": {"parent": "T3", "at": [-0.77,6.19,58.05], "axis": [1,0,0], "min": -0.0873, "max": 0.9599, "rate": 0.1745},
     "TT1": {"at": [0,5.19,12.4], "axis": [0,1,0], "min": -1.92, "max": 1.92, "rate": 0.2},
     "TT2": {"at": [0,5.09,28.8], "axis": [0,1,0], "min": -1.92, "max": 1.92, "rate": 0.2},
+    "cat1": {"at": [0,7.83,36], "axis": [0,1,0], "min": -1.9, "max": 1.9, "rate": 0.05},
+    "crane1": {"at": [5,8.16,26.8], "axis": [0,1,0], "min": -3.1, "max": 0.1, "rate": 0.05},
     "prop1": {"at": [3.6,-3.4,62.4], "axis": [0,0,1], "min": -1000000, "max": 1000000, "rate": 15},
     "prop2": {"at": [-3.6,-3.4,62.4], "axis": [0,0,1], "min": -1000000, "max": 1000000, "rate": 15},
     "prop3": {"at": [2.1,-4,74.8], "axis": [0,0,1], "min": -1000000, "max": 1000000, "rate": 15},
@@ -458,8 +460,8 @@
     "TT2_3": {"joint": "TT2", "at": [1.17,6.09,24.3], "dir": [0,0,-1]}
   },
   "stations": {
-    "plane-1": {"at": [0,9.44,37.4], "dir": [0,0,-1], "kinds": ["floatplane"], "maxKg": 4000},
-    "plane-2": {"at": [0,8.29,21], "dir": [0,0,-1], "kinds": ["floatplane"], "maxKg": 4000},
+    "plane-1": {"at": [0,10.83,36], "dir": [0,0,-1], "kinds": ["floatplane"], "maxKg": 4000},
+    "plane-2": {"at": [0,8.29,19.5], "dir": [0,0,-1], "kinds": ["floatplane"], "maxKg": 4000},
     "plane-3": {"at": [0,8.29,12.5], "dir": [0,0,-1], "kinds": ["floatplane"], "maxKg": 4000}
   },
   "mounts": [
@@ -486,6 +488,8 @@
       "magazine": "torpedo-store",
       "muzzles": ["TT2_0", "TT2_1", "TT2_2", "TT2_3"]
     },
+    {"id": "cat1", "part": "jp-catapult-19m", "at": [0,7.83,36], "yaw": 0, "arc": [-1.9,1.9], "zone": "catapult", "muzzles": []},
+    {"id": "crane1", "part": "jp-crane-12m", "at": [5,8.16,26.8], "yaw": 0, "arc": [-3.1,0.1], "zone": "catapult", "muzzles": []},
     {
       "id": "aa-f-s",
       "part": "jp-25mm-triple-s",
@@ -609,7 +613,7 @@
     {
       "id": "sg08-s",
       "part": "jp-25mm-single-open",
-      "at": [6.1,4.55,35.2],
+      "at": [6.4,4.48,47.2],
       "yaw": -1.5708,
       "arc": [-1.4,1.4],
       "elev": [-0.1745,1.4835],
@@ -619,7 +623,7 @@
     {
       "id": "sg09-s",
       "part": "jp-25mm-single-open",
-      "at": [6.1,4.53,39.2],
+      "at": [6.4,4.47,50.4],
       "yaw": -1.5708,
       "arc": [-1.4,1.4],
       "elev": [-0.1745,1.4835],
@@ -629,16 +633,6 @@
     {
       "id": "sg10-s",
       "part": "jp-25mm-single-open",
-      "at": [6.1,4.51,43.2],
-      "yaw": -1.5708,
-      "arc": [-1.4,1.4],
-      "elev": [-0.1745,1.4835],
-      "zone": "aa-aft",
-      "muzzles": [[0,1.32,-2.6]]
-    },
-    {
-      "id": "sg11-s",
-      "part": "jp-25mm-single-open",
       "at": [3.4,4.41,63.2],
       "yaw": -2.1,
       "arc": [-1.4,1.4],
@@ -647,7 +641,7 @@
       "muzzles": [[0,1.32,-2.6]]
     },
     {
-      "id": "sg12-s",
+      "id": "sg11-s",
       "part": "jp-25mm-single-open",
       "at": [3.4,4.4,67.2],
       "yaw": -2.1,
@@ -657,7 +651,7 @@
       "muzzles": [[0,1.32,-2.6]]
     },
     {
-      "id": "sg13-s",
+      "id": "sg12-s",
       "part": "jp-25mm-single-open",
       "at": [3.4,4.4,71.2],
       "yaw": -2.1,
@@ -667,9 +661,19 @@
       "muzzles": [[0,1.32,-2.6]]
     },
     {
-      "id": "sg14-s",
+      "id": "sg13-s",
       "part": "jp-25mm-single-open",
       "at": [3.4,4.4,75.2],
+      "yaw": -2.1,
+      "arc": [-1.4,1.4],
+      "elev": [-0.1745,1.4835],
+      "zone": "aa-aft",
+      "muzzles": [[0,1.32,-2.6]]
+    },
+    {
+      "id": "sg14-s",
+      "part": "jp-25mm-single-open",
+      "at": [3.4,4.4,80.2],
       "yaw": -2.1,
       "arc": [-1.4,1.4],
       "elev": [-0.1745,1.4835],
@@ -799,7 +803,7 @@
     {
       "id": "sg08-p",
       "part": "jp-25mm-single-open",
-      "at": [-6.1,4.55,35.2],
+      "at": [-6.4,4.48,47.2],
       "yaw": 1.5708,
       "arc": [-1.4,1.4],
       "elev": [-0.1745,1.4835],
@@ -809,7 +813,7 @@
     {
       "id": "sg09-p",
       "part": "jp-25mm-single-open",
-      "at": [-6.1,4.53,39.2],
+      "at": [-6.4,4.47,50.4],
       "yaw": 1.5708,
       "arc": [-1.4,1.4],
       "elev": [-0.1745,1.4835],
@@ -819,16 +823,6 @@
     {
       "id": "sg10-p",
       "part": "jp-25mm-single-open",
-      "at": [-6.1,4.51,43.2],
-      "yaw": 1.5708,
-      "arc": [-1.4,1.4],
-      "elev": [-0.1745,1.4835],
-      "zone": "aa-aft",
-      "muzzles": [[0,1.32,-2.6]]
-    },
-    {
-      "id": "sg11-p",
-      "part": "jp-25mm-single-open",
       "at": [-3.4,4.41,63.2],
       "yaw": 2.1,
       "arc": [-1.4,1.4],
@@ -837,7 +831,7 @@
       "muzzles": [[0,1.32,-2.6]]
     },
     {
-      "id": "sg12-p",
+      "id": "sg11-p",
       "part": "jp-25mm-single-open",
       "at": [-3.4,4.4,67.2],
       "yaw": 2.1,
@@ -847,7 +841,7 @@
       "muzzles": [[0,1.32,-2.6]]
     },
     {
-      "id": "sg13-p",
+      "id": "sg12-p",
       "part": "jp-25mm-single-open",
       "at": [-3.4,4.4,71.2],
       "yaw": 2.1,
@@ -857,9 +851,19 @@
       "muzzles": [[0,1.32,-2.6]]
     },
     {
-      "id": "sg14-p",
+      "id": "sg13-p",
       "part": "jp-25mm-single-open",
       "at": [-3.4,4.4,75.2],
+      "yaw": 2.1,
+      "arc": [-1.4,1.4],
+      "elev": [-0.1745,1.4835],
+      "zone": "aa-aft",
+      "muzzles": [[0,1.32,-2.6]]
+    },
+    {
+      "id": "sg14-p",
+      "part": "jp-25mm-single-open",
+      "at": [-3.4,4.4,80.2],
       "yaw": 2.1,
       "arc": [-1.4,1.4],
       "elev": [-0.1745,1.4835],
@@ -890,7 +894,7 @@
   "layout": {
     "deckY": 4.75,
     "funnel": [0,17.8,2.7],
-    "catapult": [0,8.24,37.4],
+    "catapult": [0,7.83,36],
     "flyingDeckY": 8.16,
     "deckTable": [[-86,7.75],[-70,6.4],[-54,5.68],[-32,5.08],[0,4.75],[36,4.55],[60,4.42],[86,4.44]],
     "turretSeats": {"T1": [0,5.99,-46.5], "T2": [0,7.92,-36], "T3": [0,4.99,56]},
@@ -913,7 +917,7 @@
     "fire_turret3": {"at": [0,6.24,56], "dir": [0,1,0], "sizeM": 3, "zone": "turret-3"},
     "fire_bridge": {"at": [0,13.25,-22], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
     "fire_funnel": {"at": [0,7.77,-4], "dir": [0,1,0], "sizeM": 3, "zone": "funnel"},
-    "fire_catapult": {"at": [0,8.64,37.4], "dir": [0,1,0], "sizeM": 3, "zone": "catapult"},
+    "fire_catapult": {"at": [0,10.15,36], "dir": [0,1,0], "sizeM": 3, "zone": "catapult"},
     "smoke_bow": {"at": [0,6.5,-68], "dir": [0,1,0], "sizeM": 3, "zone": "bow"},
     "smoke_mid": {"at": [-3.2,5.1,-8], "dir": [0,1,0], "sizeM": 5, "zone": "mid"},
     "smoke_stern": {"at": [0,4.71,66], "dir": [0,1,0], "sizeM": 4, "zone": "stern"},
