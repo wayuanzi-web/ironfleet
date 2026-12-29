@@ -18,7 +18,17 @@
 
 **幾個共用的規矩**
 
-- 一律公制、公尺、秒、度；位置是 `[東, 北]`，航向 0＝北、順時針。
+- 一律公制、公尺、秒；位置是 `[東, 北]`。
+- **角度全案三條**（0-5d 定案），看檔案在哪裡，不用猜：
+
+| 在哪裡 | 單位與方向 | 名字 |
+|---|---|---|
+| ① 內容包裡人填的：戰役、`unit.json`、`weapon.json`、`mode.json`、座位、規則、場景的接點與擺放表（連同產生的 `terrain.json`） | 一律**度、度／秒**，沒有例外。方位 0＝北（裝在單位上的，0＝它的正前方），順時針為正 | 有沒有帶 `Deg` 都是度；不准用 `Rad` |
+| ② 模型：`params.json`、`zones.src.json`、`sink.src.json`，與產物 `hull.json`、`sink.json`（後四個雖然放在 `units/`，也算這一類） | **弧度，向左為正** | 名字帶 `Deg` 的是度（`capsizeDeg`、`tiltDeg`） |
+| ③ 引擎裡 | **弧度，順時針（向右）為正** | 名字帶 `Deg` 的是度 |
+
+  換算只在 `engine/schema/` 載入時做一次：①乘 π／180，帶 `Deg`（或就叫 `deg`）的格子換完改叫 `Rad`（`coneDeg` → `coneRad`）；②只把 `yaw`、`arc` 換正負（`arc` 換完兩端對調）。留著度的只有：投射記錄的 `diveDeg`、`aspectDeg`，無雙的 `fromDeg`，和跟它們比的門檻（`signatureDive.minDeg`、`release.dive`、條件的 `angleDeg`）。`clSlope`（每弧度）是空氣動力係數，不是角度，不換。
+  附錄 A 每個角度格的型別直接寫「度」「度／秒」「弧度」。
 - 清單裡的東西都有 `id`；補丁與錯誤訊息用 `id` 指，不用第幾個。
 - 沒寫的格子一律用預設；**預設只寫在欄位表一處**，程式與說明頁都從它來。
 - 多寫一格不認得的，擋下，並猜最像的那一個。
@@ -90,23 +100,92 @@
    武器另有三格（**補**）：`multi` 一次鎖好幾個目標（`{count, spread}`，0-5a 第 12 題）；`floorM` 目標低於幾公尺就打不到（高角砲）；`lowAlt` 目標太低時命中剩幾成（機砲）。
    砲座的 `bundle` 是「電腦的自動武器，一枚代表同一座砲連續幾發」，預設 8；玩家打的一律一發一枚。
 4. **搭載**欄位照 0-5a 第 16 題：`what count order parallel intervalSec prepSec clearSec blocking exit`，是清單，一艘可以載兩種。
-5. **每種動法的參數**放 `engine/schema/move/<動法>.json`，名稱、單位、範圍、預設各一格；`params` 寫了表裡沒有的就擋。
+   **同時導引幾枚有兩格，兩道都要過**：武器的 `guidance.channels` 管這一種武器，兵器的 `guideChannels` 管這個單位全部要導引的武器合計。只射一種時就是兩格取小的；`null`＝那一道不限。
+5. **電腦的急轉加成 `ai.push`**（**補**，0–1，預設 0）：電腦開這架飛機時，急轉加成最多填多少，0＝照真實。和玩家的是同一份力學（0-5a 第 5 題的 `push`）；要讓王牌敵機也急轉，只改那架飛機的這一格。它不是 `assist`（只在玩家坐著時作用），也不是難度的六項。
+6. **每種動法的參數**放 `engine/schema/move/<動法>.json`，名稱、單位、範圍、預設各一格；`params` 寫了表裡沒有的就擋。單位照 0-5a 第 5、14 題：
 
-| `kind` | 參數（粗體必填） |
-|---|---|
-| `fixed-wing` | **`massKg`** **`areaM2`** **`thrustMilN`** **`thrustMaxN`** `clSlope`(3.6) `cd0`(0.023) `inducedK`(0.15) `waveDrag`(0.045) `gearDrag`(0.025) `flapDrag`(0.045) `brakeDrag`(0.12) **`maxG`** `minG`(−3) **`rollRate`** `pitchTau`(0.12) `rollTau`(0.18) `spoolSec`(0.8) `cruise` |
-| `surface` | **`maxSpeed`** **`accel`** **`turnRate`** `rudderSec`(8) `turnLoss`(0.3) `cruise` `beachable`(假) |
-| `sub` | `surface` 的全部，加 **`submergedSpeed`** **`maxDepthM`** `scopeDepthM`(18) `diveRate`(0.6) `silentSpeed`(1.5) `batteryMin`(60) `airMin`(2880) |
-| `tracked` | **`maxSpeed`** **`accel`** **`turnRate`** `groundPressure`(1) `turretRate` |
-| `wheeled` | 同上，加 **`turnRadiusM`** |
-| `walk` | **`speed`** `turnRate`(180) |
-| `static` | `traverseRate`(10)、`elevRate`(5) |
+   **`fixed-wing` 固定翼**
 
-   括號是預設，`fixed-wing` 的來自提煉包第 1 節的程式數字，其餘是【預設】。吃水、涉水、爬坎、爬坡照手冊寫在 `draft`、`fordM`、`traction`，**不在 `params` 再寫一次**；`schema/` 展開時抄進 0-5a 第 14 題要的位置。
+| 參數 | 單位 | 必填 | 預設 | 合理範圍 | 說明 |
+|---|---|---|---|---|---|
+| `massKg` | 公斤 | 必 | — | 100–400000 | 空重＋人＋油 |
+| `areaM2` | 平方公尺 | 必 | — | 5–700 | 翼面積 |
+| `thrustMilN` | 牛頓 | 必 | — | 200–2000000 | 不開後燃器 |
+| `thrustMaxN` | 牛頓 | 必 | — | 200–2000000 |  |
+| `clSlope` | 係數 | 選 | 3.6 | 1–8 | 升力係數斜率，**每弧度**。是空氣動力係數，不是角度，`schema/` 不換 |
+| `cd0` | 係數 | 選 | 0.023 | 0.003–0.2 | 零升阻力 |
+| `inducedK` | 係數 | 選 | 0.15 | 0.01–1 | 誘導阻力 |
+| `waveDrag` | 係數 | 選 | 0.045 | 0–1 |  |
+| `gearDrag` | 係數 | 選 | 0.025 | 0–1 |  |
+| `flapDrag` | 係數 | 選 | 0.045 | 0–1 |  |
+| `brakeDrag` | 係數 | 選 | 0.12 | 0–1 |  |
+| `maxG` | G | 必 | — | 1.2–15 |  |
+| `minG` | G | 選 | -3 | -8–0 |  |
+| `rollRate` | 度／秒 | 必 | — | 10–450 | 最多滾多快 |
+| `pitchTau` | 秒 | 選 | 0.12 | 0.02–5 | 俯仰反應時間 |
+| `rollTau` | 秒 | 選 | 0.18 | 0.02–5 | 滾轉反應時間 |
+| `spoolSec` | 秒 | 選 | 0.8 | 0–30 | 推力跟上油門 |
+| `cruise` | 公尺／秒 | 選 | 最省油的速度 | 15–700 |  |
 
-6. **怎麼標假設**：`sources` 是「哪一格 → 出處網址」，`assumed` 是沒查證的路徑清單，可以寫一整塊（`"nerve"`）。機體、武器、感測的每個數字，兩邊都沒有就列「沒標出處」。完整檢查：`public` 的場擋、其餘列警告。`assumed` 與 `sources` 同時寫到同一格也擋。
-7. **同型不同年份**：`variants.<名稱>`，引用時寫 `packs.unit` 加 `@名稱`（`"pacific.a6m@1944"`）。合併規則一條：**物件逐格合併、清單整個換掉、`null` 回到預設**。變體准改任何格子，但 `id`、`class`、`model` 的分區數不准動；分區不同就另立兵器。
-8. 給畫面與座位的格子（回答 0-5c）：`seats[].preset` 用 0-5c 座位檔的代號，沒有 `seats/<座位>.<預設>.json` 就擋；`seats[].sight` 瞄準具樣式、`seats[].eye` 眼睛節點、`sound`、`look`（底圖、漆色、貼花）、`equips`（座位零件的 `needs` 對它）。
+   **`surface` 水面船**
+
+| 參數 | 單位 | 必填 | 預設 | 合理範圍 | 說明 |
+|---|---|---|---|---|---|
+| `maxSpeed` | 公尺／秒 | 必 | — | 0.5–40 |  |
+| `accel` | 公尺／秒² | 必 | — | 0.002–5 |  |
+| `turnRate` | 度／秒 | 必 | — | 0.4–60 | 最高速、滿舵 |
+| `rudderSec` | 秒 | 選 | 8 | 0–60 | 舵從正中到滿舵 |
+| `turnLoss` | 比例 | 選 | 0.3 | 0–1 | 滿舵時掉幾成航速 |
+| `cruise` | 公尺／秒 | 選 | `maxSpeed` 的八成 | 0.5–40 |  |
+| `beachable` | 真假 | 選 | 假 | — | 可以搶灘 |
+
+   **`sub` 潛艦：`surface` 的全部，再加**
+
+| 參數 | 單位 | 必填 | 預設 | 合理範圍 | 說明 |
+|---|---|---|---|---|---|
+| `submergedSpeed` | 公尺／秒 | 必 | — | 0.5–25 | 水下最快 |
+| `maxDepthM` | 公尺 | 必 | — | 10–1000 |  |
+| `scopeDepthM` | 公尺 | 選 | 18 | 3–40 | 潛望鏡深度 |
+| `diveRate` | 公尺／秒 | 選 | 0.6 | 0.02–15 | 每秒潛幾公尺 |
+| `silentSpeed` | 公尺／秒 | 選 | 1.5 | 0.2–15 | 靜音 |
+| `batteryMin` | 分鐘 | 選 | 60 | 1–1000000 | 全速用多久 |
+| `airMin` | 分鐘 | 選 | 2880 | 1–1000000 |  |
+
+   **`tracked` 履帶**
+
+| 參數 | 單位 | 必填 | 預設 | 合理範圍 | 說明 |
+|---|---|---|---|---|---|
+| `maxSpeed` | 公尺／秒 | 必 | — | 0.5–40 |  |
+| `accel` | 公尺／秒² | 必 | — | 0.05–10 |  |
+| `turnRate` | 度／秒 | 必 | — | 4–180 |  |
+| `groundPressure` | 倍數 | 選 | 1 | 0.1–5 | 接地壓力，一般戰車＝1 |
+| `turretRate` | 度／秒 | 選 | 砲塔關節的 `rate` | 1–120 | 砲塔轉多快 |
+
+   **`wheeled` 輪式：`tracked` 的全部，再加**
+
+| 參數 | 單位 | 必填 | 預設 | 合理範圍 | 說明 |
+|---|---|---|---|---|---|
+| `turnRadiusM` | 公尺 | 必 | — | 1–60 | 最小迴轉半徑 |
+
+   **`walk` 步行**
+
+| 參數 | 單位 | 必填 | 預設 | 合理範圍 | 說明 |
+|---|---|---|---|---|---|
+| `speed` | 公尺／秒 | 必 | — | 0.2–10 |  |
+| `turnRate` | 度／秒 | 選 | 180 | 20–720 |  |
+
+   **`static` 固定砲**
+
+| 參數 | 單位 | 必填 | 預設 | 合理範圍 | 說明 |
+|---|---|---|---|---|---|
+| `traverseRate` | 度／秒 | 選 | 10 | 1–180 | 左右轉 |
+| `elevRate` | 度／秒 | 選 | 5 | 1–180 | 上下抬 |
+
+   `fixed-wing` 的預設來自提煉包第 1 節的程式數字，其餘是【預設】。範圍很寬，只用來抓單位填錯：`rollRate` 寫 1.4 會擋，並說「看起來填成弧度了，換成度是 80.2」。大船與固定砲轉得很慢，範圍的下限低，填成弧度不一定抓得到；`tools/new-unit` 的空白檔在旁邊印出單位。吃水、涉水、爬坎、爬坡照手冊寫在 `draft`、`fordM`、`traction`，**不在 `params` 再寫一次**；`schema/` 展開時抄進 0-5a 第 14 題要的位置。
+
+7. **怎麼標假設**：`sources` 是「哪一格 → 出處網址」，`assumed` 是沒查證的路徑清單，可以寫一整塊（`"nerve"`）。機體、武器、感測的每個數字，兩邊都沒有就列「沒標出處」。完整檢查：`public` 的場擋、其餘列警告。`assumed` 與 `sources` 同時寫到同一格也擋。
+8. **同型不同年份**：`variants.<名稱>`，引用時寫 `packs.unit` 加 `@名稱`（`"pacific.a6m@1944"`）。合併規則一條：**物件逐格合併、清單整個換掉、`null` 回到預設**。變體准改任何格子，但 `id`、`class`、`model` 的分區數不准動；分區不同就另立兵器。
+9. 給畫面與座位的格子（回答 0-5c）：`seats[].preset` 用 0-5c 座位檔的代號，沒有 `seats/<座位>.<預設>.json` 就擋；`seats[].sight` 瞄準具樣式、`seats[].eye` 眼睛節點、`sound`、`look`（底圖、漆色、貼花）、`equips`（座位零件的 `needs` 對它）。
 
 **理由**：武器單獨一檔，穿越與史實、飛機與潛艦才會指到同一枚；參數表獨立，加一種動法不必動兵器格式。
 
@@ -115,13 +194,13 @@
 <!-- 試：兵器表 -->
 ```json
 { "id": "pacific.a6m", "schema": 1, "class": "air", "kind": "fighter",
-  "move": [{"kind": "fixed-wing", "params": {"massKg": 2410, "areaM2": 22.4, "thrustMilN": 9800, "thrustMaxN": 10400, "maxG": 7, "rollRate": 1.4}}],
-  "prop": {"stall": 31, "ceilingM": 10000, "negGCut": 1.5}, "engines": [{"id": "e1", "power": 1}],
+  "move": [{"kind": "fixed-wing", "params": {"massKg": 2410, "areaM2": 22.4, "thrustMilN": 9800, "thrustMaxN": 10400, "maxG": 7, "rollRate": 80}}],
+  "prop": {"stall": 31, "ceilingM": 10000, "negGCut": 1.5}, "ai": {"push": 0}, "engines": [{"id": "e1", "power": 1}],
   "sensors": [{"kind": "eye", "rangeM": 9000, "arc": 300, "sunCone": 12, "sunFactor": 0.4}],
   "mounts": [{"part": "pacific.mg-20-type99", "zone": "wingL", "crew": "player", "rounds": 60}],
   "loadouts": {"default": [{"station": "belly", "store": "pacific.drop-tank-330l", "count": 1, "drop": true}]},
   "breakParts": ["body", "wingL", "wingR", "tail", "nose"], "seats": [{"seat": "air", "preset": "fighter"}],
-  "variants": {"1944": {"move": [{"kind": "fixed-wing", "params": {"massKg": 2733, "areaM2": 21.3, "thrustMilN": 10900, "thrustMaxN": 11600, "maxG": 7, "rollRate": 1.7}}]}},
+  "variants": {"1944": {"move": [{"kind": "fixed-wing", "params": {"massKg": 2733, "areaM2": 21.3, "thrustMilN": 10900, "thrustMaxN": 11600, "maxG": 7, "rollRate": 97}}]}},
   "model": "pacific.a6m2", "sound": "radial-14", "sources": [], "assumed": ["move", "prop", "sensors", "mounts"] }
 ```
 
@@ -129,15 +208,15 @@
 ```json
 { "id": "common.antiship-missile", "schema": 1, "class": "missile", "chargeKg": 220,
   "damage": {"kind": "underwater", "power": 0, "holeM2": 7}, "speed": 290, "reloadSec": 3,
-  "lock": {"kinds": ["ship"], "minM": 1200, "maxM": 30000, "coneRad": 0.5, "timeSec": 0.9, "parts": true},
-  "guidance": {"type": "antiship", "n": 3, "maxG": 12, "relock": true},
+  "lock": {"kinds": ["ship"], "minM": 1200, "maxM": 30000, "coneDeg": 28.6, "timeSec": 0.9, "parts": true},
+  "guidance": {"type": "antiship", "fovDeg": 68.8, "n": 3, "maxG": 12, "relock": true},
   "flight": {"thrust": 60, "maxSpeed": 290, "dropSec": 0.6, "cruiseAltM": 8, "terminalM": 1300, "terminalAltM": 1.6},
   "fuzeSpec": {"armSec": 1, "hp": 20, "signature": {"radar": 0.2}}, "sides": ["near", "port", "starboard", "alternate"],
   "sources": [], "assumed": ["chargeKg", "guidance", "flight", "fuzeSpec"] }
 ```
 （兩份的數字只是示意，沒有查證，所以都列在 `assumed`。）
 
-**怎麼驗**：上面兩份與手冊 3.9 的例子過檢查；參數多寫一個、少寫一個各擋一次；變體展開後逐格比對；`assumed` 拿掉一格要列出「沒標出處」；掃描兵器表找不到難度與等級字樣。
+**怎麼驗**：上面兩份與手冊 3.9 的例子過檢查；參數多寫一個、少寫一個各擋一次；`rollRate` 寫 1.4（弧度）要擋；每一種角度格載入後和手算的弧度相同；`ai.push` 改 1，電腦的轉彎率和玩家填 1 相同；變體展開後逐格比對；`assumed` 拿掉一格要列出「沒標出處」；掃描兵器表找不到難度與等級字樣。
 
 ---
 
@@ -145,14 +224,26 @@
 
 **決定**
 
-1. 兩份都由管線從模型的 `params.json`、`zones.src.json` 產生，不手改。`from` 記來源的雜湊；檢查時重算一次，不同就擋，並說是模型改了沒重產、還是有人手改。
+1. 兩份都由模型管線產生，不手改：`hull.json` 來自 `params.json`、`zones.src.json`，`sink.json` 來自 `sink.src.json` 加模型的船形。`from` 記來源的雜湊；檢查時重算一次，不同就擋，並說是模型改了沒重產、還是有人手改。
+   **產物的欄位以管線為正本**（`tools/models/lib/format.mjs` 與產生它的程式），附錄 A〔船體〕〔沉沒檔〕照它寫。角度是弧度、向左為正（第 0 節第②條）。
 2. **分區多一格 `kind`**（**補**；回答 0-5c）：`turret` `aa` `magazine` `engine` `rudder` `bridge` `funnel` `hangar` `flightdeck` `catapult` `radar` `hull` `wing` `tail` `cockpit` `fuel` `track` `runway` `wall` `building`。壞掉的效果預設、`disabled` 條件的 `what` 都查它，不用猜分區名字。
-3. **三態**：檔裡只寫耐久與規則（`hp` `suppress` `recoverSec` `effects`）；執行時的 `{ state, hp, until }` 在 0-5a 第 8 題。戰役檔的 `initial.zones` 只寫狀態名。
+3. **三態**：檔裡只寫耐久與規則（`hp` `suppress` `recoverSec` `effects`）；`suppress`、`repairSec` 沒寫是 `null`：打不啞、不能搶修（寫 0 是另一個意思）；執行時的 `{ state, hp, until }` 在 0-5a 第 8 題。戰役檔的 `initial.zones` 只寫狀態名。
 4. **`effects` 准用的字**：`power` `rudder` `firecontrol` `flightdeck` `radar` `speed` `guns` `crew` `flood`，可以寫 `{"speed": 0.5}` 這樣帶數字。
 5. **狀態型弱點**照手冊：`whenState[].if` 目前准寫 `hangar`、`parked`、`cargo`、`power` 四個；`chain` 指到不存在的分區就擋，繞成圈也擋。
 6. **裝甲**：`armorMm` 寫一個數，或 `{front, side, rear, top}`（**補**）。沒寫的面用 `side`。穿深寫在彈種的 `pen`（距離、毫米的表），命中時照飛行距離內插成 `penMm`；沒有表就是 `null`，不看裝甲。穿不穿得過怎麼算在 0-5a 第 8 題。
-7. **`sink.json`** 照手冊，加 0-5a 要的 `floodT`、`capsizeDeg`、`holdSec`。`draftM` 就是 0-5a 說的 `draft`。
-8. **和模型怎麼比**：①分區名稱與數量 ②落點表每一格離隔壁 ≥8 公尺（艙短的照手冊放寬）③彈藥庫、油槽對得到分區 ④`cuts` 和 `breakParts` 同名同數 ⑤船長、寬、吃水和 `refs.json` 差 ≤1%。沉法有沒有跑掉由 `sinkCheck` 管。
+7. **`sink.json`** 照手冊，加 0-5a 要的 `floodT`、`capsizeDeg`、`holdSec`。`draftM` 就是 0-5a 說的 `draft`。和初稿不同、改照管線的：
+
+| 事 | 寫法 |
+|---|---|
+| 水密艙 | `compartments`：`id` `name` `z0` `z1` `side` `y0` `y1` `volM3` `perm` `xM` `capT` `to`。`to` 是和哪幾艙相鄰，兩邊有一邊寫就算 |
+| 舷側 | `C` 中、`P` 左、`S` 右 |
+| 重量與寬 | `massT`、`beamWlM`（水線寬；航母的水線寬和全寬差很多） |
+| 彈藥庫、油槽 | `magazines`：`id`（和一個艙同名）`z0` `z1` `turret` `tons` `kind`；`tanks`：`id` `z0` `z1` `side` `tons` `kind`。單位是噸 |
+| 甲板 | `deckMap` 高度圖：`cellM` `x0` `z0` `nx` `nz` `y`；甲板室擋不擋得到才看得出來 |
+
+   `hull.json` 的：砲座 `mounts` 寫 `yaw`、`arc`，都是弧度；`cuts` 是「名稱 → `{axis, at}`」；掛點在來源檔叫 `hardpoints`，產生後叫 `stations`。
+   **彈藥庫怎麼對到分區**：`turret` 有寫的，那座砲在 `hull.json` `mounts[]` 的 `magazine` 就是它的分區；`turret` 是 `null` 的，找中心落在 `z0`–`z1` 裡、`kind` 是 `magazine` 的分區。油槽用後一種找 `fuel`，找不到就只算漏油、不能直接打。
+8. **和模型怎麼比**：①分區名稱與數量 ②落點表每一格離隔壁 ≥8 公尺（艙短的照手冊放寬）③每一座彈藥庫都對得到分區 ④切面：船的 `cuts` 和 `sink.json` 的 `cuts` 是同一組數字；飛機切出來的塊和 `breakParts` 同名同數（塊的名稱看模型節點，不看切面的名稱） ⑤船長、寬、吃水和 `refs.json` 差 ≤1%。沉法有沒有跑掉由 `sinkCheck` 管。
 9. **通用分艙**給沒有專屬資料的船，輸入只有五個：長、寬、吃水、排水量、船種（`capital` `carrier` `destroyer` `cargo` `tanker`）。船種決定幾道橫隔、有沒有縱隔、彈藥庫與油槽放哪、浸水率；`from.kind` 寫 `"generic"`。有指定沉法、或是主要目標的船，不准用通用分艙。
 
 | 船種 | 橫隔（段數） | 縱隔 | 彈藥庫 | 油槽 |
@@ -176,7 +267,7 @@
   "whenState": [{"if": {"hangar": "armed"}, "fuel": 3, "chain": ["hangar-fwd", "avgas"], "delaySec": [20, 60]}] }
 ```
 
-**怎麼驗**：改模型一個分區而不重產，要擋；手改 `hull.json` 一個數，要擋；`chain` 繞圈要擋；五個船種各產一艘，靜置 60 秒不翻、各中兩枚魚雷會動；大和用通用分艙要擋。
+**怎麼驗**：改模型一個分區而不重產，要擋；手改 `hull.json` 一個數，要擋；`chain` 繞圈要擋；管線用假船產生的 `hull.json`、`sink.json` 拿附錄 A 的表檢查，0 個錯（這次跑過兩艘）；五個船種各產一艘，靜置 60 秒不翻、各中兩枚魚雷會動；大和用通用分艙要擋。
 
 ---
 
@@ -305,6 +396,7 @@
 | `damage-taken` | 玩家（或那一隊）收到的事件次數；`fired-upon`＝敵彈從 50 公尺內經過或命中 | — |
 | `state-time` | 狀態成立的步數 ÷ 60；`exposed`＝任何敵方雷達的情報裡有你 | — |
 | `undetected` | 敵方對你的情報沒到 `suspect` | — |
+| `chose` | 選過那一項。開打前選的看開場單的 `chose`，戰鬥中選的看 `choice` 那一筆；前面幾段選過的在 `chainState.chose` | — |
 | `released` | 那一種武器已投 ÷ 開場帶的；`group` 是敵方就算幾架投完 | — |
 | `forced-turn` | 目標 10 秒內改變航向 ≥30 度，而且同一段時間它受壓 | 讓它受壓的人 |
 | `time-bought` | 敵方主力走到目標線的預估時間，比沒受干擾晚了幾秒 | — |
@@ -342,7 +434,7 @@
 | `disabled` 的 `aa`、`leftAtMost`；`reach` 的 `atLeast` | 拔牙；幾艘越線 |
 | `procedure` 的 `visual-frac` | 投彈航線有幾成時間用目視瞄準；**之後** |
 
-**八、時間表的動作**：`spawn` `order` `env` `area` `area-off` `power` `light` `zone` `report` `bar` `promote` `choice` `fx` `blast` `end`。一個事件的 `do` 可以是一個，或照順序的清單（**補**）；預設只觸發一次。`env` 可以加 `overSec`，在幾秒內慢慢變（**補**）。`end` 可以寫 `"ask": true`：核心先發 `end-ask` 事件、交戰照跑，玩家按「看結算」（`tmp.result`）才真的結束。
+**八、時間表的動作**：`spawn` `order` `env` `area` `area-off` `power` `light` `zone` `report` `bar` `promote` `choice` `fx` `blast` `end`。一個事件的 `do` 可以是一個，或照順序的清單（**補**）；預設只觸發一次。`env` 可以加 `overSec`，在幾秒內慢慢變（**補**）。`choice` 是戰鬥中跳出來的選擇，記成輸入紀錄的一筆 `choice`；出擊前的目標卡與段間的選擇不走這裡，記在開場單的 `chose`（第 14 節 F9）。`end` 可以寫 `"ask": true`：核心先發 `end-ask` 事件、交戰照跑，玩家按「看結算」（`tmp.result`）才真的結束。
 
 **九、指定打法 `orders[]`**
 
@@ -361,7 +453,7 @@
 | `inTurn` | 真假 | 選，預設真 | 假＝機器人打不穩，先不放進輪流；圖鑑照留 |
 
 - 星星寫 `{"sink-class": {"class": "@order"}}` 就是「照這一次的題目」：題目有 `class` 看沉法，只有 `when` 看 `when`，兩個都有就都要。
-- 輪流：先照 `first`，之後挑完成次數最少的，類別和上一次不同；一樣少就用場的種子抽。玩家可以自己改選，或不選（最多兩顆星）。由外殼挑，這次輪到的那一筆放進 `BattleSetup.pickedOrder`，也寫進輸入紀錄開頭；沒有就是 `null`。
+- 輪流：先照 `first`，之後挑完成次數最少的，類別和上一次不同；一樣少就用場的種子抽。玩家可以自己改選，或不選（最多兩顆星）。由外殼挑，這次輪到的那一筆放進 `BattleSetup.pickedOrder`，也寫進開場單（輸入紀錄的 `head`）；沒有就是 `null`。
 - 會給星的題目少於 4 種列提醒；`goal.rampage` 寫了 `orders` 就擋。
 
 **理由**：判定只有一份，結算和星星才不會各說各的；題目是資料，加一題不動程式。
@@ -487,7 +579,8 @@
    - 半徑 26 公里、格距 200 公尺的外圈，原始約 0.14 MB；45 公里的約 0.4 MB【算出來的】，不影響下載。
 3. **大小**：模擬用的四個檔壓縮後合計 ≤1.5 MB【預設】，超過列出。例：珍珠港 5×4 公里用 8 公尺、其餘用 30 公尺、外圈 200 公尺，原始約 2.0 MB【算出來的】。
 4. **`ground.png`** 8 位元索引圖，號碼＝`ground[]` 的順序；最多 16 種。種類表預設在 `packs/common/rules/ground.json`，場景只寫不同的。
-5. **標籤** `zones[]`：`military` `industry` `civil` `forbidden` `noburn`；重疊時取最嚴的：`forbidden` > `civil` > `industry` > `military`。`noburn` 可以和別的疊。
+5. **標籤** `zones[]`：由 26 畫在場景的 `params.json`（**補**一格 `zones`，寫法和交戰區 `combat` 一樣，多一個 `tag`），產生時原樣抄進 `terrain.json`。畫法：拿當年的地圖或航照墊底，沿著外緣點 `poly`，一點是 `[東, 北]` 公尺，至少三點、自動接回第一點、邊不交叉；有洞或分成兩塊就拆成兩筆。建物自己在 `layout.json` 寫了 `tag` 的用自己的，沒寫的看它的中心落在哪一塊。
+   種類：`military` `industry` `civil` `forbidden` `noburn`；重疊時取最嚴的：`forbidden` > `civil` > `industry` > `military`。`noburn` 可以和別的疊。
 6. **港灣與建物**：都由場景的 `layout.json` 產生 `props[]`；碰撞三種 `none` `box` `line`（細長障礙：氣球纜、桅桿、電線）。停著的船不放這裡，放戰役檔的分隊。
 7. **資料來源與授權**：每一塊高度在 `refs.json` 寫來源、授權網址、要標示的那一句；沒有授權欄的擋。能用哪些，照 `docs/history/scenes/README.md`（Copernicus、NOAA CUDEM、OS Terrain 50）。掃描地圖與原始高度檔不進 repo。現代與當年不同的，用 `shape.json` 改，寫理由。
 
@@ -503,7 +596,7 @@
   "groundM": 2, "ground": [{"id": "coral-sand", "speed": 0.7, "sinkRate": 0.01, "mat": "coral"}], "from": "sha256-0000" }
 ```
 
-**怎麼驗**：平海、有島、有外圈三份假場景過同一組世界接口測試；細地形與外圈的接縫高度差 ≤1 公尺；外圈放一個火點接點要擋；拿掉授權欄要擋；同一份來源產兩次逐位元相同。
+**怎麼驗**：平海、有島、有外圈三份假場景過同一組世界接口測試；細地形與外圈的接縫高度差 ≤1 公尺；外圈放一個火點接點要擋；標籤的邊交叉要擋；拿掉授權欄要擋；同一份來源產兩次逐位元相同。
 
 ---
 
@@ -565,7 +658,7 @@
 
 **理由**：錯誤訊息是寫給下一個 AI 看的，說清楚哪一格、怎麼改，就不必來回問。
 
-**最小範例**：臨時檢查程式對 9 份好的樣本、27 份故意寫壞的跑過，結果在第 15 節。
+**最小範例**：臨時檢查程式對 9 份好的樣本、28 份故意寫壞的跑過，結果在第 15 節。
 
 **怎麼驗**：每一種錯誤一份壞樣本（1-2 放 `packs/_fake/bad/`），比對「抓到、路徑對、說得出怎麼改」；好樣本 0 個錯；字表放一個真的、一個誤判各一次。
 
@@ -580,7 +673,13 @@
 3. **引擎版本** `engine/VERSION` 三段數字：不相容升第一段（鎖住前第一段是 0，改升第二段）、加能力升第二段、修錯升第三段。只有 00 改，發佈時改。
 4. **`LOCKED.json`** 自動產生：每種格式列出每一格的「名稱、型別、必填、預設」，加上 `public.d.ts` 每個公開函式與型別（去掉註解與空白），各算一個雜湊。鎖住以後 `npm run check` 拿現在的和 `LOCKED.json` 比：多了選填的可以；少了、改了的擋，除非合併請求同時附上接口修改編號。
 5. **補丁衝突**：同一層的兩筆改到同一格（或一筆改父、一筆改子）就擋；不同層照手冊 3.5 的順序後面蓋前面，列出「誰蓋掉誰」。順序裡多一層：抽到的 `orders[].patch` 排在 `variants` 之後、`byDifficulty` 之前。難度只准動六項參數（同時攻擊那一項帶著 `arriveGapSec`）與 `goal` 裡的數字。
-6. 交戰存檔不升級，照 0-5a 第 20 題作廢重開；戰績、設定、鏈的進度要升級。
+6. 交戰存檔不升級，照 0-5a 第 20 題作廢；戰績、設定、鏈的進度、**開場單**（輸入紀錄的 `head`，0-5a 第 22 題；含上一段的結果）要升級。
+7. **換版後拿開場單重開這一段**，新內容裡對不上的照這張表：
+
+| 不在了的是 | 怎麼辦 |
+|---|---|
+| 分隊、變化、指定打法、選擇或選項 | 丟掉那一筆，用新版的預設，記一筆備註；照樣從這一段開頭重開 |
+| 場次、場景、鏈、段、角色 | 重開不了，回到那一場的開頭，提示一句 |
 
 **決定（打包）**
 
@@ -594,7 +693,7 @@
 
    開打前的 8 MB 大致是：程式 1.5、資料 0.3、場景 1.5＋1.0、兵器 2.5、材質 1.2【推估】。超過只列出，載入頁寫大約幾秒。
 2. **戰役檔打包時不展開**，瀏覽器裡才展開（一種組合約幾毫秒）；附上這一場真的用到的兵器與武器檔，合成一個 `data/<雜湊>.json`。
-3. **產物清單**照手冊 3.15，加兩格（回答 0-5c）：`base`（母檔的檔名）、`delta`（差分檔的檔名）；沒有差分寫 `null`。所有檔名都帶內容雜湊，抓壞了重抓同一個名字。
+3. **產物清單**照管線的 `index/<鑰匙>.json`：`{id, key, layers: {far, near, close[], wreck, seat}, tex: {half, full}}`，每個檔寫檔名、大小、面數。所有檔名都帶內容雜湊，抓壞了重抓同一個名字。**每一艘都是完整的檔**：差分只在來源（`variant.json`），產物沒有差分檔，所以同一場有母檔也有變體時，兩份都要抓，下載量照兩份算。
 4. **離線程式**：只管自己那一版列出的檔；新版先整批抓好才換，換的時機是下次開頁，不在戰鬥中。快取名稱以 `ironfleet-` 開頭；`preview/` 底下完全不攔。
 5. **存檔名稱**：正式版 `ironfleet_`、試玩頁 `ironfleet_pv_`，兩邊不互讀。
 6. **`_fake`** 只在打包開關 `preview` 開啟時收進去；正式版收到就擋，`check:publish` 再掃一次。
@@ -608,7 +707,7 @@
 { "format": "campaign", "schema": 1, "fields": {"segments[].endWhen": ["cond|null", "conditional", null]}, "hash": "sha256-…" }
 ```
 
-**怎麼驗**：改名一格、刪一格、改預設一格，各要擋；加一個選填格要過；一份版本 1 的假檔升到版本 2，和手寫的答案逐字相同；兩筆補丁改同一格要擋並說出是哪兩筆；正式版塞進 `_fake` 要擋；發佈新版時開著的那一頁打完整場不出錯。
+**怎麼驗**：改名一格、刪一格、改預設一格，各要擋；加一個選填格要過；一份版本 1 的假檔升到版本 2，和手寫的答案逐字相同；兩筆補丁改同一格要擋並說出是哪兩筆；開場單裡放一個新版沒有的變化，重開後用預設、有備註，放一個沒有的段則回到那一場開頭；正式版塞進 `_fake` 要擋；發佈新版時開著的那一頁打完整場不出錯。
 
 ---
 
@@ -713,7 +812,7 @@
 | CAP-11 | 來襲走廊與到達時刻 | 必做 | 〔段〕`lanes`；〔走廊〕`id` `path` `altM` `waves`；〔波〕`group` `arriveAt` `spacingM` | 不列顛、珍珠港 |
 | CAP-12 | 假想與改動的標示 | 必做 | 〔戰役檔〕`fictional` `scaleNote` `substitutes` `gameAdded`；〔鏈〕`fictional`；〔遊戲改了什麼〕`kind` `text`；〔代用〕`unit` `use` `text`；〔遊戲加的〕`id` `arms` `rampageArms` `show`；〔包〕`units`；〔兵器表〕`sources` `assumed`；〔出處〕`field` `url`；〔武器〕`sources` `assumed` | 範例、不列顛、杜立德等 9 份 |
 | CAP-13 | 事件帶原因與歸屬 | 必做 | 事件欄位 `by` `cause` `credit`（0-5a 第 21 題）；條件的 `by`、`how`；`carry` 的 `cause` | 範例、不列顛、杜立德等 9 份 |
-| CAP-14 | 難度、輔助、挑戰分開 | 必做 | 〔戰役檔〕`byDifficulty` `challenges`；〔挑戰卡〕`id` `rampage` `scoreMul` `patch`；〔難度〕`easy` `normal` `hard`；〔一種難度〕`ai` `bySegment` `patch`；〔電腦六項〕`reactSec` `aimErr` `fireGap` `attackers` `arriveGapSec` `intelErr` `decoy`；〔干擾彈〕`vsPlayer` `byEnemy`；座位檔 `assists`；戰績鍵 | 不列顛、杜立德、瓜島二夜等 9 份 |
+| CAP-14 | 難度、輔助、挑戰分開 | 必做 | 〔戰役檔〕`byDifficulty` `challenges`；〔挑戰卡〕`id` `rampage` `scoreMul` `patch`；〔難度〕`easy` `normal` `hard`；〔一種難度〕`ai` `bySegment` `patch`；〔電腦六項〕`reactSec` `aimErr` `fireGap` `attackers` `arriveGapSec` `intelErr` `decoy`；〔干擾彈〕`vsPlayer` `byEnemy`；〔兵器表〕`ai`；〔電腦駕駛〕`push`；座位檔 `assists`；戰績鍵 | 不列顛、杜立德、瓜島二夜等 9 份 |
 | CAP-95 | 無雙開關：敵軍倍增、分批補進、彈藥無限 | 必做 | 〔戰役檔〕`rampage`；〔預選〕`rampage`；〔整場無雙〕`ammo` `choices` `refillSec` `exempt` `combo` `comboSec` `respawn` 等；〔鏈〕`rampageArms`；〔段〕`rampage`；〔目標四格〕`rampage`；〔段的無雙〕`scale` `attackersScale` `mainTough` `patch` `x3TimeScale` `timeCapSec` `failAfterSec` 等；〔倍增〕`group` `id` `base` `batch` `liveMax` `nextAt` `maxWaitSec` 等；〔依序是誰〕`unit` `name`；〔加強〕`group` `hpScale`；〔段的史實無雙〕`historic`；〔史實無雙差別〕`playerBoost` `patch` `scale` `attackersScale` `timeScale` `x3TimeScale`；〔玩家加強〕`damage` `blast` `shellSpeed` `reload` `salvo` `aimAssist` `byWeapon` 等 | 範例、不列顛、杜立德等 9 份 |
 | CAP-16 | 佈景物 | 必做 | 〔分隊〕`presence` | 範例、不列顛、杜立德等 6 份 |
 | CAP-17 | 背景單位 | 留欄位 | 〔分隊〕`presence` `promote` `attrition`；〔換成真的〕`withinM` `max` | 範例、不列顛、杜立德等 6 份 |
@@ -750,28 +849,28 @@
 | CAP-50 | 部位與目標三態 | 必做 | 〔接點〕`segs`；〔開場狀態〕`zones`；〔幾個開場就壞〕`destroyed` `suppressed`；〔砲座〕`zone`；〔武器〕`damage`；〔傷害〕`kind` `power` `radiusM` `holeM2`；〔船體〕`id` `zones`；〔分區〕`zone` `hp` `effects` `recoverSec` `parent`；〔砲座位置〕`zone`；〔建物〕`hp` | 中途島、珍珠港 |
 | CAP-51 | 停火線與移動彈幕 | 留欄位 | 〔段〕`ceaseFire`；〔停火線〕`group` `table`；〔條件〕`cease-fire`；命令 `attack-area` 的 `creep` | 塔拉瓦 |
 | CAP-52 | 功能壓制、停電、舵卡死 | 留欄位 | 〔開場狀態〕`power`；〔感測〕`power`；〔分區〕`suppress` `needsPower`；時間表動作 `power`；條件 `disabled` | 瓜島二夜、中途島 |
-| CAP-53 | 狀態型弱點與誘爆鏈 | 必做 | 〔開場狀態〕`hangar` `parked`；〔兵器表〕`hangar`；〔分區〕`whenState`；〔狀態弱點〕`if` `fuel` `chain` `delaySec` | 中途島 |
-| CAP-54 | 沉沒參數依模式切換 | 必做 | 〔戰役檔〕`sinkTuning`；〔沉沒參數〕`historic` `breakthrough` `rampage`；〔沉沒十二格〕`clockScale` `counterFloodMaxM3` `innerBreach` `burnPumpSec`；〔沉沒檔〕`id` `from` `lengthM` `beamM` `draftM` `displacementT` `rollSec` 等；〔水密區〕`id` `side` `perm` `inner` | 船體檔 |
-| CAP-55 | 彈藥庫引爆條件由戰役設定 | 必做 | 〔沉沒十二格〕`magazine`；〔引爆〕`direct` `igniteBy` `directHits` `fuseSec` `fire` `burnSec` `capsize` 等；〔沉沒檔〕`magazines` `magazine`；〔艙位〕`zone` | 船體檔 |
+| CAP-53 | 狀態型弱點與誘爆鏈 | 必做 | 〔開場狀態〕`hangar` `parked`；〔兵器表〕`hangar`；〔分區〕`fuel` `whenState`；〔狀態弱點〕`if` `fuel` `chain` `delaySec` | 中途島 |
+| CAP-54 | 沉沒參數依模式切換 | 必做 | 〔戰役檔〕`sinkTuning`；〔沉沒參數〕`historic` `breakthrough` `rampage`；〔沉沒十二格〕`clockScale` `counterFloodMaxM3` `innerBreach` `burnPumpSec`；〔沉沒檔〕`id` `from` `lengthM` `z0` `z1` `beamWlM` `draftM` 等；〔剖面〕`z`；〔艙〕`id` `side` `volM3` `perm` `xM` `capT` `to`；〔重量〕`z0` `tons`；〔集中重量〕`z` `tons`；〔砲塔重量〕`tons`；〔甲板高度圖〕`cellM` `y` | 兵器表 |
+| CAP-55 | 彈藥庫引爆條件由戰役設定 | 必做 | 〔沉沒十二格〕`magazine`；〔引爆〕`direct` `igniteBy` `directHits` `fuseSec` `fire` `burnSec` `capsize` 等；〔砲座位置〕`magazine`；〔沉沒檔〕`magazines` `magazine`；〔彈藥庫〕`id` `turret` `tons` `kind` | 兵器表 |
 | CAP-56 | 沉法分類與結局狀態 | 必做 | 〔目標〕`orders`；〔指定打法〕`id` `kind` `target` `class` `inTurn`；〔武器〕`nearMiss`；〔近失〕`withinM` `torpedoFrac`；〔船體〕`aimCells` `aimScatterM`；〔落點表〕`bow` `mid` `stern`；〔沉沒檔〕`classify` | 範例、不列顛、杜立德等 9 份 |
 | CAP-57 | 近身、一趟、穿串的共用定義 | 必做 | 〔角色〕`passRule`；〔近身規則〕`inM` `outM` `passes` `hits` `from` `mainHitsBeforeSinking` `afterSinkSec` 等；〔玩法零件〕`passRule` `chainRule`；〔穿串規則〕`inM` `outM` | 範例、瓜島二夜、薩馬島 |
 | CAP-58 | 投放條件由資料決定 | 必做 | 〔武器〕`release` `signatureDive`；〔投放條件〕`minM` `maxM` `maxSpeed` `dive` `minDepthM` `minRangeM` `maxRangeM` 等；〔標準俯衝〕`minDeg` `maxM` `minM` `missMaxM`；〔船體〕`stations` | 兵器表 |
 | CAP-59 | 同一枚魚雷到處用 | 必做 | 〔砲座〕`tubes`；〔武器〕`class` `depth` `armM` | 兵器表 |
 | CAP-60 | 魚雷可靠度 | 留欄位 | 〔武器〕`reliability`；〔可靠度〕`depthErrorM` `premature` `dudByAngle` `jam` | 兵器表 |
-| CAP-61 | 線導、主動聲納、導引通道 | 留欄位 | 〔兵器表〕`sensors` `guideChannels`；〔武器〕`lock` `guidance` `flight` `steer` `multi`；〔多發分配〕`count` `spread`；〔鎖定〕`kinds` `minM` `maxM` `coneRad` `timeSec` `keepRad` `needSight` 等；〔導引〕`type` `fovRad` `n` `maxG` `maskSec` `relock` `decoyClass` 等；〔飛行〕`thrust` `burnSec` `maxSpeed` `dragK` `lifeSec` `minSpeed` `dropSec` 等；〔末段爬高〕`altM` `atM`；〔飛彈引信〕`hp` | 兵器表 |
+| CAP-61 | 線導、主動聲納、導引通道 | 留欄位 | 〔兵器表〕`sensors` `guideChannels`；〔武器〕`lock` `guidance` `flight` `steer` `multi`；〔多發分配〕`count` `spread`；〔鎖定〕`kinds` `minM` `maxM` `coneDeg` `timeSec` `keepDeg` `needSight` 等；〔導引〕`type` `fovDeg` `n` `maxG` `maskSec` `relock` `decoyClass` 等；〔飛行〕`thrust` `burnSec` `maxSpeed` `dragK` `lifeSec` `minSpeed` `dropSec` 等；〔末段爬高〕`altM` `atM`；〔飛彈引信〕`hp` | 兵器表 |
 | CAP-62 | 齊射與跨射修正 | 留欄位 | 〔兵器表〕`fireControl`；〔射控〕`eye` `radar` `targets`；〔武器〕`dye` `salvo` `dispersion` `spotting`；〔齊射〕`guns` `intervalSec`；〔散布〕`rangeFrac` `deflFrac`；〔條件〕`straddle` | 兵器表 |
 | CAP-63 | 彈種與穿甲結果 | 留欄位 | 〔武器〕`ammo`；〔彈種〕`id` `kind` `pen` `armMinMm` `damage`；〔分區〕`armorMm`；〔各面裝甲〕`front` `side` `rear` `top` | 兵器表 |
-| CAP-65 | 防空對所有敵方選目標 | 必做 | 〔兵器表〕`mounts`；〔武器〕`floorM` `lowAlt`；〔低空變弱〕`belowM` `factor`；〔船體〕`muzzles` `mounts`；〔砲座位置〕`id` `part` | 兵器表 |
+| CAP-65 | 防空對所有敵方選目標 | 必做 | 〔兵器表〕`mounts`；〔武器〕`floorM` `lowAlt`；〔低空變弱〕`belowM` `factor`；〔船體〕`joints` `muzzles` `mounts`；〔砲座位置〕`id` `part` | 兵器表 |
 | CAP-66 | 自動砲手 | 必做 | 〔兵器表〕`mounts`；〔砲座〕`part` `weapon` `crew` `arc` `bundle` | 兵器表 |
 | CAP-67 | 砲群式高射砲 | 留欄位 | 〔兵器表〕`battery`；〔砲群〕`guns` `salvoSec` `spreadM` `ceilingM` | 兵器表 |
 | CAP-68 | 撞擊也是武器 | 留欄位 | 〔傷害〕`kind`；命令 `ram` | 格式有位置，沒有樣本用到 |
 | CAP-69 | 火勢與搶修 | 留欄位 | 〔開場狀態〕`fires`；〔起火〕`size`；〔傷害〕`igniteP`；〔分區〕`fire` `repairSec` | 瓜島二夜、中途島、珍珠港 |
 | CAP-70 | 大爆炸與遲到的震波 | 留欄位 | 〔分區〕`effects`；時間表動作 `blast`（位置、炸藥量、遲到秒數） | 範例、杜立德、中途島、塔拉瓦 |
 | CAP-71 | 節點網路 | 留欄位 | 〔世界〕`networks`；〔接點〕`links`；〔節點網路〕`id` `nodes` `links` `reviveSec`；〔節點〕`id` `target` `hub`；〔條件〕`seal` | 場景 |
-| CAP-72 | 飛機斷裂塊數 | 必做 | 〔兵器表〕`breakParts`；〔船體〕`cuts` | 兵器表 |
-| CAP-73 | 貨物決定沉法與海面油火 | 必做 | 〔兵器表〕`cargo`；〔沉沒檔〕`tanks`；條件的 `cargo`；`tons` | 兵器表 |
-| CAP-94 | 一次投幾顆、隔多久 | 留欄位 | 〔史實兵器〕`loadouts`；〔穿越兵器〕`recommend`；〔分隊〕`loadout`；〔指定打法〕`loadout`；〔兵器表〕`loadouts`；〔掛載〕`stores` `plus` `patterns`；〔掛一樣〕`station` `store` `count`；〔投法〕`id` `count` `intervalSec` `stations` | 範例、杜立德、中途島等 5 份 |
-| CAP-74 | 動作、格子、版面分開 | 必做 | 〔角色〕`seat` `preset`；〔兵器表〕`seats` `equips`；〔座位樣式〕`seat` `preset` `sight` `eye` `takeover`；〔玩法零件〕`seats` | 範例、不列顛、杜立德等 9 份 |
+| CAP-72 | 飛機斷裂塊數 | 必做 | 〔兵器表〕`breakParts`；〔船體〕`cuts`；〔切面〕`axis` `at` | 兵器表 |
+| CAP-73 | 貨物決定沉法與海面油火 | 必做 | 〔兵器表〕`cargo`；〔沉沒檔〕`tanks`；〔油槽〕`id` `tons` `kind`；條件的 `cargo`；`tons` | 兵器表 |
+| CAP-94 | 一次投幾顆、隔多久 | 留欄位 | 〔史實兵器〕`loadouts`；〔穿越兵器〕`recommend`；〔分隊〕`loadout`；〔指定打法〕`loadout`；〔兵器表〕`loadouts`；〔掛載〕`stores` `plus` `patterns`；〔掛一樣〕`station` `store` `count`；〔投法〕`id` `count` `intervalSec` `stations`；〔掛點〕`kinds` `maxKg` | 範例、杜立德、中途島等 5 份 |
+| CAP-74 | 動作、格子、版面分開 | 必做 | 〔角色〕`seat` `preset`；〔兵器表〕`seats` `equips`；〔座位樣式〕`seat` `preset` `sight` `eye` `takeover`；〔船體〕`eyes`；〔玩法零件〕`seats` | 範例、不列顛、杜立德等 9 份 |
 | CAP-75 | 座位的自動分工 | 留欄位 | 座位檔預設的 `auto`（0-5c 第 37 題）；戰役檔用 `shareWith` | 範例、瓜島二夜、中途島、薩馬島 |
 | CAP-76 | 同座位的第二個畫面 | 留欄位 | 座位檔 `views`（0-5c 第 37 題）；兵器表 `seats[].eye` | 座位檔 |
 | CAP-78 | 防空座位 | 留欄位 | 〔砲座〕`heat` `clip`；〔發熱〕`perShot` `coolPerSec` `stopAt`；〔彈夾〕`rounds` `reloadSec` | 兵器表 |
@@ -804,8 +903,8 @@
 | F5 | 無雙近身加分、分數權重放哪 | **收**：共用的在 `packs/common/rules/score.json`；`mode.json` 的 `score` 只寫不同的；次要戰果用 `badges[].score` | 附錄 A〔分數〕〔徽章〕 |
 | F6 | 掛載頁「這一題要幾發」的算式 | **收**：`orders[].need` | 第 5 節之九 |
 | F7 | 推薦掛載、標準與加量幾發寫哪 | **收**：都在兵器表 `loadouts`；戰役檔只用 `arms.<兵器>.recommend` 點名一到三組 | 第 4 節之四 |
-| F8 | 變化的第一次固定用哪個 | **收**：`variants[].first`、`orders[].first`。由外殼照戰績裡的次數挑，挑到的寫進輸入紀錄，重播不看戰績 | 附錄 A〔變化〕 |
-| F9 | 出擊前選目標，同時換主目標、勝利條件、指定打法 | **不用改**：鏈的第一步放 `choices`，`effect` 可以改目標段的 `goal`（連 `orders`）。無雙不選目標卡的，另寫一條 `"arms": []` 的鏈 | 下面的範例 |
+| F8 | 變化的第一次固定用哪個 | **收**：`variants[].first`、`orders[].first`。由外殼照戰績裡的次數挑，挑到的寫進開場單的 `variants`、`pickedOrder`，重播不看戰績 | 附錄 A〔變化〕 |
+| F9 | 出擊前選目標，同時換主目標、勝利條件、指定打法 | **不用改**：鏈的第一步放 `choices`，`effect` 可以改目標段的 `goal`（連 `orders`）。無雙不選目標卡的，另寫一條 `"arms": []` 的鏈。**選了哪張記在開場單的 `chose`**（`{"target-card": "tankers"}`），段間的選擇也是；都是開打前的事，不記成紀錄裡的 `choice` | 下面的範例 |
 | F10 | 時間到只改天氣與省時間分數 | **收**：`env` 動作加 `overSec`；分數曲線 `goal.<格>.timeScore: [[秒, 分], …]`，不寫就用共用的 | 第 5 節之八 |
 
 **F3 的寫法**：照順序看，第一個成立的那一筆生效；補過一次以後第一筆不再成立，就換武器。
@@ -864,7 +963,7 @@
 - `britain-1940`：歐洲包、三個陣營、英制顯示、替身。
 - `alpha-1944`：手冊4 第 3.2–3.4 節的範例拼起來。範例裡只列代號的地方補了內容（含一題「拔牙」：先打停主砲塔與機砲、再擊沉），**已經寫出來的格子一個字沒改**。
 
-**故意寫壞的 27 份**：25 份擋下、2 份照規定只列出。其中 2 份第一次跑時漏掉，補了規則才擋下。0-5d 另外手填一份假戰役（三方、兩個角色、選擇加航程）來試，找出檢查程式 4 個問題，其中 `beyond` 被誤擋是真的錯，都修好了，那一份現在 0 個錯：
+**故意寫壞的 28 份**：26 份擋下、2 份照規定只列出。其中 2 份第一次跑時漏掉，補了規則才擋下。0-5d 另外手填一份假戰役（三方、兩個角色、選擇加航程）來試，找出檢查程式 4 個問題，其中 `beyond` 被誤擋是真的錯，都修好了，那一份現在 0 個錯：
 
 | 寫壞什麼 | 結果 |
 |---|---|
@@ -876,6 +975,7 @@
 | 中間段沒有 `endWhen`；邊界折返比提醒還近；丙類沒寫最低貢獻；接點名字不合規矩 | 擋（接點名第一次只有提醒，改成擋） |
 | `endWhen` 沒有時間保底；保底的 `t` 從某件事起算；座位預設沒有那個座位檔；航程算風卻沒寫航向 | 擋（0-5d 之後加的 4 份） |
 | 補給沒寫在哪裡補；純海面用了沒宣告的接點 | 擋 |
+| 兵器表的滾轉率填成弧度（`rollRate` 1.4） | 擋，並說換成度是多少（第 1 輪審核之後加的） |
 | 命令打自己人或盟友 | 列提醒，不擋 |
 | 超過名額沒寫理由 | 照規定 22 只列出 |
 
@@ -910,12 +1010,20 @@
 | 21 | 分區 `kind`；裝甲分面；`sink.json` 三格；`initial.unstable` | 0-5a、0-5c 要的 | — |
 | 22 | `mode.json` 的 `chainRule` 與組合條件（取代 `rules.js` 自己登記條件）；`passRule.afterSinkSec` | 一趟打飛機的距離和打船不同；沉了以後補得到近身那顆星 | 用預設；設 0 |
 
+第 1 輪審核之後再加兩格，也是選填：
+
+| # | 加什麼 | 為什麼非加不可 | 退回 |
+|---|---|---|---|
+| 23 | 兵器表 `ai.push` | 電腦的急轉加成原本沒有地方寫；`assist` 只在玩家坐著時作用，不能借 | 刪掉，電腦一律 0 |
+| 24 | 場景 `params.json` 的 `zones` | 區域標籤原本沒寫由哪個檔畫 | 直接手寫在 `terrain.json`，但那是產物 |
+
 **和手冊字面不同的取捨**（主控可以改）
 
 1. 命令名稱照 0-5a 第 3 題（`goto`、`set-depth`、`withdraw` 的 `via`…），難度參數照 0-5a 第 7 題，寫實際秒數與機率，不寫乘數。
 2. `ifTargetGone` 命令和走廊同一組四種：`next`、`standing`、`nearest`、`leave`，走廊照抄、不換算。
 3. 難度六項，其中同時攻擊那一項帶著 `arriveGapSec`。代號 `easy`、`normal`、`hard`，畫面叫「擬真」。
 4. 傷害種類用 `pierce`（穿甲）；彈種的 `ap` 是另一格，留著。
+5. 角度照第 0 節三條：內容包一律度，模型產物弧度。`hull.json`、`sink.json` 的欄位名稱照模型管線（第 3 節第 7 點），產物清單沒有差分檔。
 
 ---
 
@@ -941,17 +1049,18 @@
 | 0-5a | `Release` 帶 `diveDeg`、`altM`（22）；`pass` 照第 5 節之三數（24）；`also` 含左右翻（27） | 俯衝、近身、沉法 |
 | 0-5a | `ignite` 帶火從哪一艘來（40）；`dry` 只在重武器全空、沒有彈在飛時發（32）；`onDry.beyond`（31） | `fire-spread`、補給一次 |
 | 0-5a | 吃水、涉水、爬坎、爬坡讀展開後的表，不另立名稱 | 同一個數字只寫一次 |
-| 0-5c | 外殼挑目標卡、變化、題目，寫進輸入紀錄開頭（7）；`budget.item` 對照表（51）；座位檔的 `needs` 用兵器表 `equips` 的代號 | F8、F9、放寬 |
+| 0-5c | 外殼挑目標卡、變化、題目，寫進開場單的 `chose`、`variants`、`pickedOrder`（7）；`budget.item` 對照表（51）；座位檔的 `needs` 用兵器表 `equips` 的代號 | F8、F9、放寬 |
 | 0-5c | 現代機護航沒有自己的座位預設：`air.escort` 是從螺旋槳那一套延伸的。樣本先用 `modern` | 杜立德與鎖住場的護航角色 |
 | 0-6 | F2、F3、F4 照第 14 節改（56） | 設計書和格式同一種寫法 |
-| 26 | `params.json` 加 `outerRadiusM`；接點單裡的煙點用 `smoke_` | 外圈與煙 |
+| 26 | `params.json` 加 `outerRadiusM`、`zones`（區域標籤）；接點單裡的煙點用 `smoke_` | 外圈、標籤、煙 |
+| 25 | `suppress`、`repairSec` 沒寫時輸出 `null`（現在是 0）；沒有俯仰關節的小砲座把仰角上下限寫進 `mounts[].elev`（弧度） | 和第 3 節一致；模擬不讀零件的 `params.json`，不寫就只能用預設仰角 |
 
 ## 19. 還沒驗證的
 
 | 項目 | 什麼時候知道 |
 |---|---|
 | 檢查只驗到「填得進去、互相對得上」；**沒有任何一場真的跑過** | 1-7 灰模起 |
-| 兵器、武器、船體、場景只驗了小範例，沒有用真的一整份 | 1-2、1-6、1-7 |
+| 兵器、武器、場景只驗了小範例；船體與沉沒檔用管線產生的兩艘假船驗過，沒有用真的一艘 | 1-2、1-6、1-7 |
 | 無雙進場表的數字、名額同場幾架 | 1-9、各場灰模的機器人 |
 | 開打前 8 MB 的拆法、`npm run check` 3 分鐘內跑完 | 1-2、0-9 |
 | 通用分艙的段數與比例、各動法的預設參數 | 1-7b、2 階段起 |
@@ -962,7 +1071,7 @@
 
 ## 20. 做法比較
 
-先寫標準，再填結果。數字標【實測】的是在雲端用 9 份試填檔和 27 份故意寫壞的檔跑出來的。
+先寫標準，再填結果。數字標【實測】的是在雲端用 9 份試填檔和 28 份故意寫壞的檔跑出來的。
 
 ### 一、戰役檔怎麼寫
 
@@ -995,10 +1104,10 @@
 | 標準（重要的在前） | 甲 | 乙 |
 |---|---|---|
 | 好樣本不誤擋 | 9 份全過【實測】 | 9 份全過【實測】 |
-| 壞樣本抓到幾份 | 27 份抓 25，另 2 份照規定只列出【實測】 | 27 份抓 5【實測】：只抓到打錯字、不存在的名稱、少一顆星、多寫一格、接點名的寫法 |
+| 壞樣本抓到幾份 | 28 份抓 26，另 2 份照規定只列出【實測】 | 28 份抓 5【實測】：只抓到打錯字、不存在的名稱、少一顆星、多寫一格、接點名的寫法 |
 | 抓不到的能不能補 | — | 「某格有寫就必填另一格」補得到。跨檔參照、補丁展開後再查、規定 31、時間保底，還是要另外寫一支程式，等於兩套 |
 | 訊息看不看得懂 | 說哪一格、只收什麼、現在是什麼 | 一個寫錯的條件名稱報 12 筆英文，第一筆說的是「缺少 all」，不是真正的錯【實測】 |
-| 要多帶什麼 | 不用套件；欄位表約 270 行、檢查約 180 行 | 一個套件，加約 130 KB 的規格檔【實測】 |
+| 要多帶什麼 | 不用套件；欄位表約 300 行、檢查約 190 行 | 一個套件，加約 140 KB 的規格檔【實測】 |
 | 9 份跑多久 | 約 0.3 秒，含展開 112 種【實測】 | 約 0.1 秒，不含展開；另外編譯 0.4 秒【實測】 |
 | 編輯器自動提示 | 沒有 | 有 |
 | 自己維護的風險 | 檢查程式自己可能有錯，靠壞樣本顧著 | 型別那一層由套件顧 |
@@ -1011,7 +1120,7 @@
 
 ## 附錄 A：完整欄位表
 
-由臨時檢查程式的同一份表印出來。必填欄：「必」一定要寫、「選」可以不寫，其他文字是什麼情況才必填。
+由臨時檢查程式的同一份表印出來。角度：型別寫「度」的是人填的檔，寫「弧度」的只有模型產物（向左為正）；條件、命令參數裡的 `hdg`、`angleDeg`、`heel` 的 `atLeast` 都是度。必填欄：「必」一定要寫、「選」可以不寫，其他文字是什麼情況才必填。
 
 **〔戰役檔〕**
 
@@ -1204,7 +1313,7 @@
 | `sea` | 整數 0–6 | 選 | `2` | — |  |
 | `visibilityKm` | 數字 ≥0.1 | 選 | `20` | 38 |  |
 | `cloud` | 〔雲〕，或 `null` | 選 | `null`＝無雲 | 38 |  |
-| `wind` | 清單［`[數字 ≥0，數字 0–360，數字 ≥0]`］（0–5） | 選 | `[]`＝無風 | 37 |  |
+| `wind` | 清單［`[數字 ≥0，度 0–360，數字 ≥0]`］（0–5） | 選 | `[]`＝無風 | 37 |  |
 
 **〔雲〕**
 
@@ -1221,7 +1330,7 @@
 |---|---|---|---|---|---|
 | `terrain` | 代號 | 必 | — | 96 | 場景代號或 `"open-sea"` |
 | `origin` | `"@area_…"`／`"@spawn_…"`／`"@rwy_…"` | 選 | 場景中心 | 96 | 純海面不寫 |
-| `latLon` | `[數字 -90–90，數字 -180–180]` | 純海面必 | 場景的 | 33 |  |
+| `latLon` | `[度 -90–90，度 -180–180]` | 純海面必 | 場景的 | 33 |  |
 | `radiusKm` | 數字 ≥1 | 有場景必 | 純海面 `40` | — | 有場景 ≤25；有外圈的可以到外圈的邊 |
 | `bounds` | 〔邊界〕 | 選 | `{}` | — | 骨架第 5 節 |
 | `tideM` | 數字，或 `"@tide_…"` | 選 | `0` | 40 |  |
@@ -1246,7 +1355,7 @@
 | `line` | 任意 | 四選一 | — | 96 |  |
 | `poly` | 任意 | 四選一 | — | 96 |  |
 | `r` | 數字 ≥1 | 配 `at` | — | 96 |  |
-| `hdg` | 數字 0–360 | 選 | `0` | 96 |  |
+| `hdg` | 度 0–360 | 選 | `0` | 96 |  |
 | `up` | 數字 ≥0 | 選 | `0` | 96 |  |
 | `snap` | `"ground"`／`"water"` | 選 | `"ground"` | 96 |  |
 | `w` | 數字 ≥0 | 選 | 見第 46 題 | 96 |  |
@@ -1255,7 +1364,7 @@
 | `m` | 數字 | 選 | 見第 46 題 | 96 |  |
 | `tol` | 數字 ≥0 | 選 | 見第 46 題 | 96 |  |
 | `segs` | 整數 ≥1 | 選 | 見第 46 題 | 50 |  |
-| `arcDeg` | 數字 1–360 | 選 | 見第 46 題 | 96 |  |
+| `arcDeg` | 度 1–360 | 選 | 見第 46 題 | 96 | 射界總寬，正中朝 `hdg` |
 | `links` | 清單［字串］ | 選 | `[]` | 71 |  |
 | `prop` | 字串 | 選 | 見第 46 題 | 45 |  |
 | `segM` | 數字 ≥1 | 選 | 見第 46 題 | 43 |  |
@@ -1263,7 +1372,7 @@
 | `max` | 整數 ≥1 | 選 | 見第 46 題 | 43 |  |
 | `sizeM` | 數字 ≥0 | 選 | 見第 46 題 | 97 |  |
 | `fx` | 效果編號 | 選 | 見第 46 題 | 97 |  |
-| `fov` | 數字 10–120 | 選 | 見第 46 題 | — |  |
+| `fov` | 度 10–120 | 選 | 見第 46 題 | — |  |
 
 **〔覆蓋格〕**
 
@@ -1291,7 +1400,7 @@
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
 | `periodSec` | 數字 ≥1 | 必 | — | 22 |  |
-| `deg` | 數字 1–90 | 必 | — | 22 |  |
+| `deg` | 度 1–90 | 必 | — | 22 | 一次轉幾度 |
 
 **〔節點〕**
 
@@ -1324,7 +1433,7 @@
 | `count` | 整數 ≥1，或 〔數量換算〕 | 選 | `1` | 19 | **補**：換算可以得 0 |
 | `name` | 語言檔代號 | 選 | 兵器的名稱 | — | **補**：這一艘的艦名 |
 | `at` | 位置，或位置的清單 | 不在走廊裡必 | 走廊入口 | 96 |  |
-| `hdg` | 數字 0–360 | 選 | 接點的；沒有就 `0` | — |  |
+| `hdg` | 度 0–360 | 選 | 接點的；沒有就 `0` | — |  |
 | `alt` | 數字 ≥0 | 飛機必 | `0` | — |  |
 | `speed` | 數字 ≥0 | 選 | 兵器表的巡航 | — |  |
 | `formation` | 〔隊形〕 | 選 | `{"type":"line","spacingM":…}` | 20 |  |
@@ -1363,8 +1472,8 @@
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
 | `flood` | 清單［〔進水〕］ | 選 | `[]` | 04 |  |
-| `heelDeg` | 數字 -90–90 | 選 | `0` | 04 | 負＝左 |
-| `trimDeg` | 數字 -30–30 | 選 | `0` | 04 |  |
+| `heelDeg` | 度 -90–90 | 選 | `0` | 04 | 負＝左 |
+| `trimDeg` | 度 -30–30 | 選 | `0` | 04 | 負＝艏低 |
 | `speedFrac` | 數字 0–1 | 選 | `1` | 04 |  |
 | `unstable` | 真假值 | 選 | `false` | 04 | **補**：起始狀態本來就站不穩，關掉那道檢查 |
 | `rudder` | `"ok"`／`"jam-left"`／`"jam-right"`／`"jam-mid"` | 選 | `"ok"` | 04 |  |
@@ -1381,7 +1490,7 @@
 
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
-| `zone` | 字串 | 必 | — | — |  |
+| `zone` | 字串 | 必 | — | — | `sink.json` 的艙 |
 | `frac` | 數字 0–1 | 必 | — | — |  |
 
 **〔幾個開場就壞〕**
@@ -1473,7 +1582,7 @@
 | `from` | `"air"`／`"runway"`／`"deck"`／`"catapult"`／`"sea"`／`"ground"` | 選 | `"air"` | 82 | **補**：`sea`、`ground` 列進清單 |
 | `at` | 位置 | 沒 `on` 必 | — | 96 |  |
 | `on` | 分隊、角色或 `sets` 的代號 | `deck`、`catapult` 必 | — | 82 | **補**：哪一艘的甲板 |
-| `hdg` | 數字 0–360 | 選 | 接點的；沒有就 `0` | — |  |
+| `hdg` | 度 0–360 | 選 | 接點的；沒有就 `0` | — |  |
 | `alt` | 數字 ≥0 | `air` 必 | `0` | — |  |
 | `speed` | 數字 ≥0 | 選 | 兵器表的巡航；`runway`、`deck` `0` | — | 公尺／秒 |
 | `depth` | 數字 ≥0 | 選 | `0` | — | **補**：潛艦開場深度，公尺 |
@@ -1698,7 +1807,7 @@
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
 | `at` | 位置 | 必 | — | — |  |
-| `hdg` | 數字 0–360 | 選 | 接點的 | — |  |
+| `hdg` | 度 0–360 | 選 | 接點的 | — |  |
 | `alt` | 數字 ≥0 | 選 | 分隊的 | — |  |
 | `speed` | 數字 ≥0 | 選 | 分隊的 | — |  |
 
@@ -1797,7 +1906,7 @@
 | `altM` | 數字 ≥0 | 飛機必 | `0` | 08 |  |
 | `speed` | `"@cruise"`／`"@econ"`／`"@max"`，或 數字 ≥1 | 選 | `"@cruise"` | 08 |  |
 | `wind` | 真假值 | 選 | `true` | 08 | 用下一段的風 |
-| `hdg` | 數字 0–360 | `wind` 不是 `false` 就必 | — | 08 | **補**：航向，算順風逆風 |
+| `hdg` | 度 0–360 | `wind` 不是 `false` 就必 | — | 08 | **補**：航向，算順風逆風 |
 | `holdSec` | 數字 ≥0 | 選 | `0` | 08 | **補**：原地等幾秒，照樣耗油 |
 | `roll` | 清單［`"engine"`／`"straggler"`］ | 選 | `[]` | 08 |  |
 | `options` | 代號，或 `null` | 選 | `null` | 07、08 | 途中問的那一題 |
@@ -1897,7 +2006,7 @@
 | `fire` | 真假值 | 選 | `true` | 55 |  |
 | `burnSec` | 數字 ≥0 | 選 | `100` | 55 |  |
 | `capsize` | 真假值 | 選 | `false` | 55 |  |
-| `tiltDeg` | 數字 0–180 | 選 | `120` | 55 |  |
+| `tiltDeg` | 度 0–180 | 選 | `120` | 55 |  |
 
 **〔徽章〕**
 
@@ -2025,6 +2134,7 @@
 | `draft` | 數字 ≥0 | 船必 | `0` | 40 | 公尺 |
 | `fordM` | 數字 ≥0 | 車必 | `0` | 40 |  |
 | `fuel` | 〔油〕，或 `null` | 選 | `null`＝不算油 | 83 |  |
+| `ai` | 〔電腦駕駛〕 | 選 | `{"push":0}` | 14 | 電腦開的時候怎麼開；和 `assist`（玩家坐著時才作用）分開；**補** |
 | `nerve` | 〔膽量〕 | 選 | `{}` | 25 |  |
 | `signature` | 〔可被發現〕 | 選 | 全部 `1`，`light` `0` | 36 |  |
 | `emits` | 清單［〔發光〕］ | 選 | `[]` | 30 |  |
@@ -2034,7 +2144,7 @@
 | `mounts` | 清單［〔砲座〕］ | 選 | `[]` | 65、66 |  |
 | `battery` | 〔砲群〕，或 `null` | 選 | `null` | 67 |  |
 | `asw` | 〔反潛〕，或 `null` | 選 | `null` | 87 |  |
-| `guideChannels` | 整數 ≥1，或 `null` | 選 | `null`＝不限 | 61 |  |
+| `guideChannels` | 整數 ≥1，或 `null` | 選 | `null`＝不限 | 61 | 這個單位全部要導引的武器合計，同時幾枚 |
 | `fireControl` | 〔射控〕，或 `null` | 選 | `null` | 62 |  |
 | `carries` | 清單［〔搭載〕］（1–），或 `null` | 選 | `null` | 85 |  |
 | `squad` | 〔隊伍〕，或 `null` | 選 | `null` | 18 |  |
@@ -2060,7 +2170,7 @@
 |---|---|---|---|---|---|
 | `kind` | `"fixed-wing"`／`"surface"`／`"sub"`／`"tracked"`／`"wheeled"`／`"walk"`／`"static"` | 必 | — | 41 |  |
 | `when` | `"water"`／`"land"` | 兩筆以上必 | 不寫 | 41 |  |
-| `params` | 物件：代號 → 數字，或 真假值 | 必 | — | 41 | 名稱照參數表 |
+| `params` | 物件：代號 → 數字，或 真假值 | 必 | — | 41 | 名稱、單位、合理範圍照第 2 節的參數表，超出就擋 |
 
 **〔螺旋槳機〕**
 
@@ -2074,7 +2184,7 @@
 
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
-| `maxAngleDeg` | 數字 1–90 | 必 | — | 79 |  |
+| `maxAngleDeg` | 度 1–90 | 必 | — | 79 |  |
 | `brakeSpeed` | 數字 ≥1 | 必 | — | 79 | 公尺／秒 |
 | `pullupG` | 數字 ≥1 | 必 | — | 79 |  |
 | `fogRate` | 數字 0–1 | 選 | `0` | 79 |  |
@@ -2094,7 +2204,7 @@
 |---|---|---|---|---|---|
 | `type` | `"tracked"`／`"wheeled"` | 必 | — | 42 |  |
 | `climbM` | 數字 ≥0 | 必 | — | 42 |  |
-| `gradeDeg` | 數字 0–60 | 必 | — | 42 |  |
+| `gradeDeg` | 度 0–60 | 必 | — | 42 |  |
 
 **〔油〕**
 
@@ -2103,6 +2213,12 @@
 | `kg` | 數字 ≥0 | 必 | — | 83 |  |
 | `burn` | 清單［`[數字 0–1，數字 ≥0]`］（1–） | 必 | — | 83 | 油門、每秒幾公斤 |
 | `aiLeaveAt` | 數字 0–1 | 選 | `0.25` | 83 |  |
+
+**〔電腦駕駛〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `push` | 數字 0–1 | 選 | `0` | 14 | 急轉加成填多少；和玩家的同一份力學。0＝照真實，1＝全加；**補** |
 
 **〔膽量〕**
 
@@ -2143,16 +2259,16 @@
 | `kind` | `"eye"`／`"radar"`／`"sonar"` | 必 | — | 35、36 | 導引頭寫在武器檔 |
 | `mode` | `"passive"`／`"active"` | `sonar` 必 | — | 35 | **補** |
 | `rangeM` | 數字 ≥0 | 必 | — | 36 |  |
-| `arc` | 數字 0–360 | 選 | `360` | 36 | 度 |
-| `blind` | 清單［`[數字 0–360，數字 0–360]`］ | 選 | `[]` | 35 | 死角［起角，止角］ |
+| `arc` | 度 10–360 | 選 | `360` | 36 | 看得到的扇形總寬，正中朝前 |
+| `blind` | 清單［`[度 0–360，度 0–360]`］ | 選 | `[]` | 35 | 死角［起角，止角］；0＝正前方，順時針 |
 | `updateSec` | 數字 ≥0 | 選 | `0`＝每次 | 35 |  |
 | `errM` | 數字 ≥0 | 選 | `0` | 35 |  |
-| `errDeg` | 數字 ≥0 | 選 | `0` | 35 |  |
+| `errDeg` | 度 0–180 | 選 | `0` | 35 |  |
 | `minAltM` | 數字 ≥0 | 選 | `0` | 35 | 雷達看得到的最低高度；**補** |
 | `clutter` | 數字 ≥0 | 選 | `0` | 35 | 海浪與地面雜訊；**補** |
 | `selfNoiseKn` | 數字 ≥0 | 選 | `0` | 35 | 聲納：自己多快就聽不到；**補** |
 | `power` | 真假值 | 選 | 雷達、聲納 `true` | 35、52 | 停電就沒有 |
-| `sunCone` | 數字 0–90 | 選 | `0` | 33 | 度 |
+| `sunCone` | `0`，或 度 2–90 | 選 | `0`＝不受影響 | 33 | 太陽四周幾度內看不清楚 |
 | `sunFactor` | 數字 0–1 | 選 | `1` | 33 |  |
 | `nightFactor` | 數字 ≥0 | 選 | `1` | 30 | **補** |
 
@@ -2192,7 +2308,7 @@
 | `weapon` | 跨包代號 | 選 | `part` | 66 | **補** |
 | `zone` | 字串 | 必 | — | 50 |  |
 | `crew` | `"player"`／`"auto"` | 選 | `"auto"` | 66 |  |
-| `arc` | 任意 | 選 | `hull.json` 的 | 66 |  |
+| `arc` | `[度 -360–360，度 -360–360]` | 選 | `hull.json` 的 | 66 | 射界［起角，止角］，以那座砲的正面為 0、順時針為正 |
 | `rounds` | 整數 ≥1，或 `null` | 選 | `null`＝不會用完 | — | **補**：史實有限的彈 |
 | `tubes` | 整數 ≥1 | 選 | `1` | 59 | **補**：幾管、幾聯裝 |
 | `reloadSec` | 數字 ≥0 | 選 | 武器的 | — | **補** |
@@ -2230,7 +2346,7 @@
 |---|---|---|---|---|---|
 | `listenM` | 數字 ≥0 | 必 | — | 87 | 聽音距離 |
 | `pingM` | 數字 ≥0 | 必 | — | 87 | 回音距離 |
-| `blindDeg` | 數字 0–360 | 必 | — | 87 | 艦艉死角 |
+| `blindDeg` | 度 0–360 | 必 | — | 87 | 艦艉死角 |
 | `pattern` | 整數 ≥1 | 必 | — | 87 | 一輪幾枚 |
 | `total` | 整數 ≥1 | 必 | — | 87 | 總共幾枚 |
 | `depths` | 清單［數字 ≥0］（1–） | 必 | — | 87 | 深度檔，公尺 |
@@ -2385,9 +2501,9 @@
 | `kinds` | 清單［`"ship"`／`"air"`／`"vehicle"`／`"fixed"`／`"squad"`／`"sub"`］（1–） | 必 | — | 61 |  |
 | `minM` | 數字 ≥0 | 選 | `0` | 61 |  |
 | `maxM` | 數字 ≥1 | 必 | — | 61 |  |
-| `coneRad` | 數字 0–3.15 | 必 | — | 61 | 弧度 |
+| `coneDeg` | 度 5–180 | 必 | — | 61 | 離機頭幾度以內，單邊 |
 | `timeSec` | 數字 ≥0 | 必 | — | 61 |  |
-| `keepRad` | 數字 0–3.15 | 選 | `coneRad` × 1.3 | 61 |  |
+| `keepDeg` | 度 5–180 | 選 | `coneDeg` × 1.3，最多 180 | 61 | 超過幾度脫鎖，單邊 |
 | `needSight` | 真假值 | 選 | `true` | 61 |  |
 | `parts` | 真假值 | 選 | `false` | 61 | 能指定部位 |
 | `after` | `"auto"`／`"hold"` | 選 | `"auto"` | 61 |  |
@@ -2397,7 +2513,7 @@
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
 | `type` | `"ir"`／`"radar"`／`"semi"`／`"antiship"`／`"ground"`／`"coord"`／`"wire"`／`"acoustic"`／`"none"` | 必 | — | 61 |  |
-| `fovRad` | 數字 0–3.15 | 選 | `1.2` | 61 |  |
+| `fovDeg` | 度 5–180 | 選 | `68.8` | 61 | 導引頭看得到離正前方幾度以內，單邊 |
 | `n` | 數字 ≥0 | 選 | `4` | 61 | 比例導引係數 |
 | `maxG` | 數字 ≥0 | 選 | `20` | 61 |  |
 | `maskSec` | 數字 ≥0 | 選 | `0` | 61 |  |
@@ -2406,7 +2522,7 @@
 | `decoyResist` | 數字 0–1 | 選 | `0` | 61 |  |
 | `beamSec` | 數字 ≥0 | 選 | — | 61 |  |
 | `beamMinM` | 數字 ≥0 | 選 | — | 61 |  |
-| `channels` | 整數 ≥1，或 `null` | 選 | `null`＝不限 | 61 |  |
+| `channels` | 整數 ≥1，或 `null` | 選 | `null`＝不限 | 61 | 這一種武器同時幾枚；和兵器的 `guideChannels` 兩道都要過 |
 
 **〔飛行〕**
 
@@ -2447,7 +2563,7 @@
 | `minM` | 數字 ≥0 | 選 | 不限 | 58 |  |
 | `maxM` | 數字 ≥0 | 選 | 不限 | 58 |  |
 | `maxSpeed` | 數字 ≥0 | 選 | 不限 | 58 |  |
-| `dive` | `[數字 0–90，數字 0–90]` | 選 | 不限 | 58 |  |
+| `dive` | `[度 0–90，度 0–90]` | 選 | 不限 | 58 | 俯角［最小，最大］ |
 | `minDepthM` | 數字 ≥0 | 選 | 不限 | 58 |  |
 | `minRangeM` | 數字 ≥0 | 選 | 不限 | 58 |  |
 | `maxRangeM` | 數字 ≥0 | 選 | 不限 | 58 |  |
@@ -2457,7 +2573,7 @@
 
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
-| `minDeg` | 數字 0–90 | 必 | — | 58 | 投彈前 5 秒內最大的俯角 |
+| `minDeg` | 度 0–90 | 必 | — | 58 | 投彈前 5 秒內最大的俯角 |
 | `maxM` | 數字 ≥0 | 必 | — | 58 |  |
 | `minM` | 數字 ≥0 | 選 | `0` | 58 |  |
 | `missMaxM` | 數字 ≥0 | 選 | `30` | 58 |  |
@@ -2490,7 +2606,7 @@
 |---|---|---|---|---|---|
 | `depthErrorM` | 數字 ≥0 | 選 | `0` | 60 |  |
 | `premature` | 數字 0–1 | 選 | `0` | 60 |  |
-| `dudByAngle` | 清單［`[數字 0–90，數字 0–1]`］ | 選 | `[]` | 60 | 離垂直幾度、不爆的機率 |
+| `dudByAngle` | 清單［`[度 0–90，數字 0–1]`］ | 選 | `[]` | 60 | 離垂直幾度、不爆的機率 |
 | `jam` | 數字 0–1 | 選 | `0` | 60 |  |
 
 **〔齊射〕**
@@ -2527,16 +2643,30 @@
 | `id` | 跨包代號 | 必 | — | 50 |  |
 | `schema` | 整數 ≥1 | 必 | — | — |  |
 | `from` | 〔來源雜湊〕 | 必 | — | — | 自動；和模型比對用；**補** |
+| `generated` | 字串 | 選 | — | — | 「自動產生」那一句 |
+| `size` | 〔外框〕 | 必 | — | — | 整個模型的外框 |
 | `zones` | 清單［〔分區〕］（1–） | 必 | — | 50 |  |
+| `joints` | 物件：節點 → 〔關節〕 | 選 | `{}` | 65 | 會轉的零件 |
 | `muzzles` | 物件：名稱 → 〔砲口〕 | 選 | `{}` | 65 |  |
-| `stations` | 物件：名稱 → 〔砲口〕 | 選 | `{}` | 58 |  |
+| `stations` | 物件：名稱 → 〔掛點〕 | 選 | `{}` | 58 | 來源檔裡叫 `hardpoints` |
 | `mounts` | 清單［〔砲座位置〕］ | 選 | `[]` | 65 |  |
 | `layout` | 物件：代號 → 任意 | 選 | `{}` | 85 | 甲板高度、停機位、起飛點、跳板 |
 | `points` | 物件：名稱 → 〔點〕 | 選 | `{}` | 97 |  |
 | `chunks` | 物件：名稱 → 〔分塊〕 | 選 | `{}` | 97 |  |
-| `aimCells` | 〔落點表〕 | 有指定沉法必 | 最大那一艙的中央 | 56 |  |
-| `aimScatterM` | 數字 ≥0 | 選 | `6` | 56 |  |
-| `cuts` | 清單［字串］ | 飛機必 | — | 72 | 和 `breakParts` 同名同數 |
+| `eyes` | 物件：名稱 → 〔標記〕 | 選 | `{}` | 74 | 座位眼睛 |
+| `marks` | 物件：名稱 → 〔標記〕 | 選 | `{}` | — | 標誌貼在哪 |
+| `kits` | 物件：名稱 → 〔標記〕 | 選 | `{}` | — | 現代化套件裝在哪 |
+| `cuts` | 物件：切面名稱 → 〔切面〕 | 船、飛機必 | `{}` | 72 | 名稱 → 位置 |
+| `outline` | 〔船形〕 | 船必 | — | — | 粗船形，給命中與擋視線用 |
+| `aimCells` | 〔落點表〕 | 船必 | 那一段最大一艙的中央 | 56 |  |
+| `aimScatterM` | 數字 ≥0 | 選 | `6`；艙短的船縮小 | 56 |  |
+
+**〔外框〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `lo` | `[數字，數字，數字]` | 必 | — | — |  |
+| `hi` | `[數字，數字，數字]` | 必 | — | — |  |
 
 **〔來源雜湊〕**
 
@@ -2554,15 +2684,23 @@
 | `kind` | 代號 | 必 | — | 97 | 哪一種分區（`turret` `aa` `magazine` `engine` `rudder` `bridge` `hangar` `flightdeck` `wing` `track`…），效果預設查它；**補** |
 | `shape` | `"box"`／`"sphere"`／`"capsule"`／`"section"` | 必 | — | — |  |
 | `at` | `[數字，數字，數字]` | 必 | — | — | 右、上、前後，公尺 |
-| `size` | 清單［數字 ≥0］（1–） | 必 | — | — |  |
+| `size` | `[數字 ≥0，數字 ≥0，數字 ≥0]` | `box` 必 | — | — | 寬、高、長 |
+| `r` | 數字 ≥0 | `sphere`、`capsule` 必 | — | — | 半徑 |
+| `to` | `[數字，數字，數字]` | `capsule` 必 | — | — | 另一端 |
+| `z0` | 數字 | `section` 必 | — | — | 前後範圍，負＝船頭 |
+| `z1` | 數字 | `section` 必 | — | — |  |
+| `y0` | 數字 | 選 | — | — | 上下範圍 |
+| `y1` | 數字 | 選 | — | — |  |
 | `hp` | 數字 ≥0 | 必 | — | 50 |  |
 | `effects` | 清單［任意］ | 選 | `[]` | 50、70 |  |
 | `recoverSec` | 數字 ≥0 | 選 | `0` | 50 |  |
-| `suppress` | 數字 ≥0，或 `null` | 選 | `null` | 52 |  |
+| `suppress` | 數字 ≥0，或 `null` | 選 | `null`＝不會暫時失效 | 52 | 吃多少傷害就暫時失效 |
 | `armorMm` | 數字 ≥0，或 〔各面裝甲〕 | 選 | `0` | 63 | **補**：可以分面 |
 | `needsPower` | 真假值 | 選 | `false` | 52 |  |
 | `fire` | 數字 0–1 | 選 | `0` | 69 |  |
-| `repairSec` | 數字 ≥0，或 `null` | 選 | `null` | 69 |  |
+| `repairSec` | 數字 ≥0，或 `null` | 選 | `null`＝不能搶修 | 69 |  |
+| `fuel` | 數字 ≥0 | 選 | `0` | 53 | 平時的可燃物 |
+| `manual` | 真假值 | 選 | `false` | — | 位置是手填的 |
 | `whenState` | 清單［〔狀態弱點〕］ | 選 | `[]` | 53 |  |
 | `mat` | `"steel"`／`"wood"`／`"concrete"`／`"sand"`／`"coral"`／`"soil"`／`"mud"`／`"rock"`／`"grass"`／`"fuel"` | 選 | `"steel"` | 97 |  |
 | `fx` | 〔分區效果〕 | 選 | 那一種分區的預設 | 97 |  |
@@ -2605,25 +2743,71 @@
 | `delaySec` | 數字 ≥0，或 `[數字 ≥0，數字 ≥0]` | 選 | `0` | 97 |  |
 | `sec` | 數字 ≥0，或 `null` | 選 | 效果自己的 | 97 |  |
 
+**〔關節〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `parent` | 字串 | 選 | — | — | 裝在哪一個會轉的零件上 |
+| `at` | `[數字，數字，數字]` | 必 | — | — |  |
+| `axis` | `[數字，數字，數字]` | 必 | — | — | 轉軸方向 |
+| `min` | 弧度 | 必 | — | — | 繞 Y 軸的，正＝向左 |
+| `max` | 弧度 | 必 | — | — |  |
+| `rate` | 弧度／秒 ≥0 | 選 | — | — |  |
+| `base` | 弧度 | 選 | `0` | — | 模型裡原來朝哪 |
+
 **〔砲口〕**
 
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
+| `joint` | 字串 | 選 | — | — | 跟著哪一個零件轉 |
 | `at` | `[數字，數字，數字]` | 必 | — | — |  |
-| `dir` | `[數字，數字，數字]` | 選 | 朝前 | — |  |
-| `maxKg` | 數字 ≥0 | 選 | — | — | 掛點能掛多重；**補** |
+| `dir` | `[數字，數字，數字]` | 選 | 朝前 | — | 方向向量 |
+
+**〔掛點〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `at` | `[數字，數字，數字]` | 必 | — | — |  |
+| `dir` | `[數字，數字，數字]` | 選 | 朝前 | — | 方向向量 |
+| `kinds` | 清單［代號］ | 選 | 不限 | 94 | 收哪幾種 |
+| `maxKg` | 數字 ≥0 | 選 | 不限 | 94 | 能掛多重 |
+
+**〔標記〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `at` | `[數字，數字，數字]` | 必 | — | — |  |
+| `dir` | `[數字，數字，數字]` | 選 | 朝前 | — | 方向向量 |
+| `up` | `[數字，數字，數字]` | 選 | 朝上 | — | 只有標誌用 |
+| `size` | 數字 ≥0 | 選 | — | — | 只有標誌用，公尺 |
+
+**〔切面〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `axis` | `"x"`／`"y"`／`"z"` | 必 | — | 72 | 垂直於哪一軸 |
+| `at` | 數字 | 必 | — | 72 | 在那一軸的哪裡 |
+
+**〔船形〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `levels` | 清單［數字］（2–） | 必 | — | — | 幾個高度 |
+| `rows` | 清單［清單［數字］（3–）］（2–） | 必 | — | — | 每一站：前後位置、甲板高、龍骨高、各高度的半寬 |
 
 **〔砲座位置〕**
 
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
 | `id` | 字串 | 必 | — | 65 |  |
-| `part` | 跨包代號 | 必 | — | 65 |  |
+| `part` | 跨包代號；同一包可以省包名 | 必 | — | 65 |  |
 | `at` | `[數字，數字，數字]` | 必 | — | — |  |
-| `hdg` | 數字 0–360 | 必 | — | — |  |
-| `arc` | `[數字，數字]` | 必 | — | — | 射界，度 |
-| `elev` | `[數字，數字]` | 選 | `[-5,85]` | — |  |
-| `zone` | 字串 | 必 | — | 50 |  |
+| `yaw` | 弧度 -6.3–6.3 | 必 | — | — | 朝哪：0＝艏，正＝向左 |
+| `arc` | `[弧度 -6.3–6.3，弧度 -6.3–6.3]`，或 `null` | 必 | — | — | 射界［最小，最大］，從 `yaw` 算，正＝向左；`null`＝不限 |
+| `elev` | `[弧度 -1.6–1.6，弧度 -1.6–1.6]` | 選 | 有俯仰關節的用 `joints`；沒有的 `[-0.09, 1.48]` | — | 仰角上下限 |
+| `zone` | 字串，或 `null` | 必 | — | 50 |  |
+| `magazine` | 字串，或 `null` | 選 | — | 55 | 吃哪一個彈藥庫分區 |
+| `muzzles` | 清單［任意］ | 選 | `[]` | — | 砲口名稱，或相對砲座的位置 |
 
 **〔點〕**
 
@@ -2632,7 +2816,7 @@
 | `at` | `[數字，數字，數字]` | 必 | — | 97 |  |
 | `dir` | `[數字，數字，數字]` | 選 | 朝上 | 97 |  |
 | `sizeM` | 數字 ≥0 | 必 | — | 97 |  |
-| `zone` | 字串 | 必 | — | 97 |  |
+| `zone` | 字串，或 `null` | 必 | — | 97 |  |
 
 **〔分塊〕**
 
@@ -2640,6 +2824,10 @@
 |---|---|---|---|---|---|
 | `zone` | 字串 | 必 | — | 97 |  |
 | `nodes` | 清單［字串］（1–） | 必 | — | 97 |  |
+| `lo` | `[數字，數字，數字]` | 必 | — | — | 外框 |
+| `hi` | `[數字，數字，數字]` | 必 | — | — |  |
+| `pivot` | `[數字，數字，數字]` | 選 | — | — | 倒塌的支點 |
+| `fall` | `[數字，數字，數字]` | 選 | — | — | 往哪倒 |
 
 **〔落點表〕**
 
@@ -2656,19 +2844,28 @@
 | `id` | 跨包代號 | 必 | — | 54 |  |
 | `schema` | 整數 ≥1 | 必 | — | — |  |
 | `from` | 〔沉沒來源〕 | 必 | — | 54 |  |
+| `generated` | 字串 | 選 | — | — | 「自動產生」那一句 |
+| `estimated` | 清單［字串］ | 必 | — | — | 哪幾格是推估的 |
 | `lengthM` | 數字 ≥1 | 必 | — | 54 |  |
-| `beamM` | 數字 ≥1 | 必 | — | 54 |  |
+| `z0` | 數字 | 必 | — | 54 | 船頭 |
+| `z1` | 數字 | 必 | — | 54 | 船尾 |
+| `beamWlM` | 數字 ≥1 | 必 | — | 54 | 水線寬 |
 | `draftM` | 數字 ≥0.1 | 必 | — | 54 | 0-5a 叫 `draft` |
-| `displacementT` | 數字 ≥1 | 必 | — | 54 |  |
-| `rollSec` | 數字 ≥1 | 必 | — | 54 |  |
-| `sections` | 清單［任意］（3–） | 必 | — | 54 | 剖面 |
-| `bays` | 清單［〔水密區〕］（1–） | 必 | — | 54 |  |
-| `cuts` | 清單［數字］ | 必 | — | 54 | 可以斷在哪 |
-| `weights` | 清單［`[數字，數字 ≥0]`］（1–） | 必 | — | 54 | 站位、噸 |
-| `magazines` | 清單［〔艙位〕］ | 必 | — | 55 |  |
-| `tanks` | 清單［〔艙位〕］ | 必 | — | 73 |  |
-| `openings` | 清單［任意］ | 必 | — | 54 | 開口 |
-| `deckH` | 清單［`[數字，數字]`］（1–） | 必 | — | 54 | 站位、甲板高 |
+| `massT` | 數字 ≥1 | 必 | — | 54 | 排水量，噸 |
+| `gmM` | 數字 ≥0 | 必 | — | 54 | 定傾中心高 |
+| `rollSec` | 數字 ≥1 | 必 | — | 54 | 橫搖週期 |
+| `levels` | 清單［數字］（2–） | 必 | — | 54 | `half` 量在哪幾個高度 |
+| `stations` | 清單［〔剖面〕］（3–） | 必 | — | 54 | 從船頭排到船尾 |
+| `compartments` | 清單［〔艙〕］（1–） | 必 | — | 54 |  |
+| `cuts` | 清單［數字］（3–） | 必 | — | 54 | 可以斷在哪；和 `hull.json` 的 `cuts` 同一組數字 |
+| `segments` | 清單［〔船段〕］ | 必 | — | 54 | 斷開後的幾段 |
+| `weights` | 清單［〔重量〕］（1–） | 必 | — | 54 |  |
+| `spotWeights` | 清單［〔集中重量〕］ | 選 | `[]` | 54 |  |
+| `turrets` | 清單［〔砲塔重量〕］ | 選 | `[]` | 54 |  |
+| `magazines` | 清單［〔彈藥庫〕］ | 必 | — | 55 |  |
+| `tanks` | 清單［〔油槽〕］ | 選 | `[]` | 73 |  |
+| `openings` | 物件：艙，或 `*`＝全部 → 清單［任意］ | 必 | — | 54 | 開口：每個艙有哪些 |
+| `deckMap` | 〔甲板高度圖〕 | 必 | — | 54 |  |
 | `clockScale` | 數字 ≥0.01 | 必 | — | 54 |  |
 | `counterFloodMaxM3` | 數字 ≥0 | 必 | — | 54 |  |
 | `innerBreach` | 數字 0–1 | 必 | — | 54 |  |
@@ -2676,8 +2873,11 @@
 | `burnPumpSec` | 數字 ≥0 | 選 | `0` | 54 |  |
 | `classify` | 物件：代號 → 任意 | 選 | `{}` | 56 |  |
 | `floodT` | 數字 ≥1 | 必 | — | 54 | 進水超過幾噸＋甲板入水＝沉沒中；**補** |
-| `capsizeDeg` | 數字 1–90 | 選 | `35` | 54 | **補** |
+| `capsizeDeg` | 度 1–90 | 選 | `35` | 54 | **補** |
 | `holdSec` | 數字 ≥0 | 選 | `3` | 54 | 連續幾秒才算；**補** |
+| `physics` | 物件：代號 → 任意 | 選 | `{}` | 54 | 那一艘自己的物理數字，名稱照搬 |
+| `knobs` | 物件：代號 → 數字 | 選 | `{}` | 54 |  |
+| `cases` | 任意 | 選 | `{}` | — | 試沉的情境 |
 
 **〔沉沒來源〕**
 
@@ -2686,27 +2886,100 @@
 | `kind` | `"own"`／`"generic"` | 必 | — | — | 專屬或通用分艙 |
 | `hash` | 字串 | 必 | — | — |  |
 
-**〔水密區〕**
+**〔剖面〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `z` | 數字 | 必 | — | 54 | 前後位置 |
+| `deck` | 數字 ≥0 | 必 | — | — | 甲板半寬 |
+| `wl` | 數字 ≥0 | 必 | — | — | 水線半寬 |
+| `deckY` | 數字 | 必 | — | — | 甲板高 |
+| `keelY` | 數字 | 必 | — | — | 龍骨高 |
+| `flat` | 數字 ≥0 | 選 | `0` | — | 平底半寬 |
+| `n` | 數字 ≥0 | 選 | `2` | — | 船底多方 |
+| `half` | 清單［數字 ≥0］ | 選 | — | — | `levels` 每個高度的半寬 |
+
+**〔艙〕**
 
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
 | `id` | 字串 | 必 | — | 54 |  |
+| `name` | 字串 | 選 | 同 `id` | — |  |
 | `z0` | 數字 | 必 | — | — | 前後起點 |
 | `z1` | 數字 | 必 | — | — | 前後終點 |
-| `side` | `"port"`／`"center"`／`"starboard"` | 必 | — | 54 |  |
-| `y0` | 數字 | 必 | — | — |  |
-| `y1` | 數字 | 必 | — | — |  |
+| `side` | `"C"`／`"P"`／`"S"` | 必 | — | 54 | 中、左舷、右舷 |
+| `y0` | 數字 | 必 | — | — | 下 |
+| `y1` | 數字 | 必 | — | — | 上 |
+| `volM3` | 數字 ≥0 | 必 | — | 54 | 容積 |
 | `perm` | 數字 0–1 | 必 | — | 54 | 灌得進幾成 |
-| `inner` | 字串，或 `null` | 選 | `null` | 54 | 內側隔壁後面是哪一區 |
+| `xM` | 數字 | 必 | — | 54 | 中心離中線幾公尺，正＝右 |
+| `capT` | 數字 ≥0 | 必 | — | 54 | 灌滿幾噸 |
+| `to` | 清單［字串］ | 必 | — | 54 | 和哪幾艙相鄰；兩邊有一邊寫就算 |
 
-**〔艙位〕**
+**〔船段〕**
 
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
 | `id` | 字串 | 必 | — | — |  |
-| `z` | 數字 | 必 | — | — |  |
-| `zone` | 字串 | 必 | — | 55 | 對到 `hull.json` 哪一區 |
-| `amount` | 數字 ≥0 | 必 | — | — | 彈藥當量或油，公斤 |
+| `z0` | 數字 | 必 | — | — |  |
+| `z1` | 數字 | 必 | — | — |  |
+
+**〔重量〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `z0` | 數字 | 必 | — | 54 |  |
+| `z1` | 數字 | 必 | — | — |  |
+| `tons` | 數字 ≥0 | 必 | — | 54 |  |
+
+**〔集中重量〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `z` | 數字 | 必 | — | 54 |  |
+| `tons` | 數字 ≥0 | 必 | — | 54 |  |
+
+**〔砲塔重量〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `id` | 字串 | 必 | — | — |  |
+| `at` | `[數字，數字，數字]` | 必 | — | — |  |
+| `tons` | 數字 ≥0 | 必 | — | 54 |  |
+| `r` | 數字 ≥0 | 必 | — | — | 半徑 |
+
+**〔彈藥庫〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `id` | 字串 | 必 | — | 55 | 和一個艙同名 |
+| `z0` | 數字 | 必 | — | — |  |
+| `z1` | 數字 | 必 | — | — |  |
+| `turret` | 字串，或 `null` | 必 | — | 55 | 哪一座砲塔的；`null`＝炸彈庫這類 |
+| `tons` | 數字 ≥0 | 必 | — | 55 | 彈藥幾噸 |
+| `kind` | 字串 | 選 | `"shell"` | 55 |  |
+
+**〔油槽〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `id` | 字串 | 必 | — | 73 |  |
+| `z0` | 數字 | 必 | — | — |  |
+| `z1` | 數字 | 必 | — | — |  |
+| `side` | `"C"`／`"P"`／`"S"` | 選 | `"C"` | — |  |
+| `tons` | 數字 ≥0 | 必 | — | 73 |  |
+| `kind` | 字串 | 選 | `"fuel"` | 73 |  |
+
+**〔甲板高度圖〕**
+
+| 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
+|---|---|---|---|---|---|
+| `cellM` | 數字 ≥0.1 | 必 | — | 54 | 一格幾公尺 |
+| `x0` | 數字 | 必 | — | — |  |
+| `z0` | 數字 | 必 | — | — | 左前角 |
+| `nx` | 整數 ≥1 | 必 | — | — |  |
+| `nz` | 整數 ≥1 | 必 | — | — |  |
+| `y` | 清單［清單［數字，或 `null`］］ | 必 | — | 54 | 一排一排由前到後；沒東西的格是 `null` |
 
 **〔地形檔〕**
 
@@ -2714,7 +2987,7 @@
 |---|---|---|---|---|---|
 | `id` | 代號 | 必 | — | 96 |  |
 | `schema` | 整數 ≥1 | 必 | — | — |  |
-| `latLon` | `[數字 -90–90，數字 -180–180]` | 必 | — | 33 |  |
+| `latLon` | `[度 -90–90，度 -180–180]` | 必 | — | 33 | 北緯、東經 |
 | `radiusM` | 數字 ≥1 | 必 | — | 96 |  |
 | `tides` | 物件：代號 → 數字 | 選 | `{}` | 40 |  |
 | `height` | 清單［〔高度塊〕］（1–） | 必 | — | 96 |  |
@@ -2755,7 +3028,7 @@
 | `speed` | 數字 0–1，或 〔兩種輪子〕 | 選 | `1` | 42 |  |
 | `sinkRate` | 數字 ≥0 | 選 | `0` | 42 |  |
 | `bog` | 〔陷住〕，或 `null` | 選 | `null` | 42 |  |
-| `throwTrack` | 數字 ≥0，或 `null` | 選 | `null` | 42 | 度／秒 |
+| `throwTrack` | 度／秒 ≥2，或 `null` | 選 | `null` | 42 | 轉得比這個快會脫履帶 |
 | `mat` | `"sand"`／`"coral"`／`"soil"`／`"mud"`／`"rock"`／`"grass"`／`"concrete"` | 選 | `"soil"` | 97 |  |
 
 **〔兩種輪子〕**
@@ -2779,7 +3052,7 @@
 | `id` | 代號 | 必 | — | 46 |  |
 | `part` | 跨包代號 | 必 | — | 46 |  |
 | `at` | `[數字，數字]` | 必 | — | 46 |  |
-| `hdg` | 數字 0–360 | 選 | `0` | — |  |
+| `hdg` | 度 0–360 | 選 | `0` | — |  |
 | `heightM` | 數字 ≥0 | 選 | 模型的 | 46 |  |
 | `collide` | `"none"`／`"box"`／`"line"` | 選 | `"box"` | 46 |  |
 | `hp` | 數字 ≥0，或 `null` | 選 | `null`＝打不壞 | 50 |  |
@@ -2791,7 +3064,7 @@
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
 | `id` | 代號 | 必 | — | 45 |  |
-| `poly` | 清單［`[數字，數字]`］（3–） | 必 | — | 45 |  |
+| `poly` | 清單［`[數字，數字]`］（3–） | 必 | — | 45 | ［東，北］公尺，至少三點，自動接回第一點；邊不可以交叉 |
 | `tag` | `"military"`／`"industry"`／`"civil"`／`"forbidden"`／`"noburn"` | 必 | — | 45 |  |
 
 **〔接點檔〕**
