@@ -69,3 +69,10 @@ test('產生器的底：不寫到 repo 外面、代號格式', () => tree({}, (d
   assert.throws(() => write(d, { '../x.json': {} }), /不在 repo/);
   assert.throws(() => needId('../a'), /代號/);
 }));
+test('交辦單沒給手冊檔就從工作清單抄；清單沒有的留空格', () => {
+  const root = path.join(__dirname, '../..');
+  const text = task({ root, id: '1-10', lane: '01', title: '試', only: ['modes/strike/'] });
+  assert.match(text, /審核：要審（3）/);
+  assert.match(text, /條件：.*1-7b/);
+  assert.match(task({ root, id: '99-1', lane: '01', title: '試', only: ['modes/strike/'] }), /做什麼：（照工作項那一列/);
+});

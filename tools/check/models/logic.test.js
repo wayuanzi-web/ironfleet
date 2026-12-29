@@ -16,7 +16,7 @@ test('repo 裡的共用材質與漆色表都合格式；每一種漆都有依據
   const { validate } = await lib('format');
   const dir = path.join(ROOT, 'packs/common/materials');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
-  assert.ok(files.length >= 13);
+  assert.ok(files.length >= 14);
   for (const f of files) { const m = read(path.join(dir, f)); assert.deepEqual(validate('material', m, f), []); assert.equal(`${m.id}.json`, f); }
   const p = read(path.join(ROOT, 'packs/pacific/liveries/palette.json'));
   assert.deepEqual(validate('palette', p), []);

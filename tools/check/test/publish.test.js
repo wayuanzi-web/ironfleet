@@ -275,3 +275,12 @@ test('標題中間夾著有字的 HTML 註解、\\x{} 的寫法', () => {
 test('大檔分段看，標題剛好跨在分段的地方也抓得到', () => {
   for (const at of [(1 << 20) - 4, (1 << 20) + 4090, (1 << 21) - 1]) assert.ok(hidden.findTitles('a'.repeat(at) + TITLE, list).has('zone.fake-1900'), String(at));
 });
+test('.ts 沒存成 UTF-8：訊息看得懂', () => caught({ 'a.ts': Buffer.from('\ufeffexport {};', 'utf16le') }, '看不進去的檔：a.ts（不是文字檔，或沒存成 UTF-8'));
+test('模型管線產生的 out/licenses.json 也算登記；repo 裡別處的 out/ 不算', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lic-'));
+  try {
+    const put = (f, k) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), JSON.stringify({ files: { [k]: { file: 'x', by: '自己做的', license: '本專案自製', from: '自製' } } })); };
+    put('packs/licenses.json', 'a'); put('out/licenses.json', 'b'); put('packs/out/licenses.json', 'c'); put('out/sub/licenses.json', 'd');
+    assert.deepStrictEqual([...licenses.register(dir).keys()], ['a', 'b']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
