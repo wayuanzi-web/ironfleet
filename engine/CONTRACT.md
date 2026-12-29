@@ -123,11 +123,13 @@ export const seat = {
 - **條件只由 `engine/core/` 判**，一份任務：`BattleSetup.goal`。戰鬥中、任務條、收場都只看它，不回頭讀戰役檔。
 - **只有一段的**（整條鏈只有一段，而且是最後一步）：`BattleResult.outcome` 就是最後的輸贏，不會是 `done`；`settleChain()` 照抄，不重判。什麼時候收場、什麼時候要等結果，照 `docs/plans/07-engine.md` 第 17 題，這裡不抄；程式在 `engine/core/end.js`，每一種情形手寫的答案在 `test/core/single.test.js`。
 - **玩家自己走**：「返航」「結算」「重來」都走 `BattlePort.act()`，能不能按問 `BattlePort.why()`，和有沒有坐在座位上無關。在等結果時 `Snapshot.closing` 有值。離開不能取消；等什麼、最多等多久照上面那一題，離開以後等不及，就再按一次 `tmp.result`＝「現在結算」；還沒按過離開的，先按一次是離開。中間段沒有「現在結算」，給「快轉」「跳過」。每一種情形兩顆鍵的 `BattlePort.why()` 是什麼，寫在 `Snapshot.closing`。等的時候玩家不在座位上，敵人有動作也不收回快轉。外殼每一格照讀，不自己記「已經按過了」。
-- **好幾段的、或打完還有航程與選擇的**：規則在 `docs/plans/07-engine.md` 第 17 題「好幾段的路線怎麼判」，程式在 `engine/core/chain.js`，每一種情形的答案在 `test/core/chain.test.js` 與 `chain-battle.test.js`，這裡只記五件：
+- **好幾段的、或打完還有航程與選擇的**：規則在 `docs/plans/07-engine.md` 第 17 題「好幾段的路線怎麼判」，程式在 `engine/core/chain.js`，每一種情形的答案在 `test/core/chain.test.js` 與 `chain-battle.test.js`，這裡只記七件：
   - 中間段不分輸贏（`done`），整條鏈只由 `settleChain()` 判一次。往不往下走只看 `BattleResult.chain`，外殼不自己判斷。
   - 任何一段、任何一刻按離開，都不比留下來好：中間段離開或被擊落而還有命，模擬接著跑到這一段自己的收場；最後一段已經贏了才提早走、或才被擊落，問到別人的事的星不給。
   - 每一段的結果只記自己數到的 `tally`；加起來是多少一律由 `chainState()` 從整場紀錄疊，不另外存。
   - 中間段到了自己的收場、只在等東西落地的，之後玩家才被打沉不算；中間段先按了離開，後來才出現的「看結算」照樣按得動。
+  - 飛（開）出場外是離場，人和載具都還在：後面還有段要打的，等於按了離開，不扣命，下一段接著開；真的被擊落才照命的規則。
+  - 分隊的合稱只在自己那一段有效：整條路線的條件用了兩段指不同隊的合稱，要寫 `segment`，不寫就擋。
   - `BattleSetup.goal` 由核心的 `taskOf` 填，好幾段的比只有一段的多 `ahead`、`names` 等幾格。`nextStep()`、`judge()`、`settleChain()`、`chainState()`、`outlook()`、`redo()` 由 `engine/shell/` 用核心的 `makeRoute` 組好再公開；直接從 `engine/core/` 拿到的那幾支只走只有一段的，碰到好幾段的丟例外。
 
 ## 8. 加一個模組

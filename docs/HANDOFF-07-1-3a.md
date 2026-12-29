@@ -41,12 +41,20 @@
 | 開場就寫了不存在的隊的命令，開場時丟例外 | 打到一半才壞最難查 | `openSim()` 開頭那一行 |
 | 按了收場的鍵，當步就判，不等每 6 步一次 | 按下去要馬上有反應 | `battle.js` 的 `input()` |
 
+## 每 600 步頓一下的修正（2026-12-29）
+- 原因：每 600 步把整場狀態抄一份算雜湊，那一步要 6 到 16 毫秒（上限 4）。
+- 決定：`makeCore({ …, marks: false })` 就不算，走出來的每一步都一樣；**正式遊玩（1-9）一律給 `false`**。沒寫是開著，測試與重播核對照舊。要核對某一場：拿它的輸入紀錄重播，那時再開。
+- 為什麼不分攤：分攤要先留一份快照，光快照在雲端就要 2 到 3 毫秒，手機會更久（推估），一樣會頓。退回法：拿掉 `index.js` 那一行的 `parts.marks !== false`。
+- 雜湊的值沒有變；算法改成一趟寫完，不先複製一份排好的，時間約為原來的四成。
+- **存檔也會佔一步**：滿名額 84 個假單位、131 KB，雲端量存檔中位 1.6 毫秒、讀檔 2.6；頁面剛開的第一次分別 9.6、7.2（程式還沒熱）。手機還沒量。存檔請放在暫停、過段、切到背景的時候做，不要在打的中間定時存（給 1-9）。
+
 ## 請主控轉給別條線
 - **08（1-2）**：①`buildSetup()` 要填核心多認的幾格，見 `engine/core/README.md` 的表：`tables.mode`、`groups[].more` 的 `loadout`、`ammo`、`initial`、`carried` ②段間帶入直接叫 `carryIn()`、`applyCarry()`、`howMany()`，不要另寫 ③`test/core/goal-of.mjs` 是任務那一半的參考，做好 `engine/schema/` 後讓 `test/core/single.test.js` 改讀正式的，再刪掉它 ④`carryIn()` 遇到 `count.ammo` 要給 `full(兵器, 彈)`＝剩幾成（兵器表在 `schema/` 手上），`count.when` 要給 `holds`（0-5e）；沒給會丟例外 ⑤`worst` 不能寫的五格請格式檢查先擋，`worst` 要壓的那一格 `fields` 也要有 ⑥`tools/check/budget.json` 說上限檔有了就改讀 `engine/core/limits.json`，現在有了。
 - **08（檢查）**：`tools/check/test/single-run.test.js` 的六條已經搬進 `test/core/single.test.js`，原檔會自動略過，可以單獨一筆刪掉；`plans.test.js` 也少一條。
 - **07（0-5e 那條線）**：`docs/plans/07-single/` 沒有了，以後單段的判法改 `engine/core/end.js`、`test/core/single.test.js`。`Snapshot.closing` 那一格要寫：離開以後不能取消；在等結果時 `why("tmp.result")` 是空字串，再按就照現在的判；自己先沒了、在等落地的，兩顆都是 `leaving`。`engine/CONTRACT.md` 第 124 行同一件事也請一起改。
 - **1-6、1-7、1-8**：照 `parts.js` 的 `Behavior`、`Weapon` 寫；最小的例子在 `engine/core/test/fakes.js`。1-7a 要給段間浮沉（`carryIn()` 的 `settle`），沒給而戰役檔寫了 `floodSec` 會丟例外。
 - **1-9**：同時攻擊玩家的上限（難度那一格的 `attackers`、`arriveGapSec`）跟著 CAP-14 做，這裡只算出名額、還沒有限制誰可以攻擊。
+- **09（1-9）**：`makeCore()` 要給 `marks: false`，不然每 10 秒頓一下；存檔放在暫停、過段、切到背景的時候。
 - **09（1-9）**：`parts.now` 給 `performance.now`，算不完才會自動降倍率；除錯時 `freeze: true` 會擋住寫快照的人。
 
 ## 坑
@@ -75,7 +83,7 @@
 - 兩顆收場鍵照 #111 寫的 `Snapshot.closing`：還沒按過離開就在等的，`tmp.result`、`tmp.return` 都是空字串，先按一次是離開（那架已經是電腦在開，按了只是記下來）；再按 `tmp.result` 才是現在結算，這時 `tmp.return` 是 `leaving`。自己先沒了、還沒贏的，兩顆都是 `leaving`，離開以後才沒了的也一樣。
 - 等的時候飛到邊界，不再對玩家發 `bounds-warn`。
 - 一起修好的：開始等、或被擊落而離開座位，快轉的上限原本要等下一次按鍵才放開；剛才「敵人有動作」留下的 5 秒不准快轉，離開座位以後也不算了（設計書同一題「快轉」那一條）。
-- 退回：`battle.js` 的 `decide()` 叫 `goHome()` 那一行。測試在 `battle.test.js` 最後六條。
+- 退回：`battle.js` 的 `decide()` 叫 `goHome()` 那一行。測試在 `battle.test.js`「贏了、補戰果的時間用完…」起的六條。
 
 **2. 只有一段的 `outlook()`、`redo()`**：`engine/core/route.js`，測試 `test/core/route-one.test.js`。`outlook()` 一律 `open`（後面沒有段）；`redo()` 清掉那一段的結果、`restarts` 加 1、給新的一份。好幾段的兩支都丟例外，和多段路線那一筆一起做。
 
@@ -90,3 +98,18 @@
 | 4 | 之字漏換、還留著 `deg` 不報錯；`worst` 的分區名、狀態寫錯字悄悄沒作用 | **1-2**：格式檢查或組開場時擋 |
 | 5 | 用不完的彈（`rounds` 是 `null`）配 `ammo: 0`，這一段打不出去，帶到下一段又變回用不完 | **1-7**：`battle.js` 的 `enlistMinds()` 算 `u.body.ammo` 那兩行 |
 | 6 | `chain.mjs` 檔頭的型別檢查指令報 3 個錯 | **多段路線那一筆**：`07-chain/` 到時整個刪掉。現在不動，因為要改的 `goal-of.mjs` 是既有的標準，不能和功能同一筆改 |
+
+## #116 第 1 輪審核退回的，和它的建議
+**必改：等結果的時候電腦把那架開出戰場，本來會贏的變成輸**。在等結果（自動換手、自己按離開都一樣）時飛出邊界的，算離場：發 `leave`、單位記 `withdrawn`，不發 `player-lost`，收場照樣等到落地。還在打的時候自己飛出去、等的時候真的被擊落，照舊算玩家沒了。連帶：
+- 飛出去以後到不了、回不來的（`reach`、`returned`）不再空等；`escape` 照樣數到滿，出去以後算沒人看到。
+- 按離開時已經回到家的，留在家附近，不會又被開走而丟掉 `returned` 那顆星。
+
+| 建議 | 怎麼做 |
+|---|---|
+| 1 不是開關的鍵補錯下一個 | 核心只替動作清單裡的開關補（`keys.js` 的 `OTHER`，`test/core/keys.test.js` 兩個方向都和清單對）；`lacks()` 也查 `next` 在不在清單的值裡 |
+| 2 `why("auto")` 說能按卻沒反應 | 照按下去會做的那一種回答，都不行就說原因；清單只寫 `auto` 的，帶參數問等於問它 |
+| 3 存檔格式版本 | 加到 2 |
+| 4 一直按著，紀錄變長 | 每一顆只記一筆，停一秒以後再按才是另一次 |
+| 5 離開座位後還留著 `helm` | 離開時清掉 |
+
+**看到、這一筆沒改的**：設計書寫 `retreat` 是「人還在場」，現在的 `commands.js` 讓它和 `withdraw` 一樣飛出戰場，而且既有測試就是這樣寫的。要改得先單獨改測試的預期值，歸 1-7 以前的一筆小修，由主控決定。

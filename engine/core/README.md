@@ -5,7 +5,7 @@
 ## 怎麼叫
 ```js
 import { makeCore, limits } from './engine/core/index.js';
-const core = makeCore({ behaviors, weapons, world, sense, engine: '0.1.0', content: '內容包的雜湊' });
+const core = makeCore({ behaviors, weapons, world, sense, engine: '0.1.0', content: '內容包的雜湊', marks: false });   // 正式遊玩 marks 一律 false：不然每 600 步會頓一下
 const battle = core.createBattle(setup, rules);          // setup＝BattleSetup，rules＝玩法零件
 battle.sit({ unit: 2, seat: 'air', preset: 'fighter', assists: [], turnFeel: 'arcade' });
 battle.advance(1 / 60);                                  // 畫面每一格；要快跑用 battle.step(600)
@@ -29,7 +29,7 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 - `actions` 照座位檔的寫法列，一種一筆：`zone.next`、`special:deck`、`special:stunt`、`auto:level`。快照的 `player.keys` 就是這幾筆，加收場的鍵與換目標。
 - `keys(狀態, 寫法, out)` 填那一筆：`why`（沒有或輪不到是 `none`）、`at`、`pick`、`next`、`on`。填 `out.store` 的，剩幾發、裝填、補彈還要幾秒由核心填；開關只填 `on` 就好，`next` 由核心補。填漏了用 `keys.js` 的 `lacks(player.keys, 動作清單)` 查，寫進行為模組自己的測試。
 - `why("動作:參數")`、`act(動作, 參數)` 先找那一種；清單只寫動作的就問那個動作；清單只有別的參數就是 `none`。只寫動作問的是第一個輪得到的。
-- 開始等結果（按了離開、贏了補完戰果、打到這一段自己的收場）就換電腦開：發 `seat-out`，不開火，不能再坐回去；收場鍵還按得到：沒按過離開的先按一次是離開，再按 `tmp.result` 是現在結算。
+- 開始等結果（按了離開、贏了補完戰果、打到這一段自己的收場）就換電腦開：發 `seat-out`，不開火，不能再坐回去；收場鍵還按得到：沒按過離開的先按一次是離開，再按 `tmp.result` 是現在結算。等的時候飛出戰場算離場，不算玩家沒了。
 - 自動駕駛：`act("auto", "level")` 照值設定，再送一次還是開著；`off` 關掉；玩家碰操縱就關。`route`、`helm` 由核心換成電腦照分隊的命令開；其他的核心把名字交給 `fromActions` 的 `auto`，操縱由行為模組算。`guns`、`aa`、`formation` 是分工，也用 `act("auto", …)` 交給電腦。
 
 ## 開場資料裡，核心自己多認的幾格
@@ -72,7 +72,9 @@ route.nextStep(run, campaign);                               // nextStep、judge
 
 - **組開場**（`buildSetup`）：`goal` 放 `route.taskOf(run, campaign)`，`watch` 放 `route.watchList(run, campaign)`，`chainState` 放 `route.chainState(run, campaign)`，`carryIn()` 要的 `holds` 用 `route.holdsBefore(run, campaign)`。不要自己拼 `mid`、`ahead`、`names` 那幾格。只有一段的，`taskOf` 原樣給回 `goalOf`。
 - **戰鬥中**：中間段沒有贏的條件，不發 `condition`；整條鏈的任務，任務條與條件事件連前面的段一起算；`endWhen`、時間表、段自己的任務只看這一段。
-- **離開以後電腦怎麼開**：照這一隊的命令；沒有命令，而這一段還有沒做到的 `reach` `returned` `escape`，就往那裡開；都沒有就在原地繞。不開火、不自己離場，被打沉照樣算；飛出邊界不算玩家沒了。
+- **離開以後電腦怎麼開**：照這一隊的命令；沒有命令，而這一段還有沒做到的 `reach` `returned` `escape`，就往那裡開；都沒有就在原地繞。不開火、不自己離場，被打沉照樣算。
+- **飛出場外是離場，不是沒了**：人和載具都還在，不扣命。後面還有段要打的，坐著飛出去等於按了「離開」；最後一段與只有一段的，坐著飛出去照舊算玩家沒了。帶到下一段（`carryIn()`），玩家開過的、和這一段要開的那個角色照原本的傷與彈接著開；其他單位照實還是離場。真的被擊落的才照命的規則換一架新的。
+- **合稱只在自己那一段有效**：整條路線問的條件用了兩段指不同隊的名字，要寫 `segment`；沒寫就丟例外，說出兩邊各是誰。只有一段寫、或各段寫得一樣的不用。檢查工具用 `route.meanings(名字, run, campaign)` 先擋，超過一筆就是不一樣。
 - **收場那一刻**：受了致命傷還沒沉的就算沉（玩家自己那艘也是，照 `onPlayerLost` 走）；帶到下一段已經是 `gone`，不會再算一次。已經到收場、只在等東西落地時才被打沉，不算玩家沒了。
 - **跨段數的限制**：`close`、`strafe-chain`、`streak` 要在同一段裡做滿，不跨段湊；同一隊兩段都到同一個地方，`reach` 各算一次。
 

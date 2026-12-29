@@ -1,10 +1,10 @@
 // 真的核心連打好幾段：中間段怎麼離開、怎麼收，「保住誰」認不認得，段與段之間帶了什麼，存還原與重播。單位與武器是假的（engine/core/test/fakes.js），判定、帶入、存檔全是真的。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { condKey, replay } from '../../engine/core/index.js';
+import { condKey, replay, carryIn } from '../../engine/core/index.js';
 import { tick, begin } from '../../engine/core/end.js';
 import { campaign, part, campaignRun, battle, enter, start, setupOf, sit, me, RT, core, group, STARS } from './chain-fight.mjs';
-import { RULES, SPECS } from '../../engine/core/test/fakes.js';
+import { RULES, SPECS, setup } from '../../engine/core/test/fakes.js';
 
 const of = (ev, kind) => ev.filter(e => e.kind === kind), none = () => {};
 /** 第幾秒做什麼 @param {Record<number, (b: any) => void>} plan */
@@ -41,9 +41,35 @@ test('離開以後：這一隊有命令就照命令；這一段還有沒做到�
   const area = { world: { radiusKm: 40, bounds: {}, anchors: { gate: { at: [6000, 0, 9000], r: 500 } } } }, B = campaign([part('one', { endWhen: { t: 60 }, more: area }), part('two', { fresh: ['bb', 'pilot'], more: area })], { win: { reach: { area: 'gate', segment: 'one' } } }), x = battle(enter(start(B), B), B, at({ 1: press('tmp.return') }));
   assert.equal(x.r.tally[K('reach', { area: 'gate' })].have, 1); const C = campaign([part('one', { endWhen: { t: 20 }, pilot: { order: { to: 'pilot', do: 'goto', at: [9000, 900, 9000] } } }), part('two', { fresh: ['bb', 'pilot'] })], SINK), y = battle(enter(start(C), C), C, at({ 1: press('tmp.return') })); assert.ok(y.r.units.find(u => u.group === 'pilot').pos[0] > 1500);
 });
-test('離開以後才飛出邊界：是電腦在開，不算玩家沒了；坐著飛出去才算', () => {
-  const small = { more: { world: { radiusKm: 0.5, bounds: { warnKm: 0.3, returnKm: 0.4 }, anchors: {} } }, groups: [group('bb', 'red', 'post', [0, 0, 0])], pilot: { start: { at: [0, 600, -900], hdg: 0, speed: 160 } }, endWhen: { t: 40 } }, B = two(small);
-  const x = battle(enter(start(B), B), B, at({ 1: press('tmp.return') })); assert.deepEqual([x.r.ended, x.r.chain, of(x.ev, 'player-lost').length], ['trip', 'next', 0]); const y = battle(enter(start(B), B), B); assert.deepEqual([y.r.ended, y.r.chain], ['lost', 'stop']);
+/** 贏了以後還有 60 秒補戰果 */
+const SLOW = () => ({ ...setup().tables, mode: { strike: { afterWinSec: 60 } } });
+/** 很小的戰場：飛機幾秒就在場外 */
+const small = { more: { world: { radiusKm: 0.5, bounds: { warnKm: 0.3, returnKm: 0.4 }, anchors: {} } }, groups: [group('bb', 'red', 'post', [0, 0, 0])] }, AWAY = { start: { at: [0, 600, -900], hdg: 0, speed: 160 } }, TAKE = [{ from: 'one', group: 'pilot', fields: ['zones', 'ammo', 'fuel', 'alive'] }];
+/** 第一段飛出去，第二段坐得進去、按得動、傷與彈是原本那一架的 @param {any} pilot 玩家那架多寫的 @param {any} win @param {any} each 第一段做什麼 */
+function flown(pilot, win, each) {
+  const role = { ...AWAY, onPlayerLost: { do: 'next-unit', when: 'next-seg', lives: 3, from: '@same' }, ...pilot }, zone = [{ id: 'z', when: { t: 1 }, do: { zone: 'pilot', set: { wing: 'suppressed' } } }];
+  const B = campaign([part('one', { ...small, pilot: role, endWhen: { t: 40 }, events: zone }), part('two', { pilot: { ...role, start: undefined }, carry: TAKE, ifSkipped: { pilot: {} }, fresh: ['bb'], endWhen: { t: 5 } })], { win });
+  B.segments[1].roles.pilot.start = { at: [0, 900, 9000], hdg: 0, speed: 160 }; const x = battle(enter(start(B), B), B, each), b = core.createBattle(setupOf(enter(x.run, B), B), RULES), was = x.r.units.find(u => u.group === 'pilot');
+  assert.equal(was.left, 'withdrawn'); assert.equal(was.life, 'ok'); assert.deepEqual([x.r.chain, of(x.ev, 'player-lost').length], ['next', 0]); assert.equal(sit(b), ''); b.step(2); assert.equal(b.why('fire.main'), ''); assert.equal(b.why('drop.main'), ''); const u = b.snapshot().units.get(me(b)); assert.equal(u.life, 'ok');
+  const y = battle(enter(x.run, B), B), now = y.r.units.find(q => q.group === 'pilot'); assert.equal(now.ammo.egg, was.ammo.egg); assert.equal(now.zones.wing.state, was.zones.wing.state); assert.equal(now.left, null); assert.ok(['next', 'stop'].includes(y.r.chain)); return { ...x, was, y };
+}
+test('飛出場外是離場，人和飛機都還在：不扣命，下一段坐得進去，傷與彈照原本的', () => {
+  const one = flown({}, SINK.win, at({ 1: b => b.act('drop.main', 2) })); assert.deepEqual([one.r.ended, one.r.outcome, one.r.livesLeft ?? 3], ['trip', 'done', 3]); assert.equal(one.was.ammo.egg, 2); assert.equal(one.was.zones.wing.state, 'suppressed'); assert.ok(one.sec >= 40, '這一段照樣跑到自己的收場'); assert.equal(of(one.ev, 'seat-out').length, 1);
+  const two2 = flown({}, SINK.win, at({ 1: press('tmp.return') })); assert.equal(two2.r.ended, 'trip'); const three = flown({ start: { at: [0, 600, -300], hdg: 0, speed: 160 } }, { all: [SINK.win, { escape: { sec: 300 } }] }, at({ 1: press('tmp.return') })); assert.equal(three.r.ended, 'trip');
+  const asked = battle(enter(start(two({})), two({})), two({ ...small, pilot: AWAY, endWhen: { t: 40 }, events: [ASK(2)] })); assert.deepEqual([asked.r.ended, asked.r.chain, asked.sec < 20], ['over', 'next', true], '「看結算」已經出來才飛出去：就是到了這一段的收場');
+  const alone = flown({ onPlayerLost: { do: 'end' } }, SINK.win, none); assert.equal(alone.r.ended, 'trip', '沒有命的規則也一樣');
+});
+test('每段各自有任務的：坐著飛出去也和按離開一樣，做到了往下、沒做到就停，不算玩家沒了', () => {
+  const go = boom => { const own = { pilot: { ...AWAY, onPlayerLost: { do: 'next-unit', when: 'next-seg', lives: 3 }, goal: { breakthrough: { ...SINK, win: { destroy: { group: 'bb' } }, stars: STARS } } } }, T = SLOW(), B = campaign([part('one', { ...small, more: { ...small.more, tables: T }, ...own, endWhen: { t: 40 }, events: boom ? [HIT(2, 'bb')] : [] }), part('two', { ...own, fresh: ['bb', 'pilot'] })], null), x = battle(enter(start(B), B), B); return [x.r.outcome, x.r.ended, x.r.chain, of(x.ev, 'player-lost').length, x.r.units.find(u => u.group === 'pilot').left]; };
+  assert.deepEqual([go(true), go(false)], [['win', 'won', 'next', 0, 'withdrawn'], ['lose', 'over', 'stop', 0, 'withdrawn']]);
+});
+test('最後一段、只有一段：坐著飛出場外還是算玩家沒了', () => {
+  const last = campaign([part('one', { endWhen: { t: 2 } }), part('two', { ...small, pilot: AWAY, fresh: ['bb', 'pilot'], endWhen: { t: 40 } })], SINK), x = campaignRun(last, [none, none]).fights[1]; assert.deepEqual([x.r.ended, x.r.chain, of(x.ev, 'player-lost').length], ['lost', 'stop', 1]);
+  const single = campaign([part('one', { ...small, pilot: AWAY, endWhen: { t: 40 } })], SINK); assert.equal(campaignRun(single, [none]).fights[0].r.ended, 'lost');
+});
+test('上一段電腦開的角色飛出去了，這一段換玩家開：坐得進去；沒有人要開的友機照實還是離場', () => {
+  const ace = { side: 'blue', seat: 'air', preset: 'fighter', unit: 'jet', start: { at: [0, 900, 9000], hdg: 0, speed: 160 }, onPlayerLost: { do: 'end' } }, B = campaign([part('one'), part('two', { roles: { ace }, carry: [{ from: 'one', group: 'ace', fields: ['alive', 'ammo'] }], ifSkipped: { ace: {} }, fresh: ['bb', 'pilot'] })], SINK); B.segments[0].roles.ace = ace;
+  const x = battle(enter(start(B), B), B), r = x.r, was = r.units.find(u => u.group === 'pilot'), run = { ...x.run, path: [{ ...x.run.path[0], result: { ...r, units: [...r.units, { ...was, group: 'ace', left: 'withdrawn' }] } }] }, left = role => carryIn(enter(run, B, { role }), B).groups.ace.units[0].left; assert.deepEqual([left('ace'), left('pilot')], [null, 'withdrawn']);
 });
 test('被擊落、還有命：模擬跑到收場，換一架接著打；命用完、後面還有段：停', () => {
   const pilot = { onPlayerLost: { do: 'next-unit', when: 'next-seg', lives: 2, from: '@same' } }, ev = { events: [HIT(3)], endWhen: { t: 12 }, pilot }, B = campaign([part('one', ev), part('two', { ...ev, fresh: ['bb'], carry: [{ from: 'one', group: 'pilot', fields: ['zones', 'ammo'] }], ifSkipped: { pilot: {} } }), part('three', { fresh: ['bb', 'pilot'], pilot })], SINK);
@@ -88,6 +114,33 @@ test('「保住誰」：後面的段又沉一艘，加起來算；前面沉的�
 });
 test('要保住的是後面那一段才出現的角色（電腦開的那架）：第一段打完不會說不可能贏', () => {
   const ace = { side: 'blue', seat: 'air', preset: 'fighter', unit: 'jet', start: { at: [500, 900, 9000], hdg: 0, speed: 160 }, onPlayerLost: { do: 'end' } }, B = campaign([part('one'), part('two', { fresh: ['bb', 'pilot'], roles: { ace } })], { win: { protect: { group: 'ace' } } }); assert.equal(RT.outlook(battle(enter(start(B), B), B).run, B), 'open');
+});
+
+test('同一個合稱在兩段是不同的隊：沒寫是哪一段就丟例外、說出兩邊各是誰，不默默挑一個', () => {
+  const B = (win, x = {}) => campaign([part('one', { groups: [group('aa', 'blue', 'hull', [0, 0, 0])], sets: { ships: ['aa'] }, endWhen: { t: 10 }, ...x.a }), part('two', { groups: [group('aa', 'blue', 'hull', [0, 0, 0]), wet('cc', 'blue', 3.9)], sets: { ships: ['aa', 'cc'] }, fresh: ['aa', 'pilot'], endWhen: { t: 10 }, ...x.b })], { win, ...x.goal }), go = (win, x) => campaignRun(B(win, x), [none, none]).end.outcome, clash = /ships.*在 one 是 aa，在 two 是 aa、cc.*segment/;
+  for (const win of [{ protect: { group: 'ships' } }, { protect: { group: ['ships', 'aa'] } }, { not: { sink: { group: 'ships' } } }, { 'forced-turn': { attacking: 'ships' } }, { 'deny-arrival': { group: 'ships', area: 'g' } }, { sequence: { steps: [{ hit: { group: 'ships' } }] } }]) assert.throws(() => campaignRun(B(win), [none]), clash, JSON.stringify(win));
+  assert.throws(() => campaignRun(B(SINK.win, { goal: { stars: [{ win: true }, { protect: { group: 'ships' } }, { win: true }] } }), [none]), clash, '寫在星星');
+  // 寫了是哪一段的，照那一段的判
+  const at = (k, segment, x = {}) => ({ [k]: { group: 'ships', segment, ...x } }); assert.deepEqual([go(at('protect', 'one')), go(at('protect', 'two')), go(at('sink', 'one')), go(at('sink', 'two')), go(at('sink', 'two', { atLeast: 'all' }))], ['win', 'lose', 'lose', 'win', 'lose']);
+  assert.equal(go({ all: [at('protect', 'one'), { not: at('protect', 'two') }] }), 'win'); assert.equal(go({ protect: { group: ['aa', 'cc'] } }), 'lose', '直接寫隊名的照舊');
+});
+test('合稱在兩段是完全不同的兩隊：點名哪一段就看哪一段，段裡的條件照那一段自己的', () => {
+  const g = (id, sunk) => sunk ? wet(id, 'red', 3.9) : group(id, 'red', 'hull', [0, 0, 0]), B = (first, win) => campaign([part('one', { groups: [g('aa', first)], sets: { escorts: ['aa'] }, endWhen: { t: 10 } }), part('two', { groups: [g('cc', !first)], sets: { escorts: ['cc'] }, fresh: ['pilot'], endWhen: { any: [{ sink: { group: 'escorts' } }, { t: 20 }] } })], { win }), S = (segment, x = {}) => ({ sink: { group: 'escorts', segment, ...x } });
+  const go = (first, win) => { const x = campaignRun(B(first, win), [none, none]); return [x.end.outcome, x.fights[1].sec < 15]; };
+  assert.deepEqual([go(true, S('one')), go(true, S('two')), go(false, S('one')), go(false, S('two')), go(true, { all: [S('one'), S('two')] }), go(false, { any: [S('one'), S('two')] })], [['win', false], ['lose', false], ['lose', true], ['win', true], ['lose', false], ['win', true]]);
+  assert.throws(() => go(true, { sink: { group: 'escorts', atLeast: 'all' } }), /escorts.*在 one 是 aa，在 two 是 cc/);
+});
+test('整條一起數的條件（不照隊拆）在兩段各點名一次：鍵一樣，也各看各段自己的合稱', () => {
+  const area = { more: { world: { radiusKm: 40, bounds: {}, anchors: { gate: { at: [0, 0, 0], r: 900 } } } } }, D = segment => ({ 'deny-arrival': { group: 'foes', segment, area: 'gate' } }), B = win => campaign([part('one', { ...area, groups: [group('aa', 'red', 'hull', [0, 0, 0])], sets: { foes: ['aa'] }, endWhen: { t: 5 } }), part('two', { ...area, groups: [group('aa', 'red', 'hull', [0, 0, 0]), group('cc', 'red', 'hull', [9000, 0, 0])], sets: { foes: ['cc'] }, fresh: ['aa', 'pilot'], endWhen: { t: 5 } })], { win }), go = win => campaignRun(B(win), [none, none]).end.outcome;
+  assert.deepEqual([go(D('one')), go(D('two')), go({ all: [D('two'), { not: D('one') }] }), go({ all: [{ not: D('one') }, D('two')] })], ['lose', 'win', 'win', 'win']);
+});
+test('合稱只有一段寫、或各段寫得一樣（先後不同也算）：不用寫是哪一段', () => {
+  const g = [group('aa', 'red', 'hull', [0, 0, 0]), wet('bb', 'red', 3.9)], go = (s1, s2) => campaignRun(campaign([part('one', { groups: g, sets: s1, endWhen: { t: 10 } }), part('two', { groups: [g[0], group('bb', 'red', 'hull', [900, 0, 0])], sets: s2, fresh: ['aa', 'bb', 'pilot'], endWhen: { t: 5 } })], { win: { all: [{ sink: { group: 'foes' } }, { not: { sink: { group: 'foes', atLeast: 2 } } }] } }), [none, none]).end.outcome;
+  assert.deepEqual([go({ foes: ['aa', 'bb'] }, { foes: ['bb', 'aa'] }), go({ foes: ['aa', 'bb'] }, {}), go({}, { foes: ['aa', 'bb'] })], ['win', 'win', 'win']);
+});
+test('鏈沒有任務、每段各自的：段自己的條件看自己的合稱；步驟的 when 點名兩段不同的合稱也丟例外', () => {
+  const own = { pilot: { goal: { breakthrough: { win: { sink: { group: 'foes' } }, stars: STARS } } } }, B = when => { const b = campaign([part('one', { groups: [wet('aa', 'red', 3.9)], sets: { foes: ['aa'] }, endWhen: { t: 10 }, ...own }), part('two', { groups: [wet('cc', 'red', 3.9)], sets: { foes: ['cc'] }, fresh: ['pilot'], endWhen: { t: 10 }, ...own })], null); b.chains[0].steps[1].when = when; return b; };
+  assert.deepEqual(campaignRun(B({ sink: { group: 'foes', segment: 'one' } }), [none, none]).fights.map(f => f.r.outcome), ['win', 'win']); assert.throws(() => campaignRun(B({ sink: { group: 'foes' } }), [none]), /foes.*在 one 是 aa，在 two 是 cc/);
 });
 
 // ════ 三、加起來、帶過去 ════

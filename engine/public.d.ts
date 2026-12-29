@@ -68,7 +68,7 @@ export interface BattleSetup {
   /** 用到的兵器、武器、hull、sink（已套參數）、種類表：代號 → 內容 */
   readonly tables: Readonly<Record<string, Readonly<Record<RefId, Json>>>>;
   readonly groups: readonly GroupSetup[];
-  /** 幾個分隊合起來叫一個名字：代號 → 分隊 */
+  /** 幾個分隊合起來叫一個名字：代號 → 分隊。只在這一段有效（好幾段的看 `goal` 的 `names`） */
   readonly sets: Readonly<Record<string, readonly GroupId[]>>;
   readonly lanes: readonly Json[]; readonly events: readonly Json[]; readonly choices: readonly Json[];
   /** 無雙的進場表；沒開是 [] */
@@ -87,7 +87,8 @@ export interface BattleSetup {
    *  `keep` 只跟著 `whole`，三顆星一顆一格：真＝問到別人的事（保住誰、友艦沒沉、敵人沒到），沒打到這一段的收場就走、或才被擊落，這一顆不給；`base` 前面的段用掉幾秒；`cap` 前面留下來的，最多幾顆星；
    *  `hopeless` 選填，戰役檔寫的「已經不可能贏」的條件，只給 `outlook()` 用，不影響輸贏；
    *  `ahead` 這一段後面還有什麼：`"segs"`＝還有段要打、`"steps"`＝只剩航程或選擇、`"none"`＝最後一步。決定 `BattleResult.chain`，和命用完是停還是跑完；沒寫＝`"none"`；
-   *  `names` 條件點名、這一段卻看不到的：`sets` 分隊的合稱 → 哪幾隊（條件寫了 `segment` 的，鍵是 `段:合稱`），`size` 不在這一段的隊 → 幾個。沒寫＝都在這一段。
+   *  `names` 條件點名的是誰：`sets` 分隊的合稱 → 哪幾隊，這一段自己有的也在（條件寫了 `segment` 的，鍵是 `段:合稱`）；`size` 不在這一段的隊 → 幾個。沒寫＝都在這一段。
+   *  合稱只在自己那一段有效。整條路線問的條件（任務、星、題目、步驟的 `when`、選項的 `showIf`、帶入的 `count.when`）用了兩段指不同隊的合稱，一定要寫 `segment`；沒寫的檢查工具擋，核心收到就丟例外，不挑一個。
    *  好幾段的這一整份由核心的 `taskOf` 填好，`schema/` 直接放進來（`engine/core/README.md`「好幾段的鏈」） */
   readonly goal: Json; readonly bar: Json;
   /** 這一段什麼時候收場；一定含時間保底。戰役檔沒寫是 null（什麼時候必填看 0-5b 第 1 題第 4 點）。有沒有自己的 goal、是不是最後一段都可以寫 */
@@ -185,7 +186,7 @@ export interface SlotCounts {
 export type Outcome = "win" | "lose" | "partial" | "done";
 /** 這一段是怎麼收場的（0-5a 第 17 題；往不往下走看 `BattleResult.chain`）：
  *  `won` 達成；`failed` 輸的條件成立，或玩家按了「重來」；`over` 打完了（`endWhen`、時間表的 `end: true`、時間保底，或還沒贏玩家就按「返航」「結算」「看結算」）。中間段（`goal` 的 `mid`）提早按的是 `trip`，「看結算」已經出來才按的才是 `over`。彈藥打光、敵人清光都不是收場，只給鍵；
- *  `trip` 這一趟結束：中間段提早按「返航」「結算」，或任何一段還沒贏就被擊落而寫 `next-seg`、還有命（後面沒有段要飛的也是）。中間段與要守到收場的，由模擬接著跑到這一段自己的收場才結束；其他的停手等結果，照條件判輸贏。中間段離開以後那架還是玩家的，被打沉而不再換就改成 `lost`；先離開、後來才出現「看結算」再按的，還是 `trip`；中間段已經到了自己的收場、只在等東西落地的，之後才被打沉不算，照原本那一種收；`lost` 玩家沒了、不再換；`timeout` 無雙的場長上限到了；`script-win`、`script-lose` 時間表寫死的 */
+ *  `trip` 這一趟結束：中間段提早按「返航」「結算」，或任何一段還沒贏就被擊落而寫 `next-seg`、還有命（後面沒有段要飛的也是）。中間段與要守到收場的，由模擬接著跑到這一段自己的收場才結束；其他的停手等結果，照條件判輸贏。中間段離開以後那架還是玩家的，被打沉而不再換就改成 `lost`；後面還有段要打，坐著飛出場外和按「返航」一樣（離場，人和載具都還在，不扣命，下一段接著開），不是玩家沒了；先離開、後來才出現「看結算」再按的，還是 `trip`；中間段已經到了自己的收場、只在等東西落地的，之後才被打沉不算，照原本那一種收；`lost` 玩家沒了、不再換；`timeout` 無雙的場長上限到了；`script-win`、`script-lose` 時間表寫死的 */
 export type SegEnd = "won" | "failed" | "over" | "trip" | "lost" | "timeout" | "script-win" | "script-lose";
 /** 填進整場紀錄這一步的 `result`。中途離開沒有結果 */
 export interface BattleResult {

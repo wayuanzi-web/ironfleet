@@ -55,10 +55,11 @@ export function carryIn(run, B, core = {}) {
       const role = S.roles?.[group], units = role ? [src.at(-1)] : src, old = out.groups[group]?.skipped === false ? out.groups[group].units : [];
       const mine = role && names(from, /** @type {any} */ (hit.s).role)[0] === units[0].group;
       if (mine && dead(units[0])) { out.groups[group] = { units: [{}], skipped: false, initial: null }; out.from[group] = hit.s.step; continue; }   // 玩家的換一架新的，不帶殘骸
+      const seat = role && (mine || group === names(S, now.role ?? '')[0]);                       // 飛出場外是離場，人和飛機都還在：玩家開過的、這一段要開的，下一段照原本的傷與彈接著開
       out.groups[group] = { skipped: false, initial: null, units: units.map((/** @type {any} */ u, /** @type {number} */ i) => {
         const x = /** @type {any} */ ({ ...old[i] }), between = c.between ?? {}, sec = between.floodSec ?? 0; let ship = u;
         if (sec > 0 && !dead(u)) { if (!core.settle) throw Error('段間進水要有 settle（1-7a）'); ship = { ...u, ...core.settle(structuredClone(u), sec, between.counterFlood ?? 'none') }; }
-        for (const f of c.fields) if (f === 'alive') { x.life = ship.life === 'dying' ? 'gone' : ship.life; x.rest = ship.life === 'dying' ? ship.rest ?? 'settled' : ship.rest; x.left = u.left === 'not-entered' ? null : u.left; } else if (FIELDS.includes(f)) x[f] = structuredClone(ship[f]);
+        for (const f of c.fields) if (f === 'alive') { x.life = ship.life === 'dying' ? 'gone' : ship.life; x.rest = ship.life === 'dying' ? ship.rest ?? 'settled' : ship.rest; x.left = u.left === 'not-entered' || (seat && u.left === 'withdrawn') ? null : u.left; } else if (FIELDS.includes(f)) x[f] = structuredClone(ship[f]);
         // 段間沉了的照實算，就算沒寫要帶生死
         if (sec > 0 && !dead(u) && dead(ship)) { x.life = 'gone'; x.rest = ship.rest ?? 'settled'; }
         return c.worst ? worst(x, c.worst, i) : x;

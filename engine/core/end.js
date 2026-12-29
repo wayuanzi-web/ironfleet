@@ -68,6 +68,7 @@ const GUARD = limits.guard;
  * @property {number} [segSec] 這一段自己寫了時間（`endWhen` 或時間表 `end` 的 `t`）就用最晚的那個，代替整段的時間保底
  * @property {boolean} [enemies] 還有能動的敵人，或時間表、進場表還會放；沒寫當有。**只決定「快轉」鍵給不給，不決定收場**
  * @property {boolean} [inflight] 玩家射出去的還有沒落地的
+ * @property {boolean} [away] 玩家那架在等結果的時候飛出戰場了：不是玩家沒了，只是到不了、回不來
  * @property {boolean} [foe] 敵人射出去的還有沒落地的
  * @property {string} [seg] 現在是哪一段；只有好幾段的鏈要給
  * @property {number} [hitAgo] 玩家最後一次命中是幾秒以前；沒中過不寫
@@ -106,7 +107,7 @@ export function may(c, st, w) {
   if (!kind && k !== 'sequence') return false;
   if (w.seg && a?.segment && a.segment !== w.seg) return false;                                 // 問的是別的段
   if (k === 'sequence') return a.steps.some((/** @type {any} */ x) => leaves(x).some(y => !w.seen(y) && may(y, st, w)));
-  if (kind === 'travel') return !st.gone && !st.due;                                             // 路上：那架還在，而且這一段的時間還沒到。不另訂上限（訂了，走得慢的會因為先按離開而輸）；玩家不想等，隨時按「現在結算」
+  if (kind === 'travel') return !st.gone && !st.due && !(w.away && k !== 'escape');                                             // 路上：那架還在，而且這一段的時間還沒到。不另訂上限（訂了，走得慢的會因為先按離開而輸）；玩家不想等，隨時按「現在結算」
   if (st.stopAt !== null && w.sec - st.stopAt >= GUARD.settleSec) return false;
   return !!w.inflight || (kind === 'harm' && ((w.hitAgo ?? Infinity) < GUARD.quietSec || !!w.sinking?.(a?.group)));
 }

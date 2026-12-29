@@ -154,6 +154,15 @@ export function checkRoutes(P) {
     } });
     for (const [arms, rampage] of combosOf(ch)) {
       const run0 = fresh(B, ch, arms, rampage), D = resolved(run0, P), whole = chainGoal(run0, D), g = whole ? wholeGoal(run0, P) : null, name = `${arms}${rampage ? ' ×' + rampage : ''}`;
+      // 合稱只在自己那一段有效：整條路線問的條件（任務、星、題目、步驟的 when、選項的 showIf、帶入的 count.when）用了兩段指不同隊的名字，要寫 segment。08 搬的時候連這一段一起搬，`meanings` 是核心 `makeRoute` 給的
+      /** @type {[string, any][]} */ const across = [...(g ? /** @type {[string, any][]} */ ([['win', g.win], ['lose', g.lose], ['hopeless', g.hopeless], ...g.stars.map((/** @type {any} */ c, /** @type {number} */ i) => ['stars.' + i, c]), ...(g.partial ?? []).map((/** @type {any} */ p, /** @type {number} */ i) => ['partial.' + i, p.when])]) : []),
+        ...(chainOf(run0, D).goal?.[arms]?.orders ?? []).map((/** @type {any} */ o) => ['orders.' + o.id, o.when]), ...(D.badges ?? []).filter((/** @type {any} */ b) => (!b.scene || b.scene === ch.scene) && (!b.arms || b.arms.includes(arms))).map((/** @type {any} */ b) => ['badges.' + b.id, b.when]),
+        ...ch.steps.flatMap((/** @type {any} */ s) => { const q = s.choices ?? (s.transit && byId(D.transits, s.transit)?.options); return [[stepId(s) + '.when', s.when], ...(q ? byId(D.choices, q).options.map((/** @type {any} */ o) => [`${q}.${o.id}.showIf`, o.showIf]) : []), ...(s.seg ? (byId(D.segments, s.seg).carry ?? []).map((/** @type {any} */ c) => [`${s.seg}.carry.${c.as ?? c.group ?? 'world'}`, c.count?.when]) : [])]; })];
+      let torn = false; for (const [where, c] of across) for (const x of leaves(c)) for (const n of T.calls(x)) {
+        const l = routeOf(P).meanings(n, run0, B), w = argsOf(x).segment; if (!w && l.length > 1) { torn = true; E(`${where} 用的 ${n} 在兩段是不同的隊：${l.map(q => `${q.segs.join('、')} 是 ${q.groups.join('、')}`).join('；')}。寫 segment 說是哪一段，或換個名字`); }
+        if (w && l.some(q => q.groups.join() !== n) && !l.some(q => q.segs.includes(w))) E(`${where} 要看 ${w} 那一段的 ${n}，可是只有 ${l.flatMap(q => q.segs).join('、')} 有它`);
+      }
+      if (torn) continue;
       ch.steps.forEach((/** @type {any} */ s, /** @type {number} */ i) => { if (!s.seg) return; const S = byId(D.segments, s.seg);
         for (const r of s.roles) {
           if ((S.roles[r].unit ?? '@arms') === '@arms' && !B.arms[arms]?.units?.[r]) E(`${ids[i]} 的角色 ${r} 在 ${arms} 沒有機種`);

@@ -33,6 +33,14 @@ export function bare(c) { const k = nameOf(c), v = c[k]; return isObj(v) ? { [k]
 /** 條件的鍵：參數照字母排，拿掉要多少與看哪一段。同一件事問不同數量，只數一次 @param {any} c @returns {string} */
 export const condKey = c => JSON.stringify(sorted(bare(c)));
 
+/** 條件裡寫隊名的格 */
+export const NAMES = ['group', 'attacking', 'around', 'target', 'who', 'from', 'of'];
+/** 一條條件點名了誰，連裡面一層一層寫的（`sequence` 的每一步、`until`、`after`） @param {any} c @returns {string[]} */
+export function calls(c) {
+  const out = /** @type {Set<string>} */ (new Set()), walk = (/** @type {any} */ v) => { if (Array.isArray(v)) v.forEach(walk); else if (isObj(v)) for (const [k, x] of Object.entries(v)) { if (NAMES.includes(k)) for (const n of [x].flat()) if (typeof n === 'string') out.add(n); walk(x); } };
+  walk(c); return [...out];
+}
+
 /** 一條條件要數的那幾格：照隊分開數的一隊一格 @param {any} c @param {Known['groups']} groups @returns {Cell[]} */
 export function cells(c, groups) {
   const k = nameOf(c), a = argsOf(c);

@@ -4,7 +4,7 @@
 // 核心不認識戰役檔的補丁與接點，所以由組裝的人把 `engine/schema/` 的那幾支交進來，和 `makeCore` 一樣：`makeRoute(零件)`。沒有零件、只有一段的，用 `route.js`。
 import { leaves, holds, settleOne, guarded } from './end.js';
 import { STEP } from './geom.js';
-import { nameOf, argsOf, cells, pile, total, ask, enough, capped, gauge, LAST, EVERY } from './tally.js';
+import { nameOf, argsOf, cells, pile, total, ask, enough, capped, gauge, calls, LAST, EVERY } from './tally.js';
 /** @typedef {import('../public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../public.d.ts').RunStep} RunStep */
 /** @typedef {import('../public.d.ts').NextStep} NextStep */
@@ -96,12 +96,27 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
   }
   /** 整條鏈的任務，換好的那一份。戰鬥中、段間、結算都是這一份 @param {ChainRun} run @param {Campaign} B @returns {any} */
   const wholeGoal = (run, B) => once('goal', run, B, () => { const s = chainOf(run, B).steps.findLast((/** @type {any} */ x) => x.seg); return goalOf({ ...run, path: [...run.path, /** @type {any} */ ({ kind: 'seg', step: stepId(s), seg: s.seg, role: s.roles?.[0] })] }, B); });
+  /**
+   * 一個名字在這條鏈的每一段各是哪幾隊：合稱照那一段自己的 `sets`，沒有合稱、可是有這一隊的就是它自己，都沒有的那一段不列。一樣的併成一筆。
+   * 超過一筆＝同一個名字在兩段是不同的隊，沒寫 `segment` 就不知道在說誰：開工前的檢查用它擋 @param {string} name @param {ChainRun} run @param {Campaign} B @returns {{ groups: string[], segs: string[] }[]}
+   */
+  const meanings = (name, run, B) => once('name:' + name, run, B, () => {
+    const out = /** @type {{ groups: string[], segs: string[] }[]} */ ([]);
+    for (const s of chainOf(run, B).steps) if (s.seg) {
+      const S = segOf(run, B, s.seg), l = S.sets?.[name] ?? (inSeg(S, name) ? [name] : null); if (!l) continue; const key = [...l].sort().join('\n'), was = out.find(x => [...x.groups].sort().join('\n') === key);
+      if (!was) out.push({ groups: [...l], segs: [s.seg] }); else if (!was.segs.includes(s.seg)) was.segs.push(s.seg);
+    }
+    return out;
+  });
+  /** 一個名字是哪幾隊。寫了 `segment` 的照那一段；沒寫的，各段要是同一群，不同就丟例外、不挑 @param {string} name @param {string | undefined} segment @param {ChainRun} run @param {Campaign} B @returns {string[]} */
+  function whoIs(name, segment, run, B) {
+    const l = meanings(name, run, B); if (segment) return l.find(x => x.segs.includes(segment))?.groups ?? [name];
+    if (l.length > 1) throw Error(`整條路線的條件點名 ${name}，可是${l.map(x => `在 ${x.segs.join('、')} 是 ${x.groups.join('、')}`).join('，')}：要寫 segment 說是哪一段`);
+    return l[0]?.groups ?? [name];
+  }
   /** 判的時候要知道的：合稱是哪幾隊、還沒走到的那一隊有幾個（第一段就要知道後面還有一艘）、選過什麼、重來幾次 @param {ChainRun} run @param {Campaign} B @returns {Known} */
   const known = (run, B) => ({
-    groups: (name, segment) => {
-      for (const s of chainOf(run, B).steps) if (s.seg && (!segment || s.seg === segment)) { const l = segOf(run, B, s.seg).sets?.[name]; if (l) return l; }
-      return [name];
-    },
+    groups: (name, segment) => whoIs(name, segment, run, B),
     size: g => { for (const s of chainOf(run, B).steps) if (s.seg) { const n = byId(segOf(run, B, s.seg).groups, g)?.count; if (n !== undefined) return isObj(n) ? Math.max(...n.table.map((/** @type {number[]} */ r) => r[1])) : n; } return 1; },
     chose: () => choseOf(run, B), restarts: () => restartsOf(run),
   });
@@ -141,10 +156,10 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
     }
     return [...out.values()];
   });
-  /** 條件點名的合稱是哪幾隊、不在這一段的隊有幾個：戰鬥中看不到別的段，由這裡告訴它。條件寫了 `segment` 的，合稱那一格的鍵是 `段:合稱` @param {any[]} conds @param {string} seg @param {ChainRun} run @param {Campaign} B @returns {NonNullable<Goal['names']>} */
+  /** 條件點名的合稱是哪幾隊（這一段自己有的也寫）、不在這一段的隊有幾個：戰鬥中看不到別的段，由這裡告訴它。條件寫了 `segment` 的，合稱那一格的鍵是 `段:合稱` @param {any[]} conds @param {string} seg @param {ChainRun} run @param {Campaign} B @returns {NonNullable<Goal['names']>} */
   function namesIn(conds, seg, run, B) {
     const K = known(run, B), S = segOf(run, B, seg), sets = /** @type {Record<string, string[]>} */ ({}), size = /** @type {Record<string, number>} */ ({});
-    for (const c of conds) for (const g of [argsOf(c).group].flat().filter(Boolean)) { const at = argsOf(c).segment, l = K.groups(g, at); if (l.length !== 1 || l[0] !== g) sets[at ? at + ':' + g : g] = [...l]; for (const x of l) if (!inSeg(S, x)) size[x] = K.size(x); }
+    for (const c of conds) for (const g of calls(c)) { const at = argsOf(c).segment, l = K.groups(g, at); if (l.length !== 1 || l[0] !== g) sets[at ? at + ':' + g : g] = [...l]; if ([argsOf(c).group].flat().includes(g)) for (const x of l) if (!inSeg(S, x)) size[x] = K.size(x); }
     return { sets, size };
   }
   /**
@@ -159,8 +174,8 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
     const cur = run.path.at(-1); if (cur?.kind !== 'seg') throw Error('最後一步不是一段'); const ch = chainOf(run, B), i = at(run, ch); if (i < 0) throw Error('這條鏈沒有這一步：' + cur.step);
     const whole = chainGoal(run, B), last = i === ch.steps.length - 1, one = ch.steps.filter((/** @type {any} */ s) => s.seg).length === 1; if (one && last) return goalOf(run, B);
     const before = { ...run, path: run.path.slice(0, -1) }, cap = capOf(before), base = usedSec(before), ahead = /** @type {NonNullable<Goal['ahead']>} */ (last ? 'none' : ch.steps.slice(i + 1).some((/** @type {any} */ s) => s.seg) ? 'segs' : 'steps');
-    if (!whole && ownGoal(segOf(run, B, cur.seg), cur.role, run)) return { ...goalOf(run, B), cap, ahead };
-    const watch = watchList(run, B), G = whole ? wholeGoal(run, B) : null, names = namesIn([...watch, ...(G ? inGoal(G) : [])], cur.seg, run, B);
+    const watch = watchList(run, B); if (!whole && ownGoal(segOf(run, B, cur.seg), cur.role, run)) return { ...goalOf(run, B), cap, ahead, names: namesIn(watch, cur.seg, run, B) };
+    const G = whole ? wholeGoal(run, B) : null, names = namesIn([...watch, ...(G ? inGoal(G) : [])], cur.seg, run, B);
     if (whole && last) return { ...G, whole: true, keep: G.stars.map((/** @type {any} */ c) => onOthers(c, cur, run, B)), base, cap, ahead, names };
     return { mid: true, win: null, stars: [], hold: false, watch, runs: !!G && inGoal(G).some(c => RUNS.includes(nameOf(c)) && seenIn(c, cur.seg, run, B)), base, cap, ahead, names };
   }
@@ -226,7 +241,7 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
     /** 還有沒有可能成立 @param {any} c @returns {boolean} */
     const can = c => {
       const l = partsOf(c); if (l) { const n = l.filter(can).length; return c.all ? n === l.length : n >= (c.any ? 1 : c.atLeast); }
-      if (c.not) return !leaves(c.not).every(x => seen(x) && fixed(x)) || !holds(c.not, seen);
+      if (c.not) return !leaves(c.not).every(x => seen(x) && fixed(x) && !capped(x)) || !holds(c.not, seen);
       const name = nameOf(c), a = argsOf(c); if (seen(c)) return true;
       if (a.segment && !left.includes(a.segment)) return false;                                     // 點名的那一段走過了
       if (a.eachSegment && segs.some(s => (!a.segment || s.seg === a.segment) && !enough(c, total(c, [s], K)))) return false;
@@ -274,5 +289,5 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
     }
     return out(r.outcome, stars, r.partialStars, r.because);
   }
-  return { nextStep, judge, settleChain, chainState, outlook, redo, taskOf, watchList, holdsBefore, resolved, wholeGoal, known };
+  return { nextStep, judge, settleChain, chainState, outlook, redo, taskOf, watchList, holdsBefore, resolved, wholeGoal, known, meanings };
 }

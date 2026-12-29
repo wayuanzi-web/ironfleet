@@ -2,7 +2,7 @@
 // 整條鏈的任務（`goal.whole`）與中間段（`goal.mid`）走這裡；`endWhen`、時間表、段自己的任務只看現在這一段，不走這裡。
 import { leaves } from './end.js';
 import { countsOf } from './chain.js';
-import { nameOf, argsOf, bare, cells, pile, ask, gauge } from './tally.js';
+import { nameOf, argsOf, bare, cells, pile, ask, gauge, NAMES } from './tally.js';
 import { eachLeaf } from './parts.js';
 import { roleUnit } from './roster.js';
 /** @typedef {import('../public.d.ts').Tally} Tally */
@@ -15,8 +15,6 @@ export const spans = goal => !!(goal?.whole || goal?.mid);
 export const taskLeaves = goal => goal && spans(goal) ? [goal.win, goal.lose, ...goal.stars, ...(goal.partial ?? []).map(p => p.when), ...(goal.watch ?? [])].flatMap(c => leaves(c)) : [];
 /** 看選過什麼、重來幾次、贏了沒的，不用數 */
 const PLAIN = ['chose', 'restarts', 'win'];
-/** 條件裡寫隊名的格 */
-const NAMES = ['group', 'attacking', 'around', 'target', 'who', 'from', 'of'];
 
 /** @param {{ setup: import('../public.d.ts').BattleSetup, J: ReturnType<typeof import('./conditions.js').judge>, R: import('./roster.js').Roster, picked: () => Record<string, string> }} d `picked`＝這一段戰鬥中選的 */
 export function across({ setup, J, R, picked }) {
@@ -35,13 +33,14 @@ export function across({ setup, J, R, picked }) {
     return ok ? { [k]: typeof c[k] === 'object' && c[k] !== null ? x : c[k] } : null;
   }
   const live = /** @type {Record<string, Tally>} */ ({}), split = /** @type {Map<any, Cell[]>} */ (new Map());
-  const counted = new Set();
-  // 先後固定（存檔靠它）：先是開場寫的要一起數的，再來是任務問的
+  const want = /** @type {Map<string, Cell>} */ (new Map()), now = cur?.kind === 'seg' ? cur.seg : '', ours = (/** @type {any} */ c) => [undefined, now].includes(argsOf(c).segment);
+  // 先後固定（存檔靠它）：先是開場寫的要一起數的，再來是任務問的。同一個鍵、點名不同段的，照這一段的那一條數：合稱在兩段可以是不同的隊
   for (const c of [.../** @type {any[]} */ (setup.watch).flatMap(w => leaves(w)), ...tasks]) {
     if (PLAIN.includes(nameOf(c))) continue; const l = cells(c, groups); split.set(c, l);
-    for (const x of l) { if (counted.has(x.key)) continue; counted.add(x.key); const leaf = local(x.leaf); if (!leaf) continue; const get = J.count(leaf, pile(x.leaf, before.map(s => s.tally[x.key]))); Object.defineProperty(live, x.key, { enumerable: true, get }); }
+    for (const x of l) { const was = want.get(x.key); if (!was || (!ours(was.leaf) && ours(x.leaf))) want.set(x.key, x); }
   }
-  const segs = [...before, { seg: cur?.kind === 'seg' ? cur.seg : '', tally: live }];
+  for (const x of want.values()) { const leaf = local(x.leaf); if (!leaf) continue; const get = J.count(leaf, pile(x.leaf, before.map(s => s.tally[x.key]))); Object.defineProperty(live, x.key, { enumerable: true, get }); }
+  const segs = [...before, { seg: now, tally: live }];
   const K = { groups, size: (/** @type {string} */ g) => goal?.names?.size[g] ?? 1, chose: () => ({ ...setup.chainState?.chose, ...picked() }), restarts: () => setup.chainState?.restarts ?? {}, cells: (/** @type {any} */ c) => split.get(c) ?? cells(c, groups) };
   return {
     /** 這一條是不是任務問的：是就連前面的段一起看 @param {any} c */ has: c => mine.has(c),
