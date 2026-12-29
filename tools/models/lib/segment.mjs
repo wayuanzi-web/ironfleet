@@ -7,10 +7,15 @@ import { mountsOf, placesOf } from './mounts.mjs';
 import { cm } from './util.mjs';
 const SEG = /^SEG_[A-Z]$/; const kill = (n) => { n.listChildren().forEach(kill); n.dispose(); };
 export const segOf = (z, cuts) => { let i = 0; while (i < cuts.length && z >= cuts[i]) i++; return i; };
+// 切口兩邊各多留 2 公分：座標壓成整數以後，兩個檔的切口會差約 1 公釐，只換一段時看得到縫；疊一點就蓋住了
+export const LAP = 0.02;
+// 拿下來會動的一整塊（倒塌分塊、會掉的零件）：照名字找得到，也不能切成兩半
+export const piece = (n) => kindOf(n.getName()) === 'chunk' || /^drop_/.test(n.getName());
 const moves = (n) => { const x = n.getExtras(); return kindOf(n.getName()) === 'joint' || Boolean(x.axis || x.pivot || x.turret || x.gun); };
 // 可以切的：不會動、不是接點、沒有變形目標、不是飛機那種平常不畫的切塊
-const cuttable = (n) => !moves(n) && !anchorKind(n.getName()) && !n.getExtras().piece && !(n.getMesh()?.listPrimitives() || []).some((p) => p.listTargets().length);
-const homeOf = (n, cuts) => { const b = n.getMesh() && !moves(n) ? bbox(triangles(n)) : null; return segOf(b ? (b.lo[2] + b.hi[2]) / 2 : n.getWorldTranslation()[2], cuts); };
+const cuttable = (n) => !moves(n) && !piece(n) && !anchorKind(n.getName()) && !n.getExtras().piece && !(n.getMesh()?.listPrimitives() || []).some((p) => p.listTargets().length);
+// 整塊的算在哪一段：會動的看轉軸，其他的看外框中心（節點自己的位置都是 0）
+const homeOf = (n, cuts) => { const b = piece(n) || (n.getMesh() && !moves(n)) ? bbox(triangles(n)) : null; return segOf(b ? (b.lo[2] + b.hi[2]) / 2 : n.getWorldTranslation()[2], cuts); };
 export function checkCuts(cuts, box, ref = '') { const bad = cuts.some((z, i) => !Number.isFinite(z) || (i && z <= cuts[i - 1])) || cuts.length > 25; if (bad) throw new Error(`${ref}closeCuts 要由船頭往船尾寫，數字越來越大：${JSON.stringify(cuts)}`); const out = cuts.filter((z) => z <= box.lo[2] || z >= box.hi[2]); if (out.length) throw new Error(`${ref}closeCuts 的 ${out.join('、')} 在船外面，這艘船的前後是 ${cm(box.lo[2])} 到 ${cm(box.hi[2])}`); }
 // 一片網格照平面切。跨過切面的三角形切成兩邊，兩邊共用同一條邊；want 是第幾段，不寫就全部留著（只切不分開）。沒有東西就回傳 null
 export function slice(doc, prim, m, cuts, want = null) {
@@ -27,8 +32,8 @@ export function slice(doc, prim, m, cuts, want = null) {
     from.forEach((q, i) => { for (let k = 0; k < w; k++) o[i * w + k] = int && q >= n ? Math.round(get(q, k)) : get(q, k); }); out.setAttribute(s, doc.createAccessor().setType(A.getType()).setNormalized(A.getNormalized()).setArray(o).setBuffer(buf)); }
   return out.setIndices(doc.createAccessor().setType('SCALAR').setArray(from.length > 65534 ? new Uint32Array(order) : new Uint16Array(order)).setBuffer(buf));
 }
-// 節點自己的網格換成切過的
-function trim(doc, n, cuts, want) { const M = n.getMesh(); if (!M) return; const m = n.getWorldMatrix(); const out = doc.createMesh(M.getName()).setExtras(M.getExtras()); for (const p of M.listPrimitives()) { const q = slice(doc, p, m, cuts, want); if (q) out.addPrimitive(q); } n.setMesh(out.listPrimitives().length ? out : null); const fl = extra(n, 'flags'); if (want !== null && Array.isArray(fl)) n.setExtras({ ...n.getExtras(), flags: JSON.stringify(fl.filter((q) => segOf(q[1][2], cuts) === want)) }); }
+// 節點自己的網格換成切過的。要單獨一段時，前後各多留 LAP
+function trim(doc, n, cuts, want) { const M = n.getMesh(); if (!M) return; const m = n.getWorldMatrix(); const ends = want === null ? cuts : [...(want ? [cuts[want - 1] - LAP] : []), ...(want < cuts.length ? [cuts[want] + LAP] : [])]; const k = want === null ? null : Number(want > 0); const out = doc.createMesh(M.getName()).setExtras(M.getExtras()); for (const p of M.listPrimitives()) { const q = slice(doc, p, m, ends, k); if (q) out.addPrimitive(q); } n.setMesh(out.listPrimitives().length ? out : null); const fl = extra(n, 'flags'); if (want !== null && Array.isArray(fl)) n.setExtras({ ...n.getExtras(), flags: JSON.stringify(fl.filter((q) => segOf(q[1][2], cuts) === want)) }); }
 // 擺放表照位置分。經典版的寫法代號是排第幾個算出來的，分開之後會變，所以換成把代號寫出來的清單
 function tables(x, cuts, i) {
   const str = (o, v) => (typeof o === 'string' ? JSON.stringify(v) : v); const e = { ...x }; const here = (z) => segOf(z, cuts) === i;
@@ -60,6 +65,6 @@ export function arrange(d, cuts) {
 export function joined(docs) {
   if (docs.length === 1) return docs[0]; const d = cloneDocument(docs[0]); const top = d.getRoot().getDefaultScene() || d.getRoot().listScenes()[0]; const C = find(d, 'CLOSE'); const list = (n, k) => extra(n, k); const e = { ...C.getExtras() };
   for (const x of docs.slice(1)) { const map = mergeDocuments(d, x); for (const n of roots(x).map((r) => map.get(r))) { if (n.getName() !== 'CLOSE') { if (top.listChildren().some((r) => r.getName() === n.getName())) kill(n); else top.addChild(n); continue; } for (const c of n.listChildren()) C.addChild(c); if (n.getExtras().mounts) e.mounts = [...mountsOf(e), ...mountsOf(n.getExtras())]; const p = list(n, 'placed'); if (p) { const o = { ...(typeof e.placed === 'string' ? JSON.parse(e.placed) : e.placed) }; for (const [k, l] of Object.entries(p)) o[k] = [...(o[k] || []), ...l]; e.placed = o; } n.dispose(); } }
-  C.setExtras(e); const again = new Set(); for (const { name } of nodes(d, C.listChildren())) if (SEG.test(name) || anchorKind(name) || kindOf(name) === 'joint') { if (again.has(name)) throw new Error(`近景分段重複了 ${name}`); again.add(name); } return d;
+  C.setExtras(e); const again = new Set(); for (const { name } of nodes(d, C.listChildren())) if (SEG.test(name) || anchorKind(name) || ['joint', 'chunk'].includes(kindOf(name)) || /^drop_/.test(name)) { if (again.has(name)) throw new Error(`近景分段重複了 ${name}`); again.add(name); } return d;
 }
 export const trisIn = (d) => [...nodes(d)].reduce((t, { node }) => t + (node.getMesh()?.listPrimitives() || []).reduce((q, p) => q + primTris(p), 0), 0);

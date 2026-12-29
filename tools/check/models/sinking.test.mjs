@@ -5,7 +5,9 @@ import test from 'node:test';
 import { buildAny } from '../../models/lib/check.mjs';
 import { buildGallery } from '../../models/lib/gallery/build.mjs';
 import { camera, differ } from '../../models/lib/gallery/shots.mjs';
-import { bbox, find, nodes, triangles } from '../../models/lib/doc.mjs';
+import { Document, bbox, find, nodes, triangles } from '../../models/lib/doc.mjs';
+import { shapes } from '../../models/lib/geom.mjs';
+import { meshOf } from '../../models/lib/mesh.mjs';
 import { jointDiff } from '../../models/lib/inspect/checks.mjs';
 import { joints } from '../../models/lib/meta.mjs';
 import { sinking } from '../../models/lib/sinking.mjs';
@@ -27,4 +29,9 @@ test('大和 5 級：平常版與近景各一份，剖成兩半約 45 次；砲�
 test('自己做的 5 級船也有一份；網格直接掛在根節點上會停', async (t) => {
   const s = await sand(t); const d = s.at('models/sea/fake-ship-a'); level5(d); writeJson(`${d}/detail/5.json`, [{ id: 'locker-9', part: 'fake-locker', at: [2.2, 'deck', 6], yaw: 0, why: '多一個箱子', src: '測試', conf: '假設' }]); const R = s.repo(); const r = await buildAny(R, R.models.get('_fake.fake-ship-a'), { out: s.out }); assert.deepEqual(r.rules.bad, []); assert.deepEqual(r.index.layers.sinking.map((l) => l.of), ['near', 'close']); assert.ok(r.index.layers.sinking.every((l) => fs.existsSync(`${s.out}/assets/${l.file}`)));
   const { b } = await same(s, r, 'near', r.index.layers.near, 'LOD0'); await same(s, r, 'close', r.index.layers.close[0], 'CLOSE'); const T = find(b, 'T1'); assert.ok(find(b, 'moving').getSkin().listJoints().includes(T) || T.listChildren().length > 0); const whole = await open(s, r.index.layers.near); find(whole, 'LOD0').setMesh(find(whole, 'hull').getMesh()); assert.throws(() => sinking(whole, 'LOD0'), /自己帶著網格/);
+});
+test('會倒的分塊、會掉的零件：合併版留著同名的節點，搬走它，船上就真的少那一塊', () => {
+  const d = new Document(); d.createBuffer(); const sc = d.createScene(); d.getRoot().setDefaultScene(sc); const L = d.createNode('LOD0'); sc.addChild(L); const mat = new Map(); const box = (name, at, up = L) => { const n = d.createNode(name).setMesh(meshOf(d, name, [...shapes([{ shape: 'box', mat: 'paint', lib: 'steel-deck', at, size: [2, 2, 2] }]).values()])); for (const p of n.getMesh().listPrimitives()) { const m = p.getMaterial(); if (!mat.has(m.getName())) mat.set(m.getName(), m); p.setMaterial(mat.get(m.getName())); } up.addChild(n); return n; };
+  box('super', [0, 0, 0]); box('deck', [0, 0, 9]); box('chunk_mast', [0, 9, 0]); box('drop_funnel', [0, 5, 4]); const T = d.createNode('T1').setTranslation([0, 1, -9]).setExtras({ axis: [0, 1, 0], min: -1, max: 1 }); L.addChild(T); box('T1_m', [0, 0, 0], T); box('drop_hatch', [0, 2, 0], T); const s = sinking(d, 'LOD0'); const bones = find(s, 'moving').getSkin().listJoints().map((n) => n.getName()).sort(); assert.deepEqual(bones, ['T1', 'chunk_mast', 'drop_funnel', 'drop_hatch']); assert.equal(find(s, 'drop_hatch').getParentNode().getName(), 'T1');
+  const top = () => bbox(triangles(find(s, 'LOD0'))).hi[1]; near([top()], [11], '桅杆還在'); find(s, 'chunk_mast').setScale([0, 0, 0]); near([top()], [7], '桅杆縮到 0，剩煙囪最高'); find(s, 'drop_funnel').setScale([0, 0, 0]); near([top()], [5], '煙囪也掉了，剩砲塔上的艙蓋'); find(s, 'T1').setScale([0, 0, 0]); near([top()], [2], '藏砲塔，上面的零件跟著不見');
 });
