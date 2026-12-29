@@ -1,0 +1,77 @@
+// 模型檢查工具：每一種故意做錯的樣本各一個，都要抓得到；做對的那一份不能誤報。
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Document } from '@gltf-transform/core';
+import sharp from 'sharp';
+import { sand } from './helper.mjs';
+import { say } from './tally.mjs';
+import { each, GAP, judge, jointDiff, look, missing, sharedGuns } from '../../models/lib/inspect/checks.mjs';
+import { guess, needs, reached } from '../../models/lib/inspect/levels.mjs';
+import { buildGallery } from '../../models/lib/gallery/build.mjs';
+import { differ, shoot } from '../../models/lib/gallery/shots.mjs';
+import { writeJson } from '../../models/lib/util.mjs';
+// ---------- 用方塊搭的假船、假飛機 ----------
+const CORNER = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]]; const FACE = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5];
+class Toy {
+  constructor() { this.doc = new Document(); this.doc.createBuffer(); this.scene = this.doc.createScene(); this.mats = {}; }
+  mat(n) { return (this.mats[n] ||= this.doc.createMaterial(n)); }
+  root(name, extras = {}) { const n = this.doc.createNode(name).setExtras(extras); this.scene.addChild(n); return n; }
+  // boxes：[中心, 大小, 材質]
+  add(parent, name, boxes, { at = [0, 0, 0], extras = {} } = {}) { const n = this.doc.createNode(name).setTranslation(at).setExtras(extras); parent.addChild(n); if (!boxes.length) return n; const mesh = this.doc.createMesh(name); n.setMesh(mesh); const by = new Map(); for (const [c, s, m = 'hull'] of boxes) (by.get(m) || by.set(m, []).get(m)).push(...FACE.flatMap((i) => CORNER[i].map((v, k) => c[k] + (v * s[k]) / 2))); for (const [m, p] of by) mesh.addPrimitive(this.doc.createPrimitive().setMaterial(this.mat(m)).setAttribute('POSITION', this.doc.createAccessor().setType('VEC3').setArray(new Float32Array(p)))); return n; }
+}
+const HULL = [[0, 0, 0], [8, 6, 60]]; const TURN = { axis: [0, 1, 0], min: -1.5, max: 1.5 };
+function boat(more = [], { gun = [[0, 0.5, -3], [0.4, 0.4, 5]], turn = TURN } = {}) { const t = new Toy(); const l = t.root('LOD0'); t.add(l, 'hull', [HULL, [[0, 5, 5], [4, 4, 8]], ...more]); const j = t.add(l, 'T1', [], { at: [0, 3, -15], extras: turn }); t.add(j, 'T1_m', [[[0, 0.5, 0], [3, 1, 3]], gun]); t.lod0 = l; return t; }
+function far(boxes, name = 'LOD1') { const t = new Toy(); t.add(t.root(name), 'all', boxes); return t; }
+function plane({ lamp = [0, 1, 9.95], elev = [1.5, 0, 10], onRudder = false } = {}) {
+  const t = new Toy(); const l = t.root('LOD0'); const body = [[0, 0, 0], [1, 1, 12]]; const tail = [[0, 0, 8], [1, 1, 4]]; const wings = [[[3, 0, -1], [5, 0.2, 2]], [[-3, 0, -1], [5, 0.2, 2]]]; const fin = [[0, 1.2, 9], [0.2, 1.6, 1.8]]; const bulb = [lamp, [0.1, 0.1, 0.2]];
+  t.add(l, 'intact', [body, tail, ...wings, fin, bulb]); for (const [n, b] of [['body', [body]], ['wingL', [wings[1]]], ['wingR', [wings[0]]], ['tail', [tail, fin, bulb]]]) t.add(l, n, b, { extras: { piece: true } });
+  const e = t.add(l, 'elevR', [], { at: [0, 0, 10], extras: { axis: [1, 0, 0], min: -0.4, max: 0.4 } }); t.add(e, 'elevR_m', [[elev.map((v, i) => v - [0, 0, 10][i]), [2.4, 0.1, 0.8]]]); const r = t.add(l, 'rudR', [], { at: [0, 1.2, 9.9], extras: { axis: [0, 1, 0], min: -0.4, max: 0.4 } }); t.add(r, 'rudR_m', [[[0, 0, 0.4], [0.1, 1.4, 0.8]]]); if (onRudder) t.add(l, 'intact2', [[[0, 1.2, 10.8], [0.06, 0.06, 0.2]]]); return t;
+}
+const run = (name, ...a) => { const hits = []; const got = each[name](...a, (h) => hits.push(h)); return { hits, bad: hits.filter((h) => h.bad), got, text: hits.map((h) => h.text).join('\n') }; }; const S = GAP('cruiser'); const P = GAP('single');
+const floating = (t, G = S, level = 4) => { const hits = []; each.floating(t.doc, 'LOD0', '', G, (h) => hits.push(h), level); return hits; };
+// ---------- 懸空 ----------
+test('懸空：做對的船不誤報', () => assert.deepEqual(floating(boat()), []));
+test('抓得到：艦橋旁一個箱子浮在甲板上 30 公分', () => { const [h, ...rest] = floating(boat([[[2, 3.8, -5], [1, 1, 1]]])); assert.equal(rest.length, 0); assert.equal(h.check, 'float'); assert.ok(h.bad); assert.ok(Math.abs(h.m - 0.3) < 0.01, h.text); assert.match(h.text, /30 公分/); });
+test('懸空：7 公分的縫在船上只列出，在飛機上擋', () => { const t = boat([[[2, 3.57, -5], [1, 1, 1]]]); assert.equal(floating(t)[0].bad, false); assert.equal(floating(t, P)[0].bad, true); });
+test('懸空：接在懸空的東西上面，一樣算懸空', () => { const hits = floating(boat([[[2, 3.8, -5], [1, 1, 1]], [[2, 4.8, -5], [0.3, 1, 0.3]]])); assert.ok(hits[0].bad); assert.match(hits[0].text, /1×2/); });
+// ---------- 飛機斷開 ----------
+test('斷開：做對的飛機不誤報，四塊都認得', () => { const x = run('broken', plane().doc, P); assert.deepEqual(x.hits, []); assert.deepEqual(x.got.sort(), ['body', 'tail', 'wingL', 'wingR']); });
+test('抓得到：尾燈跟著尾塊飛走時懸在半空', () => { const x = run('broken', plane({ lamp: [0, 2.4, 9.95] }).doc, P); assert.ok(x.bad.some((h) => h.node === 'tail')); assert.match(x.text, /tail 斷開以後有 1 塊懸在半空/); });
+test('抓得到：升降舵和斷開的每一塊都沒接到', () => assert.match(run('broken', plane({ elev: [2.5, 0, 10] }).doc, P).text, /elevR_m 和斷開的每一塊都沒接到/));
+// ---------- 可動件 ----------
+const moving = (t, cls = 'single') => run('moving', t.doc, GAP(cls), cls);
+test('可動件：做對的船與飛機不擋', () => { assert.deepEqual(moving(boat(), 'cruiser').bad, []); assert.deepEqual(moving(plane()).bad, []); });
+test('抓得到：小燈只接在方向舵上，舵轉了它留在原地', () => { const x = moving(plane({ onRudder: true })); assert.ok(x.bad.some((h) => h.check === 'left'), x.text); assert.match(x.text, /rudR 轉的時候，intact2 有一塊只接在它上面，卻留在原地/); });
+test('抓得到：砲塔轉到底和底座脫開', () => { const x = moving(boat([], { turn: { axis: [1, 0, 0], min: 0, max: Math.PI / 2 } }), 'cruiser'); const y = moving(boat([], { turn: { axis: [0, 1, 0], min: 0, max: 4, slide: true } }), 'cruiser'); assert.ok(y.bad.some((h) => h.check === 'loose'), `${x.text}\n${y.text}`); assert.match(y.text, /T1 轉到 .+ 時，T1_m 和其他地方脫開/); });
+test('抓得到：砲管轉的時候掃過甲板室（只列出）', () => { const x = moving(boat([[[4, 4, -15], [1, 2, 6]]]), 'cruiser'); const c = x.hits.find((h) => h.check === 'clash'); assert.ok(c, x.text); assert.equal(c.bad, false); assert.match(c.text, /T1 會穿過 hull/); });
+// ---------- 遠距層 ----------
+const TOP = [[0, 5, 5], [4, 4, 8]]; const farOff = (boxes, name) => run('faraway', boat().doc, far(boxes, name).doc, 'cruiser', 4, S);
+test('遠距層：一樣的外形過', () => assert.deepEqual(farOff([HULL, TOP, [[0, 3.5, -15], [3, 1, 3]]]).bad, []));
+test('抓得到：遠距層的船身不見了', () => { const x = farOff([[[0, 2.9, 0], [8, 0.2, 60]], TOP], 'LOD2'); assert.ok(x.bad.some((h) => h.check === 'far')); assert.match(x.text, /LOD2 的側影和 LOD0 重疊 \d+(\.\d)?%，要 92%/); });
+test('抓得到：遠距層有碎塊飄在空中', () => { const x = farOff([HULL, TOP, [[0, 12, 5], [1, 1, 1]]]); assert.ok(x.bad.some((h) => h.check === 'shards')); assert.match(x.text, /1 塊飄在空中/); });
+// ---------- 接點 ----------
+test('抓得到：近景的砲塔轉軸和平常版不同；少了、多了也寫得出來', () => { const near = boat(); const close = boat([], { turn: { ...TURN, max: 2 } }); close.lod0.setName('CLOSE'); const x = run('sameJoints', near.doc, close.doc, {}); assert.match(x.bad[0]?.text || '', /T1 不同/); const j = (at) => ({ kind: 'joint', at }); assert.deepEqual(jointDiff({ a: j([0, 0, 0]), b: j([1, 0, 0]) }, { b: j([1, 0, 1]), c: j([0, 0, 0]) }), [['a', '少了'], ['b', '不同'], ['c', '多了']]); });
+// ---------- 線圖 ----------
+const RING = (y) => [[-30, -3], [30, -3], [30, 3], [9, 3], [9, y], [1, y], [1, 3], [-30, 3]]; const draw = (line, cls = 'cruiser') => run('drawing', boat().doc, line, cls, 4);
+test('線圖：對得上就過，寫得出差多少', () => { const x = draw({ shape: [RING(7)], marks: [{ id: 'bow', end: 'bow', y: 0, want: -30 }, { id: 'house', top: [3, 7], want: 7 }] }); assert.deepEqual(x.bad, [], x.text); assert.equal(x.got, 'ok'); });
+test('抓得到：地標平均差超過船長 0.2%', () => { const x = draw({ marks: [{ id: 'house', top: [3, 7], want: 7.4 }] }); assert.match(x.bad[0]?.text || '', /地標平均差 4\d 公分.*house/); assert.equal(x.got, 'bad'); });
+test('抓得到：側影重疊不到 85%、飛機輪廓差太多', () => { assert.match(draw({ shape: [RING(16)] }).bad[0]?.text || '', /側影重疊 \d+(\.\d)?%，要 85%/); assert.match(draw({ shape: [RING(16)] }, 'single').bad[0]?.text || '', /輪廓平均差/); });
+// ---------- 大量擺放、共用的砲、規格 ----------
+test('抓得到：會大量擺放的，最遠一層有兩種材質；航母只列出', () => { const two = far([HULL, [...TOP, 'deck']], 'LOD2').doc; assert.match(run('crowd', two, 'escort').bad[0]?.text || '', /2 種材質、要畫 2 次/); const c = run('crowd', two, 'capital'); assert.equal(c.bad.length, 0); assert.equal(c.hits.length, 1); assert.equal(run('crowd', far([HULL], 'LOD2').doc, 'escort').hits.length, 0); });
+const armed = (size) => { const t = boat(); t.lod0.setExtras({ mounts: [['aa25', [0, 3, 0], 0, 1]] }); t.add(t.root('part_aa25'), 'gun', [[[0, 0, 0], [size, 1, 1]]]); return t; };
+test('抓得到：機砲是模型自己帶的，不在零件庫', () => { const e = (origin) => ({ spec: { origin } }); const lib = (ids) => ({ parts: new Map(ids.map((id) => [id, { id }])) }); assert.match(run('guns', lib([]), e('own'), armed(1).doc).bad[0]?.text || '', /aa25.*不在零件庫/); assert.equal(run('guns', lib([]), e('classic'), armed(1).doc).bad.length, 0); assert.equal(run('guns', lib(['aa25']), e('own'), armed(1).doc).hits.length, 0); });
+test('抓得到：兩艘船的同一種機砲不是同一份', async (t) => { const s = await sand(t); const { NodeIO } = await import('@gltf-transform/core'); const fs = await import('node:fs'); fs.mkdirSync(`${s.out}/assets`, { recursive: true }); const list = []; for (const [ref, size] of [['a', 1], ['b', 2]]) { fs.writeFileSync(`${s.out}/assets/${ref}.glb`, await new NodeIO().writeBinary(armed(size).doc)); list.push({ e: { ref, spec: { origin: 'own' } }, res: { index: { layers: { near: { file: `${ref}.glb` } } } } }); } assert.match((await sharedGuns(null, list, { out: s.out })).bad.join(), /aa25 在 a.*和 b.*不是同一份/); list[1].e.spec.origin = 'classic'; const x = await sharedGuns(null, list, { out: s.out }); assert.equal(x.bad.length, 0); assert.equal(x.list.length, 1); });
+test('規格：超過與偏少都列出，不擋；近景每一段的大小也列', () => { const close = far([HULL]).doc; const x = run('sizes', { tris: { LOD0: 90000, LOD1: 80000, LOD2: 9000 }, draws: { LOD0: 60 }, bytes: { near: 5e6, far: 1e5 } }, { layers: { close: [{ bytes: 3e6, tris: 150000 }] } }, 'cruiser', 5, [close]); assert.equal(x.bad.length, 0); for (const want of [/LOD0 三角形 90000.*超過/, /LOD0 繪製次數 60/, /平常版檔案/, /LOD1 是 LOD0 的 88/, /最遠一層 9000/, /近景第 1 段.*2930 KB，參考每段最多/, /要 2 段/]) assert.match(x.text, want); });
+// ---------- 照目標等級、等級登記 ----------
+const base = { cls: 'cruiser', spec: { origin: 'own' }, meta: { joints: { T1: { kind: 'joint' }, T1g0: { kind: 'joint' } }, tris: { LOD0: 1, LOD1: 1, LOD2: 1 } }, hull: { zones: Array.from({ length: 6 }, (_, i) => ({ zone: `z${i}` })), points: {} }, sink: {}, layers: {}, pieces: [], names: new Set(), outline: 'none', refs: {} };
+test('等級登記：少一項就記低一級，列得出缺哪幾項；寫了理由的不算缺', () => { const list = needs(base); const lost = (l) => list.filter((n) => n.level === l && !n.ok).map((n) => n.need); assert.equal(reached(list), 2); assert.deepEqual(lost(3), ['有起火或冒煙的點']); assert.ok(lost(4).includes('命中分區至少 8 個')); const say4 = missing({ needs: list, level: 3, target: 4 }).join('\n'); assert.match(say4, /3 級缺：有起火或冒煙的點（現在 0 區）。現在登記的等級就要有/); assert.match(say4, /4 級缺：命中分區至少 8 個（現在 6 個）/); assert.equal(reached(needs({ ...base, na: { 有起火或冒煙的點: '測試' } })), 3); });
+test('類別：照種類與大小猜得出來', () => { const m = (z, j = []) => ({ size: { z }, joints: Object.fromEntries(j.map((n) => [n, {}])) }); const zones = { zones: [{}] }; assert.deepEqual([guess('ship', m(263)), guess('ship', m(174)), guess('ship', m(118)), guess('air', m(9, ['prop']), zones), guess('air', m(18, ['nozPet0']), zones), guess('air', m(4)), guess('sub', m(95))], ['capital', 'cruiser', 'escort', 'single', 'jet', 'ordnance', 'sub']); });
+// ---------- checks.json 的放行 ----------
+test('放行：有理由就過；比寫的更糟、多一處都再擋；用不到的提醒拿掉', () => { const h = { check: 'float', node: 'ha*', m: 0.21, n: 12, bad: true, text: 'x' }; const a = { check: 'float', node: 'ha*', max: 0.22, count: 12, why: '原檔就這樣' }; assert.equal(judge([h], [a]).stop.length, 0); assert.match(judge([h], [a]).said.join(), /原檔就這樣/); assert.match(judge([{ ...h, m: 0.3 }], [a]).stop[0].text, /更糟/); assert.match(judge([{ ...h, n: 13 }], [a]).stop[0].text, /更糟/); assert.equal(judge([{ ...h, node: 'super' }], [a]).stop.length, 1); assert.match(judge([], [a]).spare[0], /已經用不到/); });
+// ---------- 從頭到尾 ----------
+const only = new Set(['_fake.fake-ship-a']); const A = 'models/sea/fake-ship-a';
+test('整條：假船過；沒開 inspect 時不跑', async (t) => { const s = await sand(t); const r = await s.check({ only, base: null, inspect: true }); assert.deepEqual(r.bad, []); assert.match(look(r.rows), /_fake\.fake-ship-a \| .*（工具猜的）/); assert.equal((await s.check({ only, base: null })).rows[0].look, undefined); });
+test('整條，抓得到：甲板室浮起來；寫理由放行；理由沒寫不行', async (t) => { const s = await sand(t); s.edit(`${A}/params.json`, (p) => { const b = p.blocks[0]; if (b.at) b.at[1] += 0.6; else { b.y0 += 0.6; b.y1 += 0.6; } }); const go = async () => (await s.check({ only, base: null, inspect: true })).bad.filter((b) => !/meta|hull\.json|sink\.json|write|libVersion|建模工具/.test(b)).join('\n'); assert.match(await go(), /懸空：/); writeJson(s.at(`${A}/checks.json`), { schema: 1, allow: [{ check: 'float', why: '測試' }, { check: 'shards', why: '測試' }, { check: 'left', why: '測試' }, { check: 'loose', why: '測試' }] }); assert.doesNotMatch(await go(), /懸空/); writeJson(s.at(`${A}/checks.json`), { schema: 1, allow: [{ check: 'float' }] }); assert.match(await go(), /checks\.json.*why/); });
+test('整條，抓得到：目標 5 級，分區與沉沒資料只做到 3 級', async (t) => { const s = await sand(t); s.edit(`${A}/spec.json`, (x) => { x.targetLevel = 5; }); const bad = (await s.check({ only, base: null, inspect: true })).bad.join('\n'); for (const want of [/照目標等級的資料：目標 5 級，上線前就要有：命中分區至少 12 個/, /進水區至少 18 個/, /切面至少 5 個/, /沉沒情境至少 4 種/]) assert.match(bad, want); });
+test('截圖：可動件轉到最小與最大真的不一樣；擺 24 份，繪製次數不變', async (t) => { const s = await sand(t); const g = await buildGallery(s.repo(), { out: s.out, only }); const [r] = await shoot(g.dir, `${s.dir}/shots`, { only, scale: 1, w: 240, h: 150 }); assert.deepEqual(r.more.map((f) => f.match(/-(\w+)\.webp$/)[1]), ['joints', 'crowd']); assert.equal(r.crowd.many, r.crowd.one); assert.ok(r.crowd.own >= 1); const half = (top) => sharp(r.more[0]).extract({ left: 0, top, width: 486, height: 150 }).png().toBuffer(); assert.ok((await differ(await half(0), await half(156))).frac > 0.0005, '轉到底和轉到頭的圖一樣'); });
+test('跳過的測試寫得出條數與名字', () => assert.equal(say({ pass: 3, fail: 1, skip: [['大和重建', '沒有 Blender']] }), '模型測試：5 條，過 3、沒過 1、跳過 1\n- 跳過：大和重建（沒有 Blender）'));
