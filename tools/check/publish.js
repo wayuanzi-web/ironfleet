@@ -152,7 +152,12 @@ function calm(buf) {
   for (const [from, size] of parts) {
     if (looks(readable(buf.subarray(Math.max(0, from - 200), from + size + 200))).some(mailLike)) continue;
     // 找到一個就從它後面重新開始，緊接著的下一個才看得到
-    for (let at = from, m; (m = MAIL.exec(buf.toString('latin1', at, from + size))); at += m.index + m[0].length) out[at + m.index + m[0].indexOf('@')] = 0x20;
+    let [at, rest] = [from, buf.toString('latin1', from, from + size)];
+    for (let m; (m = MAIL.exec(rest));) {
+      out[at + m.index + m[0].indexOf('@')] = 0x20;
+      const next = m.index + m[0].length;
+      [at, rest] = [at + next, rest.slice(next)];
+    }
   }
   return out;
 }

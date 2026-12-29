@@ -23,8 +23,13 @@ const RULES = [
 ];
 const NOREPLY = /^(?:noreply@(?:anthropic|github)\.com|[^@]+@users\.noreply\.github\.com)$/;
 
-function mask(s) { // 檔名本身也可能是外洩。遮到不再變為止：兩個連在一起的，遮掉前一個才看得到後一個
-  const t = RULES.reduce((x, [, re]) => x.replace(new RegExp(re.source, `${re.flags}g`), '＊＊＊'), s);
+function mask(s) { // 檔名本身也可能是外洩。信箱每遮一個就從它後面重新找，幾個連在一起的才會全部遮到；再重來到不再變為止
+  const t = RULES.reduce((rest, [name, re]) => {
+    if (name !== '個人信箱') return rest.replace(new RegExp(re.source, `${re.flags}g`), '＊＊＊');
+    let done = '';
+    for (let m; (m = re.exec(rest)); rest = rest.slice(m.index + m[0].length)) done += `${rest.slice(0, m.index)}＊＊＊`;
+    return done + rest;
+  }, s);
   return t === s ? t : mask(t);
 }
 function scan(found, text, where, binary) {

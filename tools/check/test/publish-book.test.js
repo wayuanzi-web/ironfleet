@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { tree, hit, clean } = require('./_tree.js');
 const { scanFolder } = require('../publish.js');
+const { mask } = require('../redline.js');
 const licenses = require('../licenses.js');
 
 const GLB = Buffer.concat([Buffer.from('glTF'), Buffer.from([2, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0]), Buffer.from('JSON')]);
@@ -42,4 +43,17 @@ test('很長的重複字：三十萬個字在 20 秒內掃完，後面的信箱�
     hit(tree({ 'a.html': `${c.repeat(300000 / c.length)} ${mail}` }, (dir) => scanFolder(dir)), '個人信箱：a.html');
     assert.ok(Date.now() - start < 20000, `「${c}」掃了 ${Date.now() - start} 毫秒`);
   }
+});
+test('印出來的檔名：幾個信箱連在一起，每一個都遮掉', () => {
+  const m = (a, b) => [a, b].join('@');
+  const all = [m('first', 'example.com'), m('second', 'example.org'), m('third', 'example.net'), m('fourth', 'example.edu')];
+  for (const n of [1, 2, 3, 4]) {
+    for (const sep of ['_', '-', '+', '%20', '7', '.', ' ', '，']) {
+      const text = mask(all.slice(0, n).join(sep));
+      for (const word of ['first', 'second', 'third', 'fourth']) assert.ok(!text.includes(word), `${n} 個，用「${sep}」隔開，留下 ${word}`);
+    }
+  }
+  const r = tree({ [`${all.join('_')}.txt`]: '沒事' }, (dir) => scanFolder(dir));
+  hit(r, '個人信箱：');
+  assert.ok(!/first|second|third|fourth/.test(r.bad.join('\n')));
 });

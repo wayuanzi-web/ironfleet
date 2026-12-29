@@ -130,3 +130,9 @@ test('幾何裡有三十萬個重複的字，也在 20 秒內掃完，後面的�
   assert.deepStrictEqual([ok.length, bad.length], [0, 1]);
   assert.ok(Date.now() - start < 20000, `掃了 ${Date.now() - start} 毫秒`);
 });
+test('幾何裡一直重複很短的假信箱，3 MB 也在 20 秒內掃完', () => {
+  const start = Date.now();
+  const noise = Buffer.from(`${mail('0', 'a.bc')}\x01`.repeat(3 * 131072), 'latin1');
+  assert.deepStrictEqual(hits(glb([[noise, GEO]])), []);
+  assert.ok(Date.now() - start < 20000, `掃了 ${Date.now() - start} 毫秒`);
+});
