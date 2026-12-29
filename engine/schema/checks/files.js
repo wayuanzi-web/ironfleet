@@ -115,6 +115,8 @@ function sink(j, c, by) {
 function unit(j, c, by) {
   const { report } = c;
   facts(j, report);
+  // 沒寫 weapon 的砲座，part 就是武器代號
+  list(j.mounts).forEach((m, i) => { if (m && !m.weapon && typeof m.part === 'string') c.refer('weapon', m.part, `mounts.${i}.part`); });
   const h = by.hull;
   if (!h) return;
   const zones = list(h.zones).map((z) => z.zone);

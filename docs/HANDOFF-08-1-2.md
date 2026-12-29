@@ -38,4 +38,5 @@
 - **25**：`tools/check/test/hull-joints.test.js` 和這裡的 `hull.json` 檢查重複。既有的測試不和功能同一筆刪，請另開一筆拿掉。
 - **09**：座位檔合併以後，CAP-75、76 的對錯樣本由 08 補進 `_fake`。
 - **06**：第一場戰役從 `docs/howto/add-campaign.md` 開始。設計書的四份試填（杜立德、中途島、珍珠港、塔拉瓦）中間段還沒寫 `endWhen`，寫正式檔時要補；怎麼寫照 0-5e。
+- **07**：`tools/check/test/format-tables.test.js` 有一條拿 `docs/plans/07-single/single.mjs` 的 `AFTER` 對條件表。#84 刪掉那個資料夾以後，後合併的那一邊改成讀 `engine/core/end.js`。
 - 新檢查誤擋：`tools/build/index.js` 認字串找 `node:test`，產生器樣板裡的字也算成測試。這裡把字串拆開繞過，建議只看 `import`、`require` 那一行。

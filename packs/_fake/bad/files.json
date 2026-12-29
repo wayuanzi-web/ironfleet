@@ -5,6 +5,7 @@
   {"name":"兵器：格子打錯字","of":"units/crab/unit","patch":[{"set":"fordm","to":1}],"path":"fordm","say":"是不是 fordM"},
   {"name":"兵器：滾轉率填成弧度","of":"units/dash/unit","patch":[{"set":"move.0.params.rollRate","to":1.4}],"path":"move.0.params.rollRate","say":"弧度"},
   {"name":"兵器：指到沒有的分區","of":"units/crab/unit","patch":[{"set":"mounts.0.zone","to":"turet"}],"path":"mounts.0.zone","say":"是不是 turret"},
+  {"name":"兵器：砲座的武器不存在","of":"units/crab/unit","patch":[{"set":"mounts.0.part","to":"_fake.gun-z"}],"path":"mounts.0.part","say":"還沒有這個武器","level":"full"},
   {"name":"兵器：同一格又查到又推估","of":"units/crab/unit","patch":[{"set":"sources","to":[{"field":"move","url":"https://example.com/a"}]}],"path":"assumed","say":"只能一邊"},
   {"name":"兵器：掛點沒有","of":"units/dash/unit","patch":[{"set":"loadouts.mixed.stores.0.station","to":"middle"}],"path":"loadouts.mixed.stores.0.station","say":"沒有掛點"},
   {"name":"兵器：掛太重","of":"units/dash/unit","patch":[{"set":"loadouts.mixed.stores.0.count","to":2}],"path":"loadouts.mixed.stores.0","say":"最多 1200 公斤"},

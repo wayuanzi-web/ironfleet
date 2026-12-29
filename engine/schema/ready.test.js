@@ -46,3 +46,7 @@ test('換過的東西裡沒有剩下 …Deg 的格子，除了三個拿來比大
   assert.deepEqual(left, []);
   assert.equal(turn(OBJECTS.標準俯衝.minDeg[0], null), null);
 });
+test('預設看情況的不亂補：半徑小的場，提醒距離不會變成 25 公里', () => {
+  const S = ready('campaign', { segments: [{ id: 'a', world: { terrain: 'open-sea', radiusKm: 10, bounds: {} } }] }).segments[0];
+  assert.deepEqual(S.world.bounds, { follow: null });
+});

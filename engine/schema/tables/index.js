@@ -30,9 +30,9 @@ export const FORMATS = {
   unit: '兵器表', weapon: '武器', hull: '船體', sink: '沉沒檔', terrain: '地形檔', anchors: '接點檔',
   ground: '地面種類表', score: '分數檔', ammo: '武器量', 'sink-kinds': '沉法表', fx: '效果檔', impact: 'impact',
 };
-/** 預設那一欄讀成值；不是一個值（寫成一句話的）回傳 undefined */
+/** 預設那一欄讀成值；不是一個值（寫成一句話的、看情況的）回傳 undefined，由用的人照那一句補 */
 export function defaultOf([, , text]) {
-  const m = /^`([^`]+)`/.exec(text ?? '');
+  const m = /^`([^`]+)`(?:$|[＝（])/.exec(text ?? '');
   if (!m) return undefined;
   try { return JSON.parse(m[1]); } catch { return undefined; }
 }
