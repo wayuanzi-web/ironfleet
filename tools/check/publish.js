@@ -35,7 +35,7 @@ function bytes(list) { // 一串位元組：是 UTF-8 就照 UTF-8，不是就�
 }
 function once(t) {
   return t.replace(/\\+U(000[0-9a-fA-F]{5}|0010[0-9a-fA-F]{4})/g, (_, h) => cp(h, 16))
-    .replace(/(?:\\+u\{0*([0-9a-f]{1,6})\})|(?:\\+|%)u([0-9a-f]{4})/gi, (_, a, b) => (a ? cp(a, 16) : String.fromCharCode(parseInt(b, 16))))
+    .replace(/(?:\\+[ux]\{0*([0-9a-f]{1,6})\})|(?:\\+|%)u([0-9a-f]{4})/gi, (_, a, b) => (a ? cp(a, 16) : String.fromCharCode(parseInt(b, 16))))
     .replace(/(?:\\+x[0-9a-f]{2})+/gi, (m) => bytes(m.match(/[0-9a-f]{2}(?=\\|$)/gi).map((h) => parseInt(h, 16))))
     .replace(/(?:\\+[0-3][0-7]{2}){2,}|\\+[0-3][0-7]{2}(?![0-9a-f])/gi, (m) => bytes(m.match(/[0-7]{3}/g).map((h) => parseInt(h, 8))))
     .replace(/\\+0{0,2}([0-9a-f]{4})(?:\r\n|[ \t\r\n\f])?/gi, (_, h) => cp(h, 16))
@@ -50,6 +50,24 @@ function unescape(text) {
   for (let k = 0; k < 5; k++) { const n = once(t).replace(HIDE, ''); if (n === t) break; t = n; }
   return t;
 }
+// 沒寫是什麼的 base64（16 個字以上）：解得出文字的拿出來，包兩、三層也拆
+function inner(text, deep = 3) {
+  const out = [];
+  for (const [m] of deep ? text.matchAll(/[A-Za-z0-9+/_-]{16,}={0,2}/g) : []) {
+    const t = utf8(Buffer.from(m, 'base64'));
+    if (t && !/[\x00-\x08\x0e-\x1f\x7f]/.test(t)) out.push(t, ...inner(t, deep - 1));
+  }
+  return out;
+}
+// 出處檔 refs.json 的來源網址可以含人名（憲法第 26 條：史料來源的網址可以寫）。只放行 sources、images 底下的 url，而且要是一個網址；其他欄位、其他檔照擋
+function withoutSourceUrls(text) {
+  try {
+    const j = JSON.parse(text);
+    for (const e of [...Object.values(j.sources || {}), ...Object.values(j.images || {})]) if (e && typeof e.url === 'string' && /^https?:\/\/[^\s"<>\u0080-\uffff]+$/.test(e.url)) e.url = '';
+    return JSON.stringify(j, null, 1);
+  } catch { return text; }
+}
+const REFS = /(^|\/)packs\/[\w-]+\/(?:[\w.-]+\/)+refs\.json$/;
 const utf8 = (buf) => { try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return null; } };
 // 照片裡的拍攝位置：EXIF 的 GPS 欄位
 function hasGps(buf, kind) {
@@ -94,28 +112,29 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
     const [zone, id] = [code.split('.')[0], hidden.short(code)];
     return new RegExp(`(^|/)packs/${zone}/(campaigns|cards|lang/[\\w-]+)/${id}\\.json$`).test(rel);
   });
-  function words(text, where, skip, deep) {
-    const views = [text];
+  const looks = (text) => { // 同一段字的幾種看法：原樣、還原跳脫寫法、拿掉標籤（註解裡的字留著、拿掉各看一次）
     const plain = unescape(text);
-    if (plain !== text) views.push(plain);
-    if (/<\w[^>]*>/.test(text)) views.push(plain.replace(/<!--|-->/g, ' ').replace(/<\/?\w[^>]*>/g, ''));
-    for (const t of views) {
+    const bare = (t) => t.replace(/<\/?\w[^>]*>/g, '');
+    return [...new Set([text, plain, ...(/<[\w!]/.test(text) ? [bare(plain.replace(/<!--|-->/g, ' ')), bare(plain.replace(/<!--[^]*?-->/g, ''))] : [])])];
+  };
+  function words(text, where, skip, deep) {
+    const refs = REFS.test(where);
+    for (const t of looks(refs ? withoutSourceUrls(text) : text)) for (const i of hidden.findNames(t, people)) bad.add(`真實人名：${where}${refs ? '' : ` 第 ${t.slice(0, i).split('\n').length} 行`}`);
+    for (const t of looks(text)) {
       const line = (i) => `第 ${t.slice(0, i).split('\n').length} 行`;
       redline.scan(bad, t, where);
       const w = WORK.exec(t);
       if (w) bad.add(`工作區路徑：${where} ${line(w.index)}`);
       const id = IDNO.exec(t);
       if (id) bad.add(`個人資料：${where} ${line(id.index)}，像身分證字號`);
-      for (const i of hidden.findNames(t, people)) bad.add(`真實人名：${where} ${line(i)}`);
       if (!skip) titles(t, where);
     }
     if (deep === false) return;
+    for (const t of inner(text)) words(t, `${where} 裡的 base64 文字`, skip, false);
     let n = 0; // 文字檔裡塞的圖、聲音、模型，拆出來照一般檔案掃
-    for (const m of text.matchAll(/(data:([\w.+/-]*)[^,"'()\s]{0,60};base64,)?([A-Za-z0-9+/_-]{16,}={0,2})/g)) {
+    for (const m of text.matchAll(/(data:([\w.+/-]*)[^,"'()\s]{0,60};base64,)?([A-Za-z0-9+/_-]{24,}={0,2})/g)) {
       const buf = Buffer.from(m[3], 'base64');
       const kind = kindOf(buf);
-      const plain = !m[1] && !kind && utf8(buf); // 沒寫是什麼的 base64，解得出文字就照文字掃
-      if (plain && !/[\x00-\x08\x0e-\x1f\x7f]/.test(plain)) words(plain, `${where} 裡的 base64 文字`, skip, false);
       if (!m[1] && (m[3].length < 200 || !kind)) continue;
       one(buf, `${where} 裡的第 ${++n} 個內嵌檔`, kind || /svg/.exec(m[2])?.[0] || (/^(?:image|audio|video|font|model)\//.test(m[2] || '') ? 'bin' : 'txt'), skip);
     }
@@ -148,16 +167,27 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
     redline.scanBytes(bad, buf, where);
     const seen = buf.toString('utf8') + more;
     // 文字在二進位檔裡可能是 UTF-8 或兩個位元組一個字（高低位元組各兩種、從單數或雙數開始），每一種都再還原跳脫寫法
+    // 還原只做在連續 12 個字以上、像文字的片段，不然大檔的亂碼會拖很久
     const swap = (b) => Buffer.from(b.subarray(0, b.length & ~1)).swap16();
-    for (const raw of [seen, ...[buf, buf.subarray(1)].flatMap((b) => [b.toString('utf16le'), swap(b).toString('utf16le')])]) {
-      const plain = unescape(raw);
-      for (const t of plain === raw ? [raw] : [raw, plain]) {
-        titles(t, where);
-        if (hidden.findNames(t.replace(/[\x00-\x1f\ufffd]+/g, '\n'), wide).length) bad.add(`真實人名：${where}`);
+    const look = (t) => {
+      titles(t, where);
+      if (hidden.findNames(t.replace(/[\x00-\x1f\ufffd]+/g, '\n'), wide).length) bad.add(`真實人名：${where}`);
+    };
+    const textual = (t, re) => (t.match(re) || []).join('\n');
+    const long = textual(seen, /[^\x00-\x08\x0e-\x1f\x7f-\x9f\ufffd]{12,}/g);
+    look(seen);
+    look(unescape(long));
+    for (const t of inner(long)) for (const v of looks(t)) look(v);
+    for (const b of [buf, buf.subarray(1)]) {
+      for (const w of [b, swap(b)]) {
+        const t = w.toString('utf16le');
+        look(t);
+        const part = textual(t, /[\x20-\x7e\u3000-\u9fff\uff00-\uffef]{12,}/g);
+        if (part) { look(unescape(part)); for (const x of inner(part)) look(unescape(x)); }
       }
     }
     // 其他規則只看夠長的可讀片段，免得二進位的亂碼湊出假的信箱
-    words((seen.match(/[^\x00-\x08\x0e-\x1f\x7f-\x9f\ufffd]{12,}/g) || []).join('\n'), where, true, false);
+    words(long, where, true, false);
   }
 
   const walk = (d) => {

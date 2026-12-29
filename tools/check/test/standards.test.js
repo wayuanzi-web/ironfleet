@@ -97,7 +97,9 @@ for (const [name, ...pairs] of [
   ['迴圈改成跑空的', ['of WANT)', 'of [])'], ['const WANT', 'const OLD']], ['用 if (false) 包起來', ["  hit(scan('壞的'), '抓到了');", "  if (false) { hit(scan('壞的'), '抓到了'); }"]],
   ['用 if (false) 包起來，不加大括號', ['  assert.strictEqual(', '  if (false) assert.strictEqual(']], ['用 try 吞掉', ["  hit(scan('壞的'), '抓到了');", "  try { hit(scan('壞的'), '抓到了'); } catch {}"]],
   ['前面加上不成立的條件', ['  assert.strictEqual(', '  no && assert.strictEqual(']], ['提早離開', ["  hit(scan('壞的'), '抓到了');", "  return;\n  hit(scan('壞的'), '抓到了');"]],
-  ['不是拿來跑的清單多了東西', ["hit(scan('壞的'), '抓到了')", "hit(scan('壞的'), '抓到了', 0.5)"]],
+  ['多一行 return 1', ["  hit(scan('壞的'), '抓到了');", "  return 1;\n  hit(scan('壞的'), '抓到了');"]], ['有條件的提早離開', ['  assert.strictEqual(', '  if (slow) return;\n  assert.strictEqual(']],
+  ['在測試裡叫 todo', ["test('對照', () => {", "test('對照', (t) => {\n  t.todo('以後');"]], ['包進沒人呼叫的函式', ["  hit(scan('壞的'), '抓到了');", "  function later() { hit(scan('壞的'), '抓到了'); }"]],
+  ['迴圈換成別的清單', ['of WANT)', 'of NONE)']], ['不是拿來跑的清單多了東西', ["hit(scan('壞的'), '抓到了')", "hit(scan('壞的'), '抓到了', 0.5)"]],
 ]) test(`預期值在別的地方，${name}：紅`, () => hit(swap(...pairs), '同一筆改了功能'));
 for (const [name, ...pairs] of [
   ['對照表多一列', ["  [['b/'], []],\n", "  [['b/'], []],\n  [['c/'], ['三']],\n"]], ['物件寫的對照表多一項', ['far:', 'mid: { in: 5, out: 20 }, far:']],
@@ -138,4 +140,27 @@ test('流程檔拿掉 npm run check 或改成失敗也放行：紅；加步驟�
   hit(judge([FUNC, c(f, y, y.replace('      - run: npm run check\n', ''))]), '少了「run: npm run check」');
   hit(judge([FUNC, c(f, y, y.replace('npm run check', 'npm run check || true'))]), '失敗也放行');
   clean(judge([FUNC, c(f, y, `${y}      - run: npm run check:content\n`)]));
+});
+
+test('審核第 2 輪：門檻寫在比較符號左邊，放寬紅、收緊不紅', () => {
+  const at = (a, b) => judge([FUNC, c(T, a, b)]);
+  hit(at('assert.ok(0.05 > err());', 'assert.ok(0.08 > err());'), '同一筆改了功能');
+  hit(at('assert.ok(0.03 <= err());', 'assert.ok(0.005 <= err());'), '同一筆改了功能');
+  hit(at('assert.strictEqual(err() < 0.05, true);', 'assert.strictEqual(err() < 0.08, true);'), '同一筆改了功能');
+  clean(at('assert.ok(0.05 > err());', 'assert.ok(0.03 > err());'));
+  clean(at('assert.ok(0.03 <= err());', 'assert.ok(0.04 <= err());'));
+});
+test('審核第 2 輪：測試檔改名成不會跑的檔，紅', () => {
+  hit(judge([FUNC, c(T, base, null), c('engine/ship/test/hull-cases.js', null, base)]), '不見了');
+});
+test('迴圈次數變少、少了 await、assert 換成別的檔：紅', () => {
+  const at = (a, b) => judge([FUNC, c(T, a, b)]);
+  hit(at('for (let i = 0; i < 10; i++) assert.ok(f(i));', 'for (let i = 0; i < 1; i++) assert.ok(f(i));'), '跑幾次');
+  hit(at('await assert.rejects(f(), /壞/);', 'assert.rejects(f(), /壞/);'), '同一筆改了功能');
+  hit(at("const assert = require('node:assert');\nassert.ok(a);", "const assert = require('./fake.js');\nassert.ok(a);"), '同一筆改了功能');
+});
+test('流程檔的步驟加上 if: false：紅；字表例外變多會列出來', () => {
+  const y = 'steps:\n  - run: npm run check\n';
+  hit(judge([FUNC, c('.github/workflows/check.yml', y, `${y}    if: false\n`)]), '失敗也放行');
+  assert.match(judge([c('tools/check/words-allow.json', '{"allow":[]}', '{"allow":[{"word":"a","why":"b"}]}')]).notes.join(), /例外多了 1 筆/);
 });

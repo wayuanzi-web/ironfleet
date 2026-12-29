@@ -25,30 +25,38 @@ function seal(title, salt) {
   if (t.length < 4 || t.includes(STOP)) throw new Error('標題太短或中間有句讀，會誤抓一般句子');
   return { n: t.length, r: roll(t), h: sha(salt, t) };
 }
-// 回傳有露出標題的戰役代號
+// 回傳有露出標題的戰役代號。長的分段看（前後重疊），免得大檔吃光記憶體
+const PART = 1 << 20;
+const OVER = 4096;
 function findTitles(text, list) {
-  const t = norm(text);
   const hit = new Set();
   const byLen = new Map();
   for (const [code, { titles }] of Object.entries(list.campaigns)) {
     for (const e of titles) {
-      if (!byLen.has(e.n)) byLen.set(e.n, new Map());
-      const m = byLen.get(e.n);
-      m.set(e.r, [...(m.get(e.r) || []), [code, e.h]]);
+      if (!byLen.has(e.n)) byLen.set(e.n, { want: new Map(), maybe: new Uint8Array(65536) });
+      const { want, maybe } = byLen.get(e.n);
+      want.set(e.r, [...(want.get(e.r) || []), [code, e.h]]);
+      maybe[e.r & 0xffff] = 1; // 先用低 16 位元篩掉絕大多數，再查對照表
     }
   }
-  for (const [n, want] of byLen) {
-    if (t.length < n) continue;
-    let top = 1;
-    for (let i = 1; i < n; i++) top = Math.imul(top, B);
-    let h = roll(t.slice(0, n));
-    for (let i = 0; ; i++) {
-      if (want.has(h)) {
-        const full = sha(list.salt, t.slice(i, i + n));
-        for (const [code, x] of want.get(h)) if (x === full) hit.add(code);
+  for (let o = 0; o === 0 || o < text.length; o += PART) part(norm(text.slice(o, o + PART + OVER)));
+  function part(t) {
+    const c = new Uint16Array(t.length);
+    for (let i = 0; i < c.length; i++) c[i] = t.charCodeAt(i);
+    for (const [n, { want, maybe }] of byLen) {
+      if (c.length < n) continue;
+      let top = 1;
+      for (let i = 1; i < n; i++) top = Math.imul(top, B);
+      let h = 0;
+      for (let i = 0; i < n; i++) h = (Math.imul(h, B) + c[i]) | 0;
+      for (let i = 0; ; i++) {
+        if (maybe[h & 0xffff] && want.has(h >>> 0)) {
+          const full = sha(list.salt, t.slice(i, i + n));
+          for (const [code, x] of want.get(h >>> 0)) if (x === full) hit.add(code);
+        }
+        if (i + n >= c.length) break;
+        h = (Math.imul(h - Math.imul(c[i], top), B) + c[i + n]) | 0;
       }
-      if (i + n >= t.length) break;
-      h = (Math.imul(h - Math.imul(t.charCodeAt(i), top), B) + t.charCodeAt(i + n)) >>> 0;
     }
   }
   return hit;

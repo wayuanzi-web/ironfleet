@@ -225,3 +225,38 @@ test('代號把橫線寫成底線、沒寫是什麼的 base64、影片的拍攝�
 test('還原跳脫寫法不會把一般程式弄成誤抓', () => {
   clean({ 'a.js': 'const re = /\\d+\\.\\w{2,}/; const p = "100%"; const c = a && b; const u = "\\u00a9 2026"; f("https://example.org/x?a=1&b=2")', 'a.css': 'a::before{content:"\\201C"}' });
 });
+
+// 場景出處檔：只有來源網址那一格可以有人名
+const REFS_AT = 'packs/zone/models/scene/bay-1900/refs.json';
+const refsOf = (o) => JSON.stringify({ schema: 1, id: 'bay-1900', sources: { a: { title: '報告', url: 'https://example.org/Jon_Q_Sample/Report.html', ...o.source } }, images: [{ title: '圖', url: 'https://example.org/jon-q-sample/1.html', ...o.image }], ...o.top });
+test('refs.json 的來源網址可以含人名', () => clean({ [REFS_AT]: refsOf({}) }));
+test('refs.json 的其他欄位、網址欄位裡不是網址的字、別的檔，人名照樣擋', () => {
+  const url = 'https://example.org/Jon_Q_Sample/Report.html';
+  for (const o of [{ source: { title: 'Jon Q Sample 的報告' } }, { source: { note: url } }, { source: { data: url } }, { image: { by: 'Jon Q Sample' } }, { top: { name: 'Jon Q Sample' } }, { top: { url } }, { top: { decide: [{ url }] } },
+    { source: { url: 'Jon Q Sample' } }, { source: { url: 'https://example.org/ Jon Q Sample' } }, { source: { url: 'https://example.org/甲乙丙' } }]) caught({ [REFS_AT]: refsOf(o) }, '真實人名');
+  for (const f of ['refs.json', 'hub/refs.json', 'packs/zone/models/scene/bay-1900/spec.json', 'packs/zone/models/scene/bay-1900/my-refs.json', 'a.html']) caught({ [f]: refsOf({}) }, '真實人名');
+  caught({ [REFS_AT]: `${refsOf({})}壞掉` }, '真實人名');
+});
+test('refs.json 的來源網址只放行人名：鎖住的標題、代號、對話網址照樣擋', () => {
+  caught({ [REFS_AT]: refsOf({ source: { url: 'https://example.org/fake-1900.html' } }) }, '鎖住場次的標題');
+  caught({ [REFS_AT]: refsOf({ source: { url: `https://example.org/${encodeURIComponent(TITLE)}` } }) }, '鎖住場次的標題');
+  caught({ [REFS_AT]: refsOf({ source: { url: BAD.對話網址 } }) }, '對話網址');
+});
+test('場景代號的尾段和鎖住場次的代號相同：資料夾名、內容都擋，不開例外', () => {
+  const bad = caught({ 'packs/zone/models/scene/bay-fake-1900/refs.json': '{"id":"bay-fake-1900"}' }, '鎖住場次的標題');
+  assert.strictEqual(bad.length, 3, JSON.stringify(bad));
+});
+test('審核第 2 輪：沒寫是什麼的 base64，文字檔和二進位檔都抓得到，包兩層也抓得到', () => {
+  const b64 = Buffer.from(`前面${TITLE}後面`).toString('base64');
+  for (const t of [b64, Buffer.from(b64).toString('base64')]) for (const [f, make] of Object.entries(CARRY)) {
+    const body = make(t);
+    caught({ [f]: body }, '鎖住場次的標題', { book: book(Buffer.from(body)) });
+  }
+});
+test('標題中間夾著有字的 HTML 註解、\\x{} 的寫法', () => {
+  caught({ 'a.html': `<b>${TITLE.slice(0, 3)}<!-- 某些字 -->${TITLE.slice(3)}</b>` }, '鎖住場次的標題');
+  caught({ 'a.js': chars.map((x) => `\\x{${hex(x, 1)}}`).join('') }, '鎖住場次的標題');
+});
+test('大檔分段看，標題剛好跨在分段的地方也抓得到', () => {
+  for (const at of [(1 << 20) - 4, (1 << 20) + 4090, (1 << 21) - 1]) assert.ok(hidden.findTitles('a'.repeat(at) + TITLE, list).has('zone.fake-1900'), String(at));
+});

@@ -8,6 +8,7 @@ const { changes } = require('./lib.js');
 const { rows } = require('./js-rows.js');
 
 const TEST = /\.test\.m?js$|(^|\/)test\/.*\.m?js$/;
+const RUNS = /\.test\.m?js$/; // 會被當成測試跑的；搬到別種檔名等於不跑
 const DATA = /(^|\/)test\/.*\.json$|(^|\/)(baseline|golden)\/|\.golden\.\w+$/;
 const LIST = 'tools/check/run-list.json';
 const LIMITS = /^engine\/core\/limits\.json$|^tools\/check\/budget\.json$/;
@@ -44,16 +45,22 @@ function args(s) {
   return out.map((x) => x.trim()).filter(Boolean);
 }
 const CALL = /\b(?:assert|expect)\b/;
-const cmp = (t) => [...t.matchAll(/(===|!==|==|!=|<=|>=|<|(?<!=)>)\s*(-?[\w.'"]+)/g)].map((x) => x[1] + x[2]).join(' ');
+// 比較符號和它右邊的東西；左邊是字面值的也算（0.05 > err()）
+const cmp = (t) => [...t.matchAll(/((?<![\w.])-?(?:\d[\w.]*|'[^']*'))?\s*(===|!==|==|!=|<=|>=|<|(?<!=)>)\s*(-?[\w.'"]+)/g)].map((x) => (x[1] || '') + x[2] + x[3]).join(' ');
+// 這一段裡全部的字面值與比較、邏輯符號；看不懂就整段都算
+const values = (t) => { try { return facts(rows(`(${t})`)[0].items).join(' '); } catch { return t; } };
 function sign(l) {
   const all = [...l.matchAll(/\bassert(?:\.(\w+))?\s*\(/g)];
   if (all.length) {
-    const head = l.slice(0, all[0].index);
-    return (/&&|\|\||\?/.test(head) ? head : '') + all.map((m) => { // 前面多了條件，不算同一句
+    const head = l.slice(0, all[0].index).replace(/^((?:test|it|describe)(?:\.\w+)?\()(?:'[^']*'|`[^`]*`)/, '$1');
+    return (/&&|\|\||\?|=>|function|await/.test(head) ? head : '') + all.map((m) => { // 前面多了條件、包進函式、少了 await，都不算同一句
       const a = args(l.slice(m.index + m[0].length));
+      const x = a[0] || '';
       const one = !m[1] || ['ok', 'throws', 'doesNotThrow', 'rejects', 'fail'].includes(m[1]);
-      // 只有一個參數的：有比較符號就看比較的那一半，沒有的整句都是預期
-      return `${m[1] || 'ok'}|${one ? `${/^\s*!/.test(a[0] || '') ? '!' : ''}${cmp(a[0] || '') || (m[1] === 'throws' ? '' : a[0])}|${(a[0] || '').match(/&&|\|\||\?\?/g) || ''}|${m[1] === 'throws' ? a[1] || '' : ''}` : a.slice(1, 2).join()}`;
+      if (m[1] === 'throws' || m[1] === 'rejects') return `${m[1]}|${a[1] || ''}`;
+      // 只有一個參數的，和「某個條件是不是 true」的：整個條件都是預期。沒有任何值就比整句
+      if (one || /^(?:true|false)$/.test(a[1] || '')) return `${m[1] || 'ok'}|${values(x) || x}|${cmp(x)}|${one ? '' : a[1]}`;
+      return `${m[1]}|${a.slice(1, 2).join()}|${cmp(x)}`;
     }).join('；');
   }
   const e = /\bexpect\b.*?\)\s*\.(.*)$/.exec(l);
@@ -69,9 +76,11 @@ function direction(a, b) {
     const before = parts.slice(0, i + 1).join('#');
     const up = Number(y[i]) > Number(x[i]);
     const op = /(<=|>=|<|>)\s*$/.exec(before)?.[1];
+    const left = op ? '' : /^\s*(<=|>=|<|>)/.exec(parts[i + 1] || '')?.[1]; // 門檻寫在左邊：0.05 > err()
     const name = /([\w$\u4e00-\u9fff]+)["']?\s*[:=]\s*$/.exec(before)?.[1] || '';
     let ok;
     if (op) ok = op[0] === '<' ? !up : up;
+    else if (left) ok = left[0] === '<' ? up : !up;
     else if (DOWN.test(name)) ok = up;
     else if (UP.test(name)) ok = !up;
     else return 'exact';
@@ -87,11 +96,11 @@ function shorter(a, b) {
   if (!x.length || x.length !== y.length || a.replace(L, '[]') !== b.replace(L, '[]') || !/includes|some|anyOf|accept|可接受/.test(a)) return false;
   return x.every((m, i) => { const have = new Set(args(m[1])); const now = args(y[i][1]); return now.length && now.every((v) => have.has(v)); });
 }
-// 一句話裡「可能是答案」的東西，照順序：字面值、比較與邏輯符號；寫在陣列、物件裡的名稱也算
+// 一句話裡「可能是答案」的東西，照順序：字面值、比較與邏輯符號；寫在陣列、物件裡的名稱也算（inData 給 'all' 就每個名稱都算）
 const OPS = new Set('=== !== == != < > <= >= ! && || ??'.split(' '));
 const VALUE = /^(?:true|false|null|undefined|NaN|Infinity)$/;
 function facts(items, inData = false) {
-  return items.flatMap((x) => (x.parts ? [...(x.v === '(' ? [] : [x.v]), ...x.parts.flatMap((p) => facts(p, x.v !== '('))]
+  return items.flatMap((x) => (x.parts ? [...(x.v === '(' ? [] : [x.v]), ...x.parts.flatMap((p) => facts(p, inData === 'all' ? 'all' : x.v !== '('))]
     : x.t === 'lit' || (x.t === 'p' && OPS.has(x.v)) || (x.t === 'id' && (inData || VALUE.test(x.v))) ? [x.v] : []));
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -119,7 +128,7 @@ function unnamed(r) {
   const items = [head, ...rest.slice(0, at), { ...rest[at], parts: [[], ...rest[at].parts.slice(1)] }, ...rest.slice(at + 1)];
   return { ...r, items };
 }
-const isLoad = (r) => !/\.json['"]/.test(r.text) && /^(?:import\b|export\b.*\bfrom\b|(?:const|let|var)[^=]*=(?:await import|require)\((?:'[^']*'|"[^"]*")\)[\w.]*$)/.test(r.text) || r.text === "'use strict'";
+const isLoad = (r) => !/\.json['"]|\b(?:assert|expect|test|it|describe)\b/.test(r.text) && /^(?:import\b|export\b.*\bfrom\b|(?:const|let|var)[^=]*=(?:await import|require)\((?:'[^']*'|"[^"]*")\)[\w.]*$)/.test(r.text) || r.text === "'use strict'";
 // 包在外面的條件只准變少：多包一層 if、try，檢查就可能不會跑
 const inside = (a, b) => !lost(b.ctx, a.ctx).length;
 // 舊的一句在新檔裡找不到一樣的：說得出沒有變鬆就回傳空字串
@@ -128,7 +137,10 @@ function why(r, fresh, loops) {
   const l = r.text;
   const hard = CALL.test(l);
   const take = (ok) => { const i = fresh.findIndex((n) => inside(r, n) && ok(n)); if (i >= 0) fresh.splice(i, 1); return i >= 0; };
-  if (take((n) => n.text === l) || take((n) => shorter(l, n.text))) return '';
+  if (take((n) => n.text === l)) return '';
+  const head = /^(?:if|for|while|do|switch|case|else)\b/.test(l); // 要不要跑、跑幾次：名稱也要一樣，數字變小不算收緊
+  if (head) return take((n) => same(facts(r.items, 'all'), facts(n.items, 'all')) || grown(r, n, loops)) ? '' : '要不要跑檢查、跑幾次的那一句改了';
+  if (take((n) => shorter(l, n.text))) return '';
   if (take((n) => bone(n.text) === bone(l) && direction(l, n.text) === 'tight')) return '';
   if (hard) { if (!sign(l).startsWith('raw') && take((n) => sign(n.text) === sign(l))) return ''; } else {
     const old = unnamed(r);
@@ -154,7 +166,7 @@ function testFile(file, old, now, moved) {
   const isTest = (r) => TESTS.test(r.items[0].v);
   let gave = 0; // 搬到新檔的測試有幾個
   for (const r of minus(a, b)) {
-    const m = moved.findIndex((n) => n.text === r.text && inside(r, n));
+    const m = moved.findIndex((n) => (n.runs || !RUNS.test(file)) && n.text === r.text && inside(r, n));
     if (m >= 0) { moved.splice(m, 1); if (isTest(r)) gave++; continue; }
     const w = why(r, fresh, loops);
     if (w) out.push(`${file}：${w}「${r.text.length > 70 ? `${r.text.slice(0, 70)}…` : r.text}」`);
@@ -162,8 +174,9 @@ function testFile(file, old, now, moved) {
   const count = (list, re) => list.reduce((n, r) => n + (r.text.match(re) || []).length, 0);
   const off = /\b(?:test|it|describe)\.(?:skip|todo|only)\b|\bskip:(?!false)|\btodo:(?!false)/g;
   if (count(b, off) > count(a, off)) out.push(`${file}：多了跳過的測試`);
-  const stop = (list) => list.filter((r) => /^return$|^(?:t|this)\.skip\(|^process\.exit\(/.test(r.text)).length;
-  if (stop(b) > stop(a)) out.push(`${file}：多了提早離開，後面的檢查可能不會跑`);
+  const quit = (list) => list.filter((r) => /\b(?:t|this|ctx|context)\.(?:skip|todo)\(|\bprocess\.exit\(/.test(r.text)).length;
+  const had = new Set(a.map((r) => r.owner).filter(Boolean));
+  if (quit(b) > quit(a) || fresh.some((r) => had.has(r.owner) && /^return\b/.test(r.text))) out.push(`${file}：既有的測試裡多了提早離開，後面的檢查可能不會跑`);
   if (b.filter(isTest).length + gave < a.filter(isTest).length) out.push(`${file}：測試的數目變少`);
   return out;
 }
@@ -203,7 +216,7 @@ function judge(list) {
   const loose = [];
   const never = [];
   const func = list.filter((c) => isFunc(c.file)).map((c) => c.file);
-  const added = list.filter((c) => TEST.test(c.file) && c.old === null && c.now).flatMap((c) => { try { return rows(str(c.now)); } catch { return []; } });
+  const added = list.filter((c) => TEST.test(c.file) && c.old === null && c.now).flatMap((c) => { try { return rows(str(c.now)).map((r) => ({ ...r, runs: RUNS.test(c.file) })); } catch { return []; } });
   for (const c of list) {
     const [old, now] = [str(c.old), str(c.now)];
     if (old === null) continue;
@@ -222,7 +235,7 @@ function judge(list) {
     if (FLOW.test(c.file)) {
       const steps = (t) => (t || '').split('\n').map((l) => l.replace(/(^|\s)#.*$/, '').trim().replace(/^- /, '')).filter((l) => /npm run|node tools\/|^needs:|^if:|^types:|^pull_request:/.test(l));
       for (const l of lost(steps(old), steps(now))) loose.push(`${c.file}：少了「${l}」`);
-      const soft = (t) => ((t || '').match(/continue-on-error|(?:npm run|node tools\/)[^\n|]*\|\|/g) || []).length;
+      const soft = (t) => ((t || '').match(/continue-on-error|if:\s*(?:\$\{\{\s*)?false|(?:npm run|node tools\/)[^\n|]*\|\|/g) || []).length;
       if (soft(now) > soft(old)) loose.push(`${c.file}：失敗也放行的地方變多`);
     }
     if (c.file === 'tools/check/locked.json') {
@@ -248,11 +261,13 @@ function judge(list) {
   }
   const bad = never.map((s) => `把關的標準：${s}。這一類只准加，不准拿掉`);
   if (loose.length && func.length) bad.push(...loose.map((s) => `把關的標準：同一筆改了功能（${func[0]} 等 ${func.length} 個檔），又動了既有的標準。${s}`), '把關的標準：改鬆的部分先單獨開一筆，附改前改後兩組結果，由主控決定（手冊1 第 5.3 節）');
+  const more = list.filter((c) => c.file === 'tools/check/words-allow.json' && c.old && c.now).map((c) => JSON.parse(str(c.now)).allow.length - JSON.parse(str(c.old)).allow.length).filter((n) => n > 0);
   const notes = loose.length && !func.length ? loose.map((s) => `把關的標準：這一筆改鬆了標準，主控要決定並記錄。${s}`) : [];
+  if (more.length) notes.push(`把關的標準：字表的例外多了 ${more[0]} 筆，看一下理由`);
   return { bad, notes };
 }
 function check(root, list = changes(root)) {
   if (!list) return { bad: [], notes: ['把關的標準：不是合併請求，合併前已經查過'] };
   return judge(list);
 }
-module.exports = { check, judge, sign, direction };
+module.exports = { check, judge, sign, direction, isFunc };
