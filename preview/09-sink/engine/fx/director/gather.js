@@ -1,0 +1,123 @@
+// 事件 → 要演的清單。純函式：同一批事件、同一份快照，永遠挑出同一批。
+import { fireLevel } from './size.js';
+import { familyOf, impactFx, unitFx, weaponFx, zoneFx } from './pick.js';
+import { hash } from '../rand.js';
+/** @typedef {import('./types.js').Cue} Cue */
+/** @typedef {import('./types.js').Dose} Dose */
+/** @typedef {import('../../public.d.ts').SimEvent} SimEvent */
+/** @typedef {import('../../public.d.ts').Snapshot} Snapshot */
+/** @typedef {{ defaults: any, unit(id: string): any, hull(id: string): any, weapon(id: string): any, land(x: number, z: number): boolean, stepSec: number }} Book 查表用的 */
+/** @typedef {{ at: number[], dir?: number[], sizeM?: number, zone?: string }} Point */
+
+const { hypot } = Math;
+/** 單位身上的一點 → 世界 @param {{ pos: readonly number[], rot: readonly number[] }} u @param {readonly number[]} p @param {boolean} [dirOnly] @returns {[number, number, number]} */
+export function onUnit(u, p, dirOnly = false) {
+  const [x, y, z, w] = u.rot, tx = 2 * (y * p[2] - z * p[1]), ty = 2 * (z * p[0] - x * p[2]), tz = 2 * (x * p[1] - y * p[0]);
+  const r = [p[0] + w * tx + y * tz - z * ty, p[1] + w * ty + z * tx - x * tz, p[2] + w * tz + x * ty - y * tx]; return dirOnly ? /** @type {any} */ (r) : [r[0] + u.pos[0], r[1] + u.pos[1], r[2] + u.pos[2]];
+}
+/** 那一區給這一族效果用的點：先找同一區、名稱開頭對的，再找那一區隨便一個點，最後用分區的中央 @param {any} D @param {any} hull @param {string} zone @param {string} id @param {any} [named] 直接點名的點 @returns {Point} */
+export function pointOf(D, hull, zone, id, named) {
+  const P = hull?.points ?? {}, names = Object.keys(P), want = [named ?? []].flat(); for (const n of want) if (P[n]) return P[n];
+  for (const head of D.points[familyOf(id)] ?? []) { const n = names.find(k => k.startsWith(head) && P[k].zone === zone); if (n) return P[n]; }
+  const any = names.find(k => P[k].zone === zone); if (any) return P[any];
+  const z = (hull?.zones ?? []).find((/** @type {any} */ q) => q.zone === zone); if (z?.at) return { at: [z.at[0], (z.y1 ?? z.at[1] + (z.r ?? 1)), z.at[2]], dir: [0, 1, 0], sizeM: z.z1 !== undefined ? Math.min(8, Math.abs(z.z1 - z.z0) * 0.12) : (z.r ?? 1) * 1.2 };
+  return { at: [0, 1, 0], dir: [0, 1, 0], sizeM: undefined };
+}
+
+/** @param {readonly SimEvent[]} evs @param {Snapshot} snap @param {Book} book @param {(shot: number) => readonly number[] | undefined} [lastSeen] 被攔截的彈最後在哪 @returns {Cue[]} */
+export function gather(evs, snap, book, lastSeen = () => undefined) {
+  const { defaults: D } = book, out = /** @type {Cue[]} */ ([]), dt = book.stepSec;
+  const when = (/** @type {any} */ e) => snap.t - (snap.step - e.step + 1 - (e.tau ?? 0)) * dt, view = (/** @type {number | undefined} */ id) => id === undefined ? undefined : snap.units.get(id);
+  const kindOf = (/** @type {any} */ u) => u ? book.unit(u.unit) : null, seedOf = (/** @type {any} */ e, /** @type {string} */ id) => (Math.imul(e.id + 1, 0x9e3779b1) ^ hash(id)) >>> 0;
+  /** 同一發彈炸到好幾艘會各有一筆：只演一次，直接命中的優先 @type {Map<string, any>} */ const shots = new Map();
+  const rank = (/** @type {any} */ e) => e.kind === 'hit' && e.impact.result !== 'near-miss' ? 0 : e.kind === 'miss' ? 1 : 2;
+  for (const e of /** @type {any[]} */ (evs)) if (e.impact && e.shot !== undefined && (e.kind === 'hit' || e.kind === 'miss')) { const k = `${e.shot}:${e.step}`, was = shots.get(k); if (!was || rank(e) < rank(was)) shots.set(k, e); }
+
+  /** 從單位的一區演 @param {any} e @param {any} u @param {string} zone @param {string} id @param {any} [o] */
+  const fromZone = (e, u, zone, id, o = {}) => {
+    const h = book.hull(u.unit), p = pointOf(D, h, zone, id, o.at), air = kindOf(u)?.class === 'air', d = o.delaySec, late = Array.isArray(d) ? d[0] + (d[1] - d[0]) * ((e.id * 0.618) % 1) : d ?? 0;
+    out.push({ id, at: onUnit(u, p.at), t: when(e) + late, seed: seedOf(e, id), unit: u.id, zone, hand: e.hand, sec: o.sec, dose: { sizeM: p.sizeM, chargeKg: o.chargeKg, normal: onUnit(u, p.dir ?? [0, 1, 0], true), vel: u.vel, medium: air ? 'air' : 'skin', mat: 'steel', fire: u.zones[zone]?.fire || undefined, ...o.dose } });
+  };
+  for (const e of /** @type {any[]} */ (evs)) {
+    const u = view(e.target ?? e.who), t = when(e);
+    if (e.impact) {
+      if ((e.kind === 'hit' || e.kind === 'miss') && e.shot !== undefined && shots.get(`${e.shot}:${e.step}`) !== e) continue;
+      let q = e.impact; const w = e.weapon ? book.weapon(e.weapon) : null, from = kindOf(view(e.by))?.class;
+      // 時間表的爆炸只說「在表面」：那裡是陸地就當土
+      if (q.medium === 'surface' && q.mat === 'none') q = { ...q, ...(book.land(q.at[0], q.at[2]) ? { medium: 'ground', mat: 'soil' } : { mat: 'water' }) };
+      let id = e.kind === 'crash' ? unitFx(D, kindOf(view(e.who) ?? u), 'crash') ?? 'break.crash' : e.kind === 'collapse' ? 'collapse.building' : e.data?.source === 'cookoff' && !q.fx ? cookoff(D, kindOf(u), q.chargeKg) : impactFx(D, q, w, from); if (!id) continue;
+      const speed = hypot(q.vel[0], q.vel[1], q.vel[2]) || 1, how = e.kind === 'crash' ? (-q.vel[1] / speed < 0.36 ? 'flat' : 'steep') : q.weapon === 'torpedo' && q.medium === 'under' && q.normal[1] < -0.5 && u ? 'keel' : undefined;
+      out.push({ id, at: q.at, t, seed: q.seed ?? seedOf(e, id), hand: e.hand, dose: { ...q, calMm: w?.calMm, ownKg: w?.chargeKg, how }, ...(u && q.medium !== 'air' && e.kind === 'hit' && q.result !== 'near-miss' ? { unit: u.id } : {}) });
+      continue;
+    }
+    if (e.kind === 'intercepted') { const at = lastSeen(e.data.shot); if (at) out.push({ id: 'blast.he', at: /** @type {any} */ ([at[0], at[1], at[2]]), t, seed: seedOf(e, 'x'), dose: { chargeKg: book.weapon(e.weapon)?.chargeKg, medium: 'air', mat: 'none' } }); continue; }
+    if (!u) continue; const kind = kindOf(u), hull = book.hull(u.unit), zoneInfo = (/** @type {string} */ z) => (hull?.zones ?? []).find((/** @type {any} */ x) => x.zone === z) ?? null;
+    switch (e.kind) {
+      case 'fire': {
+        const w = e.weapon ? book.weapon(e.weapon) : null, id = w && weaponFx(D, w, 'launch', {}, kind?.class); if (!id) break;
+        const m = e.data.muzzle ? hull?.muzzles?.[e.data.muzzle] : Object.values(hull?.muzzles ?? {})[0], len = Math.abs(hull?.size?.lo?.[2] ?? 4), to = view(e.target), at = onUnit(u, m?.at ?? [0, kind?.class === 'air' ? 0 : 3, kind?.class === 'air' ? -len * 0.9 : -len * 0.3]);
+        let dir = onUnit(u, m?.dir ?? [0, 0, -1], true); if (to && !e.data.muzzle) { const d = [to.pos[0] - at[0], to.pos[1] - at[1], to.pos[2] - at[2]], l = hypot(d[0], d[1], d[2]) || 1; dir = [d[0] / l, d[1] / l, d[2] / l]; }
+        out.push({ id, at, t, seed: seedOf(e, id), unit: u.id, hand: e.hand, sec: id.startsWith('trail.') ? 0.4 : undefined, dose: { calMm: e.data.calMm || w.calMm, vel: u.vel, normal: dir, medium: 'air', mat: 'steel' } }); break;
+      }
+      case 'zone': {
+        const s = e.data.state; if (s === 'ok') break; const list = zoneFx(D, kind, zoneInfo(e.data.zone), s);
+        // 會一直冒的（火、煙、漏）由快照那一邊撐著，這裡只演一次性的
+        for (const f of list) if (!held(f.id)) fromZone(e, u, e.data.zone, f.id, f); break;
+      }
+      case 'chain': for (const f of zoneFx(D, kind, zoneInfo(e.data.to), 'chain')) fromZone(e, u, e.data.to, f.id, f); break;
+      case 'cookoff-start': for (const id of D.events['cookoff-start']) fromZone(e, u, e.data.zone, id, { sec: e.data.sec }); break;
+      case 'crack': { const c = hull?.cuts?.[e.data.cut], z = typeof c === 'number' ? c : c?.z ?? c?.at?.[2] ?? 0, wide = (hull?.size?.hi?.[0] ?? 8) * 2; for (const id of D.events.crack) out.push({ id, at: onUnit(u, [0, 1, z]), t, seed: seedOf(e, id), unit: u.id, dose: { sizeM: wide, vel: u.vel, normal: onUnit(u, [1, 0, 0], true), medium: 'skin', mat: 'steel', how: e.data.stage } }); break; }
+      case 'capsize': { const wide = hull?.size?.hi?.[0] ?? 8, side = e.data.side === 'port' ? -1 : 1; for (const id of D.events.capsize) out.push({ id, at: onUnit(u, [side * wide, 0, 0]), t, seed: seedOf(e, id), unit: u.id, dose: { sizeM: wide * 2, vel: u.vel, normal: onUnit(u, [side, 0, 0], true), medium: 'surface', mat: 'water' } }); break; }
+      case 'submerge': { const lo = hull?.size?.lo?.[2] ?? -40, hi = hull?.size?.hi?.[2] ?? 40, part = e.data.part, z = part === 'bow' ? lo * 0.8 : part === 'stern' ? hi * 0.8 : 0; for (const id of D.events[part === 'whole' ? 'submerge-whole' : 'submerge']) { const p = onUnit(u, [0, 0, z]); out.push({ id, at: [p[0], 0, p[2]], t, seed: seedOf(e, id), dose: { sizeM: part === 'whole' ? (hi - lo) * 0.5 : (hi - lo) * 0.2, medium: 'surface', mat: 'water' } }); } break; }
+      case 'collapse': fromZone(e, u, e.data.zone, 'collapse.building'); break;
+      case 'life': {
+        // 核心現在還不發 crash：飛機沒了的那一刻，在它的位置演一次墜毀
+        if (kind?.class === 'air' && e.data.life === 'gone') { const land = book.land(u.pos[0], u.pos[2]), v = hypot(u.vel[0], u.vel[1], u.vel[2]) || 1, id = unitFx(D, kind, 'crash') ?? 'break.crash'; out.push({ id, at: u.pos, t, seed: seedOf(e, id), dose: { massKg: kind.massKg, vel: u.vel, normal: [0, 1, 0], medium: land ? 'ground' : 'surface', mat: land ? 'soil' : 'water', how: -u.vel[1] / v < 0.36 ? 'flat' : 'steep' } }); }
+        // 被大的打到、當場散掉
+        else if (kind?.class === 'air' && e.data.life === 'dying' && evs.some((/** @type {any} */ x) => x.kind === 'hit' && x.target === u.id && (x.impact?.chargeKg ?? 0) >= 5 && x.impact.result !== 'near-miss')) { const id = unitFx(D, kind, 'breakup') ?? 'break.aircraft'; out.push({ id, at: u.pos, t, seed: seedOf(e, id), dose: { sizeM: hull?.size ? hull.size.hi[2] - hull.size.lo[2] : undefined, vel: u.vel, normal: [0, 1, 0], medium: 'air', mat: 'steel' } }); }
+        break;
+      }
+      default:
+    }
+  }
+  return out;
+}
+/** 殉爆：帶的量大的船是彈藥庫 @param {any} D @param {any} unit @param {number} kg */
+const cookoff = (D, unit, kg) => { const r = D.units[unit?.class ?? 'fixed'] ?? D.units.fixed; return unit?.fx?.cookoff ?? (r.big && kg > r.big.overKg ? r.big.cookoff : r.cookoff ?? 'blast.ordnance'); };
+/** 這一族是不是「撐著」的 @param {string} id */
+export const held = id => /^(fire|smoke|leak)\./.test(id) && id !== 'fire.flash' && id !== 'smoke.knocked' && id !== 'smoke.after-blast';
+
+/** 一格最多開幾個新的；多的併進最近的同一族，炸藥量加起來 @param {Cue[]} cues @param {number} most @returns {Cue[]} */
+export function merge(cues, most) {
+  if (cues.length <= most) return cues;
+  const keep = cues.slice(0, most).map(c => ({ ...c, dose: { ...c.dose } }));
+  for (const c of cues.slice(most)) { let to = null, best = Infinity; for (const k of keep) if (familyOf(k.id) === familyOf(c.id)) { const d = hypot(k.at[0] - c.at[0], k.at[1] - c.at[1], k.at[2] - c.at[2]); if (d < best) { best = d; to = k; } } if (to) { to.dose.chargeKg = (to.dose.chargeKg ?? 0) + (c.dose.chargeKg ?? 0); to.hand ||= c.hand; } }
+  return keep;
+}
+
+/**
+ * 會一直冒的，全部從現在的狀態算，不從事件記：存檔還原、快轉之後照樣長得出來
+ * @param {Snapshot} snap @param {Book} book @param {{ fires?: any, slicks?: any, wrecks?: any } | null} world 會變的世界：持續的火、油、船骸
+ * @returns {Map<string, { id: string, unit?: number, zone?: string, local?: readonly number[], at?: readonly number[], shot?: number, dose: Dose, sec?: number | null }>}
+ */
+export function standing(snap, book, world) {
+  const D = book.defaults, out = new Map();
+  for (const u of snap.units.values()) {
+    if (u.life === 'gone') continue; const kind = book.unit(u.unit), hull = book.hull(u.unit), zones = /** @type {any} */ (u.zones);
+    const put = (/** @type {string} */ zone, /** @type {string} */ id, /** @type {number | undefined} */ fire) => { const p = pointOf(D, hull, zone, id); out.set(`${u.id}:${zone}:${id}`, { id, unit: u.id, zone, local: p.at, dose: { sizeM: p.sizeM, fire, normal: p.dir ?? [0, 1, 0], medium: kind?.class === 'air' ? 'air' : 'skin', mat: 'steel' } }); };
+    for (const zone in zones) {
+      const z = zones[zone], info = (hull?.zones ?? []).find((/** @type {any} */ x) => x.zone === zone) ?? null; if (z.state === 'ok' && !(z.fire > 0)) continue;
+      const list = z.state === 'ok' ? [] : zoneFx(D, kind, info, z.state).filter(f => held(f.id)), burning = list.find(f => f.id.startsWith('fire.'))?.id ?? unitFx(D, kind, 'fire');
+      if (z.fire > 0 && burning) put(zone, fireLevel(z.fire) > 1 || kind?.class === 'air' ? burning : unitFx(D, kind, 'hurt') ?? burning, z.fire);
+      for (const f of list) if (!f.id.startsWith('fire.')) put(zone, f.id, undefined);
+      // 壞了但沒在燒：一縷灰煙。燒不燒看模擬的火勢，不看效果
+      if (!(z.fire > 0) && list.length && list.every(f => f.id.startsWith('fire.'))) { const id = unitFx(D, kind, 'hurt'); if (id && held(id)) put(zone, id, undefined); }
+    }
+  }
+  const w = /** @type {any} */ (snap).world ?? world, list = (/** @type {any} */ x) => Array.isArray(x) ? x : [], K = D.world;
+  list(w?.fires).forEach((f, i) => { const id = f.fx ?? (f.kind === 'oil' ? K.oil : K.fires); out.set(`f${f.id ?? i}`, { id, at: f.at, dose: { sizeM: (f.radiusM ?? 5) * 1.2, fire: f.size ?? f.fire ?? 0.7, medium: 'ground' } }); });
+  list(w?.slicks).forEach((s, i) => { out.set(`o${s.id ?? i}`, { id: K.slicks, at: s.at, dose: { sizeM: s.radiusM ?? 40, medium: 'surface' }, sec: 300 }); if (s.burning) out.set(`b${s.id ?? i}`, { id: K.oil, at: s.at, dose: { sizeM: Math.min(60, (s.radiusM ?? 20) * 0.6), fire: 0.7, medium: 'surface' } }); });
+  list(w?.wrecks).forEach((k, i) => { if (k.at?.[1] < -5) out.set(`w${k.id ?? i}`, { id: K.wrecks, at: [k.at[0], 0, k.at[2]], dose: { sizeM: 40, medium: 'surface' }, sec: 300 }); });
+  for (const s of snap.shots.values()) { const info = book.weapon(s.weapon), from = book.unit(snap.units.get(s.by)?.unit ?? '')?.class, id = info && weaponFx(D, info, 'trail', {}, from); if (id && (id !== 'trail.tracer' || info.class !== 'gun' || s.id % 3 === 0)) out.set(`s${s.id}`, { id, shot: s.id, dose: { calMm: info.calMm, sizeM: info.class === 'missile' || info.class === 'rocket' ? Math.max(0.3, Math.cbrt(info.massKg ?? 100) * 0.08) : undefined, medium: 'air' } }); }
+  return out;
+}
