@@ -115,3 +115,33 @@ test('遮蔽區的漂法收到的已經是引擎的軸向［東, 南］，照加
   const north = { kind: 'rain', radiusM: 500, topM: 900, drift: [2, -5] }, b = open({ player: null, roles: [], world: { radiusKm: 40, bounds: {}, anchors: {}, areas: [{ id: 'a', at: [100, 0, 1000], ...north }] }, events: [{ id: 'e', when: { t: 5 }, do: { area: { id: 'b', at: [0, 0, 0], ...north } } }], endWhen: { t: 60 } });
   run(b, 15); const [a, l] = b.snapshot().areas; for (const [got, want] of [[a.at, [130, 0, 925]], [l.at, [20, 0, -50]]]) assert.ok(Math.hypot(got[0] - want[0], got[2] - want[2]) < 1, `${got}，要 ${want}`);
 });
+/** 贏了（打中一發）、還要等飛回家的那一顆星；補戰果 5 秒 */
+const waiting = (x = {}) => open({ groups: [group('foe', 'red', 'hull', [0, 0, 1400])], goal: { ...goal({ hit: { group: 'foe', atLeast: 1 } }), stars: [{ win: true }, { returned: true }, { win: true }] }, role: { home: [0, 600, -15000], start: { at: [0, 600, 3000], hdg: 0, speed: 160 } }, world: { radiusKm: 40, bounds: {}, anchors: {} }, tables: { ...setup().tables, mode: { strike: { afterWinSec: 5 } } }, ...x });
+const toWait = b => { b.sit(SIT); b.step(60); b.act('drop.main', 4); let n = 0, won = 0; while (!b.snapshot().closing && n++ < 6000) { b.step(1); if (!won && b.drain().some(e => e.kind === 'condition' && e.data.id === 'win' && e.data.ok)) won = b.clock.step; } return won; };
+test('贏了、補戰果的時間用完，在等結果：換電腦開、不開火，玩家的搖桿沒有用；開回去那顆星照樣等得到', () => {
+  const go = x => { const b = waiting(), won = toWait(b), at = b.clock.step; assert.ok(Math.abs(at - won - 300) <= 12, `贏了以後給 5 秒，實際 ${at - won} 步`); assert.equal(b.why('steer'), 'none'); assert.equal(b.why('fire.main'), 'none'); assert.equal(b.act('steer', { as: 'stick', x, y: 0 }), 'none'); assert.equal(b.sit(SIT), 'ended'); const ev = run(b, 4), pos = [...unit(b, 2).pos]; assert.equal(of(ev, 'fire').filter(e => e.who === 2).length, 0); return { b, pos }; };
+  const l = go(-120), r = go(120); assert.deepEqual(l.pos, r.pos, '左右各拉 4 秒，位置要一樣'); const { r: end } = finish(l.b); assert.deepEqual([end.outcome, end.ended, end.stars.map(s => s.ok).join()], ['win', 'won', 'true,true,true']);
+});
+test('還沒按過離開就在等結果：兩顆鍵都按得到，先按一次是離開，再按「看結算」才是現在結算；離開座位只說一次', () => {
+  const b = waiting(); b.sit(SIT); b.step(60); b.act('drop.main', 4); const ev = []; while (!b.snapshot().closing) ev.push(...run(b, 0.1)); const keys = () => ['tmp.result', 'tmp.return', 'tmp.skip'].map(k => b.why(k)).join(); assert.equal(of(ev, 'seat-out').length, 1); assert.equal(keys(), ',,');
+  const since = b.snapshot().closing.since; assert.equal(b.act('tmp.result'), ''); const mid = run(b, 2); assert.equal(b.result(), null, '第一次按只是離開'); assert.equal(keys(), ',leaving,'); assert.equal(b.snapshot().closing.since, since);
+  assert.equal(b.act('tmp.result'), ''); const { r, ev: rest } = finish(b); assert.deepEqual([r.outcome, r.ended, r.stars.map(s => s.ok).join()], ['win', 'won', 'true,false,true']); assert.equal(of([...mid, ...rest], 'seat-out').length, 0);
+});
+test('換電腦開以後快轉不再受座位的上限；不等東西的當場收，不多說一次離開座位', () => {
+  const b = waiting(); b.requestRate({ by: 'seat', want: 8 }); toWait(b); b.advance(1 / 60); assert.equal(b.snapshot().rate, 8);
+  const c = waiting({ goal: goal({ hit: { group: 'foe', atLeast: 1 } }) }); c.sit(SIT); c.step(60); c.act('drop.main', 4); const { ev, r } = finish(c); assert.equal(r.ended, 'won'); assert.equal(of(ev, 'seat-out').length, 0);
+});
+test('這一段自己的收場到了、還有東西在飛：一樣換電腦開；存了再讀，每一步都一樣', () => {
+  const b = waiting({ endWhen: { t: 3 }, goal: goal({ hit: { group: 'foe', atLeast: 1 } }) }); b.sit(SIT); b.step(60); b.act('drop.main', 4); b.step(130); assert.ok(b.snapshot().closing); assert.equal(b.why('steer'), 'none'); assert.equal(b.why('tmp.return'), '');
+  const c = b.core.restoreBattle(b.save(), RULES); assert.equal(c.why('tmp.result'), ''); while (b.step(1)) { c.step(1); assert.equal(b.hash(), c.hash()); } assert.deepEqual(b.result(), c.result()); assert.deepEqual([b.result().outcome, b.result().ended], ['win', 'over']);
+});
+test('「贏了、補戰果的時間也用完」寫在 `endWhen`：要守的贏在那一步，收場寫自己的收場；自己先沒了、還在等落地的，兩顆收場鍵都按不動', () => {
+  const { r } = finish(kill({ endWhen: { any: [{ win: true }, { t: 900 }] }, tables: { ...setup().tables, mode: { strike: { afterWinSec: 5 } } } })); assert.deepEqual([r.outcome, r.ended], ['win', 'over']);
+  const c = open({ groups: [group('foe', 'red', 'hull', [0, 0, 1400]), group('late', 'red', 'hull', [30000, 0, 0])], goal: goal({ cleared: { group: 'late', atLeast: 1 } }, { partial: [{ when: { hit: { group: 'foe', atLeast: 1 } }, stars: 1, hold: false }] }), role: { start: { at: [0, 600, 3000], hdg: 0, speed: 160 } }, events: [{ id: 'boom', when: { t: 5 }, do: { blast: { at: 'pilot', power: 500, radiusM: 60, chargeKg: 50 } } }] });
+  c.sit({ ...SIT, unit: 3 }); c.step(60); c.act('drop.main', 4); let n = 0; while (!c.snapshot().closing && n++ < 1200) c.step(1); assert.ok(c.snapshot().closing); assert.deepEqual([c.why('tmp.result'), c.why('tmp.return')], ['leaving', 'leaving']);
+});
+test('離開以後那架才被擊落、還沒贏：不會再贏，「現在結算」也收回；在等結果的那架飛到邊界，不再對玩家警告', () => {
+  const b = open({ groups: [group('foe', 'red', 'hull', [0, 0, 1400])], goal: goal({ cleared: { group: 'foe', atLeast: 1 } }, { partial: [{ when: { hit: { group: 'foe', atLeast: 1 } }, stars: 1, hold: false }] }), role: { start: { at: [0, 600, 3000], hdg: 0, speed: 160 } }, events: [{ id: 'boom', when: { t: 5 }, do: { blast: { at: 'pilot', power: 500, radiusM: 60, chargeKg: 50 } } }] });
+  b.sit(SIT); b.step(60); b.act('drop.main', 4); b.step(60); b.act('tmp.return'); b.step(6); assert.equal(b.why('tmp.result'), ''); let n = 0; while (!of(b.drain(), 'player-lost').length && n++ < 600) b.step(1); b.step(6); assert.equal(b.result(), null); assert.equal(b.why('tmp.result'), 'leaving');
+  const c = waiting({ world: { radiusKm: 8, bounds: {}, anchors: {} } }); toWait(c); assert.equal(of(run(c, 60), 'bounds-warn').length, 0);
+});
