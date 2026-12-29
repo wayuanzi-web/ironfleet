@@ -2,7 +2,7 @@
 // 每一條鏈 × 兵器 × 無雙開不開 × 每一段選哪個角色（沒選的由電腦代打或不出場）× 做到多少 × 玩家怎麼打（打到收場、離開、被擊落、東西還在飛、場長到了…）× 每一個選項。
 // 段裡做到多少是照計畫寫死的；**什麼時候收場、怎麼收、誰贏由真的判定程式算**（play.mjs）。損傷、油彈蓋上「第幾步」的章，後面查得出是哪一步帶來的。
 import fs from 'node:fs';
-import { leaves } from '../07-single/single.mjs';
+import { leaves } from '../../../engine/core/end.js';
 import { pile, fitRun, nextStep, settleChain, carryIn, chainState, checkRoutes, watchList, resolved, taskOf, wholeGoal, condKey, unitOf, stepId, outlook, chainOf, combosOf, fresh } from './chain.mjs';
 import { fight, byId } from './play.mjs';
 
