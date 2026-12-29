@@ -18,12 +18,14 @@ const kit = makeWorld({ terrain: { info: terrainJson, height: heightBin, png: gr
 // 2. 交給核心當 parts.world；核心每一場自己叫 create({ setup, live, env, step })
 const core = makeCore({ ...別的零件, world: kit });
 // 3. 畫面
-const view = makeWorldView({ kit, setup });
+const view = makeWorldView({ kit, setup, rings: limits.view.sceneRings, tier: '畫質檔' });
 scene.add(view.object);
-view.frame(秒數, 主鏡頭, { env, areas: snapshot.areas }); // 每一格、畫之前
+view.frame(秒數, 主鏡頭, { env, areas: snapshot.areas, world: snapshot.world, worldRev: snapshot.worldRev }); // 每一格、畫之前；底座會自己帶
 ```
 - `height` 是 `ArrayBuffer`；`png` 是 `ground.png` 的原檔（`ArrayBuffer` 或 `Uint8Array`），這裡自己解成每一格的號碼。只收場景工具產生的原檔，再轉檔或壓縮過的會說出來不收。手上已經有號碼的（測試、產生的場景）改給 `ground`：`Uint8Array`，第一列在最北。
 - `World.ground(x, z)` 回種類的代號，就是 `terrain.json` 的 `ground[].id`；水面下一律回 `water`。
+- 用底座下載場景：`openBase({ kinds: p => ({ terrain: terrainKind({ ...p, url: (id, file) => 網址 }) }) })`（`load.js`），再 `const kit = await seg.take('terrain', 代號)`。關掉那一層就釋放，兩個場景不會同時在。
+- 接點：`const spot = kit.spots(setup)`，再 `spot(setup.world.anchors.名字)`。組開場換好的「上」是離地多高，這裡加上地面；`snap: 'water'` 加潮位；水面上空照水面算；走廊的點自己寫了高的照它。
 - `kit.create()` 回傳公開接口的 `World` 十二支。座標：x 東、y 上、z 南；角度弧度，0 是北、順時針。
 - 最小範例：`test/island.js` 的 `battle()` 與 `island()`，或 `world.test.js`。
 
@@ -47,12 +49,33 @@ view.frame(秒數, 主鏡頭, { env, areas: snapshot.areas }); // 每一格、�
 | `light.fog` | 高度 y 的濃度＝兩層相加，每層 `density × exp(−y/topM)`；沿視線積分 |
 | `shared` | 共用的著色器參數。自己寫材質、要同一份霧與雲影的，配 `draw/glsl.js` 的 `AIR`、`CLOUD` |
 | `knob` | `ocean`，小 6 步：雲的解析度與海的細緻度輪流讓。看不看得穿不變 |
-| `bytes()`、`restore()`、`dispose()` | 顯示卡記憶體估算；中斷回來不用做事；收掉 |
+| `knobs` | 上面那一個，加場景的三個：`scene-near` 近圈縮回（4 小步）、`plants` 樹提早換粗（4）、`scene-mid` 近圈退成中圈（1）。給自動畫質用 |
+| `ground.stat`、`things.stat` | 現在哪一種看法、每一圈幾格、三角形、繪製次數、還缺幾格；建物與樹各幾個 |
+| `near()`、`shed(需要幾位元組)` | 是不是貼著地面看，而且有陸地在近圈裡；放掉離開很遠的近處細節 |
+| `bytes()`、`restore()`、`dispose()` | 顯示卡記憶體估算；圖形環境中斷回來，地面整疊重算；收掉 |
 
 - 雲、雨、煙先畫進自己的畫布，再疊回去：先疊顏色，再把看不穿的地方寫進深度。所以煙後面的船畫面上也真的不見。
 - 需要 WebGL2 和半精度浮點畫布。
-- `land.js` 是先有得看的簡單畫法，1-6h 做好地面分圈就換掉；那時給 `land: false`。
+- 地面要別人畫就給 `land: false`。
+
+## 地面怎麼畫
+| 件 | 怎麼做 |
+|---|---|
+| 四圈 | 地面切成方格，每格 32×32 個小方塊；離鏡頭越遠小方塊越大，一層大一倍，1 到 512 公尺。圈界全部讀上限檔的 `view.sceneRings`（`draw/rings.js`） |
+| 一圈一次 | 全部格子共用一片網格，高度和顏色放在一疊圖裡，一圈一次畫完：地面最多 4 次、碎浪 2 次、建物與樹 4 次 |
+| 三種看法 | 離地 100、3,000 公尺換：貼地最細 2 公尺，飛越 8，高空 32。往回要多退一成五；圈界用 0.8 秒滑過去，不會一格跳掉 |
+| 沒有縫 | 每一格往外慢慢變成粗一層的樣子，換層時剛好一樣；四邊再往下折一圈裙邊，還沒補好的時候也不露底 |
+| 高度只有一份 | 每一格的高度叫的就是模擬那一支 `height`，含彈坑（`draw/tiles.js`）。畫面不寫回 |
+| 彈坑 | `worldRev` 變了，只重算碰到的格子；有坑的地方貼地時用 1 公尺一格。圖的張數固定，打再多記憶體都不長 |
+| 補格子 | 一格畫面最多補 4 格、約 2.5 毫秒；沒補到先用粗的頂著。載入頁叫 `frame(…, { full: true })`，看得到的一次算齊 |
+| 碎浪 | 只在有水邊的格子上多畫一層，看真的水深與坡度：岸邊一道一道、沖上沙灘的一片薄水；平平的礁盤中間沒有浪 |
+| 建物與樹 | 大小、位置讀場景檔，和碰撞同一份。這是還沒有專屬模型時的樣子；模型好了給 `skip: part => true`，那一種就讓別人畫 |
+| 近處的細節 | 給 `details: { list, open }` 就會照「腳下 → 往前 20 秒 → 由近到遠」一塊一塊載（600 公尺一塊）；離開 1,500 公尺以外、記憶體不夠時才放（`regions.js`） |
+
+- 最細的那一份：固定三檔只給一個。`frame(…, { finest: false })`＝給了兵器近景，場景近圈照中圈畫。誰拿由底座決定。
+- 換圈界、名額：改上限檔的 `view.sceneRings`。換地面顏色：`draw/tiles.js` 的 `LOOKS`。換一疊放幾格：`draw/ground.js` 的 `POOL`。
 
 ## 看畫面、跑測試
 - `node test/world/page.mjs out/world` 拍 17 張；第二個參數是名字的正規式，第三個是倍率。
+- 地面：`node test/world/field.mjs out/field`，14 張，有假島也有真的場景；檢查在 `test/world/earth.test.mjs`。
 - `node --test engine/world/*.test.js engine/world/draw/*.test.js`；要瀏覽器的在 `test/world/`，沒裝就跳過。

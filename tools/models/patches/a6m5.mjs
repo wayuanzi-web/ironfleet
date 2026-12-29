@@ -1,27 +1,32 @@
-// 零戰五二型：先把舵面的修正片併到舵面上（原檔烘在機身上，舵面一轉就脫開），再切五塊（做法見 fa18e.mjs）。
-// 主翼與機身是放樣的，照現成的那一圈拆；機首整流罩、尾翼是獨立零件，整個歸一塊。
-import { five, moveParts, snap, splitPieces } from './fa18e.mjs';
-// 修正片、小拉桿、尾燈：整個落在這個範圍裡的獨立零件（x、y、z 的最小與最大，公尺）
-const TABS = {
-  ailL: [[-4.0, -3.4], [-0.02, 0.08], [0.23, 0.48]],
-  elevL: [[-0.88, -0.26], [0.23, 0.3], [4.58, 4.76]],
-  elevR: [[0.26, 0.88], [0.23, 0.3], [4.58, 4.76]],
-  rudR: [[-0.023, 0.05], [0.29, 1.53], [4.54, 4.8]],
-};
-const SLIDE = [-0.58, 0.6]; // 中段的前後界線（z）
-export default function (d) {
-  const got = moveParts(d, 'airframe', (tris) => Object.keys(TABS).find((n) => tris.every((t) => t.every((v) => v.POSITION.every((x, k) => x >= TABS[n][k][0] && x <= TABS[n][k][1])))) || null);
-  if (got.size !== Object.keys(TABS).length) throw new Error(`修正片只找到 ${[...got]}`);
-  // 座艙裡頭枕那一片在原檔裡浮空 10 公分，貼回去
-  const plate = snap(d, ({ lo, hi }) => Math.abs(hi[0] - lo[0] - 0.2) < 0.02 && Math.abs(hi[1] - lo[1] - 0.17) < 0.02 && hi[2] - lo[2] < 0.07 && lo[1] > 0.6);
-  if (plate !== 1) throw new Error(`頭枕要貼 1 片，找到 ${plate}`);
-  // 座艙罩只有中段往後滑：風擋和後段是固定的（併回機身），中段的框條跟著滑
-  moveParts(d, 'canopy', (tris) => { const z = tris[0].reduce((t, v) => t + v.POSITION[2], 0) / 3; return z < SLIDE[0] || z > SLIDE[1] ? 'airframe' : null; }, false);
-  moveParts(d, 'airframe', (tris) => { const p = tris.flat().map((v) => v.POSITION); const z = p.map((q) => q[2]); return Math.min(...z) >= SLIDE[0] && Math.max(...z) <= SLIDE[1] && Math.min(...p.map((q) => q[1])) > 0.5 && Math.max(...z) - Math.min(...z) < 0.1 ? 'canopy' : null; });
-  splitPieces(d, { node: 'airframe', boxes: five(1.2, -2.6, 2.2), seam: true, assign: ({ lo, hi, mid, n }) => {
-    if (hi[2] < -2.5) return 'nose'; // 整流罩、引擎、槳轂
-    if (lo[2] > 2.9) return 'tail';
-    if (n < 200) return Math.abs(mid[0]) > 1.2 ? (mid[0] < 0 ? 'wingL' : 'wingR') : mid[2] > 2.2 ? 'tail' : 'body';
-    return null;
-  } });
+// 零戰五二型：整架照公有領域的四視圖重做。只留經典版的接點（分區、槍口、掛點、眼睛…寫在 patch.json），外形、座艙、塗裝都由 a6m5/ 底下的參數算出來。
+// plan＝尺寸，skin＝機身與翼，parts＝零件，seat＝座艙，paint＝貼圖，kit＝做外形的工具，air＝收零件、分五塊。
+import { find } from '../lib/doc.mjs';
+import { remake } from '../lib/far.mjs';
+import { PLAN } from './a6m5/plan.mjs';
+import { Air } from './a6m5/air.mjs';
+import { mesh, Part } from './a6m5/kit.mjs';
+import { materials } from './a6m5/materials.mjs';
+import { hull, tails, wings } from './a6m5/skin.mjs';
+import { canopy, cowl, engine, gear, prop, rearGear, stubs, tank, trim } from './a6m5/parts.mjs';
+import { cockpit, outside } from './a6m5/seat.mjs';
+import { breaks } from './a6m5/breaks.mjs';
+import { textures } from './a6m5/paint.mjs';
+// 別的零戰型號拿自己的一份參數來叫 make 就好
+export default (d) => make(d, PLAN);
+export async function make(d, P) {
+  const root = find(d, 'LOD0'); const keep = []; for (const n of [...root.listChildren()]) { const hold = (x) => { for (const c of [...x.listChildren()]) hold(c); if (/^(zone|muzzle|station|fire|smoke|blast|leak|eye|cut)_/.test(x.getName())) { keep.push(x); root.addChild(x); } }; hold(n); }
+  for (const n of [...root.listChildren()]) if (!keep.includes(n)) { const go = (x) => { x.listChildren().forEach(go); x.dispose(); }; go(n); }
+  const M = materials(d, await textures(P)); const A = new Air(P); const { F } = hull(P, M, A); const w = wings(P, M, A, F); const t = tails(P, M, A, F);
+  cowl(P, M, A); engine(P, M, A); prop(P, M, A); stubs(P, M, A, F); trim(P, M, A, w.W, F, t.B); gear(P, M, A, w.W, w.gear); rearGear(P, M, A); canopy(P, M, A); cockpit(P, M, A, F); outside(P, M, A, F);
+  breaks(P, M, A, F, w.W); A.write(d, root); const part = new Part(); for (const [m, x] of tank(M)) part.put(m, x); d.getRoot().listScenes()[0].addChild(d.createNode('part_drop-tank').setMesh(mesh(d, 'part_drop-tank', part)).setExtras({ part: 'drop-tank' }));
+  await distant(d, root, P.far);
+}
+// 遠距層由最細那一層減出來。切開的五塊在 LOD1 也要有（僚機平常畫 LOD1，斷開時要換得過去）：patch.json 的 far 只做整架，所以在這裡做。
+// 節點名稱全檔不能重複，只有網格層（〈名字〉_m）可以，所以 LOD1 底下叫 intact_m、body_m…
+async function distant(d, root, { lods, piece }) {
+  const scene = d.getRoot().listScenes()[0]; const cuts = root.listChildren().filter((n) => n.getExtras().piece); const held = [];
+  for (const n of cuts) { const name = n.getName(); const tris = n.getMesh().listPrimitives().reduce((t, p) => t + (p.getIndices() || p.getAttribute('POSITION')).getCount() / 3, 0); n.setExtras({}).setName(`cut-${name}`); await remake(d, [Math.round(tris * piece)], { root: `cut-${name}` }); n.setExtras({ piece: true }).setName(name); held.push([name, find(d, 'LOD1').setName(`far-${name}`)]); }
+  await remake(d, lods, { one: true }); const L1 = find(d, 'LOD1'); const whole = L1.getMesh(); whole.setName('intact_m'); L1.setMesh(null).addChild(d.createNode('intact_m').setMesh(whole)); for (const [name, n] of held) { scene.removeChild(n); n.getMesh().setName(`${name}_m`); L1.addChild(n.setName(`${name}_m`).setExtras({ piece: true })); }
+  // 這時還沒烤接觸陰影與髒污，減面工具會先填滿白色（＝全髒）；拿掉，讓管線對每一層重新烤
+  for (const r of scene.listChildren()) if (/^LOD[1-9]$/.test(r.getName())) r.traverse((n) => { for (const p of n.getMesh()?.listPrimitives() || []) p.setAttribute('COLOR_0', null); });
 }
