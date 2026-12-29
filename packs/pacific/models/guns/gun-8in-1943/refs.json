@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "gun-8in-1943",
+  "name": "8 吋岸砲與砲座（貝蒂歐）",
+  "year": "1943",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "csu": {"title": "查爾斯特大學密克羅尼西亞研究：8 吋岸砲 第 5 部分", "url": "https://marshall.csu.edu.au/Marshalls/html/Sapuk/Sapuk05.html", "kind": "研究文章", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "引 1945 年美軍調查圖"},
+    "csu3": {"title": "同上：第 3 部分", "url": "https://marshall.csu.edu.au/Marshalls/html/Sapuk/Sapuk03-Text.html", "kind": "研究文章", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖"},
+    "nh": {"title": "澳洲海軍歷史學會：塔拉瓦的大砲", "url": "https://navyhistory.au/the-big-guns-of-tarawa/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "lone": {"title": "戰時情報：貝蒂歐島的防禦（轉載）", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "附 18 張圖與全島圖"},
+    "cin": {"title": "美軍太平洋艦隊情報公報 152-45：日軍火砲", "url": "https://www.bulletpicker.com/pdf/CINCPAC-Bulletin-152-45-Japanese-Artillery-Weapons.pdf", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "每一門砲都有外形尺寸與照片；讀到的是文字摘錄"},
+    "reef": {"title": "陸戰隊史小冊：塔拉瓦", "url": "https://gutenberg.org/cache/epub/48836/pg48836-images.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "pwb": {"title": "Pacific Wrecks：貝蒂歐", "url": "https://img.pacificwrecks.com/location/kiribati_betio.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enM": {"title": "英文維基：馬里蘭", "url": "https://en.wikipedia.org/wiki/USS_Maryland_(BB-46)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "門數與位置", "value": "4 門：西南角 2、東南岸 2", "unit": "", "src": ["lone", "nh", "csu"], "conf": "多源一致"},
+    {"item": "來歷", "value": "1905 年英國造，賣給日本 12 門裡的 4 門；砲門刻字對得上", "unit": "", "src": ["nh", "csu3", "reef"], "conf": "多源一致"},
+    {"item": "砲管全長", "value": "約 9.5 到 12.1", "unit": "公尺", "src": ["cin"], "conf": "打架", "note": "公報的 20 公分岸砲「三八式」：全長 39 呎 10 吋（12.1）、砲膛 30 呎（45 倍徑，9.1）。這四門是英國造 1905 年 45 倍徑，照 45 倍徑算砲膛 9.1；全長含砲尾推估 9.5，12.1 可能含砲架"},
+    {"item": "仰角", "value": "最高約 30", "unit": "度", "src": ["csu", "cin"], "conf": "兩源一致"},
+    {"item": "俯角", "value": 15, "unit": "度", "src": ["cin"], "conf": "單源", "note": "公報那一型"},
+    {"item": "射界", "value": "東南 300 度（被彈藥室擋住）；西南下砲 270、上砲 360", "unit": "度", "src": ["csu"], "conf": "單源"},
+    {"item": "砲座形狀", "value": "圓形露天混凝土胸牆，內徑約 12（39–40 呎）", "unit": "公尺", "src": ["csu"], "conf": "單源"},
+    {"item": "彈槽離砲中心", "value": "5.0 到 5.2", "unit": "公尺", "src": ["csu"], "conf": "單源"},
+    {"item": "東南砲座高", "value": "高出地面約 3（10 呎）", "unit": "公尺", "src": ["nh", "lone"], "conf": "兩源一致"},
+    {"item": "東南兩座的距離", "value": 91, "unit": "公尺", "src": ["lone", "csu"], "conf": "兩源一致", "note": "100 碼或 100 公尺；nh 寫 30 公尺"},
+    {"item": "西南兩座", "value": "上下錯開的串列，上砲可以從下砲頂上打", "unit": "", "src": ["csu", "nh"], "conf": "兩源一致"},
+    {"item": "待發彈藥室（西南）", "value": "牆厚 0.76、內 3.8×3.0", "unit": "公尺", "src": ["csu"], "conf": "單源", "note": "30 吋；12.5×10 呎"},
+    {"item": "彈藥庫", "value": "4 個防爆的，窄軌鐵道連到砲座；離砲約 70 公尺", "unit": "", "src": ["nh", "csu"], "conf": "大致兩源一致"},
+    {"item": "砲座下面", "value": "有房間放旋轉機構與電動機", "unit": "", "src": ["csu"], "conf": "單源"},
+    {"item": "觀測塔", "value": "西南 21（70 呎）、東南 14（45 呎）", "unit": "公尺", "src": ["csu"], "conf": "大致兩源一致", "note": "nh 寫 20"},
+    {"item": "砲盾", "value": "有；尺寸沒查到", "unit": "", "src": ["lone", "nh"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1943-11", "what": "四門都在；11-20 被打啞，2 號砲的砲管被砲彈打斷", "src": ["pwb"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "8 吋岸砲研究文章的圖 18–20", "url": "https://marshall.csu.edu.au/Marshalls/html/Sapuk/Sapuk05.html", "by": "美國海軍作戰部（1945 年調查圖）；網站作者轉載", "year": "1945", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "**砲座平面與剖面圖：第一個打開**", "conf": "只讀了圖說，圖沒打開"},
+    {"title": "80-G-44008：貝蒂歐的重海岸砲", "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1943/tarawa/tarawa-landings.html", "by": "美國國家檔案館（美國海軍）", "year": "1943-11", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "砲盾、砲尾", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "戰時情報的貝蒂歐圖 1–18", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "by": "美國陸軍部情報單位", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "砲座、彈藥庫、觀測塔的照片與草圖", "conf": "只讀了文字，圖沒打開"}
+  ],
+  "license": "1945 年的美軍調查圖推估是公有領域，但轉載網站寫有版權：量數字可以，圖不搬。官方照片可以標出處核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "來歷", "pick": "英國 1905 年賣給日本的艦砲；**不是新加坡擄獲的**", "why": "砲門上的序號對得到 1905 年的出廠單；小卡要這樣寫"},
+    {"what": "砲管長", "pick": "看得到的管長（砲盾外）約 7，全長 9.5，標「推估」", "why": "用 45 倍徑算；打開調查圖以後照圖改"},
+    {"what": "東南兩座的距離", "pick": "91 公尺", "why": "兩個來源同意，其中一個引 1945 年的調查"}
+  ],
+  "conflicts": [
+    "東南兩座相距 91 公尺（戰時情報、研究文章）對 30 公尺（澳洲海軍歷史學會）。",
+    "「新加坡砲」：小冊標題這樣叫，內文同時說明是 1905 年買的。",
+    "公報的 20 公分「三八式」全長 12.1 公尺，和 45 倍徑算出來的對不上。"
+  ],
+  "deviations": [],
+  "todo": [
+    "砲盾長寬高與厚度",
+    "砲管確實全長、砲口直徑",
+    "彈藥庫外形尺寸",
+    "四門各在島上哪個座標（用場景檔與 1943 年全島圖對）"
+  ],
+  "forBattle": {"hits": "11-20 05:00 馬里蘭開火，五輪齊射打掉一座岸砲；一門砲管被打斷", "src": ["enM", "pwb"]}
+}

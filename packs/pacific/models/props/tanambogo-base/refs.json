@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "tanambogo-base",
+  "name": "塔南博戈水上機基地與堤道",
+  "year": "1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "sc": {"title": "本 repo 場景檔：塔南博戈", "url": "https://github.com/wayuanzi-web/ironfleet/blob/main/packs/pacific/models/scene/tanambogo-1942/refs.json", "kind": "本專案的查證", "license": "本專案自己的數字；裡面每一筆有原始來源"},
+    "pw": {"title": "Pacific Wrecks：塔南博戈", "url": "https://img.pacificwrecks.com/location/solomons_tanambogo.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "島與丘", "value": "島約 420×270；丘 36.9（121 呎）", "unit": "公尺", "src": ["sc"], "conf": "單源", "note": "以場景檔為準"},
+    {"item": "堤道長", "value": 457, "unit": "公尺", "src": ["sc"], "conf": "單源", "note": "500 碼；兩頭含淺灘與引道"},
+    {"item": "堤道方向", "value": "塔南博戈東南角到加武圖西北", "unit": "", "src": ["pw"], "conf": "單源"},
+    {"item": "堤道寬與面高", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "先取寬 3、面高出水 1.2，標推估"},
+    {"item": "堤道中間的橋", "value": 6.1, "unit": "公尺", "src": ["sc"], "conf": "單源", "note": "20 呎長；1942 年圖上第 20 號"},
+    {"item": "碼頭", "value": "高出水面 1.2 或 1.8；邊水深 4.6 到 6.1", "unit": "公尺", "src": ["sc"], "conf": "打架", "note": "量的是加武圖與不同碼頭"},
+    {"item": "建物", "value": "1942 年圖標了 46 個編號：砲坑、壕溝、碼頭、油槽等", "unit": "", "src": ["sc"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "戰前", "what": "堤道已經在；澳洲空軍的水上機基地", "src": ["pw"], "conf": "大致單源"},
+    {"state": "1942-08", "what": "日軍橫濱航空隊水上機基地，屬圖拉吉", "src": ["pw"], "conf": "單源"},
+    {"state": "1943-12", "what": "美軍蓋油槽區：**不可以放進 1942 年的場景**", "src": ["pw"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 97748：圖拉吉、加武圖、塔南博戈航照與編號圖", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97748l.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**每個編號對一座建物：第一個打開**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97765：塔南博戈與加武圖水上機基地", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-97000/NH-97765.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒寫", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "兩島全景", "conf": "頁面只有標題，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "範圍", "pick": "照場景檔的座標放：斜坡道 1、碼頭、小屋 6 到 8 間、油桶堆、堤道", "why": "場景檔已把 46 個編號列成線索"},
+    {"what": "砲轟後", "pick": "大部分建物毀、樹折斷", "why": "場景檔寫「沒有一棵樹」"}
+  ],
+  "conflicts": [
+    "碼頭高 1.2 與 1.8。"
+  ],
+  "deviations": [],
+  "todo": [
+    "堤道寬與面高",
+    "水上機斜坡道寬與坡度",
+    "建物外形尺寸（照 NH 97748 量）"
+  ]
+}

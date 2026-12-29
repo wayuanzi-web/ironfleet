@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "m3-37mm",
+  "name": "37 公釐反戰車砲 M3（美）",
+  "year": "1942–1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：37 公釐 M3 砲", "url": "https://en.wikipedia.org/wiki/37_mm_gun_M3", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "wot": {"title": "戰車史專欄：馬坦尼考", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-mantankiau/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 3.92, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "全寬", "value": 1.61, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "全高", "value": 0.96, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "重量", "value": 414, "unit": "公斤", "src": ["en"], "conf": "單源"},
+    {"item": "砲管長", "value": 2.1, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "俯仰", "value": "-10 到 +15", "unit": "度", "src": ["en"], "conf": "單源"},
+    {"item": "左右轉", "value": "60（左右各 30）", "unit": "度", "src": ["en"], "conf": "單源"},
+    {"item": "操作人數", "value": "4 到 6", "unit": "人", "src": ["en"], "conf": "單源"},
+    {"item": "輪", "value": "充氣輪胎，沒有懸吊", "unit": "", "src": ["en"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "M4", "what": "標準砲架", "src": ["en"], "conf": "單源"},
+    {"state": "M4A1", "what": "1942-01-29 定型，輪邊可以轉砲", "src": ["en"], "conf": "單源"},
+    {"state": "陸戰隊改裝", "what": "砲盾加高，上緣波浪形", "src": ["en"], "conf": "單源", "note": "哪一年開始沒寫；塞班夜戰用這個，馬坦尼考用原來的矮砲盾"}
+  ],
+  "images": [
+    {"title": "英文維基：37 公釐 M3 砲", "url": "https://en.wikipedia.org/wiki/37_mm_gun_M3", "by": "美國陸軍、陸戰隊（多張）", "year": "1942–1945", "license": "查不到（單張檔案頁沒打開）", "use": "砲盾、砲架、陸戰隊加高的砲盾", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "官方照片推估是美國政府作品、公有領域；私人網站的照片授權查不到，只看不用。戰時手冊推估是美國政府作品，可以標出處核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "砲盾", "pick": "做兩種可換：矮的（馬坦尼考）、加高波浪形（塞班夜）", "why": "文字寫明陸戰隊有加高"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "砲盾長寬與厚度",
+    "開腳後的寬",
+    "霰彈的外形"
+  ],
+  "forBattle": {"hits": "馬坦尼考沙洲：反戰車砲在夜裡近距離打停多輛", "src": ["wot"]}
+}

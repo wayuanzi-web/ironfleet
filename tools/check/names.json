@@ -1,0 +1,24 @@
+{
+ "說明": "遊戲內容不可以出現的真實人名（手冊6「名稱」）。由史料工作補充；ship＝這個姓也是艦級或艦名，後面接「級、號、class、年份」時不算。只准加。",
+ "names": [
+  "山本五十六", "南雲忠一", "南雲", "栗田健男", "栗田", "小澤治三郎", "小沢治三郎", "小澤", "伊藤整一", "有賀幸作", "有賀", "森下信衛", "古村啟藏", "古村啓蔵", "淵田美津雄", "淵田", "源田實", "源田実", "源田", "友永丈市",
+  "友永", "江草隆繁", "村田重治", "板谷茂", "高橋赫一", "嶋崎重和", "山口多聞", "加來止男", "加来止男", "草鹿龍之介", "井上成美", "高木武雄", "原忠一", "五藤存知", "三川軍一", "阿部弘毅", "近藤信竹", "田中賴三", "田中頼三",
+  "豐田副武", "豊田副武", "古賀峯一", "宇垣纏", "大西瀧治郎", "大西滝治郎", "角田覺治", "角田覚治", "西村祥治", "志摩清英", "城島高次", "坂井三郎", "西澤廣義", "西沢広義", "岩本徹三", "笹井醇一", "栗林忠道", "牛島滿", "牛島満",
+  "八原博通", "柴崎惠次", "柴崎恵次", "齋藤義次", "斎藤義次", "東條英機", "東条英機", "裕仁", "山下奉文", "本間雅晴", "猪口敏平", "松田千秋", "早川幹夫", "貝塚武男", "岡田次作", "青木泰二郎", "柳本柳作", "岡田為次", "城英一郎",
+  "野元為輝", "有馬正文", "關行男", "関行男", "鴛淵孝", "菅野直", "Isoroku Yamamoto", "Chuichi Nagumo", "Nagumo", "Takeo Kurita", "Kurita", "Jisaburo Ozawa", "Ozawa",
+  "Seiichi Ito", "Kosaku Aruga", "Mitsuo Fuchida", "Fuchida", "Minoru Genda", "Genda", "Tamon Yamaguchi", "Joichi Tomonaga", "Tomonaga",
+  "Takahashi Kakuichi", "Shoji Nishimura", "Kiyohide Shima", "Raizo Tanaka", "Matome Ugaki", "Ugaki", "Takijiro Onishi", "Saburo Sakai",
+  "Tadamichi Kuribayashi", "Kuribayashi", "Mitsuru Ushijima", "Hideki Tojo", "Tojo", "Hirohito", "Soemu Toyoda", "Doolittle", "杜立德", "杜立特",
+  "Curtis LeMay", "LeMay", "李梅將軍", "柯蒂斯·李梅", "Haywood Hansell", "Hansell", "Paul Tibbets", "Tibbets", "提貝茲", "蒂貝茨", "Charles Sweeney", "史威尼",
+  "Frederick Ashworth", "William Parsons", "Thomas Ferebee", "Kermit Beahan", "McClusky", "麥克拉斯基", "Richard Best", "Wade McClusky",
+  "John Waldron", "Waldron", "沃爾德倫", "John Thach", "Thach", "薩奇", "Butch O'Hare", "David McCampbell", "McCampbell", "Edward O'Hare", "George Welch",
+  "Kenneth Taylor", "Dorie Miller", "Husband Kimmel", "Kimmel", "金梅爾", "Marc Mitscher", "Ernest Evans", "Clifton Sprague", "Jesse Oldendorf",
+  "Oldendorf", "奧登多夫", "Thomas Kinkaid", "Kinkaid", "Willis Lee", "Daniel Callaghan", "Norman Scott", "Frank Jack Fletcher", "Raymond Spruance",
+  "Chester Nimitz", "William Halsey", "Douglas MacArthur", "MacArthur", "麥克阿瑟", "Holland Smith", "Julian Smith", "David Shoup", "Alexander Vandegrift",
+  "Merritt Edson", "John Basilone", "巴西隆", "Dudley Morton", "Mush Morton", "Eugene Fluckey", "Fluckey", "Richard O'Kane", "O'Kane", "Sam Dealey",
+  "Joseph Rochefort", "Simon Buckner", "Harry Truman", "Franklin Roosevelt", "Winston Churchill", "Churchill", "邱吉爾", "丘吉爾", "Dowding", "道丁",
+  "Keith Park", "Leigh-Mallory", "Douglas Bader", "Adolf Galland", "Galland", "加蘭德", "Werner Mölders", "Hermann Göring", "Hermann Goering", "Göring",
+  "Goering", "戈林", "Adolf Hitler", "Hitler", "希特勒", "George Marshall", "Ernest King", "Henry Arnold", "Robert Oppenheimer", "Oppenheimer", "歐本海默",
+  {"n": "Nimitz", "ship": true}, {"n": "尼米茲", "ship": true}, {"n": "Fletcher", "ship": true}, {"n": "弗萊徹", "ship": true}, {"n": "佛萊徹", "ship": true}, {"n": "Spruance", "ship": true}, {"n": "史普魯恩斯", "ship": true}, {"n": "斯普魯恩斯", "ship": true}, {"n": "Halsey", "ship": true}, {"n": "海爾賽", "ship": true}, {"n": "哈爾西", "ship": true}, {"n": "海爾塞", "ship": true}, {"n": "Sumner", "ship": true}, {"n": "薩姆納", "ship": true}, {"n": "Gearing", "ship": true}, {"n": "基靈", "ship": true}, {"n": "Roosevelt", "ship": true}, {"n": "羅斯福", "ship": true}, {"n": "Truman", "ship": true}, {"n": "杜魯門", "ship": true}, {"n": "Arleigh Burke", "ship": true}, {"n": "勃克", "ship": true}, {"n": "伯克", "ship": true}, {"n": "Mitscher", "ship": true}
+ ]
+}
