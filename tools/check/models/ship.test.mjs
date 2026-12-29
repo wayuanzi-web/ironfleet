@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { Document, io } from '../../models/lib/doc.mjs';
 import { build, differ, look } from '../../models/ship-compare.mjs';
-import { openEdges, volume } from '../../models/lib/geom.mjs';
+import { openEdges, shapes, volume } from '../../models/lib/geom.mjs';
 import { body } from '../../models/lib/templates/warship.mjs';
 import { readJson } from '../../models/lib/util.mjs';
 import { validate } from '../../models/lib/format.mjs';
@@ -68,6 +68,29 @@ test('上層構造樣板：甲板室、煙囪、桅、艦橋照參數出現在�
   const top = (s) => { const p = all(body({ ...ship, ...s }, { level: 4 }).super); let h = -Infinity; for (let i = 1; i < p.length; i += 3) h = Math.max(h, p[i]); return +h.toFixed(1); };
   assert.equal(top({ super: {} }), 7.6); assert.equal(top({ super: { masts: ship.super.masts } }), 20); assert.ok(top({ super: { bridge } }) > 15.2 && top({ super: { bridge } }) < 19);
   assert.match(validate('params', { ...ship, blocks: [{ ...house, y1: 3 }] }).join(), /甲板室 house-1/); assert.match(validate('params', { ...ship, super: { bridge: { ...bridge, hood: undefined } } }).join(), /hood/); assert.throws(() => body({ ...ship, super: { bridge: { ...bridge, make: 'no-such' } } }, { level: 4 }), /不認得的艦橋 no-such/);
+});
+// 形狀清單：擺斜的方塊、任意外形的柱、板牆
+test('形狀都封閉、體積對得上；順時針逆時針一樣；擺斜不改大小，方向照約定', () => {
+  const of = (f) => [...shapes([f]).values()][0].p; const same = (f, v) => { const p = of(f); assert.equal(openEdges(p), 0, JSON.stringify(f)); assert.ok(Math.abs(volume(p) - v) < 0.01 * v, `${volume(p)} 要是 ${v}`); return p; };
+  const L = [[0, 0], [3, 0], [3, 1], [1, 1], [1, 3], [0, 3]]; same({ shape: 'prism', y0: 0, y1: 2, pts: L }, 10); same({ shape: 'prism', y0: 0, y1: 2, pts: L.slice().reverse(), shift: [0, 1] }, 10); same({ shape: 'prism', y0: 0, tops: [1, 2, 2, 1], pts: [[0, 0], [1, 0], [1, 1], [0, 1]] }, 1.5);
+  const oval = same({ shape: 'prism', y0: 0, y1: 10, pts: [[-2, -5], [2, -5], [2, 5], [-2, 5]], round: 2, seg: 12, shift: [0, 2] }, 10 * (Math.PI * 4 + 24)); assert.ok(Math.abs(span(oval, 2) - 12) < 0.01);
+  same({ shape: 'wall', y0: 0, y1: 1, t: 0.1, pts: [[-2, 0], [2, 0]] }, 0.4); same({ shape: 'wall', y0: 0, y1: 1, t: 0.1, closed: true, pts: [[-2, -2], [2, -2], [2, 2], [-2, 2]] }, 1.6);
+  const tip = (r) => { const p = same({ shape: 'box', at: [0, 0, 0], size: [2, 0.02, 10], ...r }, 0.4); let k = 0; for (let i = 0; i < p.length; i += 3) if ('roll' in r ? p[i] > p[k] : p[i + 2] < p[k + 2]) k = i; return [p[k], p[k + 1], p[k + 2]]; };
+  assert.ok(tip({ yaw: 0.5 })[0] < -1); assert.ok(tip({ pitch: 0.5 })[1] > 2); assert.ok(tip({ roll: 0.5 })[1] > 0.4);
+});
+test('形狀寫錯會講是哪一個、少什麼', () => {
+  const bad = (b) => validate('params', { ...FAKE, blocks: [{ id: 'x-1', mat: 'paint', ...b }] }).join(); const pts = [[0, 0], [1, 0], [1, 1]];
+  assert.equal(bad({ shape: 'prism', y0: 0, y1: 1, pts }), ''); assert.equal(bad({ shape: 'wall', y0: 0, y1: 1, t: 0.1, pts: pts.slice(1) }), '');
+  assert.match(bad({ shape: 'prism', y0: 0, y1: 1, pts: pts.slice(1) }), /柱 x-1 要寫/); assert.match(bad({ shape: 'prism', y0: 2, y1: 1, pts }), /柱 x-1/); assert.match(bad({ shape: 'prism', y0: 0, y1: 1, pts, top: pts.slice(1) }), /點數/); assert.match(bad({ shape: 'prism', y0: 0, tops: [1, 1, 1], round: 0.1, pts }), /round/);
+  assert.match(bad({ shape: 'wall', y0: 0, y1: 1, pts }), /板牆 x-1/); assert.match(bad({ shape: 'prism', y0: 0, y1: 1, pts, yaw: 1 }), /只有方塊/); assert.match(bad({ shape: 'box', at: [0, 0, 0] }), /方塊 x-1/); assert.match(validate('part', { schema: 1, type: 'ship', shapes: [{ shape: 'cylinder', r: 1 }] }).join(), /圓柱/);
+});
+test('舷窗照參數畫在兩舷、近景比較細；甲板底色照漆色表，寫錯代號會停', { skip: NO }, async (t) => {
+  const ship = { ...FAKE, hull: { camber: 0.1, portholes: [[-1.2, -30, 30, 3]] } }; assert.equal(body({ ...ship, hull: { camber: 0.1 } }, { level: 4 }).fine, undefined);
+  const [far, near] = [4, 5].map((level) => all(body(ship, { level }).fine)); assert.ok(far.length > 0 && near.length > far.length * 2); assert.equal(openEdges(far), 0); assert.ok(span(far, 0) > 9 && span(far, 0) < 10.2); assert.ok(span(far, 2) > 50 && span(far, 2) < 60);
+  const s = await sand(t); s.edit('models/sea/fake-ship-a/spec.json', (p) => { p.template = 'warship'; }); s.edit('models/sea/fake-ship-a/params.json', (p) => { p.hull = ship.hull; }); fs.mkdirSync(s.at('liveries'), { recursive: true });
+  fs.writeFileSync(s.at('liveries/palette.json'), JSON.stringify({ schema: 1, sources: { x: { title: 'x', url: 'x', license: 'x' } }, paints: [{ id: 'red-deck', name: '紅', srgb: [255, 0, 0], basis: '測試', src: ['x'], conf: '低', use: '測試' }] }));
+  const go = async (dims) => { s.edit('models/sea/fake-ship-a/params.json', (p) => { Object.assign(p.dims, dims); }); const R = s.repo(); return buildAny(R, R.models.get('_fake.fake-ship-a'), { out: s.out }); }; const deck = (b) => b.doc.getRoot().listMaterials().filter((m) => m.getName() === 'deck').map((m) => [m.getExtras().lib, ...m.getBaseColorFactor()]);
+  const b = await go({ deckLib: 'steel-deck', deckColor: 'red-deck' }); assert.deepEqual(b.rules.bad, []); assert.deepEqual(deck(b), [['steel-deck', 1, 0, 0, 1]]); await assert.rejects(go({ deckColor: 'no-such' }), /漆色表沒有 no-such/);
 });
 test('大和三個檔重建後和基準相同', { skip: process.env.MODELS_PYTHON ? false : '沒有裝 Blender（MODELS_PYTHON），改建模腳本的人要在自己的機器跑' }, async () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ship-')); const dir = path.join(ROOT, 'packs/pacific/models/sea/yamato-1945');
