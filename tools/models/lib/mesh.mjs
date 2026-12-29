@@ -84,7 +84,7 @@ export function bakeColor(doc, root, { rays = 24, reach = 4, only = null } = {})
 
 // ---------- 管線自己的合併（不用 gltf-transform join：它會弄丟空節點與附加資料，而且不報錯） ----------
 const DFLT = { NORMAL: [0, 1, 0], TEXCOORD_0: [0, 0], TEXCOORD_1: [0, 0], COLOR_0: [1, 1, 1, 1] }; const TYPE = { 2: 'VEC2', 3: 'VEC3', 4: 'VEC4' };
-function weld(doc, list, mats) { // list：同材質的 primitive；mats：各自要先乘的矩陣（null＝不用）
+export function weld(doc, list, mats) { // list：同材質的 primitive；mats：各自要先乘的矩陣（null＝不用）
   const names = [...new Set(list.flatMap((p) => p.listSemantics()))]; const total = list.reduce((t, p) => t + p.getAttribute('POSITION').getCount(), 0); const out = doc.createPrimitive().setMaterial(list[0].getMaterial());
   for (const a of names) {
     const size = Math.max(...list.map((p) => p.getAttribute(a)?.getElementSize() || 0)); const arr = new Float32Array(total * size); let at = 0; const v = [];
