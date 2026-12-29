@@ -37,8 +37,18 @@
 | 命令的 `part` 可以寫分區名，也可以寫一整類（`aa`） | 設計書的樣本就寫 `aa` | `checks/parts.js` 的 `checkOrderPart()` |
 | 主要目標＝贏的條件點名的敵人，不分用哪一種條件 | 列清單會漏新的條件 | `checks/goals.js` 的 `named()` |
 | 兩種兵器各走各的鏈時，照第幾段對第幾段比；開無雙的段數要相同 | 不然「史實的敵人沒有變少」沒有東西可以比 | `checks/rampage.js` 的 `pairs()` |
+| 條件的 `weapon` 可以寫武器代號，也可以寫類別；`hit`、`destroy`、`sink` 的 `part` 和命令一樣，可以寫一整類 | 設計書的樣本兩種都寫；打錯字原本沒有訊息 | `tables/conditions.js`、`checks/parts.js` 的 `checkCalled()` |
+| 語言檔代號的第一段多一個 `hud`；`ui.at.*` 不查「寫死位置」 | 主線的抬頭顯示、控制位置的字在用 | `tables/lang.js` 的 `HEADS`、`lang.js` |
 | 名字不可以是 `constructor` 這類程式語言自己的字 | 查表會查到別的東西 | `tables/types.js`、`shape.js` |
 | 假場景的高度檔與地面圖用算式產生 | 真檔要用建模程式，假包不進模型線 | `format/fake-terrain.js` |
+
+## 還沒做，已經知道的
+- **兩種兵器各走各的段時，「史實無雙的敵人沒有變少」比得還不夠準**：`scale` 的 `queue` 換成弱的、`launchFrom`、時間表把一群叫走或開場就打掉、延到很晚才進場，都沒有擋；反過來，只是多一段沒有敵人的行軍會被多擋（「無雙的段數要相同」），和設計書第 304 行不合。目前計畫裡的場都是兩種兵器走同一段，碰不到。主控定：和「好幾段的鏈」同一筆做。
+- 主要目標少算三處：`sequence` 的 `steps` 裡點名的、時間表寫 `end: "win"` 的、條件沒寫 `group` 的。
+- 修正 A296 的 `cease-fire` 選填 `area` 還沒加（CAP-51 做的時候一起）。
+- 這幾個名字打錯還沒有訊息：命令的 `releaseWith`、`with`，開場的 `ammo` 武器，`playerBoost` 的 `byWeapon`、`byRole`，`refillSec` 的武器，難度的 `bySegment`，`returned` 的 `ditchNear`，`ifSkipped` 的格名，`livery`。
+- `pack.json` 的 `moved`：說明寫「還寫著舊名字的資料照這裡找」，實際上戰役檔寫舊名仍說找不到。照 `engine/schema/README.md`（資料要改成新名字），說明待改。
+- 鎖住的場，小卡那一句（`card.<場>`）放到別的文字檔不會擋。
 
 ## 請主控轉給別條線
 - **07**：`attack` 的 `part` 可能是一整類（`aa`、`turret`），不只是一個分區名。

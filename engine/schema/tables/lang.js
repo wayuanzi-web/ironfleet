@@ -1,5 +1,5 @@
 // 語言檔：代號第一段准用哪些、每一類最多幾個字、帶入的型別、不能用的原因。
-export const HEADS = ['ui', 'key', 'hint', 'why', 'report', 'coach', 'tip', 'bar', 'order', 'choice', 'task', 'result', 'dry', 'card', 'badge', 'challenge', 'unit', 'ship', 'pack', 'sub', 'label'];
+export const HEADS = ['ui', 'hud', 'key', 'hint', 'why', 'report', 'coach', 'tip', 'bar', 'order', 'choice', 'task', 'result', 'dry', 'card', 'badge', 'challenge', 'unit', 'ship', 'pack', 'sub', 'label'];
 /** 類別 → 最多幾個全形字（半形算半個）。任務條是畫出來 120、96 像素、12 像素的字 */
 export const LIMIT = { key: 4, hint: 26, why: 26, report: 26, coach: 22, bar: 10, 'bar@s': 8, card: 120, changed: 70 };
 /** 「遊戲改了」那一行：小卡的最後一行，字數另外算 */
