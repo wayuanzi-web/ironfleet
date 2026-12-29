@@ -1,0 +1,53 @@
+# 每日全套檢查：台灣時間每天凌晨 3:17，改到引擎時也跑，也可以手動跑。結果寫進 status 分支。
+name: check-full
+on:
+  schedule:
+    - cron: '17 19 * * *'
+  push:
+    branches: [main]
+    paths: ['engine/**', 'hub/**', 'tools/build/**', 'package-lock.json', '.github/workflows/check-full.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: check-full
+  cancel-in-progress: false
+jobs:
+  full:
+    name: check:full
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: 開關打開才裝 WebKit
+        run: |
+          if [ "$(node -p "require('./tools/build/full.json').webkit")" = true ]; then
+            npx playwright install --with-deps webkit
+          else
+            echo "WebKit 的開關沒開"
+          fi
+      - run: npm run check:full
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-full
+          path: out
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: 截圖放進 shots 分支，對話線才看得到
+        if: always()
+        run: node tools/build/shots.js full
+      - name: 記下結果
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+        run: |
+          kinds=$(node -p "const c=require('./tools/build/full.json');['chromium','webkit'].filter(k=>c[k]===true).join('、')")
+          node tools/build/status.js full "$RESULT" "$(node tools/build/version.js)" "引擎：$kinds；流程第 $GITHUB_RUN_NUMBER 次"

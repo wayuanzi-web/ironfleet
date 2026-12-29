@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "asashio-1945",
+  "name": "朝潮型（霞）",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：朝潮型", "url": "https://en.wikipedia.org/wiki/Asashio-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enK": {"title": "英文維基：霞（1937）", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Kasumi_(1937)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jaC": {"title": "日文維基：朝潮型", "url": "https://ja.wikipedia.org/wiki/朝潮型駆逐艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "排水量與吃水註明引自一般計畫要領書第 4 頁"},
+    "navy": {"title": "Navypedia：朝潮型", "url": "https://navypedia.org/ships/japan/jap_dd_asashio.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：朝潮型", "url": "https://rikukaigun.org/Nishida/e/stc0427.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jw": {"title": "大日本帝国海軍艦艇：霞", "url": "https://japanese-warship.com/destroyer/kasumi/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "trom": {"title": "霞行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/kasumi_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 118.26, "unit": "公尺", "src": ["nishi"], "conf": "多源一致", "alt": [{"value": 118.3, "src": "navy"}, {"value": 118.3, "src": "enC"}], "note": "118.3 是四捨五入"},
+    {"item": "水線長", "value": 115.0, "unit": "公尺", "src": ["navy", "nishi", "enC"], "conf": "多源一致"},
+    {"item": "垂線間長", "value": 111.0, "unit": "公尺", "src": ["navy", "nishi", "enC", "jw"], "conf": "多源一致"},
+    {"item": "最大寬", "value": 10.35, "unit": "公尺", "src": ["nishi", "jw"], "conf": "多源一致", "alt": [{"value": 10.4, "src": "navy"}, {"value": 10.3, "src": "enC"}]},
+    {"item": "吃水（公試平均）", "value": 3.69, "unit": "公尺", "src": ["jaC", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "吃水（滿載平均）", "value": 3.94, "unit": "公尺", "src": ["jaC"], "conf": "單源"},
+    {"item": "標準排水量", "value": 1961, "unit": "噸", "src": ["jaC", "navy", "nishi", "jw"], "conf": "多源一致"},
+    {"item": "公試排水量", "value": 2370, "unit": "噸", "src": ["jaC"], "conf": "打架", "alt": [{"value": 2330, "src": "nishi"}]},
+    {"item": "滿載排水量", "value": 2612.1, "unit": "噸", "src": ["jaC"], "conf": "打架", "alt": [{"value": 2500, "src": "navy"}, {"value": 2635, "src": "navy"}], "note": "2,635 是 1944 年中加裝後的說法"},
+    {"item": "主砲（1945）", "value": "12.7 公分連裝 2 座（前 1 後 1）；後面第 2 座已拆", "unit": "", "src": ["jw", "trom", "enK"], "conf": "多源一致"},
+    {"item": "魚雷管", "value": "61 公分四聯裝 2 座", "unit": "", "src": ["navy", "nishi", "jaC", "jw"], "conf": "多源一致"},
+    {"item": "推進", "value": "2 軸", "unit": "", "src": ["enC", "jw"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "竣工（1939）", "what": "主砲 3 座；25 公釐雙聯裝 2 座；霞的艦尾與舵是改正後的型", "src": ["jw", "jaC"], "conf": "兩源一致"},
+    {"state": "1943-12-22 至 1944-01-18，舞鶴", "what": "拆後面第 2 座主砲，換三聯裝 2 座（行動紀錄寫「大概」）", "src": ["trom", "enK", "jw"], "conf": "大致多源一致", "note": "行動紀錄原文寫「大概」"},
+    {"state": "1944 差分（蘇里高）與 1944-09-02", "what": "三聯裝 4、雙聯裝 1、單裝 8、13 公釐單裝 4；22 號 1（前桅）、13 號 1（後桅，時期推估）", "src": ["jw", "jaC", "enC"], "conf": "大致多源一致"},
+    {"state": "1945-04（這一個模型）", "what": "沒查到 1944-09 以後的加裝；先照上一列", "src": ["jw"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "NH 111755：朝潮型，二戰初期狀態（圖）", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111755.html", "by": "美國海軍歷史與遺產司令部", "year": "1939–1945", "license": "版權欄寫 Naval History and Heritage Command；館方總說明寫館藏照片多為公有領域", "use": "側面比例、煙囪與艦橋位置；主砲 3 座的狀態", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "5762×2744 TIFF"},
+    {"title": "朝潮型空拍", "url": "https://www.historyofwar.org/Pictures/pictures_asashio_class_destroyer.html", "by": "頁面沒打開", "year": "頁面沒打開", "license": "查不到（只看到搜尋結果的標題）", "use": "俯視配置", "conf": "只有標題"},
+    {"title": "朝潮", "url": "https://Www.Wikipedia.org/wiki/File:Asashio_II.jpg", "by": "頁面讀不到", "year": "頁面讀不到", "license": "查不到（只看到搜尋結果的標題）", "use": "側面", "conf": "只有標題"},
+    {"title": "霞與若葉停泊幌筵海峽", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Kasumi_(1937)", "by": "頁面沒寫", "year": "1944-06", "license": "查不到（只讀到圖說）", "use": "1944 年的霞：後桅、機砲台", "conf": "只有圖說"}
+  ],
+  "license": "可以看著核對並標出處：NH 111755（館方版權欄寫館方自己，總說明寫多為公有領域）。其餘只核對，不描形、不存檔、不散布。",
+  "decide": [
+    {"what": "長、寬", "pick": "全長 118.26、水線 115.0、垂線間 111.0、寬 10.35", "why": "有兩位小數的來源優先，其他是四捨五入"},
+    {"what": "高度", "pick": "量 NH 111755 的比例", "why": "唯一有側面圖的館藏"},
+    {"what": "配置", "pick": "NH 111755 拿掉後面第 2 座主砲，再加 1944 年的機砲與電探", "why": "那張圖是二戰初期狀態"}
+  ],
+  "conflicts": [
+    "公試排水量：2,370（日文維基，引要領書）對 2,330（Materials of IJN）。採 2,370。",
+    "滿載排水量：2,612 對 2,500。採 2,612。",
+    "寬：10.3、10.35、10.4。",
+    "霞的 13 公釐機砲：單裝 4 挺（japanese-warship）對 2 挺（英文維基）。採 4。",
+    "爆雷：16、36。1945 年採 36。",
+    "拆掉主砲後加的三聯裝：2 座（行動紀錄、英文維基）；Navypedia 整型寫三聯裝 3、雙聯裝 1。以 1944-09-02 的三聯裝 4、雙聯裝 1 為準。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1944-09 到 1945-04 之間霞又加了什麼",
+    "單裝機砲位置",
+    "型深、桅頂高",
+    "霞的艦橋和前四艘有沒有差別",
+    "隔艙壁位置（先標推定）"
+  ]
+}
