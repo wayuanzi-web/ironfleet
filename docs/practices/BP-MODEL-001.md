@@ -8,7 +8,7 @@ id: BP-MODEL-001
 生效提交: #43
 做法簿第幾號起: 1
 升級時機: 下一件才用
-自動檢查: 只能靠人看
+自動檢查: tools/check/models/pipeline.test.mjs
 來自: 手冊1 第 7.8 節（第一批）
 ---
 怎麼做：

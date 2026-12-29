@@ -116,6 +116,7 @@ export const seat = {
 ## 7. 輸贏
 - **條件只由 `engine/core/` 判**，一份任務：`BattleSetup.goal`。戰鬥中、任務條、收場都只看它，不回頭讀戰役檔。
 - **只有一段的**（整條鏈只有一段，而且是最後一步）：`BattleResult.outcome` 就是最後的輸贏，不會是 `done`；`settleChain()` 照抄，不重判。什麼時候收場、什麼時候要等結果，照 `docs/plans/07-engine.md` 第 17 題，這裡不抄；可以跑的對照在 `docs/plans/07-single/`，已經接進 `npm run check`。
+- **玩家自己走**：「返航」「結算」「重來」都走 `BattlePort.act()`，能不能按問 `BattlePort.why()`，和有沒有坐在座位上無關。在等結果時 `Snapshot.closing` 有值。離開以後能不能取消、要等多久、等的時候快轉會不會被打斷，規則由 0-5e 定；外殼每一格照讀，不自己記「已經按過了」，定了以後就不用改接口。
 - **好幾段的、或打完還有航程與選擇的**：【未定案・0-5e】。在那以前，`nextStep()`、`judge()`、`settleChain()`、`chainState()` 碰到這種鏈一律丟例外「好幾段的還沒定案」，不自己猜一種走法。
 
 ## 8. 加一個模組

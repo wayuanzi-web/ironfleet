@@ -73,7 +73,7 @@ function form(root, p) {
   for (const h of PARTS) if (!new RegExp(`^${h}：\\s*\\S`, 'm').test(p.body)) bad.push(`${f}：少了「${h}：」那一段`);
   return bad;
 }
-function run(root, p) { // 「自動檢查」真的跑一次。測試檔由 npm run check 的測試那一步跑，這裡只看它在不在
+function run(root, p) { // 「自動檢查」真的跑一次。測試檔由 npm run check 的測試那一步、或 check:models 跑，這裡只看它在不在
   const f = p.head.自動檢查;
   if (f === SELF) return [];
   if (!f || !fs.existsSync(path.join(root, f))) return [`${p.id}：找不到自動檢查 ${f}`];

@@ -3246,7 +3246,7 @@
 | `follow` | `target` `slot` |
 | `patrol` | `area` `alt` |
 | `escort` | `target` `maxM` |
-| `attack` | `target` `part` `side` `weapon` |
+| `attack` | `target` `part` `side` `weapon` `releaseM` `releaseAltM` |
 | `attack-area` | `area` `at` `rounds` `creep` |
 | `intercept` | `target` `within` |
 | `set-depth` | `depthM` |

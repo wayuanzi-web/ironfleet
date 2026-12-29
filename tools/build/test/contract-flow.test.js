@@ -121,6 +121,10 @@ test('流程檔：三個工作都檢查合併後的樣子，合併請求門的�
   assert.match(job('check'), /^ {4}name: check\n {4}needs: \[changes, models, content\]\n {4}if: always\(\)/);
   assert.match(job('check'), /if: always\(\)\n {8}env:\n {10}NEEDS: \$\{\{ toJSON\(needs\) \}\}\n {8}run: node tools\/build\/gate\.js/);
 });
+test('流程檔：模型公開失敗不讓主線變紅，但一定寫進狀態', () => {
+  const y = fs.readFileSync(path.resolve(__dirname, '../../../.github/workflows/check.yml'), 'utf8');
+  assert.match(y, /id: publish\n {8}if: github\.event_name == 'push'\n {8}continue-on-error: true\n {8}run: npm run models -- publish\n {6}- name: .*\n {8}if: always\(\) && github\.event_name == 'push'\n {8}env:\n {10}RESULT: \$\{\{ steps\.publish\.outcome \}\}\n {8}run: node tools\/build\/status\.js models "\$RESULT"/);
+});
 test('狀態：模型沒放上公開網站，表上看得到', () => {
   assert.match(status.render({ models: { result: 'failure', version: 'x', at: 'y', note: '沒推成' } }), /模型放上公開網站 \| 🔴 紅 .*沒推成/);
 });
