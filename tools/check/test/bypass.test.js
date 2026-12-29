@@ -42,6 +42,12 @@ test('測試：不會被跑的檔名、空的測試檔，都不算有測試；�
   hit(mods({ 'engine/zz/ok.test.js': T(2), 'tools/x/a.test.mjs': T(2), 'packs/a/a.test.js': T(2) }), 'tools/x/a.test.mjs', 'packs/a/a.test.js');
 });
 
+test('測試：npm run check 真的有跑那一份清單', () => {
+  const steps = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts.check.split('&&').map((x) => x.trim());
+  assert.ok(steps.includes('node tools/build/index.js --test'), 'check 一定要叫 index.js --test');
+  assert.ok(steps.includes('node tools/build/index.js --check'));
+});
+
 // ── 二、引用：換一種寫法一樣擋
 const OTHER = { 'engine/core/inner.js': '', 'modes/b/view.js': '', 'seats/b/index.js': '' };
 const dep = (src, f = 'modes/strike/view.js', more = {}) => tree({ ...OTHER, [f]: src, ...more }, (d) => deps.check(d));
@@ -69,6 +75,19 @@ test('引用：真的載入也一樣，轉出口、動態載入、工作執行�
     `const u = new URL('${to}', import.meta.url);`, `new Worker('${to}');`, `const u = import.meta.resolve('${to}');`,
   ]) hit(dep(src), '第 1 行', '只能用引擎公開的入口');
   for (const src of ["const a = await import('../../engine/' + 'core/inner.js');", 'export const go = (f) => import(f);', 'const a = import(`../../engine/${1}/x.js`);']) hit(dep(src), '用變數決定要載入哪個檔');
+  // 檔名夾變數：前面固定的字照樣看得出往哪個資料夾
+  const shell = (src) => dep(src, 'engine/shell/seats.js');
+  hit(shell('export const load = (id) => import(`../../seats/${id}/index.js`);'), '引擎不可以引用 seats/');
+  hit(shell('export const url = (z, f) => new URL(`../../packs/${z}/${f}`, import.meta.url);'), '引擎不可以引用 packs/');
+  hit(shell("export const load = (id) => import('../../modes/' + id + '/index.js');"), '引擎不可以引用 modes/');
+  hit(shell('export const go = (id) => new Worker(`../../seats/${id}/w.js`);'), '引擎不可以引用 seats/');
+  for (const x of ['../../packs/a/${x}.png', '../b/${x}.png', './${x}/../../../seats/b/a.png']) hit(dep(`export const u = (x) => new URL(\`${x}\`, import.meta.url);`), '不可以引用');
+  hit(dep('export const u = (x) => new URL(`../../engine/fx/${x}.png`, import.meta.url);'), '只能用引擎公開的入口');
+  for (const x of ['${x}.png', '${x}']) hit(dep(`export const u = (x) => new URL(\`${x}\`, import.meta.url);`), '開頭要是固定的字');
+  hit(dep('export const u = (x) => new URL(`../fx/${x}.png`, import.meta.url);', 'engine/core/a.js'), '模擬不可以引用畫面');
+  for (const f of ['modes/strike/view.js', 'engine/core/a.js']) hit(dep('export const load = (x) => import(`./${x}.js`);', f), '用變數決定要載入哪個檔');
+  for (const f of ['modes/strike/view.js', 'seats/a/index.js', 'engine/shell/a.js', 'engine/core/a.js']) clean(dep('export const u = (x) => [new URL(`./${x}.png`, import.meta.url), new URL(`./img/${x}`, import.meta.url)];', f));
+  clean(shell('export const load = (x) => import(`./lang/${x}.js`);'));
   hit(dep("import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('../../engine/core/inner.js');"), '套件「node:module」');
   hit(dep("import a from './test/help.js';", 'modes/strike/view.js', { 'modes/strike/test/help.js': '' }), '測試用的檔');
   clean(dep("import a from './part.js';\nexport * from './part.js';", 'modes/strike/view.js', { 'modes/strike/part.js': '' }));
@@ -111,9 +130,9 @@ test('型別：硬轉、多寫一格，也拿不到沒公開的東西；一般�
   hit(f(`/** @type {${API_T} & { truth(): number }} */ (api).truth()`), '公開接口沒有的 truth');
   hit(f('/** @type {{ truth(): number }} */ (/** @type {unknown} */ (api)).truth()'), '不可以先轉成 unknown');
   hit(on(`/** @param {${API_T}} api */\nexport function f(api) {\n  /** @type {unknown} */\n  const u = api;\n  return /** @type {{ truth(): number }} */ (u).truth();\n}`), '不可以先轉成 unknown');
-  const wide = SEAT.replace('create: () =>', `create: /** @param {${at}.SeatSpec} _s @param {${API_T} & { truth(): number }} api */ (_s, api) => api.truth() &&`);
+  const wide = SEAT.replace('create: () =>', `create: /** @param {${at}.SeatSpec} _s @param {${API_T} & { truth(): number }} api */ (_s, api) =>`);
   assert.notStrictEqual(wide, SEAT);
-  assert.ok(on(wide, 'seats/a/index.js').bad.length, '參數自己多寫一格要紅');
+  hit(on(wide, 'seats/a/index.js'), "Property 'truth' is missing"); // 函式本體是對的，只有參數多一格
   clean(on("export const f = () => { try { return 1; } catch (e) { return /** @type {Error} */ (e).message; } };\nexport const v = /** @type {[number, number]} */ ([1, 2]);"));
   clean(on(`/** @param {${at}.SimEvent} ev */\nexport const g = (ev) => /** @type {${at}.SimEvent & { kind: 'hit' }} */ (ev).data;`));
 });
