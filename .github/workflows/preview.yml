@@ -1,0 +1,52 @@
+# 合併後更新試玩頁 preview/main/。推上 gh-pages 就等於公開；還沒有 check:publish 以前只推一行「發佈測試」。
+# 同時只跑一個、後面只留最新的一個；兩次之間至少隔 8 分鐘（網站每小時約 10 次的限制）。
+name: preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: preview
+  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  PAGE: main
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: 離上一次不到 8 分鐘就等一下
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=gh-pages&path=preview/$PAGE&per_page=1" --jq '.[0].commit.committer.date // empty')
+          [ -z "$last" ] && exit 0
+          rest=$(( 480 - ( $(date +%s) - $(date -d "$last" +%s) ) ))
+          if [ "$rest" -gt 0 ]; then echo "等 $rest 秒"; sleep "$rest"; fi
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - id: version
+        run: echo "text=$(node tools/build/version.js)" >> "$GITHUB_OUTPUT"
+      - name: 重驗（紅了就留舊版）
+        run: npm run check
+      - run: node tools/build/pack.js
+      - run: node tools/build/publish.js "$PAGE"
+      - name: 等到網站看得見新版本
+        id: live
+        env:
+          VERSION: ${{ steps.version.outputs.text }}
+        run: node tools/build/live.js "$PAGE" "$VERSION"
+      - name: 記下結果
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+          VERSION: ${{ steps.version.outputs.text }}
+          NOTE: ${{ steps.live.outputs.note || '沒推成，網站留舊版' }}
+        run: node tools/build/status.js preview "$RESULT" "$VERSION" "$NOTE"

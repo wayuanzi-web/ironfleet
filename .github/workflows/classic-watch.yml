@@ -1,0 +1,25 @@
+# 每天一次，只讀比對經典版的模型與資料有沒有變。結果寫進 status 分支，不開待辦、不推任何東西到經典版。
+name: classic-watch
+on:
+  schedule:
+    - cron: '47 18 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - id: watch
+        run: node tools/build/classic-watch.js
+      - if: always()
+        env:
+          RESULT: ${{ steps.watch.outputs.result || 'failure' }}
+          VERSION: ${{ steps.watch.outputs.version }}
+          NOTE: ${{ steps.watch.outputs.note || '比對沒跑成' }}
+        run: node tools/build/status.js classic "$RESULT" "$VERSION" "$NOTE"
