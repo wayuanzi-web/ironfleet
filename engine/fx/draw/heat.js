@@ -18,7 +18,7 @@ void main() { vec4 a = modelViewMatrix * vec4(aAt.xyz, 1.0); vec3 up = mat3(view
 uniform sampler2D tBack, tNoise; uniform vec2 uPx; uniform float uT, uOn; varying vec2 vQ; varying vec4 vAt; varying vec2 vKeep;
 void main() {
   float fade = smoothstep(1.0, 0.35, abs(vQ.x)) * smoothstep(0.0, 0.10, vQ.y) * smoothstep(1.0, 0.35, vQ.y) * vKeep.x * uOn; if (fade < 0.01) discard;
-  vec2 p = vec2(vQ.x * vAt.x, vQ.y * vAt.y) * 0.045 + vKeep.y; vec2 w = vec2(texture2D(tNoise, p - vec2(0.0, uT * 0.35)).g, texture2D(tNoise, p * 1.4 + vec2(0.4, -uT * 0.5)).g) - 0.5;
+  vec2 p = vec2(vQ.x * vAt.x, vQ.y * vAt.y) * 0.045 + vKeep.y; vec2 w = vec2(texture2D(tNoise, p - vec2(0.0, uT * 0.35), 3.0).g, texture2D(tNoise, p * 1.4 + vec2(0.4, -uT * 0.5), 3.0).g) - 0.5;
   // 歪多少照真實尺寸：約 0.35 公尺；遠的自然就小
   vec2 push = w * fade * 0.7 * vAt.w / max(vAt.z, 4.0); push = clamp(push, -0.02, 0.02); gl_FragColor = vec4(texture2D(tBack, gl_FragCoord.xy * uPx + push).rgb, smoothstep(0.0, 0.2, fade));
 }` }), mesh = new Mesh(g, material);

@@ -6,12 +6,12 @@ import { TAU, cone, cos, count, max, min, puff, rgb, sin } from './kit.js';
 
 /** @type {Readonly<Record<string, Kind>>} */
 export const SMOKES = {
-  // 爆炸煙：大團帶小團，往外翻、慢慢停、往上飄，越散越薄
+  // 爆炸煙：大團帶小團，往外翻、慢慢停、往上飄，越散越薄。`fuel`＝從火裡翻出來，剛出來還是燒著的
   puff: { run: 'once', make(c, a, t) {
     const n = count(c, (a.n ?? 12) * 1.4, 3), life = a.dur ?? 12, R = max(c.z.ballM, 0.3) * (a.size ?? 1), col = smoke(a.color ?? 'he', c.q.mat), { p, v } = c.src(t), side = a.along === 'dir', rise = a.up ?? c.z.topM * 0.6;
     for (let i = 0; i < n; i++) {
       const big = i % 3 === 0, d = side ? cone(c.rnd, c.dir, 0.4) : cone(c.rnd, c.dir, 1.6), s = R * (side ? 3 : 1.5) * (0.3 + 0.8 * c.rnd()), at = R * (big ? 0.35 : 0.6) * c.rnd(), size = big ? 1.25 : 0.75;
-      puff(c, { t: t + c.rnd() * 0.12 * min(1, life / 4), life: life * (0.55 + 0.65 * c.rnd()), x: p[0] + d[0] * at, y: p[1] + d[1] * at, z: p[2] + d[2] * at, vx: v[0] * 0.2 + d[0] * s, vy: v[1] * 0.2 + d[1] * s, vz: v[2] * 0.2 + d[2] * s, k: 1.5, rise: rise * (0.35 + 0.85 * c.rnd()), q: 1.6 / life, s0: R * 0.5 * size, s1: R * (1.25 + 0.7 * c.rnd()) * size, spin: (c.rnd() - 0.5) * 0.5, ...rgb(col, 0.75 + 0.5 * c.rnd()), a: a.power ?? 0.85, in: 0.04, fade: 1.15 }, life >= 10 ? 'hold' : undefined);
+      puff(c, { t: t + c.rnd() * 0.12 * min(1, life / 4), life: life * (0.55 + 0.65 * c.rnd()), x: p[0] + d[0] * at, y: p[1] + d[1] * at, z: p[2] + d[2] * at, vx: v[0] * 0.2 + d[0] * s, vy: v[1] * 0.2 + d[1] * s, vz: v[2] * 0.2 + d[2] * s, k: 1.5, rise: rise * (0.35 + 0.85 * c.rnd()), q: 1.6 / life, s0: R * 0.5 * size, s1: R * (1.25 + 0.7 * c.rnd()) * size, spin: (c.rnd() - 0.5) * 0.5, ...rgb(col, 0.75 + 0.5 * c.rnd()), a: a.power ?? 0.85, in: 0.04, fade: 1.15, ...(a.fuel ? { heat: a.fuel * (0.8 + 0.4 * c.rnd()), cool: c.z.ballSec * (0.4 + 0.3 * c.rnd()) } : {}) }, life >= 10 ? 'hold' : undefined);
     }
   } },
   // 煙柱：底下細而濃、一團頂一團，越高越寬越淡，跟著風歪過去
@@ -33,6 +33,6 @@ export const SMOKES = {
   // 貼著地面往外滾的塵環
   dirt: { run: 'once', make(c, a, t) {
     const n = count(c, (a.n ?? 16) * 2, 5), R = max(c.z.ballM * 2.6, 0.6) * (a.size ?? 1), life = a.dur ?? 9, col = smoke(a.color ?? 'mat', c.q.mat), { p } = c.src(t);
-    for (let i = 0; i < n; i++) { const g = (i + c.rnd()) / n * TAU, s = R * (0.9 + 1.1 * c.rnd()); puff(c, { t: t + 0.05 + c.rnd() * 0.25, life: life * (0.5 + 0.7 * c.rnd()), x: p[0] + cos(g) * R * 0.2, y: c.floor + R * 0.08, z: p[2] + sin(g) * R * 0.2, vx: cos(g) * s * 1.6, vy: R * 0.12, vz: sin(g) * s * 1.6, k: 1.7, rise: R * (0.06 + 0.24 * c.rnd() ** 2), q: 0.5, s0: R * 0.11, s1: R * (0.32 + 0.4 * c.rnd()), spin: (c.rnd() - 0.5) * 0.8, ...rgb(col, 0.75 + 0.5 * c.rnd()), a: (a.power ?? 0.7) * (0.45 + 0.4 * c.rnd()), in: 0.05, fade: 1.3 }, life >= 10 ? 'hold' : undefined); }
+    for (let i = 0; i < n; i++) { const g = (i + c.rnd()) / n * TAU, s = R * (0.9 + 1.1 * c.rnd()); puff(c, { t: t + 0.05 + c.rnd() * 0.25, life: life * (0.5 + 0.7 * c.rnd()), x: p[0] + cos(g) * R * 0.2, y: c.floor + R * 0.08, z: p[2] + sin(g) * R * 0.2, vx: cos(g) * s * 1.6, vy: R * 0.12, vz: sin(g) * s * 1.6, k: 1.7, rise: R * (0.06 + 0.24 * c.rnd() ** 2), q: 0.5, s0: R * 0.14, s1: R * (0.5 + 0.45 * c.rnd()), spin: (c.rnd() - 0.5) * 0.8, ...rgb(col, 0.75 + 0.5 * c.rnd()), a: (a.power ?? 0.7) * (0.4 + 0.35 * c.rnd()), in: 0.05, fade: 1.3 }, life >= 10 ? 'hold' : undefined); }
   } },
 };
