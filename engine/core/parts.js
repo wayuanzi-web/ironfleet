@@ -44,6 +44,7 @@ import { ACTS } from './timeline.js';
  * @property {string} engine 引擎版本 @property {string} content 這一場內容的雜湊
  * @property {import('../public.d.ts').Limits} [limits]
  * @property {() => number} [now] 真實毫秒，只拿來看一格算了多久 @property {boolean} [freeze] 快照凍起來，測試用
+ * @property {boolean} [marks] 每 600 步記一次整場雜湊，給測試與重播核對；那一步會多好幾毫秒，**正式遊玩要給 `false`**。不影響模擬
  */
 
 /** @param {Parts} parts @param {any} spec @returns {Behavior} */
