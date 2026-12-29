@@ -56,9 +56,9 @@ export function eachLeaf(c, f) {
   if (!c) return; const l = c.all ?? c.any ?? (Array.isArray(c.of) ? c.of : null); if (l) { for (const x of l) eachLeaf(x, f); return; } if (c.not) return eachLeaf(c.not, f);
   const k = Object.keys(c)[0], a = c[k]; f(k, a); if (k === 'sequence') for (const s of a.steps) eachLeaf(s, f); if (k === 'undetected' && a?.until && a.until !== 'end') eachLeaf(a.until, f);
 }
-/** 這一場所有會用到的條件，先後固定（存檔靠這個先後） @param {any} setup @param {any} role @param {any} mode */
+/** 只看現在這一段的條件，先後固定（存檔靠這個先後）。整條鏈的任務與中間段的不在這裡，由 `across.js` 連前面的段一起看 @param {any} setup @param {any} role @param {any} mode */
 export function conditionsOf(setup, role, mode) {
-  const g = setup.goal ?? {}, lost = role?.onPlayerLost, bars = /** @type {any[]} */ ([]); walk(setup.events, o => { if (o.bar) bars.push(o.bar.show); });
+  const g = setup.goal?.whole || setup.goal?.mid ? {} : setup.goal ?? {}, lost = role?.onPlayerLost, bars = /** @type {any[]} */ ([]); walk(setup.events, o => { if (o.bar) bars.push(o.bar.show); });
   return [g.win, g.lose, ...(g.stars ?? []), ...(g.partial ?? []).map((/** @type {any} */ p) => p.when), setup.endWhen, ...setup.events.map((/** @type {any} */ e) => e.when), setup.bar?.show, ...bars, lost?.needs, lost?.until === 'end' ? null : lost?.until, ...[role?.onDry ?? []].flat().map((/** @type {any} */ d) => d.when), ...highs(role, mode).map(h => h.c.when)].filter(Boolean);
 }
 /** 招牌瞬間與第二高潮 @param {any} role @param {any} mode @returns {{ which: 'highlight' | 'second', c: any }[]} */
@@ -75,6 +75,8 @@ export function notYet(setup, parts, role, mode) {
   walk([setup.groups, setup.events, setup.roles, setup.choices], o => { if (LATER.includes(o.do)) out.push('命令 ' + o.do); });
   for (const e of setup.events) for (const a of [e.do].flat()) if (!Object.keys(a).some(k => ACTS.includes(k))) out.push(`${e.id}：時間表動作 ${Object.keys(a)[0]}`);
   for (const c of setup.choices) for (const o of c.options) for (const e of o.effect ?? []) if (e.set || e.add || e.remove || e.goto) out.push(`${c.id}：戰鬥中的選項只能下命令或做時間表的動作`);
-  for (const c of conditionsOf(setup, role, mode)) eachLeaf(c, (k, a) => { if (NOT_YET[k]) out.push(`條件 ${k}（${NOT_YET[k]}）`); else if (!READY.includes(k)) out.push('不認得的條件 ' + k); if (a?.segment !== undefined || a?.eachSegment !== undefined) if (a.segment !== setup.run.path.at(-1)?.seg) out.push(`條件 ${k} 問別的段（0-5e 定案後做）`); });
+  const g = setup.goal ?? {}, kinds = (/** @type {string} */ k) => { if (NOT_YET[k]) out.push(`條件 ${k}（${NOT_YET[k]}）`); else if (!READY.includes(k)) out.push('不認得的條件 ' + k); };
+  for (const c of [...setup.watch ?? [], g.win, g.lose, ...(g.stars ?? []), ...(g.partial ?? []).map((/** @type {any} */ p) => p.when), ...(g.watch ?? [])]) eachLeaf(c, kinds);
+  for (const c of conditionsOf(setup, role, mode)) eachLeaf(c, (k, a) => { kinds(k); if (a?.segment !== undefined || a?.eachSegment !== undefined) if (a.segment !== setup.run.path.at(-1)?.seg) out.push(`條件 ${k} 問別的段：收場、時間表、段自己的任務只看得到這一段`); });
   return [...new Set(out)];
 }

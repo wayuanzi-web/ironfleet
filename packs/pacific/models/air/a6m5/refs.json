@@ -7,17 +7,64 @@
   "source": {
     "author": "怒海雄鷹（經典版 skyhawk）專案",
     "license": "本專案自製",
-    "changes": "切成五塊、加接點",
-    "classic": {"file": "assets/a6m5.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
+    "changes": "外形、座艙、引擎、起落架、舵面、斷面、塗裝全部由修補程式照三視圖重做（tools/models/patches/a6m5.mjs 與同名資料夾）；沿用經典版的分區代號、接點代號與機號",
+    "classic": {
+      "file": "assets/a6m5.glb",
+      "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"
+    }
   },
-  "dims": {"lengthM": 9.12, "spanM": 11, "from": "手冊與常見諸元，沒有逐頁核對原廠資料"},
+  "dims": {
+    "lengthM": 9.12,
+    "spanM": 11,
+    "tailplaneM": 4.7,
+    "propM": 3.05,
+    "treadM": 3.51,
+    "rootChordM": 2.51,
+    "from": "翼展、平尾、螺旋槳、輪距、翼根弦長是 TAIC 圖上印的數字；全長 TAIC 印 9.08，日方諸元 9.121，照 9.12 做，差 4 公分"
+  },
   "basis": "經典版 repo 裡沒有這架的建模程式（手冊7 記載），只有成品檔；是同一個專案做的，沒有發現載入外部模型的記錄。查不到原始建模程式，來源依經典版專案自製登記",
   "deviations": [
- "高度、外形細節沒有對原廠三視圖量過",
- "舵面的修正片從機身併到副翼、升降舵、方向舵上（外形不變）",
- "日之丸與機號 601-102 烤在貼圖裡（flags.bakedMarks）",
- "座艙罩只有中段往後滑 0.45 公尺（風擋與後段固定），經典版沒有開座艙，距離是推估",
- "登記 3 級、目標 5 級。4 級還缺：沒有主要分區的破口樣板；沒有「會掉的零件」（4 級要 4 件以上）",
- "5 級另缺：「會掉的零件」要 8 個以上"
-]
+    "線圖比對用的輪廓，螺旋槳、天線柱、起落架、尾輪那幾圈不是從 TAIC 圖描的：螺旋槳用印出來的直徑，天線柱與起落架位置量自二一型的圖，主輪照 600×175 輪胎",
+    "鉚釘、接縫、檢修蓋的位置照照片與常見做法安排，沒有原廠蒙皮圖可核對",
+    "座艙儀表的位置照照片，刻度是示意；沒有逐顆核對型號",
+    "螺旋槳與槳帽的棕色借用漆色表的 jp-hull-red；防鏽底漆、座艙內漆的顏色照照片估，漆色表還沒有",
+    "外面看進去用簡化座艙和飛行員（fine），坐進去才換完整座艙（cockpit），兩個不會同時出現",
+    "各舵面角度、襟翼 60 度、座艙罩後滑 0.6 公尺、起落架收放速度是推估",
+    "日之丸與機號 601-102 畫在貼圖裡（flags.bakedMarks）"
+  ],
+  "method": "量公開的三視圖（畫面上量像素、用印出來的翼展換算），再用照片核對座艙與細部；圖和照片都不進 repo，貼圖全部用程式畫",
+  "sources": {
+    "taic": {
+      "title": "TAIC Manual No. 1（1945）第 102D-4 頁，ZEKE 52",
+      "url": "https://archive.org/details/japanese-aircraft-performance-characteristics-taic-manual/page/n28/mode/1up",
+      "kind": "當年官方手冊（掃描）",
+      "license": "Public Domain Mark 1.0",
+      "note": "外形以這一份為準"
+    },
+    "kab": {
+      "title": "Wikimedia Commons：A6M 三視圖（二一型）",
+      "url": "https://commons.wikimedia.org/wiki/File:Mitsubishi_A6M_Zero_drawing.svg",
+      "kind": "後人繪圖",
+      "license": "CC BY-SA 3.0／GFDL；只量數字，圖不進 repo",
+      "note": "是二一型；只補 TAIC 圖上看不清的起落架、天線柱位置"
+    },
+    "ck1": {
+      "title": "Wikimedia Commons：A6M5 座艙照片",
+      "url": "https://commons.wikimedia.org/wiki/File:Cockpit_of_an_A6M5_Zero_Plane.jpg",
+      "kind": "實機照片",
+      "license": "只看版面，沒有取用影像"
+    },
+    "ck2": {
+      "title": "Wikimedia Commons：A6M5 五二型座艙",
+      "url": "https://commons.wikimedia.org/wiki/File:A6M5_Zero_Model_52_cockpit.jpg",
+      "kind": "實機照片",
+      "license": "只看版面，沒有取用影像"
+    },
+    "ck3": {
+      "title": "Wikimedia Commons：A6M2 座艙",
+      "url": "https://commons.wikimedia.org/wiki/File:A6M2_Cockpit.jpg",
+      "kind": "實機照片",
+      "license": "只看版面，沒有取用影像"
+    }
+  }
 }

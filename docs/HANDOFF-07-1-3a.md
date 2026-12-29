@@ -3,7 +3,7 @@
 - **做到哪**：`engine/core/` 全部寫好，用假單位、假武器、假的平海與有島的世界測。`createBattle()`、`restoreBattle()` 由 `makeCore(零件)` 給。用法、零件長什麼樣子在 `engine/core/README.md`，型別全文在 `engine/core/parts.js`。
 - **單段怎麼判**搬進 `engine/core/end.js`、`route.js`；原本的核對程式改成 `test/core/single.test.js`，一句都沒少；`docs/plans/07-single/` 刪了。任務怎麼換（難度、題目、無雙那一格）是 `schema/` 的事，先放在 `test/core/goal-of.mjs` 當替身。
 - **0-5e（#71、#107）已經併進來**：最後一段、中間段用的判法（`tick`、`settleOne` 多的那幾格）搬進 `end.js`，`07-single/` 照刪，`07-chain/`、`07-surface/` 改讀 `engine/core/end.js` 與 `test/core/goal-of.mjs`。
-- **好幾段的還沒接**：`nextStep()`、`judge()`、`chainState()`、`settleChain()`、`outlook()`、`redo()` 碰到就丟例外，等 0-5e 線改好 `public.d.ts` 那幾格，再另開一筆照 `07-chain/chain.mjs` 做。
+- **好幾段的已經接上**（1-3a 補，看 `docs/HANDOFF-07-chain.md`）。這一筆當時還沒接：`nextStep()`、`judge()`、`chainState()`、`settleChain()`、`outlook()`、`redo()` 碰到就丟例外，等 0-5e 線改好 `public.d.ts` 那幾格，再另開一筆照 `07-chain/chain.mjs` 做。
 - **能力**：CAP-03、05、10、19 做完；CAP-06 先做結束、電腦接手、看著打完、`onDry`。
 
 ## 第 2 輪改了什麼（2026-12-29）

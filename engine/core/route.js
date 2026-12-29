@@ -1,4 +1,4 @@
-// 走一條鏈：接下來走哪一步、出擊前的條件、累計、最後的輸贏。全是純函式。**只有一段的才走得動**；好幾段的規則還沒定案（0-5e），一律丟例外，不猜。
+// 走一條鏈：接下來走哪一步、出擊前的條件、累計、最後的輸贏。全是純函式，不用零件。**只有一段的才走得動**；好幾段的要先換好內容，用 `chain.js` 的 `makeRoute(零件)`，直接叫這裡的丟例外，不猜。
 import { holds } from './end.js';
 /** @typedef {import('../public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../public.d.ts').NextStep} NextStep */
@@ -12,7 +12,7 @@ const nameOf = (/** @type {any} */ c) => Object.keys(c)[0];
 export const isSingle = ch => ch.steps.filter((/** @type {any} */ s) => s.seg).length === 1 && !!ch.steps.at(-1).seg;
 
 /** @param {ChainRun} run @param {Campaign} B */
-const only = (run, B) => { const ch = byId(B.chains, run.chain); if (!isSingle(ch)) throw Error('好幾段的鏈怎麼走還沒定案（0-5e）：' + run.chain); return ch; };
+const only = (run, B) => { const ch = byId(B.chains, run.chain); if (!isSingle(ch)) throw Error('好幾段的鏈要用 makeRoute(零件) 給的那一支：' + run.chain); return ch; };
 /**
  * 接下來走哪一步：開場照順序問出擊前的選擇（`when` 不成立的跳過，選項有 `goto` 就跳到那一步），再來是那一段；那一段有結果了就是 `end`。
  * 按「重來」叫 `redo`，不叫這個函式 @param {ChainRun} run @param {Campaign} B @returns {NextStep}
@@ -50,6 +50,6 @@ export function outlook(run, B) { only(run, B); return 'open'; }
 /** 重來：那一段的結果清掉、`restarts` 加 1，前面的選擇不動。給新的一份，不改原本的；接著組開場，不叫 `nextStep` @param {ChainRun} run @param {string} step 步驟代號 @returns {ChainRun} */
 export function redo(run, step) {
   const i = run.path.findIndex(s => s.kind === 'seg' && s.step === step), s = run.path[i]; if (s?.kind !== 'seg') throw Error('沒打過這一段：' + step);
-  if (i !== run.path.length - 1 || run.path.filter(x => x.kind === 'seg').length > 1) throw Error('好幾段的鏈怎麼重來還沒做（0-5e）：' + run.chain);
+  if (i !== run.path.length - 1 || run.path.filter(x => x.kind === 'seg').length > 1) throw Error('好幾段的鏈要用 makeRoute(零件) 給的 redo：' + run.chain);
   return { ...run, path: [...run.path.slice(0, i), { ...s, restarts: s.restarts + 1, result: null }] };
 }

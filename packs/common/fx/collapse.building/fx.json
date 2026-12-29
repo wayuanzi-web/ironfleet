@@ -1,0 +1,20 @@
+{
+ "id": "collapse.building",
+ "schema": 1,
+ "family": "collapse",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["mat", "normal", "medium"],
+ "priority": 3,
+ "cost": {"near": {"particles": 173, "draws": 0, "tris": 345}, "mid": {"particles": 75, "draws": 0, "tris": 150}, "far": {"particles": 27, "draws": 0, "tris": 53}, "outline": {"particles": 12, "draws": 0, "tris": 23}},
+ "sound": "collapse",
+ "shake": true,
+ "lenM": 80,
+ "drive": {"by": "sizeM", "def": 18, "min": 4, "max": 60},
+ "parts": [
+  {"p": "bits", "dur": 7, "n": 9, "size": 0.3, "kind": "stone", "speed": 4, "wide": 2.5},
+  {"p": "dirt", "t": 0.8, "dur": 60, "n": 40, "color": "concrete", "size": 0.5},
+  {"p": "chip", "t": 0.5, "n": 40, "kind": "stone", "speed": 0.5, "size": 2},
+  {"p": "puff", "t": 1, "dur": 40, "n": 22, "color": "concrete", "size": 1.1, "up": 12}]
+}
