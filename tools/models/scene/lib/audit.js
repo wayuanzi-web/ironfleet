@@ -9,6 +9,9 @@ const V = require('./verify.js');
 const licenses = require('../../../check/licenses.js');
 
 const SEAM = 1; // 公尺；設計書二第 9 節
+// 和分支分出去的那一點比，不是主線最新的那一點：落後主線的分支，主線後來凍結的接點不算它解凍。
+// GitHub 檢查的是併進主線以後的樣子，那時分出去的點就是主線最新的一點。找不到分出去的點（歷史不完整）就照舊直接和主線比
+function basePoint(root, ref) { try { return execFileSync('git', ['merge-base', ref, 'HEAD'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || ref; } catch { return ref; } }
 function atBase(root, ref, file) { try { return execFileSync('git', ['show', `${ref}:${file}`], { cwd: root, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; } }
 const hasBase = (root, ref) => { try { execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], { cwd: root, stdio: 'ignore' }); return true; } catch { return false; } };
 // 主線上那一份組成 world；主線還沒有這個場景就回傳 null
@@ -35,7 +38,7 @@ function one(root, s, { ref = 'origin/main', book = licenses.register(root), war
   const assets = [path.join(out, 'height.bin'), path.join(out, 'ground.png'), ...(src.params.sources || []).map((d) => path.join(dir, d.file))];
   for (const f of assets.filter((x) => fs.existsSync(x))) { const e = book.get(licenses.sha(fs.readFileSync(f))); const why = e ? licenses.flaw(e) : '沒有登記'; if (why) bad.push(`${path.basename(f)} 的授權：${why}`); }
   const now = V.world({ id: s.id, params: src.params, anchors: src.anchors, terrain: b.terrain, buffer: b.buffer, seaM: src.params.water.seaM });
-  const before = hasBase(root, ref) ? baseWorld(root, ref, s) : null;
+  const before = hasBase(root, ref) ? baseWorld(root, basePoint(root, ref), s) : null;
   if (!hasBase(root, ref)) notes.push('讀不到主線，接點前後、高度前後、看不看得到三項這裡沒比');
   for (const [k, r] of Object.entries(V.all(now, { before, campaigns: wars }))) { bad.push(...r.bad.map((x) => `${k}：${x}`)); notes.push(...r.notes.map((x) => `${k}：${x}`)); }
   return { bad, notes };
