@@ -2,6 +2,7 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Group, Matrix4, Mesh, MeshDepthMaterial, MeshStandardMaterial, RGBADepthPacking, Vector2, Vector3 } from 'three';
 import { makeHerd, NOCUT } from '../../base/draw/herd.js';
 import { alive, sample } from '../../ship/flood/record.js';
+import { only, readMerged, rowFor } from './merged.js';
 import { pools, tears } from './rooms.js';
 /** @typedef {import('../../base/draw/gltf.js').Level} Level */
 /** @typedef {import('./rooms.js').Mesh} RoomMesh */
@@ -38,8 +39,8 @@ function geometry(r) { const g = new BufferGeometry(); g.setAttribute('position'
 const weight = (/** @type {RoomMesh} */ r) => r.pos.byteLength + r.nor.byteLength + r.col.byteLength + r.idx.byteLength;
 const REL = new Matrix4(), M = new Matrix4(), F16 = new Float32Array(16), EYE = new Vector3();
 
-/** @param {{ base: any, marked: boolean }} o `base`＝`openBase()` 給的 */
-export function makeHulks({ base, marked }) {
+/** @param {{ base: any, marked: boolean, file?: (name: string) => Promise<ArrayBuffer>, note?: (what: string, why: string) => void }} o `base`＝`openBase()` 給的；`file`＝讀產物裡的一個檔，沒給就不用沉沒版 */
+export function makeHulks({ base, marked, file, note = () => {} }) {
   const view = base.view, inside = makeInside(view.fog), depth = cutDepth(); /** @type {WeakMap<any, any>} */ const torn = new WeakMap(); const mine = /** @type {Set<any>} */ (new Set());
   /** 底座「會挖掉一段」的那一份，再多咬出鋸齒、燻黑邊緣 @param {number} size */
   const ragged = size => (/** @type {any} */ m) => {
@@ -60,10 +61,18 @@ export function makeHulks({ base, marked }) {
    */
   function open(s) {
     const root = new Group(), herd = makeHerd({ layer: LAYER, twin: ragged(Math.round(Math.max(.18, s.shape.size) * 20) / 20), marked }), k = s.shape.size, deep = 14 + 46 * k; root.matrixAutoUpdate = false; view.scene.add(herd.root, root);
-    /** @type {Map<string, { src: Level, level: Level }>} */ const picks = new Map(); /** @type {Map<number, { mats: any[], group: Group, pool: Mesh, at: number, mat: any }>} */ const guts = new Map(); /** @type {RoomMesh | null} */ let rm = null; /** @type {BufferGeometry | null} */ let shared = null; let off = () => {}, bytes = 0;
+    /** @type {Map<string, { src: Level, level: Level, made: any[] }>} */ const picks = new Map(); /** @type {Map<number, { mats: any[], group: Group, pool: Mesh, at: number, mat: any }>} */ const guts = new Map(); /** @type {RoomMesh | null} */ let rm = null; /** @type {BufferGeometry | null} */ let shared = null; let off = () => {}, bytes = 0;
     const book = () => { off(); off = base.ledger.add('mesh', bytes, '船艙'); };
-    /** 一層裡只留這一段的零件：砲塔看它自己站在哪、掉了的不留 @param {string} key @param {Level} src @param {(p: any) => boolean} keep */
-    function pick(key, src, keep) { let p = picks.get(key); if (p && p.src === src) return p.level; if (p) herd.forget(p.level); p = { src, level: { ...src, pieces: src.pieces.filter(keep) } }; picks.set(key, p); return p.level; }
+    /** 一層裡只留這一段的零件：砲塔看它自己站在哪、掉了的不留 @param {string} key @param {Level} src @param {(p: any) => boolean} keep @param {(c: import('./merged.js').Chunk) => boolean} chunk 沉沒版烤好的那幾片，挑哪幾塊 */
+    function pick(key, src, keep, chunk) { let p = picks.get(key); if (p && p.src === src) return p.level; if (p) toss(key, p); const made = /** @type {any[]} */ ([]), add = (/** @type {any} */ g) => made.push(g); p = { src, made, level: { ...src, pieces: src.pieces.flatMap((/** @type {any} */ q) => { if (!q.chunks) return keep(q) ? [q] : []; const c = only(q, chunk, add); return c ? [c] : []; }) } }; picks.set(key, p); return p.level; }
+    const toss = (/** @type {string} */ key, /** @type {{ level: Level, made: any[] }} */ p) => { herd.forget(p.level); for (const g of p.made) g.dispose(); picks.delete(key); };
+    /** @type {{ src: Level, of: string, got: Awaited<ReturnType<typeof readMerged>> | null, off: () => void } | null} */ let merged = null; let shut = false;
+    /** 沉沒版：要用的那一份換了就重讀；回傳載好的那一層 @param {any} m @param {Record<string, number>} parts @returns {Level | null} */
+    function slim(m, parts) {
+      const src = m.levels[0]; if (!file || !src) return null; const row = rowFor(m); if (!row) return null; if (merged && merged.src === src && merged.of === row.of) return merged.got?.level ?? null; const old = merged, me = merged = { src, of: row.of, got: /** @type {any} */ (null), off: () => {} }; if (old) lose(old);
+      void file(row.file).then(b => readMerged(b, m, row.of, { ...parts })).then(got => { if (shut || merged !== me) { got.free(); return; } me.got = got; me.off = base.ledger.add('mesh', got.bytes, '沉沒版'); }).catch(e => note('沉沒', `沉沒版讀不到，用一般模型：${e?.message ?? e}`)); return null;
+    }
+    const lose = (/** @type {any} */ x) => { if (!x.got) return; for (const [key, p] of picks) if (p.src === x.got.level) toss(key, p); x.off(); x.got.free(); };
     const rootOf = (/** @type {Level} */ l, /** @type {number} */ i) => { while (i >= 0 && l.movers[i].up >= 0) i = l.movers[i].up; return i; };
     function room() { if (rm) return rm; rm = s.rooms(); shared = geometry(rm); bytes += weight(rm); book(); return rm; }
     /** 這一段的船艙、斷口、艙裡的水 @param {any} b @param {number} id */
@@ -88,13 +97,13 @@ export function makeHulks({ base, marked }) {
        */
       frame(rec, t, world, parts, mark, power = 0) {
         EYE.copy(view.cam.position); herd.root.position.copy(EYE); herd.root.updateMatrix(); root.position.copy(EYE); root.updateMatrix(); herd.begin(); for (const g of guts.values()) g.group.visible = false;
-        const m = s.model, near = m.levels[0] ?? m.box, close = near === m.levels[0] ? m.close.filter((/** @type {any} */ c) => c.level) : [], gone = /** @type {string[]} */ ([]); for (let i = 0; i < rec.nb; i++) { const b = rec.bodies[i]; if (b?.kind === 'turret' && t >= b.t0) gone.push(b.name); } const goneKey = gone.join();
-        for (const [key, p] of picks) if (p.src !== near && !close.some((/** @type {any} */ c) => c.level === p.src)) { herd.forget(p.level); picks.delete(key); }
+        const m = s.model, thin = slim(m, parts), near = thin ?? m.levels[0] ?? m.box, close = near === m.levels[0] ? m.close.filter((/** @type {any} */ c) => c.level) : [], gone = /** @type {string[]} */ ([]); for (let i = 0; i < rec.nb; i++) { const b = rec.bodies[i]; if (b?.kind === 'turret' && t >= b.t0) gone.push(b.name); } const goneKey = gone.join();
+        for (const [key, p] of picks) if (p.src !== near && !close.some((/** @type {any} */ c) => c.level === p.src)) toss(key, p);
         for (let id = 0; id < rec.nb; id++) {
           const b = rec.bodies[id]; if (!b || !alive(rec, id, t)) continue; sample(rec, id, t, F16); M.fromArray(F16).premultiply(world); REL.copy(M); const e = REL.elements; e[12] -= EYE.x; e[13] -= EYE.y; e[14] -= EYE.z;
-          if (b.kind === 'turret') { const k0 = near.movers.findIndex((/** @type {any} */ q) => q.name === b.name); if (k0 >= 0) herd.put(pick(`t${b.name}`, near, p => p.mover >= 0 && under(near, p.mover, k0)), REL, parts, 1, NOCUT, mark); continue; }
+          if (b.kind === 'turret') { const k0 = near.movers.findIndex((/** @type {any} */ q) => q.name === b.name); if (k0 >= 0) herd.put(pick(`t${b.name}`, near, p => p.mover >= 0 && under(near, p.mover, k0), c => c.names.includes(b.name)), REL, parts, 1, NOCUT, mark); continue; }
           const z0 = b.z0 > s.shape.z0 + .1 ? b.z0 : -FLAT, z1 = b.z1 < s.shape.z1 - .1 ? b.z1 : FLAT, keep = (/** @type {Level} */ l) => (/** @type {any} */ p) => { if (p.mover < 0) return true; const r = l.movers[rootOf(l, p.mover)]; if (gone.some(n => { const q = l.movers.findIndex(v => v.name === n); return q >= 0 && under(l, p.mover, q); })) return false; return r.z >= z0 && r.z < z1; };
-          const slab = (/** @type {string} */ key, /** @type {Level} */ l, /** @type {number} */ a, /** @type {number} */ c) => herd.put(pick(`${id}|${key}|${goneKey}`, l, keep(l)), REL, parts, 1, a <= -FLAT && c >= FLAT ? NOCUT : [a === z0 && a > -FLAT ? -TORN : -EDGE, a, c, c === z1 && c < FLAT ? TORN : EDGE], mark);
+          const slab = (/** @type {string} */ key, /** @type {Level} */ l, /** @type {number} */ a, /** @type {number} */ c) => herd.put(pick(`${id}|${key}|${goneKey}`, l, keep(l), c => c.z === null || (c.z >= z0 && c.z < z1 && !gone.some(n => c.names.includes(n)))), REL, parts, 1, a <= -FLAT && c >= FLAT ? NOCUT : [a === z0 && a > -FLAT ? -TORN : -EDGE, a, c, c === z1 && c < FLAT ? TORN : EDGE], mark);
           // 有近景的那幾截用近景，剩下的用平常層
           let left = /** @type {[number, number][]} */ ([[z0, z1]]); for (const [i, c] of close.entries()) { const a = Math.max(z0, c.z0), d = Math.min(z1, c.z1); if (d - a < .1) continue; slab(`c${i}`, c.level, a === -Infinity ? -FLAT : a, d === Infinity ? FLAT : d); left = left.flatMap(([p, q]) => /** @type {[number, number][]} */ ([[p, Math.min(q, a)], [Math.max(p, d), q]]).filter(([x, y]) => y - x > .1)); }
           left.forEach(([a, c], i) => slab(`n${i}`, near, a, c));
@@ -104,9 +113,9 @@ export function makeHulks({ base, marked }) {
         }
         herd.end(); for (const c of /** @type {any[]} */ (herd.root.children)) if (!c.userData.sk) { c.userData.sk = 1; c.castShadow = true; if (c.geometry.attributes.aCut) c.customDepthMaterial = depth; }
       },
-      get draws() { let n = herd.stat.draws; for (const g of guts.values()) if (g.group.visible) n += g.group.children.length; return n; }, get tris() { return herd.stat.tris; },
+      /** 正在用沉沒版 */ get slim() { return !!merged?.got; }, get draws() { let n = herd.stat.draws; for (const g of guts.values()) if (g.group.visible) n += g.group.children.length; return n; }, get tris() { return herd.stat.tris; },
       hide() { herd.begin(); herd.end(); for (const g of guts.values()) g.group.visible = false; },
-      close() { herd.dispose(); root.removeFromParent(); for (const g of guts.values()) { for (const c of /** @type {any[]} */ (g.group.children)) { if (shared && c.geometry.index === shared.index) { for (const n of Object.keys(c.geometry.attributes)) c.geometry.deleteAttribute(n); c.geometry.setIndex(null); } c.geometry.dispose(); } for (const m of g.mats) m.dispose(); } guts.clear(); shared?.dispose(); off(); },
+      close() { shut = true; for (const [key, p] of [...picks]) toss(key, p); if (merged) lose(merged); merged = null; herd.dispose(); root.removeFromParent(); for (const g of guts.values()) { for (const c of /** @type {any[]} */ (g.group.children)) { if (shared && c.geometry.index === shared.index) { for (const n of Object.keys(c.geometry.attributes)) c.geometry.deleteAttribute(n); c.geometry.setIndex(null); } c.geometry.dispose(); } for (const m of g.mats) m.dispose(); } guts.clear(); shared?.dispose(); off(); },
     };
   }
   /** `i` 是不是 `top` 自己或掛在它底下 */ const under = (/** @type {Level} */ l, /** @type {number} */ i, /** @type {number} */ top) => { for (; i >= 0; i = l.movers[i].up) if (i === top) return true; return false; };

@@ -36,12 +36,12 @@ export function anchor(rec, u) {
 /**
  * @param {{
  *   base?: any, sinkOf: (unit: string) => any, size?: (unit: string) => readonly number[] | undefined, body?: (unit: string) => any,
- *   play?: (id: string, at: any, o?: any) => { stop(): void }, look?: any, solid?: { surface(x: number, z: number): number, ground(x: number, z: number): number }, mode?: () => 'full' | 'brief' | 'off',
+ *   file?: (name: string) => Promise<ArrayBuffer>, play?: (id: string, at: any, o?: any) => { stop(): void }, look?: any, solid?: { surface(x: number, z: number): number, ground(x: number, z: number): number }, mode?: () => 'full' | 'brief' | 'off',
  *   note?: (what: string, why: string) => void, spawn?: () => any, clock?: () => number, stepSec?: number }} o
- * `base`＝`openBase()`；`sinkOf`＝那一型的沉沒檔，沒有回 null；`size`＝[寬, 高, 長]，沒有沉沒檔的船用；`body`＝那一型的 hull.json，用來知道哪一區沉到水下、火該熄；`play`＝`fx.play`；`look`＝`makeLook()`，船上的彈痕焦痕照帶；`mode`＝設定的 `sinkCine`
+ * `base`＝`openBase()`；`sinkOf`＝那一型的沉沒檔，沒有回 null；`size`＝[寬, 高, 長]，沒有沉沒檔的船用；`body`＝那一型的 hull.json，用來知道哪一區沉到水下、火該熄；`file`＝讀產物清單裡的一個檔（沉沒版模型用，沒給就用一般模型）；`play`＝`fx.play`；`look`＝`makeLook()`，船上的彈痕焦痕照帶；`mode`＝設定的 `sinkCine`
  */
 export function makeSink(o) {
-  const { base = null, play } = o, note = o.note ?? (() => {}), solid = o.solid ?? { surface: () => 0, ground: () => -1e4 }, queue = makeQueue({ spawn: o.spawn, clock: o.clock, note: /** @type {any} */ (note) }), hulks = base ? makeHulks({ base, marked: !!o.look?.marked }) : null, stepSec = o.stepSec ?? 1 / 60;
+  const { base = null, play } = o, note = o.note ?? (() => {}), solid = o.solid ?? { surface: () => 0, ground: () => -1e4 }, queue = makeQueue({ spawn: o.spawn, clock: o.clock, note: /** @type {any} */ (note) }), hulks = base ? makeHulks({ base, marked: !!o.look?.marked, file: o.file, note: /** @type {any} */ (note) }) : null, stepSec = o.stepSec ?? 1 / 60;
   /** @typedef {{ id: number, unit: string, sink: any, shape: import('./shape.js').Shape, view: SinkView, u0: { pos: number[], rot: number[] }, t0: number, take: import('./queue.js').Take | null, rec: any, from: '' | 'tape' | 'script', why: string, anchor: ReturnType<typeof anchor> | null, hulk: any, warm: boolean, seen: boolean, last: number, live: { cue: any, h: { stop(): void }, end: number }[], cues: { t: number, cue: any }[], parts: Record<string, number>, matrix: Matrix4, split: boolean, gone: boolean }} Ship */
   /** @type {Map<number, Ship>} */ const ships = new Map(); /** @type {any} */ let film = null; let shift = 0, first = true, ms = 0;
   /** @type {Map<string, any>} */ const guessed = new Map();
@@ -137,7 +137,7 @@ export function makeSink(o) {
     get cine() { if (!film) return null; let say = null; for (const c of film.caps) if (film.f >= c[0] && film.f < c[0] + c[2]) say = c[1]; return { unit: film.s.id, state: film.ed ? 'play' : 'wait', f: film.f, dur: film.ed?.dur ?? 0, brief: film.brief, from: film.s.from, shot: film.name, say }; },
     /** 時鐘要不要停：放映中而且錄好了 */ get stop() { return !!film?.ed; },
     /** 換一段、還原存檔：全部不要，下一格照快照重來 */ clear() { film = null; shift = 0; for (const s of ships.values()) { hush(s); s.hulk?.close(); } ships.clear(); queue.clear(); },
-    get stat() { let draws = 0; for (const s of ships.values()) if (s.hulk && s.split) draws += s.hulk.draws; return { ships: ships.size, ms, draws, take: [...ships.values()].map(s => ({ id: s.id, from: s.from, why: s.why, ms: s.take?.ms ?? 0 })) }; },
+    get stat() { let draws = 0; for (const s of ships.values()) if (s.hulk && s.split) draws += s.hulk.draws; return { ships: ships.size, ms, draws, take: [...ships.values()].map(s => ({ id: s.id, from: s.from, why: s.why, ms: s.take?.ms ?? 0, slim: !!s.hulk?.slim })) }; },
     dispose() { this.clear(); hulks?.dispose(); queue.close(); },
   };
 
