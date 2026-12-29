@@ -1,14 +1,17 @@
 // 補丁疊在一起、有人被拿掉：固定種子組出「拿掉哪幾隊 × 每一種點得到名的格子 × 每一種寫法」，開場不丟例外、沒有人去找不在的隊、真的核心也開得起來。
-// 組更多：SETTLE_ROUNDS=20 node --test tools/check/test/format-settle.test.js
+// 平常只跑一小份；每日全套（check-full 那條流程）跑完整的。自己跑完整的：SETTLE=full node --test tools/check/test/format-settle.test.js
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const S = require('../../../engine/schema/index.js');
-const { missing, settle } = require('../../../engine/schema/settle.js');
-const { combosOf, picksOf, pickOf, segsOf } = require('../../../engine/schema/expand.js');
+const { settle, wrong } = require('../../../engine/schema/settle.js');
+const { combosOf, expand, picksOf, pickOf, segsOf } = require('../../../engine/schema/expand.js');
 const ROOT = path.join(__dirname, '../../..');
+/** 每日全套那條流程的名字：在那裡跑就跑完整的 */
+const DAILY = 'check-full';
+const FULL = process.env.SETTLE === 'full' || process.env.GITHUB_WORKFLOW === DAILY;
 const json = (f) => (fs.existsSync(path.join(ROOT, f)) ? JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')) : undefined);
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const FILE = 'packs/_fake/campaigns/alpha-1944.json';
@@ -52,20 +55,23 @@ async function engine() {
     assert.throws(() => core.createBattle(setup, RULES), (e) => /^這一場用到還沒做的：無雙的進場表 scale（CAP-95）；玩家沒了當場換一架 next-unit（CAP-06 的後半）$/.test(e.message) || assert.fail(e.message));
   };
 }
+/** 這一份的那一題（任務寫在角色上或鏈上） */
+const defang = (j) => (j.chains.find((c) => c.id === 'air-modern').goal ?? seg(j).roles.pilot.goal).breakthrough.orders[0];
 /** 每一種組合開一次；want 給了就只開它說要的。回傳開了幾場、略過過幾場 */
 function openAll(j, battle, at, want = () => true) {
   const B = open(j);
   const some = (l, id) => (l?.some((x) => x.id === id) ? [[], [id]] : [[]]);
   const count = { ok: 0, skipped: 0 };
-  for (const [arms, x] of [['breakthrough', 0], ['breakthrough', 2], ['historic', 3]]) for (const v of some(j.variants, 'gone')) for (const w of some(j.variants, 'other')) for (const challenges of arms === 'breakthrough' ? some(j.challenges, 'card') : [[]]) for (const o of j.choices.some((c) => c.id === 'plan') ? ['a', 'b'] : [null]) {
+  for (const [arms, x] of [['breakthrough', 0], ['breakthrough', 2], ['historic', 3]]) for (const v of some(j.variants, 'gone')) for (const w of some(j.variants, 'other')) for (const challenges of arms === 'breakthrough' ? some(j.challenges, 'card') : [[]]) for (const o of j.choices.some((c) => c.id === 'plan') ? ['a', 'b'] : [null]) for (const pickedOrder of !x && arms === 'breakthrough' && defang(j).patch ? [null, 'defang'] : [null]) {
     if (!want({ v, w, challenges, o, x })) continue;
-    const run = runOf(B, arms, x, { variants: [...v, ...w], challenges }, o);
-    const where = () => `${at} ${JSON.stringify([arms, x, v, w, challenges, o])}`;
+    const run = runOf(B, arms, x, { variants: [...v, ...w], challenges, pickedOrder }, o);
+    const where = () => `${at} ${JSON.stringify([arms, x, v, w, challenges, o, pickedOrder])}`;
     const fit = S.fitRun(run, B);
     assert.ok(fit.run && !fit.dropped.length, `${where()} ${fit.dropped}`);
     let s;
     try { s = S.buildSetup(run, B, pure); battle(s); } catch (e) { throw new Error(`${where()}：${e.message}`, { cause: e }); }
     assert.deepEqual(dangling(s), [], where());
+    assert.ok(!s.skipped?.some(S.lastResort), `${where()} ${s.skipped}`);
     count.ok++;
     if (s.skipped) count.skipped++;
   }
@@ -144,6 +150,7 @@ test('誰拿掉 × 誰點名 × 每一格 × 每一種寫法：檢查過得了�
   // 兩樣都在才開：只有一樣的，檢查展開時看過了，下面亂組的也會開到
   const both = (gone, by) => (p) => (by === 'choice' ? p.o === 'b' : p.o === 'a' && (by === 'card' ? p.challenges : p.w).length) && (gone === 'rampage' ? p.x : (gone === 'card' ? p.challenges : p.v).length);
   for (const [at, make, gone, by] of cases()) {
+    if (!FULL && !(gone === 'variant' && by === 'choice')) continue; // 平常只跑「變化拿掉、選項點名」這一組
     const [j, take] = make('x1');
     if (gone === 'rampage') assert.deepEqual(badOf(j), [], at); // 沒人拿掉時本來都過得了
     take(['x1']);
@@ -158,38 +165,57 @@ test('誰拿掉 × 誰點名 × 每一格 × 每一種寫法：檢查過得了�
     total.skipped += n.skipped;
     if (!n.skipped) quiet.push(at);
   }
-  assert.ok(total.cases > 400 && total.ok > 900, JSON.stringify(total));
+  assert.ok(FULL ? total.cases > 400 && total.ok > 900 : total.cases > 40 && total.ok > 40, JSON.stringify(total));
   // 先拿掉、後面又整張換掉的，那一隊回來了，沒有要略過的
   assert.ok(quiet.every((at) => / 用 list 寫 /.test(at)), JSON.stringify(quiet));
 });
-test('固定種子亂組：好幾層一起拿、一起點名，照樣開得起來', async () => {
+/** 亂組一份：四層一起拿、一起點名，任務有時寫在鏈上，命令有時分兩筆寫、有時只寫一格，接點也會不見 */
+function shuffled(pick, rnd) {
+  const names = ['x1', 'x2', 'x3'];
+  const j = base();
+  const s = seg(j);
+  s.world.anchors.spawn_x = { at: [3000, 3000], hdg: 90 };
+  if (rnd() < 0.4) onChain(j, rnd() < 0.5 ? sunk(pick(names)) : undefined);
+  const goal = j.chains.find((c) => c.id === 'air-modern').goal ? GOAL : 'segments.single-run.roles.pilot.goal.common.win';
+  const order = () => (rnd() < 0.15 ? { do: 'goto', at: '@spawn_x' } : pick(Object.values(ORDERS))(pick([...names, 'bb1'])));
+  const STILL = [{ do: 'hold' }, { do: 'patrol' }, { do: 'goto', at: [0, 0] }];
+  // 同一層不改同一格兩次：一個命令、一個時間表或條件
+  const patch = (by) => {
+    const [style, write] = pick(Object.entries(STYLES).filter(([k]) => k !== 'part' && (k !== 'group' || by === 'choice')));
+    const who = pick(['dd3', 'bb1', ...names]);
+    const roll = rnd();
+    const one = roll < 0.15 ? [{ set: G('dd3', '.order.do'), to: 'follow' }, { set: G('dd3', '.order.target'), to: pick(names) }]
+      : roll < 0.3 ? [{ set: G('dd3', '.order.target'), to: pick([...names, 'bb1']) }]
+        : style === 'group' ? [{ group: who, order: order() }] : roll < 0.6 ? [{ set: G(who, '.order'), to: order() }] : write(order(), j);
+    const two = rnd() < 0.15 && by === 'choice' ? { set: goal, to: sunk(pick(names)) } : pick(Object.entries(SPOTS).filter(([k]) => k !== 'around').map(([, f]) => f))(pick(names));
+    return [[...one, two], one, [two]][Math.floor(rnd() * 3)];
+  };
+  for (const by of ['choice', 'variant']) if (rnd() < 0.7) NAMERS[by](j, patch(by));
+  if (rnd() < 0.3) defang(j).patch = [{ set: `groups.${pick(['dd3', ...names])}.at`, to: '@spawn_x' }]; // 題目只准改環境與位置
+  // 沒有人拿掉東西以前，各自都要過得了；過不了的是產生的寫壞了
+  assert.deepEqual(badOf(j).filter((x) => !x.at?.includes('＋')), []);
+  for (const by of ['rampage', pick(['variant', 'swap']), 'card']) if (rnd() < 0.7) REMOVERS[by](j, pick([['x1'], ['x2'], ['x3'], ['x1', 'x2'], names]));
+  // 拿掉的同時順手給新命令、拿掉接點
+  for (const v of [j.variants?.find((x) => x.id === 'gone'), j.challenges?.find((x) => x.id === 'card')]) if (v && !v.patch.some((x) => x.set)) {
+    if (rnd() < 0.4) v.patch.push({ set: G('dd3', '.order'), to: pick(STILL) });
+    if (rnd() < 0.2) v.patch.push({ remove: 'segments.single-run.world.anchors.spawn_x' });
+  }
+  return j;
+}
+test('固定種子亂組：好幾層一起拿、一起點名，照樣開得起來；用不到最後那兩招（整個不套、全部不套）', async () => {
   const battle = await engine();
-  let seed = 20;
+  let seed = Number(process.env.SETTLE_SEED ?? 20);
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pick = (l) => l[Math.floor(rnd() * l.length)];
   const total = { ok: 0, skipped: 0 };
-  const rounds = 60 * Number(process.env.SETTLE_ROUNDS ?? 1);
+  const rounds = Number(process.env.SETTLE_ROUNDS ?? (FULL ? 1000 : 25));
   for (let i = 0; i < rounds; i++) {
-    const j = base();
-    const names = ['x1', 'x2', 'x3'];
-    const order = () => pick(Object.values(ORDERS))(pick([...names, 'bb1']));
-    // 同一層不改同一格兩次：一個命令、一個時間表或條件
-    const patch = (by) => {
-      const [style, write] = pick(Object.entries(STYLES).filter(([k]) => k !== 'part' && (k !== 'group' || by === 'choice')));
-      const who = pick(['dd3', 'bb1', ...names]);
-      const one = style === 'group' ? [{ group: who, order: order() }] : rnd() < 0.5 ? [{ set: G(who, '.order'), to: order() }] : write(order(), j);
-      const two = pick(Object.entries(SPOTS).filter(([k]) => k !== 'around').map(([, f]) => f))(pick(names));
-      return [[one, [two]], [one, []], [[], [two]]][Math.floor(rnd() * 3)].flat();
-    };
-    for (const by of ['choice', 'variant']) if (rnd() < 0.7) NAMERS[by](j, patch(by));
-    for (const by of ['rampage', pick(['variant', 'swap']), 'card']) if (rnd() < 0.7) REMOVERS[by](j, pick([['x1'], ['x2'], ['x3'], ['x1', 'x2'], names]));
-    // 有人找不到的照開（擋不擋是檢查的事）；別的錯是產生的寫壞了
-    assert.deepEqual(badOf(j).filter((x) => !/x[123]/.test(x.say)), [], `第 ${i} 種`);
-    const n = openAll(j, battle, `第 ${i} 種`);
+    const j = shuffled(pick, rnd);
+    const n = openAll(j, battle, `第 ${i} 種`, () => FULL || rnd() < 0.5);
     total.ok += n.ok;
     total.skipped += n.skipped;
   }
-  assert.ok(total.ok > rounds * 5 && total.skipped > rounds, JSON.stringify(total));
+  assert.ok(total.ok > rounds * 4 && total.skipped > rounds, JSON.stringify(total));
 });
 
 // —— 看得懂的幾種：x1 由變化拿掉，原來的命令是護著 bb1 ——
@@ -254,7 +280,7 @@ test('過關條件換成要找已經拿掉的隊：兩樣疊在一起檢查就�
   gone(j);
   assert.ok(badOf(j).some((x) => x.path === 'challenges.card.patch.0' && /goal/.test(x.say)), JSON.stringify(badOf(j)));
 });
-test('兩層各加一隊同名的：後面那一隊略過；自己那一層就寫錯的照樣丟例外', () => {
+test('兩層各加一隊同名的：後面那一隊略過；自己那一層就寫錯的，檢查擋、開場照開', () => {
   const j = base();
   const twin = { ...clone(seg(j).groups.find((g) => g.id === 'cap1')), id: 'twin' };
   const more = [{ add: 'segments.single-run.groups', item: twin }];
@@ -264,7 +290,107 @@ test('兩層各加一隊同名的：後面那一隊略過；自己那一層就�
   const s = fly(j, 'b');
   assert.deepEqual([s.groups.filter((g) => g.id === 'twin').length, s.skipped], [1, ['choices.plan.options.b.effect.0：segments.single-run.groups 裡已經有 twin，沒有套']]);
   j.variants[0].patch = [{ set: 'segments.single-run.nothing.at.all', to: 1 }];
-  assert.throws(() => fly(j), /補丁套不上/);
+  assert.ok(badOf(j).some((x) => x.path === 'variants.gone.patch.0'));
+  assert.deepEqual(fly(j).skipped, ['variants.gone.patch.0：路徑走不到 segments.single-run.nothing.at.all（nothing 那裡就沒有了），沒有套']);
+});
+// —— 任務寫在鏈上、命令換了種類、接點、一個命令分兩筆 ——
+const PLAN = 'choices.plan.options.b.effect';
+const GOAL = 'chains.air-modern.goal.common.win';
+/** 角色上的任務搬到鏈上；win＝過關條件 */
+const onChain = (j, win) => {
+  const { pilot } = seg(j).roles;
+  const ch = j.chains.find((c) => c.id === 'air-modern');
+  ch.goal = pilot.goal;
+  delete pilot.goal;
+  if (win) ch.goal.common.win = win;
+  seg(j).endWhen ??= { t: 900 };
+  return j;
+};
+const sunk = (group) => ({ doomed: { group, atLeast: 1 } });
+/** 變化、選項、挑戰卡各寫什麼，開一場 */
+const three = (j, { variant, choice, card }) => {
+  if (variant) (j.variants ??= []).push({ id: 'gone', set: 'mood', patch: variant });
+  if (choice) NAMERS.choice(j, choice);
+  if (card) NAMERS.card(j, card);
+  return j;
+};
+const lose = { remove: G('x1') };
+
+test('任務寫在鏈上，和寫在角色上一樣：換成找不在的隊，檢查擋、開場退回原來的', async () => {
+  const battle = await engine();
+  for (const [k, path] of [['choice', `${PLAN}.0`], ['card', 'challenges.card.patch.0']]) {
+    const j = three(onChain(base()), { variant: [lose], [k]: [{ set: GOAL, to: sunk('x1') }] });
+    assert.ok(badOf(j).some((x) => x.path === path && /goal/.test(x.say)), JSON.stringify(badOf(j)));
+    const s = fly(j, 'b', k === 'card' ? { challenges: ['card'] } : {});
+    battle(s);
+    assert.deepEqual([dangling(s), s.skipped], [[], [`${path}：這一次沒有 x1，沒有套`]]);
+  }
+});
+test('任務寫在鏈上，拿掉那一隊的同時把任務換掉：正常寫法，兩筆都要套', async () => {
+  const battle = await engine();
+  const both = [lose, { set: GOAL, to: sunk('bb1') }];
+  for (const [more, o] of [[{ choice: both }, 'b'], [{ variant: both }, 'a']]) {
+    const j = three(onChain(base(), sunk('x1')), more);
+    if (more.variant) j.variants = [{ id: 'gone', by: 'player', text: 'choice.next-wave.aa', patch: both }]; // 只有玩家選的年份准動任務
+    j.challenges = [];
+    assert.deepEqual(badOf(j), []);
+    const s = fly(j, o, more.variant ? {} : { variants: [] });
+    battle(s);
+    assert.deepEqual([s.skipped, s.groups.some((g) => g.id === 'x1'), JSON.stringify(s.goal).includes('bb1')], [undefined, false, true]);
+  }
+});
+test('命令換了種類，後面只改它的一格：那一格退掉，不留半個命令', async () => {
+  const battle = await engine();
+  for (const [order, to] of [[{ do: 'hold' }, 'x1'], [{ do: 'hold' }, 'bb1'], [{ do: 'patrol' }, 'bb1'], [{ do: 'goto', at: [0, 0] }, 'x1']]) for (const [k, path] of [['choice', `${PLAN}.0`], ['card', 'challenges.card.patch.0']]) {
+    const j = three(base(), { variant: [lose, { set: G('dd3', '.order'), to: order }], [k]: [{ set: G('dd3', '.order.target'), to }] });
+    assert.deepEqual(badOf(j), []);
+    assert.ok(warned(j, path), JSON.stringify([order, check(j).filter((x) => x.path === path)]));
+    const s = fly(j, 'b', k === 'card' ? { challenges: ['card'] } : {});
+    battle(s);
+    assert.deepEqual([dd3(s).do, dd3(s).target, s.skipped.length], [order.do, undefined, 1]);
+  }
+});
+test('接點被拿掉、後面還要去那裡：退回原來的命令', async () => {
+  const battle = await engine();
+  const order = { do: 'goto', at: '@spawn_x' };
+  for (const effect of [{ group: 'dd3', order }, { set: G('dd3', '.order'), to: order }]) {
+    const j = base();
+    seg(j).world.anchors = { ...seg(j).world.anchors, spawn_x: { at: [1, 1], hdg: 0 } };
+    three(j, { variant: [{ remove: 'segments.single-run.world.anchors.spawn_x' }], choice: [effect] });
+    assert.deepEqual(badOf(j), []);
+    assert.ok(warned(j, `${PLAN}.0`));
+    const s = fly(j, 'b');
+    battle(s);
+    assert.deepEqual([dd3(s).target, s.skipped.length], ['bb1', 1]);
+  }
+});
+test('一個命令分兩筆寫：要退一起退，不留一半', async () => {
+  const battle = await engine();
+  // 第一種留一半會去打自己人；第二種留一半是「跟著 bb1」，沒有錯，可是沒有人這樣寫過
+  for (const verb of ['attack', 'follow']) {
+    const j = base();
+    seg(j).groups.find((g) => g.id === 'x1').side = 'blue';
+    three(j, { variant: [lose], choice: [{ set: G('dd3', '.order.do'), to: verb }, { set: G('dd3', '.order.target'), to: 'x1' }] });
+    assert.deepEqual(badOf(j), []);
+    const s = fly(j, 'b');
+    battle(s);
+    assert.deepEqual([dd3(s).do, dd3(s).target, s.skipped.length], ['escort', 'bb1', 2], verb);
+  }
+});
+test('走廊拿掉了，後面又把走廊裡的那一隊換回來：開得起來', async () => {
+  const battle = await engine();
+  const j = base();
+  const s0 = seg(j);
+  const w0 = { ...clone(s0.groups.find((g) => g.id === 'cap1')), id: 'w0' };
+  for (const k of ['at', 'order', 'enter']) delete w0[k];
+  s0.groups.push(w0);
+  s0.lanes = [...(s0.lanes ?? []), { id: 'main', path: [[0, 0], [0, 6600]], altM: [2000], waves: [{ group: 'w0', arriveAt: 60, targets: ['player'] }] }];
+  const all = clone(s0.groups);
+  three(j, { variant: [{ set: 'segments.single-run.groups', to: all.filter((g) => g.id !== 'w0') }, { set: 'segments.single-run.lanes', to: [] }], choice: [{ set: 'segments.single-run.groups', to: all }] });
+  assert.deepEqual(badOf(j), []);
+  const s = fly(j, 'b');
+  battle(s);
+  assert.deepEqual([s.groups.some((g) => g.id === 'w0'), s.skipped.length], [false, 1]);
 });
 test('只有一段、寫了帶入，前面沒有走過：照檔案的開場狀態開', () => {
   const j = base();
@@ -274,37 +400,46 @@ test('只有一段、寫了帶入，前面沒有走過：照檔案的開場狀�
   const s = S.buildSetup(runOf(open(j), 'breakthrough', 0, {}, 'a'), open(j), core);
   assert.deepEqual([got, s.skipped], [[['bb1', true, Math.PI / 2]], undefined]);
 });
-test('設計書的九份樣本：每一種組合都展開一次，沒有要略過的；再把任何一隊拿掉，也沒有人去找不在的隊', () => {
+/** 一份戰役檔走得到的每一種：變化 × 挑戰卡 × 選項 × 難度 × 題目 */
+function* everyPick(j) {
   const prod = (l) => l.reduce((a, x) => a.flatMap((p) => x.map((y) => [...p, y])), [[]]);
-  const files = fs.readdirSync(path.join(ROOT, 'docs/plans/08-samples')).filter((f) => f.endsWith('.json'));
-  assert.equal(files.length, 9);
-  const total = { all: 0, gone: 0 };
-  for (const [i, f] of files.entries()) {
-    const j = json(`docs/plans/08-samples/${f}`);
-    const at = (x, p) => `第 ${i + 1} 份 ${x} ${JSON.stringify(p)}`;
-    for (const ch of j.chains) for (const [arms, x] of combosOf(ch, j.rampage?.choices)) {
-      const draws = {};
-      for (const v of j.variants ?? []) (draws[v.set ?? v.id] ??= [null]).push(v.id);
-      const cards = arms === 'breakthrough' ? [null, ...(j.challenges ?? []).filter((c) => !c.rampage || c.rampage.includes(x)).map((c) => c.id)] : [null];
-      const asks = ch.steps.map((s) => s.choices ?? j.transits?.find((t) => t.id === s.transit)?.options).filter(Boolean).map((q) => j.choices.find((c) => c.id === q).options.map((o) => [q, o.id]));
-      for (const [v, card, choices, difficulty] of prod([prod(Object.values(draws)), cards, prod(asks), ['easy', 'normal', 'hard']])) {
-        const p = pickOf(ch.id, arms, x, { variants: v.filter(Boolean), challenges: card ? [card] : [], choices, difficulty });
-        const got = settle(j, p);
-        assert.deepEqual([got.bad, got.skipped, missing(got.file, ch)], [[], [], []], at('原樣', p));
-        total.all++;
-      }
-    }
-    for (const s of j.segments) for (const g of s.groups ?? []) {
-      const less = { ...j, variants: [...(j.variants ?? []), { id: 'less', set: 'less', patch: [{ remove: `segments.${s.id}.groups.${g.id}` }] }] };
-      for (const { pick } of picksOf(j)) {
-        const ch = j.chains.find((c) => c.id === pick.chain);
-        if (!segsOf(j, ch).includes(s)) continue;
-        const p = { ...pick, variants: [...pick.variants, 'less'] };
-        const got = settle(less, p);
-        assert.deepEqual([got.bad, missing(got.file, ch)], [[], []], at(`少了 ${s.id} 的 ${g.id}`, p));
-        total.gone++;
-      }
+  for (const ch of j.chains) for (const [arms, x] of combosOf(ch, j.rampage?.choices)) {
+    const draws = {};
+    for (const v of j.variants ?? []) (draws[v.set ?? v.id] ??= [null]).push(v.id);
+    const cards = arms === 'breakthrough' ? [null, ...(j.challenges ?? []).filter((c) => !c.rampage || c.rampage.includes(x)).map((c) => c.id)] : [null];
+    const asks = ch.steps.map((s) => s.choices ?? j.transits?.find((t) => t.id === s.transit)?.options).filter(Boolean).map((q) => j.choices.find((c) => c.id === q).options.map((o) => [q, o.id]));
+    const goals = [ch.goal, ...segsOf(j, ch).flatMap((s) => Object.values(s.roles).map((r) => r.goal))];
+    const orders = [null, ...(x ? [] : new Set(goals.flatMap((g) => g?.[arms]?.orders ?? []).map((o) => o.id)))];
+    for (const [v, card, choices, difficulty, order] of prod([prod(Object.values(draws)), cards, prod(asks), ['easy', 'normal', 'hard'], orders])) yield pickOf(ch.id, arms, x, { variants: v.filter(Boolean), challenges: card ? [card] : [], choices, difficulty, order });
+  }
+}
+const samples = () => ['docs/plans/08-samples', 'packs/_fake/campaigns'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.json')).sort().map((f) => json(`${d}/${f}`)));
+test('設計書的九份樣本、四份假戰役檔：正常的寫法一字不動，沒有要略過的', () => {
+  const all = samples();
+  assert.equal(all.length, 13);
+  let n = 0;
+  for (const [i, j] of all.entries()) for (const p of everyPick(j)) {
+    const [got, plain] = [settle(j, p), expand(j, p)];
+    assert.deepEqual([got.bad, got.skipped], [[], plain.lost.map((x) => ({ path: x.path, say: `這一次沒有 ${x.name}` }))], `第 ${i + 1} 份 ${JSON.stringify(p)}`);
+    assert.equal(JSON.stringify(got.file), JSON.stringify(plain.file), `第 ${i + 1} 份 ${JSON.stringify(p)}`);
+    n++;
+  }
+  assert.ok(n >= 2600, `只有 ${n} 種`);
+});
+test('再把任何一隊拿掉：沒有會擋的錯，也用不到最後那兩招（平常跑前兩份，每日全套跑九份）', () => {
+  let n = 0;
+  for (const [i, j] of samples().slice(0, FULL ? 9 : 2).entries()) for (const s of j.segments) for (const g of s.groups ?? []) {
+    const less = { ...j, variants: [...(j.variants ?? []), { id: 'less', set: 'less', patch: [{ remove: `segments.${s.id}.groups.${g.id}` }] }] };
+    for (const { pick } of picksOf(j)) {
+      const ch = j.chains.find((c) => c.id === pick.chain);
+      if (!segsOf(j, ch).includes(s)) continue;
+      const got = settle(less, { ...pick, variants: [...pick.variants, 'less'] });
+      assert.deepEqual([got.bad, wrong(got.file, ch.id), got.skipped.filter((x) => x.whole || x.plain)], [[], [], []], `第 ${i + 1} 份少了 ${s.id} 的 ${g.id} ${JSON.stringify(pick)}`);
+      n++;
     }
   }
-  assert.ok(total.all > 2000 && total.gone > 5000, JSON.stringify(total));
+  assert.ok(n > (FULL ? 5000 : 100), String(n));
+});
+test('每日全套那條流程還叫這個名字：改名的話，這裡的完整那一份就沒有人跑了', () => {
+  assert.match(fs.readFileSync(path.join(ROOT, `.github/workflows/${DAILY}.yml`), 'utf8'), new RegExp(`^name: ${DAILY}$`, 'm'));
 });

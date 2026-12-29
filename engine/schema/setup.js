@@ -5,7 +5,7 @@ import { goalOf, rampageOf, boostOf } from './goal.js';
 import { placer } from './place.js';
 import { ready, readyPart, readySome, condition } from './ready.js';
 import { fitStores, openRun, skippedLine, unitOf } from './run.js';
-import { gapOf } from './settle.js';
+import { gapOf, hiddenBy } from './settle.js';
 import { byArms, clone, isObj } from './shape.js';
 import { MOVES } from './tables/index.js';
 
@@ -37,13 +37,23 @@ export function moonOf(date, time) {
 
 /**
  * 組出最後一步的 BattleSetup。campaign＝openCampaign() 給的那一包；最後一筆要是還沒有結果的 seg。
- * core＝核心的純函式：chainState 一定要；有 carry 的段還要 carryIn、applyCarry、howMany（settle 由 carryIn 用）。缺東西丟例外。
+ * core＝核心的純函式：chainState 一定要；有 carry 的段還要 carryIn、applyCarry、howMany（settle 由 carryIn 用）。缺東西丟例外；
+ * 變化、選項這些補丁疊壞了不丟，退到組得起來為止，退了什麼在 skipped。
  */
 export function buildSetup(run, campaign, core) {
+  const opened = openRun(run, campaign);
+  const { layers, all } = opened;
+  // 組到一半還是不行：一層一層整個不套（後面的先），最後這一次加上去的全部不套
+  const tries = [null, ...[...layers].reverse().map((l) => [l]), ...(all.length > 1 ? [all] : [])];
+  let first;
+  for (const off of tries) {
+    try { return assemble(run, campaign, core, off ? openRun(run, campaign, off, `組不起來（${first.message}）`) : opened); } catch (e) { first ??= e; }
+  }
+  throw first; // 什麼都不套也組不起來：不是補丁的事
+}
+function assemble(run, campaign, core, { file, lib, skipped }) {
   const now = run.path.at(-1);
   if (now?.kind !== 'seg' || now.result) throw new Error('整場紀錄的最後一步要是還沒打的那一段');
-  const { file, bad, lib, skipped } = openRun(run, campaign);
-  if (bad.length) throw new Error(`補丁套不上：${bad.map((x) => `${x.path} ${x.say}`).join('；')}`);
   const ch = byId(file.chains, run.chain);
   if (ch.steps.filter((s) => s.seg).length !== 1 || !ch.steps.at(-1).seg || ch.steps.some((s) => s.transit)) throw new Error(`好幾段、有航程的鏈還不會接（0-5e 的規則還沒搬進來）：${run.chain}`);
   const step = ch.steps.find((s) => stepId(s) === now.step);
@@ -171,13 +181,18 @@ export function buildSetup(run, campaign, core) {
   for (const x of scale) for (const q of x.queue) unit(q.unit);
   const asked = new Set(S.events.flatMap((e) => list(e.do)).map((a) => a.choice).filter(Boolean));
 
-  // 戰鬥中才問的：點名的隊這一次不在，那一筆不交給核心
+  // 戰鬥中才問的：點名的隊、接點這一次不在，那一筆不交給核心；出不出現要看它的，那個選項就不出現（預設的不准寫 showIf，一定還在）
   const inFight = (c, o) => (o.effect ?? []).filter((e, n) => {
     const gap = gapOf(raw, e);
-    if (gap) skipped.push(skippedLine({ path: `choices.${c.id}.options.${o.id}.effect.${n}`, say: `這一次沒有 ${gap.name}` }));
+    if (gap) skipped.push(skippedLine({ path: `choices.${c.id}.options.${o.id}.effect.${n}`, say: gap.say }));
     return !gap;
   });
-  const choices = (file.choices ?? []).filter((c) => asked.has(c.id)).map((c) => ({ ...c, options: c.options.map((o) => ({ ...o, effect: inFight(c, o) })) }));
+  const shown = (c, o) => {
+    const gap = hiddenBy(raw, o);
+    if (gap) skipped.push(skippedLine({ path: `choices.${c.id}.options.${o.id}`, say: gap.say }));
+    return !gap;
+  };
+  const choices = (file.choices ?? []).filter((c) => asked.has(c.id)).map((c) => ({ ...c, options: c.options.filter((o) => shown(c, o)).map((o) => ({ ...o, effect: inFight(c, o) })) }));
 
   return clone({
     run, play, seed: now.seed, difficulty: difficultyOf(run, file, raw, now.slots), slots: now.slots,

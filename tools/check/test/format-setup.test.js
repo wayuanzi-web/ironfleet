@@ -238,12 +238,12 @@ test('換版後選項沒了換成新版的預設，多出來的題補上預設�
   assert.deepEqual(S.fitRun({ ...saved, path: saved.path.slice(1) }, maybe).dropped, []);
 });
 test('出擊前選項改某一隊的命令：組開場時就換好，只換第一個走到、有那一隊的段；難度那一層仍蓋在上面', () => {
-  const order = { do: 'attack', target: 'bb1', side: 'left' };
+  const order = { do: 'attack', target: 'player', side: 'left' }; // 打自己人的檢查會擋，開場也會退掉
   const make = (more) => open('alpha-1944', (j) => { askFirst(j); j.choices.at(-1).options[1].effect.push({ group: 'dd3', order }); more?.(j); });
   const standing = (B, picked) => { const run = runOf(B, 'air-modern', 'breakthrough', 0); run.path[0].picked = picked; return S.buildSetup(run, B, core).groups.find((g) => g.id === 'dd3').standing; };
   assert.equal(standing(make(), 'a').do, 'escort');
   const now = standing(make(), 'b');
-  assert.deepEqual([now.do, now.target, now.side], ['attack', 'bb1', 'left']);
+  assert.deepEqual([now.do, now.target, now.side], ['attack', 'player', 'left']);
   assert.equal(standing(make((j) => { j.byDifficulty = { ...j.byDifficulty, normal: { patch: [{ set: 'segments.single-run.groups.dd3.order', to: { do: 'patrol', area: '@area_cap' } }] } }; }), 'b').do, 'patrol');
   // 中間那一段可能跳過：走過了就算它的，後面那一段照舊；沒走過就輪到後面那一段
   const seg = (id) => ({ id, groups: [{ id: 'x', order: { do: 'goto' } }], roles: {} });

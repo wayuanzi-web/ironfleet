@@ -38,7 +38,8 @@
 | 戰役檔的格子有錯，先不查語言檔與替換表 | 一個錯字會連帶報一長串 | `format/pack.js` |
 | 自己配的掛載叫 `custom`，加量的叫 `名字+plus`，都多寫一套進兵器表 | 核心只照名字拿，不用認識「加量」 | `setup.js` 的 `loadoutOf()` |
 | 自己配的有掛不上的，拿掉那一樣、場照開，寫在 `roles[].more.missing` | 主控定：說得出是哪一種，不能整場丟例外 | `run.js` 的 `fitStores()` |
-| 補丁疊起來點名了不在的隊：全部套完再掃一次結果，拿掉寫那一格的那一筆，退回前一個有效的；沒得退就把隊伍留著。寫在 `BattleSetup.skipped` | 主控定：照寫法一種一種補，兩輪都還有漏的 | `engine/schema/settle.js`；退回就是 `run.js` 的 `openRun()` 直接用 `expand()` |
+| 補丁疊起來出錯：全部套完，照檢查的規則掃一次結果，拿掉寫那一格的那一筆（同一個命令的幾筆一起），退回前一個有效的；沒得退就把拿掉東西的收回來；組到一半才不行的整層不套，最後用原來那一份。補丁不會讓開場丟例外，寫在 `BattleSetup.skipped`；檢查遇到要整層不套的就擋 | 主控定：照寫法一種一種補，前幾輪都還有漏的 | `engine/schema/settle.js`、`setup.js` 的 `buildSetup()`；退回就是 `run.js` 的 `openRun()` 直接用 `expand()` |
+| 隨機開場的測試分兩份：平常約 15 秒，完整的只在 `check-full` 那條流程跑（看流程的名字），或自己下 `SETTLE=full` | 全部跑要好幾分鐘 | `tools/check/test/format-settle.test.js` 最上面的 `FULL` |
 | 檢查多查兩兩疊加：只疊「會拿掉東西的」和其他每一樣；退得回去只提醒，牽涉過關條件或要留著隊伍的擋。三樣以上不查 | 全部疊太多；真的開場那一層都接得住 | `campaign.js` 的 `pairs()` |
 | 要改、要拿掉的那一隊前面的層已經拿掉了：不套、只提醒，用哪一種寫法都一樣 | 結果本來就是作者要的 | `expand.js` 的 `needing()` |
 | 命令的 `with`、`releaseWith` 改成要查得到的分隊代號 | 核心開場會查，打錯字原本到引擎才丟例外 | `tables/commands.js` |
@@ -83,6 +84,7 @@
   1. 時刻：這裡給 `env.timeSec`（當天第幾秒），世界讀 `env.time`（`"08:00"`）。不改會一律當成中午。
   2. `latLon`：這裡是弧度，世界當度用。
   3. `world.anchors`：這裡已經是 `[東, 上, 南]`，`makePlaces` 還當［東, 北］再翻一次。
+- **07（核心）**：命令的 `target` 寫接點（`{"do":"escort","target":"@spawn_x"}`）檢查收，核心說「指到這一場沒有的隊」。要哪一種由 07 定；不收的話，跟這邊說一聲，檢查改成擋。
 - **09（外殼）**：穿越的掛載頁列得出哪些武器，就把那份清單給 `openCampaign` 的第四個參數；讀存檔時把 `fitRun` 的 `dropped`、開打前把 `roles[].more.missing` 給玩家看。`BattleSetup.skipped` 是代號，只給除錯與回報，不要直接給玩家看。
 - **00**：`engine/public.d.ts` 這一筆加了 `openCampaign`，和 `buildSetup` 第三個參數的三個選填格（`carryIn`、`applyCarry`、`howMany`），主控同意由 08 寫。第 2 輪再加 `openCampaign` 的 `weapons`，`applyCarry` 改成和 #84（`9c1156c`）的寫法接得上。#43 要是動到同一段，以 #43 為準再接上。
 - **檢查工具（1-6b 要的，1-2 不改既有的檢查）**：`tools/check/deps.js` 的 `SIM` 加上 `engine/world/` 這一層的檔，不含 `engine/world/draw/`；`DRAW` 加上 `engine/world/draw/`。等 `line/09-world` 進主線再加，另開一筆。

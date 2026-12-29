@@ -7,9 +7,10 @@ const { checkCampaign } = require('../../../engine/schema/campaign.js');
 const { checkFile, unsourced } = require('../../../engine/schema/checks/files.js');
 const { PATHS, makeLibrary, applyOverrides, checkOverrides } = require('../../../engine/schema/load.js');
 const { upgrade } = require('../../../engine/schema/migrate.js');
-const { makeReport } = require('../../../engine/schema/report.js');
+const { blocks, makeReport } = require('../../../engine/schema/report.js');
 const { checkLang, checkPair, checkUsed, unused, starIds, parse } = require('../../../engine/schema/lang.js');
 const { used, ready } = require('../caps.js');
+const { tryout } = require('./tryout.js');
 const SPECIAL = require('./settings.json');
 
 const KINDS = [
@@ -92,6 +93,8 @@ function campaign(w, file, k, j) {
   const files = text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`]);
   stars(now, files, report);
   if (now.tier === 'public') facts(w, file, report);
+  // 指到的東西都在了，才組得起來
+  if (!blocks(report.list).length) for (const x of tryout(now, w.read, `${k.pack}.${k.name}`, w.packs)) report.bad(x.path, x.say);
   const path2 = `packs/${k.pack}/overrides/${k.name}.json`;
   const table = w.read(path2);
   if (table) {

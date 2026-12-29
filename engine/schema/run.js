@@ -24,19 +24,24 @@ function substitute(file) {
 /** 途中問的那一題：航程的 options */
 const askedBy = (campaign, s) => (s.kind === 'choice' ? s.choice : s.kind === 'transit' && s.picked ? byId(campaign.transits, s.transit)?.options : null);
 /** 沒套的一筆，寫成一句。都是代號，給除錯與回報用 */
-export const skippedLine = (x) => `${x.path}：${x.say}，${x.back ? '這一筆收回來' : '沒有套'}`;
-/** 照整場紀錄套好補丁、換好代用。lib＝這一包的資料室；bad＝套不上的補丁；skipped＝點名的隊已經不在、沒套的那幾筆，一筆一句 */
-export function openRun(run, campaign) {
+export const skippedLine = (x) => `${x.path}：${x.say}，${x.plain ? '這一次加上去的全部沒有套' : x.whole ? '整個沒有套' : x.back ? '這一筆收回來' : '沒有套'}`;
+/** 這一句是不是用到最後那兩招：整個不套、全部不套。檢查工具看到就擋 */
+export const lastResort = (line) => /(整個|全部)沒有套$/.test(line);
+/**
+ * 照整場紀錄套好補丁、換好代用。lib＝這一包的資料室；layers＝這一次加上去、有套的那幾層（all＝連退掉的）；
+ * skipped＝沒套的那幾筆，一筆一句。補丁有錯也不丟例外：檢查工具會擋，玩家照樣開得了。off＝整層不套的，why＝為什麼
+ */
+export function openRun(run, campaign, off, why) {
   const { files, ...source } = campaign;
   const pick = pickOf(run.chain, run.arms, run.rampage, {
     difficulty: run.difficulty, variants: run.variants, challenges: run.challenges, order: run.pickedOrder,
     choices: run.path.flatMap((s) => { const q = askedBy(campaign, s); return q ? [[q, s.picked]] : []; }),
     walked: run.path.filter((s) => s.kind === 'seg').map((s) => s.step),
   });
-  const { file, bad, skipped } = settle(source, pick);
+  const { file, bad, skipped, layers, all } = settle(source, pick, off, why);
   substitute(file);
   const others = [...new Set(Object.keys(files).map((p) => /^packs\/([^/]+)/.exec(p)?.[1]).filter(Boolean))];
-  return { file, bad, skipped: skipped.map(skippedLine), lib: makeLibrary((p) => files[p], { pack: file.id.split('.')[0], others, rules: file.rules ?? [] }) };
+  return { file, layers, all, skipped: [...bad, ...skipped].map(skippedLine), lib: makeLibrary((p) => files[p], { pack: file.id.split('.')[0], others, rules: file.rules ?? [] }) };
 }
 /** 這個角色這一次開哪一型；沒有是 null。seg＝套好補丁的那一段 */
 export function unitOf(file, seg, arms, role) {

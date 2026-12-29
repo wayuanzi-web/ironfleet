@@ -1,16 +1,18 @@
-// 好幾層補丁疊在一起，會有人去找已經被拿掉的隊。不認補丁怎麼寫，全部套完再看結果：
-// 最後的命令、時間表、集合、條件裡點名的，不在就拿掉寫它的那一筆，那一格就回到前一個有效的；再看一次，直到都找得到。
-import { expand, layersOf, pickOf, segsOf, stepId } from './expand.js';
+// 好幾層補丁，單獨都對，疊在一起會有錯：去找已經拿掉的隊、命令換了種類還留著舊的格子、接點不見了。
+// 不認補丁怎麼寫，全部套完再照檢查工具的規則看結果：會擋的，拿掉寫它的那一筆，那一格就回到前一個有效的；再看一次，直到沒有錯。
+import { expand, layersOf, segsOf, stepId } from './expand.js';
+import { pathOf, touches } from './patch.js';
 import { makeReport } from './report.js';
 import { makeChecker, scopeOf } from './shape.js';
 import { T } from './tables/index.js';
-import { calledNames } from './checks/segments.js';
+import { checkCalled } from './checks/parts.js';
+import { checkSegment } from './checks/segments.js';
 
 const byId = (l, id) => l?.find((x) => x.id === id);
-/** 這一次的段、整條鏈的任務、步驟的條件，點名了誰不在。put(checker) 真的去查，錯誤進它的 report */
-function look(file, ch, c) {
-  const segs = segsOf(file, ch);
-  for (const S of segs) { c.object('段', S, `segments.${S.id}`); calledNames(S, `segments.${S.id}`, c.report); }
+/** 這一次的段、整條鏈的任務、步驟的條件，照檢查工具的規則再看一次 */
+function look(file, ch, report) {
+  const c = makeChecker(report, { segment: segmentFinder(file), called: (name, a, p, S) => checkCalled(file, S, name, a, p, report, {}) });
+  for (const S of segsOf(file, ch)) { c.object('段', S, `segments.${S.id}`); checkSegment(file, S, report); }
   checkChain(file, ch, c);
 }
 /** 整條鏈的任務與步驟的條件：點名的隊，至少一段要有 */
@@ -27,56 +29,121 @@ export function segmentFinder(file) {
   const seg = (id) => file.segments?.find?.((s) => s?.id === id);
   return (id) => seg(id) ?? seg(file.chains?.flatMap?.((c) => c?.steps ?? []).find((s) => s && stepId(s) === id)?.seg);
 }
-/** 展開好的這一份，點名了誰不在：[{ path, spot, miss, say }] */
-export function missing(file, ch) {
+/** 展開好的這一份，檢查會擋的每一個錯：[{ path, spot, miss?, say }]。spot＝哪一格；miss＝點名了、可是不在的那個名字 */
+export function wrong(file, chain) {
   const report = makeReport();
-  look(file, ch, makeChecker(report, { segment: segmentFinder(file) }));
-  return report.list.filter((x) => x.miss !== undefined);
+  try { look(file, byId(file.chains, chain), report); } catch (e) { if (!report.count('bad')) report.bad('', `這一份看不下去：${e.message}`); }
+  return report.list.filter((x) => x.level === 'bad').map((x) => ({ ...x, spot: x.spot ?? x.path }));
 }
-/** 選項的一筆效果（命令、時間表的動作）在這一段少了誰。都在是 null；own＝少的就是要改命令的那一隊 */
+/** 戰鬥中選項的一筆效果，在這一段有沒有會擋的錯。沒有是 null；name＝點名了不在的；own＝不在的就是要改命令的那一隊 */
 export function gapOf(S, e) {
   const scope = scopeOf(S);
-  if (e.group !== undefined && !scope.names.has(e.group)) return { name: e.group, own: true };
+  if (e.group !== undefined && !scope.names.has(e.group)) return { name: e.group, say: `這一次沒有 ${e.group}`, own: true };
   if ('set' in e || 'add' in e || 'remove' in e || 'goto' in e) return null;
+  return firstBad(scope, (c) => (e.group !== undefined ? c.check(T.order, e.order, 'order') : c.action(e, 'do')));
+}
+/** 選項出不出現的條件（showIf）點名的，這一段還在不在 */
+export const hiddenBy = (S, o) => (o.showIf ? firstBad(scopeOf(S), (c) => c.check(T.cond, o.showIf, 'showIf')) : null);
+function firstBad(scope, run) {
   const report = makeReport();
   const c = makeChecker(report);
-  c.within(scope, () => (e.group !== undefined ? c.check(T.order, e.order, 'order') : c.action(e, 'do')));
-  const x = report.list.find((y) => y.miss !== undefined);
-  return x ? { name: x.miss, own: false } : null;
+  c.within(scope, () => run(c));
+  const x = report.list.find((y) => y.level === 'bad');
+  return x ? { name: x.miss, say: sayOf(x), own: false } : null;
 }
+const sayOf = (x) => (x.miss === undefined ? x.say : `這一次沒有 ${x.miss}`);
+
+/** 一條路徑屬於哪一件東西：一個命令、一件事、一個集合、一個條件。同一件分幾筆寫的，要退就一起退 */
+function thingOf(path) {
+  const k = path.split('.');
+  const deep = k[0] === 'chains' ? (k[2] === 'goal' ? 5 : 4)
+    : k[0] !== 'segments' ? k.length
+      : k[2] === 'groups' ? 5 : k[2] === 'roles' ? (k[4] === 'goal' ? 7 : 5) : k[2] === 'world' ? 5 : ['endWhen', 'env'].includes(k[2]) ? 3 : 4;
+  return k.slice(0, deep).join('.');
+}
+/** 這一次加上去的每一筆，照先後：{ key, layer, thing, alone }。alone＝往清單多加一個沒名字的，各算各的 */
+const linesOf = (layers) => layers.flatMap((l) => l.patch.filter((x) => typeof pathOf(x) === 'string').map((x) => {
+  const id = 'add' in x ? x.item?.id ?? x.item?.seg : undefined;
+  return { key: `${l.name}.${x.n ?? l.patch.indexOf(x)}`, layer: l.name, thing: thingOf(`${l.base}${pathOf(x)}${id === undefined ? '' : `.${id}`}`), alone: 'add' in x && id === undefined };
+}));
 
 /**
- * 展開一種玩法，點名的隊保證都在。回傳 { file, bad, skipped }。
- *   bad　單獨套也套不上的：檔案自己寫錯，檢查會擋
- *   skipped　沒套的那幾筆：{ path: 哪一筆, say, spot?: 哪一格, back?: 沒有前一個可以退，改成把那一隊留著 }
+ * 展開一種玩法，保證沒有檢查會擋的錯（檔案原文自己就有的除外）。回傳 { file, bad, skipped, layers, all }。
+ *   bad　兵器、無雙自己那幾層套不上的：檔案寫錯，檢查會擋
+ *   skipped　沒套的：{ path: 哪一筆, say, spot?: 哪一格,
+ *     back?: 沒有前一個可以退，改成把拿掉東西的那一筆收回來
+ *     whole?: 組開場組到一半才發現不行，整個變化（選項、挑戰卡…）都不套；plain?: 再不行，這一次加上去的全部不套。這兩種 path 是那一層 }
+ *   layers　這一次加上去、還有套的那幾層，照先後；all　連整層都退掉的也算
+ * off＝一開始就整層不套的那幾層（組開場組到一半才發現不行時用），why＝為什麼
  */
-export function settle(source, pick) {
-  const drop = new Set();
-  const skipped = [];
-  const optional = layersOf(source, pick).filter((l) => !l.own);
-  const keys = optional.flatMap((l) => l.patch.map((x, i) => `${l.name}.${x.n ?? i}`)).reverse();
-  const ch = byId(source.chains, pick.chain);
-  const skip = (path, more) => { drop.add(path); skipped.push({ path, ...more }); };
-  for (;;) {
+export function settle(source, pick, off = [], why = '這一場組不起來') {
+  const extra = layersOf(source, pick).filter((l) => !l.own);
+  const all = linesOf(extra);
+  const names = [...new Set(extra.map((l) => l.name))];
+  const steps = [];
+  const inLayer = (l) => all.filter((x) => x.layer === l).map((x) => x.key);
+  const dropped = (but) => new Set(steps.filter((s) => s !== but).flatMap((s) => s.keys));
+  let plain;
+  /** 展開、看有沒有錯。原文就有的不算：退什麼都沒有用 */
+  const see = (drop) => {
     const D = expand(source, pick, drop);
-    // 前面的層把它要改的東西拿掉或換掉了
-    const stuck = D.bad.find((x) => keys.includes(x.path) && !alone(source, pick, x));
-    if (stuck) { skip(stuck.path, { say: stuck.say }); continue; }
-    const gone = D.bad.length ? null : missing(D.file, ch).map((x) => ({ x, by: D.writer(x.spot) }));
-    const late = gone?.find((y) => keys.includes(y.by) && !drop.has(y.by));
-    if (late) { skip(late.by, { say: `這一次沒有 ${late.x.miss}`, spot: late.x.spot }); continue; }
-    // 原來的寫法就點了它的名，前一個有效的不存在：把拿掉它的那一筆收回來
-    const back = gone?.length && keys.find((k) => !drop.has(k) && !missing(expand(source, pick, new Set([...drop, k])).file, ch).some((x) => x.miss === gone[0].x.miss));
-    if (back) { skip(back, { say: `${gone[0].x.spot} 還要找 ${gone[0].x.miss}`, spot: gone[0].x.spot, back: true }); continue; }
-    return { file: D.file, bad: D.bad, skipped: [...skipped, ...D.lost.map((x) => ({ path: x.path, say: `這一次沒有 ${x.name}` }))] };
+    const list = [...D.bad.map((x) => ({ ...x, spot: x.path, stuck: true })), ...wrong(D.file, pick.chain)];
+    if (list.length) plain ??= new Set(errorsOf(expand(source, pick, new Set(all.map((x) => x.key))), pick).map((x) => x.spot));
+    return { D, list: list.filter((x) => !plain.has(x.spot)) };
+  };
+  /** 和這一筆同一層、寫同一件東西的 */
+  const together = (key) => {
+    const mine = all.filter((x) => x.key === key);
+    return [...new Set([key, ...all.filter((x) => !x.alone && mine.some((m) => !m.alone && m.layer === x.layer && touches(m.thing, x.thing))).map((x) => x.key)])];
+  };
+  const skip = (keys, more) => steps.push({ keys, ...more });
+  for (const l of names) if (off.includes(l)) skip(inLayer(l), { layer: l, say: why, [off.length === names.length ? 'plain' : 'whole']: true, fixed: true });
+  let now;
+  for (;;) {
+    const drop = dropped();
+    now = see(drop);
+    const { D, list } = now;
+    if (!list.length) break;
+    const live = all.filter((x) => !drop.has(x.key)).reverse();
+    /** 這幾筆裡，少到不能再少、拿掉就沒有這個錯的那幾筆；早套的盡量留。全拿掉也沒用是 null */
+    const cure = (among, e) => {
+      const cured = (keys) => !see(new Set([...drop, ...keys])).list.some((x) => x.spot === e.spot);
+      const alone = among.find((x) => cured(together(x.key)));
+      if (alone) return together(alone.key);
+      let keys = new Set(among.flatMap((x) => together(x.key)));
+      if (!keys.size || !cured(keys)) return null;
+      for (const x of [...among].reverse()) {
+        const less = new Set([...keys].filter((k) => !together(x.key).includes(k)));
+        if (less.size < keys.size && cured(less)) keys = less;
+      }
+      return [...keys];
+    };
+    // 套不上的那一筆：前面的層把它要改的東西拿掉或換掉了
+    const stuck = list.find((e) => e.stuck);
+    if (stuck) { skip(together(stuck.path), { say: stuck.say }); continue; }
+    // 點名不在的：寫下那個名字的那一筆
+    const named = list.filter((e) => e.miss !== undefined).map((e) => ({ e, by: D.writer(e.spot) })).find(({ by }) => live.some((x) => x.key === by));
+    if (named) { skip(together(named.by), { say: sayOf(named.e), spot: named.e.spot }); continue; }
+    // 別的錯：寫同一件東西的，從最後一筆找起，拿掉就好了的那幾筆
+    const [e] = list;
+    const near = cure(live.filter((x) => touches(x.thing, thingOf(e.spot))), e);
+    if (near) { skip(near, { say: sayOf(e), spot: e.spot }); continue; }
+    // 原來的寫法就要靠它，前一個有效的不存在：把拿掉它的那幾筆收回來。全部拿掉就是原文，原文沒有這個錯，所以一定找得到
+    skip(cure(live, e), { say: e.miss === undefined ? `${e.spot}：${e.say}` : `${e.spot} 還要找 ${e.miss}`, spot: e.spot, back: true });
   }
+  // 先退的，後來別的也退了就不一定要退：一筆一筆試著放回去
+  for (let i = 0; i < steps.length;) {
+    const again = steps[i].fixed ? null : see(dropped(steps[i]));
+    if (again && !again.list.length) { now = again; steps.splice(i, 1); i = 0; } else i++;
+  }
+  const { file, bad, lost } = now.D;
+  const gone = dropped();
+  return {
+    file, bad, all: names, layers: names.filter((l) => inLayer(l).some((k) => !gone.has(k))),
+    skipped: [
+      ...steps.flatMap(({ keys, layer, fixed: _, ...more }) => (layer ? [layer] : keys).map((path) => ({ path, ...more }))),
+      ...lost.map((x) => ({ path: x.path, say: `這一次沒有 ${x.name}` })),
+    ],
+  };
 }
-/** 這一層自己套，是不是就有同一個錯 */
-function alone(source, pick, { path, say }) {
-  const only = (l, id) => l.filter((x) => path.startsWith(id(x)));
-  const one = pickOf(pick.chain, pick.arms, pick.rampage, {
-    walked: pick.walked, difficulty: path.startsWith('byDifficulty.') ? pick.difficulty : 'normal', order: /\.orders\.[^.]+\.patch\.\d+$/.test(path) ? pick.order : null,
-    variants: only(pick.variants, (v) => `variants.${v}.patch.`), challenges: only(pick.challenges, (c) => `challenges.${c}.patch.`), choices: only(pick.choices, ([q, o]) => `choices.${q}.options.${o}.effect.`),
-  });
-  return expand(source, one).bad.some((x) => x.path === path && x.say === say);
-}
+const errorsOf = (D, pick) => [...D.bad.map((x) => ({ spot: x.path })), ...wrong(D.file, pick.chain)];
