@@ -30,11 +30,6 @@ export const FIRE = {
     }
     c.add(glow(c, t, [p[0] + c.dir[0] * R * 0.3, p[1] + c.dir[1] * R * 0.3, p[2] + c.dir[2] * R * 0.3], R * 2.3, sec * 0.9, LIGHT.fire, 1.1 * c.calm, 1.8));
   } },
-  // 火柱：往上竄（彈藥庫、快燒）
-  column: { run: 'flow', make(c, a, t, age) {
-    const H = a.up ?? c.z.columnM, w = c.z.ballM * (a.size ?? 0.45), { p, v } = c.src(t), sec = 0.9 + H / 260, vy = H / sec * 1.5, d = cone(c.rnd, c.dir, 0.12), fresh = max(0.25, 1 - age / max(a.dur ?? 3, 0.1) * 0.6);
-    puff(c, { t, life: sec * (1.2 + c.rnd()), x: p[0] + (c.rnd() - 0.5) * w, y: p[1], z: p[2] + (c.rnd() - 0.5) * w, vx: v[0] + d[0] * vy, vy: d[1] * vy * fresh, vz: v[2] + d[2] * vy, k: 1.3, s0: w * 0.65, s1: w * (1.7 + c.rnd()) + H * 0.05, spin: (c.rnd() - 0.5) * 1.2, ...rgb(SMOKE.oil), a: 0.96, in: 0.02, fade: 1, heat: 1.6, cool: sec * 0.62, grip: 0.3 });
-  } },
   // 持續的火：底下一排火舌（看得穿），大火再加一團一團往上翻、翻完變黑煙的
   flame: { run: 'flow', make(c, a, t, _age, i) {
     const f = c.q.fire ?? 0.6, [tall] = blaze(f), w = (c.q.sizeM ?? c.z.ballM * 2) * (a.size ?? 1); if (tall <= 0.05) return; const { p, v } = c.src(t), hi = w * tall * (a.up ?? 0.8), d = c.dir;

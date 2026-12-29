@@ -76,7 +76,7 @@ export const WATER = {
       const k = (i + c.rnd()) / n - 0.5, at = k * long, tall = (0.55 + 0.45 * sin(k * 23 + seed) * sin(k * 9 + seed * 2)) * (1 - 1.6 * k * k), s = launch(H * max(0.08, tall) * (0.3 + 0.7 * c.rnd()), DRAG);
       water(c, { t: t + dur * c.rnd(), life: 2.05 * s / G + 0.3, k: DRAG, x: p[0] - f[1] * at, y: c.floor, z: p[2] + f[0] * at, vx: v[0] * 0.3 + f[0] * s * 0.35, vy: s, vz: v[2] * 0.3 + f[1] * s * 0.35, s0: H * 0.07, s1: H * (0.13 + 0.1 * c.rnd()), a: 0.85, in: 0.03, fade: 0.8, len: 0.1, ...rgb(color) });
     }
-    c.sea({ t, x: p[0] - f[1] * long * 0.4, z: p[2] + f[0] * long * 0.4, x2: p[0] + f[1] * long * 0.4, z2: p[2] - f[0] * long * 0.4, R: max(H * 0.35, 0.5), lift: c.k.lift * H * 0.8, foam: 0.9, milk: 0.6, dur: max(0.15, dur) });
+    c.sea({ t, x: p[0] - f[1] * long * 0.4, z: p[2] + f[0] * long * 0.4, x2: p[0] + f[1] * long * 0.4, z2: p[2] - f[0] * long * 0.4, R: max(H * 0.35, 0.5), lift: c.k.lift * H * 0.35, foam: 0.75, milk: 0.6, dur: max(0.15, dur) });
   } },
   // 灌進去、流下來的水
   pour: { run: 'flow', make(c, a, t) {
@@ -88,8 +88,9 @@ export const WATER = {
   ring: { run: 'once', make(c, a, t) {
     const { p } = c.src(t), R = (c.wet ? c.z.seaM : c.z.waveM) * (a.size ?? 1), dur = a.dur ?? (c.wet ? c.z.waveSec * 2.2 : c.z.waveSec), dim = c.z.band === 'deep' ? 0 : c.z.band === 'patch' ? 0.5 : 1, col = rgb(c.wet ? SMOKE.water : smoke('mat', c.q.mat));
     if (!c.wet || dim) c.mark(mark({ kind: MARK.foam, t, dur, x: p[0], y: c.floor, z: p[2], ...slope(c), r0: R * 0.05, r1: R, inner: a.wide ?? 0.86, ...col, a: (a.power ?? 0.75) * (c.wet ? dim * 0.6 : 1), in: 0.01, fade: 1.4, wet: c.wet ? 1 : 0, seed: c.rnd() }));
-    if (!c.wet || !dim || a.kind === 'print') return; const r = max(c.z.rootM, 0.2), H = c.z.plumeM; if (H < 0.5) return;
-    if (c.sea({ t, R: r * 2, lift: c.k.lift * min(H, r * 6), foam: 0.8, milk: 1, dur: 0.15 }) || r < 0.8 || c.many < 0.3) return;
+    if (!c.wet || !dim || a.kind === 'print') return; const r = max(c.z.rootM, 0.2), H = c.z.plumeM, deck = c.q.medium === 'skin' || c.q.medium === 'inside'; if (H < 0.5) return;
+    // 爆在船上的，水沒有被頂起來：只被震波往下壓一點、刮白一片
+    if (c.sea(deck ? { t, R: r * 1.6, lift: -0.05 * r, foam: 0.42, milk: 0.3, dur: 0.15 } : { t, R: r * 2, lift: c.k.lift * min(H, r * 6), foam: 0.8, milk: 1, dur: 0.15 }) || r < 0.8 || c.many < 0.3) return;
     // 這裡沒有互動海面：用兩圈慢慢走的淡白代替
     for (let i = 0; i < 2; i++) { const far = r * (9 - 3 * i), sec = far / sqrt(G * r * 0.9); c.mark(mark({ kind: MARK.foam, t: t + 0.6 + i * 1.6, dur: sec, x: p[0], y: c.floor, z: p[2], r0: r * 1.2, r1: far, inner: 0.72, ...col, a: 0.18, in: 0.12, fade: 1.2, wet: 1, seed: c.rnd(), level: 1 })); }
   } },

@@ -24,7 +24,7 @@ export const FLAME = /* glsl */`
     float f = smoothstep(0.0, 0.85, body) * smoothstep(0.0, 0.30, n + 0.42 - y * 0.95) * vRgb.a * soft; if (f < 0.01) discard;
     float h = heat * (0.38 + 0.50 * f * (1.0 - 0.45 * y) + 0.40 * (n - 0.5)); c = burn(h) * (0.45 + 0.55 * f); cover = f * 0.85; add = 0.45;`;
 export const GLOW = /* glsl */`
-    float g = max(0.0, 1.0 - r); cover = vRgb.a * vSoft.x * g * g * (0.10 + 0.90 * g * g * g) * min(1.0, heat); if (cover < 0.0015) discard; c = mix(vRgb.rgb, vec3(dot(vRgb.rgb, vec3(0.333))), 0.35 * g) * max(1.0, heat) * 1.5; add = 1.0;`;
+    float g = max(0.0, 1.0 - r); cover = vRgb.a * vSoft.x * g * g * g * (0.14 + 0.86 * g * g) * min(1.0, heat); if (cover < 0.0015) discard; c = mix(vRgb.rgb, vec3(dot(vRgb.rgb, vec3(0.333))), 0.35 * g) * max(1.0, heat) * 1.5; add = 1.0;`;
 export const SPARK = /* glsl */`
     // 火星：頭亮尾暗，冷下來由白黃變紅
     float along = clamp(vQ.y * 0.5 + 0.5, 0.0, 1.0), core = smoothstep(1.0, 0.0, abs(vQ.x)); cover = vRgb.a * core * core * smoothstep(0.0, 0.9, along) * smoothstep(1.0, 0.93, along); if (cover < 0.01) discard; float cold = clamp(heat * 0.22, 0.0, 1.0); c = mix(vRgb.rgb * vec3(1.0, 0.55, 0.35), vRgb.rgb * vec3(1.1, 1.25, 1.6), cold) * max(heat * 0.95, 0.12); add = 0.75;`;

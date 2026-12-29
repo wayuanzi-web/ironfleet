@@ -4,7 +4,7 @@ import { fogGlsl } from '../../base/draw/fog.js';
 import { CHIP_ROW, SHELL_ROW, TOWER_ROW } from './solids.js';
 const SIDES = 18, STEPS = 8, ROUND = 20, UP = 8;
 /** 各幾個三角形 */
-export const SOLID_TRIS = { chip: 12, tower: SIDES * STEPS * 2, shell: ROUND * UP * 2 };
+export const SOLID_TRIS = { chip: 28, tower: SIDES * STEPS * 2, shell: ROUND * UP * 2 };
 export const BLEND = { transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor };
 /** 顏色先過色調曲線，再乘濃度：和粒子同一種疊法 */
 export const OUT = /* glsl */`
@@ -25,30 +25,39 @@ function many(P, I, rows, stride, names) {
 }
 /** 一張方格，`position` 是（橫向幾成, 縱向幾成） */
 function sheet(/** @type {number} */ w, /** @type {number} */ h) { const P = [], I = []; for (let j = 0; j <= h; j++) for (let i = 0; i <= w; i++) P.push(i / w, j / h, 0); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = j * (w + 1) + i, b = a + w + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } return { P, I }; }
-const CUBE = [-1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1], FACES = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2, 1, 2, 6, 1, 6, 5, 0, 4, 7, 0, 7, 3];
+/** 一塊碎片：扁盒子，長的那一邊切三段，才彎得起來 */
+const SLICES = 3, BAR = (() => { const P = [], I = []; for (let i = 0; i <= SLICES; i++) for (const [y, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.push(i / SLICES * 2 - 1, y, z); for (let i = 0; i < SLICES; i++) for (let e = 0; e < 4; e++) { const a = i * 4 + e, b = i * 4 + (e + 1) % 4; I.push(a, b, b + 4, a, b + 4, a + 4); } const z = SLICES * 4; I.push(0, 2, 1, 0, 3, 2, z, z + 1, z + 2, z, z + 2, z + 3); return { P, I }; })();
 const NOISE = 'uniform sampler2D tNoise; float no(vec2 p) { return clamp((texture2D(tNoise, p).r - 0.5) * 1.6 + 0.53, 0.0, 1.0); }';
 
 /** @param {{ scene: any, fog: any, light: any, noise: any, rows: import('./solids.js').Solids['rows'], bytes: number, ledger?: import('../../public.d.ts').MemoryLedger }} o */
 export function makeSolidGpu({ scene, fog, light, noise, rows, bytes, ledger }) {
   const uniforms = { ...light, ...fog.uniforms, tNoise: noise };
   const chipMat = new ShaderMaterial({ uniforms, side: DoubleSide, vertexShader: /* glsl */`
-attribute vec4 iAt, iTurn, iRgb, iShape; varying vec3 vRay, vRgb; varying float vHeat, vSeed;
+attribute vec4 iAt, iTurn, iRgb, iShape; varying vec3 vRay, vRgb, vL; varying vec4 vWhat;
 vec3 turn(vec3 v, vec3 a, float t) { float c = cos(t), s = sin(t); return v * c + cross(a, v) * s + a * dot(a, v) * (1.0 - c); }
 float h1(float n) { return fract(sin(n) * 43758.5453); }
 void main() {
-  float k = iShape.x, seed = iShape.y; vec3 q = position, id = floor(position * 0.5 + 0.75);
+  float k = iShape.x, seed = iShape.y; vec3 q = position, id = floor(position * 1.5 + 2.25); bool plate = k < 0.5, steel = plate || k > 6.5;
   // 每個角各自歪一點，塊塊不同；鋼板與布再捲起來
   vec3 off = vec3(h1(dot(id, vec3(1.0, 3.0, 7.0)) + seed * 91.0), h1(dot(id, vec3(5.0, 2.0, 9.0)) + seed * 57.0), h1(dot(id, vec3(4.0, 8.0, 3.0)) + seed * 23.0)) - 0.5;
-  vec3 dim = k < 0.5 ? vec3(1.0, 0.07, 0.45 + 0.5 * h1(seed * 7.0)) : k < 1.5 ? vec3(0.10, 0.07, 1.2) : k < 2.5 ? vec3(0.75, 0.55, 0.65) : k < 3.5 ? vec3(0.7, 0.6, 0.65) : k < 4.5 ? vec3(1.0, 0.03, 0.8) : k < 5.5 ? vec3(0.5, 0.02, 0.15) : vec3(0.6, 0.5, 0.6);
-  float rough = k < 0.5 ? 0.9 : k > 5.5 ? 0.06 : k > 1.5 && k < 3.5 ? 0.85 : 0.35; q = (q + off * rough) * dim; if (k < 0.5 || (k > 3.5 && k < 4.5)) q.y += q.x * q.x * (h1(seed * 13.0) - 0.4) * 0.7;
+  vec3 dim = plate ? vec3(1.0, 0.035, 0.45 + 0.5 * h1(seed * 7.0)) : k < 1.5 ? vec3(1.2, 0.07, 0.10) : k < 2.5 ? vec3(0.75, 0.55, 0.65) : k < 3.5 ? vec3(0.7, 0.6, 0.65) : k < 4.5 ? vec3(1.0, 0.03, 0.8) : k < 5.5 ? vec3(0.5, 0.02, 0.15) : k < 6.5 ? vec3(0.6, 0.5, 0.6) : k < 7.5 ? vec3(0.95, 0.22 + 0.16 * h1(seed * 7.0), 0.7) : vec3(1.5, 0.075, 0.075);
+  vec3 rough = plate ? vec3(0.45, 0.0, 0.5) : k > 7.5 ? vec3(0.0, 0.3, 0.3) : k > 6.5 ? vec3(0.32) : vec3(k > 5.5 ? 0.06 : k > 1.5 && k < 3.5 ? 0.85 : 0.35); q = (q + off * rough) * dim;
+  float curl = (h1(seed * 13.0) - 0.35) * (plate ? 0.85 : k > 3.5 && k < 4.5 ? 0.7 : k > 7.5 ? 0.35 : 0.0); q.y += position.x * position.x * curl + (plate ? position.x * position.z * (h1(seed * 31.0) - 0.5) * 0.5 : 0.0);
   float size = max(iAt.w, length(iAt.xyz) * 0.0007); vec3 w = turn(q, iTurn.xyz, iTurn.w); if (iShape.z > 0.5) w.y *= 0.55; w = w * size + iAt.xyz;
-  vec4 at = modelMatrix * vec4(w, 1.0); vRay = at.xyz - cameraPosition; vRgb = iRgb.rgb; vHeat = iRgb.w; vSeed = seed; gl_Position = projectionMatrix * viewMatrix * at;
+  vec4 at = modelMatrix * vec4(w, 1.0); vRay = at.xyz - cameraPosition; vRgb = iRgb.rgb; vL = position * vec3(dim.x, 1.0, dim.z); vWhat = vec4(iRgb.w, seed, steel ? 1.0 : 0.0, plate ? max(abs(position.x), abs(position.z)) * (abs(position.y) > 0.5 ? 1.0 : 0.0) : 0.0); gl_Position = projectionMatrix * viewMatrix * at;
 }`, fragmentShader: /* glsl */`
-uniform vec3 uSunD, uSunC, uUp, uDn; varying vec3 vRay, vRgb; varying float vHeat, vSeed; ${fogGlsl}
+uniform vec3 uSunD, uSunC, uUp, uDn; varying vec3 vRay, vRgb, vL; varying vec4 vWhat; ${fogGlsl} ${NOISE}
 vec3 burn(float h) { return mix(vec3(0.35, 0.03, 0.004), mix(vec3(1.7, 0.42, 0.055), vec3(3.3, 1.55, 0.42), smoothstep(0.65, 1.05, h)), smoothstep(0.12, 0.6, h)); }
 void main() {
-  vec3 n = normalize(cross(dFdx(vRay), dFdy(vRay))); if (dot(n, vRay) > 0.0) n = -n;
-  vec3 c = vRgb * (mix(uDn, uUp, 0.5 + 0.5 * n.y) + uSunC * max(dot(n, uSunD), 0.0)); if (vHeat > 0.12) c += burn(vHeat);
+  float heat = vWhat.x, seed = vWhat.y, edge = vWhat.w; vec2 at = vL.xz * 0.21 + seed * vec2(7.3, 3.9); float big = no(at), fine = no(at * 4.7 + 0.3);
+  // 鋼板的邊是撕開的，不是剪齊的
+  if (edge > 0.0 && edge + (big - 0.5) * 0.55 + (fine - 0.5) * 0.35 > 0.98) discard;
+  vec3 n = normalize(cross(dFdx(vRay), dFdy(vRay))); if (dot(n, vRay) > 0.0) n = -n; vec3 base = vRgb; float shine = 0.0;
+  if (vWhat.z > 0.5) { // 一面是漆、一面是紅丹底漆與肋；燒過的地方發黑，撕開的邊露出亮的鋼
+    float inner = step(0.0, vL.y), soot = smoothstep(0.38, 0.72, big + (fine - 0.5) * 0.5 + 0.28 * edge), rib = inner * smoothstep(0.86, 0.94, abs(fract(vL.x * 1.7 + seed) * 2.0 - 1.0)); base = mix(vRgb * 1.7, vec3(0.15, 0.062, 0.042) * (0.6 + 0.7 * fine), inner * 0.85); base = mix(base, vRgb * 0.8, rib); base = mix(base, vec3(0.022, 0.019, 0.017), soot * 0.92); base = mix(base, vec3(0.17, 0.165, 0.16), smoothstep(0.86, 0.96, edge + (big - 0.5) * 0.5) * 0.6);
+    base *= 0.75 + 0.5 * fine; n = normalize(n + (vec3(fine, big, no(at * 2.9 + 0.7)) - 0.5) * 0.35); shine = 0.16 * (1.0 - 0.75 * soot); }
+  vec3 h = normalize(uSunD - normalize(vRay)); vec3 c = base * (mix(uDn, uUp, 0.5 + 0.5 * n.y) + uSunC * max(dot(n, uSunD), 0.0)) + uSunC * shine * pow(max(dot(n, h), 0.0), 26.0) * step(0.0, uSunD.y);
+  float hot = heat * (0.55 + 0.55 * edge + 0.5 * (fine - 0.5)); if (hot > 0.12) c += burn(hot);
   c = mix(c, uFogColor, fogAmount(vRay)); gl_FragColor = vec4(c, 1.0);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -81,7 +90,7 @@ void main() { float g = position.x * 6.2831853, e = (position.y - 0.5) * 3.14159
 uniform vec3 uSunC, uUp; varying vec3 vRay, vN, vL; varying float vY; ${fogGlsl} ${NOISE}
 void main() { if (vY < 0.0) discard; float f = 1.0 - abs(dot(normalize(vN), normalize(vRay))), e = f * f * f, vCover = vL.x * e * smoothstep(1.0, 0.86, f) * 2.2 + vL.y * (0.25 + 0.75 * f) * (0.4 + 0.6 * no(vN.xz * 0.4 + vL.z)); if (vCover < 0.003) discard; vCover = min(vCover, 0.8);
   vec3 c = mix(uUp * 1.1 + uSunC * 0.55, uFogColor, fogAmount(vRay)); gl_FragColor = vec4(c, 1.0);${OUT} }` });
-  const cone = sheet(SIDES, STEPS), ball = sheet(ROUND, UP), C = many(CUBE, FACES, rows.chips, CHIP_ROW, ['iAt', 'iTurn', 'iRgb', 'iShape']), T = many(cone.P, cone.I, rows.towers, TOWER_ROW, ['iAt', 'iBody', 'iRgb', 'iGo']), S = many(ball.P, ball.I, rows.shells, SHELL_ROW, ['iAt', 'iLook']);
+  const cone = sheet(SIDES, STEPS), ball = sheet(ROUND, UP), C = many(BAR.P, BAR.I, rows.chips, CHIP_ROW, ['iAt', 'iTurn', 'iRgb', 'iShape']), T = many(cone.P, cone.I, rows.towers, TOWER_ROW, ['iAt', 'iBody', 'iRgb', 'iGo']), S = many(ball.P, ball.I, rows.shells, SHELL_ROW, ['iAt', 'iLook']);
   const add = (/** @type {any} */ g, /** @type {any} */ m, /** @type {number} */ order, /** @type {string} */ name) => { const o = new Mesh(g, m); o.name = name; o.frustumCulled = false; o.renderOrder = order; scene.add(o); return o; };
   const chip = add(C.g, chipMat, 0, 'fx-chips'), tower = add(T.g, towerMat, 3.2, 'fx-towers'), shell = add(S.g, shellMat, 3.3, 'fx-shells'), off = ledger?.add('mesh', bytes, '碎片、水柱與震波');
   let warm = 2;

@@ -44,7 +44,7 @@ void main() {
   vGlowDir = vec3(dot(from, X), dot(from, Y), dot(from, Z));
   vQ = q; vRay = mv.xyz * eye3; bool cloud = kind < 0.5 || kind > 4.5;
   // 太靠近鏡頭的淡掉；貼著海面地面的逐點淡掉（在這裡算會沿對角線切出一條線，所以只傳高度）
-  vSoft = vec4(cloud ? smoothstep(size * 0.35, size * 1.8, length(mv.xyz)) : 1.0, e.w > 1.5 ? e.z - uEye.y : -1e6, max(size * 0.75, 0.05), 0.0);
+  vSoft = vec4(cloud ? smoothstep(size * 0.35, size * 1.15, length(mv.xyz)) : 1.0, e.w > 1.5 ? e.z - uEye.y : -1e6, max(size * 0.75, 0.05), 0.0);
   // 光暈是照進眼睛的光，不該被海面切掉一半：畫面上的位置不變，深度往鏡頭拉近三個半徑
   if (kind > 0.5 && kind < 1.5) mv.xyz *= 1.0 - min(0.95, 3.0 * size / max(length(mv.xyz), 1e-3));
   gl_Position = projectionMatrix * mv;
