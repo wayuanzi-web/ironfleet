@@ -15,6 +15,15 @@ export function addWear(root, A, at) {
 }
 // 不會動、也不是接點的網格：整塊挑從這裡面挑。piece＝飛機斷開用的塊，平常不畫，裡面那一份也要一起拿掉
 function still(root) { const out = []; const go = (n) => { for (const c of n.listChildren()) { if (moving(c) || c.getName().startsWith('drop_')) continue; if (c.getMesh()) out.push(c); go(c); } }; go(root); return out; }
+// 會掉的零件只給畫面用：沉沒資料的船形照「零件還沒掉」量。搬走的三角形原本屬於哪個節點，記在這裡（全船座標），sink.mjs 的 skin() 算回去。只在建模當下用，不寫進檔案
+const MOVED = new WeakMap(); export const movedFrom = (doc, name) => MOVED.get(doc)?.get(name) || [];
+// 細節零件（detail/ 的代號）→ 它跟哪一件一起掉。known＝全部的細節零件，low＝平常版也有的（第 5 級的只在近景）
+export function fallsOf(drops, { known, low }) {
+  const out = new Map(); for (const [id, x] of Object.entries(drops || {})) { for (const n of x.items || []) { if (out.has(n)) throw new Error(`會掉的零件 ${out.get(n)} 和 ${id} 都寫了 ${n}`); if (!known(n)) throw new Error(`會掉的零件 ${id} 的細節零件 ${n} 不存在（items 寫 detail/ 裡的代號）`); out.set(n, id); } if (x.items?.length && !x.items.some(low) && !['nodes', 'mounts', 'pick'].some((k) => x[k]?.length)) throw new Error(`會掉的零件 ${id} 只寫了第 5 級的細節零件：那些只在近景，平常版沒有東西可以掉。和它底下的東西寫成同一件`); }
+  return out;
+}
+// 放會掉的細節零件的節點。只有 items：就是 drop_<代號>；同一件還有 pick：drop_<代號> 是空的，底下 _b 放細節零件、_a 放圈出來的
+export function dropHome(doc, R, id, x) { const g = doc.createNode(dropNode(id)); R.addChild(g); if (!x.pick) return g; const n = doc.createNode(`${dropNode(id)}_b`); g.addChild(n); return n; }
 // 把 pick 圈到的整塊搬到 drop_<代號>。平常版和近景用同一組方塊各做一次。只動有寫 pick 的；三角形一個不多一個不少
 export function takeOff(doc, rootName, drops = extra(find(doc, rootName), 'drops') || {}) {
   const root = find(doc, rootName); const list = Object.entries(drops).filter(([, x]) => x.pick); if (!list.length) return [];
@@ -23,9 +32,9 @@ export function takeOff(doc, rootName, drops = extra(find(doc, rootName), 'drops
     const got = []; for (const n of from) { if (x.on && !n.getExtras().piece && !x.on.includes(n.getName())) continue; for (const l of lumps.get(n)) { if (!x.pick.some((b) => inBox(l, b))) continue; const by = taken.get(l); if (by) throw new Error(`會掉的零件 ${by} 和 ${id} 挑到同一塊（${l.lo.map((v) => r(v, 2))} 到 ${l.hi.map((v) => r(v, 2))}）`); taken.set(l, id); got.push([n, l]); (cut.get(n) || cut.set(n, []).get(n)).push(...l.tris); } }
     const real = got.filter(([n]) => !n.getExtras().piece); if (!real.length) throw new Error(`會掉的零件 ${id} 在${rootName === 'CLOSE' ? '近景' : '平常版'}一塊都沒挑到：整塊都在方塊裡才算。用 look <檔> --lumps <節點> 看有哪些塊`);
     const mesh = doc.createMesh(dropNode(id)); const m = real[0][0]; const same = real.every(([n]) => n.getWorldMatrix().every((v, i) => Math.abs(v - m.getWorldMatrix()[i]) < 1e-9)); if (!same) throw new Error(`會掉的零件 ${id} 橫跨位置不同的節點 ${[...new Set(real.map(([n]) => n.getName()))].join('、')}：用 on 指定其中一個，其餘另寫一件`);
-    let tris = 0; for (const n of new Set(real.map(([q]) => q))) for (const [k, p] of n.getMesh().listPrimitives().entries()) { const t = real.filter(([q]) => q === n).flatMap(([, l]) => l.tris.filter(([i]) => i === k).map(([, i]) => i)).sort((a, b) => a - b); if (t.length) { mesh.addPrimitive(subset(doc, p, t)); tris += t.length; } }
+    let tris = 0; const home = []; for (const n of new Set(real.map(([q]) => q))) for (const [k, p] of n.getMesh().listPrimitives().entries()) { const t = real.filter(([q]) => q === n).flatMap(([, l]) => l.tris.filter(([i]) => i === k).map(([, i]) => i)).sort((a, b) => a - b); if (t.length) { mesh.addPrimitive(subset(doc, p, t)); home.push([n.getName(), tris, tris += t.length]); } }
     const halves = got.filter(([n]) => n.getExtras().piece).reduce((q, [, l]) => q + l.tris.length, 0); if (halves && halves !== tris) throw new Error(`會掉的零件 ${id} 被斷開的切面切過：換一個不會被切到的，或把切面移開`);
-    if (find(doc, dropNode(id))) throw new Error(`已經有節點 ${dropNode(id)}`); const node = doc.createNode(dropNode(id)).setMesh(mesh); m.getParentNode().addChild(node.setMatrix(m.getMatrix())); log.push(`${dropNode(id)}：挑出 ${real.length} 塊、${tris} 個三角形`);
+    const group = x.items && find(doc, dropNode(id)); const nm = group ? `${dropNode(id)}_a` : dropNode(id); if (find(doc, nm)) throw new Error(`已經有節點 ${nm}`); const node = doc.createNode(nm).setMesh(mesh); if (group) group.addChild(node.setMatrix(m.getWorldMatrix())); else m.getParentNode().addChild(node.setMatrix(m.getMatrix())); const T = triangles(node, { deep: false }); const kept = MOVED.get(doc) || MOVED.set(doc, new Map()).get(doc); for (const [n, a, b] of home) (kept.get(n) || kept.set(n, []).get(n)).push(T.slice(a * 9, b * 9)); log.push(`${dropNode(id)}：挑出 ${real.length} 塊、${tris} 個三角形`);
   }
   for (const [n, tris] of cut) { const prims = n.getMesh().listPrimitives(); for (const [k, p] of prims.entries()) { const gone = new Set(tris.filter(([i]) => i === k).map(([, i]) => i)); if (!gone.size) continue; const rest = Array.from({ length: primTris(p) }, (_, i) => i).filter((i) => !gone.has(i)); n.getMesh().removePrimitive(p); if (rest.length) n.getMesh().addPrimitive(subset(doc, p, rest)); } if (!n.getMesh().listPrimitives().length) { if (n.listChildren().length) n.setMesh(null); else n.dispose(); } }
   return log;
@@ -33,7 +42,7 @@ export function takeOff(doc, rootName, drops = extra(find(doc, rootName), 'drops
 // 這一件是哪些節點、哪幾座小砲
 export const dropParts = (id, x) => ({ nodes: [...(x.nodes || []), ...(x.pick || x.items ? [dropNode(id)] : [])], mounts: x.mounts || [] });
 // 會畫出來的三角形，帶著「跟哪個轉軸走」。小砲另外擺，不算
-function surface(root) { const out = []; const go = (n, joint) => { if (n.getExtras().piece) return; const j = moving(n) ? n.getName() : joint; const t = triangles(n, { deep: false }); if (t.length) out.push({ t, joint: j }); for (const c of n.listChildren()) go(c, j); }; go(root, null); return out; }
+function surface(root) { const by = new Map(Object.entries(extra(root, 'drops') || {}).flatMap(([id, x]) => dropParts(id, x).nodes.map((n) => [n, id]))); const out = []; const go = (n, joint, drop) => { if (n.getExtras().piece) return; const j = moving(n) ? n.getName() : joint; const d = by.get(n.getName()) ?? drop; const t = triangles(n, { deep: false }); if (t.length) out.push({ t, joint: j, drop: d }); for (const c of n.listChildren()) go(c, j, d); }; go(root, null, null); return out; }
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]; const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
 // 三角形上離 p 最近的一點
 export function closest(p, a, b, c) {
@@ -43,7 +52,7 @@ export function closest(p, a, b, c) {
 const FACING = 0.2;
 // 離 p 最近的表面；dir 有寫就只看朝那一邊的面。回傳 { at, n 那個三角形的法線, joint, d }
 function nearest(S, p, max, dir = null) {
-  let best = null; for (const { t, joint } of S) for (let i = 0; i < t.length; i += 9) { const lim = best ? best.d : max; let far = false; for (let k = 0; k < 3 && !far; k++) far = Math.min(t[i + k], t[i + 3 + k], t[i + 6 + k]) > p[k] + lim || Math.max(t[i + k], t[i + 3 + k], t[i + 6 + k]) < p[k] - lim; if (far) continue; const [a, b, c] = [0, 3, 6].map((o) => [t[i + o], t[i + o + 1], t[i + o + 2]]); const g = cross(sub(b, a), sub(c, a)); const l = Math.hypot(...g); if (l < 1e-9) continue; const n = g.map((x) => x / l); if (dir && dot(n, dir) < FACING) continue; const q = closest(p, a, b, c); const d = Math.hypot(...sub(q, p)); if (d <= lim && (!best || d < best.d)) best = { at: q, n, joint, d }; } return best;
+  let best = null; for (const { t, joint, drop } of S) for (let i = 0; i < t.length; i += 9) { const lim = best ? best.d : max; let far = false; for (let k = 0; k < 3 && !far; k++) far = Math.min(t[i + k], t[i + 3 + k], t[i + 6 + k]) > p[k] + lim || Math.max(t[i + k], t[i + 3 + k], t[i + 6 + k]) < p[k] - lim; if (far) continue; const [a, b, c] = [0, 3, 6].map((o) => [t[i + o], t[i + o + 1], t[i + o + 2]]); const g = cross(sub(b, a), sub(c, a)); const l = Math.hypot(...g); if (l < 1e-9) continue; const n = g.map((x) => x / l); if (dir && dot(n, dir) < FACING) continue; const q = closest(p, a, b, c); const d = Math.hypot(...sub(q, p)); if (d <= lim && (!best || d < best.d)) best = { at: q, n, joint, drop, d }; } return best;
 }
 // 洞那一帶的平均朝外方向：取洞的半徑內、和最近那一面大致同向的
 function facing(S, o, size) { const R = Math.min(...size) / 2; let sum = [0, 0, 0]; for (const { t } of S) for (let i = 0; i < t.length; i += 9) { const [a, b, c] = [0, 3, 6].map((k) => [t[i + k], t[i + k + 1], t[i + k + 2]]); if ([0, 1, 2].some((k) => Math.min(a[k], b[k], c[k]) > o.at[k] + R || Math.max(a[k], b[k], c[k]) < o.at[k] - R)) continue; const g = cross(sub(b, a), sub(c, a)); const l = Math.hypot(...g); if (l < 1e-9 || dot(g, o.n) / l < 0.5 || Math.hypot(...sub(closest(o.at, a, b, c), o.at)) > R) continue; sum = add(sum, g.map((x) => (x / l) * Math.min(l, R * R))); } return unit(Math.hypot(...sum) > 1e-9 ? sum : o.n); }
@@ -58,7 +67,7 @@ export function breachesOf(doc, { type, zones, ref, err }) {
     const n = dir || facing(S, o, x.size); const [z0, z1] = span(z); const room = Math.max(...x.size) / 2 + max; if (o.at[2] < z0 - room || o.at[2] > z1 + room) { say(`在 z ${r(o.at[2], 1)}，分區 ${x.zone} 是 ${r(z0, 1)} 到 ${r(z1, 1)}：寫錯區了？`); continue; }
     // 洞的邊緣有一半以上不在表面上，貼圖會懸在外面
     const u = unit(Math.abs(n[1]) < 0.9 ? cross([0, 1, 0], n) : cross(n, [1, 0, 0])); const v = cross(n, u); let off = 0; for (let k = 0; k < RIM; k++) { const a = (k * 2 * Math.PI) / RIM; const q = add(add(o.at, u, (Math.cos(a) * x.size[0]) / 2.5), v, (Math.sin(a) * x.size[1]) / 2.5); if (!nearest(S, q, 0.35 * Math.max(...x.size), n)) off++; } if (off > RIM / 2) { say(`有一大半懸在外面（${x.size.join('×')} 公尺太大，或太靠邊）`); continue; }
-    out[id] = clean({ zone: x.zone, at: o.at.map((q) => r(q, 2)), dir: n.map((q) => r(q, 2)), size: x.size.map((q) => r(q, 2)), look: x.look || 'hole', when: x.when ?? WHEN.breach, deepM: x.deepM ? r(x.deepM, 2) : undefined, joint: o.joint ?? undefined });
+    out[id] = clean({ zone: x.zone, at: o.at.map((q) => r(q, 2)), dir: n.map((q) => r(q, 2)), size: x.size.map((q) => r(q, 2)), look: x.look || 'hole', when: x.when ?? WHEN.breach, deepM: x.deepM ? r(x.deepM, 2) : undefined, joint: o.joint ?? undefined, drop: o.drop ?? undefined });
   } return out;
 }
 const BODY = new Set(['hull', 'deck', 'super', 'fine', 'intact', 'airframe', 'body', 'base', 'LOD0', 'LOD0_m']);

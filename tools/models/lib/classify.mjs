@@ -11,11 +11,11 @@ const show = (v) => { const s = JSON.stringify(v) ?? '沒有'; return s.length >
 export function classify(before, after, { renames = {} } = {}) {
   const items = []; const add = (kind, what, text, more = {}) => items.push({ kind, what, text, ...more }); const len = (id) => after.meta?.joints?.[id]?.lenM ?? before.meta?.joints?.[id]?.lenM;
   // 一組東西：geo＝位置與大小（有容許值），其餘欄位一改就是約定
-  const group = (label, A = {}, B = {}, geo, lenOf, face = null) => { // face＝朝向那一格，另有容許值
+  const group = (label, A = {}, B = {}, geo, lenOf, face = null, soft = []) => { // face＝朝向那一格，另有容許值；soft＝只調演出的格子，改了算小改
     for (const id of Object.keys(A)) { if (id in B) continue; const to = renames[id] || renames[id.replace(/^mount:/, '')]; add('contract', label, to ? `${label} ${id} 改名成 ${to}` : `${label} ${id} 不見了`, { gone: id, ...(to && { to }) }); }
     for (const id of Object.keys(B)) if (!(id in A)) add('minor', label, `${label} 多了 ${id}`);
     for (const id of Object.keys(A)) { if (!(id in B)) continue; const a = A[id]; const b = B[id]; if (eq(a, b)) continue; const t = tolerance(lenOf(id, a)); let d = 0; for (const k of geo) d = Math.max(d, gap(a[k], b[k])); const rest = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !geo.includes(k) && k !== 'lenM' && k !== face && !(k === 'part' ? bareId(a[k]) === bareId(b[k]) : eq(a[k], b[k])));
-      for (const k of rest) add('contract', label, `${label} ${id} 的 ${k} 從 ${show(a[k])} 變成 ${show(b[k])}`, { changed: id }); if (d > 0) add(d > t + 1e-9 ? 'contract' : 'minor', label, `${label} ${id} 位置或大小差 ${d === Infinity ? '太多' : `${r(d, 2)} 公尺`}（容許 ${r(t, 3)}）`, { changed: id, moved: d });
+      for (const k of rest) add(soft.includes(k) ? 'minor' : 'contract', label, `${label} ${id} 的 ${k} 從 ${show(a[k])} 變成 ${show(b[k])}`, { changed: id }); if (d > 0) add(d > t + 1e-9 ? 'contract' : 'minor', label, `${label} ${id} 位置或大小差 ${d === Infinity ? '太多' : `${r(d, 2)} 公尺`}（容許 ${r(t, 3)}）`, { changed: id, moved: d });
       const w = face ? turn(a[face], b[face]) : 0; const wt = turnTol(lenOf(id, a)); if (w > 1e-6) add(w > wt + 1e-9 ? 'contract' : 'minor', label, `${label} ${id} 的朝向差 ${deg(w)} 度（容許 ${deg(wt)} 度）`, { changed: id }); }
   };
   const by = (l, k) => Object.fromEntries((l || []).map((x) => [x[k], x])); const [ma, mb] = [before.meta, after.meta]; const [ha, hb] = [before.hull, after.hull]; const [sa, sb] = [before.sink, after.sink]; const L = Math.max(...Object.values(mb?.size || ma?.size || { x: 10 }));
@@ -27,7 +27,7 @@ export function classify(before, after, { renames = {} } = {}) {
   if (ha && !hb) add('contract', '分區', 'hull.json 不見了'); if (ha && hb) {
     group('分區', by(ha.zones, 'zone'), by(hb.zones, 'zone'), ['at', 'size', 'to', 'r', 'z0', 'z1', 'y0', 'y1'], (id) => len(`zone_${id}`)); group('砲座', by(ha.mounts, 'id'), by(hb.mounts, 'id'), ['at', 'muzzles'], (id) => len(id) ?? len(`mount:${id}`), 'yaw');
     for (const [k, label, p] of [['joints', '可動零件', ''], ['muzzles', '砲口', 'muzzle_'], ['stations', '掛點', 'station_'], ['points', '起火冒煙點', ''], ['eyes', '座位眼睛', 'eye_'], ['marks', '標誌', 'mark_'], ['kits', '套件', 'kit_'], ['cuts', '切面', '']]) group(label, ha[k], hb[k], k === 'cuts' ? [] : k === 'joints' ? ['at'] : ['at', 'size', 'sizeM'], (id) => len(p + id), k === 'joints' ? 'base' : null); group('倒塌分塊', ha.chunks, hb.chunks, ['lo', 'hi', 'pivot'], (id, a) => Math.max(...a.hi.map((x, i) => x - a.lo[i])));
-    group('破口', ha.breaches, hb.breaches, ['at', 'size', 'dir'], () => 10); group('會掉的零件', ha.drops, hb.drops, ['at', 'lo', 'hi', 'pivot'], (id, a) => Math.max(...a.hi.map((x, i) => x - a.lo[i])));
+    group('破口', ha.breaches, hb.breaches, ['at', 'size', 'dir'], () => 10, null, ['look', 'when', 'deepM', 'drop']); group('會掉的零件', ha.drops, hb.drops, ['at', 'lo', 'hi', 'pivot'], (id, a) => Math.max(...a.hi.map((x, i) => x - a.lo[i])), null, ['when', 'kg', 'floats', 'fall']);
     for (const k of ['aimCells', 'aimScatterM']) if (!eq(ha[k], hb[k])) add('contract', '落點表', `${k} 從 ${show(ha[k])} 變成 ${show(hb[k])}`, { sink: true }); const f = Object.fromEntries(Object.keys(ha.layout || {}).map((k) => [k, { v: ha.layout[k] }])); group('甲板配置', f, Object.fromEntries(Object.keys(hb.layout || {}).map((k) => [k, { v: hb.layout[k] }])), ['v'], () => L);
     const d = gap(ha.outline?.rows, hb.outline?.rows); if (d) add(d > tolerance(L) + 1e-9 ? 'contract' : 'minor', '外形', `船形剖面差 ${d === Infinity ? '太多' : `${r(d, 2)} 公尺`}`);
   }

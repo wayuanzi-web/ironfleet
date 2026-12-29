@@ -92,11 +92,11 @@ function shapeErrors(list, where) {
   } return bad;
 }
 // 破口與會掉的零件：代號、要寫齊的格。imported＝經典版匯入的，細節零件沒有代號可以指
-function wearErrors(A, where, imported) {
+function wearErrors(A, where) {
   const bad = []; const name = (id, what) => { if (!/^[a-z0-9_]+$/.test(id)) bad.push(`${where} 的${what} ${id} 名稱只准小寫英文、數字、底線`); }; const len = (v) => Math.hypot(...(v || [1]));
   for (const [id, x] of Object.entries(A.breaches || {})) { name(id, '破口'); const say = (t) => bad.push(`${where} 的破口 ${id} ${t}`); if (x.when === 0) say('的 when 要大於 0'); if (!len(x.dir)) say('的 dir 不可以全是 0'); }
   for (const [id, x] of Object.entries(A.drops || {})) {
-    name(id, '會掉的零件'); const say = (t) => bad.push(`${where} 會掉的零件 ${id} ${t}`); if (!['nodes', 'mounts', 'items', 'pick'].some((k) => x[k]?.length)) say('要寫是哪些東西：nodes（自己會動或已經切開的節點）、mounts（砲座代號）、items（細節零件代號）、pick（用方塊圈出整塊），至少一種'); if (x.on && !x.pick) say('寫了 on 沒寫 pick：on 是說從哪個節點挑'); if ((x.pick || []).some((b) => !Object.keys(b).length || Object.values(b).some(([a, c]) => a === c))) say('的 pick 每個方塊至少要寫一個方向，而且要有厚度'); if (!x.pivot !== !x.fall) say('的 pivot（倒的支點）和 fall（往哪邊倒）要一起寫；直接掉下來的兩個都不寫'); if (!len(x.fall)) say('的 fall 不可以全是 0'); if (x.when === 0) say('的 when 要大於 0'); if (imported && x.items) say('寫了 items：匯入的模型沒有細節零件的代號，用 pick 或 mounts');
+    name(id, '會掉的零件'); const say = (t) => bad.push(`${where} 會掉的零件 ${id} ${t}`); if (!['nodes', 'mounts', 'items', 'pick'].some((k) => x[k]?.length)) say('要寫是哪些東西：nodes（自己會動或已經切開的節點）、mounts（砲座代號）、items（細節零件代號）、pick（用方塊圈出整塊），至少一種'); if (x.on && !x.pick) say('寫了 on 沒寫 pick：on 是說從哪個節點挑'); if ((x.pick || []).some((b) => !Object.keys(b).length || Object.values(b).some(([a, c]) => a === c))) say('的 pick 每個方塊至少要寫一個方向，而且要有厚度'); if (!x.pivot !== !x.fall) say('的 pivot（倒的支點）和 fall（往哪邊倒）要一起寫；直接掉下來的兩個都不寫'); if (!len(x.fall)) say('的 fall 不可以全是 0'); if (x.when === 0) say('的 when 要大於 0');
   } return bad;
 }
 export function validate(kind, v, where = kind) {
@@ -114,7 +114,7 @@ export function validate(kind, v, where = kind) {
   if (kind === 'detail') dup(v, 'id', '零件');
   if (kind === 'variant') { for (const [i, a] of (v.add || []).entries()) check(a, ADD[a.to || 'detail'], `${where}.add[${a.id ?? i}]`, bad); dup(v.add, 'id', '新增零件'); }
   for (const k of { patch: ['steps'], variant: ['steps', 'closeSteps'] }[kind] || []) for (const [i, { do: what, why, expect, ...s }] of (v[k] || []).entries()) check(s, STEP[what], `${where}${k === 'closeSteps' ? ' 的 closeSteps' : ''} 第 ${i + 1} 步（${what}）`, bad);
-  if (kind === 'params') bad.push(...wearErrors(v, where, false)); for (const [i, s] of [...(kind === 'patch' || kind === 'variant' ? v.steps || [] : [])].entries()) if (s.do === 'anchors') bad.push(...wearErrors(s, `${where} 第 ${i + 1} 步`, true));
+  if (kind === 'params') bad.push(...wearErrors(v, where)); for (const [i, s] of [...(kind === 'patch' || kind === 'variant' ? v.steps || [] : [])].entries()) if (s.do === 'anchors') bad.push(...wearErrors(s, `${where} 第 ${i + 1} 步`));
   if (kind === 'params') { dup(v.zones, 'zone', '分區'); dup([...(v.turrets || []), ...(v.mounts || [])], 'id', '砲座'); (v.stations || []).forEach((s, i, a) => { if (i && s.z <= a[i - 1].z) bad.push(`${where} 的站位要由艦艏往艦艉排：${s.z}`); });
     for (const n of Object.keys(v.points || {})) if (!/^(fire|smoke|blast|leak)_/.test(n)) bad.push(`${where} 的點 ${n} 要用 fire_、smoke_、blast_、leak_ 開頭`); for (const n of Object.keys(v.chunks || {})) if (!/^[a-z0-9_]+$/.test(n)) bad.push(`${where} 的分塊 ${n} 名稱不合`); }
   if (kind === 'zonesSrc') { dup(v.zones, 'zone', '分區'); const go = new Map(v.zones.map((z) => [z.zone, (z.whenState || []).flatMap((w) => w.chain || [])]));
