@@ -47,8 +47,8 @@ const DETAIL = { id: '!id', part: '!pid', at: '!at', yaw: 'num', scale: 'pos', w
 const ADD = { detail: { to: 'str', ...DETAIL }, mounts: { to: 'str', ...MOUNT }, turrets: { to: 'str', ...MOUNT, id: '!node' } };
 // 經典版修補清單的每一步有哪些格
 const STEP = { rename: { node: '!node', to: '!node' }, drop: { node: '!node' }, extras: { node: '!node', set: 'obj', remove: ['str'] }, material: { from: '!text', to: '!mat', lib: 'id', node: 'node' }, joint: { node: '!node', to: 'node', at: 'v3', axis: 'v3', min: '!num', max: '!num', rate: 'nn', slide: 'bool' }, merge: { nodes: must(['node']), to: '!node' }, split: { node: '!node', by: 'material|plane|lump', into: '!obj', keep: 'node', cap: 'mat', maxOpen: 'int' },
-  part: { part: '!pid', nodes: ['node'], closeNodes: ['node'], swap: 'str', mounts: [{ id: '!id', at: 'v3', yaw: 'num', arc: 'n2', zone: 'node', magazine: 'str?null', muzzles: ['v3'] }] }, anchors: { on: ['node'], ...ANCHORS }, include: { model: '!pid', nodes: must(['node']), under: 'node' }, unmount: { ids: must(['id']) } };
-const STEPS = { do: '!rename|merge|split|part|anchors|material|joint|drop|include|extras|unmount', why: '!text', _open: true };
+  part: { part: '!pid', nodes: ['node'], closeNodes: ['node'], swap: 'str', mounts: [{ id: '!id', at: 'v3', yaw: 'num', arc: 'n2', zone: 'node', magazine: 'str?null', muzzles: ['v3'] }] }, anchors: { on: ['node'], ...ANCHORS }, include: { model: '!pid', nodes: must(['node']), under: 'node' }, unmount: { ids: must(['id']) }, far: { lods: must(['int']), one: 'bool' } };
+const STEPS = { do: '!rename|merge|split|part|anchors|material|joint|drop|include|extras|unmount|far', why: '!text', _open: true };
 // 船殼的可選模組（樣板 warship 用；位置是公尺，z 往艦艉為正）。沒寫的格子照船長補預設值，見 templates/ship_hull.py 的 defaults
 const SPACING = { bow: must([['num']]), mid: '!pos', stern: must([['num']]) };
 const PAIRS = [['num']]; const ENDS = 'arr';
