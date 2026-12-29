@@ -736,7 +736,7 @@
     {
       "ref": "common.ord-modern",
       "name": "現代航空彈藥",
-      "level": 4,
+      "level": 2,
       "targetLevel": 4,
       "year": "現代",
       "source": {
@@ -746,10 +746,10 @@
         "classic": {"file": "index.html", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": [],
-      "key": "0ce88aafb9a1acbe7919",
+      "key": "3cfa9f010f2ddaf57439",
       "index": {
         "id": "ord-modern",
-        "key": "0ce88aafb9a1acbe7919",
+        "key": "3cfa9f010f2ddaf57439",
         "layers": {"far": null, "near": {"file": "88b7e43324133c5d2d7d.glb", "bytes": 216636, "tris": 5820}, "close": [], "wreck": null, "seat": {}},
         "tex": {
           "half": {
@@ -1140,7 +1140,7 @@
     {
       "ref": "pacific.e13a",
       "name": "零式水上偵察機 E13A1",
-      "level": 2,
+      "level": 1,
       "targetLevel": 4,
       "year": "1941–1945",
       "source": {
@@ -1150,10 +1150,10 @@
         "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": ["兵器 pacific.e13a"],
-      "key": "dbcd06a7c44a7586dbb2",
+      "key": "dc43af099f31ec45c808",
       "index": {
         "id": "e13a",
-        "key": "dbcd06a7c44a7586dbb2",
+        "key": "dc43af099f31ec45c808",
         "layers": {"far": null, "near": {"file": "0cecf5d973e281fd44f1.glb", "bytes": 66276, "tris": 452}, "close": [], "wreck": null, "seat": {}},
         "tex": {"half": {}, "full": null}
       },
