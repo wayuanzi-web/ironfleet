@@ -41,8 +41,8 @@
         "smoke_tail": {"at": [0,0.6,4.7], "sizeM": 0.8, "zone": "tail"}
       },
       "eyes": {"pilot": {"at": [0,0.75,-1.8]}},
-      "cuts": [{"id": "wingL", "axis": "x", "at": -2.0}, {"id": "wingR", "axis": "x", "at": 2.0}, {"id": "nose", "axis": "z", "at": -4.0}, {"id": "tail", "axis": "z", "at": 1.8}],
-      "expect": {"tris": 67028, "box": [[-19.45,-10.47,-131.69],[19.45,43.89,131.5]], "at": [0,0,0]}
+      "cuts": [{"id": "wingL", "axis": "x", "at": -2},{"id": "wingR", "axis": "x", "at": 2},{"id": "nose", "axis": "z", "at": -4},{"id": "tail", "axis": "z", "at": 1.8}],
+      "expect": {"tris": 452, "box": [[2.6,10.88,107.15],[17.1,15.52,117.45]], "at": [0,0,0]}
     }
   ]
 }

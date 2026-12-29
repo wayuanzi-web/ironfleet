@@ -1,10 +1,10 @@
 {
  "files": {
-  "450ef3dfe4834829f997de4528136a7e1d38d39657b4d721c47eff6df439e170": {
+  "742a9a5a08b33c56c8c971b873ef8d646553a4c0fa6dcf3ee60a3afd7a4805b4": {
    "file": "source.glb",
    "by": "怒海雄鷹（經典版 skyhawk）專案",
    "license": "本專案自製",
-   "from": "經典版 assets/yamato.glb，提交 3c6898f7f90b3d157f15098b6219c9a53b3dcd20"
+   "from": "經典版 assets/yamato.glb 的 planes 節點，提交 3c6898f7f90b3d157f15098b6219c9a53b3dcd20"
   }
  }
 }

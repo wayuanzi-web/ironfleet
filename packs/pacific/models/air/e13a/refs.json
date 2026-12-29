@@ -5,7 +5,7 @@
   "year": "1941–1945",
   "checked": "2026-12-29",
   "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": {"author":"怒海雄鷹（經典版 skyhawk）專案","license":"本專案自製","changes":"從大和模型的 planes 節點拆出、轉正、原點移到機身、拆出螺旋槳、切成五塊、加接點","classic":{"file":"assets/yamato.glb","commit":"3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
+  "source": {"author":"怒海雄鷹（經典版 skyhawk）專案","license":"本專案自製","changes":"從大和模型的 planes 節點拆出、轉正、原點移到機身、拆出螺旋槳、切成五塊、加接點。經典版只把這架水偵做在大和模型裡；source.glb 只留 planes 節點（tools/models/patches/e13a-export.mjs 產生），不放第二份大和","classic":{"file":"assets/yamato.glb","commit":"3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
   "basis": "經典版 tools/build_ship.py 的 e13a() 用程式畫出來（和大和同一支程式），沒有載入外部模型或圖檔",
   "sources": {
     "en": {"title": "英文維基：愛知 E13A", "url": "https://en.wikipedia.org/wiki/Aichi_E13A", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
@@ -48,7 +48,7 @@
   ],
   "deviations": [
     "機身長 10.3 公尺，比資料的 11.3 公尺短約 1 公尺（9%）；翼展 14.5 公尺相符。照經典版原樣沒有拉長，升到 4 級時重做",
-    "沒有用經典版近景版（1108 個三角形，有汽缸頭與槳轂）：匯入器一次只能讀平常版"
+    "source.glb 是產生的：換經典版版本時跑 e13a-export.mjs，不要跑 import:classic", "沒有用經典版近景版（1108 個三角形，有汽缸頭與槳轂）：匯入器一次只能讀平常版"
   ],
   "todo": [
     "螺旋槳直徑",

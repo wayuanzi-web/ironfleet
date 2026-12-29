@@ -10,11 +10,15 @@
   "source": {
     "author": "怒海雄鷹（經典版 skyhawk）專案",
     "license": "本專案自製",
-    "changes": "從大和模型的 planes 節點拆出、轉正、原點移到機身、拆出螺旋槳、切成五塊、加接點",
+    "changes": "從大和模型的 planes 節點拆出、轉正、原點移到機身、拆出螺旋槳、切成五塊、加接點。經典版只把這架水偵做在大和模型裡；source.glb 只留 planes 節點（tools/models/patches/e13a-export.mjs 產生），不放第二份大和",
     "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
   },
   "year": "1941–1945",
-  "deviations": ["機身長 10.3 公尺，比資料的 11.3 公尺短約 1 公尺（9%）；翼展 14.5 公尺相符。照經典版原樣沒有拉長，升到 4 級時重做", "沒有用經典版近景版（1108 個三角形，有汽缸頭與槳轂）：匯入器一次只能讀平常版"],
+  "deviations": [
+    "機身長 10.3 公尺，比資料的 11.3 公尺短約 1 公尺（9%）；翼展 14.5 公尺相符。照經典版原樣沒有拉長，升到 4 級時重做",
+    "source.glb 是產生的：換經典版版本時跑 e13a-export.mjs，不要跑 import:classic",
+    "沒有用經典版近景版（1108 個三角形，有汽缸頭與槳轂）：匯入器一次只能讀平常版"
+  ],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.13",
   "tris": {"LOD0": 452},

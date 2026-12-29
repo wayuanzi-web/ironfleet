@@ -23,7 +23,7 @@
 |---|---|---|
 | fa18e/source.glb | assets/fa18e.glb | A（拆出彈藥、切五塊） |
 | a6m5/source.glb | assets/a6m5.glb | A（切五塊） |
-| e13a/source.glb | assets/yamato.glb 的 `planes` 節點 | B（拆出、轉正、切五塊） |
+| e13a/source.glb | assets/yamato.glb 的 `planes` 節點（經典版只把水偵做在大和模型裡） | B（取出節點；轉正、切五塊在 `patches/e13a.mjs`） |
 | ord-modern/source.glb | index.html 裡畫飛彈的程式，炸彈取 fa18e.glb 的 bomb0 | B（匯出成模型檔） |
 
 `docs/from-classic/sources/` 不在這件工作可改的範圍，需要的話請主控派人把上表搬過去。
@@ -31,6 +31,7 @@
 F/A-18E 登記為本專案自製：依據是試飛頁那件工作查過的登記（`line/01-flight-trial` 的 `trial/01-flight/licenses.json`），經典版用程式建模，沒有載入外部模型。逐項寫在 `fa18e/refs.json`。
 
 ## 要知道的
+- `e13a/source.glb` 只有水偵那一個節點（10 KB）。第 1 輪放的是整架大和原檔，和大和模型的來源重複；`include` 借節點要等大和模型進主線，而且會讓水偵跟著大和的修補走，所以改用取出。換版本跑 `node tools/models/patches/e13a-export.mjs <經典版資料夾>`，**不要跑 `import:classic`**。
 - 彈藥從 F/A-18E 拆出去，改由 ord-modern 掛在掛點上。F/A-18E 的 LOD1 到 LOD3 是原檔做好的遠距版，裡面仍烘著彈藥。
 - `ord-modern/source.glb` 是產生的：換經典版版本時跑 `node tools/models/patches/ord-modern-export.mjs <經典版資料夾> <提交>`，**不要跑 `import:classic`**。
 - 經典版沒有導引炸彈與反艦飛彈的模型檔；AGM-84 取自程式畫的，導引炸彈沒有。敵方的飛彈沒搬。
