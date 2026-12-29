@@ -33,19 +33,27 @@ node docs/plans/07-surface/check.mjs                        # 夜間亮度、爭
 | `BattleResult.tally` | 只有一段的是 `{}` | `watch` 有幾條就記幾條，沒有才是 `{}` | 核心（1-3a）要記；#84 現在一律給 `{}` |
 | `ChainState.counts` | 只有一段的是 `{}`；兩種疊法 | 只有一段的，**開打前**是 `{}`；四種疊法加 `maxRun` | 核心 |
 | `RunStep.restarts`、`ChainState.restarts` | 這一步重來過幾次 | 同左，再加：被清掉的後面幾段，次數併進來 | 核心的 `redo()` |
-| `Outcome` 的 `done` | 這個角色在這一段沒有自己的任務 | 中間段（`goal.mid`）。最後一段拿到整條鏈的任務，不會是 `done` | 核心 |
+| `Outcome` 的 `done` | 這個角色在這一段沒有自己的任務 | 中間段（`goal.mid`）。鏈有任務時，只有**最後一步**那一段拿到整條鏈的任務、不會是 `done`；最後一段後面還有航程或選擇的，也是中間段 | 核心；`buildSetup()`（1-2）照這個填 `goal` |
 | `SegEnd` 的 `over`、`trip` | 還沒贏就按離開都是 `over`；`trip` 是接下一段 | 中間段提早離開是 `trip`，「看結算」出來以後才按是 `over`；`trip` 後面不一定還有段 | 核心、外殼。只有一段的不變 |
 | `Snapshot.closing` | 可能又變回 `null` | 離開不能取消，不會變回 `null`；再按一次 `tmp.result`＝「現在結算」；寫明每一種情形兩顆鍵的 `why()` | 外殼照讀，寫法不變 |
+| `starCap` | 沒做到 `needs` 是 1，其他是 3 | 補一句：前面有一段是 1，後面每一段都是 1 | 核心 |
 | `partialStars` | 沒有是 0 | 補一句：條件寫 0 顆的還是輸，只換結算那一句 | 結算頁 |
 | `RateSource` 的 `contact` | 只有核心用 | 補一句：玩家不在座位上、敵人清光時不請求 | 核心 |
 | `World.light` | 0–1，含火光與探照燈 | 補一句：夜間＝0.08 × 最大的倍率 | 1-6a |
+| `KeyState.next`（1-6f 審核建議 1） | 開關是 `on` 或 `off` | 一定是 `ActionDef.values` 裡的；開關填另一個，`auto:level` 這種開著填 `off`、沒開不用填 | 核心照填；說明頁那一列與測試是 09 的，還沒做 |
+| `BattlePort.why()`（1-6f 審核建議 2） | 問「動作:參數」是那一種參數的答案 | 補一句：座位檔沒有單獨寫那一種的，等於問動作那一筆 | 核心 |
 | `CONTRACT.md` 第 7 節 | 碰到好幾段的丟例外「好幾段的還沒定案」 | 丟例外「還沒做」，多 `outlook()`、`redo()` 兩支 | 核心只改那一句字，不急 |
 
 **和開著的合併請求**（2026-12-29 試併過）：#79、#88 也改 `public.d.ts`，不撞。#84 撞兩段。**主控定了 #84 先合，由這一筆處理**：合併前併一次主線，兩邊的字都留：
 
 - `public.d.ts`「走一條鏈」那一行：用這一筆的整行，把 `docs/plans/07-single/` 換成 #84 的「`engine/core/end.js` 與 `test/core/single.test.js`」。
 - `CONTRACT.md` 第 7 節「只有一段的」那一條用 #84 的；它下面「玩家自己走」「好幾段的」兩條用這一筆的。
-- 中間段離開以後 `why("tmp.result")` 要回 `leaving`：#84 的 `now()` 還沒看是不是中間段，做好幾段的那一筆補。
+
+**1-3a 還要補的**（#111 第 1 輪審核在 #84 上試出來的，好幾段的那一筆一起做）：
+- `outlook()`、`redo()` 只有一段的也要匯出：外殼每一條鏈都叫這兩支，**1-9 接上以前要好**。
+- `tally` 照 `watch` 記、`chainState().counts` 照疊、`condKey()`、`chain`、`trip`。
+- 中間段兩顆鍵的 `why()`：離開以後都是 `leaving`；後來才出現「看結算」，`tmp.result` 要按得動。
+- 停手等結果、玩家沒按過離開（贏了，補戰果的時間用完）：現在還能駕駛，要改成電腦駕駛。這一條和設計書相反，不用等好幾段的。
 
 **1-2**：0-5a 第 17 題第 8 點那張清單（寫好的在 `chain.mjs` 的 `checkRoutes`）；格式新增 `goal.hopeless`、`released.countKills`、`inflight.from`、`tonnage.countDoomed`、`time-bought.capSec`、`partial.stars` 准 0、〔建物〕`sizeM`、`endWhen` 准寫 `{"win": true}`；`maxRun` 不能和 `atLeast`、`atMost` 同一條（擋）；`time-bought` 沒寫 `group`＝敵方所有戰艦與重巡。要守的任務，`onDry` 寫 `return`、`finish`，或換機會用完的，列出提醒。
 

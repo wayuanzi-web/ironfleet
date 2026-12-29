@@ -82,9 +82,9 @@ export interface BattleSetup {
   readonly player: { readonly role: RefId; readonly seat: SeatId; readonly preset: string } | null;
   // —— 勝負
   /** 這一段的任務，換好的那一份：兵器、無雙、變化、題目、難度、挑戰卡的補丁都套了，時間乘數乘了，題目那顆星、`"@角色"` `"@段"` `"@接點"` 都換掉了，核心看不到 `@`。裡面是 `win` `lose` `stars` `partial`，加 `hold`：真＝有要守到收場的條件，不提早贏（0-5a 第 17 題）；`partial` 每一條也有自己的 `hold`。戰鬥中、任務條、收場都只看這一份。鏈只有一段時，鏈自己的 `goal` 也放這裡。
-   *  好幾段的（0-5a 第 17 題「好幾段的路線怎麼判」第 1 點）：最後一段放整條鏈的任務；鏈沒有自己的任務，放這個角色在這一段的；其他是中間段，沒有輸贏。這時多幾格，只有一段的不用寫：
+   *  好幾段的（0-5a 第 17 題「好幾段的路線怎麼判」第 1 點）：鏈有自己的任務，而且這一段是最後一步，放整條鏈的任務；鏈沒有自己的任務，放這個角色在這一段的；其他是中間段，沒有輸贏（最後一段後面還有航程或選擇的也是）。這時多幾格，只有一段的不用寫：
    *  `whole` 真＝這是整條鏈的任務，前面的段做到的也算；`mid` 真＝中間段，`win` 是 null、`stars` 是 `[]`；`runs` 真＝中間段裡有要保住的，收場時連敵人已經射出去的也等落地；
-   *  `keep` 只跟著 `whole`，三顆星一顆一格：真＝問到別人的事（保住誰、友艦沒沉、敵人沒到），沒打到這一段的收場就走，這一顆不給；`base` 前面的段用掉幾秒；`cap` 前面留下來的，最多幾顆星；
+   *  `keep` 只跟著 `whole`，三顆星一顆一格：真＝問到別人的事（保住誰、友艦沒沉、敵人沒到），沒打到這一段的收場就走、或才被擊落，這一顆不給；`base` 前面的段用掉幾秒；`cap` 前面留下來的，最多幾顆星；
    *  `hopeless` 選填，戰役檔寫的「已經不可能贏」的條件，只給 `outlook()` 用，不影響輸贏 */
   readonly goal: Json; readonly bar: Json;
   /** 這一段什麼時候收場；一定含時間保底。戰役檔沒寫是 null（什麼時候必填看 0-5b 第 1 題第 4 點）。有沒有自己的 goal、是不是最後一段都可以寫 */
@@ -196,7 +196,7 @@ export interface BattleResult {
   readonly stars: readonly [StarResult, StarResult, StarResult] | null;
   /** 部分達成另給幾顆；沒有是 0。部分達成的條件寫 0 顆的，`outcome` 還是 `lose`，只有結算那一句換成它的 */
   readonly partialStars: 0 | 1 | 2;
-  /** 最多幾顆星：電腦接手（`ai-takeover`）而玩家沉沒那一刻 `needs` 沒達到是 1，其他是 3 */
+  /** 最多幾顆星：電腦接手（`ai-takeover`）而玩家沉沒那一刻 `needs` 沒達到是 1，其他是 3。好幾段的會帶著前面的：前面有一段是 1，後面每一段都是 1 */
   readonly starCap: 1 | 3;
   readonly units: readonly UnitResult[];
   readonly worldState: WorldState;
@@ -260,8 +260,10 @@ export interface Snapshot {
   readonly rampage: RampageView | null;
   readonly bar: BarView | null;
   /** 停手等結果中（按了離開、贏了補完戰果、打到這一段自己的收場、玩家沒了）：`why`＝等完會是哪一種收場，`since`＝第幾步開始等；沒在等是 null。離開不能取消，開始等了就等到收場，不會變回 null；外殼還是每一格照讀、不自己記。
-   *  離開以後在等的：`why("tmp.result")` 是空字串，再按一次＝「現在結算」，當場照現在的判；`why("tmp.return")` 是 `leaving`。還沒贏自己就先沒了、只在等落地的，兩顆都是 `leaving`。
-   *  中間段沒有「現在結算」：離開以後兩顆都是 `leaving`，跑到這一段自己的收場才開始等，在那以前這一格是 null */
+   *  兩顆鍵的 `why()`：
+   *  還沒按過離開就在等的（贏了、補戰果的時間用完）：兩顆都是空字串，先按一次是離開。離開以後在等的：`tmp.result` 是空字串，再按一次＝「現在結算」，當場照現在的判；`tmp.return` 是 `leaving`。
+   *  還沒贏自己就先沒了、只在等落地的：兩顆都是 `leaving`。輸贏已定、還在播最後幾秒的：這一格有值，兩顆都是 `ended`。
+   *  中間段沒有「現在結算」：離開以後兩顆都是 `leaving`，跑到這一段自己的收場才開始等，在那以前這一格是 null。只有一種例外：離開以後才出現「看結算」（`end-ask`），`tmp.result` 變回空字串，按了就是到了這一段的收場，馬上停手 */
   readonly closing: { readonly why: SegEnd; readonly since: Step } | null;
   /** 會動的遮蔽區：雲洞、雨、煙 */
   readonly areas: readonly { readonly id: string; readonly kind: "rain" | "cloud-hole" | "smoke" | "dust"; readonly at: Vec3; readonly radiusM: number; readonly topM: number }[];
@@ -307,7 +309,7 @@ export interface KeyState {
   readonly on?: boolean;
   /** 現在選到哪一個；`save`、`call` 這種由單位決定做哪一種的，是現在按下去會做的那一種。`ActionDef.text` 是 `pick` 的動作，鍵上印的字跟著它，一定要填 */
   readonly pick?: string;
-  /** 按下去會換成哪一個；開關是 `"on"` 或 `"off"`。連按切換的、開關的一定要填，紀錄記的就是它 */
+  /** 按下去會換成哪一個；動作列了 `ActionDef.values` 的，一定是其中一個。開關填兩個裡的另一個，不一定叫 `on`、`off`（彈艙門是 `open`、`shut`，起落架是 `down`、`up`）。帶參數的開關（`auto:level`）開著時填 `off`，沒開時不用填，送的就是那個參數。其他開關、連按切換的一定要填，紀錄記的就是它 */
   readonly next?: string;
 }
 /** `left`＝全部還剩幾個；一群一筆：下一批幾秒後、從哪個方向（0＝北，度） */
@@ -476,7 +478,7 @@ export interface BattlePort {
   drain(): readonly SimEvent[];
   /** 動作排進下一步。暫停頁的「結束這一場」也走這裡，和 `tmp.result` 同一件事；同一顆可以再按一次，意思由核心定。`v` 是 `ActionDef.values` 裡的字時，能不能用看 `why("動作:v")` 那一種，沒列出來的看 `why("動作")`。【失敗】不能用：不排、回傳原因；仍記一筆「按了但不能用」給教學與測試，不進重播 */
   act(a: ActionId, v?: ActionValue, up?: true): WhyCode;
-  /** 現在能不能用這個動作。`"動作:參數"` 問的是那一種參數（`"special:deck"` 和 `"special:stunt"` 各有答案）；沒帶參數問的是現在按下去會做的那一種。收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）不看有沒有坐在座位上：離開以後、玩家沒了以後照樣問得到、按得到。【失敗】其他的沒有坐在座位上、座位沒有這個動作：回傳 "none" */
+  /** 現在能不能用這個動作。`"動作:參數"` 問的是那一種參數（`"special:deck"` 和 `"special:stunt"` 各有答案）；沒帶參數問的是現在按下去會做的那一種。座位檔只寫了 `"zone.next"`、沒有單獨寫那一種參數的，問 `"zone.next:bow"` 等於問 `"zone.next"`，不因為沒有自己那一筆就回 "none"；`act` 收不收也照這個答案。收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）不看有沒有坐在座位上：離開以後、玩家沒了以後照樣問得到、按得到。【失敗】其他的沒有坐在座位上、座位沒有這個動作：回傳 "none" */
   why(a: ActionRef): WhyCode;
   /** 【失敗】超出那一種來源的範圍：夾到範圍內。回傳的函式叫一次＝收回；重複叫沒事 */
   requestRate(r: RateRequest): () => void;
@@ -507,15 +509,15 @@ export interface BattlePort {
 export declare function nextStep(run: ChainRun, campaign: Json): NextStep;
 /** 【core/】一個條件現在成不成立，開打前、段與段之間用。沒寫＝成立。只有一段的：出擊前只問得到 `chose`，問別的丟例外（檢查工具先擋）。好幾段的：讀整場紀錄疊出來的 `ChainState`、最近一次的結果與之後的航程；沒有任何一段數過的條件不成立。【何時】同 `nextStep` */
 export declare function judge(when: Json, run: ChainRun, campaign: Json): boolean;
-/** 【core/】整條鏈的輸贏與星數，**只有這一個地方出**。鏈只有一段：照抄那一段的 `BattleResult`，不重判。好幾段的（0-5a 第 17 題「好幾段的路線怎麼判」第 5 點）：最後一步是段而且打到了，照抄那一段；鏈有任務、停在別的地方，這時才判這一次，半路停下來的不會贏、只看部分達成（無雙的場長上限到了而前面已經達標、又不是要守到收場的，算贏）；鏈沒有任務，看最後打的那一段。任何一段的 `starCap` 是 1，整條最多一顆。【何時】`nextStep` 回 `end` 之後，記戰績之前。【失敗】一段都沒打，或還沒走到 `end`：程式錯，丟例外；檢查工具保證每一條路線都判得出來 */
+/** 【core/】整條鏈的輸贏與星數，**只有這一個地方出**。鏈只有一段：照抄那一段的 `BattleResult`，不重判。好幾段的（0-5a 第 17 題「好幾段的路線怎麼判」第 5 點）：最後一步是段而且打到了，照抄那一段；鏈有任務、停在別的地方，這時才判這一次，半路停下來的不會贏、只看部分達成（無雙的場長上限到了而前面已經達標、又不是要守到收場的，算贏）；鏈沒有任務，看最後打的那一段，戰役檔寫每段平均的（`stars: "average"`），贏了的星數改取各段的平均，小數捨去、至少一顆；還沒走到有任務的那一段就停了，是輸。任何一段的 `starCap` 是 1，整條最多一顆。【何時】`nextStep` 回 `end` 之後，記戰績之前。【失敗】一段都沒打，或還沒走到 `end`：程式錯，丟例外；檢查工具保證每一條路線都判得出來 */
 export declare function settleChain(run: ChainRun, campaign: Json): ChainResult;
 /** 【core/】把整場紀錄疊成累計。怎麼疊看 `ChainState` 每一格的說明。【何時】`buildSetup` 裡、判段間條件與整條鏈時。純函式，疊幾次都一樣 */
 export declare function chainState(run: ChainRun, campaign: Json): ChainState;
-/** 【core/】條件的鍵：條件本身的文字，參數照字母排，拿掉要多少（`atLeast` `atMost` `atLeastFrac` `atMostFrac`）與看哪一段（`segment` `eachSegment`）。同一件事問不同數量，只數一次。照隊分開數的（擊沉、命中、保住這一類，名單是 `docs/plans/07-chain/chain.mjs` 的 `BY_GROUP`）點名好幾隊時，先拆成一隊一條再各叫一次，一隊一個鍵；要在同一段裡做到的與寫了 `maxRun` 的不拆。【何時】數 `tally` 與讀 `tally` 時 */
+/** 【core/】條件的鍵：條件本身的文字，參數照字母排，拿掉要多少（`atLeast` `atMost` `atLeastFrac` `atMostFrac`）與看哪一段（`segment` `eachSegment`）。同一件事問不同數量，只數一次。照隊分開數的（擊沉、命中、保住這一類，名單是 `docs/plans/07-chain/chain.mjs` 的 `BY_GROUP`）點名好幾隊、或寫分隊的合稱（`BattleSetup.sets`）時，先拆成一隊一條再各叫一次，一隊一個鍵；要在同一段裡做到的與寫了 `maxRun` 的不拆。【何時】數 `tally` 與讀 `tally` 時 */
 export declare function condKey(cond: Json): string;
 /** 【core/】後面還有段時，整條鏈還贏不贏得了。`lost`＝已經不可能，外殼立刻講，並問「重來這一段（建議）／繼續打完」；`open`＝還有機會、看不出來，或後面沒有段了，什麼都不出。寧可少說，不可以說錯；只影響這一句話，不影響輸贏。【何時】一段的結果填進整場紀錄之後、`nextStep` 之前 */
 export declare function outlook(run: ChainRun, campaign: Json): "open" | "lost";
-/** 【core/】重來走過的一段：那一段的結果清成 null，它後面每一步（段、選擇、航程）都拿掉，前面的不動；`restarts` 加 1，被拿掉的那幾段的次數也併進來。回傳新的一份，不改原本的。只有一段的也用它。【何時】那一段打完之後：段後那張卡、結算頁按「重來」，或戰鬥中按「重來」收到 `end` 之後；接著叫 `buildSetup`，不叫 `nextStep`。【失敗】`step` 不是走過的一段：程式錯，丟例外 */
+/** 【core/】重來走過的一段：那一段的結果清成 null，它後面每一步（段、選擇、航程）都拿掉，前面的不動；`restarts` 加 1，被拿掉的那幾段的次數也併進來。回傳新的一份，不改原本的。只有一段的也用它。【何時】那一段打完之後：段後那張卡、結算頁按「重來」，或戰鬥中按「重來」收到 `end` 之後。模擬丟例外、給「重來這一段」時也可以，那時 `result` 還是 null。接著叫 `buildSetup`，不叫 `nextStep`。【失敗】`step` 不是走過的一段：程式錯，丟例外 */
 export declare function redo(run: ChainRun, step: RefId): ChainRun;
 /** 【core/】算一段航程（0-5a 第 18 題）：輸入照戰役檔〔航程〕加上出發時的單位，輸出每個單位的油、引擎、受損、有沒有跟上，與到達的時刻、位置。整包記進那一步的 `in`、`out`。【何時】`nextStep` 回 `transit` 之後；有 `options` 的先問完玩家，選項改過 `in` 才算。同樣的輸入與種子得到同樣的輸出 */
 export declare function transit(input: Json): Json;
