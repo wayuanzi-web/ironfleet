@@ -1,0 +1,25 @@
+// 建置鑰匙：來源＋用到的零件與材質＋母檔＋工具版本的雜湊。有沒有變只比鑰匙，不比產物（同一份來源建兩次，內容可能差一點）。
+import fs from 'node:fs';
+import path from 'node:path';
+import { canon, readJson, sha, walk } from './util.mjs';
+const HERE = new URL('.', import.meta.url).pathname;
+// 會影響產物的程式；改到其中一個就要升版（node tools/models/lib/cli.mjs version patch）
+export const CODE = ['names.json', 'names.mjs', 'util.mjs', 'geom.mjs', 'doc.mjs', 'mesh.mjs', 'source.mjs', 'build-own.mjs', 'anchors.mjs', 'blender.mjs', 'classic.mjs', 'cut.mjs', 'tiles.mjs', 'textures.mjs', 'process.mjs', 'templates'];
+export const codeHash = (dir = HERE) => sha(CODE.flatMap((n) => { const f = path.join(dir, n); return fs.existsSync(f) && fs.statSync(f).isDirectory() ? walk(f) : [f]; }).filter((f) => fs.existsSync(f)).map((f) => `${path.relative(dir, f).split(path.sep).join('/')}:${sha(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'))}`).join('\n'), 16);
+export const libVersion = () => readJson(path.join(HERE, 'VERSION.json')).version;
+
+const SRC = /^(params|variant|patch)\.json$|^detail\/[345]\.json$|^source[\w-]*\.glb$/; const SPEC = ['id', 'schema', 'level', 'template', 'extends', 'hullFrom', 'renames', 'flags'];
+export function keys(repo, version = libVersion()) {
+  const memo = new Map(); const busy = new Set();
+  const of = (kind, ref) => {
+    const k = `${kind}:${ref}`; if (memo.has(k)) return memo.get(k); if (busy.has(k)) throw new Error(`引用繞成一圈：${k}`); busy.add(k); let v;
+    if (kind === 'material') { const { file, pack, ...m } = repo.material(ref); v = sha(canon([version, m]), 20); } else {
+      const e = kind === 'part' ? repo.parts.get(ref) : repo.models.get(ref); if (!e) throw new Error(`找不到 ${kind === 'part' ? '零件' : '模型'} ${ref}`);
+      const files = walk(e.dir).map((f) => [path.relative(e.dir, f).split(path.sep).join('/'), f]).filter(([n]) => SRC.test(n)).map(([n, f]) => [n, n.endsWith('.json') ? sha(canon(readJson(f))) : sha(fs.readFileSync(f))]); const prog = path.join(repo.root, 'tools/models/patches', `${e.id}.mjs`); if (fs.existsSync(prog)) files.push(['program', sha(fs.readFileSync(prog))]);
+      const u = repo.uses(e); const spec = Object.fromEntries(SPEC.map((n) => [n, e.spec[n]])); // 材質只用代號，貼圖另外一把鑰匙；材質改了不必重建模型的網格
+      v = sha(canon([e.spec.libPin || version, spec, files, u.parts.map((p) => [p, of('part', p)]), u.models.map((m) => [m, of('model', m)])]), 20);
+    }
+    busy.delete(k); memo.set(k, v); return v;
+  };
+  return of;
+}

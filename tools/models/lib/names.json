@@ -1,0 +1,35 @@
+{
+  "note": "節點、接點、材質的固定名稱。引擎、檢查工具、匯入器都讀這一份。加名稱只加不改；改名走 spec.json 的 renames。",
+  "materials": ["hull", "deck", "paint", "metal", "glass", "rubber", "canvas", "emissive"],
+  "roots": ["LOD0", "LOD1", "LOD2", "LOD3", "CLOSE", "SEG_[A-Z]", "part_[a-z0-9-]+"],
+  "static": {
+    "ship": ["hull", "deck", "super", "fine", "flags", "planes"],
+    "air": ["intact", "airframe", "cockpit", "body", "wingL", "wingR", "wingLo", "wingRo", "tail", "nose"],
+    "sub": ["hull", "deck", "super", "fine"],
+    "land": ["body", "fine"],
+    "fixed": ["base", "rubble", "fine", "roof\\d+", "stack\\d+"]
+  },
+  "joints": {
+    "ship": ["[TS]\\d+", "[TS]\\d+g\\d", "TT\\d+", "elev\\d+", "ramp", "cradle", "prop\\d+", "rud\\d+", "radar\\d+"],
+    "air": ["prop\\d*", "ail[LR]", "elev[LR]", "rud[LR]", "flap[LR]", "gear(ML|MR|T|N)", "hook", "canopy", "brake(UL|UR|LL|LR)", "bombArm", "rearGun", "bay[LRFA]", "T[ULT]", "T[ULT]g\\d", "fold[LR]", "stab[LR]", "lef[IO][LR]", "lexSp[LR]", "nozPet[LR]", "door(ML|MR|NL|NR)"],
+    "sub": ["scope[AB]", "rud", "plane[FA]", "prop[12]", "tubeDoor([1-9]|10)", "deckGun[12]", "radar"],
+    "land": ["turret", "gun", "track[LR]", "wheel[LR]\\d+", "hatch[CD]", "mg\\w*", "ramp"],
+    "fixed": ["gun", "shutter"]
+  },
+  "meshOf": "(.+)_m",
+  "anchors": {
+    "zone_": "命中分區", "muzzle_": "砲口", "station_": "掛點", "mount_": "砲座", "fire_": "起火", "smoke_": "冒煙",
+    "blast_": "爆點", "leak_": "漏油漏汽", "eye_": "座位眼睛", "mark_": "標誌", "cut_": "切面", "kit_": "現代化套件"
+  },
+  "chunks": "chunk_[a-z0-9_]+",
+  "classicMaterials": {
+    "skin": "paint", "vc": "paint", "dd": "paint", "store": "paint", "agm": "paint", "bomb": "paint", "dark": "paint", "white": "paint",
+    "helmet": "paint", "spinner": "paint", "yellow": "paint", "hull": "hull", "deck": "deck", "deckS": "deck", "gold": "metal", "strut": "metal",
+    "nozzle": "metal", "duct": "metal", "prop": "metal", "anchor": "metal", "tire": "rubber", "flag": "canvas", "canvasB": "canvas", "seat": "canvas",
+    "suit": "canvas", "glass": "glass", "visor": "glass", "glassW": "glass", "glassLamp": "emissive", "formation": "emissive", "navR": "emissive",
+    "navG": "emissive", "navW": "emissive", "warn": "emissive"
+  },
+  "classicNodes": {
+    "CINE": "CLOSE", "AA25": "part_aa25", "AA25s": "part_aa25s", "AA25t": "part_aa25t", "HA127": "part_ha127", "HA127o": "part_ha127o"
+  }
+}

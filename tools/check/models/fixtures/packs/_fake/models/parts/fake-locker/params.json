@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "type": "ship",
+  "shapes": [
+    {"shape": "box", "mat": "paint", "lib": "paint-matte", "at": [0,0,0], "size": [1.2,0.9,0.6]},
+    {"shape": "box", "mat": "paint", "lib": "paint-matte", "at": [0,0.9,0], "size": [1.3,0.06,0.7]}
+  ]
+}

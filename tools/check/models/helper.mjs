@@ -1,0 +1,29 @@
+// 測試用的暫存 repo：假船、假零件、兩份假戰役，加上真的共用材質。每個測試自己一份，改壞也不影響別人。
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { Repo } from '../../models/lib/repo.mjs';
+import { checkAll } from '../../models/lib/check.mjs';
+import { buildAny } from '../../models/lib/check.mjs';
+import { writeBack } from '../../models/lib/build.mjs';
+import { readJson, writeJson } from '../../models/lib/util.mjs';
+export const ROOT = path.resolve(new URL('../../..', import.meta.url).pathname);
+const SEED = path.join(os.tmpdir(), `models-seed-${process.pid}`);
+export const git = (dir, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+export class Sand {
+  constructor(dir) { this.dir = dir; this.out = path.join(dir, 'out'); }
+  at(f) { return path.join(this.dir, 'packs/_fake', f); }
+  edit(f, fn) { const p = this.at(f); const v = readJson(p); writeJson(p, fn(v) || v); return this; }
+  repo() { return new Repo(this.dir); }
+  async write(opt = {}) { const R = this.repo(); for (const e of R.models.values()) writeBack(R, e, await buildAny(R, e, { out: this.out, ...opt })); }
+  check(opt = {}) { return checkAll(this.dir, { out: this.out, base: 'main', ...opt }); }
+  commit(m = 'x') { git(this.dir, 'add', '-A'); git(this.dir, 'commit', '-q', '-m', m); return this; }
+  branch(n = 'work') { git(this.dir, 'checkout', '-q', '-b', n); return this; }
+}
+let seed; // 建好、提交好的起點只做一次
+export async function sand(t) {
+  seed ||= (async () => { fs.rmSync(SEED, { recursive: true, force: true }); fs.mkdirSync(SEED, { recursive: true }); fs.cpSync(path.join(ROOT, 'tools/check/models/fixtures/packs'), path.join(SEED, 'packs'), { recursive: true }); fs.cpSync(path.join(ROOT, 'packs/common/materials'), path.join(SEED, 'packs/common/materials'), { recursive: true }); fs.writeFileSync(path.join(SEED, '.gitignore'), 'out/\nnode_modules\n'); fs.cpSync(path.join(ROOT, 'tools/models/lib'), path.join(SEED, 'tools/models/lib'), { recursive: true }); git(SEED, 'init', '-q', '-b', 'main'); const s = new Sand(SEED); await s.write(); s.commit('起點'); await s.check(); })(); // 先跑一次檢查，材質的貼圖就在快取裡
+  await seed; const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'models-')); fs.cpSync(SEED, dir, { recursive: true }); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return new Sand(dir).branch();
+}
+process.on('exit', () => fs.rmSync(SEED, { recursive: true, force: true }));

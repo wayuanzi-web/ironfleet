@@ -1,0 +1,45 @@
+{
+ "id": "canvas",
+ "schema": 1,
+ "name": "帆布",
+ "kind": "canvas",
+ "tileM": 0.5,
+ "px": 512,
+ "normalScale": 0.9,
+ "color": [
+  0.66,
+  0.62,
+  0.52
+ ],
+ "rough": [
+  0.85,
+  1
+ ],
+ "metal": 0,
+ "env": 0.3,
+ "layers": [
+  {
+   "do": "weave",
+   "grid": [
+    96,
+    96
+   ],
+   "height": 0.8,
+   "color": 0.06
+  },
+  {
+   "do": "noise",
+   "cells": [
+    3,
+    4
+   ],
+   "octaves": 4,
+   "seed": 6,
+   "height": 0.9,
+   "color": 0.07,
+   "rough": 0.03
+  }
+ ],
+ "license": "自己做的，用程式產生",
+ "source": "tools/models/lib/tiles.mjs"
+}

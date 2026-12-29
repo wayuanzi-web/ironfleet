@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "zones": [
+    {"zone": "bow", "hp": 60, "effects": ["speed"], "fire": 0.4},
+    {"zone": "mid", "hp": 90, "effects": ["power"], "fire": 0.5},
+    {"zone": "stern", "hp": 60, "effects": ["steer"], "fire": 0.4},
+    {"zone": "magazine-1", "hp": 30, "armorMm": 80, "effects": ["magazine"], "fire": 1},
+    {"zone": "turret-1", "hp": 40, "armorMm": 120, "effects": ["weapon"], "suppress": 20, "recoverSec": 15},
+    {"zone": "bridge", "hp": 25, "effects": ["fire-control"], "recoverSec": 20},
+    {"zone": "rudder", "hp": 20, "effects": ["steer"], "recoverSec": 0}
+  ],
+  "estimated": ["全部"]
+}

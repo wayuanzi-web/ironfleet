@@ -1,0 +1,33 @@
+// 一個模型從來源到成品，加上快取：鑰匙沒變就不重建。
+import fs from 'node:fs';
+import path from 'node:path';
+import { buildOwn, partOf, partSoups } from './build-own.mjs';
+import { finish, tidy } from './process.mjs';
+import { makeHull, isShip } from './hull.mjs';
+import { makeSink } from './sink.mjs';
+import { makeMeta } from './meta.mjs';
+import { keys, libVersion } from './key.mjs';
+import { validate } from './format.mjs';
+import { buildMaterial } from './textures.mjs';
+import { canon, readJson, sha, writeJson } from './util.mjs';
+export async function buildDoc(repo, e, opts) { const bad = validate('spec', e.spec, `${e.ref} spec.json`); if (bad.length) throw new Error(bad.join('\n')); if (repo.json(e, 'patch.json')) { const { buildClassic } = await import('./classic.mjs'); return buildClassic(repo, e, opts); } return buildOwn(repo, e, opts); }
+const arcOf = (repo, e) => (id) => { try { const { p } = partOf(repo, id, e.pack); return p.yaw ? [p.yaw.min, p.yaw.max] : null; } catch { return null; } };
+export function unitData(repo, e, b) { // 模擬資料：一個模型可以被好幾種兵器用
+  return repo.unitsOf(e).map((u) => { const z = readJson(path.join(u.dir, 'zones.src.json'), null); if (!z) return { u, hull: null, sink: null, missing: true }; const s = readJson(path.join(u.dir, 'sink.src.json'), null); if (isShip(b.type) && !s) throw new Error(`${u.ref} 是船，要有 sink.src.json`); const flags = e.spec.flags || {}; const sink = isShip(b.type) ? makeSink(b.doc, s, { ref: u.ref, flags }) : null; return { u, sink, hull: makeHull(b.doc, z, { ref: u.ref, type: b.type, flags, sink, partArc: arcOf(repo, e) }) }; });
+}
+export async function buildModel(repo, e, { out, version = libVersion(), key, force = false } = {}) {
+  key ||= keys(repo, version)('model', e.ref); const src = repo.unitsOf(e).map((u) => ['zones.src.json', 'sink.src.json'].map((n) => readJson(path.join(u.dir, n), null))); const stamp = sha(canon([key, src, repo.json(e, 'refs.json'), e.spec]), 20); const file = out && path.join(out, 'models', `${e.ref}.json`); const old = file && readJson(file, null); const assets = out && path.join(out, 'assets');
+  if (!force && old?.stamp === stamp && fs.existsSync(path.join(assets, 'index', `${key}.json`))) return { ...old, cached: true };
+  // 分層檔只看鑰匙；改耐久、改出處不必重新壓檔
+  const b = await buildDoc(repo, e); await tidy(b.doc); const units = unitData(repo, e, b).map(({ u, ...x }) => ({ ref: u.ref, dir: path.relative(repo.root, u.dir).split(path.sep).join('/'), ...x })); const f = await finish(b.doc, { closeDoc: b.closeDoc, closeCuts: b.params?.closeCuts || [], big: b.box.size[2] > 100 });
+  const meta = makeMeta(repo, e, b, { version, sinkCheck: repo.json(e, 'meta.json')?.sinkCheck || null, practices: repo.json(e, 'meta.json')?.practices, tex: f.tex, stats: f.stats, index: f.index }); const index = { id: e.id, key, ...f.index }; const res = { stamp, key, ref: e.ref, libVersion: meta.libVersion, index, meta, units, type: b.type, log: b.log || [] };
+  if (out) { for (const [n, d] of f.files) { const p = path.join(assets, n); if (!fs.existsSync(p)) { fs.mkdirSync(assets, { recursive: true }); fs.writeFileSync(p, d); } } writeJson(path.join(assets, 'index', `${key}.json`), index); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(res)); }
+  return { ...res, files: f.files, doc: b.doc, box: b.box, cached: false };
+}
+export async function buildMaterials(repo, { out, version = libVersion(), only = null } = {}) {
+  const of = keys(repo, version); const list = []; for (const m of repo.materials.values()) { if (only && !only.has(m.id)) continue; const key = of('material', m.id); const f = path.join(out, 'assets/index', `${key}.json`); if (fs.existsSync(f)) { list.push({ id: m.id, key, cached: true }); continue; } const bad = validate('material', Object.fromEntries(Object.entries(m).filter(([k]) => !['file', 'pack'].includes(k))), m.id); if (bad.length) throw new Error(bad.join('\n')); fs.mkdirSync(path.dirname(f), { recursive: true }); const tex = { half: {}, full: {} }; for (const t of await buildMaterial(m)) for (const k of ['half', 'full']) { const n = `${sha(t[k], 20)}.webp`; fs.writeFileSync(path.join(out, 'assets', n), t[k]); tex[k][t.name] = { file: n, bytes: t[k].length }; } writeJson(f, { id: m.id, key, tex }); list.push({ id: m.id, key, cached: false }); }
+  return list;
+}
+// 把產生的 hull.json、sink.json、meta.json 寫回來源旁邊（由做模型的對話線跑，流程只比對不改）
+export function writeBack(repo, e, res) { const done = []; const put = (f, v) => { writeJson(f, v); done.push(path.relative(repo.root, f)); }; put(path.join(e.dir, 'meta.json'), res.meta); for (const u of res.units) { const d = path.join(repo.root, u.dir); if (u.hull) put(path.join(d, 'hull.json'), u.hull); if (u.sink) put(path.join(d, 'sink.json'), u.sink); } return done; }
+export { partOf, partSoups };

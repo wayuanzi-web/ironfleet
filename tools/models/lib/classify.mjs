@@ -1,0 +1,47 @@
+// 模型變更分三種：外觀、小改、約定。比接點、模擬資料兩樣（畫面由截圖比），取最重的一種。人不能自己說是哪一種。
+import { canon, r, sha } from './util.mjs';
+export const KIND = ['look', 'minor', 'contract']; export const NAME = { look: '外觀變更', minor: '小改變更', contract: '約定變更' };
+export const tolerance = (lenM) => Math.min(0.1, 0.01 * (lenM || 10)); // 10 公分，或那個零件長度的 1%，取小的
+const eq = (a, b) => canon(a) === canon(b); const isNum = (v) => typeof v === 'number';
+const gap = (a, b) => (a === undefined || b === undefined || a === null || b === null ? (a ?? null) === (b ?? null) ? 0 : Infinity : isNum(a) && isNum(b) ? Math.abs(a - b) : Array.isArray(a) && Array.isArray(b) && a.length === b.length ? Math.max(0, ...a.map((x, i) => gap(x, b[i]))) : eq(a, b) ? 0 : Infinity);
+const show = (v) => { const s = JSON.stringify(v) ?? '沒有'; return s.length > 90 ? `${s.slice(0, 87)}…` : s; };
+export function classify(before, after, { renames = {} } = {}) {
+  const items = []; const add = (kind, what, text, more = {}) => items.push({ kind, what, text, ...more }); const len = (id) => after.meta?.joints?.[id]?.lenM ?? before.meta?.joints?.[id]?.lenM;
+  // 一組東西：geo＝位置與大小（有容許值），其餘欄位一改就是約定
+  const group = (label, A = {}, B = {}, geo, lenOf) => {
+    for (const id of Object.keys(A)) { if (id in B) continue; const to = renames[id] || renames[id.replace(/^mount:/, '')]; add('contract', label, to ? `${label} ${id} 改名成 ${to}` : `${label} ${id} 不見了`, { gone: id, ...(to && { to }) }); }
+    for (const id of Object.keys(B)) if (!(id in A)) add('minor', label, `${label} 多了 ${id}`);
+    for (const id of Object.keys(A)) { if (!(id in B)) continue; const a = A[id]; const b = B[id]; if (eq(a, b)) continue; const t = tolerance(lenOf(id, a)); let d = 0; for (const k of geo) d = Math.max(d, gap(a[k], b[k])); const rest = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !geo.includes(k) && k !== 'lenM' && !eq(a[k], b[k]));
+      for (const k of rest) add('contract', label, `${label} ${id} 的 ${k} 從 ${show(a[k])} 變成 ${show(b[k])}`, { changed: id }); if (d > 0) add(d > t + 1e-9 ? 'contract' : 'minor', label, `${label} ${id} 位置或大小差 ${d === Infinity ? '太多' : `${r(d, 2)} 公尺`}（容許 ${r(t, 3)}）`, { changed: id, moved: d }); }
+  };
+  const by = (l, k) => Object.fromEntries((l || []).map((x) => [x[k], x])); const [ma, mb] = [before.meta, after.meta]; const [ha, hb] = [before.hull, after.hull]; const [sa, sb] = [before.sink, after.sink]; const L = Math.max(...Object.values(mb?.size || ma?.size || { x: 10 }));
+  if (ma && mb) {
+    group('接點', ma.joints, mb.joints, ['at'], (id, a) => a.lenM); for (const m of ma.materials) if (!mb.materials.includes(m)) add('contract', '材質', `材質名稱 ${m} 不見了`); for (const m of mb.materials) if (!ma.materials.includes(m)) add('minor', '材質', `多了材質 ${m}`);
+    const d = gap(Object.values(ma.size), Object.values(mb.size)); if (d) add(d > tolerance(L) + 1e-9 ? 'contract' : 'minor', '尺寸', `整體尺寸差 ${r(d, 2)} 公尺`); if (ma.uv1 !== mb.uv1) add(d > tolerance(L) + 1e-9 ? 'contract' : 'minor', 'UV1', '整艘貼圖的座標變了，塗裝要重看'); if (ma.groundY !== mb.groundY) add('contract', '原點', `停在地面的高度 ${ma.groundY} → ${mb.groundY}`);
+  }
+  if (ha && !hb) add('contract', '分區', 'hull.json 不見了'); if (ha && hb) {
+    group('分區', by(ha.zones, 'zone'), by(hb.zones, 'zone'), ['at', 'size', 'to', 'r', 'z0', 'z1', 'y0', 'y1'], (id) => len(`zone_${id}`)); group('砲座', by(ha.mounts, 'id'), by(hb.mounts, 'id'), ['at', 'muzzles', 'yaw'], (id) => len(id) ?? len(`mount:${id}`));
+    for (const [k, label, p] of [['joints', '可動零件', ''], ['muzzles', '砲口', 'muzzle_'], ['stations', '掛點', 'station_'], ['points', '起火冒煙點', ''], ['eyes', '座位眼睛', 'eye_'], ['marks', '標誌', 'mark_'], ['kits', '套件', 'kit_'], ['cuts', '切面', '']]) group(label, ha[k], hb[k], k === 'cuts' ? [] : k === 'joints' ? ['at', 'base'] : ['at', 'size', 'sizeM'], (id) => len(p + id)); group('倒塌分塊', ha.chunks, hb.chunks, ['lo', 'hi', 'pivot'], (id, a) => Math.max(...a.hi.map((x, i) => x - a.lo[i])));
+    for (const k of ['aimCells', 'aimScatterM']) if (!eq(ha[k], hb[k])) add('contract', '落點表', `${k} 從 ${show(ha[k])} 變成 ${show(hb[k])}`, { sink: true }); const f = Object.fromEntries(Object.keys(ha.layout || {}).map((k) => [k, { v: ha.layout[k] }])); group('甲板配置', f, Object.fromEntries(Object.keys(hb.layout || {}).map((k) => [k, { v: hb.layout[k] }])), ['v'], () => L);
+    const d = gap(ha.outline?.rows, hb.outline?.rows); if (d) add(d > tolerance(L) + 1e-9 ? 'contract' : 'minor', '外形', `船形剖面差 ${d === Infinity ? '太多' : `${r(d, 2)} 公尺`}`);
+  }
+  if (sa && !sb) add('contract', '沉沒資料', 'sink.json 不見了', { sink: true }); if (sa && sb) {
+    const PROFILE = ['stations', 'levels', 'lengthM', 'beamWlM', 'draftM', 'z0', 'z1', 'deckMap']; const same = (x) => x && { ...x, y: undefined };
+    for (const k of new Set([...Object.keys(sa), ...Object.keys(sb)])) { if (PROFILE.includes(k) || k === 'generated' || k === 'compartments' || k === 'turrets' || eq(sa[k], sb[k])) continue; add('contract', '沉沒資料', `${k} 從 ${show(sa[k])} 變成 ${show(sb[k])}`, { sink: true }); }
+    const derived = ['volM3', 'capT', 'xM']; const A = by(sa.compartments, 'id'); const B = by(sb.compartments, 'id'); const drop = (c) => Object.fromEntries(Object.entries(c).filter(([k]) => !derived.includes(k)));
+    for (const id of new Set([...Object.keys(A), ...Object.keys(B)])) { if (!A[id] || !B[id] || !eq(drop(A[id]), drop(B[id]))) add('contract', '進水區', `進水區 ${id} 變了：${show(A[id])} → ${show(B[id])}`, { sink: true }); else if (!eq(A[id], B[id])) { const big = derived.some((k) => Math.abs((A[id][k] || 0) - (B[id][k] || 0)) > (k === 'xM' ? tolerance(L) : 0.01 * Math.abs(A[id][k] || 0) + 0.1)); add(big ? 'contract' : 'minor', '進水區', `進水區 ${id} 的容積 ${A[id].volM3} → ${B[id].volM3}`, { sink: big }); } }
+    const t = gap(sa.turrets.map((x) => x.at), sb.turrets.map((x) => x.at)); if (!eq(sa.turrets, sb.turrets)) add(t > tolerance(L) || !eq(sa.turrets.map((x) => [x.id, x.tons, x.r]), sb.turrets.map((x) => [x.id, x.tons, x.r])) ? 'contract' : 'minor', '沉沒資料', '砲塔的位置或重量變了', { sink: t > tolerance(L) });
+    let d = 0; for (const k of ['stations', 'levels']) if (!eq(sa[k], sb[k])) d = Math.max(d, k === 'stations' && sa.stations.length === sb.stations.length ? Math.max(...sa.stations.map((s, i) => Math.max(...Object.keys({ ...s, ...sb.stations[i] }).map((q) => gap(s[q], sb.stations[i][q]))))) : gap(sa[k], sb[k])); for (const k of ['lengthM', 'beamWlM', 'draftM', 'z0', 'z1']) d = Math.max(d, gap(sa[k], sb[k]));
+    if (d) add(d > tolerance(L) + 1e-9 ? 'contract' : 'minor', '剖面', `沉沒用的剖面差 ${d === Infinity ? '太多' : `${r(d, 2)} 公尺`}（容許 ${r(tolerance(L), 3)}）`, { sink: d > tolerance(L) + 1e-9 });
+    if (!eq(sa.deckMap, sb.deckMap)) { const g = eq(same(sa.deckMap), same(sb.deckMap)) ? gap(sa.deckMap.y, sb.deckMap.y) : Infinity; add(g > tolerance(L) + 1e-9 ? 'contract' : 'minor', '甲板高度圖', '甲板高度圖變了'); }
+  }
+  const kind = KIND[Math.max(0, ...items.map((i) => KIND.indexOf(i.kind)))]; const hard = items.filter((i) => i.kind === 'contract'); return { kind, items, sink: hard.some((i) => i.sink), code: codeOf(items) };
+}
+// 這次約定變更的代碼：主控簽收時要寫，改動再變代碼就跟著變
+export const codeOf = (items) => { const hard = items.filter((i) => i.kind === 'contract'); return hard.length ? `C-${sha(canon(hard.map((i) => i.text).sort()), 8)}` : null; };
+// 還有哪些資料寫著已經不見的名字
+export function dangling(repo, e, items) {
+  const names = items.filter((i) => i.gone).map((i) => ({ old: i.gone.replace(/^mount:/, ''), to: i.to })); const out = []; const short = (n) => n.replace(/^(zone|muzzle|station|eye|mark|kit)_/, ''); const units = repo.unitsOf(e); const files = [...units.map((u) => [`unit:${u.ref}`, u.unit]), ...repo.campaigns.filter((c) => units.some((u) => repo.affected(`unit:${u.ref}`).includes(`campaign:${c.ref}`))).map((c) => [`campaign:${c.ref}`, c.data])];
+  for (const [who, data] of files) for (const { old, to } of names) { const hit = find(data, new Set([old, short(old)])); if (hit.length) out.push({ who, old, to, at: hit.slice(0, 5) }); } return out;
+}
+function find(v, set, at = '') { if (typeof v === 'string') return set.has(v) ? [at] : []; if (!v || typeof v !== 'object') return []; return Object.entries(v).flatMap(([k, x]) => [...(set.has(k) ? [`${at}.${k}`] : []), ...find(x, set, `${at}.${k}`)]); }
