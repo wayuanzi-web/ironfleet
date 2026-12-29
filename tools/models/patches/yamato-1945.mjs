@@ -23,13 +23,19 @@ function shift(n, box, count, by) { // 把方塊裡的整塊移開
 }
 function drop(n, box, count, tris) { const gone = new Map(); for (const q of grab(n, box, count, tris)) (gone.get(q.prim) || gone.set(q.prim, new Set()).get(q.prim)).add(q.at); for (const [prim, set] of gone) { const c = cornersOf(prim); const keep = []; for (let i = 0; i + 2 < c.length; i += 3) if (!set.has(i)) keep.push(c[i], c[i + 1], c[i + 2]); prim.setIndices(prim.getIndices().clone().setArray(new (prim.getAttribute('POSITION').getCount() > 65535 ? Uint32Array : Uint16Array)(keep))); } }
 const FACES = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]];
-function boxes(n, mat, list, paint) { // 加方塊到某一種材質的那一片：[[中心, 大小]…]；顏色是線性值
-  const prim = own(n).listPrimitives().find((p) => (p.getMaterial().getExtras().from || p.getMaterial().getName()) === mat); if (!prim) throw new Error(`${n.getName()} 沒有材質 ${mat}`); const names = prim.listSemantics(); const add = Object.fromEntries(names.map((s) => [s, []])); const idx = cornersOf(prim); let base = prim.getAttribute('POSITION').getCount();
-  for (const [c, s] of list) for (const [ax, sg] of FACES) { const [u, v] = [(ax + 1) % 3, (ax + 2) % 3]; const quad = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const p = [...c]; p[ax] += (sg * s[ax]) / 2; p[u] += (a * s[u]) / 2; p[v] += (b * s[v]) / 2; return p; }); const nr = [0, 0, 0]; nr[ax] = sg;
-    for (const p of quad) for (const k of names) { const w = prim.getAttribute(k).getElementSize(); add[k].push(...(k === 'POSITION' ? inside(n, p) : k === 'NORMAL' ? nr : k.startsWith('COLOR') ? [...paint, 1].slice(0, w) : new Array(w).fill(0))); } idx.push(...(sg > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((i) => base + i)); base += 4; }
-  for (const k of names) { const a = prim.getAttribute(k).getArray(); const b = new a.constructor(a.length + add[k].length); b.set(a); b.set(add[k], a.length); fresh(prim, k, b); } prim.setIndices(prim.getIndices().clone().setArray(base > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)));
+const boxQuads = ([c, s]) => FACES.map(([ax, sg]) => { const [u, v] = [(ax + 1) % 3, (ax + 2) % 3]; const nr = [0, 0, 0]; nr[ax] = sg; const p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const q = [...c]; q[ax] += (sg * s[ax]) / 2; q[u] += (a * s[u]) / 2; q[v] += (b * s[v]) / 2; return q; }); return { p: sg > 0 ? p : p.reverse(), n: [nr, nr, nr, nr] }; });
+function rodQuads(a, b, r, seg = 10) { // 圓桿，兩頭埋在別的東西裡，不封
+  const len = Math.hypot(...b.map((v, k) => v - a[k])); const w = b.map((v, k) => (v - a[k]) / len); const h = Math.abs(w[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]; const cr = (x, y) => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]; let u = cr(h, w); const l = Math.hypot(...u); u = u.map((x) => x / l); const v = cr(w, u);
+  const ring = Array.from({ length: seg }, (_, i) => { const t = (i * 2 * Math.PI) / seg; return u.map((x, k) => x * Math.cos(t) + v[k] * Math.sin(t)); }); const at = (o, n) => o.map((x, k) => x + n[k] * r);
+  return ring.map((n0, i) => { const n1 = ring[(i + 1) % seg]; return { p: [at(a, n0), at(a, n1), at(b, n1), at(b, n0)], n: [n0, n1, n1, n0] }; });
 }
-const STEEL = [0.12, 0.13, 0.135];
+function add(n, mat, quads, paint) { // 加到某一種材質的那一片；paint 是線性的顏色
+  const prim = own(n).listPrimitives().find((p) => (p.getMaterial().getExtras().from || p.getMaterial().getName()) === mat); if (!prim) throw new Error(`${n.getName()} 沒有材質 ${mat}`); const names = prim.listSemantics(); const more = Object.fromEntries(names.map((s) => [s, []])); const idx = cornersOf(prim); let base = prim.getAttribute('POSITION').getCount();
+  for (const q of quads) { q.p.forEach((p, i) => { for (const k of names) { const w = prim.getAttribute(k).getElementSize(); more[k].push(...(k === 'POSITION' ? inside(n, p) : k === 'NORMAL' ? q.n[i] : k.startsWith('COLOR') ? [...paint, 1].slice(0, w) : new Array(w).fill(0))); } }); idx.push(base, base + 1, base + 2, base, base + 2, base + 3); base += 4; }
+  for (const k of names) { const a = prim.getAttribute(k).getArray(); const b = new a.constructor(a.length + more[k].length); b.set(a); b.set(more[k], a.length); fresh(prim, k, b); } prim.setIndices(prim.getIndices().clone().setArray(base > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)));
+}
+const boxes = (n, mat, list, paint) => add(n, mat, list.flatMap(boxQuads), paint);
+const STEEL = [0.12, 0.13, 0.135]; const RED = [0.16, 0.03, 0.025]; // 船底的紅漆
 
 // 彈射台車：水上機停在右舷彈射器上，原檔的浮筒懸在軌道上方。台車用兩根橫梁托住兩個浮筒（外形是推估）
 const TROLLEY = [[[9.86, 10.66, 113.8], [1.3, 0.2, 2.7]], ...[113.0, 114.6].flatMap((z) => [[[9.85, 10.83, z], [4.2, 0.16, 0.22]], [[8.15, 10.92, z], [0.5, 0.1, 0.46]], [[11.55, 10.92, z], [0.5, 0.1, 0.46]]])];
@@ -40,6 +46,9 @@ const both = (l) => l.flatMap(([c, z]) => [[c, z], [[-c[0], c[1], c[2]], z]]);
 const SEAT = both([[[1.37, 1.2, 0.5], [0.5, 0.06, 0.1]]]);
 const WHEEL = both([[[1.22, 1.75, 0.1], [0.2, 0.06, 0.06]], [[1.3, 1.75, 0.1], [0.03, 0.46, 0.03]], [[1.3, 1.75, 0.1], [0.03, 0.03, 0.42]]]);
 const BREECH = both([[[0.55, 1.75, -0.65], [0.24, 0.24, 2.7]]]);
+// 外側螺旋槳：原檔放在船尾前面 99.3 公尺處，槳葉有一半埋在船底裡，轉起來會穿過船殼。往後移 9 公尺到剛好離開船底的地方，補槳軸與支架
+const AFT = 9; const SHAFT = [1, -1].flatMap((x) => [[[x * 10.8, -7.6, 96], [x * 10.8, -7.6, 107.6], 0.34], [[x * 10.8, -7.6, 105.6], [x * 10.8, -3.6, 105.6], 0.2], [[x * 10.8, -7.6, 105.6], [x * 7.6, -5.4, 105.6], 0.2]]);
+const outer = (d, rest) => { for (const [n, x] of [['prop1', 10.8], ['prop2', -10.8]]) { const p = find(d, n) || rest; const box = [[x - 3, -10.2, 98.3], [x + 3, -4.9, 100.9]]; const l = lumps(p, box).length; if (!l) throw new Error(`${n} 找不到槳葉`); shift(p, box, l, [0, 0, AFT]); } };
 const around = (c, r) => [c.map((v, i) => v - r[i]), c.map((v, i) => v + r[i])];
 const doors = (d) => { for (const [n, c, by] of DOORS) shift(find(d, n), around(c, [0.7, 1, 0.12]), 2, by); shift(find(d, 'S2_m'), around([0, 14.88, 43.38], [0.45, 0.65, 0.12]), 2, [0, 0, 0.13]); };
 const prop = (d, count) => shift(find(d, 'planes'), [[8.4, 12.3, 117.05], [11, 14.8, 117.6]], count, [0, 0, -0.22]); // 螺旋槳貼回機鼻
@@ -66,7 +75,8 @@ export default function (d, { find }) {
   for (const [n, [part, zone, magazine]] of Object.entries(TURRETS)) { const t = find(d, n); t.setExtras({ ...t.getExtras(), part, zone, ...(magazine && { magazine }) }); }
   const sup = find(d, 'super');
   doors(d); shift(find(d, 'S1_m'), around([0, 15.49, -7.08], [0.45, 0.65, 0.12]), 2, [0, 0, -0.08]); prop(d, 4);
-  boxes(sup, 'vc', TROLLEY, STEEL);
+  boxes(sup, 'vc', TROLLEY, STEEL); add(sup, 'vc', SHAFT.flatMap((q) => rodQuads(...q)), RED);
+  outer(d, sup);
   shift(sup, around([0, 26.33, 18.12], [1.6, 0.85, 0.9]), 3, [0, 0, 0.36]); // 煙囪前面的汽笛平台，靠回煙囪
   shift(sup, around([0, 25.3, 40], [5.5, 0.65, 0.7]), 5, [0, -0.22, 0.2]); // 後艦橋的測距儀，坐回塔頂
   shift(sup, around([0, 8.68, 87.15], [1.4, 0.1, 1.4]), 1, [0, 0.34, 0]); for (const x of [11.12, -11.12]) shift(sup, around([x, 8.68, 100], [1.4, 0.1, 1.4]), 1, [0, 0.16, 0]); // 後甲板的艙蓋，原本埋在甲板下面
@@ -77,7 +87,7 @@ export default function (d, { find }) {
 export function close(d, { find }) {
   const hull = find(d, 'hull');
   doors(d); shift(find(d, 'S1_m'), around([0, 15.49, -7.08], [0.45, 0.65, 0.12]), 2, [0, 0, -0.08]); prop(d, 4);
-  boxes(hull, 'vc', [...TROLLEY, ...CHOCKS], STEEL);
+  boxes(hull, 'vc', [...TROLLEY, ...CHOCKS], STEEL); outer(d, hull); add(hull, 'vc', SHAFT.flatMap((q) => rodQuads(...q)), RED);
   boxes(find(d, 'part_ha127o'), 'vc', WHEEL, STEEL); boxes(find(d, 'part_ha127'), 'vc', BREECH, STEEL);
   // 砲塔側面飄在半空的鉚釘（每顆 3 個三角形），拿掉；留下的都貼在牆上
   for (const [n, y, zs] of [['T1_m', 9.95, [-55.71, -55.29, -42.52]], ['T2_m', 12.9, [-33.11, -32.69, -19.92]], ['T3_m', 12, [68.91, 68.49, 55.72]]]) for (const x of [6.24, -6.24]) for (const z of zs) drop(find(d, n), around([x, y, z], [0.05, 0.06, 0.06]), 1, 3);
