@@ -60,3 +60,8 @@ test('穿越武器全開：現代彈藥每一種都掛得上，900 公斤級炸�
   const arms = read('models/air/ord-modern/refs.json').dims.map((d) => ({ name: d.item.split('：')[0], kind: d.item.includes('炸彈') ? 'bomb' : 'missile', kg: Number(d.value.split(/[、–]/).at(-1)) })); assert.ok(arms.length >= 9);
   for (const w of arms) { const on = S1.filter(([, s]) => s.kinds.includes(w.kind) && s.maxKg >= w.kg); assert.ok(on.length >= 2, `${w.name}（${w.kg} 公斤）只掛得上 ${on.length} 個掛點`); if (/2,000 磅|反艦/.test(w.name)) assert.ok(on.length >= 5, `${w.name} 只掛得上 ${on.length} 個`); }
 });
+
+test('受損樣板齊：左右成對，中線副油箱拿得下來，拿掉以後中線掛點底下是空的', () => {
+  for (const [what, set] of [['破口', hull.breaches], ['會掉的零件', hull.drops]]) for (const [id, x] of Object.entries(set)) { const q = id.replace(/_([lr])(?=_|$)/, (_, s) => `_${s === 'l' ? 'r' : 'l'}`); if (q === id) continue; assert.ok(set[q], `${what} ${id} 少了對稱的 ${q}`); assert.ok(Math.abs(set[q].at[0] + x.at[0]) < 0.05 && Math.abs(set[q].at[1] - x.at[1]) < 0.05, `${what} ${id} 和 ${q} 不對稱`); }
+  const t = hull.drops.tank; assert.ok(t, '中線副油箱要拿得下來'); const c = hull.stations.center.at; assert.ok(c.every((v, i) => v > t.lo[i] && v < t.hi[i]), '中線掛點要在副油箱的位置'); assert.ok(t.hi[1] < -0.9 && t.lo[1] > -1.8, '副油箱不可以連機腹一起拿走');
+});
