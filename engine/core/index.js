@@ -9,6 +9,8 @@ import { STEP } from './geom.js';
 import LIMITS from './limits.json' with { type: 'json' };
 import RATES from './rates.json' with { type: 'json' };
 export { nextStep, judge, chainState, settleChain, outlook, redo } from './route.js';
+export { makeRoute } from './chain.js';
+export { condKey } from './tally.js';
 export { carryIn, applyCarry, howMany } from './carry.js';
 export { overSlots, sayOver, stepCost, openSlots } from './slots.js';
 export { replay } from './replay.js';
@@ -20,8 +22,8 @@ export { replay } from './replay.js';
 /** 核心多給的兩支，除錯與測試用：這一步的雜湊、每 600 步記的雜湊 @typedef {BattlePort & { hash: () => string, hashes: () => readonly (readonly [number, string])[] }} CoreBattle */
 
 const later = (/** @type {string} */ what) => () => { throw Error(what); };
-/** 還沒做的三支：叫到就丟例外，不給假的答案 */
-export const condKey = later('condKey 等好幾段的規則定案（0-5e）'), transit = later('航程結算還沒做（CAP-08）'), settle = later('段間浮沉還沒做（1-7a 搬船的浮沉時一起）');
+/** 還沒做的兩支：叫到就丟例外，不給假的答案 */
+export const transit = later('航程結算還沒做（CAP-08）'), settle = later('段間浮沉還沒做（1-7a 搬船的浮沉時一起）');
 /** 對外的上限檔 */
 export const limits = LIMITS;
 

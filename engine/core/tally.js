@@ -5,8 +5,8 @@ import { ceil } from './conditions.js';
 /** 一段數到的 @typedef {{ seg: string, tally: Readonly<Record<string, Tally | undefined>> }} Count */
 /** 一條條件要數的其中一格 @typedef {{ key: string, leaf: any, group: string | null }} Cell */
 /**
- * 判的時候要從外面知道的：`groups`＝合稱是哪幾隊；`size`＝還沒數過的那一隊一共幾個；選過什麼；每一段重來幾次
- * @typedef {{ groups: (name: string, segment?: string) => readonly string[], size: (group: string) => number, chose: () => Readonly<Record<string, string>>, restarts: () => Readonly<Record<string, number>> }} Known
+ * 判的時候要從外面知道的：`groups`＝合稱是哪幾隊；`size`＝還沒數過的那一隊一共幾個；選過什麼；每一段重來幾次；`cells`＝拆好存著的，戰鬥中每一步都問才給
+ * @typedef {{ groups: (name: string, segment?: string) => readonly string[], size: (group: string) => number, chose: () => Readonly<Record<string, string>>, restarts: () => Readonly<Record<string, number>>, cells?: (c: any) => Cell[] }} Known
  */
 
 const isObj = (/** @type {any} */ v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -72,7 +72,7 @@ export function enough(c, t) {
 }
 /** 一個條件做到多少。一隊一隊各自疊，再加起來；整條鏈都沒數過是 undefined @param {any} c @param {readonly Count[]} segs @param {Known} K @returns {Tally | undefined} */
 export function total(c, segs, K) {
-  const list = cells(c, K.groups).map(x => ({ ...x, t: pile(x.leaf, segs.map(s => s.tally[x.key])) }));
+  const list = (K.cells?.(c) ?? cells(c, K.groups)).map(x => ({ ...x, t: pile(x.leaf, segs.map(s => s.tally[x.key])) }));
   if (!list.some(x => x.t)) return undefined;
   return list.map(x => x.t ?? { have: 0, of: K.size(/** @type {string} */ (x.group)) }).reduce((a, b) => ({ have: a.have + b.have, of: a.of + b.of }));
 }

@@ -47,7 +47,7 @@ const picks = (run, B) => run.path.flatMap(s => /** @type {[string, string][]} *
 /** 角色的單位記在哪個名字底下：`shareWith` 寫被共用的那一個 @param {any} S @param {string} g @returns {string} */
 const unitOf = (S, g) => S.roles?.[g]?.shareWith ? unitOf(S, S.roles[g].shareWith) : g;
 /** 這一段有沒有這一隊：角色、分隊、無雙分批進場的 @param {any} S @param {string} g @returns {boolean} */
-const inSeg = (S, g) => !!S.roles[g] || !!byId(S.groups, g) || [S.rampage?.scale, S.rampage?.byArms?.historic?.scale].flat().some((/** @type {any} */ x) => x && (x.id ?? x.group) === g);
+const inSeg = (S, g) => !!S.roles[g] || !!byId(S.groups, g) || [S.rampage?.scale, ...Object.values(S.rampage?.byArms ?? {}).map((/** @type {any} */ x) => x?.scale)].flat().some((/** @type {any} */ x) => x && (x.id ?? x.group) === g);
 /** 「保住誰」：玩家走了，結果還會變壞的。中間段收場時連敵人已經射出去的也等 */
 const RUNS = ['protect', 'protect-failed', 'escort', 'usable', 'deny-arrival'];
 /** 一旦成立就不會變回去的 @param {any} c */
@@ -141,10 +141,10 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
     }
     return [...out.values()];
   });
-  /** 條件點名的合稱是哪幾隊、不在這一段的隊有幾個：戰鬥中看不到別的段，由這裡告訴它 @param {any[]} conds @param {string} seg @param {ChainRun} run @param {Campaign} B @returns {NonNullable<Goal['names']>} */
+  /** 條件點名的合稱是哪幾隊、不在這一段的隊有幾個：戰鬥中看不到別的段，由這裡告訴它。條件寫了 `segment` 的，合稱那一格的鍵是 `段:合稱` @param {any[]} conds @param {string} seg @param {ChainRun} run @param {Campaign} B @returns {NonNullable<Goal['names']>} */
   function namesIn(conds, seg, run, B) {
     const K = known(run, B), S = segOf(run, B, seg), sets = /** @type {Record<string, string[]>} */ ({}), size = /** @type {Record<string, number>} */ ({});
-    for (const c of conds) for (const g of [argsOf(c).group].flat().filter(Boolean)) { const l = K.groups(g, argsOf(c).segment); if (l.length !== 1 || l[0] !== g) sets[g] = [...l]; for (const x of l) if (!inSeg(S, x)) size[x] = K.size(x); }
+    for (const c of conds) for (const g of [argsOf(c).group].flat().filter(Boolean)) { const at = argsOf(c).segment, l = K.groups(g, at); if (l.length !== 1 || l[0] !== g) sets[at ? at + ':' + g : g] = [...l]; for (const x of l) if (!inSeg(S, x)) size[x] = K.size(x); }
     return { sets, size };
   }
   /**
@@ -158,7 +158,7 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
   function taskOf(run, B) {
     const cur = run.path.at(-1); if (cur?.kind !== 'seg') throw Error('最後一步不是一段'); const ch = chainOf(run, B), i = at(run, ch); if (i < 0) throw Error('這條鏈沒有這一步：' + cur.step);
     const whole = chainGoal(run, B), last = i === ch.steps.length - 1, one = ch.steps.filter((/** @type {any} */ s) => s.seg).length === 1; if (one && last) return goalOf(run, B);
-    const before = { ...run, path: run.path.slice(0, -1) }, cap = capOf(before), base = usedSec(before), ahead = /** @type {const} */ (last ? 'none' : ch.steps.slice(i + 1).some((/** @type {any} */ s) => s.seg) ? 'segs' : 'steps');
+    const before = { ...run, path: run.path.slice(0, -1) }, cap = capOf(before), base = usedSec(before), ahead = /** @type {NonNullable<Goal['ahead']>} */ (last ? 'none' : ch.steps.slice(i + 1).some((/** @type {any} */ s) => s.seg) ? 'segs' : 'steps');
     if (!whole && ownGoal(segOf(run, B, cur.seg), cur.role, run)) return { ...goalOf(run, B), cap, ahead };
     const watch = watchList(run, B), G = whole ? wholeGoal(run, B) : null, names = namesIn([...watch, ...(G ? inGoal(G) : [])], cur.seg, run, B);
     if (whole && last) return { ...G, whole: true, keep: G.stars.map((/** @type {any} */ c) => onOthers(c, cur, run, B)), base, cap, ahead, names };
