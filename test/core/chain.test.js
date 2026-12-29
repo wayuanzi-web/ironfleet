@@ -1,16 +1,14 @@
-// 核對「一條路線怎麼收尾」（0-5e）：點名的情形、三份提案的題目、故意寫壞的路線。用法：node docs/plans/07-chain/check.mjs [08-samples 資料夾]
-// 段裡發生什麼是腳本寫死的，什麼時候結束、誰贏由真的判定程式算（play.mjs）。每一條路線都走過一遍的在 walk.mjs。1-3a、1-9 改成正式測試，然後刪掉。
+// 好幾段的路線怎麼收尾：點名的情形、三份提案的題目、故意寫壞的路線。段裡發生什麼是腳本寫死的，什麼時候結束、誰贏由真的核心算。
+// 0-5e 的核對程式搬過來的，每一句都沒少。「早走不比留下來好」在 chain-leave.test.js，每一條路線走一遍在 chain-walk-*.test.js，真的打的在 chain-battle.test.js。
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { canFast, hope, begin } from '../../../engine/core/end.js';
-import { nextStep as next1 } from '../../../engine/core/route.js';
-import { nextStep, settleChain, carryIn, chainState, checkRoutes, condKey, stepId, fresh, redo, outlook, judge, taskOf, tallyOf, cells, pile, wholeGoal, resolved, LAST, EVERY, BY_GROUP, combosOf } from './chain.mjs';
-import { play, fight, open, byId } from './play.mjs';
-const dir = process.argv[2] ?? 'docs/plans/08-samples', KINDS = JSON.parse(fs.readFileSync(`${dir}/../08-conditions.json`, 'utf8'));
-const load = (n, edit = () => {}) => { const file = JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8')); edit(file); return { file, swap: x => x === '@passRule' ? { inM: 2500, outM: 4000 } : x, kinds: KINDS }; };
-let bad = 0, said = 0; const say = (ok, m) => { said++; if (!ok) bad++; console.log(ok ? '對' : '✗ 不對', m); };
-const seg = (P, id) => byId(P.file.segments, id), chain = (P, id) => byId(P.file.chains, id);
-const go = (P, id, arms, script, more = {}, rampage = 0) => play(P, fresh(P.file, chain(P, id), arms, rampage, more), script);
-const is = (r, o, n) => r.end?.outcome === o && r.end.total === n, star = (r, i) => r.end.stars[i].ok, from = (t, v, before = 0) => s => s >= t ? v : before;
+import { hope, begin, canFast } from '../../engine/core/end.js';
+import { nextStep as next1 } from '../../engine/core/route.js';
+import { nextStep, settleChain, carryIn, chainState, checkRoutes, condKey, stepId, fresh, redo, outlook, judge, taskOf, tallyOf, cells, pile, wholeGoal, resolved, LAST, EVERY, BY_GROUP, combosOf } from './route-kit.mjs';
+import { play, fight, open, byId } from './route-play.mjs';
+import { dir, KINDS, load, seg, chain, go, is, star, from, groupsOf, role, mini, run, two, hit } from './route-lab.mjs';
+/** 一句一個測試 */ const say = (ok, m) => { test(m, () => assert.ok(ok)); };
 
 // ════ 一、珍珠港（06-air.md 第 7 節十題） ════
 const PH = load('pearl-harbor-1941'), three = n => Object.fromEntries(['arizona', 'oklahoma', 'west-virginia'].map((k, i) => ['protect:' + k, i < n ? 1 : from(100, 0, 1)]));
@@ -33,9 +31,6 @@ const done1 = { 'released:level': from(80, [5, 5]), 'released:t-okla': from(140,
 say(early({ live: { ...three(2), 'shoot-down': 3 } }, {}, { live: { 'shoot-down': 3, 'state-time': 20 } }).run.path.length === 5 && !star(early({ live: { 'state-time': 6 } }, { live: { 'forced-turn:tail-zero': 1 } }, { live: { 'state-time': 6, 'shoot-down': 3 } }), 2) && star(early({ live: { 'state-time': 4 } }, { live: { 'forced-turn:tail-zero': 1 } }, { live: { 'state-time': 4, 'shoot-down': 3 } }), 2), '空：水平纏鬥幾秒三段相加，超過 10 秒就沒有星三');
 
 // ════ 二、潛艦（06-sub.md 第 7 節十題） ════
-const groupsOf = o => Object.entries(o).map(([id, count]) => ({ id, side: 'red', unit: 'x', count })), role = (x = {}) => ({ side: 'blue', seat: 'sub', onPlayerLost: { do: 'end' }, ...x });
-/** 題目裡還沒有戰役檔的場，用最小的一份 */ const mini = (steps, segments, goal, x = {}) => ({ swap: n => n, kinds: KINDS, file: { id: 'mini', arms: { historic: { units: { me: 'u' } } }, chains: [{ id: 'c', scene: 's', arms: ['historic'], rampageArms: [], steps: steps.map(s => typeof s === 'string' ? { seg: s, roles: ['me'] } : s), ...(goal ? { goal: { historic: { stars: [{ win: true }, { hull: { atLeastFrac: 0.5 } }, { undetected: { until: 'end' } }], ...goal } } } : {}) }], segments, choices: [], transits: [], rampage: {}, result: { win: 'last', stars: 'whole' }, ...x } });
-const run = (P, script, more) => go(P, 'c', 'historic', script, more);
 { const P = mini(['a'], [{ id: 'a', groups: groupsOf({ shokaku: 1 }), roles: { me: role({ goal: { historic: { win: { all: [{ sink: { group: 'shokaku', atLeast: 1 } }, { escape: { sec: 25 } }] }, stars: [{ win: true }, { hull: { atLeastFrac: 0.5 } }, { undetected: { until: 'end' } }], partial: [{ when: { all: [{ sink: { group: 'shokaku', atLeast: 1 } }, { 'player-lost': true }] }, stars: 1, text: 'no-return' }] } } }) } }]);
   const quiet = t => t < 60 ? 30 : t < 70 ? 0 : t - 70, a = run(P, [{ live: { sink: from(65, 1), escape: quiet } }]); say(a.end.outcome === 'win' && a.segs[0].wonAt === 95, '潛 1：先脫離、翔鶴沉的時候又被接觸 → 沉的那一刻不贏，再脫離一次（第 95 秒）才贏');
   const b = run(P, [{ lost: 50, doom: { shokaku: [45, 110] }, live: { escape: 0 } }]); say(is(b, 'partial', 1) && b.segs[0].sec === 110, '潛 2：翔鶴受致命傷、你先沉 → 等她沉，一顆星「沒有生還」');
@@ -111,8 +106,6 @@ const A = load('alpha-1944'), T = load('tarawa-1943'), X = load('special-1945-b'
 // 三段都不動手，被擊落三次：不另外立一條輸的規則
 { const r = early({ lost: 30, live: { ...three(2), 'shoot-down': 3 } }, { lost: 30 }, { lost: 30 }); say(r.end.outcome === 'win' && r.segs[2].result.livesLeft === 0, '三段都被擊落、可是條件做到了 → 照條件判，贏'); }
 
-// 兩段的小場：只換任務，看疊法與段與段之間問的那幾題
-const two = (goal, x = {}, a = {}, b = {}) => mini(['a', 'b'], [{ id: 'a', groups: groupsOf({ cv: 2, foe: 3 }), endWhen: { t: 100 }, roles: { me: role(x.role) }, ...a }, { id: 'b', groups: groupsOf({ cv: 2, late: 2 }), endWhen: { t: 100 }, fresh: ['me', 'cv'], roles: { me: role(x.role) }, ...b }], goal, x.file), hit = (n, more = {}) => ({ hit: { group: 'cv', by: 'player', atLeast: n, ...more } });
 { const P = two({ win: hit(1) }); say(!star(run(P, [{ live: { undetected: 0 } }, { live: { hit: 1 } }]), 2) && star(run(P, [{}, { live: { hit: 1 } }]), 2), '全程沒被發現：有一段破了就沒有，後面守住也不補'); }
 { const P = two({ win: hit(1), stars: [{ win: true }, { win: { within: 130 } }, { win: { within: 200 } }] }), r = run(P, [{}, { live: { hit: from(60, 1) } }]); say(!star(r, 1) && star(r, 2), '幾秒內贏：前面的段用掉的 100 秒一起算'); }
 { const x = { role: { onPlayerLost: { do: 'ai-takeover', until: 'end', needs: hit(1) } } }, r = run(two({ win: hit(1) }, x), [{ lost: 20, needs: false }, { live: { hit: 1 } }]); say(is(r, 'win', 1) && r.segs[1].result.stars.filter(k => k.ok).length === 1, '中間段電腦接手、貢獻不夠 → 整條鏈最多一顆星'); }
@@ -168,31 +161,6 @@ for (const k of ['no-hit-tag', 'no-friendly-fire', 'damage-taken']) { const P = 
   for (const [name, c] of Object.entries(MINE)) say(star(lastOf(c, {}, { leave: 1 }), 1), `自己的事、或這一段沒有的，走的那一刻就定了，照給：${name}`); }
 for (const n of fs.readdirSync(dir).map(f => f.slice(0, -5))) say(!checkRoutes(load(n)).length, `樣本 ${n}：路線檢查一條都沒擋`);
 
-// 通用保證：同一局、同樣的壞事，早走不比留下來好。
-//   中間段：每一刻離開，和留下來什麼都不做，整條鏈走一樣多段、輸贏與每一顆星都相同。最後一段：不比「留在座位上，晚一點（或打到收場）才當場結算」最好的那一次好；「保住誰」的星，留到收場拿不到的，早走也拿不到
-{ const rank = e => ({ win: 200, partial: 100, lose: 0 })[e.outcome] + e.total, same = e => JSON.stringify([e.outcome, e.stars, e.partialStars, e.at]); let n = 0, worse = 0; const say1 = []; let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-  /** 走一條鏈：每一段照 `world` 那一局，在第 k 段第 T 秒離開（k 是 null＝不離開） */
-  const trip = (P, run0, world, k, T, act = {}) => { let r = run0, i = 0, last = false; for (let q = nextStep(r, P); q.kind !== 'end'; q = nextStep(r, P)) { if (q.kind === 'choice') { r = play(P, r, [q.options[world.pick % q.options.length]]).run; continue; } if (q.kind === 'transit') { r = play(P, r, [{ transit: 0.6, picked: byId(P.file.transits, q.transit).options ? byId(P.file.choices, byId(P.file.transits, q.transit).options).options[0].id : null }]).run; continue; }
-      const w = world.segs[i % world.segs.length], x = play(P, r, [{ ...w, dt: 5, ...(i === k ? { leave: T, ...act } : {}) }]); r = x.run; if (i === k) { last = !!taskOf({ ...r, path: [...r.path.slice(0, -1), { ...r.path.at(-1), result: null }] }, P).mid !== true; } i++; } return { end: settleChain(r, P), last, n: i }; };
-  const test = (P, run0, world, name) => { const stay = trip(P, run0, world, null, 0); for (let k = 0; k < stay.n; k++) for (const T of [5, 25, 45, 60, 90, 150]) { const go1 = trip(P, run0, world, k, T); n++; let ok;
-        if (!go1.last) ok = go1.n === stay.n && same(go1.end) === same(stay.end); else { ok = rank(go1.end) <= rank(stay.end); for (let t = T; !ok && t <= 400; t += 5) ok = rank(go1.end) <= rank(trip(P, run0, world, k, t, { now: t + 5 }).end); const g = taskOf(open(run0, { step: stepId(chain(P, run0.chain).steps.at(-1)), seg: chain(P, run0.chain).steps.at(-1).seg, roles: ['me'] }), P); if (go1.n === stay.n) g.keep?.forEach((x, i) => { if (x && go1.end.stars[i].ok && !stay.end.stars[i].ok) ok = false; }); }
-        if (!ok) { worse++; if (say1.length < 3) say1.push(`${name} 第 ${k + 1} 段第 ${T} 秒：離開 ${JSON.stringify(go1.end.stars.map(s => +s.ok))} ${go1.end.outcome}，留下 ${JSON.stringify(stay.end.stars.map(s => +s.ok))} ${stay.end.outcome}`); } } };
-  // 小場：一顆星問一種條件，在第幾秒破掉；贏法、被打沉、幾條命各換一次
-  const bad1 = { hull: [{ atLeastFrac: 0.5 }, from(50, 0, 1)], fuel: [{ atLeast: 0.2 }, from(50, 0, 1)], undetected: [{ until: 'end' }, from(50, 0, 1)], survive: [{}, undefined], 'damage-taken': [{}, from(50, 1)], 'state-time': [{ state: 'exposed', atMost: 5 }, from(50, 9)], 'no-hit-tag': [{}, from(50, 1)], 'no-friendly-fire': [{}, from(50, 1)], 'cease-fire': [{ group: 'cv' }, from(50, 0, 1)], protect: [{ group: 'cv', atLeast: 2 }, from(50, 1, 2)], 'protect-failed': [{ group: 'cv', atLeast: 2 }, undefined], escort: [{ group: 'cv', atLeast: 2 }, from(50, 0, 2)], usable: [{ target: 'cv', atLeastFrac: 0.5 }, from(50, 0, 1)], 'deny-arrival': [{ group: 'foe' }, from(50, 0, 1)], hold: [{ area: 'x' }, from(50, 0, 1)], escape: [{ sec: 25 }, from(50, 0, 30)] };
-  const wins = [hit(1), { all: [hit(1), { protect: { group: 'cv', atLeast: 1 } }] }, { all: [hit(1), { escape: { sec: 25 } }] }, { sink: { group: 'cv', atLeast: 1 } }];
-  for (const [k, [a, b]] of Object.entries(bad1)) for (const [w, win] of wins.entries()) for (const own of ['end', 'next-seg']) for (const lost of [undefined, 50]) for (const when of [0, 1]) for (const got of [0, 1]) {
-    const loss = own === 'end' ? { do: 'end' } : { do: 'next-unit', when: 'next-seg', lives: 3 }, c = { [k]: a }, P = two({ win, stars: [{ win: true }, c, { win: { within: 160 } }], partial: [{ when: hit(1), stars: 1, text: 'p' }] }, { role: { onPlayerLost: loss } }, {}, { groups: groupsOf({ cv: 2, foe: 3 }), fresh: ['me', 'cv', 'foe'] }), good = { live: { hit: from(30, 1), 'sink:cv': from(40, 1) }, shots: [20, 30] };
-    const segs = [0, 1].map(i => ({ ...(i === got ? good : { live: {} }), ...(i === when && lost ? { lost } : {}) })); segs[when] = { ...segs[when], live: { ...segs[when].live, ...(b ? { [k]: b } : {}) } }; test(P, fresh(P.file, chain(P, 'c'), 'historic', 0), { pick: 0, segs }, `${k}／贏法 ${w}`);
-  }
-  const small = n; say(!worse, `通用：小場 16 種條件 × 4 種贏法 × 兩種命 × 有沒有被打沉，${small} 次離開，沒有一次比留下來好${say1.length ? '：' + say1.join('；') : ''}`);
-  // 樣本：好幾段的鏈，每一條隨機開 24 局（條件在隨機的時刻成立或破掉）
-  worse = 0; say1.length = 0; const LOW = ['protect', 'hull', 'fuel', 'usable', 'survive', 'undetected', 'escort', 'cease-fire', 'deny-arrival'];
-  for (const P of [PH, MW, T, X, D, A, load('britain-1940')]) for (const ch of P.file.chains) if (ch.steps.filter(s => s.seg).length > 1) for (const [arms, ramp] of combosOf(ch)) if (ramp !== 3) for (let q = 0; q < (P === D ? 6 : 24); q++) {
-    const world = { pick: Math.floor(rnd() * 3), segs: [0, 1, 2, 3].map(() => { const seen = new Map(); return { live: (c, g, t, size) => { const k = Object.keys(c)[0], id = JSON.stringify(c) + g; if (!seen.has(id)) seen.set(id, [rnd() < 0.6 ? 10 + rnd() * 120 : 1e9, rnd()]); const [when, r] = seen.get(id), low = LOW.includes(k), on = t >= when; if (k === 'protect-failed') return { have: on ? Math.ceil(r * size) : 0, of: size }; if (typeof c[k]?.sec === 'number') return { have: +on, of: 1 }; return low ? { have: on ? Math.floor(r * size) : size, of: size } : { have: on ? k === 'tonnage' ? 9e4 * r : Math.ceil(r * Math.max(size, 3)) : 0, of: Math.max(size, 3) }; }, ...(rnd() < 0.3 && !ramp ? { lost: 20 + rnd() * 80, needs: rnd() < 0.5 } : {}), ...(rnd() < 0.5 ? { shots: [10, 30 + rnd() * 40] } : {}) }; }) };
-    test(P, fresh(P.file, ch, arms, ramp), world, `${P.file.id} ${ch.id}`);
-  }
-  say(!worse, `通用：樣本裡好幾段的鏈（整條一份任務的、每段各自有任務的都算），隨機的局 ${n - small} 次離開，沒有一次比留下來好${say1.length ? '：' + say1.join('；') : ''}`); }
-
 // ════ 七、寫壞的路線 ════
 const BROKEN = [
   ['繞圈：選項跳回前面的步', 'alpha-1944', B => { B.choices[0].options.find(o => o.id === 'aa').effect = [{ goto: 'wave-1' }]; }],
@@ -228,4 +196,14 @@ say([...LAST, ...EVERY, ...BY_GROUP].every(k => k in KINDS), '疊法表裡的條
   let run = fresh(P.file, ch, arms, r); for (let s; (s = nextStep(run, P)).kind === 'choice';) { if (JSON.stringify(s) !== JSON.stringify(next1(run, P.file))) say(false, `${f} ${ch.id} 下一步不同`); run = { ...run, path: [...run.path, { kind: 'choice', step: s.step, choice: s.choice, picked: s.options[0] }] }; }
   const s = nextStep(run, P); if (JSON.stringify(s) !== JSON.stringify(next1(run, P.file))) say(false, `${f} ${ch.id} 下一步不同`); const o = open(run, s, role), t = taskOf(o, P); if (t.whole || t.mid) say(false, `${f} ${ch.id} 只有一段卻多了格`);
   const x = fight(o, P, act), d = { ...o, path: [...run.path, { ...o.path.at(-1), result: x.result }] }, e = settleChain(d, P); n++; if (e.outcome !== x.result.outcome || JSON.stringify(e.stars.map(k => k.ok)) !== JSON.stringify(x.result.stars.map(k => k.ok)) || nextStep(d, P).kind !== 'end') say(false, `${f} ${ch.id} 結算和那一段不同`); } } say(n > 50, `只有一段的鏈：${n} 局，下一步、任務、結算和單段那一支一樣`); }
-console.log(bad ? `${bad} 個不對` : `全部對：${said} 項；寫壞的 ${BROKEN.length} 份全擋下`); process.exitCode = bad ? 1 : 0;
+
+// ════ 合稱只在自己那一段有效（審核第 1 輪） ════
+{ // 兩段的 ships 不是同一群。條件寫在哪裡都要擋，訊息說得出兩邊各是誰
+  const P = (goal, x = {}) => mini(['a', x.step ?? 'b'], [{ id: 'a', groups: groupsOf({ cv: 2, foe: 3 }), sets: { ships: ['cv'] }, endWhen: { t: 100 }, roles: { me: role() } }, { id: 'b', groups: groupsOf({ cv: 2, late: 2 }), sets: { ships: ['cv', 'late'], ...x.sets }, endWhen: { t: 100 }, fresh: ['me', 'cv'], roles: { me: role() }, ...x.b }], { win: hit(1), ...goal }, x.file), S = (x = {}) => ({ protect: { group: 'ships', ...x } });
+  const said = (Q, where) => { const e = checkRoutes(Q); return e.length > 0 && e.every(m => m.includes(where) && /ships 在兩段是不同的隊：a 是 cv；b 是 cv、late。寫 segment/.test(m)); }, stars = c => ({ stars: [{ win: true }, c, { win: true }] });
+  for (const [n, Q, where] of [['贏的條件', P({ win: S() }), 'win'], ['輸的條件', P({ lose: { 'protect-failed': { group: 'ships' } } }), 'lose'], ['星', P(stars(S())), 'stars.1'], ['部分達成', P({ partial: [{ when: S(), stars: 1, text: 'p' }] }), 'partial.0'], ['「已經不可能贏」', P({ hopeless: S() }), 'hopeless'], ['步驟的 when', P({}, { step: { seg: 'b', roles: ['me'], when: S() } }), 'b.when'], ['題目', P({}, { file: { badges: [{ id: 'k', when: S() }] } }), 'badges.k'], ['帶入的 count.when', P({}, { b: { carry: [{ from: 'a', count: { when: S() }, as: 'n' }], ifSkipped: { n: 0 } } }), 'b.carry.n'], ['不是 group 那一格', P({ win: { 'forced-turn': { attacking: 'ships' } } }), 'win']]) say(said(Q, where), `擋下「同一個合稱兩段不同隊」，寫在${n}`);
+  say(!checkRoutes(P(stars(S({ segment: 'b' })))).length && !checkRoutes(P(stars({ protect: { group: ['cv', 'late'] } }))).length && !checkRoutes(P({})).length, '寫了 segment、直接寫隊名、或整條路線沒有問它：不擋');
+  say(!checkRoutes(P(stars(S()), { sets: { ships: ['cv'] } })).length, '兩段的合稱一樣：不擋'); const only = checkRoutes(P(stars({ protect: { group: 'late2', segment: 'a' } }), { sets: { late2: ['late'] } })); say(only.length > 0 && only.some(m => /要看 a 那一段的 late2，可是只有 b 有它/.test(m)), '點名的那一段沒有這個合稱：擋下');
+}
+{ const P = two({ win: { all: [hit(1), { not: { sink: { group: 'late', atMost: 0 } } }] } }), r = run(P, [{ live: { hit: 1 } }, { live: { sink: { late: 1 } } }]); say(r.outs[0] === 'open', '「不可以最多 0 艘」後面還做得到：不會說不可能贏'); }
+{ const P = two({ win: { all: [hit(1), { not: { sink: { group: 'cv', atMost: 0 } } }] } }), r = run(P, [{ live: { hit: 1, sink: 0 } }, { live: { sink: 1 } }]); say(r.outs[0] === 'open' && r.end.outcome === 'win', '「不可以最多 0 艘」，第一段就數過、還是 0：後面還做得到，不會說不可能贏'); }
