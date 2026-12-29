@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "narwhal-1942",
+  "name": "獨角鯨級潛艦（鸚鵡螺號，1942 年 6 月）",
+  "year": "1942-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "danfs": {"title": "美國海軍官方艦史：鸚鵡螺號", "url": "https://www.history.navy.mil/research/histories/ship-histories/danfs/n/nautilus-ss-168-iii.html", "kind": "官方艦史", "license": "美國政府作品，公有領域"},
+    "enN": {"title": "英文維基：鸚鵡螺號", "url": "https://en.wikipedia.org/wiki/USS_Nautilus_(SS-168)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：獨角鯨級", "url": "https://navypedia.org/ships/usa/us_ss_narwhal.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ns": {"title": "NavSource：鸚鵡螺號", "url": "https://navsource.org/archives/08/08168.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：鸚鵡螺號", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/ss168.htm", "kind": "館藏目錄", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」"},
+    "usni": {"title": "美國海軍學會 2009-08：中途島最老的潛艦", "url": "https://www.usni.org/magazines/naval-history/2009/august/oldest-submarine-midway", "kind": "期刊", "license": "有著作權；只取數字與事實，不抄文句"},
+    "pig": {"title": "PigBoats：獨角鯨號", "url": "https://pigboats.com/index.php?title=167", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ne": {"title": "naval-encyclopedia：獨角鯨級", "url": "https://naval-encyclopedia.com/ww2/us/narwhal-class-submarines.php?amp=1", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "魚雷管的位置同一頁有好幾種說法，沒有採用"}
+  },
+  "dims": [
+    {"item": "全長", "value": 113.1, "unit": "公尺", "src": ["danfs", "enN", "navy", "ns"], "conf": "多源一致", "note": "371 呎"},
+    {"item": "水線長", "value": 106.4, "unit": "公尺", "src": ["enN"], "conf": "打架", "alt": [{"value": 108.2, "src": "navy"}], "note": "349 呎"},
+    {"item": "寬", "value": 10.14, "unit": "公尺", "src": ["danfs", "enN", "navy", "ns"], "conf": "多源一致", "note": "33 呎 3 吋"},
+    {"item": "吃水", "value": 4.8, "unit": "公尺", "src": ["danfs", "ns"], "conf": "打架", "alt": [{"value": 5.16, "src": "enN"}, {"value": 5.16, "src": "navy"}], "note": "15 呎 9 吋；16 呎 11 吋推估是改裝後較重"},
+    {"item": "排水量", "value": "水面 2,730、水下 3,960", "unit": "長噸", "src": ["danfs", "ns"], "conf": "兩源一致", "note": "水下另有 3,900（enN）"},
+    {"item": "甲板砲", "value": "6 吋（152 公釐）53 倍徑單裝 2 門，司令塔前後各 1", "unit": "", "src": ["danfs", "enN", "navy", "ns"], "conf": "大致多源一致", "note": "砲座是墊高的平台（ne）"},
+    {"item": "艦內魚雷管", "value": "艏 4、艉 2", "unit": "", "src": ["danfs", "enN", "navy", "ns"], "conf": "多源一致"},
+    {"item": "艦外魚雷管", "value": "4 支：朝前 2、朝後 2，兩組都在砲甲板下面", "unit": "", "src": ["enN", "navy", "ns", "ib"], "conf": "大致多源一致", "note": "位置是 ns 寫的（1943 年才把它們往艦艏移）；1942-04-15 照片看得到開口"},
+    {"item": "魚雷數", "value": "艦內 24，艦外另計", "unit": "枚", "src": ["ns", "enN"], "conf": "打架", "alt": [{"value": 16, "src": "navy"}], "note": "Navypedia 寫原本 12、加艦外管後 16；英文維基寫艦內 24 到 26、艦外管 4，另有 8 到 12 枚的艦外存放"},
+    {"item": "機槍", "value": "12.7 公釐 2 挺", "unit": "", "src": ["navy", "ne"], "conf": "打架", "alt": [{"value": "7.62 公釐 2 挺", "src": "danfs"}], "note": "官方艦史寫 7.62 公釐 2 挺；20 公釐是 1942 年底才裝"},
+    {"item": "速度", "value": "水面 17、水下 8", "unit": "節", "src": ["danfs", "ns"], "conf": "兩源一致", "note": "公試 17.4（enN、navy）；服役中水面約 14、水下約 6.5（enN）"},
+    {"item": "試驗深度", "value": 91, "unit": "公尺", "src": ["ns", "ne"], "conf": "兩源一致", "note": "300 呎；enN 相同。中途島當天也下到 300 呎（usni）"},
+    {"item": "船殼做法", "value": "鉚接；雙殼", "unit": "", "src": ["pig", "ne"], "conf": "大致兩源一致", "note": "鉚接是 pig 寫的（同級獨角鯨號），雙殼是 ne 寫的"}
+  ],
+  "yearDiff": [
+    {"state": "1942-04-15 到 06（這一個模型）", "what": "現代化改裝剛完成：加 4 支艦外魚雷管、換柴油機、空調、新無線電；照片裡前甲板上放著魚雷", "src": ["danfs", "enN", "ib"], "conf": "大致多源一致", "note": "1941-07 進馬雷島，1942-04 完工"},
+    {"state": "1942-11 到 12", "what": "加 SJ 雷達、20 公釐砲（官方艦史寫 4 門，Navypedia 寫 2 門）", "src": ["danfs", "navy"], "conf": "大致兩源一致", "note": "**中途島時沒有這些**"},
+    {"state": "1943-08", "what": "砲甲板下的艦外魚雷管往艦艏移，騰出來的地方放備用魚雷；司令塔改過", "src": ["ns"], "conf": "單源", "note": "**1943-08 那一組照片不可以直接當 1942 的樣子**"},
+    {"state": "1930 年代", "what": "沒有艦外魚雷管", "src": ["ns", "enN"], "conf": "兩源一致", "note": "NH 45666 是這個狀態，不要用"}
+  ],
+  "images": [
+    {"title": "19-N-29177：鸚鵡螺號，馬雷島外海", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/ss168.htm", "by": "美國國家檔案館（艦政局）", "year": "1942-04-15", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "**這艘最重要的一張**：改裝後的側面，離中途島七週", "conf": "只看過目錄頁，圖沒打開", "size": "線上 740×555"},
+    {"title": "19-N-29179：同一天，近景", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/ss168.htm", "by": "美國國家檔案館（艦政局）", "year": "1942-04-15", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "兩門 6 吋砲、上層外殼的魚雷管開口、甲板上的魚雷", "conf": "只看過目錄頁，圖沒打開", "size": "線上 740×605"},
+    {"title": "80-G-13858、80-G-13859：回到珍珠港", "url": "https://navsource.org/archives/08/08168.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-25", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "漆色、司令塔", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-11730：船員在 6 吋砲上畫戰果", "url": "https://navsource.org/archives/08/08168.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-25", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "6 吋砲近景", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 83998：珍珠港空照，鸚鵡螺號在小乾塢", "url": "https://navsource.org/archives/08/08168.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-07-28", "license": "目錄頁沒寫授權；推估公有領域", "use": "俯視外形", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "5573-43 到 5587-43：馬雷島外海一組（艦艏、艦艉、側面、俯視）", "url": "https://navsource.org/archives/08/08168.htm", "by": "馬雷島海軍船廠", "year": "1943-08-03", "license": "查不到（目錄頁沒寫）；推估為美國政府作品", "use": "船殼與甲板寬最清楚；上層是 1943 狀態", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：19-N 兩張（轉載頁寫就所知為公有領域）。其餘美國海軍照片推估公有領域。沒有找到總圖冊。圖不存檔、不散布。",
+  "decide": [
+    {"what": "主尺寸", "pick": "全長 113.1、寬 10.14、吃水 4.8", "why": "官方艦史；和手冊「約 113」相符"},
+    {"what": "1942-06 的武裝", "pick": "6 吋砲 2、艦內管 6、艦外管 4、機槍 2 挺（12.7 公釐，標「推定」）；不裝 20 公釐與雷達", "why": "官方艦史寫 20 公釐與 SJ 雷達是年底才裝"},
+    {"what": "船殼照 1943 照片、上層照 1942-04 照片", "pick": "兩組合用", "why": "1943 那組有俯視，1942 那組才是當時的上層"}
+  ],
+  "conflicts": [
+    "魚雷總數：24、16、24 到 26 加 8 到 12。給兵器資料，海事場次動工前再查。",
+    "機槍：12.7 對 7.62 公釐。",
+    "20 公釐砲：1942 年底 4 門（官方艦史）對 1942 年 2 門（Navypedia）。",
+    "艦外魚雷管：1942-04 已裝好（照片）對 1942 年和雷達一起裝（Navypedia）。採照片。",
+    "換的柴油機：GM（英文維基）對 Fairbanks-Morse（Navypedia）。外形看不出來。",
+    "14:00 前後對加賀射 3 枚（官方艦史、美國海軍學會）或 4 枚（英文維基）；全天共用 5 枚，三處相同，所以是 3 枚加早上 2 枚比較說得通。",
+    "一共挨 42 枚深水炸彈，三處相同；但美國海軍學會逐次寫的加起來只有 19 枚。"
+  ],
+  "deviations": [],
+  "todo": [
+    "總圖冊（海事公園協會的目錄這次沒查到這一級）",
+    "司令塔的高與長（量 19-N-29177）",
+    "艦外魚雷管開口的確切位置",
+    "耐壓艙直徑、艙室長度",
+    "潛望鏡數目、桅高",
+    "1942-06 有沒有對空搜索雷達（SD；Navypedia 只寫 1942 年）"
+  ],
+  "forBattle": {
+    "midway": {"what": "07:55 看到桅桿、被掃射，潛到 30 公尺；08:10 到 08:17 長良投 11 枚；08:25 對霧島射 1 枚沒中，再被長良攻擊，潛到 46 公尺，一枚艦外魚雷管裡的魚雷自己發動；約 09:18 對長良射 1 枚沒中，嵐投 6 枚、09:33 再 2 枚，潛到 61 公尺；13:59 到 14:05 在約 2,700 公尺對加賀射 3 枚，1 枚打中沒爆，再被萩風追到 91 公尺；19:41 浮起", "src": ["usni", "danfs"]}
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "p400",
+  "name": "P-400",
+  "year": "1942-08 到 10（瓜達康納爾）",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "pw": {"title": "PacificWrecks：P-400 諸元", "url": "https://pacificwrecks.com/aircraft/p-400/tech.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機槍口徑寫反（機首 .30、機翼 .50），和其他全部不合，沒有採用"},
+    "en": {"title": "英文維基：P-39", "url": "https://en.wikipedia.org/wiki/P-39", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "av": {"title": "AirVectors：P-39", "url": "https://dayvectors.airvectors.net/avp39.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "urg": {"title": "Warbirds Resource Group：P-39 各型", "url": "https://warbirdsresourcegroup.org/URG/p39_variants.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "cyb": {"title": "Cybermodeler：P-400 模型開箱", "url": "https://cybermodeler.com/hobby/builds/has/build_has_09092.shtml", "kind": "模型評測", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wix": {"title": "Warbird Information Exchange 討論串", "url": "https://warbirdinformationexchange.org/phpBB3/viewtopic.php?p=257877", "kind": "論壇", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "網友發言，可信度低"},
+    "whn": {"title": "Warfare History Network：仙人掌航空隊的 P-400", "url": "https://warfarehistorynetwork.com/article/heroic-airacobras-of-the-cactus-air-force/", "kind": "雜誌文章", "license": "有著作權；只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 9.19, "unit": "公尺", "src": ["pw"], "conf": "單源", "note": "30 呎 2 吋"},
+    {"item": "翼展", "value": 10.36, "unit": "公尺", "src": ["pw"], "conf": "單源", "note": "34 呎"},
+    {"item": "高度", "value": 3.61, "unit": "公尺", "src": ["pw"], "conf": "打架", "note": "11 呎 10 吋；P-39Q 的頁寫 3.78，沒寫是哪一種停放姿勢"},
+    {"item": "翼面積", "value": 19.79, "unit": "平方公尺", "src": ["en"], "conf": "單源", "note": "英文維基是 P-39 的數字；P-400 推估相同"},
+    {"item": "空重", "value": 2478, "unit": "公斤", "src": ["pw"], "conf": "單源", "note": "5,462 磅；正常起飛 7,845 磅（3,558 公斤）"},
+    {"item": "發動機", "value": "V-1710-E4（-35），1,150 馬力", "unit": "", "src": ["pw", "av"], "conf": "兩源一致", "note": "av 寫的是 P-39D，並說 P-400 和 P-39D-1 很像"},
+    {"item": "螺旋槳", "value": "三葉", "unit": "", "src": ["pw"], "conf": "單源", "note": "直徑沒查到（只看到 P-39N 是 3.18 公尺，不能直接套）"},
+    {"item": "機首砲", "value": "20 公釐 1 門，從槳轂伸出，60 發", "unit": "", "src": ["pw", "av", "whn"], "conf": "大致多源一致", "note": "60 發只有 pw 寫；P-39 是 37 公釐，砲管外形不同"},
+    {"item": "機槍", "value": "機首 12.7 公釐 2 挺、機翼 7.7 公釐 4 挺", "unit": "", "src": ["av", "urg", "whn"], "conf": "大致多源一致", "note": "whn 寫 .30；7.7 或 7.62 遠看相同"},
+    {"item": "排氣管", "value": "單邊 12 支（P-39D 是單邊 6 支）", "unit": "", "src": ["wix"], "conf": "單源", "note": "只有論壇；換過發動機的可能是 6 支。看 BW167 照片確認"},
+    {"item": "外掛", "value": "機腹中線 1 處：500 磅炸彈", "unit": "", "src": ["whn", "av"], "conf": "大致兩源一致", "note": "能不能掛副油箱說法不一"}
+  ],
+  "yearDiff": [
+    {"state": "1942-08-22", "what": "第一批 5 架到瓜達康納爾", "src": ["whn"], "conf": "單源"},
+    {"state": "1942-08-27", "what": "再到 9 架，共 14 架", "src": ["whn"], "conf": "單源"},
+    {"state": "1942-08-30", "what": "三天戰鬥後只剩 3 架能飛", "src": ["whn"], "conf": "單源"},
+    {"state": "**1942-09-02 起**", "what": "改從主跑道東邊約 1.6 公里的草地跑道起降", "src": ["whn"], "conf": "單源", "note": "停機背景要跟著日期放"},
+    {"state": "塗裝", "what": "英國訂單的迷彩：上面兩色、下面淺色；機翼有 U.S. ARMY 字樣；沒有垂尾序號", "src": ["cyb", "wix"], "conf": "打架", "note": "顏色是哪一對，各處說法不同"},
+    {"state": "鯊魚嘴", "what": "有（BW167 照片）", "src": [], "conf": "待查證", "note": "不是每一架都有；先當可開關"},
+    {"state": "P-39D", "what": "37 公釐砲、單邊 6 支排氣管", "src": ["av", "wix"], "conf": "大致兩源一致", "note": "不可以拿 P-39D 換漆充當"}
+  ],
+  "images": [
+    {"title": "BW167：停在瓜達康納爾，鯊魚嘴", "url": "https://img.pacificwrecks.com/aircraft/p-400/BW167/p400-bw167-henderson-field.html", "by": "美國陸戰隊", "year": "1942", "license": "查不到（頁面沒寫授權）；推估為美國政府作品", "use": "**先打開這張**：機首、排氣管、塗裝", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "仙人掌航空隊照片第 4 頁", "url": "https://www.daveswarbirds.com/cactus/photo4.htm", "by": "書中翻拍", "year": "1942", "license": "查不到", "use": "只看不描，也不當貼圖來源", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "只有 BW167 推估是美國政府作品，可以看著核對並標出處，不描形。授權清楚的三面圖沒找到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "主尺寸", "pick": "長 9.19、翼展 10.36、高 3.61", "why": "專門網站的 P-400 專頁"},
+    {"what": "排氣管", "pick": "單邊 12 支，做成可換零件", "why": "來源弱，但這是和 P-39 最明顯的差別，換得回來"},
+    {"what": "顏色", "pick": "上面深綠與深土，下面淺灰藍，標「推定」", "why": "各處說法不同，先做英國迷彩的標準組合"},
+    {"what": "鯊魚嘴", "pick": "停機坪上一半有", "why": "只有單機照片"}
+  ],
+  "conflicts": [
+    "機翼機槍：7.7 公釐（av、urg）對 .30（whn）對 .50（pw，推估寫反）。採 7.7。",
+    "副油箱：一處寫中線可掛副油箱，一處寫沒有，另一處寫試過但不確定實際用過。停機狀態不掛。",
+    "高度：3.61 對 3.78（P-39Q）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "單邊 12 支排氣管的確切樣子",
+    "迷彩的兩個顏色與邊界",
+    "授權清楚的三面圖",
+    "鯊魚嘴有幾架、從哪天開始"
+  ],
+  "forBattle": {
+    "airfield": {"what": "09-02 起在東邊草地跑道，不在主跑道停機坪；數量 08-22 五架、08-27 十四架、08-30 能飛的三架", "src": ["whn"]}
+  }
+}

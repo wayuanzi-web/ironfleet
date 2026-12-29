@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "akagi-1942",
+  "name": "赤城（1942 年 6 月）",
+  "year": "1942-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enA": {"title": "英文維基：赤城", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Akagi", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "20 公分砲數在同一頁沒有說清楚"},
+    "navy": {"title": "Navypedia：赤城", "url": "https://navypedia.org/ships/japan/jap_cv_akagi.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：赤城", "url": "https://rikukaigun.org/Nishida/e/stc0202.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "koj": {"title": "光人社《日本の軍艦》第 6 冊英譯", "url": "https://combinedfleet.com/kojinshavolume6.pdf", "kind": "二手整理", "license": "商業書的譯本，有版權；只取數字與事實"},
+    "noaa": {"title": "美國海洋暨大氣總署：赤城殘骸立體模型", "url": "https://oceanexplorer.noaa.gov/photogrammetry/akagi/", "kind": "官方水下調查", "license": "頁面沒寫授權條款；影像與模型標 NOAA Ocean Exploration／Ocean Exploration Trust", "note": "2023-09-10 拍攝；檔案要另外寫信索取"},
+    "trom": {"title": "赤城行動紀錄（combinedfleet）", "url": "https://www.combinedfleet.com/Akagi.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nag": {"title": "南方機動部隊戰報譯本（hyperwar）", "url": "https://www.ibiblio.org/hyperwar/Japan/IJN/rep/Midway/Nagumo/index.html", "kind": "日方戰報譯本（轉載）", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "usni48": {"title": "美國海軍學會 1948-05：赤城", "url": "https://www.usni.org/magazines/proceedings/1948/may/akagi-famous-japanese-carrier", "kind": "期刊", "license": "有著作權；只取數字與事實，不抄文句", "note": "長度寫 763 呎，和其他全部不合"},
+    "faq2": {"title": "j-aircraft 航母問答第 2 頁", "url": "https://j-aircraft.com/faq/aircraft_carrier_pt2.htm", "kind": "研究者討論", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "沒有尺寸；最後一小段沒讀到"},
+    "faq3": {"title": "j-aircraft 航母問答第 3 頁", "url": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm", "kind": "研究者討論", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "沒有尺寸"},
+    "intr": {"title": "美國戰略轟炸調查團訪談（中途島四位日方軍官）", "url": "https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/b/battle-of-midway-interrogation-of-japanese-officials.html", "kind": "戰後官方訪談", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "1945 年憑記憶回答，數字是大約值"}
+  },
+  "dims": [
+    {"item": "全長", "value": 260.7, "unit": "公尺", "src": ["enA", "navy", "nishi"], "conf": "多源一致", "note": "260.67"},
+    {"item": "水線長", "value": 250.36, "unit": "公尺", "src": ["navy", "nishi"], "conf": "大致兩源一致", "note": "250.4 對 250.3"},
+    {"item": "垂線間長", "value": 235, "unit": "公尺", "src": ["navy", "nishi"], "conf": "兩源一致"},
+    {"item": "水線寬", "value": 31.32, "unit": "公尺", "src": ["enA", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "飛行甲板", "value": "249.17×30.5", "unit": "公尺", "src": ["enA", "navy"], "conf": "大致兩源一致", "note": "寬只有 Navypedia 寫"},
+    {"item": "飛行甲板高", "value": "比翔鶴高約 5.5", "unit": "公尺", "src": ["koj"], "conf": "單源", "note": "離水的絕對數字沒查到"},
+    {"item": "吃水（公試）", "value": 8.71, "unit": "公尺", "src": ["enA", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "標準排水量", "value": 36500, "unit": "噸", "src": ["enA", "navy", "nishi"], "conf": "多源一致", "note": "公試 40,650（nishi）；滿載 42,750（navy、nishi）"},
+    {"item": "升降機", "value": "前 11.8×16、中 11.8×13、後 12.8×8.4", "unit": "公尺", "src": ["navy"], "conf": "打架", "alt": [{"value": "中 11.8×13", "src": "enA"}], "note": "前部：英文維基的 11.8×13 是改裝前的數字"},
+    {"item": "機庫", "value": "上、中層各約 130×22、高 5；下層約 20×20", "unit": "公尺", "src": ["navy"], "conf": "單源", "note": "手冊寫兩層機庫，實際還有很小的第三層"},
+    {"item": "艦橋", "value": "左舷中部", "unit": "", "src": ["enA", "noaa", "koj"], "conf": "多源一致", "note": "殘骸影像也看得到在左舷"},
+    {"item": "煙囪", "value": "右舷：前面大的往下彎 30 度，後面的裝在同一個外罩裡", "unit": "", "src": ["enA"], "conf": "單源"},
+    {"item": "20 公分砲", "value": "單裝 6 門，都在艦艉兩舷的砲廓，左右各 3", "unit": "", "src": ["enA", "navy", "nishi"], "conf": "大致多源一致", "note": "中段甲板的兩座連裝砲塔改裝時拆掉。左右各 3 是推估（6 門分兩舷）"},
+    {"item": "高角砲", "value": "**12 公分 45 倍徑連裝 6 座**，左右各 3", "unit": "", "src": ["enA", "navy", "nishi"], "conf": "多源一致", "note": "不是 12.7 公分；1942 年原本排了要換，沒做"},
+    {"item": "機砲", "value": "25 公釐連裝 14 座，共 28 管", "unit": "", "src": ["enA", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "攔阻索", "value": "9 條", "unit": "", "src": ["enA"], "conf": "單源"},
+    {"item": "甲板木料", "value": "檜木（另外三艘推估是柚木）", "unit": "", "src": ["faq3"], "conf": "單源", "note": "顏色會偏黃；飛行員說四艘甲板都是亮黃褐色"}
+  ],
+  "yearDiff": [
+    {"state": "1938-08 改裝完成到 1942-06", "what": "沒有查到機砲或高角砲變動；1941 年幾次入塢只寫保養", "src": ["navy", "trom"], "conf": "兩源一致"},
+    {"state": "甲板標誌：前段的日之丸", "what": "空拍看起來是紅圓加白邊，白線不穿過去；有飛行員拿它當瞄準點", "src": ["faq2"], "conf": "單源", "note": "同一頁好幾個人各自的依據"},
+    {"state": "甲板標誌：後端的片假名", "what": "沒有查到任何依據", "src": [], "conf": "待查證"},
+    {"state": "甲板後端的紅白條紋", "what": "日軍航母常見，用來讓飛行員看清甲板邊；赤城有沒有，問了沒有定論", "src": ["faq2"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "USAF 57576：赤城與一艘驅逐艦閃避轟炸", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/midway/mid-4d.htm", "by": "美國陸軍航空隊（美國空軍照片）", "year": "1942-06-04 08 時多", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "**這艘最重要的一張**：甲板標誌；用甲板寬 30.5 當尺。有薄雲", "conf": "只看過目錄頁，圖沒打開", "size": "線上 740×620"},
+    {"title": "NH 73059：赤城航行中，甲板前面停 3 架零戰", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-a/akagi2.htm", "by": "美國海軍歷史與遺產司令部", "year": "1941 夏", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "側面、煙囪、甲板前段；最接近 1942", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 73058：赤城在宿毛灣", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-a/akagi2.htm", "by": "美國海軍歷史與遺產司令部", "year": "1939-04-27", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "改裝後的側面", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "赤城殘骸立體模型", "url": "https://oceanexplorer.noaa.gov/photogrammetry/akagi/", "by": "NOAA Ocean Exploration／Ocean Exploration Trust", "year": "2023-09 拍攝", "license": "頁面沒寫授權條款", "use": "艦艏、左舷中部的艦橋、艦艉右舷：可以轉著看，核對真實外形", "conf": "只讀到說明，模型沒打開"},
+    {"title": "航空母艦上面、側面圖（造船資料典藏）", "url": "https://da.dl.itc.u-tokyo.ac.jp/portal/en/assets/90e5c105-a5bb-4d7b-9431-4bf5a532cd1d", "by": "東京大學圖書館", "year": "頁面沒寫", "license": "目錄資料 CC BY 4.0；影像使用條件另有一頁，沒讀到", "use": "標成赤城；和天城放在同一包，推估是改造前的設計圖，**不可以直接當 1942 年的樣子**", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "赤城側面線圖，改裝後（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0202b.gif", "by": "網站作者的後製圖", "year": "頁面沒寫", "license": "查不到（頁面沒有授權說明）", "use": "只核對配置，不描形", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：轉載頁寫就所知為公有領域的那幾張（美國陸軍航空隊 1942-06-04 的空拍、美國海軍館藏）。二手網站的線圖授權查不到，只核對、不描形。圖不存檔、不散布。 殘骸模型與大學典藏的影像條件沒讀到，先只看不描。",
+  "decide": [
+    {"what": "主尺寸", "pick": "全長 260.7、水線 250.36、寬 31.32、甲板 249.17×30.5", "why": "來源大致相同"},
+    {"what": "20 公分砲", "pick": "6 門", "why": "三個來源都是 6；手冊8上 待查證第 5 項的砲數可以結案"},
+    {"what": "高角砲", "pick": "做 12 公分舊式連裝，不共用 12.7 公分的零件", "why": "三個來源相同，遠看砲身長短與砲座都不同"},
+    {"what": "甲板標誌（定案，可換）", "pick": "前段紅圓加白邊、白線不穿過：開。後端片假名：關。紅白條紋：開", "why": "日之丸有空拍與飛行員說法；字沒有依據；條紋標「推定」"},
+    {"what": "艦隊間距", "pick": "4,000 公尺的正方形，見 hiryu-1942", "why": "四艘共用一份"}
+  ],
+  "conflicts": [
+    "前升降機：11.8×16 對 11.8×13（後者是改裝前）。",
+    "中彈數：1 枚命中加近失（英文維基、行動紀錄、美國海軍學會 2017）對 2 枚命中（日方戰報、戰後訪談、美國海軍學會 1948）。採 1 枚加艦艉近失。",
+    "改裝時 20 公分砲：拆掉 4 門（三個來源）對移到艦艉（美國海軍學會 1948，那是加賀的做法）。採拆掉。",
+    "當天艦上飛機：零戰 24、艦爆 18、艦攻 18（英文維基）對各 21（Navypedia）。",
+    "沉沒時刻：05:20（英文維基、行動紀錄）對日方時間 01:50 之後。"
+  ],
+  "deviations": [],
+  "todo": [
+    "每座機砲、高角砲的確切位置",
+    "日之丸的直徑與前後位置：打開空拍，用飛行甲板寬當尺量",
+    "飛行甲板離水高度",
+    "甲板後端紅白條紋有沒有",
+    "艦橋的確切位置與外形",
+    "大學典藏那張圖的年份與影像使用條件"
+  ],
+  "forBattle": {
+    "formation": {"what": "間距與隊形看 hiryu-1942 的 forBattle.formation（四艘共用一份，不在這裡重寫）", "src": ["intr"]},
+    "hits": {"what": "10:26 三架攻擊，1 枚打在中部升降機後緣、在上層機庫爆；1 枚落在艦艉旁，後來舵卡在向右約 20 到 30 度。10:29 起誘爆，13:50 停船，隔天 05:20 友艦魚雷處分，艦艏先沉", "src": ["enA", "trom", "nag"]},
+    "deckFire": {"what": "艦橋右側一架零戰起火，延燒到艦橋（日方戰報 07:43，東京時間）", "src": ["nag"]}
+  }
+}
