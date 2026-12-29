@@ -2,7 +2,6 @@
 // 每一條鏈 × 兵器 × 無雙開不開 × 每一段選哪個角色（沒選的由電腦代打或不出場）× 做到多少 × 玩家怎麼打（打到收場、離開、被擊落、東西還在飛、場長到了…）× 每一個選項。
 // 段裡做到多少是照計畫寫死的；**什麼時候收場、怎麼收、誰贏由真的判定程式算**（route-play.mjs）。損傷、油彈蓋上「第幾步」的章，後面查得出是哪一步帶來的。
 import fs from 'node:fs';
-import test from 'node:test';
 import assert from 'node:assert/strict';
 import { leaves } from '../../engine/core/end.js';
 import { pile, fitRun, nextStep, settleChain, carryIn, chainState, checkRoutes, watchList, resolved, taskOf, wholeGoal, condKey, unitOf, stepId, outlook, chainOf, combosOf, fresh } from './route-kit.mjs';
@@ -97,8 +96,8 @@ export function walk(file, P, difficulty = 'normal') {
   return rows;
 }
 const sum = (rows, k) => rows.reduce((n, r) => n + r[k], 0);
-/** 每一份樣本一個測試，最後一個對總數：少走了也會紅 @param {string} difficulty @param {Record<string, number>} least 至少走到幾條、開打幾次… */
+/** 每一份樣本一個測試，最後一個對總數：少走了也會紅。給回［名稱, 做什麼］，由測試檔自己登記 @param {string} difficulty @param {Record<string, number>} least 至少走到幾條、開打幾次… @returns {[string, (t: any) => void][]} */
 export function walkAll(difficulty, least) {
-  const rows = []; for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json')).sort()) test(`${difficulty}：${f.slice(0, -5)} 每一條路線都走到出星星`, () => { rows.push(...walk(f.slice(0, -5), { file: JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')), swap: n => n, kinds: KINDS }, difficulty)); });
-  test(`${difficulty}：走過的路線、開打、帶入、換版、說了不可能贏的，一個都沒有少`, t => { const got = Object.fromEntries(Object.keys(least).map(k => [k, sum(rows, k)])); t.diagnostic(JSON.stringify(got)); for (const k in least) assert.ok(got[k] >= least[k], `${k} ${got[k]}`); });
+  const rows = [], list = fs.readdirSync(dir).filter(x => x.endsWith('.json')).sort().map(f => [`${difficulty}：${f.slice(0, -5)} 每一條路線都走到出星星`, () => { rows.push(...walk(f.slice(0, -5), { file: JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')), swap: n => n, kinds: KINDS }, difficulty)); }]);
+  return [...list, [`${difficulty}：走過的路線、開打、帶入、換版、說了不可能贏的，一個都沒有少`, t => { const got = Object.fromEntries(Object.keys(least).map(k => [k, sum(rows, k)])); t.diagnostic(JSON.stringify(got)); for (const k in least) assert.ok(got[k] >= least[k], `${k} ${got[k]}`); }]];
 }

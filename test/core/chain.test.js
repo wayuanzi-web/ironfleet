@@ -1,11 +1,14 @@
 // 好幾段的路線怎麼收尾：點名的情形、三份提案的題目、故意寫壞的路線。段裡發生什麼是腳本寫死的，什麼時候結束、誰贏由真的核心算。
 // 0-5e 的核對程式搬過來的，每一句都沒少。「早走不比留下來好」在 chain-leave.test.js，每一條路線走一遍在 chain-walk-*.test.js，真的打的在 chain-battle.test.js。
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { hope, begin, canFast } from '../../engine/core/end.js';
 import { nextStep as next1 } from '../../engine/core/route.js';
 import { nextStep, settleChain, carryIn, chainState, checkRoutes, condKey, stepId, fresh, redo, outlook, judge, taskOf, tallyOf, cells, pile, wholeGoal, resolved, LAST, EVERY, BY_GROUP, combosOf } from './route-kit.mjs';
 import { play, fight, open, byId } from './route-play.mjs';
-import { dir, KINDS, say, load, seg, chain, go, is, star, from, groupsOf, role, mini, run, two, hit } from './route-lab.mjs';
+import { dir, KINDS, load, seg, chain, go, is, star, from, groupsOf, role, mini, run, two, hit } from './route-lab.mjs';
+/** 一句一個測試 */ const say = (ok, m) => { test(m, () => assert.ok(ok)); };
 
 // ════ 一、珍珠港（06-air.md 第 7 節十題） ════
 const PH = load('pearl-harbor-1941'), three = n => Object.fromEntries(['arizona', 'oklahoma', 'west-virginia'].map((k, i) => ['protect:' + k, i < n ? 1 : from(100, 0, 1)]));

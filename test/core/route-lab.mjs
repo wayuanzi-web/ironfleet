@@ -1,13 +1,9 @@
 // 測試用：好幾段的路線照秒數演。讀樣本戰役檔、組最小的場、照腳本走一條鏈。戰場是替身（route-play.mjs），判定全是真的核心（route-kit.mjs）。
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import test from 'node:test';
-import assert from 'node:assert/strict';
 import { fresh } from './route-kit.mjs';
 import { play, byId } from './route-play.mjs';
 export const dir = fileURLToPath(new URL('../../docs/plans/08-samples', import.meta.url)), KINDS = JSON.parse(fs.readFileSync(`${dir}/../08-conditions.json`, 'utf8'));
-/** 一句一個測試 */
-export const say = (ok, m) => { test(m, () => assert.ok(ok)); };
 export const load = (n, edit = () => {}) => { const file = JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8')); edit(file); return { file, swap: x => x === '@passRule' ? { inM: 2500, outM: 4000 } : x, kinds: KINDS }; };
 export const seg = (P, id) => byId(P.file.segments, id), chain = (P, id) => byId(P.file.chains, id);
 export const go = (P, id, arms, script, more = {}, rampage = 0) => play(P, fresh(P.file, chain(P, id), arms, rampage, more), script);

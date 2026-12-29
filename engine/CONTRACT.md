@@ -128,7 +128,7 @@ export const seat = {
   - 任何一段、任何一刻按離開，都不比留下來好：中間段離開或被擊落而還有命，模擬接著跑到這一段自己的收場；最後一段已經贏了才提早走、或才被擊落，問到別人的事的星不給。
   - 每一段的結果只記自己數到的 `tally`；加起來是多少一律由 `chainState()` 從整場紀錄疊，不另外存。
   - 中間段到了自己的收場、只在等東西落地的，之後玩家才被打沉不算；中間段先按了離開，後來才出現的「看結算」照樣按得動。
-  - `BattleSetup.goal` 由核心的 `taskOf` 填，好幾段的比只有一段的多 `ahead`、`names` 等幾格。`nextStep()`、`judge()`、`settleChain()`、`chainState()`、`outlook()`、`redo()` 由 `engine/shell/` 用核心的 `makeRoute()` 組好再公開；直接從 `engine/core/` 拿到的那幾支只走只有一段的，碰到好幾段的丟例外。
+  - `BattleSetup.goal` 由核心的 `taskOf` 填，好幾段的比只有一段的多 `ahead`、`names` 等幾格。`nextStep()`、`judge()`、`settleChain()`、`chainState()`、`outlook()`、`redo()` 由 `engine/shell/` 用核心的 `makeRoute` 組好再公開；直接從 `engine/core/` 拿到的那幾支只走只有一段的，碰到好幾段的丟例外。
 
 ## 8. 加一個模組
 每個模組一個資料夾：`engine/<塊>/`、`engine/weapons/<種類>/`、`modes/<類型>/`、`seats/<座位>/`。同一筆要有：
