@@ -3,7 +3,7 @@
 name: preview
 on:
   push:
-    branches: [main]
+    branches: [main, line/00-base]
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 env:
   GH_TOKEN: ${{ github.token }}
-  PAGE: main
+  PAGE: 00-probe
 jobs:
   preview:
     runs-on: ubuntu-latest
