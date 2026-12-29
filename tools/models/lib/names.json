@@ -27,7 +27,8 @@
     "helmet": "paint", "spinner": "paint", "yellow": "paint", "hull": "hull", "deck": "deck", "deckS": "deck", "gold": "metal", "strut": "metal",
     "nozzle": "metal", "duct": "metal", "prop": "metal", "anchor": "metal", "tire": "rubber", "flag": "canvas", "canvasB": "canvas", "seat": "canvas",
     "suit": "canvas", "glass": "glass", "visor": "glass", "glassW": "glass", "glassLamp": "emissive", "formation": "emissive", "navR": "emissive",
-    "navG": "emissive", "navW": "emissive", "warn": "emissive"
+    "navG": "emissive", "navW": "emissive", "warn": "emissive",
+    "hub": "paint", "panel": "paint", "burner": "metal", "wk_char": "hull", "wk_water": "glass", "wk_lamp": "emissive"
   },
   "classicNodes": {
     "CINE": "CLOSE", "AA25": "part_aa25", "AA25s": "part_aa25s", "AA25t": "part_aa25t", "HA127": "part_ha127", "HA127o": "part_ha127o"

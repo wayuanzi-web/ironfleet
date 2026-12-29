@@ -28,7 +28,7 @@ export async function read(glb) { // 讀回成品（貼圖不在裡面）
 }
 export async function layer(doc, keep, { big = false } = {}) {
   const d = cloneDocument(doc).setLogger(QUIET); let any = false; for (const n of roots(d)) if (keep(n.getName())) any = true; else dispose(n); if (!any) return null;
-  await d.transform(prune({ propertyTypes: ['Mesh', 'Primitive', 'PrimitiveTarget', 'Accessor', 'Material', 'Texture'], keepAttributes: true, keepIndices: true, keepLeaves: true, keepExtras: true, keepSolidTextures: true }));
+  await d.transform(prune({ propertyTypes: ['Mesh', 'Primitive', 'PrimitiveTarget', 'Accessor', 'Material', 'Texture'], keepAttributes: true, keepIndices: true, keepLeaves: true, keepExtras: false, keepSolidTextures: true }));
   const want = inventory(d); await d.transform(meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: big ? 16 : 14, quantizeTexcoord: 14 })); const glb = await pack(d);
   const bad = compareInventory(want, inventory(await read(glb)), { tol: 0.01 }); if (bad.length) throw new Error(`壓縮之後清單變了：\n${bad.slice(0, 20).join('\n')}`);
   if (!jsonOf(glb).extensionsUsed?.includes('EXT_meshopt_compression')) throw new Error('成品沒有網格壓縮');
@@ -47,15 +47,17 @@ export function placements(x) {
   if (pl) for (const [p, l] of Object.entries(pl)) out[p] = (out[p] || 0) + l.length; return out;
 }
 export const classicPart = (base, type) => (base === 'aa25' ? (type === 's' || type === 't' ? `aa25${type}` : 'aa25') : type === 'o' ? 'ha127o' : 'ha127');
-const count = (n) => { let tris = 0; let draws = 0; const go = (x) => { for (const p of x.getMesh()?.listPrimitives() || []) { tris += primTris(p); draws++; } x.listChildren().forEach(go); }; go(n); return { tris, draws }; };
+// 切好的塊平常不畫，不算進平常的面數
+const count = (n) => { let tris = 0; let draws = 0; const go = (x) => { if (x.getExtras().piece) return; for (const p of x.getMesh()?.listPrimitives() || []) { tris += primTris(p); draws++; } x.listChildren().forEach(go); }; go(n); return { tris, draws }; };
 
 // 成品：near、far、close 各一個 .glb，貼圖兩份尺寸
-export async function finish(doc, { closeDoc = null, closeCuts = [], big = false } = {}) {
+export async function finish(doc, { closeDoc = null, wreckDoc = null, closeCuts = [], big = false } = {}) {
   const files = new Map(); const put = (buf, ext, add = {}) => { const f = `${sha(buf, 20)}.${ext}`; files.set(f, Buffer.from(buf)); return { file: f, bytes: buf.length, ...add }; };
-  const tex = [...await extract(doc)]; if (closeDoc) for (const t of await extract(closeDoc)) { const same = tex.find((x) => x.name === t.name); if (same && same.pixelHash !== t.pixelHash) { for (const y of closeDoc.getRoot().listTextures()) if (y.getName() === t.name) y.setName(`close-${t.name}`).setURI(`tex/close-${t.name}.webp`); t.name = `close-${t.name}`; tex.push(t); } else if (!same) tex.push(t); }
-  const far = await layer(doc, LAYER.far, { big }); const near = await layer(doc, LAYER.near, { big }); if (!near) throw new Error('沒有 LOD0'); const close = closeDoc ? await layer(closeDoc, LAYER.close, { big }) : null;
+  const tex = [...await extract(doc)]; // 近景、殘骸和平常版同名又同像素的共用一張；同名不同圖的加前綴
+  for (const [x, pre] of [[closeDoc, 'close'], [wreckDoc, 'wreck']]) if (x) for (const t of await extract(x)) { const same = tex.find((q) => q.name === t.name); if (same?.pixelHash === t.pixelHash) continue; if (same) { for (const y of x.getRoot().listTextures()) if (y.getName() === t.name) y.setName(`${pre}-${t.name}`).setURI(`tex/${pre}-${t.name}.webp`); t.name = `${pre}-${t.name}`; } tex.push(t); }
+  const far = await layer(doc, LAYER.far, { big }); const near = await layer(doc, LAYER.near, { big }); if (!near) throw new Error('沒有 LOD0'); const close = closeDoc ? await layer(closeDoc, LAYER.close, { big }) : null; const wreck = wreckDoc ? await layer(wreckDoc, () => true, { big }) : null;
   const one = (l) => (l ? put(l.glb, 'glb', { tris: Object.entries(l.stats.tris).filter(([k]) => !k.endsWith('-own')).reduce((t, [, v]) => t + v, 0) }) : null);
-  const index = { layers: { far: one(far), near: one(near), close: close ? [{ ...one(close), z0: null, z1: null }] : [], wreck: null, seat: {} }, tex: { half: {}, full: {} } };
+  const index = { layers: { far: one(far), near: one(near), close: close ? [{ ...one(close), z0: null, z1: null }] : [], wreck: one(wreck), seat: {} }, tex: { half: {}, full: {} } };
   for (const t of tex) { index.tex.half[t.name] = put(t.half, 'webp'); index.tex.full[t.name] = put(t.full, 'webp'); } if (!tex.length) index.tex.full = null;
   if (closeCuts.length) index.note = '近景還沒分段（1-11e 做）';
   return { index, files, tex, stats: { near: near.stats, far: far?.stats || null, close: close?.stats || null } };

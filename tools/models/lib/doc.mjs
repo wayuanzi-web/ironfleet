@@ -52,7 +52,7 @@ export function inventory(doc) {
     const e = { parent: parent?.getName() || null, tris: own.length / 9 }; if (b) { e.lo = b.lo.map((v) => r(v, 3)); e.hi = b.hi.map((v) => r(v, 3)); }
     inv.nodes[name] = e; inv.tris += e.tris;
     if (Object.keys(x).length) inv.extras[name] = NUM(Object.fromEntries(Object.keys(x).map((k) => [k, extra(node, k)])));
-    if (x.pivot || x.turret || x.gun) inv.joints[name] = { parent: e.parent, pivot: NUM(x.pivot || [mat[12], mat[13], mat[14]]), axis: NUM(x.axis || (x.gun ? [1, 0, 0] : [0, 1, 0])), min: x.min ?? null, max: x.max ?? null };
+    if (x.pivot || x.turret || x.gun) inv.joints[name] = { parent: e.parent, at: [mat[12], mat[13], mat[14]].map((v) => r(v, 3)), pivot: NUM(x.pivot || [mat[12], mat[13], mat[14]]), axis: NUM(x.axis || (x.gun ? [1, 0, 0] : [0, 1, 0])), min: x.min ?? null, max: x.max ?? null };
     if (anchorKind(name)) inv.anchors[name] = [mat[12], mat[13], mat[14]].map((v) => r(v, 3));
   }
   inv.materials = [...new Set(doc.getRoot().listMaterials().map((m) => m.getName()))].sort();
