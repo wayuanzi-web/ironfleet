@@ -52,11 +52,15 @@ function check(root) {
     const part = /^(modes|seats)\//.test(f);
     if (!PLAIN.test(f) && !ENTRY.includes(f)) bad.push(`依賴方向：${f}，程式只用 .js（或 .mjs），別種檔檢查看不到`);
     inside.set(f, []);
-    for (const { spec, line: n, type } of refs(f, src)) {
+    for (const { spec, line: n, type, open } of refs(f, src)) {
       const at = `依賴方向：${f} 第 ${n} 行`;
-      if (spec === null) {
+      if (open) {
         const say = `${at} 用變數決定要載入哪個檔，工具看不出來`;
         if (!test && (part || SIM.test(f))) bad.push(`${say}；寫成固定的字`); else notes.push(say);
+      }
+      if (spec === null) continue;
+      if (spec.startsWith('${')) {
+        if (!open && !test && (part || SIM.test(f))) bad.push(`${at}，路徑的開頭要是固定的字（例：./），才看得出往哪個資料夾`);
         continue;
       }
       if (!/^[./]/.test(spec)) {
