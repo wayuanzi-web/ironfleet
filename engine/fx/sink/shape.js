@@ -8,12 +8,12 @@ import { makeFlood } from '../../ship/flood/index.js';
 /** @param {any} sink @returns {Shape} */
 export function shapeOf(sink) {
   let s = all.get(sink); if (s) return s; flood ??= makeFlood({ hz: 60 }); const P = flood.kind(sink); P.init(null, []);
-  const M = P.M, z0 = M.E[0], z1 = M.E[M.NS], q = [0, 0, 0, 0, 0, 0, 0], at = (/** @type {number} */ z) => P.stp(Math.max(z0, Math.min(z1, z)), q), mid = at((z0 + z1) / 2), topM = mid[3], keelM = mid[4], low = M.C.filter((/** @type {any} */ c) => c.kind !== 'up').map((/** @type {any} */ c) => c.y1).sort((/** @type {number} */ a, /** @type {number} */ b) => a - b);
+  const M = P.M, z0 = M.E[0], z1 = M.E[M.NS], q = [0, 0, 0, 0, 0, 0, 0], hold = (/** @type {number} */ z) => Math.max(z0, Math.min(z1, z)), at = (/** @type {number} */ z) => P.stp(hold(z), q), mid = at((z0 + z1) / 2), topM = mid[3], keelM = mid[4], low = M.C.filter((/** @type {any} */ c) => c.kind !== 'up').map((/** @type {any} */ c) => c.y1).sort((/** @type {number} */ a, /** @type {number} */ b) => a - b);
   s = { sink, P, z0, z1, lengthM: z1 - z0, beamM: sink.beamWlM, topM, keelM, lowM: Math.min(topM - .3, low[low.length >> 1] ?? 0), size: Math.max(.12, Math.min(1.2, (topM - keelM) / 20)), hangar: sink.magazines.some((/** @type {any} */ m) => m.kind === 'gas'), rooms: M.C, cuts: sink.cuts,
-    wide(z, y) { const a = at(z); return y > a[3] + .01 || y < a[4] - .01 ? 0 : Math.max(0, P.hb(a, Math.min(y, a[3] - .01))); },
+    wide(z, y) { const a = at(z); return y > a[3] + .01 || y < a[4] - .01 ? 0 : Math.max(0, P.half(hold(z), Math.min(y, a[3] - .01))); },
     deck: z => at(z)[3], keel: z => at(z)[4],
     /** 那一處的外框，右舷由下往上、再從左舷由上往下 */
-    section(z) { const a = [...at(z)], n = 14, r = []; for (let i = 0; i <= n; i++) { const y = a[4] + (a[3] - a[4]) * i / n; r.push([Math.max(.05, P.hb(at(z), Math.min(y, a[3] - .01))), y]); } return [...r, ...r.slice().reverse().map(([x, y]) => [-x, y])]; } };
+    section(z) { const a = [...at(z)], n = 14, r = []; for (let i = 0; i <= n; i++) { const y = a[4] + (a[3] - a[4]) * i / n; r.push([Math.max(.05, P.half(hold(z), Math.min(y, a[3] - .01))), y]); } return [...r, ...r.slice().reverse().map(([x, y]) => [-x, y])]; } };
   all.set(sink, s); return s;
 }
 /** 固定的亂數：同一艘每次長一樣 @param {number} seed */
