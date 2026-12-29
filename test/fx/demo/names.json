@@ -1,0 +1,14 @@
+{
+ "blast": {"_": "爆炸", "he": "炸彈", "small": "小口徑砲彈", "rocket": "火箭彈", "missile": "飛彈", "torpedo": "魚雷", "depth": "深水炸彈", "mine": "水雷、地雷", "flak": "高射砲彈", "flak-group": "一整片高射砲", "beehive": "霰彈", "cluster": "集束炸彈", "vapor": "油氣", "fuel": "油料", "bunker": "地下儲油庫", "ammo": "露天彈藥堆", "magazine": "彈藥庫殉爆", "ordnance": "掛彈與魚雷殉爆", "turret": "砲塔炸開", "mount": "小砲座炸開", "hangar": "機庫", "gunpos": "地面砲位", "cookoff": "戰車殉爆", "breach": "炸開工事"},
+ "splash": {"_": "水花", "shell": "艦砲彈落水", "bullet": "機槍掃過海面", "inert": "沒爆的彈入水", "deck": "艦艏上浪", "capsize": "翻覆", "slam": "拍水", "sink": "沉沒入水", "surface": "衝出水面", "lens": "鏡頭上的水"},
+ "fire": {"_": "火", "ship": "船上起火", "oil": "油火", "building": "建物起火", "vehicle": "車輛起火", "aircraft": "飛機起火", "area": "一整片火", "flash": "閃焰", "jet": "噴火", "precook": "快要殉爆"},
+ "smoke": {"_": "煙", "column": "大煙柱", "funnel": "煙囪煙", "light": "輕傷的煙", "knocked": "打啞的煙", "aircraft": "飛機冒煙", "after-blast": "爆炸後的煙", "screen": "煙幕", "cough": "引擎熄火", "high-cloud": "高空雲柱", "shock-ring": "震波", "canopy-fog": "座艙結霧"},
+ "dust": {"_": "塵土", "bullet": "機槍打土", "concrete": "打在混凝土", "shelling": "連續砲擊", "track": "履帶揚塵", "updraft": "火場熱氣流"},
+ "debris": {"_": "碎片", "steel": "鋼板碎片", "spark": "打出火花", "ricochet": "跳彈", "through": "穿過沒爆", "dud": "啞彈", "wood": "木屑", "float": "漂浮物"},
+ "muzzle": {"_": "砲口", "main": "主砲齊射", "naval": "艦上中小口徑", "cannon": "戰車砲", "gun": "機槍"},
+ "trail": {"_": "拖尾", "tracer": "曳光彈", "rocket": "火箭與飛彈", "torpedo": "魚雷航跡", "wake": "船的航跡", "wingtip": "翼尖凝結", "flare": "熱焰彈", "chaff": "干擾箔", "parachute": "降落傘", "chain": "連環爆的引線"},
+ "break": {"_": "斷裂", "hull": "船身斷開", "aircraft": "空中解體", "crash": "墜毀", "crush": "深水壓壞", "balloon": "氣球破掉"},
+ "collapse": {"_": "倒塌", "building": "建物", "cave": "洞口封死", "cradle": "船塢"},
+ "leak": {"_": "洩漏", "steam": "蒸汽", "flood": "進水冒泡", "slick": "油膜", "fluid": "飛機漏液", "interior": "艙內漏水", "fumarole": "地熱蒸氣"},
+ "glow": {"_": "光", "beam": "探照燈", "star": "照明彈", "far": "遠方交戰", "white-out": "白光"}
+}
