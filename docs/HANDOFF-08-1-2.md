@@ -2,8 +2,8 @@
 
 - 做到哪：格式表、讀內容包、語言檔、補丁展開、版本升級、草稿與完整兩級檢查、名額與用量表、鎖定清單、假內容包、四支產生器、做法頁與技能。
 - 第二筆：把戰役檔收成一包（`openCampaign`）、組成「開一場要的資料」（`buildSetup`）、換版後的存檔接不接得上（`fitRun`）。每一格換成什麼在 `engine/schema/README.md`「開一場」。
-- 方向換算的分工（主控 12-29 定案）：檔案的［東, 北］與度全部在這裡換一次，時間表才放的也是；核心照收到的用，不再換。`format-setup.test.js` 最後一條守著。
-- 沒做：好幾段的鏈（`buildSetup` 丟例外，等 0-5e）；有 `carry` 的段，承接那一步只有接口，沒有真的跑過。
+- 方向換算的分工（主控 12-29 定案）：檔案的［東, 北］與度全部在這裡換一次，時間表才放的也是；核心照收到的用，不再換。`format-setup.test.js`「方向只換一次」守著。只有 `tables.terrain`（整份場景檔）裡的［東, 北］照原樣留著，因為要的位置都已經換好放在 `world.anchors`；裡面的角度有換。
+- 沒做：好幾段的鏈、有航程的鏈（`buildSetup` 丟例外；0-5e 已經定案，規則還沒搬進來）；段的 `ceaseFire`（CAP-51）`BattleSetup` 沒有格子，所以沒有交給核心；有 `carry` 的段，承接那一步只有接口，沒有真的跑過。
 - **規定 8 的三個下載數字沒做，交 1-9**：打包會產生下載計畫，那時才有真的數字。
 - 規定 31「只在穿越的東西」只查了空中補給；躲雷達、三處必標「不是史實」還沒查，等有正式戰役檔再加。
 - 入口：格式的正本 `engine/schema/tables/`；用法 `engine/schema/README.md`；訊息怎麼看 `docs/howto/check/format.md`。
@@ -37,8 +37,11 @@
 | `docs/reviews/budget.md` 過期只提醒；沒有正式戰役以前不產生 | 名額只列出不擋 | `budget.check.js` |
 | 戰役檔的格子有錯，先不查語言檔與替換表 | 一個錯字會連帶報一長串 | `format/pack.js` |
 | 自己配的掛載叫 `custom`，加量的叫 `名字+plus`，都多寫一套進兵器表 | 核心只照名字拿，不用認識「加量」 | `setup.js` 的 `loadoutOf()` |
+| 自己配的有掛不上的，拿掉那一樣、場照開，寫在 `roles[].more.missing`；太重的少掛 | 主控定：說得出是哪一種，不能整場丟例外 | `run.js` 的 `fitStores()` |
+| 自己配的只查掛點在不在、多重；不查 `kinds` | 穿越是掛載自由 | 同上 |
+| 新版多出來、有條件才問的題不補預設 | 條件要核心才判得了 | `run.js` 的 `withNew()` |
 | 兩個數的點一律換成三個數 `[東, 上, 南]` | 核心把兩個數的當 `[x, z]`，混著用會放錯 | `place.js` 的 `vec()` |
-| 存檔的最後一步不在了就整份重頭；前面少掉的丟掉並說出來 | 猜著接會接錯 | `setup.js` 的 `fitRun()` |
+| 存檔的最後一步不在了就整份重頭；前面少掉的丟掉並說出來 | 猜著接會接錯 | `run.js` 的 `fitRun()` |
 | 選項改某一隊的命令，用在這一題以後第一個有那一隊的段 | 設計書沒寫用在哪一段；後面的段作者自己寫了命令 | `engine/schema/expand.js` 的 `orderSpots()` |
 | 命令的 `part` 可以寫分區名，也可以寫一整類（`aa`） | 設計書的樣本就寫 `aa` | `checks/parts.js` 的 `checkOrderPart()` |
 | 主要目標＝贏的條件點名的敵人，不分用哪一種條件 | 列清單會漏新的條件 | `checks/goals.js` 的 `named()` |
@@ -60,7 +63,13 @@
   3. 核心讀 `units[].zones`、`size`，它的說明沒寫。這裡從船體檔補進去了。
   4. 一串火點各自的航向在 `more.hdgs`，核心還沒讀。
   5. 武器 `rounds: null` 是「不會用完」；核心換成 `Infinity`，存成 JSON 會變回 `null`，要確認存了再讀是一樣的。
-- **00**：`engine/public.d.ts` 這一筆加了 `openCampaign`，和 `buildSetup` 第三個參數的三個選填格（`carryIn`、`applyCarry`、`howMany`），主控同意由 08 寫。#43 要是動到同一段，以 #43 為準再接上。
+  6. `carry.js` 的 `worst()` 自己把 `heelDeg` 換成弧度：`carry` 的 `worst` 是檔案的原文，由核心換，沒有換兩次。這是「方向只在這裡換」唯一的例外，要不要搬過來，接好幾段時一起定。
+- **09，組開場和 `engine/world/`（#94）對不上的三處**，接起來以前要改一邊；照「換算只在這裡做」，建議世界那邊改：
+  1. 時刻：這裡給 `env.timeSec`（當天第幾秒），世界讀 `env.time`（`"08:00"`）。不改會一律當成中午。
+  2. `latLon`：這裡是弧度，世界當度用。
+  3. `world.anchors`：這裡已經是 `[東, 上, 南]`，`makePlaces` 還當［東, 北］再翻一次。
+- **09（外殼）**：穿越的掛載頁列得出哪些武器，就把那份清單給 `openCampaign` 的第四個參數；讀存檔時把 `fitRun` 的 `dropped`、開打前把 `roles[].more.missing` 給玩家看。
+- **00**：`engine/public.d.ts` 這一筆加了 `openCampaign`，和 `buildSetup` 第三個參數的三個選填格（`carryIn`、`applyCarry`、`howMany`），主控同意由 08 寫。第 2 輪再加 `openCampaign` 的 `weapons`，`applyCarry` 改成和 #84（`9c1156c`）的寫法接得上。#43 要是動到同一段，以 #43 為準再接上。
 - **檢查工具（1-6b 要的，1-2 不改既有的檢查）**：`tools/check/deps.js` 的 `SIM` 加上 `engine/world/` 這一層的檔，不含 `engine/world/draw/`；`DRAW` 加上 `engine/world/draw/`。等 `line/09-world` 進主線再加，另開一筆。
 - **還沒有人做**：把場景的 `ground.png` 解成每一格的號碼交給 `makeWorld`。這裡不讀圖檔，要由載入的外殼或打包程式做。
 - 新檢查誤擋：`tools/build/index.js` 認字串找 `node:test`，產生器樣板裡的字也算成測試。這裡把字串拆開繞過，建議只看 `import`、`require` 那一行。

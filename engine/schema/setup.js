@@ -1,14 +1,13 @@
 // 把戰役檔組成「開一場要的資料」（BattleSetup）：補丁、接點、兵器、無雙都在這裡換完，核心只看到數字、座標與代號。
 // 只有一段的鏈才組得出來；好幾段的規則還沒定（0-5e），丟例外，不猜。
-import { expand, pickOf, stepId } from './expand.js';
+import { stepId } from './expand.js';
 import { goalOf, rampageOf, boostOf } from './goal.js';
-import { makeLibrary } from './load.js';
 import { placer } from './place.js';
 import { ready, readyPart, readySome, condition } from './ready.js';
+import { fitStores, openRun, unitOf } from './run.js';
 import { byArms, clone, isObj } from './shape.js';
 import { MOVES } from './tables/index.js';
 
-export const RUN_SCHEMA = 1;
 const byId = (l, id) => l?.find((x) => x.id === id);
 const list = (v) => (v === undefined || v === null ? [] : [v].flat());
 
@@ -24,22 +23,6 @@ const SPACING = { ship: 600, sub: 600, air: 60, vehicle: 30, fixed: 30, squad: 3
 const NOT_SIM = ['variants', 'sources', 'assumed', 'look', 'generated', 'from'];
 const without = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 
-/** 整場紀錄 → 要套哪幾層補丁 */
-const pickFrom = (run) => pickOf(run.chain, run.arms, run.rampage, {
-  difficulty: run.difficulty, variants: run.variants, challenges: run.challenges, order: run.pickedOrder,
-  choices: run.path.filter((s) => s.kind === 'choice').map((s) => [s.choice, s.picked]),
-});
-/** 代用的換上去：分隊、角色、進場表、整場的兵器 */
-function substitute(file) {
-  const swap = new Map(file.substitutes.map((x) => [x.unit, x.use]));
-  if (!swap.size) return;
-  const go = (v) => {
-    if (Array.isArray(v)) v.forEach(go);
-    else if (isObj(v)) for (const [k, x] of Object.entries(v)) { if (k === 'unit' && swap.has(x)) v[k] = swap.get(x); else go(x); }
-  };
-  go(file.segments);
-  for (const a of Object.values(file.arms)) for (const [r, u] of Object.entries(a.units)) a.units[r] = swap.get(u) ?? u;
-}
 /** 月亮亮幾成：從一次新月（2000-01-06 18 時）起算 */
 export function moonOf(date, time) {
   const [y, m, d] = date.split('-').map(Number);
@@ -58,15 +41,12 @@ export function moonOf(date, time) {
 export function buildSetup(run, campaign, core) {
   const now = run.path.at(-1);
   if (now?.kind !== 'seg' || now.result) throw new Error('整場紀錄的最後一步要是還沒打的那一段');
-  const { files, ...source } = campaign;
-  const { file, bad } = expand(source, pickFrom(run));
+  const { file, bad, lib } = openRun(run, campaign);
   if (bad.length) throw new Error(`補丁套不上：${bad.map((x) => `${x.path} ${x.say}`).join('；')}`);
-  substitute(file);
   const ch = byId(file.chains, run.chain);
-  if (ch.steps.filter((s) => s.seg).length !== 1 || !ch.steps.at(-1).seg) throw new Error(`好幾段的鏈怎麼接還沒定案（0-5e）：${run.chain}`);
+  if (ch.steps.filter((s) => s.seg).length !== 1 || !ch.steps.at(-1).seg || ch.steps.some((s) => s.transit)) throw new Error(`好幾段、有航程的鏈還不會接（0-5e 的規則還沒搬進來）：${run.chain}`);
   const step = ch.steps.find((s) => stepId(s) === now.step);
   const raw = byId(file.segments, now.seg);
-  const lib = makeLibrary((p) => files[p], { pack: file.id.split('.')[0], others: [...new Set(Object.keys(files).map((p) => /^packs\/([^/]+)/.exec(p)?.[1]).filter(Boolean))], rules: file.rules ?? [] });
 
   // 位置
   const place = known(raw, lib);
@@ -143,10 +123,9 @@ export function buildSetup(run, campaign, core) {
   // 角色：這一步選得到的，和它們共用的那一個
   const wanted = new Set(step.roles);
   for (const r of wanted) if (raw.roles[r].shareWith) wanted.add(raw.roles[r].shareWith);
-  const unitOf = (r) => { const R = raw.roles[r]; return R.unit && R.unit !== '@arms' ? R.unit : file.arms[run.arms]?.units[r] ?? (R.shareWith ? unitOf(R.shareWith) : null); };
-  const roles = [...wanted].filter(unitOf).map((r) => {
+  const roles = [...wanted].filter((r) => unitOf(file, raw, run.arms, r)).map((r) => {
     const R = S.roles[r];
-    const id = unitOf(r);
+    const id = unitOf(file, raw, run.arms, r);
     unit(id);
     const own = arms(R.preset);
     const lost = run.rampage && !R.shareWith ? { do: 'next-unit', when: 'now', from: '@same', lives: file.rampage.respawn?.limit == null ? null : file.rampage.respawn.limit + 1 } : arms(R.onPlayerLost);
@@ -157,7 +136,7 @@ export function buildSetup(run, campaign, core) {
       ifNotChosen: R.ifNotChosen, order: R.order, fuelRule: run.rampage ? 'off' : arms(R.fuelRule), home: R.home,
       support: (arms(R.support) ?? []).map((x) => ({ ...x, uses: run.rampage ? null : isObj(x.uses) ? core.howMany(x.uses, carry?.numbers ?? {}) : x.uses })),
       ...(R.passRule && { passRule: R.passRule }), ...(R.highlight && { highlight: R.highlight }), ...(R.second && { second: R.second }), livery: R.livery ?? null,
-      more: { loadout: loadoutOf(tables.units[id], run, file, r, r === now.role ? now.loadout : null, lib), sink: sinkOf(r, id) },
+      more: { ...loadoutOf(tables.units[id], run, file, r, r === now.role ? now.loadout : null, lib, id), sink: sinkOf(r, id) },
     };
     // 自己配的可以掛這一型平常不掛的
     for (const x of tables.units[id].loadouts[out.more.loadout]?.stores ?? []) weapon(x.store);
@@ -234,22 +213,27 @@ function startOf(raw, q, groups, place, cruise) {
     speed: q.speed ?? (q.from === 'air' || q.from === 'sea' ? cruise() : ship?.speed ?? 0),
   };
 }
-/** 玩家與電腦開的角色帶哪一套。加量、自己配的，在兵器表多寫一套（名字＋"+plus"、"custom"），核心照名字拿 */
-function loadoutOf(u, run, file, role, chosen, lib) {
+/**
+ * 玩家與電腦開的角色帶哪一套。加量、自己配的，在兵器表多寫一套（名字＋"+plus"、"custom"），核心照名字拿。
+ * 自己配的有掛不上的：拿掉，場照開，missing 說是哪幾樣；一樣都不剩就用預設。
+ */
+function loadoutOf(u, run, file, role, chosen, lib, id) {
   const own = file.arms[run.arms];
   const names = Object.keys(u.loadouts);
   const listed = (own.loadouts ?? own.recommend)?.[role]?.[0];
   const pick = typeof chosen === 'string' ? { name: chosen } : chosen ?? {};
+  const { stores, dropped } = pick.stores ? fitStores(pick.stores, id, lib) : { stores: [], dropped: [] };
+  const missing = dropped.length ? { missing: dropped } : {};
   let name = pick.name ?? listed ?? (run.arms === 'breakthrough' ? names.find((n) => u.loadouts[n].recommended) : undefined) ?? 'default';
-  if (pick.stores) { name = 'custom'; u.loadouts.custom = { stores: pick.stores }; }
-  if (!names.length && !pick.stores) return 'default';
+  if (stores.length) { name = names.includes('custom') ? 'custom+own' : 'custom'; u.loadouts[name] = { stores }; }
+  if (!names.length && !stores.length) return { loadout: 'default', ...missing };
+  if (!Object.hasOwn(u.loadouts, name)) throw new Error(`沒有掛載 ${name}，有的是 ${names.join('、')}`);
   const l = u.loadouts[name];
-  if (!l) throw new Error(`沒有掛載 ${name}，有的是 ${names.join('、')}`);
   const more = run.arms === 'breakthrough' ? pick.ammo ?? own.ammoDefault ?? 'plus' : 'standard';
-  if (more !== 'plus') return name;
+  if (more !== 'plus') return { loadout: name, ...missing };
   const k = lib.get('ammo')?.plus ?? 2;
   u.loadouts[`${name}+plus`] = { ...l, stores: l.plus ?? l.stores.map((s) => ({ ...s, count: Math.ceil(s.count * k) })) };
-  return `${name}+plus`;
+  return { loadout: `${name}+plus`, ...missing };
 }
 function carried(run, file, core) {
   if (!core.carryIn || !core.applyCarry || !core.howMany) throw new Error('這一段有 carry，要核心的 carryIn、applyCarry、howMany');
@@ -303,36 +287,4 @@ function worldOf(raw, S, place, land) {
     anchors: Object.fromEntries(Object.keys(place.all).map((n) => [n, place.one(n)])),
     areas: S.areas,
   };
-}
-
-/** 換版以後，存著的整場紀錄還接不接得上。dropped＝丟掉了什麼，一樣一句 */
-export function fitRun(saved, campaign) {
-  const dropped = [];
-  const no = (why) => ({ run: null, dropped: [...dropped, why] });
-  if (!isObj(saved) || !Array.isArray(saved.path)) return no('紀錄壞掉了');
-  if (saved.schema !== RUN_SCHEMA) return no(`紀錄的格式是第 ${saved.schema} 版，現在是第 ${RUN_SCHEMA} 版`);
-  if (saved.campaign !== campaign.id) return no(`不是這一場的紀錄：${saved.campaign}`);
-  const ch = byId(campaign.chains, saved.chain);
-  if (!ch || ch.scene !== saved.scene) return no(`路線 ${saved.chain} 已經不在`);
-  const arms = saved.rampage ? ch.rampageArms ?? ch.arms : ch.arms;
-  if (!arms.includes(saved.arms)) return no(`路線 ${saved.chain} 已經不能用 ${saved.arms}`);
-  const run = clone(saved);
-  const keep = (l, all, what) => l.filter((id) => byId(all, id) || (dropped.push(`${what} ${id}`), false));
-  run.variants = keep(run.variants, campaign.variants, '變化');
-  run.challenges = keep(run.challenges, campaign.challenges, '挑戰卡');
-  const fit = (s) => {
-    const at = ch.steps.find((x) => stepId(x) === s.step);
-    if (!at) return '步驟';
-    if (s.kind === 'choice') return at.choices === s.choice && byId(byId(campaign.choices, s.choice)?.options, s.picked) ? null : '選擇';
-    if (s.kind === 'transit') return at.transit === s.transit && byId(campaign.transits, s.transit) ? null : '航程';
-    return at.seg === s.seg && (s.role === null || (at.roles.includes(s.role) && byId(campaign.segments, s.seg)?.roles[s.role])) ? null : '段或角色';
-  };
-  const last = run.path.at(-1);
-  if (last && fit(last)) return no(`最後一步 ${last.step} 已經不在`);
-  run.path = run.path.filter((s) => { const why = fit(s); if (why) dropped.push(`${why} ${s.step}`); return !why; });
-  if (run.pickedOrder) {
-    const goals = [ch.goal, ...ch.steps.filter((s) => s.seg).flatMap((s) => Object.values(byId(campaign.segments, s.seg).roles).map((R) => R.goal))];
-    if (!goals.some((G) => byId(G?.[run.arms]?.orders, run.pickedOrder))) { dropped.push(`題目 ${run.pickedOrder}`); run.pickedOrder = null; }
-  }
-  return { run, dropped };
 }

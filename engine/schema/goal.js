@@ -61,6 +61,18 @@ const plain = (v) => {
   if (!isObj(v)) return v;
   return Object.fromEntries(Object.entries(v).filter(([k, x]) => !(k === 'rule' && typeof x === 'string')).map(([k, x]) => [k, plain(x)]));
 };
+/** 這個角色這一段的任務原文：共用的＋這一種的。key＝historic、breakthrough、rampage */
+function wordsOf(file, ch, S, role, key) {
+  const ofRole = (s, r) => {
+    const R = s.roles[r];
+    return typeof R?.goal === 'string' ? ofRole(s, R.goal.slice(1)) : R?.goal ?? (R?.shareWith ? ofRole(s, R.shareWith) : null);
+  };
+  let G = ch.goal ?? ofRole(S, role);
+  if (typeof G?.[key] === 'string') G = ofRole(byId(file.segments, G[key].slice(1)), role); // "@段"：用那一段的同一格
+  return clone({ ...G?.common, ...G?.[key] });
+}
+/** 這個角色這一段抽得到的題目 */
+export const ordersOf = (file, ch, S, role, arms) => wordsOf(file, ch, S, role ?? ch.steps.find((s) => s.seg === S.id).roles[0], arms).orders ?? [];
 /** 這一段的任務（角度還是檔案的寫法，由 setup.js 換）。file＝套好補丁的戰役檔 */
 export function goalOf(run, file) {
   const cur = run.path.at(-1);
@@ -68,13 +80,7 @@ export function goalOf(run, file) {
   const ch = byId(file.chains, run.chain);
   const key = run.rampage ? 'rampage' : run.arms;
   const role = cur.role ?? ch.steps.find((s) => s.seg === S.id).roles[0];
-  const ofRole = (s, r) => {
-    const R = s.roles[r];
-    return typeof R?.goal === 'string' ? ofRole(s, R.goal.slice(1)) : R?.goal ?? (R?.shareWith ? ofRole(s, R.shareWith) : null);
-  };
-  let G = ch.goal ?? ofRole(S, role);
-  if (typeof G?.[key] === 'string') G = ofRole(byId(file.segments, G[key].slice(1)), role); // "@段"：用那一段的同一格
-  const raw = clone({ ...G?.common, ...G?.[key] });
+  const raw = wordsOf(file, ch, S, role, key);
   if (!raw.win || !raw.stars) throw new Error(`${S.id}：${role} 沒有 ${key} 的任務`);
   const order = run.pickedOrder ? byId(raw.orders, run.pickedOrder) : null;
   if (run.pickedOrder && !run.rampage && !order) throw new Error(`沒有這一題 ${run.pickedOrder}`);

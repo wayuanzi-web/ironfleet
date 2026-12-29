@@ -120,7 +120,7 @@ test('掛載：沒選用預設、加量另成一套、自己配的照抄、沒�
   assert.match(plus, /\+plus$/);
   assert.equal(plain, name);
   assert.ok(many > few, `${many} 沒有比 ${few} 多`);
-  assert.deepEqual(carry({ stores: [{ station: 'left', store: '_fake.egg', count: 3 }], ammo: 'standard' }), ['custom', 3]);
+  assert.deepEqual(carry({ stores: [{ station: 'belly', store: '_fake.egg', count: 2 }], ammo: 'standard' }), ['custom', 2]);
   assert.throws(() => carry('no-such'), /沒有掛載 no-such/);
 });
 test('只有代號的兵器、沒有的角色、好幾段的鏈，都丟得出原因', () => {
@@ -184,4 +184,134 @@ test('方向只換一次：檔案的［東, 北］與度，在這裡換成引擎
   for (const e of [s.env, change.env]) assert.deepEqual(e.wind, [[0, once.hdg, 5]]);
   assert.equal(JSON.stringify(B), before);
   assert.deepEqual(build(B, 'walk', 'breakthrough', 0), s);
+});
+// —— 第 1 輪審核退回的 ——
+/** 出擊前問一題：a 是預設，擊落 1 架；b 是 2 架 */
+const askFirst = (j, options = ['a', 'b']) => {
+  const word = (n) => ({ a: 1, b: 2 }[n]);
+  const S1 = j.segments.find((x) => x.id === 'single-run');
+  j.choices.push({ id: 'plan', title: 'choice.next-wave.title', seconds: 20, default: 'a', options: options.map((id) => ({ id, text: 'choice.next-wave.aa', effect: [{ set: 'segments.single-run.groups.cap1.count', to: word(id) }] })) });
+  j.chains.find((c) => c.id === 'air-modern').steps.unshift({ choices: 'plan' });
+  return S1;
+};
+const planned = (picked) => ({ path: [{ kind: 'choice', step: 'plan', choice: 'plan', picked }] });
+/** 存著的紀錄換到新版：先過 fitRun，再真的組一次 */
+const again = (saved, B) => { const { run, dropped } = S.fitRun(saved, B); return { run, dropped, setup: run && S.buildSetup(run, B, core) }; };
+
+test('換版後掛載改名、自己配的武器沒了、題目搬走：換成預設並說出來，照樣開得了場', () => {
+  const old = open('alpha-1944');
+  const run = (loadout, more = {}) => runOf(old, 'air-modern', 'breakthrough', 0, more, { loadout });
+  const lost = again(run('mixed-gone'), old);
+  assert.deepEqual([lost.run.path.at(-1).loadout, lost.dropped], [null, ['掛載 mixed-gone']]);
+  const part = again(run({ stores: [{ station: 'left', store: '_fake.gone-bomb', count: 1 }, { station: 'right', store: '_fake.egg', count: 1 }], ammo: 'standard' }), old);
+  assert.deepEqual([part.run.path.at(-1).loadout, part.dropped], [{ stores: [{ station: 'right', store: '_fake.egg', count: 1 }], ammo: 'standard' }, ['武器 _fake.gone-bomb']]);
+  const all = again(run({ stores: [{ station: 'left', store: '_fake.gone-bomb', count: 1 }], ammo: 'standard' }), old);
+  assert.deepEqual([all.run.path.at(-1).loadout, all.dropped], [null, ['武器 _fake.gone-bomb']]);
+  // 題目還在這一場，可是換了角色：這個角色沒有
+  const moved = open('alpha-1944', (j) => {
+    const { roles } = j.segments.find((x) => x.id === 'single-run');
+    roles.other = JSON.parse(JSON.stringify(roles.pilot));
+    j.arms.breakthrough.units.other = j.arms.breakthrough.units.pilot;
+    roles.pilot.goal.breakthrough.orders = roles.pilot.goal.breakthrough.orders.map((o) => ({ ...o, id: 'fresh-one' }));
+  });
+  const word = again(run(null, { pickedOrder: 'defang' }), moved);
+  assert.deepEqual([word.run.pickedOrder, word.dropped], [null, ['題目 defang']]);
+  assert.equal(again(run(null, { pickedOrder: 'defang' }), old).run.pickedOrder, 'defang');
+  // 這種兵器沒有這個角色的機種了：接不上
+  assert.equal(S.fitRun(run(null), open('alpha-1944', (j) => { delete j.arms.breakthrough.units.pilot; })).run, null);
+});
+test('換版後選項沒了換成新版的預設，多出來的題補上預設，都說出來', () => {
+  const count = (x) => x.setup.groups.find((g) => g.id === 'cap1').count;
+  const two = open('alpha-1944', (j) => askFirst(j));
+  const one = open('alpha-1944', (j) => askFirst(j, ['a']));
+  const saved = runOf(two, 'air-modern', 'breakthrough', 0, {});
+  saved.path[0].picked = 'b';
+  assert.equal(count(again(saved, two)), 2);
+  const now = again(saved, one);
+  assert.deepEqual([now.run.path[0].picked, now.dropped, count(now)], ['a', ['選項 plan.b，改用 a'], 1]);
+  const none = again({ ...saved, path: saved.path.slice(1) }, two);
+  assert.deepEqual([none.run.path[0], none.dropped, count(none)], [planned('a').path[0], ['沒選過 plan，用 a'], 1]);
+  // 最後一步就是那一題：也換得過去
+  assert.deepEqual(S.fitRun({ ...saved, path: [saved.path[0]] }, one).run.path, planned('a').path);
+  // 有條件才問的題，這裡判不了，不補
+  const maybe = open('alpha-1944', (j) => { askFirst(j); j.chains.find((c) => c.id === 'air-modern').steps[0].when = { chose: { choice: 'plan', option: 'a' } }; });
+  assert.deepEqual(S.fitRun({ ...saved, path: saved.path.slice(1) }, maybe).dropped, []);
+});
+test('出擊前選項改某一隊的命令：組開場時就換好，只換第一個走到、有那一隊的段；難度那一層仍蓋在上面', () => {
+  const order = { do: 'attack', target: 'bb1', side: 'left' };
+  const make = (more) => open('alpha-1944', (j) => { askFirst(j); j.choices.at(-1).options[1].effect.push({ group: 'dd3', order }); more?.(j); });
+  const standing = (B, picked) => { const run = runOf(B, 'air-modern', 'breakthrough', 0); run.path[0].picked = picked; return S.buildSetup(run, B, core).groups.find((g) => g.id === 'dd3').standing; };
+  assert.equal(standing(make(), 'a').do, 'escort');
+  const now = standing(make(), 'b');
+  assert.deepEqual([now.do, now.target, now.side], ['attack', 'bb1', 'left']);
+  assert.equal(standing(make((j) => { j.byDifficulty = { ...j.byDifficulty, normal: { patch: [{ set: 'segments.single-run.groups.dd3.order', to: { do: 'patrol', area: '@area_cap' } }] } }; }), 'b').do, 'patrol');
+  // 中間那一段可能跳過：走過了就算它的，後面那一段照舊；沒走過就輪到後面那一段
+  const seg = (id) => ({ id, groups: [{ id: 'x', order: { do: 'goto' } }], roles: {} });
+  const file = { chains: [{ id: 'c', arms: ['historic'], steps: [{ choices: 'q' }, { seg: 'mid', when: {} }, { seg: 'end' }] }], segments: [seg('mid'), seg('end')], choices: [{ id: 'q', options: [{ id: 'o', effect: [{ group: 'x', order }] }] }] };
+  const dos = (walked) => S.expand(file, S.pickOf('c', 'historic', 0, { choices: [['q', 'o']], walked })).file.segments.map((x) => x.groups[0].order.do);
+  assert.deepEqual([dos(['mid', 'end']), dos(['end']), dos(undefined)], [['attack', 'goto'], ['goto', 'attack'], ['attack', 'attack']]);
+});
+test('穿越自己配：外殼給的武器清單收得進包；沒給的、不存在的說得出是哪一種，場照開', () => {
+  const f = '_fake.alpha-1944';
+  const ids = fs.readdirSync(path.join(ROOT, 'packs/_fake/units')).filter((n) => json(`packs/_fake/units/${n}/weapon.json`)).map((n) => `_fake.${n}`);
+  assert.ok(ids.length >= 5);
+  const [bare, full] = [[], [...ids, '_fake.no-such']].map((weapons) => S.openCampaign(reader(), f, ['common'], weapons));
+  const hang = (B, store, count = 1, station = 'belly') => build(B, 'air-modern', 'breakthrough', 0, {}, { loadout: { stores: [{ station, store, count }], ammo: 'standard' } });
+  for (const id of ids) { const s = hang(full, id); assert.deepEqual([s.roles[0].more.loadout, s.roles[0].more.missing], ['custom', undefined], id); assert.ok(s.tables.weapons[id], id); }
+  const gone = ids.filter((id) => !hang(bare, id).tables.weapons[id]);
+  assert.ok(gone.length, '沒有一種是包裡沒有的，這條測試就沒測到');
+  for (const id of gone) assert.deepEqual(hang(bare, id).roles[0].more.missing, [`武器 ${id}`]);
+  assert.deepEqual(hang(full, '_fake.no-such').roles[0].more.missing, ['武器 _fake.no-such']);
+  // 掛點不存在、太重：不收、少掛，一樣說出來
+  assert.deepEqual(hang(full, '_fake.egg', 1, 'nose').roles[0].more.missing, ['掛點 nose']);
+  const heavy = hang(full, '_fake.egg', 999);
+  const { maxKg } = json('packs/_fake/units/dash/hull.json').stations.belly;
+  assert.equal(heavy.tables.units[heavy.roles[0].unit].loadouts.custom.stores[0].count, Math.floor(maxKg / json('packs/_fake/units/egg/weapon.json').massKg));
+  assert.match(heavy.roles[0].more.missing[0], /^掛點 belly 太重/);
+});
+test('兵器表本來就有一套叫 custom：自己配的不蓋掉它', () => {
+  const p = 'packs/_fake/units/dash/unit.json';
+  const u = json(p);
+  u.loadouts.custom = [{ station: 'left', store: '_fake.egg', count: 1 }];
+  const B = S.openCampaign(reader({ [p]: u }), '_fake.alpha-1944', ['common']);
+  const s = build(B, 'air-modern', 'breakthrough', 0, {}, { loadout: { stores: [{ station: 'right', store: '_fake.egg', count: 2 }], ammo: 'standard' } });
+  const { loadouts } = s.tables.units[s.roles[0].unit];
+  assert.equal(loadouts.custom.stores[0].station, 'left');
+  assert.equal(loadouts[s.roles[0].more.loadout].stores[0].station, 'right');
+});
+test('存檔裡什麼都可能壞：回 null 和原因，不丟例外；接得上的一定組得出來', () => {
+  const B = open('alpha-1944');
+  const run = runOf(B, 'air-modern', 'breakthrough', 0);
+  const { variants: _v, ...noVariants } = run;
+  const { challenges: _c, ...noChallenges } = run;
+  const step = (x) => ({ ...run, path: [{ ...run.path[0], ...x }] });
+  for (const x of [null, 5, [], {}, noVariants, noChallenges, { ...run, variants: 'x' }, { ...run, path: [] }, { ...run, path: [null] }, { ...run, path: [null, ...run.path] }, { ...run, path: [{}] }, { ...run, rampage: 5 }, { ...run, rampage: '3' },
+    { ...run, difficulty: 'gone' }, { ...run, difficulty: 'constructor' }, { ...run, arms: 'constructor' }, { ...run, chain: 'constructor' }, step({ slots: null }), step({ seed: '7' }), step({ role: 'constructor' }), step({ kind: 'other' })]) {
+    const got = S.fitRun(x, B);
+    assert.equal(got.run, null, JSON.stringify(x)?.slice(0, 200));
+    assert.ok(got.dropped.at(-1), JSON.stringify(x));
+  }
+  for (const loadout of [5, [], {}, { stores: 5 }, { stores: [null] }, { stores: [{ station: 'left', store: 5, count: 1 }] }, { stores: [{ station: 'constructor', store: '_fake.egg', count: 1 }] }, { stores: [{ station: 'left', store: '_fake.egg', count: -1 }] }, 'constructor', { name: 'constructor' }, { name: 5 }]) assert.ok(again(step({ loadout }), B).setup, JSON.stringify(loadout));
+});
+test('打仗前面還有航程的鏈：好幾段的規則接上以前先丟例外，不當成沒飛過', () => {
+  const B = open('alpha-1944', (j) => { j.transits = [{ id: 'fly' }]; j.chains.find((c) => c.id === 'air-modern').steps.unshift({ transit: 'fly' }); });
+  assert.throws(() => build(B, 'air-modern', 'breakthrough', 0), /0-5e/);
+});
+test('公開接口的型別：核心那一種寫法的 applyCarry 接得上；武器清單可以不給', () => {
+  const ts = require('typescript');
+  const file = path.join(ROOT, 'engine/schema/test-glue.ts');
+  const code = `import type * as P from '../public.d.ts';
+type Pure = { readonly judge: typeof P.judge; readonly chainState: typeof P.chainState; readonly settle: typeof P.settle };
+declare function applyCarry<G extends { id: string; more: any }>(group: G, c: { units: { life: string }[]; skipped: boolean; initial: any } | undefined): G;
+declare function howMany(count: any, numbers: Record<string, number>): number;
+export const go = (P1: typeof P, run: P.ChainRun, pure: Pure) => P1.buildSetup(run, P1.openCampaign(() => undefined, 'a.b'), { ...pure, applyCarry, howMany });
+export const list = (P1: typeof P) => P1.openCampaign(() => undefined, 'a.b', ['common'], ['a.c']);`;
+  const { options } = ts.convertCompilerOptionsFromJson({ strict: true, noEmit: true, target: 'es2023', lib: ['es2023', 'dom', 'dom.iterable'], module: 'esnext', moduleResolution: 'bundler', allowImportingTsExtensions: true, types: [] }, ROOT);
+  const host = ts.createCompilerHost(options);
+  const { getSourceFile, fileExists, readFile } = host;
+  host.fileExists = (f) => f === file || fileExists(f);
+  host.readFile = (f) => (f === file ? code : readFile(f));
+  host.getSourceFile = (f, ...a) => (f === file ? ts.createSourceFile(f, code, a[0]) : getSourceFile(f, ...a));
+  const bad = ts.getPreEmitDiagnostics(ts.createProgram([file], options, host)).map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' '));
+  assert.deepEqual(bad, []);
 });

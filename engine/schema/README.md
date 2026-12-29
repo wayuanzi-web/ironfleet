@@ -18,10 +18,15 @@ const ship = ready('unit', lib.unit('pacific.some-ship@late'));             // �
 
 ## 開一場
 ```js
-const campaign = openCampaign(read, 'pacific.some-battle', ['common']); // 打包時做：戰役檔＋它指到的每一個檔，一包純 JSON
+const campaign = openCampaign(read, 'pacific.some-battle', ['common'], weapons); // 打包時做：戰役檔＋它指到的每一個檔，一包純 JSON
+const { run, dropped } = fitRun(saved, campaign);                       // 讀存檔時：換版後還接不接得上，丟掉、換掉了什麼
 const setup = buildSetup(run, campaign, core);                          // 開打前：run＝整場紀錄，core＝核心的純函式
 ```
-`core` 要 `chainState`；段有寫 `carry` 的還要 `carryIn`、`applyCarry`、`howMany`、`settle`。只有一段的鏈才組得出來，好幾段的丟例外（0-5e）。換版後讀存檔先過 `fitRun(存著的, campaign)`。
+`core` 要 `chainState`；段有寫 `carry` 的還要 `carryIn`、`applyCarry`、`howMany`、`settle`。只有一段、沒有航程的鏈才組得出來，其他的丟例外：0-5e 的規則還沒搬進來。`core.carryIn` 這裡只給它 `settle`；戰役檔寫了 `count.when`、`count.ammo` 的，外殼要先把 `holds`、`full` 包進去再傳。
+
+`weapons`＝穿越自己配掛載時選得到的武器代號。打包看不出玩家會配什麼，所以由外殼給；沒給就只有這一場指到的。自己配的有掛不上的（武器不在包裡、沒有那個掛點、太重）不丟例外：拿掉那一樣，`roles[].more.missing` 寫是哪一樣；一樣都不剩就用預設。重量照標準量算，加量不算。
+
+`fitRun` 說接得上的，`buildSetup` 就組得出來。選項不在了、新版多問了一題，用新版的預設；有條件才問的題不補，條件要核心才判得了。
 
 交給核心的樣子以 `engine/public.d.ts` 的 `BattleSetup` 為準；寫 `Json` 的格子是：
 
@@ -34,7 +39,7 @@ const setup = buildSetup(run, campaign, core);                          // 開�
 | `tables` | `units`（多了船體的 `zones`、`size`；掛載一律是 `{stores}`）、`weapons`、`hulls`、`sinks`、`terrain`、`mode`、`ground`、`sinkKinds`。鍵和分隊寫的代號一字不差，含 `@變體`。`terrain` 裡的 `[東, 北]` 不換 |
 | `groups[].standing` | 戰役檔寫的命令；`order` 一律 `null` |
 | `groups[].more` | `formation`（間隔、`cols` 補好）、`initial`、`loadout`、`sink`（十二格套好的）、`hdgs`（一串接點時每一個的航向）、`hpScale`（無雙加強主要目標）、其他照抄 |
-| `roles[].more` | `loadout`、`sink`。加量是另一套掛載，名字多 `+plus`；自己配的叫 `custom` |
+| `roles[].more` | `loadout`、`sink`。加量是另一套掛載，名字多 `+plus`；自己配的叫 `custom`（兵器表已經有這個名字就叫 `custom+own`）；`missing`＝自己配的有哪幾樣掛不上，沒有就沒有這一格 |
 | `run.path[].loadout` | `null`＝預設；掛載名；或 `{name, ammo: "standard"\|"plus", stores}` |
 | `scale[]` | 〔倍增〕補好的，加 `groups`（哪幾隊）、`base`、`total`（乘好的總數）；併在一起的名字也放進 `sets` |
 | `boost` | 武器代號 → 六格 |
@@ -50,7 +55,7 @@ const setup = buildSetup(run, campaign, core);                          // 開�
 | `patch.js`、`expand.js` | 補丁，和補丁的先後：兵器 → 無雙 → 史實無雙 → 變化 → 選項 → 題目 → 難度 → 挑戰卡 |
 | `migrate.js`、`migrate/` | 舊檔一次升一版 |
 | `ready.js`、`place.js` | 補預設、換角度、換座標。**整個遊戲只有這裡換角度** |
-| `bundle.js`、`setup.js`、`goal.js` | 收成一包；組開場；任務與無雙的換算 |
+| `bundle.js`、`run.js`、`setup.js`、`goal.js` | 收成一包；整場紀錄對內容；組開場；任務與無雙的換算 |
 | `lang.js` | 取字、單位、假語言、語言檔的檢查 |
 | `report.js` | 訊息：`bad` 一定擋、`full` 完整檢查才擋、`warn` 提醒、`info` 只列出 |
 

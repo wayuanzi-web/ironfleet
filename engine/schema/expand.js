@@ -6,21 +6,24 @@ const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)
 const byId = (l, id) => (Array.isArray(l) ? l.find((x) => x?.id === id) : undefined);
 export const stepId = (s) => s.id ?? s.seg ?? s.choices ?? s.transit;
 export const rampageArms = (ch) => ch.rampageArms ?? ch.arms;
-/** 一種玩法：{ chain, arms, rampage, difficulty, variants, challenges, choices: [[選擇, 選項]], order } */
+/** 一種玩法：{ chain, arms, rampage, difficulty, variants, challenges, choices: [[選擇, 選項]], order, walked? } */
 export const pickOf = (chain, arms, rampage, more = {}) => ({ chain, arms, rampage, difficulty: 'normal', variants: [], challenges: [], choices: [], order: null, ...more });
 /** 一條鏈有哪幾種：兵器 × 無雙關、2、3 倍 */
 export const combosOf = (ch, choices = [2, 3]) => [...ch.arms.map((a) => [a, 0]), ...rampageArms(ch).flatMap((a) => choices.map((x) => [a, x]))];
 /** 這條鏈用到的段，不重複 */
 export const segsOf = (file, ch) => [...new Set(ch.steps.map((s) => s.seg).filter(Boolean))].map((id) => byId(file.segments, id)).filter(Boolean);
 
-/** 選項改了某一隊的命令，改在哪一段：這一步以後，第一個一定會走到、而且有那一隊的段；中間可能跳過的也算 */
-export function orderSpots(file, ch, i, group) {
+/**
+ * 選項改了某一隊的命令，改在哪一段：這一步以後，第一個一定會走到、而且有那一隊的段；中間可能跳過的也算。
+ * walked＝真的走過的步驟代號（組開場時才知道），有給就只算其中第一個。
+ */
+export function orderSpots(file, ch, i, group, walked) {
   const out = [];
   for (const s of ch.steps.slice(i + 1)) {
     const S = s.seg && byId(file.segments, s.seg);
-    if (!S || !(S.groups ?? []).some((g) => g.id === group)) continue;
+    if (!S || !(S.groups ?? []).some((g) => g.id === group) || (walked && !walked.includes(stepId(s)))) continue;
     out.push(S);
-    if (!s.when) break;
+    if (!s.when || walked) break;
   }
   return out;
 }
@@ -38,7 +41,12 @@ export function layersOf(file, pick) {
     if (pick.arms === 'historic') add(`${name}.rampage.byArms.historic.patch`, S.rampage?.byArms?.historic?.patch, base);
   }
   for (const v of pick.variants) add(`variants.${v}.patch`, byId(file.variants, v)?.patch);
-  for (const [q, o] of pick.choices) add(`choices.${q}.options.${o}.effect`, byId(byId(file.choices, q)?.options, o)?.effect?.filter((x) => 'set' in x || 'add' in x || 'remove' in x));
+  for (const [q, o] of pick.choices) {
+    const i = ch.steps.findIndex((s) => (s.choices ?? byId(file.transits, s.transit)?.options) === q);
+    // 改命令的換成一般的補丁，先後才對：後面的難度、挑戰卡照樣蓋得過它
+    const patch = (e) => ('set' in e || 'add' in e || 'remove' in e ? [e] : e.group ? orderSpots(file, ch, i, e.group, pick.walked).map((S) => ({ set: `segments.${S.id}.groups.${e.group}.order`, to: e.order })) : []);
+    add(`choices.${q}.options.${o}.effect`, byId(byId(file.choices, q)?.options, o)?.effect?.flatMap(patch));
+  }
   if (pick.order && !pick.rampage) {
     if (ch.goal) for (const S of segs) add(`chains.${ch.id}.goal.${pick.arms}.orders.${pick.order}.patch`, byId(ch.goal[pick.arms]?.orders, pick.order)?.patch, `segments.${S.id}.`);
     else for (const S of segs) for (const [r, R] of Object.entries(S.roles)) add(`segments.${S.id}.roles.${r}.goal.${pick.arms}.orders.${pick.order}.patch`, byId(R.goal?.[pick.arms]?.orders, pick.order)?.patch, `segments.${S.id}.`);
