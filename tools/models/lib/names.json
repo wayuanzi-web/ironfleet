@@ -10,7 +10,7 @@
     "fixed": ["base", "rubble", "fine", "roof\\d+", "stack\\d+"]
   },
   "joints": {
-    "ship": ["[TS]\\d+", "[TS]\\d+g\\d", "TT\\d+", "elev\\d+", "ramp", "cradle", "prop\\d+", "rud\\d+", "radar\\d+"],
+    "ship": ["[TS]\\d+", "[TS]\\d+g\\d", "TT\\d+", "elev\\d+", "ramp", "cradle", "prop\\d+", "rud\\d+", "radar\\d+", "cat\\d+", "crane\\d+"],
     "air": ["prop\\d*", "ail[LR]", "elev[LR]", "rud[LR]", "flap[LR]", "gear(ML|MR|T|N)", "hook", "canopy", "brake(UL|UR|LL|LR)", "bombArm", "rearGun", "bay[LRFA]", "T[ULT]", "T[ULT]g\\d", "fold[LR]", "stab[LR]", "lef[IO][LR]", "lexSp[LR]", "nozPet[LR]", "door(ML|MR|NL|NR)"],
     "sub": ["scope[AB]", "rud", "plane[FA]", "prop[12]", "tubeDoor([1-9]|10)", "deckGun[12]", "radar"],
     "land": ["turret", "gun", "track[LR]", "wheel[LR]\\d+", "hatch[CD]", "mg\\w*", "ramp"],
