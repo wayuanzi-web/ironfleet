@@ -1,5 +1,6 @@
 // 爆炸與特效的展示頁：真的海、真的島，一個一個演。不是遊戲，沒有輸贏。
 import { json, stage } from '../stage.js';
+import { under } from '../../../engine/fx/director/size.js';
 const BASE = new URL('../../../', import.meta.url), $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const names = await json(new URL('test/fx/demo/names.json', BASE)), limits = await json(new URL('engine/core/limits.json', BASE));
 const ids = Object.entries(names).flatMap(([f, l]) => Object.keys(l).filter(k => k !== '_').map(k => `${f}.${k}`)), name = id => { const i = id.indexOf('.'); return names[id.slice(0, i)][id.slice(i + 1)]; };
@@ -15,6 +16,9 @@ async function ready() {
 }
 /** 這個效果照什麼算大小，乘上倍數 */
 function dose() { const d = S.D.table[id].drive ?? {}, k = d.by === 'powder' ? 'chargeKg' : d.by, v = (d.def ?? 1) * 4 ** size; return k && k !== 'fixed' ? { [k]: Math.min(d.max ?? 1e9, Math.max(d.min ?? 0, v)) } : {}; }
+/** 水下的爆炸分五段深度，一段一個樣子；同一段的深度跟著炸藥量變，所以每次重新找那一段的正中間 */
+const DEEP = ['照原樣', '很淺', '淺', '中', '深', '很深']; let deep = Math.max(0, Math.min(5, Math.floor(+(q.get('depth') ?? 0)) || 0));
+function depth(kg) { if (!deep) return {}; const k = S.D.scale, name = k.water.bands[deep - 1].name, hit = []; for (let d = 0; d < 400; d = d * 1.06 + 0.02) if (under(kg, d, k).band.name === name) hit.push(d); return { depthM: hit[Math.floor(hit.length * (deep === 5 ? 0.15 : 0.5))] ?? 0 }; }
 const UNIT = { chargeKg: ['炸藥', '公斤'], fuelKg: ['燃料', '公斤'], massKg: ['重', '公斤'], calMm: ['口徑', '公釐'], sizeM: ['寬', '公尺'] };
 async function play() {
   await ready(); for (const h of held) h.stop(); held = []; S.fx.clear(); for (const u of [...S.units.keys()]) S.drop(u); mover = null; many = false; const w = where(), spec = S.D.table[id], x = w === 'land' ? 150 : 0, z = w === 'land' ? -120 : 0, y = w === 'land' ? S.ground(x, z) : 0, q0 = dose(), m = MOVE[id];
@@ -24,7 +28,7 @@ async function play() {
   else if (w === 'air') at[1] = y + 60; else if (/^(fire|smoke|leak\.steam|muzzle)/.test(id)) at[1] += 2;
   S.eye.at = [at[0], Math.max(at[1], y + far * 0.12), at[2]]; S.eye.far = far * zoom; base = far;
   const medium = w === 'land' ? 'ground' : w === 'ship' ? 'skin' : w === 'air' || (m && at[1] > 20) ? 'air' : 'surface', mat = w === 'land' ? 'soil' : w === 'ship' ? 'steel' : w === 'air' ? 'none' : 'water', normal = /^muzzle/.test(id) ? [0, 0.12, -1] : undefined;
-  held.push(S.fx.play(id, at, { seed: Math.floor(Math.random() * 1e9), unit: m || w === 'ship' ? 1 : undefined, ...(m && !spec.drive?.hold ? { sec: 60 } : {}), dose: { ...q0, medium, mat, ...(normal ? { normal } : {}) } })); shown = S.snap.t;
+  held.push(S.fx.play(id, at, { seed: Math.floor(Math.random() * 1e9), unit: m || w === 'ship' ? 1 : undefined, ...(m && !spec.drive?.hold ? { sec: 60 } : {}), dose: { ...q0, ...(medium === 'surface' ? depth(q0.chargeKg ?? spec.drive?.def ?? 100) : {}), medium, mat, ...(normal ? { normal } : {}) } })); shown = S.snap.t;
 }
 /** 三十個一起：看手機跟不跟得上 */
 async function crowd() { await play(); many = true; const list = ['blast.he', 'splash.shell', 'blast.torpedo', 'fire.oil', 'blast.flak', 'blast.fuel'], x0 = S.eye.at[0], z0 = S.eye.at[2]; S.eye.far = base = 420; for (let i = 0; i < 30; i++) { const k = list[i % 6], x = x0 + (i % 10) * 50 - 225, z = z0 - Math.floor(i / 10) * 70, wet = where() !== 'land', y = wet ? 0 : S.ground(x, z); held.push(S.fx.play(k, [x, y + (k === 'blast.flak' ? 70 : 1), z], { seed: i, dose: k === 'blast.flak' ? { medium: 'air' } : wet ? undefined : { medium: 'ground', mat: 'soil' } })); } }
@@ -41,8 +45,8 @@ function pull(k) { zoom = Math.max(0.25, Math.min(5, zoom * k)); S.eye.far = bas
 addEventListener('pointerdown', () => { sound = true; S?.base.sound.unlock(); }, true);
 $('family').replaceChildren(...Object.entries(names).map(([k, l]) => new Option(l._, k))); $('family').onchange = e => set(ids.find(i => i.startsWith(`${e.target.value}.`))); $('which').onchange = e => set(e.target.value); $('place').onchange = e => { place = e.target.value; void play(); };
 $('again').onclick = play; $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('small').onclick = () => { size = Math.max(-3, size - 1); void play(); }; $('big').onclick = () => { size = Math.min(3, size + 1); void play(); }; $('many').onclick = crowd;
-const sky = () => { $('hour').textContent = { day: '白天', dusk: '黃昏', night: '夜' }[hour]; $('wind').textContent = side > 0 ? '風 →' : '風 ←'; };
-const flip = (b, on) => $(b).classList.toggle('on', on); $('hour').onclick = () => { hour = { day: 'dusk', dusk: 'night', night: 'day' }[hour]; sky(); void play(); }; $('wind').onclick = () => { side = -side; sky(); void play(); }; $('slow').onclick = () => { slow = !slow; flip('slow', slow); }; $('calm').onclick = () => { calm = !calm; flip('calm', calm); }; $('tour').onclick = () => { tour = tour ? 0 : 1; flip('tour', !!tour); if (tour) void step(1); };
+const sky = () => { $('hour').textContent = { day: '白天', dusk: '黃昏', night: '夜' }[hour]; $('wind').textContent = side > 0 ? '風 →' : '風 ←'; $('depth').textContent = `深度：${DEEP[deep]}`; };
+const flip = (b, on) => $(b).classList.toggle('on', on); $('hour').onclick = () => { hour = { day: 'dusk', dusk: 'night', night: 'day' }[hour]; sky(); void play(); }; $('wind').onclick = () => { side = -side; sky(); void play(); }; $('depth').onclick = () => { deep = (deep + 1) % 6; sky(); void play(); }; $('slow').onclick = () => { slow = !slow; flip('slow', slow); }; $('calm').onclick = () => { calm = !calm; flip('calm', calm); }; $('tour').onclick = () => { tour = tour ? 0 : 1; flip('tour', !!tour); if (tour) void step(1); };
 sky(); hand($('c'));
 
 let last = performance.now(), slowMs = 16, said = 0;

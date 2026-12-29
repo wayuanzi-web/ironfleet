@@ -1,10 +1,12 @@
-// 拿戰役檔把每一條路線走到出星星為止（0-5e）。用法：node docs/plans/07-chain/walk.mjs [08-samples 資料夾] [難度]
+// 拿戰役檔把每一條路線走到出星星為止（0-5e）。每一種難度各一個測試檔，才能同時跑。
 // 每一條鏈 × 兵器 × 無雙開不開 × 每一段選哪個角色（沒選的由電腦代打或不出場）× 做到多少 × 玩家怎麼打（打到收場、離開、被擊落、東西還在飛、場長到了…）× 每一個選項。
-// 段裡做到多少是照計畫寫死的；**什麼時候收場、怎麼收、誰贏由真的判定程式算**（play.mjs）。損傷、油彈蓋上「第幾步」的章，後面查得出是哪一步帶來的。
+// 段裡做到多少是照計畫寫死的；**什麼時候收場、怎麼收、誰贏由真的判定程式算**（route-play.mjs）。損傷、油彈蓋上「第幾步」的章，後面查得出是哪一步帶來的。
 import fs from 'node:fs';
-import { leaves } from '../../../engine/core/end.js';
-import { pile, fitRun, nextStep, settleChain, carryIn, chainState, checkRoutes, watchList, resolved, taskOf, wholeGoal, condKey, unitOf, stepId, outlook, chainOf, combosOf, fresh } from './chain.mjs';
-import { fight, byId } from './play.mjs';
+import assert from 'node:assert/strict';
+import { leaves } from '../../engine/core/end.js';
+import { pile, fitRun, nextStep, settleChain, carryIn, chainState, checkRoutes, watchList, resolved, taskOf, wholeGoal, condKey, unitOf, stepId, outlook, chainOf, combosOf, fresh } from './route-kit.mjs';
+import { fight, byId } from './route-play.mjs'
+import { dir, KINDS } from './route-lab.mjs';
 
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), copy = x => JSON.parse(JSON.stringify(x));
 const must = (ok, m) => { if (!ok) throw Error(m); };
@@ -30,7 +32,7 @@ const name = c => { const k = Object.keys(c)[0], a = c[k]; return typeof a === '
 /** 走到這裡以後會不會一模一樣：走過哪幾步、誰開、玩家的機子還在不在、數到多少。一樣的只往下走一次，條數照乘 */
 function sameAs(run, P, watch) {
   const segs = run.path.filter(s => s.kind === 'seg'), last = run.path.at(-1), lr = segs.at(-1)?.result, cut = t => t && [Math.min(t.have, t.of), t.of], st = chainState(run, P);
-  return JSON.stringify([run.path.map(s => [s.step, s.picked, s.role, s.result && [s.result.units.find(u => u.life === 'gone')?.group, P.file.result?.stars === 'average' && [s.result.stars, s.result.outcome]]]), last?.result?.chain, lr && [lr.ended, lr.outcome, lr.stars, lr.partialStars, lr.text, lr.units.map(u => u.fuel)], last?.out?.units?.[0]?.fuel, st.livesLeft, Math.min(3, ...segs.map(s => s.result.starCap)),
+  return JSON.stringify([run.path.map(s => [s.step, s.picked, s.role, s.result && [s.result.units.find(u => u.life === 'gone')?.group, P.file.result?.stars === 'average' && [s.result.stars, s.result.outcome]]]), last?.result?.chain, lr && [lr.ended, lr.outcome, lr.stars, lr.partialStars, lr.because.text, lr.units.map(u => u.fuel)], last?.out?.units?.[0]?.fuel, st.livesLeft, Math.min(3, ...segs.map(s => s.result.starCap)),
     watch.map(c => { const k = condKey(c), a = c[Object.keys(c)[0]], by = segs.map(s => cut(s.result.tally[k])); return a?.segment || a?.eachSegment || a?.group ? segs.map(s => Object.entries(s.result.tally).filter(([x]) => x.startsWith(`{"${Object.keys(c)[0]}"`)).map(([x, t]) => [x, cut(t)])) : by.length ? cut(pile(c, segs.map(s => s.result.tally[k]))) : null; })]);
 }
 export function walk(file, P, difficulty = 'normal') {
@@ -93,13 +95,9 @@ export function walk(file, P, difficulty = 'normal') {
   }
   return rows;
 }
-
-if (process.argv[1]?.endsWith('walk.mjs')) {
-  const dir = process.argv[2] ?? 'docs/plans/08-samples', difficulty = process.argv[3] ?? 'normal', kinds = JSON.parse(fs.readFileSync(`${dir}/../08-conditions.json`, 'utf8'));
-  must(['easy', 'normal', 'hard'].includes(difficulty), `沒有這種難度：${difficulty}`);
-  const rows = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort().flatMap(f => { const t = Date.now(), r = walk(f.slice(0, -5), { file: JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')), swap: n => n, kinds }, difficulty); console.error(f, Date.now() - t, 'ms'); return r; });
-  console.log('| 檔、鏈 | 組合 | 走到出星星的路線 | 不重複的局面 | 開打次數 | 最多幾步 | 一段最長幾秒 | 贏／部分／輸 | 出現過的星數 | 遇到的收場 |\n|---|---|---|---|---|---|---|---|---|---|');
-  for (const r of rows) console.log(`| \`${r.name}\` ${r.chain} | ${r.combos} | ${r.routes} | ${r.states} | ${r.fights} | ${r.steps} | ${r.longest} | ${r.outcomes.win}／${r.outcomes.partial}／${r.outcomes.lose} | ${[...r.stars].sort().join('、')} | ${Object.keys(r.ends).map(k => `\`${k}\``).join(' ')} |`);
-  const sum = k => rows.reduce((n, r) => n + r[k], 0);
-  console.log(`合計：${rows.length} 條鏈、${sum('combos')} 種兵器與無雙組合、${sum('routes')} 條路線都走到出星星，開打 ${sum('fights')} 次；帶入 ${sum('carried')} 格都對得上，其中電腦開的角色 ${sum('ai')} 次；換版：拿掉更早的一步 ${sum('swaps')} 次都接得回來，拿掉現在這一步、段、角色或鏈 ${sum('gone')} 次都回到該場開頭；說了「不可能贏」的 ${sum('hopeless')} 個局面，後面真的沒有一條贏。停在半路、沒有輸贏、一開場就結束、悄悄變回全新：0。`);
+const sum = (rows, k) => rows.reduce((n, r) => n + r[k], 0);
+/** 每一份樣本一個測試，最後一個對總數：少走了也會紅。給回［名稱, 做什麼］，由測試檔自己登記 @param {string} difficulty @param {Record<string, number>} least 至少走到幾條、開打幾次… @returns {[string, (t: any) => void][]} */
+export function walkAll(difficulty, least) {
+  const rows = [], list = fs.readdirSync(dir).filter(x => x.endsWith('.json')).sort().map(f => [`${difficulty}：${f.slice(0, -5)} 每一條路線都走到出星星`, () => { rows.push(...walk(f.slice(0, -5), { file: JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')), swap: n => n, kinds: KINDS }, difficulty)); }]);
+  return [...list, [`${difficulty}：走過的路線、開打、帶入、換版、說了不可能贏的，一個都沒有少`, t => { const got = Object.fromEntries(Object.keys(least).map(k => [k, sum(rows, k)])); t.diagnostic(JSON.stringify(got)); for (const k in least) assert.ok(got[k] >= least[k], `${k} ${got[k]}`); }]];
 }
