@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "ptboat-1944",
+  "name": "魚雷艇（艾科 80 呎型）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enP": {"title": "英文維基：PT 艇", "url": "https://en.wikipedia.org/wiki/PT_boat", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "cq": {"title": "近距離接戰：美國海軍魚雷艇（官方史，ibiblio 轉載）", "url": "https://ibiblio.org/hyperwar/USN/CloseQuarters/PT-2.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ns": {"title": "NavSource：PT-131", "url": "https://www.navsource.org/archives/12/05131.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 24.4, "unit": "公尺", "src": ["enP", "cq"], "conf": "兩源一致", "note": "80 呎；確切數字沒查到"},
+    {"item": "寬", "value": 6.3, "unit": "公尺", "src": ["enP"], "conf": "單源", "note": "20 呎 8 吋"},
+    {"item": "吃水", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "沒查到"},
+    {"item": "滿載排水量", "value": "約 56", "unit": "長噸", "src": ["enP"], "conf": "單源", "note": "戰爭後期各型合寫"},
+    {"item": "最高速度", "value": 41, "unit": "節", "src": ["enP"], "conf": "單源"},
+    {"item": "引擎", "value": "派卡德汽油引擎 3 具，每具 1,200，後來 1,500 匹", "unit": "", "src": ["enP", "cq"], "conf": "兩源一致"},
+    {"item": "魚雷（1944-10）", "value": "Mark 13，**滾落架**，左右各 2", "unit": "", "src": ["ns", "enP"], "conf": "大致兩源一致", "note": "不是魚雷管"},
+    {"item": "艦艉砲", "value": "40 公釐 1", "unit": "", "src": ["enP", "cq"], "conf": "兩源一致", "note": "1943 年中起"},
+    {"item": "艦艏砲", "value": "37 公釐 1、20 公釐 1", "unit": "", "src": ["ns", "cq"], "conf": "兩源一致"},
+    {"item": "機槍", "value": "12.7 公釐連裝 2", "unit": "", "src": ["enP", "ns"], "conf": "兩源一致"},
+    {"item": "火箭發射器（PT-131，1944-10）", "value": "Mark 8 兩座，另有 60 公釐迫擊砲", "unit": "", "src": ["ns"], "conf": "單源", "note": "只有這一艘有照片"},
+    {"item": "雷達", "value": "SO 型", "unit": "", "src": ["enP"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1943 年中以前", "what": "魚雷管 Mark 18、Mark 8 魚雷", "src": ["enP"], "conf": "單源"},
+    {"state": "1943 年中以後（這一個模型）", "what": "滾落架、40 公釐", "src": ["enP", "cq"], "conf": "兩源一致"},
+    {"state": "1945", "what": "火箭 16 枚", "src": ["enP"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-345819：PT-131 等艇準備蘇里高海峽夜戰", "url": "https://www.navsource.org/archives/12/05131.htm", "by": "美國國家檔案館（美國海軍）；NavSource 轉載", "year": "1944-10-24", "license": "轉載頁沒另寫授權；推估為美國政府作品、公有領域", "use": "**就是那一天**：前甲板武器、魚雷滾落架", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-K-3911：PT-332（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-p/pt332.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943-08-20", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "高速側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-3913：PT-333（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/k03000/k03913c.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943-08-20", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "綠色迷彩", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "總圖冊（舊金山海事公園協會）", "url": "https://legacy.maritime.org/doc/plans/ptboat.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "沒有日期", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "先看是哪一型", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "型號", "pick": "艾科 80 呎", "why": "有當天照片；希金斯 78 呎不做"},
+    {"what": "魚雷", "pick": "4 枚滾落架", "why": "命中時從側面滾下水，動作要照這樣"}
+  ],
+  "conflicts": [
+    "沒有打架的。"
+  ],
+  "deviations": [],
+  "todo": [
+    "吃水、艇殼線型",
+    "蘇里高各中隊的迷彩",
+    "雷達桅的高度"
+  ]
+}

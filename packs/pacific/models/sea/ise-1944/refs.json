@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ise-1944",
+  "name": "伊勢型航空戰艦：伊勢、日向",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nI": {"title": "Navypedia：伊勢型", "url": "https://navypedia.org/ships/japan/jap_bb_ise.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：伊勢型", "url": "https://rikukaigun.org/Nishida/e/stc0121.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "有 1944 年線圖"},
+    "enI": {"title": "英文維基：伊勢型", "url": "https://en.wikipedia.org/wiki/Ise-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 219.62, "unit": "公尺", "src": ["nI", "nishi", "enI"], "conf": "多源一致"},
+    {"item": "水線長", "value": 213.36, "unit": "公尺", "src": ["nI", "nishi"], "conf": "兩源一致"},
+    {"item": "寬", "value": 31.7, "unit": "公尺", "src": ["nI", "nishi", "enI"], "conf": "多源一致"},
+    {"item": "吃水", "value": 9.03, "unit": "公尺", "src": ["nI", "nishi", "enI"], "conf": "多源一致"},
+    {"item": "排水量", "value": "公試 38,065／滿載 38,676", "unit": "噸", "src": ["nishi", "enI"], "conf": "大致兩源一致"},
+    {"item": "主砲", "value": "36 公分連裝 4 座：前 2、中 2", "unit": "", "src": ["nI", "nishi", "enI"], "conf": "大致多源一致", "note": "後面兩座換成飛行甲板；前後分配是推估"},
+    {"item": "高角砲", "value": "12.7 公分連裝 8 座", "unit": "", "src": ["nI", "enI"], "conf": "兩源一致"},
+    {"item": "飛行甲板長", "value": "約 70", "unit": "公尺", "src": ["enI"], "conf": "打架", "alt": [{"value": 60, "src": "nI"}], "note": "前寬 29、後寬 13"},
+    {"item": "升降機", "value": "T 形，長 12.1、寬 12.1／6.6", "unit": "公尺", "src": ["enI"], "conf": "單源", "note": "載重 6 噸"},
+    {"item": "彈射器", "value": "25 公尺 2 座", "unit": "", "src": ["enI", "nI"], "conf": "兩源一致", "note": "**1944-11 才拆，恩加諾角還在**"},
+    {"item": "機砲（1944-10）", "value": "25 公釐 104 管", "unit": "", "src": ["enI", "nI"], "conf": "兩源一致"},
+    {"item": "噴進砲", "value": "30 連裝 12 公分 6 座", "unit": "", "src": ["enI", "nI"], "conf": "兩源一致", "note": "1944-09 裝；位置沒查到"},
+    {"item": "電探", "value": "21 號 1、22 號 2、13 號 2", "unit": "", "src": ["enI", "nI"], "conf": "大致兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1943 改裝", "what": "拆後面兩座主砲與全部副砲；機庫、飛行甲板、彈射器；25 公釐 57 管", "src": ["enI", "nI"], "conf": "兩源一致", "note": "「副砲全拆」是推估"},
+    {"state": "1944-06 到 09（這一個模型）", "what": "25 公釐加到 104 管；噴進砲 6 座", "src": ["enI", "nI"], "conf": "兩源一致"},
+    {"state": "1944-10 恩加諾角", "what": "**沒有載飛機**", "src": ["enI"], "conf": "單源", "note": "甲板可以空著"},
+    {"state": "兩艘的差別", "what": "艦橋細節不同", "src": [], "conf": "待查證", "note": "沒有查到文字"}
+  ],
+  "images": [
+    {"title": "伊勢側面線圖，1944 年（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0121c.gif", "by": "網站作者的後製圖", "year": "1944 年狀態", "license": "查不到（頁面沒有授權說明）", "use": "飛行甲板長度、機砲座", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "雷伊泰戰鬥經驗報告照片集 78-VIII", "url": "https://ibiblio.org/hyperwar/USN/rep/Leyte/BatExp/Leyte-BE-78.2.html", "by": "美國海軍", "year": "1944-10-25", "license": "轉載頁沒另寫授權；推估為美國政府作品、公有領域", "use": "**當天空拍的伊勢型**", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "飛行甲板", "pick": "長 70", "why": "英文維基有前後寬度配套；60 可能只算平的一段，用線圖驗"},
+    {"what": "彈射器", "pick": "留著", "why": "1944-11 才拆"}
+  ],
+  "conflicts": [
+    "飛行甲板長：約 70 對 60。",
+    "機庫寬：前 20 後 11（英文維基）對 28（Navypedia）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "伊勢與日向艦橋差別",
+    "噴進砲位置",
+    "甲板塗色"
+  ],
+  "forBattle": {
+    "engano": {"what": "伊勢中炸彈 1 枚，近失很多；日向只有近失", "src": ["enI"]}
+  }
+}

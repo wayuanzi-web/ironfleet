@@ -112,6 +112,87 @@
 
 四艘航母的甲板標誌寫在各檔的 `decide`；**艦隊間距只寫在 `hiryu-1942` 的 `forBattle.formation`**，四艘共用，不要另外抄一份。
 
+## 批 8、9（工作 8-r，查證日 2026-12-29）：雷伊泰、瓜達康納爾夜戰、沖繩防空
+
+**8 甲：薩馬島**
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海47 | 弗萊徹級 1944 | `packs/pacific/models/sea/fletcher-1944/refs.json` | 一致 | 同級總圖冊 1944、館藏照片 | 薩馬島各艦的迷彩 |
+| 海48 | 卡薩布蘭加級 | `packs/pacific/models/sea/casablanca-1944/refs.json` | 一致 | 總圖冊 1945、館藏照片 | 1944-10 的機砲數 |
+| 海49 | 巴特勒級 | `packs/pacific/models/sea/butler-1944/refs.json` | 一致 | 館藏照片 | 逐艦機砲數 |
+| 海50 | 熊野 | `packs/pacific/models/sea/kumano-1944/refs.json` | 全長差 1 公尺 | 完工線圖（只核對） | 機砲 50 或 56 管 |
+| 海51 | 鈴谷 | `packs/pacific/models/sea/suzuya-1944/refs.json` | 同熊野 | 同熊野 | 和熊野的外形差別 |
+| 海52 | 鳥海 | `packs/pacific/models/sea/chokai-1944/refs.json` | 一致；寬三種說法 | NH 82080 右舷近照（約 1938，之後沒大改） | 單裝機砲位置 |
+| 海53 | 金剛、榛名 1944 | `packs/pacific/models/sea/kongo-1944/refs.json` | 照霧島母檔 | 80-G-231831（1944-06） | 金剛 1944 年的照片 |
+| 海54 | 長門 | `packs/pacific/models/sea/nagato-1944/refs.json` | 一致 | 汶萊停泊 NH 73090（1944-10） | 煙囪與主檣切短前的高度 |
+| 海55 | 大和 1944-10 | `packs/pacific/models/sea/yamato-1944-10/refs.json` | 照大和 1945 | 1944-10-24 空拍 | 26 門單裝機砲的位置 |
+| 海56 | 矢矧、能代 | `packs/pacific/models/sea/agano-1944/refs.json` | 照矢矧 1945 | 同型艦照片 | 能代的照片一張都沒有 |
+| 海57 | 現代驅逐艦 | `packs/pacific/models/sea/ddg-modern/refs.json` | 長一致；寬有 18 與 20 兩種量法 | 官方照片（還要挑） | 桅與雷達面高度 |
+| 武07 | Mark 15、九三式 | `packs/pacific/models/sea/ord-ship-torp/refs.json` | 各單源 | 館內照片 | 尾翼、塗色 |
+| 武12 | 現代艦載彈藥與無人機 | `packs/pacific/models/sea/ord-naval-modern/refs.json` | 多半是官方頁，各單源 | 官方說明頁照片 | 助推段與摺翼外形 |
+
+**8 乙：瓜達康納爾兩夜**
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海58 | 弗萊徹級 1942 | `packs/pacific/models/sea/fletcher-1942/refs.json` | 照弗萊徹 1944 | 館藏照片 | 1942-11 的機砲 |
+| 海59 | 紐奧良級 | `packs/pacific/models/sea/neworleans-1942/refs.json` | 一致 | 阿斯托利亞總圖冊 1941；舊金山 1942-12 兩張 | 20 公釐數目與位置 |
+| 海60 | 波特蘭級、北安普頓級 | `packs/pacific/models/sea/portland-1942/refs.json` | 兩級各自一致 | 波特蘭 1942-06、1944-07；北安普頓 1942-04 | 桅與煙囪高度 |
+| 海61 | 亞特蘭大級 | `packs/pacific/models/sea/atlanta-1942/refs.json` | 一致 | 80-G-266844（夜戰前 19 天） | 朱諾的迷彩 |
+| 海62 | 比叡 | `packs/pacific/models/sea/hiei-1942/refs.json` | 照霧島 | NH 73075、73077（1942-07） | 艦橋各層高度 |
+| 海63 | 北卡羅來納級 | `packs/pacific/models/sea/northcarolina-1942/refs.json` | 一致 | 華盛頓 1942-08 側面 | 28 公釐是 4 還是 6 座 |
+| 海64 | 南達科他級 | `packs/pacific/models/sea/southdakota-1942/refs.json` | 一致 | 1942-07 試航、1942-10 戰場 | 28、40 公釐的位置 |
+| 海65 | 愛宕、高雄 | `packs/pacific/models/sea/takao-1942/refs.json` | 一致；寬 20.7 或 20.4 | NH 63435 遠景 | 改裝後的側面照 |
+| 海66 | 川內 | `packs/pacific/models/sea/sendai-1942/refs.json` | 全長差 0.9 公尺 | 神通照片（同型） | 1942 年的照片 |
+| 海67 | 特型 | `packs/pacific/models/sea/fubuki-1942/refs.json` | 一致；曉型水線短 2 公尺 | 館藏目錄（年份待看） | 改裝後的煙囪與艦橋高度 |
+| 海68 | 班森級、格里夫斯級 | `packs/pacific/models/sea/benson-1942/refs.json` | 一致 | 尼爾茲總圖冊 1942；拉菲 1942-09 | 早期艦 4 或 5 座砲 |
+| 海107 | 金剛 1942-11 | `packs/pacific/models/sea/kongo-1942/refs.json` | 照霧島 | 霧島線圖（只核對） | 改裝後的照片 |
+| 海111 | 班漢 | `packs/pacific/models/sea/benham-1942/refs.json` | 一致 | NH 90936（1942-02） | 剩下兩座魚雷管的位置 |
+| 海112 | 普雷斯頓、庫欣 | `packs/pacific/models/sea/mahan-1942/refs.json` | 一致 | 庫欣總圖冊與 1942-07 俯視照兩張 | 桅 |
+| 武08 | 照明彈與傘 | `packs/pacific/models/air/ord-star/refs.json` | 各單源 | 手冊剖面圖（轉載） | 傘的直徑 |
+
+**8 丙：蘇里高**
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海69 | 西姆斯級（沃克） | `packs/pacific/models/sea/sims-1942/refs.json` | 一致 | 沃克 1942-08 三張 | 20 公釐數目 |
+| 海70 | 西維吉尼亞 1944 | `packs/pacific/models/sea/westvirginia-1944/refs.json` | 寬兩源一致 | 1944-07-02 三張 | 艦橋塔高度 |
+| 海71 | 田納西級 1944 | `packs/pacific/models/sea/tennessee-1944/refs.json` | 長一致；寬、吃水單源 | 1943-05-12 兩張 | 加利福尼亞的差別 |
+| 海72 | 賓夕法尼亞 1944 | `packs/pacific/models/sea/pennsylvania-1944/refs.json` | 長兩源；寬單源 | 約 1943 的側面與甲板線圖 | 1944-10 塗裝 |
+| 海105 | 密西西比、愛達荷 | `packs/pacific/models/sea/newmexico-1944/refs.json` | 長兩源；寬單源 | NH 104835（1944-07）；愛達荷 1945 | 桅；密西西比的機砲數 |
+| 海73 | 克里夫蘭級（丹佛） | `packs/pacific/models/sea/cleveland-1944/refs.json` | 一致 | 丹佛 1944-05 八張 | 其他艦的艦橋與機砲 |
+| 海74 | 山城 | `packs/pacific/models/sea/yamashiro-1944/refs.json` | 一致 | 1944-10-24 空拍（還沒打開） | 三號砲塔朝向要看圖 |
+| 海75 | 扶桑 | `packs/pacific/models/sea/fuso-1944/refs.json` | 一致 | 同上 | 斷兩截還是翻覆 |
+| 海76 | 最上 1944 | `packs/pacific/models/sea/mogami-1944/refs.json` | 全長差 1 公尺 | 1943 年線圖（只核對）；1944-10-24 空拍 | 後甲板高度 |
+| 海77 | 魚雷艇 80 呎 | `packs/pacific/models/sea/ptboat-1944/refs.json` | 長、寬有；吃水查不到 | PT-131 蘇里高當天 | 艇殼線型 |
+
+**8 丁：錫布延海、恩加諾角**
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海78 | 武藏 | `packs/pacific/models/sea/musashi-1944-10/refs.json` | 照大和 | NH 63473（沉沒前兩天） | 機砲座位置 |
+| 海79 | 伊勢、日向 | `packs/pacific/models/sea/ise-1944/refs.json` | 一致；飛行甲板 70 或 60 | 1944 年線圖（只核對）；當天空拍 | 兩艘的差別 |
+| 海80 | 瑞鳳、千歲、千代田 | `packs/pacific/models/sea/zuiho-1944/refs.json` | 一致；瑞鳳甲板加長過 | 80-G-47162 當天空拍 | 甲板迷彩圖案 |
+| 海81 | 松型 | `packs/pacific/models/sea/matsu-1944/refs.json` | 一致；水線長打架 | 橘型照片（艦艏艉不同） | 授權清楚的松型照片 |
+| 海82 | 大淀 | `packs/pacific/models/sea/oyodo-1944/refs.json` | 一致 | 從瑞鶴拍的移旗照 | 彈射器換成哪一種 |
+
+**9：沖繩防空**
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海83 | 薩姆納級 | `packs/pacific/models/sea/sumner-1945/refs.json` | 長、寬一致；吃水打架 | 總圖冊 1947、迷彩設計圖 | 哪幾艘先改了機砲 |
+| 海84 | LCS(L)(3) | `packs/pacific/models/sea/lcs-1945/refs.json` | 長一致；寬差 0.1 公尺 | NavSource 轉載照片 | 艦橋高度、迷彩 |
+| 海93 | LSM | `packs/pacific/models/sea/lsm-1945/refs.json` | 長、寬一致；吃水打架 | LSM-354 總圖冊 1944 | 艦橋塔與車艙尺寸 |
+| 海85 | LSM(R) | `packs/pacific/models/sea/lsmr-1945/refs.json` | 一致 | LSM(R)-188 照片一組 | 火箭架排列 |
+| 空38 | 隼 Ki-43 二型 | `packs/pacific/models/air/ki43/refs.json` | 一致 | 史密森尼實機 | 螺旋槳直徑、塗裝 |
+| 空39 | 九九式艦爆二二型 | `packs/pacific/models/air/d3a2/refs.json` | 長、翼展一致；高度打架 | 三面圖（授權查不到） | 授權清楚的照片 |
+| 空40 | 一式陸攻 G4M2e | `packs/pacific/models/air/g4m2e/refs.json` | 長、翼展一致；高度打架 | 掛櫻花的照片（授權查不到） | 授權清楚的二四型照片 |
+| 空41 | 櫻花一一型 | `packs/pacific/models/air/ohka/refs.json` | 長一致；翼展 5.12 或 5.0 | NH 101690、博物館實機 | 塗色 |
+
+武08 照明彈放在 `models/air/`，和武06 美軍航空彈藥同一個地方；武07、武12 放在 `models/sea/`。FM-2 在批 6 查過。
+和手冊不合的地方與建議在 `docs/HANDOFF-06-r8.md`。
+
 ## 查到什麼程度（每一批都一樣）
 
 - 讀的是網頁摘錄，不是原書、原圖。**一張圖都沒有打開，沒有量過比例。** 動工的對話線要自己打開圖核對。

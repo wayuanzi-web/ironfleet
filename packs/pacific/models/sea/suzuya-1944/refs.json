@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "suzuya-1944",
+  "name": "鈴谷（最上型差分）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：最上型", "url": "https://en.wikipedia.org/wiki/Mogami-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nM": {"title": "Navypedia：最上型", "url": "https://navypedia.org/ships/japan/jap_cr_mogami.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "要目表按完工時的兩組分欄"},
+    "nishi": {"title": "Materials of IJN：最上型", "url": "https://rikukaigun.org/Nishida/e/stc0333.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "trom": {"title": "鈴谷行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/suzuya_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 201.6, "unit": "公尺", "src": ["enC", "nishi"], "conf": "打架", "alt": [{"value": 200.6, "src": "nM"}], "note": "手冊寫 201.6，相符；Navypedia 200.6。Materials of IJN 201.5"},
+    {"item": "水線長", "value": 198.1, "unit": "公尺", "src": ["nM", "nishi"], "conf": "兩源一致", "note": "nishi：1940 年改裝後 198.0；nM 198.3"},
+    {"item": "寬（水線）", "value": 20.2, "unit": "公尺", "src": ["enC", "nM", "nishi"], "conf": "多源一致", "note": "1939–40 改裝後；最大寬有 20.5 與 22 兩種說法，見 conflicts"},
+    {"item": "吃水", "value": 5.9, "unit": "公尺", "src": ["nM", "nishi"], "conf": "打架", "alt": [{"value": 5.5, "src": "enC"}], "note": "公試"},
+    {"item": "主砲", "value": "20.3 公分連裝 5 座：前 3 後 2", "unit": "", "src": ["enC", "nM", "nishi"], "conf": "多源一致", "note": "1939–40 由 15.5 公分三聯裝換來。前後分配由最上「拆掉 4、5 號＝後部兩座」推得"},
+    {"item": "高角砲", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["enC", "nM", "nishi"], "conf": "多源一致"},
+    {"item": "魚雷管", "value": "61 公分三聯裝 4 座，左右各 2，在後半部上甲板", "unit": "", "src": ["enC", "nM", "nishi"], "conf": "大致多源一致", "note": "位置是推估，頁面只寫數目"},
+    {"item": "推進", "value": "4 軸", "unit": "", "src": ["nishi"], "conf": "單源"},
+    {"item": "機砲（1944-10）", "value": "25 公釐三聯裝 8、連裝 4、單裝 18，共 50 管", "unit": "", "src": ["trom", "nM"], "conf": "兩源一致", "note": "nM 只寫每次增加的數目"},
+    {"item": "電探", "value": "21 號、22 號、13 號，另有二式紅外線識別裝置", "unit": "", "src": ["trom", "nM"], "conf": "兩源一致", "note": "紅外線裝置只有行動紀錄寫"}
+  ],
+  "yearDiff": [
+    {"state": "和熊野的差別", "what": "外形差別沒有查到文字；機砲可能少 6 門單裝", "src": ["nM"], "conf": "單源", "note": "兩艘同一組改裝，推估幾乎相同"},
+    {"state": "1943-04", "what": "三聯裝加 2 座（共 20 管），21 號電探（01 月或 04 月）", "src": ["trom"], "conf": "單源"},
+    {"state": "1944-03 到 04", "what": "單裝加 8 座", "src": ["trom", "nM"], "conf": "兩源一致"},
+    {"state": "1944-06-25（這一個模型）", "what": "三聯裝加 4 座、單裝加 10 座，共 50 管", "src": ["trom", "nM"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "NH 73037：第七戰隊，伊勢灣", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h73000/h73037c.htm", "by": "美國海軍歷史與遺產司令部", "year": "1938 年夏", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "館方認為最後一艘可能是鈴谷", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "最上側面線圖，完工時（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0333a.gif", "by": "網站作者的後製圖", "year": "完工時", "license": "查不到（頁面沒有授權說明）", "use": "只核對配置", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "怎麼做", "pick": "套熊野母檔，只換艦名與塗裝，機砲先用同一組", "why": "沒有查到外形差別"}
+  ],
+  "conflicts": [
+    "行動紀錄把 21 號電探寫了兩次：1943-01 與 1943-04。",
+    "沉沒前中彈：行動紀錄只有近失彈，傷害來自自己的魚雷。"
+  ],
+  "deviations": [],
+  "todo": [
+    "和熊野外形的差別（並排看照片）",
+    "水上機數（10-24 只剩 2 架）"
+  ],
+  "forBattle": {
+    "samar": {"what": "約 07:35 左舷近失彈，斷一軸，剩 20 節（行動紀錄用語，約當美方時間同一時段）；10:50 右舷近失彈引爆一號魚雷管；11:00 後魚雷連續爆炸；約 13:15–13:22 向右翻沉。沒有一枚直接命中", "src": ["trom"]}
+  }
+}

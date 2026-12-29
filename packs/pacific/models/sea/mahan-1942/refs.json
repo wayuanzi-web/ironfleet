@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "mahan-1942",
+  "name": "馬漢級：普雷斯頓、庫欣",
+  "year": "1942-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enM": {"title": "英文維基：馬漢級", "url": "https://en.wikipedia.org/wiki/Mahan-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nM": {"title": "Navypedia：馬漢級", "url": "https://www.navypedia.org/ships/usa/us_dd_mahan.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "plan": {"title": "庫欣總圖冊 約 1942（舊金山海事公園協會）", "url": "https://legacy.maritime.org/doc/plans/dd376.pdf", "kind": "官方或官方轉載", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "note": "只知道有這一份，沒打開"}
+  },
+  "dims": [
+    {"item": "全長", "value": 104.0, "unit": "公尺", "src": ["enM", "nM"], "conf": "兩源一致"},
+    {"item": "水線長", "value": 101.8, "unit": "公尺", "src": ["nM"], "conf": "單源"},
+    {"item": "寬", "value": 10.8, "unit": "公尺", "src": ["enM", "nM"], "conf": "兩源一致", "note": "Navypedia 10.7"},
+    {"item": "滿載吃水", "value": 3.76, "unit": "公尺", "src": ["nM"], "conf": "單源", "note": "英文維基 3.2 是較輕狀態"},
+    {"item": "排水量", "value": "標準 1,488–1,500／滿載 2,103", "unit": "長噸", "src": ["enM", "nM"], "conf": "兩源一致"},
+    {"item": "主砲（1942-11）", "value": "**127 公釐單裝 4 座**", "unit": "", "src": ["nM", "enM"], "conf": "兩源一致", "note": "原本 5 座，1942 年初拆 1 座（英文維基：3 號）"},
+    {"item": "砲盾", "value": "1、2 號半罩；其他開放", "unit": "", "src": ["enM"], "conf": "單源"},
+    {"item": "魚雷管", "value": "533 公釐四聯裝 3 座：兩煙囪間中線 1、後煙囪後左右各 1", "unit": "", "src": ["enM"], "conf": "單源", "note": "1942 年沒拆"},
+    {"item": "20 公釐（1942）", "value": "單裝 7", "unit": "", "src": ["nM"], "conf": "單源"},
+    {"item": "煙囪", "value": "2 支", "unit": "", "src": ["enM"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "竣工時", "what": "5 座主砲、三腳前桅、單柱後桅", "src": ["enM"], "conf": "單源"},
+    {"state": "1942 年初（這一個模型）", "what": "4 座主砲、20 公釐 7、深水炸彈投射器 4；前桅改單柱、後桅拆掉", "src": ["nM", "enM"], "conf": "大致兩源一致", "note": "桅的改法英文維基寫「戰時改裝」，沒寫這兩艘的日期"},
+    {"state": "40 公釐", "what": "兩艘沉沒前都沒有", "src": ["enM"], "conf": "推估", "note": "多數艦 1944 年才裝完"}
+  ],
+  "images": [
+    {"title": "NH 97852、97853：庫欣，馬雷島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-c/dd376.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-07-15", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**四個月後沉沒**：側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97854、97855：庫欣俯視前半、後半", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-c/dd376.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-07-15", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**甲板配置：主砲、魚雷管、深水炸彈、救生筏**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-33052：普雷斯頓，馬雷島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-p/dd379.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-15", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "三個月後沉沒", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "庫欣總圖冊", "url": "https://legacy.maritime.org/doc/plans/dd376.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "約 1942", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "側面高度", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "主砲", "pick": "4 座", "why": "兩個來源；數一數 NH 97855 就能確認"},
+    {"what": "從哪裡差分", "pick": "自己一副上層，船殼可和班漢共用站位再改", "why": "兩支煙囪、魚雷管位置都不同"}
+  ],
+  "conflicts": [
+    "主砲：手冊寫 5 座，查到 1942 年是 4 座。"
+  ],
+  "deviations": [],
+  "todo": [
+    "拆的是不是 3 號砲（看 NH 97855）",
+    "桅",
+    "迷彩"
+  ]
+}

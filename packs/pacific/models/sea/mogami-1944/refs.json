@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "mogami-1944",
+  "name": "最上（航空巡洋艦改裝）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：最上型", "url": "https://en.wikipedia.org/wiki/Mogami-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nM": {"title": "Navypedia：最上型", "url": "https://navypedia.org/ships/japan/jap_cr_mogami.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：最上型", "url": "https://rikukaigun.org/Nishida/e/stc0333.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "有 1943 年改裝後線圖"},
+    "trom": {"title": "最上行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/mogami_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 201.6, "unit": "公尺", "src": ["enC", "nishi"], "conf": "打架", "alt": [{"value": 200.6, "src": "nM"}]},
+    {"item": "寬", "value": 20.6, "unit": "公尺", "src": ["nM", "enC"], "conf": "兩源一致", "note": "比熊野、鈴谷的 20.2 寬 0.4：凸出部不同"},
+    {"item": "吃水", "value": 5.89, "unit": "公尺", "src": ["nM", "nishi"], "conf": "兩源一致", "note": "1943 年改裝後"},
+    {"item": "排水量", "value": "標準 12,206；公試 13,670–13,940", "unit": "噸", "src": ["nM", "nishi"], "conf": "大致兩源一致"},
+    {"item": "主砲", "value": "20.3 公分連裝 3 座，**全在前面**", "unit": "", "src": ["trom", "enC", "nM", "nishi"], "conf": "多源一致", "note": "4、5 號拆掉"},
+    {"item": "高角砲", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["enC", "nM"], "conf": "兩源一致"},
+    {"item": "魚雷管", "value": "61 公分三聯裝 4 座", "unit": "", "src": ["enC", "nM"], "conf": "兩源一致"},
+    {"item": "後甲板", "value": "上甲板向後延長到艦艉，鋪軌道，2 座彈射器", "unit": "", "src": ["trom", "enC"], "conf": "兩源一致", "note": "沒有機庫是推估，頁面只寫甲板延長"},
+    {"item": "水上機", "value": "設計 11 架；1944-10 帶 6 架零式水偵", "unit": "", "src": ["trom"], "conf": "單源"},
+    {"item": "機砲（1944-10）", "value": "25 公釐三聯裝 14、單裝 18，共 60 管", "unit": "", "src": ["trom", "nM"], "conf": "兩源一致"},
+    {"item": "電探", "value": "21 號、22 號、13 號", "unit": "", "src": ["trom", "nM"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942-09 到 1943-04", "what": "佐世保改成航空巡洋艦；三聯裝 25 公釐 10；21 號電探", "src": ["trom", "enC", "nM"], "conf": "多源一致"},
+    {"state": "1943-12", "what": "單裝加 8（共 38 管）", "src": ["trom"], "conf": "單源"},
+    {"state": "1944-06-25 起（這一個模型）", "what": "三聯裝加 4、單裝加 10，共 60 管；22、13 號電探", "src": ["trom", "nM"], "conf": "兩源一致"},
+    {"state": "菲海黃昏（1944-06-20）", "what": "60 管以前的 38 管、電探只有 21 號", "src": ["trom"], "conf": "單源", "note": "所以菲海黃昏和蘇里高要兩份機砲配置"}
+  ],
+  "images": [
+    {"title": "最上側面線圖，1943 年（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0333b.gif", "by": "網站作者的後製圖", "year": "1943 年狀態", "license": "查不到（頁面沒有授權說明）", "use": "後甲板長度、軌道、彈射器位置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "雷伊泰戰鬥經驗報告照片集 78-II", "url": "https://ibiblio.org/hyperwar/USN/rep/Leyte/BatExp/Leyte-BE-78.2.html", "by": "美國海軍", "year": "1944-10-24", "license": "轉載頁沒另寫授權；推估為美國政府作品、公有領域", "use": "蘇祿海空拍：**前一天的最上與扶桑型**，俯視後甲板", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "船殼", "pick": "熊野母檔加寬 0.4 公尺的變體，後段另做", "why": "寬不同、後甲板全新"},
+    {"what": "機砲", "pick": "兩份：1944-06 為 38 管、1944-10 為 60 管", "why": "行動紀錄有日期"}
+  ],
+  "conflicts": [
+    "全長：201.6 對 200.6。",
+    "水上機：設計 11、常態 7、1944-10 帶 6。"
+  ],
+  "deviations": [],
+  "todo": [
+    "後甲板高度與軌道配置（看 1943 線圖）",
+    "機砲座位置",
+    "蘇祿海空拍的解析度"
+  ],
+  "forBattle": {
+    "surigao": {"what": "01:05 前後被扶桑誤擊 1 發啞彈；03:54 到約 04:02 中 8 吋彈多發，艦橋全毀、機艙受損；04:23 與那智相撞；約 04:41 自己的魚雷 4 枚爆炸；05:29 起又中 10 發以上；約 09:02 中炸彈 3 枚；12:56 友艦發射魚雷；13:07 艦艏先沉", "src": ["trom"]}
+  }
+}

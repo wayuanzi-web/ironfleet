@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ddg-modern",
+  "name": "現代驅逐艦（阿利·伯克級 Flight IIA）",
+  "year": "現代",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enA": {"title": "英文維基：阿利·伯克級", "url": "https://en.wikipedia.org/wiki/Arleigh_Burke-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "sea": {"title": "美國海軍海洋系統司令部：DDG 51 說明", "url": "https://www.navsea.navy.mil/Home/Team-Ships/PEO-Ships/DDG-51/Fact-Sheet", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "surf": {"title": "太平洋水面部隊：驅逐艦說明（PDF）", "url": "https://www.surfpac.navy.mil/Portals/54/Documents/CNSP/Roadshow/Destroyers-Fact-File.pdf", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "gun": {"title": "NavWeaps：5 吋 62 倍徑 Mark 45", "url": "https://navweaps.com/Weapons/WNUS_5-62_mk45.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 155.3, "unit": "公尺", "src": ["enA", "sea", "surf"], "conf": "多源一致", "note": "509.5 呎，指 Flight IIA"},
+    {"item": "寬", "value": "18（官方 59 呎）／20（維基 66 呎）", "unit": "公尺", "src": ["sea", "enA"], "conf": "打架", "note": "推估 18 是水線、20 是最大"},
+    {"item": "吃水", "value": 9.4, "unit": "公尺", "src": ["enA"], "conf": "單源", "note": "含聲納罩；船體本身較淺，沒查到"},
+    {"item": "滿載排水量", "value": "約 9,500", "unit": "長噸", "src": ["enA", "sea"], "conf": "大致兩源一致", "note": "官方寫 8,230–9,700，各型合寫"},
+    {"item": "主砲", "value": "127 公釐 62 倍徑 Mark 45 Mod 4 一座，前甲板", "unit": "", "src": ["enA", "gun"], "conf": "兩源一致", "note": "DDG-81 起"},
+    {"item": "砲管長", "value": 7.874, "unit": "公尺", "src": ["gun"], "conf": "單源"},
+    {"item": "主砲仰角", "value": "−15 到 +65", "unit": "度", "src": ["gun"], "conf": "單源"},
+    {"item": "主砲射速", "value": "16–20", "unit": "發／分", "src": ["gun"], "conf": "單源"},
+    {"item": "垂直發射", "value": "Mark 41：前 32 格、後 64 格，共 96", "unit": "", "src": ["enA"], "conf": "單源"},
+    {"item": "近迫武器", "value": "方陣：DDG-79 到 84 前後各一；85 起只有後面一座", "unit": "", "src": ["enA"], "conf": "單源"},
+    {"item": "相位陣列雷達", "value": "SPY-1D 四面；後面兩面比 Flight I 高約 2.4 公尺", "unit": "", "src": ["enA"], "conf": "單源", "note": "為了看過機庫"},
+    {"item": "直升機庫", "value": "2 座，在後垂直發射區兩側", "unit": "", "src": ["enA"], "conf": "單源", "note": "MH-60R 兩架"},
+    {"item": "魚雷管", "value": "Mark 32 三聯裝 2 座", "unit": "", "src": ["enA"], "conf": "單源"},
+    {"item": "桅", "value": "向後傾的三腳桅，鋁製", "unit": "", "src": ["enA"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "Flight I、II", "what": "沒有直升機庫，後面雷達面較低", "src": ["enA"], "conf": "單源", "note": "本作不做"},
+    {"state": "DDG-89 起", "what": "煙囪包進上層外牆", "src": ["enA"], "conf": "單源", "note": "煙囪外形兩種，本作選一種"},
+    {"state": "Flight III", "what": "SPY-6 雷達、後段加寬加高", "src": ["enA"], "conf": "單源", "note": "本作不做"}
+  ],
+  "images": [
+    {"title": "DVIDS 影像 9051375", "url": "https://www.dvidshub.net/image/9051375", "by": "美國國防部", "year": "頁面沒讀", "license": "頁面沒讀；國防部影像平台的一般原則是公有領域，要打開確認", "use": "搜尋時找到，要先辨認是不是 Flight IIA", "conf": "只有標題"},
+    {"title": "阿利·伯克號照片目錄（海軍歷史館）", "url": "https://history.navy.mil/content/history/museums/nmusn/explore/photography/ships-us/ships-usn-a/uss-arleigh-burke-ddg-51.html", "by": "美國海軍歷史與遺產司令部", "year": "1991 起", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "Flight I，只看艦艏、艦橋、前砲", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "官方照片與說明推估是美國政府作品，可以標出處核對。國防部的標誌與艦徽不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "選哪一種", "pick": "DDG-85 到 88 的外形：後面一座方陣、煙囪露出來", "why": "中間型，前甲板乾淨；要改成 89 以後只換煙囪"},
+    {"what": "寬", "pick": "水線 18、甲板最大 20", "why": "兩個數字推估是不同量法"},
+    {"what": "艦名", "pick": "不寫艦名，艦號用虛構或不放", "why": "避免對應到真的船"}
+  ],
+  "conflicts": [
+    "寬：官方 59 呎對維基 66 呎。",
+    "滿載：9,500 長噸（維基）對官方 8,230–9,700（各型合寫）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "桅高與雷達面的高度",
+    "垂直發射蓋的格子尺寸",
+    "打開近年的官方側面照",
+    "經典版的現有檔只當比例參考"
+  ]
+}
