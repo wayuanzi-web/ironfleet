@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "f4u1d",
+  "name": "F4U-1D 戰鬥機",
+  "year": "1945-02 至 1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "mFU": {"title": "二戰飛機性能與重量整理：F4U", "url": "https://mail.mnvdet.com/PAOWWIIACWTS/Vought_F4U.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "siFU": {"title": "史密森尼：F4U-1D（編號 50375）", "url": "https://si.edu/object/nasm_A19610124000", "kind": "博物館", "license": "頁面寫使用條件另訂；只取數字", "note": "實機；1944-04-26 接收"},
+    "enF4U": {"title": "英文維基：F4U", "url": "https://en.wikipedia.org/wiki/Vought_F4U_Corsair", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "只有 F4U-4 的規格表；這裡只取各型差別"},
+    "dt": {"title": "副油箱清單", "url": "https://warbirdphilosophy.com/wiki/Drop_Tank_List", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "愛好者整理"},
+    "h044": {"title": "美國海軍歷史與遺產司令部 H-044-3：大和的最後一戰", "url": "https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-044/h-044-3.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.2, "unit": "公尺", "src": ["siFU"], "conf": "打架", "alt": [{"value": 10.16, "src": "mFU"}], "note": "33 呎 5 9/16 吋，實機"},
+    {"item": "翼展（展開）", "value": 12.5, "unit": "公尺", "src": ["siFU", "mFU"], "conf": "兩源一致", "note": "41 呎"},
+    {"item": "摺翼後的寬與高", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "四個來源都沒寫"},
+    {"item": "高度", "value": 4.6, "unit": "公尺", "src": ["siFU"], "conf": "單源", "note": "15 呎 1⅛ 吋，實機展示姿勢；F4U-4 是 4.50"},
+    {"item": "翼面積", "value": 29.2, "unit": "平方公尺", "src": ["mFU", "enF4U"], "conf": "兩源一致", "note": "314 平方呎"},
+    {"item": "螺旋槳", "value": "三葉 Hamilton Standard Hydromatic，直徑 3.99 公尺", "unit": "", "src": ["siFU", "mFU"], "conf": "兩源一致", "note": "13 呎 1 吋；F4U-1 是 4.06，不要用錯"},
+    {"item": "發動機", "value": "R-2800-8W，噴水", "unit": "", "src": ["enF4U", "mFU"], "conf": "兩源一致", "note": "史密森尼寫 1,850 馬力，維基寫噴水最多再加 250 馬力"},
+    {"item": "最高速度", "value": 684, "unit": "公里／時", "src": ["enF4U"], "conf": "單源", "note": "425 哩／時"},
+    {"item": "武裝", "value": "12.7 公厘 6 挺", "unit": "", "src": ["enF4U"], "conf": "單源", "note": "維基寫在 F4U-4；-1D 推估相同，備彈待查證"},
+    {"item": "掛載", "value": "翼根下兩個掛架掛炸彈或副油箱；翼下火箭短架", "unit": "", "src": ["enF4U"], "conf": "單源"},
+    {"item": "副油箱", "value": 568, "unit": "公升", "src": ["dt"], "conf": "單源", "note": "150 加侖，機種欄有寫 F4U-1D；尺寸沒讀到"}
+  ],
+  "yearDiff": [
+    {"state": "F4U-1", "what": "「鳥籠」罩、後側有小窗、螺旋槳直徑 4.06", "src": ["enF4U", "mFU"], "conf": "兩源一致", "note": "直徑只有後者寫"},
+    {"state": "F4U-1A", "what": "較高較寬的座艙罩、只剩兩條框；座椅墊高 18 公分；尾輪支柱加長；右翼前緣有一小條失速片", "src": ["enF4U"], "conf": "單源"},
+    {"state": "F4U-1D（這一個模型）", "what": "翼根兩個掛架、火箭短架、整片吹製的座艙罩、噴水引擎、較小的螺旋槳", "src": ["enF4U", "siFU", "mFU"], "conf": "多源一致", "note": "罩子只有維基寫；早期 -1D 還有框的比例待查證"},
+    {"state": "1945-04-07", "what": "碉堡山的 14 架用機槍和火箭掃射；艾塞克斯的投 1,000 磅炸彈，寫命中一枚", "src": ["h044"], "conf": "單源", "note": "頁面沒寫是 F4U-1D 還是 FG-1D"}
+  ],
+  "images": [
+    {"title": "史密森尼 F4U-1D 實機", "url": "https://si.edu/object/nasm_A19610124000", "by": "史密森尼國家航空太空博物館", "year": "1944 年造，1980 年修復", "license": "標 CC0，但同一頁又寫有使用條件；動工前先讀清楚", "use": "近景、起落架、座艙罩", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-425528、80-G-425531：F4U-1A 或 -1D", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-425000/80-G-425528.html", "by": "美國國家檔案館（美國海軍）", "year": "頁面空白", "license": "頁面沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面、平面；型號要先看圖", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-49320：F4U 發射火箭", "url": "https://history.navy.mil/content/history/museums/nmusn/explore/photography/aircraft-us/aircraft-usn-f.html", "by": "美國國家檔案館（美國海軍）", "year": "1945-06", "license": "頁面寫官方美國海軍照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "火箭掛架與尾焰", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "美國海軍標準飛機性能表：F4U-1D", "url": "https://aahs-online.org/images/Navy_SAC/F4U-1D.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "主尺寸", "pick": "10.20×12.50×4.60", "why": "用這一型的實機；和另一個來源差 4 公分"},
+    {"what": "座艙罩", "pick": "沒有框的吹製罩", "why": "維基把它寫成 -1D 的特徵"},
+    {"what": "翼", "pick": "內翼往下、外翼往上的倒海鷗翼；轉折點與角度", "why": "數字待查證，先看三面圖"}
+  ],
+  "conflicts": [
+    "全長：10.20 對 10.16。",
+    "油量：一個來源寫 -1D 機內 237 加侖、F4U-1 只有 178，和其他說法方向相反，不採。"
+  ],
+  "deviations": [],
+  "todo": [
+    "摺翼後的寬與高",
+    "內翼下反、外翼上反的角度與轉折位置",
+    "輪距",
+    "每挺備彈",
+    "1945-04 識別標誌"
+  ]
+}

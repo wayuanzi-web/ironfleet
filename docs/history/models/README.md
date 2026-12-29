@@ -61,6 +61,38 @@
 
 岸線、水深、跑道位置、雷達站位置在 `packs/europe/models/scene/kent-1940/refs.json`（工作 1-gr）。
 
+## 批 6（工作 6-r，查證日 2026-12-29）：美軍艦載機、航母、日軍艦載機、航空彈藥
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海36 | 約克鎮級 1942 | `packs/pacific/models/sea/yorktown-1942/refs.json` | 全長一致；甲板寬、水線長打架 | 約克鎮總圖冊 1940-02（沒打開）、1942-05 照片 | 大黃蜂的差別、迷彩分色 |
+| 海37 | 艾塞克斯級 | `packs/pacific/models/sea/essex-1944/refs.json` | 一致 | 大黃蜂 CV-12 的 1944-05-29 照片 | 每艘機砲位置，要數照片 |
+| 海106 | 獨立級 | `packs/pacific/models/sea/independence-1944/refs.json` | 長寬一致；吃水打架 | 巴丹、普林斯頓 1944 照片 | 機砲位置、部分塗裝 |
+| 海113 | 愛荷華級 | `packs/pacific/models/sea/iowa-1944/refs.json` | 長寬一致 | 80-G-235080、80-G-421138 | 兩艘艦橋的差別、紐澤西迷彩 |
+| 空19 | SBD-3 | `packs/pacific/models/air/sbd3/refs.json` | 長、翼展一致；高度打架 | NH 100740 等中隊照片 | 螺旋槳直徑、停機角度 |
+| 空20 | SBD-5 | `packs/pacific/models/air/sbd5/refs.json` | 同 SBD-3 | 史密森尼 SBD-6 實機照 | 三色迷彩的分界 |
+| 空21 | F6F-3 | `packs/pacific/models/air/f6f3/refs.json` | 一致 | 80-G-204747-A、80-G-K-607 | 摺翼後的寬與高 |
+| 空22 | F6F-5 | `packs/pacific/models/air/f6f5/refs.json` | 同 F6F-3 | 標準飛機性能表（影像，沒讀到） | 1945 年塗裝的出處 |
+| 空23 | TBM-1C | `packs/pacific/models/air/tbm1c/refs.json` | 長、翼展一致；摺翼寬打架 | 80-G-238779 | 彈艙長寬、摺翼轉軸 |
+| 空24 | TBM-3 | `packs/pacific/models/air/tbm3/refs.json` | 同 TBM-1C | 標準飛機性能表（影像，沒讀到） | 1945-04-07 各艦用哪一型 |
+| 空25 | TBF-1 | `packs/pacific/models/air/tbf1/refs.json` | 同 TBM-1C | 照片 | 機首機槍在哪一側、標誌 |
+| 空26 | SB2C-1C | `packs/pacific/models/air/sb2c1c/refs.json` | 長、翼展一致；高度打架 | 80-G-241043 | 摺翼後的寬與高 |
+| 空60 | SB2C-3 | `packs/pacific/models/air/sb2c3/refs.json` | 同 SB2C-1C | 標準飛機性能表（影像，沒讀到） | 減速板前後期的分界 |
+| 空27 | SB2C-4E | `packs/pacific/models/air/sb2c4e/refs.json` | 同 SB2C-1C | 同上 | 減速板孔數、當天各艦用哪一型 |
+| 空28 | F4F-4 | `packs/pacific/models/air/f4f4/refs.json` | 長、翼展一致；高度打架 | 80-G-66154 摺翼照（1942-05-29） | 停機高度 |
+| 空29 | F4F-3 | `packs/pacific/models/air/f4f3/refs.json` | 同 F4F-4 | 80-G-10613（1942-04-10） | 引擎罩是前期還是後期 |
+| 空37 | FM-2 | `packs/pacific/models/air/fm2/refs.json` | 長、翼展一致 | 80-G-287497（薩馬島當天） | 自己的高度、備彈 |
+| 空30 | F4U-1D | `packs/pacific/models/air/f4u1d/refs.json` | 翼展一致；全長差 4 公分 | 史密森尼實機 | 摺翼後的寬與高 |
+| 空31 | TBD-1 | `packs/pacific/models/air/tbd1/refs.json` | 一致 | 80-G-17525（1942-05-04） | 摺翼寬、螺旋槳直徑 |
+| 空32 | 天山一二型 | `packs/pacific/models/air/b6n/refs.json` | 長、翼展一致；摺翼寬打架 | 80-G-366987（1944-04-30） | 三面圖、雷達天線 |
+| 空33 | 彗星一一型 | `packs/pacific/models/air/d4y1/refs.json` | 長、翼展一致；高度三種說法 | 沒有 | 三面圖、螺旋槳直徑、有沒有摺翼 |
+| 空34 | 彗星三三型 | `packs/pacific/models/air/d4y3/refs.json` | 同一一型 | 80-G-328343（1945-03-18） | 垂尾有沒有加大 |
+| 空35 | PBM-3D | `packs/pacific/models/air/pbm/refs.json` | 一致 | 80-G-K-13496 | 螺旋槳、雷達罩 |
+| 空36 | SB2U-3、B-26 | `packs/pacific/models/air/midway-strike-bg/refs.json` | SB2U 長、翼展一致；高度打架 | 兩張照片，授權頁讀不到 | B-26 早期型全長 |
+| 武06 | 美軍航空彈藥 | `packs/pacific/models/air/ord-us-air/refs.json` | 魚雷一致；炸彈多半同一本手冊 | 《美國炸彈與引信》1945 外形圖 | 鼻環、尾環、木尾框的尺寸 |
+
+美軍艦載機的三面圖以標準飛機性能表機會最大：檔案在，但整頁是影像，網頁讀取讀不出字，網址寫在各檔的 `images`。
+
 ## 查到什麼程度（每一批都一樣）
 
 - 讀的是網頁摘錄，不是原書、原圖。**一張圖都沒有打開，沒有量過比例。** 動工的對話線要自己打開圖核對。

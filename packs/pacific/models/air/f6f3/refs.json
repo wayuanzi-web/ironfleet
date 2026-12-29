@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "f6f3",
+  "name": "F6F-3 戰鬥機（F6F 的母檔）",
+  "year": "1943-11 至 1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enF6F": {"title": "英文維基：F6F", "url": "https://en.wikipedia.org/wiki/Grumman_F6F_Hellcat", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "avF6": {"title": "Air Vectors：F6F", "url": "https://airvectors.net/avf6f.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "how6": {"title": "History of War：F6F 各型", "url": "https://www.historyofwar.org/articles/weapons_F6F_statistics.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "mF6": {"title": "二戰飛機性能與重量整理：F6F", "url": "https://mnvdet.com/PAOWWIIACWTS/Grumman_F6F.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "hs6": {"title": "HyperScale 論壇：F6F-3 與 F6F-5 的差別", "url": "https://www.tapatalk.com/groups/hyperscale/f6f-3-f6f-5-hellcat-differences-t205276.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "模型愛好者整理，幾個人的說法"},
+    "thB": {"title": "F6F 機腹副油箱說明", "url": "https://tailhooktopics.blogspot.com/2019/09/grumman-f6f-hellcat-belly-tank.html", "kind": "二手整理", "license": "有著作權；只取數字與事實"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.24, "unit": "公尺", "src": ["enF6F", "avF6", "how6"], "conf": "多源一致", "alt": [{"value": 10.31, "src": "mF6"}], "note": "33 呎 7 吋"},
+    {"item": "翼展", "value": 13.06, "unit": "公尺", "src": ["enF6F", "avF6", "how6", "mF6"], "conf": "多源一致", "note": "42 呎 10 吋"},
+    {"item": "摺翼後的寬", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "五個來源都沒寫"},
+    {"item": "高度", "value": 3.99, "unit": "公尺", "src": ["enF6F", "avF6"], "conf": "兩源一致", "note": "13 呎 1 吋；姿勢沒寫"},
+    {"item": "翼面積", "value": 31.03, "unit": "平方公尺", "src": ["avF6", "mF6"], "conf": "兩源一致"},
+    {"item": "螺旋槳", "value": "三葉 Hamilton Standard，直徑 3.99 公尺", "unit": "", "src": ["enF6F", "avF6", "mF6"], "conf": "多源一致", "note": "13 呎 1 吋"},
+    {"item": "發動機", "value": "R-2800-10，2,000 馬力；後期 -10W 加噴水", "unit": "", "src": ["enF6F", "avF6"], "conf": "兩源一致"},
+    {"item": "武裝", "value": "12.7 公厘 6 挺，每挺 400 發", "unit": "", "src": ["enF6F", "how6"], "conf": "兩源一致"},
+    {"item": "機腹副油箱", "value": 568, "unit": "公升", "src": ["thB"], "conf": "單源", "note": "150 加侖；尺寸沒讀到"}
+  ],
+  "yearDiff": [
+    {"state": "F6F-3 全部", "what": "風擋前面是弧形，防彈玻璃另外裝在裡面；座艙後面兩側有小窗；引擎罩兩側排氣口上有鼓包", "src": ["enF6F", "hs6"], "conf": "兩源一致", "note": "鼓包只有論壇寫"},
+    {"state": "F6F-3 早期", "what": "無線電桅往前斜；引擎罩下面有一片散熱片", "src": ["hs6"], "conf": "單源"},
+    {"state": "F6F-3 最早期", "what": "翼下有落地燈", "src": ["hs6"], "conf": "單源"},
+    {"state": "F6F-3 後期", "what": "無線電桅改直立；翼下加火箭短掛架；噴水引擎", "src": ["hs6", "avF6"], "conf": "兩源一致", "note": "火箭短架只有論壇寫；1944-06 有多少架有，待查證"},
+    {"state": "F6F-5（空22）", "what": "平的防彈風擋、引擎罩較順、多數沒有後側窗", "src": ["enF6F", "hs6"], "conf": "兩源一致", "note": "差分見 ../f6f5/refs.json"},
+    {"state": "機腹副油箱", "what": "早期鋁製、流線掛架；後期鋼製、長方掛架；兩條帶子固定", "src": ["thB"], "conf": "單源", "note": "1944-06 用早期流線的那一種；換用日期待查證"}
+  ],
+  "images": [
+    {"title": "80-G-204747-A：約克鎮 CV-10 的 F6F-3 等起飛旗", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-xz/cv10.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943-11-20", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "三色迷彩、甲板姿勢", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-217565、80-G-217622：F6F-3", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-217000/80-G-217565.html", "by": "美國國家檔案館（美國海軍）", "year": "頁面空白", "license": "頁面沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-607：F6F-3（彩色）", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-K-00001/80-G-K-607.html", "by": "美國國家檔案館（美國海軍）", "year": "沒讀", "license": "查不到（只看到搜尋結果的標題）", "use": "顏色", "conf": "只有標題"},
+    {"title": "美國海軍標準飛機性能表：F6F-3", "url": "https://aahs-online.org/images/Navy_SAC/F6F-3.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。 AirCorps Library 的 F6F 圖面沒有查到存取條件，這次不列。",
+  "decide": [
+    {"what": "主尺寸", "pick": "10.24×13.06×3.99", "why": "三個來源一致；10.31 只有一個，推估含尾燈或量法不同"},
+    {"what": "摺翼", "pick": "往後摺、貼著機身", "why": "寬度待查證；甲板停放先照 5 公尺做，這個數字沒有出處，標「推定」"},
+    {"what": "1944-06 的細節", "pick": "直立無線電桅、有後側窗、沒有火箭", "why": "菲律賓海防空不用火箭，短架可以不裝"}
+  ],
+  "conflicts": [
+    "全長：10.24 對 10.31。"
+  ],
+  "deviations": [],
+  "todo": [
+    "摺翼後的寬與高",
+    "輪距",
+    "副油箱的長與直徑",
+    "火箭短架開始的批號與日期",
+    "標準飛機性能表打開核對"
+  ]
+}

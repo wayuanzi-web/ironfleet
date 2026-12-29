@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "d4y1",
+  "name": "彗星一一型 D4Y1（液冷，彗星的母檔）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "jaD4Y": {"title": "日文維基：彗星", "url": "https://ja.wikipedia.org/wiki/彗星_(航空機)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "web": {"title": "Weblio：D4Y1（日文維基彗星條目的轉載）", "url": "https://www.weblio.jp/content/D4Y1", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "和日文維基是同一篇，不算兩個來源；高度只在這一份讀得到"},
+    "enD4Y": {"title": "英文維基：D4Y", "url": "https://en.wikipedia.org/wiki/Yokosuka_D4Y", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "dwY": {"title": "Dave's Warbirds：彗星", "url": "https://daveswarbirds.com/Nippon/aircraft/Judy.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "pof": {"title": "Planes of Fame：D4Y3", "url": "https://planesoffame.org/aircraft/plane-D4Y3", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機體原本是愛知造的 D4Y1，2012 年修成 D4Y3 的樣子"},
+    "pwY": {"title": "Pacific Wrecks：D4Y", "url": "https://img.pacificwrecks.com/aircraft/d4y/tech.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "只有 D4Y2；全長寫 11.22，和其他來源差整整 1 公尺，推估是筆誤"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.22, "unit": "公尺", "src": ["jaD4Y", "enD4Y", "dwY"], "conf": "多源一致", "note": "愛知的資料寫 10.24"},
+    {"item": "翼展", "value": 11.5, "unit": "公尺", "src": ["jaD4Y", "dwY", "pof"], "conf": "多源一致", "note": "有沒有摺翼：兩份維基都沒提"},
+    {"item": "高度", "value": 3.295, "unit": "公尺", "src": ["web"], "conf": "打架", "alt": [{"value": 3.175, "src": "web"}, {"value": 3.675, "src": "dwY"}], "note": "註明三點姿勢，寫在外形相同的二式艦偵；同一表的彗星一一型寫 3.175，沒寫姿勢"},
+    {"item": "螺旋槳", "value": "三葉，直徑待查證", "unit": "", "src": ["pwY"], "conf": "單源"},
+    {"item": "發動機", "value": "熱田二一型（英文來源寫一二型），液冷倒 V12，1,200 馬力", "unit": "", "src": ["jaD4Y", "web", "enD4Y", "dwY"], "conf": "多源一致", "note": "型號說法不同，馬力相同"},
+    {"item": "最高速度", "value": 552, "unit": "公里／時", "src": ["dwY"], "conf": "單源", "note": "343 哩／時"},
+    {"item": "武裝", "value": "機首 7.7 公厘 2 挺；後座 1 挺，7.7 或 7.92 公厘；一一甲型改 13 公厘", "unit": "", "src": ["web", "enD4Y", "dwY"], "conf": "多源一致", "note": "後座口徑說法不同"},
+    {"item": "掛載", "value": "彈艙內 250 或 500 公斤炸彈 1 枚，翼下 30–60 公斤 2 枚", "unit": "", "src": ["web", "jaD4Y", "enD4Y"], "conf": "多源一致", "note": "翼下只有日文維基寫"}
+  ],
+  "yearDiff": [
+    {"state": "一一型（這一個模型）", "what": "液冷、尖機首、下巴有散熱器、有著艦鉤", "src": ["jaD4Y", "enD4Y"], "conf": "兩源一致", "note": "散熱器與鉤的位置沒讀到，要看圖"},
+    {"state": "二式艦偵一一型", "what": "外形相同，彈艙放油箱，照相機", "src": ["web"], "conf": "單源", "note": "可以當偵察機用"},
+    {"state": "一二型（D4Y2）", "what": "熱田三二型 1,400 馬力，液冷", "src": ["jaD4Y", "enD4Y"], "conf": "兩源一致"},
+    {"state": "三三型（D4Y3，空34）", "what": "金星星型引擎，機首變粗變圓", "src": ["jaD4Y", "enD4Y", "dwY"], "conf": "多源一致", "note": "差分見 ../d4y3/refs.json"}
+  ],
+  "images": [
+    {"title": "80-G-328343、80-G-328344：彗星衝向約克鎮 CV-10", "url": "https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/wwii/wwii-japan/kamikaze/pre-okinawa/80-g-328343.html", "by": "美國國家檔案館（美國海軍）", "year": "1945-03-18", "license": "頁面寫官方美國海軍照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "飛行姿態；液冷或氣冷要看圖才知道", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美軍戰時照片可以標出處核對，推估公有領域。沒有找到授權清楚的三面圖，也沒有找到 1944-06 的彗星照片。",
+  "decide": [
+    {"what": "全長、翼展", "pick": "10.22×11.50", "why": "多源一致"},
+    {"what": "高度", "pick": "3.295", "why": "唯一註明姿勢的數字"},
+    {"what": "母檔怎麼切", "pick": "切在防火牆：前面整個引擎段換掉，後面共用", "why": "液冷、氣冷只差機首"}
+  ],
+  "conflicts": [
+    "高度：3.175、3.295（三點）、3.675。",
+    "D4Y2 的全長有一個來源寫 11.22，差整整 1 公尺，推估筆誤，不採。",
+    "發動機：熱田二一型（日文）對一二型（英文）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "有沒有摺翼；沒有的話甲板停放間距要照 11.5 公尺",
+    "螺旋槳直徑",
+    "散熱器的形狀與位置",
+    "減速板的位置與片數",
+    "1944-06 的照片",
+    "三面圖"
+  ]
+}

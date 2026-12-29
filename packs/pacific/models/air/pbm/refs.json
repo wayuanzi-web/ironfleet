@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "pbm",
+  "name": "PBM-3D 水上巡邏機",
+  "year": "1945-04-07",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enPBM": {"title": "英文維基：PBM", "url": "https://en.wikipedia.org/wiki/Martin_PBM_Mariner", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "規格表是 1,600 馬力的早期型"},
+    "pwP": {"title": "Pacific Wrecks：PBM", "url": "https://img.pacificwrecks.com/aircraft/pbm/tech.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "公制欄換算錯（23.5、5.33），只取英制"},
+    "siPB": {"title": "史密森尼：PBM-5A", "url": "https://si.edu/object/martin-pbm-5a-mariner:nasm_A19730270000", "kind": "博物館", "license": "頁面寫使用條件另訂；只取數字", "note": "是有起落架的 PBM-5A"},
+    "h044": {"title": "美國海軍歷史與遺產司令部 H-044-3：大和的最後一戰", "url": "https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-044/h-044-3.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 24.33, "unit": "公尺", "src": ["enPBM", "pwP", "siPB"], "conf": "多源一致", "note": "79 呎 10 吋；史密森尼 24.38"},
+    {"item": "翼展", "value": 35.97, "unit": "公尺", "src": ["enPBM", "pwP", "siPB"], "conf": "多源一致", "note": "118 呎"},
+    {"item": "高度", "value": 8.38, "unit": "公尺", "src": ["enPBM", "pwP", "siPB"], "conf": "多源一致", "note": "27 呎 6 吋；第三個是有起落架的 -5A"},
+    {"item": "翼面積", "value": 130.8, "unit": "平方公尺", "src": ["enPBM"], "conf": "單源", "note": "1,408 平方呎"},
+    {"item": "發動機", "value": "R-2600-22，1,900 馬力 2 具", "unit": "", "src": ["enPBM", "pwP"], "conf": "兩源一致"},
+    {"item": "螺旋槳", "value": "葉數與直徑待查證", "unit": "", "src": ["pwP"], "conf": "待查證", "note": "有一個來源在通用欄寫四葉，沒寫型號"},
+    {"item": "武裝", "value": "機首、背部、機尾砲塔各 12.7 公厘雙聯；兩側各 1 挺", "unit": "", "src": ["enPBM", "pwP"], "conf": "兩源一致", "note": "合計 8 挺"}
+  ],
+  "yearDiff": [
+    {"state": "PBM-1", "what": "翼端浮筒會收；機身比 -3 短 3 呎", "src": ["enPBM"], "conf": "單源", "note": "浮筒會收這一點是對照 -3 的固定浮筒推的"},
+    {"state": "PBM-3、-3D（這一個模型）", "what": "固定浮筒；-3D 有三座動力砲塔", "src": ["enPBM", "pwP"], "conf": "兩源一致", "note": "浮筒只有維基寫"},
+    {"state": "PBM-5", "what": "R-2800 引擎，2,100 馬力", "src": ["enPBM", "pwP"], "conf": "兩源一致", "note": "引擎罩不同"},
+    {"state": "雷達罩", "what": "座艙後上方有大型雷達罩", "src": ["enPBM"], "conf": "單源", "note": "維基寫在 -3C；-3D 推估相同，看照片確認"},
+    {"state": "機翼與尾翼", "what": "海鷗翼；水平尾翼往上翹，兩片垂尾因此往內傾", "src": ["enPBM"], "conf": "單源", "note": "遠看就認得出來的兩點"},
+    {"state": "1945-04-07", "what": "第 21 巡邏轟炸中隊的兩架 PBM-3 跟了大和約五小時，多半躲在雲裡；10:14 被發現，10:17 遭對空射擊；之後有一架救起生還者", "src": ["h044"], "conf": "單源", "note": "官方文章寫 PBM-3，沒有寫到 -3D"}
+  ],
+  "images": [
+    {"title": "80-G-K-13496：PBM-3 起飛（彩色）", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-K-13000/80-G-K-13496.html", "by": "美國國家檔案館（美國海軍）", "year": "約 1942–43", "license": "頁面的版權欄寫國家檔案館，沒寫授權；推估公有領域", "use": "船底、固定浮筒；這一架是運輸型，沒有砲塔", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-405382、80-G-405362、NH 94555：PBM-3", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-405000/80-G-405382.html", "by": "美國國家檔案館（美國海軍）；美國海軍歷史與遺產司令部", "year": "沒讀", "license": "查不到（只看到搜尋結果的標題）", "use": "側面、砲塔", "conf": "只有標題"},
+    {"title": "80-G-38921：PBM-3", "url": "https://history.navy.mil/content/history/museums/nmusn/explore/photography/aircraft-us/aircraft-usn-p/pbm.html", "by": "美國國家檔案館（美國海軍）", "year": "1943-04", "license": "頁面寫原廠拍攝、美國海軍照片，現存國家檔案館；推估公有領域", "use": "側面", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "美國海軍標準飛機性能表：PBM-3D", "url": "https://aahs-online.org/images/Navy_SAC/PBM-3D.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"},
+    {"title": "美國海軍標準飛機性能表：PBM-5", "url": "https://aahs-online.org/images/Navy_SAC/PBM-5.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "型號", "pick": "PBM-3D，不是 PBM-5", "why": "官方文章寫當天那兩架是 PBM-3；轟炸巡邏型帶三座砲塔的是 -3D，推估"},
+    {"what": "主尺寸", "pick": "24.33×35.97×8.38", "why": "多源一致"}
+  ],
+  "conflicts": [
+    "Pacific Wrecks 的公制欄（長 23.5、高 5.33）是換算錯，不採。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳葉數與直徑",
+    "那兩架確切的型號",
+    "雷達罩的形狀",
+    "1945 年塗裝"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "sb2c4e",
+  "name": "SB2C-4E（sb2c1c 的差分）",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enSB2C": {"title": "英文維基：SB2C", "url": "https://en.wikipedia.org/wiki/Curtiss_SB2C_Helldiver", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "規格表沒寫型號，發動機對得上 SB2C-3 以後"},
+    "avS": {"title": "Air Vectors：SBD 與 SB2C", "url": "https://airvectors.net/avsbd.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "siS2": {"title": "史密森尼：SB2C-5", "url": "https://si.edu/object/curtiss-sb2c-5-helldiver:nasm_A19610118000", "kind": "博物館", "license": "頁面寫使用條件另訂；只取數字", "note": "是 SB2C-5，外形和 -4 不同"},
+    "mmS": {"title": "Modeling Madness：SB2C 各型", "url": "https://modelingmadness.com/review/allies/msb2ccnv.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "模型愛好者整理"},
+    "h044": {"title": "美國海軍歷史與遺產司令部 H-044-3：大和的最後一戰", "url": "https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-044/h-044-3.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 11.18, "unit": "公尺", "src": ["enSB2C", "avS", "siS2"], "conf": "多源一致", "note": "36 呎 8 吋；都是 -3 以後的表，-1C 換螺旋槳會差一點，待查證"},
+    {"item": "翼展", "value": 15.16, "unit": "公尺", "src": ["enSB2C", "avS", "siS2"], "conf": "多源一致", "note": "49 呎 9 吋；有一個來源換算成 15.14"},
+    {"item": "摺翼後的寬", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "四個來源都沒寫"},
+    {"item": "高度", "value": 4.01, "unit": "公尺", "src": ["enSB2C", "siS2"], "conf": "打架", "alt": [{"value": 4.49, "src": "avS"}], "note": "13 呎 2 吋；4.49 那個來源註明是尾輪著地的姿勢"},
+    {"item": "翼面積", "value": 39.2, "unit": "平方公尺", "src": ["enSB2C", "avS"], "conf": "兩源一致"},
+    {"item": "螺旋槳", "value": "四葉，直徑待查證", "unit": "", "src": ["enSB2C", "avS"], "conf": "兩源一致", "note": "兩份都是寫在 -3，-4 沿用"},
+    {"item": "武裝", "value": "20 公厘 2 門；後座 7.62 公厘雙聯", "unit": "", "src": ["enSB2C"], "conf": "單源"},
+    {"item": "彈艙", "value": "炸彈最多 907 公斤，或 Mark 13 魚雷 1 枚；翼下另有掛架", "unit": "", "src": ["enSB2C"], "conf": "單源", "note": "魚雷很少用"},
+    {"item": "翼下", "value": "5 吋火箭 8 枚，左右各 4；或左右各 1 枚炸彈（最重約 450 公斤）", "unit": "", "src": ["enSB2C", "avS"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "和 SB2C-3 的差別", "what": "減速板打孔；翼下加火箭與炸彈掛架", "src": ["avS", "enSB2C"], "conf": "兩源一致", "note": "打孔是 avS 寫，掛架兩個都寫"},
+    {"state": "SB2C-4 與 -4E", "what": "-4 是翼下八木天線（ASB），-4E 改掛 APS-4 雷達筒", "src": ["avS", "enSB2C"], "conf": "兩源一致", "note": "ASB 只有前者寫；雷達筒在右翼下是 -5 的說法，-4E 推估相同"},
+    {"state": "SB2C-5（不做）", "what": "前艙罩沒有框、尾鉤固定伸出、螺旋槳沒有整流罩", "src": ["enSB2C", "mmS", "siS2"], "conf": "多源一致", "note": "史密森尼那一架是 -5，不可以照著做前艙罩與螺旋槳"},
+    {"state": "1945-04-07", "what": "本寧頓、大黃蜂的俯衝轟炸機投 1,000 磅穿甲彈，12:40 命中兩枚", "src": ["h044"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-K-5705：大黃蜂 CV-12 後甲板的 TBM 與 SB2C（彩色）", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-K-05000/80-G-K-5705.html", "by": "美國國家檔案館（美國海軍）", "year": "1945-06-12", "license": "頁面沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "1945 年塗裝、甲板停放", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "美國海軍標準飛機性能表：SB2C-4", "url": "https://aahs-online.org/images/Navy_SAC/SB2C-4.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "減速板", "pick": "打孔", "why": "回答手冊8下 空27 的待查證：兩個來源都說 -4 是打孔的"},
+    {"what": "母檔接誰", "pick": "接 sb2c3，成為第二層差分", "why": "螺旋槳、引擎罩已經在 sb2c3 換過；手冊7 差分最多兩層，剛好"},
+    {"what": "雷達", "pick": "右翼下一個雷達筒，不裝八木天線", "why": "-4E 的定義就是這個"}
+  ],
+  "conflicts": [
+    "打孔減速板從哪一型開始：-3 後期，或 -4；-4E 都算有。",
+    "翼下炸彈：每邊 500 磅或 1,000 磅。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1945-04-07 本寧頓、大黃蜂的 SB2C 是 -3、-4 還是 -4E",
+    "孔數與孔徑（要打開照片數）",
+    "摺翼後的寬與高",
+    "1945-04 尾翼識別標誌"
+  ]
+}

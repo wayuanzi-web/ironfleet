@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "yorktown-1942",
+  "name": "約克鎮級航母（約克鎮、企業、大黃蜂）",
+  "year": "1942-05 至 1942-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nY": {"title": "Navypedia：約克鎮級", "url": "https://navypedia.org/ships/usa/us_cv_yorktown.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enYk": {"title": "英文維基：約克鎮級", "url": "https://en.wikipedia.org/wiki/Yorktown-class_aircraft_carrier", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "同一頁裡好幾個數字自己不一致"},
+    "wdr": {"title": "約克鎮 CV-5 戰損報告（中途島）", "url": "https://www.ibiblio.org/hyperwar/USN/rep/WDR/U.S.S. YORKTOWN (CV-5), BOMB AND TORPEDO DAMAGE - Midway, June 4 to 7, 1942 (LOST IN ACTION).pdf", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品", "note": "掃描辨識的字有缺漏"},
+    "ar5": {"title": "約克鎮 CV-5 戰鬥報告（中途島）", "url": "https://ibiblio.org/hyperwar/USN/ships/logs/CV/cv5-Midway.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品"},
+    "s5": {"title": "NavSource：約克鎮 CV-5", "url": "https://www.navsource.net/archives/02/05.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長（飛行甲板最外緣）", "value": 251.4, "unit": "公尺", "src": ["nY", "enYk"], "conf": "兩源一致", "note": "824 呎 9 吋；船殼本身約 246.7"},
+    {"item": "水線長", "value": 234.7, "unit": "公尺", "src": ["enYk"], "conf": "打架", "alt": [{"value": 230, "src": "nY"}], "note": "770 呎"},
+    {"item": "水線寬", "value": 25.3, "unit": "公尺", "src": ["nY", "enYk"], "conf": "兩源一致", "note": "約 83 呎；戰損報告寫 82 呎 3 吋"},
+    {"item": "最大寬", "value": 33.4, "unit": "公尺", "src": ["enYk"], "conf": "打架", "alt": [{"value": 34.7, "src": "nY"}], "note": "109 呎 6 吋；另一說 114 呎"},
+    {"item": "吃水", "value": 7.9, "unit": "公尺", "src": ["nY", "enYk"], "conf": "兩源一致", "note": "滿載；約克鎮受傷前 8.0（戰損報告）"},
+    {"item": "標準排水量", "value": 19875, "unit": "噸", "src": ["nY", "enYk"], "conf": "兩源一致", "note": "滿載約 25,484"},
+    {"item": "飛行甲板長（約克鎮、企業）", "value": 244.6, "unit": "公尺", "src": ["nY", "enYk"], "conf": "兩源一致", "note": "802 呎"},
+    {"item": "飛行甲板長（大黃蜂）", "value": 248.3, "unit": "公尺", "src": ["nY", "enYk"], "conf": "兩源一致", "note": "814 呎，比姊妹艦長 3.7"},
+    {"item": "飛行甲板寬", "value": 26.2, "unit": "公尺", "src": ["enYk"], "conf": "打架", "alt": [{"value": 29.9, "src": "nY"}], "note": "86 呎；另一說推估含突出部"},
+    {"item": "機庫長×寬×高", "value": "166.4×19.2×5.25", "unit": "公尺", "src": ["nY", "enYk"], "conf": "大致兩源一致", "note": "546×63×17 呎 3 吋"},
+    {"item": "升降機", "value": "3 座，14.6×13.7（另一說 13.4）", "unit": "公尺", "src": ["nY", "enYk"], "conf": "兩源一致", "note": "都在中線"},
+    {"item": "彈射器", "value": "飛行甲板 2、機庫 1（橫向）", "unit": "", "src": ["nY", "enYk"], "conf": "兩源一致", "note": "機庫那一具 1942 年中到年底拆掉"},
+    {"item": "主砲", "value": "127 公厘 38 倍徑單裝 8 座", "unit": "", "src": ["nY", "enYk"], "conf": "兩源一致"},
+    {"item": "中口徑機砲", "value": "28 公厘四聯裝 4 座", "unit": "", "src": ["nY", "enYk"], "conf": "兩源一致", "note": "艦島前後各 2，看照片確認"},
+    {"item": "20 公厘單裝", "value": "約克鎮、大黃蜂 24；企業 32", "unit": "門", "src": ["nY"], "conf": "單源", "note": "1942 年春夏加裝"}
+  ],
+  "yearDiff": [
+    {"state": "1942-05（約克鎮，珊瑚海）", "what": "20 公厘已經裝上；照片拍到前面一組砲位", "src": ["s5"], "conf": "單源", "note": "照片只寫 1942 年春"},
+    {"state": "1942-06（中途島）", "what": "28 公厘 4 座、20 公厘 24 門；戰鬥報告還提到 4 挺 12.7 公厘", "src": ["nY", "ar5"], "conf": "兩源一致", "note": "前者寫 12.7 公厘全拆，後者是當時的報告，以後者為準"},
+    {"state": "大黃蜂和姊妹艦的差別", "what": "飛行甲板長 3.7 公尺", "src": ["nY", "enYk"], "conf": "兩源一致", "note": "船殼與艦島的差別還有，沒讀到完整清單"},
+    {"state": "雷達", "what": "約克鎮 CXAM；大黃蜂中途島以後才換 CXAM", "src": ["s5", "enYk"], "conf": "兩源一致", "note": "大黃蜂中途島時用哪一種，待查證"},
+    {"state": "迷彩", "what": "1941 年底到 1942 年用 Measure 12 一類的深淺藍灰", "src": ["s5"], "conf": "單源", "note": "三艘各自的分色待查證；看 80-G-13065、80-G-14866"}
+  ],
+  "images": [
+    {"title": "約克鎮 CV-5 總圖冊（1940 年 2 月）", "url": "https://legacy.maritime.org/doc/plans/cv5.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1940-02", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "側面、各層甲板、艦島；這一批最值得先打開的一份", "conf": "檔案存在，這次沒打開"},
+    {"title": "80-G-13065：約克鎮進珍珠港乾船塢", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cv5-7cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-05-29", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "船底、舷側、中途島前六天的樣子", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-21931：約克鎮回到珍珠港", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cv5-7cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-05-27", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "側面、砲位", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-312019、80-G-32299、80-G-32300：約克鎮被炸中之後", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cv5-7cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-06-04", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "艦島、煙囪、傾斜", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-21929：約克鎮前方的 20 公厘砲位", "url": "https://www.navsource.net/archives/02/05.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942 年春", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "20 公厘的排列", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-14866：大黃蜂", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cv5-7cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-05-15", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "大黃蜂的迷彩與艦島", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-K-14254：企業（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cv5-7cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1941-06", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "甲板顏色；戰前塗裝，不可以直接用在 1942", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。總圖冊的掃描檔使用條件沒讀到，先只看不描。",
+  "decide": [
+    {"what": "母檔照哪一艘", "pick": "約克鎮；企業用同一副甲板換砲位", "why": "總圖冊是約克鎮的，照片也最多"},
+    {"what": "大黃蜂", "pick": "差分把飛行甲板加長到 248.3", "why": "兩個來源都寫 814 呎；其他差別待查證"},
+    {"what": "飛行甲板寬", "pick": "26.2，另外做突出的砲位走道", "why": "29.9 推估是含突出部"},
+    {"what": "12.7 公厘", "pick": "約克鎮中途島留 4 挺", "why": "當時的報告優先於後人整理"}
+  ],
+  "conflicts": [
+    "水線長：230 對 234.7。",
+    "最大寬：33.4 對 34.7（維基另有 35）。",
+    "飛行甲板寬：26.2 對 29.9。",
+    "約克鎮中途島有沒有 12.7 公厘機槍。"
+  ],
+  "deviations": [],
+  "todo": [
+    "大黃蜂艦島、船艏與姊妹艦的差別",
+    "三艘 1942-06 的迷彩分色",
+    "28 公厘四聯裝的確切位置",
+    "飛行甲板離水線的高度（看總圖冊）",
+    "大黃蜂中途島時的雷達"
+  ],
+  "forBattle": {
+    "yorktownBombs": {"what": "1942-06-04 炸彈 3 枚：一枚在肋位 36 右舷穿過一號升降機；一枚在肋位 95 打進煙道，鍋爐熄火；一枚在肋位 132", "src": ["wdr"]},
+    "yorktownAirTorpedo": {"what": "空投魚雷 2 枚，都在左舷肋位 92 與 80；戰鬥報告寫約 90 與 75", "src": ["wdr", "ar5"]},
+    "yorktownList": {"what": "傾斜 6 度、17 度，再到 23 至 24 度；戰鬥報告寫 26 度", "src": ["wdr", "ar5"]},
+    "yorktownSub": {"what": "6 月 6 日潛艦魚雷 2 枚，右舷肋位 85 與 94；傾斜減到 17 度", "src": ["wdr"]},
+    "yorktownSink": {"what": "6 月 7 日 07:01 向左翻覆沉沒；從第一枚炸彈算起將近三天，遊戲裡要壓縮", "src": ["wdr"]},
+    "yorktownDamageControl": {"what": "鍋爐 9 座；前後輪機艙的隔艙在肋位 118；汽油管灌二氧化碳，沒有汽油大火", "src": ["wdr"]},
+    "flightDeck": {"what": "飛行甲板是 3.5 吋柚木鋪在薄鋼板上", "src": ["wdr"]}
+  }
+}
