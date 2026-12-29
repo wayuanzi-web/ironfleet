@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "from": {"file": "assets/zuikaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"},
+  "type": "ship",
+  "steps": [
+    {"do": "include", "model": "shokaku-1944-06", "nodes": ["fine", "hull", "deck", "super"], "under": "LOD0", "why": "差分檔沒有船身，和翔鶴同一副"},
+    {"do": "include", "model": "shokaku-1944-06", "nodes": ["LOD1", "LOD2", "part_aa25", "part_ha127"], "why": "中遠距層與砲的原型也用翔鶴的"},
+    {
+      "do": "merge",
+      "nodes": ["fine", "extra"],
+      "to": "fine",
+      "why": "瑞鶴自己的細部併進細部那一片",
+      "expect": {
+        "fine": {"tris": 36472, "box": [[-20.92,-6.5,-127.62],[20.91,33,126.95]], "at": [0,0,0]},
+        "extra": {"tris": 12064, "box": [[-17.63,6.65,-113.17],[17.62,24.4,113.3]], "at": [0,0,0]}
+      }
+    },
+    {
+      "do": "anchors",
+      "why": "命中分區、起火冒煙點、切面：經典版模型沒有；位置照經典版艦型檔的彈藥庫、艦島、飛行甲板",
+      "zones": [
+        {"zone": "bow", "shape": "section", "z0": -128.75, "z1": -66, "y0": -8.9, "y1": 15.4},
+        {"zone": "mid", "shape": "section", "z0": -66, "z1": 44, "y0": -8.9, "y1": 15.4},
+        {"zone": "stern", "shape": "section", "z0": 44, "z1": 128.75, "y0": -8.9, "y1": 15.4},
+        {"zone": "magazine-1", "shape": "box", "at": [0,-5,-53], "size": [12,6,26]},
+        {"zone": "magazine-2", "shape": "box", "at": [0,-5,54], "size": [12,6,20]},
+        {"zone": "fuel-1", "shape": "box", "at": [0,-5,-74], "size": [12,6,16]},
+        {"zone": "fuel-2", "shape": "box", "at": [0,-5,71], "size": [12,6,14]},
+        {"zone": "hangar", "shape": "box", "at": [0,9.5,0], "size": [20,8,180]},
+        {"zone": "flightdeck", "shape": "box", "at": [0,15.4,0], "size": [29,1,230]},
+        {"zone": "bridge", "shape": "box", "at": [12.6,21,-43], "size": [5,11,14]},
+        {"zone": "funnel", "shape": "box", "at": [15.3,10,-10], "size": [6,7,20]},
+        {"zone": "rudder", "shape": "box", "at": [0,-6,118], "size": [4,6,8]}
+      ],
+      "points": {
+        "fire_bow": {"at": [0,16,-90], "sizeM": 6, "zone": "bow"},
+        "fire_mid": {"at": [0,16,5], "sizeM": 8, "zone": "mid"},
+        "fire_stern": {"at": [0,16,85], "sizeM": 6, "zone": "stern"},
+        "fire_hangar": {"at": [0,12,-20], "sizeM": 8, "zone": "hangar"},
+        "fire_flightdeck": {"at": [0,16,30], "sizeM": 8, "zone": "flightdeck"},
+        "fire_bridge": {"at": [12.6,24,-43], "sizeM": 4, "zone": "bridge"},
+        "smoke_funnel": {"at": [17,10,-10], "sizeM": 5, "zone": "funnel"},
+        "smoke_rudder": {"at": [0,1,118], "sizeM": 4, "zone": "rudder"},
+        "blast_magazine_1": {"at": [0,-4,-53], "sizeM": 20, "zone": "magazine-1"},
+        "blast_magazine_2": {"at": [0,-4,54], "sizeM": 20, "zone": "magazine-2"},
+        "blast_fuel_1": {"at": [0,-3,-74], "sizeM": 18, "zone": "fuel-1"},
+        "blast_fuel_2": {"at": [0,-3,71], "sizeM": 18, "zone": "fuel-2"}
+      },
+      "cuts": [-82,-66,-40,-16,8,26,44,64,78],
+      "expect": {"tris": 71200, "box": [[-21.1,-62,-128.9],[21.1,33,129.71]], "at": [0,0,0]}
+    }
+  ]
+}

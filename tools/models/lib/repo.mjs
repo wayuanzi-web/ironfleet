@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ID } from './format.mjs';
+import { RECIPE_LIBS } from './recipe.mjs';
 import { readJson, sha, walk } from './util.mjs';
 const dirs = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
 
@@ -31,6 +32,7 @@ export class Repo {
   model(id, pack) { const e = this.models.get(this.full(id, pack, this.models)); if (!e) throw new Error(`沒有這個模型：${id}`); return e; }
   part(id, pack) { const e = this.parts.get(this.full(id, pack, this.parts)); if (!e) throw new Error(`沒有這個零件：${id}`); return e; }
   material(id) { const m = this.materials.get(id); if (!m) throw new Error(`沒有這個共用材質：${id}`); return m; }
+  paint(id, pack) { const l = this.palettes.slice().sort((a, b) => (b.pack === pack) - (a.pack === pack)); for (const p of l) { const x = p.data.paints.find((y) => y.id === id); if (x) return x; } throw new Error(`漆色表沒有 ${id}（liveries/palette.json）`); }
   unitsOf(e) { return [...this.units.values()].filter((u) => (u.unit?.model ? this.full(u.unit.model, u.pack, this.models) === e.ref : !u.unit && u.pack === e.pack && u.id === e.id)); }
   json(e, name, dflt = null) { return readJson(path.join(e.dir, name), dflt); }
 
@@ -38,7 +40,7 @@ export class Repo {
   uses(e) {
     const parts = new Set(); const models = new Set(); const mats = new Set(e.spec.materials || []); const addP = (id) => parts.add(this.full(id, e.pack, this.parts)); (e.spec.parts || []).forEach(addP);
     const params = this.json(e, 'params.json'); for (const k of ['turrets', 'mounts']) for (const m of params?.[k] || []) if (m.part) addP(m.part);
-    const libs = (list) => (list || []).forEach((s) => s.lib && mats.add(s.lib)); if (params) { libs(params.blocks); libs(params.shapes); (params.guns || []).forEach((g) => libs(g.shapes)); (params.joints || []).forEach((g) => libs(g.shapes)); }
+    const libs = (list) => (list || []).forEach((s) => s.lib && mats.add(s.lib)); if (params) { if (params.dims?.deckLib) mats.add(params.dims.deckLib); libs(params.blocks); libs(params.shapes); (params.guns || []).forEach((g) => libs(g.shapes)); (params.joints || []).forEach((g) => libs(g.shapes)); if (params.recipe) RECIPE_LIBS.forEach((m) => mats.add(m)); }
     for (const l of [3, 4, 5]) for (const d of this.json(e, `detail/${l}.json`, [])) addP(d.part);
     const v = this.json(e, 'variant.json'); if (v) { for (const a of v.add || []) if (a.part) addP(a.part); for (const x of Object.values(v.replace || {})) addP(x.replace(/^part:/, '')); }
     for (const s of this.json(e, 'patch.json')?.steps || []) { if (s.do === 'part') addP(s.part); if (s.do === 'include') models.add(this.full(s.model, e.pack, this.models)); }

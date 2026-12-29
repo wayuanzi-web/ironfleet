@@ -1,6 +1,6 @@
 // 鎖住與公開的名單（手冊5「敏感場次的鎖定」）：
 // locked.json 上的場，戰役檔的 tier 一定是 locked；public.json 只列得進做完而且 tier 是 public 的兵器；兩份名單不可以重疊。
-// 名單只准加不准拿掉：0-9c 做好以前沒有工具守，審核者與主控合併時看。頁面上有沒有露出，由 publish.js 在推之前掃。
+// 名單只准加不准拿掉，由 standards.js 守。頁面上有沒有露出，由 publish.js 在推之前掃。
 'use strict';
 const path = require('path').posix;
 const { walk, json } = require('./lib.js');
