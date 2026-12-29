@@ -1,0 +1,16 @@
+{
+  "id": "wood-deck",
+  "key": "5d4890b148a07b371d09",
+  "tex": {
+    "half": {
+      "wood-deck-col": {"file": "6944ce3bad43deef8475.webp", "bytes": 3208},
+      "wood-deck-nrm": {"file": "1511ff759f91e4d2956e.webp", "bytes": 6816},
+      "wood-deck-orm": {"file": "b7ccab1d6a0e72e189e2.webp", "bytes": 4188}
+    },
+    "full": {
+      "wood-deck-col": {"file": "be0dc4b7a1b081a6d011.webp", "bytes": 7100},
+      "wood-deck-nrm": {"file": "826edec8cd1db5fa13ce.webp", "bytes": 16878},
+      "wood-deck-orm": {"file": "607b0d420113c225cd2f.webp", "bytes": 8664}
+    }
+  }
+}

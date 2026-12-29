@@ -1,0 +1,16 @@
+{
+  "id": "concrete",
+  "key": "ce9ff246727f43d6a50a",
+  "tex": {
+    "half": {
+      "concrete-col": {"file": "be13cb0d745f63852cdf.webp", "bytes": 4500},
+      "concrete-nrm": {"file": "5ce4051f5bef88d3fe13.webp", "bytes": 25180},
+      "concrete-orm": {"file": "d9071a3caa3d4a628adf.webp", "bytes": 10146}
+    },
+    "full": {
+      "concrete-col": {"file": "070f1faf7a3cffee840b.webp", "bytes": 12208},
+      "concrete-nrm": {"file": "4dfb49db896c6716fa2b.webp", "bytes": 77704},
+      "concrete-orm": {"file": "215fd9b7b1fb87a55cac.webp", "bytes": 29526}
+    }
+  }
+}

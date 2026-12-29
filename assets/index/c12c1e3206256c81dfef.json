@@ -1,0 +1,16 @@
+{
+  "id": "paint-jp-air-green",
+  "key": "c12c1e3206256c81dfef",
+  "tex": {
+    "half": {
+      "paint-jp-air-green-col": {"file": "7d039992734ef7ac1587.webp", "bytes": 786},
+      "paint-jp-air-green-nrm": {"file": "bf480baacabbf62b8f37.webp", "bytes": 1854},
+      "paint-jp-air-green-orm": {"file": "2e42df2fd3f6f1800083.webp", "bytes": 2276}
+    },
+    "full": {
+      "paint-jp-air-green-col": {"file": "17eb0836c3185043ad0a.webp", "bytes": 1874},
+      "paint-jp-air-green-nrm": {"file": "03a81cf515f8b7c81468.webp", "bytes": 5896},
+      "paint-jp-air-green-orm": {"file": "8ef09eb5a432c44f3c98.webp", "bytes": 5268}
+    }
+  }
+}

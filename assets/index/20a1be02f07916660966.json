@@ -1,0 +1,16 @@
+{
+  "id": "mud",
+  "key": "20a1be02f07916660966",
+  "tex": {
+    "half": {
+      "mud-col": {"file": "9328ac3dddcdf3988f79.webp", "bytes": 1662},
+      "mud-nrm": {"file": "2330451ac4fa02420d79.webp", "bytes": 14428},
+      "mud-orm": {"file": "86a21b11207a979d2d97.webp", "bytes": 6008}
+    },
+    "full": {
+      "mud-col": {"file": "e012d7b3dc045a0cd5a3.webp", "bytes": 3804},
+      "mud-nrm": {"file": "b0e27064818c14465bd9.webp", "bytes": 32538},
+      "mud-orm": {"file": "ced46b8307ec194fc9ad.webp", "bytes": 13304}
+    }
+  }
+}

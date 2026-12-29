@@ -1,0 +1,17 @@
+{
+  "id": "ord-modern",
+  "key": "ca693693f285848945be",
+  "layers": {"far": null, "near": {"file": "88b7e43324133c5d2d7d.glb", "bytes": 216636, "tris": 5820}, "close": [], "wreck": null, "seat": {}},
+  "tex": {
+    "half": {
+      "tex": {"file": "ab32a5fd578142f1c5bf.webp", "bytes": 2000},
+      "texx": {"file": "696541f982bf96635f62.webp", "bytes": 11708},
+      "swatch-paint-0": {"file": "b2a914df54c1a16ce7d7.webp", "bytes": 40}
+    },
+    "full": {
+      "tex": {"file": "7541c9002688e8cbae57.webp", "bytes": 4154},
+      "texx": {"file": "66e738e2df9247ab7dbc.webp", "bytes": 31556},
+      "swatch-paint-0": {"file": "b2a914df54c1a16ce7d7.webp", "bytes": 40}
+    }
+  }
+}
