@@ -178,6 +178,17 @@
           "do": {"power": "sister", "to": "on"}
         }
       ],
+      "endWhen": {
+        "any": [
+          {
+            "all": [
+              {"any": [{"disabled": {"group": "kirishima", "what": "power", "atLeast": 1}}, {"sink": {"group": "kirishima", "atLeast": 1}}]},
+              {"hit": {"group": "kirishima", "by": "player", "atLeast": 1}}
+            ]
+          },
+          {"t": 900}
+        ]
+      },
       "roles": {
         "captain": {
           "side": "blue",
@@ -403,6 +414,12 @@
           "do": [{"spawn": ["haruna", "kongo", "takao", "sendai", "dd-second"]}, {"report": "night2.report.second-wave"}]
         }
       ],
+      "endWhen": {
+        "any": [
+          {"any": [{"disabled": {"group": "battleships", "what": "power", "atLeast": 2}}, {"sink": {"group": "battleships", "atLeast": 2}}]},
+          {"t": 900}
+        ]
+      },
       "roles": {
         "captain": {
           "side": "blue",
@@ -461,6 +478,21 @@
         "timeCapSec": 840,
         "failAfterSec": 900,
         "patch": [
+          {
+            "set": "endWhen",
+            "to": {
+              "any": [
+                {
+                  "all": [
+                    {"any": [{"disabled": {"group": "battleships", "what": "power", "atLeast": 4}}, {"sink": {"group": "battleships", "atLeast": 4}}]},
+                    {"cleared": {"group": "escort", "atLeastFrac": 0.8}},
+                    {"cleared": {"group": "escort", "by": "player", "atLeastFrac": 0.34}}
+                  ]
+                },
+                {"t": 900}
+              ]
+            }
+          },
           {"set": "events.second-wave.when", "to": {"any": [{"cleared": {"group": ["kirishima", "hiei"], "atLeast": 1}}, {"t": 90}]}},
           {"set": "events.second-wave.do", "to": {"spawn": "haruna"}},
           {
