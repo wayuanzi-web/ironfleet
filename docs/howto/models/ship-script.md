@@ -29,6 +29,9 @@ node tools/models/ship-compare.mjs packs/pacific/models/sea/yamato-1945 out/ship
 | `templates/ship_hull.py` | 船殼樣板：外飄、球鼻、裝甲帶、鋼板區。只看參數，不寫任何一艘船的數字 |
 | `templates/ship_super.py` | 上層構造樣板：甲板室、平台、探照燈、煙囪、桅 |
 | `templates/bridge_jp.py` | 日本戰艦的塔型艦橋、後部艦橋、高射裝置 |
+| `templates/bow_jp.py` | 艦首：舷牆、錨鏈孔、錨、錨鏈、絞盤、旗桿、紋章 |
+| `templates/ship_deck.py` | 甲板小零件、欄杆、浮器、斜梯、纜線、螺旋槳與舵 |
+| `templates/flags.py` | 會飄的旗（要貼圖，目前只有大和的腳本能用） |
 | `warship.py`、`templates/warship.mjs` | 讓管線（`npm run models -- build`）用同一份船殼與上層構造 |
 | `parts/jp_guns.py`、`parts/jp_turret.py` | 零件庫：日軍 25 mm 機砲、12.7 cm 高角砲；三聯裝砲塔。名字登記在 `parts/__init__.py` |
 | `parts/jp_deck.py`、`jp_boats.py`、`jp_radar.py`、`jp_plane.py` | 零件庫：彈射器與起重機與轉車台、小艇、電探天線、停放的水上機 |
