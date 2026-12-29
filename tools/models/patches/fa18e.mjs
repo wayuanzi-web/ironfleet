@@ -89,7 +89,7 @@ export const five = (x, z0, z1) => ({
 
 export default function (d) {
   splitPieces(d, { node: 'airframe', boxes: five(1.55, -6.6, 5), assign: ({ lo, hi, mid, n }) => {
-    if (hi[1] > 2 && lo[2] > 1.5) return 'tail'; // 兩片垂直尾翼整片歸機尾
+    if (hi[1] > 2 && lo[2] > 1.5) return 'body'; // 兩片垂直尾翼的根部接在 z=5 之前的機身上，整片跟著機身
     if (Math.abs(mid[0]) > 0.5 && hi[1] < 0.45 && lo[1] > 0.15 && hi[2] < 0) return 'body'; // 翼前緣延伸面跟著機身
     if (n < 1000 && Math.abs(mid[0]) > 2) return mid[0] < 0 ? 'wingL' : 'wingR'; // 掛架、翼尖的小零件
     return null;

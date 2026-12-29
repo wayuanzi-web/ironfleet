@@ -13,6 +13,16 @@
    "fire": 0.6
   },
   {
+   "zone": "oil",
+   "kind": "engine",
+   "hp": 10,
+   "effects": [
+    "power"
+   ],
+   "mat": "steel",
+   "fire": 0.6
+  },
+  {
    "zone": "cockpit",
    "kind": "cockpit",
    "hp": 15,
@@ -39,6 +49,26 @@
     "rudder"
    ],
    "mat": "steel"
+  },
+  {
+   "zone": "fuelL",
+   "kind": "fuel",
+   "hp": 20,
+   "effects": [
+    "power"
+   ],
+   "mat": "steel",
+   "fire": 0.9
+  },
+  {
+   "zone": "fuelR",
+   "kind": "fuel",
+   "hp": 20,
+   "effects": [
+    "power"
+   ],
+   "mat": "steel",
+   "fire": 0.9
   },
   {
    "zone": "wingL",
@@ -90,7 +120,16 @@
    "mat": "steel"
   },
   {
-   "zone": "stab",
+   "zone": "stabL",
+   "kind": "tail",
+   "hp": 15,
+   "effects": [
+    "rudder"
+   ],
+   "mat": "steel"
+  },
+  {
+   "zone": "stabR",
    "kind": "tail",
    "hp": 15,
    "effects": [

@@ -2,10 +2,10 @@
   "schema": 1,
   "generated": "自動產生，不要手改",
   "id": "fa18e",
-  "level": 5,
+  "level": 4,
   "targetLevel": 5,
   "origin": "classic",
-  "flags": {"bakedParts": true},
+  "flags": {"bakedParts": true, "bakedMarks": true},
   "renames": {},
   "source": {
     "author": "怒海雄鷹（經典版 skyhawk）專案",
@@ -14,14 +14,24 @@
     "classic": {"file": "assets/fa18e.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
   },
   "year": "現代",
-  "deviations": ["遠距層（LOD1–LOD3）是和機身烘成一片的，仍帶著彈藥", "掛點 aim120L 和 aim120R 左右不對稱，照經典版原樣", "機腹中線的副油箱與掛架留在機身上（不是彈藥）", "高度、外形細節沒有對原廠三視圖量過"],
+  "deviations": [
+    "遠距層（LOD1–LOD3）是和機身烘成一片的，仍帶著彈藥",
+    "掛點 aim120L 和 aim120R 左右不對稱，照經典版原樣",
+    "機腹中線的副油箱與掛架留在機身上（不是彈藥）",
+    "高度、外形細節沒有對原廠三視圖量過",
+    "登記 4 級、目標 5 級。5 級清單還缺：座艙罩沒有轉軸",
+    "5 級還缺：離機身的細片（垂尾燈條約 26 公分、放電刷 12 到 29 公分、機尾白燈約 20 公分），原檔就有",
+    "5 級還缺：沒有破口樣板，也沒有「會掉的零件」清單（要 8 個以上）",
+    "5 級還缺：LOD2、LOD3 是分開的碎片，側影和平常版差很多，原檔就這樣",
+    "國徽、機號、隊徽烤在貼圖裡（flags.bakedMarks）"
+  ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.12",
+  "libVersion": "0.1.13",
   "tris": {"LOD0": 79348, "LOD1": 7929, "LOD2": 2086, "LOD3": 589},
   "draws": {"LOD0": 57, "LOD1": 11, "LOD2": 11, "LOD3": 11},
   "nodes": 118,
   "textures": {"count": 3, "halfMB": 10.7, "fullMB": 42.7},
-  "bytes": {"far": 301768, "near": 1877900, "close": 0, "texHalf": 35448, "texFull": 117402},
+  "bytes": {"far": 301768, "near": 1876108, "close": 0, "texHalf": 35448, "texFull": 117402},
   "size": {"x": 13.45, "y": 4.9, "z": 18.3},
   "materials": ["canvas", "emissive", "glass", "metal", "paint", "rubber"],
   "joints": {
@@ -112,7 +122,7 @@
     "cut_tail": {"kind": "cut", "at": [0,0,5], "parent": null, "lenM": 18.3}
   },
   "uv1": "51ec7009d701",
-  "fingerprint": "1088ba595c60",
+  "fingerprint": "40c1375e2c6f",
   "groundY": 0,
   "sinkCheck": null,
   "sceneCheck": null

@@ -2,5 +2,8 @@
  "id": "a6m5",
  "schema": 1,
  "level": 4,
- "origin": "classic"
+ "origin": "classic",
+ "flags": {
+  "bakedMarks": true
+ }
 }
