@@ -56,7 +56,7 @@ const SOURCE = { author: '!text', license: '!text', licenseUrl: 'str?null', chan
 export const F = {
   spec: { id: '!id', schema: '!int', kind: 'model|scene', level: '!level', targetLevel: 'level', origin: 'own|classic', template: 'id?null', parts: ['pid'], materials: ['id'], extends: 'pid?null', hullFrom: 'pid?null', libPin: 'str?null', flags: FLAGS, renames: { '*': 'node' } },
   params: { schema: '!int', type: '!ship|sub|air|land|fixed', dims: must({ _open: true, length: '!pos', deckLib: 'id', deckColor: 'id' }), stations: [{ z: '!num', deck: '!nn', wl: '!nn', deckY: '!num', keelY: '!num', flat: 'nn', n: 'pos' }], hull: HULL, super: SUPER, blocks: SHAPES, joints: [{ id: '!node', at: '!at', axis: '!v3', ...LIMIT, slide: 'bool', shapes: SHAPES, parent: 'node' }], turrets: [{ ...MOUNT, id: '!node' }], mounts: [MOUNT], ...ANCHORS, lods: ['int'], groundY: 'num' },
-  part: { schema: '!int', type: 'ship|air|sub|land|fixed', shapes: SHAPES, recipe: { _open: true, make: '!id' }, yaw: LIMIT, guns: [{ at: '!v3', shapes: SHAPES, muzzle: '!v3', pitch: LIMIT, fixed: 'bool' }], note: 'str' },
+  part: { schema: '!int', type: 'ship|air|sub|land|fixed', shapes: SHAPES, recipe: { _open: true, make: '!id', look: { '*': 'id' } }, yaw: LIMIT, guns: [{ at: '!v3', shapes: SHAPES, muzzle: '!v3', pitch: LIMIT, fixed: 'bool' }], note: 'str' },
   detail: [DETAIL],
   variant: { add: [{ to: 'detail|mounts|turrets', _open: true }], remove: ['str'], replace: { '*': 'str' }, move: { '*': 'v3' }, params: 'obj' },
   patch: { schema: '!int', from: must({ file: '!text', commit: '!text', close: 'str', wreck: 'str' }), type: '!ship|sub|air|land|fixed', groundY: 'num', steps: must([{ do: '!rename|merge|split|part|anchors|material|joint|drop|include|extras|unmount', why: '!text', _open: true }]) },
@@ -66,7 +66,7 @@ export const F = {
     magazines: must([{ id: '!node', z0: '!num', z1: '!num', turret: 'str?null', tons: '!pos', kind: 'str' }]), tanks: [{ id: '!node', z0: '!num', z1: '!num', side: 'C|P|S', tons: '!pos', kind: 'str' }], openings: must({ '*': 'arr' }),
     floodT: 'pos', capsizeDeg: 'pos', holdSec: 'nn', clockScale: '!pos', counterFloodMaxM3: '!nn', innerBreach: '!frac', burnPumpSec: 'nn', magazine: { direct: 'bool', igniteBy: ['str'], directHits: 'int', fuseSec: 'nn', fire: 'bool', burnSec: 'nn', capsize: 'bool', tiltDeg: 'num' }, classify: 'obj', physics: 'obj', knobs: { '*': 'num' }, cases: 'any', deckCellM: 'pos' },
   palette: { schema: '!int', note: 'str', sources: must({ '*': { title: '!text', url: '!text', license: '!text' } }), paints: must([{ id: '!id', name: '!text', srgb: must(['int']), basis: '!text', src: must(['str']), conf: '!高|中|低', use: '!text' }]) },
-  material: { id: '!id', schema: '!int', name: '!text', kind: '!mat', tileM: '!pos', px: '!int', normalScale: 'nn', color: must(['num']), rough: must(['num']), metal: '!frac', env: 'nn', layers: must([{ do: '!noise|seams|planks|strips|dots|weave|grit|cracks|blades', _open: true }]), license: '!text', source: '!text' },
+  material: { id: '!id', schema: '!int', name: '!text', kind: '!mat', base: 'id', tileM: '!pos', px: '!int', normalScale: 'nn', color: must(['num']), rough: must(['num']), metal: '!frac', env: 'nn', layers: must([{ do: '!noise|seams|planks|strips|dots|weave|grit|cracks|blades', _open: true }]), license: '!text', source: '!text' },
   source: SOURCE,
 };
 // 方塊清單裡每一種形狀自己要寫的格
