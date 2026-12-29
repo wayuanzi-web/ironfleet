@@ -97,7 +97,7 @@
   "CAP-94": {"name": "一次投幾顆、隔多久", "when": "留欄位", "by": "7-2c", "state": "todo", "fields": [["unit", "patterns", ">1"]]},
   "CAP-95": {"name": "無雙開關：敵軍倍增、分批補進、彈藥無限", "when": "必做", "by": "1-9", "state": "todo"},
   "CAP-96": {"name": "戰場場景與接點", "when": "必做", "by": "1-6h", "state": "todo"},
-  "CAP-97": {"name": "共用的爆炸與特效", "when": "必做", "by": "1-f5", "first": "1-f1：系統、效果編號、替身效果", "state": "todo"},
+  "CAP-97": {"name": "共用的爆炸與特效", "when": "必做", "by": "1-f5", "first": "1-f1：系統、效果編號、替身效果", "state": "part", "ready": ["fx", "impact", "points", "zones.kind", "zones.mat"]},
   "CAP-98": {"name": "自動調整畫質、放寬預算與名額、記憶體保護", "when": "必做", "by": "1-6i", "first": "1-9：讀 `budget`、開場把名額往上開、記憶體估算", "state": "todo"}
  }
 }
