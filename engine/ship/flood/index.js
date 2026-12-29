@@ -2,12 +2,12 @@
 import { makePhysics } from './phys.js';
 import { toPhys, tune, FULL_FIRE } from './data.js';
 
-const D2R = Math.PI / 180, REST = { speed: .2, sec: 3, flow: 3e-5 }, FIRE = { bomb: 1 / 3, missile: 4 / 9 }, WARN = 40;
+const D2R = Math.PI / 180, REST = { speed: .2, sec: 10, flow: 1e-4 }, FIRE = { bomb: 1 / 3, missile: 4 / 9 }, WARN = 40;
 /** 破口種類：水線下爆炸、近失、舷側（照寫的高度開洞）、甲板 @typedef {'underwater' | 'near' | 'side' | 'deck'} HoleKind */
 /** @typedef {number | readonly [number, number, number]} Depth 水深（公尺）；三格＝船首、舯、船尾 */
 /**
  * 一艘船的浮沉。除了 `sink`（那一種船的資料，不會變）都是純資料。`S`＝null 是完好，不算也不佔空間
- * @typedef {{ sink: any, tuned: any, set: ReturnType<typeof tune>, S: any, t: number, hold: number, dyingAt: number, rest: null | 'settled' | 'capsized', still: number, was: number, under: boolean, news: { kind: string, [k: string]: any }[] }} Flood
+ * @typedef {{ sink: any, tuned: any, set: ReturnType<typeof tune>, S: any, t: number, hold: number, dyingAt: number, rest: null | 'aground' | 'settled' | 'capsized', still: number, was: number, under: boolean, news: { kind: string, [k: string]: any }[] }} Flood
  */
 
 /** 每一場自己叫一次。同一種船的靜態資料只算一次。`hz`＝每秒幾小步，遊戲裡一律 20；60 只給測試和經典版比 @param {{ hz?: number }} [opt] */
@@ -59,12 +59,12 @@ export function makeFlood({ hz: HZ = 20 } = {}) {
     const j = s.set.judge, b = P.main(S), over = !b || Math.abs(P.roll(b)) > j.capsizeDeg || (P.floodT(S) >= j.floodT && P.deckUnder(S));
     s.hold = over ? s.hold + DT : Math.max(0, s.hold - DT / 2); if (S.magN || S.B.length > 1 || (S.cr && S.cr.c >= j.crack) || s.hold > j.holdSec) s.dyingAt = s.t;
   }
-  /** 觸底而且停住 3 秒、也不再進水：就擱在那裡，留著當障礙 @param {Flood} s @param {any} P @param {any} S */
+  /** 觸底而且停住 10 秒、也不再進水：就擱在那裡，留著當障礙。水還不多的算擱淺（`aground`），照樣能打 @param {Flood} s @param {any} P @param {any} S */
   function lie(s, P, S) {
     let all = true, deep = true; for (const b of S.B) if (b.alive && b.kind !== 'turret') { if (b.bt <= 0 || Math.hypot(b.V[0], b.V[1], b.V[2]) >= REST.speed || Math.hypot(b.W[0], b.W[1], b.W[2]) >= .02) all = false; if (b.X[1] > -60 - P.D.half * Math.abs(b.R[5]) || b.sub < .995) deep = false; }
     if (deep) { s.under = true; return; } if (!all) { s.still = 0; s.was = -1; return; }
     const w = P.floodT(S); if (s.was < 0 || w - s.was > REST.flow * P.D.mass * REST.sec) { s.was = w; s.still = 0; }
-    s.still += DT; if (s.still >= REST.sec) { const b = P.main(S); s.rest = b.R[4] < .5 ? 'capsized' : 'settled'; s.news.push({ kind: 'bottom', rest: s.rest }); }
+    s.still += DT; if (s.still >= REST.sec) { const b = P.main(S); s.rest = b.R[4] < .5 ? 'capsized' : s.dyingAt < 0 && w < s.set.judge.floodT ? 'aground' : 'settled'; s.news.push({ kind: 'bottom', rest: s.rest }); }
   }
   /** 物理的事件 → 給核心的消息 @param {Flood} s @param {any} S */
   function heard(s, S) {
@@ -82,7 +82,7 @@ export function makeFlood({ hz: HZ = 20 } = {}) {
 
   /**
    * 現在的樣子。`heel` 弧度、右舷向下為正；`trim` 弧度、船頭向上為正；`sink`＝整艘比原來低幾公尺 @param {Flood} s @param {any} [out] 重複用同一個就不配置記憶體
-   * @returns {{ heel: number, trim: number, sink: number, floodT: number, leftT: number, rightT: number, state: 'ok' | 'afloat' | 'dying' | 'under' | 'settled' | 'capsized', power: boolean, counterLeftM3: number, burning: boolean }}
+   * @returns {{ heel: number, trim: number, sink: number, floodT: number, leftT: number, rightT: number, state: 'ok' | 'afloat' | 'dying' | 'under' | 'aground' | 'settled' | 'capsized', power: boolean, counterLeftM3: number, burning: boolean }}
    */
   function pose(s, out = {}) {
     const S = s.S, o = out; o.heel = o.trim = o.sink = o.floodT = o.leftT = o.rightT = 0; o.state = 'ok'; o.power = true; o.counterLeftM3 = s.set.o.cfMax; o.burning = false; if (!S) return o;
@@ -95,7 +95,7 @@ export function makeFlood({ hz: HZ = 20 } = {}) {
   /** 純資料，不含那一種船的資料；沒受傷的只有幾個數字 @param {Flood} s */
   const save = s => { const { sink, set, ...rest } = s; return structuredClone(rest); };
   /** @param {any} json `save()` 的輸出 @param {any} sink 同一種船的資料 @returns {Flood} */
-  function restore(json, sink) { const { S, ...rest } = json; return /** @type {Flood} */ ({ ...structuredClone(rest), sink, set: tune(sink, json.tuned), S: S && kind(sink).revive(S) }); }
+  function restore(json, sink) { const { S } = json; return /** @type {Flood} */ ({ ...structuredClone({ ...json, S: null }), sink, set: tune(sink, json.tuned), S: S && kind(sink).revive(S) }); }
   /** @param {Flood} s @returns {Flood} */
   const copy = s => ({ ...s, news: [], S: s.S && kind(s.sink).revive(s.S) });
 

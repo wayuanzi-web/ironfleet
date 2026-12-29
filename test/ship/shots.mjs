@@ -51,3 +51,11 @@ function classOf(sink, hits, r, boom) {
   if (r.trimDeg <= -2 && Math.abs(r.heelDeg) < 5) return 'bow'; if (Math.abs(L - R) <= 1 && Math.abs(r.heelDeg) < 5 && Math.abs(r.trimDeg) < 2 && r.maxHeelDeg < 10) return 'even';
   const h = Math.abs(r.heelDeg) >= 5 ? r.heelDeg : f.side === 'port' ? -9 : f.side ? 9 : 0; return h < 0 ? 'cap-left' : h > 0 ? 'cap-right' : 'none';
 }
+/** 長的那一套只在每日全套跑；自己要跑寫 FULL=1 */
+export const FULL = process.env.GITHUB_WORKFLOW === 'check-full' || !!process.env.FULL;
+/** 同一批局用兩種步長各打一次：沉不沉不同幾局、沉法不同幾成、時間最多差幾秒 */
+export function compare(A, B, sink, list) {
+  const r = { games: list.length, sunk: 0, differ: 0, way: 0, sec: 0 };
+  for (const h of list) { const a = play(A, sink, {}, h); const b = play(B, sink, {}, h); if (a.sinks !== b.sinks) { r.differ++; continue; } if (!a.sinks) continue; r.sunk++; if (a.class !== b.class) r.way++; r.sec = Math.max(r.sec, Math.abs(a.sec - b.sec)); }
+  return r;
+}
