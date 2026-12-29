@@ -17,12 +17,12 @@
     "4 月 7 日出擊時水上機可能已經送上岸；模型保留彈射器上的 2 架，和經典版一樣"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.23",
-  "tris": {"LOD0": 101264, "LOD0-own": 67028, "LOD1": 21992, "LOD2": 4200, "CLOSE": 450040, "CLOSE-own": 312856},
-  "draws": {"LOD0": 40, "LOD1": 5, "LOD2": 5, "CLOSE": 52},
+  "libVersion": "0.1.24",
+  "tris": {"LOD0": 101264, "LOD0-own": 67028, "LOD1": 21996, "LOD2": 4395, "CLOSE": 450040, "CLOSE-own": 312856},
+  "draws": {"LOD0": 40, "LOD1": 6, "LOD2": 5, "CLOSE": 52},
   "nodes": 101,
   "textures": {"count": 20, "halfMB": 41.5, "fullMB": 166},
-  "bytes": {"far": 894692, "near": 1259628, "close": 5576712, "wreck": 8755952, "texHalf": 461084, "texFull": 1260346},
+  "bytes": {"far": 804780, "near": 1259628, "close": 5576712, "wreck": 8755952, "texHalf": 461084, "texFull": 1260346},
   "size": {"x": 38.91, "y": 54.36, "z": 263.19},
   "materials": ["canvas", "deck", "emissive", "glass", "hull", "metal", "paint"],
   "joints": {

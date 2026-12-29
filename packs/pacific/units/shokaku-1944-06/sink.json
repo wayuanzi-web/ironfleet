@@ -1,7 +1,7 @@
 {
   "id": "pacific.shokaku-1944-06",
   "schema": 1,
-  "from": {"kind": "own", "hash": "66d936338a699caa"},
+  "from": {"kind": "own", "hash": "68c6194af2034dec"},
   "generated": "自動產生，不要手改；來源是 sink.src.json 與模型",
   "estimated": ["compartments", "weights", "clockScale", "counterFloodMaxM3", "innerBreach"],
   "lengthM": 257.49,

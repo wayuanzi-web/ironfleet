@@ -1,7 +1,7 @@
 {
   "id": "pacific.yamato-1945",
   "schema": 1,
-  "from": {"zonesSrc": "3a3976f6ec6d671e", "params": "8c81249c34e45af0", "zoneList": "089ef0fdcf92e224"},
+  "from": {"zonesSrc": "3a3976f6ec6d671e", "params": "bf04c1113ae68c6a", "zoneList": "089ef0fdcf92e224"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-19.45,-10.47,-131.69], "hi": [19.45,43.89,131.5]},
   "zones": [
