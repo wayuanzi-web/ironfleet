@@ -17,7 +17,7 @@ export function addWear(root, A, at) {
 function still(root) { const out = []; const go = (n) => { for (const c of n.listChildren()) { if (moving(c) || c.getName().startsWith('drop_')) continue; if (c.getMesh()) out.push(c); go(c); } }; go(root); return out; }
 // 會掉的零件只給畫面用：沉沒資料的船形照「零件還沒掉」量。搬走的三角形原本屬於哪個節點，記在這裡（全船座標），sink.mjs 的 skin() 算回去。只在建模當下用，不寫進檔案
 const MOVED = new WeakMap(); export const movedFrom = (doc, name) => MOVED.get(doc)?.get(name) || [];
-// 細節零件（detail/ 的代號）→ 它跟哪一件一起掉。known＝全部的細節零件，low＝平常版也有的（第 5 級的只在近景）
+// 細節零件（detail/ 的代號）→ 它跟哪一件一起掉。known＝全部的細節零件（不管現在做到幾級），low＝平常版也有的（第 5 級的只在近景）
 export function fallsOf(drops, { known, low }) {
   const out = new Map(); for (const [id, x] of Object.entries(drops || {})) { for (const n of x.items || []) { if (out.has(n)) throw new Error(`會掉的零件 ${out.get(n)} 和 ${id} 都寫了 ${n}`); if (!known(n)) throw new Error(`會掉的零件 ${id} 的細節零件 ${n} 不存在（items 寫 detail/ 裡的代號）`); out.set(n, id); } if (x.items?.length && !x.items.some(low) && !['nodes', 'mounts', 'pick'].some((k) => x[k]?.length)) throw new Error(`會掉的零件 ${id} 只寫了第 5 級的細節零件：那些只在近景，平常版沒有東西可以掉。和它底下的東西寫成同一件`); }
   return out;
@@ -39,6 +39,8 @@ export function takeOff(doc, rootName, drops = extra(find(doc, rootName), 'drops
   for (const [n, tris] of cut) { const prims = n.getMesh().listPrimitives(); for (const [k, p] of prims.entries()) { const gone = new Set(tris.filter(([i]) => i === k).map(([, i]) => i)); if (!gone.size) continue; const rest = Array.from({ length: primTris(p) }, (_, i) => i).filter((i) => !gone.has(i)); n.getMesh().removePrimitive(p); if (rest.length) n.getMesh().addPrimitive(subset(doc, p, rest)); } if (!n.getMesh().listPrimitives().length) { if (n.listChildren().length) n.setMesh(null); else n.dispose(); } }
   return log;
 }
+// 船身的三角形，不算會掉的細節零件：它們平常在擺放表裡，本來就不算進船形、甲板高度圖、整體大小與塗裝座標的外框，搬到 drop_ 底下以後也一樣不算
+export function bodyTris(root) { const loose = new Set(Object.entries(extra(root, 'drops') || {}).filter(([, x]) => x.items?.length).map(([id, x]) => (x.pick ? `${dropNode(id)}_b` : dropNode(id)))); return triangles(root, { skip: (n) => loose.has(n.getName()) }); }
 // 這一件是哪些節點、哪幾座小砲
 export const dropParts = (id, x) => ({ nodes: [...(x.nodes || []), ...(x.pick || x.items ? [dropNode(id)] : [])], mounts: x.mounts || [] });
 // 會畫出來的三角形，帶著「跟哪個轉軸走」。小砲另外擺，不算
@@ -77,7 +79,7 @@ export function dropsOf(doc, { zones, ref, err, protoBox }) {
   for (const [id, x] of list) {
     const say = (t) => err.push(`${ref} 會掉的零件 ${id} ${t}`); if (!has.has(x.zone)) say(`屬於分區 ${x.zone}，沒有這一區`); const { nodes: ns, mounts: ms } = dropParts(id, x); const p = []; let ok = true; const stop = (t) => { say(t); ok = false; };
     for (const n of [...ns, ...ms.map((m) => `mount:${m}`)]) { if (used.has(n)) stop(`和 ${used.get(n)} 都寫了 ${n}`); used.set(n, id); }
-    for (const n of ns) { const q = mine.has(n) && find(doc, n); if (!q) { stop(`的節點 ${n} 不存在`); continue; } if (BODY.has(n)) { stop(`寫了主體 ${n}：用 pick 圈出要掉的那幾塊`); continue; } if (q.getExtras().piece) { stop(`寫了斷開用的塊 ${n}：那是整架斷開時用的，不寫在這裡`); continue; } const t = triangles(q); if (!t.length) stop(`的節點 ${n} 沒有網格`); for (const v of t) p.push(v); }
+    for (const n of ns) { const q = mine.has(n) && find(doc, n); if (!q) { stop(x.items?.length && n === dropNode(id) ? '在平常版沒有東西可以掉：細節零件的等級比 spec.json 的 level 高，或只有第 5 級（要和 pick 圈到的、或第 3、4 級的細節零件寫成同一件）' : `的節點 ${n} 不存在`); continue; } if (BODY.has(n)) { stop(`寫了主體 ${n}：用 pick 圈出要掉的那幾塊`); continue; } if (q.getExtras().piece) { stop(`寫了斷開用的塊 ${n}：那是整架斷開時用的，不寫在這裡`); continue; } const t = triangles(q); if (!t.length) stop(`的節點 ${n} 沒有網格`); for (const v of t) p.push(v); }
     for (const m of ms) { const q = mounts.get(m); if (!q) { stop(`的砲座 ${m} 不存在`); continue; } const b = protoBox(q); if (!b) { stop(`的砲座 ${m} 畫在船身裡，拿不下來：先用 split 切出來，再寫 nodes`); continue; } for (const v of b) p.push(v); } if (!ok) continue; const b = bbox(p);
     out[id] = clean({ zone: x.zone, ...(ns.length && { nodes: ns }), ...(ms.length && { mounts: ms }), at: b.lo.map((v, k) => r((v + b.hi[k]) / 2, 2)), lo: b.lo.map((v) => r(v, 2)), hi: b.hi.map((v) => r(v, 2)), when: x.when ?? WHEN.drop, pivot: x.pivot?.map((v) => r(v, 2)), fall: x.fall && unit(x.fall).map((v) => r(v, 2)), floats: x.floats || undefined, kg: x.kg });
   } return out;

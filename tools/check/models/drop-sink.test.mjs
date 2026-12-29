@@ -13,7 +13,7 @@ import { inspect } from '../../models/lib/inspect/checks.mjs';
 import { read } from '../../models/lib/process.mjs';
 import { Repo } from '../../models/lib/repo.mjs';
 import { readJson, writeJson } from '../../models/lib/util.mjs';
-const BIG = 'pacific.yamato-1945'; const SHO = 'pacific.shokaku-1944-06'; const ZUI = 'pacific.zuikaku-1944-10'; const ZERO = 'pacific.a6m5';
+const BIG = 'pacific.yamato-1945'; const SHO = 'pacific.shokaku-1944-06'; const ZUI = 'pacific.zuikaku-1944-10'; const ZERO = 'pacific.a6m5'; const KAGE = 'pacific.kagero-1945'; const YAHA = 'pacific.yahagi-1945';
 const FUNNEL = { zone: 'mid', pick: [{ x: [-5, 5], y: [16.4, 31.5], z: [14, 31] }], pivot: [0, 17, 22], fall: [1, 0, 0] }; const TOP = { zone: 'bridge', pick: [{ x: [-8, 8], y: [35.1, 46], z: [-3, 12] }] };
 const ISLAND = { island: { zone: 'bridge', pick: [{ x: [9, 17], y: [15.3, 40], z: [-50, -32] }] } }; const LAMP = [{ id: 'radar-x', part: 'jp-radar-22', at: [0, 31.35, 22], why: '測試', src: '測試', conf: '低' }];
 const PLANE = { tank: { zone: 'body', pick: [{ x: [-0.5, 0.5], y: [-1.4, -0.4], z: [-2.5, 1] }], floats: true } };
@@ -56,4 +56,21 @@ test('items 寫錯：沒有這個代號、兩件都寫、只有第 5 級的，�
   await bad({ a: { zone: 'mid', items: ['nope'] } }, /細節零件 nope 不存在/); await bad({ a: { ...FUNNEL, ...x }, b: { ...TOP, ...x } }, /a 和 b 都寫了 radar-x/); await bad({ a: x }, /只在近景/);
   // 第 5 級的和底下的煙囪寫成同一件：近景才有，平常版只有煙囪
   w.drops(BIG, { funnel: { ...FUNNEL, items: ['radar-x'] } }); const r = await w.build(BIG); assert.deepEqual(r.rules.bad, []); const c = await layer(r, r.index.layers.close[0]); const n = (d) => triangles(find(d, 'drop_funnel')).length; assert.ok(n(c) > n(await near(r)));
+});
+// 細節零件平常在擺放表裡，不算進船形、大小、塗裝座標；寫進 items 搬出來以後也不可以算進去
+const PIPE = [{ x: [-1.6, 1.6], y: [4.3, 13], z: [0.4, 5.3] }]; const put = (w, ref, level, list) => { fs.mkdirSync(path.join(w.at(ref), 'detail'), { recursive: true }); writeJson(path.join(w.at(ref), `detail/${level}.json`), list.map((x) => ({ why: '測試', src: '測試', conf: '低', ...x }))); const s = path.join(w.at(ref), 'spec.json'); writeJson(s, { ...readJson(s), level: Math.max(level, readJson(s).level) }); };
+test('陽炎（沒有獨立船殼）：小艇寫進 items，單獨寫、和圈出來的煙囪寫同一件，沉沒資料都不變', async (t) => {
+  const w = real(t); put(w, KAGE, 4, [{ id: 'cutter-r', part: 'jp-cutter-9m', at: [4.4, 'deck+1.2', 6] }]); const a = await w.build(KAGE); const boat = { zone: 'mid', items: ['cutter-r'], floats: true };
+  w.drops(KAGE, { cutter_r: boat }); const b = await w.build(KAGE); same(a, b, '只有小艇'); assert.equal(b.meta.uv1, a.meta.uv1); assert.deepEqual(b.meta.joints, a.meta.joints);
+  // 這艘小艇真的伸到船外、又比甲板高：算進去的話高度圖一定會變
+  const d = b.units[0].hull.drops.cutter_r; const row = a.units[0].hull.outline.rows.reduce((p, q) => (Math.abs(q[0] - d.at[2]) < Math.abs(p[0] - d.at[2]) ? q : p)); assert.ok(d.hi[1] > row[1] + 0.5 && d.hi[0] > Math.max(...row.slice(3)), `小艇 ${d.hi}，甲板 ${row}`);
+  w.drops(KAGE, { stack: { ...boat, pick: PIPE } }); const c = await w.build(KAGE); same(a, c, '小艇和煙囪'); const doc = await near(c); assert.ok(triangles(find(doc, 'drop_stack_a')).length && triangles(find(doc, 'drop_stack_b')).length);
+});
+test('矢矧（自己做的）：第 3 級的小艇寫進 items，模型檢查過得了；沉沒資料不變', async (t) => {
+  const w = real(t); const f = path.join(w.at(YAHA), 'params.json'); const a = await w.build(YAHA); const was = await w.look(YAHA, a); writeJson(f, { ...readJson(f), drops: { launch: { zone: 'mid', items: ['launch'], floats: true } } }); const b = await w.build(YAHA); same(a, b, '矢矧'); assert.equal(b.meta.uv1, a.meta.uv1); assert.deepEqual((await w.look(YAHA, b)).bad, was.bad);
+  // 等級還沒升上去就先寫：不說「不存在」，說等級不夠
+  writeJson(path.join(w.at(YAHA), 'detail/4.json'), [{ id: 'later', part: 'jp-radar-13', at: [0, 24, -12], why: '測試', src: '測試', conf: '低' }]); writeJson(f, { ...readJson(f), drops: { later: { zone: 'bridge', items: ['later'] } } }); await assert.rejects(w.build(YAHA), /等級比 spec.json 的 level 高/);
+});
+test('翔鶴艦島頂的電探是全艦最高點：寫進 items，整體大小與塗裝座標不變', async (t) => {
+  const w = real(t); put(w, SHO, 4, [{ id: 'radar-top', part: 'jp-radar-13', at: [12.5, 40, -41] }]); const a = await w.build(SHO); w.drops(SHO, { mast: { zone: 'bridge', items: ['radar-top'] } }); const b = await w.build(SHO); same(a, b, '翔鶴電探'); assert.equal(b.meta.uv1, a.meta.uv1); assert.ok(b.units[0].hull.drops.mast.hi[1] > a.units[0].hull.size.hi[1] + 1, '真的比原來最高的地方還高');
 });

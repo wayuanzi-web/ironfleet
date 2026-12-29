@@ -5,13 +5,13 @@ import { mountsOf } from './mounts.mjs';
 import { sections } from './section.mjs';
 import { aimCells, lineOf, skin, topOf } from './sink.mjs';
 import { validate } from './format.mjs';
-import { breachesOf, dropsOf } from './wear.mjs';
+import { bodyTris, breachesOf, dropsOf } from './wear.mjs';
 import { canon, cm, cm3, r, sha } from './util.mjs';
 const ang = (v) => r(v, 4); const dir3 = (n, d) => { const m = n.getWorldMatrix(); const o = apply(m, [0, 0, 0]); const q = apply(m, d).map((x, i) => x - o[i]); const l = Math.hypot(...q) || 1; return q.map((x) => r(x / l, 4)); };
 const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null)); const DEF = { effects: [], recoverSec: 0, suppress: null, armorMm: 0, needsPower: false, fire: 0, repairSec: null, mat: 'steel' };
 export const isShip = (type) => type === 'ship' || type === 'sub';
 export function makeHull(doc, src, { ref, type, flags = {}, sink = null, partInfo = () => ({}), from } = {}) {
-  const bad = validate('zonesSrc', src, `${ref} zones.src.json`); if (bad.length) throw new Error(bad.join('\n')); const L0 = roots(doc).find((n) => n.getName() === 'LOD0'); const B = bbox(triangles(L0)); const out = { id: ref, schema: 1, from, generated: '自動產生，不要手改；來源是 zones.src.json 與模型', size: { lo: cm3(B.lo), hi: cm3(B.hi) } }; const at = (n) => cm3(n.getWorldTranslation()); const seen = new Map();
+  const bad = validate('zonesSrc', src, `${ref} zones.src.json`); if (bad.length) throw new Error(bad.join('\n')); const L0 = roots(doc).find((n) => n.getName() === 'LOD0'); const B = bbox(bodyTris(L0)); const out = { id: ref, schema: 1, from, generated: '自動產生，不要手改；來源是 zones.src.json 與模型', size: { lo: cm3(B.lo), hi: cm3(B.hi) } }; const at = (n) => cm3(n.getWorldTranslation()); const seen = new Map();
   for (const { node, name } of nodes(doc, [L0])) { const k = anchorKind(name)?.slice(0, -1); if (k) (seen.get(k) || seen.set(k, []).get(k)).push([name.slice(name.indexOf('_') + 1), node, name]); } const list = (k) => seen.get(k) || []; const byZone = new Map(list('zone').map(([id, n]) => [id, n])); const err = [];
   out.zones = src.zones.map((z) => { const n = byZone.get(z.zone); if (!n) { err.push(`${ref} 的分區 ${z.zone} 在模型裡沒有 zone_${z.zone}`); return null; } const x = n.getExtras(); const g = { shape: x.shape, at: at(n) }; for (const k of ['size', 'to']) if (x[k]) g[k] = cm3(x[k]); for (const k of ['r', 'z0', 'z1', 'y0', 'y1']) if (x[k] !== undefined) g[k] = cm(x[k]);
     return { zone: z.zone, kind: z.kind, ...g, hp: z.hp, ...DEF, ...Object.fromEntries(Object.keys(DEF).filter((k) => z[k] !== undefined).map((k) => [k, z[k]])), parent: z.parent ?? x.parent ?? null, ...clean({ whenState: z.whenState, fx: z.fx, fuel: z.fuel, manual: z.manual }) }; }).filter(Boolean);
