@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "kirishima-1942",
+  "name": "霧島（1942 年；金剛型母檔）",
+  "year": "1942-06 與 1942-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enK": {"title": "英文維基：霧島", "url": "https://en.wikipedia.org/wiki/Japanese_battleship_Kirishima", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enC": {"title": "英文維基：金剛型", "url": "https://en.wikipedia.org/wiki/Kong%C5%8D-class_battlecruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：金剛型", "url": "https://www.navypedia.org/ships/japan/jap_bb_kongo.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "1943 年起的加裝表，金剛和榛名兩列疑似對調"},
+    "nishi": {"title": "Materials of IJN：金剛型（戰艦）", "url": "https://rikukaigun.org/Nishida/e/stc0119.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "trom": {"title": "霧島行動紀錄（combinedfleet）", "url": "https://www.combinedfleet.com/Kirishima.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 222.05, "unit": "公尺", "src": ["nishi", "navy"], "conf": "大致兩源一致", "alt": [{"value": 222.65, "src": "enK"}], "note": "222.1；英文維基寫 222.65，手冊寫 222.7。差 0.6 公尺"},
+    {"item": "水線長", "value": 219.61, "unit": "公尺", "src": ["nishi", "navy", "enC"], "conf": "多源一致", "note": "英文維基把它寫成「全長」"},
+    {"item": "最大寬", "value": 31.02, "unit": "公尺", "src": ["enK"], "conf": "打架", "alt": [{"value": 29.3, "src": "navy"}, {"value": 33.1, "src": "enC"}], "note": "29.3 接近第一次改裝後的 29.04，推估沒算後來加的凸出部"},
+    {"item": "吃水", "value": 9.72, "unit": "公尺", "src": ["nishi", "navy"], "conf": "打架", "alt": [{"value": 10.29, "src": "enK"}], "note": "推估 9.72 是公試、10.29 是滿載"},
+    {"item": "標準排水量", "value": 31980, "unit": "長噸", "src": ["nishi", "navy", "enK"], "conf": "多源一致", "note": "英文維基寫 32,490 公噸＝31,980 長噸，是同一個數字"},
+    {"item": "主砲", "value": "356 公釐 45 倍徑連裝 4 座，前 2 後 2", "unit": "", "src": ["enK", "navy", "nishi"], "conf": "多源一致", "note": "仰角說法不同，見 conflicts"},
+    {"item": "副砲", "value": "152 公釐單裝砲廓 14 門，左右各 7", "unit": "", "src": ["navy", "nishi"], "conf": "兩源一致", "note": "最前面兩門改裝時拆掉（enC）"},
+    {"item": "高角砲", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["enK", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "機砲", "value": "25 公釐連裝 10 座，共 20 管", "unit": "", "src": ["enK", "navy"], "conf": "兩源一致", "note": "位置：前部上層建築與前煙囪兩側（enK）。Materials of IJN 那一組（40 公釐 4、13.2 公釐 8）是更早的狀態"},
+    {"item": "煙囪", "value": "2 支，前面那支大", "unit": "", "src": ["enK"], "conf": "單源", "note": "第一次改裝拆掉最前面一支"},
+    {"item": "艦橋", "value": "塔式；最頂上是 10 公尺九四式測距儀", "unit": "", "src": ["enK"], "conf": "單源"},
+    {"item": "水上機", "value": "3 架，彈射器 1 座", "unit": "", "src": ["enK", "navy"], "conf": "兩源一致", "note": "位置與吊車看 NH 50903（近看水上機甲板）"}
+  ],
+  "yearDiff": [
+    {"state": "1942-05（中途島以前）", "what": "7、8 號 25 公釐機砲座從上甲板移到前煙囪旁，射界較好", "src": ["trom"], "conf": "單源", "note": "**中途島和瓜達康納爾都照移過以後做**；戰前照片是移動以前的位置"},
+    {"state": "1942-07", "what": "水上機換成零式水偵 1 架、零式水觀 2 架", "src": ["trom"], "conf": "單源", "note": "中途島時是九五式一類（英文維基：改裝後是川西 E7K 1 架、中島 E8N 2 架），推估沿用"},
+    {"state": "雷達", "what": "**沒有。** 原定要裝 21 號電探，沒裝就出發了", "src": ["trom"], "conf": "單源", "note": "英文維基的 1942 年要目表列了 21、13、22 號電探，和行動紀錄不合，推估誤植；同型的金剛 1942-08 已裝（navy）"},
+    {"state": "比叡 1942（海62）", "what": "排水量 32,350 長噸，1940-01 才改裝完；艦橋外形的差別沒有查到文字", "src": ["navy", "nishi"], "conf": "大致兩源一致", "note": "改裝完成日期只有 Navypedia 寫；艦橋動工前要另外查"},
+    {"state": "榛名 1942（海43）", "what": "見 haruna-1942", "src": [], "conf": "待查證"}
+  ],
+  "images": [
+    {"title": "NH 73076：霧島在宿毛灣", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-k/kirishma.htm", "by": "美國海軍歷史與遺產司令部", "year": "1937-05", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "第二次改裝後的側面：艦橋、煙囪", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 50904：霧島停泊廈門外海", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-k/kirishma.htm", "by": "美國海軍官方照片", "year": "1938-10-21", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面全景", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 50903、NH 44614：同一天，近看", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-k/kirishma.htm", "by": "美國海軍官方照片", "year": "1938-10-21", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "煙囪頂、水上機甲板與機種", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "霧島側面線圖，1940 年（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0119b.gif", "by": "網站作者的後製圖", "year": "頁面沒寫", "license": "查不到（頁面沒有授權說明）", "use": "畫的就是霧島改裝後；只核對配置，不描形", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "長", "pick": "全長 222.05、水線 219.61", "why": "兩個專門網站相同；和手冊 222.7 差 0.65，看不出來"},
+    {"what": "寬", "pick": "31.02", "why": "兩個英文條目（霧島 31.02、榛名 31）都這樣寫；先照它做凸出部，看照片再改"},
+    {"what": "機砲位置", "pick": "照 1942-05 移動以後", "why": "兩場用到的都在那之後"}
+  ],
+  "conflicts": [
+    "全長：222.05／222.1 對 222.65。",
+    "寬：31.02 對 29.3 對 33.1（後者寫在榛名 1945）。",
+    "吃水：9.72 對 10.29。",
+    "主砲最大仰角：43 度（英文維基霧島頁、Navypedia）對 33 度（英文維基金剛型頁，寫的是第一次改裝）。採 43 度。",
+    "1942-11-15 中彈：至少 16 吋 20 枚、5 吋 17 枚，條目自己寫有爭議。",
+    "**翻覆方向：左舷（行動紀錄）對右舷（英文維基）。** 兩處都寫先向右傾。做沉沒演出時可換。",
+    "鸚鵡螺號對它射 1 枚（行動紀錄、美國官方艦史）對 2 枚（英文維基）。採 1 枚。",
+    "中途島當天的位置：行動紀錄寫 07:10 和赤城並排；戰後訪談的隊形是在最前面。隊形會隨轉向變，先照訪談。"
+  ],
+  "deviations": [],
+  "todo": [
+    "防雷凸出部的剖面與真正的最大寬",
+    "移動後的 7、8 號機砲座確切位置",
+    "艦橋每一層的高度（看 1938-10-21 三張）",
+    "副砲、高角砲的前後站位"
+  ],
+  "forBattle": {
+    "midway": {"what": "07:10 和赤城並排（赤城在右舷）；08:25 前後鸚鵡螺號從約 4,100 公尺射 1 枚魚雷，沒中", "src": ["trom"]},
+    "nov15": {"what": "瓜達康納爾第二夜：水線下多處中彈，持續向右傾；03:25 翻覆沉沒，薩沃島西北約 7.5 浬。向哪一邊翻兩說，見 conflicts", "src": ["enK", "trom"]}
+  }
+}
