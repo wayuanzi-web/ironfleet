@@ -1,0 +1,15 @@
+{
+  "id": "zuikaku-1944-10",
+  "schema": 1,
+  "level": 4,
+  "targetLevel": 5,
+  "origin": "classic",
+  "template": null,
+  "parts": [],
+  "materials": [],
+  "flags": {
+    "vertexPaint": true,
+    "bakedMarks": true,
+    "bakedParts": true
+  }
+}
