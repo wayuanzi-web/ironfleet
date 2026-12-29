@@ -16,7 +16,7 @@
   "draws": {"LOD0": 32, "LOD1": 11, "LOD2": 11, "CLOSE": 33},
   "nodes": 85,
   "textures": {"count": 3, "halfMB": 10.7, "fullMB": 42.7},
-  "bytes": {"far": 512460, "near": 1430340, "close": 6186700, "texHalf": 102616, "texFull": 222352},
+  "bytes": {"far": 512460, "near": 1430340, "close": 6186592, "texHalf": 102616, "texFull": 222352},
   "size": {"x": 48.94, "y": 42.61, "z": 258.61},
   "materials": ["canvas", "deck", "hull", "metal", "paint"],
   "joints": {

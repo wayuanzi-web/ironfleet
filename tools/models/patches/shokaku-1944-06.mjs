@@ -5,4 +5,4 @@ import { moving } from './shokaku-moving.mjs';
 export default function (d) { const { director } = rebuild(d); moving(d, director); mounts(d); bare(d); }
 // 近景：平常版的複本加細節，走道與砲台換成圓的
 export function close(d) { bare(d); detail(d, (K) => bridge(sides(d, K))); }
-// 共用檔 527928768662
+// 共用檔 76c46d85be66

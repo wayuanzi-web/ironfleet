@@ -92,7 +92,6 @@ function flightDeck(K, D) {
   for (const z of [10, 26, 34]) for (const s of [1, -1]) { K.box(GREY, [s * 12.2, y - 0.01, z], [0.6, 0.16, 0.7]); K.rod(DARK, [s * 12.2, y + 0.16, z - 0.28], [s * 12.2, y + 0.16, z + 0.28], 0.07, 10); K.rod(PALE, [s * 12.2, y + 0.14, z], [s * 12.2, y + 0.12, z + 3.3], 0.06, 8); for (const q of [0.9, 1.9, 2.9]) K.box(DARK, [s * 12.2, y - 0.01, z + q], [0.26, 0.14, 0.12]); }
   // 著艦指導燈：左右各一組，前綠後紅，斜伸出甲板邊
   for (const s of [1, -1]) for (const [z, c, n] of [[47.2, GREEN, 4], [61, RED, 2]]) { K.rod(GREY, [s * 14.3, 15.3, z], [s * 16.6, 15.75, z], 0.06, 6); K.rod(GREY, [s * 14.3, 14.95, z], [s * 16.4, 15.7, z], 0.045, 6); K.box(DARK, [s * 16.2, 15.72, z], [0.9, 0.08, 0.2]); for (let i = 0; i < n; i++) { const x = s * (15.88 + (i * 0.68) / Math.max(1, n - 1)); K.rod(DARK, [x, 15.88, z - 0.1], [x, 15.88, z + 0.12], 0.085, 10); K.rod(c, [x, 15.88, z + 0.1], [x, 15.88, z + 0.14], 0.07, 10); } }
-  K.box(GREY, [13.3, 15.38, 51], [0.3, 0.12, 0.3]); // 起重機吊鉤的座
   // 前後兩端甲板底下：橫樑與縱樑
   for (const [a, b] of [[-112, -97], [109, 126.5]]) { for (let z = a; z <= b; z += 1.5) { const half = (D(z) || 9) - 0.5; K.box(PALE, [0, 14.44, z], [2 * half, 0.42, 0.06]); K.box(PALE, [0, 14.4, z], [2 * half, 0.05, 0.24]); } for (const x of [-7.9, -3.5, 0, 3.5, 7.9]) K.box(GREY, [x, 14.52, (a + b) / 2], [0.07, 0.33, b - a]); }
 }
@@ -124,7 +123,6 @@ function quarterdeck(K, H) {
     for (const [x, z] of [[9, 112], [8.1, 118], [6.7, 124]]) { const y = H(s * (x - 0.8), z, 7.2); for (let i = 0; i < 3; i++) K.rod(ROPE, [s * x, y + 0.13 + i * 0.11, z + 0.4], [s * x, y + 0.21 + i * 0.11, z + 0.4], 0.24, 14); }
     for (const [x, z] of [[6.4, 113.6], [5.7, 121.4]]) reel(K, s * x, H(s * x, z, 7.2), z, 1.1, 0.4); for (const [x, z] of [[1.6, 117], [7, 115.4], [2, 125.2]]) mushroom(K, s * x, H(s * x, z, 7.2), z); hatch(K, s * 2.6, H(s * 2.6, 115.4, 7.2), 115.4);
     K.rod(GREY, [s * 4.6, H(s * 4.6, 125.4, 7.2) - 0.03, 125.4], [s * 4.6, H(s * 4.6, 125.4, 7.2) + 0.7, 125.4], 0.26, 16); K.rod(PALE, [s * 4.6, H(s * 4.6, 125.4, 7.2) + 0.65, 125.4], [s * 4.6, H(s * 4.6, 125.4, 7.2) + 0.75, 125.4], 0.36, 16);
-    for (const z of [111.8, 113.8, 115.8]) { K.box(BUFF, [s * 3.6, 11.68, z], [1.66, 0.05, 0.28]); } // 小艇的橫座板
     for (const [x, z] of [[8, 112], [8, 118], [3.5, 112], [3.5, 118], [3.5, 124]]) { const y = H(s * (x + (x > 4 ? -0.7 : 0.7)), z, 7.2); K.rod(GREY, [s * x, y - 0.03, z], [s * x, y + 0.08, z], 0.52, 16); K.rod(GREY, [s * x, 14.3, z], [s * x, 14.42, z], 0.45, 16); for (const q of [8.6, 12.6]) K.rod(PALE, [s * x, q, z], [s * x, q + 0.07, z], 0.36, 16); }
     for (let y = 7; y < 14.2; y += 0.34) K.rod(DARK, [s * 8.38, y, 117.8], [s * 8.38, y, 118.2], 0.02); for (const q of [117.8, 118.2]) K.rod(DARK, [s * 8.38, 6.7, q], [s * 8.38, 14.4, q], 0.022);
   }
@@ -148,8 +146,6 @@ function island(K) {
   // 信號旗箱與信號燈（艦橋後平台）
   for (const x of [11.75, 13.45]) { K.box(PALE, [x, 18.2, -26.42], [0.8, 0.95, 0.3]); for (let i = 1; i < 4; i++) K.box(DARK, [x, 18.2 + i * 0.23, -26.25], [0.74, 0.03, 0.05]); for (const q of [-0.2, 0, 0.2]) K.box(DARK, [x + q, 18.24, -26.25], [0.03, 0.88, 0.05]); }
   for (const x of [11.4, 13.8]) { K.rod(GREY, [x, 20.38, -28.4], [x, 21.4, -28.4], 0.06, 8); K.rod(GREY, [x, 21.55, -28.62], [x, 21.55, -28.2], 0.2, 16); K.rod(LAMP, [x, 21.55, -28.64], [x, 21.55, -28.6], 0.17, 16); }
-  // 桅杆的踏條、信號桁的索環、吊著的旗
-  for (let y = 15.9; y < 30.5; y += 0.38) K.rod(DARK, [12.38, y, -22.05], [12.82, y, -22.05], 0.018); for (const q of [12.38, 12.82]) K.rod(DARK, [q, 15.4, -22.05], [q, 30.6, -22.05], 0.018);
 }
 // 煙囪：環箍、踏條、灑水管、口上的格柵、旁邊的蒸汽管
 function funnels(K, F) {
@@ -194,9 +190,18 @@ function heights(d) { const T = ['hull', 'deck', 'super'].map((n) => triangles(f
 function halfDeck(d) { const t = triangles(find(d, 'deck')); const memo = new Map(); return (z) => { const k = z.toFixed(2); if (memo.has(k)) return memo.get(k); let w = null; for (let i = 0; i < t.length; i += 9) for (let q = 0; q < 3; q++) { const [a, b] = [i + q * 3, i + ((q + 1) % 3) * 3]; const [z0, z1] = [t[a + 2], t[b + 2]]; if ((z0 - z) * (z1 - z) > 0 || z0 === z1) continue; const f = (z - z0) / (z1 - z0); const x = t[a] + (t[b] - t[a]) * f; if (w === null || x > w) w = x; } memo.set(k, w); return w; }; }
 // 零件庫的 12.7 公分連裝，近景那一份的砲尾沒有接到搖架（藏在防盾裡）：補兩根砲尾到耳軸的滑槽
 function breeches(d) { const soups = [...shapes([-0.55, 0.55].map((x) => ({ shape: 'box', mat: 'paint', lib: 'steel-hull', at: [x, 1.66, -0.6], size: [0.34, 0.26, 3] }))).values()]; const m = meshOf(d, 'breech', soups); const host = find(d, 'part_jp-127mm-twin').getMesh(); for (const p of m.listPrimitives()) host.addPrimitive(p); m.dispose(); }
+// 加在會掉的零件上的細節：零件已經有自己的節點（瑞鶴向翔鶴借的）就併進那一片，才會跟著一起掉；沒有就照一般細節放，由 patch.json 的 pick 圈走
+const LOOSE = {
+  drop_mainmast: (K) => { for (let y = 15.9; y < 30.5; y += 0.38) K.rod(DARK, [12.38, y, -22.05], [12.82, y, -22.05], 0.018); for (const q of [12.38, 12.82]) K.rod(DARK, [q, 15.4, -22.05], [q, 30.6, -22.05], 0.018); }, // 桅杆的踏條
+  drop_crane: (K) => K.box(GREY, [13.3, 15.38, 51], [0.3, 0.12, 0.3]), // 起重機吊鉤的座
+  drop_boat_s: (K) => { for (const z of [111.8, 113.8, 115.8]) K.box(BUFF, [3.6, 11.68, z], [1.66, 0.05, 0.28]); }, // 小艇的橫座板
+  drop_boat_p: (K) => { for (const z of [111.8, 113.8, 115.8]) K.box(BUFF, [-3.6, 11.68, z], [1.66, 0.05, 0.28]); },
+};
 // make(K)：這艘船平常版用 Kit 做的那一批，粗的、細的各做一次
 export function detail(d, make, both = false) {
   const X = skin(d); const near = (y, z) => { try { return X(y, z); } catch { return 0; } }; const H = heights(d); const D = halfDeck(d); const S = skin(d, 'super'); const F = (y, z) => { try { return S(y, z); } catch { return null; } };
   breeches(d); const K = new Fine(); hullSide(K, X); hangarSide(K, near); flightDeck(K, D); forecastle(K, H); quarterdeck(K, H); island(K); funnels(K, F); gunTubs(K); crew(K, H, D, singles(d, both)); if (make) { swap(d, make(new Kit()).tris()); make(K); }
-  const paint = find(d, 'super').getMesh().listPrimitives()[0].getMaterial(); const p = d.createPrimitive().setMaterial(paint); meshFrom(d, p, K.tris()); find(d, 'CLOSE').addChild(d.createNode('close-detail').setMesh(d.createMesh('close-detail').addPrimitive(p)));
+  const paint = find(d, 'super').getMesh().listPrimitives()[0].getMaterial();
+  for (const [name, add] of Object.entries(LOOSE)) { const n = find(d, name); if (!n) { add(K); continue; } const k = new Fine(); add(k); const q = d.createPrimitive().setMaterial(paint); meshFrom(d, q, k.tris()); n.getMesh().addPrimitive(q); }
+  const p = d.createPrimitive().setMaterial(paint); meshFrom(d, p, K.tris()); find(d, 'CLOSE').addChild(d.createNode('close-detail').setMesh(d.createMesh('close-detail').addPrimitive(p)));
 }
