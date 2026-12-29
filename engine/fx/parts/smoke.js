@@ -31,6 +31,6 @@ export const SMOKES = {
   // 貼著地面往外滾的塵環
   dirt: { run: 'once', make(c, a, t) {
     const n = count(c, (a.n ?? 16) * 2, 5), R = max(c.z.ballM * 2.6, 0.6) * (a.size ?? 1), life = a.dur ?? 9, col = smoke(a.color ?? 'mat', c.q.mat), { p } = c.src(t);
-    for (let i = 0; i < n; i++) { const g = (i + c.rnd()) / n * TAU, s = R * (0.9 + 1.1 * c.rnd()); puff(c, { t: t + c.rnd() * 0.1, life: life * (0.5 + 0.7 * c.rnd()), x: p[0] + cos(g) * R * 0.2, y: c.floor + R * 0.08, z: p[2] + sin(g) * R * 0.2, vx: cos(g) * s * 1.6, vy: R * 0.12, vz: sin(g) * s * 1.6, k: 1.7, rise: R * (0.12 + 0.35 * c.rnd()), q: 0.5, s0: R * 0.22, s1: R * (0.5 + 0.5 * c.rnd()), spin: (c.rnd() - 0.5) * 0.8, ...rgb(col, 0.75 + 0.5 * c.rnd()), a: (a.power ?? 0.7) * (0.45 + 0.4 * c.rnd()), in: 0.04, fade: 1.3 }, life >= 10 ? 'hold' : undefined); }
+    for (let i = 0; i < n; i++) { const g = (i + c.rnd()) / n * TAU, s = R * (0.9 + 1.1 * c.rnd()); puff(c, { t: t + 0.05 + c.rnd() * 0.25, life: life * (0.5 + 0.7 * c.rnd()), x: p[0] + cos(g) * R * 0.2, y: c.floor + R * 0.08, z: p[2] + sin(g) * R * 0.2, vx: cos(g) * s * 1.6, vy: R * 0.12, vz: sin(g) * s * 1.6, k: 1.7, rise: R * (0.06 + 0.24 * c.rnd() ** 2), q: 0.5, s0: R * 0.11, s1: R * (0.32 + 0.4 * c.rnd()), spin: (c.rnd() - 0.5) * 0.8, ...rgb(col, 0.75 + 0.5 * c.rnd()), a: (a.power ?? 0.7) * (0.45 + 0.4 * c.rnd()), in: 0.05, fade: 1.3 }, life >= 10 ? 'hold' : undefined); }
   } },
 };

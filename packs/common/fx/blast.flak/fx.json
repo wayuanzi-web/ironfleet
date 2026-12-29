@@ -17,10 +17,10 @@
    {"p": "flash", "dur": 0.05},
    {"p": "ball", "dur": 0.15, "n": 4},
    {"p": "spark", "n": 20},
-   {"p": "puff", "t": 0.02, "dur": 18, "n": 9, "color": "flak", "size": 2}]}
+   {"p": "puff", "t": 0.02, "dur": 18, "n": 9, "color": "flak", "size": 1.5}]}
  },
  "parts": [
   {"p": "flash", "dur": 0.05, "size": 1},
   {"p": "ball", "dur": 0.15, "n": 4},
-  {"p": "puff", "t": 0.02, "dur": 20, "n": 9, "color": "flak", "size": 2, "up": 1}]
+  {"p": "puff", "t": 0.02, "dur": 20, "n": 9, "color": "flak", "size": 1.5, "up": 1}]
 }

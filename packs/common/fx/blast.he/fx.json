@@ -71,9 +71,9 @@
    {"p": "lit", "dur": 0.5}]},
   "ground": {"when": {"medium": ["ground"]}, "then": [], "parts": [
    {"p": "flash", "dur": 0.06},
-   {"p": "ball", "t": 0.02, "n": 10, "up": 0.7, "size": 0.8},
+   {"p": "ball", "t": 0.02, "n": 14, "up": 1, "size": 1},
    {"p": "soil", "n": 34},
-   {"p": "dirt", "t": 0.03, "dur": 11, "n": 22},
+   {"p": "dirt", "t": 0.03, "dur": 11, "n": 22, "size": 0.75},
    {"p": "chip", "t": 0.02, "n": 26, "kind": "clod"},
    {"p": "ring"},
    {"p": "puff", "t": 0.2, "dur": 20, "n": 12, "color": "mat", "size": 1.2},
