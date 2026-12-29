@@ -47,3 +47,14 @@ test('一定要填的沒填，查得出是哪一筆哪一格', () => {
   assert.deepEqual(lacks({ 'fire.main': { why: '', at: 'gun' }, save: { why: 'none' }, 'aim.hold': { why: '', on: true, next: 'off' } }, defs), [], '輪不到的不用填');
 });
 test('收場的三顆、換目標不受影響', () => { const b = flown({}); assert.equal(b.key('tmp.return').why, ''); assert.equal(b.why('target.next'), 'no-target'); run(b, 1); assert.equal(b.why('fire.main'), ''); });
+test('不是開關的鍵，核心不補下一個；填了清單以外的下一個查得出來', () => {
+  const b = flown({ save: { on: true, pick: 'flare' }, dive: { on: true }, 'battery.next': { on: false }, 'zone.next': { on: true } }); for (const a of ['save', 'dive', 'battery.next', 'zone.next']) assert.equal(b.key(a).next, undefined, a);
+  const defs = [{ id: 'zone.next', values: ['bow', 'mid'] }, { id: 'aim.hold', input: 'toggle' }, { id: 'bay', input: 'toggle', values: ['open', 'shut'] }]; assert.deepEqual(lacks({ 'zone.next': { why: '', next: 'off' }, 'aim.hold': { why: '', on: true, next: 'shut' }, bay: { why: '', on: true, next: 'shut' } }, defs), ['zone.next 的 next 是 off，不在清單', 'aim.hold 的 next 是 shut，不在清單']);
+});
+test('沒帶值的 auto：說能按就真的有反應；全都不能用就說原因；清單只寫 auto 的，帶參數問就是問它', () => {
+  const none = flown({ 'auto:route': { why: 'no-route' } }); assert.equal(none.why('auto'), 'no-route'); assert.equal(none.act('auto'), 'no-route');
+  const some = flown({ 'auto:route': { why: 'no-route' }, 'auto:level': {} }); assert.equal(some.act('auto'), ''); assert.equal(some.key('auto:level').on, true); assert.equal(some.act('auto'), ''); assert.equal(some.key('auto:level').on, false);
+  let low = ''; const on = flown({ 'auto:level': () => ({ why: low }) }); on.act('auto', 'level'); on.step(1); low = 'too-low'; assert.deepEqual([on.why('auto:level'), on.act('auto')], ['too-low', ''], '開著的一定關得掉'); on.step(1); assert.equal(on.why('auto'), 'too-low');
+  const bare = flown({ auto: {} }); assert.deepEqual(['auto', 'auto:level', 'auto:off'].map(a => bare.why(a)), ['', '', '']); bare.act('auto', 'level'); assert.deepEqual([bare.key('auto').on, bare.key('auto').next, bare.seen.at(-1).auto], [true, 'off', 'level']); assert.equal(flown({ auto: { why: 'too-low' } }).why('auto:level'), 'too-low');
+  const old = flown({}); assert.equal(old.why('auto'), ''); old.act('auto'); old.step(1); assert.deepEqual(old.snapshot().player.auto, ['helm']);
+});

@@ -8,3 +8,4 @@ test('每一個開關：關著時下一個是第一個值，開著時是第二�
   const toggles = defs.filter(d => d.input === 'toggle' && d.id !== 'auto'); assert.ok(toggles.length > 10);
   for (const d of toggles) { const say = on => { const k = { on }; flip(d.id, k); return k.next; }; assert.deepEqual([say(false), say(true)], d.values ?? ['on', 'off'], d.id); }
 });
+test('不是開關的動作，核心一個都不補下一個', () => { const rest = defs.filter(d => d.input !== 'toggle'); assert.ok(rest.length > 20); for (const d of rest) { const k = { on: true }; flip(d.id, k); assert.equal(k.next, undefined, d.id); } });

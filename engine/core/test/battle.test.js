@@ -145,3 +145,27 @@ test('離開以後那架才被擊落、還沒贏：不會再贏，「現在結�
   b.sit(SIT); b.step(60); b.act('drop.main', 4); b.step(60); b.act('tmp.return'); b.step(6); assert.equal(b.why('tmp.result'), ''); let n = 0; while (!of(b.drain(), 'player-lost').length && n++ < 600) b.step(1); b.step(6); assert.equal(b.result(), null); assert.equal(b.why('tmp.result'), 'leaving');
   const c = waiting({ world: { radiusKm: 8, bounds: {}, anchors: {} } }); toWait(c); assert.equal(of(run(c, 60), 'bounds-warn').length, 0);
 });
+/** 時間到（60 秒）魚雷還在路上，打得到就贏；戰場半徑 12 公里，等的時候飛機會飛出去。照審核給的步驟 */
+const longWait = (x = {}, press) => {
+  const T = setup().tables, jet = T.units.jet, units = { ...T.units, jet: { ...jet, weapons: [jet.weapons[0], jet.weapons[2]], loadouts: { default: [{ store: 'gun', count: 400 }, { store: 'fish', count: 4 }] } } };
+  const b = open({ goal: goal({ sink: { group: 'foe', atLeast: 1 } }), endWhen: { t: 60 }, world: { radiusKm: 12, bounds: {}, anchors: {} }, groups: [group('foe', 'red', 'hull', [0, 0, 0])], role: { start: { at: [0, 600, 2200], hdg: 0, speed: 160 } }, tables: { ...T, units }, ...x });
+  b.sit(SIT); b.step(60); b.act('target.next'); b.act('drop.main', 2); b.step(121); b.act('drop.main', 2); b.act('steer', { as: 'stick', x: 50, y: 0 }); const ev = []; if (press) { ev.push(...run(b, 40)); b.act('tmp.return'); } const f = finish(b); return { ...f, ev: [...ev, ...f.ev], b };
+};
+test('等結果的時候電腦把玩家那架開出戰場：算離場，不算玩家沒了；自動換手、自己按離開都照樣等到落地、照樣贏', () => {
+  for (const press of [false, true]) { const { ev, r } = longWait({}, press); assert.deepEqual([r.outcome, r.ended], ['win', 'over'], `自己按：${press}`); assert.equal(of(ev, 'player-lost').length, 0); assert.deepEqual(of(ev, 'leave').filter(e => e.who === 2).map(e => e.data.why), ['withdraw']); assert.equal(r.units.find(u => u.id === 2).left, 'withdrawn'); assert.notEqual(r.counts.foe.sunk, 0); }
+});
+test('等結果的時候真的被擊落：照舊算玩家沒了、不會再贏；還在打的時候自己飛出去也照舊', () => {
+  const shot = longWait({ events: [{ id: 'boom', when: { t: 66 }, do: { blast: { at: 'pilot', power: 500, radiusM: 60, chargeKg: 50 } } }] }); assert.deepEqual([shot.r.outcome, shot.r.ended, of(shot.ev, 'player-lost').length], ['lose', 'lost', 1]);
+  const b = open({ groups: far, world: { radiusKm: 8, bounds: {}, anchors: {} }, role: { start: { at: [0, 600, -7000], hdg: 0, speed: 160 } } }); b.sit(SIT); b.step(1); const { ev, r } = finish(b, 300, x => x.act('steer', { as: 'stick', x: 0, y: 1 })); assert.deepEqual([r.ended, of(ev, 'player-lost').length], ['lost', 1]);
+});
+test('飛出戰場以後：再也拿不到的不空等，甩掉敵人的照樣數到滿；已經回到家的不會又被開走', () => {
+  const at = { start: { at: [0, 600, 3000], hdg: 0, speed: 160 } }, mode = { tables: { ...setup().tables, mode: { strike: { afterWinSec: 2 } } } }, groups = [group('foe', 'red', 'hull', [0, 0, 1400])], win = { hit: { group: 'foe', atLeast: 1 } }, go = (star, x) => { const b = open({ groups, goal: { ...goal(win), stars: [{ win: true }, star, { win: true }] }, ...mode, ...x }); b.sit(SIT); b.step(60); b.act('drop.main', 4); return finish(b); };
+  const away = go({ escape: { sec: 60 } }, { role: at, world: { radiusKm: 6, bounds: {}, anchors: {} } }); assert.equal(away.r.units.find(u => u.id === 2).left, 'withdrawn'); assert.equal(away.r.stars[1].ok, true); assert.ok(away.sec < 200, `${away.sec} 秒`); assert.equal(of(away.ev, 'player-lost').length, 0);
+  const home = go({ all: [{ returned: true }, { sink: { group: 'foe', atLeast: 1 } }] }, { role: { ...at, home: [0, 600, 1500] }, world: { radiusKm: 4, bounds: {}, anchors: {} } }); assert.equal(home.r.units.find(u => u.id === 2).left, null, '守在家附近，不撤離');
+  const far1 = go({ returned: true }, { role: { ...at, home: [0, 600, -15000] }, world: { radiusKm: 4, bounds: {}, anchors: {} } }); assert.equal(far1.r.units.find(u => u.id === 2).left, 'withdrawn'); assert.deepEqual([far1.r.outcome, far1.r.stars[1].ok], ['win', false]); assert.ok(far1.sec < 100, `${far1.sec} 秒`);
+});
+test('等結果的時候一直按著：每一顆「按了但不能用」只記一筆；離開座位以後自動的燈全滅', () => {
+  const b = waiting(); b.sit(SIT); b.step(60); b.act('drop.main', 4); b.step(1); b.act('auto', 'guns'); b.step(1); assert.deepEqual(b.snapshot().player.auto, ['guns']); while (!b.snapshot().closing && b.step(1));  assert.deepEqual(b.snapshot().player.auto, []);
+  const notes = () => b.log().entries.filter(e => e.kind === 'note').map(e => e.text), n = notes().length; for (let i = 0; i < 300; i++) { b.act('steer', { as: 'stick', x: i % 100, y: 0 }); b.act('fire.main'); b.step(1); } assert.deepEqual(notes().slice(n), ['按了但不能用 steer none', '按了但不能用 fire.main none']);
+  b.step(120); b.act('fire.main'); assert.equal(notes().length, n + 3, '放開很久以後再按，是另一次');
+});

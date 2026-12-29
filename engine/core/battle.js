@@ -167,7 +167,7 @@ export function openSim(parts, setup, rules, saved, host) {
   function nowIs() {
     const m = J.marks['last-hit'], u = S.me;
     return { sec: S.step * STEP, seen, since, own: S.time.end ?? (closes(setup.endWhen, S.end, S.step * STEP, seen, mode.afterWinSec ?? 0) || (u.lost >= 0 && base?.onPlayerLost?.until && base.onPlayerLost.until !== 'end' && when(base.onPlayerLost.until)) ? /** @type {const} */ ('end') : null), key: u.key, lost: u.kind, needs: u.needs,
-      timeUp: timeUp(setup.rampage, S.step), segSec, enemies: foes(), inflight: mag.mine() > 0, hitAgo: m === undefined ? undefined : (S.step - m) * STEP, sinking };
+      timeUp: timeUp(setup.rampage, S.step), segSec, enemies: foes(), inflight: mag.mine() > 0, away: !!mine()?.left, hitAgo: m === undefined ? undefined : (S.step - m) * STEP, sinking };
   }
   /** 還有能動、能開火的敵人，或還會再來 */
   function foes() {
@@ -194,11 +194,15 @@ export function openSim(parts, setup, rules, saved, host) {
     if (a === 'tmp.skip') return canFast(S.end, nowIs()) ? '' : 'none';
     const u = mine(); if (!S.me.seated || !u) return 'none';
     if (a === 'target.next' || a === 'target.main' || a === 'target.pick') return S.intel[u.side].list.some(c => R.relation(u.side, R.by(S.intel[u.side].who[c.id].uid).side) === 'enemy') ? '' : 'no-target';
-    if (a.startsWith('auto') && !actions().includes(a)) { const v = a.slice(5); return a === 'auto' || v === 'off' || SHARE.includes(v) || (v === 'helm' && !actions().some(x => x.startsWith('auto:'))) ? '' : 'none'; }
+    if (a.startsWith('auto') && !actions().includes(a)) { const v = a.slice(5); if (a === 'auto') return whyAuto(); if (v === 'off' || SHARE.includes(v)) return ''; if (!actions().includes('auto')) return v === 'helm' && !pilots().length ? '' : 'none'; }
     const at = entry(a); if (at === null) return 'none';
     if (stopped() && /^(fire|drop)\./.test(a)) return 'ended';
     keyOut.why = 'none'; keyOut.store = ''; act[u.id - 1].keys?.(u.mind, at, keyOut); return keyOut.why || (keyOut.store && !(u.body.ammo[keyOut.store] > 0) ? 'empty' : '');
   }
+  /** 清單上的駕駛方式 */
+  const pilots = () => actions().filter(x => x.startsWith('auto:'));
+  /** 沒帶值的 `auto`：開著就是關；沒開就看有沒有一種開得起來，都不行就說第一個輪得到的為什麼 */
+  function whyAuto() { if (S.me.pilot) return ''; const l = (pilots().length ? pilots() : ['auto:helm']).map(why); return l.includes('') ? '' : l.find(w => w !== 'none') ?? 'none'; }
   /** 換目標：照情報裡的距離一個一個輪 */
   function nextTarget() {
     const u = /** @type {Unit} */ (mine()), I = S.intel[u.side], l = I.list.map(c => ({ c, id: I.who[c.id].uid })).filter(x => R.relation(u.side, R.by(x.id).side) === 'enemy' && R.able(R.by(x.id))).sort((a, b) => (a.c.threat?.etaSec ?? Infinity) - (b.c.threat?.etaSec ?? Infinity) || flat(u.body.pos, a.c.pos) - flat(u.body.pos, b.c.pos) || a.id - b.id);
@@ -220,7 +224,7 @@ export function openSim(parts, setup, rules, saved, host) {
       if (a === 'tmp.retry') { me.key = 'retry'; urgent.on = true; return; }
       if (a === 'tmp.skip') { me.fast = true; rise(); host.rate(false); return; }
       if (!me.seated || !u) return;
-      if (a === 'auto') return pilot(typeof v === 'string' ? v : me.pilot ? 'off' : actions().find(x => x.startsWith('auto:') && !why(x))?.slice(5));
+      if (a === 'auto') return pilot(typeof v === 'string' ? v : me.pilot ? 'off' : (pilots().find(x => !why(x)) ?? (pilots().length || why('auto:helm') ? '' : 'auto:helm')).slice(5));
       if (a === 'target.next') return nextTarget();
       if (a === 'target.main') { const i = R.ids(mainName).find(k => R.able(R.by(k)) && seenAt(u.side, k)); if (i) me.target = { unit: i }; return; }
       if (a === 'target.pick') { if (v?.unit && R.by(v.unit)) me.target = { unit: v.unit, ...(v.zone ? { zone: v.zone } : {}) }; return; }
@@ -239,11 +243,11 @@ export function openSim(parts, setup, rules, saved, host) {
     return u.name !== R.playerGroup && !st.takeover ? 'no-takeover' : stopped() ? 'ended' : '';
   }
   /** 離開座位：電腦接手，沿用這一隊的命令 */
-  function rise() { const me = S.me, u = mine(); if (!me.seated) return; me.seated = false; me.held = {}; me.hold = {}; if (u) { u.fine = false; act[u.id - 1].toCoarse?.(u.mind); u.plan = null; emit('seat-out', { seat: me.seat }, { who: u.id }); } }
+  function rise() { const me = S.me, u = mine(); if (!me.seated) return; me.seated = false; me.held = {}; me.hold = {}; me.auto = {}; me.pilot = ''; if (u) { u.fine = false; act[u.id - 1].toCoarse?.(u.mind); u.plan = null; emit('seat-out', { seat: me.seat }, { who: u.id }); } }
   /** 按了離開、或開始等結果：停手，電腦把它開去還沒做到的地方（家、終點、甩掉敵人） */
   function goHome() {
     const u = mine(); rise(); if (!u || !R.able(u)) return; const q = S.squads[u.group], to = (/** @type {any} */ o) => { q.order = { to: q.id, ...o }; q.state = 'active'; q.leg = 0; q.goal.kind = 'none'; };
-    const todo = [goal.win, ...goal.stars].flatMap(c => leaves(c)), has = (/** @type {string} */ k) => todo.find(c => c[k] && !seen(c)), area = has('reach')?.reach.area;
+    const todo = [goal.win, ...goal.stars].flatMap(c => leaves(c)), has = (/** @type {string} */ k) => todo.find(c => c[k] && (k === 'returned' || !seen(c))), area = has('reach')?.reach.area;
     if (area && spot(area, Wd)) to({ do: 'goto', at: area }); else if (has('returned') && base?.home) { const at = spot(base.home, Wd); to(at ? { do: 'goto', at: at.at } : { do: 'follow', target: base.home }); } else if (has('escape')) to({ do: 'retreat' }); else to({ do: 'withdraw' });
   }
 
@@ -384,8 +388,8 @@ export function openSim(parts, setup, rules, saved, host) {
   function clear(u, who) { if (u.cleared) return; u.cleared = true; J.feed(rec('clear', u, who)); urgent.on = true; if (who.mine && R.hostile(u.side)) { const c = S.combo, win = (setup.rampage?.comboSec ?? 10) * SEC; c.n = c.at >= 0 && S.step - c.at <= win ? c.n + 1 : 1; c.at = S.step; } }
   /** 掉頭逃了 @param {Unit} u */
   function fled(u) { const p = u.press, who = p ? { by: p.credit, credit: p.credit, mine: p.mine, hand: p.hand, weapon: p.weapon } : {}; J.feed(rec('flee', u, who)); clear(u, who); }
-  /** 離場 @param {Unit} u @param {'withdraw' | 'out-of-bounds'} why2 */
-  function gone(u, why2) { u.left = 'withdrawn'; u.outWhy = why2; emit('leave', { why: why2 }, { who: u.id }); fled(u); lose(u); }
+  /** 離場。玩家那架在等結果的時候是電腦開走的，不算玩家沒了 @param {Unit} u @param {'withdraw' | 'out-of-bounds'} why2 */
+  function gone(u, why2) { u.left = 'withdrawn'; u.outWhy = why2; emit('leave', { why: why2 }, { who: u.id }); fled(u); if (u.id !== S.me.unit || !stopped()) lose(u); }
   /** 玩家那一架沒了（離開座位以後也算） @param {Unit} u */
   function lose(u) {
     const me = S.me; if (u.id !== me.unit || me.lost >= 0 || !setup.player) return; const o = base?.onPlayerLost ?? { do: 'end' }, takes = o.do === 'ai-takeover' || o.do === 'watch';
