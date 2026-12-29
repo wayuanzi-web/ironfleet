@@ -11,15 +11,15 @@
 
 **樣本**（`docs/plans/09-samples/`）
 
-| 檔 | 是什麼 | 落地後 |
+| 檔 | 是什麼 | 現在在哪裡 |
 |---|---|---|
-| `example.ts` | 用 `engine/public.d.ts` 寫的假玩法零件、假座位包 | 刪掉，換成 1-1 的真測試 |
-| `actions.json`、`cells.json`、`labels.json`、`vocab.json` | 95 個動作、格子表、鍵上短字對動作、座位檔准填的字 | `engine/schema/`，內容歸 09 |
-| `layout-unified.json`、`layout-classic.json` | 兩種版面 | `engine/padkit/layouts/` |
-| `seats/*.json` | 20 個座位檔，含步兵與固定砲 | 各 `seats/<座位>/` |
-| `limits.view.json` | 畫質表、自動調整、放寬預算的對照、記憶體、倍率範圍 | 併進 `engine/core/limits.json` |
-| `bench-keys.mjs` | 「做法比較」第二題的小樣 | 刪掉 |
-| `check.mjs` | 核對上面全部：`node docs/plans/09-samples/check.mjs --types` | 1-6f 改寫進 `tools/check/` |
+| `example.ts` | 用 `engine/public.d.ts` 寫的假玩法零件、假座位包 | 還在這裡；之後刪掉，換成 1-1 的真測試 |
+| `actions.json`、`cells.json`、`labels.json`、`vocab.json` | 動作清單、格子表、鍵上短字對動作、座位檔准填的字 | 1-6f 搬到 `engine/schema/pad/`，內容歸 09；字搬到 `packs/common/lang/<語言>/seats.json` |
+| `layout-unified.json`、`layout-classic.json` | 兩種版面 | 1-6f 搬到 `engine/padkit/layouts/` |
+| `seats/*.json` | 座位檔，含步兵與固定砲 | 1-6f 搬到 `seats/<座位>/<預設>.json`，加一個 `air/escort-modern` |
+| `limits.view.json` | 畫質表、自動調整、放寬預算的對照、記憶體、倍率範圍 | 還在這裡；1-1 之後併進 `engine/core/limits.json` |
+| `bench-keys.mjs` | 「做法比較」第二題的小樣 | 還在這裡；之後刪掉 |
+| `check.mjs` | 核對上面全部：`node docs/plans/09-samples/check.mjs --types` | 按鍵、座位、版面的部分 1-6f 搬進 `engine/padkit/check.js`，這一支改讀正式檔 |
 
 公開接口的正本是 `engine/public.d.ts`，歸 07；這裡不再留一份。
 
@@ -170,7 +170,7 @@
 | `{"cycle": [...]}` | 每按一下換下一個 | `["power.auto","power.strafe"]` |
 | `{"do","goto"}` | 第一下切到那個畫面，已經在那裡才射 | 副砲 `{"do":"fire.second","goto":"secondary"}` |
 
-**`why()`**：每個動作隨時回答三種之一。
+**`why()`**：每個動作隨時回答三種之一。問得到「動作:參數」，同一個動作的兩個參數各有答案；快照的 `keys` 名字照座位檔的寫法，也是各一筆（1-6f）。
 - `""`：能用。
 - `"none"`：這個單位沒有、或現在輪不到它。`first` 就往下找；找不到，那一格整場空著。
 - 其他原因代號：鍵變暗，按了說 `why.<動作>.<原因>` 那一句。
@@ -178,16 +178,17 @@
 行為模組與武器**每 6 步（0.1 秒）算一次，按下那一刻另外算一次**，放在 `snap.player.keys`：`why`、短字的變體、第二行的數字、裝填圓環、開關、現在選到哪一個。圓環兩次之間由畫面內插。整場改寫同一份，不每次重建。按鍵零件只照畫。例：
 ```json
 { "drop.main": {"why": "release-high", "at": "torpedo", "sub": {"n": 1}, "reload": 1},
-  "zone.next": {"why": "", "pick": "bow", "next": "stern", "sub": {"text": "sub.zone.near"}} }
+  "zone.next": {"why": "", "pick": "bow", "next": "mid", "sub": {"text": "sub.zone.near"}},
+  "special:deck": {"why": "none"}, "special:stunt": {"why": ""} }
 ```
 
 原因代號由出原因的那一方定，清單在 0-5a 第 12 題，這裡不另取名字。這一場的敵人根本沒有那種威脅時是 `no-threat-type`，例如沒有飛彈的場按干擾彈。`miss` 事件的原因是另一組 `MissWhy`（沒爆、太短、太遠、偏了、被誘開、被攔下、斷鎖、超出射程），兩組不混用。
 
-**一次按下去走的路**：手指 → `input` 找到位置 → 版面檔換成格子 → 座位檔換成動作 → 座位的 `resolve` 補方向或目標 → `core.act()` → 下一步生效，同時記進輸入紀錄。紀錄裡沒有螢幕座標，所以換版面、左右對調、換手機都能重播。
+**一次按下去走的路**：手指 → `input` 找到位置 → 版面檔換成格子 → 座位檔換成動作 → 座位的 `resolve` 補方向或目標 → `core.act(動作, 值)` → 下一步生效，同時記進輸入紀錄。紀錄裡沒有螢幕座標，所以換版面、左右對調、換手機都能重播。
 
 **連續值也要有名字**（用 0-4 試搬報告的結論）：`steer` 記的是「哪一種輸入＋x、y」，已經過死區、曲線、靈敏度與反轉；y 一律抬頭為正。經典版的簡易搖桿和直接搖桿上下正負相反，這個差別只留在 `input` 零件裡，不進模擬。油門不管是鍵還是直條，都記成加減之後的 0–1。翻成操縱量由 0-5a 第 5 題定。
 
-**動作清單**：95 個。每個動作登記代號、類別、准放哪幾格、怎麼按、紀錄記什麼、有哪些參數。長按 0.4 秒寫在短按那一個的 `hold`：`target.next` → `target.main`，`zone.next` → `zone.side`。短按在放開時才算，所以長按不會多算一次。
+**動作清單**：96 個。每個動作登記代號、類別、准放哪幾格、怎麼按、紀錄記什麼、有哪些參數。長按 0.4 秒寫在短按那一個的 `hold`：`target.next` → `target.main`，`zone.next` → `zone.side`。短按在放開時才算，所以長按不會多算一次。
 
 `special`、`call`、`save`、`auto` 是「一個代號、多種參數」。參數表寫在 `actions.json`，手冊6 只列了一部分，這裡照短字表補齊：
 - `special` 補了夾擊、護航位置、開關窗、跟車隊、修理、掩護。
