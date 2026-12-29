@@ -89,7 +89,7 @@ core ─SaveState→ save 收存                          core ─BattleResult�
 | 沉沒 | 沉不沉、哪一種沉法：`ship/` 一次定案，欄位 0-5a（9）。`fx/sink/` 拿快照去演，不寫回 |
 | 誰先讓 | 順序只有手冊4 規定 22 那一份；0-5c（42）寫怎麼執行，0-5b（46）只引用 |
 | 下載 | 一場要哪些檔、各多大：0-5b（35）。怎麼抓、何時放掉：0-5c（40、41） |
-| 開打以前決定的、一條鏈走到哪 | 只有一份**整場紀錄** `ChainRun`（內容 0-5a（17）），一步一筆。下一步是什麼：`core/` 的 `nextStep`、`judge`；組成 `BattleSetup`、換版比對：`schema/` 的 `buildSetup`、`fitRun`；放哪、何時存與清 0-5c（43） |
+| 開打以前決定的、一條鏈走到哪 | 只有一份**整場紀錄** `ChainRun`（內容 0-5a（17）），一步一筆。下一步是什麼：`core/` 的 `nextStep`、`judge`；**整條鏈的輸贏與星數只由 `core/` 的 `settleChain` 判**；累計只由 `core/` 的 `chainState` 疊；組成 `BattleSetup`、換版比對：`schema/` 的 `buildSetup`、`fitRun`；放哪、何時存與清 0-5c（43） |
 | 三種存檔 | 交戰存檔的內容 0-5a（20）；戰績、設定、進度 0-5c（43）；戰役與兵器檔的升級 0-5b（33） |
 
 ## 5. 尺度試算已定、要進接口的（`docs/SCALE.md` 第 4 節）

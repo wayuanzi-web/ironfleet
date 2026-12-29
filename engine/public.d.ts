@@ -83,7 +83,7 @@ export interface BattleSetup {
   readonly endWhen: Json;
   /** 這一次輪到的指定打法，已展開；沒有是 null */
   readonly pickedOrder: Json;
-  /** 這條鏈上還會問到的條件：步驟的 `when`、選項的 `showIf`、`carry` 的 `count.when`。核心每一段都一起數，數到多少放進 `chainState.counts` */
+  /** 這條鏈上還會問到的條件：步驟的 `when`、選項的 `showIf`、`carry` 的 `count.when`。`goal` 裡問到的也算。核心每一段都一起數，數到多少放進結果的 `tally` */
   readonly watch: readonly Json[];
   readonly chainState: ChainState;
 }
@@ -96,17 +96,19 @@ export interface GroupSetup {
   /** 隊形、開場狀態、開火紀律、換成真的…：照 0-5b 附錄 A〔分隊〕 */
   readonly more: Json;
 }
-/** 整條鏈到目前為止的累計。單位狀態不在這裡，在 `groups`。打一段時由核心更新，打完放在結果裡；開打前由 `schema/` 從整場紀錄照順序疊出來，不另外存 */
+/** 整條鏈到目前為止的累計。單位狀態不在這裡，在 `groups`。**只由 `chainState()` 從整場紀錄疊出來**，不另外存；每一段的結果只寫那一段自己的，所以不會重複加 */
 export interface ChainState {
   /** 段的代號 → 重來過幾次（條件 `restarts` 是一段一段問的）；含現在這一段 */
   readonly restarts: Readonly<Record<RefId, number>>;
   /** 玩家還剩幾條，跨段用（`onPlayerLost` 的 `next-seg`）；null＝不限 */
   readonly livesLeft: number | null;
-  /** 選擇 → 選項；出擊前、段間、戰鬥中選的都在 */
+  /** 選擇 → 選項；出擊前、段間、航程途中（`transit.picked`，鍵是那一段航程的 `options`）、戰鬥中（結果的 `chose`）選的都在 */
   readonly chose: Readonly<Record<string, string>>;
-  /** 星星、`watch` 用得到的計數：條件代號 → 做到多少。同一段走兩次，兩次加在一起 */
-  readonly counts: Readonly<Record<string, number>>;
+  /** 條件的鍵（`condKey()`）→ 整條鏈做到多少。一旦成立就鎖住的加起來，會變回去的看最後記到的那一段（0-5b 第 5 題）；同一段走兩次也照這條 */
+  readonly counts: Readonly<Record<string, Tally>>;
 }
+/** 一個條件做到多少。`of`＝總數，`"all"` 與幾成用它算；只問有沒有的，`have` 是 0 或 1、`of` 是 1 */
+export interface Tally { readonly have: number; readonly of: number }
 /** 整場紀錄：這條鏈從頭到現在選了什麼、走過哪幾步、每一步的結果。**只有這一份**：下一段的 `BattleSetup`、交戰存檔、輸入紀錄的開頭、換版後重開，都從它取。
  *  開戰前決定、整條鏈不換的放外面；一步一步變的放 `path`。純 JSON，格式會升級（`schema`） */
 export interface ChainRun {
@@ -151,22 +153,36 @@ export interface SlotCounts {
   readonly attackers: { readonly ship: number; readonly air: number; readonly vehicle: number; readonly fixed: number };
   readonly inflight: { readonly missile: number; readonly bomb: number; readonly torpedo: number };
 }
-/** `done`＝中間段打完，不判輸贏 */
+/** 這一段自己的輸贏。`done`＝這個角色在這一段沒有自己的 `goal`，不判；整條鏈的輸贏看 `settleChain()` */
 export type Outcome = "win" | "lose" | "partial" | "done";
+/** 這一段是怎麼收場的（〈07-crosscheck〉第 74 條的收場表）：
+ *  `won` 達成；`failed` 輸的條件成立，或任務已不可能完成（`onDry` 的 `retry`）；`over` 打完了（`endWhen`、`finish`、時間表的 `end: true`、電腦接手打到底）；
+ *  `trip` 這一趟結束、接下一段（`return`、`next-seg`）；`lost` 玩家沒了、不再換；`timeout` 無雙的場長上限到了；`script-win`、`script-lose` 時間表寫死的 */
+export type SegEnd = "won" | "failed" | "over" | "trip" | "lost" | "timeout" | "script-win" | "script-lose";
 /** 填進整場紀錄這一步的 `result`。中途離開沒有結果 */
 export interface BattleResult {
   readonly outcome: Outcome; readonly step: Step;
+  readonly ended: SegEnd;
+  /** 整條鏈還走不走。`stop`＝鏈到此為止，`nextStep()` 回 `end`；`next`＝後面有步就往下走 */
+  readonly chain: "next" | "stop";
   /** 為什麼：語言檔代號與數字，結算那一句用 */
   readonly because: { readonly text: TextId; readonly args: TextArgs };
-  /** `done` 時是 null */
+  /** 這一段自己的三顆星；`done` 時是 null */
   readonly stars: readonly [StarResult, StarResult, StarResult] | null;
   /** 部分達成另給幾顆；沒有是 0 */
   readonly partialStars: 0 | 1 | 2;
+  /** 最多幾顆星：電腦接手（`ai-takeover`）而 `needs` 沒達到是 1，其他是 3 */
+  readonly starCap: 1 | 3;
   readonly units: readonly UnitResult[];
   readonly worldState: WorldState;
   /** 分隊 → 進場、沉、落、撤、剩 */
   readonly counts: Readonly<Record<GroupId, { readonly entered: number; readonly sunk: number; readonly down: number; readonly left: number; readonly remain: number; readonly byPlayer: number; readonly byAlly: number }>>;
-  readonly chainState: ChainState;
+  /** 這一段數到多少，不含前面的段：條件的鍵 → 做到多少。`watch` 每一條都有一筆；問的分隊不在這一段就不寫 */
+  readonly tally: Readonly<Record<string, Tally>>;
+  /** 這一段戰鬥中選了什麼：選擇 → 選項 */
+  readonly chose: Readonly<Record<string, string>>;
+  /** `next-seg` 的角色打完這一段還剩幾條命；不是 `next-seg` 是 null */
+  readonly livesLeft: number | null;
   /** 玩法零件 `ModeRules.end()` 交回來的，給結算頁那張圖用 */
   readonly mode: Json;
   /** 關鍵一發、命中時間線要的事件編號 */
@@ -177,7 +193,7 @@ export type Life = "ok" | "danger" | "doomed" | "dying" | "gone";
 export type Rest = "settled" | "capsized" | "drifting" | "aground" | null;
 export type Left = "withdrawn" | "not-entered" | "resting" | null;
 export interface UnitResult {
-  /** `group`：玩家坐的那一個寫角色代號 */
+  /** `group`：角色的單位寫角色代號，**玩家開或電腦開都一樣**；`shareWith` 的兩個角色是同一個單位，只記一筆，寫被共用的那一個。換過機的（`next-unit`）每一架一筆，最後一架排最後 */
   readonly id: UnitId; readonly group: GroupId; readonly unit: RefId;
   readonly life: Life; readonly rest: Rest; readonly left: Left;
   readonly cause: string | null; readonly by: UnitId | null; readonly credit: UnitId | null;
@@ -186,6 +202,17 @@ export interface UnitResult {
   readonly flood: Json; readonly heel: number; readonly fires: Json; readonly ammo: Readonly<Record<RefId, number>>; readonly fuel: number;
   readonly hangar: "empty" | "planes" | "armed" | null;
   readonly sinkClass: string | null; readonly also: readonly string[];
+}
+/** 整條鏈的輸贏與星數；戰績、結算頁、主線只認這一份 */
+export interface ChainResult {
+  readonly outcome: "win" | "lose" | "partial";
+  readonly because: { readonly text: TextId; readonly args: TextArgs };
+  readonly stars: readonly [StarResult, StarResult, StarResult];
+  readonly partialStars: 0 | 1 | 2;
+  /** 結算頁顯示幾顆：贏了數 `stars`（受 `starCap` 限制），部分達成＝`partialStars`，輸了是 0 */
+  readonly total: 0 | 1 | 2 | 3;
+  /** 停在哪一步（最後打的那一段） */
+  readonly at: RefId;
 }
 export interface StarResult { readonly ok: boolean; readonly have?: number; readonly need?: number }
 
@@ -377,7 +404,7 @@ export interface RateRequest {
   /** 最後幾秒慢慢回到原速 */
   readonly easeSec?: number;
 }
-/** 交戰存檔的內容 【07 第 20 題】；外殼與 `save/` 只當成一包搬。引擎、格式、內容任一不同就作廢，照 `setup.run` 從這一段的開頭重開 */
+/** 交戰存檔的內容 【07 第 20 題】；外殼與 `save/` 只當成一包搬。引擎、格式、內容任一不同就作廢；這時不讀這一包（舊格式不保證讀得懂），改讀外殼另外存的整場紀錄（`SaveStore.getRun()`），從這一段的開頭重開 */
 export interface SaveState { readonly engine: string; readonly schema: number; /** 這一場內容檔的雜湊 */ readonly content: string; readonly step: Step; readonly setup: BattleSetup; readonly bytes: Uint8Array }
 /** 輸入紀錄 【07 第 22 題】 */
 export interface InputLog { readonly head: InputHead; readonly entries: readonly InputEntry[] }
@@ -437,12 +464,22 @@ export interface BattlePort {
   close(): void;
 }
 // —— 走一條鏈：外殼照這個順序叫，全是純函式，同樣的輸入得到同樣的輸出。`campaign`＝打包好的戰役檔與它用到的資料檔
-/** 【core/】【何時】一場剛開始（`path` 是空的），或最後一步已經做完。從最後一步往後找第一個 `when` 成立的；選了帶 `goto` 的就從那一步找起。最後一段的結果是 `lose` 就是 `end`。【失敗】最後一段還沒有結果：程式錯，丟例外 */
+/** 【core/】【何時】一場剛開始（`path` 是空的），或最後一步已經做完。從最後一步往後找第一個 `when` 成立的；選了帶 `goto` 的就從那一步找起。最後一段的結果寫 `chain: "stop"` 就是 `end`。回 `end` 就叫 `settleChain`。【失敗】最後一段還沒有結果：程式錯，丟例外 */
 export declare function nextStep(run: ChainRun, campaign: Json): NextStep;
 /** 【core/】一個條件現在成不成立，段與段之間用。讀整場紀錄疊出來的 `ChainState`、最近一次的結果與之後的航程。【何時】同 `nextStep` */
 export declare function judge(when: Json, run: ChainRun, campaign: Json): boolean;
-/** 【schema/】組出最後一步的 `BattleSetup`。帶入照 `carry` 指的段，找最近走過的那一步。`core` 是核心的兩個純函式，由外殼傳進去。【何時】最後一筆是 `seg`、`result` 是 null。【失敗】內容缺東西：丟例外，外殼照「失敗表」回載入頁 */
-export declare function buildSetup(run: ChainRun, campaign: Json, core: { readonly judge: typeof judge; readonly settle: (ship: Json, sec: number, counterFlood: "finish" | "none") => Json }): BattleSetup;
+/** 【core/】整條鏈的輸贏與星數，**只有這一個地方判**。戰鬥中的最後一段（後面沒有別的段）也用同一套，所以畫面上看到的和結算一樣。【何時】`nextStep` 回 `end` 之後，記戰績之前。【失敗】一段都沒打，或還沒走到 `end`：程式錯，丟例外；檢查工具保證每一條路線都判得出來 */
+export declare function settleChain(run: ChainRun, campaign: Json): ChainResult;
+/** 【core/】把整場紀錄疊成累計。【何時】`buildSetup` 裡、判段間條件與整條鏈時。純函式，疊幾次都一樣 */
+export declare function chainState(run: ChainRun, campaign: Json): ChainState;
+/** 【core/】條件的鍵：條件本身的文字，參數照字母排，拿掉要多少（`atLeast` `atMost` `atLeastFrac` `atMostFrac`）與看哪一段（`segment` `eachSegment`）。同一件事問不同數量，只數一次。【何時】數 `tally` 與讀 `tally` 時 */
+export declare function condKey(cond: Json): string;
+/** 【core/】算一段航程（0-5a 第 18 題）：輸入照戰役檔〔航程〕加上出發時的單位，輸出每個單位的油、引擎、受損、有沒有跟上，與到達的時刻、位置。整包記進那一步的 `in`、`out`。【何時】`nextStep` 回 `transit` 之後；有 `options` 的先問完玩家，選項改過 `in` 才算。同樣的輸入與種子得到同樣的輸出 */
+export declare function transit(input: Json): Json;
+/** 【core/】段與段之間只跑浮沉：一艘船過了 `sec` 秒變成怎樣。`finish`＝損管把還能注的反注水注完；`none`＝不注。【何時】`buildSetup` 裡，`carry[].between.floodSec` 有寫時 */
+export declare function settle(ship: Json, sec: number, counterFlood: "finish" | "none"): Json;
+/** 【schema/】組出最後一步的 `BattleSetup`。帶入照 `carry` 指的段，找最近走過的那一步。`core` 是核心的純函式，由外殼傳進去：`settle` 只跑段間的浮沉（`between.floodSec`）。【何時】最後一筆是 `seg`、`result` 是 null。【失敗】內容缺東西：丟例外，外殼照「失敗表」回載入頁 */
+export declare function buildSetup(run: ChainRun, campaign: Json, core: { readonly judge: typeof judge; readonly chainState: typeof chainState; readonly settle: typeof settle }): BattleSetup;
 /** 【schema/】把存著的整場紀錄升到這一版，再和這一版內容對一次。【何時】每次從存檔讀出來。`dropped`＝丟掉了什麼（變化、題目、選擇、走過的步）。【失敗】升不上來，或場次、場景、鏈、最後一步、它的段或角色已經不在：`run` 是 null，回到該場開頭 */
 export declare function fitRun(saved: Json, campaign: Json): { readonly run: ChainRun | null; readonly dropped: readonly string[] };
 /** 【何時】外殼組好 `BattleSetup` 之後；同一份可以開好幾場，互不影響。【失敗】`BattleSetup` 是 `schema/` 查過的，缺東西＝程式錯，丟例外；外殼照「失敗表」回載入頁 */
@@ -754,7 +791,7 @@ export interface Limits {
   readonly view: Json;
   readonly slots: SlotCounts & { readonly autoOpenMax: number; readonly pools: Readonly<Record<string, number>>; readonly world: Readonly<Record<string, number>> };
   /** `aheadPerStep`＝船往後預跑時每步跑幾小步；算進內容雜湊，每一支手機都一樣，不看裝置 */
-  readonly guard: { readonly memoryMB: number; readonly stepMs: number; readonly frameSimMs: number; readonly showEventsPerStep: number; readonly aheadPerStep: number; readonly rate: Readonly<Record<RateSource, readonly [number, number]>> };
+  readonly guard: { readonly memoryMB: number; readonly stepMs: number; readonly frameSimMs: number; readonly showEventsPerStep: number; readonly aheadPerStep: number; /** 玩家沒了、電腦接手打到底，最多再跑幾秒（模擬時間）；到了就照現在判 */ readonly aiFinishSec: number; readonly rate: Readonly<Record<RateSource, readonly [number, number]>> };
 }
 
 // ════════ 14 爆炸與特效（第 47 題） ════════
@@ -823,7 +860,7 @@ export interface SaveStore {
   putRun(run: ChainRun): Promise<boolean>;
   /** 拿出來的是原樣，要先過 `fitRun` 才能用。【何時】首頁問「接著打」時。【失敗】沒有、壞掉：回傳 null 與原因 */
   getRun(): Promise<{ readonly run: Json; readonly why: WhyCode }>;
-  /** 清掉三格交戰存檔與整場紀錄。【何時】鏈打完、玩家放棄 */
+  /** 清掉三格交戰存檔與整場紀錄。【何時】離開結算頁、玩家放棄 */
   clearBattle(): Promise<void>;
   /** 備份碼：設定、戰績、進度；不含打到一半的 */
   exportCode(): Promise<string>;
