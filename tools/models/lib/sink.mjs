@@ -1,13 +1,13 @@
 // 沉沒資料：sink.src.json（人填：分艙、重量、彈藥庫、開口、時鐘）＋模型的船形 → sink.json。升級外觀不影響它（只量骨架節點）。
-import { extra, find, triangles, bbox, roots } from './doc.mjs';
+import { extra, find, nodes, triangles, bbox, roots } from './doc.mjs';
 import { deckLine, deckMap, sections, stationsAt } from './section.mjs';
 import { validate } from './format.mjs';
 import { cm, r } from './util.mjs';
 // 船形只看骨架節點，細節零件長在別的節點上，所以 4 級升 5 級量出來一字不差
-const SKIN = ['hull']; const TOP = ['hull', 'deck', 'super'];
+const SKIN = ['hull']; const TOP = ['hull', 'deck', 'super', 'elev']; const LIFT = /^elev\d+$/; // elev＝升降機：從飛行甲板切出來的，照停在 0 的位置算，甲板高度圖才不會破洞
 export function skin(doc, names, flags = {}) {
-  const L0 = roots(doc).find((n) => n.getName() === 'LOD0'); const out = []; const use = flags.noHull ? [L0] : names.map((n) => find(doc, n)).filter(Boolean); if (!flags.noHull && !find(doc, 'hull')) throw new Error('船沒有獨立的 hull 節點；切不開就在 spec.json 的 flags 寫 noHull');
-  for (const n of use) { const t = triangles(n, { deep: Boolean(flags.noHull) }); for (let i = 0; i < t.length; i++) out.push(t[i]); } return out;
+  const L0 = roots(doc).find((n) => n.getName() === 'LOD0'); const out = []; const use = flags.noHull ? [L0] : names.map((n) => find(doc, n)).filter(Boolean); const lifts = !flags.noHull && names.includes('elev') ? [...nodes(doc, [L0])].filter((x) => LIFT.test(x.name)).map((x) => x.node) : []; if (!flags.noHull && !find(doc, 'hull')) throw new Error('船沒有獨立的 hull 節點；切不開就在 spec.json 的 flags 寫 noHull');
+  for (const n of [...use, ...lifts]) { const t = triangles(n, { deep: Boolean(flags.noHull) || lifts.includes(n) }); for (let i = 0; i < t.length; i++) out.push(t[i]); } return out;
 }
 // 甲板線與船身最高點：有獨立船殼的照船殼量，沒有的照原檔的甲板表
 export const lineOf = (doc, flags = {}, ref = '這艘') => (flags.noHull ? deckLine(extra(roots(doc).find((n) => n.getName() === 'LOD0'), 'layout'), ref) : null);
