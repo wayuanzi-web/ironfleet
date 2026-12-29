@@ -422,6 +422,7 @@
         {"id": "sister-joins", "when": {"t": 60}, "do": {"spawn": "dd2"}},
         {"id": "enemy-turns", "when": {"any": [{"t": 330}, {"time-bought": {"atLeast": 300}}]}, "do": {"order": "ca1", "to": {"do": "withdraw"}}}
       ],
+      "endWhen": {"any": [{"cleared": {"group": ["ca1", "dd1"], "atLeast": "all"}}, {"t": 480}]},
       "roles": {
         "captain": {
           "side": "blue",
@@ -489,7 +490,18 @@
         ],
         "attackersScale": 1.5,
         "mainTough": {"group": ["ca1"], "hpScale": 1.5},
-        "patch": [{"set": "events.sister-joins.when", "to": {"t": 30}}],
+        "patch": [
+          {"set": "events.sister-joins.when", "to": {"t": 30}},
+          {
+            "set": "endWhen",
+            "to": {
+              "any": [
+                {"all": [{"cleared": {"group": ["dd1"], "atLeastFrac": 0.8}}, {"cleared": {"group": ["dd1"], "by": "player", "atLeastFrac": 0.34}}]},
+                {"t": 600}
+              ]
+            }
+          }
+        ],
         "byArms": {
           "historic": {
             "playerBoost": {"damage": 2, "reload": 1.5, "aimAssist": 1.3, "byWeapon": {"torpedo": {"shellSpeed": 1.3}}},

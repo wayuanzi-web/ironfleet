@@ -388,6 +388,7 @@
         {"id": "p36-up", "when": {"t": 180}, "do": {"spawn": "p36s"}},
         {"id": "p40-up", "when": {"all": [{"t": 180}, {"protect": {"group": "ford-hangar", "atLeast": 1}}]}, "do": {"spawn": "p40s"}}
       ],
+      "endWhen": {"any": [{"cleared": {"group": ["torpedo", "dive", "level-arizona", "others"], "atLeast": "all"}}, {"t": 780}]},
       "roles": {
         "fighter": {
           "side": "blue",
@@ -483,6 +484,22 @@
         ],
         "attackersScale": 1.5,
         "mainTough": {"group": "wards", "hpScale": 2},
+        "patch": [
+          {
+            "set": "endWhen",
+            "to": {
+              "any": [
+                {
+                  "all": [
+                    {"cleared": {"group": ["torpedo", "dive", "level-arizona", "zeros"], "atLeastFrac": 0.8}},
+                    {"cleared": {"group": ["torpedo", "dive", "level-arizona", "zeros"], "by": "player", "atLeastFrac": 0.34}}
+                  ]
+                },
+                {"t": 780}
+              ]
+            }
+          }
+        ],
         "failAfterSec": {"x2": 600, "x3": 780},
         "timeCapSec": 600,
         "byArms": {

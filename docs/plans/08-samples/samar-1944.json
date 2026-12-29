@@ -338,7 +338,17 @@
         ],
         "attackersScale": 1.5,
         "mainTough": {"group": "yamato", "hpScale": 1.5},
-        "patch": [{"set": "events.turn-back.when", "to": {"cleared": {"group": ["cruisers", "screen"], "atLeastFrac": 0.8}}}],
+        "patch": [
+          {
+            "set": "events.turn-back.when",
+            "to": {
+              "all": [
+                {"cleared": {"group": ["cruisers", "screen"], "atLeastFrac": 0.8}},
+                {"cleared": {"group": ["cruisers", "screen"], "by": "player", "atLeastFrac": 0.34}}
+              ]
+            }
+          }
+        ],
         "byArms": {
           "historic": {
             "playerBoost": {"byWeapon": {"torpedo": {"damage": 2, "shellSpeed": 1.5}, "shell": {"damage": 2, "reload": 1.7}}},
