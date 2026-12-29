@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "rota-range-1945",
+  "kind": "scene",
+  "name": "景18",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N14_00_E145_00。雲端機器讀得到"},
+    "cudem": {"title": "NOAA NCEI CUDEM 1/9 角秒 陸地加水深（北馬里亞納）", "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_CNMI_9560/index.html", "data": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_CNMI_9560/NCEI_ninth_Topobathy_CNMI_EPSG-4269.vrt", "kind": "高度與水深資料", "license": "同系列的夏威夷頁面寫在美國境內不受著作權保護、不可用於航海；這一份的頁面沒讀到，用前再確認", "note": "格距約 3.4 公尺，陸地和海底同一份；另有 1 公尺版 CNMI_Topobathy_DEM_2019_9474。雲端機器讀得到"},
+    "etopo": {"title": "ETOPO1 海底地形（AWS Terrain Tiles 的 terrarium 格式）", "url": "https://registry.opendata.aws/terrain-tiles", "kind": "水深資料", "license": "公有領域，標美國海洋暨大氣總署（https://github.com/tilezen/joerd/blob/master/docs/attribution.md ）", "note": "海底格距約 1.8 公里，只夠看外海深不深；岸邊、礁盤、港內不能用。雲端機器讀得到"},
+    "tide": {"title": "NOAA 驗潮站 1633227 塔納帕格港", "url": "https://tidesandcurrents.noaa.gov/benchmarks/1633227.html", "kind": "潮位", "license": "美國政府作品，公有領域"},
+    "maps": {"title": "阿拉巴馬大學：馬里亞納群島地圖清單", "url": "https://alabamamaps.ua.edu/historicalmaps/World%20War%20II/Pacific%20Theatre%20Marianas%20Islands.htm", "kind": "館藏清單", "license": "戰時政府圖，推估公有領域"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [14.15, 145.2], "unit": "緯度、經度", "src": ["cop", "cudem"], "conf": "量到", "note": "島中央"},
+    {"item": "島", "value": {"x": [-8499, 9764], "y": [-4377, 5579], "km2": 85.4}, "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "量到"},
+    {"item": "島上最高", "value": [[496, -1305, -554], [455, 645, -2145], [387, -2685, -2655]], "unit": "公尺：高、東、北", "src": ["cudem", "cop"], "conf": "兩源一致", "note": "平頂台地，四周斷崖"},
+    {"item": "靶區位置", "value": [-12000, -6000], "unit": "公尺，離原點東、北", "src": [], "conf": "依戰史推定", "note": "真正的位置沒查到；放在西南外海，深水、離岸約 7 公里"},
+    {"item": "外海水深", "value": "南、東幾公里外 1,000–1,800；北、西 300–700", "unit": "公尺", "src": ["etopo", "cudem"], "conf": "量到"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -0.21, "normal": 0, "high": 0.24}, "unit": "公尺", "src": ["tide"], "conf": "推估", "note": "用塞班的驗潮站"},
+    {"item": "時刻與太陽", "value": "照戰役檔", "unit": "", "src": [], "conf": "不適用"}
+  ],
+  "yearDiff": [
+    {"state": "1945", "what": "島上還有日軍，沒有登陸", "src": [], "conf": "依戰史推定"},
+    {"state": "現在", "what": "北邊有機場、西南有鎮", "src": ["cop"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "羅塔島 1:25,000 1945（東北、東南、西南三張）", "url": "https://alabamamaps.ua.edu/historicalmaps/World%20War%20II/Pacific%20Theatre%20Marianas%20Islands.htm", "by": "美國陸軍製圖局；阿拉巴馬大學", "year": "1945", "license": "戰時政府圖，推估公有領域", "use": "岸線、斷崖、植被", "conf": "只讀到清單"},
+    {"title": "羅塔島 1:25,000 1999", "url": "https://maps.lib.utexas.edu/maps/topo/pacific_islands/", "by": "美國地質調查局", "year": "1999", "license": "美國政府作品，公有領域", "use": "核對高度", "conf": "只讀到清單"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "NOAA National Centers for Environmental Information（CUDEM，公有領域，標出處即可）",
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "靶區放哪", "pick": "島的西南外海", "why": "島當參照物、不擋航線；退回：改一個座標"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "靶區的真實位置"
+  ],
+  "forBattle": []
+}

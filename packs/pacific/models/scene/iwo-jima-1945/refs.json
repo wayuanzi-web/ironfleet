@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "iwo-jima-1945",
+  "kind": "scene",
+  "name": "景14 硫磺島南半",
+  "year": "1945-02-19",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N24_00_E141_00。雲端機器讀得到。**這座島每年抬升約 0.2 公尺，岸線與低地高度不能用**"},
+    "etopo": {"title": "ETOPO1 海底地形（AWS Terrain Tiles 的 terrarium 格式）", "url": "https://registry.opendata.aws/terrain-tiles", "kind": "水深資料", "license": "公有領域，標美國海洋暨大氣總署（https://github.com/tilezen/joerd/blob/master/docs/attribution.md ）", "note": "海底格距約 1.8 公里，只夠看外海深不深；岸邊、礁盤、港內不能用。雲端機器讀得到"},
+    "gsi": {"title": "日本國土地理院 基盤地圖資訊、空中寫真", "url": "https://www.gsi.go.jp/LAW/2930-qa.html", "kind": "高度資料與舊航照（只拿來核對）", "license": "網站內容照公共資料利用規約 1.0，要寫出處；高度資料屬測量法的基本測量成果，複製或拿來再出版可能要申請承認。舊航照下載版不用申請、要寫出處（https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html ）", "note": "雲端機器連不到。申請的事沒弄清楚以前，成品的高度一律用 Copernicus，這一份只用來看"},
+    "mono": {"title": "陸戰隊專書 Iwo Jima: Amphibious Epic 第一章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/USMC-M-IwoJima-1.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "hist": {"title": "美國陸戰隊二戰史 第四卷第六篇第一章", "url": "https://ibiblio.org/hyperwar/USMC/IV/USMC-IV-VI-1.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "closing": {"title": "陸戰隊小冊 Closing In", "url": "https://gutenberg.org/cache/epub/49080/pg49080-images.html", "kind": "官方小冊（轉載）", "license": "美國政府作品，公有領域"},
+    "wiki": {"title": "英文維基：硫磺島", "url": "https://en.wikipedia.org/wiki/Iwo_Jima", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "mar": {"title": "Maritime Executive：硫磺島抬升，戰時的港露出水面", "url": "https://maritime-executive.com/article/as-iwo-jima-rises-a-wwii-harbor-emerges-from-the-waves", "kind": "新聞", "license": "有著作權；只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [24.77, 141.3], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "南半的中間，第一機場南邊"},
+    {"item": "抬升", "value": "一年 0.1–0.8 公尺，平均約 0.2", "unit": "公尺", "src": ["wiki", "mar"], "conf": "兩源一致", "note": "1945 年的登陸灘 2015 年已經高出海面約 17 公尺"},
+    {"item": "面積", "value": "20.3（1945）；23.73（2014）；29.86（2023）", "unit": "平方公里", "src": ["wiki"], "conf": "單源", "note": "**現在的岸線在當年的海裡**"},
+    {"item": "折缽山高", "value": 169, "unit": "公尺", "src": ["closing"], "conf": "多源一致", "alt": [{"value": 162, "src": "cop"}], "note": "556 呎＝169.5；手冊 169"},
+    {"item": "折缽山頂", "value": [-1117, -2140], "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "量到", "note": "山頂位置可以用"},
+    {"item": "島長、寬", "value": "長 4⅔ 哩（7.5 公里）、最寬 2½ 哩（4.0）；頸部不到半哩（0.8）", "unit": "", "src": ["mono"], "conf": "單源"},
+    {"item": "登陸灘", "value": "從折缽山腳往東北約 3,000 碼（2,743 公尺）；由南到北：綠、紅、黃、藍", "unit": "", "src": ["closing"], "conf": "單源", "note": "手冊 1,000 多公尺的交戰區取前面幾段"},
+    {"item": "灘深", "value": "150–500 呎（46–152 公尺）", "unit": "", "src": ["mono"], "conf": "單源"},
+    {"item": "沙台地高", "value": 4.6, "unit": "公尺", "src": ["mono"], "conf": "兩源一致", "note": "手冊 15 呎；專書寫高度不一"},
+    {"item": "出發線", "value": "4,000 碼（3,658 公尺），開到岸約 30 分鐘", "unit": "", "src": ["closing"], "conf": "單源", "note": "**在 4×5 公里外面**"},
+    {"item": "第一波", "value": "武裝登陸車 68、登陸車 380", "unit": "", "src": ["closing"], "conf": "單源"},
+    {"item": "山腳與山坡的掩體", "value": "山腳約 70、山坡約 50", "unit": "", "src": ["closing"], "conf": "單源"},
+    {"item": "第一機場跑道長", "value": "約 1,500", "unit": "公尺", "src": [], "conf": "待查證", "note": "先照地形取；要從 1944 年的目標圖量"},
+    {"item": "第一機場一帶的台地", "value": {"at": [400, 300], "now": "84–105"}, "unit": "公尺", "src": ["cop"], "conf": "推估", "note": "位置照地形判斷；扣掉幾十年的抬升，1945 年約 70–90"},
+    {"item": "外海水深", "value": "東邊 1.5–3 公里處 60–230；西邊 50–260", "unit": "公尺", "src": ["etopo"], "conf": "量到", "note": "格子 1.8 公里；灘頭很陡，離岸 100 公尺取 -5，**依戰史推定**"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -0.5, "normal": 0, "high": 0.5}, "unit": "公尺", "src": [], "conf": "待查證", "note": "沒查到這座島的潮汐；取日本南方小島常見的量"},
+    {"item": "09:00 的太陽", "value": "高約 24 度、方位約 116 度（東南東，灘頭正對著）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1945-02-19", "what": "黑沙灘、一層一層的台地；南半光禿；第一機場在台地上；折缽山和島之間是低頸", "src": ["mono", "closing"], "conf": "兩源一致"},
+    {"state": "現在", "what": "岸線往外幾百公尺；沉船與防波堤露出地面；機場改成一條長跑道", "src": ["wiki", "mar", "cop"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "特別空中與砲擊目標圖", "url": "https://docsteach.org/document/special-air-and-gunnery-target-map-of-iwo-jima/", "by": "美國海軍；國家檔案館 55302586", "year": "1944-11-12", "license": "頁面寫公有領域、沒有已知的著作權限制", "use": "**最重要的一張**：岸線、等高線、火點格", "conf": "只讀到書目"},
+    {"title": "登陸圖（專書附圖二）", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/maps/USMC-M-IwoJima-II.jpg", "by": "美國陸戰隊", "year": "1954 出版", "license": "美國政府作品，公有領域", "use": "灘頭分界、出發線；圖 1 在同一處", "conf": "只讀到標題"},
+    {"title": "陸戰隊二戰史 圖 24、25", "url": "https://ibiblio.org/hyperwar/USMC/IV/USMC-IV-VI-1.html", "by": "美國陸戰隊", "year": "1971 出版", "license": "美國政府作品，公有領域", "use": "防禦、機場", "conf": "只讀到標題"},
+    {"title": "1944 年地形圖（古地圖商）", "url": "https://geographicus.com/P/AntiqueMap/iwojima-6thengrtopo-1944", "by": "美國陸軍工兵", "year": "1944", "license": "原圖為美國政府作品；網站的掃描圖不拿來描", "use": "只核對", "conf": "只讀到說明"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "地形", "pick": "岸線與低地照 1944 年的圖重刻，只有折缽山與台地的相對形狀參考高度檔", "why": "抬升十幾公尺，現在的低地在當年是海"},
+    {"what": "折缽山", "pick": "169 公尺", "why": "三種說法都在 161–172"}
+  ],
+  "conflicts": [
+    "折缽山高：169、172、161、167.6（550 呎）、169.5（556 呎）。採 169。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開 1944-11-12 目標圖：岸線、跑道長、火點",
+    "潮位",
+    "國土地理院的舊航照"
+  ],
+  "forBattle": [
+    "灘頭朝東南，09:00 太陽在登陸部隊背後，守軍逆光。"
+  ]
+}
