@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { placesOf as places } from './mounts.js';
 import { pose } from './rig.js';
+import { patch } from './segments.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const $ = (id) => document.getElementById(id); const G = await (await fetch('gallery.json')).json();
 const canvas = $('view'); const R = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -33,8 +34,8 @@ if(d>0.){float f=fb(vW*.55)+.25*(fb(vW*2.6)-.5)+(w.b-.5)*.2;burnt=smoothstep(.72
 const ang = (v) => (Math.abs(v) > 100 ? Math.sign(v) * Math.PI : v);
 async function load(model) {
   const x = model.index; const man = new THREE.LoadingManager(); man.setURLModifier((u) => { const t = u.match(/tex\/([^/]+)\.webp$/); return t ? G.assets + (x.tex.full?.[t[1]] || x.tex.half[t[1]]).file : u; });
-  const L = new GLTFLoader(man).setMeshoptDecoder(MeshoptDecoder); const files = [x.layers.far, x.layers.near, x.layers.close[0], x.layers.wreck]; const got = await Promise.all(files.map((f) => (f ? L.loadAsync(G.assets + f.file) : null))); const root = new THREE.Group(); const lod = {}; const mats = new Set();
-  for (const [i, g] of got.entries()) { if (!g) continue; const parts = new Map(); for (const n of g.scene.children) if (n.name.startsWith('part_')) parts.set(n.userData.part || n.name.slice(5), n); for (const n of [...g.scene.children]) { if (n.name.startsWith('part_')) continue; const key = i === 3 ? 'WRECK' : n.name; const all = new THREE.Group(); all.add(n); lod[key] = all; all.visible = false; root.add(all); const by = new Map(); for (const p of places(n.userData)) (by.get(p[0]) || by.set(p[0], []).get(p[0])).push(p);
+  const L = new GLTFLoader(man).setMeshoptDecoder(MeshoptDecoder); const files = [x.layers.far, x.layers.near, x.layers.wreck, ...x.layers.close]; const got = await Promise.all(files.map((f) => (f ? L.loadAsync(G.assets + f.file) : null))); const root = new THREE.Group(); const lod = {}; const mats = new Set();
+  for (const [i, g] of got.entries()) { if (!g) continue; const parts = new Map(); for (const n of g.scene.children) if (n.name.startsWith('part_')) parts.set(n.userData.part || n.name.slice(5), n); for (const n of [...g.scene.children]) { if (n.name.startsWith('part_')) continue; const key = i === 2 ? 'WRECK' : n.name; const all = lod[key] || new THREE.Group(); all.add(n); lod[key] = all; all.visible = false; root.add(all); const by = new Map(); for (const p of places(n.userData)) (by.get(p[0]) || by.set(p[0], []).get(p[0])).push(p);
     // 小砲掛在外面那一層 all，不掛在 n 底下：n 自己有網格時也會帶縮放。
     // 原型節點自己帶著縮放與位移（網格壓縮寫進去的），要整個乘上，不可以拿掉
     for (const [id, list] of by) { const proto = parts.get(id); if (!proto) continue; proto.updateMatrixWorld(true); proto.traverse((o) => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, list.length); const rel = o.matrixWorld; im.userData.places = { id, list }; list.forEach(([, at, yaw, s], k) => im.setMatrixAt(k, new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(s, s, s)).multiply(rel))); im.frustumCulled = false; all.add(im); }); } } }
@@ -48,7 +49,7 @@ function act(m) {
 }
 const jointNames = () => { const j = []; now.root.traverse((n) => { if (n.userData.q0) j.push(n.name); }); return j; };
 const cache = new Map(); let now = null; const get = (model) => { const k = model.key; if (!cache.has(k)) cache.set(k, load(model)); return cache.get(k); };
-const S = { ref: G.models[0]?.ref, old: false, view: 'mid', hurt: 0, zone: null, paint: '', joint: '', turn: 0.5, clip: '', time: 0, show: {}, az: null, el: 14, zoom: 1, look: null, crowd: 0, lod: '' }; const KINDS = { zones: ['分區', 0xf0b14a], points: ['火煙點', 0xff6a3d], muzzles: ['砲口', 0xff4f7b], mounts: ['砲座', 0x68c3ff], stations: ['掛點', 0x7ee081], eyes: ['眼睛', 0xffffff], cuts: ['切面', 0xc792ff] };
+const S = { ref: G.models[0]?.ref, old: false, view: 'mid', hurt: 0, zone: null, paint: '', joint: '', turn: 0.5, clip: '', time: 0, show: {}, az: null, el: 14, zoom: 1, look: null, crowd: 0, lod: '', seg: '' }; const KINDS = { zones: ['分區', 0xf0b14a], points: ['火煙點', 0xff6a3d], muzzles: ['砲口', 0xff4f7b], mounts: ['砲座', 0x68c3ff], stations: ['掛點', 0x7ee081], eyes: ['眼睛', 0xffffff], cuts: ['切面', 0xc792ff] };
 const marks = new THREE.Group(); scene.add(marks); let tags = [];
 function drawMarks(h) {
   marks.clear(); tags = []; $('tags').replaceChildren(); const L = Math.max(...Object.values(now.model.size)); const tag = (t, p) => { const e = document.createElement('span'); e.textContent = t; $('tags').append(e); tags.push([e, new THREE.Vector3(...p)]); };
@@ -75,7 +76,7 @@ function draw() {
 }
 async function set(o = {}, move = true) {
   const was = [S.ref, S.old].join(); Object.assign(S, o); const m = G.models.find((x) => x.ref === S.ref); const model = S.old && m.before ? m.before : m; const next = await get(model); if (now !== next) { if (now) scene.remove(now.root); now = next; scene.add(now.root); if (was !== [S.ref, S.old].join() && !('joint' in o)) S.joint = ''; }
-  const name = now.lod[S.lod] ? S.lod : LODS[S.view].find((n) => now.lod[n]); for (const [k, n] of Object.entries(now.lod)) n.visible = k === name; const p = G.paints.find((x) => x.id === S.paint); for (const q of now.mats) if (['hull', 'paint'].includes(q.name)) q.color.copy(p ? lin(p.srgb.map((v) => v / 255)) : q.userData.base);
+  const name = now.lod[S.lod] ? S.lod : LODS[S.view].find((n) => now.lod[n]); for (const [k, n] of Object.entries(now.lod)) n.visible = k === name; patch(now, model.index.layers.close, name === 'CLOSE' ? S.seg : ''); const p = G.paints.find((x) => x.id === S.paint); for (const q of now.mats) if (['hull', 'paint'].includes(q.name)) q.color.copy(p ? lin(p.srgb.map((v) => v / 255)) : q.userData.base);
   U.n.value = 0; U.all.value = S.zone ? 0 : S.hurt; if (S.zone) { const z = model.hull?.zones.find((v) => v.zone === S.zone); if (z) { U.n.value = 1; const r = z.r || (z.size ? Math.hypot(...z.size) / 2 : (z.z1 - z.z0) / 2); U.zone.value[0].set(...z.at, r); U.hurt.value[0] = S.hurt; } }
   now.root.traverse((n) => { const x = n.userData; if (!x.q0) return; n.quaternion.copy(x.q0); n.position.copy(x.p0); if (S.joint === '*' || S.joint === n.name) { if (x.slide) { n.position.addScaledVector(new THREE.Vector3(...x.axis), x.min + (x.max - x.min) * S.turn); return; } const [a, b] = [ang(x.min), ang(x.max)]; n.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...x.axis).normalize(), a + (b - a) * S.turn)); } });
   if (now.rig) { if (S.clip && !now.rig.clips.some((c) => c.id === S.clip)) S.clip = ''; act(now); }

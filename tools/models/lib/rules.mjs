@@ -46,7 +46,7 @@ export function modelRules(repo, e, b, hull) {
   if (hull && e.spec.level >= CHECK_LEVEL) { const by = new Set(Object.entries(hull.points).filter(([n]) => /^(fire|smoke)_/.test(n)).map(([, p]) => p.zone)); const miss = hull.zones.filter((z) => z.effects.length && !by.has(z.zone) && !by.has(z.parent)).map((z) => z.zone); if (miss.length) warn.push(`${e.ref} 的分區 ${miss.join('、')} 壞了沒有起火或冒煙的點`); if (hull.zones.some((z) => /^magazine/.test(z.zone)) && !Object.keys(hull.points).some((n) => n.startsWith('blast_'))) bad.push(`${e.ref} 有彈藥庫，沒有 blast_ 點`); }
   // 等級和細節層對不對得上：做少了只列出，不擋
   if (b.src) for (const l of [3, 4, 5]) { const n = b.src.details.filter((d) => d.level === l).length; if (n && l > e.spec.level) warn.push(`${e.ref} 有第 ${l} 級的細節 ${n} 個，但等級寫 ${e.spec.level}，不會畫出來`); if (l === 5 && !n && e.spec.level === 5) warn.push(`${e.ref} 是 5 級，沒有 detail/5.json，所以沒有近景`); }
-  if (b.closeDoc && b.params?.closeCuts?.length) warn.push(`${e.ref} 寫了 closeCuts：近景還沒分段（1-11e 做），現在整艘一份`);
+  if (!b.closeDoc && b.params?.closeCuts?.length) warn.push(`${e.ref} 寫了 closeCuts，還沒有近景可以分段`);
   return { bad: [...new Set(bad)], warn: [...new Set(warn)] };
 }
 // 船殼封閉，而且切三刀之後每一段仍封閉、體積加起來相同

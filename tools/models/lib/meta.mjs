@@ -25,7 +25,7 @@ export function bakedSizes(L0) {
 export function joints(doc, root = 'LOD0', flags = {}) {
   const L0 = roots(doc).find((n) => n.getName() === root); const out = {}; const whole = edge(bbox(triangles(L0)));
   for (const { node, name, parent } of nodes(doc, [L0])) {
-    const x = node.getExtras(); const k = anchorKind(name)?.slice(0, -1); const moves = x.axis && Number.isFinite(x.min); if (!k && !moves) continue; const par = parent && parent !== L0 ? parent.getName() : null; const size = moves ? sizeOf(node) : null; const e = { kind: k || 'joint', at: cm3(node.getWorldTranslation()), parent: par };
+    const x = node.getExtras(); const k = anchorKind(name)?.slice(0, -1); const moves = x.axis && Number.isFinite(x.min); if (!k && !moves) continue; const par = parent && parent !== L0 && !/^SEG_[A-Z]$/.test(parent.getName()) ? parent.getName() : null; const size = moves ? sizeOf(node) : null; const e = { kind: k || 'joint', at: cm3(node.getWorldTranslation()), parent: par };
     if (moves) { e.axis = x.slide ? x.axis.map((v) => r(v)) : cm3(x.axis); if (x.slide) e.slide = true; e.min = r(x.min); e.max = r(x.max); e.lenM = size ? Math.max(...size) : 0; if (size) e.size = size; } else if (k === 'zone') { if (x.size || x.r) e.size = x.size ? cm3(x.size) : [0, 1, 2].map(() => cm(2 * x.r)); e.lenM = x.size ? cm(Math.max(...x.size)) : x.r ? cm(2 * x.r) : cm(x.z1 - x.z0); } else if (k === 'muzzle' && par) e.lenM = edge(bbox(triangles(parent))); else e.lenM = x.sizeM ? cm(x.sizeM) : whole;
     out[name] = e;
   }

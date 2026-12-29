@@ -111,6 +111,17 @@ export function close(d, { find, state, expect, from }) {
 - `closeSteps` 先做，接著才換砲、抄接點、跑 `close`、放細節零件。`expect` 先不寫，跑 `npm run import:classic -- 代號 --accept` 會填。
 - 不能寫 `part`、`unmount`、`anchors`、`include`、`far`：換砲與接點寫在 `steps`，近景自動跟著做。
 
+### 近景分段：`closeCuts`
+```json
+"closeCuts": [-42, 28]
+```
+寫在 `patch.json`（和 `steps` 同一層）；自己做的船寫在 `params.json`。數字是船的前後位置（公尺），由船頭往船尾。手機一次只載看得到的那一段，其他段用平常版補。
+- **切在哪**：讓每一段大小差不多，避開砲塔下面。大和 `[-42, 28]`：三段是 1.7、2.3、2.1 MB（原來整艘 5.5 MB）；翔鶴型試過 `[-45, 35]`。`npm run models -- inspect 代號` 會列出每一段多大。
+- 船身、上層這些不會動的用平面切開，兩邊共用同一條邊，看不到縫。砲塔、砲座、接點、旗、纜線整個算在一段，不會切開。
+- 接點不變；建的時候把各段拼回來和平常版比。
+- 平常版也在同一個地方切（只多切口的三角形，看起來一樣），才補得起來。
+- 展示頁看只載一段的樣子：`window.gallery.set({ view: 'near', seg: 'B' })`。
+
 ## 細節零件：`detail/3.json`～`5.json`
 匯入的船也能用，不必是差分。寫法和自己做的一樣（[format.md](format.md)），修補全部套完才放，`"deck"` 從切好的船殼量。
 - 第 3、4 級平常版與近景都有；**第 5 級只在近景**，所以要先有近景：有 `source-close.glb`，或匯出 `close`（可以是空的函式）。都沒有會停下來。
