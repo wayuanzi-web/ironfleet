@@ -9,11 +9,27 @@ import { sameMeta } from './meta.mjs';
 import { stale, cells, runner, RUNNER } from './sinkcheck.mjs';
 import { keys, libVersion, codeHash } from './key.mjs';
 import { libAt, mergeBase, packsAt } from './history.mjs';
-import { canon, readJson, r } from './util.mjs';
+import { canon, readJson, r, sha, writeJson } from './util.mjs';
 // 合併請求內文裡主控的簽收：「主控看過：C-xxxxxxxx」。代碼跟著這次的改動算出來，改動再變就要重看
 export const approved = (body, code) => new RegExp(`主控看過：[^\\n]*${code}`).test(body || '');
 export async function buildAny(repo, e, opt) { // 鎖版的模型用它那一版的工具建
   const pin = e.spec.libPin; if (!pin || pin === (opt.version || libVersion())) return buildModel(repo, e, opt); const old = await libAt(repo, pin, opt.out); const R = new old.repo.Repo(repo.root); const res = await old.build.buildModel(R, R.models.get(e.ref), { ...opt, version: pin }); return { ...res, pinned: pin };
+}
+// 工具升版以後，成品沒變的模型不必重寫 meta.json：拿說明檔寫的那一版工具在同一台機器再建一次，每個檔都一模一樣才算沒變。
+// 找不到那一版、舊工具建不出來、任何一個檔不同，都算變了，照樣擋。結果記在 out/，同一組不重算
+const filesOf = (x) => ({ ...Object.fromEntries(Object.entries(x.layers).map(([k, l]) => [k, (Array.isArray(l) ? l : l?.file ? [l] : []).map((f) => f.file)])), ...Object.fromEntries(['half', 'full'].map((k) => [`tex-${k}`, Object.entries(x.tex[k] || {}).map(([n, f]) => `${n}:${f.file}`).sort()])) });
+export async function sameProduct(repo, e, from, res, { out, version }) {
+  const memo = path.join(out, 'models/same', `${e.ref}.json`); const id = sha(canon([from, res.stamp, res.index]), 20); const had = readJson(memo, null); if (had?.id === id) return had; const dir = path.join(out, 'was', e.ref); const parts = (a, b) => Object.keys({ ...a, ...b }).filter((k) => canon(a[k] || []) !== canon(b[k] || [])); let diff; let why = null;
+  try {
+    const old = await libAt(repo, from, out); const R = new old.repo.Repo(repo.root); const was = filesOf((await old.build.buildModel(R, R.models.get(e.ref), { out: dir, version: from })).index); diff = parts(was, filesOf(res.index));
+    if (diff.length && res.cached) diff = parts(was, filesOf((await buildModel(repo, e, { out: path.join(dir, 'now'), version })).index)); // 快取可能是別台機器建的，會差一點：在這裡重建再比一次
+  } catch (x) { diff = ['all']; why = x.message.split('\n')[0]; } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  const got = { id, from, same: !diff.length, diff, why }; if (!why) writeJson(memo, got); return got;
+}
+const OLD_LIB = 'meta.json 的 libVersion 和重建的不同';
+// 說明檔和重建的比。只差工具版本時，成品沒變就放行
+export async function metaDiff(repo, e, meta, res, opt) {
+  const bad = sameMeta(meta, res.meta); if (bad.join() !== OLD_LIB || e.spec.libPin || !meta.libVersion) return bad; const s = await sameProduct(repo, e, meta.libVersion, res, opt); return s.same ? [] : [`${OLD_LIB}：${s.why ? `沒辦法用 ${meta.libVersion} 版重做來比（${s.why}）` : `${meta.libVersion} 版和 ${res.meta.libVersion} 版做出來的成品不一樣（${s.diff.join('、')}）`}`];
 }
 export function committed(repo, e) { const rel = (d, n) => path.relative(repo.root, path.join(d, n)).split(path.sep).join('/'); return { meta: rel(e.dir, 'meta.json'), units: repo.unitsOf(e).map((u) => ({ ref: u.ref, hull: rel(u.dir, 'hull.json'), sink: rel(u.dir, 'sink.json') })) }; }
 const bullets = (list) => list.map((x) => `　・${x}`).join('\n');
@@ -27,7 +43,7 @@ export async function checkAll(root, { out, base = null, body = '', version, onl
   for (const e of repo.models.values()) {
     if (only && !only.has(e.ref)) continue; for (const u of repo.unitsOf(e)) seen.add(u.ref); let res; try { res = await buildAny(repo, e, { out, version: v, key: e.spec.libPin ? undefined : of('model', e.ref) }); } catch (x) { bad.push(x.message.startsWith(e.ref) ? x.message : `${e.ref}：${x.message}`); continue; }
     if (res.rules) { bad.push(...res.rules.bad); warn.push(...res.rules.warn); } // 用快取的也照樣報
-    const f = committed(repo, e); const meta = readJson(path.join(repo.root, f.meta), null); const diff = sameMeta(meta, res.meta).map((x) => `${e.ref}：${x}`);
+    const f = committed(repo, e); const meta = readJson(path.join(repo.root, f.meta), null); const diff = (await metaDiff(repo, e, meta, res, { out, version: v })).map((x) => `${e.ref}：${x}`);
     for (const u of res.units) { const p = f.units.find((x) => x.ref === u.ref); for (const k of ['hull', 'sink']) { const have = readJson(path.join(repo.root, p[k]), null); if (u[k] ? canon(have) !== canon(u[k]) : have) diff.push(u[k] ? `${p[k]} 和重建出來的不同` : `${p[k]} 還在，產生它的來源檔不見了`); } } if (diff.length) bad.push(...diff, `　→ 跑 npm run models -- write ${e.id}，把產生的檔一起提交`);
     const row = { ref: e.ref, key: res.key, level: e.spec.level, tris: res.meta.tris, bytes: res.meta.bytes, cached: res.cached, pinned: e.spec.libPin || null, kind: 'new', items: [], users: repo.affected(`model:${e.ref}`, users).map((w) => repo.label(w)) }; rows.push(row);
     const oldE = oldOf(repo.models, was?.models, e); const oldMeta = oldE && was.json(oldE, 'meta.json'); const got = classify({ meta: oldMeta }, { meta: res.meta }, { renames: e.spec.renames }); let known = Boolean(oldMeta);
