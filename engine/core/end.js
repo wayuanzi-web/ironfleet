@@ -154,8 +154,8 @@ export function tick(s0, goal, w, afterWin = 0) {
   if (st.due) { if (goal.hold) return end(st.why ?? 'over'); stop('over'); }
   // 4 場長上限到了還沒贏
   if (w.timeUp && st.wonAt === null) return end('timeout');
-  // 5 玩家沒了。離開以後那架還是玩家的，一樣算
-  if (w.lost && !st.gone) {
+  // 5 玩家沒了。離開以後那架還是玩家的，一樣算；中間段已經到了自己的收場、只在等東西落地的，之後的事不算
+  if (w.lost && !st.gone && !(goal.mid && s0.due)) {
     st.gone = true;
     if (st.wonAt !== null) { if (goal.hold) return end('lost'); stop('lost'); }
     else if (w.lost === 'end') { st.out = true; st.why = 'lost'; stop('lost'); if (st.can) st.can = { win: false, stars: [false, false, false], part: 0 }; return quiet() ? end('lost') : st; }   // 不會再贏；已經射出去的還會落地，只影響部分達成與做到多少

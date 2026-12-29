@@ -20,11 +20,14 @@ const routes = new WeakMap();
 /** 這一包的路線 @param {Pack} P */
 export function routeOf(P) { let r = routes.get(P); if (!r) routes.set(P, r = makeRoute({ resolve, goalOf: (run, B) => goalOf(run, B, n => P.swap(n), P.kinds), swap: n => P.swap(n), kinds: P.kinds })); return r; }
 export const nextStep = (run, P) => routeOf(P).nextStep(run, P.file), judge = (when, run, P) => routeOf(P).judge(when, run, P.file), settleChain = (run, P) => routeOf(P).settleChain(run, P.file);
-export const chainState = (run, P) => routeOf(P).chainState(run, P.file), outlook = (run, P) => routeOf(P).outlook(run, P.file), taskOf = (run, P) => routeOf(P).taskOf(run, P.file), watchList = (run, P) => routeOf(P).watchList(run, P.file);
+export const chainState = (run, P) => routeOf(P).chainState(run, P.file), outlook = (run, P) => routeOf(P).outlook(run, P.file), watchList = (run, P) => routeOf(P).watchList(run, P.file);
 export const resolved = (run, P) => routeOf(P).resolved(run, P.file), wholeGoal = (run, P) => routeOf(P).wholeGoal(run, P.file), known = (run, P) => routeOf(P).known(run, P.file);
 export const cells = (c, run, P) => T.cells(c, known(run, P).groups), tallyOf = (c, segs, run, P) => T.total(c, segs, known(run, P));
+/** 同一份紀錄問好幾次（戰場每一步都問）只算一次；紀錄是不改的，改了就是新的一份 */
+const memo = new WeakMap(), kept = (P, run, tag, make) => { let m = memo.get(P); if (!m) memo.set(P, m = new WeakMap()); let r = m.get(run); if (!r) m.set(run, r = {}); return r[tag] ??= make(); };
+export const taskOf = (run, P) => kept(P, run, 'task', () => routeOf(P).taskOf(run, P.file));
 /** 戰鬥中看一個條件：整條鏈的任務看前面各段加現在這一段，段自己的只看現在這一段。真的戰鬥在 `battle.js`，用的是同一支 `ask`；`live`＝現在這一段數到多少 */
-export function seenNow(run, P, live) { const cur = run.path.at(-1), now = { seg: cur.seg, tally: live }, g = taskOf(run, P), segs = g.whole || g.mid ? [...countsOf(run), now] : [now], K = known(run, P); return c => T.ask(c, segs, K); }
+export function seenNow(run, P, live) { const cur = run.path.at(-1), now = { seg: cur.seg, tally: live }, g = taskOf(run, P), segs = g.whole || g.mid ? [...kept(P, run, 'counts', () => countsOf(run)), now] : [now], K = kept(P, run, 'known', () => { const k = known(run, P), m = new Map(); return { ...k, cells: c => { let l = m.get(c); if (!l) m.set(c, l = T.cells(c, k.groups)); return l; } }; }); return c => T.ask(c, segs, K); }
 /** 玩家沒了，這一段怎麼收 */
 export const lostAs = (loss, left, run, P) => lost(loss, left, taskOf(run, P).ahead);
 /** 一段收場那一刻寫進結果的：真的戰鬥在 `result.js`，用的是同樣三支 */

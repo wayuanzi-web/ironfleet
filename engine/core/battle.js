@@ -399,9 +399,9 @@ export function openSim(parts, setup, rules, saved, host) {
   function fled(u) { const p = u.press, who = p ? { by: p.credit, credit: p.credit, mine: p.mine, hand: p.hand, weapon: p.weapon } : {}; J.feed(rec('flee', u, who)); clear(u, who); }
   /** 離場 @param {Unit} u @param {'withdraw' | 'out-of-bounds'} why2 */
   function gone(u, why2) { u.left = 'withdrawn'; u.outWhy = why2; emit('leave', { why: why2 }, { who: u.id }); fled(u); if (!(goal?.mid && S.me.left)) lose(u); }   // 中間段離開以後是電腦在開，飛出去不算玩家沒了
-  /** 玩家那一架沒了（離開座位以後也算） @param {Unit} u */
-  function lose(u) {
-    const me = S.me; if (u.id !== me.unit || me.lost >= 0 || !setup.player) return; const o = base?.onPlayerLost ?? { do: 'end' }, takes = o.do === 'ai-takeover' || o.do === 'watch', left = o.do === 'next-unit' && o.lives != null ? Math.max(0, (setup.chainState?.livesLeft ?? o.lives) - 1) : null;
+  /** 玩家那一架沒了（離開座位以後也算）。中間段已經到了自己的收場、只在等東西落地的，不算 @param {Unit} u @param {boolean} [sure] */
+  function lose(u, sure) {
+    const me = S.me; if (u.id !== me.unit || me.lost >= 0 || !setup.player) return; if (goal?.mid && S.end.due && !sure) return rise(); const o = base?.onPlayerLost ?? { do: 'end' }, takes = o.do === 'ai-takeover' || o.do === 'watch', left = o.do === 'next-unit' && o.lives != null ? Math.max(0, (setup.chainState?.livesLeft ?? o.lives) - 1) : null;
     me.lost = S.step; urgent.on = true; me.kind = lostAs(o, left, goal?.ahead); me.needs = false;
     emit('player-lost', { next: takes ? o.do : me.kind === 'trip' && goal.ahead === 'segs' ? 'next-unit' : 'end', afterSteps: takes ? 0 : LOST, livesLeft: left }, { who: u.id, ...(u.last ? { by: u.last.by, credit: u.last.credit, cause: u.last.how } : { cause: u.outWhy || u.body.cause || 'crash' }) }); rise();
   }
@@ -446,18 +446,22 @@ export function openSim(parts, setup, rules, saved, host) {
   function measure(c) { const l = leaves(c); if (l.length === 1 && !l[0].win) return A.has(l[0]) ? A.read(l[0]) : J.read(l[0]); return { have: l.filter(x => !x.win ? seen(x) : S.end.wonAt !== null).length, need: l.length }; }
   /** 玩家沒了那一刻，要做到的做到了沒 */
   function enough() { const o = base?.onPlayerLost; return o?.do === 'watch' || !o?.needs || when(o.needs); }
-  /** 中間段收場那一刻：受了致命傷還沒沉的就算沉了，下一段不再算第二次。玩家自己那一艘也一樣 */
+  /** 中間段到了自己的收場，而玩家那一艘已經受了致命傷：就算沉了，照玩家沒了那幾種辦 */
+  function ownWound() {
+    const u = mine(); if (!u || u.body.life !== 'doomed' || S.me.lost >= 0) return; lose(u, true);
+    if (S.me.kind === 'end') S.end = { ...S.end, gone: true, out: true, why: 'lost', ended: null }; else if (S.me.kind === 'ai-takeover' && !(S.me.needs = enough())) S.end = { ...S.end, gone: true, cap: 1 };
+  }
+  /** 中間段收場那一刻：受了致命傷還沒沉的就算沉了，下一段不再算第二次 */
   function lastWord() {
     for (const u of S.units) {
       if (!u.entered || u.left !== null || u.body.life !== 'doomed') continue; const l = u.last, who = l ? { by: l.by, credit: l.credit, mine: l.mine, hand: l.hand, rel: l.rel, ext: l.ext, weapon: l.weapon, cls: l.cls, how: l.how } : {};
-      u.body.life = 'dying'; J.feed(rec('kill', u, { ...who, at: u.body.pos })); clear(u, who); lose(u);
+      u.body.life = 'dying'; J.feed(rec('kill', u, { ...who, at: u.body.pos })); clear(u, who);
     }
-    J.poll(0); const e = S.end; if (S.me.lost !== S.step) return;
-    if (S.me.kind === 'end' && ['over', 'trip', 'script-win'].includes(/** @type {string} */ (e.ended))) S.end = { ...e, ended: 'lost' }; else if (S.me.kind === 'ai-takeover' && !(S.me.needs = enough())) S.end = { ...e, cap: 1 };
+    J.poll(0);
   }
   function decide() {
     const before = S.end, n = nowIs(); if (S.me.lost === S.step || (S.me.kind && !before.gone)) n.needs = S.me.needs = enough();
-    S.end = tick(before, goal, n, mode.afterWinSec ?? 0); if (goal.mid && S.end.ended) lastWord(); const e = S.end;
+    S.end = tick(before, goal, n, mode.afterWinSec ?? 0); if (goal.mid && !before.due && S.end.due) ownWound(); if (goal.mid && S.end.ended) lastWord(); const e = S.end;
     // 按了離開，或開始等結果（贏了補完戰果、這一段自己的收場）：玩家的事做完了，換電腦開。當場就收的不必換；已經換過的，再按離開只是記下來
     if (!S.me.left && before.stopAt === null && (n.key === 'leave' || (e.stopAt !== null && !e.ended))) goHome(); if (n.key === 'leave') { S.me.left = true; if (goal.mid) S.me.key = null; } if (n.key === 'retry' && !e.ended) S.me.key = null;
     if (e.ask !== null && before.ask === null) emit('end-ask', { outcome: e.wonAt !== null ? 'win' : 'lose' });
