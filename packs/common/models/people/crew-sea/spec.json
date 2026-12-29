@@ -1,0 +1,9 @@
+{
+  "id": "crew-sea",
+  "schema": 1,
+  "kind": "model",
+  "level": 4,
+  "targetLevel": 4,
+  "origin": "classic",
+  "flags": { "vertexPaint": true }
+}
