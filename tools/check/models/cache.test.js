@@ -11,7 +11,7 @@ test('修補程式借用的程式改了，快取就失效', (t) => {
   const patches = path.join(root, 'tools/models/patches'); const dir = path.join(root, 'model'); fs.mkdirSync(patches, { recursive: true }); fs.mkdirSync(dir);
   const put = (n, s) => fs.writeFileSync(path.join(patches, n), s);
   put('a.mjs', "import { cut } from './b.mjs';\nexport default cut;\n"); put('b.mjs', "export { cut } from './c.mjs';\n"); put('c.mjs', 'export const cut = () => 1;\n'); put('other.mjs', 'export const n = 1;\n');
-  const repo = { root, models: new Map([['x.a', { id: 'a', dir, spec: {} }]]), uses: () => ({ parts: [], models: [] }) };
+  const repo = { root, json: () => null, models: new Map([['x.a', { id: 'a', dir, spec: {} }]]), uses: () => ({ parts: [], models: [] }) };
   const key = () => keys(repo)('model', 'x.a');
   const before = key();
   put('other.mjs', 'export const n = 2;\n'); assert.equal(key(), before, '沒引用的程式不算');
