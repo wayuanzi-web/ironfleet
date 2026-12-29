@@ -558,5 +558,5 @@
   {"id":"tanambogo","tag":"military","poly":[[-370,130],[60,130],[60,400],[-370,400]]},
   {"id":"gavutu","tag":"military","poly":[[60,-580],[375,-580],[375,50],[130,50],[60,-280]]}
  ],
- "from": "sha256-be67e478e018284b1dbae281966287de6eb5d56f1572778d167dc50a6fbfe1a0"
+ "from": "sha256-2ea25ded364f8f0ddca6d180abf5c2b121e12f408a497f867c5c3fe5bf36116d"
 }
