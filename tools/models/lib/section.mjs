@@ -11,11 +11,20 @@ export function slice(tris, z0) {
   return out;
 }
 export function halfAt(seg, y) { let m = 0; for (let i = 0; i < seg.length; i += 4) { const [x1, y1, x2, y2] = [seg[i], seg[i + 1], seg[i + 2], seg[i + 3]]; if (Math.min(y1, y2) > y || Math.max(y1, y2) < y) continue; const x = Math.abs(y2 - y1) < 1e-9 ? Math.max(Math.abs(x1), Math.abs(x2)) : Math.abs(x1 + ((x2 - x1) * (y - y1)) / (y2 - y1)); if (x > m) m = x; } return m; }
+// 船殼沒有獨立一片的船（noHull）：煙囪、桅杆、天線都和船身連在一起，量「最高的東西」會量到天線。改用原檔自帶的甲板表（附加資料 layout.deck，每筆 [前後位置, 甲板高, …]）
+export function deckLine(layout, ref) {
+  const t = layout?.deck; if (!Array.isArray(t) || t.length < 2 || t.some((q, i) => !Array.isArray(q) || !Number.isFinite(q[0]) || !Number.isFinite(q[1]) || (i && q[0] <= t[i - 1][0]))) throw new Error(`${ref}的船殼沒有獨立一片，原檔也沒有可用的甲板表，量不出甲板高。在 patch.json 用 extras 對 LOD0 補 layout：{"deck": [[前後位置, 甲板高], …]}，由艦首往艦尾，至少兩筆`);
+  return (z) => { let i = 1; while (i < t.length - 1 && t[i][0] < z) i++; const [a, b] = [t[i - 1], t[i]]; return a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (z - a[0]) / (b[0] - a[0]))); };
+}
+// 甲板半寬：甲板表和舷緣差幾公分，所以往下多找一點；剛好在艏樓的落差上時再往下找
+function edgeAt(s, top) { const near = Math.max(...[0.03, 0.1, 0.2, 0.3].map((d) => halfAt(s, top - d))); if (near) return near; for (let d = 0.4; d < 3; d += 0.1) { const w = halfAt(s, top - d); if (w) return w; } return 0; }
+// 線段只留 top 以下的部分
+function below(s, top) { const out = []; for (let i = 0; i < s.length; i += 4) { let [x1, y1, x2, y2] = s.slice(i, i + 4); if (y1 > top && y2 > top) continue; if (y1 > top) { x1 = x2 + ((x1 - x2) * (top - y2)) / (y1 - y2); y1 = top; } else if (y2 > top) { x2 = x1 + ((x2 - x1) * (top - y1)) / (y2 - y1); y2 = top; } out.push(x1, y1, x2, y2); } return out; }
 // 每一站：甲板高、龍骨、甲板半寬、水線半寬、各高度半寬（取到公分）
-export function sections(tris, zs, levels) {
+export function sections(tris, zs, levels, line = null) {
   let lo = Infinity; let hi = -Infinity; for (let i = 2; i < tris.length; i += 3) { if (tris[i] < lo) lo = tris[i]; if (tris[i] > hi) hi = tris[i]; }
-  return zs.map((z) => { const s = slice(tris, Math.min(hi - 0.02, Math.max(lo + 0.02, z)) + 1e-4); if (!s.length) throw new Error(`在 ${z} 公尺切不到船殼`); let top = -Infinity; let bot = Infinity; for (let i = 1; i < s.length; i += 2) { if (s[i] > top) top = s[i]; if (s[i] < bot) bot = s[i]; }
-    return { z: cm(z), deckY: cm(top), keelY: cm(bot), deck: cm(halfAt(s, top - 0.03)), wl: bot < 0 ? cm(halfAt(s, 0)) : 0, half: levels.map((y) => (y > top || y < bot ? 0 : cm(halfAt(s, y)))) }; });
+  return zs.map((z) => { const all = slice(tris, Math.min(hi - 0.02, Math.max(lo + 0.02, z)) + 1e-4); const s = line ? below(all, line(z)) : all; if (!s.length) throw new Error(`在 ${z} 公尺切不到船殼`); let top = -Infinity; let bot = Infinity; for (let i = 1; i < s.length; i += 2) { if (s[i] > top) top = s[i]; if (s[i] < bot) bot = s[i]; } if (line) top = line(z);
+    return { z: cm(z), deckY: cm(top), keelY: cm(bot), deck: cm(line ? edgeAt(s, top) : halfAt(s, top - 0.03)), wl: bot < 0 ? cm(halfAt(s, 0)) : 0, half: levels.map((y) => (y > top || y < bot ? 0 : cm(halfAt(s, y)))) }; });
 }
 export const stationsAt = (z0, z1, must = [], n = 24) => { const all = [...must]; for (let i = 0; i <= n; i++) all.push(z0 + ((z1 - z0) * i) / n); const s = all.map((z) => cm(Math.min(z1, Math.max(z0, z)))).sort((a, b) => a - b); const keep = new Set(must.map(cm)); const out = []; for (const z of s) { const p = out.at(-1); if (p === undefined || z - p > (z1 - z0) / n / 3 || (keep.has(z) && z !== p && !(keep.has(p) && z - p < 0.01))) { if (p !== undefined && z - p < 0.01) continue; if (p !== undefined && keep.has(z) && !keep.has(p) && out.length > 1 && z - p < (z1 - z0) / n / 3) out.pop(); out.push(z); } } return out; };
 // 甲板高度圖：每一格最高的一面在哪裡（0.1 公尺）；沒有東西的格子是 null
