@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "kind": "own",
+  "estimated": ["全部"],
+  "massT": 614.4,
+  "gmM": 1.1,
+  "rollSec": 9,
+  "compartments": [
+    {"id": "B1", "z0": -30.72, "z1": -16, "side": "C", "y0": -2.4, "y1": 1.19, "perm": 0.9, "to": ["M1"]},
+    {"id": "M1", "z0": -16, "z1": -1.6, "side": "C", "y0": -2.4, "y1": 1.19, "perm": 0.7, "to": ["EP", "ES"]},
+    {"id": "EP", "z0": -1.6, "z1": 14.4, "side": "P", "y0": -2.4, "y1": 1.19, "perm": 0.8, "to": ["ES", "A1"]},
+    {"id": "ES", "z0": -1.6, "z1": 14.4, "side": "S", "y0": -2.4, "y1": 1.19, "perm": 0.8, "to": ["A1"]},
+    {"id": "A1", "z0": 14.4, "z1": 30.72, "side": "C", "y0": -2.4, "y1": 1.19, "perm": 0.85, "to": []}
+  ],
+  "cuts": [-16,-1.6,14.4],
+  "weights": [{"z0": -16, "z1": 14.4, "tons": 147.46}],
+  "magazines": [{"id": "M1", "z0": -16, "z1": -1.6, "turret": "T1", "tons": 30}],
+  "openings": {"*": [[2.72,0.3]]},
+  "turrets": [{"node": "T1", "tons": 60, "r": 2}],
+  "clockScale": 20,
+  "counterFloodMaxM3": 200,
+  "innerBreach": 0.2
+}
