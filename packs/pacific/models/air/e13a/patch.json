@@ -2,6 +2,7 @@
   "schema": 1,
   "from": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"},
   "type": "air",
+  "groundY": 2.9,
   "steps": [
     {
       "do": "anchors",

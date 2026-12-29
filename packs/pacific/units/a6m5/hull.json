@@ -1,7 +1,7 @@
 {
   "id": "pacific.a6m5",
   "schema": 1,
-  "from": {"zonesSrc": "7287b0eacc9cda9a", "params": "15a7172b1a3319c4", "zoneList": "75e30ab95243aa8e"},
+  "from": {"zonesSrc": "7287b0eacc9cda9a", "params": "2fedb1f8c4a39e80", "zoneList": "75e30ab95243aa8e"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-5.5,-1.55,-4.32], "hi": [5.5,1.7,4.82]},
   "zones": [
@@ -249,6 +249,7 @@
   "joints": {
     "ailL": {"at": [-3.28,-0.02,-0.01], "axis": [0.99,-0.1,0.06], "min": -0.38, "max": 0.38, "rate": 2},
     "ailR": {"at": [3.28,-0.02,-0.01], "axis": [0.99,0.1,-0.06], "min": -0.38, "max": 0.38, "rate": 2},
+    "canopy": {"at": [0,0.6,0.3], "axis": [0,0.04,0.9992], "min": 0, "max": 0.45, "rate": 0.5, "slide": true},
     "elevL": {"at": [-0.18,0.25,4.22], "axis": [1,0,-0.1], "min": -0.35, "max": 0.35, "rate": 2},
     "elevR": {"at": [0.18,0.25,4.22], "axis": [1,0,0.1], "min": -0.35, "max": 0.35, "rate": 2},
     "gearML": {"at": [-1.8,-0.42,-1], "axis": [0,0,1], "min": 0, "max": 1.55, "rate": 0.6},

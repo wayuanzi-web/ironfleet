@@ -35,10 +35,10 @@ export default function (d) {
   const used = new Set([...nodes(d)].flatMap(({ node }) => node.getMesh()?.listPrimitives().map((p) => p.getMaterial()) || []));
   for (const m of d.getRoot().listMaterials()) if (!used.has(m)) m.dispose();
   for (const t of d.getRoot().listTextures()) if (t.listParents().length <= 1) t.dispose();
-  // 浮筒和支柱整個歸左右翼；機首是整流罩前緣那一圈（獨立零件，機身不用在機首切）
+  // 浮筒和支柱整個歸機身；機首是整流罩前緣那一圈（獨立零件，機身不用在機首切）
   splitPieces(d, { node: 'airframe', boxes: five(1.0, -4.6, 1.7), seam: true, assign: ({ lo, hi, mid }) => {
     if (hi[2] < -3.9) return 'nose';
-    if (mid[1] < -0.3 && Math.abs(mid[0]) > 0.5) return mid[0] < 0 ? 'wingL' : 'wingR';
+    if (mid[1] < -0.3 && Math.abs(mid[0]) > 0.5) return 'body'; // 支柱接在翼根內側（±2 公尺斷口以內），浮筒跟著機身
     if (lo[2] > 3.5) return 'tail';
     return null;
   } });

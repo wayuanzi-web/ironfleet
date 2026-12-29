@@ -2,8 +2,8 @@
   "schema": 1,
   "generated": "自動產生，不要手改",
   "id": "a6m5",
-  "level": 4,
-  "targetLevel": 4,
+  "level": 3,
+  "targetLevel": 5,
   "origin": "classic",
   "flags": {"bakedMarks": true},
   "renames": {},
@@ -14,19 +14,27 @@
     "classic": {"file": "assets/a6m5.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
   },
   "year": "1943 至 1945",
-  "deviations": ["高度、外形細節沒有對原廠三視圖量過", "座艙罩暫時沒有轉軸：它是往後滑的，管線目前只做得到繞軸轉", "舵面的修正片從機身併到副翼、升降舵、方向舵上（外形不變）", "日之丸與機號 601-102 烤在貼圖裡（flags.bakedMarks）"],
+  "deviations": [
+    "高度、外形細節沒有對原廠三視圖量過",
+    "舵面的修正片從機身併到副翼、升降舵、方向舵上（外形不變）",
+    "日之丸與機號 601-102 烤在貼圖裡（flags.bakedMarks）",
+    "座艙罩只有中段往後滑 0.45 公尺（風擋與後段固定），經典版沒有開座艙，距離是推估",
+    "登記 3 級、目標 5 級。4 級還缺：沒有主要分區的破口樣板；沒有「會掉的零件」（4 級要 4 件以上）",
+    "5 級另缺：「會掉的零件」要 8 個以上"
+  ],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.20",
   "tris": {"LOD0": 19746, "LOD1": 2364, "LOD2": 1497, "LOD3": 274},
-  "draws": {"LOD0": 17, "LOD1": 2, "LOD2": 3, "LOD3": 2},
-  "nodes": 80,
+  "draws": {"LOD0": 19, "LOD1": 2, "LOD2": 3, "LOD3": 2},
+  "nodes": 81,
   "textures": {"count": 1, "halfMB": 10.7, "fullMB": 42.7},
-  "bytes": {"far": 95232, "near": 639016, "close": 0, "texHalf": 38306, "texFull": 123920},
+  "bytes": {"far": 95232, "near": 680744, "close": 0, "texHalf": 38306, "texFull": 123920},
   "size": {"x": 11, "y": 3.25, "z": 9.14},
   "materials": ["glass", "metal", "paint"],
   "joints": {
     "ailL": {"kind": "joint", "at": [-3.28,-0.02,-0.01], "parent": null, "axis": [0.99,-0.1,0.06], "min": -0.38, "max": 0.38, "lenM": 1.92, "size": [1.92,0.28,0.6]},
     "ailR": {"kind": "joint", "at": [3.28,-0.02,-0.01], "parent": null, "axis": [0.99,0.1,-0.06], "min": -0.38, "max": 0.38, "lenM": 1.92, "size": [1.92,0.28,0.6]},
+    "canopy": {"kind": "joint", "at": [0,0.6,0.3], "parent": null, "axis": [0,0.04,0.9992], "slide": true, "min": 0, "max": 0.45, "lenM": 1.23, "size": [0.71,0.46,1.23]},
     "elevL": {"kind": "joint", "at": [-0.18,0.25,4.22], "parent": null, "axis": [1,0,-0.1], "min": -0.35, "max": 0.35, "lenM": 2.24, "size": [2.24,0.1,0.53]},
     "elevR": {"kind": "joint", "at": [0.18,0.25,4.22], "parent": null, "axis": [1,0,0.1], "min": -0.35, "max": 0.35, "lenM": 2.24, "size": [2.24,0.1,0.53]},
     "gearML": {"kind": "joint", "at": [-1.8,-0.42,-1], "parent": null, "axis": [0,0,1], "min": 0, "max": 1.55, "lenM": 1.27, "size": [0.63,1.27,0.69]},
@@ -88,8 +96,8 @@
     "cut_tail": {"kind": "cut", "at": [0,0,2.2], "parent": null, "lenM": 11}
   },
   "uv1": "3f7880d62ca0",
-  "fingerprint": "924595d501ce",
-  "groundY": 0,
+  "fingerprint": "ecfa8b29d3b9",
+  "groundY": 1.55,
   "sinkCheck": null,
   "sceneCheck": null
 }

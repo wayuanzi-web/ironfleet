@@ -2,6 +2,7 @@
   "schema": 1,
   "from": {"file": "assets/a6m5.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"},
   "type": "air",
+  "groundY": 1.55,
   "steps": [
     {
       "do": "joint",
@@ -38,6 +39,18 @@
       "rate": 0.6,
       "why": "尾輪收放",
       "expect": {"tris": 320, "box": [[-0.05,-0.42,3.87],[0.05,0.04,4.25]], "at": [0,0,3.9]}
+    },
+    {
+      "do": "joint",
+      "node": "canopy",
+      "at": [0,0.6,0.3],
+      "axis": [0,0.04,1],
+      "min": 0,
+      "max": 0.45,
+      "rate": 0.5,
+      "slide": true,
+      "why": "座艙罩中段往後滑（公尺），稍微抬高才不會和後段重疊",
+      "expect": {"tris": 888, "box": [[-0.33,0.49,-1.14],[0.33,0.97,1.75]], "at": [0,0,0]}
     },
     {
       "do": "extras",

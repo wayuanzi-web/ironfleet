@@ -87,7 +87,45 @@ export const five = (x, z0, z1) => ({
   tail: [{ axis: 'z', min: z1 }], nose: [{ axis: 'x', min: -x, max: x }, { axis: 'z', max: z0 }],
 });
 
+// 把 from 節點上的某些三角形搬到別的節點（跟著那個舵面或座艙罩動）。
+// group＝true 照連在一起的整個零件挑，false 一個三角形一個三角形挑；pick(三角形陣列) 回傳目標節點名或 null。
+export function moveParts(d, from, pick, group = true) {
+  const src = find(d, from); const own = (n) => (n.getMesh() ? n : n.listChildren().find((c) => c.getMesh()));
+  const a = own(src); const buf = d.getRoot().listBuffers()[0]; const moved = new Map();
+  for (const p of a.getMesh().listPrimitives()) {
+    const tris = flatten(p, a.getWorldMatrix()); const ids = new Map(); const up = []; const top = (i) => (up[i] === i ? i : (up[i] = top(up[i])));
+    const id = (v) => { const k = v.POSITION.map((x) => Math.round(x * 1000)).join(); if (!ids.has(k)) { ids.set(k, up.length); up.push(up.length); } return ids.get(k); };
+    const tv = tris.map((t) => t.map(id)); for (const [x, y, z] of tv) { up[top(x)] = top(y); up[top(y)] = top(z); }
+    const groups = new Map(); tv.forEach((v, i) => { const k = group ? top(v[0]) : i; (groups.get(k) || groups.set(k, []).get(k)).push(i); });
+    const gone = new Set();
+    for (const g of groups.values()) {
+      const to = pick(g.map((i) => tris[i])); if (!to) continue;
+      for (const i of g) gone.add(i); const key = `${to}|${d.getRoot().listMaterials().indexOf(p.getMaterial())}|${p.listSemantics().join()}`;
+      const e = moved.get(key) || moved.set(key, { to, mat: p.getMaterial(), names: p.listSemantics(), tris: [] }).get(key); e.tris.push(...g.map((i) => tris[i]));
+    }
+    if (!gone.size) continue;
+    const ix = p.getIndices(); const keep = []; tris.forEach((_, i) => { if (!gone.has(i)) for (let k = 0; k < 3; k++) keep.push(ix ? ix.getScalar(i * 3 + k) : i * 3 + k); });
+    p.setIndices(d.createAccessor().setType('SCALAR').setArray(Uint32Array.from(keep)).setBuffer(buf));
+  }
+  for (const { to, mat, names, tris } of moved.values()) {
+    const n = own(find(d, to)); const m = n.getWorldMatrix(); const at = [m[12], m[13], m[14]]; const size = m[0];
+    if (Math.abs(m[1]) + Math.abs(m[2]) + Math.abs(m[4]) > 1e-6) throw new Error(`${to} 有旋轉，搬不進去`);
+    const v = tris.flat(); const q = d.createPrimitive().setMaterial(mat);
+    for (const s of names) { const z = v[0][s].length; q.setAttribute(s, d.createAccessor().setType(z === 1 ? 'SCALAR' : `VEC${z}`).setArray(new Float32Array(v.flatMap((p) => (s === 'POSITION' ? p[s].map((c, k) => (c - at[k]) / size) : p[s])))).setBuffer(buf)); }
+    n.getMesh().addPrimitive(q.setIndices(d.createAccessor().setType('SCALAR').setArray(Uint16Array.from(v.keys())).setBuffer(buf)));
+  }
+  return new Set([...moved.values()].map((x) => x.to));
+}
+// 放電刷（細桿）：原檔烘在機身上，舵面一轉就留在原地。用後緣那一端的位置認
+const WICKS = [[5.6, 3.85, 'ail'], [4.4, 4.1, 'flap'], [3.65, 8.68, 'stab']]; // [離中線的距離, 前端 z, 哪一種舵面]
+function wick(tris) {
+  const p = tris.flat().map((v) => v.POSITION); const lo = [0, 1, 2].map((k) => Math.min(...p.map((q) => q[k]))); const hi = [0, 1, 2].map((k) => Math.max(...p.map((q) => q[k])));
+  if (hi[0] - lo[0] > 0.05 || hi[1] - lo[1] > 0.05) return null; const x = (lo[0] + hi[0]) / 2;
+  const w = WICKS.find(([ax, z]) => Math.abs(Math.abs(x) - ax) < 0.05 && Math.abs(lo[2] - z) < 0.05);
+  return w ? `${w[2]}${x < 0 ? 'L' : 'R'}` : null;
+}
 export default function (d) {
+  const got = moveParts(d, 'airframe', wick); if (got.size !== 6) throw new Error(`放電刷只找到 ${[...got]}`);
   splitPieces(d, { node: 'airframe', boxes: five(1.55, -6.6, 5), assign: ({ lo, hi, mid, n }) => {
     if (hi[1] > 2 && lo[2] > 1.5) return 'body'; // 兩片垂直尾翼的根部接在 z=5 之前的機身上，整片跟著機身
     if (Math.abs(mid[0]) > 0.5 && hi[1] < 0.45 && lo[1] > 0.15 && hi[2] < 0) return 'body'; // 翼前緣延伸面跟著機身

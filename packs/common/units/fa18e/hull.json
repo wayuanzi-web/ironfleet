@@ -1,7 +1,7 @@
 {
   "id": "common.fa18e",
   "schema": 1,
-  "from": {"zonesSrc": "ed495a50a0b48e06", "params": "bc7fdf4d0f267a67", "zoneList": "7dab69378f69710b"},
+  "from": {"zonesSrc": "ed495a50a0b48e06", "params": "0b761f90cc893e26", "zoneList": "7dab69378f69710b"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-6.73,-2.1,-9.15], "hi": [6.73,2.8,9.15]},
   "zones": [
