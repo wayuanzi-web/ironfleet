@@ -50,6 +50,7 @@ base.paint(f);                               // 畫、放聲音、背景下載�
 
 ## 材質的約定（`look/` 看這裡）
 - `openBase({ look: (material, id) => … })`：每個材質進場前叫一次。可以改參數、可以設 `onBeforeCompile`；設了就要一起給 `customProgramCacheKey`。霧接在它後面。
+- 整套外觀已經做好：`openBase({ look: makeLook({ … }) })`，見 [look/README.md](look/README.md)。它除了是函式，還可以帶 `shape`（讀完、登記材質以前）、`marked`＋`mark`（每一台多帶四個數字）、`frame`、`light`、`world`、`lost`、`close`，底座有看到才叫。
 - 頂點顏色是髒污的遮罩，除非清單的 `flags.vertexPaint` 是真的；不是的話底座先把 `vertexColors` 關掉，要用遮罩自己打開讀。
 
 ## 換掉、加東西

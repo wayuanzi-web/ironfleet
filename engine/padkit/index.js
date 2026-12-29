@@ -5,6 +5,8 @@ import { makeSay } from './say.js';
 import { css, icon, palette } from './style.js';
 import { makeHaptic } from './haptic.js';
 import { makeKeys } from './draw/keys.js';
+import { makeHud } from './draw/hud.js';
+import { makeCoach } from './coach.js';
 /** @typedef {import('../public.d.ts').Settings} Settings */
 /** @typedef {import('../public.d.ts').FrameInfo} FrameInfo */
 /** @typedef {import('../public.d.ts').ActionId} ActionId */
@@ -15,8 +17,10 @@ import { makeKeys } from './draw/keys.js';
  * @typedef {{ root: HTMLElement, data: PadData, spec: import('../public.d.ts').SeatSpec, settings: Settings, port: import('./input.js').Port,
  *   resolve?: import('./input.js').Host['resolve'], gate?: () => number | null, attitude?: () => {yaw: number, pitch: number}, radPerPx?: () => number, watching?: () => boolean,
  *   pick?: import('./input.js').Host['pick'], course?: (x: number) => number,
+ *   project?: (p: import('../public.d.ts').Vec3) => readonly [number, number] | null, nameOf?: (type: string) => string | undefined, mains?: () => readonly number[], viewYaw?: () => number, level?: () => 'easy' | 'normal' | 'hard',
  *   onHint?: (code: string, a: string, ref: string) => void, onPause?: () => void, onView?: (view: string) => void, onLook?: (yaw: number, pitch: number, end: boolean) => void, onMiss?: (what: string) => void }} PadOptions */
 /** 零件共用的那一包 @typedef {{ lang: import('./text.js').Lang, type: PadData['type'], scale: 's' | 'l' | 'xl', pal: import('./style.js').Palette, calm: boolean, say: import('./say.js').Say, input: import('./input.js').Input, layout: import('../public.d.ts').LayoutFile, settings: Settings,
+ *   spec: import('../public.d.ts').SeatSpec, keys: ReturnType<typeof makeKeys>, buzz(kind: import('./haptic.js').Buzz): void,
  *   add(tag: string, cls: string): HTMLElement, throttle(): number, gate(): number | null, snap(): import('../public.d.ts').Snapshot | null }} Cx */
 
 /** @param {PadOptions} o */
@@ -26,6 +30,9 @@ export function openPad(o) {
   /** @type {import('../public.d.ts').Snapshot | null} */
   let snap = null;
   let active = true, now = 0;
+  /** @type {import('./coach.js').Coach | null} */
+  let coach = null;
+  let glowTo = 0;
   const host = doc.createElement('div'), sheet = doc.createElement('style');
   host.className = 'pk';
   host.innerHTML = `<div class="pk-safe"></div><div class="pk-in"></div><div class="pk-turn">${icon('phone', 64)}<span></span></div>`;
@@ -40,28 +47,49 @@ export function openPad(o) {
     const a = host.getBoundingClientRect(), b = safe.getBoundingClientRect();
     return { w: a.width, h: a.height, l: b.left - a.left, r: a.right - b.right, b: a.bottom - b.bottom };
   }
-  const keysNow = () => /** @type {import('./seat.js').Keys} */ (snap?.player.keys ?? {});
+  const keysNow = () => {
+    const k = /** @type {import('./seat.js').Keys} */ (snap?.player.keys ?? {}), t = input.now.tmp;
+    if (coach) return taught(k);
+    return t && !k[t] ? { ...k, [t]: { why: port.why(/** @type {ActionId} */ (t)) } } : k; // 快照只有收場的三顆，其他臨時鍵當場問
+  };
+  /** 教學中：沒亮著的鍵說「先照亮著的鍵做」；「跳過」是教學自己的，不送模擬 @param {import('./seat.js').Keys} k @returns {import('./seat.js').Keys} */
+  const taught = (k) => ({ ...Object.fromEntries(Object.entries(k).map(([ref, s]) => [ref, !s || coach?.allows(ref) || s.why === 'none' ? s : { ...s, why: 'coach' }])), 'tmp.skip': { why: '' } });
+  /** 模擬前面多一關：教學看玩家做了什麼 @type {import('./input.js').Port} */
+  const gatePort = {
+    why: (ref) => (coach && !coach.allows(ref) ? 'coach' : ref === 'tmp.skip' && coach ? '' : port.why(ref)),
+    act(a, v, up) {
+      if (coach && a === 'tmp.skip') { if (!up) coach.skip(); return ''; }
+      const no = port.act(a, v, up);
+      if (!no) coach?.act(a, v, up);
+      return no;
+    },
+  };
   const throttle = () => { const p = snap?.player; const u = p?.unit === null || p?.unit === undefined ? undefined : snap?.units.get(p.unit); return p?.stat.throttle ?? u?.aux.throttle ?? 0; };
   const haptic = makeHaptic(() => settings.access.haptic, win.navigator);
 
   const input = makeInput({
     spec, layout: layoutOf(), screen: screen(), actions: data.actions, cells: data.cells, control: settings.control,
     host: {
-      keys: keysNow, port, throttle,
-      resolve: o.resolve, gate: o.gate, attitude: o.attitude, radPerPx: o.radPerPx, watching: o.watching, pick: o.pick, course: o.course,
+      keys: keysNow, port: gatePort, throttle,
+      resolve: o.resolve, gate: o.gate, attitude: o.attitude, radPerPx: o.radPerPx, watching: o.watching,
+      pick: (x, y) => (o.pick ? o.pick(x, y) : hud.pick(x, y)), course: (x) => (o.course ? o.course(x) : hud.course(x)),
+      cover(x, y) { const c = snap && hud.chart(x, y, snap); if (!c) return false; if (!gatePort.why(c.a)) gatePort.act(c.a, c.v); return true; },
       isTarget: (v) => typeof v === 'object' && 'unit' in v && v.unit === snap?.player.target?.unit && (!v.zone || v.zone === snap?.player.target?.zone),
-      hint: (code, a, ref) => o.onHint?.(code, a, ref), pause: () => { input.releaseAll(); o.onPause?.(); }, goto: (v) => pad.goto(v), look: (y, p, end) => o.onLook?.(y, p, end),
+      hint: (code, a, ref) => { const id = `why.${a}.${code}`, sec = keysNow()[ref]?.sub?.sec; hud.hints.push({ text: data.lang[id] === undefined ? `why.${code}` : id, priority: 2, ...(sec !== undefined && { args: { t: sec } }) }, now); o.onHint?.(code, a, ref); }, pause: () => { input.releaseAll(); o.onPause?.(); }, goto: (v) => pad.goto(v), look: (y, p, end) => { coach?.look(y, p); o.onLook?.(y, p, end); },
       felt: (what) => haptic.buzz(what, now),
     },
   });
   const tilt = tiltSource(win);
   /** @type {Cx} */
   const cx = {
-    lang: data.lang, type: data.type, scale: 's', pal: palette(), calm: false, say: makeSay({ lang: data.lang }), input, layout: layoutOf(), settings,
+    lang: data.lang, type: data.type, scale: 's', pal: palette(), calm: false, say: makeSay({ lang: data.lang }), input, layout: layoutOf(), settings, spec, keys: /** @type {any} */ (null), buzz: (kind) => { haptic.buzz(kind, now); },
     add(tag, cls) { const e = doc.createElement(tag); e.className = cls; host.insertBefore(e, pane); return e; },
     throttle, gate: () => o.gate?.() ?? null, snap: () => snap,
   };
-  const keys = makeKeys(cx);
+  /** 提示多寡：第一次照難度給 */
+  const level = () => (settings.hints !== 'by-difficulty' ? settings.hints : { easy: 'full', normal: 'brief', hard: 'alert' }[o.level?.() ?? 'normal']);
+  const hud = makeHud(cx, { project: o.project, nameOf: o.nameOf, mains: o.mains, viewYaw: o.viewYaw, attitude: o.attitude, level: () => /** @type {'full' | 'brief' | 'alert'} */ (level()) });
+  const keys = (cx.keys = makeKeys(cx));
 
   /** 樣式、字級、單位、版面照設定重來一次 */
   function restyle() {
@@ -71,7 +99,7 @@ export function openPad(o) {
     turn.children[1].textContent = data.lang['ui.turn'] ?? '';
     refit(true);
   }
-  const redraw = () => { keys.build(); keys.frame(keysNow()); };
+  const redraw = () => { keys.build(); keys.frame(keysNow()); const s = screen(); hud.resize(s.w, s.h); };
   let was = '';
   function refit(force = false) {
     const s = screen(), size = Object.values(s).join();
@@ -84,10 +112,19 @@ export function openPad(o) {
   }
   /** 這顆鍵在畫面哪一塊（語言代號） @param {string} id */
   function keyPlace(id) {
-    const b = keys.boxOf(id), s = host.getBoundingClientRect();
+    const at = input.now.boxes, b = id === 'steer' ? at.STICK ?? at.HELM : keys.boxOf(id) ?? (id.startsWith('power.') ? at.SLIDER : undefined), s = host.getBoundingClientRect();
     if (!b) return undefined;
     const third = (/** @type {number} */ v, /** @type {number} */ of, /** @type {string[]} */ n) => n[Math.min(2, Math.floor((v / of) * 3))];
     return `ui.at.${third(b.y + b.h / 2, s.height, ['top', 'mid', 'bottom'])}-${third(b.x + b.w / 2, s.width, ['left', 'mid', 'right'])}`;
+  }
+  let said = '';
+  /** @param {import('../public.d.ts').Snapshot} s @param {number} t */
+  function teach(s, t) {
+    const v = coach?.tick({ view: input.now.view, keys: s.player.keys, stat: s.player.stat }, t);
+    if (!v) return;
+    keys.light(v.phase === 'do' ? v.step.light : []); keys.mute(true);
+    if (said !== v.text) { hud.hints.clear(said); said = v.text; }
+    hud.hints.push({ text: v.text, priority: 3, sec: 1, tmp: 'tmp.skip' }, t);
   }
   const watch = new ResizeObserver(() => refit());
   watch.observe(host);
@@ -100,8 +137,26 @@ export function openPad(o) {
     frame(f, t = win.performance.now() / 1000) {
       snap = f.snap; now = t;
       input.tick(t, settings.control.airInput === 'tilt' && active ? tilt.read(t, { sens: settings.control.sens.tilt, invert: settings.control.invert.tilt }) : null);
+      if (coach) teach(f.snap, t);
+      if (glowTo && t > glowTo) { glowTo = 0; keys.light(null); }
+      hud.frame(f.snap, t);
       keys.frame(keysNow());
     },
+    /** 座位包、玩法零件的 `api.widget`、`api.prompt` @param {string} kind @param {import('../public.d.ts').Json} params */
+    widget: (kind, params) => hud.widget(kind, params),
+    /** @param {import('../public.d.ts').Prompt} p @param {number} [t] */
+    prompt: (p, t = now) => hud.hints.push(p, t),
+    /** 收回臨時鍵 @param {string} [tmp] */
+    unprompt: (tmp) => hud.hints.drop(tmp),
+    hud,
+    /** 開始教學；步驟的寫法在說明頁「教學」。`event` 由外殼把模擬的事件轉過來 @param {Parameters<typeof makeCoach>[0]} c @returns {{ event(e: Readonly<Record<string, unknown>>): void, skip(): void, quit(): void }} */
+    coach(c) {
+      const me = makeCoach({ ...c, end: (...a) => { coach = null; keys.light(null); keys.mute(false); hud.hints.drop('tmp.skip'); hud.hints.clear(said); said = ''; c.end?.(...a); } });
+      coach = me; input.releaseAll();
+      return { event: (e) => me.event(e), skip: () => me.skip(), quit: () => me.quit() };
+    },
+    /** 把全部的鍵亮幾秒：很久沒玩這個座位時 @param {number} [sec] */
+    glow(sec = 5) { glowTo = now + sec; keys.light('all'); },
     /** 換畫面。座位檔沒有這一個就不換 @param {string} view */
     goto(view) {
       if (!spec.views.some((v) => v.id === view)) { o.onMiss?.(`沒有這個畫面：${view}`); return; }
