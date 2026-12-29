@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "m26-1945",
+  "name": "M26 潘興",
+  "year": "1945（假想）",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "af": {"title": "AFV Database：M26", "url": "https://afvdatabase.com/usa/m26pershing.html", "kind": "二手整理", "license": "網站寫有版權；只取數字"},
+    "en": {"title": "英文維基：M26", "url": "https://en.wikipedia.org/wiki/M26_Pershing", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長（不含砲）", "value": 6.33, "unit": "公尺", "src": ["af", "en"], "conf": "兩源一致", "note": "砲朝前 8.65"},
+    {"item": "全寬（含側裙）", "value": 3.51, "unit": "公尺", "src": ["af", "en"], "conf": "兩源一致"},
+    {"item": "高（到車長塔頂）", "value": 2.78, "unit": "公尺", "src": ["af", "en"], "conf": "兩源一致"},
+    {"item": "離地高", "value": 0.437, "unit": "公尺", "src": ["af"], "conf": "單源"},
+    {"item": "履帶中心距", "value": 2.79, "unit": "公尺", "src": ["af"], "conf": "單源"},
+    {"item": "砲塔環直徑", "value": 1.75, "unit": "公尺", "src": ["af"], "conf": "單源"},
+    {"item": "火線高", "value": 2.0, "unit": "公尺", "src": ["af"], "conf": "單源"},
+    {"item": "戰鬥重", "value": "41,892", "unit": "公斤", "src": ["af", "en"], "conf": "兩源一致"},
+    {"item": "履帶", "value": "寬 0.61（T81）或 0.58（T80E1）；節距 0.152；每邊 82 塊", "unit": "公尺", "src": ["af", "en"], "conf": "兩源一致"},
+    {"item": "路輪", "value": "每邊 6 個雙輪、托帶輪 5 個；主動輪在後、13 齒", "unit": "", "src": ["af"], "conf": "單源"},
+    {"item": "裝甲", "value": "車體前上 102、前下 76、砲塔前 102、砲盾 114、側 76 至 50", "unit": "公釐", "src": ["af", "en"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "90 公釐 M3，70 發", "unit": "", "src": ["af", "en"], "conf": "兩源一致"},
+    {"item": "速度", "value": "路上 40、衝刺 48", "unit": "公里／時", "src": ["af"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "T26E3（1945 春）", "what": "24 吋履帶", "src": ["en"], "conf": "單源"},
+    {"state": "1945-05-31", "what": "12 輛運往沖繩，8 月 4 日才卸完，沒有參戰", "src": ["en"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "陸軍戰史照片", "url": "https://en.wikipedia.org/wiki/M26_Pershing", "by": "美國陸軍通信兵（推估）", "year": "1945", "license": "查不到；推估為美國政府作品", "use": "側面、履帶", "conf": "只看過條目"}
+  ],
+  "license": "美國陸軍照片推估是公有領域；AFV Database 只取數字。",
+  "decide": [
+    {"what": "履帶", "pick": "T81（24 吋）", "why": "T26E3 用的，運到沖繩的是這一批"},
+    {"what": "小卡", "pick": "寫「沖繩有 12 輛，沒有上場」", "why": "假想的登陸要註明"}
+  ],
+  "conflicts": [
+    "砲朝前全長：維基 8.649，AFV Database 算出來 8.65，一致。"
+  ],
+  "deviations": [],
+  "todo": [
+    "砲塔與車頭的線圖",
+    "太平洋的塗裝與白星"
+  ]
+}
