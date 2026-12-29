@@ -9,7 +9,7 @@ import { NAMES, kindOf } from './names.mjs';
 import { bakeColor, fillUv, material, meshOf, UV0 } from './mesh.mjs';
 import { CLOSE_LEVEL, elevOf, partOf, partSoups, turretNode } from './build-own.mjs';
 import { classicChain, details, pick } from './source.mjs';
-import { copyNear, finer, mirror, runClose, shadeNew } from './close.mjs';
+import { copyNear, finer, mirror, refuse, runClose, shadeNew, strays } from './close.mjs';
 import { mountsOf, placesOf } from './mounts.mjs';
 import { addAnchors, resolveAt } from './anchors.mjs';
 import { validate } from './format.mjs';
@@ -185,7 +185,7 @@ export async function buildClassic(repo, e, opt = {}) {
     if (!find(x, 'CLOSE')) throw new Error(`${e.ref} 的近景沒有 CLOSE`); for (const L of chain) {
       lib.from = L.e; lib.pack = L.e.pack; lib.seats = L.seats; const odd2 = ((L.patch || L.v).closeSteps || []).filter((s) => ['part', 'unmount', 'anchors', 'joint', 'include', 'far'].includes(s.do)); if (odd2.length) throw new Error(`${L.e.ref} 的 closeSteps 不能寫 ${odd2[0].do}：換砲、接點、轉軸寫在 steps，近景自動跟著做`); if (L.patch) { const cut = [...new Set(L.patch.steps.map((s) => s.do))].filter((k) => ['split', 'merge', 'drop', 'move'].includes(k)); if (cut.length && !L.patch.closeSteps) warn.push(`${L.e.ref} 的 steps 改了平常版的網格（${cut.join('、')}），近景沒有跟著改：要改寫在 closeSteps，看過不用改就寫空的 []`); await run(x, L.patch.closeSteps || [], `${L.e.ref} closeSteps `, []); } if (L.v) { const cut = (L.v.steps || []).filter((s) => !['part', 'unmount', 'anchors', 'include', 'far'].includes(s.do)); if (cut.length && !L.v.closeSteps) throw new Error(`${L.e.ref} 的 steps 改了網格（${cut.map((s) => s.do).join('、')}），母檔有近景：近景要做什麼寫在 closeSteps，不用改就寫空的 []`); await run(x, L.v.closeSteps || [], `${L.e.ref} 差分 closeSteps `, vary1(x, 'CLOSE', L)); }
       for (const s of (L.patch || L.v).steps || []) { if (s.do === 'part') try { usePart(x, 'CLOSE', s, s.closeNodes || s.nodes, lib); } catch (y) { throw new Error(`${L.e.ref} 的近景換零件（${s.part}）：${y.message}`); } if (s.do === 'unmount' && L.v) DO.unmount(x, s); }
-    } if (opt.partial) return; const made = mirror(d, x, { baked: lib.baked, grown: lib.grown }); prune(x, find(x, 'CLOSE')); await detailed(x, 'import'); made.forEach((p) => added.add(p));
+    } if (opt.partial) return; const made = mirror(d, x, { baked: lib.baked, grown: lib.grown, later: true }); prune(x, find(x, 'CLOSE')); await detailed(x, 'import'); refuse(strays(d, x)); made.forEach((p) => added.add(p));
   };
   // 近景的最後兩步：修補程式的 close、第 5 級的細節。新加的網格記下來，最後補陰影
   let added = new Set(); const detailed = async (x, from) => { added = progs.length ? await runClose(x, progs, { state, find, expect, from }, move) : added; if (chain.length > 1 || lib.items.size) putItems(x, 'CLOSE', lib); };
@@ -193,7 +193,7 @@ export async function buildClassic(repo, e, opt = {}) {
   const other = async (n) => { const near = n === 'source-close'; if (!(near && copy) && !fs.existsSync(file(n))) return null; const x = near && copy ? await dup() : await open(file(n)); if (x !== copy) standard(x, patch.type); if (near && !copy) await again(x); fillUv(x, box, UV0[patch.type]); finishParts(x, 'CLOSE', box, e, lib); if (near && !opt.quick) shadeNew(x, added, { reach: Math.max(1, box.size[2] * 0.03), paint: e.spec.flags?.vertexPaint }); if (near) log.push(...takeOff(x, 'CLOSE', lib.drops).map((t) => `近景 ${t}`)); fillColor(x, e.spec.flags?.vertexPaint); flat(x); return x; }; // 近景與殘骸：名稱、材質、座標照同一套整理
   const closeDoc = opt.noClose ? null : await other('source-close'); const top = [...lib.items.values()].filter((x) => !x.gone && x.level >= CLOSE_LEVEL); if (top.length && !closeDoc && !opt.noClose) throw new Error(`${e.ref} 有第 5 級的細節（${top.map((x) => x.id).join('、')}），母檔沒有近景可以放：先寫在第 4 級`);
   if (!opt.noClose && (copy || !closeDoc) && chain.some((L) => (L.patch || L.v).closeSteps?.length)) throw new Error(`${e.ref} 寫了 closeSteps，可是沒有匯入的近景（source-close.glb）：由平常版加細的近景寫在 close`);
-  return { doc: d, closeDoc, closeFrom: closeDoc && (copy ? 'copy' : 'import'), wreckDoc: await other('source-wreck'), type: patch.type, params: { dims: { length: box.size[2] }, groundY: patch.groundY, closeCuts: [] }, box, log, warn };
+  return { doc: d, closeDoc, closeFrom: closeDoc && (copy ? 'copy' : 'import'), wreckDoc: await other('source-wreck'), type: patch.type, params: { dims: { length: box.size[2] }, groundY: patch.groundY, closeCuts: patch.closeCuts || [] }, box, log, warn };
 }
 // 有些片有頂點顏色、有些沒有（大和的旗）：沒有的補成不改變顏色的值
 function fillColor(d, paint) { for (const { node } of nodes(d)) { const list = node.getMesh()?.listPrimitives() || []; for (const p of list) if (!p.getAttribute('COLOR_0')) { const n = p.getAttribute('POSITION').getCount(); const v = paint ? [1, 1, 1, 1] : [1, 0, 0.5, 1]; p.setAttribute('COLOR_0', d.createAccessor().setType('VEC4').setArray(Uint8Array.from({ length: n * 4 }, (_, i) => Math.round(v[i % 4] * 255))).setNormalized(true).setBuffer(d.getRoot().listBuffers()[0])); } } }
