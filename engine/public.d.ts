@@ -10,7 +10,7 @@
 //   2. 帶 readonly 的都是唯讀；快照只在收到的那一次呼叫裡有效，要留就自己抄。
 //   3. 不能用時回傳原因代號（字串），不丟例外；丟例外＝程式錯，由外殼接住，照「失敗表」處理（09-shell-look.md 第 36 題）。
 //   4. 單位一律公尺、秒、公斤、弧度；名字帶 Deg（或就叫 deg）的才是度。方位 0＝北、順時針為正。
-//      檔案不同：人填的內容檔一律用度、度／秒；模型資料夾（params.json、hull.json、sink.json）用弧度、向左為正。只在 schema/ 載入時換一次，這裡看到的都換好了。
+//      檔案不同：人填的內容檔一律用度、度／秒；模型資料夾（params.json、hull.json、sink.json）用弧度、向左為正。只在 schema/ 載入時換一次，這裡看到的都換好了，檔案裡叫 coneDeg 的換完叫 coneRad。
 
 // ════════ 0 基本 ════════
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [k: string]: Json };
@@ -361,7 +361,7 @@ export interface InputHead {
   readonly chose: Readonly<Record<string, string>>;
   /** `from` 之後的航程結算，照順序。重播用 `out`，不重算 */
   readonly transits: readonly { readonly id: RefId; readonly in: Json; readonly out: Json }[];
-  /** 整條鏈重來過幾次（含這一段） */
+  /** `from` 之後重來過幾次；整條鏈的＝`from.chainState.restarts` 加這個 */
   readonly restarts: number;
 }
 export type InputEntry =
@@ -793,7 +793,7 @@ export interface SaveStore {
   getBattle(slot: BattleSlot): Promise<{ readonly save: SaveState | null; readonly why: WhyCode }>;
   /** 開場單：這一段的 `InputHead`。【何時】每一段開打之前、重來時。蓋掉上一段的，同一筆交易裡清掉上一段的三格存檔。【失敗】同 `putBattle` */
   putHead(h: InputHead): Promise<boolean>;
-  /** 【何時】三格存檔都不能用時，拿它重開這一段。舊格式先升版。【失敗】沒有、壞掉、升不上來、內容裡已經沒有那一段：回傳 null 與原因，回到該場的開頭 */
+  /** 【何時】三格存檔都不能用時，拿它重開這一段。舊格式先升版；新內容裡已經沒有的分隊、變化、題目、選項就丟掉，用新版的預設，記一筆。【失敗】沒有、壞掉、升不上來，或場次、場景、鏈、段、角色已經沒有：回傳 null 與原因，回到該場的開頭 */
   getHead(): Promise<{ readonly head: InputHead | null; readonly why: WhyCode }>;
   /** 清掉三格存檔與開場單。【何時】鏈打完、玩家放棄 */
   clearBattle(): Promise<void>;
