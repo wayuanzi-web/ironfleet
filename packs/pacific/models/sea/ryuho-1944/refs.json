@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "ryuho-1944",
+  "name": "龍鳳號（1944-06）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nr": {"title": "Navypedia：龍鳳", "url": "https://navypedia.org/ships/japan/jap_cv_ryuho.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "en": {"title": "英文維基：龍鳳", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Ryuho", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ja": {"title": "日文維基：龍鳳（空母）", "url": "https://ja.wikipedia.org/wiki/龍鳳_(空母)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目表是改裝前的大鯨，部分欄位亂碼，只取看得懂的"}
+  },
+  "dims": [
+    {"item": "全長", "value": 215.6, "unit": "公尺", "src": ["nr", "en", "ja"], "conf": "多源一致"},
+    {"item": "水線長", "value": 210.0, "unit": "公尺", "src": ["nr"], "conf": "打架", "alt": [{"value": 211.0, "src": "ja"}]},
+    {"item": "垂線間長", "value": 197.3, "unit": "公尺", "src": ["nr"], "conf": "單源"},
+    {"item": "水線寬", "value": 19.6, "unit": "公尺", "src": ["nr", "en", "ja"], "conf": "多源一致", "note": "19.58"},
+    {"item": "吃水", "value": 6.67, "unit": "公尺", "src": ["nr", "en"], "conf": "兩源一致"},
+    {"item": "船深", "value": 19.5, "unit": "公尺", "src": ["ja"], "conf": "單源", "note": "改裝前，龍骨到主甲板；飛行甲板離水高查不到"},
+    {"item": "飛行甲板（1944-06）", "value": "185.0 × 23.0", "unit": "公尺", "src": ["nr", "en"], "conf": "兩源一致", "note": "加長到 198.1 是 1944-08，這一場還沒有"},
+    {"item": "機庫", "value": "124 × 18.6", "unit": "公尺", "src": ["nr"], "conf": "單源", "note": "一層；高查不到"},
+    {"item": "升降機", "value": "2 座，13.6 × 12.0", "unit": "公尺", "src": ["nr", "en"], "conf": "兩源一致", "note": "日文維基寫 13 × 12"},
+    {"item": "標準排水量", "value": "13,360", "unit": "噸", "src": ["nr"], "conf": "打架", "alt": [{"value": "16,700", "src": "en"}]},
+    {"item": "12.7 公分高角砲", "value": "連裝 4 座", "unit": "", "src": ["nr", "en", "ja"], "conf": "多源一致"},
+    {"item": "25 公釐機砲（1944-06）", "value": "三聯裝 10、連裝 4、單裝 4，共 42 管", "unit": "", "src": ["nr"], "conf": "單源", "note": "連裝 4 只有 Navypedia 寫；單裝 4 是它寫的 1943 年加裝"},
+    {"item": "13.2 公釐機砲（1944-06）", "value": "連裝 3 座", "unit": "", "src": ["nr"], "conf": "單源"},
+    {"item": "對空雷達", "value": "21 號 1 部", "unit": "", "src": ["nr", "en"], "conf": "兩源一致", "note": "位置查不到"}
+  ],
+  "yearDiff": [
+    {"state": "1942-11 完成", "what": "平甲板、沒有艦島，操艦的艦橋在飛行甲板前端下面", "src": ["en", "nr"], "conf": "推估"},
+    {"state": "1943 年", "what": "加機砲與雷達", "src": ["nr"], "conf": "單源"},
+    {"state": "1944-06（這一個模型）", "what": "飛行甲板 185 公尺；沒有噴進砲", "src": ["nr", "en"], "conf": "兩源一致"},
+    {"state": "1944-08", "what": "飛行甲板加長到 198.1；加 25 公釐 19、13.2 公釐 11、28 連裝噴進砲 6 座", "src": ["nr", "en", "ja"], "conf": "多源一致"},
+    {"state": "大鯨 1942-04", "what": "同一個船殼，改裝到一半；大鯨用 hullFrom 指回這一份", "src": ["ja", "nr"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "80-G-351903 至 351905：終戰後的日本航母（搜尋龍鳳時找到，艦名要打開確認）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g350000/g351905c.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "飛行甲板與舷側", "conf": "只在搜尋結果看到網址，頁面沒打開"},
+    {"title": "龍鳳號空拍，停在吳", "url": "https://www.historyofwar.org/Pictures/pictures_ryuho_from_air.html", "by": "頁面沒寫", "year": "1945-03 之後", "license": "查不到；只能看", "use": "平面配置（甲板已加長、受損）", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 95780、80-G-317146：1945-03 空襲吳", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-95000/NH-95780.html", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1945-03-19", "license": "查不到；推估為美國政府作品（公有領域）", "use": "要打開才知道拍到哪一艘", "conf": "只看過標題，圖沒打開"}
+  ],
+  "license": "沒有 1944-06 當時、授權清楚的近照。美軍 1945 年照片推估是公有領域，但那時甲板已經加長。",
+  "decide": [
+    {"what": "飛行甲板", "pick": "185.0 × 23.0", "why": "加長是這一場之後的事"},
+    {"what": "船殼", "pick": "這一份先做，大鯨共用", "why": "總表海97、海109 就是這樣排"},
+    {"what": "煙囪", "pick": "右舷中段，往下彎", "why": "同時期小型航母的通用做法；推估"},
+    {"what": "飛行甲板離水高", "pick": "先取約 13 公尺，標推估", "why": "來源沒寫；船深 19.5 減吃水 6.67 約 12.8"}
+  ],
+  "conflicts": [
+    "標準排水量：13,360 對 16,700。",
+    "升降機：13.6 × 12.0 對 13 × 12。"
+  ],
+  "deviations": [],
+  "todo": [
+    "飛行甲板離水高、機庫高",
+    "煙囪的位置與形狀",
+    "21 號雷達、機砲座的位置",
+    "1944-06 的迷彩"
+  ],
+  "forBattle": {
+    "hits": "1944-06-20：被四架魚雷機攻擊，只有近失彈，輕傷，還能航行",
+    "src": ["en", "ja"]
+  }
+}

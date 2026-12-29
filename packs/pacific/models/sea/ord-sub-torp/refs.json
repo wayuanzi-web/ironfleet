@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "ord-sub-torp",
+  "name": "潛艦魚雷（Mark 14、Mark 18）",
+  "year": "1942–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nw": {"title": "NavWeaps：美國二戰魚雷", "url": "http://www.navweaps.com/Weapons/WTUS_WWII.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "Mark 14：長、徑", "value": "6.248、0.533", "unit": "公尺", "src": ["nw"], "conf": "單源", "note": "20 呎 6 吋、21 吋"},
+    {"item": "Mark 14：重", "value": "1,361（1942 初）、1,388（後期）", "unit": "公斤", "src": ["nw"], "conf": "單源"},
+    {"item": "Mark 14：彈頭", "value": "230 TNT（1942 初）、303 TPX（後期）", "unit": "公斤", "src": ["nw"], "conf": "單源"},
+    {"item": "Mark 14：航速與射程", "value": "46 節 4,100 公尺；31 節 8,200 公尺", "unit": "", "src": ["nw"], "conf": "單源", "note": "4,500、9,000 碼"},
+    {"item": "Mark 18：長、徑", "value": "6.225、0.533", "unit": "公尺", "src": ["nw"], "conf": "打架", "note": "頁面同時寫 20 呎 6 吋（6.248）"},
+    {"item": "Mark 18：重", "value": "1,379 到 1,388", "unit": "公斤", "src": ["nw"], "conf": "單源"},
+    {"item": "Mark 18：彈頭", "value": "272 TPX", "unit": "公斤", "src": ["nw"], "conf": "單源"},
+    {"item": "Mark 18：航速與射程", "value": "29 節 3,650 公尺", "unit": "", "src": ["nw"], "conf": "單源", "note": "4,000 碼；電動，沒有航跡"}
+  ],
+  "yearDiff": [
+    {"state": "1942-06（中途島）", "what": "只有 Mark 14，早期彈頭", "src": ["nw"], "conf": "單源"},
+    {"state": "1944-06、1944 以後的商船隊", "what": "Mark 14 後期與 Mark 18 都有；Mark 18 是 1944 年開始用", "src": ["nw"], "conf": "單源"}
+  ],
+  "images": [],
+  "license": "這次沒找到授權清楚的近照；尺寸夠做外形。",
+  "decide": [
+    {"what": "兩種魚雷", "pick": "同一個本體，只差尾段與顏色", "why": "長度只差 2 公分"},
+    {"what": "航跡", "pick": "Mark 14 有白色氣泡航跡，Mark 18 沒有", "why": "蒸汽渦輪對電動，NavWeaps 寫 Mark 18 沒有航跡；玩家看得出差別，敵艦比較難躲 Mark 18"},
+    {"what": "彈頭威力", "pick": "1942 與 1944 用兩組數值", "why": "差三成"}
+  ],
+  "conflicts": [
+    "Mark 18 的長度，頁面英制與公制對不起來。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑與尾翼形狀",
+    "本體與彈頭的顏色",
+    "授權清楚的照片"
+  ]
+}
