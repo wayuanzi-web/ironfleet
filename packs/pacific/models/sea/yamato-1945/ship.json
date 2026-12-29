@@ -82,19 +82,10 @@
  },
  "single25": [[8.0, -96.0], [11.0, 70.0], [6.5, -74.0]],
  "stern": {
-  "catZ": 117.2,
   "catX": 9.85,
-  "catLen": 17.8,
   "catAng": 0.0,
   "craneZ": 123.4,
-  "craneH": 1.4,
-  "craneJib": 18.6,
-  "craneRise": 2.2,
   "catP": 114.3,
-  "catFwd": 6.0,
-  "catH": 2.45,
-  "craneBackY": 11.0,
-  "craneBackZ": 127.6,
   "rails": [
    [108.6, -9.61, 68.7, -14.45],
    [108.6, -10.55, 68.7, -15.52],
@@ -141,5 +132,5 @@
   "bolster": {"w": 2.8, "h": 2.7, "t": 0.3, "up": 0.4}
  },
  "deckRailZ": 70.0,
- "parts": {"main": "jp-46cm-triple", "sec": "jp-155mm-triple", "aa25": {"o": "jp-25mm-triple", "s": "jp-25mm-triple-s", "t": "jp-25mm-triple-t"}, "ha": {"s": "jp-127mm-twin", "o": "jp-127mm-twin-open"}}
+ "parts": {"main": "jp-46cm-triple", "sec": "jp-155mm-triple", "aa25": {"o": "jp-25mm-triple", "s": "jp-25mm-triple-s", "t": "jp-25mm-triple-t"}, "ha": {"s": "jp-127mm-twin", "o": "jp-127mm-twin-open"}, "catapult": "jp-catapult", "crane": "jp-stern-crane"}
 }

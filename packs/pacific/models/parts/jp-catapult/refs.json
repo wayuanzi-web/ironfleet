@@ -1,0 +1,12 @@
+{
+ "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "tools/build_ship.py", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}, "changes": "拆成零件，長度與高度改成參數"},
+ "year": "1945",
+ "checked": "2026-12-29",
+ "refs": [
+  {"title": "呉式二号五型射出機（模型製作紀錄）", "url": "https://www.ne.jp/asahi/tsmc/net/work-37.html", "license": "查不到（頁面沒有授權說明）；只取數字"}
+ ],
+ "dims": [
+  {"item": "樑長", "value": 17.8, "unit": "公尺", "conf": "推估", "note": "經典版照線圖量的；網頁寫全長 19.4，兩個不同，大和的外形已經定了，不改"},
+  {"item": "台座高", "value": 2.45, "unit": "公尺", "conf": "推估"}
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "recipe": {"make": "jp-turntable", "r": 1.3},
+ "note": "甲板上的飛機轉車台，圓盤加兩條軌。原點＝甲板"
+}
