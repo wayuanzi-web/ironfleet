@@ -1,0 +1,23 @@
+{
+ "schema": 1,
+ "id": "tanambogo-1942",
+ "origin": [-9.1137,160.1865],
+ "radiusM": 750,
+ "outerRadiusM": 3000,
+ "combat": [
+  {"id":"islands","poly":[[-750,-750],[750,-750],[750,750],[-750,750]]}
+ ],
+ "gridM": {"combat":2,"rest":16,"outer":60},
+ "groundM": 2,
+ "water": {"seaM":-15,"fall":0.05,"tides":{"low":-0.35,"normal":0,"high":0.35}},
+ "zones": [
+  {"id":"tanambogo","tag":"military","poly":[[-370,130],[60,130],[60,400],[-370,400]]},
+  {"id":"gavutu","tag":"military","poly":[[60,-580],[375,-580],[375,50],[130,50],[60,-280]]}
+ ],
+ "cover": "jungle",
+ "sources": [
+  {"id":"cop","ref":"cop","file":"dem-cop.bin","at":[-3000,-3000],"stepM":20,"nx":301,"ny":301}
+ ],
+ "paths": {"lane_ship":"ship","lane_lighter":"boat","lane_reinforce":"infantry","lane_grove":"infantry"},
+ "todo": ["接點待校正：岸線、丘、建物、碼頭已照兩張圖描（圖和衛星高度檔對起來差 20 公尺以內），火點的真實位置沒有圖，照戰史推定","礁盤與外海水深沒有海圖的數字，依戰史推定；等深線的形狀照第 9 圖","堤道：登陸圖與衛星都量到岸到岸約 240–300 公尺，戰史寫 460；現在照圖，等主控決定"]
+}
