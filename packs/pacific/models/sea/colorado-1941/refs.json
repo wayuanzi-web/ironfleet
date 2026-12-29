@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "colorado-1941",
+  "name": "科羅拉多級（西維吉尼亞 BB-48、馬里蘭 BB-46）",
+  "year": "1941-12",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "np": {"title": "Navypedia：科羅拉多級", "url": "https://www.navypedia.org/ships/usa/us_bb_colorado.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：科羅拉多級", "url": "https://en.wikipedia.org/wiki/Colorado-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enW": {"title": "英文維基：西維吉尼亞", "url": "https://en.wikipedia.org/wiki/USS_West_Virginia_(BB-48)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enM": {"title": "英文維基：馬里蘭", "url": "https://en.wikipedia.org/wiki/USS_Maryland_(BB-46)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：科羅拉多級", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb45cl.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "gun": {"title": "NavWeaps：16 吋 45 倍徑砲", "url": "https://navweaps.com/Weapons/WNUS_16-45_mk5.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "repM": {"title": "艦長戰報：馬里蘭（1941-12）", "url": "https://history.navy.mil/research/archives/digital-exhibits-highlights/action-reports/wwii-pearl-harbor-attack/ships-m-r/uss-maryland-bb-46-action-report.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "wd": {"title": "海軍戰損總表 1941-10 至 1942-12", "url": "https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/w/war-damage-reports/summary-of-war-damage-17-oct-1941-to-7-dec-1942.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ph": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：西維吉尼亞與田納西，1941-12-07", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-wvt.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "camo": {"title": "戰艦塗裝研究：1941 年美國海軍塗裝規定", "url": "https://cdn.shopify.com/s/files/1/0730/0927/files/USN_Camo_and_Color_Doctrine_1941_1.pdf", "kind": "研究文章（引用當年公文）", "license": "查不到（模型塗料商的檔案，推估有著作權）；只取事實", "note": "作者自己註明部分照片不可靠"},
+    "cm": {"title": "英文維基：美國海軍二戰塗裝", "url": "https://en.wikipedia.org/wiki/World_War_II_ship_camouflage_measures_of_the_United_States_Navy", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 190.2, "unit": "公尺", "src": ["np", "enC", "ib"], "conf": "多源一致", "note": "624 呎"},
+    {"item": "水線長", "value": 182.9, "unit": "公尺", "src": ["np"], "conf": "單源"},
+    {"item": "最大寬：西維吉尼亞 1941-12", "value": 29.7, "unit": "公尺", "src": ["np", "enC", "enW", "ib"], "conf": "多源一致", "note": "97 呎 4 到 6 吋；沒有凸出部。34.8 是 1944 年重建後"},
+    {"item": "最大寬：馬里蘭 1941-12（有凸出部）", "value": 32.9, "unit": "公尺", "src": ["np"], "conf": "單源", "alt": [{"value": 29.72, "src": "enM"}], "note": "凸出部 1941-08-01 完工（enC）；單艦條目只寫設計寬 29.72、把凸出部寫在 1945 年"},
+    {"item": "吃水", "value": 9.3, "unit": "公尺", "src": ["enC", "enW"], "conf": "大致多源一致", "note": "30 呎 6 吋；Navypedia 9.20"},
+    {"item": "排水量（完工）", "value": "正常 32,600，滿載 33,590", "unit": "長噸", "src": ["np", "enC"], "conf": "兩源一致", "note": "馬里蘭裝凸出部後更重，數字沒查到"},
+    {"item": "主砲", "value": "16 吋 45 倍徑 8 門，雙聯 4 座（2-2-2-2）", "unit": "", "src": ["np", "enC", "ib"], "conf": "多源一致"},
+    {"item": "主砲管全長", "value": 18.69, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "736 吋；砲管間距頁面沒寫"},
+    {"item": "主砲仰角", "value": 30, "unit": "度", "src": ["gun"], "conf": "單源"},
+    {"item": "副砲", "value": "5 吋 51 倍徑：馬里蘭 12 門、西維吉尼亞 10 門", "unit": "", "src": ["np"], "conf": "單源", "note": "西維吉尼亞 1941-07 再拆 2 門；級別條目只寫 1922 年起 12 門"},
+    {"item": "高射砲", "value": "5 吋 25 倍徑 8 門", "unit": "", "src": ["np", "enC", "enM"], "conf": "多源一致"},
+    {"item": "西維吉尼亞的輕高射砲", "value": "3 吋 50 倍徑 4 門、12.7 公釐 11 挺", "unit": "", "src": ["np", "enW"], "conf": "大致兩源一致", "note": "兩源都說 1941 年裝回 3 吋砲；4 門是 Navypedia、11 挺是單艦條目"},
+    {"item": "馬里蘭的輕高射砲", "value": "28 公釐四聯裝機砲（幾座待查證）、12.7 公釐機槍", "unit": "", "src": ["repM", "np"], "conf": "單源", "note": "戰報寫打了 4,500 發 28 公釐彈，確定當天有；沒提 3 吋砲"},
+    {"item": "桅與煙囪", "value": "兩座籠式桅、2 支煙囪", "unit": "", "src": ["enC"], "conf": "單源", "note": "級別條目寫基本照田納西級"},
+    {"item": "彈射器", "value": "2 座：三號砲塔頂、艦尾", "unit": "", "src": ["np", "enW"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1928–29", "what": "5 吋 25 倍徑 8 門、第二座彈射器", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"state": "1941 年 2 到 8 月：馬里蘭在普吉灣改裝", "what": "加凸出部（寬變 32.9）；Navypedia 另寫主砲射控雷達", "src": ["np", "enC"], "conf": "大致兩源一致", "note": "Navypedia 把這次寫成 1941 到 1941-12"},
+    {"state": "西維吉尼亞的凸出部", "what": "原定 1941 年 5 到 8 月，沒有做成；1944 年重建才加", "src": ["enC", "enW", "np"], "conf": "多源一致"},
+    {"state": "西維吉尼亞的雷達", "what": "1941-12-07 照片說明指出前桅頂有雷達天線", "src": ["ph"], "conf": "單源", "note": "推估是 CXAM-1；型號待查證"},
+    {"state": "1941-12 塗裝", "what": "西維吉尼亞：船身深灰、上層一部分海藍，砲塔有淺灰底漆，正在重漆。馬里蘭：深灰為主，一說往上分層變淺", "src": ["camo", "cm"], "conf": "打架", "note": "塗裝條目把馬里蘭寫成全艦深灰"},
+    {"state": "重建後（海70 西維吉尼亞 1944、海88 馬里蘭 1943–44）", "what": "西維吉尼亞是另一副骨架；馬里蘭由這一份差分", "src": ["np", "enC"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "19-N-28341：馬里蘭，普吉灣外", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/n20000/n28341.jpg", "by": "美國海軍艦船局；原件國家檔案館", "year": "1942-02-09", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "離 1941-12 最近的清楚側面，凸出部看得到；後桅與機砲可能剛改過", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-1027204：西維吉尼亞，舊金山灣", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/u020000/u027204.jpg", "by": "美國海軍；原件國家檔案館", "year": "約 1934", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "側面、籠式桅", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-19930、NH 64477：西維吉尼亞燃燒中", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-wvt.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12-07", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "前桅頂的雷達天線、小艇吊臂、砲塔", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-19949：馬里蘭在翻覆的奧克拉荷馬旁", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-okm.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12-07", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "馬里蘭當天的上層", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "西維吉尼亞縱剖與側視圖（墨線）", "url": "https://www.archives.gov/exhibits/designs_for_democracy/designs_for_a_new_century/articles/uss_west_virginia_profiles.html", "by": "美國國家檔案館，艦船局檔案", "year": "1944", "license": "頁面沒寫授權；推估為美國政府作品", "use": "重建後的樣子：給海70 用，不可以拿來做 1941 年", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以標出處核對：官方總圖冊與美國海軍官方照片（推估公有領域，逐張授權頁面沒寫）。照規定圖檔不進 repo。模型店轉售的掃描檔只當線索，不下載、不描。 1941 年的官方總圖沒查到。",
+  "decide": [
+    {"what": "船殼", "pick": "兩艘要兩種寬：西維吉尼亞 29.7、馬里蘭 32.9", "why": "馬里蘭 1941-08 已裝凸出部，兩個來源同意；差 3.2 公尺，從上面掠過看得出來"},
+    {"what": "母檔", "pick": "西維吉尼亞當母檔（船殼借田納西級），馬里蘭加凸出部", "why": "凸出部是貼在外面的一層，加比減容易"},
+    {"what": "輕高射砲", "pick": "兩艘分開：西維吉尼亞 3 吋砲，馬里蘭 28 公釐", "why": "兩艘當天的裝備不同"}
+  ],
+  "conflicts": [
+    "馬里蘭的凸出部：1941-08 完工（級別條目）或只在 1945 年（單艦條目）；Navypedia 寬 32.9 支持前者。採前者。",
+    "西維吉尼亞的魚雷：7 枚（戰損總表、單艦條目）；當天軍官只說三四枚。",
+    "馬里蘭塗裝：全深灰對分層。",
+    "炸彈在馬里蘭的命中肋位：第 10 肋位水線下，深度寫約 22 或 23 呎。"
+  ],
+  "deviations": [],
+  "todo": [
+    "馬里蘭凸出部的前後長度與剖面",
+    "馬里蘭 28 公釐機砲幾座、在哪裡",
+    "西維吉尼亞雷達型號與天線大小",
+    "籠式桅的高、直徑、桿數（和田納西級一起查）",
+    "砲管間距",
+    "肋位編號換算成公尺（肋距與零號肋位在哪裡），要從總圖冊第 2 張讀"
+  ],
+  "forBattle": {"hits": "西維吉尼亞：左舷魚雷 7 枚，其中 4 枚打在裝甲帶第 46、70、81、94 肋位，1 枚打掉舵；沒爆的穿甲彈 2 枚，三號砲塔頂、前桅樓旁第 70 肋位。對邊注水，平著坐底。馬里蘭：炸彈 2 枚，艦艏甲板天幕上（約第 13 肋位）、左舷第 10 肋位水線下；艦艏進水約 1,000 噸", "src": ["wd", "repM", "enW"]}
+}
