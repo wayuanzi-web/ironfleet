@@ -51,13 +51,13 @@ void main(){S0=ship(0);S1=ship(1);S3=ship(3);H=texelFetch(tShape,ivec2(0,int(S3.
   wp.y=q.y+S0.y;vec3 tc=cameraPosition-wp.xyz;vG=k>5.7?gq:k>2.5?1.-smoothstep(.12,.55,abs(tc.y)/length(tc)):1.;vA=S0.w;vRay=-tc;
   gl_Position=vA>.004?projectionMatrix*viewMatrix*wp:vec4(0.,0.,-2.,1.);vL.z-=k<5.7?S1.z:0.;}`,
     fragmentShader: `uniform vec3 uFoam;uniform sampler2D tNoise;varying vec3 vP;varying vec3 vL;varying float vG,vA;${FOG}
-float no(vec2 p){return clamp((texture2D(tNoise,p).g-.5)*1.5+.5,0.,1.);}
+float no(vec2 p){return clamp((texture2D(tNoise,p).r-.5)*1.6+.53,0.,1.);}
 void main(){float u=vP.x,t=vP.y,k=vP.z,a,br=1.,uK=vA;vec3 col;
   if(k>5.5){vec2 c=vec2(u,t)-.5;float n=no(c*.9+vec2(vL.x,vL.x*.37));a=smoothstep(.5,.10,length(c)+(.5-n)*.55)*.55*vG*uK;if(a<.004)discard;col=uFoam*(.78+.3*n);}
   else{vec2 q=vec2(vL.x+vL.y*.7,vL.z);float n1=no(q*.043),n2=no(q.yx*.0147+.37),lace=smoothstep(.36,.66,n1*.65+n2*.4);
     if(k<.5)a=pow(1.-u,1.3)*(.50+.45*smoothstep(0.,.10,t)+.4*smoothstep(.75,1.,t));
     else if(k<1.5){float e=1.-abs(2.*u-1.);a=e*pow(1.-t,1.4)*smoothstep(0.,.02,t)*.62;lace*=smoothstep(.30,.62,n2);br=.8;}
-    else if(k<2.5){float e=1.-u*u,st=no(vec2(vL.x*.085,vL.z*.016));a=e*pow(1.-t,1.2)*smoothstep(0.,.04,t)*.66*(.45+.9*st);lace=smoothstep(.34,.70,n1*.5+st*.55);br=.74;}
+    else if(k<2.5){float e=1.-u*u,st=no(vec2(vL.x*.085,vL.z*.016));a=e*pow(1.-t,1.2)*smoothstep(0.,.04,t)*.66*(.45+.9*st);lace=.5+.5*smoothstep(.30,.70,n1*.5+st*.55);br=.80;}
     else if(k<3.5)a=(1.-u)*(1.-u)*(.42+.9*exp(-t*7.)+.5*smoothstep(.78,1.,t))*(.35+.65*smoothstep(.42,.60,n2*.6+n1*.45));
     else if(k<4.5)a=(1.-u)*pow(1.-t,1.2)*smoothstep(0.,.03,t)*.66;
     else{a=pow(1.-u,1.6)*(.20+.50*exp(-t*5.))*(.55+.75*n2)*smoothstep(0.,.04,u);lace=1.;br=.88;}
@@ -78,7 +78,7 @@ void main(){vec4 O=ship(2),D=ship(3);vec3 dr=vec3(D.x,0.,D.y);float se=aPuff.y,a
   mv.xy+=(dv*(k.x*(1.+(1.+1.1*ag)*dl))+pv*k.y)*sz;vec3 sv=normalize((viewMatrix*vec4(uSunD,0.)).xyz);vQ=vec4(k,se*7.3,se*3.1+ag*.35);vS=vec3(dot(sv.xy,dv),dot(sv.xy,pv),sv.z);vA=vec2(al,ag+.25*vl);vRay=wp-cameraPosition;
   gl_Position=al>.003?projectionMatrix*mv:vec4(0.,0.,-2.,1.);}`,
     fragmentShader: `uniform sampler2D tNoise;uniform vec3 uCa,uCs;varying vec4 vQ;varying vec3 vS;varying vec2 vA;varying float vTp;${FOG}
-float no(vec2 p){return clamp((texture2D(tNoise,p).g-.5)*1.5+.5,0.,1.);}
+float no(vec2 p){return clamp((texture2D(tNoise,p).r-.5)*1.6+.53,0.,1.);}
 void main(){vec2 c=vQ.xy;float r=length(c);if(r>1.)discard;float n=no(c*.19+vQ.zw)*.62+no(c*.55+vQ.wz)*.38,a=smoothstep(1.,.12,r+(.5-n)*(1.05+.5*vA.y))*smoothstep(1.,.62,r)*vA.x;if(a<.004)discard;
   float l=.5+.5*dot(vec3(c,sqrt(max(0.,1.-r*r))),vS);gl_FragColor=vec4(mix((uCa*(.6+.7*n)+uCs*(l*l))*vec3(1.,.93,.85)*(1.+vA.y*1.1)*(1.+1.6*vTp),uFogColor,fogAmount(vRay)),a);
 #include <tonemapping_fragment>

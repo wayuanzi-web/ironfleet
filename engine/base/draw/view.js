@@ -183,7 +183,7 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
     if (next && next.p.pos.distanceTo(mid) + next.radius < half * 3) { half = Math.max(half, (next.p.pos.distanceTo(mid) + next.radius + me.radius) / 2 * 1.1); mid.lerp(next.p.pos, 0.5); shadowOn.add(next.id); }
     if (q.shadow === 'full') for (const u of near) if (u.p.pos.distanceTo(mid) < half + u.radius) shadowOn.add(u.id);
     const c = sun.shadow.camera; c.left = c.bottom = -half; c.right = c.top = half; c.near = 1; c.far = half * 6; c.updateProjectionMatrix();
-    const texel = 2 * half / shadowSize; sun.shadow.normalBias = Math.max(0.03, texel * 0.6); // 框越大格子越粗，不跟著推開，船身會有一條一條的假影子
+    const texel = 2 * half / shadowSize; sun.shadow.normalBias = Math.max(0.03, texel); // 框越大格子越粗，不跟著推開，船身會有一條一條的假影子
     M.lookAt(sunDir, ZERO, UP); Q.setFromRotationMatrix(M); A.copy(mid).applyQuaternion(Qi.copy(Q).invert()); A.x = Math.round(A.x / texel) * texel; A.y = Math.round(A.y / texel) * texel; mid.copy(A.applyQuaternion(Q));
     sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(sunDir, half * 3);
   }

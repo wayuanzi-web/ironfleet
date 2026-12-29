@@ -67,7 +67,7 @@ export function dress(m, { sheet, shared, library, metre, tier }) {
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>${tiles ? '\nvec3 orm=texture2D(uTileO,vTile).rgb;roughnessFactor*=orm.g;' : ''}\nroughnessFactor=dR<-5.?.07:clamp(roughnessFactor+dR,.03,1.);roughnessFactor=mix(roughnessFactor,.95,burn);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>${tiles ? '\nmetalnessFactor*=orm.b;' : ''}\nmetalnessFactor*=1.-burn;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${relief ? RELIEF : ''}${panel ? PANEL : ''}${tiles ? TILED : ''}{float gl=length(dG);if(gl>1e-4)normal=normalize(normal+normalize(turn(vBQ,dG))*gl*faceDirection);}\nlookShV=1.-abs(dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)));`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uGlow*mix(1.,uGlowN,uNight);totalEmissiveRadiance+=vec3(1.,.26,.045)*(glowK*(1.4+glowK));`);
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uGlow*mix(1.,uGlowN,uNight);totalEmissiveRadiance+=vec3(1.,.17,.018)*glowK*1.5+vec3(.5,.28,.05)*glowK*glowK;`);
     if (f.clear) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{float gC=clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);diffuseColor.a=mix(diffuseColor.a,1.,.04+.96*pow(1.-gC,5.));}\n#include <opaque_fragment>');
     for (const [a, b] of Object.entries(LIGHTS)) s.fragmentShader = s.fragmentShader.replace(a, b);
   };
