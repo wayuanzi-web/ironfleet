@@ -145,3 +145,21 @@ test('換版後的紀錄：接得上的原樣，少了的丟掉並說出來，�
   assert.deepEqual(now.dropped, ['變化 gone', '步驟 gone', '題目 gone']);
   for (const x of [{ chain: 'gone' }, { schema: 0 }, { campaign: '_fake.other' }, { path: [{ ...run.path.at(-1), seg: 'gone' }] }, { path: null }]) assert.equal(S.fitRun({ ...run, ...x }, B).run, null);
 });
+test('交給世界的：潮位是數字、風向是弧度、漂的方向換成［東, 南］；時間表才放的遮蔽區和一開始就有的換得一樣', () => {
+  const area = { id: 'late', kind: 'rain', at: [100, 200], radiusM: 500, drift: [3, 1] };
+  const s = build(open('small-island', (j) => {
+    const w = j.segments[0];
+    w.world.tideM = '@tide_high';
+    w.env.wind = [[0, 90, 5]];
+    w.env.cloud = { cover: 0.5, baseM: 700, topM: 900 };
+    w.areas = [{ ...area, id: 'first' }];
+    w.events = [{ id: 'squall', when: { time: 5 }, do: [{ area }, { env: { wind: [[0, 180, 8]] } }] }];
+  }), 'walk', 'breakthrough', 0);
+  assert.equal(s.world.tideM, 1.2);
+  assert.deepEqual(s.env.wind, [[0, Math.PI / 2, 5]]);
+  const [first] = s.world.areas;
+  assert.deepEqual([first.at, first.drift, first.topM, first.blocks], [[100, 0, -200], [3, -1], 700, ['eye', 'lock']]);
+  const [put, change] = s.events.find((e) => e.id === 'squall').do;
+  assert.deepEqual(put.area, { ...first, id: 'late' });
+  assert.deepEqual(change.env.wind, [[0, Math.PI, 8]]);
+});

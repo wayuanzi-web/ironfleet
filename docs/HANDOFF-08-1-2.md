@@ -52,4 +52,6 @@
   4. 一串火點各自的航向在 `more.hdgs`，核心還沒讀。
   5. 武器 `rounds: null` 是「不會用完」；核心換成 `Infinity`，存成 JSON 會變回 `null`，要確認存了再讀是一樣的。
 - **00**：`engine/public.d.ts` 這一筆加了 `openCampaign`，和 `buildSetup` 第三個參數的三個選填格（`carryIn`、`applyCarry`、`howMany`），主控同意由 08 寫。#43 要是動到同一段，以 #43 為準再接上。
+- **檢查工具（1-6b 要的，1-2 不改既有的檢查）**：`tools/check/deps.js` 的 `SIM` 加上 `engine/world/` 這一層的檔，不含 `engine/world/draw/`；`DRAW` 加上 `engine/world/draw/`。等 `line/09-world` 進主線再加，另開一筆。
+- **還沒有人做**：把場景的 `ground.png` 解成每一格的號碼交給 `makeWorld`。這裡不讀圖檔，要由載入的外殼或打包程式做。
 - 新檢查誤擋：`tools/build/index.js` 認字串找 `node:test`，產生器樣板裡的字也算成測試。這裡把字串拆開繞過，建議只看 `import`、`require` 那一行。

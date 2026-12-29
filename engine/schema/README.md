@@ -29,8 +29,8 @@ const setup = buildSetup(run, campaign, core);                          // 開�
 |---|---|
 | 座標 | `[東, 上, 南]` 公尺。`up`、`alt` 已放進第二個數；接點的 `up` 是離地高，地面多高由世界加 |
 | 範圍、線 | 留名字，拿掉 `@`；內容在 `world.anchors` |
-| `env` | 〔環境〕照抄，`time` 換成 `timeSec`（當天第幾秒），`moon` 沒寫就照日期算 |
-| `world` | 〔世界〕加 `areas`（遮蔽區）、補好的 `bounds`、`origin` |
+| `env` | 〔環境〕照抄，`time` 換成 `timeSec`（當天第幾秒），`moon` 沒寫就照日期算；`wind` 一層＝`[高度, 從哪裡吹來（弧度）, 風速]` |
+| `world` | 〔世界〕加 `areas`（遮蔽區）、補好的 `bounds`、`origin`。`tideM` 一律是數字。遮蔽區（時間表才放的也一樣）的格子補好，`drift` 是 `[東, 南]` |
 | `tables` | `units`（多了船體的 `zones`、`size`；掛載一律是 `{stores}`）、`weapons`、`hulls`、`sinks`、`terrain`、`mode`、`ground`、`sinkKinds`。鍵和分隊寫的代號一字不差，含 `@變體`。`terrain` 裡的 `[東, 北]` 不換 |
 | `groups[].standing` | 戰役檔寫的命令；`order` 一律 `null` |
 | `groups[].more` | `formation`（間隔、`cols` 補好）、`initial`、`loadout`、`sink`（十二格套好的）、`hdgs`（一串接點時每一個的航向）、`hpScale`（無雙加強主要目標）、其他照抄 |

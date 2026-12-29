@@ -214,7 +214,7 @@ function known(raw, lib) {
   const from = terrain === 'open-sea' ? null : lib.anchors(terrain);
   if (terrain !== 'open-sea' && !from) throw new Error(`沒有場景 ${terrain}`);
   const all = { ...from?.anchors, ...anchors };
-  return { ...placer({ anchors: readyPart('接點檔', { anchors: all }, placer({ anchors: {} })).anchors, sets: from?.sets ?? {}, tides: lib.tides(terrain) ?? {} }), all };
+  return { ...placer({ anchors: readyPart('接點檔', { anchors: all }, placer({ anchors: {} })).anchors, sets: from?.sets ?? {}, tides: lib.tides(terrain) ?? {}, cloudM: raw.env.cloud?.baseM }), all };
 }
 const first = (at) => (Array.isArray(at[0]) ? at[0] : at);
 /** 有寫高度的：每一個位置都放到那個高度 */
@@ -301,10 +301,7 @@ function worldOf(raw, S, place, land) {
   return {
     latLon: land?.latLon ?? null, ...rest, radiusKm, bounds: box, origin: raw.world.origin ? place.point(raw.world.origin) : [0, 0, 0],
     anchors: Object.fromEntries(Object.keys(place.all).map((n) => [n, place.one(n)])),
-    areas: S.areas.map((a, i) => ({
-      ...a, radiusM: a.radiusM ?? place.one(raw.areas[i].at.slice(1)).r, topM: a.topM ?? (a.kind === 'smoke' ? 400 : S.env.cloud?.baseM ?? 1000),
-      blocks: a.blocks ?? (a.kind === 'cloud-hole' ? [] : ['eye', 'lock']), drift: [a.drift[0], a.drift[1] === 0 ? 0 : -a.drift[1]],
-    })),
+    areas: S.areas,
   };
 }
 

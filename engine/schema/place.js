@@ -12,7 +12,7 @@ function middle(a) {
   return [0, 1, 2].map((i) => l.reduce((n, p) => n + p[i], 0) / l.length);
 }
 /**
- * 交給 readyPart 的那一支。known＝這一段認得的接點：{ anchors: 名稱 → 換好的接點, sets, tides }
+ * 交給 readyPart 的那一支。known＝這一段認得的接點：{ anchors: 名稱 → 換好的接點, sets, tides, cloudM: 雲底 }
  * 位置換成座標；範圍、線留著名字（拿掉 @），內容在 world.anchors
  */
 export function placer(known) {
@@ -34,6 +34,11 @@ export function placer(known) {
       return l && l.every((x) => typeof x === 'string') ? { hdgs: l.map((x) => one(x.slice(1)).hdg ?? 0) } : {};
     },
     anchor: anchorAt,
+    /** 遮蔽區沒寫的格子補好，漂的方向從［東, 北］換成［東, 南］ */
+    area: (a, raw) => ({
+      ...a, radiusM: a.radiusM ?? one(raw.at.slice(1)).r, topM: a.topM ?? (a.kind === 'smoke' ? 400 : known.cloudM ?? 1000),
+      blocks: a.blocks ?? (a.kind === 'cloud-hole' ? [] : ['eye', 'lock']), drift: [a.drift[0], flip(a.drift[1])],
+    }),
     place(kind, v) {
       if (kind === 'pos') return point(v);
       if (kind === 'poss') {

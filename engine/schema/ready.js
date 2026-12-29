@@ -44,6 +44,8 @@ const anchors = (v, x) => Object.fromEntries(Object.entries(v ?? {}).map(([name,
 const OWN = {
   世界: (v, x) => ({ ...fields(filled('世界', v), typesOf('世界'), [], x), ...(v.anchors && { anchors: anchors(v.anchors, x) }) }),
   接點檔: (v, x) => ({ ...filled('接點檔', v), anchors: anchors(v.anchors, x) }),
+  // 一開始就有的、時間表才放的，都走這裡
+  遮蔽區: (v, x) => { const out = fields(filled('遮蔽區', v), typesOf('遮蔽區'), [], x); return x ? x.area(out, v) : out; },
   動法: (v) => ({ ...v, params: Object.fromEntries(Object.entries(v.params).map(([k, x]) => [k, MOVES[v.kind][k][0] === '度／秒' ? rad(x) : x])) }),
 };
 function object(n, v, x) {
