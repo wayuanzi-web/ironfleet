@@ -2,7 +2,7 @@
 
 - **做到哪**：`CLAUDE.md`、兩個技能（`start`、`hand-in`）、`engine/CONTRACT.md`、`engine/VERSION`（0.1.0）、公開接口的檢查、公開入口、引擎模組目錄的產生器、做法簿第 1 號（11 條）與核對、`docs/upgrades/`、檢查改成「併進最新主線之後的樣子」、三種檢查指令、正式版發佈程式（沒有發，也沒有流程會跑它）。用法在 `docs/howto/check/contract.md` 與 `tools/build/README.md`。
 - **沒有寫引擎**：`engine/` 只有宣告與約定。第一個寫模擬的是 1-3a。
-- **未定案的留空**：好幾段的路線怎麼收尾等 0-5e。`CONTRACT.md` 第 7 節只寫只有一段的；`public.d.ts` 標【未定案・0-5e】的照原樣，沒有替它們加任何檢查。
+- **未定案的留空**：好幾段的路線怎麼收尾等 0-5e。只有一段的怎麼判沒有搬進 `engine/`：`docs/plans/07-single/check.mjs` 原地接進 `npm run check`，由 1-3a 寫進 `engine/core/` 時一起搬、再刪掉那個資料夾。`CONTRACT.md` 第 7 節只寫只有一段的；`public.d.ts` 標【未定案・0-5e】的照原樣，沒有替它們加任何檢查。
 
 ## 自己決定的
 | 決定 | 為什麼 | 怎麼退回 |

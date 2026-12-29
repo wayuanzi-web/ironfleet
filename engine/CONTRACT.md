@@ -115,8 +115,8 @@ export const seat = {
 
 ## 7. 輸贏
 - **條件只由 `engine/core/` 判**，一份任務：`BattleSetup.goal`。戰鬥中、任務條、收場都只看它，不回頭讀戰役檔。
-- **只有一段的**（整條鏈只有一段，而且是最後一步）：`BattleResult.outcome` 就是最後的輸贏，不會是 `done`；`settleChain()` 照抄，不重判。贏的條件裡有「保住」這一類的，等收場那一刻才判，所以一定要寫什麼時候收場。細節在 `docs/plans/07-engine.md` 第 17 題，可以跑的對照在 `docs/plans/07-single/`。
-- **好幾段的**：【未定案・0-5e】。
+- **只有一段的**（整條鏈只有一段，而且是最後一步）：`BattleResult.outcome` 就是最後的輸贏，不會是 `done`；`settleChain()` 照抄，不重判。什麼時候收場、什麼時候要等結果，照 `docs/plans/07-engine.md` 第 17 題，這裡不抄；可以跑的對照在 `docs/plans/07-single/`，已經接進 `npm run check`。
+- **好幾段的、或打完還有航程與選擇的**：【未定案・0-5e】。在那以前，`nextStep()`、`judge()`、`settleChain()`、`chainState()` 碰到這種鏈一律丟例外「好幾段的還沒定案」，不自己猜一種走法。
 
 ## 8. 加一個模組
 每個模組一個資料夾：`engine/<塊>/`、`engine/weapons/<種類>/`、`modes/<類型>/`、`seats/<座位>/`。同一筆要有：
