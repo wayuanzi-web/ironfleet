@@ -176,7 +176,7 @@ export function openSim(parts, setup, rules, saved, host) {
   }
   /** 致命傷還沒沉，或沉法還沒定 @param {any} group */
   function sinking(group) { for (const i of R.ids(group)) { const b = R.by(i).body; if (b.life === 'doomed' || (b.life === 'dying' && (slotOf(R.by(i).cls) !== 'ship' || b.sinkClass === null))) return true; } return false; }
-  /** 離開以後在等結果：再按一次「看結算」就照現在的判。已經沒了、不會再贏的只能等落地 */
+  /** 在等結果（怎麼開始等的都一樣，這時玩家已經不在座位上）：按「看結算」就照現在的判。已經沒了、不會再贏的只能等落地 */
   const now = () => S.me.left && S.end.stopAt !== null && !S.end.out;
   const keyOut = { why: 'none', store: '' };
   const actions = () => { const u = mine(); return S.me.seated && u ? act[u.id - 1].actions ?? [] : []; };
@@ -240,7 +240,7 @@ export function openSim(parts, setup, rules, saved, host) {
   }
   /** 離開座位：電腦接手，沿用這一隊的命令 */
   function rise() { const me = S.me, u = mine(); if (!me.seated) return; me.seated = false; me.held = {}; me.hold = {}; if (u) { u.fine = false; act[u.id - 1].toCoarse?.(u.mind); u.plan = null; emit('seat-out', { seat: me.seat }, { who: u.id }); } }
-  /** 按了離開：停手，電腦把它開去還沒做到的地方（家、終點、甩掉敵人） */
+  /** 按了離開、或開始等結果：停手，電腦把它開去還沒做到的地方（家、終點、甩掉敵人） */
   function goHome() {
     const u = mine(); S.me.left = true; rise(); if (!u || !R.able(u)) return; const q = S.squads[u.group], to = (/** @type {any} */ o) => { q.order = { to: q.id, ...o }; q.state = 'active'; q.leg = 0; q.goal.kind = 'none'; };
     const todo = [goal.win, ...goal.stars].flatMap(c => leaves(c)), has = (/** @type {string} */ k) => todo.find(c => c[k] && !seen(c)), area = has('reach')?.reach.area;
@@ -434,7 +434,8 @@ export function openSim(parts, setup, rules, saved, host) {
   function decide() {
     const before = S.end, n = nowIs(); if (S.me.lost === S.step || (S.me.kind && !before.gone)) n.needs = S.me.needs = base?.onPlayerLost?.do === 'watch' || !base?.onPlayerLost?.needs || when(base.onPlayerLost.needs);
     S.end = tick(before, goal, n, mode.afterWinSec ?? 0); const e = S.end;
-    if (n.key === 'leave' && !S.me.left) goHome(); if (n.key === 'retry' && !e.ended) S.me.key = null;
+    // 按了離開，或開始等結果（贏了補完戰果、這一段自己的收場）：玩家的事做完了，換電腦開。當場就收的不必換
+    if (!S.me.left && (n.key === 'leave' || (e.stopAt !== null && !e.ended))) goHome(); if (n.key === 'retry' && !e.ended) S.me.key = null;
     if (e.ask !== null && before.ask === null) emit('end-ask', { outcome: e.wonAt !== null ? 'win' : 'lose' });
     if (e.ended) { S.done.set = S.step; S.done.at = e.ended === 'lost' ? Math.max(S.step, S.me.lost + LOST) : S.step; S.done.got = settleOne(goal, e.ended, seen, { wonAt: e.wonAt, cap: e.cap, can: e.can, due: reached(e), since }); S.done.got.stars = S.done.got.stars.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, ...(goal.stars[i].win ? {} : measure(goal.stars[i])) })); }
   }

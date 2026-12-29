@@ -3,7 +3,7 @@
 - **做到哪**：`engine/core/` 全部寫好，用假單位、假武器、假的平海與有島的世界測。`createBattle()`、`restoreBattle()` 由 `makeCore(零件)` 給。用法、零件長什麼樣子在 `engine/core/README.md`，型別全文在 `engine/core/parts.js`。
 - **單段怎麼判**搬進 `engine/core/end.js`、`route.js`；原本的核對程式改成 `test/core/single.test.js`，一句都沒少；`docs/plans/07-single/` 刪了。任務怎麼換（難度、題目、無雙那一格）是 `schema/` 的事，先放在 `test/core/goal-of.mjs` 當替身。
 - **0-5e（#71、#107）已經併進來**：最後一段、中間段用的判法（`tick`、`settleOne` 多的那幾格）搬進 `end.js`，`07-single/` 照刪，`07-chain/`、`07-surface/` 改讀 `engine/core/end.js` 與 `test/core/goal-of.mjs`。
-- **好幾段的還沒接**：`nextStep()`、`judge()`、`chainState()`、`settleChain()` 碰到就丟例外，等 0-5e 線改好 `public.d.ts` 那幾格，再另開一筆照 `07-chain/chain.mjs` 做。
+- **好幾段的還沒接**：`nextStep()`、`judge()`、`chainState()`、`settleChain()`、`outlook()`、`redo()` 碰到就丟例外，等 0-5e 線改好 `public.d.ts` 那幾格，再另開一筆照 `07-chain/chain.mjs` 做。
 - **能力**：CAP-03、05、10、19 做完；CAP-06 先做結束、電腦接手、看著打完、`onDry`。
 
 ## 第 2 輪改了什麼（2026-12-29）
@@ -68,3 +68,14 @@
 - **1-6、1-7、1-8 的行為模組**：自己的測試要跑一次 `lacks(snapshot().player.keys, 動作清單)`，要是空的。
 - **1-9**：座位檔的 `auto`（坐下去哪幾件先給電腦）核心沒有讀，坐好以後由外殼一件一件叫 `act("auto", "guns")`。原本再叫一次會關掉，現在不會。
 - 自己決定：沒有帶值的 `act("auto")`＝有開就關，沒開就開清單上第一種。退回：`battle.js` 收 `auto` 那一行。
+
+## #111 的審核轉來的兩件，和上面六件同一筆
+**1. 開始等結果就換電腦開**（`07-engine.md` 第 17 題「停手等結果」寫「從那一步起玩家不再出手，電腦駕駛、不開火」；原本贏了、補戰果的時間用完，玩家還能開）：
+- 開始等的那一步，和玩家按「離開」走同一條路：離開座位（發 `seat-out`）、電腦把它開去還沒做到的地方、不開火、不能再坐回去。沒有東西要等、當場就收的不換。
+- 所以 `Snapshot.closing` 有值的時候，不管是按了離開、贏了、還是這一段自己的收場，兩顆鍵只有一種樣子：`tmp.result` 是空字串（現在結算）、`tmp.return` 是 `leaving`。自己先沒了、在等落地的照舊，兩顆都是 `leaving`。
+- 一起修好的：開始等、或被擊落而離開座位，快轉的上限原本要等下一次按鍵才放開；剛才「敵人有動作」留下的 5 秒不准快轉，離開座位以後也不算了（設計書同一題「快轉」那一條）。
+- 退回：`battle.js` 的 `decide()` 叫 `goHome()` 那一行。測試在 `battle.test.js` 最後四條。
+
+**2. 只有一段的 `outlook()`、`redo()`**：`engine/core/route.js`，測試 `test/core/route-one.test.js`。`outlook()` 一律 `open`（後面沒有段）；`redo()` 清掉那一段的結果、`restarts` 加 1、給新的一份。好幾段的兩支都丟例外，和多段路線那一筆一起做。
+
+- **1-9（外殼）**：收到 `seat-out` 又看到 `Snapshot.closing` 有值，就收掉座位的按鍵、換跟拍鏡頭、給「快轉」「現在結算」。玩家手指可能正好按在「結算」上，那顆鍵的「再按一次才算」要從頭算。
