@@ -47,6 +47,7 @@ export function shapes(list, out = new Map()) {
     const s = out.get(key);
     if (f.shape === 'box') box(s, f.at, f.size, f);
     else if (f.shape === 'cylinder') cylinder(s, f.from, f.to, f.r, { r1: f.r1 ?? f.r, seg: f.seg || 12 });
+    else if (f.shape === 'deckhouse') { const R = [...f.pts, ...f.pts.map(([x, z]) => [-x, z]).reverse()].reverse(); loft(s, [f.y0, f.y1].map((y) => R.map(([x, z]) => [x, y, z]))); } // 右舷外形鏡射成一圈；軍艦樣板另外做有欄杆、舷窗的
     else throw new Error(`不認得的形狀 ${f.shape}`);
   }
   return out;
