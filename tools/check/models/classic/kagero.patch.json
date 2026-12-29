@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "from": {"file": "assets/kagero.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"},
+  "type": "ship",
+  "steps": [
+    {
+      "do": "anchors",
+      "why": "命中分區、起火冒煙點、切面：經典版模型沒有，用占船長、船寬、甲板高的比例寫",
+      "expect": {"tris": 21204, "box": [[-6.99,-3.76,-59.25],[6.99,21.01,59.25]], "at": [0,0,0]},
+      "zones": [
+        {"zone": "bow", "shape": "section", "frac": true, "z0": -0.5, "z1": -0.3, "y0": -1, "y1": 1},
+        {"zone": "mid", "shape": "section", "frac": true, "z0": -0.3, "z1": 0.3, "y0": -1, "y1": 1},
+        {"zone": "stern", "shape": "section", "frac": true, "z0": 0.3, "z1": 0.5, "y0": -1, "y1": 1}
+      ],
+      "points": {
+        "fire_mid": {"at": [0, "deck+2",5], "sizeM": 4, "zone": "mid"},
+        "fire_bow": {"at": [0, "deck+1",-42], "sizeM": 3, "zone": "bow"},
+        "smoke_stern": {"at": [0, "deck+1",40], "sizeM": 3, "zone": "stern"}
+      },
+      "cuts": [-20,0,20]
+    }
+  ]
+}

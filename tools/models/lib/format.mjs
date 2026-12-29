@@ -27,7 +27,7 @@ export function check(v, shape, where, bad = []) {
   return bad;
 }
 const must = (s) => ({ must: s });
-const FLAGS = { bakedMarks: 'bool', bakedParts: 'bool', vertexPaint: 'bool', noHull: 'bool', proxy: 'bool' };
+const FLAGS = { bakedMarks: 'bool', bakedParts: 'bool', bakedMounts: 'bool', vertexPaint: 'bool', noHull: 'bool', proxy: 'bool' };
 const LIMIT = { min: 'num', max: 'num', rate: 'nn' }; const SHAPES = [{ shape: '!box|cylinder', mat: 'mat', lib: 'id', at: 'v3', size: 'v3', taper: 'num', from: 'v3', to: 'v3', r: 'pos', r1: 'nn', seg: 'int', lod: 'int', id: 'id' }];
 const ZONE = { zone: '!node', shape: '!box|sphere|capsule|section', at: 'at', size: 'v3', r: 'pos', to: 'v3', z0: 'num', z1: 'num', y0: 'num', y1: 'num', frac: 'bool', parent: 'node?null' };
 const POINT = { at: '!at', dir: 'v3', sizeM: 'pos', zone: 'node' };

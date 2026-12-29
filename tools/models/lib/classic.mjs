@@ -16,7 +16,7 @@ import { shade } from './geom.mjs';
 import { sections } from './section.mjs';
 import { cm, r } from './util.mjs';
 export const MOVE = 0.05; export const COUNT = 0.02;
-export async function open(file) { const d = await io().readBinary(new Uint8Array(fs.readFileSync(file))); await d.transform(dequantize({ pattern: /.*/ })); bake(d); named(d); return d; }
+export async function open(file) { const d = await io().readBinary(new Uint8Array(fs.readFileSync(file))); await d.transform(dequantize({ pattern: /.*/ })); bake(d); named(d); lower(d); return d; }
 // 壓縮工具會把網格拆到沒有名字的子節點（大和近景的砲管）：還給上一層；還不了的補一個名字
 function named(d) { let i = 0; for (const { node: n, name, parent } of [...nodes(d)]) { if (name) continue; if (parent && !parent.getMesh() && n.getMesh() && !n.listChildren().length && same(n.getMatrix(), I)) { parent.setMesh(n.getMesh()); n.dispose(); } else n.setName(`${parent?.getName() || 'node'}-${++i}`); } }
 const local = (m, v, w) => [0, 1, 2].map((k) => m[k] * v[0] + m[4 + k] * v[1] + m[8 + k] * v[2] + (w ? m[12 + k] : 0));
@@ -26,6 +26,8 @@ function bake(d) {
   const done = new Map(); for (const { node: n } of [...nodes(d)]) { const mesh = n.getMesh(); if (!mesh) continue; const piv = extra(n, 'pivot'); if (n.listChildren().length && !piv && !same(n.getMatrix(), I)) continue; let m = n.getMatrix(); const T = piv || [0, 0, 0]; m = [...m]; m[12] -= T[0]; m[13] -= T[1]; m[14] -= T[2]; const k = m.map((x) => r(x, 6)).join();
     const was = done.get(mesh); if (was && was !== k) throw new Error(`${n.getName()} 和別的節點共用網格但位置不同`); if (!was) { done.set(mesh, k); move(d, mesh, m); } n.setMatrix(I).setTranslation(T); }
 }
+// 平常版整艘只有一片、網格直接掛在 LOD0 上（陽炎）：往下搬一層叫 LOD0_m。不然加不了接點、切不開，壓縮還會把縮放寫在 LOD0 上，底下的東西全跟著變大
+function lower(d) { const L0 = find(d, 'LOD0'); if (!L0?.getMesh()) return; L0.addChild(d.createNode('LOD0_m').setMesh(L0.getMesh())); L0.setMesh(null); }
 const same = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-9);
 function move(d, mesh, m) { if (same(m, I)) return; for (const p of mesh.listPrimitives()) for (const s of ['POSITION', 'NORMAL', 'TANGENT']) { const A = p.getAttribute(s); if (!A) continue; const n = A.getCount(); const sz = A.getElementSize(); const o = new Float32Array(n * sz); const v = []; for (let i = 0; i < n; i++) { A.getElement(i, v); let w = local(m, v, s === 'POSITION'); if (s !== 'POSITION') { const l = Math.hypot(...w) || 1; w = w.map((x) => x / l); } o.set(sz === 4 ? [...w, v[3]] : w, i * sz); } p.setAttribute(s, d.createAccessor().setType(sz === 4 ? 'VEC4' : 'VEC3').setArray(o).setBuffer(d.getRoot().listBuffers()[0])); } }
 export const state = (d, name) => { const n = find(d, name); if (!n) return null; const t = triangles(n); const b = bbox(t); return { tris: t.length / 9, ...(b && { box: [b.lo.map(cm), b.hi.map(cm)] }), at: n.getWorldTranslation().map(cm) }; };
@@ -35,6 +37,7 @@ export function expect(d, name, want, where) {
 }
 // 要寫 expect 的步驟：對著哪個節點做
 const TARGET = { rename: (s) => [s.node], merge: (s) => s.nodes, split: (s) => [s.node], part: (s) => s.nodes || [], material: (s) => (s.node ? [s.node] : []), joint: (s) => [s.node], drop: (s) => [s.node], extras: (s) => [s.node], anchors: (s) => s.on || ['LOD0'], include: () => [] };
+const needMesh = (n) => { if (!n.getMesh() || n.getName() === 'LOD0') throw new Error(`${n.getName()} 自己沒有網格，不能切也不能合併${n.getName() === 'LOD0' ? '：整艘只有一片的，網格在 LOD0_m' : ''}`); };
 const DO = {
   rename(d, s) { const n = find(d, s.node); if (find(d, s.to)) throw new Error(`改名撞到已經有的 ${s.to}`); n.setName(s.to); n.getMesh()?.setName(s.to); },
   drop(d, s) { const go = (n) => { n.listChildren().forEach(go); n.dispose(); }; go(find(d, s.node)); },
@@ -42,9 +45,9 @@ const DO = {
   material(d, s) { const list = d.getRoot().listMaterials().filter((m) => m.getName() === s.from || m.getExtras().from === s.from); if (!list.length) throw new Error(`沒有材質 ${s.from}`); const only = s.node && find(d, s.node); for (const m of list) { if (!only) { m.setName(s.to); if (s.lib) m.setExtras({ ...m.getExtras(), lib: s.lib }); continue; } const c = m.clone().setName(s.to).setExtras({ ...m.getExtras(), ...(s.lib && { lib: s.lib }) }); for (const { node } of nodes(d, [only])) for (const p of node.getMesh()?.listPrimitives() || []) if (p.getMaterial() === m) p.setMaterial(c); } },
   // 一個節點變成會動的：指定轉軸，網格留在原地
   joint(d, s) { const n = find(d, s.node); const old = extra(n, 'pivot'); const at = s.at || old || n.getWorldTranslation(); const t = n.getTranslation(); const dx = at.map((x, i) => x - t[i]); if (n.listChildren().length && dx.some((x) => Math.abs(x) > 1e-6)) throw new Error('有子節點的不能搬轉軸'); if (n.getMesh() && dx.some((x) => Math.abs(x) > 1e-9)) move(d, n.getMesh(), [...I.slice(0, 12), -dx[0], -dx[1], -dx[2], 1]); if (s.to) n.setName(s.to); n.setTranslation(at).setExtras({ ...n.getExtras(), pivot: at, axis: s.axis || extra(n, 'axis'), min: s.min, max: s.max, rate: s.rate ?? 0 }); },
-  merge(d, s) { const list = s.nodes.map((n) => find(d, n)); if (list.some((n) => n.listChildren().length)) throw new Error('有子節點的不能合併'); const host = d.createNode(s.to).setMesh(d.createMesh(s.to)); list[0].getParentNode().addChild(host); for (const n of list) { move(d, n.getMesh(), n.getMatrix()); for (const p of n.getMesh().listPrimitives()) host.getMesh().addPrimitive(p); n.dispose(); } },
+  merge(d, s) { const list = s.nodes.map((n) => find(d, n)); for (const n of list) needMesh(n); if (list.some((n) => n.listChildren().length)) throw new Error('有子節點的不能合併'); const host = d.createNode(s.to).setMesh(d.createMesh(s.to)); list[0].getParentNode().addChild(host); for (const n of list) { move(d, n.getMesh(), n.getMatrix()); for (const p of n.getMesh().listPrimitives()) host.getMesh().addPrimitive(p); n.dispose(); } },
   // 照材質或照平面拆開。平面切的斷口會封起來
-  split(d, s) { const n = find(d, s.node); const par = n.getParentNode(); if (s.by === 'material') { for (const [name, mats] of Object.entries(s.into)) { const m = d.createMesh(name); for (const p of n.getMesh().listPrimitives()) if (mats.includes(p.getMaterial().getExtras().from || p.getMaterial().getName())) { n.getMesh().removePrimitive(p); m.addPrimitive(p); } if (!m.listPrimitives().length) throw new Error(`${name} 一片都沒分到`); par.addChild(d.createNode(name).setMesh(m).setTranslation(n.getTranslation())); } if (!n.getMesh().listPrimitives().length) n.dispose(); } else planes(d, n, s); },
+  split(d, s) { const n = find(d, s.node); needMesh(n); const par = n.getParentNode(); if (s.by === 'material') { for (const [name, mats] of Object.entries(s.into)) { const m = d.createMesh(name); for (const p of n.getMesh().listPrimitives()) if (mats.includes(p.getMaterial().getExtras().from || p.getMaterial().getName())) { n.getMesh().removePrimitive(p); m.addPrimitive(p); } if (!m.listPrimitives().length) throw new Error(`${name} 一片都沒分到`); par.addChild(d.createNode(name).setMesh(m).setTranslation(n.getTranslation())); } if (!n.getMesh().listPrimitives().length) n.dispose(); } else planes(d, n, s); },
   // 換成零件庫那一份：swap＝某一種原型全部換；mounts＝指名的那幾座（沒寫位置就留在原位），沒有的代號就是新加的。其餘的砲不動
   part(d, s, ctx, lib) { usePart(d, 'LOD0', s, s.nodes, lib); },
   anchors(d, s, ctx) { const chunks = addAnchors(d, find(d, 'LOD0'), s, ctx(d)); if (Object.keys(chunks).length) { const L0 = find(d, 'LOD0'); L0.setExtras({ ...L0.getExtras(), chunks: { ...extra(L0, 'chunks'), ...chunks } }); } },
@@ -53,6 +56,7 @@ const DO = {
 function usePart(d, root, s, drop, lib) {
   const { e: pe, p } = lib.get(s.part); const R = find(d, root); const list = mountsOf(R.getExtras()); const name = `part_${pe.id}`; const facts = { part: pe.id, arc: p.yaw ? [p.yaw.min, p.yaw.max] : null, ...(elevOf(p) && { elev: elevOf(p) }), muzzles: (p.guns || []).map((g) => g.at.map((x, i) => x + g.muzzle[i])) };
   if (!s.swap && !s.mounts?.length) throw new Error('要寫 swap（換掉哪一種原型）或 mounts（換哪幾座）'); if (s.swap && !list.some((q) => q.part === s.swap)) throw new Error(`沒有砲座用到原型 ${s.swap}；現在用的是 ${[...new Set(list.map((q) => q.part))].join('、') || '（沒有）'}`);
+  if (lib.baked && !drop?.length) throw new Error('舊砲畫在船身裡（bakedMounts），直接換會疊成兩份：先用 split 把舊砲切出來，再寫進 nodes 一起拿掉');
   if (find(d, name) && !lib.fresh.has(`${root}|${name}`)) throw new Error(`原檔已經有 ${name}，和零件庫的 ${pe.ref} 撞名`);
   if (s.swap) for (const q of list) if (q.part === s.swap) { delete q.arc; delete q.elev; Object.assign(q, facts); }
   for (const { zone, ...m } of s.mounts || []) { const q = list.find((x) => x.id === m.id); if (!q && !m.at) throw new Error(`砲座 ${m.id} 原檔沒有；要新加就寫 at`); const o = q || { yaw: 0 }; if (zone) { o.zone = zone; delete o.loose; } if (q) { delete q.arc; delete q.elev; } if (!q) list.push(o); Object.assign(o, facts, m); }
@@ -63,6 +67,7 @@ function usePart(d, root, s, drop, lib) {
 // 頂點顏色在這種模型是漆色，不是「陰影、髒污、磨損」：新放進來的零件只留陰影，寫成灰階
 function grey(n) { for (const p of n.getMesh().listPrimitives()) { const c = p.getAttribute('COLOR_0'); const v = []; for (let i = 0; i < c.getCount(); i++) { c.getElement(i, v); c.setElement(i, [v[0], v[0], v[0], 1]); } } }
 const finishParts = (d, root, box, e, lib) => { for (const n of roots(d)) if (lib.fresh.has(`${root}|${n.getName()}`)) { bakeColor(d, n, { reach: 1, rays: 16 }); if (e.spec.flags?.vertexPaint) grey(n); } };
+// 有寫 keep（原來那一片留著平常畫）塊才預設不畫；沒寫 keep 就是真的拆開，塊照常畫
 // 切成幾塊：pieces 是 { 名字: [ {axis, min, max}… ] }。原來合併好的那一片改名留著（平常畫它），塊放在旁邊預設不畫
 function planes(d, node, s) {
   const src = node.getMesh().listPrimitives().map((p) => ({ mat: p.getMaterial(), names: p.listSemantics(), tris: flatten(p, node.getMatrix()) })); const total = src.reduce((t, x) => t + x.tris.length, 0); let open_ = 0; const host = node.getParentNode();
@@ -72,7 +77,7 @@ function planes(d, node, s) {
       for (const k of ['min', 'max']) if (edges[k].length) { const q = cap(edges[k], c.axis, k); open_ += q.open; for (let i = 0; i < q.p.length; i += 9) caps.push([0, 3, 6].map((o) => ({ POSITION: q.p.slice(i + o, i + o + 3) }))); } }
     list = list.filter((x) => x.tris.length); if (!list.length) throw new Error(`切塊 ${name} 是空的`); const mesh = d.createMesh(name); for (const x of list) mesh.addPrimitive(prim(d, x.tris, x.names, x.mat));
     if (caps.length) { const g = shade(caps.flatMap((t) => t.flatMap((p) => p.POSITION))); const first = list[0]; const tr = []; for (let i = 0; i < g.idx.length; i += 3) tr.push([0, 1, 2].map((k) => { const v = g.idx[i + k]; return Object.fromEntries(first.names.map((q) => [q, q === 'POSITION' ? g.pos.slice(v * 3, v * 3 + 3) : q === 'NORMAL' ? g.nrm.slice(v * 3, v * 3 + 3) : new Array(first.tris[0][0][q].length).fill(q.startsWith('COLOR') ? 1 : 0.5)])); })); mesh.addPrimitive(prim(d, tr, first.names, material(d, s.cap || 'metal', 'metal-bare'))); }
-    host.addChild(d.createNode(name).setMesh(mesh).setExtras({ piece: true }));
+    host.addChild(d.createNode(name).setMesh(mesh).setExtras(s.keep ? { piece: true } : {}));
   }
   if (s.keep) { node.setName(s.keep); node.getMesh().setName(s.keep); } else node.dispose(); if (s.maxOpen !== undefined ? open_ > s.maxOpen : open_) throw new Error(`切開 ${s.node} 有 ${open_} 處斷口接不成圈（原來的網格沒封閉）；確認看不出來再寫 maxOpen`); return total;
 }
@@ -88,7 +93,7 @@ function standard(d, type) {
 }
 export async function buildClassic(repo, e, opt = {}) {
   const patch = opt.patch || repo.json(e, 'patch.json'); const bad = validate('patch', patch, `${e.ref} patch.json`); if (bad.length) throw new Error(bad.join('\n')); const log = []; const file = (n) => opt.files?.[n] || path.join(e.dir, `${n}.glb`); const d = await open(file('source')); const now = state(d, 'LOD0'); if (!now) throw new Error(`${e.ref} 的原檔沒有 LOD0`); const L0 = find(d, 'LOD0'); standard(d, patch.type);
-  const errs = []; const ctx = context(patch.type); const lib = { get: (id) => partOf(repo, id, e.pack), fresh: new Set() };
+  const errs = []; const ctx = context(patch.type); const lib = { get: (id) => partOf(repo, id, e.pack), fresh: new Set(), baked: e.spec.flags?.bakedMounts };
   for (const [i, s] of patch.steps.entries()) {
     const where = `${e.ref} 修補第 ${i + 1} 步（${s.do}）`; const miss = TARGET[s.do](s).map((n) => { const w = s.expect && (s.expect.tris !== undefined ? s.expect : s.expect[n]); return expect(d, n, w, where); }).filter(Boolean); if (miss.length) { errs.push(...miss); continue; } // 對不上就不做這一步，把全部的錯一次列完
     try { if (s.do === 'include') await include(repo, e, d, s, opt); else DO[s.do](d, s, ctx, lib); log.push(`${where}：${s.why}`); } catch (x) { errs.push(`${where}：${x.message}`); }
