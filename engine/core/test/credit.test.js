@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { open, run, of, unit, named, hands, finish, BUSY } from './lab.js';
 import { SPECS, ARMS, SIT, SLOTS, group, setup, parts, direct, BEHAVIORS } from './fakes.js';
-import { UNITS, zonedParts, tables } from './zoned.js';
 import { passBy } from '../credit.js';
 
 const alone = { player: null, roles: [], goal: null, endWhen: { t: 1500 } }, T = setup().tables;
@@ -98,11 +97,28 @@ const RANGE = (x = {}) => { const kill = { ...direct, canFire: undefined, spawn(
 const shoot = (b, i) => { b.act('target.pick', { unit: i }); b.act('fire.main'); b.step(1); b.act('fire.main', undefined, true); b.step(20); };
 test('連殺：玩家親手打掉一個加一個，10 秒沒接上從頭算；友軍打掉的不加也不斷', () => {
   const b = RANGE({ groups: [group('p', 'red', 'post', [0, 0, 0], { count: 5, ...quiet, at: [0, 1, 2, 3, 4].map(i => [i * 300, 0, 0]) }), group('ally', 'blue', 'post', [600, 0, 700])] }); b.sit({ ...SIT, unit: 7 }); b.step(1); shoot(b, 1); assert.equal(combo(b), 1); shoot(b, 2); assert.equal(combo(b), 2);
-  b.command({ to: 'ally', do: 'attack', target: 'p' }); const ev = []; while (b.clock.step < 600 && !of(ev, 'life').length) { b.step(1); ev.push(...b.drain()); } assert.ok(of(ev, 'life').some(e => e.credit === 6), '友軍打掉了'); assert.equal(combo(b), 2); const left = named(b, 'p').filter(u => u.life === 'ok').map(u => u.id); assert.ok(left.length); b.command({ to: 'ally', do: 'hold', at: [600, 0, 700] }); shoot(b, left[0]); assert.equal(combo(b), 3); run(b, 11); assert.equal(combo(b), 0);
+  b.command({ to: 'ally', do: 'attack', target: 'p' }); const ev = []; while (b.clock.step < 600 && !of(ev, 'life').some(e => e.credit === 6)) { b.step(1); ev.push(...b.drain()); } assert.ok(of(ev, 'life').some(e => e.credit === 6), '友軍打掉了'); assert.equal(combo(b), 2); const left = named(b, 'p').filter(u => u.life === 'ok').map(u => u.id); assert.ok(left.length); b.command({ to: 'ally', do: 'hold', at: [600, 0, 700] }); shoot(b, left[0]); assert.equal(combo(b), 3); run(b, 11); assert.equal(combo(b), 0);
 });
 test('連殺：交給自動砲手的不算；一次打掉三個就加三個；主砲塔也算一個', () => {
   const b = RANGE({ groups: [group('p', 'red', 'post', [0, 0, 0], { count: 2, ...quiet, at: [[0, 0, 0], [300, 0, 0]] }), group('bb', 'red', 'hull', [5000, 0, 0], quiet)] }); b.sit({ ...SIT, unit: 4 }); b.step(1); shoot(b, 3); assert.equal(combo(b), 0, '打壞艦橋不算'); b.act('auto', 'guns'); b.step(1); for (let i = 0; i < 240 && named(b, 'p').some(u => u.life === 'ok'); i++) b.step(5); assert.equal(named(b, 'p').filter(u => u.life !== 'ok').length, 0);
   const wide = { ...parts().weapons, gun: { ...direct, canFire: undefined, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0], 40, p[2]]; s.vel = [0, -900, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 999, radiusM: 60 }) } };
   const d = open({ rampage: RAMPAGE, role: { start: { at: [0, 900, 9000], hdg: 0, speed: 100 } }, groups: [group('p', 'red', 'post', [0, 0, 0], { count: 3, ...quiet, at: [[0, 0, 0], [12, 0, 0], [24, 0, 0]] })] }, { weapons: wide }); d.sit({ ...SIT, unit: 4 }); d.step(1); shoot(d, 2); assert.equal(combo(d), 3);
   const aft = { ...parts().weapons, gun: { ...wide.gun, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0], 60, p[2] - 60]; s.vel = [0, -900, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 999, radiusM: 0 }) } }; const e = open({ rampage: RAMPAGE, role: { start: { at: [0, 900, 9000], hdg: 0, speed: 100 } }, groups: [group('bb', 'red', 'hull', [0, 0, 0], quiet)] }, { weapons: aft }); e.sit({ ...SIT, unit: 2 }); e.step(1); shoot(e, 1); assert.equal(unit(e, 1).zones['turret-a'].state, 'destroyed'); assert.equal(combo(e), 1, '船還在，砲塔算一個');
+});
+
+test('連殺：自動防空打掉的不算，玩家同一時間自己打的照算', () => {
+  const kill = { ...direct, canFire: undefined, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0], p[1] + 40, p[2]]; s.vel = [0, -900, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 999, radiusM: 0 }) }, aa = { ...SPECS.jet, weapons: [{ weapon: 'gun', range: 1, ai: false }, { weapon: 'egg', range: 1, ai: false }, { weapon: 'burst', range: 2e4 }] };
+  const b = open({ rampage: RAMPAGE, tables: { ...T, units: { ...SPECS, jet: aa }, weapons: { ...ARMS, burst: { ...ARMS.gun, class: 'flak', rpm: 60 } } }, role: { start: { at: [0, 900, 9000], hdg: 0, speed: 100 }, order: { to: 'pilot', do: 'attack', target: 'p' }, more: { ammo: { gun: 99, burst: 2 } } }, groups: [group('p', 'red', 'post', [0, 0, 0], { count: 4, ...quiet, at: [0, 1, 2, 3].map(i => [i * 300, 0, 0]) })] }, { weapons: { ...parts().weapons, gun: kill, flak: kill } });
+  b.sit({ ...SIT, unit: 5 }); b.step(1); b.act('auto', 'aa'); const ev = run(b, 4), auto = of(ev, 'life').filter(e => e.weapon === 'burst' && e.data.life === 'dying'); assert.equal(auto.length, 2); assert.ok(auto.every(e => e.by === 5 && e.credit === 5 && !e.hand)); assert.equal(combo(b), 0); shoot(b, named(b, 'p').find(u => u.life === 'ok').id); assert.equal(combo(b), 1);
+});
+
+// ── 開火前看有沒有自己人
+test('電腦開火前：射線 3 度內有自己人擋著就不開，讓開了才開；玩家自己扣的不攔', () => {
+  const go = x => of(run(open({ ...alone, groups: [group('us', 'blue', 'post', [0, 0, 1500], { order: { to: 'us', do: 'attack', target: 'foe' } }), group('mate', 'blue', 'track', [x, 0, 700], quiet), group('foe', 'red', 'post', [0, 0, 0], quiet)] }), 3), 'fire').length;
+  assert.equal(go(0), 0); assert.equal(go(35), 0, '2.5 度'); assert.ok(go(80) > 0, '5.7 度'); assert.ok(of(run(open({ ...alone, groups: [group('us', 'blue', 'post', [0, 0, 1500], { order: { to: 'us', do: 'attack', target: 'foe' } }), group('mate', 'blue', 'track', [0, 0, -300], quiet), group('foe', 'red', 'post', [0, 0, 0], quiet)] }), 3), 'fire').length > 0, '在目標後面的不算擋');
+  const c = open({ groups: [group('mate', 'blue', 'post', [0, 0, 1000], quiet), group('foe', 'red', 'post', [0, 0, 0], quiet)], role: { start: { at: [0, 40, 2000], hdg: 0, speed: 30 } } }); c.sit({ ...SIT, unit: 3 }); c.step(1); c.act('target.pick', { unit: 2 }); c.act('fire.main'); assert.ok(of(run(c, 1), 'fire').length > 0);
+});
+for (const [f, hurt, told] of [['off', false, 0], ['warn', true, 1], ['penalty', true, 1]]) test(`誤擊 ${f}：命中照演，${hurt ? '傷害照算、說得出是誰' : '不受傷'}`, () => {
+  const kill = { ...direct, canFire: undefined, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0], p[1] + 40, p[2]]; s.vel = [0, -900, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 20, radiusM: 30, igniteP: 1 }) }; const b = open({ groups: [group('own', 'blue', 'post', [0, 0, 0], { count: 2, at: [[0, 0, 0], [15, 0, 0]], ...quiet }), group('foe', 'red', 'hull', [9000, 0, 0], quiet)], rules: { friendlyFire: f, friendlyId: 'always' } }, { weapons: { ...parts().weapons, gun: kill } }); b.sit({ ...SIT, unit: 4 }); b.step(1); shoot(b, 1); const ev = b.drain(), hit = of(ev, 'hit');
+  assert.deepEqual(hit.map(e => e.target), [1, 2], '波及的也照同一條規則'); assert.ok(hit.every(e => e.by === 4 && (e.cause === 'friendly-off') === (f === 'off'))); assert.equal(unit(b, 1).zones.gun.hp < 1, hurt); assert.equal(unit(b, 2).zones.gun.hp < 1, hurt); assert.equal(of(ev, 'friendly-hit').length, told * 2); assert.equal(of(ev, 'ignite').length > 0, hurt);
 });

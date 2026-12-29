@@ -84,9 +84,9 @@ export function openSim(parts, setup, rules, saved, host) {
   for (const e of setup.events) J.event(/** @type {any} */ (e).id);
   for (const s of goal?.stars ?? []) for (const l of leaves(s)) if (l.win?.after) J.need(l.win.after);
   for (const c of asked) J.add(c); J.done();
-  const H = openHold(S.hold, { R, spec, world: Wd, slots: setup.slots, step: () => S.step, order: c => order(c), say: (q, state, w) => told(q, state, w), deckOut: u => outOf(u, ['flightdeck'], spec),
+  const H = openHold(S.hold, { R, spec, world: Wd, slots: setup.slots, step: () => S.step, order: c => order(c), say: (q, state, w) => told(q, state, w), deckOut: u => outOf(u, ['flightdeck'], spec), manned: u => u.id === S.me.unit && (S.me.seated || S.me.left),
     release(u, d) { const q = S.squads[u.group]; born(u, q.members.indexOf(u.id), q, d); u.entered = true; u.since = S.step; emit('spawn', { from: d.by }, { who: u.id }); },
-    stow(u) { u.kept = { zones: structuredClone(Object.fromEntries(Object.entries(u.body.zones).map(([k, z]) => [k, { state: z.state, hp: z.hp }]))) }; u.entered = false; emit('leave', { why: 'aboard' }, { who: u.id }); },
+    stow(u) { u.kept = { zones: structuredClone(Object.fromEntries(Object.entries(u.body.zones).map(([k, z]) => [k, { state: z.state, hp: z.hp }]))) }; u.entered = false; emit('leave', { why: 'aboard' }, { who: u.id }); const q = S.squads[u.group]; if (q.order?.do === 'withdraw' && !q.members.some(i => R.able(R.by(i)) && R.by(i).entered)) { q.order = null; told(q, 'done', 'aboard'); } },
     sink(u, by) { const l = { ...lifeBlame(by, S.step), how: 'lost-with-carrier' }; u.last = u.doom = l; u.body.life = u.was.life = 'gone'; u.body.cause = l.how; emit('life', { life: 'gone', rest: null }, tagOf(u, l)); if (!u.cleared) { u.cleared = true; J.feed(rec('clear', u, { ...l, step: S.step })); } },
     away(u, by) { u.left = 'withdrawn'; u.outWhy = by.outWhy; emit('leave', { why: /** @type {any} */ (by.outWhy) }, { who: u.id }); fled(u); },
     hangar(u, v) { u.body.hangar = /** @type {any} */ (v); act[u.id - 1].set?.(u.mind, 'hangar', v); } });
@@ -172,7 +172,7 @@ export function openSim(parts, setup, rules, saved, host) {
   function course(side, uid) { const I = S.intel[side]; if (I) for (const c of I.list) if (I.who[c.id]?.uid === uid) return Math.hypot(c.vel[0], c.vel[2]) > 0.5 ? Math.atan2(c.vel[0], -c.vel[2]) : NaN; return NaN; }
   /** 情報裡最近的敵人 @param {string} side @param {ArrayLike<number>} from */
   function nearest(side, from) { const I = S.intel[side]; let b = 0, d = Infinity; if (I) for (const c of I.list) { const u = R.by(I.who[c.id]?.uid); if (!u || R.relation(side, u.side) !== 'enemy' || !R.able(u)) continue; const m = flat(from, c.pos); if (m < d) { d = m; b = u.id; } } return b; }
-  const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: seenAt, course, nearest, say: told, vmax, launch: H.launch, unload: H.unload, home: H.home };
+  const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: seenAt, course, nearest, say: told, vmax, launch: H.launch, unload: H.unload, home: H.home, near: H.near, loading: H.loading };
   /** @param {import('./roster.js').Squad} q */
   function steerSquad(q) {
     driving.step = S.step; drive(q, driving); const g = q.goal; g.contact = 0;

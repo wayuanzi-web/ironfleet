@@ -17,20 +17,22 @@ const OUT_M = 2, STUCK = 5 * SEC, HOME = { air: 400, other: 60 };
 const HEEL = 8 * Math.PI / 180;
 /** 跳板要離卸載點多近 */
 const LAND_M = 30;
+/** 擱淺在卸載點幾公尺內也算到了；船速幾公尺／秒以下才放跳板 */
+const AGROUND_M = 500, STILL = 1;
 /** 沒有命令的車開到船頭前面幾公尺 */
 const AHEAD_M = 60;
 /** 每幾步看一次機庫的樣子、叫的放完了沒 */
 const TELL = 6;
 const LEFT = new Set(['prep', 'queued', 'leaving']), ABOARD = new Set(['stowed', 'prep', 'queued', 'returning']);
 
-export const beginHold = () => ({ /** 每一艘一筆 */ list: /** @type {{ by: number, bays: { items: Item[], next: number }[], lost: boolean, hangar: string }[]} */ ([]), asks: /** @type {{ id: number, squad: number, then: any, told: string[], done: boolean }[]} */ ([]), next: 1 });
+export const beginHold = () => ({ /** 每一艘一筆 */ list: /** @type {{ by: number, bays: { items: Item[], next: number }[], lost: boolean, hangar: string }[]} */ ([]), asks: /** @type {{ id: number, squad: number, then: any, told: string[], done: boolean, quiet: boolean }[]} */ ([]), next: 1 });
 
 /**
  * @param {HoldState} H 要存的那一塊
  * @param {object} x 核心給的
  * @param {import('./roster.js').Roster} x.R @param {Record<string, any>} x.spec @param {any} x.world 這一段的地點 @param {any} x.slots 分類名額 @param {() => number} x.step
  * @param {(u: Unit, at: { pos: number[], hdg: number, speed: number, exit: string, by: number }) => void} x.release 把它放在那裡、進場 @param {(u: Unit) => void} x.stow 收起來、離開戰場 @param {(u: Unit, by: Unit) => void} x.sink 還在上面，跟著一起沒了 @param {(u: Unit, by: Unit) => void} x.away 還在上面，跟著一起離場
- * @param {(u: Unit) => boolean} x.deckOut 飛行甲板不能用 @param {(u: Unit, v: string) => void} x.hangar @param {(c: any) => void} x.order @param {(q: Squad, state: string, why: string) => void} x.say
+ * @param {(u: Unit) => boolean} x.manned 玩家正坐在上面：不自動收 @param {(u: Unit) => boolean} x.deckOut 飛行甲板不能用 @param {(u: Unit, v: string) => void} x.hangar @param {(c: any) => void} x.order @param {(q: Squad, state: string, why: string) => void} x.say
  */
 export function openHold(H, x) {
   const { R, spec } = x, of = /** @type {Map<number, HoldState['list'][number]>} */ (new Map(H.list.map(h => [h.by, h]))), where = /** @type {Map<number, { h: HoldState['list'][number], it: Item, k: number }>} */ (new Map());
@@ -59,7 +61,7 @@ export function openHold(H, x) {
   function call(q, c, only) {
     const lists = q.members.map(i => { const h = of.get(i), u = R.by(i); return !h || h.lost || h.hangar === 'empty' || (only && !only(u)) ? [] : h.bays.flatMap((b, k) => { const l = b.items.filter(it => it.state === 'stowed' && (!c.group || R.by(it.unit).name === c.group)).map(it => ({ h, c: carries(u)[k], it })); return carries(u)[k].order === 'lifo' ? l.reverse() : l; }); });
     const max = c.count ?? Infinity; let n = 0; const id = H.next; for (let k = 0; n < max && lists.some(l => l.length > k); k++) for (const l of lists) if (l[k] && n < max) { ready(l[k].h, l[k].c, l[k].it, id); n++; }
-    if (n) { H.next++; H.asks.push({ id, squad: q.index, then: c.then ? structuredClone(c.then) : null, told: [], done: false }); } return n;
+    if (n) { H.next++; H.asks.push({ id, squad: q.index, then: c.then ? structuredClone(c.then) : null, told: [], done: false, quiet: !!c.quiet }); } return n;
   }
   /** 這一格現在放不放得出去 @param {Unit} u @param {Carry} c */
   const open = (u, c) => R.able(u) && (c.exit === 'ramp' || c.exit === 'drop' || (u.body.power && Math.abs(u.body.heel) <= HEEL && !x.deckOut(u)));
@@ -104,7 +106,7 @@ export function openHold(H, x) {
   }
   /** 收回來：命令是撤退、已經飛到家旁邊的，收上去 @param {Unit} v @param {number} n */
   function back(v, n) {
-    const q = R.squads[v.group], u = (q.order ?? q.standing)?.do === 'withdraw' ? home(v) : null; if (!u || flat(v.body.pos, u.body.pos) > u.body.reach + (v.cls === 'air' ? HOME.air : HOME.other)) return;
+    const q = R.squads[v.group], u = (q.order ?? q.standing)?.do === 'withdraw' ? home(v) : null; if (!u || x.manned(v) || flat(v.body.pos, u.body.pos) > u.body.reach + (v.cls === 'air' ? HOME.air : HOME.other)) return;
     const w = move(v, u); w.it.state = 'returning'; w.it.at = n + Math.round(carries(u)[w.k].intervalSec * SEC); w.it.ask = 0; x.stow(v);
   }
   /** 母艦沒了、或離場了 @param {HoldState['list'][number]} h @param {Unit} u */
@@ -114,20 +116,24 @@ export function openHold(H, x) {
     // 在外面的換一艘當家；沒有別艘就等它自己離場
     for (const b of h.bays) for (const it of [...b.items]) if (it.state === 'out') { const v = R.by(it.unit), to = R.able(v) ? home(v) : null; if (to) move(v, to); }
   }
+  /** 這一艘到卸載點了嗎：隊形裡排在旁邊的，離得遠一點也算 @param {Squad} q @param {Unit} u @param {{ at: number[], r: number }} p */
+  function near(q, u, p) { const [a, b] = station(q.more?.formation, q.members.indexOf(u.id)); return flat(u.body.pos, p.at) <= Math.max(p.r, LAND_M) + Math.hypot(a, b); }
   return {
-    board,
+    board, near,
     /** 在船上（還沒放出來）嗎 @param {number} id */
     aboard(id) { const w = where.get(id); return !!w && ABOARD.has(w.it.state); },
     /** 時間表叫一個還在船上的進場＝把它放出來 @param {Unit} v */
     go(v) { const w = where.get(v.id); if (w?.it.state === 'stowed') ready(w.h, carries(R.by(w.h.by))[w.k], w.it, 0); },
     /** `launch`：把那一隊放出去。不佔用這艘現在的命令，一邊走一邊放 @param {Squad} q @param {any} c @returns {string} 放不了的原因 */
     launch(q, c) { const g = R.squad(c.group); if (g && R.relation(q.side, g.side) === 'ally') board(q, g); return call(q, c) ? '' : 'no-hold'; },
-    /** `unload`：到了那裡的放跳板，全部放完。`"busy"`＝還在放、還沒到 @param {Squad} q @param {any} c @returns {'busy' | 'done' | 'no-hold'} */
+    /** `unload`：到了那裡、停下來的放跳板，全部放完。`"busy"`＝還在放、還沒到 @param {Squad} q @param {any} c @returns {'busy' | 'done' | 'no-hold'} */
     unload(q, c) {
       const p = spot(c.at, x.world), mine = q.members.filter(i => { const h = of.get(i); return h && !h.lost && R.able(R.by(i)); }); if (!p || !mine.length) return 'no-hold';
-      call(q, { then: c.then }, u => { const m = flat(u.body.pos, p.at), i = q.members.indexOf(u.id), [a, b] = station(q.more?.formation, i); return m <= Math.max(p.r, LAND_M) + Math.hypot(a, b) || (u.body.rest === 'aground' && m <= 500); });
+      call(q, { then: c.then, quiet: true }, u => u.body.rest === 'aground' ? flat(u.body.pos, p.at) <= AGROUND_M : near(q, u, p) && Math.abs(u.body.speed) <= STILL);
       return mine.some(i => of.get(i)?.bays.some(b => b.items.some(it => it.state === 'stowed' || LEFT.has(it.state)))) ? 'busy' : 'done';
     },
+    /** 這一隊還有人正在放出來 @param {Squad} q */
+    loading: q => q.members.some(i => { const w = where.get(i); return !!w && LEFT.has(w.it.state); }),
     /** 撤退要回哪一艘；沒有家是 null @param {Unit} v */
     home: v => home(v),
     /** 還有要出來的：不算敵人清光了 @param {(side: string) => boolean} hostile */
@@ -142,7 +148,7 @@ export function openHold(H, x) {
         // 機庫的樣子：有整備中、排隊的就是掛著彈；只有收著的照舊；都放完是空的。沒有「機庫」這一格的不管
         if (h.hangar && u.body.hangar !== null) { const l = h.bays.flatMap(b => b.items), v = l.some(i => i.state === 'prep' || i.state === 'queued') ? 'armed' : l.some(i => i.state === 'stowed') ? h.hangar === 'empty' ? 'planes' : h.hangar : 'empty'; if (v !== u.body.hangar) x.hangar(u, v); }
       }
-      if (n % TELL) return; for (const a of H.asks) if (!a.done) { let left = false, alive = false; for (const h of H.list) for (const b of h.bays) for (const it of b.items) if (it.ask === a.id) { if (LEFT.has(it.state)) left = true; if (it.state !== 'lost') alive = true; } if (!left) { a.done = true; x.say(R.squads[a.squad], alive ? 'done' : 'failed', alive ? 'launched' : 'carrier-lost'); } }
+      if (n % TELL) return; for (const a of H.asks) if (!a.done) { let left = false, alive = false; for (const h of H.list) for (const b of h.bays) for (const it of b.items) if (it.ask === a.id) { if (LEFT.has(it.state)) left = true; if (it.state !== 'lost') alive = true; } if (!left) { a.done = true; if (!a.quiet) x.say(R.squads[a.squad], alive ? 'done' : 'failed', alive ? 'launched' : 'carrier-lost'); } }
       if (H.asks.length && H.asks.every(a => a.done)) H.asks.length = 0;
     },
     /** 看一艘的搭載：除錯與測試用 @param {number} id */

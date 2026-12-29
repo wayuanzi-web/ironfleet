@@ -1,0 +1,112 @@
+// 搭載（規定 23；CAP-85 的接口）：航母放飛機、登陸艦放車、母機放子機同一套。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { open, run, finish, of, unit, named } from './lab.js';
+import { SPECS, SIT, SLOTS, group, setup, parts, WIN, flatSea, BEHAVIORS } from './fakes.js';
+
+const alone = { player: null, roles: [], goal: { ...WIN, win: { sink: { group: 'any', atLeast: 99 } } }, endWhen: { t: 1500 } }, T = setup().tables;
+const quiet = { more: { ammo: {} } };
+const deck = (x = {}, u = {}) => ({ ...SPECS.deck, ...u, carries: [{ what: 'jet', count: 12, intervalSec: 25, exit: 'deck', ...x }] });
+const lst = (x = {}) => ({ ...SPECS.hull, size: { lo: [-8, -2, -40], hi: [8, 10, 40] }, draft: 2, weapons: [], loadouts: {}, carries: [{ what: 'track', count: 5, intervalSec: 6, exit: 'ramp', ...x }] });
+/** 一艘航母、12 架在上面 @param {any} [x] 搭載換哪幾格 @param {any} [o] 開場換哪幾格 */
+const carrier = (x = {}, o = {}, p = {}, u = {}) => open({ ...alone, tables: { ...T, units: { ...SPECS, deck: deck(x, u) } }, groups: [group('cv', 'red', 'deck', [0, 0, 0], { speed: 10, order: { to: 'cv', do: 'goto', at: [0, 0, -20000] }, ...o.cv }), group('air', 'red', 'jet', [0, 0, 0], { count: o.count ?? 12, speed: o.fast ?? 100, enter: 'event', more: { aboard: 'cv', ammo: {}, ...o.air } }), ...(o.more ?? [])], ...o.setup }, p);
+const LAUNCH = { to: 'cv', do: 'launch', group: 'air', then: { do: 'hold', at: [0, 800, -8000] } };
+const states = (b, id = 1) => b.hold(id).flatMap(k => k.items.map(i => i.state)), steps = ev => of(ev, 'spawn').map(e => e.step), told = ev => of(ev, 'order-state').filter(e => e.who === 1).map(e => [e.data.state, e.data.why]);
+
+/** 起飛時貼著甲板跑，不往上拉的飛機 */
+const ROLL = { behaviors: { ...BEHAVIORS, 'fixed-wing': { ...BEHAVIORS['fixed-wing'], guard: (_s, c) => ({ ...c, move: { ...c.move, climb: 0 } }) } } };
+// ── 航母放飛
+test('放 12 架：間隔對、順序對，放出來才在場，聽 then 的命令；母艦照走它原來的路', () => {
+  const b = carrier(); assert.equal(named(b, 'air').length, 0); assert.deepEqual(new Set(states(b)), new Set(['stowed'])); run(b, 5); assert.equal(named(b, 'air').length, 0, '沒叫就不出來'); const t0 = b.clock.step;
+  assert.equal(b.command(LAUNCH), ''); const ev = run(b, 290); assert.deepEqual(steps(ev), Array.from({ length: 12 }, (_, i) => t0 + i * 1500)); assert.deepEqual(of(ev, 'spawn').map(e => e.who), Array.from({ length: 12 }, (_, i) => i + 2)); assert.ok(of(ev, 'spawn').every(e => e.data.from === 1));
+  assert.deepEqual(told(ev), [['active', 'given'], ['done', 'launched']]); assert.ok(states(b).every(s => s === 'out')); assert.ok(unit(b, 1).pos[2] < -3000, '一邊走一邊放'); assert.ok(named(b, 'air').every(u => Math.hypot(u.pos[0], u.pos[2] + 8000) < 6000));
+});
+test('從甲板上出去：在船的位置、朝船頭、有飛得起來的速度', () => { const b = carrier({}, { cv: { hdg: 1, order: null, speed: 0 } }); b.command(LAUNCH); b.step(1); const u = unit(b, 2); assert.ok(Math.hypot(u.pos[0], u.pos[2]) < 30); assert.ok(u.pos[1] > 20 && u.pos[1] < 30, String(u.pos[1])); assert.ok(Math.abs(Math.atan2(u.vel[0], -u.vel[2]) - 1) < 0.05); assert.ok(Math.hypot(...u.vel) > 90); assert.deepEqual(states(b).slice(0, 2), ['leaving', 'queued']); });
+test('順序：fifo 先裝的先放，lifo 後裝的先放；count 只放幾架，下一次接著放', () => {
+  const who = (order, count) => { const b = carrier({ order, intervalSec: 1 }); b.command({ ...LAUNCH, ...(count ? { count } : {}) }); const a = of(run(b, 30), 'spawn').map(e => e.who); if (!count) return a; b.command({ ...LAUNCH, count }); return [a, of(run(b, 30), 'spawn').map(e => e.who)]; };
+  assert.deepEqual(who('fifo'), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]); assert.deepEqual(who('lifo'), [13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2]); assert.deepEqual(who('fifo', 3), [[2, 3, 4], [5, 6, 7]]);
+});
+test('一次放幾架：parallel 是 2，前一架還在甲板上也放下一架，但照樣隔開', () => { const slow = { ...SPECS, jet: { ...SPECS.jet, move: [{ kind: 'fixed-wing', params: { maxSpeed: 4, accel: 1, turnRate: 0 } }] } }, go = parallel => { const b = carrier({ parallel, intervalSec: 2 }, { cv: { order: null, speed: 0 }, fast: 0, setup: { tables: { ...T, units: { ...slow, deck: deck({ parallel, intervalSec: 2 }) } } } }, ROLL); b.command({ ...LAUNCH, then: { do: 'goto', at: [0, 22.5, -9000] } }); return steps(run(b, 6)); }; assert.deepEqual(go(1), [0]); assert.deepEqual(go(2), [0, 120]); });
+test('整備：prepSec 秒後才能放；開場就掛好彈的可以直接放；空的沒得放', () => {
+  const go = hangar => { const b = carrier({ prepSec: 60 }, { cv: { more: { initial: { hangar } } } }); b.command({ ...LAUNCH, count: 1 }); const ev = run(b, 70); return [steps(ev), told(ev).at(-1)[1]]; }; assert.deepEqual(go('planes'), [[3600], 'launched']); assert.deepEqual(go('armed'), [[0], 'launched']); assert.deepEqual(go('empty'), [[], 'no-hold']);
+});
+test('機庫的樣子跟著變，行為模組收得到：整備中是掛著彈，放完是空的', () => {
+  const got = [], P = parts({ behaviors: { ...BEHAVIORS, surface: { ...BEHAVIORS.surface, set(s, what, v) { if (what === 'hangar') got.push(v); else BEHAVIORS.surface.set(s, what, v); } } } }), b = carrier({ prepSec: 5, intervalSec: 1 }, { count: 3 }, P); run(b, 2); assert.deepEqual(got, []); b.command({ ...LAUNCH, count: 1 }); run(b, 15); b.command(LAUNCH); run(b, 20); assert.deepEqual(got, ['armed', 'planes', 'armed', 'empty']); assert.equal(finish(b).r.units[0].hangar, 'empty');
+});
+
+// ── 甲板不能用、前面卡住
+const KILL = { ...parts().weapons, gun: { spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0], p[1] + 30, p[2]]; s.vel = [0, -900, 0]; s.dies = 60; }, step(_w, s) { for (let i = 0; i < 3; i++) s.pos[i] += s.vel[i] / 60; }, onHit: () => ({ kind: 'blast', power: 999, radiusM: 0 }) } };
+test('第 3 架起飛中被打掉：甲板清 40 秒，後面才接著放', () => {
+  const b = carrier({ intervalSec: 10 }, { cv: { order: null, speed: 0 }, setup: { player: setup().player, roles: [{ ...setup().roles[0], start: { at: [0, 900, 9000], hdg: 0, speed: 100 } }] } }, { ...ROLL, weapons: KILL }), me = 14; b.sit({ ...SIT, unit: me }); b.command({ ...LAUNCH, then: { do: 'goto', at: [0, 22.5, -9000] } }); const ev = []; while (!of(ev, 'spawn').some(e => e.who === 4)) { b.step(1); ev.push(...b.drain()); }
+  // 直接在還在甲板上的那一架頭上打一發
+  const t3 = b.clock.step - 1; assert.equal(states(b)[2], 'leaving'); run(b, 0.3); b.act('target.pick', { unit: 4 }); b.act('fire.main'); b.step(1); b.act('fire.main', undefined, true); ev.push(...run(b, 80)); const hit = of(ev, 'life').find(e => e.target === 4); assert.ok(hit, '打掉了'); assert.equal(hit.credit, me);
+  const s = steps(ev), gap = s[3] - hit.step; assert.deepEqual([s[1] - s[0], s[2] - s[1], t3 === s[2]], [600, 600, true]); assert.ok(Math.abs(gap - 2400) <= 2, String(gap)); assert.equal(s[4] - s[3], 600, '清掉以後照原來的間隔'); assert.equal(states(b)[2], 'lost');
+});
+for (const [k, act] of [['飛行甲板毀了', { zone: 'cv', set: { deck: 'destroyed' } }], ['停電', { power: 'cv', to: 'off' }]]) test(`${k}：停止放出，已經出去的不受影響`, () => { const b = carrier({ intervalSec: 5 }, { setup: { events: [{ id: 'x', when: { t: 12 }, do: act }] } }); b.command(LAUNCH); const ev = run(b, 60); assert.deepEqual(steps(ev), [0, 300, 600]); assert.equal(named(b, 'air').length, 3); assert.deepEqual(states(b).slice(2, 5), ['out', 'queued', 'queued']); });
+test('橫傾超過 8 度停止放出，扶正以後接著放', () => {
+  let heel = 0; const P = parts({ behaviors: { ...BEHAVIORS, surface: { ...BEHAVIORS.surface, pose(s, b) { BEHAVIORS.surface.pose(s, b); b.heel = heel; } } } }), b = carrier({ intervalSec: 5 }, {}, P); b.command(LAUNCH); heel = 7 * Math.PI / 180; assert.equal(steps(run(b, 7)).length, 2); heel = -9 * Math.PI / 180; assert.equal(steps(run(b, 20)).length, 0); heel = 0; assert.equal(steps(run(b, 7)).length, 2);
+});
+test('名額滿了留在上面排隊，空出來才放', () => { const b = carrier({ intervalSec: 1 }, { setup: { slots: { ...SLOTS, air: 4 } } }); b.command(LAUNCH); run(b, 60); assert.equal(named(b, 'air').length, 4); assert.equal(states(b).filter(s => s === 'queued').length, 8); });
+
+// ── 收回來
+test('撤退＝回母艦：飛回來收起來，之後可以再放；分區帶著上次的樣子，彈和油補滿', () => {
+  const b = carrier({ intervalSec: 5, prepSec: 20 }, { count: 3, air: { ammo: { gun: 50 } }, cv: { order: null, speed: 0 }, setup: { events: [{ id: 'x', when: { t: 40 }, do: { zone: 'air', set: { wing: 'suppressed' } } }] } }); b.command(LAUNCH); run(b, 60); assert.equal(named(b, 'air').length, 3); b.command({ to: 'air', do: 'withdraw' }); const ev = run(b, 240), l = of(ev, 'leave');
+  assert.deepEqual(l.map(e => e.data.why), ['aboard', 'aboard', 'aboard']); assert.equal(named(b, 'air').length, 0); assert.deepEqual(states(b), ['stowed', 'stowed', 'stowed']); assert.ok(of(ev, 'order-state').some(e => e.who === 2 && e.data.state === 'done'));
+  const t = b.clock.step; b.command(LAUNCH); const again = run(b, 40); assert.equal(steps(again)[0], t + 1200, '要重新整備'); const u = named(b, 'air')[0]; assert.equal(u.zones.wing.state, 'suppressed'); assert.ok(finish(b).r.units[1].fuel > 0.5);
+});
+test('正在收的那幾秒不能放同一架；收的時候不在場上', () => { const b = carrier({ intervalSec: 30 }, { count: 1, cv: { order: null, speed: 0 } }); b.command(LAUNCH); run(b, 40); b.command({ to: 'air', do: 'withdraw' }); let n = 0; while (!states(b).includes('returning') && n++ < 20000) b.step(1); assert.deepEqual(states(b), ['returning']); assert.equal(named(b, 'air').length, 0); b.command(LAUNCH); assert.equal(told(run(b, 1)).at(-1)[1], 'no-hold'); run(b, 30); assert.deepEqual(states(b), ['stowed']); });
+
+// ── 母艦沒了
+const SINK = { ...BEHAVIORS, surface: { ...BEHAVIORS.surface, step(s, c, w, i, k) { BEHAVIORS.surface.step(s, c, w, i, k); if (s.zones.engine.state === 'destroyed' && s.life === 'ok') { s.life = 'dying'; s.sinkClass = 'even'; } } } };
+const sunk = (more = []) => carrier({ intervalSec: 5 }, { cv: { order: null, speed: 0 }, more, setup: { events: [{ id: 'x', when: { t: 12 }, do: { zone: 'cv', set: { engine: 'destroyed' } } }] } }, { behaviors: SINK });
+test('母艦沉了：沒放出的跟著沒，算清掉；已經出去的還在，撤退時沒有船收就離場', () => {
+  const b = sunk(); b.command(LAUNCH); const ev = run(b, 20), l = of(ev, 'life').filter(e => e.cause === 'lost-with-carrier'); assert.equal(l.length, 9); assert.equal(named(b, 'air').length, 3); assert.equal(states(b).filter(s => s === 'out').length, 3); b.command({ to: 'air', do: 'withdraw' }); const more = run(b, 900); assert.deepEqual(of(more, 'leave').map(e => e.data.why), ['withdraw', 'withdraw', 'withdraw']);
+  const { r } = finish(b); assert.deepEqual([r.counts.air.entered, r.counts.air.left, r.counts.air.down], [3, 3, 9]); assert.equal(r.units[12].cause, 'lost-with-carrier');
+});
+test('母艦沉了，另一艘有空位：在外面的改回那一艘', () => {
+  const b = sunk([group('cv2', 'red', 'deck', [4000, 0, 0]), group('foe', 'blue', 'deck', [500, 0, 500])]); b.command(LAUNCH); run(b, 20); b.command({ to: 'air', do: 'withdraw' }); const ev = run(b, 300); assert.deepEqual(of(ev, 'leave').map(e => e.data.why), ['aboard', 'aboard', 'aboard']); assert.deepEqual(states(b, 14), ['stowed', 'stowed', 'stowed']); assert.deepEqual(states(b, 15), [], '不會跑到敵人船上');
+  b.command({ ...LAUNCH, to: 'cv2' }); assert.equal(steps(run(b, 20)).length, 3, '在新的船上放得出去');
+});
+test('把母艦打沉的那一個，拿到還沒放出來那幾架的功勞；不算進連殺', () => {
+  const x = setup(), b = carrier({}, { cv: { order: null, speed: 0 }, count: 4, setup: { player: x.player, roles: [{ ...x.roles[0], start: { at: [0, 900, 9000], hdg: 0, speed: 100 } }], goal: { win: { cleared: { group: 'air', by: 'player', atLeast: 4 } }, stars: [{ win: true }, { win: true }, { win: true }], hold: false }, rampage: { failAfterSec: 1200, usedSec: 0, refillSec: {}, respawnSec: 3, comboSec: 10, showCombo: true } } }, { behaviors: SINK, weapons: { ...KILL, gun: { ...KILL.gun, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0], p[1] + 40, p[2] + 60]; s.vel = [0, -900, 0]; s.dies = 60; } } } });
+  b.sit({ ...SIT, unit: 6 }); b.step(1); b.act('target.pick', { unit: 1 }); b.act('fire.main'); b.step(1); b.act('fire.main', undefined, true); b.step(30); const ev = b.drain(); assert.deepEqual(of(ev, 'life').filter(e => e.cause === 'lost-with-carrier').map(e => [e.by, e.credit]), [[6, 6], [6, 6], [6, 6], [6, 6]]); assert.equal(b.snapshot().rampage.combo.count, 1); assert.equal(finish(b, 60).r.outcome, 'win');
+});
+test('母艦離場：還在上面的跟著離場，不算沒了', () => { const b = carrier({}, { cv: { order: { to: 'cv', do: 'withdraw' }, at: [0, 0, 38500], hdg: Math.PI, speed: 15 }, count: 2 }); const ev = run(b, 400); assert.deepEqual(of(ev, 'leave').map(e => [e.who, e.data.why]), [[1, 'withdraw'], [2, 'withdraw'], [3, 'withdraw']]); assert.equal(of(ev, 'life').length, 0); });
+
+// ── 登陸艦：跳板
+const beach = { create: a => { const w = flatSea(-2).create(a), h = z => z < 0 ? 2 : -Math.min(8, z / 10); return { ...w, height: (_x, z) => h(z), depth: (_x, z) => Math.max(0, -h(z)), ground: (_x, z) => z < 0 ? 'sand' : 'water', block: (_a, _b, out) => { out.hit = false; out.t = 1; out.prop = -1; } }; } };
+const landing = (x = {}, o = {}, p = {}) => open({ ...alone, tables: { ...T, units: { ...SPECS, lst: lst(x), ...o.units } }, world: { radiusKm: 40, bounds: {}, anchors: { sand: { at: [0, 0, 42], r: 10 } } }, groups: [group('lst', 'blue', 'lst', [0, 0, 700], { speed: 8, ...o.ship }), group('tanks', 'blue', 'track', [0, 0, 0], { count: o.count ?? 3, enter: 'event', more: { aboard: 'lst', ammo: {} }, ...o.tanks })] }, { world: beach, ...p });
+const UNLOAD = { to: 'lst', do: 'unload', at: 'sand', then: { do: 'goto', at: [0, 0, -400] } };
+test('登陸艦：開到岸邊才放跳板，一輛一輛隔 6 秒，全部放完才算做完', () => {
+  const b = landing(); b.command(UNLOAD); const ev = run(b, 200), s = steps(ev); assert.equal(s.length, 3); assert.ok(s[0] > 1200, '到了才放'); assert.ok(s[1] - s[0] >= 360 && s[2] - s[1] >= 360, s.join()); assert.deepEqual(told(ev), [['active', 'given'], ['done', 'unloaded']]); assert.ok(named(b, 'tanks').every(u => u.pos[2] < -100), named(b, 'tanks').map(u => u.pos[2]).join());
+});
+test('第一輛陷在跳板上：後面的出不來；脫困開走以後接著出', () => {
+  let stuck = true; const B = BEHAVIORS.tracked, P = { behaviors: { ...BEHAVIORS, tracked: { ...B, step(s, c, w, i, k) { B.step(s, stuck ? { ...c, move: { ...c.move, throttle: 0 } } : c, w, i, k); if (stuck) s.bogged = 1; } } } }; const b = landing({}, {}, P); b.command(UNLOAD); const ev = run(b, 200); assert.equal(steps(ev).length, 1); assert.deepEqual(states(b), ['leaving', 'queued', 'queued']);
+  const c = b.core.restoreBattle(b.save(), b.rules); stuck = false; const more = run(b, 90); assert.equal(steps(more).length, 2); assert.ok(states(b).every(s => s === 'out')); stuck = true; assert.equal(steps(run(c, 5)).length, 0, '還原以後一樣卡著');
+});
+test('不擋路的（blocking: false、兩條）：一輛陷住，另一條照樣放', () => { const B = BEHAVIORS.tracked; let first = true; const P = { behaviors: { ...BEHAVIORS, tracked: { ...B, create(d) { const s = B.create(d); s.bad = d.initial.exit === 'ramp' && first; if (s.bad) first = false; return s; }, step(s, c, w, i, k) { B.step(s, s.bad ? { ...c, move: { ...c.move, throttle: 0 } } : c, w, i, k); if (s.bad) s.bogged = 1; } } } }; const b = landing({ blocking: false, parallel: 2 }, {}, P); b.command(UNLOAD); assert.equal(steps(run(b, 220)).length, 3); });
+test('沒有命令的車先開離跳板，不會堵住後面', () => { const b = landing({}, { tanks: { standing: null, order: null } }); b.command({ ...UNLOAD, then: undefined }); assert.equal(steps(run(b, 220)).length, 3); });
+test('載兩種、好幾艘：裝得下的照順序裝，裝不下開場就說；母機放子機也同一套', () => {
+  const T2 = { ...T, units: { ...SPECS, lst: { ...lst(), carries: [{ what: 'track', count: 1, intervalSec: 6, exit: 'ramp' }, { what: 'team', count: 2, intervalSec: 2, exit: 'ramp' }] }, bird: { ...SPECS.jet, carries: [{ what: 'jet', count: 1, intervalSec: 1, exit: 'drop' }] } } }, go = (n, m) => open({ ...alone, tables: T2, groups: [group('ship', 'blue', 'lst', [0, 0, 0], { count: 2 }), group('a', 'blue', 'track', [0, 0, 0], { count: n, enter: 'event', more: { aboard: 'ship' } }), group('b', 'blue', 'team', [0, 0, 0], { count: m, enter: 'event', more: { aboard: 'ship' } })] });
+  const b = go(2, 3); assert.deepEqual([1, 2].map(i => b.hold(i).map(k => k.items.map(x => x.unit))), [[[3], [5, 6]], [[4], [7]]]); assert.throws(() => go(3, 1), /a：ship 載不下 track，多了 1 個/); assert.throws(() => open({ ...alone, tables: T2, groups: [group('a', 'blue', 'track', [0, 0, 0], { more: { aboard: 'nobody' } })] }), /nobody 這一場沒有/);
+  const d = open({ ...alone, tables: T2, groups: [group('bird', 'red', 'bird', [0, 3000, 0], { speed: 100, order: { to: 'bird', do: 'goto', at: [0, 3000, -20000] } }), group('egg', 'red', 'jet', [0, 0, 0], { enter: 'event', speed: 150, more: { aboard: 'bird', ammo: {} } })] }); run(d, 5); d.command({ to: 'bird', do: 'launch', group: 'egg' }); run(d, 0.5); const u = unit(d, 2); assert.ok(u.pos[1] < 3000 && u.pos[1] > 2950); assert.ok(Math.hypot(...u.vel) >= 150, '不會比母機慢'); assert.deepEqual(states(d), ['out']);
+});
+
+// ── 命令與時間表
+test('沒有先寫在船上的，下 launch 時才上船；已經在外面的、敵人的、裝不下的放不了', () => {
+  const b = carrier({ intervalSec: 1 }, { more: [group('extra', 'red', 'jet', [0, 0, 0], { count: 2, enter: 'event', speed: 90, ...quiet }), group('foe', 'blue', 'jet', [9000, 500, 0], { enter: 'event', ...quiet }), group('up', 'red', 'jet', [5000, 900, 0], { speed: 100, ...quiet })], count: 10 }); assert.equal(b.command({ to: 'cv', do: 'launch', group: 'extra' }), ''); assert.equal(steps(run(b, 5)).length, 2); for (const g of ['foe', 'up']) { b.command({ to: 'cv', do: 'launch', group: g }); assert.deepEqual(told(run(b, 1)).at(-1), ['failed', 'no-hold'], g); }
+  assert.deepEqual([b.command({ to: 'cv', do: 'launch', group: 'nobody' }), b.command({ to: 'cv', do: 'launch' }), b.command({ to: 'cv', do: 'unload' })], ['order-no-target', 'order-bad-param', 'order-bad-param']);
+});
+test('時間表叫還在船上的隊進場＝把它放出來；開場命令就寫 launch 也行，放完回到預設', () => {
+  const b = carrier({ intervalSec: 2 }, { count: 3, setup: { events: [{ id: 'x', when: { t: 3 }, do: { spawn: 'air' } }] } }); assert.deepEqual(steps(run(b, 12)), [180, 300, 420].map(v => v)); const c = carrier({ intervalSec: 2 }, { count: 3, cv: { order: LAUNCH, standing: { to: 'cv', do: 'goto', at: [0, 0, -9000] } } }); assert.equal(steps(run(c, 12)).length, 3); assert.ok(unit(c, 1).pos[2] < -60);
+});
+test('機場也是同一套：整備中、排隊的還會出來，不算敵人清光；放完、打掉了才算', () => {
+  const x = setup(), field = { ...SPECS.strip, carries: [{ what: 'jet', count: 4, intervalSec: 5, prepSec: 60, exit: 'deck' }] }, b = open({ ...alone, player: x.player, roles: [{ ...x.roles[0], start: { at: [0, 900, 39000], hdg: 0, speed: 100 } }], tables: { ...T, units: { ...SPECS, field } }, groups: [group('base', 'red', 'field', [0, 0, 0]), group('air', 'red', 'jet', [0, 0, 0], { count: 2, enter: 'event', speed: 100, more: { aboard: 'base', ammo: {} } })] });
+  b.sit({ ...SIT, unit: 4 }); b.step(2); assert.equal(b.why('tmp.skip'), '', '收在庫裡、沒人叫的不算'); b.command({ to: 'base', do: 'launch', group: 'air' }); b.step(2); assert.equal(b.why('tmp.skip'), 'none', '整備中'); run(b, 70); assert.equal(named(b, 'air').length, 2); assert.equal(b.why('tmp.skip'), 'none', '在天上');
+});
+test('放到一半、收到一半，任何一刻存了還原都接得上', () => {
+  const b = carrier({ intervalSec: 5, prepSec: 7 }, { count: 6, cv: { order: null, speed: 0 } }); b.command({ ...LAUNCH, count: 4 }); const seen = new Set(); for (let i = 0; i < 40; i++) {
+    if (i === 14) b.command({ to: 'air', do: 'withdraw' }); if (i === 30) b.command(LAUNCH); run(b, 4.35, () => { for (const s of states(b)) seen.add(s); }); if (i % 3) continue; const c = b.core.restoreBattle(structuredClone(b.save()), b.rules); assert.equal(c.hash(), b.hash()); const d = b.core.restoreBattle(b.save(), b.rules); run(c, 9); run(d, 9); assert.equal(c.hash(), d.hash());
+  }
+  const c = b.core.restoreBattle(b.save(), b.rules); assert.deepEqual(run(c, 60), run(b, 60)); assert.equal(c.hash(), b.hash()); for (const s of ['stowed', 'prep', 'queued', 'leaving', 'out']) assert.ok(seen.has(s), s);
+});
