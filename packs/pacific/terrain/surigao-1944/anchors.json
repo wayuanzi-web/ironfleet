@@ -1,0 +1,21 @@
+{
+ "schema": 1,
+ "frozen": true,
+ "anchors": {
+  "spawn_line_01": {"at":[-2000,18090],"snap":"water"},
+  "spawn_line_02": {"at":[2000,18090],"snap":"water"},
+  "spawn_column_01": {"at":[0,-2720],"snap":"water"},
+  "spawn_column_02": {"at":[0,-4200],"snap":"water"},
+  "spawn_dd_west": {"at":[-7500,0],"snap":"water"},
+  "spawn_dd_east": {"at":[7500,-600],"snap":"water"},
+  "lane_shore_west": {"line":[[-9000,-18000],[-9000,-6000],[-9000,5000]]},
+  "lane_shore_east": {"line":[[14500,-20000],[11000,-5000],[9800,2500],[9800,12000]]},
+  "area_squall_west": {"at":[-8000,2500],"r":2500},
+  "area_squall_mid": {"at":[0,7000],"r":2000},
+  "obs_hibuson": {"at":[13564,2496]},
+  "obs_west_shore": {"at":[-15558,-14861]},
+  "depth_west": {"at":[-9000,-6000],"m":-95.8},
+  "depth_east": {"at":[9800,2500],"m":-101.6}
+ },
+ "sets": {}
+}

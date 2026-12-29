@@ -4,4 +4,4 @@
 
 | 新檔 | 經典版的哪個檔 | 方式 |
 |---|---|---|
-| `packs/common/models/people/crew-sea/source.glb`、`clips.json` | `tools/crew/p2_body.js`（外形、骨架、動作、部位顏色、畫臉與衣服的著色器 `FR`） | B：程式產生的東西烘成資料 |
+| `packs/common/models/people/crew-sea/source.glb`、`clips.json` | `tools/crew/p2_body.js`（外形、骨架、動作、部位顏色、畫臉與衣服的著色器 `FR`） | B：程式產生的東西烘成資料，由 `tools/models/make/crew.mjs` 做 |

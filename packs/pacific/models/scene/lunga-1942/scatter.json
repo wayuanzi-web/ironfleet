@@ -1,0 +1,7 @@
+{
+ "schema": 1,
+ "seed": 55682199,
+ "rules": [
+  {"id":"coconut","part":"pacific.palm-set","shape":"palm","per10k":25,"sizeM":[9,15],"ground":["grass","coral-sand"],"hM":[0.8,null],"poly":[[-4000,-200],[-4000,1400],[-2000,2450],[1000,1000],[4000,-400],[4000,-1200],[1000,200],[-2000,900]],"collide":"line","why":"北岸沿岸的椰子園"}
+ ]
+}

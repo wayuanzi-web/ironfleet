@@ -6,8 +6,6 @@
     {"check":"float","node":"S*_m","max":0.15,"why":"經典版原檔就分開，搬進來時沒有動：副砲塔的小件","fix":"22"},
     {"check":"float","node":"T*_m","max":0.2,"count":3,"why":"經典版原檔就分開，搬進來時沒有動：主砲塔的小件","fix":"22"},
     {"check":"float","node":"super","max":0.35,"count":4,"why":"經典版原檔就分開，搬進來時沒有動：上層建築的小件","fix":"22"},
-    {"check":"float","node":"ha*","max":0.25,"count":12,"why":"經典版原檔就分開，搬進來時沒有動：高角砲的擋板","fix":"22"},
-    {"check":"far","node":"LOD2","max":0.1,"why":"經典版的最遠層減面減過頭","fix":"25 補遠距層重做"},
-    {"check":"shards","node":"LOD2","max":4.75,"count":10,"why":"經典版的最遠層減面後留下的碎塊","fix":"25 補遠距層重做"}
+    {"check":"float","node":"ha*","max":0.25,"count":12,"why":"經典版原檔就分開，搬進來時沒有動：高角砲的擋板","fix":"22"}
   ]
 }

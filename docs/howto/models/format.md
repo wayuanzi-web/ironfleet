@@ -131,6 +131,7 @@
 - `add` 用 `to` 說加到哪裡：`detail`（沒寫就是它）、`mounts`、`turrets`，欄位照那一種驗，`detail` 一樣要寫 `why`、`src`、`conf`。
 - 差分自己的 `detail/` 要換掉母檔的零件，得寫在比它高的層；同一層要換，用 `replace`。
 - 套完五個動作的骨架會照 `params.json` 的格式再驗一次。
+- 母檔是從經典版匯入的：沒有骨架，不能寫 `params`，多了 `steps`、`closeSteps`。寫法在 [import.md](import.md) 的「匯入的船當母檔」。
 
 ## `zones.src.json`
 - `kind`：`turret aa magazine engine rudder bridge funnel hangar flightdeck catapult radar hull wing tail cockpit fuel track runway wall building`
@@ -146,6 +147,17 @@
 分艙、重量、彈藥庫、開口由人填，剖面、容積、甲板高度圖由工具從模型量。猜的一律列在 `estimated`。
 差分船自己沒寫就用母檔的（母檔的母檔也算）。母檔底下有好幾種船、看不出該用哪一份時會停下來，請你在自己的資料夾放一份。
 沒有專屬資料時用經典版的艦型檔：`fromClassic()` 轉進來、`toClassic()` 轉回去，六份試過一格不掉。
+
+## `clips.json`
+有骨架的模型（人形）才有，由產生程式寫，不手改。公尺、**角度是度**（全部的模型檔裡只有它是度，照經典版的寫法）。
+- `bones`：`id`、`parent`（第幾根，根是 -1，父骨要排在前面）、`rest`（靜止位置，整個人的座標，不是相對父骨）。
+- `parts`：部位的 `id` 與 `color`（線性）。順序就是頂點屬性 `_PART` 的數字。
+- `clips`：每個動作一串等間隔的格，`o` 是骨盆位移，`b` 是各骨的轉角 `[x, y, z]`，沒寫的骨不轉。第一格和最後一格之後相接，時間寫 0–1；一輪幾秒由用的人決定。
+- 模型的頂點要帶 `_BONE`（兩根骨）、`_WEIGHT`（第二根的比重）、`_PART`。
+- 怎麼擺：`tools/models/lib/rig.mjs` 的 `pose(clips, 動作, 時間)` 給出每根骨的蒙皮矩陣。順序是**先乘節點的世界矩陣得到公尺，再乘蒙皮矩陣**。
+- 擋的情況：網格用到沒有的骨或部位、動作轉了沒有的骨、名字重複、網格有骨架卻沒有這個檔（反過來也擋）。
+- `meta.json` 的 `rig` 是約定：骨、部位、動作**少一個或換順序都算約定變更**，加新的動作不算。
+- 出貨時是產物清單的 `clips`，一個 json。
 
 ## 產生的檔
 - `hull.json`、`sink.json` 的 `from` 記來源的雜湊。
