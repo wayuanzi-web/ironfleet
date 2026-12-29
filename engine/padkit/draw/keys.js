@@ -27,6 +27,8 @@ export function makeKeys(cx) {
   /** 教學與危險加上去的樣子：格 → 樣子 @type {Map<string, string>} */
   const extra = new Map();
   let muted = false;
+  /** @type {readonly string[] | 'all' | null} */
+  let lights = null;
 
   /** @param {string} cls @param {HTMLElement} [on] @param {string} [tag] */
   const make = (cls, on = layer, tag = 'div') => { const e = layer.ownerDocument.createElement(tag); if (cls) e.className = cls; on.append(e); return e; };
@@ -80,13 +82,13 @@ export function makeKeys(cx) {
     if (!go) { if (k.was !== 'none') { k.was = 'none'; k.el.className = 'pk-k none'; } return; }
     const s = go.state, sub = s.sub;
     const load = s.reload !== undefined && s.reload < 1 ? Math.round(s.reload * 40) / 40 : null;
-    const more = extra.get(k.cell) ?? '';
+    const more = extra.get(k.cell) ?? (lights && k !== tmp && (lights === 'all' || lights.some((l) => go.ref === l || go.a === l || (k.bind && l.includes(':') && has(k.bind, l)))) ? 'hot' : '');
     // 先比對再組字：大部分的格子大部分時間沒有變
     const sig = `${go.ref}|${s.why}|${s.at}|${s.pick}|${sub ? `${sub.text}${sub.n}/${sub.of}/${sub.inf}/${sub.sec === undefined ? '' : Math.ceil(sub.sec)}` : ''}|${s.on}|${load}|${held.has(k.spot)}|${more}|${muted}`;
     if (sig === k.was) return;
     k.was = sig;
     letters(k, keyText(cx.lang, go.ref, s, cx.layout.spots[k.spot]?.label) ?? go.a, subTexts(cx.lang, sub));
-    k.el.className = ['pk-k', k.box.round && 'round', k.cell[0] === 'W' && 'w', k.cell[0] === 'V' && 'v', s.why && 'off', s.on && 'on', held.has(k.spot) && 'dn', load !== null && 'load', low(sub) && 'low', more, muted && !more && 'mute'].filter(Boolean).join(' ');
+    k.el.className = ['pk-k', k.box.round && 'round', k.cell[0] === 'W' && 'w', k.cell[0] === 'V' && 'v', s.why && 'off', s.on && 'on', held.has(k.spot) && 'dn', load !== null && 'load', low(sub) && 'low', more, muted && !more && k !== tmp && !go.a.startsWith('sys.') && 'mute'].filter(Boolean).join(' ');
     if (load !== null) k.el.style.setProperty('--r', String(load));
   }
 
@@ -122,6 +124,8 @@ export function makeKeys(cx) {
     mark(cell, cls) { if (cls) extra.set(cell, cls); else extra.delete(cell); },
     /** 其他鍵全部淡下去（教學） @param {boolean} on */
     mute(on) { muted = on; },
+    /** 亮起這些動作的鍵（教學）；`all`＝全部，null＝收掉 @param {readonly string[] | 'all' | null} acts */
+    light(acts) { lights = acts; },
     /** 這個動作的鍵現在印什麼 @param {string} id @returns {string | undefined} */
     nameOf(id) { const k = keys.find((x) => x.el.dataset.cell && x.bind && has(x.bind, id)); return k?.top.textContent || undefined; },
     /** 這個動作的鍵在畫面哪裡 @param {string} id */
