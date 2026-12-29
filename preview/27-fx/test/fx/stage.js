@@ -22,7 +22,7 @@ export const planeMesh = fog => boxes([[1.6, 1.6, 10, 0, 0, 0], [12, 0.3, 2.4, 0
 /** @param {{ canvas: HTMLCanvasElement, base: URL | string, limits: any, tier?: string, land?: boolean, night?: boolean, sea?: number, calm?: () => boolean, fxOff?: boolean, noise?: any, cloud?: any }} o */
 export async function stage(o) {
   const D = await data(o.base), notes = [], b = battle({ env: { time: '10:00', sea: 3, visibilityKm: 40, wind: [[0, 1.2, 7]], cloud: { cover: 0.3, baseM: 1500, topM: 2600, holes: 0 }, ...(o.night ? NIGHT : {}), ...(o.sea !== undefined ? { sea: o.sea } : {}), ...(o.cloud !== undefined ? { cloud: o.cloud } : {}) } });
-  const kit = makeWorld({ terrain: o.land ? island() : null }), world = kit.create({ ...b, step: () => Math.round(snap.t * 60) }), view = makeWorldView({ kit, setup: b.setup });
+  const kit = makeWorld({ terrain: o.land ? island() : null }), world = kit.create({ ...b, step: () => Math.round(snap.t * 60) }), view = makeWorldView({ kit, setup: b.setup, rings: o.limits.view.sceneRings, tier: o.tier && o.tier !== 'auto' ? o.tier : 'unlimited' }); let stood = [1e9, 0, 0];
   const base = openBase({ canvas: o.canvas, limits: o.limits, tier: o.tier ?? 'auto', catalog: { row: () => undefined, size: () => [2, 2, 2] }, asset: f => f, sounds: RECIPES, calm: o.calm, note: (w, d) => notes.push(`${w}：${typeof d === 'string' ? d : d?.why ?? d?.message ?? ''}`) });
   const units = new Map(), shots = new Map(), snap = { step: 0, t: 0, rate: 1, units, shots, areas: [], player: { unit: null, target: null } }, empty = { ...snap, units: new Map(), shots: new Map() }, meshes = new Map(), info = { 'demo.ship': SHIP, 'demo.plane': PLANE };
   const surface = () => 0, ground = (x, z) => (o.land ? world.height(x, z) : -200); base.world({ object: view.object, light: view.light, frame() {}, bytes: view.bytes, restore: async () => {}, dispose: () => view.dispose() }, { surface, ground });
@@ -35,12 +35,12 @@ export async function stage(o) {
     /** 擺一台；`kind` 是 ship 或 plane */
     put(id, kind, pos, yaw = 0, vel = [0, 0, 0]) { const rot = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), yaw).toArray(), m = (kind === 'ship' ? shipMesh : planeMesh)(base.view.fog); base.scene.add(m); meshes.set(id, m); const u = { id, unit: `demo.${kind}`, pos: [...pos], prevPos: [...pos], rot, prevRot: rot, vel, zones: Object.fromEntries((kind === 'ship' ? SHIP : PLANE).hull.zones.map(z => [z.zone, { state: 'ok', hpFrac: 1, fire: 0 }])), life: 'ok', rest: null, parts: {}, aux: {} }; units.set(id, u); return u; },
     drop(id) { const m = meshes.get(id); if (m) base.scene.remove(m); meshes.delete(id); units.delete(id); },
-    /** 走一格。`sec`＝這一格幾秒（模擬時間）；`blind`＝只算不畫，拍照前快轉用 */
+    /** 走一格。`sec`＝這一格幾秒（模擬時間）；`blind`＝只算不畫，拍照前快轉用。鏡頭跳開超過 40 公尺就一次把地面補齊 */
     step(sec = 1 / 60, evs = [], real = Math.min(0.1, sec), blind = false) {
       const n = Math.max(1, Math.round(sec * 60)); snap.step += n; snap.t += sec; for (const u of units.values()) { u.prevPos = [...u.pos]; for (let i = 0; i < 3; i++) u.pos[i] += u.vel[i] * sec; const m = meshes.get(u.id); if (m) { m.position.fromArray(u.pos); m.quaternion.fromArray(u.rot); } } for (const s of shots.values()) for (let i = 0; i < 3; i++) s.pos[i] += s.vel[i] * sec;
       const e = S.eye, cy = Math.cos(e.yaw), sy = Math.sin(e.yaw), cp = Math.cos(e.pitch), sp = Math.sin(e.pitch), pos = [e.at[0] + sy * cp * e.far, e.at[1] - sp * e.far, e.at[2] + cy * cp * e.far]; pos[1] = Math.max(pos[1], ground(pos[0], pos[2]) + 2, 2.5);
       empty.step = snap.step; empty.t = snap.t; const f = { snap: empty, dt: real, alpha: 1 }, v = base.look(f, { mode: 'fixed', on: { at: pos }, offset: [0, 0, 0], look: { at: e.at }, up: 'world', fovDeg: e.fov, lagSec: 0, cut: true });
-      view.frame(snap.t, base.view.cam, { env: b.env, areas: b.live.areas }); fx?.light(view.light); fx?.onEvents(evs.map(x => ({ step: snap.step, tau: 1, class: 'score', ...x })), snap); fx?.frame({ snap, dt: real, alpha: 1 }, v); if (!blind) base.paint(f);
+      const far = Math.hypot(pos[0] - stood[0], pos[1] - stood[1], pos[2] - stood[2]) > 40; stood = pos; view.frame(snap.t, base.view.cam, { env: b.env, areas: b.live.areas, full: far }); fx?.light(view.light); fx?.onEvents(evs.map(x => ({ step: snap.step, tau: 1, class: 'score', ...x })), snap); fx?.frame({ snap, dt: real, alpha: 1 }, v); if (!blind) base.paint(f);
     },
     close() { fx?.dispose(); base.close(); view.dispose(); },
   };
