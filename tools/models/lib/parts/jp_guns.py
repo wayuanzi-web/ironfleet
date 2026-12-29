@@ -183,3 +183,11 @@ def ha127o(mb, c, rot):
         for a_ in range(0, 360, 30):
             r_ = math.radians(a_); cyl(mb, xf((1.95 * math.sin(r_), 0.72, 1.95 * math.cos(r_)), c, rot), xf((1.95 * math.sin(r_), 0.8, 1.95 * math.cos(r_)), c, rot), 0.05, "dark", 4)
         for p_, r_, ps in (((-1.75, 0.72, 0.5), 0.0, 1), ((1.75, 0.72, 0.5), 0.0, 1), ((0.0, 0.72, 2.0), 3.1, 0), ((-0.9, 0.72, 2.3), 2.6, 0)): crew(mb, xf(p_, c, rot), rot + r_, ps)
+def ring127(mb, c):
+    """高角砲座的圓形防盾圍（砲本體另放）。"""
+    x, y, z = c
+    revolve(mb, [(0, 3.0), (1.2, 3.0)], (x, y, z), (0, 1, 0), "steel2", 20, False)
+    revolve(mb, [(0, 2.85), (1.2, 2.85)], (x, y, z), (0, 1, 0), "steel2", 20, False)
+    revolve(mb, [(1.2, 2.85), (1.2, 3.08)], (x, y, z), (0, 1, 0), "steel", 20, False)          # 頂緣（俯視才看得到圓筒：線圖的大圓）
+    cyl(mb, (x, y, z), (x, y + 0.05, z), 2.95, "steel2", 20)
+    cyl(mb, (x, y - 1.0, z), (x, y - 0.02, z), 2.0, "steel", 16, False, 3.0)                 # 下方托座
