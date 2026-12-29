@@ -47,7 +47,7 @@ core ─SaveState→ save 收存                          core ─BattleResult�
 
 | 名稱 | 是什麼 | 誰給 → 誰收 | 誰定 |
 |---|---|---|---|
-| `BattleSetup` | 開一場要的全部：名單、狀態、世界、種子、名額、難度、選了什麼、上一段帶來的 | `schema/` 組好 → `core/` | 0-5a（17） |
+| `BattleSetup` | 開一場要的全部：名單、狀態、世界、種子、名額、難度、選了什麼、走過的段帶來的 | `schema/` 組好 → `core/` | 0-5a（17） |
 | `BattleResult` | 每個單位的狀態與理由、會變的世界、數量、星數 | `core/` → `shell/` | 0-5a（17） |
 | `Snapshot` | 某一固定步的唯讀畫面快照 | `core/` → 畫面各塊 | 0-5a（1、2） |
 | `SimEvent` | 事件（種類、原因、歸屬） | `core/` → 表現各塊 | 0-5a（21） |
@@ -61,6 +61,7 @@ core ─SaveState→ save 收存                          core ─BattleResult�
 | `Intel` | 一方的共同情報，唯讀 | `sense/` → 電腦駕駛、戰術圖 | 0-5a（11） |
 | `World` | 世界查詢 | `world/` → 模擬各塊 | 0-5a（13） |
 | `WorldState` | 會變的世界：建物三態、彈坑、火、油火、殘骸、遮蔽區、覆蓋格、節點 | `core/` 保存 → `world/`、畫面、下一段 | 0-5a（13） |
+| `ChainRun` | 整場紀錄：這條鏈選了什麼、走過哪幾步、每一步的結果 | `shell/` 記 → `core/` 問下一步、`schema/` 組下一段、`save/` | 0-5a（17） |
 | `SaveState`、`InputLog` | 交戰存檔；輸入紀錄 | `core/` → `save/`、回報鍵 | 0-5a（20、22） |
 | `Limits` | 上限檔 `engine/core/limits.json`，三組：`view` 畫面預算、`slots` 模擬名額、`guard` 硬保護與倍率上限 | `core/` 放 → `base/`、`world/`、檢查工具讀 | 見第 4 節 |
 | `ModeRules` | 玩法零件在模擬裡的那一半（`rules.js`） | `modes/` → `shell/` → `core/` | 0-5c（36） |
@@ -88,7 +89,7 @@ core ─SaveState→ save 收存                          core ─BattleResult�
 | 沉沒 | 沉不沉、哪一種沉法：`ship/` 一次定案，欄位 0-5a（9）。`fx/sink/` 拿快照去演，不寫回 |
 | 誰先讓 | 順序只有手冊4 規定 22 那一份；0-5c（42）寫怎麼執行，0-5b（46）只引用 |
 | 下載 | 一場要哪些檔、各多大：0-5b（35）。怎麼抓、何時放掉：0-5c（40、41） |
-| 開打以前決定的 | 都在 `InputHead`（內容 0-5a（22））；由 `schema/` 的純函式組成 `BattleSetup`。也單獨存一份叫**開場單**，換版後用它重開這一段（放哪、何時清 0-5c（43）） |
+| 開打以前決定的、一條鏈走到哪 | 只有一份**整場紀錄** `ChainRun`（內容 0-5a（17）），一步一筆。下一步是什麼：`core/` 的 `nextStep`、`judge`；組成 `BattleSetup`、換版比對：`schema/` 的 `buildSetup`、`fitRun`；放哪、何時存與清 0-5c（43） |
 | 三種存檔 | 交戰存檔的內容 0-5a（20）；戰績、設定、進度 0-5c（43）；戰役與兵器檔的升級 0-5b（33） |
 
 ## 5. 尺度試算已定、要進接口的（`docs/SCALE.md` 第 4 節）
@@ -112,3 +113,4 @@ core ─SaveState→ save 收存                          core ─BattleResult�
 
 - 0-5d（交叉核對）：0-5a 4 處、0-5c 5 處全採用；0-5b 5 處採用 4 處，`sceneRings` 維持原本的切法。理由見 `07-crosscheck.md` 第 1、3 節。
 - 0-5d 第 2 輪：加「角度與正負」「開打以前決定的」兩列。理由見 `07-crosscheck.md` 第 61、62、66 條。
+- 0-5d 第 3 輪：加 `ChainRun`，「開打以前決定的」改成一條鏈一份整場紀錄。理由見 `07-crosscheck.md` 第 69–73 條與 1.2。

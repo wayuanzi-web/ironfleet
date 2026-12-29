@@ -53,16 +53,14 @@ export type ModeId = "strike" | "air" | "sub" | "gunnery" | "landing" | "bombing
 
 /** `schema/` 把補丁、接點、`@arms` 全部換好才組成這一包；核心看到的只有數字、座標與代號 */
 export interface BattleSetup {
-  // —— 選了什麼：只抄進紀錄與戰績，核心不拿來判斷
-  readonly campaign: RefId; readonly scene: RefId; readonly chain: RefId; readonly seg: RefId; readonly role: RefId;
-  readonly arms: Arms; readonly rampage: RampageLevel; readonly loadout: Json; readonly variants: readonly RefId[]; readonly challenges: readonly RefId[];
-  readonly assists: readonly string[];
+  /** 這一份是從哪一份整場紀錄組出來的（最後一步就是這一段）。只抄進存檔、輸入紀錄與戰績，核心不拿來判斷 */
+  readonly run: ChainRun;
   // —— 怎麼跑
   readonly play: ModeId; readonly seed: number; readonly difficulty: Difficulty;
   /** 這一場實際用的名額；`base/` 量完寫進來，core 只照用 */
   readonly slots: SlotCounts;
   readonly env: Json; readonly world: Json;
-  /** 上一段帶來的會變的世界；第一段是 null */
+  /** 從走過的段帶來的會變的世界；沒有是 null */
   readonly worldState: WorldState | null;
   readonly sides: readonly Json[]; readonly relations: readonly (readonly [SideId, SideId, "enemy" | "ally" | "neutral"])[];
   readonly rules: { readonly friendlyFire: "off" | "warn" | "penalty"; readonly friendlyId: "always" | "by-sensor" };
@@ -83,8 +81,10 @@ export interface BattleSetup {
   readonly goal: Json; readonly bar: Json;
   /** 中間段什麼時候收場；一定含時間保底。鏈的最後一段、或角色有自己的 goal 時是 null */
   readonly endWhen: Json;
-  /** 這一次輪到的指定打法；沒有是 null */
+  /** 這一次輪到的指定打法，已展開；沒有是 null */
   readonly pickedOrder: Json;
+  /** 這條鏈上還會問到的條件：步驟的 `when`、選項的 `showIf`、`carry` 的 `count.when`。核心每一段都一起數，數到多少放進 `chainState.counts` */
+  readonly watch: readonly Json[];
   readonly chainState: ChainState;
 }
 /** 一個分隊；換好座標的戰役檔欄位（0-5a 第 17 題） */
@@ -96,15 +96,50 @@ export interface GroupSetup {
   /** 隊形、開場狀態、開火紀律、換成真的…：照 0-5b 附錄 A〔分隊〕 */
   readonly more: Json;
 }
-/** 整條鏈到目前為止的累計。單位狀態不在這裡，在 `groups` */
+/** 整條鏈到目前為止的累計。單位狀態不在這裡，在 `groups`。打一段時由核心更新，打完放在結果裡；開打前由 `schema/` 從整場紀錄照順序疊出來，不另外存 */
 export interface ChainState {
-  readonly restarts: number;
+  /** 段的代號 → 重來過幾次（條件 `restarts` 是一段一段問的）；含現在這一段 */
+  readonly restarts: Readonly<Record<RefId, number>>;
   /** 玩家還剩幾條，跨段用（`onPlayerLost` 的 `next-seg`）；null＝不限 */
   readonly livesLeft: number | null;
+  /** 選擇 → 選項；出擊前、段間、戰鬥中選的都在 */
   readonly chose: Readonly<Record<string, string>>;
-  /** 星星用得到的計數：條件代號 → 做到多少 */
+  /** 星星、`watch` 用得到的計數：條件代號 → 做到多少。同一段走兩次，兩次加在一起 */
   readonly counts: Readonly<Record<string, number>>;
 }
+/** 整場紀錄：這條鏈從頭到現在選了什麼、走過哪幾步、每一步的結果。**只有這一份**：下一段的 `BattleSetup`、交戰存檔、輸入紀錄的開頭、換版後重開，都從它取。
+ *  開戰前決定、整條鏈不換的放外面；一步一步變的放 `path`。純 JSON，格式會升級（`schema`） */
+export interface ChainRun {
+  readonly schema: number;
+  readonly campaign: RefId; readonly scene: RefId; readonly chain: RefId;
+  readonly arms: Arms; readonly rampage: RampageLevel; readonly difficulty: DifficultyLevel; readonly challenges: readonly RefId[];
+  /** 外殼挑到的變化與題目；重來、重播都照這裡，不看戰績 */
+  readonly variants: readonly RefId[]; readonly pickedOrder: RefId | null;
+  /** 走過的步，照先後；沒走到、條件不成立的不記。最後一筆就是現在這一步 */
+  readonly path: readonly RunStep[];
+}
+/** `step`＝步驟代號，在一條鏈裡不重複：有寫 `id` 用 `id`，沒寫用 `seg`、`choices`、`transit` 的名字（0-5b 附錄 A〔步驟〕） */
+export type RunStep =
+  | {
+    readonly kind: "seg"; readonly step: RefId; readonly seg: RefId;
+    /** 這一段坐哪個角色；沒有玩家是 null。角色、掛載、輔助、名額、種子每一段可以不同 */
+    readonly role: RefId | null; readonly loadout: Json; readonly assists: readonly string[];
+    readonly seed: number; readonly slots: SlotCounts;
+    /** 這一步重來過幾次 */
+    readonly restarts: number;
+    /** 還沒打完是 null */
+    readonly result: BattleResult | null;
+  }
+  | { readonly kind: "choice"; readonly step: RefId; readonly choice: RefId; readonly picked: RefId }
+  /** 重播用 `out`，不重算。`picked`：途中問的那一題（航程的 `options`）選了什麼；沒問是 null */
+  | { readonly kind: "transit"; readonly step: RefId; readonly transit: RefId; readonly in: Json; readonly out: Json; readonly picked: RefId | null };
+/** 接下來走哪一步 */
+export type NextStep =
+  | { readonly kind: "seg"; readonly step: RefId; readonly seg: RefId; readonly roles: readonly RefId[] }
+  /** `options`＝`showIf` 成立的那幾個 */
+  | { readonly kind: "choice"; readonly step: RefId; readonly choice: RefId; readonly options: readonly RefId[] }
+  | { readonly kind: "transit"; readonly step: RefId; readonly transit: RefId }
+  | { readonly kind: "end" };
 /** 會變的世界（0-5a 第 13 題）。純資料；`world/` 拿「不變的資料＋它」回答查詢 */
 export interface WorldState {
   readonly props: Json; readonly marks: Json; readonly fires: Json; readonly slicks: Json; readonly wrecks: Json;
@@ -118,7 +153,7 @@ export interface SlotCounts {
 }
 /** `done`＝中間段打完，不判輸贏 */
 export type Outcome = "win" | "lose" | "partial" | "done";
-/** 可以直接餵給下一段（`schema/` 的 `nextSetup`）。中途離開沒有結果 */
+/** 填進整場紀錄這一步的 `result`。中途離開沒有結果 */
 export interface BattleResult {
   readonly outcome: Outcome; readonly step: Step;
   /** 為什麼：語言檔代號與數字，結算那一句用 */
@@ -142,6 +177,7 @@ export type Life = "ok" | "danger" | "doomed" | "dying" | "gone";
 export type Rest = "settled" | "capsized" | "drifting" | "aground" | null;
 export type Left = "withdrawn" | "not-entered" | "resting" | null;
 export interface UnitResult {
+  /** `group`：玩家坐的那一個寫角色代號 */
   readonly id: UnitId; readonly group: GroupId; readonly unit: RefId;
   readonly life: Life; readonly rest: Rest; readonly left: Left;
   readonly cause: string | null; readonly by: UnitId | null; readonly credit: UnitId | null;
@@ -341,29 +377,12 @@ export interface RateRequest {
   /** 最後幾秒慢慢回到原速 */
   readonly easeSec?: number;
 }
-/** 交戰存檔的內容 【07 第 20 題】；外殼與 `save/` 只當成一包搬。引擎、格式、內容任一不同就作廢，退到這一段的開頭 */
+/** 交戰存檔的內容 【07 第 20 題】；外殼與 `save/` 只當成一包搬。引擎、格式、內容任一不同就作廢，照 `setup.run` 從這一段的開頭重開 */
 export interface SaveState { readonly engine: string; readonly schema: number; /** 這一場內容檔的雜湊 */ readonly content: string; readonly step: Step; readonly setup: BattleSetup; readonly bytes: Uint8Array }
 /** 輸入紀錄 【07 第 22 題】 */
 export interface InputLog { readonly head: InputHead; readonly entries: readonly InputEntry[] }
-/** 開場單。這一份＋同一版內容＝同一份 `BattleSetup`（`schema/` 的純函式組，`setupHash` 核對）。開打以前決定的都在這裡，`entries` 只記開打以後的。
- *  也單獨存一份（`SaveStore.putHead`）：換版以後用它重開這一段 */
-export interface InputHead {
-  readonly engine: string; readonly content: string; readonly setupHash: string; readonly seed: number; readonly slots: SlotCounts;
-  readonly campaign: RefId; readonly scene: RefId; readonly chain: RefId; readonly seg: RefId; readonly role: RefId;
-  readonly arms: Arms; readonly rampage: RampageLevel; readonly difficulty: DifficultyLevel;
-  /** 掛載與武器量（標準、加量） */
-  readonly loadout: Json; readonly challenges: readonly RefId[]; readonly assists: readonly string[];
-  /** 外殼挑到的變化與題目；重播照這裡，不看戰績 */
-  readonly variants: readonly RefId[]; readonly pickedOrder: RefId | null;
-  /** 上一段的結果；第一段是 null */
-  readonly from: BattleResult | null;
-  /** `from` 之後、這一段開打之前選過的：目標卡、段間卡。選擇 → 選項；更早的在 `from.chainState.chose` */
-  readonly chose: Readonly<Record<string, string>>;
-  /** `from` 之後的航程結算，照順序。重播用 `out`，不重算 */
-  readonly transits: readonly { readonly id: RefId; readonly in: Json; readonly out: Json }[];
-  /** `from` 之後重來過幾次；整條鏈的＝`from.chainState.restarts` 加這個 */
-  readonly restarts: number;
-}
+/** 紀錄的開頭。`run`＋同一版內容＝同一份 `BattleSetup`（`buildSetup`；`setupHash` 核對）。開打以前決定的都在 `run`，`entries` 只記開打以後的 */
+export interface InputHead { readonly engine: string; readonly content: string; readonly setupHash: string; readonly run: ChainRun }
 export type InputEntry =
   | { readonly step: Step; readonly kind: "action"; readonly a: ActionId; readonly v?: ActionValue; readonly up?: true }
   | { readonly step: Step; readonly kind: "command"; readonly c: Command }
@@ -371,7 +390,7 @@ export type InputEntry =
   | { readonly step: Step; readonly kind: "seat"; readonly who?: SitRequest; readonly auto?: Readonly<Partial<Record<AutoPart, "player" | "ai">>> }
   | { readonly step: Step; readonly kind: "leave" }
   | { readonly step: Step; readonly kind: "rate"; readonly rate: number; readonly by: RateSource }
-  /** 戰鬥中的選擇（時間表的 `choice`）；開打前的在開場單 */
+  /** 戰鬥中的選擇（時間表的 `choice`）；開打前的在整場紀錄 */
   | { readonly step: Step; readonly kind: "choice"; readonly id: string; readonly picked: string }
   | { readonly step: Step; readonly kind: "skip"; readonly to: Step }
   /** 背景單位互換、運算保護 */
@@ -417,6 +436,15 @@ export interface BattlePort {
   /** 【何時】換段、離開。之後其他函式都不准再叫；重複叫沒事 */
   close(): void;
 }
+// —— 走一條鏈：外殼照這個順序叫，全是純函式，同樣的輸入得到同樣的輸出。`campaign`＝打包好的戰役檔與它用到的資料檔
+/** 【core/】【何時】一場剛開始（`path` 是空的），或最後一步已經做完。從最後一步往後找第一個 `when` 成立的；選了帶 `goto` 的就從那一步找起。最後一段的結果是 `lose` 就是 `end`。【失敗】最後一段還沒有結果：程式錯，丟例外 */
+export declare function nextStep(run: ChainRun, campaign: Json): NextStep;
+/** 【core/】一個條件現在成不成立，段與段之間用。讀整場紀錄疊出來的 `ChainState`、最近一次的結果與之後的航程。【何時】同 `nextStep` */
+export declare function judge(when: Json, run: ChainRun, campaign: Json): boolean;
+/** 【schema/】組出最後一步的 `BattleSetup`。帶入照 `carry` 指的段，找最近走過的那一步。`core` 是核心的兩個純函式，由外殼傳進去。【何時】最後一筆是 `seg`、`result` 是 null。【失敗】內容缺東西：丟例外，外殼照「失敗表」回載入頁 */
+export declare function buildSetup(run: ChainRun, campaign: Json, core: { readonly judge: typeof judge; readonly settle: (ship: Json, sec: number, counterFlood: "finish" | "none") => Json }): BattleSetup;
+/** 【schema/】把存著的整場紀錄升到這一版，再和這一版內容對一次。【何時】每次從存檔讀出來。`dropped`＝丟掉了什麼（變化、題目、選擇、走過的步）。【失敗】升不上來，或場次、場景、鏈、最後一步、它的段或角色已經不在：`run` 是 null，回到該場開頭 */
+export declare function fitRun(saved: Json, campaign: Json): { readonly run: ChainRun | null; readonly dropped: readonly string[] };
 /** 【何時】外殼組好 `BattleSetup` 之後；同一份可以開好幾場，互不影響。【失敗】`BattleSetup` 是 `schema/` 查過的，缺東西＝程式錯，丟例外；外殼照「失敗表」回載入頁 */
 export declare function createBattle(setup: BattleSetup, rules: ModeRules): BattlePort;
 /** 【何時】接著打、背景快跑、測試。【失敗】引擎、格式或內容版本不合，或存檔壞掉：回傳原因，不丟例外 */
@@ -771,7 +799,7 @@ export interface RecordEntry {
   readonly ammo: null | "standard" | "plus" | "infinite"; readonly assists: readonly string[]; readonly challenges: readonly string[]; readonly fictional: boolean; readonly engine: string;
   readonly comboMax?: number; readonly at: string;
 }
-/** 自動存檔兩格輪流寫，加這一段開頭一格。開場單另外一格，不在這裡 */
+/** 自動存檔兩格輪流寫，加這一段開頭一格。整場紀錄另外一格，不在這裡 */
 export type BattleSlot = "auto-a" | "auto-b" | "seg-start";
 /** 【何時】外殼開起來、讀完存檔之後都可以叫；只有外殼拿得到。試玩頁和正式版的名字開頭不同，互不影響（第 43 題） */
 export interface SaveStore {
@@ -791,11 +819,11 @@ export interface SaveStore {
   putBattle(slot: BattleSlot, s: SaveState): Promise<boolean>;
   /** 【失敗】沒有、壞掉、版本不合：回傳 null 與原因 */
   getBattle(slot: BattleSlot): Promise<{ readonly save: SaveState | null; readonly why: WhyCode }>;
-  /** 開場單：這一段的 `InputHead`。【何時】每一段開打之前、重來時。蓋掉上一段的，同一筆交易裡清掉上一段的三格存檔。【失敗】同 `putBattle` */
-  putHead(h: InputHead): Promise<boolean>;
-  /** 【何時】三格存檔都不能用時，拿它重開這一段。舊格式先升版；新內容裡已經沒有的分隊、變化、題目、選項就丟掉，用新版的預設，記一筆。【失敗】沒有、壞掉、升不上來，或場次、場景、鏈、段、角色已經沒有：回傳 null 與原因，回到該場的開頭 */
-  getHead(): Promise<{ readonly head: InputHead | null; readonly why: WhyCode }>;
-  /** 清掉三格存檔與開場單。【何時】鏈打完、玩家放棄 */
+  /** 存整場紀錄。【何時】每走一步：選完、航程算完、一段開打之前、一段打完、按重來。同一筆交易裡清掉三格交戰存檔，所以存檔一定配得上紀錄。【失敗】同 `putBattle` */
+  putRun(run: ChainRun): Promise<boolean>;
+  /** 拿出來的是原樣，要先過 `fitRun` 才能用。【何時】首頁問「接著打」時。【失敗】沒有、壞掉：回傳 null 與原因 */
+  getRun(): Promise<{ readonly run: Json; readonly why: WhyCode }>;
+  /** 清掉三格交戰存檔與整場紀錄。【何時】鏈打完、玩家放棄 */
   clearBattle(): Promise<void>;
   /** 備份碼：設定、戰績、進度；不含打到一半的 */
   exportCode(): Promise<string>;
