@@ -86,12 +86,14 @@ function campaign(w, file, k, j) {
   const r = checkCampaign(now, lib);
   const { report } = r;
   if (typeof now.id === 'string' && ![k.name, `${k.pack}.${k.name}`].includes(now.id)) report.bad('id', `要和檔名同名：${k.pack}.${k.name}`);
-  stars(now, text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`]), report);
+  const files = text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`]);
+  stars(now, files, report);
   const path2 = `packs/${k.pack}/overrides/${k.name}.json`;
   const table = w.read(path2);
   if (table) {
     const t = checkFile('overrides', table, lib, { name: k.name }).report;
     const usedAt = (terrain) => new Set(now.segments.filter((S) => S.world?.terrain === terrain).flatMap((S) => JSON.stringify(S).match(/"@[a-z]+_[a-z0-9_-]+"/g) ?? []).map((s) => s.slice(2, -1)).filter((n) => !n.startsWith('tide_')));
+    for (const id of Object.keys(table.text ?? {})) if (!files.some((f) => f[id] !== undefined)) t.bad(`text.${id}`, '語言檔沒有這一句，換不到');
     if (!t.count('bad')) checkOverrides(table, now, lib, usedAt, t);
     report.put(t.list.map((x) => ({ ...x, path: `（替換表）${x.path}` })));
     // 套上去以後再跑一次完整檢查：原檔本來就有的不重講

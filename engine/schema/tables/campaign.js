@@ -30,7 +30,7 @@ export default {
     badges: [list(o('徽章')), MAY, '`[]`', 'CAP-05', '這一場自己的徽章與次要戰果'],
     sinkTuning: [o('沉沒參數'), MAY, '`{}`', 'CAP-54'],
     scaleNote: [list(o('遊戲改了什麼')), '有史實必', '`[]`', 'CAP-12'],
-    substitutes: [list(o('代用')), MAY, '`[]`', 'CAP-12'],
+    substitutes: [list(o('代用')), MUST, '—', 'CAP-12', '沒有代用的寫 `[]`：表示看過了，不是忘了'],
     gameAdded: [list(o('遊戲加的')), MAY, '`[]`', 'CAP-12'],
     result: [o('整場結果'), '多段必', '`{"win":"last","stars":"whole"}`', 'CAP-01'],
     text: [code, MUST, '—', '', '語言檔名'],

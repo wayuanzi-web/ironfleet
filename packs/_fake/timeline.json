@@ -1,0 +1,5 @@
+{
+ "schema": 1,
+ "chapters": [{"id": "one", "text": "pack.chapter.one", "scenes": ["small-island/98甲", "small-island/98乙", "alpha-1944/1甲"], "first": "small-island/98甲"}],
+ "mainline": [{"scene": "small-island/98甲", "role": "scout", "arms": "historic"}, {"gap": true, "card": "one-gap"}, {"scene": "small-island/98丙"}]
+}

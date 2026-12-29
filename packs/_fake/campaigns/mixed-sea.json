@@ -383,5 +383,6 @@
  "scaleNote": [{"kind": "time", "text": "mixed.scale.time"}],
  "result": {"win": "last", "stars": "whole"},
  "text": "mixed-sea",
- "card": "mixed-sea"
+ "card": "mixed-sea",
+ "substitutes": []
 }
