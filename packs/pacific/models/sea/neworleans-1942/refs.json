@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "neworleans-1942",
+  "name": "紐奧良級重巡：舊金山、紐奧良、文森尼斯",
+  "year": "1942；1941 差分",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enN": {"title": "英文維基：紐奧良級", "url": "https://en.wikipedia.org/wiki/New_Orleans-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nN": {"title": "Navypedia：紐奧良級", "url": "https://www.navypedia.org/ships/usa/us_cr_new_orleans.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "plan": {"title": "阿斯托利亞總圖冊 1941（舊金山海事公園協會）", "url": "https://legacy.maritime.org/doc/plans/ca34.pdf", "kind": "官方或官方轉載", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "note": "只知道有這一份，沒打開"}
+  },
+  "dims": [
+    {"item": "全長", "value": 179.2, "unit": "公尺", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"item": "水線長", "value": 176.2, "unit": "公尺", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"item": "寬", "value": 18.82, "unit": "公尺", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"item": "吃水", "value": "標準 5.92／滿載 6.93", "unit": "公尺", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"item": "排水量", "value": "標準 10,136／滿載 12,463（長噸）", "unit": "噸", "src": ["nN", "enN"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "203 公釐三聯裝 3 座：前 2 後 1", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"item": "砲塔正面", "value": "紐奧良：**圓的**；舊金山、文森尼斯：**平的**", "unit": "", "src": ["enN"], "conf": "單源", "note": "同級砲塔要做兩種"},
+    {"item": "高角砲", "value": "127 公釐 25 倍徑單裝 8 門", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致", "note": "左右各 4 是推估"},
+    {"item": "28 公釐四聯裝（1942）", "value": "4 座", "unit": "", "src": ["nN", "enN"], "conf": "兩源一致"},
+    {"item": "20 公釐（1942-11）", "value": "單裝 6，1942 年底再加 6–10", "unit": "", "src": ["nN"], "conf": "單源"},
+    {"item": "射控雷達", "value": "Mark 3、Mark 4", "unit": "", "src": ["nN"], "conf": "單源", "note": "1942 年中"},
+    {"item": "彈射器與水上機", "value": "2 座、4 架", "unit": "", "src": ["nN"], "conf": "單源"},
+    {"item": "煙囪", "value": "2 支，靠得很近，中間有探照燈塔", "unit": "", "src": ["enN"], "conf": "單源"},
+    {"item": "魚雷管", "value": "沒有", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12（珍珠港）", "what": "紐奧良 1941-11 已裝 28 公釐四座；舊金山在大修，1941-12 到 1942-04 才裝", "src": ["nN"], "conf": "單源", "note": "兩艘在珍珠港當天機砲不同"},
+    {"state": "1942 年中", "what": "拆 12.7 公釐；加 20 公釐 6 門；裝射控雷達", "src": ["nN"], "conf": "單源"},
+    {"state": "1942-11（舊金山，瓜島）", "what": "同上，可能多幾門 20 公釐", "src": ["nN"], "conf": "推估"},
+    {"state": "1943 以後", "what": "艦橋切小、一座彈射器拆掉、40 公釐", "src": ["enN", "nN"], "conf": "兩源一致", "note": "**1943 年以後的照片不能用**"}
+  ],
+  "images": [
+    {"title": "80-G-21099：舊金山，珍珠港", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-s/ca38.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-12-04", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**瓜島夜戰三週後**，艦橋受損的狀態", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-44715：舊金山，中彈處畫圈", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-s/ca38.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-12-14", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**最有用：每一處彈孔的位置**，對壞法", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-10115：紐奧良，夏威夷", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/ca32.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-07-08", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "1942 年側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97846：紐奧良，馬雷島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/ca32.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-02-09", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-10116：文森尼斯，夏威夷", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-v/ca44.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-07-08", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "中途島後一個月", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-66128：文森尼斯，珍珠港", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-v/ca44.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-05-26 到 28", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "中途島前一週", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "阿斯托利亞總圖冊", "url": "https://legacy.maritime.org/doc/plans/ca34.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1941", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "甲板配置、側面高度", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "砲塔", "pick": "兩種正面", "why": "來源明寫；玩家開舊金山，近看得到"},
+    {"what": "20 公釐", "pick": "舊金山先做 12 門", "why": "6 加 6 的下限；看 80-G-21099 再定"}
+  ],
+  "conflicts": [
+    "吃水：5.92 對 6.93，是標準與滿載兩種狀態。",
+    "舊金山砲塔的砲型：英文維基寫平面。"
+  ],
+  "deviations": [],
+  "todo": [
+    "20 公釐位置",
+    "艦橋各層高度（看 ca34 總圖）",
+    "三艘艦橋的差別",
+    "舊金山 1942-11 的迷彩"
+  ]
+}

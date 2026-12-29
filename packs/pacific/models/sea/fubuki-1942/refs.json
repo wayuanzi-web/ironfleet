@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "fubuki-1942",
+  "name": "特型驅逐艦：吹雪型、綾波、曉型",
+  "year": "1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nF": {"title": "Navypedia：吹雪型", "url": "https://www.navypedia.org/ships/japan/jap_dd_fubuki.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nA": {"title": "Navypedia：曉型", "url": "http://www.navypedia.org/ships/japan/jap_dd_akatsuki.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "改裝段落推估和吹雪型混在一起"},
+    "n1": {"title": "Materials of IJN：吹雪型", "url": "https://rikukaigun.org/Nishida/e/stc0423.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "n3": {"title": "Materials of IJN：曉型", "url": "https://rikukaigun.org/Nishida/e/stc0424.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enF": {"title": "英文維基：吹雪型", "url": "https://en.wikipedia.org/wiki/Fubuki-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "trom": {"title": "綾波行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/ayanam_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "吹雪型：全長", "value": 118.41, "unit": "公尺", "src": ["nF", "n1", "enF"], "conf": "多源一致"},
+    {"item": "吹雪型：水線長", "value": 115.3, "unit": "公尺", "src": ["nF", "n1", "enF"], "conf": "多源一致"},
+    {"item": "曉型：水線長", "value": 113.3, "unit": "公尺", "src": ["nA", "n3"], "conf": "兩源一致"},
+    {"item": "曉型：垂線間長", "value": 106.7, "unit": "公尺", "src": ["nA", "n3"], "conf": "兩源一致", "note": "吹雪型 111.9；**兩型船身不同**"},
+    {"item": "寬", "value": 10.36, "unit": "公尺", "src": ["n1", "n3", "enF"], "conf": "多源一致"},
+    {"item": "吃水", "value": 3.2, "unit": "公尺", "src": ["n1", "enF"], "conf": "兩源一致", "note": "1935–37 加壓艙後更深，沒查到"},
+    {"item": "排水量（改裝後）", "value": "標準 2,090／滿載 2,570", "unit": "噸", "src": ["nF"], "conf": "單源"},
+    {"item": "主砲", "value": "12.7 公分連裝 3 座：前 1 後 2", "unit": "", "src": ["nF", "n1", "enF"], "conf": "多源一致"},
+    {"item": "砲塔", "value": "吹雪型前十艘：A 型，仰角 40 度；綾波以後：B 型，仰角 75 度", "unit": "", "src": ["enF"], "conf": "單源", "note": "外形不同"},
+    {"item": "魚雷管", "value": "61 公分三聯裝 3 座", "unit": "", "src": ["nF", "n1", "enF"], "conf": "多源一致", "note": "曉型有防盾；吹雪型有沒有沒摘到"},
+    {"item": "機砲（1942）", "value": "13.2 或 25 公釐連裝 2 座", "unit": "", "src": ["enF", "nF"], "conf": "打架"}
+  ],
+  "yearDiff": [
+    {"state": "1935–37 改裝", "what": "艦橋、煙囪降低，船身加強，加壓艙", "src": ["nF", "enF"], "conf": "兩源一致", "note": "**1935 年以前的照片都太高**"},
+    {"state": "第一組（吹雪、白雪、初雪）", "what": "A 型砲塔；煙囪旁大型圓筒進氣口", "src": ["enF"], "conf": "單源", "note": "浦波的進氣口例外"},
+    {"state": "第二組（綾波、敷波等）", "what": "B 型砲塔；碗形進氣口；艦橋較大", "src": ["enF"], "conf": "單源"},
+    {"state": "第三組（曉、雷、電）", "what": "鍋爐 3 座、**前煙囪很細**；水線較短", "src": ["enF", "n3", "nA"], "conf": "多源一致"},
+    {"state": "1943 以後", "what": "拆二號砲塔，加三聯裝 25 公釐", "src": ["nF"], "conf": "單源", "note": "1942 年還是三座"}
+  ],
+  "images": [
+    {"title": "曉照片目錄", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-a/akatsuk3.htm", "by": "美國海軍歷史與遺產司令部", "year": "1930 年代", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "細前煙囪", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "雷照片目錄", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-i/ikazuch2.htm", "by": "美國海軍歷史與遺產司令部", "year": "1930 年代", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "天霧照片目錄", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-a/amagiri.htm", "by": "美國海軍歷史與遺產司令部", "year": "1930 年代", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "綾波型", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "吹雪側面線圖（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0423a.gif", "by": "網站作者的後製圖", "year": "竣工時", "license": "查不到（頁面沒有授權說明）", "use": "只核對配置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "曉側面線圖（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0424a.gif", "by": "網站作者的後製圖", "year": "竣工時", "license": "查不到（頁面沒有授權說明）", "use": "同上", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "幾份", "pick": "三個變體：吹雪、綾波、曉；曉型船身另一份站位", "why": "水線差 2 公尺、前煙囪不同"},
+    {"what": "機砲", "pick": "25 公釐連裝 2 座", "why": "Navypedia 1935–37；位置看照片再定"}
+  ],
+  "conflicts": [
+    "1942 年機砲：13.2 公釐（英文維基）對 25 公釐（Navypedia）。",
+    "B 型砲塔仰角：75 度與 70 度，同一頁兩個數字。"
+  ],
+  "deviations": [],
+  "todo": [
+    "改裝後的煙囪與艦橋高度",
+    "改裝後的吃水",
+    "1942 年的照片"
+  ],
+  "forBattle": {
+    "nov14": {"what": "綾波被美方砲火打到失去動力、起火；浦波救起 196 人後用魚雷 2 枚擊沉", "src": ["trom"]}
+  }
+}

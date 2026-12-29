@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "lcs-1945",
+  "name": "火力支援艇 LCS(L)(3)",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enL": {"title": "英文維基：登陸支援艇", "url": "https://en.wikipedia.org/wiki/Landing_Craft_Support", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ns": {"title": "NavSource：LCS(L)(3)-33", "url": "https://navsource.org/archives/10/05/050033.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 48.3, "unit": "公尺", "src": ["enL", "ns"], "conf": "兩源一致", "note": "158 呎 6 吋；NavSource 寫 158 呎"},
+    {"item": "寬", "value": "7.09–7.21", "unit": "公尺", "src": ["enL", "ns"], "conf": "打架", "note": "23 呎 3 吋對 23 呎 8 吋"},
+    {"item": "吃水", "value": 1.73, "unit": "公尺", "src": ["enL", "ns"], "conf": "大致兩源一致", "note": "5 呎 8–10 吋"},
+    {"item": "排水量", "value": "輕載 250、滿載 387", "unit": "長噸", "src": ["enL", "ns"], "conf": "兩源一致"},
+    {"item": "最高速度", "value": 16.5, "unit": "節", "src": ["ns"], "conf": "單源"},
+    {"item": "艦艏砲", "value": "三種：76 公釐 1、40 公釐單裝 1、40 公釐連裝 1", "unit": "", "src": ["enL"], "conf": "單源", "note": "33 號是單裝 40 公釐"},
+    {"item": "40 公釐連裝", "value": "前後各 1 座", "unit": "", "src": ["enL", "ns"], "conf": "兩源一致"},
+    {"item": "20 公釐", "value": "單裝 4", "unit": "", "src": ["enL", "ns"], "conf": "兩源一致"},
+    {"item": "12.7 公釐", "value": "4", "unit": "", "src": ["enL", "ns"], "conf": "兩源一致"},
+    {"item": "火箭發射器", "value": "Mark 7 十座，在艦艏砲與前甲板室後面", "unit": "", "src": ["enL", "ns"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1945 沖繩", "what": "艦艏砲看是哪一艘", "src": ["enL"], "conf": "單源", "note": "三種都可能在場"}
+  ],
+  "images": [
+    {"title": "LCS(L)(3)-33 航行（1944 年底）", "url": "https://navsource.org/archives/10/05/050033.htm", "by": "美國國家檔案館；NavSource 轉載", "year": "1944 年底", "license": "轉載頁沒另寫授權；推估為美國政府作品、公有領域", "use": "側面", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "LCS(L)(3)-68 與 91 並航", "url": "https://www.navsource.org/archives/10/05/050068.htm", "by": "退役協會提供；NavSource 轉載", "year": "約 1945", "license": "查不到（頁面沒有授權說明）", "use": "側面與大小比較", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "國家檔案館的照片推估公有領域；退役協會提供的查不到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "艦艏砲", "pick": "預設 40 公釐連裝，三種做成可換的一件", "why": "哨戒站防空，連裝火力最合；要對應真的哪一艘再換"},
+    {"what": "艦殼", "pick": "和步兵登陸艇同一族的船殼，另做", "why": "長 48 公尺"}
+  ],
+  "conflicts": [
+    "寬：7.09 對 7.21。"
+  ],
+  "deviations": [],
+  "todo": [
+    "艦橋高度",
+    "迷彩",
+    "沖繩哨戒站的艇用哪一種艦艏砲"
+  ]
+}
