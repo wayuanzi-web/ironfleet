@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import test from 'node:test';
 import { CLASS } from '../patches/shokaku-class.mjs';
 import { MOVING } from '../patches/shokaku-moving.mjs';
 
@@ -10,7 +9,7 @@ const ROOT = new URL('../../../', import.meta.url); const read = (p) => readFile
 export const hull = (id) => JSON.parse(read(`packs/pacific/units/${id}/hull.json`));
 export const near = (a, b, m) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 0.011, `${m}：${a} 應該是 ${b}`));
 
-export function checkShip(id, singles) {
+export function checkShip(test, id, singles) {
   test(`${id}：共用檔改過，最後一行的雜湊要跟著換（不換會拿到舊的暫存檔）`, () => {
     const all = Buffer.concat(['class', 'moving', 'close'].map((k) => read(`tools/models/patches/shokaku-${k}.mjs`)));
     const want = crypto.createHash('sha256').update(all).digest('hex').slice(0, 12);
