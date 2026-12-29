@@ -43,7 +43,9 @@ jobs:
         id: tools
         run: |
           s=$(date +%s)
-          pip install -q bpy==4.2.23 numpy pillow scipy
+          pip install -q bpy==4.2.23 numpy==2.4.6 pillow==13.0.0 scipy==1.17.1
+          pip list 2>/dev/null | grep -iE '^(bpy|numpy|pillow|scipy) '
+          nproc; grep -m1 'model name' /proc/cpuinfo
           mkdir -p "$RUNNER_TEMP/e/tools/cine/work_glass" "$RUNNER_TEMP/e/assets" "$RUNNER_TEMP/out"
           cd "$RUNNER_TEMP/e"
           npm install --silent @gltf-transform/cli@4.5.1
@@ -63,7 +65,30 @@ jobs:
           grep -E '^(REPORT|BUDGET|CHECK|ImportError|ModuleNotFoundError)' "$RUNNER_TEMP/out/build.log" | cut -c1-400 || tail -20 "$RUNNER_TEMP/out/build.log"
           cp assets/yamato.glb "$RUNNER_TEMP/out/"
           sha256sum assets/yamato.glb "$C/assets/yamato.glb"
-          cmp assets/yamato.glb "$C/assets/yamato.glb" && echo "大和：完全相同"
+          cat > "$RUNNER_TEMP/glbdiff.py" <<'EOF'
+          import json, struct, sys, hashlib
+          def load(f):
+              b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]
+              return json.loads(b[20:20 + n]), b[28 + n:]
+          (a, x), (c, y) = load(sys.argv[1]), load(sys.argv[2])
+          for k in sorted(set(a) | set(c)):
+              if a.get(k) != c.get(k):
+                  p, q = a.get(k), c.get(k)
+                  d = [i for i, (u, v) in enumerate(zip(p, q)) if u != v] if isinstance(p, list) else []
+                  print('不同欄位', k, len(p or []), len(q or []), '第', d[:8], '筆')
+          def views(j, buf):
+              out = []
+              for v in j['bufferViews']:
+                  e = v.get('extensions', {}).get('EXT_meshopt_compression', v)
+                  if e.get('buffer', 0) == 0:
+                      s = e.get('byteOffset', 0); out.append((e['byteLength'], hashlib.sha256(buf[s:s + e['byteLength']]).hexdigest()[:8]))
+              return out
+          p, q = views(a, x), views(c, y)
+          print('區塊', len(p), len(q), '不同的(序號,新長度,舊長度)', [(i, u[0], v[0]) for i, (u, v) in enumerate(zip(p, q)) if u != v][:12])
+          imgs = {im.get('bufferView'): im.get('name') for im in a.get('images', [])}
+          print('貼圖所在區塊', imgs)
+          EOF
+          cmp assets/yamato.glb "$C/assets/yamato.glb" && echo "大和：完全相同" || { echo "大和：不同"; python -I "$RUNNER_TEMP/glbdiff.py" assets/yamato.glb "$C/assets/yamato.glb"; exit 1; }
 
       - name: 裝瀏覽器（Playwright 與 WebKit）
         run: |
