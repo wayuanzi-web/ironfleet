@@ -337,7 +337,7 @@
 |---|---|
 | `inflight` `{kind, atMost}` | 薩馬島：還有玩家的魚雷在水裡就先不結束 |
 | `fire-spread` `{group, atLeast}` | 被別艘的油火引燃幾艘。**之後**，跟著海面油火（4-3b）；需要 0-5a 的 `ignite` 事件寫明火從哪一艘來 |
-| `t` 可以寫 `{"sec", "after"}` | 「最後一次命中後 45 秒」，史實補刀用；「20 秒沒有新的水下命中」寫 `{"sec": 20, "after": "last-hit-underwater"}` |
+| `t` 可以寫 `{"sec", "after"}` | 「最後一次命中後 30 秒」，史實補刀用；「25 秒沒有新的水下命中」寫 `{"sec": 25, "after": "last-hit-underwater"}`。兩個秒數照 0-5a 實測：同舷 3 枚，最後一枚後 22–27 秒才成立致命傷 |
 | `disabled` 的 `aa`、`leftAtMost`；`reach` 的 `atLeast` | 拔牙；幾艘越線 |
 | `procedure` 的 `visual-frac` | 投彈航線有幾成時間用目視瞄準；**之後** |
 
@@ -380,7 +380,7 @@
        {"all": [{"disabled": {"group": "bb1", "what": "guns"}}, {"disabled": {"group": "bb1", "what": "aa", "leftAtMost": 0.33}}]},
        {"sink": {"group": "bb1"}}]}}},
     {"id": "finish-off", "text": "order.finish-off", "kind": "timing", "target": "bb1", "inTurn": false,
-     "when": {"all": [{"t": {"sec": 45, "after": "last-hit"}}, {"not": {"doomed": {"group": "bb1", "atLeast": 1}}}]}} ] }
+     "when": {"all": [{"t": {"sec": 30, "after": "last-hit"}}, {"not": {"doomed": {"group": "bb1", "atLeast": 1}}}]}} ] }
 ```
 
 拔牙的「先」用 `sequence` 寫：第一步是主砲塔全停、機砲剩不到三分之一，第二步才是沉。只寫第一步的話，沒打沉也會成立。
@@ -798,7 +798,7 @@
 | F1 | `orders` 每一筆的欄位 | **收** | 第 5 節之九，12 格 |
 | F2 | 某類砲座剩不到幾成 | **收，改寫**：不另立條件，`disabled` 加 `"what": "aa"` 與 `leftAtMost` | 第 5 節之七 |
 | F3 | 彈打光退到離某分隊 N 公尺外補一次 | **收**：`resupply` 多一種地點 `beyond: {group, m}`；次數 `times` 本來就有；飛機不看速度；`when` 寫 `{"not": {"doomed": …}}` | 下面的範例 |
-| F3b | 中彈後幾秒沒有新命中、還沒致命 | **收**：`t` 可以寫 `{"sec": 45, "after": "last-hit"}`，只看水下的寫 `last-hit-underwater`，和 `not doomed` 組合 | 第 5 節之七 |
+| F3b | 中彈後幾秒沒有新命中、還沒致命 | **收**：`t` 可以寫 `{"sec": 30, "after": "last-hit"}`，只看水下的寫 `last-hit-underwater`，和 `not doomed` 組合 | 第 5 節之七 |
 | F4 | 火從哪一艘燒到哪一艘 | **收，時機「之後」**：條件 `fire-spread`，跟海面油火（4-3b）一起做；現在先用「一趟打中兩艘」：`{"hit": {…, "samePass": true, "distinct": true, "atLeast": 2}}` | 第 5 節之七 |
 | F5 | 無雙近身加分、分數權重放哪 | **收**：共用的在 `packs/common/rules/score.json`；`mode.json` 的 `score` 只寫不同的；次要戰果用 `badges[].score` | 附錄 A〔分數〕〔徽章〕 |
 | F6 | 掛載頁「這一題要幾發」的算式 | **收**：`orders[].need` | 第 5 節之九 |
