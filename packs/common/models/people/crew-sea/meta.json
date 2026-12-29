@@ -16,7 +16,7 @@
   "year": "1941–1945",
   "deviations": ["眼睛不眨、不轉，嘴不隨動作張開（經典版是著色器即時畫的）", "凹凸是法線貼圖，不像經典版拉遠就淡掉，中距離看皺褶比較明顯", "貼圖固定成一個人：鐵帽下的帽帶畫在臉上，拿掉鐵帽時帽帶仍在", "打濕、油污沒有帶過來"],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.22",
+  "libVersion": "0.1.24",
   "tris": {"LOD0": 5802, "LOD1": 2412, "LOD2": 875, "LOD3": 184},
   "draws": {"LOD0": 1, "LOD1": 1, "LOD2": 1, "LOD3": 1},
   "nodes": 2,
@@ -29,5 +29,55 @@
   "fingerprint": "e78a29b49bd5",
   "groundY": 0,
   "sinkCheck": null,
-  "sceneCheck": null
+  "sceneCheck": null,
+  "rig": {
+    "bones": {
+      "pelvis": {"i": 0, "parent": -1, "at": [0,0.9,0]},
+      "chest": {"i": 1, "parent": 0, "at": [0,1.02,0]},
+      "head": {"i": 2, "parent": 1, "at": [0,1.42,0]},
+      "upperarm-l": {"i": 3, "parent": 1, "at": [-0.18,1.355,0]},
+      "forearm-l": {"i": 4, "parent": 3, "at": [-0.2,1.1,0]},
+      "upperarm-r": {"i": 5, "parent": 1, "at": [0.18,1.355,0]},
+      "forearm-r": {"i": 6, "parent": 5, "at": [0.2,1.1,0]},
+      "thigh-l": {"i": 7, "parent": 0, "at": [-0.095,0.88,0]},
+      "shin-l": {"i": 8, "parent": 7, "at": [-0.1,0.48,0]},
+      "thigh-r": {"i": 9, "parent": 0, "at": [0.095,0.88,0]},
+      "shin-r": {"i": 10, "parent": 9, "at": [0.1,0.48,0]},
+      "foot-l": {"i": 11, "parent": 8, "at": [-0.1,0.09,0]},
+      "foot-r": {"i": 12, "parent": 10, "at": [0.1,0.09,0]},
+      "hand-l": {"i": 13, "parent": 4, "at": [-0.21,0.87,0]},
+      "hand-r": {"i": 14, "parent": 6, "at": [0.21,0.87,0]}
+    },
+    "parts": {
+      "skin": {"i": 0, "optional": false},
+      "jacket": {"i": 1, "optional": false},
+      "trousers": {"i": 2, "optional": false},
+      "boots": {"i": 3, "optional": false},
+      "helmet": {"i": 4, "optional": true},
+      "puttees": {"i": 5, "optional": false},
+      "lifevest": {"i": 6, "optional": true},
+      "cap": {"i": 7, "optional": true},
+      "hair": {"i": 8, "optional": false},
+      "belt": {"i": 9, "optional": false}
+    },
+    "clips": {
+      "idle": {"frames": 32},
+      "walk": {"frames": 32},
+      "run": {"frames": 32},
+      "brace": {"frames": 32},
+      "sneak": {"frames": 32},
+      "crawl": {"frames": 32},
+      "slide": {"frames": 32},
+      "cling": {"frames": 32},
+      "tumble": {"frames": 32},
+      "jump": {"frames": 32},
+      "under": {"frames": 32},
+      "breast": {"frames": 32},
+      "tread": {"frames": 32},
+      "hold": {"frames": 32},
+      "heave": {"frames": 32},
+      "wave": {"frames": 32},
+      "wave2": {"frames": 32}
+    }
+  }
 }

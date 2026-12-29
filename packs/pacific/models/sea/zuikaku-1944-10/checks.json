@@ -4,9 +4,6 @@
   "allow": [
     {"check":"float","node":"super","max":0.2,"count":4,"why":"經典版原檔就分開，搬進來時沒有動：艦橋旁的小件","fix":"2-m5"},
     {"check":"float","node":"fine","max":2.8,"count":109,"why":"經典版原檔就分開，搬進來時沒有動：舷側與甲板的小件","fix":"2-m5"},
-    {"check":"shards","node":"LOD1","max":1.1,"why":"經典版的遠距層減面後留下的碎塊","fix":"25 補遠距層重做"},
-    {"check":"far","node":"LOD2","max":0.945,"why":"經典版的最遠層船身只剩 5 個三角形，看起來只有甲板","fix":"25 補遠距層重做"},
-    {"check":"shards","node":"LOD2","max":20.05,"count":53,"why":"經典版的最遠層減面後留下的碎塊","fix":"25 補遠距層重做"},
     {"check":"data","node":"眼睛位置 eye_","why":"經典版沒有眼睛位置，升 5 級前補上","fix":"2-m5"}
   ]
 }

@@ -1,0 +1,34 @@
+{
+ "files": {
+  "5ef5276e60c59dab2fe2e65a5e3ab28e843d3f928ddb43c469d0ef6d9dfb94e9": {
+   "file": "height.bin",
+   "by": "怒海雄鷹計畫；高度改作自 Copernicus DEM GLO-30",
+   "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書",
+   "url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+   "from": "用 lunga-1942 的 params.json、shape.json 等來源產生"
+  },
+  "e0d2077d716a75b084dd9ff7fa3392dbb86d6728af18e6992bc3615a8bc93aa4": {
+   "file": "ground.png",
+   "by": "怒海雄鷹計畫；高度改作自 Copernicus DEM GLO-30",
+   "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書",
+   "url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+   "from": "用 lunga-1942 的 params.json、shape.json 等來源產生"
+  },
+  "65a1024ad14b39d93909eace378ed762c7632e8ef8082ef45eb5a96d8a9bce61": {
+   "file": "dem-cop.bin",
+   "by": "Copernicus DEM GLO-30",
+   "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書",
+   "from": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html",
+   "url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+   "changed": "只裁這一塊，重取樣成 30 公尺一格"
+  },
+  "5eab8e39baafe2cb2a4ed1b295e6e8a87343dac44ed5bdd92c6b6d826f8881bf": {
+   "file": "dem-far.bin",
+   "by": "Copernicus DEM GLO-30",
+   "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書",
+   "from": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html",
+   "url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+   "changed": "只裁這一塊，重取樣成 100 公尺一格"
+  }
+ }
+}

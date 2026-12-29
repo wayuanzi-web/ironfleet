@@ -1,7 +1,7 @@
 {
   "id": "pacific.kagero-1945",
   "schema": 1,
-  "from": {"zonesSrc": "27a4ccf3528525a5", "params": "706adc1eac420b67", "zoneList": "60f438604d76387b"},
+  "from": {"zonesSrc": "27a4ccf3528525a5", "params": "6de967dd21f37b1d", "zoneList": "60f438604d76387b"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-6.99,-3.76,-59.25], "hi": [6.99,21.01,59.25]},
   "zones": [

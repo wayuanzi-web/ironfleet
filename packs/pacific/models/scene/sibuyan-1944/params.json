@@ -1,0 +1,23 @@
+{
+ "schema": 1,
+ "id": "sibuyan-1944",
+ "origin": [12.85,122.15],
+ "radiusM": 25000,
+ "outerRadiusM": 45000,
+ "combat": [],
+ "gridM": {"combat":64,"rest":64,"outer":250},
+ "roundM": {"rest":0.2,"outer":0.5},
+ "groundM": 25,
+ "water": {"seaM":-600,"fall":0.1,"tides":{"normal":0}},
+ "zones": [
+  {"id":"banton","tag":"civil","poly":[[-13000,6500],[-5000,6500],[-5000,13500],[-13000,13500]]},
+  {"id":"simara","tag":"civil","poly":[[-13500,-8500],[-7500,-8500],[-7500,-1500],[-13500,-1500]]},
+  {"id":"tablas-north","tag":"civil","poly":[[-8000,-25000],[3000,-25000],[3000,-18000],[-8000,-18000]]}
+ ],
+ "cover": "jungle",
+ "sources": [
+  {"id":"cop","ref":"cop","file":"dem-cop.bin","at":[-25024,-25024],"stepM":64,"nx":783,"ny":783,"pondHa":100,"roundM":0.2,"floorM":-600},
+  {"id":"far","ref":"cop","file":"dem-far.bin","at":[-45000,-45000],"stepM":250,"nx":361,"ny":361,"pondHa":100,"roundM":0.5,"floorM":-600}
+ ],
+ "todo": ["替身：原點選在有四座島的海面，不是任何一波攻擊的真實位置","外圈只到 45 公里（修正案寫 50）：錫布延島 2,000 公尺的主峰超過高度檔的上限 1,638 公尺，要改工具才放得進","出生點的方位是推定；開場高度與距離由戰役定"]
+}

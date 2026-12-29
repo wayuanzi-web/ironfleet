@@ -2,8 +2,9 @@
 import { Document, find } from './doc.mjs';
 import { moved, shapes } from './geom.mjs';
 import { partMesh } from './recipe.mjs';
-import { bakeColor, fillUv, linear, lod, material, meshOf, UV0 } from './mesh.mjs';
+import { bakeColor, fillUv, linear, material, meshOf, UV0 } from './mesh.mjs';
 import { bbox, triangles } from './doc.mjs';
+import { shrink } from './far.mjs';
 import { pick, resolve } from './source.mjs';
 import { validate } from './format.mjs';
 import { addAnchors, deckOf, resolveAt } from './anchors.mjs';
@@ -27,6 +28,15 @@ export async function buildOwn(repo, e, { level = e.spec.level } = {}) {
   const src = resolve(repo, e); const all = pick(src.details, level); const closeUp = all.some((d) => d.level >= CLOSE_LEVEL); const main = await assemble(repo, e, src.params, pick(src.details, Math.min(level, CLOSE_LEVEL - 1)), { level: Math.min(level, CLOSE_LEVEL - 1), farDetails: pick(src.details, 3) });
   const near = closeUp ? await assemble(repo, e, src.params, all, { level, root: 'CLOSE', box: main.box }) : null; return { doc: main.doc, closeDoc: near?.doc || null, type: src.params.type, params: src.params, box: main.box, src };
 }
+// 砲塔節點：座繞 y 轉、砲管繞 x 俯仰、砲口在砲管底下。自己做的船與匯入的船的差分共用
+const limit = (o, d) => ({ min: o?.min ?? d[0], max: o?.max ?? d[1], rate: o?.rate ?? d[2] });
+export function turretNode(doc, L0, t, p, close) {
+  const node = (name, parent, soups) => { const n = doc.createNode(name); if (soups?.some((s) => s.p.length)) n.setMesh(meshOf(doc, name, soups)); parent.addChild(n); return n; }; const { at, yaw } = t; const lim = limit(p.yaw, [-2.6, 2.6, 0.05]); if (t.arc) [lim.min, lim.max] = t.arc;
+  const T = node(t.id, L0); T.setTranslation(at).setRotation([0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]).setExtras({ pivot: at, axis: [0, 1, 0], ...lim, base: yaw, part: t.part, ...(t.zone && { zone: t.zone }), ...(t.magazine && { magazine: t.magazine }) });
+  const mesh = partMesh(p, { close }); node(`${t.id}_m`, T, mesh.body);
+  (p.guns || []).forEach((g, i) => { if (g.fixed) { node(`muzzle_${t.id}_${i}`, T).setTranslation(g.at.map((x, k) => x + g.muzzle[k])).setExtras({ dir: [0, 0, -1] }); return; } const G = node(`${t.id}g${i}`, T); G.setTranslation(g.at).setExtras({ pivot: g.at, axis: [1, 0, 0], ...limit(p.guns[i].pitch, [-0.1, 0.8, 0.1]) }); node(`${t.id}g${i}_m`, G, mesh.guns[i]); const z = node(`muzzle_${t.id}_${i}`, G); z.setTranslation(g.muzzle).setExtras({ dir: [0, 0, -1] }); });
+  return T;
+}
 async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null, farDetails = [] }) {
   const doc = new Document(); doc.createBuffer(); const scene = doc.createScene('scene'); doc.getRoot().setDefaultScene(scene);
   const L0 = doc.createNode(root); scene.addChild(L0); const tpl = e.spec.template || P.type; const mod = await import(`./templates/${tpl}.mjs`).catch((x) => { throw new Error(`${e.ref} 的樣板 ${tpl} 載不進來：${x.message}`); });
@@ -36,12 +46,8 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   const node = (name, parent, soups) => { const n = doc.createNode(name); if (soups?.some((s) => s.p.length)) n.setMesh(meshOf(doc, name, soups)); parent.addChild(n); return n; };
   for (const [name, soups] of Object.entries(body)) node(name, L0, soups);
   const far = Object.entries(body).filter(([n]) => n !== 'fine').flatMap(([, l]) => l).map((s) => ({ ...s })); const push = (soups, at, yaw) => soups.forEach((s) => far.push(moved(s, at, yaw))); const deck = deckOf(P); const close = root === 'CLOSE';
-  const limit = (o, d) => ({ min: o?.min ?? d[0], max: o?.max ?? d[1], rate: o?.rate ?? d[2] });
   for (const t of P.turrets || []) { // 砲塔：自己的轉軸，砲管各自俯仰；fixed 的（魚雷管）跟著座一起轉、沒有俯仰
-    const { p } = partOf(repo, t.part, t.pack); const at = resolveAt(t.at, deck); const yaw = t.yaw || 0; const lim = limit(p.yaw, [-2.6, 2.6, 0.05]); if (t.arc) [lim.min, lim.max] = t.arc;
-    const T = node(t.id, L0); T.setTranslation(at).setRotation([0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]).setExtras({ pivot: at, axis: [0, 1, 0], ...lim, base: yaw, part: t.part, ...(t.zone && { zone: t.zone }), ...(t.magazine && { magazine: t.magazine }) });
-    const mesh = partMesh(p, { close }); node(`${t.id}_m`, T, mesh.body);
-    (p.guns || []).forEach((g, i) => { if (g.fixed) { node(`muzzle_${t.id}_${i}`, T).setTranslation(g.at.map((x, k) => x + g.muzzle[k])).setExtras({ dir: [0, 0, -1] }); return; } const G = node(`${t.id}g${i}`, T); G.setTranslation(g.at).setExtras({ pivot: g.at, axis: [1, 0, 0], ...limit(p.guns[i].pitch, [-0.1, 0.8, 0.1]) }); node(`${t.id}g${i}_m`, G, mesh.guns[i]); const z = node(`muzzle_${t.id}_${i}`, G); z.setTranslation(g.muzzle).setExtras({ dir: [0, 0, -1] }); });
+    const { p } = partOf(repo, t.part, t.pack); const at = resolveAt(t.at, deck); const yaw = t.yaw || 0; turretNode(doc, L0, { ...t, at, yaw }, p, close);
     push(partSoups(p, 1), at, yaw);
   }
   for (const j of P.joints || []) { const at = resolveAt(j.at, deck); const par = j.parent ? find(doc, j.parent) : L0; if (!par) throw new Error(`${e.ref} 的轉軸 ${j.id} 找不到上一層 ${j.parent}`); const J = node(j.id, par); J.setTranslation(at).setExtras({ pivot: at, axis: j.slide ? unit(j.axis) : j.axis, min: j.min ?? 0, max: j.max ?? 0, rate: j.rate ?? 0, ...(j.slide && { slide: true }) }); if (j.shapes) { const s = list(shapes(j.shapes)); node(`${j.id}_m`, J, s); const w = J.getWorldTranslation(); push(list(shapes(keep(j.shapes, 1))), w, 0); } }
@@ -54,8 +60,8 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   const chunks = addAnchors(doc, L0, P, { deck, dims: P.dims });
   L0.setExtras({ ...(mounts.length && { mounts }), ...(body.wires?.length && { wires: body.wires }), ...(Object.keys(placed).length && { placed }), ...(P.layout && { layout: P.layout }), ...(Object.keys(chunks).length && { chunks }) });
   // 遠距層：近景那一份不用
-  const len = P.dims.length; box ||= bbox(triangles(L0)); let prev = far; const lods = root === 'LOD0' ? P.lods || [800, 300] : [];
-  for (const [i, t] of lods.entries()) { const r = lod(prev, t, { weldM: Math.min(0.02, len / 5000), dropM: Math.min(2.5, len * (i ? 0.02 : 0.008)), error: i ? 0.05 : 0.02 }); const N = doc.createNode(`LOD${i + 1}`).setMesh(meshOf(doc, `LOD${i + 1}`, r.soups)); scene.addChild(N); prev = r.soups; if (i === lods.length - 1) oneMaterial(doc, N); }
+  const len = P.dims.length; box ||= bbox(triangles(L0)); const lods = root === 'LOD0' ? P.lods || [800, 300] : [];
+  for (const [i, r] of (lods.length ? await shrink(far, lods, len) : []).entries()) { const N = doc.createNode(`LOD${i + 1}`).setMesh(meshOf(doc, `LOD${i + 1}`, r.soups)); scene.addChild(N); if (i === lods.length - 1) oneMaterial(doc, N); }
   for (const m of tinted) if (m.listParents().length < 2) m.dispose(); // 沒用到的不留
   fillUv(doc, box, UV0[P.type]); for (const n of [L0, ...protoNodes, ...scene.listChildren().filter((x) => /^LOD[1-9]/.test(x.getName()))]) bakeColor(doc, n, { reach: Math.max(1, len * 0.03) });
   return { doc, box };

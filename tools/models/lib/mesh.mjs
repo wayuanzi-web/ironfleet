@@ -1,9 +1,7 @@
 // 湯 → glTF 網格、貼圖座標、頂點顏色、管線自己的合併、遠距層。
-import { MeshoptSimplifier } from 'meshoptimizer';
 import { Rays, shade } from './geom.mjs';
 import { kindOf } from './names.mjs';
 import { apply, nodes, triangles } from './doc.mjs';
-await MeshoptSimplifier.ready;
 
 export const UV0 = { ship: 0.25, sub: 0.25, land: 1, air: 1, fixed: 0.25 }; // 1 公尺＝幾個單位
 // 顏色寫 sRGB（0–1），放進模型檔時換成線性
@@ -147,22 +145,4 @@ export function mergeStatic(doc, { moving = new Set() } = {}) {
     for (const n of loose) { merged[n.getName()] = 'fine'; n.dispose(); }
   }
   return merged;
-}
-
-// ---------- 遠距層：依位置焊接 → 丟小零件 → 整體減面 → 重算硬邊 ----------
-export function lod(list, target, { weldM = 0.02, dropM = 0, error = 0.02 } = {}) {
-  const pos = []; const mats = []; const ids = new Map(); const idx = []; const k = 1 / weldM; const kinds = list.map((s) => `${s.kind}|${s.lib || ''}`);
-  list.forEach((s, m) => { for (let i = 0; i < s.p.length; i += 3) { const q = `${Math.round(s.p[i] * k)},${Math.round(s.p[i + 1] * k)},${Math.round(s.p[i + 2] * k)}`; let v = ids.get(q); if (v === undefined) { v = mats.length; ids.set(q, v); pos.push(s.p[i], s.p[i + 1], s.p[i + 2]); mats.push(new Set()); } mats[v].add(m); idx.push(v); } });
-  let I = []; for (let i = 0; i < idx.length; i += 3) if (idx[i] !== idx[i + 1] && idx[i + 1] !== idx[i + 2] && idx[i] !== idx[i + 2]) I.push(idx[i], idx[i + 1], idx[i + 2]);
-  if (dropM) { // 對角線小於 dropM 的獨立零件整個丟掉
-    const up = Int32Array.from({ length: mats.length }, (_, i) => i); const top = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }; for (let i = 0; i < I.length; i += 3) { up[top(I[i])] = top(I[i + 1]); up[top(I[i + 1])] = top(I[i + 2]); }
-    const b = new Map(); for (let v = 0; v < mats.length; v++) { const t = top(v); const e = b.get(t) || b.set(t, [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]).get(t); for (let j = 0; j < 3; j++) { e[j] = Math.min(e[j], pos[v * 3 + j]); e[j + 3] = Math.max(e[j + 3], pos[v * 3 + j]); } }
-    I = I.filter((_, i) => { const e = b.get(top(I[i - (i % 3)])); return Math.hypot(e[3] - e[0], e[4] - e[1], e[5] - e[2]) >= dropM; });
-  }
-  let out = Uint32Array.from(I); const P = new Float32Array(pos); let err = 0;
-  if (out.length / 3 > target && out.length) { const [o, e] = MeshoptSimplifier.simplify(out, P, 3, target * 3, error, ['Prune']); out = o; err = e * MeshoptSimplifier.getScale(P, 3); }
-  const soups = list.map((s) => ({ kind: s.kind, lib: s.lib, p: [] }));
-  for (let i = 0; i < out.length; i += 3) { const [a, b, c] = [out[i], out[i + 1], out[i + 2]]; const both = [...mats[a]].filter((m) => mats[b].has(m) && mats[c].has(m)); const m = both.length ? both[0] : [...mats[a]][0]; for (const v of [a, b, c]) soups[m].p.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); }
-  const g = new Map(); soups.forEach((s, i) => { if (!s.p.length) return; const h = g.get(kinds[i]); if (h) h.p = h.p.concat(s.p); else g.set(kinds[i], s); });
-  return { soups: [...g.values()], tris: out.length / 3, errorM: err };
 }
