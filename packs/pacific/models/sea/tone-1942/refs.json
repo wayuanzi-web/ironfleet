@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "tone-1942",
+  "name": "利根型重巡（利根、筑摩，1942 年）",
+  "year": "1942-06；附 1944 差分",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enT": {"title": "英文維基：利根型", "url": "https://en.wikipedia.org/wiki/Tone-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enT2": {"title": "英文維基：利根", "url": "https://en.wikipedia.org/wiki/Japanese_cruiser_Tone_(1937)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：利根型", "url": "https://navypedia.org/ships/japan/jap_cr_tone.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：利根型", "url": "https://rikukaigun.org/Nishida/e/stc0334.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "trom": {"title": "利根行動紀錄（combinedfleet）", "url": "https://www.combinedfleet.com/tone_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ibC": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：筑摩", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-c/chikuma2.htm", "kind": "館藏目錄", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」"}
+  },
+  "dims": [
+    {"item": "全長", "value": 201.6, "unit": "公尺", "src": ["enT", "navy", "nishi"], "conf": "多源一致", "note": "nishi 201.5"},
+    {"item": "水線長", "value": 198.8, "unit": "公尺", "src": ["navy"], "conf": "打架", "alt": [{"value": 198, "src": "nishi"}], "note": "差 0.8"},
+    {"item": "垂線間長", "value": 190.3, "unit": "公尺", "src": ["navy"], "conf": "打架", "alt": [{"value": 189.1, "src": "nishi"}], "note": "差 1.2"},
+    {"item": "最大寬", "value": 19.4, "unit": "公尺", "src": ["enT", "navy"], "conf": "兩源一致", "alt": [{"value": 18.5, "src": "nishi"}], "note": "18.5 推估是水線寬或沒算凸出部"},
+    {"item": "吃水（公試）", "value": 6.47, "unit": "公尺", "src": ["navy", "nishi"], "conf": "兩源一致", "note": "英文維基 6.2"},
+    {"item": "標準排水量", "value": 11215, "unit": "噸", "src": ["navy", "nishi", "enT"], "conf": "多源一致", "note": "滿載 15,200"},
+    {"item": "主砲", "value": "20.3 公分連裝 4 座，**全在前甲板**", "unit": "", "src": ["enT", "navy", "nishi"], "conf": "大致多源一致", "note": "「全在前」是 enT 寫的：一號朝前、二號背負在一號後面高一層、三與四號朝後收放"},
+    {"item": "高角砲", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["enT", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "機砲（1942）", "value": "25 公釐連裝 6 座，共 12 管", "unit": "", "src": ["enT", "enT2", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "魚雷管", "value": "61 公分三聯裝 4 座，左右各 2", "unit": "", "src": ["enT", "navy", "nishi"], "conf": "大致多源一致", "note": "左右各 2 是推估；座數各站一致"},
+    {"item": "水上機（中途島當天）", "value": "每艦至少零式水偵 2 架、九五式水偵 2 架", "unit": "", "src": ["trom"], "conf": "單源", "note": "凌晨各派 2 架零式水偵搜索、1 架九五式巡邏，另有 1 架九五式備用"},
+    {"item": "水上機", "value": "通常 6 架（實際最多帶 5），彈射器 2 座在主桅後方兩側（enT）；**沒有機庫**，全露天", "unit": "", "src": ["enT", "navy"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942-06（這一個模型）", "what": "25 公釐連裝 6 座；沒有雷達。1942-04-25 到 05-03 舞鶴入塢，內容沒寫", "src": ["navy", "trom", "enT2"], "conf": "多源一致"},
+    {"state": "利根和筑摩的差別", "what": "利根船殼有一部分焊接，筑摩全用鉚釘；遠看相同", "src": ["enT"], "conf": "單源", "note": "外形差別沒有查到"},
+    {"state": "1942-10（筑摩）", "what": "二號砲塔頂上可能有識別標記", "src": ["ibC"], "conf": "單源", "note": "館方自己寫「可能」；中途島時有沒有，待查證"},
+    {"state": "1943-02", "what": "加 25 公釐連裝 2 座、21 號電探", "src": ["trom", "navy", "enT2"], "conf": "多源一致"},
+    {"state": "1943-11（Navypedia 寫 1944-01）", "what": "前面 4 座連裝換成三聯裝：三聯裝 4、連裝 4，共 20 管", "src": ["trom", "navy", "enT2"], "conf": "多源一致"},
+    {"state": "1944-06 到 07（薩馬島、錫布延海用）", "what": "利根：三聯裝 8、連裝 4、單裝 25，共 57 管；筑摩單裝 23，共 55 管。加 22 號、13 號電探", "src": ["trom", "navy", "enT2"], "conf": "多源一致", "note": "筑摩的數字只有 Navypedia 寫"}
+  ],
+  "images": [
+    {"title": "NH 111736：利根型，二次大戰初期的樣子", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111736.html", "by": "美國海軍歷史與遺產司令部", "year": "1939 到 1945 之間", "license": "版權欄寫 Naval History and Heritage Command；館方總說明寫館藏照片多為公有領域", "use": "**先打開這張**：側面與俯視配置", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "5798×2790 TIFF"},
+    {"title": "80-G-88024：利根，從 B-17 俯拍", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g80000/g88024c.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-24", "license": "官方美國海軍照片；推估為美國政府作品、公有領域", "use": "俯視：砲塔與水上機甲板，離中途島兩個半月", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-30614、NH 82404：筑摩中彈", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-c/chikuma2.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-10-26", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "俯視近景：砲塔頂、彈射器與吊車", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-287537：筑摩，薩馬島，艦艉被打短", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-c/chikuma2.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-10-25", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "1944 年差分與損傷樣子", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "利根停泊柱島", "url": "https://en.wikipedia.org/wiki/Japanese_cruiser_Tone_(1937)", "by": "從比叡拍攝（日方原攝）", "year": "1942-05-27", "license": "查不到（檔案頁沒讀到）", "use": "**中途島出發當天**，側面", "conf": "只讀到說明"},
+    {"title": "利根側面線圖，1944 年（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0334a.gif", "by": "網站作者的後製圖", "year": "1944 年狀態", "license": "查不到（頁面沒有授權說明）", "use": "只核對配置，不描形", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "寬", "pick": "船身 18.5、最大 19.4", "why": "兩個說法差 0.9，推估一個是水線、一個是最寬處；打開 NH 111736 的俯視再定"},
+    {"what": "母檔照哪一艘", "pick": "利根", "why": "照片最多，還有出發當天那張"},
+    {"what": "1944 差分", "pick": "只加機砲與電探，船殼不動", "why": "三個來源的加裝一致"}
+  ],
+  "conflicts": [
+    "寬：19.4 對 18.5。",
+    "水線長：198.8 對 198.0；垂線間長：190.3 對 189.1。",
+    "第二次加裝的日期：1943-11 對 1944-01。",
+    "1944-06 的 25 公釐總數：57 管（利根，三處）對 54 管（英文維基利根型頁）。採 57。"
+  ],
+  "deviations": [],
+  "todo": [
+    "砲塔的前後站位與高低（看 NH 111736）",
+    "筑摩砲塔頂標記的顏色與日期",
+    "煙囪外形（沒讀到文字說明）"
+  ],
+  "forBattle": {
+    "scout": {"what": "利根四號機（零式水偵）07:28 發現美軍艦隊，一開始沒有認出航母", "src": ["trom"]},
+    "samar": {"what": "筑摩 1944-10-25 中雷，艦艉被打短一截", "src": ["ibC"]}
+  }
+}
