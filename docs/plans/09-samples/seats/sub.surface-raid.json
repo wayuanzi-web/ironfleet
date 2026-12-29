@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "seat": "sub",
+  "preset": "surface-raid",
+  "extends": "submerged",
+  "reticle": ["binocular","periscope"],
+  "coach": "sub-surface-raid",
+  "sight": ["binocular","main"],
+  "keys": {
+    "W4": {"do":"fire.fourth","goto":"deckgun"}
+  },
+  "views": [
+    {"id":"main","camera":"orbit"},
+    {"id":"binocular","camera":"scope","reticle":"binocular"},
+    {"id":"periscope","camera":"scope","reticle":"periscope"},
+    {"id":"deckgun","camera":"scope","reticle":"ring","needs":"deckgun"}
+  ]
+}
