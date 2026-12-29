@@ -1,4 +1,4 @@
-// 引擎公開接口・初稿（0-5c 彙整，0-5d 併入 0-5a 的型別）。只有宣告，沒有程式。主人 07，1-1 落地時照它寫。
+// 引擎公開接口（0-5c 彙整，0-5d 併入 0-5a 的型別，1-1 落地）。只有宣告，沒有程式。主人 07；怎麼改看 CONTRACT.md 第 9 節。
 //
 // 怎麼看：
 //   【07】＝由 0-5a（docs/plans/07-engine.md）定案的段落；其餘由 0-5c（09-shell-look.md）定案。
@@ -252,6 +252,8 @@ export interface Snapshot {
   readonly intel: Intel;
   readonly rampage: RampageView | null;
   readonly bar: BarView | null;
+  /** 停手等結果中（按了離開、贏了補完戰果、打到這一段自己的收場、玩家沒了）：`why`＝等完會是哪一種收場，`since`＝第幾步開始等；沒在等是 null。離開以後能不能取消、再按一次怎麼算【未定案・0-5e】，所以它可能又變回 null，外殼每一格照讀、不自己記 */
+  readonly closing: { readonly why: SegEnd; readonly since: Step } | null;
   /** 會動的遮蔽區：雲洞、雨、煙 */
   readonly areas: readonly { readonly id: string; readonly kind: "rain" | "cloud-hole" | "smoke" | "dust"; readonly at: Vec3; readonly radiusM: number; readonly topM: number }[];
   /** 會變的世界的版本號；變了畫面才重讀彈坑、建物、油火 */
@@ -265,7 +267,7 @@ export interface UnitView {
   /** 分區 → 三態與火勢 */
   readonly zones: Readonly<Record<ZoneId, { readonly state: ZoneState; readonly hpFrac: number; readonly fire: number }>>;
   readonly life: Life; readonly rest: Rest;
-  /** 會動的部位（砲塔、起落架、舵面…）：節點名 → 角度或 0–1 */
+  /** 會動的部位（砲塔、起落架、舵面…）：節點名 → 角度或 0–1；模型的關節寫了 `slide` 的（座艙罩往後滑）是公尺，畫面沿著軸平移、不要轉 */
   readonly parts: Readonly<Record<string, number>>;
   /** 依種類的輔助值（0-5a 第 2 題 `aux`）：油門、G、舵、橫傾、深度… */
   readonly aux: Readonly<Record<string, number>>;
@@ -277,7 +279,7 @@ export interface PlayerView {
   readonly unit: UnitId | null;
   /** 哪幾件事目前由電腦管 */
   readonly auto: readonly AutoPart[];
-  /** 座位檔用到的每一個動作現在的樣子。由行為模組與武器算，按鍵零件照畫，不自己猜。每 6 步更新一次，按下那一刻另算 */
+  /** 座位檔用到的每一個動作，加上收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）現在的樣子。由行為模組與武器算，按鍵零件照畫，不自己猜。每 6 步更新一次，按下那一刻另算 */
   readonly keys: Readonly<Partial<Record<ActionId, KeyState>>>;
   readonly target: { readonly unit: UnitId; readonly zone?: ZoneId } | null;
   readonly stat: Readonly<Record<string, number>>;
@@ -460,9 +462,9 @@ export interface BattlePort {
   snapshot(): Snapshot;
   /** 【何時】`advance` 之後；取走這一格累積的事件，照發生順序 */
   drain(): readonly SimEvent[];
-  /** 動作排進下一步。【失敗】不能用：不排、回傳原因；仍記一筆「按了但不能用」給教學與測試，不進重播 */
+  /** 動作排進下一步。暫停頁的「結束這一場」也走這裡，和 `tmp.result` 同一件事；同一顆可以再按一次，意思由核心定。【失敗】不能用：不排、回傳原因；仍記一筆「按了但不能用」給教學與測試，不進重播 */
   act(a: ActionId, v?: ActionValue, up?: true): WhyCode;
-  /** 現在能不能用這個動作。【失敗】沒有坐在座位上、座位沒有這個動作：回傳 "none" */
+  /** 現在能不能用這個動作。收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）不看有沒有坐在座位上：離開以後、玩家沒了以後照樣問得到、按得到。【失敗】其他的沒有坐在座位上、座位沒有這個動作：回傳 "none" */
   why(a: ActionId): WhyCode;
   /** 【失敗】超出那一種來源的範圍：夾到範圍內。回傳的函式叫一次＝收回；重複叫沒事 */
   requestRate(r: RateRequest): () => void;
@@ -948,6 +950,10 @@ export interface Command {
   readonly with?: readonly GroupId[]; readonly arriveAt?: number | null; readonly releaseWith?: GroupId | null;
   readonly spotter?: string | null; readonly spreadNoSpotter?: number; readonly speedFrac?: number;
   readonly ifTargetGone?: "next" | "standing" | "nearest" | "leave";
+  /** 只給 `attack`：離目標多遠投（公尺，和 `Release.rangeM` 同一種量法）。沒寫＝電腦駕駛自己決定 */
+  readonly releaseM?: number;
+  /** 只給 `attack`：在多高投（公尺，和 `Release.altM` 同一種量法）。沒寫＝電腦駕駛自己決定 */
+  readonly releaseAltM?: number;
   readonly [more: string]: Json | undefined;
 }
 export type DamageKind = "pierce" | "blast" | "frag" | "underwater" | "burn" | "ram";

@@ -21,10 +21,12 @@ const line = (text, i) => text.slice(0, i).split('\n').length;
 const event = () => (process.env.GITHUB_EVENT_PATH ? JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')) : null);
 
 // 和主線比，這次改了哪些檔：[{ file, old, now }]，old 或 now 是 null 表示新增或刪掉。now 一律讀硬碟上的
-// 合併請求用事件裡的起點；在對話線的機器上用 origin/main，連還沒提交的一起算；推到主線、排程時回傳 null（合併請求那時已經查過）
+// 合併請求：流程先把分支併進最新主線（tools/build/merged.js），那一筆的第一個上層就是主線；沒併的用事件裡的起點。在對話線的機器上用 origin/main，連還沒提交的一起算；推到主線、排程時回傳 null（合併請求那時已經查過）
 function changes(root, ev = event()) {
   if (ev && !ev.pull_request) return null;
-  const base = git(root, 'merge-base', ev ? ev.pull_request.base.sha : 'origin/main', 'HEAD').trim();
+  const parents = git(root, 'log', '-1', '--format=%P').trim().split(' ');
+  const merged = ev && parents.length === 2 && parents[1] === ev.pull_request.head?.sha;
+  const base = merged ? parents[0] : git(root, 'merge-base', ev ? ev.pull_request.base.sha : 'origin/main', 'HEAD').trim();
   const files = new Set([
     ...git(root, 'diff', '--name-only', '--no-renames', '-z', base).split('\0'),
     ...git(root, 'ls-files', '-o', '--exclude-standard', '-z').split('\0'),
