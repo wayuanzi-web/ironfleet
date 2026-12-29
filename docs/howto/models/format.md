@@ -131,6 +131,7 @@
 - `add` 用 `to` 說加到哪裡：`detail`（沒寫就是它）、`mounts`、`turrets`，欄位照那一種驗，`detail` 一樣要寫 `why`、`src`、`conf`。
 - 差分自己的 `detail/` 要換掉母檔的零件，得寫在比它高的層；同一層要換，用 `replace`。
 - 套完五個動作的骨架會照 `params.json` 的格式再驗一次。
+- 母檔是從經典版匯入的：沒有骨架，不能寫 `params`，多了 `steps`、`closeSteps`。寫法在 [import.md](import.md) 的「匯入的船當母檔」。
 
 ## `zones.src.json`
 - `kind`：`turret aa magazine engine rudder bridge funnel hangar flightdeck catapult radar hull wing tail cockpit fuel track runway wall building`
