@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "strokes": [
+  {"do":"level","id":"tip-pitsea","at":[8400,10900],"r":1300,"h":2.5,"mode":"down","blendM":300,"why":"皮特西垃圾掩埋場堆出來的丘，拿掉","src":"憑常識：1940 年以後才有，沒有查來源"},
+  {"do":"level","id":"tip-mucking","at":[2300,6000],"r":800,"h":3,"mode":"down","blendM":300,"why":"馬金垃圾掩埋場堆出來的丘，拿掉","src":"憑常識：1940 年以後才有，沒有查來源"},
+  {"do":"level","id":"tip-rainham","at":[-14000,6000],"r":900,"h":3,"mode":"down","blendM":300,"why":"雷納姆垃圾掩埋場堆出來的丘，拿掉","src":"憑常識：1940 年以後才有，沒有查來源"},
+  {"do":"level","id":"gateway-port","poly":[[5600,7150],[8700,7350],[8700,6300],[5600,6300]],"h":-2,"mode":"down","blendM":60,"why":"河口北岸的貨櫃港，往河裡填出來的那一段，拿掉","src":"憑常識：1940 年以後才有，沒有查來源"},
+  {"do":"level","id":"dock-royal-albert","line":[[-25400,7675],[-22850,7675]],"w":150,"h":-3,"mode":"down","blendM":20,"why":"皇家艾伯特碼頭的水面","src":"照現在的位置推定"},
+  {"do":"level","id":"dock-george-v","line":[[-24400,7230],[-23050,7230]],"w":180,"h":-3,"mode":"down","blendM":20,"why":"喬治五世碼頭的水面","src":"照現在的位置推定"},
+  {"do":"level","id":"dock-tilbury","line":[[-4350,2850],[-3820,1600]],"w":150,"h":-3,"mode":"down","blendM":20,"why":"蒂爾伯里碼頭的主水面","src":"照現在的位置推定"},
+  {"do":"level","id":"dock-tilbury-branch","line":[[-3900,1780],[-3150,2230]],"w":130,"h":-3,"mode":"down","blendM":20,"why":"蒂爾伯里碼頭的支水面","src":"照現在的位置推定"},
+  {"do":"level","id":"runway-gravesend","line":[[-440,-1990,68],[480,-2730,69]],"w":300,"blendM":250,"why":"格雷夫森草地跑道，整平","src":"地面高 69：refs.json；方位照西北–東南"},
+  {"do":"level","id":"runway-hornchurch","line":[[-13940,10780,17],[-12740,11350,18.5]],"w":300,"blendM":250,"why":"霍恩徹奇草地跑道，整平","src":"海拔 18：refs.json；方位推定"},
+  {"do":"level","id":"runway-detling","line":[[13380,-15010,164],[14340,-14450,165]],"w":300,"blendM":250,"why":"德特靈草地跑道，整平","src":"推定"},
+  {"do":"paint","id":"paint-docks","poly":[[-25000,8000],[-21600,8600],[-21600,7000],[-25000,6900]],"ground":"concrete","landOnly":true,"why":"皇家碼頭區","src":"推定"},
+  {"do":"paint","id":"paint-tilbury","poly":[[-3900,1300],[-2300,1300],[-2300,2300],[-3900,2300]],"ground":"concrete","landOnly":true,"why":"蒂爾伯里碼頭區","src":"推定"}
+ ]
+}

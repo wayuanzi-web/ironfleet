@@ -80,10 +80,26 @@ function copernicus(lat, lon) {
   const t = `Copernicus_DSM_COG_10_${a < 0 ? 'S' : 'N'}${String(Math.abs(a)).padStart(2, '0')}_00_${b < 0 ? 'W' : 'E'}${String(Math.abs(b)).padStart(3, '0')}_00_DEM`;
   return `https://copernicus-dem-30m.s3.amazonaws.com/${t}/${t}.tif`;
 }
-// 裁一塊正方形：以原點為中心、半徑幾公尺、一格幾公尺。跨好幾塊會自己接
-function cut(origin, radiusM, stepM, { urls = copernicus, read = range } = {}) {
+// NOAA NCEI CUDEM 1/9 角秒（夏威夷，陸地加水深）四分之一度一塊，檔名照西北角
+function cudemHawaii(lat, lon) {
+  const n = Math.ceil(lat * 4) / 4; const w = -Math.floor(lon * 4) / 4;
+  const t = (v) => `${Math.floor(v)}x${String(Math.round((v % 1) * 100)).padStart(2, '0')}`;
+  return `https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/dem/NCEI_ninth_Topobathy_Hawaii_9428/tiles/ncei19_n${t(n)}_w${t(w)}_2021v1.tif`;
+}
+// 要讀的塊很多時，一塊一塊抓太慢：整個檔抓一次，之後都從記憶體讀
+function whole() { const files = new Map(); return (url, from, length) => { if (!files.has(url)) files.set(url, execFileSync('curl', ['-sS', '--fail', '--retry', '4', '--max-time', '900', '--', url], { maxBuffer: 1 << 30 })); return files.get(url).subarray(from, from + length); }; }
+// params.json 的 sources 寫 from 選哪一種；沒寫是 cop。depth＝海面底下是真的水深（不是填 0）
+const FROM = { cop: { urls: copernicus }, 'cudem-hawaii': { urls: cudemHawaii, whole: true, depth: true } };
+// 照 params.json 的一筆 sources 抓。floorM：比這更深的都當這個深；roundM：離海平面 2 公尺以上的取到幾公尺，檔案小很多
+function fetch(origin, d, o = {}) {
+  const g = cut(origin, 0, d.stepM, { from: d.from || 'cop', box: d, ...o });
+  return roundOff(d.floorM === undefined ? g : { ...g, v: g.v.map((h) => Math.max(d.floorM, h)) }, d.roundM);
+}
+function roundOff(g, m) { return m ? { ...g, v: g.v.map((h) => (Math.abs(h) < 2 ? h : Math.round(h / m) * m)) } : g; }
+// 裁一塊：以原點為中心、半徑幾公尺的正方形，或指定 box＝{ at, nx, ny }（公尺，離原點）。跨好幾個檔會自己接
+function cut(origin, radiusM, stepM, { from = 'cop', urls = FROM[from].urls, read = FROM[from].whole ? whole() : range, box = null } = {}) {
   const half = Math.ceil(radiusM / stepM);
-  const g = make([-half * stepM, -half * stepM], stepM, 2 * half + 1, 2 * half + 1);
+  const g = box ? make(box.at, stepM, box.nx, box.ny) : make([-half * stepM, -half * stepM], stepM, 2 * half + 1, 2 * half + 1);
   const [my, mx] = perDegree(origin[0]);
   const files = new Map();
   for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) {
@@ -106,4 +122,4 @@ function unpack(buf, { at, stepM, nx, ny, scaleM = 0.05, baseM = 0 }) {
   for (let i = 0; i < g.v.length; i++) g.v[i] = buf.readInt16LE(i * 2) * scaleM + baseM;
   return g;
 }
-module.exports = { open, cut, pack, unpack, perDegree, copernicus, range };
+module.exports = { FROM, open, cut, fetch, roundOff, pack, unpack, perDegree, copernicus, range };
