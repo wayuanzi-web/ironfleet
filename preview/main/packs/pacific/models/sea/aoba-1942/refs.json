@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "aoba-1942",
+  "name": "青葉型與古鷹型重巡（1942-05）",
+  "year": "1942-05",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enA": {"title": "英文維基：青葉型", "url": "https://en.wikipedia.org/wiki/Aoba-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enF": {"title": "英文維基：古鷹型", "url": "https://en.wikipedia.org/wiki/Furutaka-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nA": {"title": "Navypedia：青葉型", "url": "https://navypedia.org/ships/japan/jap_cr_aoba.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nF": {"title": "Navypedia：古鷹型", "url": "https://navypedia.org/ships/japan/jap_cr_furutaka.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jaA": {"title": "日文維基：青葉型重巡", "url": "https://ja.wikipedia.org/wiki/青葉型重巡洋艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jaF": {"title": "日文維基：古鷹型重巡", "url": "https://ja.wikipedia.org/wiki/古鷹型重巡洋艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "trom": {"title": "衣笠行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/kinugasa_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長（兩型）", "value": 185.2, "unit": "公尺", "src": ["nA", "nF"], "conf": "兩源一致", "note": "英文維基 185、185.1"},
+    {"item": "水線長", "value": "183.6（青葉型）、183.5（古鷹型）", "unit": "公尺", "src": ["nA", "nF"], "conf": "單源"},
+    {"item": "垂線間長", "value": "177.5、176.8", "unit": "公尺", "src": ["nA", "nF"], "conf": "單源"},
+    {"item": "寬（青葉型，加凸出部後）", "value": 17.6, "unit": "公尺", "src": ["nA", "enA"], "conf": "兩源一致", "note": "17.56；加之前 15.8"},
+    {"item": "寬（古鷹型，加凸出部後）", "value": 16.9, "unit": "公尺", "src": ["nF", "enF"], "conf": "兩源一致", "note": "16.92"},
+    {"item": "吃水", "value": "5.66（青葉型）、5.56（古鷹型）", "unit": "公尺", "src": ["nA", "nF"], "conf": "單源"},
+    {"item": "20.3 公分主砲（兩型都是）", "value": "連裝 3 座：前 2、後 1", "unit": "", "src": ["enA", "nA", "enF", "nF", "jaF"], "conf": "多源一致"},
+    {"item": "12 公分高角砲", "value": "單裝 4 門", "unit": "", "src": ["enA", "nA", "enF", "jaF"], "conf": "多源一致"},
+    {"item": "25 公釐機砲（1942-05）", "value": "連裝 4 座", "unit": "", "src": ["enA", "nA", "jaA", "enF", "nF"], "conf": "多源一致"},
+    {"item": "13.2 公釐機砲（1942-05）", "value": "連裝 2 座", "unit": "", "src": ["enA", "nA", "jaA", "trom"], "conf": "多源一致", "note": "青葉型；古鷹型在艦橋前 1 座以上"},
+    {"item": "61 公分魚雷管", "value": "四聯裝 2 座，上甲板彈射器兩側", "unit": "", "src": ["enA", "nA", "enF", "nF", "jaF"], "conf": "多源一致"},
+    {"item": "彈射器", "value": "1 具", "unit": "", "src": ["jaA", "nF"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942-05（這一個模型）", "what": "兩型都改裝完了：主砲、高角砲、魚雷管的數量與位置相同；沒有雷達", "src": ["enA", "enF", "nA", "nF"], "conf": "多源一致"},
+    {"state": "古鷹型和青葉型的差別", "what": "古鷹型窄 0.7 公尺；改裝時拆掉混燒鍋爐，後煙囪變細；艦橋整座重做", "src": ["nF", "enF", "jaF"], "conf": "兩源一致"},
+    {"state": "古鷹型改裝前", "what": "單裝砲 6 座，不要照 1935 年以前的照片做", "src": ["enF", "nF", "jaF"], "conf": "多源一致"},
+    {"state": "青葉 1943 以後", "what": "加三聯裝機砲、雷達；1942-05 用不到", "src": ["nA"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 86308、97698、97699：改裝後的古鷹型識別圖", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-f/furutaka.htm", "by": "美國海軍歷史與遺產司令部", "year": "戰時", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "古鷹型側面與甲板；86308 另有青葉 1945", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 97733：青葉型識別圖", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-k/kinugasa.htm", "by": "美國海軍歷史與遺產司令部", "year": "戰時", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "船殼；頁面註明沒有畫出 1938–40 年的改裝", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "NH 的識別圖可以看著核對。1942 年當時的照片沒找到。",
+  "decide": [
+    {"what": "一副骨架兩個差分", "pick": "船長、砲位、魚雷管共用；船寬、艦橋、後煙囪各做各的", "why": "主砲配置其實一樣，手冊的待查證可以結案"},
+    {"what": "先做哪一型", "pick": "青葉型（衣笠）", "why": "資料比較齊；古鷹再改寬、艦橋、煙囪"}
+  ],
+  "conflicts": [
+    "寬 17.6 對 17.56、16.9 對 16.92，是四捨五入。"
+  ],
+  "deviations": [],
+  "todo": [
+    "艦橋與桅的高度",
+    "兩型的煙囪尺寸",
+    "衣笠和青葉的外形差別",
+    "煙囪上的識別白線"
+  ]
+}
