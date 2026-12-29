@@ -12,26 +12,26 @@ const { cos, max, min, round, sin, sqrt } = Math, DRAG = 0.12;
 
 /** 水裡帶多少泥：淺水、泥底才有 @param {Ctx} c @param {string} [color] @returns {readonly number[]} */
 const tint = (c, color) => (color ? smoke(color, c.q.mat) : c.q.mat === 'mud' ? SMOKE.mud : c.q.mat === 'sand' || c.q.mat === 'coral' ? DUST[c.q.mat].map((v, i) => v * 0.45 + SMOKE.water[i] * 0.55) : SMOKE.water);
-/** 有柱子的三種：頂端多寬、多破、分幾股、往外斜多少、外圍水片多大 */
-const LOOK = /** @type {Readonly<Record<string, { flare: number, ragged: number, jets: number, lean: number, drop: number, body: number }>>} */ ({
-  thin: { flare: 0.42, ragged: 0.45, jets: 5, lean: 0.016, drop: 0.42, body: 1 },
-  crown: { flare: 1.25, ragged: 0.8, jets: 11, lean: 0.17, drop: 0.36, body: 0.95 },
-  feather: { flare: 2, ragged: 1, jets: 15, lean: 0.42, drop: 0.26, body: 0.7 },
+/** 有柱子的三種：頂端多寬、多破、分幾股、柱身噴到算式的幾倍（頂端會被啃掉一截，所以各不相同）、往外斜多少、外圍水片多大 */
+const LOOK = /** @type {Readonly<Record<string, { flare: number, ragged: number, jets: number, top: number, lean: number, drop: number, body: number }>>} */ ({
+  thin: { flare: 0.42, ragged: 0.45, jets: 5, top: 1.06, lean: 0.016, drop: 0.42, body: 1 },
+  crown: { flare: 1.25, ragged: 0.8, jets: 11, top: 0.97, lean: 0.17, drop: 0.36, body: 0.95 },
+  feather: { flare: 2, ragged: 1, jets: 15, top: 0.9, lean: 0.42, drop: 0.26, body: 0.7 },
 });
 /** 一根柱子：中間有厚度的柱身，外圍一股一股的水 @param {Ctx} c @param {{ t: number, x: number, z: number, H: number, r: number, look: typeof LOOK[string], n: number, color: readonly number[] }} o */
 function spout(c, { t, x, z, H, r, look, n, color }) {
   const lean = [0, 2].map(i => (c.rnd() - 0.5) * 0.04 + c.wind[i] * 0.002), body = { t, x, z, y: c.floor - 0.4, lean, r: color[0], gr: color[1], b: color[2], level: c.level };
-  c.tower({ ...body, H: H * 0.97, root: r * 0.62, flare: look.flare, ragged: look.ragged * 0.7, a: look.body, seed: c.rnd(), long: 0.95 }); c.tower({ ...body, H: H * 0.74, root: r, flare: look.flare * 1.1, ragged: min(1, look.ragged + 0.25), a: look.body * 0.8, seed: c.rnd(), long: 0.95 });
-  const jets = Array.from({ length: look.jets }, (_, i) => ({ g: (i + c.rnd() * 0.8) / look.jets * TAU, lean: look.lean * (0.45 + 0.9 * c.rnd()), h: i ? 0.45 + 0.5 * c.rnd() : 0.93, off: r * (0.25 + 0.5 * c.rnd()) }));
+  c.tower({ ...body, H: H * look.top, root: r * 0.62, flare: look.flare, ragged: look.ragged * 0.7, a: look.body, seed: c.rnd(), long: 0.95 }); c.tower({ ...body, H: H * look.top * 0.76, root: r, flare: look.flare * 1.1, ragged: min(1, look.ragged + 0.25), a: look.body * 0.8, seed: c.rnd(), long: 0.95 });
+  const jets = Array.from({ length: look.jets }, (_, i) => ({ g: (i + c.rnd() * 0.8) / look.jets * TAU, lean: look.lean * (0.45 + 0.9 * c.rnd()), h: i ? 0.45 + 0.5 * c.rnd() : 1, off: r * (0.25 + 0.5 * c.rnd()) }));
   for (let i = 0; i < n; i++) {
     // 每一股從根到頂都有水：速度照高度平均分，頂端的先到、底下的先掉
-    const j = jets[i % jets.length], k = (Math.floor(i / jets.length) + c.rnd()) / Math.ceil(n / jets.length), v = launch(H * j.h * (0.12 + 0.88 * k), DRAG), a = j.g + (c.rnd() - 0.5) * 0.5, side = (j.lean * (0.6 + 0.6 * c.rnd()) + 0.015) * v;
+    const j = jets[i % jets.length], k = (Math.floor(i / jets.length) + c.rnd()) / Math.ceil(n / jets.length), v = launch(max(H * 0.15, H * j.h - r * look.drop * 0.6) * (0.12 + 0.88 * k), DRAG), a = j.g + (c.rnd() - 0.5) * 0.5, side = (j.lean * (0.6 + 0.6 * c.rnd()) + 0.015) * v;
     water(c, { t: t + c.rnd() * 0.12, life: 2.1 * v / G + 0.3, k: DRAG, x: x + cos(a) * j.off, y: c.floor + 0.1, z: z + sin(a) * j.off, vx: cos(a) * side + lean[0] * v * 0.6, vy: v, vz: sin(a) * side + lean[1] * v * 0.6, s0: r * look.drop * 0.5, s1: r * look.drop * (1 + 0.8 * c.rnd()), a: 0.9, in: 0.02, fade: 0.8, len: 0.14, wx: 0, wz: 0, ...rgb(color) });
   }
   // 柱腳：一直往外翻的矮水花，柱子不會像插在水上的管子
   for (let i = 0, m = round(n * 0.45), up = sqrt(2 * H / G); i < m; i++) { const g = c.rnd() * TAU, late = i / m, v = sqrt(2 * G * r * (0.35 + 0.9 * c.rnd()) * (1 - 0.5 * late)), out = 0.35 + 0.5 * c.rnd(); water(c, { t: t + late * up * 1.2, life: 2 * v / G + 0.3, x: x + cos(g) * r * 0.85, y: c.floor, z: z + sin(g) * r * 0.85, vx: cos(g) * v * out, vy: v, vz: sin(g) * v * out, s0: r * 0.14, s1: r * (0.42 + 0.3 * c.rnd()), a: 0.8, in: 0.06, fade: 1, len: 0.05, wx: 0, wz: 0, ...rgb(color) }); }
   // 頂端打散的霧：停幾秒，隨風走，慢慢往下
-  const up = sqrt(2 * H / G); for (let i = 0, m = count(c, 12, 1); i < m; i++) { const a = c.rnd() * TAU, d = r * look.flare * c.rnd(); puff(c, { t: t + up * (0.7 + 0.5 * c.rnd()), life: 4 + 4 * c.rnd(), x: x + cos(a) * d + lean[0] * H, y: c.floor + H * (0.35 + 0.5 * c.rnd()), z: z + sin(a) * d + lean[1] * H, vx: cos(a) * r * 0.15, vy: -1.2, vz: sin(a) * r * 0.15, k: 0.4, s0: r * 0.7, s1: r * (1.6 + 1.1 * c.rnd()), ...rgb(color), a: 0.3, in: 0.25, fade: 1.3 }, 'water'); }
+  const up = sqrt(2 * H / G); for (let i = 0, m = count(c, 12, 1); i < m; i++) { const a = c.rnd() * TAU, d = r * look.flare * c.rnd(); puff(c, { t: t + up * (0.7 + 0.5 * c.rnd()), life: 4 + 4 * c.rnd(), x: x + cos(a) * d + lean[0] * H, y: c.floor + max(H * 0.3, min(H * (0.35 + 0.5 * c.rnd()), H - r * 1.2)), z: z + sin(a) * d + lean[1] * H, vx: cos(a) * r * 0.15, vy: -1.2, vz: sin(a) * r * 0.15, k: 0.4, s0: r * 0.7, s1: r * (1.6 + 1.1 * c.rnd()), ...rgb(color), a: 0.3, in: 0.25, fade: 1.3 }, 'water'); }
 }
 /** 水丘：水面先鼓起來一個圓包，灑出細水 @param {Ctx} c @param {number} t @param {number} r @param {number} h @param {number} n @param {readonly number[]} color */
 function dome(c, t, r, h, n, color) { const { p } = c.src(t); for (let i = 0; i < n; i++) { const a = c.rnd() * TAU, d = sqrt(c.rnd()), v = sqrt(2 * G * h * (1.05 - d * d) * (0.5 + 0.5 * c.rnd())); water(c, { t: t + d * 0.12, life: 2 * v / G + 0.25, x: p[0] + cos(a) * d * r, y: c.floor + 0.05, z: p[2] + sin(a) * d * r, vx: cos(a) * v * 0.2 * d, vy: v, vz: sin(a) * v * 0.2 * d, s0: r * 0.1, s1: r * 0.24, a: 0.7, in: 0.04, fade: 0.9, len: 0.05, ...rgb(color) }); } }
@@ -87,11 +87,11 @@ export const WATER = {
   // 浪環：先是震波掠過水面的一圈閃白，後面是真的浪一圈圈走出去。`kind: print`＝只印一下，不起浪（砲口）
   ring: { run: 'once', make(c, a, t) {
     const { p } = c.src(t), R = (c.wet ? c.z.seaM : c.z.waveM) * (a.size ?? 1), dur = a.dur ?? (c.wet ? c.z.waveSec * 2.2 : c.z.waveSec), dim = c.z.band === 'deep' ? 0 : c.z.band === 'patch' ? 0.5 : 1, col = rgb(c.wet ? SMOKE.water : smoke('mat', c.q.mat));
-    if (!c.wet || dim) c.mark(mark({ kind: MARK.foam, t, dur, x: p[0], y: c.floor, z: p[2], ...slope(c), r0: R * 0.05, r1: R, inner: a.wide ?? 0.86, ...col, a: (a.power ?? 0.75) * (c.wet ? dim : 1), in: 0.01, fade: 1.4, wet: c.wet ? 1 : 0, seed: c.rnd() }));
+    if (!c.wet || dim) c.mark(mark({ kind: MARK.foam, t, dur, x: p[0], y: c.floor, z: p[2], ...slope(c), r0: R * 0.05, r1: R, inner: a.wide ?? 0.86, ...col, a: (a.power ?? 0.75) * (c.wet ? dim * 0.6 : 1), in: 0.01, fade: 1.4, wet: c.wet ? 1 : 0, seed: c.rnd() }));
     if (!c.wet || !dim || a.kind === 'print') return; const r = max(c.z.rootM, 0.2), H = c.z.plumeM; if (H < 0.5) return;
     if (c.sea({ t, R: r * 2, lift: c.k.lift * min(H, r * 6), foam: 0.8, milk: 1, dur: 0.15 }) || r < 0.8 || c.many < 0.3) return;
     // 這裡沒有互動海面：用兩圈慢慢走的淡白代替
-    for (let i = 0; i < 2; i++) { const far = r * (9 - 3 * i), sec = far / sqrt(G * r * 0.9); c.mark(mark({ kind: MARK.foam, t: t + 0.6 + i * 1.6, dur: sec, x: p[0], y: c.floor, z: p[2], r0: r * 1.2, r1: far, inner: 0.9, ...col, a: 0.32, in: 0.12, fade: 1.2, wet: 1, seed: c.rnd(), level: 1 })); }
+    for (let i = 0; i < 2; i++) { const far = r * (9 - 3 * i), sec = far / sqrt(G * r * 0.9); c.mark(mark({ kind: MARK.foam, t: t + 0.6 + i * 1.6, dur: sec, x: p[0], y: c.floor, z: p[2], r0: r * 1.2, r1: far, inner: 0.72, ...col, a: 0.18, in: 0.12, fade: 1.2, wet: 1, seed: c.rnd(), level: 1 })); }
   } },
   foam: { run: 'once', make(c, a, t) {
     if (!c.wet) return; const { p } = c.src(t), dim = c.z.band === 'deep' ? 0.3 : c.z.band === 'patch' ? 0.75 : 1, R = max(c.z.rootM * 1.7, 0.5, a.kind === 'point' ? (c.q.sizeM ?? 0) : 0) * (a.size ?? 1), dur = a.dur ?? 22;

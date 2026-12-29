@@ -58,7 +58,7 @@ attribute vec4 iAt, iBody, iRgb, iGo; varying vec3 vRay, vN, vRgb; varying vec4 
 void main() {
   float g = position.x * 6.2831853, s = position.y, seed = iRgb.w, top = iAt.w, H = iGo.w; vec2 d = vec2(cos(g), sin(g));
   // 每一股噴的高度不同：繞一圈看雜訊，柱頂才會一根一根
-  float jet = texture2D(tNoise, vec2(position.x * 0.5 + seed * 3.7, seed * 5.1)).r, reach = top * mix(1.0, 0.42 + 0.9 * jet, iBody.w), y = s * reach;
+  float jet = texture2D(tNoise, vec2(position.x * 0.5 + seed * 3.7, seed * 5.1)).r, reach = top * mix(1.0, min(1.0, 0.42 + 0.9 * jet), iBody.w), y = s * reach;
   float r = iBody.x * mix(1.0, iBody.y, pow(s, 0.8)) * (1.0 + 0.25 * exp(-y * 0.5)) * (0.70 + 0.62 * jet);
   vec3 w = vec3(iAt.x + d.x * r + iGo.y * y, iAt.y + y, iAt.z + d.y * r + iGo.z * y); vec4 at = modelMatrix * vec4(w, 1.0);
   vRay = at.xyz - cameraPosition; vN = normalize(vec3(d.x, 0.25 - 0.3 * (iBody.y - 1.0) * iBody.x / max(H, 1.0), d.y)); vRgb = iRgb.rgb; vS = vec4(position.x, y, iBody.z, iBody.w); vUp = vec2(s, iGo.x); vSeed = seed;

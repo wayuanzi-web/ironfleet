@@ -9,6 +9,8 @@ import { G, TAU, cone, count, launch, puff, rgb, slope, water } from './kit.js';
 /** @typedef {import('../draw/solids.js').Chip} Chip */
 const { cos, max, min, sin, sqrt } = Math;
 
+/** 同一種東西深淺不一；三色一起變，不會變成紅的綠的 @param {readonly number[]} rgb @param {number} k */
+const dim = (rgb, k) => rgb.map(v => v * k);
 /** 落點的小反應：落水一小叢水、落地一小團塵。越大越快，反應越大 @param {Ctx} c @param {Chip} b */
 function fall(c, b) {
   if (b.hit === null || b.hit < 0.25) return; const t = b.t + b.hit, [x, y, z] = b.p1, m = min(14, max(0.25, b.size * (0.8 + b.fast * 0.09)));
@@ -26,7 +28,7 @@ export const SOLID = {
   soil: { run: 'once', make(c, a, t) {
     const n = count(c, a.n ?? 20, 3), H = max(c.z.ballM * 4, 0.8) * (a.size ?? 1), v0 = sqrt(2 * G * H), col = smoke(a.color ?? 'mat', c.q.mat), { p } = c.src(t);
     for (let i = 0; i < n; i++) { const d = cone(c.rnd, c.dir, 0.45), s = v0 * (0.35 + 0.65 * sqrt((i + c.rnd()) / n)); c.add(birth({ kind: KIND.puff, t: t + c.rnd() * 0.05, life: 2.1 * v0 / G, x: p[0], y: p[1], z: p[2], vx: d[0] * s, vy: d[1] * s, vz: d[2] * s, wx: c.wind[0] * 0.4, wz: c.wind[2] * 0.4, k: 0.25, g: G, rot: c.rnd() * TAU, spin: 0.5, seed: c.rnd(), s0: H * 0.07 * c.fat, s1: H * (0.13 + 0.09 * c.rnd()) * c.fat, ...rgb(col, 0.7 + 0.4 * c.rnd()), a: 0.92, in: 0.02, fade: 0.9, floor: c.floor - H * 0.05 })); }
-    for (let i = 0, m = count(c, (a.n ?? 20) * 0.6, 0); i < m; i++) { const d = cone(c.rnd, c.dir, 0.6), s = v0 * (0.3 + 0.8 * c.rnd()), b = c.toss({ t, p, v: d.map(v => v * s), shape: c.rnd() < 0.7 ? SHAPE.clod : SHAPE.stone, size: H * (0.008 + 0.02 * c.rnd() ** 2), rgb: col.map(v => v * (0.5 + 0.5 * c.rnd())), rest: 6 }); if (i < 3 && c.near) fall(c, b); }
+    for (let i = 0, m = count(c, (a.n ?? 20) * 0.6, 0); i < m; i++) { const d = cone(c.rnd, c.dir, 0.6), s = v0 * (0.3 + 0.8 * c.rnd()), b = c.toss({ t, p, v: d.map(v => v * s), shape: c.rnd() < 0.7 ? SHAPE.clod : SHAPE.stone, size: H * (0.008 + 0.02 * c.rnd() ** 2), rgb: dim(col, 0.5 + 0.5 * c.rnd()), rest: 6 }); if (i < 3 && c.near) fall(c, b); }
   } },
   // 焦痕：中間一片黑，外面幾道噴濺，每次不同
   scar: { run: 'once', make(c, a, t) {
@@ -43,7 +45,7 @@ export const SOLID = {
   chip: { run: 'once', make(c, a, t) {
     const n = count(c, a.n ?? 24, 2), v0 = min(85, sqrt(max(c.z.chipM, 2) * G)) * (a.speed ?? 1), kind = a.kind ?? 'plate', col = CHIP[kind] ?? CHIP.plate, size = max(0.05, min(1.6, 0.075 * c.z.S)) * (a.size ?? 1), { p, v } = c.src(t); let falls = c.near ? 7 : c.many > 0.5 ? 2 : 0;
     for (let i = 0; i < n; i++) { // 大塊的飛得慢、少；小的快、多
-      const d = cone(c.rnd, c.dir, a.wide ?? 0.9), big = c.rnd() ** 2.2, s = v0 * (0.2 + 0.8 * c.rnd()) * (1.1 - 0.45 * big), hot = c.rnd() < (a.fuel ?? 0), b = c.toss({ t, p, v: [0, 1, 2].map(j => v[j] * 0.5 + d[j] * s), wind: c.wind.map(w => w * 0.3), drag: kind === 'cloth' || kind === 'foil' ? 1.4 : 0.32 - 0.18 * big, shape: SHAPE[kind] ?? 0, size: size * (0.35 + 1.25 * big), rgb: col.map(x => x * (0.7 + 0.6 * c.rnd())), heat: hot ? 1.2 : 0, cool: 1.6, rest: 5 + 6 * c.rnd() });
+      const d = cone(c.rnd, c.dir, a.wide ?? 0.9), big = c.rnd() ** 2.2, s = v0 * (0.2 + 0.8 * c.rnd()) * (1.1 - 0.45 * big), hot = c.rnd() < (a.fuel ?? 0), b = c.toss({ t, p, v: [0, 1, 2].map(j => v[j] * 0.5 + d[j] * s), wind: c.wind.map(w => w * 0.3), drag: kind === 'cloth' || kind === 'foil' ? 1.4 : 0.32 - 0.18 * big, shape: SHAPE[kind] ?? 0, size: size * (0.35 + 1.25 * big), rgb: dim(col, 0.7 + 0.6 * c.rnd()), heat: hot ? 0.95 - 0.3 * c.rnd() : 0, cool: 0.7 + 0.8 * c.rnd(), rest: 5 + 6 * c.rnd() });
       if (hot && c.near) smokeTail(c, b, { n: 7, s0: size, s1: size * 4.5, a: 0.5, life: 1.8 }); if (falls > 0 && b.hit !== null && b.hit > 0.3) { falls--; fall(c, b); }
     }
   } },
@@ -51,13 +53,13 @@ export const SOLID = {
   bits: { run: 'once', make(c, a, t) {
     const n = max(1, a.n ?? 6), w = (c.q.sizeM ?? c.z.ballM) * (a.size ?? 0.5), { p, v } = c.src(t), sp = a.speed ?? 12, kind = a.kind ?? 'plate', col = CHIP[kind] ?? CHIP.plate, life = a.dur ?? 8;
     for (let i = 0; i < n; i++) {
-      const d = cone(c.rnd, c.dir, 1.1), s = sp * (0.4 + 0.8 * c.rnd()), b = c.toss({ t: t + (a.wide ?? 0) * i / n, p: [p[0] + (c.rnd() - 0.5) * w, p[1], p[2] + (c.rnd() - 0.5) * w], v: [0, 1, 2].map(j => v[j] * 0.9 + d[j] * s), wind: c.wind.map(q => q * 0.3), drag: a.life ?? 0.12, shape: SHAPE[kind] ?? 0, size: w * (0.3 + 0.4 * c.rnd()), rgb: col.map(x => x * (0.8 + 0.4 * c.rnd())), heat: a.fuel ? 0.9 : 0, cool: 2.5, rest: life, room: max(2, c.level) });
+      const d = cone(c.rnd, c.dir, 1.1), s = sp * (0.4 + 0.8 * c.rnd()), b = c.toss({ t: t + (a.wide ?? 0) * i / n, p: [p[0] + (c.rnd() - 0.5) * w, p[1], p[2] + (c.rnd() - 0.5) * w], v: [0, 1, 2].map(j => v[j] * 0.9 + d[j] * s), wind: c.wind.map(q => q * 0.3), drag: a.life ?? 0.12, shape: SHAPE[kind] ?? 0, size: w * (0.3 + 0.4 * c.rnd()), rgb: dim(col, 0.8 + 0.4 * c.rnd()), heat: a.fuel ? 0.9 : 0, cool: 2.5, rest: life, room: max(2, c.level) });
       if (a.fuel) smokeTail(c, b, { n: 18, s0: w * 0.28, s1: w * 1.6, a: 0.65, life: 2.8, heat: a.fuel > 0.5 ? 1 : 0 }); fall(c, b);
     }
   } },
   // 漂在水上的木板、箱子、救生筏
   float: { run: 'once', make(c, a, t) {
     const n = count(c, a.n ?? 14, 3), R = max(c.q.sizeM ?? 0, c.z.ballM * 2, 4) * 0.8, { p } = c.src(t), kinds = ['wood', 'crate', 'wood', 'plate'];
-    for (let i = 0; i < n; i++) { const g = c.rnd() * TAU, r = R * sqrt(c.rnd()), k = kinds[i % 4], x = p[0] + cos(g) * r, z = p[2] + sin(g) * r; c.toss({ t, p: [x, c.floor + 0.6, z], v: [0, 0.5, 0], shape: k === 'plate' ? SHAPE.crate : SHAPE[k], size: 0.35 + 0.6 * c.rnd(), rgb: CHIP[k].map(q => q * (0.7 + 0.5 * c.rnd())), rest: a.dur ?? 300, room: 1 }); }
+    for (let i = 0; i < n; i++) { const g = c.rnd() * TAU, r = R * sqrt(c.rnd()), k = kinds[i % 4], x = p[0] + cos(g) * r, z = p[2] + sin(g) * r; c.toss({ t, p: [x, c.floor + 0.6, z], v: [0, 0.5, 0], shape: k === 'plate' ? SHAPE.crate : SHAPE[k], size: 0.35 + 0.6 * c.rnd(), rgb: dim(CHIP[k], 0.7 + 0.5 * c.rnd()), rest: a.dur ?? 300, room: 1 }); }
   } },
 };

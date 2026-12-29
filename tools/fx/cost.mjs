@@ -6,9 +6,9 @@ import { measure } from '../../engine/fx/director/size.js';
 const write = process.argv.includes('--write'), only = new RegExp(process.argv.slice(2).find(a => a !== '--write') ?? '.'), RINGS = ['near', 'mid', 'far', 'outline'];
 /** 一個效果的四圈 @param {string} id */
 export function costOf(id) {
-  const spec = DATA.table[id], cost = {}, high = /^(trail|break\.(balloon|aircraft)|smoke\.aircraft|fire\.aircraft|blast\.flak)/.test(id) && id !== 'trail.wake' && id !== 'trail.torpedo' ? 80 : 0;
+  const spec = DATA.table[id], cost = {}, up = /^(trail|break\.(balloon|aircraft)|smoke\.aircraft|fire\.aircraft|blast\.flak)/.test(id) && id !== 'trail.wake' && id !== 'trail.torpedo' ? 80 : 0;
   RINGS.forEach((ring, i) => {
-    let bits = 0, tris = 0; for (const { dose } of [...doses(spec), { dose: {} }]) for (const seed of [5, 99]) {
+    let bits = 0, tris = 0; for (const { dose } of [...doses(spec), { dose: {} }]) for (const seed of [5, 99]) for (const high of new Set([up, 0])) { // 空中的也在水面演一次：碎片落水要多用幾片
       const r = rig(), s = measure(spec, dose, DATA.scale).L / DATA.scale.rings.refM * 4, m = DATA.scale.rings.m; r.cam.pos = [0, high + 5, i === 0 ? 60 : i < 3 ? m[i] * s * 0.95 : m[2] * s * 1.3]; r.run(1 / 60);
       const at = [0, high, 0]; r.fx.play(id, at, { seed, dose }); if (i && !r.fx.stat.rings.every(x => x === ring || x === 'near') && process.env.DEBUG) console.log(id, ring, r.fx.stat.rings);
       const see = () => { bits = Math.max(bits, r.fx.stat.bits.live + (r.fx.stat.bits.quick ?? 0)); tris = Math.max(tris, r.fx.cost.tris); }; see();
