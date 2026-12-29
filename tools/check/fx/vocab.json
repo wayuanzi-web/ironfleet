@@ -16,7 +16,7 @@
  "parts": [
   "flash", "ball", "column", "flame", "jet", "spark", "embers", "puff", "pillar", "ribbon", "lick", "steam", "dirt", "soil", "plume",
   "crown", "surge", "boil", "sheet", "pour", "ring", "foam", "streakfoam", "slick", "scar", "wave", "chip", "bits", "float", "volley",
-  "again", "run", "gusts", "head", "dart", "beam", "lit", "veil"],
+  "again", "run", "gusts", "head", "dart", "beam", "lit", "heat", "veil"],
  "sounds": [
   "blast", "gun", "splash", "flak", "thud", "pop", "boil", "metal", "clang", "ricochet", "wood", "dirt", "crackle", "fire", "steam",
   "hiss", "wind", "whoosh", "creak", "collapse", "rumble", "flap"]
