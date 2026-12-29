@@ -5,6 +5,8 @@ import { AIR, CLOUD, END } from './glsl.js';
 
 /** 一塊幾公尺；樹用到最細、中等、遠的，各到多遠【預設】 */
 const CELL = 128, OUT = [130, 480, 2200];
+/** 固定畫質檔的樹退多近（倍數）【預設】 */
+const PLANTS = /** @type {Record<string, number>} */ ({ low: .5, standard: .75 });
 /** 矮於這裡的細長東西當樁：只有一截幹 */
 const STUMP = 3;
 /** 炸掉的剩幾成高；和模擬的 `RUBBLE` 同一個數 */
@@ -22,8 +24,8 @@ function house() {
   face([0, 0, 1], 0, [-1, 0, 1], [1, 0, 1], [1, 2, 1], [0, 1, 1], [-1, 2, 1]); face([0, 0, -1], 0, [1, 0, -1], [-1, 0, -1], [-1, 2, -1], [0, 1, -1], [1, 2, -1]);
   face([1, 0, 0], 1, [0, 1, 1], [1, 2, 1], [1, 2, -1], [0, 1, -1]); face([-1, 0, 0], 1, [0, 1, -1], [-1, 2, -1], [-1, 2, 1], [0, 1, 1]); return shape(P, N, K, I);
 }
-/** 樹：幹高 1、樹冠半徑 1，畫的時候各自乘上大小。`sides` 幹幾邊、`rings` 幾節、`leaves` 幾片葉、`cuts` 一片葉分幾節 @param {number} sides @param {number} rings @param {number} leaves @param {number} cuts */
-function tree(sides, rings, leaves, cuts) {
+/** 樹：幹高 1、樹冠半徑 1，畫的時候各自乘上大小。`sides` 幹幾邊、`rings` 幾節、`leaves` 幾片葉、`cuts` 一片葉分幾節 @param {number} sides @param {number} rings @param {number} leaves @param {number} cuts @param {boolean} [flat] 葉子不折，最遠的用 */
+function tree(sides, rings, leaves, cuts, flat = false) {
   const P = /** @type {number[]} */ ([]), N = /** @type {number[]} */ ([]), K = /** @type {number[]} */ ([]), I = /** @type {number[]} */ ([]), W = 2 * Math.PI;
   for (let j = 0; j <= rings; j++) for (let i = 0; i <= sides; i++) { const a = i / sides * W; P.push(Math.cos(a), j / rings, Math.sin(a)); N.push(Math.cos(a), 0, Math.sin(a)); K.push(0); if (j && i) { const k = j * (sides + 1) + i, l = k - sides - 1; I.push(k, l, l - 1, k, l - 1, k - 1); } }
   for (let l = 0; l < leaves; l++) {
@@ -31,8 +33,8 @@ function tree(sides, rings, leaves, cuts) {
     const a = (l + .37 * (l % 3)) / leaves * W, up = [.55, .16, .34][l % 3], c = Math.cos(a), s = Math.sin(a), o = K.length, wide = leaves > 6 ? .17 : .30;
     for (let k = 0; k <= cuts; k++) {
       const t = k / cuts, r = t * (1 - .12 * t), y = up * t * 1.6 - (up + .75) * t * t, w = wide * Math.sin(Math.PI * Math.min(1, .12 + t * .86));
-      for (const q of [-1, 0, 1]) { P.push(c * r - s * w * q, y - Math.abs(q) * w * .55, s * r + c * w * q); N.push(c * .25 - s * q * .5, 1, s * .25 + c * q * .5); K.push(2); }
-      if (k) for (const q of [0, 1]) { const b = o + k * 3 + q; I.push(b - 3, b - 2, b + 1, b - 3, b + 1, b); }
+      for (const q of flat ? [-1, 1] : [-1, 0, 1]) { P.push(c * r - s * w * q, y - Math.abs(q) * w * .55, s * r + c * w * q); N.push(c * .25 - s * q * .5, 1, s * .25 + c * q * .5); K.push(2); }
+      const m = flat ? 2 : 3; if (k) for (let q = 0; q < m - 1; q++) { const b = o + k * m + q; I.push(b - m, b - m + 1, b + 1, b - m, b + 1, b); }
     }
   }
   return shape(P, N, K, I);
@@ -52,9 +54,9 @@ vec3 body(out vec3 n){vec3 q=position,w;float ruin=step(1.5,aC.w);
 `;
 
 /**
- * @param {{ U: import('./glsl.js').Shared, eye: (c: THREE.Camera) => void, ground: import('../terrain.js').Ground, put: string, skip?: (part: string) => boolean }} o `put`＝和地面同一個往鏡頭推深度的算式；`skip`＝這一種零件有專屬模型，別人畫
+ * @param {{ U: import('./glsl.js').Shared, eye: (c: THREE.Camera) => void, ground: import('../terrain.js').Ground, put: string, tier: string, skip?: (part: string) => boolean }} o `put`＝和地面同一個往鏡頭推深度的算式；`skip`＝這一種零件有專屬模型，別人畫
  */
-export function makeThings({ U, eye, ground, put, skip = () => false }) {
+export function makeThings({ U, eye, ground, put, tier, skip = () => false }) {
   const object = new THREE.Group(); object.name = 'things'; const mats = /** @type {THREE.Material[]} */ ([]);
   /** @param {any} defines @param {any} side */
   function paint(defines, side) {
@@ -98,20 +100,20 @@ export function makeThings({ U, eye, ground, put, skip = () => false }) {
     const h = p.hi - p.lo, seed = (Math.imul(p.i + 1, 2654435761) >>> 0) / 4294967296, o = k * 12, tone = .82 + .36 * seed; data.set([p.x, p.lo, p.z, h], o);
     if (t) data.set([seed, 0, h < STUMP ? 0 : Math.min(4.6, 1.6 + h * .22) * (.85 + .3 * seed), 0, .055 * tone, .085 * tone, .026 * tone, 0], o + 4); else { const c = WALL[p.mat] ?? PLAIN; data.set([p.s, p.c, p.hw, p.hd, c[0] * tone, c[1] * tone, c[2] * tone, p.mat === 'concrete' || p.mat === 'soil' || h < 3 || h > 3 * Math.min(p.hw, p.hd) ? 1 : 0], o + 4); }
   });
-  const kinds = /** @type {const} */ ([['house', house(), {}, THREE.FrontSide, total - trees], ['tree-near', tree(6, 5, 11, 4), { TREE: 1 }, THREE.DoubleSide, trees], ['tree-mid', tree(3, 1, 7, 2), { TREE: 1 }, THREE.DoubleSide, trees], ['tree-far', tree(3, 1, 4, 1), { TREE: 1 }, THREE.DoubleSide, trees]]);
+  const kinds = /** @type {const} */ ([['house', house(), {}, THREE.FrontSide, total - trees], ['tree-near', tree(6, 5, 11, 4), { TREE: 1 }, THREE.DoubleSide, trees], ['tree-mid', tree(3, 1, 7, 2), { TREE: 1 }, THREE.DoubleSide, trees], ['tree-far', tree(2, 1, 4, 1, true), { TREE: 1 }, THREE.DoubleSide, trees]]);
   const leafy = paint({ TREE: 1 }, THREE.DoubleSide), hard = paint({}, THREE.FrontSide), leafyDark = dark({ TREE: 1 }), hardDark = dark({}); let bytes = data.byteLength;
   const groups = kinds.map(([name, s, , , most], i) => {
     const G = new THREE.InstancedBufferGeometry(), a = new THREE.InstancedInterleavedBuffer(new Float32Array(most * 12), 12); a.setUsage(THREE.DynamicDrawUsage); ['aA', 'aB', 'aC'].forEach((k, j) => G.setAttribute(k, new THREE.InterleavedBufferAttribute(a, 4, j * 4)));
     G.setAttribute('position', new THREE.BufferAttribute(s.P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(s.N, 3)); G.setAttribute('aPart', new THREE.BufferAttribute(s.K, 1)); G.setIndex(new THREE.BufferAttribute(s.I, 1)); G.instanceCount = 0; bytes += a.array.byteLength * 2 + s.P.byteLength * 2;
     const m = new THREE.Mesh(G, i ? leafy : hard); m.name = name; m.frustumCulled = false; m.matrixAutoUpdate = false; m.visible = false; m.renderOrder = -38.5; m.receiveShadow = true; m.castShadow = i < 2; m.customDepthMaterial = i ? leafyDark : hardDark; m.onBeforeRender = (_r, _s, c) => eye(c); if (most) object.add(m); return { m, G, a, n: 0, tris: s.I.length / 3, key: '' };
   });
-  const give = { plants: 1, props: 1 }, stat = { houses: 0, trees: [0, 0, 0], tris: 0, draws: 0 }; let ruins = 0, seen = NaN;
+  const give = { plants: 1, props: 1 }, base = PLANTS[tier] ?? 1, stat = { houses: 0, trees: [0, 0, 0], tris: 0, draws: 0 }; let ruins = 0, seen = NaN;
   /** 每一格：哪幾塊看得到、各用哪一種粗細。清單沒變就不重填 @param {THREE.Vector3} at @param {readonly (readonly number[])[]} planes @param {readonly any[]} props 核心的建物三態 @param {number} rev */
   function frame(at, planes, props, rev) {
     if (rev !== seen) { seen = rev; let now = 0; for (const p of props) { const k = slot.get(p.id); if (k === undefined) continue; const o = k * 12 + 11, gone = p.state === 'destroyed'; if (gone) now = Math.imul(now, 31) + p.id + 1 | 0; if (gone !== data[o] >= 1.5) data[o] += gone ? 2 : -2; } ruins = now; }
     const lists = /** @type {Lot[][]} */ ([[], [], [], []]);
     for (const l of lots) {
-      const d = Math.max(0, Math.hypot(l.x - at.x, l.z - at.z) - l.r); let k = 0; if (l.trees) { const high = Math.max(0, at.y - 200), q = Math.hypot(d, high) / give.plants; k = q < OUT[0] ? 1 : q < OUT[1] ? 2 : q < OUT[2] ? 3 : -1; } else if (d > 12000 * give.props) k = -1; if (k < 0) continue;
+      const d = Math.max(0, Math.hypot(l.x - at.x, l.z - at.z) - l.r); let k = 0; if (l.trees) { const high = Math.max(0, at.y - 200), q = Math.hypot(d, high) / (give.plants * base); k = q < OUT[0] ? 1 : q < OUT[1] ? 2 : q < OUT[2] ? 3 : -1; } else if (d > 12000 * give.props) k = -1; if (k < 0) continue;
       let ok = true; for (const [a, b, c, e] of planes) if (a * l.x + b * (b > 0 ? ground.peak + 40 : -60) + c * l.z + e < -l.r * 1.1) { ok = false; break; } if (ok || k === 1 && d < 60 || !k && d < 200) lists[k].push(l);
     }
     stat.tris = stat.draws = 0;

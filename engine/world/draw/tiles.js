@@ -8,7 +8,7 @@ const GRID = TEXELS + 2;
 
 /** 地面種類長什麼樣：顏色（場景線性）、多粗糙、多像草木【預設】；沒列的照土 */
 const LOOKS = /** @type {Record<string, [number, number, number, number, number]>} */ ({
-  seabed: [.30, .27, .19, .3, 0], reef: [.20, .22, .15, .8, 0], sand: [.46, .40, .28, .35, 0], 'coral-sand': [.52, .48, .37, .35, 0], grass: [.066, .080, .030, .7, .6], jungle: [.024, .040, .015, 1, 1], forest: [.024, .040, .015, 1, 1],
+  seabed: [.30, .27, .19, .3, 0], reef: [.20, .22, .15, .8, 0], sand: [.38, .32, .215, .35, 0], 'coral-sand': [.44, .40, .315, .35, 0], grass: [.066, .080, .030, .7, .6], jungle: [.024, .040, .015, 1, 1], forest: [.024, .040, .015, 1, 1],
   soil: [.14, .092, .055, .75, .05], mud: [.075, .058, .040, .4, 0], rock: [.15, .14, .125, 1, 0], rubble: [.17, .155, .135, 1, 0], road: [.20, .17, .13, .3, 0], concrete: [.30, .29, .27, .1, 0],
 });
 const lookOf = (/** @type {string} */ id) => LOOKS[id] ?? LOOKS.soil, SCORCH = [.060, .046, .034], EJECTA = [.19, .15, .105];
@@ -60,17 +60,18 @@ export function makeBaker({ ground: g, height, half, marks }) {
   };
 }
 
-/** @typedef {{ tile: Tile, layer: number, used: number, dirty: boolean, lo: number, hi: number }} Slot */
-/** 顯示卡上那一疊圖誰放在第幾張；滿了就換掉最久沒用到的，這一格正在用的不換 @param {number} count */
+/** @typedef {{ tile: Tile, layer: number, used: number, dirty: boolean, far: number, lo: number, hi: number }} Slot */
+/** 顯示卡上那一疊圖誰放在第幾張；滿了就換掉最久沒用到的（一樣久的，先換相對最遠的），這一格正在用的不換 @param {number} count */
 export function makeSlots(count) {
   const all = /** @type {Map<number, Slot>} */ (new Map()); let free = Array.from({ length: count }, (_, i) => count - 1 - i), tick = 0;
   return {
     all, get used() { return all.size; }, next() { tick++; },
-    ready: (/** @type {number} */ key) => { const s = all.get(key); if (s) s.used = tick; return !!s; },
-    /** 要一張；每一張都正在用就回 null @param {Tile} tile @returns {Slot | null} */
-    take(tile) {
-      if (!free.length) { let old = /** @type {Slot | null} */ (null); for (const s of all.values()) if (s.used < tick - 1 && (!old || s.used < old.used)) old = s; if (!old) return null; all.delete(old.tile.key); free.push(old.layer); }
-      const s = { tile, layer: /** @type {number} */ (free.pop()), used: tick, dirty: false, lo: 0, hi: 0 }; all.set(tile.key, s); return s;
+    /** 有沒有這一格；`seen`＝鏡頭看得到，正在用。背後的只算上一格用過，缺位子時先讓 */
+    ready: (/** @type {number} */ key, seen = true, d = 0) => { const s = all.get(key); if (s) { s.far = d / s.tile.step; s.used = Math.max(s.used, seen ? tick : tick - 1); } return !!s; },
+    /** 要一張；沒有能讓的就回 null。看得到的可以換掉背後的 @param {Tile} tile @returns {Slot | null} */
+    take(tile, seen = true) {
+      if (!free.length) { let old = /** @type {Slot | null} */ (null); for (const s of all.values()) if (s.used < (seen ? tick : tick - 1) && (!old || s.used < old.used || s.used === old.used && s.far > old.far)) old = s; if (!old) return null; all.delete(old.tile.key); free.push(old.layer); }
+      const s = { tile, layer: /** @type {number} */ (free.pop()), used: seen ? tick : tick - 1, dirty: false, far: 0, lo: 0, hi: 0 }; all.set(tile.key, s); return s;
     },
     /** 這一塊的地面變了：碰到的每一層都要重算 @param {number} x @param {number} z @param {number} r */
     touch(x, z, r) { for (const s of all.values()) { const t = s.tile, e = 2 * t.step, size = CELLS * t.step; if (x + r + e >= t.x && x - r - e <= t.x + size && z + r + e >= t.z && z - r - e <= t.z + size) s.dirty = true; } },

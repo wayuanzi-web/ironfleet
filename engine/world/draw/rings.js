@@ -14,6 +14,8 @@ export const TILE_TRIS = CELLS * CELLS * 2 + CELLS * 8;
 const LIFT = 3000;
 /** 圈界變了，幾秒滑過去 */
 const EASE = .8;
+/** 鏡頭背後的先準備到這個比例的距離就好：轉過去時，這之外的本來就快變成粗一層的樣子，補上看不出來；省下的位子給眼前的 */
+const BEHIND = .75;
 export const RINGS = /** @type {Ring[]} */ (['near', 'mid', 'far', 'outline']);
 export const ringOf = (/** @type {number} */ level) => level <= 2 ? 0 : level <= 4 ? 1 : level <= 6 ? 2 : 3;
 const TIER = /** @type {Record<string, number>} */ ({ low: 0, standard: 1, fine: 2, auto: 1, unlimited: 2 });
@@ -67,12 +69,12 @@ export const newEye = () => ({ look: null, open: new Set(), reach: null, t: 0 })
 /** 圈界慢慢滑到新的位置，換看法、讓路都不會一格跳掉。第一次、時間往回或跳很遠就直接到 @param {Eye} e @param {number[]} want @param {number} t */
 export function ease(e, want, t) {
   const dt = t - e.t; e.t = t; if (!e.reach || dt < 0 || dt > 1) { e.reach = want.slice(); return e.reach; }
-  for (let k = 0; k < want.length - 1; k++) { const most = Math.max(e.reach[k], want[k], 1) * dt / EASE; e.reach[k] += clamp(want[k] - e.reach[k], -most, most); if (e.reach[k] < 1) e.reach[k] = want[k]; } return e.reach;
+  for (let k = 0; k < want.length - 1; k++) { const most = Math.max(e.reach[k], want[k], 60 * 2 ** k) * dt / EASE; e.reach[k] += clamp(want[k] - e.reach[k], -most, most); if (e.reach[k] < 1) e.reach[k] = want[k]; } return e.reach;
 }
 
 /**
  * 這一格畫面要哪些格子。切得開而且看得到的小格都準備好才切；沒準備好就先畫粗的，並把想要的寫進 `asks`
- * @param {{ relief: Relief, back: number, ready: (key: number) => boolean, pitted: (x: number, z: number, size: number) => boolean }} w
+ * @param {{ relief: Relief, back: number, ready: (key: number, seen: boolean, d: number) => boolean, pitted: (x: number, z: number, size: number) => boolean }} w
  * @param {{ x: number, y: number, z: number, planes: readonly (readonly number[])[], sink: number }} c `sink`＝整格都低於這裡就不畫（在水面下，看不到）
  * @param {Eye} eye @param {Tile[]} out @param {Ask[]} asks
  */
@@ -89,14 +91,14 @@ export function pick(w, c, eye, out, asks) {
   /** @param {{ tile: Tile, d: number, seen: boolean }} a */
   const walk = a => {
     const { tile: t, d } = a, k = t.level - 1;
-    if (k >= 0 && d < R[k] * (was.has(t.key) ? w.back : 1) && (k > 0 || w.pitted(t.x, t.z, CELLS * t.step))) {
+    if (k >= 0 && d < R[k] * (was.has(t.key) ? w.back : 1) * (a.seen ? 1 : BEHIND) && (k > 0 || w.pitted(t.x, t.z, CELLS * t.step))) {
       const kids = []; let all = true;
-      for (let n = 0; n < 4; n++) { const b = look(k, t.i * 2 + (n & 1), t.j * 2 + (n >> 1)); if (!b) continue; kids.push(b); if (!ready(b.tile.key)) { if (b.seen) all = false; asks.push(b); } }
-      if (all) { open.add(t.key); for (const b of kids) if (ready(b.tile.key)) walk(b); return; }
+      for (let n = 0; n < 4; n++) { const b = look(k, t.i * 2 + (n & 1), t.j * 2 + (n >> 1)); if (!b) continue; kids.push(b); if (!ready(b.tile.key, b.seen, b.d)) { if (b.seen) all = false; asks.push(b); } }
+      if (all) { open.add(t.key); for (const b of kids) if (ready(b.tile.key, b.seen, b.d)) walk(b); return; }
     }
     if (a.seen) out.push(t);
   };
-  for (let j = 0; j < 2 * r.M; j++) for (let i = 0; i < 2 * r.M; i++) { const a = look(LEVELS - 1, i, j); if (!a) continue; if (ready(a.tile.key)) walk(a); else asks.push(a); }
+  for (let j = 0; j < 2 * r.M; j++) for (let i = 0; i < 2 * r.M; i++) { const a = look(LEVELS - 1, i, j); if (!a) continue; if (ready(a.tile.key, a.seen, a.d)) walk(a); else asks.push(a); }
   eye.open = open;
   // 看得到的先、粗的先、近的先
   asks.sort((a, b) => Number(b.seen) - Number(a.seen) || b.tile.level - a.tile.level || a.d - b.d);

@@ -1,15 +1,15 @@
-// 地面：全部格子共用一片網格，每一格多高、什麼顏色從圖裡讀，一圈一次畫完，最多四次。彈坑是重算碰到的那幾格，圖的張數不變，所以打再多記憶體也不會長。
+// 地面：全部格子共用一片網格，每一格多高、什麼顏色從圖裡讀，一圈一次畫完，最多四次；碎浪另外兩次。彈坑是重算碰到的那幾格，圖的張數不變，所以打再多記憶體也不會長。
 import * as THREE from 'three';
 import { liveGround } from '../terrain.js';
 import { AIR, CLOUD, END, WAVES } from './glsl.js';
-import { CELLS, ease, lookOf, morphOf, newEye, pick, reach, relief, ringOf, RINGS, TILE_TRIS } from './rings.js';
+import { CELLS, ease, lookOf, morphOf, newEye, pick, reach, relief, ringOf, RINGS } from './rings.js';
 import { grain } from './noise.js';
 import { makeBaker, makeSlots, TEXELS, VERTS } from './tiles.js';
 /** @typedef {import('./rings.js').Tile} Tile */
 /** @typedef {import('./rings.js').Eye} Eye */
 
-/** 顯示卡上最多放幾格；一格畫面最多重算幾格（一格約半毫秒到幾毫秒）【預設】 */
-const SLOTS = 512, BAKES = 4;
+/** 顯示卡上放幾格（每一種畫質；一格約 38 KB）；一格畫面最多重算幾格、花幾毫秒（至少一格）【預設】 */
+const POOL = /** @type {Record<string, number>} */ ({ low: 224, standard: 288, fine: 352, auto: 400, unlimited: 576 }), BAKES = 4, BAKE_MS = 2.5;
 /** 水面下這麼深就不畫：海面不透明，看不到。鏡頭在水裡時全畫 */
 const SUNK = 4;
 
@@ -19,7 +19,10 @@ function patch() {
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) P.push(i, j, 0);
   for (let j = 0; j < CELLS; j++) for (let i = 0; i < CELLS; i++) { const a = j * n + i; I.push(a, a + n + 1, a + 1, a, a + n, a + n + 1); }
   const side = (/** @type {(i: number) => number[]} */ f, /** @type {boolean} */ turn) => { const o = P.length / 3; for (let i = 0; i < n; i++) { const [x, y] = f(i); P.push(x, y, 0, x, y, 1); } for (let i = 0; i < CELLS; i++) { const a = o + i * 2, q = turn ? [a, a + 1, a + 3, a, a + 3, a + 2] : [a, a + 3, a + 1, a, a + 2, a + 3]; I.push(...q); } };
-  side(i => [i, 0], false); side(i => [i, CELLS], true); side(i => [0, i], true); side(i => [CELLS, i], false); return { P: new Float32Array(P), I: new Uint16Array(I) };
+  side(i => [i, 0], false); side(i => [i, CELLS], true); side(i => [0, i], true); side(i => [CELLS, i], false);
+  // 碎浪用的：不要裙邊；遠一點的只取雙數的頂點（它們換層時不會動）
+  const S = I.slice(0, CELLS * CELLS * 6), H = /** @type {number[]} */ ([]); for (let j = 0; j < CELLS; j += 2) for (let i = 0; i < CELLS; i += 2) { const a = j * n + i; H.push(a, a + 2 * n + 2, a + 2, a, a + 2 * n, a + 2 * n + 2); }
+  return { S: new Uint16Array(S), H: new Uint16Array(H), P: new Float32Array(P), I: new Uint16Array(I) };
 }
 /** 地面、建物、碎浪共用：著色器裡的一段 */
 export const PUT = `
@@ -47,13 +50,13 @@ const LIT = `
  * @param {{ U: import('./glsl.js').Shared, eye: (c: THREE.Camera) => void, ground: import('../terrain.js').Ground, tide: number, rings: import('./rings.js').Rings, tier: string }} o `rings`＝上限檔的 `view.sceneRings`
  */
 export function makeEarth({ U, eye, ground, tide, rings, tier }) {
+  const SLOTS = POOL[tier] ?? POOL.auto;
   // 會變的那一半和模擬叫同一支；`live` 由外面交進來，這裡只讀
   const live = /** @type {any} */ ({ marks: [], props: [], wrecks: [], rev: 0 }), earth = liveGround(ground, live, 0), shape = relief(ground), half = shape.half;
   const bake = makeBaker({ ground, height: earth.height, half, marks: () => live.marks }), slots = makeSlots(SLOTS);
   const own = { tHigh: { value: /** @type {any} */ (null) }, tSkin: { value: /** @type {any} */ (null) }, tTint: { value: /** @type {any} */ (null) }, uO: { value: new THREE.Vector2() }, uHalf: { value: new THREE.Vector2(-half, half) }, uTide: { value: tide }, tGrain: { value: grain() } };
   const stack = (/** @type {number} */ n, /** @type {any} */ data, /** @type {any} */ format, /** @type {any} */ type, /** @type {any} */ filter) => { const t = new THREE.DataArrayTexture(data, n, n, SLOTS); t.format = format; t.type = type; t.minFilter = t.magFilter = filter; t.generateMipmaps = false; t.unpackAlignment = 4; t.needsUpdate = true; t.onUpdate = () => { /** @type {any} */ (t.image).data = null; }; return t; };
   function textures() {
-    for (const k of /** @type {const} */ (['tHigh', 'tSkin', 'tTint'])) own[k].value?.dispose();
     own.tHigh.value = stack(VERTS, new Float32Array(VERTS * VERTS * SLOTS), THREE.RedFormat, THREE.FloatType, THREE.NearestFilter); for (const k of /** @type {const} */ (['tSkin', 'tTint'])) own[k].value = stack(TEXELS, new Uint8Array(TEXELS * TEXELS * 4 * SLOTS), THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter);
   }
   textures();
@@ -85,13 +88,13 @@ export function makeEarth({ U, eye, ground, tide, rings, tier }) {
         vec3 E=-V/max(d,1e-3);float f=1.-max(dot(n,E),0.);o+=uUp*wet*.22*f*f*f*step(uTide-.3,vH);
         gl_FragColor=vec4(mix(uFogC,o,airOf(uCam.y,vP.y,d)),1.);${END}}`,
   }); Object.assign(m.uniforms, U, own); return m; };
-  const near = material(true), rest = material(false), { P, I } = patch(), object = new THREE.Group(); object.name = 'ground';
+  const near = material(true), rest = material(false), { P, I, S, H } = patch(), object = new THREE.Group(); object.name = 'ground';
   const position = new THREE.BufferAttribute(P, 3), index = new THREE.BufferAttribute(I, 1);
-  /** 一次繪製：最多 `most` 格 @param {any} mat @param {number} most @param {string} name */
-  function batch(mat, most, name) {
-    const G = new THREE.InstancedBufferGeometry(), a = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4), b = new THREE.InstancedBufferAttribute(new Float32Array(most * 2), 2); a.setUsage(THREE.DynamicDrawUsage); b.setUsage(THREE.DynamicDrawUsage); G.setAttribute('position', position); G.setIndex(index); G.setAttribute('aTile', a); G.setAttribute('aMorph', b); G.instanceCount = 0;
+  /** 一次繪製：最多 `most` 格 @param {any} mat @param {number} most @param {string} name @param {THREE.BufferAttribute} [idx] */
+  function batch(mat, most, name, idx = index) {
+    const G = new THREE.InstancedBufferGeometry(), a = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4), b = new THREE.InstancedBufferAttribute(new Float32Array(most * 2), 2); a.setUsage(THREE.DynamicDrawUsage); b.setUsage(THREE.DynamicDrawUsage); G.setAttribute('position', position); G.setIndex(idx); G.setAttribute('aTile', a); G.setAttribute('aMorph', b); G.instanceCount = 0;
     const m = new THREE.Mesh(G, mat); m.name = name; m.frustumCulled = false; m.matrixAutoUpdate = false; m.visible = false; object.add(m); let n = 0;
-    return { mesh: m, G, begin() { n = 0; }, get n() { return n; }, /** @param {number} x @param {number} z @param {number} step @param {number} layer @param {readonly number[]} mo */ add(x, z, step, layer, mo) { if (n >= most) return; a.setXYZW(n, x, z, step, layer); b.setXY(n, mo[0], mo[1]); n++; }, end() { G.instanceCount = n; m.visible = n > 0; for (const t of [a, b]) { t.clearUpdateRanges(); t.addUpdateRange(0, n * t.itemSize); t.needsUpdate = true; } } };
+    return { mesh: m, G, tris: idx.count / 3, begin() { n = 0; }, get n() { return n; }, /** @param {number} x @param {number} z @param {number} step @param {number} layer @param {readonly number[]} mo */ add(x, z, step, layer, mo) { if (n >= most) return; a.setXYZW(n, x, z, step, layer); b.setXY(n, mo[0], mo[1]); n++; }, end() { G.instanceCount = n; m.visible = n > 0; for (const t of [a, b]) { t.clearUpdateRanges(); t.addUpdateRange(0, n * t.itemSize); t.needsUpdate = true; } } };
   }
   const O = own.uO.value, mats = [near, rest, rest, rest], batches = RINGS.map((r, i) => batch(mats[i], SLOTS, `ground-${r}`));
 
@@ -116,7 +119,7 @@ export function makeEarth({ U, eye, ground, tide, rings, tier }) {
         float far=smoothstep(500.,1600.,d);foam=mix(foam,.34*shore*(1.-smoothstep(.1,.9*deep,vD))*smoothstep(-.25,.02,vD),far);
         float a=clamp(foam,0.,1.)*.9*(1.-smoothstep(5000.,8000.,d));if(a<.012)discard;vec3 c=vec3(.62)*(uSunC*max(uSunL.y,0.)*shade(vP)+uUp);gl_FragColor=vec4(mix(uFogC,c,airOf(uCam.y,vP.y,d)),a);${END}}`,
   });
-  const beach = batch(surf, 160, 'surf');
+  const beach = [batch(surf, SLOTS, 'surf-near', new THREE.BufferAttribute(S, 1)), batch(surf, SLOTS, 'surf', new THREE.BufferAttribute(H, 1))];
 
   // —— 算好的格子排隊上傳：真的要畫的那一刻才拿得到顯示卡 ——
   /** @type {{ layer: number, high: Float32Array, skin: Uint8Array, tint: Uint8Array }[]} */ let queue = []; const spare = /** @type {typeof queue} */ ([]);
@@ -134,7 +137,7 @@ export function makeEarth({ U, eye, ground, tide, rings, tier }) {
 
   object.children.forEach((m, i) => { m.renderOrder = i < 4 ? -39 : -38; /** @type {any} */ (m).receiveShadow = i < 4; m.onBeforeRender = (r, _s, c) => { eye(c); O.set(origin.x, origin.z); flush(/** @type {any} */ (r)); }; });
   const eyes = /** @type {WeakMap<THREE.Camera, Eye>} */ (new WeakMap()), origin = { x: 0, z: 0 }, tiles = /** @type {Tile[]} */ ([]), asks = /** @type {import('./rings.js').Ask[]} */ ([]), M = new THREE.Matrix4(), F = new THREE.Frustum(), at = new THREE.Vector3();
-  const give = { near: 1, finest: true }, stat = { look: /** @type {import('./rings.js').Look} */ ('ground'), tiles: [0, 0, 0, 0], tris: 0, draws: 0, baked: 0, waiting: 0, slots: 0, up: 0 };
+  const give = { near: 1, finest: true }, stat = { look: /** @type {import('./rings.js').Look} */ ('ground'), tiles: [0, 0, 0, 0], tris: 0, draws: 0, baked: 0, waiting: 0, slots: 0, up: 0, /** 看得到的陸地最近多遠 */ near: Infinity };
   /** 彈坑多了、少了、換了：只重算碰到的 @type {Map<number, any>} */ let known = new Map(); let seenRev = NaN;
   function changed() {
     const now = new Map(live.marks.map((/** @type {any} */ m) => [m.id, m])), same = (/** @type {any} */ a, /** @type {any} */ b) => a && b && a.at[0] === b.at[0] && a.at[2] === b.at[2] && a.radiusM === b.radiusM && a.depthM === b.depthM;
@@ -143,29 +146,29 @@ export function makeEarth({ U, eye, ground, tide, rings, tier }) {
   }
   const pitted = (/** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ size) => { for (const m of known.values()) if (m.at[0] + m.radiusM > x && m.at[0] - m.radiusM < x + size && m.at[2] + m.radiusM > z && m.at[2] - m.radiusM < z + size) return true; return false; };
 
-  /** 這個鏡頭要畫哪些格子。每個鏡頭各記各的，小窗不會打亂主畫面 @param {number} t @param {THREE.Camera} camera @param {any} [world] 核心手上會變的那一份 @param {number} [rev] 版本號 @param {boolean} [full] 這一格就把看得到的全部算齊（載入頁、換鏡頭以前用） */
-  function frame(t, camera, world, rev, full = false) {
+  /** 這個鏡頭要畫哪些格子。每個鏡頭各記各的，小窗不會打亂主畫面 @param {number} t @param {THREE.Camera} camera @param {{ world?: any, worldRev?: number, full?: boolean, finest?: boolean }} now `world` `worldRev`＝核心手上會變的那一份與版本號；`full`＝這一格就把看得到的全部算齊 */
+  function frame(t, camera, { world, worldRev: rev, full = false, finest = true }) {
     if (world) { live.marks = world.marks ?? []; live.props = world.props ?? []; } live.rev = rev ?? world?.rev ?? live.rev; const mark = `${live.rev}|${live.marks.length}`; if (/** @type {any} */ (mark) !== seenRev) { seenRev = /** @type {any} */ (mark); changed(); }
     let e = eyes.get(camera); const first = full || !slots.used; if (!e) eyes.set(camera, e = newEye());
-    at.setFromMatrixPosition(camera.matrixWorld); const up = at.y - Math.max(tide, earth.height(at.x, at.z)); e.look = lookOf(rings, up, e.look); const R = ease(e, reach(rings, tier, e.look, give), t);
+    at.setFromMatrixPosition(camera.matrixWorld); const up = at.y - Math.max(tide, earth.height(at.x, at.z)); e.look = lookOf(rings, up, e.look); const R = ease(e, reach(rings, tier, e.look, { near: give.near, finest: give.finest && finest }), t);
     F.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const planes = F.planes.map(p => [p.normal.x, p.normal.y, p.normal.z, p.constant]);
     const c = { x: at.x, y: at.y, z: at.z, planes, sink: at.y < tide + .5 ? -Infinity : tide - SUNK }, w = { relief: shape, back: rings.back, ready: slots.ready, pitted };
-    let left = first ? Infinity : BAKES;
-    for (const s of slots.dirty()) { if (left-- <= 0) break; fill(s); }
+    let left = first ? Infinity : BAKES; const t0 = performance.now(), spend = () => { left = !first && performance.now() - t0 > BAKE_MS ? 0 : left - 1; };
+    for (const s of slots.dirty()) { if (left <= 0) break; fill(s); spend(); }
     // 第一次看：看得到的先一次算齊，不讓玩家看到粗的；之後每一格只補幾塊，沒補到的先用粗的頂著
     for (let round = 0; ; round++) {
-      slots.next(); pick(w, c, e, tiles, asks); let did = 0; for (const a of asks) { if (left <= 0 && a.tile.level < 9) break; if (first && !a.seen && a.tile.level < 9) continue; const s = slots.take(a.tile); if (!s) break; fill(s); left--; did++; }
+      slots.next(); pick(w, c, e, tiles, asks); let did = 0; for (const a of asks) { if (left <= 0 && a.tile.level < 9) break; if (first && !a.seen && a.tile.level < 9) continue; const s = slots.take(a.tile, a.seen); if (!s) break; fill(s); spend(); did++; }
       if (!did) break; if (!first && !asks.some(a => a.tile.level === 9)) { pick(w, c, e, tiles, asks); break; }
     }
-    origin.x = at.x; origin.z = at.z; for (const b of batches) b.begin(); beach.begin(); const mo = R.map((_, k) => morphOf(R, k));
-    for (const q of tiles) { const s = /** @type {import('./tiles.js').Slot} */ (slots.all.get(q.key)), r = ringOf(q.level), x = q.x - at.x, z = q.z - at.z; batches[r].add(x, z, q.step, s.layer, mo[q.level]); if (r < 3 && s.lo < tide + .6 && s.hi > tide - 3) beach.add(x, z, q.step, s.layer, mo[q.level]); }
-    for (const b of batches) b.end(); beach.end();
-    stat.look = e.look; stat.up = up; stat.tiles = batches.map(b => b.n); stat.draws = batches.filter(b => b.n).length + (beach.n ? 1 : 0); stat.tris = (tiles.length + beach.n) * TILE_TRIS; stat.waiting = asks.length; stat.slots = slots.used; return planes;
+    origin.x = at.x; origin.z = at.z; for (const b of batches) b.begin(); for (const b of beach) b.begin(); stat.near = Infinity; const mo = R.map((_, k) => morphOf(R, k));
+    for (const q of tiles) { const s = /** @type {import('./tiles.js').Slot} */ (slots.all.get(q.key)), r = ringOf(q.level), x = q.x - at.x, z = q.z - at.z; batches[r].add(x, z, q.step, s.layer, mo[q.level]); if (s.hi > tide) { const w = CELLS * q.step; stat.near = Math.min(stat.near, Math.hypot(Math.max(x, 0, -x - w), Math.max(z, 0, -z - w))); } if (r < 3 && s.lo < tide + .6 && s.hi > tide - 3) beach[r ? 1 : 0].add(x, z, q.step, s.layer, mo[q.level]); }
+    for (const b of batches) b.end(); for (const b of beach) b.end();
+    stat.look = e.look; stat.up = up; stat.tiles = batches.map(b => b.n); stat.draws = stat.tris = 0; for (const b of [...batches, ...beach]) if (b.n) { stat.draws++; stat.tris += b.n * b.tris; } stat.waiting = asks.length; stat.slots = slots.used; return planes;
   }
   return {
     object, frame, stat, live, height: earth.height, give, /** 這個鏡頭現在每一層用到多遠 */ reachOf: (/** @type {THREE.Camera} */ c) => eyes.get(c)?.reach ?? null,
-    bytes: () => SLOTS * (VERTS * VERTS * 4 + TEXELS * TEXELS * 8) + P.byteLength + I.byteLength + (batches.length * SLOTS + 160) * 24 + shape.bytes + 256 * 256 * 4 * 4 / 3,
-    /** 圖形環境斷過：顯示卡上的都沒了，整疊重算 */ restore() { textures(); for (const m of [near, rest, surf]) Object.assign(m.uniforms, own); slots.clear(); queue = []; },
-    dispose() { for (const b of [...batches, beach]) b.G.dispose(); for (const m of [near, rest, surf]) m.dispose(); for (const k of /** @type {const} */ (['tHigh', 'tSkin', 'tTint'])) own[k].value.dispose(); own.tGrain.value.dispose(); slots.clear(); queue = []; spare.length = 0; },
+    bytes: () => SLOTS * (VERTS * VERTS * 4 + TEXELS * TEXELS * 8) + P.byteLength + I.byteLength + (batches.length + 2) * SLOTS * 24 + shape.bytes + 256 * 256 * 4 * 4 / 3,
+    /** 圖形環境斷過：顯示卡上的都沒了，整疊重算。舊的不用收，收一個已經不在的會報錯 */ restore() { textures(); for (const m of [near, rest, surf]) Object.assign(m.uniforms, own); slots.clear(); queue = []; },
+    dispose() { for (const b of [...batches, ...beach]) b.G.dispose(); for (const m of [near, rest, surf]) m.dispose(); for (const k of /** @type {const} */ (['tHigh', 'tSkin', 'tTint'])) own[k].value.dispose(); own.tGrain.value.dispose(); slots.clear(); queue = []; spare.length = 0; },
   };
 }
