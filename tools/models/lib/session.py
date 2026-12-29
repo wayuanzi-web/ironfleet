@@ -5,15 +5,16 @@ import json, os, random, sys
 import bpy
 from mathutils import Vector
 
-KINDS = ("game", "close", "wreck", "audit", "audit-close")   # 平常版、近景、殘骸、零件稽核（平常版、近景；不輸出模型）
+KINDS = ("game", "close", "wreck", "audit", "audit-close", "body", "body-close")   # 平常版、近景、殘骸、零件稽核（平常版、近景；不輸出模型）；body 是管線要的船身（warship.py）
 if len(sys.argv) != 4 or sys.argv[3] not in KINDS: sys.exit("用法：python ship.py <模型資料夾> <輸出.glb> <%s>" % "|".join(KINDS))
 SRC, OUT, KIND = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3]
-CINE = KIND in ("close", "wreck", "audit-close")   # 近景的細節全開：輸出 CINE 根節點（同 LOD0 結構）＋高細機砲原型，不出 LOD1、LOD2。殘骸用近景的網格切
+CINE = KIND in ("close", "wreck", "audit-close", "body-close")   # 近景的細節全開：輸出 CINE 根節點（同 LOD0 結構）＋高細機砲原型，不出 LOD1、LOD2。殘骸用近景的網格切
 AUDIT = KIND.startswith("audit")
 TEXD = os.path.dirname(OUT)                        # 貼圖放在輸出檔旁邊
 def load(name): return json.load(open(os.path.join(SRC, name), encoding="utf8"))
-P = load("ship.json")
-L, BEAM = P["dims"]["length"], P["dims"]["beam"]
+P = load("params.json") if KIND.startswith("body") else {**load("ship.json"), **load("params.json")}   # params.json 是標準格式；ship.json 是還沒拆進標準格式的大和資料
+if KIND.startswith("body"): P["colors"] = {"steel": (0.5, 0.5, 0.5), "deckS": (0.5, 0.5, 0.5)}   # 顏色由管線上，這裡用不到
+L = P["dims"]["length"]
 Z0 = -L / 2
 B = lambda x, y, z: Vector((x, -z, y))
 Gm = lambda v: (v.x, v.z, -v.y)
