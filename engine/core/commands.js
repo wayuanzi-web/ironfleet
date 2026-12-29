@@ -26,7 +26,7 @@ export function why(c, R) {
   const to = [c.to].flat(); if (!to.length || to.some(g => !R.squad(g))) return 'order-no-group';
   if (need.some(k => [k].flat().every(x => c[x] === undefined || c[x] === null))) return 'order-bad-param';
   if (c.ifTargetGone && !GONE.includes(c.ifTargetGone)) return 'order-bad-param';
-  for (const t of [c.target, c.with, c.releaseWith].flat()) if (t && t !== 'any') try { R.ids(t); } catch { return 'order-no-target'; }
+  for (const t of [c.target, c.with, c.from, c.releaseWith === 'leader' ? null : c.releaseWith].flat()) if (t && t !== 'any') try { R.ids(t); } catch { return 'order-no-target'; }
   return '';
 }
 /** 現在聽哪一份 @param {Squad} q @returns {any} */

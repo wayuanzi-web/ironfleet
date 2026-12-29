@@ -56,7 +56,9 @@ export const playerRole = setup => setup.player ? roleUnit(/** @type {any[]} */ 
 export function openSim(parts, setup, rules, saved, host) {
   const L = parts.limits ?? LIMITS, tables = /** @type {any} */ (setup.tables), mode = tables.mode?.[setup.play] ?? {}, S = saved ?? fresh(setup, parts), R = roster(setup, S);
   const role = /** @type {any} */ (setup.roles.find((/** @type {any} */ r) => r.id === setup.player?.role)) ?? null, base = role?.shareWith ? { .../** @type {any} */ (setup.roles.find((/** @type {any} */ r) => r.id === R.playerGroup)), ...role } : role;
-  const lacks = notYet(setup, parts, base, mode); if (lacks.length) throw Error('這一場用到還沒做的：' + lacks.join('；'));
+  const lacks = notYet(setup, parts, base, mode);
+  if (!saved) for (const q of S.squads) for (const c of [q.standing, q.order]) if (c && whyOrder({ ...c, to: q.id }, R) === 'order-no-target') lacks.push(`${q.id}：命令 ${c.do} 指到這一場沒有的隊`);
+  if (lacks.length) throw Error('這一場用到還沒做的：' + lacks.join('；'));
   const spec = /** @type {Record<string, any>} */ ({ ...tables.units }); for (const [k, w] of Object.entries(tables.weapons ?? {})) spec['#' + k] = w;
   const act = S.units.map(u => behaviorOf(parts, spec[u.unit])), world = parts.world.create({ setup, live: S.world, env: S.env, step: () => S.step }), Wd = /** @type {any} */ (setup.world) ?? {};
   const mag = magazine(S, L.slots.pools, setup.slots.inflight), log = eventLog(L.guard.showEventsPerStep), ids = { get event() { return S.ids.event; }, set event(v) { S.ids.event = v; }, outside: 1 }, goal = /** @type {any} */ (setup.goal);

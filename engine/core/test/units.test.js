@@ -105,3 +105,11 @@ for (const k of ['follow', 'escort']) test(`${k} 指到敵方：沒有情報就�
   const sees = go(eyes(60000)); run(sees, 240); assert.ok(gapOf(sees) < 1500, `看得到卻差 ${Math.round(gapOf(sees))} 公尺`);
 });
 test('跟自己人用真的位置：沒有感測也跟得上', () => { const b = open({ ...SHADOW, groups: [{ ...SHADOW.groups[0], side: 'blue', at: [0, 900, 9000] }, { ...SHADOW.groups[1], order: { ...SHADOW.groups[1].order, speed: 120 } }] }, { sense: undefined }); b.command({ to: 'us', do: 'follow', target: 'prey' }); run(b, 120); assert.ok(gapOf(b) < 1500); });
+
+// ── 命令指到不存在的隊
+test('命令裡每一個寫隊名的格子，寫了不存在的隊都不收、說得出原因，之後照樣跑', () => {
+  const b = open(stage()); for (const c of [{ do: 'retreat', from: 'nobody' }, { do: 'withdraw', from: 'nobody' }, { do: 'retreat', from: ['foe', 'nobody'] }, { do: 'attack', target: 'foe', with: ['nobody'] }, { do: 'attack', target: 'foe', releaseWith: 'nobody' }, { do: 'attack', target: ['foe', 'nobody'] }]) assert.equal(b.command({ to: 'us', ...c }), 'order-no-target', JSON.stringify(c));
+  assert.equal(b.command({ to: 'us', do: 'retreat', from: ['foe', 'foe2'] }), ''); assert.equal(b.command({ to: 'us', do: 'attack', target: 'foe', releaseWith: 'leader', with: [] }), '', '長機不是隊名'); assert.equal(b.step(120), 120);
+  const e = open(stage({ events: [{ id: 'x', when: { t: 1 }, do: { order: 'us', to: { do: 'retreat', from: 'nobody' } } }] })), ev = run(e, 5); assert.deepEqual(of(ev, 'order-state').filter(x => x.who === 1).map(x => [x.data.state, x.data.why]), [['failed', 'order-no-target']]);
+});
+test('開場就寫壞的命令：開場時說是哪一隊，不會打到一半才壞', () => { for (const k of ['order', 'standing']) assert.throws(() => open(stage({ groups: [...stage().groups, group('w', 'red', 'jet', [0, 900, -9000], { [k]: { do: 'follow', target: 'nobody' } })] })), /w：命令 follow/); });
