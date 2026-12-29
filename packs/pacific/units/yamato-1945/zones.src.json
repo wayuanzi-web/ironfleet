@@ -89,6 +89,7 @@
   {"zone": "engine", "kind": "engine", "hp": 300, "effects": ["power"], "fire": 0.3, "armorMm": 410, "recoverSec": 0},
   {"zone": "funnel", "kind": "funnel", "hp": 90, "effects": [{"speed": 0.8}], "fire": 0.2, "recoverSec": 0},
   {"zone": "director", "kind": "radar", "hp": 50, "effects": ["firecontrol"], "fire": 0.1, "recoverSec": 20, "suppress": 25},
+  {"zone": "aft-bridge", "kind": "bridge", "hp": 80, "effects": [], "fire": 0.4, "armorMm": 0, "suppress": 25, "recoverSec": 20},
   {"zone": "radar", "kind": "radar", "hp": 20, "effects": ["radar"], "fire": 0.1, "recoverSec": 0},
   {"zone": "ha-starboard", "kind": "aa", "hp": 90, "effects": ["guns"], "fire": 0.25, "recoverSec": 15, "suppress": 35},
   {"zone": "ha-port", "kind": "aa", "hp": 90, "effects": ["guns"], "fire": 0.25, "recoverSec": 15, "suppress": 35},

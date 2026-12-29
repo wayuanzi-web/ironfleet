@@ -1,7 +1,7 @@
 {
   "id": "pacific.yamato-1945",
   "schema": 1,
-  "from": {"zonesSrc": "52ff0582f930fd8c", "params": "726786f1444cd39c", "zoneList": "6c9f42c80aaa76f6"},
+  "from": {"zonesSrc": "ca83d9331e757b6c", "params": "3b68093f1909c3a9", "zoneList": "1801cfceb42457ab"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-19.45,-10.47,-131.69], "hi": [19.45,43.89,131.5]},
   "zones": [
@@ -304,11 +304,28 @@
       "parent": "bridge"
     },
     {
+      "zone": "aft-bridge",
+      "kind": "bridge",
+      "shape": "box",
+      "at": [0,23.4,40],
+      "size": [11.4,11.2,9.6],
+      "hp": 80,
+      "effects": [],
+      "recoverSec": 20,
+      "suppress": 25,
+      "armorMm": 0,
+      "needsPower": false,
+      "fire": 0.4,
+      "repairSec": null,
+      "mat": "steel",
+      "parent": null
+    },
+    {
       "zone": "radar",
       "kind": "radar",
       "shape": "box",
-      "at": [0,33.5,38.5],
-      "size": [11,18,10],
+      "at": [0,35.8,38.5],
+      "size": [11,13.4,10],
       "hp": 20,
       "effects": ["radar"],
       "recoverSec": 0,
@@ -694,6 +711,7 @@
     "smoke_funnel": {"at": [0,31.6,20.5], "dir": [0,1,0], "sizeM": 6, "zone": "funnel"},
     "smoke_bridge": {"at": [0,37,2], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
     "smoke_director": {"at": [0,43.2,4.5], "dir": [0,1,0], "sizeM": 2, "zone": "director"},
+    "smoke_aft_bridge": {"at": [0,29,40.5], "dir": [0,1,0], "sizeM": 3, "zone": "aft-bridge"},
     "smoke_radar": {"at": [0,38,37], "dir": [0,1,0], "sizeM": 2, "zone": "radar"},
     "smoke_ha_s": {"at": [8,17,23.7], "dir": [0,1,0], "sizeM": 3, "zone": "ha-starboard"},
     "smoke_aa_s": {"at": [11.5,9.27,55], "dir": [0,1,0], "sizeM": 3, "zone": "aa-starboard"},
