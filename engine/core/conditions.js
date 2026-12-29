@@ -208,7 +208,7 @@ export const LEAVES = {
     const ids = E.R.ids(a.group), cap = (a.capSec ?? 60) * SEC, st = { n: 0, by: /** @type {Record<string, { n: number, off: number }>} */ ({}) };
     return { st, poll(steps) {
       for (const i of ids) {
-        const u = E.R.by(i); if (!E.R.able(u) || !u.press || E.R.by(u.press.credit)?.cls === 'air' || (a.by === 'player' && !u.press.mine)) continue;
+        const u = E.R.by(i); if (!E.R.able(u) || !u.press || E.R.by(u.press.credit)?.cls === 'air' || (a.by === 'player' && !u.press.helped)) continue;
         const why = { turned: Math.abs(wrap(u.body.hdg - u.press.hdg)) >= Math.PI / 6, slow: u.body.speed < 7.7, blind: out(u, ['bridge'], E.spec), drawn: u.press.drawn }; let got = false;
         for (const [k, on] of Object.entries(why)) { const s = st.by[i + k] ??= { n: 0, off: 1e9 }; if (on) { if (s.off >= 30 * SEC) s.n = 0; s.off = 0; if (s.n < (k === 'drawn' ? 20 * SEC : cap)) { s.n += steps; got = true; } } else s.off += steps; }
         if (got) st.n += steps;

@@ -345,7 +345,8 @@ export interface EventBase {
   readonly id: number; readonly step: Step;
   /** 這一步之內的時刻 0–1 */ readonly tau: number;
   readonly class: "score" | "show";
-  readonly who?: UnitId; readonly target?: UnitId; readonly by?: UnitId;
+  readonly who?: UnitId; readonly target?: UnitId;
+  /** 誰打的。沒有人打的（自己撞的、燒掉的、時間表安排的）寫它自己，這時沒有 `credit` */ readonly by?: UnitId;
   readonly weapon?: RefId; readonly shot?: ShotId;
   /** 為什麼 */ readonly cause?: string;
   /** 算誰的功勞 */ readonly credit?: UnitId;
@@ -382,8 +383,10 @@ export interface EventData {
   "sink-verdict": { readonly sinkClass: string; readonly also: readonly string[] };
   "friendly-hit": { readonly damage: number };
   intercepted: { readonly shot: ShotId };
-  spawn: { readonly batch?: number };
-  leave: { readonly why: "withdraw" | "backdrop" | "out-of-bounds" };
+  /** `from`＝從哪一艘放出來的 */
+  spawn: { readonly batch?: number; readonly from?: UnitId };
+  /** `aboard`＝回到母艦上，不算離場，之後還可能再放出來 */
+  leave: { readonly why: "withdraw" | "backdrop" | "out-of-bounds" | "aboard" };
   contact: { readonly level: Contact["level"]; readonly to: SideId };
   "contact-lost": { readonly contact: number; readonly to: SideId };
   alert: { readonly level: "unaware" | "suspicious" | "alert" };
@@ -1024,7 +1027,9 @@ export interface Release {
 }
 export interface Damage {
   readonly step: Step; readonly tau: number; readonly target: UnitId;
-  readonly at: Vec3; readonly local: Vec3; readonly dir: Vec3; readonly normal: Vec3;
+  /** 世界座標：打在哪、彈往哪走、打到的那一面 */ readonly at: Vec3; readonly dir: Vec3; readonly normal: Vec3;
+  /** 目標自己的座標（右、上、後）：打在哪、彈往哪走、打到的那一面。分到哪一區看這三格。被波及的，`local` 是爆點，`localDir` 朝它中心 */
+  readonly local: Vec3; readonly localDir?: Vec3; readonly localNormal?: Vec3;
   readonly kind: DamageKind; readonly power: number; readonly radiusM: number; /** 命中時照飛行距離內插；null＝不看裝甲 */ readonly penMm: number | null; readonly holeM2: number; readonly igniteP: number;
   readonly chargeKg: number; readonly massKg: number; readonly fuelKg: number;
   readonly by: UnitId; readonly side: SideId; readonly weapon: RefId; readonly shot: ShotId;
