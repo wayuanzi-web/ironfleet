@@ -267,7 +267,7 @@ export interface UnitView {
   /** 分區 → 三態與火勢 */
   readonly zones: Readonly<Record<ZoneId, { readonly state: ZoneState; readonly hpFrac: number; readonly fire: number }>>;
   readonly life: Life; readonly rest: Rest;
-  /** 會動的部位（砲塔、起落架、舵面…）：節點名 → 角度或 0–1 */
+  /** 會動的部位（砲塔、起落架、舵面…）：節點名 → 角度或 0–1；模型的關節寫了 `slide` 的（座艙罩往後滑）是公尺，畫面沿著軸平移、不要轉 */
   readonly parts: Readonly<Record<string, number>>;
   /** 依種類的輔助值（0-5a 第 2 題 `aux`）：油門、G、舵、橫傾、深度… */
   readonly aux: Readonly<Record<string, number>>;
