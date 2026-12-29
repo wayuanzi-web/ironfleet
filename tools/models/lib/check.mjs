@@ -19,8 +19,8 @@ export function committed(repo, e) { const rel = (d, n) => path.relative(repo.ro
 const bullets = (list) => list.map((x) => `　・${x}`).join('\n');
 const stop = (what, users, items, block) => `${what} 是約定變更，擋下。受影響：${users.length ? users.join('、') : '目前沒有兵器用到'}\n${bullets(items)}\n　要做：\n${bullets(block)}`;
 const sign = (code) => `主控看過比對結果之後，在合併請求內文加一行「主控看過：${code}」`;
-export async function checkAll(root, { out, base = null, body = '', version, only = null } = {}) {
-  const repo = new Repo(root); const rules = repoRules(repo); const bad = [...rules.bad]; const warn = [...rules.warn]; const rows = []; const at = base && mergeBase(repo.root, base); const v = version || libVersion(); if (!version) { const now = readJson(new URL('./VERSION.json', import.meta.url).pathname).code; if (now !== codeHash()) bad.push('建模工具的程式改過，版本沒有跟著升：跑 npm run models -- version'); }
+export async function checkAll(root, { out, base = null, body = '', version, only = null, inspect = false } = {}) {
+  const looks = inspect && (await import('./inspect/checks.mjs')); const seenBy = []; const repo = new Repo(root); const rules = repoRules(repo); const bad = [...rules.bad]; const warn = [...rules.warn]; const rows = []; const at = base && mergeBase(repo.root, base); const v = version || libVersion(); if (!version) { const now = readJson(new URL('./VERSION.json', import.meta.url).pathname).code; if (now !== codeHash()) bad.push('建模工具的程式改過，版本沒有跟著升：跑 npm run models -- version'); }
   const of = keys(repo, v); const users = repo.index(); if (!only) try { await buildMaterials(repo, { out, version: v }); } catch (x) { bad.push(x.message); }
   const was = at && new Repo(packsAt(repo.root, at, path.join(out, 'before', at))); const now = (map, x) => { const ref = repo.full(x.ref, x.pack, map); return map.get(ref) || null; }; // 搬到別的包（pack.json 的 moved）算同一個
   const oldOf = (map, wasMap, x) => wasMap?.get(x.ref) || [...(wasMap?.values() || [])].find((o) => now(map, o) === x) || null; const seen = new Set();
@@ -29,7 +29,7 @@ export async function checkAll(root, { out, base = null, body = '', version, onl
     if (res.rules) { bad.push(...res.rules.bad); warn.push(...res.rules.warn); } // 用快取的也照樣報
     const f = committed(repo, e); const meta = readJson(path.join(repo.root, f.meta), null); const diff = sameMeta(meta, res.meta).map((x) => `${e.ref}：${x}`);
     for (const u of res.units) { const p = f.units.find((x) => x.ref === u.ref); for (const k of ['hull', 'sink']) { const have = readJson(path.join(repo.root, p[k]), null); if (u[k] ? canon(have) !== canon(u[k]) : have) diff.push(u[k] ? `${p[k]} 和重建出來的不同` : `${p[k]} 還在，產生它的來源檔不見了`); } } if (diff.length) bad.push(...diff, `　→ 跑 npm run models -- write ${e.id}，把產生的檔一起提交`);
-    const row = { ref: e.ref, key: res.key, level: e.spec.level, tris: res.meta.tris, bytes: res.meta.bytes, cached: res.cached, pinned: e.spec.libPin || null, kind: 'new', items: [], users: repo.affected(`model:${e.ref}`, users).map((w) => repo.label(w)) }; rows.push(row);
+    const row = { ref: e.ref, key: res.key, level: e.spec.level, tris: res.meta.tris, bytes: res.meta.bytes, cached: res.cached, pinned: e.spec.libPin || null, kind: 'new', items: [], users: repo.affected(`model:${e.ref}`, users).map((w) => repo.label(w)) }; rows.push(row); if (looks) { const x = await looks.inspect(repo, e, res, { out }); row.look = x; seenBy.push({ e, res }); bad.push(...x.bad.map((b) => `${e.ref}：${b}`)); if (x.reached !== null && x.reached < e.spec.level) warn.push(`${e.ref} 登記 ${e.spec.level} 級，照清單只做到 ${x.reached} 級；少一項就記低一級`); }
     const oldE = oldOf(repo.models, was?.models, e); const oldMeta = oldE && was.json(oldE, 'meta.json'); const got = classify({ meta: oldMeta }, { meta: res.meta }, { renames: e.spec.renames }); let known = Boolean(oldMeta);
     for (const u of res.units) { const o = was && oldOf(repo.units, was.units, repo.units.get(u.ref)); if (!o) continue; const [hull, sink] = ['hull', 'sink'].map((k) => readJson(path.join(o.dir, `${k}.json`), null)); if (!hull && !sink) continue; known = true; merge(got, classify({ hull, sink, meta: oldMeta }, { hull: u.hull, sink: u.sink, meta: res.meta }, { renames: e.spec.renames })); }
     const old = stale(repo, e, meta, res.units, { must: got.sink, was: oldMeta?.sinkCheck }); warn.push(...old.warn.map((x) => `${e.ref} 的${x}`)); if (old.bad.length) old.bad.push((await runner(repo)) ? `跑 npm run models -- sinkcheck ${e.id}` : `沉沒物理還沒接上（${RUNNER}，工作 1-7），現在不能放行動到沉沒資料的改動；要重跑 ${cells(repo, e).length} 格`);
@@ -39,6 +39,7 @@ export async function checkAll(root, { out, base = null, body = '', version, onl
     block.push(...old.bad); if (!approved(body, got.code)) block.push(sign(got.code)); row.blocked = block; if (block.length) bad.push(stop(e.ref, row.users, got.items.filter((i) => i.kind === 'contract').map((i) => i.text), block));
   }
   if (was && !only) for (const g of gone(repo, was, now, seen)) { const items = [{ kind: 'contract', text: g.text }]; const code = codeOf(items); const block = [...g.left]; if (!approved(body, code)) block.push(sign(code)); rows.push({ ref: g.ref, kind: 'contract', items: [g.text], users: g.users, code, blocked: block, tris: null, bytes: null, before: null, gone: true }); if (block.length) bad.push(stop(g.ref, g.users, [g.text], block)); }
+  if (looks) { const g = await looks.sharedGuns(repo, seenBy, { out }); bad.push(...g.bad); warn.push(...g.list); }
   return { bad, warn: [...new Set(warn)], rows, pinned: rules.pinned, base: at };
 }
 // 合併前有、現在沒有的模型與兵器資料。誰用到它，看合併前的引用索引；誰還寫著它，看現在的

@@ -8,7 +8,7 @@
   "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
   "source": null,
   "sources": {
-    "cudem": {"title": "NOAA NCEI CUDEM 1/9 角秒 陸地加水深（夏威夷）", "url": "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_Hawaii_9428/cudem_HI_m9428_met_forHumans.html", "data": "https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/dem/NCEI_ninth_Topobathy_Hawaii_9428/index.html", "kind": "高度與水深資料", "license": "頁面寫在美國境內不受著作權保護；不可用於航海", "note": "格距約 3.4 公尺；水平 WGS 84；高度基準是平均海平面。用到兩塊：ncei19_n21x50_w158x00、ncei19_n21x50_w158x25。雲端機器讀得到"},
+    "cudem": {"title": "NOAA NCEI CUDEM 1/9 角秒 陸地加水深（夏威夷）", "url": "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_Hawaii_9428/cudem_HI_m9428_met_forHumans.html", "data": "https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/dem/NCEI_ninth_Topobathy_Hawaii_9428/index.html", "kind": "高度與水深資料", "license": "頁面寫在美國境內不受著作權保護；不可用於航海", "licenseUrl": "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_Hawaii_9428/cudem_HI_m9428_met_forHumans.html", "note": "格距約 3.4 公尺；水平 WGS 84；高度基準是平均海平面。用到兩塊：ncei19_n21x50_w158x00、ncei19_n21x50_w158x25，加上東邊緣的 w157x75。雲端機器讀得到"},
     "usace": {"title": "2013 USACE NCMP 陸地加淺水光達 DEM（歐胡島）", "url": "https://www.fisheries.noaa.gov/inport/item/65476", "data": "https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/dem/USACE_Oahu_HI_LMSL_DEM_2013_9365/index.html", "kind": "高度資料", "license": "取用與使用限制都寫「None」；提醒不要用在關鍵用途", "note": "格距 1 公尺；平均海平面；2013-09 到 2013-11；陸地垂直誤差 19.6 公分內（95%）。索引頁讀得到，圖塊還沒下載"},
     "noaa13": {"title": "2013 NOAA 歐胡島陸地光達 DEM", "url": "https://fisheries.noaa.gov/inport/item/52020/printable-form", "kind": "高度資料", "license": "頁面寫公有領域", "note": "格距約 1 公尺，裸地；高度是橢球高，要換算才能和別份一起用。備用"},
     "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深"},
@@ -18,7 +18,10 @@
     "usni91": {"title": "美國海軍學會 1991：淺水魚雷", "url": "https://www.usni.org/magazines/naval-history/1991/december/technical-report-japanese-thunderfish", "kind": "期刊", "license": "有著作權；只取數字", "note": "轉引 docs/history/pearl-harbor-1941.md 的 H15"},
     "bases": {"title": "官方史 Building the Navy's Bases 第 22 章", "url": "https://ibiblio.org/hyperwar/USN/Building_Bases/bases-22.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域", "note": "只讀到前 10 萬字"},
     "wikiFord": {"title": "英文維基：福特島", "url": "https://en.wikipedia.org/wiki/Ford_Island", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
-    "wikiShips": {"title": "英文維基：珍珠港在港艦艇清單（含泊位號）", "url": "https://en.wikipedia.org/wiki/Ships_of_Pearl_Harbor_attack", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+    "wikiShips": {"title": "英文維基：珍珠港在港艦艇清單（含泊位號）", "url": "https://en.wikipedia.org/wiki/Ships_of_Pearl_Harbor_attack", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "llAriz": {"title": "LatLong.net：亞利桑那紀念館的經緯度", "url": "https://www.latlong.net/place/uss-arizona-memorial-hi-usa-33908.html", "kind": "座標", "license": "查不到；只取座標", "note": "21.364742、-157.950027"},
+    "wmAriz": {"title": "Waymarking：USS Arizona (BB-39)", "url": "https://www.waymarking.com/waymarks/wmRC40_USS_Arizona_BB_39_Pearl_Harbor_Oahu_HI", "kind": "座標", "license": "查不到；只取座標", "note": "北緯 21 度 21.901 分、西經 157 度 56.994 分，和前一筆差約 30 公尺"},
+    "wikiMissouri": {"title": "英文維基：密蘇里號（現在停在福特島的戰艦列）", "url": "https://en.wikipedia.org/wiki/USS_Missouri_(BB-63)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "21°21′44″N 157°57′12″W"}
   },
   "dims": [
     {"item": "場景原點（建議）", "value": [21.3635, -157.9603], "unit": "緯度、經度", "src": ["cudem"], "conf": "量到", "note": "福特島現在陸地的面積中心"},
@@ -34,6 +37,8 @@
     {"item": "底質", "value": "軟泥；西維吉尼亞那一段較硬", "unit": "", "src": ["usni46"], "conf": "單源"},
     {"item": "潮位（離平均海平面）", "value": {"mhhw": 0.33, "mhw": 0.19, "msl": 0, "mlw": -0.22, "mllw": -0.26}, "unit": "公尺", "src": ["tideFord"], "conf": "兩源一致", "note": "檀香山站差 0.01 公尺以內；整個潮差不到 0.6 公尺，不影響玩法"},
     {"item": "1941-12-07 早上的潮位", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "NOAA 的推算頁讀不到數字；用平均海平面 0"},
+    {"item": "泊位 F-7（亞利桑那）", "value": [1068, 166], "unit": "公尺，離原點東、北", "src": ["llAriz", "wmAriz"], "conf": "兩源一致", "note": "紀念館橫跨船身中段；兩個座標換算是 [1067, 137] 與 [1078, 168]，取靠北的"},
+    {"item": "泊位 F-5（現在的密蘇里號）", "value": [726, -144], "unit": "公尺，離原點東、北", "src": ["wikiMissouri"], "conf": "單源", "note": "密蘇里停在 F-5 是常識，沒有查來源；F-7 到 F-5 的方位約 228 度，相鄰兩個泊位約 230 公尺，其他泊位照這個間距推"},
     {"item": "福特島陸上機場鋪面", "value": "1,372×198", "unit": "公尺", "src": ["bases"], "conf": "打架", "alt": [{"value": "跑道長 1,646（5,400 呎）", "src": "bases"}], "note": "4,500×650 呎、瀝青混凝土、1941-06 完工；同一章前面另寫跑道 5,400 呎。採前者，因為有完工年月；方位要看航照"},
     {"item": "二號乾塢", "value": "305×40.5，塢檻水深 14.0", "unit": "公尺", "src": ["bases"], "conf": "單源", "note": "1,000×133×46 呎；當天已勉強可用、還沒完工"},
     {"item": "韋阿奈山脈最高點", "value": "1,223，離原點 24.7 公里", "unit": "公尺", "src": ["cop"], "conf": "兩源一致", "note": "0-8 查到 1,227"},

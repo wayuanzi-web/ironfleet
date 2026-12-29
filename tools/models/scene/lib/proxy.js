@@ -5,24 +5,24 @@ const G = require('./grid.js');
 const B = require('./build.js');
 const format = require('./format.js');
 
-const NEEDS = ['schema', 'note', 'origin', 'radiusM', 'outerRadiusM', 'groundM', 'seaM', 'fall', 'tides', 'cover', 'combat', 'islands', 'hills', 'strokes', 'zones', 'buildings', 'scatter', 'anchors', 'sets', 'vehicles', 'paths'];
+const NEEDS = ['schema', 'note', 'origin', 'radiusM', 'outerRadiusM', 'groundM', 'seaM', 'fall', 'tides', 'cover', 'combat', 'islands', 'hills', 'strokes', 'zones', 'buildings', 'scatter', 'anchors', 'sets', 'vehicles', 'paths', 'sources', 'gridM', 'roundM', 'groundRules', 'todo'];
 const MARGIN = { gun: 12, cave: 10, tgt: 15, spawn: 15, obs: 10 }; // 自動挑的位置，同一批彼此至少隔幾公尺
 const round = (v) => Math.round(v * 10) / 10 + 0;
 const oval = (at, [w, l], hdg) => { const [x, y] = G.dir(hdg || 0); return Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * 2 * Math.PI; const p = (Math.cos(a) * w) / 2; const q = (Math.sin(a) * l) / 2; return [Math.round(at[0] + p * y + q * x), Math.round(at[1] - p * x + q * y)]; }); };
 const box = (r) => [[-r, -r], [r, -r], [r, r], [-r, r]];
 
-function sources(need, { id, target, refs, dem }) {
+function sources(need, { id, target, refs, dems }) {
   const bad = Object.keys(need).filter((k) => !NEEDS.includes(k)).map((k) => `需求表有不認得的欄位 ${k}`);
   for (const k of ['origin', 'radiusM', 'anchors']) if (need[k] === undefined) bad.push(`需求表少了 ${k}`);
-  if (!need.islands?.length && !dem) bad.push('沒有 islands 也沒有高度檔，場景裡會沒有陸地');
+  if (!need.islands?.length && !dems.length) bad.push('沒有 islands 也沒有高度檔，場景裡會沒有陸地');
   if (bad.length) throw new Error(bad.join('\n'));
   const src = need.note || '需求表';
   const step = need.radiusM <= 1500 ? 2 : need.radiusM <= 6000 ? 4 : 8;
   const all = need.radiusM <= 1500;
   const params = {
     schema: 1, id, origin: need.origin, radiusM: need.radiusM, ...(need.outerRadiusM && { outerRadiusM: need.outerRadiusM }),
-    combat: need.combat || (all ? [{ id: 'all', poly: box(need.radiusM) }] : []), gridM: { combat: step, rest: 16, ...(need.outerRadiusM && { outer: 60 }) }, groundM: need.groundM || step,
-    water: { seaM: need.seaM ?? -20, fall: need.fall ?? 0.05, tides: need.tides || { normal: 0 } }, zones: need.zones || [], ...(need.cover && { cover: need.cover }), ...(dem && { sources: [dem] }), ...(need.vehicles && { vehicles: need.vehicles }), ...(need.paths && { paths: need.paths }), todo: ['替身：島形、火點與建物的位置照需求表抓的，要打開當年的圖校正'],
+    combat: need.combat || (all ? [{ id: 'all', poly: box(need.radiusM) }] : []), gridM: need.gridM || { combat: step, rest: 16, ...(need.outerRadiusM && { outer: 60 }) }, ...(need.roundM && { roundM: need.roundM }), groundM: need.groundM || step,
+    water: { seaM: need.seaM ?? -20, fall: need.fall ?? 0.05, tides: need.tides || { normal: 0 } }, zones: need.zones || [], ...(need.cover && { cover: need.cover }), ...(dems.length && { sources: dems }), ...(need.groundRules && { groundRules: need.groundRules }), ...(need.vehicles && { vehicles: need.vehicles }), ...(need.paths && { paths: need.paths }), todo: need.todo || ['替身：島形、火點與建物的位置照需求表抓的，要打開當年的圖校正'],
   };
   const strokes = [
     ...(need.islands || []).map((i) => ({ do: 'coast', id: i.id, poly: i.poly || oval(i.at, i.size, i.hdg), beachM: i.beachM ?? 12, beachH: i.beachH ?? 1.2, landM: i.landM ?? 40, landH: i.landH ?? 3, ...(i.dem && { dem: true }), ...(i.reef && { reef: i.reef }), why: i.why || '島或岸', src: i.src || src })),
@@ -41,7 +41,7 @@ function settle(s, need, h) {
   for (const a of Object.values(need.anchors)) if (a.at) taken.push(a.at);
   for (const [name, a] of Object.entries(need.anchors)) {
     const kind = format.kindOf(name); const { count, near, within = 100, ...rest } = a;
-    if (!near) { out[name] = { ...rest }; if (kind === 'depth' && rest.m === undefined && rest.at) { out[name].m = round(h(...rest.at)); guess.push(name); } if (kind === 'gun' && rest.at && steep(...rest.at) > 0.18) pads.push([name, rest.at]); continue; }
+    if (!near) { out[name] = { ...rest }; if (['depth', 'moor'].includes(kind) && rest.m === undefined && rest.at) out[name].m = round(h(...rest.at)); if (kind === 'gun' && rest.at && steep(...rest.at) > 0.18) pads.push([name, rest.at]); continue; }
     if (kind === 'beach') { // 找最近的岸線，航向朝陸地最高的方向
       let p = null; for (const [e, n] of spots(near, within)) { if (Math.abs(h(e, n)) < 0.15) { p = [e, n]; break; } }
       if (!p) { bad.push(`${name}：${near} 附近 ${within} 公尺內沒有岸線`); continue; }
@@ -82,8 +82,8 @@ function settle(s, need, h) {
 }
 // 回傳 { s: 來源, b: 產物, guess: 自動挑的接點 }
 function proxy(need, o) {
-  const s = sources(need, o);
-  s.dem = o.dem ? { [o.dem.id]: o.demFile } : {};
+  const s = sources(need, { ...o, dems: o.dems || [] });
+  s.dem = o.demFiles || {};
   const first = B.build(s);
   const guess = settle(s, need, first.h);
   return { s, b: B.build(s), guess };
