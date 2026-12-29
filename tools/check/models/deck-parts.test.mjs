@@ -9,7 +9,6 @@ import { linear } from '../../models/lib/mesh.mjs';
 import { Repo } from '../../models/lib/repo.mjs';
 import { readJson } from '../../models/lib/util.mjs';
 import { sand } from './helper.mjs';
-const ROOT = path.resolve(import.meta.dirname, '../../..'); const BASE = readJson(path.join(ROOT, 'tools/models/baseline/yamato-1945.json'));
 
 const ROOT = path.resolve(import.meta.dirname, '../../..'); const NO = process.env.MODELS_PYTHON || process.env.CI ? false : '沒有裝 Blender（MODELS_PYTHON）';
 const PARTS = [...new Repo(ROOT).parts.values()]; const node = (d, n) => d.getRoot().listNodes().find((x) => x.getName() === n);
