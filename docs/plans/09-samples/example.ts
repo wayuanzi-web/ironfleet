@@ -1,30 +1,21 @@
-// 用 public.d.ts 寫一個假的玩法零件、座位包、畫質旋鈕：證明接口真的寫得出東西。只過型別，不執行。
-import type { ActionValue, CameraIntent, ConditionRule, FrameInfo, ModeRules, ModeViewModule, QualityKnob, Seat, SeatModule, SimEvent, UnitId } from "./public";
+// 用 engine/public.d.ts 寫一個假的玩法零件、座位包、畫質旋鈕：證明接口真的寫得出東西。只過型別，不執行。
+import type { ActionValue, CameraIntent, FrameInfo, ModeRules, ModeViewModule, QualityKnob, Seat, SeatModule, SimEvent, UnitId } from "../../../engine/public";
 
-/** 條件 close：在 inM 內命中算一趟，離開 outM 才算下一趟 */
-type CloseP = { inM: number; outM: number; passes: number };
-type CloseS = { inside: boolean; hitThisPass: boolean; done: number };
-const close: ConditionRule<CloseP, CloseS> = {
-  check: (p) => (p.outM > p.inM ? null : "outM 要比 inM 大"),
-  start: () => ({ inside: false, hitThisPass: false, done: 0 }),
-  onEvent(ctx, p, s, ev) {
-    if (ev.kind !== "hit" || ev.by !== ctx.player || ev.target === undefined || ctx.player === null) return;
-    if (ctx.distance(ctx.player, ev.target) <= p.inM && s.inside && !s.hitThisPass) { s.hitThisPass = true; s.done++; }
-  },
-  tick(ctx, p, s) {
-    if (ctx.player === null) return;
-    const d = Math.min(...ctx.unitsOf("main").map((u) => ctx.distance(ctx.player as UnitId, u)));
-    if (d <= p.inM) s.inside = true;
-    else if (d > p.outM) { s.inside = false; s.hitThisPass = false; }
-  },
-  read: (p, s) => ({ ok: s.done >= p.passes, have: s.done, need: p.passes }),
-};
-export const rules: ModeRules<{ hits: number }> = {
+/** 只記結算圖要的數字：每一發命中時離多遠、每趟最近到多近。算不算近身、有沒有贏，由 core 判 */
+type Tally = { hits: { step: number; zone: string; distM: number }[]; nearestM: number };
+export const rules: ModeRules<Tally> = {
   id: "strike",
-  conditions: { close },
-  start: () => ({ hits: 0 }),
-  onEvent(ctx, s, ev) { if (ev.kind === "hit" && ev.by === ctx.player) { s.hits++; ctx.signal("hit-map", { zone: ev.data.zone ?? "" }); } },
-  end: (_ctx, s) => ({ hits: s.hits }),
+  start: () => ({ hits: [], nearestM: 1e9 }),
+  onEvent(ctx, s, ev) {
+    if (ev.kind !== "hit" || ev.by !== ctx.player || ev.target === undefined || ctx.player === null) return;
+    s.hits.push({ step: ev.step, zone: ev.data.zone ?? "", distM: ctx.distance(ctx.player, ev.target) });
+    ctx.signal("hits", { n: s.hits.length });
+  },
+  tick(ctx, s) {
+    if (ctx.player === null) return;
+    s.nearestM = Math.min(s.nearestM, ...ctx.unitsOf("main").map((u) => ctx.distance(ctx.player as UnitId, u)));
+  },
+  end: (_ctx, s) => s,
 };
 export const view: ModeViewModule = {
   id: "strike",
@@ -34,6 +25,7 @@ export const view: ModeViewModule = {
       load: async () => { await api.scope.audio("ui.pass"); },
       start() {},
       onEvent(ev: SimEvent) {
+        // 近身做到幾趟：讀 core 發的 condition 事件，不自己算
         if (ev.kind === "condition" && ev.data.id === "close") pass.set({ have: ev.data.have, need: ev.data.need });
         if (ev.kind === "signature") api.prompt({ text: "hint.signature", args: { n: ev.data.n }, priority: 2, sec: 2 });
       },

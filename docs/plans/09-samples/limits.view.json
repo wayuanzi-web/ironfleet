@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "note": "上限檔 engine/core/limits.json 裡歸 0-5c 的兩塊（草稿）：view＝畫面預算與自動調整，guard＝記憶體與各來源的倍率範圍。數字正本是手冊4 規定 22 與手冊9「預算表」；null＝不限。全部是預設值，1-9b 量過再改。guard.stepMs、slots 由 0-5a 定，view.sceneRings 由 0-5b 定",
+  "note": "上限檔 engine/core/limits.json 裡歸 0-5c 的兩塊（草稿）：view＝畫面預算與自動調整，guard＝記憶體與各來源的倍率範圍。數字正本是手冊4 規定 22 與手冊9「預算表」；null＝不限。全部是預設值，1-9b 量過再改。guard.stepMs、slots 由 0-5a 定，場景的圈、三角形、繪製（view.sceneRings）由 0-5b 定，不在這裡重寫",
   "view": {
     "tiers": {
-      "low":       {"draws": 140, "tris": 250000, "closeModels": 0, "closeSegs": 0, "tex": "half", "texMB": [110, 110], "res": 0.75, "shadow": "none", "lights": 1, "sceneTris": [50000, 40000, 20000], "sceneDraws": [15, 14, 8], "fx": {"detail": 0.6, "particles": 400, "tris": 3000, "draws": 9, "voices": 8}, "pipHz": 10},
-      "standard":  {"draws": 200, "tris": 400000, "closeModels": 1, "closeSegs": 1, "tex": "full", "texMB": [220, 260], "res": 1, "shadow": "own+nearest", "lights": 2, "sceneTris": [100000, 80000, 30000], "sceneDraws": [25, 20, 12], "fx": {"detail": 1, "particles": 900, "tris": 24000, "draws": 18, "voices": 16}, "pipHz": 20},
-      "fine":      {"draws": 300, "tris": 600000, "closeModels": 1, "closeSegs": 2, "tex": "full", "texMB": [260, 340], "res": 1, "shadow": "full", "lights": 4, "sceneTris": [150000, 120000, 50000], "sceneDraws": [35, 30, 16], "fx": {"detail": 1.5, "particles": 1600, "tris": 42000, "draws": 22, "voices": 24}, "pipHz": 30},
-      "unlimited": {"draws": null, "tris": null, "closeModels": null, "closeSegs": null, "tex": "full", "texMB": null, "res": 1, "shadow": "full", "lights": 4, "sceneTris": null, "sceneDraws": null, "fx": {"detail": 4, "particles": 4000, "tris": 155000, "draws": 26, "voices": 32}, "pipHz": 30}
+      "low":       {"draws": 140, "tris": 250000, "closeModels": 0, "closeSegs": 0, "tex": "half", "texMB": [110, 110], "res": 0.75, "shadow": "none", "lights": 1, "fx": {"detail": 0.6, "particles": 400, "tris": 3000, "draws": 9, "voices": 8}, "pipHz": 10},
+      "standard":  {"draws": 200, "tris": 400000, "closeModels": 1, "closeSegs": 1, "tex": "full", "texMB": [220, 260], "res": 1, "shadow": "own+nearest", "lights": 2, "fx": {"detail": 1, "particles": 900, "tris": 24000, "draws": 18, "voices": 16}, "pipHz": 20},
+      "fine":      {"draws": 300, "tris": 600000, "closeModels": 1, "closeSegs": 2, "tex": "full", "texMB": [260, 340], "res": 1, "shadow": "full", "lights": 4, "fx": {"detail": 1.5, "particles": 1600, "tris": 42000, "draws": 22, "voices": 24}, "pipHz": 30},
+      "unlimited": {"draws": null, "tris": null, "closeModels": null, "closeSegs": null, "tex": "full", "texMB": null, "res": 1, "shadow": "full", "lights": 4, "fx": {"detail": 4, "particles": 4000, "tris": 155000, "draws": 26, "voices": 32}, "pipHz": 30}
     },
     "auto": {
       "lookEverySec": 2,
@@ -28,11 +28,23 @@
       {"step": 7, "what": "最近一艘退到平常的遠近層", "knobs": ["nearest-ship"]},
       {"step": 8, "what": "算繪解析度", "knobs": ["resolution"]}
     ],
+    "budget": {
+      "tris":          {"at": "tiers.*.tris", "knobs": []},
+      "draws":         {"at": "tiers.*.draws", "knobs": []},
+      "close":         {"at": "tiers.*.closeModels", "knobs": ["close-ups", "second-ship", "nearest-ship"]},
+      "closeSegs":     {"at": "tiers.*.closeSegs", "knobs": ["close-ups"]},
+      "scene":         {"at": "sceneRings.outM", "owner": "0-5b", "knobs": ["scene-near", "props", "plants", "scene-mid"]},
+      "particles":     {"at": "tiers.*.fx.particles", "knobs": ["fx"]},
+      "textures":      {"at": "tiers.*.texMB.1", "knobs": ["far-tex"]},
+      "downloadStart": {"at": "download.beforeMB", "knobs": []},
+      "downloadHold":  {"at": "download.holdMB", "knobs": []},
+      "downloadTotal": {"at": "download.totalMB", "knobs": []}
+    },
     "download": {"beforeMB": 8, "holdMB": 16, "totalMB": 32, "retrySec": [1, 2, 4], "uploadMsPerFrame": 2}
   },
   "guard": {
     "memoryMB": 800,
     "memory": {"startAt": 0.8, "stopAt": 0.72, "codeMB": 120, "order": ["hidden-close-wreck", "far-close-lod0", "left-scene-near", "far-tex-half+fx-tex", "stop-new-close"], "tagSec": 6},
-    "rate": {"pause": [0, 0], "seat": [0, 8], "mode": [0.3, 1], "coach": [0, 1], "choice": [0.3, 1], "kill-cam": [0.35, 1], "cine": [0, 1], "contact": [1, 1]}
+    "rate": {"pause": [0, 0], "seat": [0, 8], "mode": [0.3, 1], "coach": [0, 1], "choice": [0.3, 1], "kill-cam": [0.35, 1], "cine": [0, 1], "contact": [0, 1]}
   }
 }

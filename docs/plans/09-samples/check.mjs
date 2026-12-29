@@ -1,5 +1,5 @@
 // 核對這個資料夾的樣本：動作清單、格子表、短字、座位檔、版面檔彼此對得上，版面排得下。
-// 用法：node docs/plans/09-samples/check.mjs [--types]　--types 另外用 tsc 驗 public.d.ts、example.ts，並把每個樣本檔代進型別。
+// 用法：node docs/plans/09-samples/check.mjs [--types]　--types 另外用 tsc 驗 engine/public.d.ts、example.ts，並把每個樣本檔代進型別；那個檔不在就算沒過。
 // 落地時（1-6f）改寫進 tools/check/，這一支就刪掉。
 import fs from 'node:fs';
 const dir = new URL('./', import.meta.url);
@@ -156,13 +156,23 @@ const lim = read('limits.view.json'), T = ['low', 'standard', 'fine', 'unlimited
 const up = (a, b) => b === null || (a !== null && (Array.isArray(a) ? a.every((x, i) => x <= b[i]) : typeof a === 'number' ? a <= b : true));
 for (let i = 1; i < 4; i++) for (const k in T[0]) need(k === 'fx' ? Object.keys(T[0].fx).every((f) => up(T[i - 1].fx[f], T[i].fx[f])) : up(T[i - 1][k], T[i][k]), `畫質檔 ${i}：${k} 比上一檔少`);
 need(lim.view.steps.map((s) => s.step).join() === '1,2,3,4,5,6,7,8', '八步不齊');
+// 戰役檔 budget 的 item（0-5b 附錄 A〔放寬〕）每一個都對得到一格和已登記的旋鈕；slots、attackers、inflight 屬於模擬，不在這裡
+const items = 'tris draws close closeSegs scene particles textures downloadStart downloadHold downloadTotal';
+need(Object.keys(lim.view.budget).join(' ') === items, `budget 對照表要剛好是 ${items}`);
+const knobs = new Set(lim.view.steps.flatMap((s) => s.knobs)), dig = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
+for (const [item, b] of Object.entries(lim.view.budget)) {
+  for (const k of b.knobs) need(knobs.has(k), `budget ${item}：沒有 ${k} 這個旋鈕`);
+  if (!b.owner) for (const t of b.at.includes('*') ? ['low', 'standard', 'fine'] : ['']) need(typeof dig(lim.view, b.at.replace('*', t)) === 'number', `budget ${item}：${b.at.replace('*', t)} 沒有數字`);
+}
 
 // 7 型別：接口初稿自己過、範例過、每個樣本檔都符合宣告
-if (process.argv.includes('--types')) {
+const pub = new URL('../../../engine/public.d.ts', dir);
+if (process.argv.includes('--types') && !fs.existsSync(pub)) bad.push('型別：沒有驗。這個分支沒有 engine/public.d.ts（正本在那裡，由 0-5d 放進主線）；先取得那個檔再跑，或拿掉 --types 只核對資料');
+else if (process.argv.includes('--types')) {
   const { execFileSync } = await import('node:child_process');
   const { fileURLToPath } = await import('node:url');
   const tmp = new URL('_types.tmp.ts', dir), j = JSON.stringify;
-  const rows = [`import type { ActionDef, ActionId, LayoutFile, Limits, SeatFile, SeatSpec } from './public';`,
+  const rows = [`import type { ActionDef, ActionId, LayoutFile, Limits, SeatFile, SeatSpec } from '../../../engine/public';`,
     `const ids = ${j(actions.map((a) => a.id))} as const;`,
     `type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;`,
     `export const same: Same<ActionId, (typeof ids)[number]> = true;`,
@@ -173,7 +183,7 @@ if (process.argv.includes('--types')) {
     `export const lu: LayoutFile = ${j(layouts.unified)};`, `export const lc: LayoutFile = ${j(layouts.classic)};`];
   fs.writeFileSync(tmp, rows.join('\n'));
   try {
-    execFileSync('tsc', ['--noEmit', '--strict', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', ...['public.d.ts', 'example.ts', '_types.tmp.ts'].map((f) => fileURLToPath(new URL(f, dir)))], { encoding: 'utf8' });
+    execFileSync('tsc', ['--noEmit', '--strict', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', ...[pub, new URL('example.ts', dir), tmp].map((u) => fileURLToPath(u))], { encoding: 'utf8' });
   } catch (e) { bad.push('型別：\n' + (e.stdout || e.message)); } finally { fs.unlinkSync(tmp); }
 }
 
