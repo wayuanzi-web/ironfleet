@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "j2m",
+  "name": "雷電二一型 J2M3",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：J2M", "url": "https://en.wikipedia.org/wiki/Mitsubishi_J2M", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ja": {"title": "日文維基：雷電（航空機）", "url": "https://ja.wikipedia.org/wiki/雷電_(航空機)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "pf": {"title": "Planes of Fame：J2M3", "url": "https://planesoffame.org/aircraft/plane-J2M3", "kind": "館藏頁", "license": "網站有版權；只取數字"},
+    "ap": {"title": "Airpages：J2M", "url": "https://airpages.ru/eng/jp/j2m.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 9.945, "unit": "公尺", "src": ["en", "ja", "ap"], "conf": "多源一致", "note": "館藏頁 9.68；一一型是 9.69"},
+    {"item": "翼展", "value": 10.8, "unit": "公尺", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "高度", "value": 3.945, "unit": "公尺", "src": ["ja", "ap"], "conf": "打架", "alt": [{"value": 3.81, "src": "en"}, {"value": 3.81, "src": "pf"}]},
+    {"item": "翼面積", "value": 20.05, "unit": "平方公尺", "src": ["en"], "conf": "單源"},
+    {"item": "螺旋槳", "value": "四葉，直徑 3.3", "unit": "公尺", "src": ["ja"], "conf": "單源", "note": "葉數兩源一致；原型三葉 3.2"},
+    {"item": "空重", "value": "2,460", "unit": "公斤", "src": ["ap"], "conf": "打架", "alt": [{"value": "2,839", "src": "en"}]},
+    {"item": "全備重", "value": "3,435", "unit": "公斤", "src": ["ap"], "conf": "打架", "alt": [{"value": "3,211", "src": "en"}, {"value": "3,315（擄獲機輕載測試）", "src": "ja"}]},
+    {"item": "引擎", "value": "火星二三甲，約 1,800 匹馬力", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "最高速度", "value": 587, "unit": "公里／時", "src": ["en"], "conf": "單源", "note": "5,300 公尺；Airpages 580"},
+    {"item": "武裝", "value": "翼內 20 公釐 4 門", "unit": "", "src": ["en", "ja"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "一一型", "what": "機首 7.7 公釐 2 挺、翼內 20 公釐 2 門", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"state": "二一型", "what": "拿掉機首槍、翼內 4 門", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"state": "三三型", "what": "風防高 50、寬 80 公釐，風防前機背削斜", "src": ["ja"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "TAIC 第 1 號手冊：日軍機性能與特徵", "url": "https://aviationarchives.blogspot.com/2025/11/japanese-aircraft-performance-and.html", "by": "美國海軍技術航空情報中心", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "**動工第一步先開這本**：三面圖、剪影、弱點", "conf": "掃描檔，字讀不出來，只確認有這本"},
+    {"title": "美國陸軍日軍手冊：飛機剪影圖", "url": "https://collection.lonesentry.com/manuals/handbook-japanese-military/japanese-airplanes.html", "by": "美國陸軍", "year": "1944", "license": "查不到；推估為美國政府作品（公有領域）", "use": "剪影", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "Planes of Fame 3014 號", "url": "https://planesoffame.org/aircraft/plane-J2M3", "by": "Planes of Fame 博物館", "year": "現存唯一 1 架", "license": "網站有版權；只能看", "use": "座艙、葉型", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以標出處核對的是美國政府手冊。其他只取數字，照片只能看。",
+  "decide": [
+    {"what": "高度", "pick": "3.945", "why": "日文維基的二一型欄；3.81 是一一型"},
+    {"what": "重量", "pick": "2,460 與 3,435", "why": "日文維基的擄獲機輕載 3,315、過荷 3,682，和這一組比較合"}
+  ],
+  "conflicts": [
+    "高度：3.945 對 3.81。",
+    "重量兩套數字。"
+  ],
+  "deviations": [],
+  "todo": [
+    "空重：再找一份",
+    "1945 厚木的塗裝",
+    "螺旋槳寬葉、窄葉哪一種"
+  ]
+}

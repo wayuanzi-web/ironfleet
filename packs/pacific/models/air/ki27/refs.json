@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "ki27",
+  "name": "九七式戰鬥機 Ki-27 乙",
+  "year": "1942-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：Ki-27", "url": "https://en.wikipedia.org/wiki/Nakajima_Ki-27", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ap": {"title": "Airpages：Ki-27", "url": "https://airpages.ru/eng/jp/ki27.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ne": {"title": "日文機體資料頁：九七戰", "url": "https://www.ne.jp/asahi/airplane/museum/cl-pln6/97Fighter.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "rep": {"title": "1942-04-18 本土空襲 官方報告", "url": "https://www.ibiblio.org/hyperwar/AAF/rep/Doolittle/Report.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"}
+  },
+  "dims": [
+    {"item": "全長", "value": 7.53, "unit": "公尺", "src": ["en", "ap", "ne"], "conf": "多源一致"},
+    {"item": "翼展", "value": 11.31, "unit": "公尺", "src": ["en", "ne"], "conf": "兩源一致", "note": "Airpages 11.30"},
+    {"item": "高度", "value": 3.25, "unit": "公尺", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "翼面積", "value": 18.56, "unit": "平方公尺", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "空重", "value": "1,110", "unit": "公斤", "src": ["en", "ap", "ne"], "conf": "多源一致"},
+    {"item": "全備重", "value": "1,790", "unit": "公斤", "src": ["en", "ap", "ne"], "conf": "多源一致"},
+    {"item": "引擎", "value": "九缸星型 Ha-1 乙，約 710 匹馬力", "unit": "", "src": ["ap"], "conf": "打架", "alt": [{"value": "780 匹（高度 2,900 公尺）", "src": "en"}]},
+    {"item": "螺旋槳", "value": "兩葉", "unit": "", "src": ["en", "ap"], "conf": "兩源一致", "note": "直徑查不到"},
+    {"item": "最高速度", "value": 470, "unit": "公里／時", "src": ["en", "ap"], "conf": "兩源一致", "note": "Airpages 468；高度 3,500 公尺"},
+    {"item": "武裝", "value": "機首 7.7 公釐 2 挺，各 500 發", "unit": "", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "掛載", "value": "25 公斤炸彈 4 枚，或 130 公升副油箱 2 個", "unit": "", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "1942-04-18 的目視", "value": "一架機組回報追來 3 架九七式型", "unit": "", "src": ["rep"], "conf": "單源", "note": "追但追不上"}
+  ],
+  "yearDiff": [
+    {"state": "甲型", "what": "座艙罩後段是金屬", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"state": "乙型", "what": "座艙罩後段改透明、滑油冷卻器改位置、翼下可掛載", "src": ["en", "ap"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "ONI 232 日軍機識別手冊：九七式戰", "url": "https://www.ibiblio.org/hyperwar/USN/ref/ONI/ONI-232/index.html", "by": "美國海軍情報局", "year": "1943-06", "license": "查不到；推估為美國政府作品（公有領域）", "use": "剪影、照片、三面", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "大刀洗平和記念館實機", "url": "https://www.ne.jp/asahi/airplane/museum/cl-pln6/97Fighter.html", "by": "不明", "year": "現存 1 架", "license": "查不到；只能看", "use": "起落架罩、座艙罩", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以標出處核對的是美國海軍手冊。其他只取數字。",
+  "decide": [
+    {"what": "型號", "pick": "乙型", "why": "本土部隊多數是這一型（推估）；外形差只在座艙罩"},
+    {"what": "當天有沒有升空", "pick": "放，小卡寫「機組回報看到九七式戰鬥機」", "why": "美軍官方報告有目視；日方紀錄沒查到"}
+  ],
+  "conflicts": [
+    "引擎馬力：710 對 780，高度不同。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "1942-04 本土部隊的塗裝與標誌",
+    "日方當天的升空紀錄"
+  ],
+  "forBattle": {
+    "sighting": "官方報告一架機組寫看到三架九七式戰鬥機型，追但追不上"
+  }
+}

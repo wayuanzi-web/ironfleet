@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "searchlight-land",
+  "name": "陸用探照燈（150 公分）",
+  "year": "1942 至 1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "ls": {"title": "美國陸軍日軍手冊：砲兵裝備", "url": "https://lonesentry.com/manuals/handbook-japanese-military/artillery-equipment.html", "kind": "官方手冊（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "pg2": {"title": "戰爭部《日軍設施照片判讀指南》第二部", "url": "https://allworldwars.com/Photo-Interpreters-Guide-to-Japanese-Military-Installations-Part-II.html", "kind": "官方手冊（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "ww": {"title": "wikiwiki：九六式 150 公分探照燈", "url": "https://wikiwiki.jp/kancolle/96%E5%BC%8F150cm%E6%8E%A2%E7%85%A7%E7%81%AF", "kind": "二手整理（遊戲資料頁）", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "可信度低，只取電流"}
+  },
+  "dims": [
+    {"item": "反射鏡直徑", "value": 150, "unit": "公分", "src": ["ls", "pg2"], "conf": "兩源一致", "note": "另有 60、90、98、100、110 公分"},
+    {"item": "燈筒外徑", "value": "約 1.7", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；反射鏡外加燈筒壁"},
+    {"item": "總高（燈水平時）", "value": "約 2.4", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；先取這個數做，開圖 313 校正"},
+    {"item": "電流（陸用）", "value": 200, "unit": "安培", "src": ["ww"], "conf": "單源", "note": "艦用 300"},
+    {"item": "配置", "value": "每個 12.7 公分砲連兩翼各一座", "unit": "", "src": ["pg2"], "conf": "單源"},
+    {"item": "發電車", "value": "2 噸卡車底盤", "unit": "", "src": ["ls"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1942 至 1945", "what": "陸軍、海軍陸上都有；外形年份差沒查到", "src": ["ls"], "conf": "待查證"}
+  ],
+  "images": [
+    {"title": "圖 313：150 公分探照燈；圖 315：小型聽音機", "url": "https://lonesentry.com/manuals/handbook-japanese-military/artillery-equipment.html", "by": "美國陸軍", "year": "1944", "license": "查不到；推估為美國政府作品（公有領域）", "use": "整個外形、輪架", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以標出處核對的是美國陸軍手冊插圖。",
+  "decide": [
+    {"what": "放在哪個資料夾", "pick": "props/", "why": "是器材不是砲"},
+    {"what": "和艦用探照燈共用", "pick": "燈筒與玻璃共用，叉架與輪座另做", "why": "口徑一樣；是不是同型沒查到"}
+  ],
+  "conflicts": [
+    "電流：陸用 200、艦用 300 安培，外形是否相同沒有來源。"
+  ],
+  "deviations": [],
+  "todo": [
+    "重量、輪座與叉架尺寸",
+    "聽音機與發電車的尺寸",
+    "陸軍型與海軍型的外形差"
+  ]
+}

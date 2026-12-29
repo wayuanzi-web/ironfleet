@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "b29-special-1945",
+  "name": "B-29 特別改裝型",
+  "year": "1945-07 至 08",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "sp": {"title": "英文維基：特別改裝型 B-29", "url": "https://en.wikipedia.org/wiki/Silverplate", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "en": {"title": "英文維基：B-29", "url": "https://en.wikipedia.org/wiki/Boeing_B-29_Superfortress", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "si": {"title": "史密森尼：特別改裝型實機", "url": "https://si.edu/object/nasm_A19500100000", "kind": "館藏頁", "license": "頁面標 CC0，另註「有使用條件」", "note": "網址以外不寫機名"}
+  },
+  "dims": [
+    {"item": "全長", "value": 30.2, "unit": "公尺", "src": ["si", "en"], "conf": "兩源一致"},
+    {"item": "翼展", "value": 43.0, "unit": "公尺", "src": ["si", "en"], "conf": "兩源一致"},
+    {"item": "高度", "value": 9.0, "unit": "公尺", "src": ["si"], "conf": "打架", "alt": [{"value": 8.46, "src": "en"}], "note": "館方約數"},
+    {"item": "彈艙", "value": "兩個併成一個，長 10.1", "unit": "公尺", "src": ["sp"], "conf": "單源", "note": "33 呎；早期改裝。後期是單點掛架放前艙"},
+    {"item": "彈艙門", "value": "氣動，快速開關", "unit": "", "src": ["sp"], "conf": "單源"},
+    {"item": "螺旋槳", "value": "柯蒂斯電動，可反轉，四葉", "unit": "", "src": ["sp", "si"], "conf": "兩源一致", "note": "直徑查不到"},
+    {"item": "引擎", "value": "R-3350-41，燃料噴射", "unit": "", "src": ["sp"], "conf": "單源"},
+    {"item": "武裝", "value": "只剩尾砲塔", "unit": "", "src": ["sp", "si"], "conf": "兩源一致", "note": "砲塔位置平整"}
+  ],
+  "yearDiff": [
+    {"state": "1944 早期改裝", "what": "彈艙打通、砲塔現場拆除", "src": ["sp"], "conf": "單源"},
+    {"state": "1945 最後一批", "what": "出廠就沒有砲塔與裝甲；可反轉螺旋槳、氣動艙門、英式單點掛架、後艙可加油箱", "src": ["sp"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "史密森尼實機照", "url": "https://si.edu/object/nasm_A19500100000", "by": "史密森尼學會", "year": "現存", "license": "頁面標 CC0，另註「有使用條件」", "use": "螺旋槳、平整的砲塔位置、艙門", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "空軍博物館另一架實機", "url": "https://www.nationalmuseum.af.mil/", "by": "美國空軍博物館", "year": "現存", "license": "查不到；推估為美國政府作品（公有領域）", "use": "同上", "conf": "只知道有這架"}
+  ],
+  "license": "史密森尼的照片標 CC0 但另註使用條件，用前逐張看。",
+  "decide": [
+    {"what": "彈艙", "pick": "外面做成一般兩組艙門，裡面前艙一個單點掛架", "why": "最後一批的做法；外形差最小"},
+    {"what": "標誌", "pick": "只用黑色方向箭頭與編號，不做機名、不做鼻圖", "why": "紅線：不用真實人名"}
+  ],
+  "conflicts": [
+    "高度 9.0 是館方約數，用 8.46。",
+    "彈艙打通是早期改裝；最後一批的艙內配置兩種說法混在一起。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑與葉根套",
+    "機身編號與尾翼標誌（多次改過）",
+    "前艙掛架外形（只做外形）"
+  ]
+}
