@@ -65,7 +65,7 @@ export function makeCore(parts) {
       snapshot() { alive(); snapAt = -1; return snapNow(); },
       drain() { alive(); return sim.log.drain(); },
       act(a, val, up) {
-        alive(); const w = up ? '' : why(a); if (w) { const text = `按了但不能用 ${a} ${w}`; if (text !== denied) note(denied = text); return w; } if (!up) denied = '';
+        alive(); const w = up ? '' : why(typeof val === 'string' ? `${a}:${val}` : a); if (w) { const text = `按了但不能用 ${typeof val === 'string' ? `${a}:${val}` : a} ${w}`; if (text !== denied) note(denied = text); return w; } if (!up) denied = '';
         const q = val === undefined ? undefined : quantize(val), me = sim.S.me;
         // 有變才記：同一格送好幾次的搖桿只留最後一次，和按住的一樣就不記。照紀錄重播時走同一條路，所以留下來的再送一次也不會變：和上一筆比，不跳過中間的放手
         if (!up && typeof q === 'object') {

@@ -26,7 +26,10 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 
 - `think` 只拿到情報，沒有名冊、不知道哪一方是玩家。情報的編號不是單位編號，開火時寫 `contact`，由核心換成單位。
 - 「沒了」由行為模組把 `life` 改成 `dying` 或 `gone`；分區三態、傾斜、進水、沉法也是它填在 `pose` 的 `body`。核心只比對前後、發事件、記歸屬。
-- `keys` 填 `out.store`，剩幾發、裝填、補彈還要幾秒就由核心填。
+- `actions` 照座位檔的寫法列，一種一筆：`zone.next`、`special:deck`、`special:stunt`、`auto:level`。快照的 `player.keys` 就是這幾筆，加收場的鍵與換目標。
+- `keys(狀態, 寫法, out)` 填那一筆：`why`（沒有或輪不到是 `none`）、`at`、`pick`、`next`、`on`。填 `out.store` 的，剩幾發、裝填、補彈還要幾秒由核心填；開關只填 `on` 就好，`next` 由核心補。填漏了用 `keys.js` 的 `lacks(player.keys, 動作清單)` 查，寫進行為模組自己的測試。
+- `why("動作:參數")`、`act(動作, 參數)` 先找那一種；清單只寫動作的就問那個動作；清單只有別的參數就是 `none`。只寫動作問的是第一個輪得到的。
+- 自動駕駛：`act("auto", "level")` 照值設定，再送一次還是開著；`off` 關掉；玩家碰操縱就關。`route`、`helm` 由核心換成電腦照分隊的命令開；其他的核心把名字交給 `fromActions` 的 `auto`，操縱由行為模組算。`guns`、`aa`、`formation` 是分工，也用 `act("auto", …)` 交給電腦。
 
 ## 開場資料裡，核心自己多認的幾格
 | 格 | 意思 |
@@ -66,7 +69,7 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 | `slots.js`、`limits.json`、`rates.json` | 名額與硬保護；上限檔；每一件事隔幾步做 |
 
 ## 還沒做、碰到會丟例外的
-好幾段的鏈怎麼收尾（0-5e）、動作帶參數（`special:stunt`、`auto:level`，等按鍵格）、段間浮沉與往後預跑（1-7a）、航程結算（CAP-08）、搭載（1-3b）、背景單位（CAP-17）、來襲走廊（CAP-11）、無雙的分批進場（CAP-95）與當場換一架（1-9）。開場時一次列出來，不會打到一半才壞。
+好幾段的鏈怎麼收尾（0-5e）、段間浮沉與往後預跑（1-7a）、航程結算（CAP-08）、搭載（1-3b）、背景單位（CAP-17）、來襲走廊（CAP-11）、無雙的分批進場（CAP-95）與當場換一架（1-9）。開場時一次列出來，不會打到一半才壞。
 
 ## 量到的
 滿名額（84 個假單位）每步約 0.1 毫秒，全部開打約 0.2 到 0.3，上限 4；配置每步不到 1 KB，上限 4。雲端量的，假單位很輕，真的行為接上後要重量：`node --expose-gc --max-semi-space-size=256 engine/core/test/cost.mjs`。

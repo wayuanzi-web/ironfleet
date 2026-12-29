@@ -19,7 +19,6 @@
 | 6 `worst` | 帶進來比它好才用它。壓不了的五格（`flood`、`trimDeg`、`hangar`、`parked`、`unstable`）、沒帶那一格、打錯字，組開場時丟例外。★`count` 的 `ammo`、`when` 沒給 `full`、`holds` 也丟例外（原本給總發數、給 0） | 「worst：…」七條 |
 
 主控的更正清單七件都做了（`zigzag` 弧度、`slot` 整數、`units` 的格子寫進說明、`more.hdgs`、`rounds: null`、`Snapshot.env`、遮蔽區漂移的說明與測試）。**還沒做、要等別人的**：
-- 等 #79：`actions` 寫得到 `special:stunt`，每個參數各一筆 `KeyState`；`act(a, v)` 問 `why("a:v")`；`why("auto:level")` 要認得；`auto` 收座位檔的參數或 `off`。另開一筆小的。
 - 好幾段的路線那一筆，驗收先記著：中間段按「看結算」要有反應、之後被打沉不算輸；「保住誰」的各種寫法都認；`docs/HANDOFF-07-5e.md`「審核留下的建議」給 1-3a 的四條；敵人射出去的（`Now.foe`）與現在是哪一段（`Now.seg`）要由 `battle.js` 的 `nowIs()` 給。
 - `docs/HANDOFF-00-1-1.md` 還寫 `07-single` 的舊位置，那一份歸 00。
 
@@ -54,3 +53,18 @@
 - 剛 `sit()` 的那一刻還沒坐好，下一步才生效；同一格接著 `act()` 會回 `none`。
 - 型別註解要放在 `import` 後面，放前面 typescript 會看不懂。
 - `node --test 資料夾` 不能用，要寫 `"engine/core/test/*.test.js"`。
+
+## 1-6f（#79）要的六件，另一筆補的
+都在 `engine/core/keys.js`、`battle.js`，說明在 `engine/core/README.md`「要交給它的零件」，測試在 `keys.test.js`（核心）與 `test/core/keys.test.js`（和動作清單對）。
+
+| 件 | 做法 |
+|---|---|
+| 1 同一個動作的兩種參數各一筆 | 行為模組的 `actions` 照座位檔的寫法列，快照就是那幾筆 |
+| 2 `act(a, v)` 問 `why("a:v")` | `v` 是字才帶上；數字、搖桿值照問動作 |
+| 3、4 `auto` | 照值設定、`off` 關。`route`、`helm` 換成電腦照命令開；`level`、`turn`、`waypoint` 由行為模組看 `fromActions` 的 `auto` 自己算 |
+| 5 清單只寫 `zone.next` | 帶參數問就是問它 |
+| 6 一定要填的格 | 開關的 `next`、`auto` 的 `on` 與 `next` 由核心補；`at`、`pick`、`on` 由行為模組填，漏了用 `lacks()` 查得出來 |
+
+- **1-6、1-7、1-8 的行為模組**：自己的測試要跑一次 `lacks(snapshot().player.keys, 動作清單)`，要是空的。
+- **1-9**：座位檔的 `auto`（坐下去哪幾件先給電腦）核心沒有讀，坐好以後由外殼一件一件叫 `act("auto", "guns")`。原本再叫一次會關掉，現在不會。
+- 自己決定：沒有帶值的 `act("auto")`＝有開就關，沒開就開清單上第一種。退回：`battle.js` 收 `auto` 那一行。
