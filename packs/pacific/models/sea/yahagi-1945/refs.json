@@ -4,8 +4,8 @@
   "name": "矢矧（阿賀野型輕巡）",
   "year": "1945-04",
   "checked": "2026-12-29",
-  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": null,
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例。3-2d 再試一次：雲端連不到圖檔，所有圖仍沒看過，所以高度與前後位置都是推估",
+  "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
   "sources": {
     "tromY": {"title": "矢矧行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/yahagi_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
     "enY": {"title": "英文維基：矢矧（1942）", "url": "https://en.wikipedia.org/wiki/Japanese_cruiser_Yahagi_(1942)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
@@ -16,6 +16,7 @@
     "navy": {"title": "Navypedia：阿賀野型", "url": "https://navypedia.org/ships/japan/jap_cr_agano.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
     "nishi": {"title": "Materials of IJN：阿賀野型", "url": "https://rikukaigun.org/Nishida/e/stc0336.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
     "jw": {"title": "大日本帝国海軍艦艇：矢矧", "url": "https://japanese-warship.com/light/yahagi/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "agano": {"title": "大日本帝国海軍艦艇：阿賀野型", "url": "https://japanese-warship.com/light/agano-class/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字與事實"},
     "ne": {"title": "Naval Encyclopedia：阿賀野型", "url": "https://naval-encyclopedia.com/ww2/japan/agano-class-cruisers.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
   },
   "dims": [
@@ -67,9 +68,20 @@
     "1945-04 機砲總數：58（相加）對 61（Naval Encyclopedia，自己註明是推測）。採 58。",
     "1944-07 加裝：行動紀錄寫三聯裝 2，Navypedia 寫三聯裝 4。Navypedia 各次相加得不到 48，採行動紀錄。"
   ],
-  "deviations": [],
+  "deviations": ["除了長、寬、吃水與配置順序，上層各層的高度、前後位置、煙囪與桅的大小都是推估，沒有和線圖或照片比過", "主砲、高角砲、魚雷管、機砲、彈射器、起重機、電探、小艇還沒裝，等零件庫", "甲板顏色是工具給木甲板的預設色，不是油氈色"],
+  "build": {
+    "from": [
+      {"what": "船形：平甲板、球鼻、飛剪艏", "value": "照做；艏部突出水線 2.1 公尺由全長與水線長的差推出", "src": ["jaC", "agano", "navy"], "conf": "形狀有文字，曲線推估"},
+      {"what": "水下體積", "value": "約 7,850 噸（海水 1.025）", "src": ["wikid", "nishi", "jw"], "conf": "算出來的；三個來源 7,710、7,590、7,934，差 4% 以內"},
+      {"what": "前後順序", "value": "一、二番砲塔背負 → 塔型艦橋 → 前桅 → 單煙囪（兩舷高角砲）→ 飛行機作業甲板（下面是兩座魚雷管，中間隔著魚雷格納庫）→ 後桅 → 彈射器 → 三番砲塔", "src": ["jaC", "agano", "ne"], "conf": "順序有來源，前後幾公尺推估"},
+      {"what": "缶室 5 間，第一間兩座鍋爐", "value": "第二到第五間左右並排是推定", "src": ["agano"], "conf": "單源"},
+      {"what": "彈火藥庫側 55、頂 20；主砲塔 19；操舵室 16–30；艦橋側 30（公釐）", "value": "寫進 zones.src.json", "src": ["enC", "ne", "jaY"], "conf": "主砲塔另有 25、29 兩說（jaC）"},
+      {"what": "乾舷 艏 7.9／舯 4.8／艉 4.4；艦橋頂約 17；煙囪頂 17.8；前桅頂 33（公尺，由水線起）", "value": "推估", "src": [], "conf": "推估，拿到側面圖要重量"}
+    ]
+  },
   "todo": [
     "每座機砲的位置（要看俯視照片）",
+    "3-2d 補：打開任何一張側面圖或俯視照，疊一次側影，再改高度與前後位置（約定變更以前做最省事）",
     "滿載吃水、型深、桅頂高、煙囪高",
     "防盾的形狀與裝在哪幾座",
     "22 號電探是 1 座還是 2 座（行動紀錄沒寫數量）",

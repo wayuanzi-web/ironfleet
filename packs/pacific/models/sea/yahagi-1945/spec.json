@@ -1,0 +1,10 @@
+{
+ "id": "yahagi-1945",
+ "schema": 1,
+ "level": 2,
+ "targetLevel": 5,
+ "origin": "own",
+ "template": "warship",
+ "parts": [],
+ "materials": ["steel-hull", "steel-deck", "metal-bare", "glass", "paint-matte"]
+}
