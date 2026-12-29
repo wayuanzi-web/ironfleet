@@ -79,4 +79,10 @@ export function close(d, { find }) {
   doors(d); shift(find(d, 'S1_m'), around([0, 15.49, -7.08], [0.45, 0.65, 0.12]), 2, [0, 0, -0.08]); prop(d, 4);
   boxes(hull, 'vc', [...TROLLEY, ...CHOCKS], STEEL);
   boxes(find(d, 'part_ha127o'), 'vc', WHEEL, STEEL); boxes(find(d, 'part_ha127'), 'vc', BREECH, STEEL);
+  // 砲塔側面飄在半空的鉚釘（每顆 3 個三角形），拿掉；留下的都貼在牆上
+  for (const [n, y, zs] of [['T1_m', 9.95, [-55.71, -55.29, -42.52]], ['T2_m', 12.9, [-33.11, -32.69, -19.92]], ['T3_m', 12, [68.91, 68.49, 55.72]]]) for (const x of [6.24, -6.24]) for (const z of zs) drop(find(d, n), around([x, y, z], [0.05, 0.06, 0.06]), 1, 3);
+  for (const [n, y, zs] of [['S1_m', 16.84, [-15.36, -14.95]], ['S2_m', 16.24, [51.66, 51.25]]]) for (const x of [3.68, -3.68]) for (const z of zs) drop(find(d, n), around([x, y, z], [0.05, 0.06, 0.06]), 1, 3);
+  for (const [x, n] of [[13.39, 48], [-13.38, 51]]) shift(hull, around([x, 7.09, -62.01], [0.52, 0.14, 0.5]), n, [0, -0.17, 0]); // 艏部機砲座裡的繩圈，放到地上
+  boxes(hull, 'vc', [1.85, -1.85].flatMap((x) => [[[x, 8.2, -90.63], [0.06, 0.16, 0.06]], [[x, 8.26, -90.63], [0.7, 0.03, 0.03]], [[x, 8.26, -90.63], [0.03, 0.03, 0.7]]]), STEEL); // 錨機手輪的軸與輪輻
+  shift(hull, around([0, 8.71, 108.6], [3.8, 0.15, 3.9]), 5, [0, 0, 0.11]); // 飛機庫的升降口蓋
 }
