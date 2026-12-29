@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { nextStep, outlook, redo, settleChain, chainState } from '../../engine/core/index.js';
-import * as chain from '../../docs/plans/07-chain/chain.mjs';
+import * as chain from '../../engine/core/chain.js';
 const dir = new URL('../../docs/plans/08-samples/', import.meta.url), camps = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8')));
 const RESULT = { outcome: 'lose', because: { text: 'x', args: {} }, stars: [{ ok: false }, { ok: false }, { ok: false }], partialStars: 0 };
 const start = (B, ch) => ({ schema: 1, campaign: B.id, scene: ch.scene, chain: ch.id, arms: 'breakthrough', rampage: 0, difficulty: 'normal', challenges: [], variants: [], pickedOrder: null, path: [] });

@@ -7,7 +7,7 @@ export const ROLL_TOOLS = /* glsl */`
 vec3 ember(float h) { return burn(h) * smoothstep(0.0, 0.22, h); }
 vec2 cellOf(float f, vec2 q) { return (vec2(mod(f, ${A}), floor(f / ${A})) + clamp(q, 0.004, 0.996)) / ${A}; }`;
 export const ROLL = /* glsl */`
-    float layer = floor(k - 7.5), last = ${(FRAMES - 1).toFixed(1)}, f = pow(u, uRoll[int(layer)].x) * last, f0 = min(floor(f), last - 1.0), mixed = f - f0; vec2 q = vQ * 0.5 + 0.5;
+    float layer = floor(k - 8.5), last = ${(FRAMES - 1).toFixed(1)}, f = pow(u, uRoll[int(layer)].x) * last, f0 = min(floor(f), last - 1.0), mixed = f - f0; vec2 q = vQ * 0.5 + 0.5;
     vec2 p = vQ * 0.9 + vec2(seed * 7.3, seed * 3.1); float n = no(p + u * 0.2) * 0.55 + no(p * 2.9 + 0.37) * 0.45;
     // 每一顆各自扭一下：同一段看起來不是同一顆
     q += (vec2(n, no(p * 1.7 + 0.61)) - 0.5) * 0.018 + (vec2(no(vQ * 0.10 + vec2(seed * 31.7, seed * 11.3)), no(vQ * 0.10 + vec2(seed * 17.9, seed * 43.1))) - 0.5) * 0.22 * (1.0 - r * r * 0.5);

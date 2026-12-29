@@ -7,7 +7,7 @@ import { FRAMES, KNOTS, ROLLS } from './sheets.js';
 import { BLEND, TOOLS } from './shade/base.js';
 import { FLAME, GLOW, PUFF, PUFF_TOOLS, SPARK } from './shade/hot.js';
 import { ROLL, ROLL_TOOLS } from './shade/roll.js';
-import { BEAM, CHIP, SHELL, WATER } from './shade/wet.js';
+import { BEAM, CHIP, MIST, SHELL, WATER } from './shade/wet.js';
 /** 一片幾個三角形；最多幾盞火光照得到煙 */
 export const TRIS = 2, LAMPS = 4;
 const COLS = LINE * F / 4;
@@ -28,8 +28,8 @@ void main() {
   float age = max(0.0, uT - a.x), u = clamp(age / a.y, 0.0, 1.0), k = w.w, slow = step(1e-3, k), s = mix(age, (1.0 - exp(-k * age)) / max(k, 1e-3), slow), drop = mix(age * age * 0.5, (age - s) / max(k, 1e-3), slow), dv = mix(1.0, exp(-k * age), slow), kind = n.y;
   vec3 v0 = b.yzw, wind = w.xyz, at = vec3(a.zw, b.x) - uEye + wind * age + (v0 - wind) * s; float up = m.y * exp(-m.z * age); at.y += m.y - up - m.x * drop;
   float turn = h.z + h.w * age, size = mix(m.w, n.x, 1.0 - (1.0 - u) * (1.0 - u)); if (e.w > 0.5 && e.w < 1.5 && at.y + uEye.y < e.z) { at.y = e.z - uEye.y; turn = h.z; }
-  if (kind > 7.5) { // 貼圖序列：多大、多高照離線算的那一條走
-    int r = int(kind - 7.5); float f = pow(u, uRoll[r].x) * ${(KNOTS - 1).toFixed(1)}; int j = min(int(f), ${KNOTS - 2}); vec2 p = mix(uKnot[r * ${KNOTS} + j], uKnot[r * ${KNOTS} + j + 1], f - float(j)); at.y += m.w * p.y; size = m.w * p.x;
+  if (kind > 8.5) { // 貼圖序列：多大、多高照離線算的那一條走
+    int r = int(kind - 8.5); float f = pow(u, uRoll[r].x) * ${(KNOTS - 1).toFixed(1)}; int j = min(int(f), ${KNOTS - 2}); vec2 p = mix(uKnot[r * ${KNOTS} + j], uKnot[r * ${KNOTS} + j + 1], f - float(j)); at.y += m.w * p.y; size = m.w * p.x;
   }
   float cover = o.y * (o.z > 0.0 ? min(1.0, u / o.z) : 1.0) * pow(1.0 - u, o.w); vec3 go = e.y > 0.0 ? (wind + (v0 - wind) * dv + vec3(0.0, m.z * up - m.x * s, 0.0)) * e.y : vec3(0.0);
   vRgb = vec4(n.zw, o.x, cover); vKind = vec4(kind, e.x, h.x * exp(-age / max(h.y, 1e-3)), u);
@@ -43,7 +43,7 @@ void main() {
     if (kind > 2.5 && kind < 3.5) { float f = cos(turn * 1.7 + e.x * 9.0); r = mat2(cs, sn, -sn, cs) * (q * vec2(1.0, 0.25 + 0.75 * abs(f))); size = max(size, -mv.z * 0.0009); }
     mv.xy += r * size; X = vec3(cs, sn, 0.0); Y = vec3(-sn, cs, 0.0);
   }
-  vec3 Z = cross(X, Y); if (kind > 7.5 && fract(e.x * 13.7) > 0.5) { q.x = -q.x; X = -X; } // 一半的左右相反，看不出是同一段
+  vec3 Z = cross(X, Y); if (kind > 8.5 && fract(e.x * 13.7) > 0.5) { q.x = -q.x; X = -X; } // 一半的左右相反，看不出是同一段
   vec3 sun = eye3 * uSunD, top = eye3 * vec3(0.0, 1.0, 0.0); vSun = vec3(dot(sun, X), dot(sun, Y), dot(sun, Z)); vUp = vec3(dot(top, X), dot(top, Y), dot(top, Z));
   // 旁邊的火照過來：合成一個方向、一個亮度
   vGlow = vec3(0.0); vec3 from = vec3(0.0); if (kind < 0.5 || kind > 4.5) for (int i = 0; i < ${LAMPS}; i++) { vec3 d = uLampAt[i].xyz - at; float near = max(dot(d, d), uLampAt[i].w); vec3 c = uLampC[i] / near; vGlow += c; from += eye3 * d / sqrt(near) * (c.r + c.g); }
@@ -68,6 +68,7 @@ void main() {
   } else if (k < 5.5) {${WATER}
   } else if (k < 6.5) {${BEAM}
   } else if (k < 7.5) {${FLAME}
+  } else if (k < 8.5) {${MIST}
   } else {${ROLL}
   }
   float mist = fogAmount(vRay); if (add > 0.5) cover *= 1.0 - mist; else c = mix(c, uFogColor, mist);
