@@ -39,4 +39,4 @@ function pushTo(branch, message, change, { repo = process.cwd(), tries = 5, crea
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
-module.exports = { pushTo };
+module.exports = { pushTo, BOT };
