@@ -2,7 +2,11 @@
 import { flat } from './geom.js';
 /** @typedef {import('./roster.js').Unit} Unit */
 /** @typedef {import('./roster.js').Squad} Squad */
-/** 武器看得到的目標：情報估計的位置與速度。`id`＝情報編號，不是單位編號 @typedef {{ id: number, type: string, body: { pos: number[], vel: number[] } }} Mark */
+/**
+ * 武器看得到的目標，內容一律來自情報。`id`＝情報編號，不是單位編號；`cls`＝以為是哪一類（`ship` `air` `missile`…，看不出來是空字串）；`errM`＝最多差幾公尺；`bearingOnly`＝只知道方位，距離是猜的。
+ * `from`＝位置怎麼來的：`sight` 正看得到（玩家親手瞄）、`intel` 情報、`seeker` 自己的導引頭、`guess` 都沒有，照最後的往前推
+ * @typedef {{ id: number, type: string, cls: string, errM: number, bearingOnly: boolean, from: 'sight' | 'intel' | 'seeker' | 'guess', body: { pos: number[], vel: number[] } }} Mark
+ */
 
 /** @param {{ S: { step: number, intel: Record<string, any>, squads: Squad[] }, R: import('./roster.js').Roster, spec: Record<string, any>, always: boolean }} x `always`＝自己這一方不用看就知道 */
 export function openIntel({ S, R, spec, always }) {
@@ -16,8 +20,10 @@ export function openIntel({ S, R, spec, always }) {
   }
   /** 可以當目標的：以為是敵人，或不知道是誰；彈不算 @param {Squad} q @param {any} c */
   const foe = (q, c) => { const i = iff(q, c); return (i === 'enemy' || i === 'unknown') && !!unitOf(q, c); };
-  /** 正看著它，而且看得出來已經沒救、沒人了。沒看到就不會知道 @param {Squad} q @param {any} c */
-  const spent = (q, c) => { const u = /** @type {Unit} */ (unitOf(q, c)); return c.ageSec === 0 && (!R.able(u) || u.cleared); };
+  /** 正看得到：只算肉眼，畫面上真的有它的模型。雷達、聲納的光點不算 @param {string} side @param {any} c */
+  const eyed = (side, c) => S.intel[side].who[c.id]?.eye === true;
+  /** 正看著它，而且看得出來已經沒救、沒人了。沒看到、只有光點的不會知道 @param {Squad} q @param {any} c */
+  const spent = (q, c) => { const u = /** @type {Unit} */ (unitOf(q, c)); return eyed(q.side, c) && (!R.able(u) || u.cleared); };
   /** 最近的敵人 @param {Squad} q @param {ArrayLike<number>} from @returns {any} */
   function nearest(q, from) { let b = null, d = Infinity; for (const c of S.intel[q.side]?.list ?? []) { if (!foe(q, c) || spent(q, c)) continue; const m = flat(from, c.pos); if (m < d) { d = m; b = c; } } return b; }
   /** 這一筆像不像那幾個單位：0 認清楚就是、1 種類對得上、2 只知道類別或什麼都不知道、−1 不是。兩筆看起來一樣的，答案一定一樣 @param {Squad} q @param {any} c @param {readonly number[]} ids */
@@ -37,8 +43,10 @@ export function openIntel({ S, R, spec, always }) {
   }
   /** 這個單位在這一方的情報裡是哪一筆 @param {string} side @param {number} uid */
   const about = (side, uid) => { const I = S.intel[side]; if (I) for (const c of I.list) if (I.who[c.id]?.uid === uid) return c; return null; };
+  /** 情報的這一個編號還在不在 @param {string} side @param {number} id */
+  const byId = (side, id) => { const I = S.intel[side]; if (I) for (const c of I.list) if (c.id === id) return c; return null; };
   /** 交給武器的樣子 @param {any} c @returns {Mark} */
-  const markOf = c => ({ id: c.id, type: c.type ?? '', body: { pos: [...c.pos], vel: [...c.vel] } });
-  return { iff, foe, spent, nearest, find, list, about, markOf };
+  const markOf = c => ({ id: c.id, type: c.type ?? '', cls: spec[c.type]?.class ?? c.type ?? '', errM: c.errM ?? 0, bearingOnly: !!c.bearingOnly, from: 'intel', body: { pos: [...c.pos], vel: [...c.vel] } });
+  return { iff, foe, eyed, spent, nearest, find, list, about, byId, markOf };
 }
 /** @typedef {ReturnType<typeof openIntel>} IntelView */

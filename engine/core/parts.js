@@ -33,12 +33,14 @@ import { ACTS } from './timeline.js';
  * @property {readonly string[]} [actions] 這種座位用到的每一種寫法，照座位檔：`zone.next`、`special:stunt`、`auto:level`；同一個動作的兩個參數各一筆 @property {(s: any, ref: string, out: any) => void} [keys] 填 `KeyState`：`why`（`none`＝沒有或輪不到）、`at`、`pick`、`next`、`on`。`out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填
  * @property {(s: any, what: 'power' | 'light' | 'zone' | 'hangar', value: any, step: number) => void} [set] 時間表叫的；`step`＝恢復從第幾步開始數，分區用 `damage.js` 的 `setZone()` 改；`hangar`＝搭載的那一格變了（`empty` `planes` `armed`）
  */
-/** 武器拿到的目標：只有位置與速度，不是真的單位（電腦射的是情報估計的，玩家親手的看得到時才準） @typedef {import('./intel.js').Mark} Mark */
+/** 武器拿到的目標：情報裡的位置、速度與看得出來的類別，不是真的單位（電腦射的是情報估計的，玩家親手的肉眼看得到時才準） @typedef {import('./intel.js').Mark} Mark */
+/** 武器拿到的彈：怎麼飛要用的那幾格；射誰、多遠、什麼角度、離誰多近留在核心 @typedef {import('./shots.js').Round} Round */
+/** 武器看得到的「誰射的」 @typedef {Pick<Unit, 'id' | 'unit' | 'cls' | 'side' | 'index' | 'body'>} Crew */
 /** 一種武器 @typedef {object} Weapon
- * @property {(spec: any, from: Unit, to: Mark | null, world: World) => string} [canFire] `""`＝可以
- * @property {(spec: any, from: Unit, to: Mark | null, aim: any, rng: number[], shot: Shot) => void} spawn 填 `pos` `vel` 與還能飛幾步 `dies`（步數）
- * @property {(spec: any, shot: Shot, to: Mark | null, world: World) => void} step 改 `pos` `vel`。`to`＝會追的（`guidance`、飛彈）才有：導引頭看得到就準，被擋住照射的那一方的情報，都沒有就照最後的往前推
- * @property {(spec: any, shot: Shot, touch: import('./shots.js').Touch, to: Unit | null, rng: number[]) => Partial<Damage> & { dud?: boolean }} onHit `to`＝真的碰到的那一個
+ * @property {(spec: any, from: Crew, to: Mark | null, world: World) => string} [canFire] `""`＝可以
+ * @property {(spec: any, from: Crew, to: Mark | null, aim: any, rng: number[], shot: Round) => void} spawn 填 `pos` `vel` 與還能飛幾步 `dies`（步數）
+ * @property {(spec: any, shot: Round, to: Mark | null, world: World) => void} step 改 `pos` `vel`。`to`＝會追的（`guidance`、飛彈）才有：導引頭看得到就準，被擋住照射的那一方的情報，都沒有就照最後的往前推；`to.from` 說是哪一種。跟丟以後一直是 `guess`，不會重新認出原來那一個
+ * @property {(spec: any, shot: Round, touch: Omit<import('./shots.js').Touch, 'shot'> & { shot: Round }, to: Unit | null, rng: number[]) => Partial<Damage> & { dud?: boolean }} onHit `to`＝真的碰到的那一個
  */
 /** 感測：填 `intel.list`（情報，沒有單位編號）與 `intel.who`（情報編號 → 真的是誰，只有核心看；`uid` 是 0、`shot` 有值的是飛著的彈）；`tracks` 是感測自己記的 @typedef {{ list: any[], who: Record<string, { uid: number, shot?: number, eye: boolean, told: string }>, next: number, tracks: Record<string, any> }} Side */
 /** @typedef {{ step: (x: { side: string, index: number, intel: Side, units: readonly Unit[], hostile: (a: string, b: string) => 'enemy' | 'ally' | 'neutral', spec: any, world: World, env: any, step: number, rng: number[], dice: () => number, friendlyId: string, shots: readonly Shot[], unit: (id: number) => Unit, skill: import('../public.d.ts').AiSkill, alertOf: (u: Unit) => string }) => void }} Sense */

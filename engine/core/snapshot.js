@@ -21,8 +21,8 @@ export function makeSnapshot(sim, clock, freeze) {
     contacts.length = 0; const I = R.playerSide ? S.intel[R.playerSide] : null, q = S.me.unit ? S.squads[R.by(S.me.unit).group] : null; if (!I) return;
     for (const c of q && q.side === R.playerSide ? sim.I.list(q) : I.list) { if (c.id < 0) { contacts.push({ ...c, unit: -c.id }); continue; } const w = I.who[c.id]; contacts.push(w?.eye && w.uid && R.here(R.by(w.uid)) ? { ...c, unit: w.uid } : c); }
   }
-  /** 選到的目標，加上它在情報裡是哪一筆 @param {{ unit: number, zone?: string }} t */
-  function aimAt(t) { const c = R.playerSide ? sim.I.about(R.playerSide, t.unit) : null; return c ? { ...t, contact: c.id } : t; }
+  /** 選到的目標，加上它在情報裡是哪一筆 @param {{ unit: number, contact: number, zone?: string }} t */
+  function aimAt(t) { const c = R.playerSide ? sim.I.about(R.playerSide, t.unit) : null; const { contact: _, ...x } = t; return c ? { ...x, contact: c.id } : x; }
   function rampage1() {
     const r = sim.ctx.setup.rampage; if (!r) return null; let left = 0; const by = new Map();
     for (const u of S.units) { if (!R.hostile(u.side) || u.presence !== 'full') continue; if (!u.cleared) left++; const g = by.get(u.name) ?? { group: u.name, total: 0, cleared: 0, entered: 0, batch: 1, batches: 1, state: 'idle', nextSec: null, fromDeg: null }; g.total++; if (u.cleared) g.cleared++; if (u.came) g.entered++; if (u.wait) g.state = 'standby'; by.set(u.name, g); }

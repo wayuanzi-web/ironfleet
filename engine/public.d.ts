@@ -295,7 +295,7 @@ export interface PlayerView {
   readonly auto: readonly AutoPart[];
   /** 座位檔用到的每一種寫法，加上長按的那幾個（`ActionDef.hold`）與收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）現在的樣子。**名字照座位檔原本的寫法**：寫 `"special:stunt"` 就有 `"special:stunt"` 這一筆，寫 `"zone.next"` 就是 `"zone.next"`；同一個動作的兩個參數各一筆，各有各的 `why`。由行為模組與武器算，按鍵零件照畫，不自己猜。每 6 步更新一次，按下那一刻另算 */
   readonly keys: Readonly<Partial<Record<ActionRef, KeyState>>>;
-  /** `contact`＝它在情報裡是哪一筆，光點照這個對；情報裡沒有就不寫 */
+  /** `contact`＝它在情報裡是哪一筆，光點照這個對；情報裡沒有就不寫。那一筆過期（太久沒看到）就變回 `null`，再出現要重新選 */
   readonly target: { readonly unit: UnitId; readonly zone?: ZoneId; readonly contact?: number } | null;
   readonly stat: Readonly<Record<string, number>>;
 }
@@ -580,8 +580,8 @@ export type ActionId =
   // gesture
   | "look" | "aim.drag" | "target.pick" | "course.set"
   ;
-/** 記進輸入紀錄的值：選到哪一個、連續值、或世界裡的一個方向或位置。不含螢幕座標 */
-export type ActionValue = number | string | readonly number[] | SteerValue | { readonly unit: UnitId; readonly zone?: ZoneId } | { readonly shot: ShotId; readonly dir?: Vec3; readonly as?: WeaponCamStyle };
+/** 記進輸入紀錄的值：選到哪一個（點模型給 `unit`，點光點給情報編號 `contact`）、連續值、或世界裡的一個方向或位置。不含螢幕座標 */
+export type ActionValue = number | string | readonly number[] | SteerValue | { readonly unit: UnitId; readonly zone?: ZoneId } | { readonly contact: number; readonly zone?: ZoneId } | { readonly shot: ShotId; readonly dir?: Vec3; readonly as?: WeaponCamStyle };
 /** 轉向的值：已經過死區、曲線、靈敏度與反轉，而且量化過（搖桿 −127–127，方向是兩個 16 位元整數）。x 右為正、y 抬頭為正；`circle` 用 dir（世界方向） */
 export interface SteerValue { readonly as: "stick" | "direct" | "tilt" | "circle" | "helm"; readonly x: number; readonly y: number; readonly dir?: Vec3 }
 /** 座位檔裡的寫法：`"動作"` 或 `"動作:參數"` */

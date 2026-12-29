@@ -37,7 +37,7 @@ function makeUnit(d) {
     /** 功勞（`credit.js`）：最後打到它的、最後打傷它的敵人、讓它沒救的、每一區是誰點著的、正在逼它的、最後撞到它的、每一個打中過它的人最後那一下多遠；`script`＝時間表哪一步改過它的分區 */
     last: /** @type {import('./credit.js').Blame | null} */ (null), foe: /** @type {import('./credit.js').Blame | null} */ (null), doom: /** @type {import('./credit.js').Blame | null} */ (null), lit: /** @type {Record<string, import('./credit.js').Blame>} */ ({}), press: /** @type {any} */ (null), ram: /** @type {import('./credit.js').Blame | null} */ (null), shot: /** @type {Record<number, { rel: import('./shots.js').Shot['rel'] | null, ext: import('./shots.js').Shot['ext'] | null }>} */ ({}), script: -1,
     /** 十秒內的高度與俯角，每 30 步一格 */ histAlt: new Float32Array(TEN_SEC).fill(d.at[1]), histDive: new Float32Array(TEN_SEC), histHdg: new Float32Array(TEN_SEC).fill(d.hdg),
-    /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, /** 飛行甲板是誰弄壞的 */ deckBy: /** @type {import('./credit.js').Blame | null} */ (null), /** 最後一次被別艘的爆炸燒到：哪一步、哪一艘 */ lick: { step: -1, from: 0 }, turnedAt: -1e9, fled: false, warned: 0,
+    /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, /** 哪幾方看著它沒了、停了；沒看到的那一方還當它在 */ knownGone: /** @type {string[]} */ ([]), /** 飛行甲板是誰弄壞的 */ deckBy: /** @type {import('./credit.js').Blame | null} */ (null), /** 最後一次被別艘的爆炸燒到：哪一步、哪一艘 */ lick: { step: -1, from: 0 }, turnedAt: -1e9, fled: false, warned: 0,
     /** 上一步的樣子，拿來比對發事件 */ was: { life: 'ok', power: /** @type {boolean | null} */ (null), rest: /** @type {string | null} */ (null), sink: /** @type {string | null} */ (null), also: 0, zones: /** @type {Record<string, string>} */ ({}), fires: /** @type {Record<string, number>} */ ({}) },
   };
 }
@@ -45,7 +45,7 @@ function makeUnit(d) {
 function makeSquad(d) {
   return { id: d.id, index: d.index, side: d.side, unit: d.unit, members: /** @type {number[]} */ ([]), alert: d.alert, /** 最後一次受到刺激是第幾步 */ stirred: 0, /** 警戒過：不會再退回完全沒防備 */ wary: false, more: d.more,
     standing: d.standing, order: d.order,
-    /** 命令走到哪：第幾個轉折點、狀態、從第幾步開始 */ leg: 0, state: /** @type {'active' | 'done' | 'late' | 'failed'} */ ('active'), since: 0, fired: 0,
+    /** 命令走到哪：第幾個轉折點、狀態、從第幾步開始 */ leg: 0, state: /** @type {'active' | 'done' | 'late' | 'failed'} */ ('active'), since: 0, fired: 0, /** 找跟丟的目標：看到過沒有、到最後看到的地方是第幾步（還沒到是 −1） */ hunt: { saw: false, at: -1 },
     /** 給電腦駕駛看的：要去哪、打誰。由命令算出來 */ goal: { kind: 'none', x: 0, y: 0, z: 0, hdg: NaN, speed: NaN, target: 0, /** 目標在自己這一方情報裡的編號；看不到是 0 */ contact: 0, part: '', away: false, r: 0 } };
 }
 

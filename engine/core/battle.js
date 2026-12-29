@@ -6,7 +6,7 @@ import { unitViews, frozen } from './snapshot.js';
 import { enlist, roster, roleUnit, slotOf } from './roster.js';
 import { openWorld, closeWorld, add, setArea, dropArea, drift } from './world-state.js';
 import { why as whyOrder, give, drive, spot } from './commands.js';
-import { magazine, stamp, around, heavy } from './shots.js';
+import { magazine, stamp, around, heavy, lender } from './shots.js';
 import { shaped, dueNow, mend } from './damage.js';
 import { stir, calm, HEAR_M } from './alert.js';
 import { openIntel } from './intel.js';
@@ -41,6 +41,10 @@ const STRAIGHT = new Set(['gun', 'flak', 'shell', 'rocket', 'torpedo']), FRIEND_
 const RUSH_SEC = 20;
 /** 會追的彈幾步更新一次目標在哪 */
 const TRACK = 6;
+/** 自己有導引頭的靠什麼看；沒列的（`semi` `wire` `coord`）自己看不到 */
+const SEEKER = /** @type {Record<string, 'eye' | 'radar' | 'sound'>} */ ({ ir: 'eye', radar: 'radar', antiship: 'radar', ground: 'radar', acoustic: 'sound' });
+/** 導引頭看得到離正前方幾弧度以內，沒寫的照這個 */
+const FOV = 1.2;
 /** 打到了等於沒打到 */
 const NOTHING = new Set(['dud', 'no-pen', 'ricochet']);
 /** 魚雷離船多近才算衝著它來；幾公尺內開始算 */
@@ -58,7 +62,7 @@ function fresh(setup, parts) {
     judge: { marks: /** @type {Record<string, number>} */ ({}), leaves: /** @type {any[]} */ ([]) }, told: /** @type {Record<string, boolean>} */ ({}), time: beginTime(), end: begin(/** @type {any} */ (setup.goal)),
     /** 收場定案的那一步與結果；`at`＝第幾步發 `end` */ done: { at: -1, set: -1, got: /** @type {any} */ (null) },
     me: { unit: mine, seated: false, seat: '', preset: '', assists: /** @type {string[]} */ ([]), feel: 'arcade', since: 0, held: /** @type {Record<string, any>} */ ({}), auto: /** @type {Record<string, boolean>} */ ({}), /** 駕駛方式：`auto:level` 的 `level`；沒開是空的 */ pilot: '', hold: /** @type {Record<string, number>} */ ({}),
-      target: /** @type {{ unit: number, zone?: string } | null} */ (null), key: /** @type {'leave' | 'now' | 'retry' | null} */ (null), left: false, fast: false, lost: -1, kind: /** @type {'end' | 'ai-takeover' | null} */ (null), needs: true, refill: /** @type {Record<string, number>} */ ({}) },
+      target: /** @type {{ unit: number, contact: number, zone?: string } | null} */ (null), key: /** @type {'leave' | 'now' | 'retry' | null} */ (null), left: false, fast: false, lost: -1, kind: /** @type {'end' | 'ai-takeover' | null} */ (null), needs: true, refill: /** @type {Record<string, number>} */ ({}) },
     pass: { n: 1, on: false, shot: /** @type {number[]} */ ([]), hits: 0 }, dry: false, combo: { n: 0, at: -1 }, high: /** @type {Record<string, number>} */ ({ highlight: 0, second: 0 }),
     bounds: { at: [0, 0, 0], level: 0, since: -1 }, key: /** @type {number[]} */ ([]), mode: /** @type {any} */ (null),
   };
@@ -180,7 +184,7 @@ export function openSim(parts, setup, rules, saved, host) {
   const chosen = Object.assign(/** @type {Map<number, any>} */ (new Map()), { q: S.squads[0] });
   /** 命令說的那一個單位，在這一隊的情報裡最像的是哪一筆：認不出來的只挑近的，不會準準地找到真的那一個 @param {number} id */
   function pickFor(id) { if (!chosen.has(id)) { const me = chosen.q.members.map(R.by).find(R.able); chosen.set(id, me ? I.find(chosen.q, [id], me.body.pos) : null); } return chosen.get(id); }
-  const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: (/** @type {string} */ _side, /** @type {number} */ id) => pickFor(id)?.pos ?? null, course: (/** @type {string} */ _side, /** @type {number} */ id) => { const v = pickFor(id)?.vel; return v && Math.hypot(v[0], v[2]) > 0.5 ? Math.atan2(v[0], -v[2]) : NaN; }, nearest: (/** @type {string} */ _side, /** @type {ArrayLike<number>} */ from) => { const c = I.nearest(chosen.q, from); if (!c) return 0; const id = S.intel[chosen.q.side].who[c.id].uid; chosen.set(id, c); return id; }, say: told, vmax, launch: H.launch, unload: H.unload, home: H.home, near: H.near, loading: H.loading };
+  const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: (/** @type {string} */ _side, /** @type {number} */ id) => pickFor(id)?.pos ?? null, course: (/** @type {string} */ _side, /** @type {number} */ id) => { const v = pickFor(id)?.vel; return v && Math.hypot(v[0], v[2]) > 0.5 ? Math.atan2(v[0], -v[2]) : NaN; }, nearest: (/** @type {string} */ _side, /** @type {ArrayLike<number>} */ from) => { const c = I.nearest(chosen.q, from); if (!c) return 0; const id = S.intel[chosen.q.side].who[c.id].uid; chosen.set(id, c); return id; }, knows: (/** @type {string} */ side, /** @type {Unit} */ u) => u.knownGone.includes(side), say: told, vmax, launch: H.launch, unload: H.unload, home: H.home, near: H.near, loading: H.loading };
   /** @param {import('./roster.js').Squad} q */
   function steerSquad(q) {
     driving.step = S.step; chosen.clear(); chosen.q = q; drive(q, driving); const g = q.goal; g.contact = g.target ? chosen.get(g.target)?.id ?? 0 : 0;
@@ -236,7 +240,12 @@ export function openSim(parts, setup, rules, saved, host) {
   /** 換目標：照情報裡的距離一個一個輪 */
   function nextTarget() {
     const u = /** @type {Unit} */ (mine()), q = S.squads[u.group], { who, list } = S.intel[u.side], l = list.filter(c => I.foe(q, c) && !I.spent(q, c)).map(c => ({ c, id: who[c.id].uid })).sort((a, b) => (a.c.threat?.etaSec ?? Infinity) - (b.c.threat?.etaSec ?? Infinity) || flat(u.body.pos, a.c.pos) - flat(u.body.pos, b.c.pos) || a.c.id - b.c.id);
-    if (l.length) S.me.target = { unit: l[(l.findIndex(x => x.id === S.me.target?.unit) + 1) % l.length].id };
+    if (l.length) { const n = l[(l.findIndex(x => x.id === S.me.target?.unit) + 1) % l.length]; S.me.target = { unit: n.id, contact: n.c.id }; }
+  }
+  /** 選到的是情報的哪一筆：那一筆過期就當作沒選，再出現也不會自己認出來。點模型選的，正看得到才對得上 */
+  function keepTarget() {
+    const t = S.me.target, side = R.playerSide; if (!t || !side) return;
+    if (t.contact) { if (!I.byId(side, t.contact)) S.me.target = null; } else { const c = I.about(side, t.unit); if (c && I.eyed(side, c)) t.contact = c.id; }
   }
   /** 把一筆輸入放進這一步 @param {any} e */
   function input(e) {
@@ -256,8 +265,9 @@ export function openSim(parts, setup, rules, saved, host) {
       if (!me.seated || !u) return;
       if (a === 'auto') return pilot(typeof v === 'string' ? v : me.pilot ? 'off' : (pilots().find(x => !why(x)) ?? (pilots().length || why('auto:helm') ? '' : 'auto:helm')).slice(5));
       if (a === 'target.next') return nextTarget();
-      if (a === 'target.main') { const c = mainContact(u); if (c) me.target = { unit: S.intel[u.side].who[c.id].uid }; return; }
-      if (a === 'target.pick') { if (v?.unit && R.by(v.unit)) me.target = { unit: v.unit, ...(v.zone ? { zone: v.zone } : {}) }; return; }
+      if (a === 'target.main') { const c = mainContact(u); if (c) me.target = { unit: S.intel[u.side].who[c.id].uid, contact: c.id }; return; }
+      // 點光點的給 `contact`，點模型的給 `unit`
+      if (a === 'target.pick') { const id = v?.contact ? S.intel[u.side].who[v.contact]?.uid ?? 0 : v?.unit; if (id && R.by(id)) { me.target = { unit: id, contact: v.contact ?? 0, ...(v.zone ? { zone: v.zone } : {}) }; keepTarget(); } return; }
       for (const [p, is] of PART) if (me.auto[p] && !e.up && is.test(a)) { if (p === 'helm') pilot('off'); else me.hold[p] = S.step + HANDBACK; }
       if (e.up) delete me.held[a]; else me.held[a] = v ?? true;
       edges.push(e.up ? { a, v, up: true } : { a, v });
@@ -311,11 +321,11 @@ export function openSim(parts, setup, rules, saved, host) {
       // 電腦只認情報的編號：不在情報裡的、還不能打的都不開；拿到的是情報估計的位置。`to` 是真的單位，只給核心記帳用
       const q = S.squads[u.group], c1 = hand ? null : f.contact ? I.list(q).find(k => k.id === f.contact) ?? null : null; if (!hand && (f.contact || f.target) && !(c1 && sure(q, c1))) continue;
       const to = hand ? R.by(f.target ?? S.me.target?.unit ?? 0) ?? null : c1 ? R.by(S.intel[u.side].who[c1.id].uid) : null, mark = c1 ? I.markOf(c1) : to ? handMark(u, to) : null;
-      if (W.canFire?.(w, u, mark, world) || mag.why(w.class, on) || (!hand && STRAIGHT.has(w.class) && friendAhead(u, mark))) continue;
+      if (W.canFire?.(w, crew(u), mark, world) || mag.why(w.class, on) || (!hand && STRAIGHT.has(w.class) && friendAhead(u, mark))) continue;
       const count = Math.min(f.count ?? 1, u.body.ammo[f.weapon], mag.why(w.class, on) ? 0 : 64), part = f.part ?? (hand ? S.me.target?.zone : null) ?? ''; let made = 0;
       for (let i = 0; i < count && !mag.why(w.class, on); i++) {
         const s = mag.take(S.ids.shot++, w.class, on); s.weapon = f.weapon; s.by = u.id; s.side = u.side; s.credit = u.id; s.hand = hand; s.target = to?.id ?? 0; s.part = part; s.store = ''; s.born = S.step; s.dies = 3600;
-        s.mark = mark && guided(w) ? { id: mark.id, type: mark.type, body: { pos: [...mark.body.pos], vel: [...mark.body.vel] } } : null; W.spawn(w, u, mark, c.aim ?? [], u.dice, s); s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2]; s.dies = S.step + Math.round(s.dies);
+        s.mark = mark && guide(w) ? { ...mark, body: { pos: [...mark.body.pos], vel: [...mark.body.vel] } } : null; s.prey = s.mark ? /** @type {any} */ (S.intel[u.side].who[s.mark.id])?.shot ?? 0 : 0; W.spawn(w, crew(u), mark, c.aim ?? [], u.dice, lent.lend(s)); lent.back(s); s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2]; s.dies = S.step + Math.round(s.dies);
         stamp(s, u, to); s.rel.step = S.step; s.rel.pass = S.pass.n; s.rel.salvo = salvo; s.rel.clean = f.clean ?? true; s.rel.aim = f.aim ?? 'eye';
         const x = s.ext; x.speed = u.body.speed; x.afloat = u.cls !== 'sub' || u.body.pos[1] > -3; x.pincer = false; if (roles.length) x.of = roles.map(n => gap(u, n)); if (to && heavy(w.class)) pinch(s);
         if (on && heavy(w.class) && to && !S.pass.shot.includes(to.id)) S.pass.shot.push(to.id);
@@ -333,15 +343,30 @@ export function openSim(parts, setup, rules, saved, host) {
   }
   /** 電腦開火前：要以為它是敵人才打；不知道是哪一邊、或還看不出是什麼的不打，除非正衝著我方來、20 秒內就到 @param {import('./roster.js').Squad} q @param {any} c */
   function sure(q, c) { const i = I.iff(q, c); return (i === 'enemy' && c.level !== 'unknown') || ((i === 'enemy' || i === 'unknown') && (c.threat?.etaSec ?? Infinity) <= RUSH_SEC); }
-  /** 玩家親手瞄的：正看得到就照看到的位置（畫面上就在那裡），看不到就照情報最後的估計，情報裡沒有就沒有 @param {Unit} u @param {Unit} to @returns {import('./intel.js').Mark | null} */
-  function handMark(u, to) { const c = I.about(u.side, to.id); if (!c) return null; const m = I.markOf(c); if (c.ageSec === 0) for (let i = 0; i < 3; i++) { m.body.pos[i] = to.body.pos[i]; m.body.vel[i] = to.body.vel[i]; } return m; }
-  /** 飛出去以後還會追的 @param {any} w */
-  const guided = w => w.class === 'missile' || (!!w.guidance && w.guidance !== 'none');
-  /** 會追的彈知道目標在哪：自己的導引頭沒被擋住就看得到；被擋住就靠射的那一方的情報；都沒有就照最後看到的往前推 @param {Shot} s @param {any} w */
+  const lent = lender(), crews = /** @type {import('./parts.js').Crew[]} */ ([]);
+  /** 給武器看的「誰射的」：是誰、在哪、什麼姿態；被誰打過、在打誰不給 @param {Unit} u */
+  const crew = u => (crews[u.id] ??= { id: u.id, unit: u.unit, cls: u.cls, side: u.side, index: u.index, body: u.body });
+  /** 玩家親手瞄的：肉眼正看得到就照看到的位置（畫面上就在那裡）；看不到、只有雷達聲納的光點就照情報的估計；情報裡沒有就沒有 @param {Unit} u @param {Unit} to @returns {import('./intel.js').Mark | null} */
+  function handMark(u, to) { const c = I.about(u.side, to.id); if (!c) return null; const m = I.markOf(c); if (I.eyed(u.side, c)) { m.from = 'sight'; m.errM = 0; m.bearingOnly = false; for (let i = 0; i < 3; i++) { m.body.pos[i] = to.body.pos[i]; m.body.vel[i] = to.body.vel[i]; } } return m; }
+  /** 飛出去以後靠什麼追；空字串＝不會追。飛彈沒寫的當作雷達 @param {any} w @returns {string} */
+  const guide = w => { const g = w.guidance?.type ?? w.guidance ?? (w.class === 'missile' ? 'radar' : 'none'); return g === 'none' ? '' : g; };
+  /** 導引頭自己看不看得到：在視野裡，而且沒被擋住。聽聲音的只聽得到水裡的 @param {Shot} s @param {any} w @param {'eye' | 'radar' | 'sound'} k @param {{ pos: ArrayLike<number> }} b @param {boolean} wet */
+  function homes(s, w, k, b, wet) {
+    const { a, d } = EYE; let m = 0, v = 0, dot = 0; for (let i = 0; i < 3; i++) { a[i] = b.pos[i]; d[i] = a[i] - s.pos[i]; m += d[i] * d[i]; v += s.vel[i] * s.vel[i]; dot += d[i] * s.vel[i]; }
+    if (m > 1 && v > 1e-6 && dot < Math.cos(w.guidance?.fovRad ?? FOV) * Math.sqrt(m * v)) return false; if (k === 'sound') { if (!wet) return false; a[1] = Math.min(a[1], -1); }
+    return world.sight(/** @type {any} */ (s.pos), a, k) > 0;
+  }
+  const EYE = { a: /** @type {[number, number, number]} */ ([0, 0, 0]), d: [0, 0, 0] };
+  /**
+   * 會追的彈知道目標在哪：自己的導引頭看得到就準；看不到就靠射的那一方的情報，只認射的時候那一個編號；都沒有就照最後看到的往前推。
+   * 看不到、情報也過期了就是跟丟：之後不會重新認出原來那一個，要重新偵測（怎麼找由武器模組做） @param {Shot} s @param {any} w
+   */
   function track(s, w) {
     const m = s.mark; if (!m) return null; const p = m.body.pos, v = m.body.vel; for (let i = 0; i < 3; i++) p[i] += v[i] * STEP;
-    if ((S.step + s.id) % TRACK) return m; const u = R.by(s.target), g = w.guidance?.type ?? w.guidance ?? '', now = u && R.here(u) && g !== 'coord' && g !== 'semi' && g !== 'wire' && world.sight(/** @type {any} */ (s.pos), /** @type {any} */ (u.body.pos), g === 'ir' ? 'eye' : 'radar') > 0 ? u.body : null, c = now || g === 'coord' ? null : I.about(s.side, s.target);
-    if (now) for (let i = 0; i < 3; i++) { p[i] = now.pos[i]; v[i] = now.vel[i]; } else if (c) for (let i = 0; i < 3; i++) { p[i] = c.pos[i]; v[i] = c.vel[i]; } return m;
+    const g = guide(w); if (s.lost || g === 'coord' || (S.step + s.id) % TRACK) return m;
+    const k = SEEKER[g], u = k && s.target ? R.by(s.target) : null, x = k && s.prey ? S.live.find(o => o.id === s.prey && o.on) : null, b = u ? R.here(u) ? u.body : null : x ?? null, now = b && homes(s, w, k, b, u ? u.cls === 'ship' || u.cls === 'sub' : b.pos[1] < 0) ? b : null, c = now ?? I.byId(s.side, m.id);
+    if (!c) { s.lost = true; m.from = 'guess'; return m; }
+    m.from = now ? 'seeker' : 'intel'; m.errM = now ? 0 : /** @type {any} */ (c).errM; m.bearingOnly = !now && /** @type {any} */ (c).bearingOnly; for (let i = 0; i < 3; i++) { p[i] = c.pos[i]; v[i] = c.vel[i]; } return m;
   }
   const LINE = { a: [0, 0, 0], d: [0, 0, 0], p: [0, 0, 0] };
   /** 電腦開火前：射線上 3 度內、比目標近的地方有自己人的外殼就不開。打一塊地方的（沒有目標）照那一塊的中心看。`by-sensor` 時別隊的自己人要認得出來才算，位置照情報 @param {Unit} u @param {import('./intel.js').Mark | null} to */
@@ -366,7 +391,7 @@ export function openSim(parts, setup, rules, saved, host) {
 
   // ════════ ⑦⑧ 命中與傷害 ════════
   /** @param {import('./conditions.js').Rec['k']} k @param {Unit | null} who @param {Partial<import('./conditions.js').Rec>} x @returns {import('./conditions.js').Rec} */
-  function rec(k, who, x) { return { k, step: S.step, who, by: 0, credit: 0, mine: false, hand: false, rel: null, ext: null, weapon: '', cls: '', part: '', kind: '', state: '', result: '', missM: Infinity, how: '', at: null, ...x }; }
+  function rec(k, who, x) { return { k, step: S.step, who, by: 0, credit: 0, mine: false, hand: false, rel: null, ext: null, weapon: '', cls: '', part: '', kind: '', state: '', result: '', target: 0, missM: Infinity, how: '', at: null, ...x }; }
   /** @param {import('./credit.js').Source} s */
   const from = s => ({ by: s.by, credit: s.credit, mine: s.mine, hand: s.hand, rel: s.rel && { ...s.rel }, ext: s.ext && { ...s.ext }, weapon: s.weapon, cls: s.cls });
   const near = (/** @type {Shot} */ s, /** @type {Unit} */ u) => { J.feed(rec('near', u, from(s))); press(u, s); };
@@ -379,7 +404,7 @@ export function openSim(parts, setup, rules, saved, host) {
     for (const s of S.live) {
       if (s.born === n) continue;                                               // 剛射出的那一步不判
       const w = spec['#' + s.weapon]; s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2];
-      parts.weapons[s.cls].step(w, s, track(s, w), world); s.run += dist(s.prev, s.pos); const t = mag.touch(s, S.units, world, near, ray, bodyOf); if (t) { touches.push(t); s.on = false; } else if (n >= s.dies) { touches.push({ shot: s, unit: 0, tau: 1, local: [0, 0, 0], normal: [0, 1, 0], at: [...s.pos], into: 'time' }); s.on = false; }
+      parts.weapons[s.cls].step(w, lent.lend(s), track(s, w), world); lent.back(s); s.run += dist(s.prev, s.pos); const t = mag.touch(s, S.units, world, near, ray, bodyOf); if (t) { touches.push(t); s.on = false; } else if (n >= s.dies) { touches.push({ shot: s, unit: 0, tau: 1, local: [0, 0, 0], normal: [0, 1, 0], at: [...s.pos], into: 'time' }); s.on = false; }
     }
     if (n % 30 === 0) chase();
     if (!touches.length) return; touches.sort((a, b) => a.tau - b.tau || a.shot.id - b.shot.id); for (const t of touches) land(t);
@@ -394,7 +419,7 @@ export function openSim(parts, setup, rules, saved, host) {
   }
   /** @param {import('./shots.js').Touch} t */
   function land(t) {
-    const s = t.shot, w = spec['#' + s.weapon], u = t.unit ? R.by(t.unit) : null, d = parts.weapons[s.cls].onHit(w, s, t, u, R.by(s.by).dice);
+    const s = t.shot, w = spec['#' + s.weapon], u = t.unit ? R.by(t.unit) : null, r = lent.lend(s), d = parts.weapons[s.cls].onHit(w, r, { ...t, shot: r }, u, R.by(s.by).dice);
     const v = Math.hypot(...s.vel) || 1, dir = s.vel.map(x => x / v), normal = u ? turn(u.body.rot, t.normal[0], t.normal[1], t.normal[2], [0, 0, 0]) : t.normal;
     const dmg = { step: S.step, tau: t.tau, target: t.unit, at: t.at, dir, normal, local: t.local, localDir: u ? unturn(u.body.rot, dir[0], dir[1], dir[2], [0, 0, 0]) : dir, localNormal: t.normal, kind: 'blast', power: 0, radiusM: 0, penMm: null, holeM2: 0, igniteP: 0, chargeKg: w.chargeKg ?? 0, massKg: w.massKg ?? 0, fuelKg: 0, by: s.by, side: s.side, weapon: s.weapon, shot: s.id, cause: s.cls, credit: s.credit, ...(s.hand ? { hand: true } : {}), release: { ...s.rel }, ...d };
     const deep = t.at[1] < -0.5, medium = u ? (deep ? 'under' : 'skin') : t.into === 'sea' ? 'surface' : t.into === 'ground' ? 'ground' : deep ? 'under' : 'air', mat = u ? 'steel' : t.into === 'sea' || deep ? 'water' : t.into === 'ground' ? 'soil' : 'none';
@@ -531,7 +556,7 @@ export function openSim(parts, setup, rules, saved, host) {
   function history() {
     for (const u of S.units) {
       if (!R.able(u)) continue; const b = u.body; u.histAlt.copyWithin(1, 0); u.histDive.copyWithin(1, 0); u.histHdg.copyWithin(1, 0); u.histAlt[0] = b.pos[1]; u.histHdg[0] = b.hdg; u.histDive[0] = Math.atan2(-b.vel[1], Math.hypot(b.vel[0], b.vel[2])) * 180 / Math.PI;
-      const p = u.press; if (p && S.step - p.step > 1800) u.press = null; else if (p && slotOf(u.cls) === 'ship' && S.step - p.step <= 600 && S.step - u.turnedAt > 1800) { const deg = wrap(u.histHdg[0] - u.histHdg[19]) * 180 / Math.PI; if (Math.abs(deg) >= 30) { u.turnedAt = S.step; const t = u.plan?.target ?? 0; emit('forced-turn', { deg, ...(t ? { attacking: t } : {}) }, { who: u.id, ...pressTag(u, S.step) }); J.feed(rec('turn', u, { by: p.by, credit: p.credit, mine: p.mine, hand: p.hand, weapon: p.weapon })); urgent.on = true; } }
+      const p = u.press; if (p && S.step - p.step > 1800) u.press = null; else if (p && slotOf(u.cls) === 'ship' && S.step - p.step <= 600 && S.step - u.turnedAt > 1800) { const deg = wrap(u.histHdg[0] - u.histHdg[19]) * 180 / Math.PI; if (Math.abs(deg) >= 30) { u.turnedAt = S.step; const t = S.squads[u.group].goal.target; emit('forced-turn', { deg, ...(t ? { attacking: t } : {}) }, { who: u.id, ...pressTag(u, S.step) }); J.feed(rec('turn', u, { target: t, by: p.by, credit: p.credit, mine: p.mine, hand: p.hand, weapon: p.weapon })); urgent.on = true; } }
     }
   }
   /** 一趟：進到任何一艘敵艦近處開始；離這一趟打過的每一艘與主要目標都夠遠才結束 */
@@ -595,7 +620,7 @@ export function openSim(parts, setup, rules, saved, host) {
     for (const u of S.units) if (u.entered && u.left === null) compare(u);
     if (n % RATES.areas === 0) drift(S.world, n, RATES.areas); if (n % RATES.bounds === 0) bounds(); if (n % RATES.history === 0) { history(); for (const q of S.squads) if (calm(q, n)) woke(q); }   // ⑨
     for (const w in S.me.refill) if (n >= S.me.refill[w]) { const u = mine(); if (u) u.body.ammo[w] = u.carried[w]; delete S.me.refill[w]; }
-    if (parts.sense) sides.forEach(scan);                                                                    // ⑩
+    noteGone(); if (parts.sense) sides.forEach(scan); keepTarget();                                          // ⑩
     if ((n + 1) % RATES.judge === 0) { J.poll(RATES.judge); passes(); dry(); }                                // ⑪
     if (goal && S.done.set < 0 && ((n + 1) % RATES.judge === 0 || urgent.on)) { decide(); tellConditions(); }
     if (S.done.at === n) finish();
@@ -603,6 +628,13 @@ export function openSim(parts, setup, rules, saved, host) {
     if (S.done.at === n) { try { S.done.got.mode = rules.end(ctx, S.mode) ?? null; } catch (e) { S.done.got.mode = null; notes.push('玩法零件的 end 丟例外：' + /** @type {Error} */ (e).message); } }
     log.seal(); look.due = true; S.step++;                                                                                   // ⑫
     return true;
+  }
+  /** 沒了、停了的，哪幾方當時正看著。放在感測之前：剛剛還看著的光點，感測這一步就會收掉 */
+  function noteGone() {
+    for (const u of S.units) {
+      const l = u.knownGone; if (u.left === null && !u.cleared && !DOWN.has(u.body.life)) { if (l.length) l.length = 0; continue; } if (l.length === sides.length) continue;
+      for (const side of sides) if (!l.includes(side)) { const c = I.about(side, u.id); if (c && I.eyed(side, c)) l.push(side); }
+    }
   }
   /** 每一方看東西時要的，配好一次重複用 */
   const looks = sides.map((side, index) => ({ side, index, intel: S.intel[side], units: S.units, hostile: R.relation, spec, world, env: S.env, step: 0, rng: S.rng.sense, dice: () => roll(S.rng.sense), friendlyId: setup.rules.friendlyId, shots: S.live, unit: R.by, skill: skill(side), alertOf: (/** @type {Unit} */ u) => S.squads[u.group].alert }));

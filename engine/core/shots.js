@@ -16,8 +16,18 @@ const blank = () => ({
   rel: { step: 0, rangeM: 0, aboveM: 0, aspectDeg: 0, pass: 0, salvo: 0, clean: true, aim: /** @type {'eye' | 'radar'} */ ('eye'), altM: 0, diveDeg: 0 },
   /** 投射那一刻其他的事，只給條件的篩選看 */ ext: { of: /** @type {number[]} */ ([]), pincer: false, speed: 0, afloat: false },
   /** 武器模組自己的狀態（導引頭） */ seek: /** @type {any} */ (null), /** 會追的彈以為目標在哪；不會追的是 null */ mark: /** @type {import('./intel.js').Mark | null} */ (null),
+  /** 追的是哪一枚飛著的彈；追單位的是 0，看 `target` */ prey: 0, /** 跟丟了：自己的導引頭看不到、情報也過期了。之後不會再認出原來那一個 */ lost: false,
 });
 /** @typedef {ReturnType<typeof blank>} Shot */
+/** 武器拿到的那一枚：怎麼飛要用的。射誰、從哪個角度射、離誰多近、是不是玩家打的都只留在核心，不給武器看。`pos` `vel` `dies` `seek` `on` 可以改 @typedef {Pick<Shot, 'id' | 'weapon' | 'cls' | 'by' | 'side' | 'part' | 'store' | 'born' | 'run' | 'pos' | 'prev' | 'vel' | 'dies' | 'seek' | 'on'>} Round */
+/** 借給武器的那一份，只有一個、每次重填。`lend` 拿給武器之前叫，`back` 武器改完之後叫 */
+export function lender() {
+  const r = /** @type {Round} */ ({}), KEYS = /** @type {const} */ (['id', 'weapon', 'cls', 'by', 'side', 'part', 'store', 'born', 'run', 'pos', 'prev', 'vel', 'dies', 'seek', 'on']);
+  return {
+    /** @param {Shot} s */ lend(s) { for (const k of KEYS) /** @type {any} */ (r)[k] = s[k]; return r; },
+    /** @param {Shot} s */ back(s) { s.pos = r.pos; s.vel = r.vel; s.dies = r.dies; s.seek = r.seek; s.on = r.on; },
+  };
+}
 /** 這一步碰到的一筆 @typedef {{ shot: Shot, unit: number, tau: number, local: number[], normal: number[], at: number[], into: 'unit' | 'sea' | 'ground' | 'time' }} Touch */
 
 /** @param {{ live: Shot[] }} S @param {Record<string, number>} max @param {import('../public.d.ts').SlotCounts['inflight']} inflight */
@@ -38,7 +48,7 @@ export function magazine(S, max, inflight) {
     },
     /** 拿一枚空的，填好編號 @param {number} id @param {string} cls @param {boolean} my @returns {Shot} */
     take(id, cls, my) {
-      const s = free.pop() ?? blank(); s.id = id; s.cls = cls; s.mine = my; s.near = Infinity; s.run = 0; s.passed.length = 0; s.seek = null; s.mark = null; s.on = true;
+      const s = free.pop() ?? blank(); s.id = id; s.cls = cls; s.mine = my; s.near = Infinity; s.run = 0; s.passed.length = 0; s.seek = null; s.mark = null; s.prey = 0; s.lost = false; s.on = true; s.pos.fill(0); s.prev.fill(0); s.vel.fill(0);
       n[POOL[cls]] = (n[POOL[cls]] ?? 0) + 1; if (my && INFLIGHT[cls]) mine[INFLIGHT[cls]] = (mine[INFLIGHT[cls]] ?? 0) + 1;
       S.live.push(s); return s;
     },

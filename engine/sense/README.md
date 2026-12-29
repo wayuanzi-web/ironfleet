@@ -46,6 +46,11 @@ const core = makeCore({ behaviors, weapons, world, sense: makeSense(), engine, c
 
 `friendlyId: "always"`：自己人與盟友一直是 `confirmed`、`friend`。`by-sensor`：照上面的規則看，沒認清楚以前是不明；自己和自己這一隊的例外，一直認得、位置準，在電腦拿到的清單裡編號是負的。
 
+## 正看得到、跟丟了
+- **正看得到只算肉眼**（`intel.who[編號].eye`），也就是畫面上真的有模型的。雷達、聲納的光點不算：玩家親手瞄拿到的是情報的位置，已經打癱的光點照樣選得到、打得到。
+- **目標沒了，要這一方看著才知道**（`unit.knownGone`）。沒看到的，命令不會說 `target-gone`：電腦先打記得的位置，情報過期就去最後看到的地方，找 60 秒還沒有才當它沒了。從來沒看到過的，照樣往它開場的位置去。
+- 玩家選的光點過期，就當作沒選；再出現是新的光點，要重新選。
+
 ## 給寫行為模組的人
 - 躲魚雷：在情報裡找 `type === 'torpedo'` 而且 `threat.target` 是自己的。
 - 打誰：寫 `fire: [{ weapon, contact: c.id }]`。只有以為是敵人、`suspect` 以上的射得出去（衝過來的除外），其他核心會擋，自己先不選比較好。看不到以後的那幾秒，彈朝情報裡推估的位置去。
@@ -57,4 +62,4 @@ const core = makeCore({ behaviors, weapons, world, sense: makeSense(), engine, c
 太陽方向 `sunCone`、剪影、砲口閃光照亮別人、識別燈、管制回報（5-1e）；雷達的雜訊 `clutter`；幾架算一群的 `count`；假陣地；反輻射與導引頭（1-6）。
 
 ## 測試、量測
-`node --test engine/sense/test/sense.test.js`；最小的一場在 `test/kit.js`。**電腦有沒有偷看**看 `test/peek.test.js`：把真實位置、身分調換，電腦與武器收到的每一格要一樣。滿名額、接真的世界每步多久：`node --max-semi-space-size=256 engine/sense/test/cost.mjs`。
+`node --test engine/sense/test/sense.test.js`；最小的一場在 `test/kit.js`。**電腦有沒有偷看**看 `test/peek.test.js`：把真實位置、身分、死活、編號換掉，電腦與武器收到的每一格（整枚彈也算）要一樣；兩種 `friendlyId`、敵我兩方、玩家親手開火、存檔還原都跑。導引頭、選目標、找跟丟的目標在 `test/seeker.test.js`。滿名額、接真的世界每步多久：`node --max-semi-space-size=256 engine/sense/test/cost.mjs`。

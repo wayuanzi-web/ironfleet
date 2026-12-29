@@ -173,3 +173,8 @@ test('電腦開火前量到自己人的外殼：長船橫在前面，中心偏�
   const at = { do: 'attack', target: 'foe' }, area = { do: 'attack-area', at: [0, 0, 0] };
   for (const o of [at, area]) { for (const x of [0, 60, 90, 130]) assert.equal(go(x, o), 0, `${o.do} 偏 ${x}`); assert.ok(go(160, o) > 0, `${o.do} 讓開了`); assert.ok(go(0, o, -300) > 0, `${o.do} 在後面`); }
 });
+test('逼退的條件寫了「正在打誰」：核心自己記，行為模組不用交真的單位；打的是別人的不算', () => {
+  const go = (attacking, target) => { const b = dodge({ player: setup().player, roles: [{ ...setup().roles[0], start: { at: [9000, 600, 9000], hdg: 2, speed: 160 } }], goal: { win: { 'forced-turn': { group: 'foe', attacking, atLeast: 1 } }, stars: [{ win: true }, { win: true }, { win: true }], hold: false }, endWhen: { t: 60 },
+    groups: [group('us', 'blue', 'jet', [0, 100, 2600], { hdg: 0, speed: 100, more: { ammo: { fish: 1 } }, order: { to: 'us', do: 'attack', target: 'foe' } }), group('foe', 'red', 'swift', [0, 0, 0], { speed: 15, hdg: 1.2, ...(target ? { order: { to: 'foe', do: 'attack', target } } : {}) }), group('cv', 'blue', 'deck', [0, 0, -4000], quiet), group('dd', 'blue', 'deck', [-1500, 0, -4000], quiet)] }), { ev, r } = finish(b, 90), t = of(ev, 'forced-turn').filter(e => e.who === 2); assert.ok(t.length); return [r.outcome, t[0].data.attacking ?? 0]; };
+  assert.deepEqual([go('cv', 'cv'), go('cv', 'dd'), go('dd', 'dd'), go('cv', null)], [['win', 3], ['lose', 4], ['win', 4], ['lose', 0]]);
+});

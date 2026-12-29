@@ -22,6 +22,8 @@ const ARRIVE = /** @type {Record<string, number>} */ ({ air: 500, ship: 200, sub
 const ZIGZAG = { periodSec: 90, rad: Math.PI / 6 };
 /** 晚幾秒算趕不上 */
 const LATE_SEC = 5;
+/** 跟丟了：到最後看到的地方找幾秒還沒有，就當它沒了 */
+const SEEK_SEC = 60;
 
 /** 命令能不能收；`""`＝能 @param {any} c @param {import('./roster.js').Roster} R @returns {string} */
 export function why(c, R) {
@@ -52,15 +54,15 @@ export function spot(x, world) {
  * 每次電腦思考前叫：看命令走到哪、把目的地寫進 `q.goal`。
  * @param {Squad} q
  * @param {{ R: import('./roster.js').Roster, step: number, world: any, center: number[], seen: (side: string, id: number) => ArrayLike<number> | null, course: (side: string, id: number) => number, nearest: (side: string, from: ArrayLike<number>) => number,
- *   launch?: (q: Squad, c: any) => string, unload?: (q: Squad, c: any) => 'busy' | 'done' | 'no-hold', home?: (u: Unit) => Unit | null, near?: (q: Squad, u: Unit, p: { at: number[], r: number }) => boolean, loading?: (q: Squad) => boolean,
- *   say: (q: Squad, state: 'active' | 'done' | 'late' | 'failed', why: string) => void, vmax: (u: Unit) => number }} x `seen`＝這一方情報裡那個單位在哪，看不到是 null；`course`＝情報裡它往哪走，看不出來是 NaN；`nearest`＝最近的敵人編號，沒有是 0；`launch`、`unload`、`home`、`near`、`loading`＝搭載（`hold.js`）；`loading`＝這一隊還有人正在放出來，帶頭的先到也不算整隊到了
+ *   launch?: (q: Squad, c: any) => string, unload?: (q: Squad, c: any) => 'busy' | 'done' | 'no-hold', home?: (u: Unit) => Unit | null, knows?: (side: string, u: Unit) => boolean, near?: (q: Squad, u: Unit, p: { at: number[], r: number }) => boolean, loading?: (q: Squad) => boolean,
+ *   say: (q: Squad, state: 'active' | 'done' | 'late' | 'failed', why: string) => void, vmax: (u: Unit) => number }} x `seen`＝這一方情報裡那個單位在哪，看不到是 null；`knows`＝它沒了，這一方知不知道（沒給＝都知道）；`course`＝情報裡它往哪走，看不出來是 NaN；`nearest`＝最近的敵人編號，沒有是 0；`launch`、`unload`、`home`、`near`、`loading`＝搭載（`hold.js`）；`loading`＝這一隊還有人正在放出來，帶頭的先到也不算整隊到了
  */
 export function drive(q, x) {
   const { R } = x, me = q.members.map(R.by).find(R.able), g = q.goal;
   if (!me) return;
   let c = current(q); const pos = me.body.pos, near = ARRIVE[me.cls] ?? 200;
   const at = (/** @type {number} */ px, /** @type {number} */ pz, /** @type {number} */ py = g.y) => { g.x = px; g.z = pz; g.y = py; };
-  const reset = () => { g.kind = 'none'; g.target = 0; g.part = ''; g.away = false; g.hdg = NaN; g.speed = NaN; g.r = 0; };
+  const reset = () => { g.kind = 'none'; g.target = 0; g.part = ''; g.away = false; g.hdg = NaN; g.speed = NaN; g.r = 0; q.hunt.saw = false; q.hunt.at = -1; };
   /** 這份做完了 @param {'done' | 'failed'} state @param {string} why2 */
   const finish = (state, why2) => { x.say(q, state, why2); if (q.order) { q.order = null; q.state = 'active'; } else q.state = state; q.leg = 0; q.fired = 0; q.since = x.step; reset(); at(pos[0], pos[2], pos[1]); };
   if (!c) { if (g.kind !== 'self') { reset(); g.kind = 'self'; at(pos[0], pos[2], pos[1]); } return; }
@@ -73,8 +75,10 @@ export function drive(q, x) {
     g.speed = left > 0 ? Math.min(v, Math.max(0.7 * v, d / left)) : v;
     if (q.state === 'active' && d / v > left + LATE_SEC) { q.state = 'late'; x.say(q, 'late', 'too-far'); }
   };
-  /** 別方的這一個還算不算目標 */
-  const hunted = (/** @type {Unit} */ u) => u.left === null && !u.cleared && u.body.life !== 'dying' && u.body.life !== 'gone';
+  /** 別方的這一個還算不算目標：真的沒了，還要這一方看到了才算數 */
+  const hunted = (/** @type {Unit} */ u) => (u.left === null && !u.cleared && u.body.life !== 'dying' && u.body.life !== 'gone') || x.knows?.(q.side, u) === false;
+  /** 看不到目標：沒看到過的往它開場的位置去找；看到過的去最後看到的地方，找一陣子還沒有就當它沒了，回 `true` @param {Unit} u */
+  const search = u => { const h = q.hunt; if (!h.saw) at(u.at[0], u.at[2]); else if (h.at < 0) { if (flat(pos, [g.x, 0, g.z]) <= near) h.at = x.step; } else if (x.step - h.at >= SEEK_SEC * 60) { h.saw = false; h.at = -1; gone(); return true; } return false; };
   /** 往右、往後幾公尺，換成往東、往南 @param {number} h 帶頭的航向 @param {readonly number[]} o */
   const beside = (h, [right, back]) => { const s = Math.sin(h), k = Math.cos(h); return [k * right - s * back, s * right + k * back]; };
   switch (c.do) {
@@ -98,7 +102,7 @@ export function drive(q, x) {
       if (own) { const p = own.body.pos, l = R.squads[own.group], n = l.members.length, i = Math.max(c.slot ?? n, n) - l.members.indexOf(own.id), o = beside(own.body.hdg, station(l.more?.formation, i)); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = own.body.hdg; return; }
       if (!live.length) return gone();
       // 不是自己人的：在哪、往哪走只有情報知道；還沒看到就往它開場的位置去找，和 attack 一樣
-      const seen = live.find(u => x.seen(q.side, u.id)), p = seen ? x.seen(q.side, seen.id) : null; if (!seen || !p) { at(live[0].at[0], live[0].at[2]); return; }
+      const seen = live.find(u => x.seen(q.side, u.id)), p = seen ? x.seen(q.side, seen.id) : null; if (!seen || !p) { search(live[0]); return; } q.hunt.saw = true; q.hunt.at = -1;
       const h = x.course(q.side, seen.id), o = Number.isNaN(h) ? [0, 0] : beside(h, station(TAIL, 1)); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = h; return;
     }
     case 'attack': case 'intercept': {
@@ -106,9 +110,9 @@ export function drive(q, x) {
       if (live && !live.length) return gone();
       let best = 0, d = Infinity; g.part = c.part ?? '';
       if (!live) best = x.nearest(q.side, pos); else for (const i of live) { const p = x.seen(q.side, i); if (p && flat(pos, p) < d) { d = flat(pos, p); best = i; } }
-      g.target = best; const p = best ? x.seen(q.side, best) : null;
+      g.target = best; const p = best ? x.seen(q.side, best) : null; if (p) { q.hunt.saw = true; q.hunt.at = -1; }
       // 還沒看到：往命令給的那一隊開場的位置去找
-      if (p) at(p[0], p[2], me.cls === 'air' ? c.releaseAltM ?? Math.max(pos[1], p[1]) : pos[1]); else if (live) { const f = R.by(live[0]); at(f.at[0], f.at[2]); } else at(x.center[0], x.center[2]);
+      if (p) at(p[0], p[2], me.cls === 'air' ? c.releaseAltM ?? Math.max(pos[1], p[1]) : pos[1]); else if (live) { if (search(R.by(live[0]))) return; } else at(x.center[0], x.center[2]);
       g.r = c.releaseM ?? 0; if (p) arrive(p); return;
     }
     case 'attack-area': {
@@ -142,7 +146,7 @@ export function drive(q, x) {
     if (!next || next === 'standing') return finish('done', 'target-gone');
     if (next === 'leave') { q.order = { to: q.id, do: 'withdraw' }; q.state = 'active'; reset(); x.say(q, 'done', 'target-gone'); return; }
     // next＝同類的下一隊；nearest＝最近的敵人
-    const was = R.by(R.ids(c.target)[0])?.cls, other = next === 'next' ? R.squads.find(s => R.relation(q.side, s.side) === 'enemy' && s.members.some(i => R.by(i).cls === was && R.able(R.by(i)))) : null;
+    const was = R.by(R.ids(c.target)[0])?.cls, other = next === 'next' ? R.squads.find(s => R.relation(q.side, s.side) === 'enemy' && s.members.some(i => R.by(i).cls === was && !R.ids(c.target).includes(i) && R.by(i).entered && hunted(R.by(i)))) : null;
     const n = next === 'nearest' ? x.nearest(q.side, pos) : 0, to = other?.id ?? (n ? R.by(n).name : null);
     if (!to) return finish('done', 'target-gone');
     q.order = { ...c, target: to }; g.target = 0; q.state = 'active';
