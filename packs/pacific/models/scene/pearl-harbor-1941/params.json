@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "id": "pearl-harbor-1941",
+ "origin": [21.3635,-157.9603],
+ "radiusM": 12000,
+ "outerRadiusM": 26000,
+ "combat": [
+  {"id":"harbor","poly":[[-2400,-2400],[2600,-2400],[2600,1800],[-2400,1800]]}
+ ],
+ "gridM": {"combat":2,"rest":16,"outer":100},
+ "roundM": {"combat":0.1,"rest":0.2,"outer":0.5},
+ "groundM": 8,
+ "water": {"seaM":-50,"fall":0.05,"tides":{"normal":0}},
+ "zones": [
+  {"id":"ford-island","tag":"military","poly":[[-950,-950],[-100,-950],[1050,-100],[1050,620],[100,900],[-950,150]]},
+  {"id":"navy-yard","tag":"military","poly":[[-850,-2350],[300,-2350],[1050,-1700],[1900,-1500],[1000,-1000],[600,-700],[250,-1130],[-500,-1230]]},
+  {"id":"sub-base","tag":"military","poly":[[1200,-650],[1900,-150],[2600,-300],[2600,-1200],[1750,-1200],[1700,-800],[1400,-950]]},
+  {"id":"hickam","tag":"military","poly":[[-300,-2700],[1300,-2400],[2700,-2900],[2300,-5150],[100,-5100]]},
+  {"id":"ewa-field","tag":"military","poly":[[-9700,-4900],[-7900,-4900],[-7900,-3600],[-9700,-3600]]},
+  {"id":"naval-hospital","tag":"forbidden","poly":[[-520,-1700],[-320,-1700],[-320,-1500],[-520,-1500]]},
+  {"id":"pearl-city","tag":"civil","poly":[[-2100,1700],[-650,1700],[-650,2900],[-2100,2900]]},
+  {"id":"aiea","tag":"civil","poly":[[2400,800],[4300,800],[4300,2800],[2400,2800]]},
+  {"id":"honolulu","tag":"civil","poly":[[7000,-4300],[12000,-6500],[12000,-8400],[9500,-7000]]}
+ ],
+ "cover": "jungle",
+ "sources": [
+  {"id":"harbor","ref":"cudem","from":"cudem-hawaii","file":"dem-harbor.bin","at":[-2480,-2480],"stepM":4,"nx":1291,"ny":1091,"floorM":-50,"roundM":0.1},
+  {"id":"cudem","ref":"cudem","from":"cudem-hawaii","file":"dem-cudem.bin","at":[-12000,-12000],"stepM":16,"nx":1501,"ny":1501,"floorM":-50,"roundM":0.2},
+  {"id":"cop","ref":"cop","file":"dem-cop.bin","at":[-26000,-26000],"stepM":100,"nx":521,"ny":521,"roundM":0.5}
+ ],
+ "groundRules": [
+  {"ground":"seabed","hM":[null,-3]},
+  {"ground":"mud","hM":[-3,0.4]},
+  {"ground":"rock","slopeDeg":[38,null]},
+  {"ground":"soil","slopeDeg":[26,38]},
+  {"ground":"jungle","hM":[220,null]},
+  {"ground":"grass"}
+ ],
+ "vehicles": {"battleship":{"draftM":10,"wideM":33}},
+ "paths": {"lane_channel":"battleship"},
+ "todo": ["替身：岸線用現在的，福特島面積和 1940 年相差 2% 以內；1941-10、11 的垂直航照與泊位圖還沒打開看，看得到以後用改骨架單校正","泊位：亞利桑那（F-7）、密蘇里現在停的 F-5 照公開座標；其他（含猶他）照等距與岸線推定","高射砲、建物位置與大小、走廊與出生點依戰史推定；走廊是遊戲設計","1941 年的海圖沒查到：港內深過 14.0 公尺的都墊到 14.0","福特島、希卡姆、埃瓦跑道的方位是推定","自動挑的位置，待校正：gun_ford_north、gun_ford_south、gun_ford_row、gun_yard_west、gun_yard_east、gun_sub_base、gun_hickam_line、gun_hickam_south、gun_hospital、gun_waipio、gun_pearl_city、gun_ewa、gun_spare_e_01、gun_spare_e_02、gun_spare_e_03、gun_spare_e_04、gun_spare_w_01、gun_spare_w_02、gun_spare_w_03、gun_spare_yard_01、gun_spare_yard_02、gun_spare_yard_03、gun_aa"]
+}

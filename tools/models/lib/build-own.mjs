@@ -8,7 +8,7 @@ import { pick, resolve } from './source.mjs';
 import { validate } from './format.mjs';
 import { addAnchors, deckOf, resolveAt } from './anchors.mjs';
 
-const list = (map) => [...map.values()]; const keep = (shapes_, l) => shapes_.filter((s) => (s.lod ?? 2) >= l);
+const list = (map) => [...map.values()]; const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }; const keep = (shapes_, l) => shapes_.filter((s) => (s.lod ?? 2) >= l);
 export function partOf(repo, id, pack) {
   const e = repo.part(id, pack); const p = repo.json(e, 'params.json'); const bad = validate('part', p, `${e.ref} params.json`); if (bad.length) throw new Error(bad.join('\n')); return { e, p };
 }
@@ -32,18 +32,19 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   const L0 = doc.createNode(root); scene.addChild(L0); const tpl = e.spec.template || P.type; const mod = await import(`./templates/${tpl}.mjs`).catch((x) => { throw new Error(`${e.ref} 的樣板 ${tpl} 載不進來：${x.message}`); });
   const body = mod.body(P, { level }); // { 節點名: 湯清單 }
   if (P.dims.deckColor) material(doc, 'deck', P.dims.deckLib || 'wood-deck').setBaseColorFactor([...linear(repo.paint(P.dims.deckColor, e.pack).srgb.map((x) => x / 255)), 1]); // 甲板的底色：漆色表的代號
+  const tinted = [...repo.materials.values()].filter((m) => m.base).map((m) => material(doc, m.kind, m.id).setBaseColorFactor([...linear(repo.paint(m.base, m.pack).srgb.map((x) => x / 255)), 1])); // 材質自己指定底色（漆色表的代號）
   const node = (name, parent, soups) => { const n = doc.createNode(name); if (soups?.some((s) => s.p.length)) n.setMesh(meshOf(doc, name, soups)); parent.addChild(n); return n; };
   for (const [name, soups] of Object.entries(body)) node(name, L0, soups);
   const far = Object.entries(body).filter(([n]) => n !== 'fine').flatMap(([, l]) => l).map((s) => ({ ...s })); const push = (soups, at, yaw) => soups.forEach((s) => far.push(moved(s, at, yaw))); const deck = deckOf(P); const close = root === 'CLOSE';
   const limit = (o, d) => ({ min: o?.min ?? d[0], max: o?.max ?? d[1], rate: o?.rate ?? d[2] });
-  for (const t of P.turrets || []) { // 砲塔：自己的轉軸，砲管各自俯仰
+  for (const t of P.turrets || []) { // 砲塔：自己的轉軸，砲管各自俯仰；fixed 的（魚雷管）跟著座一起轉、沒有俯仰
     const { p } = partOf(repo, t.part, t.pack); const at = resolveAt(t.at, deck); const yaw = t.yaw || 0; const lim = limit(p.yaw, [-2.6, 2.6, 0.05]); if (t.arc) [lim.min, lim.max] = t.arc;
     const T = node(t.id, L0); T.setTranslation(at).setRotation([0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]).setExtras({ pivot: at, axis: [0, 1, 0], ...lim, base: yaw, part: t.part, ...(t.zone && { zone: t.zone }), ...(t.magazine && { magazine: t.magazine }) });
     const mesh = partMesh(p, { close }); node(`${t.id}_m`, T, mesh.body);
-    (p.guns || []).forEach((g, i) => { const G = node(`${t.id}g${i}`, T); G.setTranslation(g.at).setExtras({ pivot: g.at, axis: [1, 0, 0], ...limit(p.guns[i].pitch, [-0.1, 0.8, 0.1]) }); node(`${t.id}g${i}_m`, G, mesh.guns[i]); const z = node(`muzzle_${t.id}_${i}`, G); z.setTranslation(g.muzzle).setExtras({ dir: [0, 0, -1] }); });
+    (p.guns || []).forEach((g, i) => { if (g.fixed) { node(`muzzle_${t.id}_${i}`, T).setTranslation(g.at.map((x, k) => x + g.muzzle[k])).setExtras({ dir: [0, 0, -1] }); return; } const G = node(`${t.id}g${i}`, T); G.setTranslation(g.at).setExtras({ pivot: g.at, axis: [1, 0, 0], ...limit(p.guns[i].pitch, [-0.1, 0.8, 0.1]) }); node(`${t.id}g${i}_m`, G, mesh.guns[i]); const z = node(`muzzle_${t.id}_${i}`, G); z.setTranslation(g.muzzle).setExtras({ dir: [0, 0, -1] }); });
     push(partSoups(p, 1), at, yaw);
   }
-  for (const j of P.joints || []) { const at = resolveAt(j.at, deck); const par = j.parent ? find(doc, j.parent) : L0; if (!par) throw new Error(`${e.ref} 的轉軸 ${j.id} 找不到上一層 ${j.parent}`); const J = node(j.id, par); J.setTranslation(at).setExtras({ pivot: at, axis: j.axis, min: j.min ?? 0, max: j.max ?? 0, rate: j.rate ?? 0 }); if (j.shapes) { const s = list(shapes(j.shapes)); node(`${j.id}_m`, J, s); const w = J.getWorldTranslation(); push(list(shapes(keep(j.shapes, 1))), w, 0); } }
+  for (const j of P.joints || []) { const at = resolveAt(j.at, deck); const par = j.parent ? find(doc, j.parent) : L0; if (!par) throw new Error(`${e.ref} 的轉軸 ${j.id} 找不到上一層 ${j.parent}`); const J = node(j.id, par); J.setTranslation(at).setExtras({ pivot: at, axis: j.slide ? unit(j.axis) : j.axis, min: j.min ?? 0, max: j.max ?? 0, rate: j.rate ?? 0, ...(j.slide && { slide: true }) }); if (j.shapes) { const s = list(shapes(j.shapes)); node(`${j.id}_m`, J, s); const w = J.getWorldTranslation(); push(list(shapes(keep(j.shapes, 1))), w, 0); } }
   // 小砲與細節零件：原型一份、擺放表一份
   const mounts = []; const placed = {}; const protos = new Map(); const proto = (id, pack) => { const { e: pe, p } = partOf(repo, id, pack); if (!protos.has(pe.ref)) protos.set(pe.ref, { p, id: pe.id }); return protos.get(pe.ref); };
   for (const m of P.mounts || []) { const q = proto(m.part, m.pack); const at = resolveAt(m.at, deck); mounts.push({ id: m.id, part: q.id, at, yaw: m.yaw || 0, ...(m.zone && { zone: m.zone }), ...(m.magazine && { magazine: m.magazine }), arc: m.arc || (q.p.yaw ? [q.p.yaw.min, q.p.yaw.max] : null), ...(elevOf(q.p) && { elev: elevOf(q.p) }), muzzles: (q.p.guns || []).map((g) => g.at.map((x, i) => x + g.muzzle[i])) }); push(partSoups(q.p, 1), at, m.yaw || 0); }
@@ -55,6 +56,7 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   // 遠距層：近景那一份不用
   const len = P.dims.length; box ||= bbox(triangles(L0)); let prev = far; const lods = root === 'LOD0' ? P.lods || [800, 300] : [];
   for (const [i, t] of lods.entries()) { const r = lod(prev, t, { weldM: Math.min(0.02, len / 5000), dropM: Math.min(2.5, len * (i ? 0.02 : 0.008)), error: i ? 0.05 : 0.02 }); const N = doc.createNode(`LOD${i + 1}`).setMesh(meshOf(doc, `LOD${i + 1}`, r.soups)); scene.addChild(N); prev = r.soups; if (i === lods.length - 1) oneMaterial(doc, N); }
+  for (const m of tinted) if (m.listParents().length < 2) m.dispose(); // 沒用到的不留
   fillUv(doc, box, UV0[P.type]); for (const n of [L0, ...protoNodes, ...scene.listChildren().filter((x) => /^LOD[1-9]/.test(x.getName()))]) bakeColor(doc, n, { reach: Math.max(1, len * 0.03) });
   return { doc, box };
 }

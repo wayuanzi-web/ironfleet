@@ -18,7 +18,7 @@ from lib import audit, shade, wreck
 from lib.export import measure, report, save
 from lib.geom import MB, blk, box, crew, cyl, empty, finish, lifebuoy, loft, nodes, oct_ring, prism, revolve, slab, statics, vladder, xf
 from lib.lod import flat_copy, join, make, place_copies, tri
-from lib.parts import SMALL, TURRET, jp_guns
+from lib.parts import SMALL, TURRET, jp_boats, jp_deck, jp_guns, jp_plane
 from lib.session import AUDIT, B, CINE, Gm, KIND, P, TEXD, part
 from lib.textures import paint, tiles
 from lib.templates import bridge_jp, ship_hull, ship_super
@@ -613,19 +613,13 @@ bridge_jp.aft(mb, SU["aft"], GLZ)
 if CINE: ship_super.wall_ladders(mb, HOUSES, SU["ladders"])
 bridge_jp.directors(mb, SU["directors"])
 # 艇庫（第一層後段兩舷的開口，內有內火艇）
-def boat(c, Lb, Bb, col="canvas", cab=True):
-    x, y, z = c
-    prof = [(0, 0.05), (Lb * 0.07, Bb * 0.33), (Lb * 0.22, Bb * 0.48), (Lb * 0.7, Bb * 0.5), (Lb * 0.92, Bb * 0.42), (Lb, Bb * 0.25)]
-    revolve(mb, prof, (x, y, z - Lb / 2), (0, 0, 1), "steel", 12)
-    box(mb, (x, y + Bb * 0.42, z), (Bb * 0.92, 0.12, Lb * 0.72), "deckwood")
-    if cab: blk(mb, (x, y + Bb * 0.42, z - Lb * 0.08), Bb * 0.6, Bb * 0.42, Lb * 0.28, col, 0.3, 0.05)
 for sg in (-1, 1):
     for z0, z1 in ((24.5, 29.5), (30.0, 35.0)):
         x = sg * 15.02; zc = (z0 + z1) / 2
         box(mb, (x, 9.9, zc), (0.06, 2.9, z1 - z0), "dark")
         for dz in (-1, 1): box(mb, (x + sg * 0.08, 9.9, zc + dz * (z1 - z0) / 2), (0.16, 3.1, 0.2), "steel2")
         box(mb, (x + sg * 0.08, 11.4, zc), (0.16, 0.2, z1 - z0 + 0.2), "steel2")
-        boat((sg * 14.6, 8.6, zc), z1 - z0 - 0.6, 2.2, "steel2", z0 < 30)
+        jp_boats.bay_boat(mb, (sg * 14.6, 8.6, zc), z1 - z0 - 0.6, 2.2, "steel2", z0 < 30)
 finish(mb, "super")
 
 # ---------------- 艦艉：彈射器、起重機、飛機甲板（軌道、轉車台、紅褐長條）、艦艉繫纜裝置、旗桿；水上機另成節點 planes ----------------
@@ -635,92 +629,13 @@ finish(mb, "super")
 #  起重機（揚收用）＝中線柱座＋迴轉室（線圖 z 121.6–125.2）、格子吊臂往前收置（吊臂端 z 104.8，仰角很小）、後方斜撐架＋變幅索。
 #  飛機甲板：搬運軌道（黑色雙軌，軌距約 0.95 m）、轉車台 5 座（z 100 四座、z 87 中線一座）、紅褐色長條 2 道（中有一條軌）——位置由線圖描出（tools/cine/work_r5m/trace_stern.py）。
 Sn = P["stern"]; mb = MB()
-CATP, CATL, CATX = Sn.get("catP", Sn["catZ"]), Sn["catLen"], Sn["catX"]; CATF = Sn.get("catFwd", CATL / 3.0)   # 旋轉台、樑長、x、旋轉台到前端
-CH0 = Sn.get("catH", 2.45)   # 甲板到桁架底
-def catapult(mb, sg, cine):
-    cx = sg * CATX; y0 = deckY(CATP); a = sg * Sn["catAng"]; c0 = (cx, y0, CATP)
-    P_ = lambda x, y, z: xf((x, y, z), c0, a)                         # 局部：z＝沿樑往艦艉（射出端）、原點＝旋轉台中心、y＝甲板起算
-    zf, za = -CATF, CATL - CATF; yb, yt, hw = CH0 + 0.12, CH0 + 1.37, 0.62
-    # 台座：倒圓錐（線圖側面上寬下窄）＋旋轉台
-    revolve(mb, [(0, 0.95), (0.4, 0.98), (CH0 - 0.35, 1.75), (CH0 - 0.12, 1.95), (CH0, 1.95)], c0, (0, 1, 0), "steel2", 16 if cine else 10)
-    cyl(mb, P_(0, CH0 - 0.12, 0), P_(0, CH0 + 0.12, 0), 2.0, "steel", 20 if cine else 12)
-    # 桁架：兩側各上下弦材＋Warren 斜撐、橫材；頂板＋兩條滑走軌道
-    nb = 14 if cine else 7
-    for s_ in (-hw, hw):
-        for yy in (yb, yt): box(mb, P_(s_, yy, (zf + za) / 2), (0.16, 0.16, CATL), "steel2", a)
-        for i in range(nb):
-            z0_, z1_ = zf + CATL * i / nb, zf + CATL * (i + 1) / nb; ya_, yb_ = (yb, yt) if i % 2 == 0 else (yt, yb)
-            if cine: cyl(mb, P_(s_, ya_, z0_), P_(s_, yb_, z1_), 0.055, "steel2", 4)
-            else: box(mb, P_(s_, (yb + yt) / 2, (z0_ + z1_) / 2), (0.08, math.hypot(CATL / nb, 1.25), 0.1), "steel2", a, (1 if i % 2 else -1) * math.atan2(CATL / nb, 1.25))
-        if cine:
-            for i in range(nb + 1): box(mb, P_(s_, (yb + yt) / 2, zf + CATL * i / nb), (0.1, 1.25, 0.1), "steel2", a)   # 豎材
-    for i in range(nb + 1 if cine else 4):
-        z_ = zf + CATL * i / (nb if cine else 3); box(mb, P_(0, yb, z_), (2 * hw, 0.1, 0.1), "steel2", a)
-    box(mb, P_(0, yt + 0.1, (zf + za) / 2), (1.05, 0.06, CATL), "steel2", a)                    # 頂板
-    for s_ in (-0.3, 0.3): box(mb, P_(s_, yt + 0.19, (zf + za) / 2), (0.1, 0.12, CATL - 0.3), "dark", a)   # 滑走軌道
-    box(mb, P_(0, yt + 0.36, zf + 1.6), (1.2, 0.34, 1.9), "dark", a)                              # 滑走車（射出位置＝前端）
-    if cine:
-        for i in range(0, nb, 2):   # 下弦 X 形水平斜撐
-            z0_, z1_ = zf + CATL * i / nb, zf + CATL * (i + 2) / nb
-            cyl(mb, P_(-hw, yb, z0_), P_(hw, yb, z1_), 0.035, "steel2", 4); cyl(mb, P_(hw, yb, z0_), P_(-hw, yb, z1_), 0.035, "steel2", 4)
-        for s_ in (-1, 1):   # 滑走車：叉形托架＋夾具
-            box(mb, P_(s_ * 0.42, yt + 0.75, zf + 2.2), (0.12, 0.5, 0.25), "dark", a); box(mb, P_(s_ * 0.42, yt + 0.68, zf + 0.9), (0.12, 0.35, 0.2), "dark", a)
-        cyl(mb, P_(0, yb - 0.25, zf + 1.0), P_(0, yb - 0.25, zf + 5.5), 0.28, "steel", 10)          # 火藥射出筒（樑下）
-        for s_ in (-1, 1):   # 射出端緩衝架（線圖平面的叉形端）、旋轉台扶手
-            box(mb, P_(s_ * 0.45, yt + 0.25, za - 0.35), (0.14, 0.55, 0.7), "steel", a)
-            cyl(mb, P_(s_ * 1.85, CH0 + 0.12, -0.6), P_(s_ * 1.85, CH0 + 1.05, -0.6), 0.03, "dark", 4); cyl(mb, P_(s_ * 1.85, CH0 + 1.05, -0.6), P_(s_ * 1.85, CH0 + 1.05, 0.9), 0.03, "dark", 4)
-            cyl(mb, P_(s_ * 1.85, CH0 + 0.12, 0.9), P_(s_ * 1.85, CH0 + 1.05, 0.9), 0.03, "dark", 4)
-        for k in range(10):   # 台座加強肋
-            t_ = 2 * math.pi * k / 10; ca, sa = math.cos(t_), math.sin(t_)
-            slab(mb, [(cx + 0.97 * ca, y0 + 0.4, CATP + 0.97 * sa), (cx + 1.88 * ca, y0 + CH0 - 0.2, CATP + 1.88 * sa), (cx + 1.6 * ca, y0 + CH0 - 0.2, CATP + 1.6 * sa), (cx + 0.9 * ca, y0 + 0.4, CATP + 0.9 * sa)], 0.05, "steel2")
-        vladder(mb, (cx - sg * 1.3, y0, CATP + 1.2), (cx - sg * 1.3, y0 + CH0 + 0.1, CATP + 1.2), (-sg, 0, 0), 0.45)
-for sg in (-1, 1): catapult(mb, sg, CINE)
+CATR = part(P["parts"]["catapult"])["recipe"]; CATP, CATX = Sn["catP"], Sn["catX"]
+for sg in (-1, 1): jp_deck.catapult(mb, (sg * CATX, deckY(CATP), CATP), sg * Sn["catAng"], CATR, sg)
 # 起重機（線圖：柱座＋迴轉室 z 121.6–125.2、格子吊臂往前收置到 z 104.8、吊臂端高約 y 11.0；迴轉室後方一道斜撐架）
-cz = Sn["craneZ"]; y = deckY(cz); CH = Sn.get("craneH", 1.4); CJ = Sn.get("craneJib", 18.6); CR = Sn.get("craneRise", 2.5)
-cyl(mb, (0, y, cz), (0, y + CH, cz), 1.15, "steel", 14 if CINE else 10)
-blk(mb, (0, y + CH, cz + 0.3), 2.7, 2.1, 3.3, "steel", 0.5)                                      # 迴轉室
-J0 = Vector((0, y + CH + 0.9, cz - 1.2));   # 稽核：吊臂根由迴轉室前 0.15 m 的空中移進迴轉室（原本吊臂懸空）
-J1 = Vector((0, y + CH + 0.9 + CR, cz - CJ))            # 吊臂根（迴轉室前）→ 吊臂端
-jw = lambda t: 0.62 * (1 - t) + 0.28 * t; jh = lambda t: 0.75 * (1 - t) + 0.32 * t                 # 吊臂斷面半寬、半高（往端漸細）
-NJ = 16 if CINE else 6
-for dx, dy in ((-1, 1), (1, 1), (-1, -1), (1, -1)):                                                # 四根弦材
-    p0 = J0 + Vector((dx * jw(0), dy * jh(0), 0)); p1 = J1 + Vector((dx * jw(1), dy * jh(1), 0))
-    cyl(mb, tuple(p0), tuple(p1), 0.075 if CINE else 0.07, "steel", 4)   # 稽核：遊戲版原本用只繞 x 轉的方塊，忽略斷面漸細的 x 偏移，兩端離開迴轉室與滑輪箱
-for i in range(NJ):
-    t0, t1 = i / NJ, (i + 1) / NJ; q0, q1 = J0 + (J1 - J0) * t0, J0 + (J1 - J0) * t1
-    for dx in (-1, 1):   # 側面斜撐（Warren）
-        a_ = q0 + Vector((dx * jw(t0), (1 if i % 2 else -1) * jh(t0), 0)); b_ = q1 + Vector((dx * jw(t1), (-1 if i % 2 else 1) * jh(t1), 0))
-        if CINE: cyl(mb, tuple(a_), tuple(b_), 0.04, "steel", 4)
-        elif i % 2 == 0: box(mb, tuple((a_ + b_) / 2), (0.08, 0.08, (b_ - a_).length), "steel", 0, -math.atan2(b_.y - a_.y, -(b_.z - a_.z)))
-    if CINE:   # 上下面斜撐
-        for dy in (-1, 1): cyl(mb, tuple(q0 + Vector((-jw(t0), dy * jh(t0), 0))), tuple(q1 + Vector((jw(t1), dy * jh(t1), 0))), 0.035, "steel", 4)
-blk(mb, tuple(J1 + Vector((0, -0.55, -0.3))), 0.9, 1.1, 1.2, "steel2", 0.2)                         # 吊臂端滑輪箱
-cyl(mb, tuple(J1 + Vector((-0.5, 0, -0.45))), tuple(J1 + Vector((0.5, 0, -0.45))), 0.45, "steel2", 12)
-cyl(mb, tuple(J1 + Vector((0, -0.4, -0.5))), tuple(J1 + Vector((0, -2.2, -0.5))), 0.03, "dark", 4)   # 吊鉤索
-box(mb, tuple(J1 + Vector((0, -2.45, -0.5))), (0.35, 0.5, 0.3), "dark")
-AF0 = Vector((0, y + CH + 2.1, cz + 1.4)); AF1 = Vector((0, Sn.get("craneBackY", 11.0), Sn.get("craneBackZ", 127.6)))   # 後方斜撐架（線圖側面：迴轉室頂 → 艦艉上方）
-for dx in (-0.55, 0.55):
-    p0 = AF0 + Vector((dx, 0, 0)); p1 = AF1 + Vector((dx * 0.4, 0, 0))
-    cyl(mb, tuple(p0), tuple(p1), 0.09 if CINE else 0.08, "steel", 6 if CINE else 4)
-cyl(mb, tuple(AF1 + Vector((-0.4, 0, 0))), tuple(AF1 + Vector((0.4, 0, 0))), 0.18, "steel2", 8)
-for dx in (-1, 1):   # 稽核：斜撐架頂原本懸在空中（只靠變幅索）；Alexpl 側面的格子吊臂由艦艉端連續到前端 → 加吊臂尾段上弦（斜撐架頂 → 吊臂根上弦）
-    p0 = AF1 + Vector((dx * 0.4, 0, 0)); p1 = J0 + Vector((dx * jw(0), jh(0), 0))
-    cyl(mb, tuple(p0), tuple(p1), 0.075 if CINE else 0.07, "steel", 4)
-for t_ in ((0.33, 0.66) if CINE else ()):
-    q = AF0 + (AF1 - AF0) * t_; cyl(mb, tuple(q + Vector((-0.5, 0, 0))), tuple(q + Vector((0.5, 0, 0))), 0.05, "steel", 4)
-for dx in (-0.25, 0.25): cyl(mb, tuple(AF1 + Vector((dx, 0, 0))), tuple(J1 + Vector((dx, 0.2, 0))), 0.03, "dark", 4)   # 變幅索（斜撐架頂 → 吊臂端）
-box(mb, (0, y + CH + 1.2, cz - 1.25), (1.6, 0.7, 0.06), "glass")                                    # 迴轉室前窗
-blk(mb, (0, y + CH - 0.25, cz), 3.0, 0.25, 3.0, "steel2", 0.8)
-if CINE:
-    for k in range(3): box(mb, (1.36, y + CH + 0.6 + 0.4 * k, cz + 0.3), (0.04, 0.06, 2.8), "steel2")   # 迴轉室側面通風百葉
-    vladder(mb, (0, y, cz + 1.2), (0, y + CH + 2.1, cz + 1.95), (0, 0, 1), 0.45)
+jp_deck.crane(mb, (0, deckY(Sn["craneZ"]), Sn["craneZ"]), part(P["parts"]["crane"])["recipe"])
 # 飛機甲板：轉車台（甲板上的圓盤＋十字軌）；軌道與紅褐長條畫在甲板貼圖（tex_deck），近景另做凸起的實體軌道
 for z_, x_, r_ in Sn.get("turntables", []):
-    yy = deckY(z_); cyl(mb, (x_, yy - 0.02, z_), (x_, yy + 0.05, z_), r_, "steel2", 20 if CINE else 12)
-    if CINE:
-        revolve(mb, [(0.05, r_ + 0.06), (0.07, r_ + 0.06), (0.07, r_), (0.05, r_)], (x_, yy, z_), (0, 1, 0), "dark", 24, False)
-        cyl(mb, (x_, yy + 0.05, z_), (x_, yy + 0.09, z_), 0.18, "dark", 8)
-        for s_ in (-0.47, 0.47): box(mb, (x_ + s_, yy + 0.09, z_), (0.08, 0.06, 2 * r_ - 0.1), "dark")
+    jp_deck.turntable(mb, (x_, deckY(z_), z_), r_)
 if CINE:
     def rail_seg(z0, x0, z1, x1, w=0.08, h=0.06, m="dark"):
         L_ = math.hypot(z1 - z0, x1 - x0); n_ = max(1, int(L_ / 3.0)); a_ = math.atan2(x1 - x0, z1 - z0)
@@ -775,38 +690,8 @@ finish(mb, "stern")
 # 水上機（另成節點 planes，掛在 LOD0／CINE 下；index.html 可整個隱藏）：1945-04-07 06:00 大和唯一搭載的零式水上偵察機已發進、往指宿基地（ja.wikipedia〈坊ノ岬沖海戦〉），
 # 所以戰鬥時（12:30 起）艦上沒有飛機；這裡只放「出擊前（4/6 德山出港〜4/7 06:00）」的 1 架零式水偵（E13A）在右舷彈射器上，機首朝射出端（艦艉）
 pmb = MB(); mb = pmb
-def e13a(c, rot):
-    """零式水上偵察機（E13A，低多邊形）：低單翼、長座艙罩、雙浮筒、星型發動機。原點＝浮筒底；rot＝0 時機首朝 −z。"""
-    P_ = lambda p: xf(p, c, rot); D_ = xf((0, 0, 1), (0, 0, 0), rot)
-    revolve(mb, [(0, 0.15), (0.3, 0.62), (1.2, 0.68), (3.0, 0.62), (6.0, 0.42), (9.4, 0.12)], P_((0, 2.9, -4.2)), D_, "plane", 10 if CINE else 8)   # 機身
-    cyl(mb, P_((0, 2.9, -4.25)), P_((0, 2.9, -4.0)), 0.66, "dark", 10)                                # 發動機罩前緣
-    box(mb, P_((0, 3.55, -0.6)), (0.62, 0.42, 4.6), "glass", rot)                                     # 長座艙罩
-    if CINE:
-        for k in range(5): box(mb, P_((0, 3.58, -2.6 + k * 1.0)), (0.66, 0.46, 0.06), "plane", rot)
-    wing = [(-7.25, 0.9), (-2.0, 2.0), (2.0, 2.0), (7.25, 0.9)]
-    for (x0, c0), (x1, c1) in zip(wing, wing[1:]):                                                     # 主翼（梯形）
-        zc0, zc1 = -1.4 + (2.0 - c0) * 0.35, -1.4 + (2.0 - c1) * 0.35
-        v_ = [mb.v(*P_((x0, 2.45, zc0 - c0 / 2))), mb.v(*P_((x1, 2.45, zc1 - c1 / 2))), mb.v(*P_((x1, 2.45, zc1 + c1 / 2))), mb.v(*P_((x0, 2.45, zc0 + c0 / 2)))]
-        w_ = [mb.v(*P_((x0, 2.6, zc0 - c0 / 2))), mb.v(*P_((x1, 2.6, zc1 - c1 / 2))), mb.v(*P_((x1, 2.6, zc1 + c1 / 2))), mb.v(*P_((x0, 2.6, zc0 + c0 / 2)))]
-        mb.f(v_[::-1], "plane"); mb.f(w_, "plane"); mb.f((v_[0], v_[1], w_[1], w_[0]), "plane"); mb.f((v_[2], v_[3], w_[3], w_[2]), "plane")
-    for s_ in (-1, 1):
-        cyl(mb, P_((s_ * 4.2, 2.62, -1.6)), P_((s_ * 4.2, 2.63, -1.6)), 0.36, "red", 10)              # 日之丸（翼上）
-    box(mb, P_((0, 3.0, 4.6)), (4.4, 0.1, 1.2), "plane", rot)                                         # 水平尾翼
-    box(mb, P_((0, 3.8, 4.8)), (0.1, 1.7, 1.5), "plane", rot)                                         # 垂直尾翼
-    for s_ in (-1, 1):
-        revolve(mb, [(0, 0.05), (0.7, 0.4), (2.6, 0.46), (5.6, 0.12)], P_((s_ * 1.7, 0.45, -3.6)), D_, "plane", 8 if CINE else 6)   # 浮筒
-        for dz in (-2.2, -0.4): cyl(mb, P_((s_ * 1.7, 0.85, dz)), P_((s_ * 0.6, 2.45, dz + 0.2)), 0.06, "dark", 4)
-    if not CINE:   # 螺旋槳（停放中：三片槳葉；原本的轉動盤在近景距離看是一塊黑圓板——近景模式也沿用 LOD0 的 planes 節點）
-        for k in range(3): a_ = 2 * math.pi * k / 3 + 0.3; cyl(mb, P_((0.12 * math.cos(a_), 2.9 + 0.12 * math.sin(a_), -4.5)), P_((1.4 * math.cos(a_), 2.9 + 1.4 * math.sin(a_), -4.5)), 0.08, "dark", 4)
-        cyl(mb, P_((0, 2.9, -4.4)), P_((0, 2.9, -4.75)), 0.2, "dark", 6, True, 0.05)
-    if CINE:
-        for k in range(14): a_ = 2 * math.pi * k / 14; cyl(mb, P_((0.52 * math.cos(a_), 2.9 + 0.52 * math.sin(a_), -4.1)), P_((0.6 * math.cos(a_), 2.9 + 0.6 * math.sin(a_), -4.15)), 0.1, "dark", 4)   # 汽缸頭
-        revolve(mb, [(0, 0.02), (0.15, 0.2), (0.4, 0.22)], P_((0, 2.9, -4.85)), D_, "dark", 10)   # 槳轂
-        for k in range(3):
-            a_ = 2 * math.pi * k / 3 + 0.3; d_ = (math.cos(a_), math.sin(a_))
-            cyl(mb, P_((d_[0] * 0.15, 2.9 + d_[1] * 0.15, -4.5)), P_((d_[0] * 1.4, 2.9 + d_[1] * 1.4, -4.5)), 0.07, "dark", 4)
 for sg, zl_ in Sn.get("planesOn", [[1, 2.4]]):   # [舷, 機身中心距旋轉台（沿樑往射出端）]
-    a = sg * Sn["catAng"]; c = xf((0, CH0 + 1.37 + 0.55, zl_), (sg * CATX, deckY(CATP), CATP), a); e13a(c, a + math.pi)
+    a = sg * Sn["catAng"]; c = xf((0, CATR["h"] + 1.37 + 0.55, zl_), (sg * CATX, deckY(CATP), CATP), a); jp_plane.e13a(mb, c, a + math.pi)
 mb = MB()   # 之後的程式另開
 
 # ---------------- 主砲塔、副砲塔（可動節點） ----------------

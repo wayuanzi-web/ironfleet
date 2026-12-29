@@ -11,6 +11,7 @@ const practices = require('../practices.js');
 const body = require('../pr-body.js');
 const { merge } = require('../merged.js');
 const status = require('../status.js');
+const { pushTo } = require('../push.js');
 const { changes } = require('../../check/lib.js');
 
 const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', GIT_AUTHOR_NAME: 'bot', GIT_COMMITTER_NAME: 'bot', GIT_AUTHOR_EMAIL: '1+b@users.noreply.github.com', GIT_COMMITTER_EMAIL: '1+b@users.noreply.github.com' };
@@ -100,6 +101,7 @@ test('檢查合併後的樣子：自己是綠的、合起來才壞的看得到�
     save('a.txt', '2\n');
     git(root, 'push', '-q', 'origin', 'main');
     git(root, 'checkout', '-q', '-B', 'main', base); // 本機的主線是舊的，要自己去抓最新的
+    git(root, 'update-ref', 'refs/remotes/origin/main', base);
     const main = merge(root, head);
     assert.deepStrictEqual(['a.txt', 'mine.txt', 'other.txt'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')), ['2\n', '1\n', '1\n']);
     const ev = { pull_request: { base: { sha: base }, head: { sha: head } } };
@@ -118,8 +120,25 @@ test('流程檔：三個工作都檢查合併後的樣子，合併請求門的�
     assert.match(job(n), /node tools\/build\/merged\.js/);
     assert.doesNotMatch(job(n), /ref:/, `${n} 不可以只抓分支自己那一筆`);
   }
+  assert.match(job('changes'), /fetch-depth: 0\n {10}ref: \$\{\{ env\.HEAD_SHA \}\}[^]*run: node tools\/build\/changes\.js "\$BASE_SHA" "\$HEAD_SHA"/);
+  assert.match(y, /\n {2}HEAD_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
   assert.match(job('check'), /^ {4}name: check\n {4}needs: \[changes, models, content\]\n {4}if: always\(\)/);
   assert.match(job('check'), /if: always\(\)\n {8}env:\n {10}NEEDS: \$\{\{ toJSON\(needs\) \}\}\n {8}run: node tools\/build\/gate\.js/);
+});
+test('推共用分支：每次都被別人搶先就放棄，不強制推、別人的提交都還在', () => {
+  const top = fs.mkdtempSync(path.join(os.tmpdir(), 'race-'));
+  try {
+    const [origin, a, b] = ['o.git', 'a', 'b'].map((x) => path.join(top, x));
+    git(top, 'init', '-q', '--bare', '-b', 'main', origin);
+    git(top, 'clone', '-q', origin, a);
+    git(a, 'checkout', '-q', '-b', 'share');
+    const add = (dir, f) => { put(dir, f, '1\n'); git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', f); git(dir, 'push', '-q', 'origin', 'HEAD:share'); };
+    add(a, 'first');
+    git(top, 'clone', '-q', '-b', 'share', origin, b);
+    let n = 0;
+    assert.throws(() => pushTo('share', 'x', (dir) => { add(b, `other${++n}`); put(dir, 'mine', '1\n'); }, { repo: a, tries: 2 }), /試了 2 次都不行/);
+    assert.deepStrictEqual(git(origin, 'ls-tree', '--name-only', 'share').split('\n'), ['first', 'other1', 'other2']);
+  } finally { fs.rmSync(top, { recursive: true, force: true }); }
 });
 test('流程檔：模型公開失敗不讓主線變紅，但一定寫進狀態', () => {
   const y = fs.readFileSync(path.resolve(__dirname, '../../../.github/workflows/check.yml'), 'utf8');

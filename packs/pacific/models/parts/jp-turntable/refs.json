@@ -1,0 +1,11 @@
+{
+ "source": {"author": "同一個專案的經典版", "license": "自己做的", "changes": "拆成零件", "classic": {"file": "tools/build_ship.py", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
+ "year": "1945",
+ "checked": "2026-12-29",
+ "refs": [
+
+ ],
+ "dims": [
+  {"item": "半徑", "value": 1.3, "unit": "公尺", "conf": "推估", "note": "經典版照線圖量的"}
+ ]
+}
