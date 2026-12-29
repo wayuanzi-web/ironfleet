@@ -18,7 +18,7 @@
     {"item": "水線長", "value": 201.7, "unit": "公尺", "src": ["nT", "nishi"], "conf": "兩源一致"},
     {"item": "寬", "value": 20.7, "unit": "公尺", "src": ["nT", "nishi"], "conf": "兩源一致", "alt": [{"value": 20.4, "src": "enC"}], "note": "1938–39 加凸出部以後；比鳥海寬約 1.7"},
     {"item": "吃水", "value": 6.32, "unit": "公尺", "src": ["nishi", "enC", "nT"], "conf": "多源一致", "note": "改裝後公試"},
-    {"item": "排水量", "value": "公試 14,606；標準／滿載 12,570／15,875", "unit": "噸", "src": ["nishi", "nT"], "conf": "單源", "note": "兩組各出自一處，定義不同"},
+    {"item": "排水量", "value": "公試 14,606；標準／滿載 12,570／15,875", "unit": "噸", "src": ["nishi", "nT"], "conf": "各自單源", "note": "兩組各出自一處，定義不同"},
     {"item": "主砲", "value": "20.3 公分連裝 5 座", "unit": "", "src": ["enC", "nT", "nishi"], "conf": "多源一致"},
     {"item": "高角砲", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["enC", "nT", "tA"], "conf": "多源一致", "note": "1942-05 完成換裝"},
     {"item": "魚雷管", "value": "61 公分**四聯裝** 4 座，共 16 管", "unit": "", "src": ["enC", "nT", "nishi"], "conf": "多源一致"},

@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "tennessee-1944",
+  "name": "田納西級（重建後）：田納西、加利福尼亞",
+  "year": "1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enT": {"title": "英文維基：田納西級", "url": "https://en.wikipedia.org/wiki/Tennessee-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nT": {"title": "Navypedia：田納西級", "url": "http://www.navypedia.org/ships/usa/us_bb_tennessee.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "要目表排版亂，數字有歧義"}
+  },
+  "dims": [
+    {"item": "全長", "value": 190.2, "unit": "公尺", "src": ["nT"], "conf": "單源", "note": "母檔 tennessee-1941 三源一致"},
+    {"item": "水線長", "value": 182.9, "unit": "公尺", "src": ["nT"], "conf": "單源"},
+    {"item": "最大寬", "value": 34.8, "unit": "公尺", "src": ["nT"], "conf": "單源", "note": "重建前 29.7"},
+    {"item": "滿載吃水", "value": 10.1, "unit": "公尺", "src": ["nT"], "conf": "單源"},
+    {"item": "滿載排水量", "value": "約 40,345", "unit": "噸", "src": ["nT"], "conf": "單源"},
+    {"item": "主砲", "value": "356 公釐 50 倍徑三聯裝 4 座", "unit": "", "src": ["enT", "nT"], "conf": "大致兩源一致"},
+    {"item": "副砲兼高角砲", "value": "127 公釐 38 倍徑連裝 8 座", "unit": "", "src": ["enT", "nT"], "conf": "兩源一致"},
+    {"item": "40 公釐四聯裝", "value": "田納西 10；加利福尼亞 10 或 14", "unit": "", "src": ["enT", "nT"], "conf": "打架", "note": "14 座：英文維基寫 1945-08"},
+    {"item": "20 公釐", "value": "田納西單裝 43；加利福尼亞 43 或 52", "unit": "", "src": ["enT", "nT"], "conf": "打架"},
+    {"item": "煙囪", "value": "1 支，加大", "unit": "", "src": ["enT"], "conf": "單源"},
+    {"item": "彈射器", "value": "艦艉 1 座", "unit": "", "src": ["nT"], "conf": "單源", "note": "水上機 3–4"}
+  ],
+  "yearDiff": [
+    {"state": "田納西 1942-09 到 1943-05", "what": "重建", "src": ["nT", "enT"], "conf": "兩源一致"},
+    {"state": "加利福尼亞 到 1944-01", "what": "重建，比較晚", "src": ["nT", "enT"], "conf": "兩源一致"},
+    {"state": "1943-11（塔拉瓦）", "what": "只有田納西是這個樣子；加利福尼亞還在船廠", "src": ["nT"], "conf": "推估"},
+    {"state": "1945-01（田納西）", "what": "新雷達", "src": ["enT", "nT"], "conf": "大致兩源一致"}
+  ],
+  "images": [
+    {"title": "19-N-45071、19-N-45068：田納西，普吉灣", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-t/bb43.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943-05-12", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**重建剛完成**，側面全景", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-14224：田納西砲擊關島（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-t/bb43.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-07-19", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "迷彩圖案與顏色", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-326899：田納西", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-t/bb43.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-07-17", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "1945 年狀態", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "田納西 1944；加利福尼亞只改機砲與塗裝", "why": "外形差別這次只查到機砲"},
+    {"what": "借用", "pick": "上層零件和西維吉尼亞 1944 共用；四座三聯砲塔另做", "why": "同一個重建設計（兩艦都寫塔式桅、單煙囪、127 公釐連裝 8 座）"}
+  ],
+  "conflicts": [
+    "加利福尼亞 40 公釐：1944 年 10 或 14 座。"
+  ],
+  "deviations": [],
+  "todo": [
+    "兩艘的上層差別",
+    "1944-10 迷彩",
+    "艦橋高度"
+  ]
+}

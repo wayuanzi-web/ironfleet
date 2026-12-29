@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "ohka",
+  "name": "櫻花一一型",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enO": {"title": "英文維基：櫻花", "url": "https://en.wikipedia.org/wiki/Yokosuka_MXY-7_Ohka", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "pima": {"title": "皮馬航太博物館：櫻花一一型", "url": "https://pimaair.org/museum-aircraft/yokosuka-mxy7-ohka-model-11/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "as": {"title": "Aerospaceweb：櫻花", "url": "https://www.aerospaceweb.org/aircraft/attack/ohka/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wb": {"title": "Warbirds Resource Group：櫻花", "url": "https://warbirdsresourcegroup.org/IJARG/ohka.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 6.07, "unit": "公尺", "src": ["enO", "pima", "as", "wb"], "conf": "多源一致"},
+    {"item": "翼展", "value": 5.12, "unit": "公尺", "src": ["enO", "pima"], "conf": "打架", "alt": [{"value": 5.0, "src": "as"}, {"value": 5.0, "src": "wb"}]},
+    {"item": "高度", "value": 1.16, "unit": "公尺", "src": ["enO", "pima", "wb"], "conf": "多源一致", "note": "1.20（as）"},
+    {"item": "翼面積", "value": 6.0, "unit": "平方公尺", "src": ["enO", "as", "wb"], "conf": "多源一致"},
+    {"item": "空重", "value": 440, "unit": "公斤", "src": ["enO", "as"], "conf": "兩源一致"},
+    {"item": "全備重", "value": 2140, "unit": "公斤", "src": ["enO", "pima", "as"], "conf": "多源一致"},
+    {"item": "彈頭", "value": 1200, "unit": "公斤", "src": ["enO", "as"], "conf": "兩源一致"},
+    {"item": "火箭", "value": "四式一號二〇型固體火箭 3 支；燃燒 8–10 秒", "unit": "", "src": ["enO", "pima", "as"], "conf": "多源一致", "note": "可以分開點"},
+    {"item": "平飛最高速度", "value": 648, "unit": "公里／時", "src": ["enO", "pima"], "conf": "打架", "alt": [{"value": 860, "src": "as"}], "note": "3,500 公尺"},
+    {"item": "俯衝極速", "value": "926–1,000", "unit": "公里／時", "src": ["enO", "as"], "conf": "打架"},
+    {"item": "航程", "value": 37, "unit": "公里", "src": ["enO", "pima"], "conf": "打架", "alt": [{"value": 90, "src": "as"}]},
+    {"item": "投放高度", "value": 8200, "unit": "公尺", "src": ["wb"], "conf": "單源"},
+    {"item": "滑翔速度", "value": 467, "unit": "公里／時", "src": ["wb"], "conf": "單源", "note": "290 哩"}
+  ],
+  "yearDiff": [
+    {"state": "二二型", "what": "翼展 4.12、彈頭 600，噴射推進", "src": ["enO", "as", "wb"], "conf": "多源一致", "note": "不做"},
+    {"state": "K-1 教練型", "what": "沒有動力、裝水", "src": ["enO"], "conf": "單源", "note": "不做"}
+  ],
+  "images": [
+    {"title": "NH 101690：櫻花", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-101000/NH-101690.html", "by": "美國海軍歷史與遺產司令部", "year": "1945", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "外形；頁面版權欄空白", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 73101：櫻花", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-73000/NH-73101.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒寫", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "皮馬航太博物館展示機", "url": "https://pimaair.org/museum-aircraft/yokosuka-mxy7-ohka-model-11/", "by": "皮馬航太博物館", "year": "現存", "license": "查不到（頁面沒有授權說明）", "use": "近看細節；可能重新塗過", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "翼展", "pick": "5.12", "why": "兩個來源；5.0 是取整數"},
+    {"what": "速度", "pick": "平飛 648、俯衝 926", "why": "兩個來源；給 01 的 aero.json 用"}
+  ],
+  "conflicts": [
+    "翼展：5.12 對 5.0。",
+    "平飛速度：648 對 860（海平面）。",
+    "航程：37 對 90 公里。"
+  ],
+  "deviations": [],
+  "todo": [
+    "塗色與機首標誌（通說是淺灰綠色、粉紅櫻花，這次沒查到出處）",
+    "離開母機後的下沉距離"
+  ]
+}

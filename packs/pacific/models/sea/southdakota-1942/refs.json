@@ -28,7 +28,7 @@
     {"state": "1942-09 到 11（這一個模型）", "what": "40 公釐 16、28 公釐 20、20 公釐 16 管", "src": ["enS", "nS"], "conf": "大致兩源一致"},
     {"state": "1943-02", "what": "28 公釐全換；40 公釐共 68 管（17 座四聯裝）", "src": ["enS", "nS"], "conf": "兩源一致"},
     {"state": "1944-06（菲海防空）", "what": "40 公釐 68；20 公釐約 35", "src": ["enS", "nS"], "conf": "推估", "note": "1944-12 才加 37 門 20 公釐到 72"},
-    {"state": "其他三艘", "what": "127 公釐 10 座；1944-06 各艦 40 公釐多半 12 座四聯裝", "src": ["nS"], "conf": "大致兩源一致"}
+    {"state": "其他三艘", "what": "127 公釐 10 座；1944-06 各艦 40 公釐多半 12 座四聯裝", "src": ["nS"], "conf": "單源"}
   ],
   "images": [
     {"title": "80-G-30054：聖塔克魯斯，對空射擊", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-s/bb57.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-10-26", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**瓜島夜二前三週**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
