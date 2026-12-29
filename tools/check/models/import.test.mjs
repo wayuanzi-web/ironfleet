@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { git, now, sand, ship } from './helper.mjs';
+import { git, now, sand, sha, ship } from './helper.mjs';
 import { classicDir, classicFile } from './classic/fetch.mjs';
 import { accept as acceptAll, importClassic } from '../../models/import-classic.mjs';
 import { buildAny } from '../../models/lib/check.mjs';
@@ -57,6 +57,14 @@ test('陽炎：整艘一片網格也加得上接點、做得出 hull.json；7 �
   const g = await io().readBinary(new Uint8Array(fs.readFileSync(`${d}/source.glb`))); const n = find(g, 'LOD0'); const M = n.getMatrix(); const P = n.getMesh().listPrimitives()[0].getAttribute('POSITION').clone(); const v = []; const k = [M[0], M[5], M[10]]; const o = [M[12], M[13], M[14]]; const A = new Float32Array(P.getCount() * 3);
   for (let i = 0; i < P.getCount(); i++) { P.getElement(i, v); let w = v.map((x, q) => x * k[q] + o[q]); if (Math.abs(w[0]) < 1.9 && w[1] > 7 && w[2] > -49.2 && w[2] < -38.1) w = w.map((x, q) => [0, 8.62, -40.5][q] + (x - [0, 8.62, -40.5][q]) * 1.2); A.set(w, i * 3); } n.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); n.getMesh().listPrimitives()[0].setAttribute('POSITION', P.setNormalized(false).setArray(A)); fs.writeFileSync(`${d}/source.glb`, await io().writeBinary(g));
   const R = s.repo(); writeBack(R, R.models.get('_fake.big'), await build()); const bad = await s.check({ only }); assert.equal(bad.rows[0].kind, 'contract'); assert.deepEqual(bad.rows[0].items.filter((x) => /^接點 mount:/.test(x)).map((x) => x.match(/mount:(\w+)/)[1]), ['ha1']);
+});
+test('陽炎的甲板高照原檔的甲板表，不是煙囪和天線：起火點、分區上緣、船形、自動量的沉沒資料都對；沒有甲板表就停下來', async (t) => {
+  const p = patch('kagero'); const { s, d, build } = await ship(t, p.steps, DD); units(s, p.steps[0].zones); await s.write(); const hull = readJson(s.at('units/big/hull.json')); const sink = readJson(s.at('units/big/sink.json')); const raw = find(await io().readBinary(new Uint8Array(fs.readFileSync(`${d}/source.glb`))), 'LOD0'); const T = extra(raw, 'layout').deck;
+  const at = (z) => { const i = Math.max(1, T.findIndex((q) => q[0] >= z)); const [a, b] = [T[i - 1], T[i]]; return a[1] + ((b[1] - a[1]) * (z - a[0])) / (b[0] - a[0]); }; const close = (a, b, tol, why) => assert.ok(Math.abs(a - b) <= tol, `${why}：${a}，應該 ${b}`);
+  close(hull.points.fire_mid.at[1], at(5) + 2, 0.02, '舯部起火點'); close(hull.points.fire_bow.at[1], at(-42) + 1, 0.02, '艦首起火點'); close(hull.points.smoke_stern.at[1], at(40) + 1, 0.02, '艦尾冒煙點'); for (const z of hull.zones) close(z.y1, at((z.z0 + z.z1) / 2), 0.05, `分區 ${z.zone} 的上緣`);
+  for (const [z, y] of hull.outline.rows) close(y, at(z), 0.02, `outline ${z}`); assert.ok(Math.max(...hull.outline.levels) < 7.7, '最高的一層是甲板，不是桅頂'); for (const q of sink.stations) { close(q.deckY, at(q.z), 0.02, `沉沒資料 ${q.z} 的甲板高`); if (Math.abs(q.z) < 58) assert.ok(q.deck > 0.2, `${q.z} 的甲板半寬是 ${q.deck}`); }
+  const D = readJson(classicFile(sha, 'tools/phys/kagero.json')); const st = typeof D.st === 'string' ? JSON.parse(D.st) : D.st; for (const q of sink.stations) { const o = st.reduce((a, b) => (Math.abs(b[0] - q.z) < Math.abs(a[0] - q.z) ? b : a)); if (Math.abs(o[0] - q.z) > 0.5 || Math.abs(q.z) > 45) continue; close(q.deckY, o[3], 0.35, `和經典版艦型檔比，${q.z} 的甲板高`); close(q.wl, o[2], 0.35, `和經典版艦型檔比，${q.z} 的水線半寬`); close(q.deck, o[1], 0.35, `和經典版艦型檔比，${q.z} 的甲板半寬`); }
+  writeJson(`${d}/patch.json`, { ...p, steps: [{ do: 'extras', node: 'LOD0', remove: ['layout'], why: 'x', expect: p.steps[0].expect }, ...p.steps] }); await assert.rejects(build(), /沒有可用的甲板表，量不出甲板高。在 patch\.json 用 extras 對 LOD0 補 layout/);
 });
 test('砲畫在船身裡的船寫錯：沒寫 bakedMounts、又放一份原型、附近沒有砲、沒拿掉舊砲就換、對著 LOD0 切，都講清楚', async (t) => {
   const { d, build } = await ship(t, [], DD); const put = (steps, flags = DD.flags) => { writeJson(`${d}/spec.json`, { ...readJson(`${d}/spec.json`), flags }); writeJson(`${d}/patch.json`, { ...readJson(`${d}/patch.json`), steps }); }; const bad = async () => (await build()).rules.bad;

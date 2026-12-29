@@ -13,7 +13,7 @@ import { addAnchors, resolveAt } from './anchors.mjs';
 import { validate } from './format.mjs';
 import { flatten, slab, cap } from './cut.mjs';
 import { shade } from './geom.mjs';
-import { sections } from './section.mjs';
+import { deckLine, sections } from './section.mjs';
 import { cm, r } from './util.mjs';
 export const MOVE = 0.05; export const COUNT = 0.02;
 export async function open(file) { const d = await io().readBinary(new Uint8Array(fs.readFileSync(file))); await d.transform(dequantize({ pattern: /.*/ })); bake(d); named(d); lower(d); return d; }
@@ -83,7 +83,8 @@ function planes(d, node, s) {
 }
 function prim(d, tris, names, mat) { const out = d.createPrimitive().setMaterial(mat); const b = d.getRoot().listBuffers()[0]; const ids = new Map(); const v = []; const idx = []; for (const t of tris) for (const p of t) { const k = names.map((s) => p[s].map((x) => x.toFixed(5)).join()).join('|'); let i = ids.get(k); if (i === undefined) { i = v.length; ids.set(k, i); v.push(p); } idx.push(i); } for (const s of names) { const z = v[0][s].length; out.setAttribute(s, d.createAccessor().setType(z === 1 ? 'SCALAR' : `VEC${z}`).setArray(new Float32Array(v.flatMap((p) => p[s]))).setBuffer(b)); } return out.setIndices(d.createAccessor().setType('SCALAR').setArray(v.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)).setBuffer(b)); }
 // 分區可以寫比例：甲板高從船殼量
-const context = (type) => (d) => { const L0 = find(d, 'LOD0'); const h = type === 'ship' || type === 'sub' ? find(d, 'hull') || L0 : L0; const t = triangles(h, { deep: h === L0 }); const b = bbox(t); let rows = null; return { dims: { length: b.size[2], beam: b.size[0] }, deck: (z) => { rows ||= sections(t, Array.from({ length: 25 }, (_, i) => b.lo[2] + (b.size[2] * i) / 24), [0]); let i = 1; while (i < rows.length - 1 && rows[i].z < z) i++; const [p, q] = [rows[i - 1], rows[i]]; return p.deckY + ((q.deckY - p.deckY) * Math.min(1, Math.max(0, (z - p.z) / (q.z - p.z)))); } }; };
+const context = (type) => (d) => { const L0 = find(d, 'LOD0'); const boat = type === 'ship' || type === 'sub'; const h = (boat && find(d, 'hull')) || L0; let line = null; // 船殼沒有獨立一片的：甲板高照原檔的甲板表，不照最高的東西
+  const t = triangles(h, { deep: h === L0 }); const b = bbox(t); let rows = null; return { dims: { length: b.size[2], beam: b.size[0] }, deck: (z) => { if (boat && h === L0) { line ||= deckLine(extra(L0, 'layout'), '這艘'); return line(z); } rows ||= sections(t, Array.from({ length: 25 }, (_, i) => b.lo[2] + (b.size[2] * i) / 24), [0]); let i = 1; while (i < rows.length - 1 && rows[i].z < z) i++; const [p, q] = [rows[i - 1], rows[i]]; return p.deckY + ((q.deckY - p.deckY) * Math.min(1, Math.max(0, (z - p.z) / (q.z - p.z)))); } }; };
 // 固定的整理：材質名稱、節點名稱、貼圖座標對調（經典版整艘貼圖在 UV0，這裡在 UV1）
 function standard(d, type) {
   const map = NAMES.classicMaterials; const lost = d.getRoot().listMaterials().map((m) => m.getName()).filter((n) => !map[n]); if (lost.length) throw new Error(`經典版的材質沒有對照，加進 names.json 的 classicMaterials：${lost.join('、')}`); for (const m of d.getRoot().listMaterials()) { const old = m.getName(); m.setName(map[old]).setExtras({ ...m.getExtras(), from: old }); for (const i of [m.getBaseColorTextureInfo(), m.getNormalTextureInfo(), m.getMetallicRoughnessTextureInfo(), m.getEmissiveTextureInfo(), m.getOcclusionTextureInfo()]) if (i) i.setTexCoord(i.getTexCoord() === 0 ? 1 : 0); }
