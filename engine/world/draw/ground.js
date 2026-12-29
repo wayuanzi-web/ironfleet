@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { liveGround } from '../terrain.js';
 import { AIR, CLOUD, END, WAVES } from './glsl.js';
 import { CELLS, ease, lookOf, morphOf, newEye, pick, reach, relief, ringOf, RINGS, TILE_TRIS } from './rings.js';
+import { grain } from './noise.js';
 import { makeBaker, makeSlots, TEXELS, VERTS } from './tiles.js';
 /** @typedef {import('./rings.js').Tile} Tile */
 /** @typedef {import('./rings.js').Eye} Eye */
@@ -33,7 +34,7 @@ float high(ivec2 q){return texelFetch(tHigh,ivec3(q,int(aTile.w+.5)),0).r;}
 vec3 place(){ivec2 q=ivec2(position.xy+.5),o=q&1;vec2 p=clamp(aTile.xy+position.xy*aTile.z,uHalf.xx-uO,uHalf.yy-uO)+uO-uCam.xz;float h=high(q);
   float far=length(vec3(p,max(0.,uCam.y-3000.-h))),k=smoothstep(aMorph.x,aMorph.y,far);if(k>0.&&(o.x+o.y)>0)h=mix(h,.5*(high(q-o)+high(q+o)),k);
   vUv=vec3((.5+2.*position.xy)/${TEXELS}.,aTile.w);vH=h;return vec3(p.x,h,p.y);}
-${PUT}`;
+`;
 const LIT = `
   #include <common>
   #include <packing>
@@ -49,7 +50,7 @@ export function makeEarth({ U, eye, ground, tide, rings, tier }) {
   // 會變的那一半和模擬叫同一支；`live` 由外面交進來，這裡只讀
   const live = /** @type {any} */ ({ marks: [], props: [], wrecks: [], rev: 0 }), earth = liveGround(ground, live, 0), shape = relief(ground), half = shape.half;
   const bake = makeBaker({ ground, height: earth.height, half, marks: () => live.marks }), slots = makeSlots(SLOTS);
-  const own = { tHigh: { value: /** @type {any} */ (null) }, tSkin: { value: /** @type {any} */ (null) }, tTint: { value: /** @type {any} */ (null) }, uO: { value: new THREE.Vector2() }, uHalf: { value: new THREE.Vector2(-half, half) }, uTide: { value: tide } };
+  const own = { tHigh: { value: /** @type {any} */ (null) }, tSkin: { value: /** @type {any} */ (null) }, tTint: { value: /** @type {any} */ (null) }, uO: { value: new THREE.Vector2() }, uHalf: { value: new THREE.Vector2(-half, half) }, uTide: { value: tide }, tGrain: { value: grain() } };
   const stack = (/** @type {number} */ n, /** @type {any} */ data, /** @type {any} */ format, /** @type {any} */ type, /** @type {any} */ filter) => { const t = new THREE.DataArrayTexture(data, n, n, SLOTS); t.format = format; t.type = type; t.minFilter = t.magFilter = filter; t.generateMipmaps = false; t.unpackAlignment = 4; t.needsUpdate = true; t.onUpdate = () => { /** @type {any} */ (t.image).data = null; }; return t; };
   function textures() {
     for (const k of /** @type {const} */ (['tHigh', 'tSkin', 'tTint'])) own[k].value?.dispose();
@@ -61,18 +62,19 @@ export function makeEarth({ U, eye, ground, tide, rings, tier }) {
     vertexShader: `uniform vec3 uCam;uniform float uTide;
       #include <common>
       #include <shadowmap_pars_vertex>
-      ${SHAPE}
+      ${PUT}${SHAPE}
       void main(){vec3 p=place();p.y-=position.z*aTile.z*2.;vP=p;vec4 worldPosition=vec4(p.x+uCam.x,p.y,p.z+uCam.z,1.);vec3 transformedNormal=mat3(viewMatrix)*vec3(0.,1.,0.);gl_Position=put(p,clamp((vH-uTide)*4.,-1.,1.));
         #include <shadowmap_vertex>
       }`,
-    fragmentShader: `precision highp sampler2DArray;uniform sampler2DArray tSkin,tTint;uniform sampler2D tRip;uniform float uTide;varying vec3 vP,vUv;varying float vH;
+    fragmentShader: `precision highp sampler2DArray;uniform sampler2DArray tSkin,tTint;uniform sampler2D tGrain;uniform float uTide;varying vec3 vP,vUv;varying float vH;
       ${LIT}${AIR}${CLOUD}
       void main(){vec3 V=vec3(vP.x,vP.y-uCam.y,vP.z);float d=length(V);vec4 skin=texture(tSkin,vUv),tint=texture(tTint,vUv);vec2 w=vP.xz+uCam.xz,g=skin.xy*2.-1.;float rough=tint.a,green=skin.a;vec3 c=tint.rgb*tint.rgb;
-        // 大塊的深淺、樹冠或草叢、沙石的粒，一層一層，太遠看不清楚的淡掉
-        vec4 big=texture2D(tRip,w/611.),mid=texture2D(tRip,w.yx/83.),leaf=texture2D(tRip,w/29.);float k1=1.-smoothstep(900.,3800.,d),k2=1.-smoothstep(240.,1300.,d);
-        float tone=.80+.42*big.a+.30*(mid.a-.4)*mix(.35,1.,k1)*(.4+.6*rough);tone*=1.+green*(leaf.a*1.5-.62)*k2;g+=(mid.xy*2.-1.)*.16*rough*k1+(leaf.xy*2.-1.)*(.16+.62*green)*rough*k2;c=mix(c,c*vec3(1.28,1.10,.62),green*smoothstep(.35,.75,big.a)*.55);
+        // 大塊的深淺、一叢一叢的草木、沙石的粒，一層比一層細；太遠看不清楚的淡掉，剩下平均
+        vec4 big=texture2D(tGrain,w/900.),mid=texture2D(tGrain,w.yx/131.),leaf=texture2D(tGrain,w/31.);float k1=1.-smoothstep(1200.,5000.,d),k2=1.-smoothstep(260.,1500.,d);
+        float tone=.74+.52*big.a;tone*=1.+(mid.a-.5)*.55*k1*(.35+.65*rough);tone*=1.+(mix(leaf.a,leaf.b,green)-.5)*(.30+1.05*green*rough)*k2;g+=(mid.xy*2.-1.)*.12*rough*k1+(leaf.xy*2.-1.)*(.10+.34*green)*rough*k2;c=mix(c,c*vec3(1.30,1.06,.62),green*(1.-green*.6)*smoothstep(.40,.75,.6*big.a+.4*mid.a)*.7);
         #ifdef FINE
-          float k3=1.-smoothstep(60.,320.,d),k4=1.-smoothstep(14.,90.,d);vec4 clod=texture2D(tRip,w/7.3),bit=texture2D(tRip,w.yx/1.55);tone*=1.+(clod.a-.42)*.62*(.25+.75*rough)*k3+(bit.a-.42)*.60*(.3+.7*rough)*k4;g+=(clod.xy*2.-1.)*.42*rough*k3+(bit.xy*2.-1.)*.40*(.2+.8*rough)*k4;
+          float k3=1.-smoothstep(70.,420.,d),k4=1.-smoothstep(16.,110.,d),k5=1.-smoothstep(3.,22.,d);vec4 clod=texture2D(tGrain,w.yx/8.7),bit=texture2D(tGrain,w/2.3),dust=texture2D(tGrain,w.yx/.53);
+          tone*=1.+(mix(clod.a,clod.b,.5)-.5)*.80*(.30+.70*rough)*k3;tone*=1.+(mix(bit.a,bit.b,.6)-.5)*.85*(.30+.70*rough)*k4;tone*=1.+(dust.a-.5)*.7*k5;g+=(clod.xy*2.-1.)*.30*rough*k3+(bit.xy*2.-1.)*.34*(.2+.8*rough)*k4+(dust.xy*2.-1.)*.2*k5;
         #endif
         vec3 n=normalize(vec3(g.x,sqrt(max(1.-dot(skin.xy*2.-1.,skin.xy*2.-1.),.04)),g.y));c*=tone;
         // 水邊的沙是濕的；水面下的越深越暗
@@ -93,22 +95,26 @@ export function makeEarth({ U, eye, ground, tide, rings, tier }) {
   }
   const O = own.uO.value, mats = [near, rest, rest, rest], batches = RINGS.map((r, i) => batch(mats[i], SLOTS, `ground-${r}`));
 
-  // —— 碎浪帶：近圈與中圈裡，有水邊的那幾格再畫一次，浮在水面上 ——
+  // —— 碎浪帶：有水邊的那幾格再畫一次，浮在水面上 ——
   const surf = new THREE.ShaderMaterial({
     uniforms: { ...U, ...own }, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: `uniform vec3 uCam;uniform float uTide,uT;
       #include <common>
-      ${SHAPE}${WAVES}
-      varying float vD,vWave;
-      void main(){vec3 p=place();float y=uTide+waves(p.xz,vec4(1.)).x*shoal(p.xz).x;vWave=y-uTide;vD=y-p.y;p.y=max(y,p.y+.05);vP=p;gl_Position=position.z>.5?vec4(2.,2.,2.,1.):put(p,1.5);}`,
-    fragmentShader: `uniform sampler2D tRip;varying vec3 vP,vUv;varying float vH,vD,vWave;uniform vec4 uSea;${AIR}${CLOUD}
-      void main(){float d=length(vec3(vP.x,vP.y-uCam.y,vP.z));vec2 w=vP.xz+uCam.xz;float size=clamp(uSea.x,.12,2.),broad=texture2D(tRip,w/190.).a,lace=texture2D(tRip,w/11.+uT*vec2(.006,-.004)).a,fine=texture2D(tRip,w.yx/3.1-uT*vec2(.011,.007)).a;
+      ${PUT}${SHAPE}${WAVES}
+      varying float vD;
+      void main(){vec3 p=place();float y=uTide+waves(p.xz,vec4(1.)).x*shoal(p.xz).x,d=length(p.xz);vD=y-p.y;p.y=max(y+.03+d*.0005,p.y+.04);vP=p;gl_Position=position.z>.5?vec4(2.,2.,2.,1.):put(p,1.6);}`,
+    fragmentShader: `precision highp sampler2DArray;uniform sampler2DArray tSkin;uniform sampler2D tGrain;varying vec3 vP,vUv;varying float vH,vD;uniform vec4 uSea;${AIR}${CLOUD}
+      void main(){if(vD<-.6||vD>5.)discard;float d=length(vec3(vP.x,vP.y-uCam.y,vP.z));vec2 w=vP.xz+uCam.xz;float size=clamp(uSea.x,.12,2.),broad=texture2D(tGrain,w/260.).a,lace=texture2D(tGrain,w/17.+uT*vec2(.004,-.003)).b,fine=texture2D(tGrain,w.yx/4.1-uT*vec2(.008,.006)).a;
+        // 離水邊大約多遠＝深度 ÷ 坡度：平平一大片的淺灘不是岸，只有邊上那一圈有浪
+        float slope=length(texture(tSkin,vUv).xy*2.-1.),shore=1.-smoothstep(16.,60.,max(vD,0.)/max(slope,.006)),lip=smoothstep(.05,.16,slope)*.8;
         // 一道一道往岸上走：等深的地方連成一線，走到越淺越散
-        float deep=1.1+1.3*size,saw=fract(vD*1.15/(.55+.45*size)+uT*.13+broad*1.7),line=smoothstep(.0,.05,saw)*exp(-saw*4.2),body=smoothstep(.02,.30,vD)*(1.-smoothstep(.45*deep,deep,vD)),tear=smoothstep(.30,.62,.55*lace+.45*fine+.35*line);
-        float foam=body*(line*1.25*tear+.30*smoothstep(.52,.75,.6*lace+.4*fine)*(1.-smoothstep(.2,.9,vD)));
+        float deep=.7+1.2*size,saw=fract(vD*1.1/(.45+.45*size)+uT*.12+broad*2.3),line=smoothstep(0.,.06,saw)*exp(-saw*4.5),body=smoothstep(.02,.22,vD)*(1.-smoothstep(.4*deep,deep,vD)),tear=smoothstep(.34,.66,.5*lace+.35*fine+.30*line);
+        float foam=body*max(shore,lip)*(line*1.35*tear+.35*smoothstep(.55,.78,.6*lace+.4*fine)*(1.-smoothstep(.2,.9,vD)));
         // 沖上沙灘的那一片薄水，前緣一條白
-        float up=(.10+.16*size)*(1.+.9*sin(uT*.62+broad*9.)),edge=vD+up,sheet=smoothstep(0.,.03,edge)*(1.-smoothstep(.0,.35,vD));foam+=sheet*(.20+.75*exp(-edge*14.))*smoothstep(.22,.5,.5*lace+.5*fine+.25);
-        float a=clamp(foam,0.,1.)*.92*(1.-smoothstep(550.,980.,d));if(a<.012)discard;vec3 c=vec3(.62)*(uSunC*max(uSunL.y,0.)*shade(vP)+uUp);gl_FragColor=vec4(mix(uFogC,c,airOf(uCam.y,vP.y,d)),a);${END}}`,
+        float up=(.10+.16*size)*(1.+.9*sin(uT*.62+broad*9.)),edge=vD+up,sheet=smoothstep(0.,.03,edge)*(1.-smoothstep(0.,.35,vD))*shore;foam+=sheet*(.12+.75*exp(-edge*13.))*smoothstep(.25,.55,.5*lace+.5*fine+.12);
+        // 遠了就看不出一道一道，剩下淡淡一條邊
+        float far=smoothstep(500.,1600.,d);foam=mix(foam,.34*shore*(1.-smoothstep(.1,.9*deep,vD))*smoothstep(-.25,.02,vD),far);
+        float a=clamp(foam,0.,1.)*.9*(1.-smoothstep(5000.,8000.,d));if(a<.012)discard;vec3 c=vec3(.62)*(uSunC*max(uSunL.y,0.)*shade(vP)+uUp);gl_FragColor=vec4(mix(uFogC,c,airOf(uCam.y,vP.y,d)),a);${END}}`,
   });
   const beach = batch(surf, 160, 'surf');
 
@@ -152,14 +158,14 @@ export function makeEarth({ U, eye, ground, tide, rings, tier }) {
       if (!did) break; if (!first && !asks.some(a => a.tile.level === 9)) { pick(w, c, e, tiles, asks); break; }
     }
     origin.x = at.x; origin.z = at.z; for (const b of batches) b.begin(); beach.begin(); const mo = R.map((_, k) => morphOf(R, k));
-    for (const q of tiles) { const s = /** @type {import('./tiles.js').Slot} */ (slots.all.get(q.key)), r = ringOf(q.level), x = q.x - at.x, z = q.z - at.z; batches[r].add(x, z, q.step, s.layer, mo[q.level]); if (r < 2 && s.lo < tide + 1.2 && s.hi > tide - 3) beach.add(x, z, q.step, s.layer, mo[q.level]); }
+    for (const q of tiles) { const s = /** @type {import('./tiles.js').Slot} */ (slots.all.get(q.key)), r = ringOf(q.level), x = q.x - at.x, z = q.z - at.z; batches[r].add(x, z, q.step, s.layer, mo[q.level]); if (r < 3 && s.lo < tide + .6 && s.hi > tide - 3) beach.add(x, z, q.step, s.layer, mo[q.level]); }
     for (const b of batches) b.end(); beach.end();
     stat.look = e.look; stat.up = up; stat.tiles = batches.map(b => b.n); stat.draws = batches.filter(b => b.n).length + (beach.n ? 1 : 0); stat.tris = (tiles.length + beach.n) * TILE_TRIS; stat.waiting = asks.length; stat.slots = slots.used; return planes;
   }
   return {
     object, frame, stat, live, height: earth.height, give, /** 這個鏡頭現在每一層用到多遠 */ reachOf: (/** @type {THREE.Camera} */ c) => eyes.get(c)?.reach ?? null,
-    bytes: () => SLOTS * (VERTS * VERTS * 4 + TEXELS * TEXELS * 8) + P.byteLength + I.byteLength + (batches.length * SLOTS + 160) * 24 + shape.bytes,
+    bytes: () => SLOTS * (VERTS * VERTS * 4 + TEXELS * TEXELS * 8) + P.byteLength + I.byteLength + (batches.length * SLOTS + 160) * 24 + shape.bytes + 256 * 256 * 4 * 4 / 3,
     /** 圖形環境斷過：顯示卡上的都沒了，整疊重算 */ restore() { textures(); for (const m of [near, rest, surf]) Object.assign(m.uniforms, own); slots.clear(); queue = []; },
-    dispose() { for (const b of [...batches, beach]) b.G.dispose(); for (const m of [near, rest, surf]) m.dispose(); for (const k of /** @type {const} */ (['tHigh', 'tSkin', 'tTint'])) own[k].value.dispose(); slots.clear(); queue = []; spare.length = 0; },
+    dispose() { for (const b of [...batches, beach]) b.G.dispose(); for (const m of [near, rest, surf]) m.dispose(); for (const k of /** @type {const} */ (['tHigh', 'tSkin', 'tTint'])) own[k].value.dispose(); own.tGrain.value.dispose(); slots.clear(); queue = []; spare.length = 0; },
   };
 }

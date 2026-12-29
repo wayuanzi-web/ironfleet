@@ -8,10 +8,10 @@ const GRID = TEXELS + 2;
 
 /** 地面種類長什麼樣：顏色（場景線性）、多粗糙、多像草木【預設】；沒列的照土 */
 const LOOKS = /** @type {Record<string, [number, number, number, number, number]>} */ ({
-  seabed: [.30, .27, .19, .3, 0], reef: [.20, .22, .15, .8, 0], sand: [.46, .40, .28, .35, 0], 'coral-sand': [.52, .48, .37, .35, 0], grass: [.085, .112, .036, .7, .55], jungle: [.030, .055, .017, 1, 1], forest: [.030, .055, .017, 1, 1],
+  seabed: [.30, .27, .19, .3, 0], reef: [.20, .22, .15, .8, 0], sand: [.46, .40, .28, .35, 0], 'coral-sand': [.52, .48, .37, .35, 0], grass: [.066, .080, .030, .7, .6], jungle: [.024, .040, .015, 1, 1], forest: [.024, .040, .015, 1, 1],
   soil: [.14, .092, .055, .75, .05], mud: [.075, .058, .040, .4, 0], rock: [.15, .14, .125, 1, 0], rubble: [.17, .155, .135, 1, 0], road: [.20, .17, .13, .3, 0], concrete: [.30, .29, .27, .1, 0],
 });
-const lookOf = (/** @type {string} */ id) => LOOKS[id] ?? LOOKS.soil, SCORCH = [.045, .034, .024], EJECTA = [.20, .15, .10];
+const lookOf = (/** @type {string} */ id) => LOOKS[id] ?? LOOKS.soil, SCORCH = [.060, .046, .034], EJECTA = [.19, .15, .105];
 
 /** 固定的雜訊 0–1，讓不同地面的交界不是一格一格的 @param {number} x @param {number} z */
 function rough(x, z) {
