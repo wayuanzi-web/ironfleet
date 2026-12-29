@@ -15,7 +15,7 @@ export const isSingle = ch => ch.steps.filter((/** @type {any} */ s) => s.seg).l
 const only = (run, B) => { const ch = byId(B.chains, run.chain); if (!isSingle(ch)) throw Error('好幾段的鏈怎麼走還沒定案（0-5e）：' + run.chain); return ch; };
 /**
  * 接下來走哪一步：開場照順序問出擊前的選擇（`when` 不成立的跳過，選項有 `goto` 就跳到那一步），再來是那一段；那一段有結果了就是 `end`。
- * 按「重來」：最後一筆的 `result` 回到 `null`、`restarts` 加 1，不叫這個函式 @param {ChainRun} run @param {Campaign} B @returns {NextStep}
+ * 按「重來」叫 `redo`，不叫這個函式 @param {ChainRun} run @param {Campaign} B @returns {NextStep}
  */
 export function nextStep(run, B) {
   const ch = only(run, B), id = (/** @type {any} */ s) => s.id ?? s.seg ?? s.choices, last = run.path.at(-1);
@@ -44,4 +44,12 @@ export function settleChain(run, B) {
   const { outcome, because, stars, partialStars } = last.result;
   if (outcome === 'done' || !stars) throw Error('只有一段的鏈，那一段一定要分輸贏');
   return { outcome, because, stars, partialStars, total: /** @type {0 | 1 | 2 | 3} */ (outcome === 'win' ? stars.filter(s => s.ok).length : outcome === 'partial' ? partialStars : 0), at: last.step };
+}
+/** 一段打完、結果填進去以後先問：整條鏈還贏不贏得了。只有一段的後面沒有段了，一律 `open`（什麼都不用問玩家） @param {ChainRun} run @param {Campaign} B @returns {'open' | 'lost'} */
+export function outlook(run, B) { only(run, B); return 'open'; }
+/** 重來：那一段的結果清掉、`restarts` 加 1，前面的選擇不動。給新的一份，不改原本的；接著組開場，不叫 `nextStep` @param {ChainRun} run @param {string} step 步驟代號 @returns {ChainRun} */
+export function redo(run, step) {
+  const i = run.path.findIndex(s => s.kind === 'seg' && s.step === step), s = run.path[i]; if (s?.kind !== 'seg') throw Error('沒打過這一段：' + step);
+  if (i !== run.path.length - 1 || run.path.filter(x => x.kind === 'seg').length > 1) throw Error('好幾段的鏈怎麼重來還沒做（0-5e）：' + run.chain);
+  return { ...run, path: [...run.path.slice(0, i), { ...s, restarts: s.restarts + 1, result: null }] };
 }

@@ -10,7 +10,7 @@ export const segOf = (z, cuts) => { let i = 0; while (i < cuts.length && z >= cu
 // 切口兩邊各多留 2 公分：座標壓成整數以後，兩個檔的切口會差約 1 公釐，只換一段時看得到縫；疊一點就蓋住了
 export const LAP = 0.02;
 // 拿下來會動的一整塊（倒塌分塊、會掉的零件）：照名字找得到，也不能切成兩半
-const piece = (n) => kindOf(n.getName()) === 'chunk' || /^drop_/.test(n.getName());
+export const piece = (n) => kindOf(n.getName()) === 'chunk' || /^drop_/.test(n.getName());
 const moves = (n) => { const x = n.getExtras(); return kindOf(n.getName()) === 'joint' || Boolean(x.axis || x.pivot || x.turret || x.gun); };
 // 可以切的：不會動、不是接點、沒有變形目標、不是飛機那種平常不畫的切塊
 const cuttable = (n) => !moves(n) && !piece(n) && !anchorKind(n.getName()) && !n.getExtras().piece && !(n.getMesh()?.listPrimitives() || []).some((p) => p.listTargets().length);
