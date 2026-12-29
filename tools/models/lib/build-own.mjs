@@ -8,7 +8,7 @@ import { pick, resolve } from './source.mjs';
 import { validate } from './format.mjs';
 import { addAnchors, deckOf, resolveAt } from './anchors.mjs';
 
-const list = (map) => [...map.values()]; const keep = (shapes_, l) => shapes_.filter((s) => (s.lod ?? 2) >= l);
+const list = (map) => [...map.values()]; const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }; const keep = (shapes_, l) => shapes_.filter((s) => (s.lod ?? 2) >= l);
 export function partOf(repo, id, pack) {
   const e = repo.part(id, pack); const p = repo.json(e, 'params.json'); const bad = validate('part', p, `${e.ref} params.json`); if (bad.length) throw new Error(bad.join('\n')); return { e, p };
 }
@@ -44,7 +44,7 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
     (p.guns || []).forEach((g, i) => { if (g.fixed) { node(`muzzle_${t.id}_${i}`, T).setTranslation(g.at.map((x, k) => x + g.muzzle[k])).setExtras({ dir: [0, 0, -1] }); return; } const G = node(`${t.id}g${i}`, T); G.setTranslation(g.at).setExtras({ pivot: g.at, axis: [1, 0, 0], ...limit(p.guns[i].pitch, [-0.1, 0.8, 0.1]) }); node(`${t.id}g${i}_m`, G, mesh.guns[i]); const z = node(`muzzle_${t.id}_${i}`, G); z.setTranslation(g.muzzle).setExtras({ dir: [0, 0, -1] }); });
     push(partSoups(p, 1), at, yaw);
   }
-  for (const j of P.joints || []) { const at = resolveAt(j.at, deck); const par = j.parent ? find(doc, j.parent) : L0; if (!par) throw new Error(`${e.ref} 的轉軸 ${j.id} 找不到上一層 ${j.parent}`); const J = node(j.id, par); J.setTranslation(at).setExtras({ pivot: at, axis: j.axis, min: j.min ?? 0, max: j.max ?? 0, rate: j.rate ?? 0 }); if (j.shapes) { const s = list(shapes(j.shapes)); node(`${j.id}_m`, J, s); const w = J.getWorldTranslation(); push(list(shapes(keep(j.shapes, 1))), w, 0); } }
+  for (const j of P.joints || []) { const at = resolveAt(j.at, deck); const par = j.parent ? find(doc, j.parent) : L0; if (!par) throw new Error(`${e.ref} 的轉軸 ${j.id} 找不到上一層 ${j.parent}`); const J = node(j.id, par); J.setTranslation(at).setExtras({ pivot: at, axis: j.slide ? unit(j.axis) : j.axis, min: j.min ?? 0, max: j.max ?? 0, rate: j.rate ?? 0, ...(j.slide && { slide: true }) }); if (j.shapes) { const s = list(shapes(j.shapes)); node(`${j.id}_m`, J, s); const w = J.getWorldTranslation(); push(list(shapes(keep(j.shapes, 1))), w, 0); } }
   // 小砲與細節零件：原型一份、擺放表一份
   const mounts = []; const placed = {}; const protos = new Map(); const proto = (id, pack) => { const { e: pe, p } = partOf(repo, id, pack); if (!protos.has(pe.ref)) protos.set(pe.ref, { p, id: pe.id }); return protos.get(pe.ref); };
   for (const m of P.mounts || []) { const q = proto(m.part, m.pack); const at = resolveAt(m.at, deck); mounts.push({ id: m.id, part: q.id, at, yaw: m.yaw || 0, ...(m.zone && { zone: m.zone }), ...(m.magazine && { magazine: m.magazine }), arc: m.arc || (q.p.yaw ? [q.p.yaw.min, q.p.yaw.max] : null), ...(elevOf(q.p) && { elev: elevOf(q.p) }), muzzles: (q.p.guns || []).map((g) => g.at.map((x, i) => x + g.muzzle[i])) }); push(partSoups(q.p, 1), at, m.yaw || 0); }
