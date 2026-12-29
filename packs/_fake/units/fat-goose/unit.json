@@ -1,0 +1,20 @@
+{
+ "id": "_fake.fat-goose",
+ "schema": 1,
+ "class": "air",
+ "kind": "bomber",
+ "move": [
+  {"kind": "fixed-wing", "params": {"massKg": 12000, "areaM2": 80, "thrustMilN": 24000, "thrustMaxN": 26000, "maxG": 4, "rollRate": 30, "cruise": 80}}
+ ],
+ "prop": {"stall": 38, "ceilingM": 6500},
+ "engines": [{"id": "e1", "power": 0.5, "zone": "nose"}, {"id": "e2", "power": 0.5, "zone": "nose"}],
+ "sensors": [{"kind": "eye", "rangeM": 9000, "arc": 300, "sunCone": 12, "sunFactor": 0.4}],
+ "loadouts": {"default": [{"station": "belly", "store": "_fake.egg", "count": 2}]},
+ "mounts": [{"part": "_fake.gun-20", "zone": "tail", "crew": "player", "rounds": 200}],
+ "breakParts": ["body", "wingL", "wingR", "tail", "nose"],
+ "seats": [{"seat": "bomber", "preset": "high"}],
+ "model": "fat-goose",
+ "sound": "engine-a",
+ "sources": [],
+ "assumed": ["move", "prop", "engines", "sensors", "loadouts", "mounts", "variants", "dive", "fuel"]
+}

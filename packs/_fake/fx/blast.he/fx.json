@@ -1,0 +1,13 @@
+{
+ "id": "blast.he",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 4,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat"],
+ "priority": 2,
+ "cost": {"near": {"particles": 120, "draws": 1, "tris": 0}, "far": {"particles": 10, "draws": 0, "tris": 0}},
+ "lightSec": 0.4,
+ "shake": true
+}

@@ -1,0 +1,33 @@
+{
+ "id": "_fake.old-swan",
+ "schema": 1,
+ "class": "air",
+ "kind": "bomber",
+ "move": [{"kind": "fixed-wing", "params": {"massKg": 7000, "areaM2": 45, "thrustMilN": 18000, "thrustMaxN": 20000, "maxG": 5, "rollRate": 60, "cruise": 90}}],
+ "prop": {"stall": 35, "ceilingM": 7000},
+ "engines": [{"id": "e1", "power": 1, "zone": "nose"}],
+ "sensors": [{"kind": "eye", "rangeM": 9000, "arc": 300, "sunCone": 12, "sunFactor": 0.4}],
+ "loadouts": {
+  "default": [{"station": "belly", "store": "_fake.eel", "count": 1}],
+  "one-torpedo": [{"station": "belly", "store": "_fake.eel", "count": 1}],
+  "one-heavy": [{"station": "belly", "store": "_fake.egg", "count": 1}],
+  "one-medium-two-light": {
+   "stores": [
+    {"station": "belly", "store": "_fake.egg", "count": 1},
+    {"station": "left", "store": "_fake.egg", "count": 1},
+    {"station": "right", "store": "_fake.egg", "count": 1}
+   ],
+   "patterns": [{"id": "single", "count": 1}]
+  }
+ },
+ "mounts": [
+  {"part": "_fake.gun-20", "zone": "wingL", "crew": "player", "rounds": 200},
+  {"part": "_fake.gun-20", "zone": "wingR", "crew": "player", "rounds": 200}
+ ],
+ "breakParts": ["body", "wingL", "wingR", "tail", "nose"],
+ "seats": [{"seat": "air", "preset": "torpedo"}],
+ "model": "old-swan",
+ "sound": "engine-a",
+ "sources": [],
+ "assumed": ["move", "prop", "engines", "sensors", "loadouts", "mounts", "variants", "dive", "fuel"]
+}
