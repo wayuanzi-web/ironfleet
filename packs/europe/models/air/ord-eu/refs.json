@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "ord-eu",
+  "name": "德軍炸彈與曳光（1940）",
+  "year": "1940",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "wd": {"title": "WW2 爆裂物資料：德國 SC 炸彈", "url": "https://ww2data.blogspot.com/2019/03/german-explosive-ordnance-sc-bombs-part.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "轉錄美軍的德國爆裂物手冊"},
+    "en": {"title": "英文維基：SC 250 炸彈", "url": "https://en.wikipedia.org/wiki/SC250_bomb", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "SC 50：長、彈體長、徑、尾寬", "value": "1.10、0.67、0.203、0.28", "unit": "公尺", "src": ["wd"], "conf": "單源", "note": "43.3 吋；早期型 1.17，加長桿型 1.57"},
+    {"item": "SC 250：長、彈體長、徑、尾寬", "value": "1.64、1.17–1.19、0.368、0.51", "unit": "公尺", "src": ["wd", "en"], "conf": "兩源一致", "note": "64.5 吋"},
+    {"item": "SC 500：長、彈體長、徑、尾寬", "value": "2.03、1.41–1.49、0.457、0.635", "unit": "公尺", "src": ["wd"], "conf": "單源", "note": "80 吋"},
+    {"item": "曳光彈的顏色", "value": "", "unit": "", "src": [], "conf": "待查證", "note": "沒查；先照綠白與黃，標推估"}
+  ],
+  "yearDiff": [
+    {"state": "1940", "what": "SC 50、SC 250 最常見；SC 500 少", "src": ["en"], "conf": "推估"},
+    {"state": "顏色", "what": "SC 50 深灰、綠或沙灰；SC 250 與 500 灰、天藍或鋁色；尾錐有黃條", "src": ["wd"], "conf": "單源"}
+  ],
+  "images": [],
+  "license": "尺寸來自手冊轉錄；照片沒查。",
+  "decide": [
+    {"what": "做兩個", "pick": "SC 50 與 SC 250；SC 500 用 SC 250 放大", "why": "He 111 直立掛、其他機水平掛，都是這兩種"},
+    {"what": "顏色", "pick": "彈體灰綠、尾錐黃條", "why": "來源有寫，夜裡和白天都認得出"}
+  ],
+  "conflicts": [
+    "SC 250 彈體長：47 吋對 46.2 吋。"
+  ],
+  "deviations": [],
+  "todo": [
+    "He 111 彈艙裡直立掛的方向（彈頭朝上）要找圖",
+    "各機曳光的顏色與間隔"
+  ]
+}

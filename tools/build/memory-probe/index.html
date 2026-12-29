@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>記憶體量測頁（一次性）</title>
+<style>
+  body { font: 16px/1.6 system-ui, sans-serif; margin: 0; padding: 16px; background: #10151c; color: #e8eef5; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  .warn { background: #5a3b00; border-radius: 8px; padding: 10px 12px; }
+  button { font-size: 17px; padding: 12px 18px; margin: 10px 8px 0 0; border: 0; border-radius: 8px; background: #2f6fed; color: #fff; }
+  button:disabled { background: #44505e; }
+  #big { font-size: 40px; margin: 12px 0 0; }
+  textarea { width: 100%; box-sizing: border-box; height: 190px; margin-top: 10px; background: #0a0e13; color: #e8eef5; border: 1px solid #44505e; border-radius: 8px; padding: 8px; font: 13px/1.5 ui-monospace, monospace; }
+  canvas { width: 64px; height: 64px; }
+</style>
+<h1>這支手機的網頁撐得住多少記憶體</h1>
+<p class="warn">這一頁可能會讓瀏覽器重新整理或關掉分頁，這是量測的一部分。重新整理後再打開這一頁，會看到停在哪裡。量之前先關掉不想弄丟的分頁內容。</p>
+<p>按「開始量」，手機放著、不要切到別的畫面，約一分鐘。跑完按「複製結果」貼回對話。</p>
+<button id="go">開始量（到 1200 MB）</button>
+<button id="more">量到更高（到 2000 MB，很可能重新整理）</button>
+<button id="stop" disabled>停</button>
+<div id="big">0 MB</div>
+<div id="msg">還沒開始</div>
+<canvas id="c" width="64" height="64"></canvas>
+<textarea id="out" readonly></textarea>
+<button id="copy">複製結果</button>
+<script>
+'use strict';
+const KEY = 'memprobe-v1';
+const MB = 1048576;
+const SIDE = 2048;
+const TEX = Math.round(SIDE * SIDE * 4 * 4 / 3); // 含縮小版，約 21.3 MB
+const BUF = 50 * MB - 2 * TEX;                    // 每一步剛好 50 MB：兩張貼圖加一塊網格資料
+const STEP = 50;
+const $ = (id) => document.getElementById(id);
+const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* 無痕模式存不了 */ } };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+let running = false;
+let wantStop = false;
+let gl = null;
+let keep = [];
+
+function info() {
+  return `手機：${navigator.userAgent}\n畫面：${screen.width}x${screen.height}，像素倍率 ${window.devicePixelRatio}`;
+}
+function report(s) {
+  $('big').textContent = `${s.ok} MB`;
+  $('out').value = `記憶體量測（一次性頁面）\n結果：${s.reason}\n最後成功：${s.ok} MB（這一頁自己加上去的貼圖與網格，不含瀏覽器本身）\n正在嘗試：${s.trying} MB\n上限設定：${s.cap} MB\n開始時間：${s.at}\n${info()}`;
+  $('msg').textContent = s.reason;
+}
+function setup() {
+  const canvas = $('c');
+  gl = canvas.getContext('webgl2', { antialias: false });
+  if (!gl) throw new Error('這個瀏覽器開不了 WebGL2');
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0,1);}'));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, '#version 300 es\nprecision mediump float;uniform sampler2D t;out vec4 o;void main(){o=texture(t,gl_FragCoord.xy/64.);}'));
+  gl.linkProgram(p);
+  gl.useProgram(p);
+}
+// 雜訊內容，免得系統把一樣的資料壓起來算得比較省
+function noise(n) {
+  const a = new Uint32Array(n >> 2);
+  let x = 2463534242;
+  for (let i = 0; i < a.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; a[i] = x >>> 0; }
+  return new Uint8Array(a.buffer);
+}
+function addStep(pixels, mesh) {
+  for (let k = 0; k < 2; k++) {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    pixels[0] = keep.length & 255;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, SIDE, SIDE, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); // 畫一次，確定真的放進顯示記憶體
+    keep.push(t);
+  }
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
+  keep.push(b);
+  const px = new Uint8Array(4);
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // 等顯示卡做完
+  const err = gl.getError();
+  if (gl.isContextLost()) throw new Error('畫圖環境被系統收掉');
+  if (err !== gl.NO_ERROR) throw new Error(err === gl.OUT_OF_MEMORY ? '顯示記憶體不夠' : `WebGL 錯誤 ${err}`);
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function release() {
+  const ext = gl && gl.getExtension('WEBGL_lose_context');
+  keep = [];
+  if (ext) ext.loseContext();
+  gl = null;
+  const old = $('c');
+  old.replaceWith(old.cloneNode());
+}
+async function run(cap) {
+  if (running) return;
+  running = true;
+  wantStop = false;
+  $('go').disabled = $('more').disabled = true;
+  $('stop').disabled = false;
+  const s = { ok: 0, trying: 0, cap, at: new Date().toISOString(), reason: '量測中', live: true };
+  try {
+    setup();
+    const pixels = noise(SIDE * SIDE * 4);
+    const mesh = noise(BUF);
+    while (s.ok < cap) {
+      if (wantStop) { s.reason = '你按了停'; break; }
+      if (document.hidden) { s.reason = '畫面被切走，先停（切走時系統會更早收掉網頁，數字不準）'; break; }
+      s.trying = s.ok + STEP;
+      save(s);
+      report(s);
+      await wait(600);
+      addStep(pixels, mesh);
+      s.ok = s.trying;
+    }
+    if (s.reason === '量測中') s.reason = `到上限 ${cap} MB 都沒事`;
+  } catch (e) {
+    s.reason = `停在 ${s.trying} MB：${e.message}`;
+  }
+  s.live = false;
+  save(s);
+  report(s);
+  release();
+  running = false;
+  $('go').disabled = $('more').disabled = false;
+  $('stop').disabled = true;
+}
+$('go').onclick = () => run(1200);
+$('more').onclick = () => run(2000);
+$('stop').onclick = () => { wantStop = true; };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('out').value); $('msg').textContent = '已複製'; }
+  catch (e) { $('out').select(); $('msg').textContent = '請長按框裡的字自己複製'; }
+};
+const last = load();
+if (last) {
+  if (last.live) {
+    last.live = false;
+    last.reason = `上次加到 ${last.trying} MB 時頁面被重新整理或關掉了（如果是你自己關的，這次不算）`;
+    save(last);
+  }
+  report(last);
+}
+</script>
+</html>
