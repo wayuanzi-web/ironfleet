@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "kongo-1942",
+  "name": "金剛（1942-11；霧島的差分）",
+  "year": "1942-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nishi": {"title": "Materials of IJN：金剛型", "url": "https://rikukaigun.org/Nishida/e/stc0119.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nK": {"title": "Navypedia：金剛型", "url": "https://navypedia.org/ships/japan/jap_bb_kongo.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "金剛、榛名兩列推估對調過，見 haruna-1942"},
+    "tK": {"title": "金剛行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/kongo.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 222.05, "unit": "公尺", "src": ["nishi", "nK"], "conf": "兩源一致", "note": "主尺寸照 kirishima-1942"},
+    {"item": "水線長", "value": 219.6, "unit": "公尺", "src": ["nishi", "nK"], "conf": "兩源一致"},
+    {"item": "標準排水量", "value": 31720, "unit": "長噸", "src": ["nK"], "conf": "單源"},
+    {"item": "主砲", "value": "356 公釐連裝 4 座", "unit": "", "src": ["nishi"], "conf": "單源"},
+    {"item": "副砲", "value": "152 公釐 14 門", "unit": "", "src": ["nishi", "tK"], "conf": "兩源一致", "note": "1943-03 才開始拆"},
+    {"item": "高角砲", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["tK", "nishi"], "conf": "兩源一致"},
+    {"item": "機砲", "value": "25 公釐連裝 10 座", "unit": "", "src": ["tK"], "conf": "單源"},
+    {"item": "電探", "value": "**21 號，在艦橋頂測距儀上**", "unit": "", "src": ["tK", "nK"], "conf": "兩源一致", "note": "1942-08-01；霧島沒有"}
+  ],
+  "yearDiff": [
+    {"state": "和霧島的差別", "what": "有 21 號電探", "src": ["tK", "nK"], "conf": "兩源一致", "note": "艦橋、煙囪外形的差別沒有查到文字"},
+    {"state": "1942-10-13", "what": "砲轟機場：435 發", "src": ["tK"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "霧島側面線圖，1940 年（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0119b.gif", "by": "網站作者的後製圖", "year": "1940 年狀態", "license": "查不到（頁面沒有授權說明）", "use": "只核對配置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "金剛照片目錄", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-k/kongo2.htm", "by": "美國海軍歷史與遺產司令部", "year": "1925–1929", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "全是改裝前，不能當 1942 年依據", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "差分內容", "pick": "加 21 號電探；其餘先和霧島相同", "why": "唯一有來源的差別"}
+  ],
+  "conflicts": [
+    "沒有打架的；寬、吃水的打架見 kirishima-1942。"
+  ],
+  "deviations": [],
+  "todo": [
+    "改裝後金剛的授權清楚照片",
+    "艦橋外形和霧島的差別"
+  ]
+}

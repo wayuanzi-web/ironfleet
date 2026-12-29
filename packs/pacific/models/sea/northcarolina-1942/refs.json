@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "northcarolina-1942",
+  "name": "北卡羅來納級：華盛頓、北卡羅來納",
+  "year": "1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enN": {"title": "英文維基：北卡羅來納級", "url": "https://en.wikipedia.org/wiki/North_Carolina-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nN": {"title": "Navypedia：北卡羅來納級", "url": "http://www.navypedia.org/ships/usa/us_bb_ncarolina.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": "北卡羅來納 222.1／華盛頓 222.2", "unit": "公尺", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"item": "水線長", "value": 217.5, "unit": "公尺", "src": ["enN", "nN"], "conf": "兩源一致", "note": "Navypedia 217.8"},
+    {"item": "寬", "value": 33.0, "unit": "公尺", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"item": "吃水", "value": "滿載 10.0；最大 10.6–10.8", "unit": "公尺", "src": ["nN", "enN"], "conf": "兩源一致"},
+    {"item": "排水量", "value": "標準 36,600／滿載 44,800", "unit": "長噸", "src": ["enN"], "conf": "單源"},
+    {"item": "主砲", "value": "406 公釐三聯裝 3 座：前 2 後 1", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"item": "副砲", "value": "127 公釐 38 倍徑連裝 10 座，左右各 5", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"item": "28 公釐四聯裝（華盛頓，1942-11）", "value": "6 座", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致", "note": "4 加 2"},
+    {"item": "20 公釐（華盛頓，1942-11）", "value": "單裝 35", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致", "note": "20 加 20 減 5"},
+    {"item": "12.7 公釐（華盛頓，1942-11）", "value": "沒有", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致", "note": "1942-09 或 11 全拆"},
+    {"item": "40 公釐（華盛頓，1942-11）", "value": "**沒有**", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致", "note": "1943-07 到 08 才裝"},
+    {"item": "射控雷達", "value": "Mark 3、Mark 4；1942-09 或 11 加裝", "unit": "", "src": ["enN", "nN"], "conf": "大致兩源一致", "note": "Mark 8 是 1944 年"},
+    {"item": "彈射器與水上機", "value": "2 座、3 架，在艦艉", "unit": "", "src": ["nN"], "conf": "單源"},
+    {"item": "煙囪", "value": "2 支", "unit": "", "src": ["enN"], "conf": "單源", "note": "和南達科他級最大的外形差別"}
+  ],
+  "yearDiff": [
+    {"state": "華盛頓 1942-04", "what": "20 公釐 20", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"state": "華盛頓 1942-09 到 11（這一個模型）", "what": "28 公釐 6 座、20 公釐 35，沒有 12.7 與 40 公釐", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"state": "北卡羅來納 1942-06 到 09", "what": "28 公釐 5 或 6 座、20 公釐 40、12.7 公釐 12–28", "src": ["enN", "nN"], "conf": "打架", "note": "兩邊數目不同"},
+    {"state": "北卡羅來納 1942-11", "what": "28 公釐全換成 40 公釐四聯裝 10 座", "src": ["enN", "nN"], "conf": "兩源一致", "note": "中途島砲擊的版本要不要用要看日期"}
+  ],
+  "images": [
+    {"title": "19-N-33803：華盛頓，紐約", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/bb56.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-21", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**瓜島夜戰前三個月**，側面全景", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-21029：華盛頓，大西洋", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/bb56.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-04-22", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 80988：北卡羅來納，東岸外海", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/bb55.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-04-17", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-276619：北卡羅來納，夏威夷", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/bb55.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943-03-27", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "已換 40 公釐，不能當 1942 年 6 月", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "華盛頓 1942-11", "why": "瓜島夜二的主角，數字兩邊都對得上"},
+    {"what": "28 公釐", "pick": "6 座", "why": "手冊要求有 28 公釐四聯裝，查證相符"}
+  ],
+  "conflicts": [
+    "北卡羅來納 1942 年 6 到 9 月的 28 公釐：5（nN）對 4 加 2（enN）。",
+    "全長兩艘差 0.1 公尺，可以不做。"
+  ],
+  "deviations": [],
+  "todo": [
+    "28 公釐 6 座的位置",
+    "華盛頓 1942-11 的塗裝",
+    "主桅與雷達天線高度"
+  ]
+}

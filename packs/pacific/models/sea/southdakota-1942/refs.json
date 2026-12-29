@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "southdakota-1942",
+  "name": "南達科他級",
+  "year": "1942-11；1944 差分",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enS": {"title": "英文維基：南達科他級", "url": "https://en.wikipedia.org/wiki/South_Dakota-class_battleship_(1939)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nS": {"title": "Navypedia：南達科他級", "url": "https://navypedia.org/ships/usa/us_bb_sdakota.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 207.3, "unit": "公尺", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "水線長", "value": 203.0, "unit": "公尺", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "寬", "value": 33.0, "unit": "公尺", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "吃水", "value": 10.7, "unit": "公尺", "src": ["enS", "nS"], "conf": "大致兩源一致", "note": "最大 11.0"},
+    {"item": "滿載排水量", "value": 44519, "unit": "長噸", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "406 公釐三聯裝 3 座：前 2 後 1", "unit": "", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "副砲：南達科他號", "value": "127 公釐連裝 **8 座**，其他三艘 10 座", "unit": "", "src": ["enS", "nS"], "conf": "兩源一致", "note": "當旗艦，指揮塔多一層"},
+    {"item": "40 公釐四聯裝（1942-11）", "value": "4 座，共 16 管", "unit": "", "src": ["enS"], "conf": "單源"},
+    {"item": "28 公釐四聯裝（1942-11）", "value": "5 座，共 20 管", "unit": "", "src": ["enS"], "conf": "單源", "note": "原本 7 座"},
+    {"item": "20 公釐（1942-11）", "value": "單裝 16", "unit": "", "src": ["enS"], "conf": "單源"},
+    {"item": "煙囪", "value": "1 支", "unit": "", "src": ["enS"], "conf": "單源"},
+    {"item": "彈射器與水上機", "value": "2 座、3 架", "unit": "", "src": ["nS"], "conf": "打架", "alt": [{"value": "1 座、2 架", "src": "enS"}]}
+  ],
+  "yearDiff": [
+    {"state": "1942-09 到 11（這一個模型）", "what": "40 公釐 16、28 公釐 20、20 公釐 16 管", "src": ["enS", "nS"], "conf": "大致兩源一致"},
+    {"state": "1943-02", "what": "28 公釐全換；40 公釐共 68 管（17 座四聯裝）", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"state": "1944-06（菲海防空）", "what": "40 公釐 68；20 公釐約 35", "src": ["enS", "nS"], "conf": "推估", "note": "1944-12 才加 37 門 20 公釐到 72"},
+    {"state": "其他三艘", "what": "127 公釐 10 座；1944-06 各艦 40 公釐多半 12 座四聯裝", "src": ["nS"], "conf": "大致兩源一致"}
+  ],
+  "images": [
+    {"title": "80-G-30054：聖塔克魯斯，對空射擊", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-s/bb57.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-10-26", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**瓜島夜二前三週**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-36088：靠在修理艦旁", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-s/bb57.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-11", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**剛打完**：中彈處", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-466247、80-G-466248：試航", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-s/bb57.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-07", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面與俯視", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97264：諾福克", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-s/bb57.htm", "by": "美國海軍歷史與遺產司令部", "year": "1943-08-20", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "1943 年改裝後，做 1944 差分用", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "南達科他號 1942-11，副砲 8 座", "why": "其他三艘換成 10 座是另一份變體"},
+    {"what": "彈射器", "pick": "先做 1 座", "why": "英文維基寫 1；看 80-G-466248 再定"}
+  ],
+  "conflicts": [
+    "彈射器：1（英文維基）對 2（Navypedia）。",
+    "40 公釐 1944：72、68 兩個數字屬於不同月份。"
+  ],
+  "deviations": [],
+  "todo": [
+    "28 與 40 公釐各座的位置",
+    "瓜島夜二的 26 發左右命中位置（有戰損報告，沒打開）",
+    "1944-06 南達科他級哪幾艘在場、各自迷彩"
+  ]
+}

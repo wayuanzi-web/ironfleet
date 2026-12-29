@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "fuso-1944",
+  "name": "扶桑（扶桑型差分）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nF": {"title": "Navypedia：扶桑型", "url": "https://navypedia.org/ships/japan/jap_bb_fuso.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：扶桑型", "url": "https://rikukaigun.org/Nishida/e/stc0120.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enF": {"title": "英文維基：扶桑型", "url": "https://en.wikipedia.org/wiki/Fus%C5%8D-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 212.75, "unit": "公尺", "src": ["nF", "nishi", "enF"], "conf": "多源一致"},
+    {"item": "水線長", "value": 210.0, "unit": "公尺", "src": ["nF", "nishi"], "conf": "兩源一致"},
+    {"item": "寬", "value": "水線 30.64／最大 33.1", "unit": "公尺", "src": ["nishi", "nF", "enF"], "conf": "多源一致", "note": "兩種量法"},
+    {"item": "吃水", "value": 9.69, "unit": "公尺", "src": ["nF", "nishi", "enF"], "conf": "多源一致"},
+    {"item": "排水量", "value": "標準 34,700／滿載 39,154", "unit": "長噸", "src": ["nF", "enF"], "conf": "大致兩源一致"},
+    {"item": "主砲", "value": "36 公分連裝 6 座：前 2、中 2、後 2", "unit": "", "src": ["nF", "nishi", "enF"], "conf": "多源一致"},
+    {"item": "副砲", "value": "15.2 公分 14 門，砲廓", "unit": "", "src": ["nF", "nishi", "enF"], "conf": "多源一致"},
+    {"item": "高角砲", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["nF", "nishi", "enF"], "conf": "多源一致"},
+    {"item": "煙囪", "value": "1 支，在三號與四號砲塔之間", "unit": "", "src": ["enF", "nF"], "conf": "兩源一致"},
+    {"item": "三號砲塔朝向", "value": "**朝前**", "unit": "", "src": ["enF"], "conf": "單源", "note": "為了放煙囪旁的平台"},
+    {"item": "機砲（1944-10）", "value": "95 或 96 管；Navypedia 另記 1944-10 加單裝", "unit": "", "src": ["enF", "nF"], "conf": "打架"},
+    {"item": "電探", "value": "21 號 1、22 號 2、13 號 2；**13 號在煙囪上**", "unit": "", "src": ["enF"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "和山城的差別", "what": "三號砲塔朝前、艦橋底部向後懸空、13 號電探在煙囪", "src": ["enF"], "conf": "大致兩源一致", "note": "「懸空」是由砲塔朝向推的"},
+    {"state": "1944-08（這一個模型）", "what": "25 公釐加到 96 管左右", "src": ["enF"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "雷伊泰戰鬥經驗報告照片集 78-II", "url": "https://ibiblio.org/hyperwar/USN/rep/Leyte/BatExp/Leyte-BE-78.2.html", "by": "美國海軍", "year": "1944-10-24", "license": "轉載頁沒另寫授權；推估為美國政府作品、公有領域", "use": "前一天的蘇祿海空拍", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 73074：山城（左）與榛名（右）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-h/haruna.htm", "by": "美國海軍歷史與遺產司令部", "year": "1930 年代後期", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "只有山城，拿來對照扶桑的差別", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "差分內容", "pick": "三號砲塔、艦橋下段、煙囪平台、13 號電探", "why": "船殼與其餘砲塔共用山城"},
+    {"what": "斷成兩截", "pick": "遊戲可以演斷裂，小卡註明有爭議", "why": "兩種說法都有來源"}
+  ],
+  "conflicts": [
+    "沉法：斷成兩截各自漂浮，對約 40 分鐘後整艘翻覆；最上的紀錄寫艦艏先沉。",
+    "機砲數同山城。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1944 年側面照",
+    "殘骸調查的結論還沒找"
+  ],
+  "forBattle": {
+    "surigao": {"what": "約 03:09 右舷中部中魚雷，脫隊；03:38 到 03:50 沉沒", "src": ["enF"]}
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "kongo-1944",
+  "name": "金剛、榛名（1944-10；霧島的兩份差分）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nishi": {"title": "Materials of IJN：金剛型", "url": "https://rikukaigun.org/Nishida/e/stc0119.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nK": {"title": "Navypedia：金剛型", "url": "https://navypedia.org/ships/japan/jap_bb_kongo.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "金剛、榛名兩列推估對調過，見 haruna-1942"},
+    "tK": {"title": "金剛行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/kongo.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tH": {"title": "榛名行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/haruna.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：金剛型", "url": "https://en.wikipedia.org/wiki/Kong%C5%8D-class_battlecruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 222.05, "unit": "公尺", "src": ["nishi", "nK"], "conf": "兩源一致", "note": "母檔見 kirishima-1942"},
+    {"item": "水線長", "value": 219.6, "unit": "公尺", "src": ["nishi", "nK"], "conf": "兩源一致"},
+    {"item": "寬", "value": "用母檔的 31.02", "unit": "公尺", "src": ["enC", "nK"], "conf": "打架", "note": "英文維基榛名 1945 寫 33.1；Navypedia 29.3"},
+    {"item": "吃水", "value": 9.72, "unit": "公尺", "src": ["nishi", "nK"], "conf": "兩源一致", "note": "1944 年載重更深，沒查到"},
+    {"item": "主砲", "value": "356 公釐連裝 4 座", "unit": "", "src": ["nishi", "tK"], "conf": "兩源一致"},
+    {"item": "副砲：金剛", "value": "152 公釐 8 門", "unit": "", "src": ["tK"], "conf": "單源", "note": "14 減 2（1943-03）減 4（1944-02）；行動紀錄 1943-03 那次寫「6 門」"},
+    {"item": "副砲：榛名", "value": "152 公釐 8 門", "unit": "", "src": ["tH"], "conf": "單源", "note": "14 減 2 減 4"},
+    {"item": "高角砲：兩艘都是", "value": "12.7 公分連裝 6 座", "unit": "", "src": ["tK", "tH", "nK"], "conf": "多源一致"},
+    {"item": "25 公釐：金剛", "value": "100 管，1944-08 再加約 18，共 118", "unit": "", "src": ["tK"], "conf": "單源"},
+    {"item": "25 公釐：榛名", "value": "三聯裝 30、連裝 2、單裝 24，共 118 管", "unit": "", "src": ["enC", "tH"], "conf": "打架", "note": "行動紀錄逐次相加約 118；haruna-1942 記過另一說 108"},
+    {"item": "電探", "value": "21 號、22 號、13 號", "unit": "", "src": ["tK", "tH", "enC"], "conf": "多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "金剛 1942-08", "what": "21 號電探裝在艦橋頂測距儀上", "src": ["tK", "nK"], "conf": "兩源一致"},
+    {"state": "金剛 1943-02 到 03", "what": "三聯裝 25 公釐 2 座換掉 7、8 號副砲與後部 4.5 公尺測距儀", "src": ["tK", "nK"], "conf": "兩源一致"},
+    {"state": "金剛 1944-01 到 02", "what": "副砲 1、2、11、12 號拆掉；加 12.7 公分連裝 2 座、三聯裝 4 座", "src": ["tK", "nK"], "conf": "兩源一致"},
+    {"state": "金剛 1944-06-30", "what": "22 號電探在艦橋、13 號在主檣；25 公釐加到 100 管", "src": ["tK", "nK"], "conf": "兩源一致"},
+    {"state": "榛名", "what": "艦橋 1943 年降低一層（見 haruna-1942）；1943-12 到 1944-02 加 12.7 公分連裝 2 座；1944-06 到 08 加三聯裝 22、單裝 20", "src": ["tH"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-231831：菲律賓海，榛名或金剛", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-h/haruna.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-06-20", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "俯視；最接近 1944-10", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 85898、NH 85899：金剛中部", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-k/kongo2.htm", "by": "美國海軍歷史與遺產司令部", "year": "1929", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "改裝前，只能看船殼中段；館方金剛目錄全是改裝前", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "霧島側面線圖，1940 年（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0119b.gif", "by": "網站作者的後製圖", "year": "1940 年狀態", "license": "查不到（頁面沒有授權說明）", "use": "只核對配置", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "分兩份", "pick": "金剛、榛名各一份差分", "why": "7-r 已建議：榛名艦橋低一層、前煙囪矮"},
+    {"what": "機砲", "pick": "兩艘都做 118 管", "why": "各自的紀錄都到 118"}
+  ],
+  "conflicts": [
+    "金剛 1943-03 拆副砲：文字寫 6 門，編號只列 7、8 兩門。照編號採 2 門，這樣才和 1944-06 的 8 門相符。",
+    "寬：31.02、29.3、33.1 三種。",
+    "金剛最後的 118 管行動紀錄寫「大概」。"
+  ],
+  "deviations": [],
+  "todo": [
+    "金剛 1944 年的照片",
+    "機砲與副砲的確切位置",
+    "兩艘的艦橋差別",
+    "塗裝（1944-10 甲板有沒有塗黑）"
+  ],
+  "forBattle": {
+    "oct25": {"what": "金剛約 12:28–12:48 有 5 枚近失彈，凸出部凹、油混海水；清晨被機槍打壞主測距儀，約 08:00 修好", "src": ["tK"]}
+  }
+}

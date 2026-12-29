@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "nagato-1944",
+  "name": "長門",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enN": {"title": "英文維基：長門", "url": "https://en.wikipedia.org/wiki/Japanese_battleship_Nagato", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nN": {"title": "Navypedia：長門型", "url": "https://www.navypedia.org/ships/japan/jap_bb_nagato.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：長門型", "url": "https://rikukaigun.org/Nishida/e/stc0123.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 224.94, "unit": "公尺", "src": ["enN", "nN", "nishi"], "conf": "多源一致"},
+    {"item": "水線長", "value": 221.1, "unit": "公尺", "src": ["nN"], "conf": "單源", "note": "Materials of IJN 把同一個數字寫成垂線間長，推估標錯"},
+    {"item": "最大寬", "value": 34.6, "unit": "公尺", "src": ["enN"], "conf": "打架", "alt": [{"value": 33.0, "src": "nN"}, {"value": 32.96, "src": "nishi"}], "note": "推估含凸出部；33.0 是水線"},
+    {"item": "吃水", "value": 9.49, "unit": "公尺", "src": ["enN", "nN", "nishi"], "conf": "多源一致", "note": "公試"},
+    {"item": "排水量", "value": "標準 39,120–39,130／公試 42,753–42,850", "unit": "長噸", "src": ["enN", "nN", "nishi"], "conf": "多源一致", "note": "英文維基另寫 46,690 是最大載重"},
+    {"item": "主砲", "value": "41 公分連裝 4 座，前 2 後 2", "unit": "", "src": ["enN", "nN", "nishi"], "conf": "大致多源一致", "note": "前後分配頁面沒寫，推估"},
+    {"item": "副砲（1944-10）", "value": "14 公分 16 門，砲廓", "unit": "", "src": ["nN", "nishi"], "conf": "兩源一致", "note": "18 門減 2（1944-07）"},
+    {"item": "高角砲（1944-10）", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致", "note": "11 月才加到 6 座"},
+    {"item": "25 公釐（1944-10）", "value": "98 管：連裝 10、三聯裝 16、單裝 28–30", "unit": "", "src": ["enN", "nN"], "conf": "大致兩源一致", "note": "Navypedia 逐次相加 20＋48＋28＝96"},
+    {"item": "煙囪", "value": "1 支", "unit": "", "src": ["nN", "enN"], "conf": "兩源一致", "note": "前煙囪在 1934–36 拆掉"},
+    {"item": "電探", "value": "21 號 1、22 號 2、13 號 2", "unit": "", "src": ["enN"], "conf": "單源", "note": "13 號在主檣，其他在艦橋"},
+    {"item": "水上機", "value": "3 架，彈射器 1", "unit": "", "src": ["nishi", "nN"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1934–36 大改裝", "what": "艦艏艉加長、凸出部、疊層艦橋、單煙囪", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"state": "1943-05 或 06", "what": "21 號電探；連裝機砲加 1", "src": ["enN", "nN"], "conf": "大致兩源一致"},
+    {"state": "1944-06 到 07（這一個模型）", "what": "電探 22 號、13 號；機砲到 98 管", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"state": "1944-11 以後", "what": "機砲加 30、高角砲到 6 座、主檣與煙囪頂切短、副砲拆", "src": ["enN", "nN"], "conf": "兩源一致", "note": "**1945、1946 年的照片都是這以後，不可以拿來做 1944-10**"}
+  ],
+  "images": [
+    {"title": "NH 73090：汶萊，左起武藏、大和、巡洋艦、長門", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h73000/h73090c.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-10", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**開戰前幾天**：艦橋、煙囪高度對大和的比例", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 63435：離開汶萊灣", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h63000/h63435c.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-10-22", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "隊形、側影", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 111613：長門 1922–1934", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111613.html", "by": "美國海軍歷史與遺產司令部", "year": "改裝前", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "只看砲塔", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "雷伊泰戰鬥經驗報告照片集 78-III", "url": "https://ibiblio.org/hyperwar/USN/rep/Leyte/BatExp/Leyte-BE-78.2.html", "by": "美國海軍", "year": "1944-10-24", "license": "轉載頁沒另寫授權；推估為美國政府作品、公有領域", "use": "空拍長門型", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "寬", "pick": "水線 33.0、最大 34.6", "why": "兩種量法合起來用"},
+    {"what": "機砲", "pick": "連裝 10、三聯裝 16、單裝 30，共 98 管", "why": "總數有日期（1944-07-10），配法由 Navypedia 相加，單裝補 2"}
+  ],
+  "conflicts": [
+    "寬：34.6 對 33.0。",
+    "25 公釐：98（英文維基）對相加 96（Navypedia）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "機砲位置",
+    "煙囪頂與主檣切短以前的高度",
+    "凸出部剖面",
+    "甲板 1944-10 有沒有塗黑（武藏有塗，長門沒查到）"
+  ],
+  "forBattle": {
+    "oct24": {"what": "14:16 中炸彈 2 枚：砲廓 5 門失效、一座 12.7 公分卡住、一號鍋爐艙進氣受損、一軸停 24 分鐘；第二枚的損害不詳", "src": ["enN"]}
+  }
+}
