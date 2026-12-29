@@ -53,6 +53,30 @@ test('分區：種類、後果的字、分面裝甲、連環引爆', async () =>
   assert.match(await bad('zonesSrc', Z, chain([0, 'mid'], [1, 'bow'])), /繞一圈/);
   assert.match(await bad('zonesSrc', Z, (z) => { z.zones[0].whenState = [{ if: { weather: 1 } }]; }), /只准 hangar/);
 });
+test('會暫時失效、能不能搶修：可以寫 null（不會、不能），不可以寫負數', async () => {
+  const Z = src('units/fake-ship-a/zones.src.json');
+  assert.equal(await bad('zonesSrc', Z, (z) => { z.zones[0].suppress = null; z.zones[0].repairSec = null; }), '');
+  assert.match(await bad('zonesSrc', Z, (z) => { z.zones[0].suppress = -1; }), /suppress 要是0 以上/);
+  assert.match(await bad('zonesSrc', Z, (z) => { z.zones[0].recoverSec = null; }), /recoverSec/);
+});
+test('朝向另有容許值：10 公尺長的砲座轉 5 度是約定變更，訊息寫度', async () => {
+  const { classify } = await lib('classify'); const h = (yaw) => ({ hull: { zones: [], mounts: [{ id: 'g', at: [0, 0, 0], yaw }] }, meta: { joints: { 'mount:g': { at: [0, 0, 0], lenM: 10 } }, size: { x: 1, y: 1, z: 1 }, materials: [] } });
+  const c = classify(h(0), h(0.09)); assert.equal(c.kind, 'contract'); assert.match(c.items[0].text, /朝向差 5\.2 度（容許 1\.1 度）/);
+  assert.equal(classify(h(0), h(0.01)).kind, 'minor'); assert.equal(classify(h(-Math.PI), h(Math.PI)).kind, 'look');
+});
+test('找舊名：打船身的部位 mid 只提醒，放分區名的格子才擋', async () => {
+  const { dangling } = await lib('classify'); const run = (data, items) => dangling({ unitsOf: () => [{ ref: 'p.x', unit: null }], affected: () => ['campaign:p.c'], campaigns: [{ ref: 'p.c', data }] }, {}, items);
+  const zone = [{ gone: 'zone_mid', to: 'zone_waist', what: '接點' }, { gone: 'mid', what: '分區' }];
+  assert.deepEqual(run({ order: { part: 'mid' } }, zone).map((x) => x.maybe), [true]);
+  assert.deepEqual(run({ name: 'mid', outM: { mid: 1000 } }, zone), []);
+  const hit = run({ steps: [{ zone: 'mid' }], initial: { zones: { mid: 'destroyed' } } }, zone); assert.equal(hit.length, 1); assert.equal(hit[0].to, 'waist'); assert.deepEqual(hit[0].at, ['.steps.0.zone', '.initial.zones.mid']);
+  assert.equal(run({ roles: { captain: 'x' } }, [{ gone: 'eye_captain', what: '接點' }]).length, 0);
+  assert.deepEqual(run({ lights: [{ on: 'fire_bow' }] }, [{ gone: 'fire_bow', what: '起火冒煙點' }])[0].at, ['.lights.0.on']);
+});
+test('壓縮與貼圖的套件換版本，程式雜湊跟著變（要升版）', async () => {
+  const { codeHash, toolVersions } = await lib('key'); assert.ok(toolVersions().every((x) => /@\d/.test(x)), toolVersions().join());
+  assert.notEqual(codeHash(undefined, null, ['sharp@1.0.0']), codeHash(undefined, null, ['sharp@1.0.1']));
+});
 test('授權：沒寫作者或授權要報錯；漆色引用沒有的來源要報錯', async () => {
   assert.match(await bad('source', { author: '本專案', license: '自己做的' }, (s) => { s.license = ' '; }), /license/);
   assert.match(await bad('palette', read(path.join(ROOT, 'packs/pacific/liveries/palette.json')), (p) => { p.paints[0].src = ['nobody']; }), /引用沒有的來源 nobody/);

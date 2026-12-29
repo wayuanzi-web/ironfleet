@@ -3,7 +3,30 @@
 欄位的正本是 `tools/models/lib/format.mjs`；寫錯會說是哪一格。這裡只講看欄位名看不出來的事。現成的範例：`tools/check/models/fixtures/packs/_fake/`。
 
 ## 座標
-1 單位＝1 公尺，Y 朝上，船頭與機頭朝 −Z，右舷是 +X；船的水線是 Y＝0。角度在 `params.json`、`hull.json` 都用弧度，正的往左轉（從上面看逆時針）。
+1 單位＝1 公尺，Y 朝上，船頭與機頭朝 −Z，右舷是 +X；船的水線是 Y＝0。
+
+## 角度的單位
+一條規則：**這些檔的角度都是弧度，向左（從上面看逆時針）為正；格子名字帶 `Deg` 的才是度。** 換成引擎用的方向由 `engine/schema/` 做，這裡不用換。
+
+| 檔 | 格 | 單位 | 意思 |
+|---|---|---|---|
+| `params.json` | `turrets[].yaw`、`mounts[].yaw` | 弧度 | 平常朝哪裡；0＝朝船頭，向左為正 |
+| `params.json` | `turrets[].arc`、`mounts[].arc` | 弧度 | 射界 `[最小, 最大]`，以 `yaw` 為 0 往兩邊算 |
+| `params.json` | `joints[].min`、`max` | 弧度 | 可動零件的範圍，照自己的 `axis` 轉 |
+| `params.json` | `joints[].rate` | 弧度／秒 | 轉多快 |
+| 零件 `params.json` | `yaw.min`、`max`、`rate` | 弧度、弧度／秒 | 砲座左右轉 |
+| 零件 `params.json` | `guns[].pitch.min`、`max`、`rate` | 弧度、弧度／秒 | 砲管上下，抬高為正 |
+| `detail/*.json`、`variant.json` 的 `add` | `yaw` | 弧度 | 擺的方向，向左為正 |
+| `patch.json` 的 `joint` | `min`、`max`、`rate` | 弧度、弧度／秒 | 同 `joints[]` |
+| `zones.src.json` | `arcs.<砲座>` | 弧度 | 蓋過模型寫的射界，`[最小, 最大]` |
+| `hull.json`（產生的） | `mounts[].yaw`、`mounts[].arc` | 弧度 | 同上 |
+| `hull.json`（產生的） | `mounts[].elev` | 弧度 | 仰角 `[最小, 最大]`；只有沒有自己俯仰關節的小砲座才有，從零件抄 |
+| `hull.json`（產生的） | `joints.*.min`、`max`、`base`、`rate` | 弧度、弧度／秒 | `base`＝平常朝哪裡 |
+| `sink.src.json`、`sink.json` | `capsizeDeg` | **度** | 傾到幾度算翻 |
+| `sink.src.json`、`sink.json` | `magazine.tiltDeg` | **度** | 傾到幾度彈藥庫會滑動引爆 |
+
+`dir`、`up`、`axis` 是方向向量，沒有單位。
+## 高度
 高度可以寫 `"deck"` 或 `"deck+1.5"`，由船形算出那裡的甲板高。
 
 ## `params.json`
@@ -12,11 +35,25 @@
 - `turrets`：會各自轉的砲塔。`mounts`：同型的小砲，一份網格擺很多個。兩者的 `part` 都是零件庫的代號。
 - `zones`：命中分區的形狀。`frac: true` 表示數字是占船長、船寬、甲板高的比例。
 - 接點的字首：`fire_`、`smoke_`、`blast_`、`leak_`（效果點）、`muzzle_`、`station_`（掛點；來源裡這一格叫 `hardpoints`）、`eye_`、`mark_`、`kit_`、`cut_`。
+- `closeCuts`：近景要分段的位置。分段是 1-11e 的工作，現在寫了只會提醒，近景仍是整艘一份。
 - `cuts`：可以斷開的位置，至少三個，和 `sink.src.json` 的同一組數字。
+
+## `detail/3.json`、`4.json`、`5.json`
+- 一個零件一筆：`id`、`part`、`at`、`yaw`、`why`、`src`、`conf`。後三格不能空白。
+- **較高的層寫同代號，就是把較低層那一個換成更細的**，不會兩個疊在一起。同一層撞名會擋。
+- 第 3 級的零件遠距層也看得到；第 4 級只在平常版（`LOD0`）；**第 5 級只在近景**，平常版不變。
+- 等級不夠的層不會畫，會提醒。
+
+## `variant.json`
+- `add` 用 `to` 說加到哪裡：`detail`（沒寫就是它）、`mounts`、`turrets`，欄位照那一種驗，`detail` 一樣要寫 `why`、`src`、`conf`。
+- 差分自己的 `detail/` 要換掉母檔的零件，得寫在比它高的層；同一層要換，用 `replace`。
+- 套完五個動作的骨架會照 `params.json` 的格式再驗一次。
 
 ## `zones.src.json`
 - `kind`：`turret aa magazine engine rudder bridge funnel hangar flightdeck catapult radar hull wing tail cockpit fuel track runway wall building`
 - `effects`：`power rudder firecontrol flightdeck radar speed guns crew flood`，可以帶數字，例如 `{"speed": 0.5}`。
+- `suppress`（吃多少傷害會暫時失效）、`repairSec`（搶修要幾秒）：不寫或 `null`＝不會暫時失效、不能搶修。`0` 是另一個意思（一碰就失效、立刻修好），別拿來當「沒有」。
+- `mat`：`steel wood concrete sand coral soil mud rock grass fuel`，不寫是 `steel`。
 - `armorMm`：一個數，或 `{front, side, rear, top}`。
 - `whenState`：狀態不同時的弱點。`chain` 不可以指到沒有的分區，也不可以繞一圈。
 - `aimCells`：落點表。每一格要在水密艙中央，離隔壁 8 公尺以上；艙短的小船把 `aimScatterM` 縮到艙長的四分之一。沒寫就用那一段最大的艙的中央。
@@ -28,6 +65,9 @@
 
 ## 產生的檔
 - `hull.json`、`sink.json` 的 `from` 記來源的雜湊。
+- `meta.json` 的 `joints`：每個轉軸、接點的位置，可動零件與砲座另有長寬高 `size`（順著零件自己的軸量，公尺）。變更判定比的就是這些。
+- `meta.json` 的 `sinkCheck.runs`：一個模型給好幾種船用時，每一筆多一格 `unit`。
+- 近景 `layers.close[]`：自己做的模型由 `detail/5.json` 產生，和平常版同一副骨架，接點逐字相同（建的時候會比）。經典版用 `source-close.glb`。
 - 產物清單 `index/<鑰匙>.json`：`layers.far`、`near`、`close[]`、`wreck` 各一個檔；`tex.half`、`tex.full` 以貼圖名字為鍵。模型檔裡只寫 `tex/<名字>.webp`，載入時照清單換成真的檔。
 - 材質的 `extras.lib` 是共用材質的代號，`extras.from` 是經典版原來的材質名。
 - 頂點顏色：R 接觸陰影、G 髒污、B 磨損。`flags.vertexPaint` 的例外（經典版拿它當漆色）。

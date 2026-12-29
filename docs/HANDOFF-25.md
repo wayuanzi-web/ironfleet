@@ -6,6 +6,7 @@
 - 參數檔 → 模型 → 壓縮成品 → `hull.json`、`sink.json`、`meta.json` → 展示頁與截圖，整條跑得通（用測試的假船）。
 - 經典版匯入：大和、零戰各兩個歷史版本重跑過。整套匯入再畫出來，和原檔比，大和每個角度差不到 0.2%、零戰不到 0.8%（多了接觸陰影）。
 - 三種變更把關、改一處處處更新、鎖版、共用材質 13 種、漆色 18 種。
+- 自己做的 5 級模型有近景：`detail/5.json` 的零件只進 `close`，平常版不變，接點逐字相同。用假船測過，還沒有真的 5 級模型。
 - repo 裡**還沒有真的模型**：1-4 只交工具，模型是 1-5 起的工作。
 
 ## 為什麼這樣做
@@ -26,14 +27,13 @@
 | 展示頁公開。推送程式寫好了，主線有 `check:publish` 才會動；用 0-9 的初稿掃過會過 | 08 的 0-9。另外請它的 `licenses.js` 多讀 `out/licenses.json`（格式一樣，由管線產生），不然會說產物沒登記授權 |
 | KTX2、記憶體在真手機上的樣子 | 有真手機可量的時候 |
 
-## 請 00 補（`tools/build/changes.js`，我不能改）
-`models` 那條規則現在漏掉這些，改到時 `models` 工作不會跑：
-- `packs/*/units/`（改了耐久沒重產 `hull.json` 會漏抓）、`packs/*/campaigns/`（還寫著舊接點名）
-- `tools/check/models/`、`package.json`、`package-lock.json`
+| 近景分成幾段（`closeCuts`）、瘦身版。現在整艘一份；寫了 `closeCuts` 只會提醒 | 22 的 1-11e |
+| 經典版匯入的近景沒有跟平常版比接點（自己做的有比） | 22 的 1-11e，做大和近景時一起 |
 
-## 請 0-5b、0-5d 對一下（資料格式和設計書二初稿不同的地方）
-已經照初稿改的：分區 `kind`、`effects` 的字、分面裝甲、`chain` 不准繞圈、`id`、`from`、`floodT`、`capsizeDeg`、`holdSec`。
-還不同的，我的建議都是「照管線現在的」，因為搬物理要用到：
+`tools/build/changes.js` 的 `models` 規則已在這一筆補上（主控准的）：`packs/*/units/`、`packs/*/campaigns/`、`tools/check/models/`、`package.json`、`package-lock.json`。它的測試原本寫「只改戰役檔不跑 `models`」，跟著改成要跑。
+
+## 資料格式和設計書二初稿不同的地方：已定案，照管線
+主控定案、0-5d 已改設計書二。分區 `kind`、`effects` 的字、分面裝甲、`chain` 不准繞圈、`id`、`from`、`floodT`、`capsizeDeg`、`holdSec`、`suppress` 與 `repairSec` 的 `null`、`mounts[].elev`，是管線照設計書的；下面 9 點是設計書照管線的：
 1. `sink.json`：初稿的 `bays` 只有一格 `inner`；物理要的是「和哪幾個艙相鄰」，所以叫 `compartments`，用 `to`（清單），另有容積 `volM3`、中心 `xM`、滿載 `capT`。
 2. 舷側寫 `C`、`P`、`S`；初稿寫 `center`、`port`、`starboard`。
 3. `massT`、`beamWlM`；初稿叫 `displacementT`、`beamM`（水線寬和全寬在航母上差很多，名字要分得出來）。
@@ -44,7 +44,7 @@
 8. 掛點在來源檔叫 `hardpoints`，產生後叫 `stations`（和初稿相同）。
 9. 產物清單還沒有差分檔的 `base`、`delta`：差分現在是整個重建，不是只存不同的地方。
 
-要改哪一邊由主控決定；要我改的話是小改，會單獨一件。
+角度一律弧度、向左為正，帶 `Deg` 的是度；每一格寫在 [format.md](howto/models/format.md)。
 
 ## 下一步
 - 1-4a、1-4b、1-4c、1-5a 可以開。1-5a 切飛機：用平面切會多約 13% 的三角形，手冊要 5% 以內，要挑面少的地方切，或直接照原來的接縫拆。

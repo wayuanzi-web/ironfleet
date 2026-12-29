@@ -3,15 +3,16 @@
 import { MATERIALS } from './names.mjs';
 export const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/; const PID = /^([a-z0-9_]+\.)?[a-z0-9]+(-[a-z0-9]+)*$/; const isN = (v) => typeof v === 'number' && Number.isFinite(v);
 // 分區的種類與後果的字，照設計書二第 3 節
-export const ZONE_KINDS = new Set('turret aa magazine engine rudder bridge funnel hangar flightdeck catapult radar hull wing tail cockpit fuel track runway wall building'.split(' ')); export const EFFECTS = new Set('power rudder firecontrol flightdeck radar speed guns crew flood'.split(' ')); const STATES = new Set(['hangar', 'parked', 'cargo', 'power']);
+export const ZONE_KINDS = new Set('turret aa magazine engine rudder bridge funnel hangar flightdeck catapult radar hull wing tail cockpit fuel track runway wall building'.split(' ')); export const EFFECTS = new Set('power rudder firecontrol flightdeck radar speed guns crew flood'.split(' ')); // 分區是什麼做的（打中時的火花、塵土查它），照設計書二
+export const ZONE_MATS = new Set('steel wood concrete sand coral soil mud rock grass fuel'.split(' ')); const STATES = new Set(['hangar', 'parked', 'cargo', 'power']);
 const T = {
   str: (v) => typeof v === 'string', text: (v) => typeof v === 'string' && v.trim() !== '', int: Number.isInteger, num: isN, bool: (v) => typeof v === 'boolean', any: () => true,
-  fxword: (v) => (typeof v === 'string' ? EFFECTS.has(v) : v !== null && typeof v === 'object' && Object.keys(v).length === 1 && EFFECTS.has(Object.keys(v)[0]) && isN(Object.values(v)[0])), zkind: (v) => ZONE_KINDS.has(v), armor: (v) => (isN(v) && v >= 0) || (v !== null && typeof v === 'object' && Object.keys(v).sort().join() === 'front,rear,side,top' && Object.values(v).every((x) => isN(x) && x >= 0)),
+  fxword: (v) => (typeof v === 'string' ? EFFECTS.has(v) : v !== null && typeof v === 'object' && Object.keys(v).length === 1 && EFFECTS.has(Object.keys(v)[0]) && isN(Object.values(v)[0])), zkind: (v) => ZONE_KINDS.has(v), zmat: (v) => ZONE_MATS.has(v), armor: (v) => (isN(v) && v >= 0) || (v !== null && typeof v === 'object' && Object.keys(v).sort().join() === 'front,rear,side,top' && Object.values(v).every((x) => isN(x) && x >= 0)),
   obj: (v) => v !== null && typeof v === 'object' && !Array.isArray(v), arr: Array.isArray, id: (v) => typeof v === 'string' && ID.test(v), pid: (v) => typeof v === 'string' && PID.test(v),
   v3: (v) => Array.isArray(v) && v.length === 3 && v.every(isN), n2: (v) => Array.isArray(v) && v.length === 2 && v.every(isN) && v[0] <= v[1], frac: (v) => isN(v) && v >= 0 && v <= 1, pos: (v) => isN(v) && v > 0, nn: (v) => isN(v) && v >= 0,
   at: (v) => Array.isArray(v) && v.length === 3 && isN(v[0]) && isN(v[2]) && (isN(v[1]) || /^deck([+-]\d+(\.\d+)?)?$/.test(v[1])), node: (v) => typeof v === 'string' && /^[A-Za-z][A-Za-z0-9_-]*$/.test(v), mat: (v) => MATERIALS.has(v), level: (v) => Number.isInteger(v) && v >= 1 && v <= 5,
 };
-const NAME = { str: '字串', text: '不是空白的字串', int: '整數', num: '數字', bool: '真假值', obj: '物件', arr: '清單', id: '小寫代號', pid: '代號（可帶包名）', v3: '三個數字', n2: '[最小, 最大]', frac: '0–1', pos: '大於 0 的數字', nn: '0 以上的數字', at: '[x, y 或 "deck+1.5", z]', node: '節點名稱', mat: `材質（${[...MATERIALS].join('、')}）`, level: '1–5 的整數', fxword: `後果（${[...EFFECTS].join('、')}，或 {"speed": 0.5}）`, zkind: `分區種類（${[...ZONE_KINDS].join('、')}）`, armor: '毫米數字，或 {front, side, rear, top}' };
+const NAME = { str: '字串', text: '不是空白的字串', int: '整數', num: '數字', bool: '真假值', obj: '物件', arr: '清單', id: '小寫代號', pid: '代號（可帶包名）', v3: '三個數字', n2: '[最小, 最大]', frac: '0–1', pos: '大於 0 的數字', nn: '0 以上的數字', at: '[x, y 或 "deck+1.5", z]', node: '節點名稱', mat: `材質（${[...MATERIALS].join('、')}）`, level: '1–5 的整數', fxword: `後果（${[...EFFECTS].join('、')}，或 {"speed": 0.5}）`, zkind: `分區種類（${[...ZONE_KINDS].join('、')}）`, zmat: `${[...ZONE_MATS].join('、')} 其中一個`, armor: '毫米數字，或 {front, side, rear, top}' };
 export function check(v, shape, where, bad = []) {
   if (typeof shape === 'string') {
     const nul = shape.endsWith('?null'); const t = shape.replace('?null', '').replace(/^!/, ''); if (nul && v === null) return bad;
@@ -33,15 +34,21 @@ const POINT = { at: '!at', dir: 'v3', sizeM: 'pos', zone: 'node' };
 export const ANCHORS = { zones: [ZONE], points: { '*': POINT }, chunks: { '*': { zone: '!node', nodes: must(['node']), pivot: 'v3', fall: 'v3', shapes: SHAPES } }, eyes: { '*': { at: '!at', dir: 'v3' } }, marks: { '*': { at: '!at', dir: '!v3', up: 'v3', size: must(['pos']) } }, kits: { '*': { at: '!at', dir: 'v3' } },
   hardpoints: { '*': { at: '!at', dir: 'v3', kinds: must(['id']), maxKg: 'pos' } }, muzzles: { '*': { at: '!at', dir: 'v3', joint: 'node' } }, cuts: 'arr', closeCuts: ['num'], layout: 'obj' };
 const MOUNT = { id: '!id', part: '!pid', at: '!at', yaw: 'num', arc: 'n2', zone: 'node', magazine: 'str?null' };
+const DETAIL = { id: '!id', part: '!pid', at: '!at', yaw: 'num', scale: 'pos', why: '!text', src: '!text', conf: '!text', size: 'num' };
+// 差分的 add：to 說加到哪裡，欄位就照那一種驗。沒寫 to 是細節零件
+const ADD = { detail: { to: 'str', ...DETAIL }, mounts: { to: 'str', ...MOUNT }, turrets: { to: 'str', ...MOUNT, id: '!node' } };
+// 經典版修補清單的每一步有哪些格
+const STEP = { rename: { node: '!node', to: '!node' }, drop: { node: '!node' }, extras: { node: '!node', set: 'obj', remove: ['str'] }, material: { from: '!text', to: '!mat', lib: 'id', node: 'node' }, joint: { node: '!node', to: 'node', at: 'v3', axis: 'v3', min: '!num', max: '!num', rate: 'nn' }, merge: { nodes: must(['node']), to: '!node' }, split: { node: '!node', by: 'material|plane', into: '!obj', keep: 'node', cap: 'mat', maxOpen: 'int' },
+  part: { part: '!pid', nodes: ['node'], mounts: [{ id: '!id', at: '!v3', yaw: 'num', arc: 'n2', zone: 'node', magazine: 'str?null', muzzles: ['v3'] }] }, anchors: { on: ['node'], ...ANCHORS }, include: { model: '!pid', nodes: must(['node']), under: 'node' } };
 const SOURCE = { author: '!text', license: '!text', licenseUrl: 'str?null', changes: 'str', classic: { file: '!text', commit: '!text' } };
 export const F = {
   spec: { id: '!id', schema: '!int', kind: 'model|scene', level: '!level', targetLevel: 'level', origin: 'own|classic', template: 'id?null', parts: ['pid'], materials: ['id'], extends: 'pid?null', hullFrom: 'pid?null', libPin: 'str?null', flags: FLAGS, renames: { '*': 'node' } },
   params: { schema: '!int', type: '!ship|sub|air|land|fixed', dims: must({ _open: true, length: '!pos' }), stations: [{ z: '!num', deck: '!nn', wl: '!nn', deckY: '!num', keelY: '!num', flat: 'nn', n: 'pos' }], blocks: SHAPES, joints: [{ id: '!node', at: '!at', axis: '!v3', ...LIMIT, shapes: SHAPES, parent: 'node' }], turrets: [{ ...MOUNT, id: '!node' }], mounts: [MOUNT], ...ANCHORS, lods: ['int'], groundY: 'num' },
   part: { schema: '!int', type: 'ship|air|sub|land|fixed', shapes: must(SHAPES), yaw: LIMIT, guns: [{ at: '!v3', shapes: must(SHAPES), muzzle: '!v3', pitch: LIMIT }], note: 'str' },
-  detail: [{ id: '!id', part: '!pid', at: '!at', yaw: 'num', scale: 'pos', why: '!text', src: '!text', conf: '!text', size: 'num' }],
-  variant: { add: 'arr', remove: ['str'], replace: { '*': 'str' }, move: { '*': 'v3' }, params: 'obj' },
+  detail: [DETAIL],
+  variant: { add: [{ to: 'detail|mounts|turrets', _open: true }], remove: ['str'], replace: { '*': 'str' }, move: { '*': 'v3' }, params: 'obj' },
   patch: { schema: '!int', from: must({ file: '!text', commit: '!text', close: 'str', wreck: 'str' }), type: '!ship|sub|air|land|fixed', steps: must([{ do: '!rename|merge|split|part|anchors|material|joint|drop|include|extras', why: '!text', _open: true }]) },
-  zonesSrc: { schema: '!int', zones: must([{ zone: '!node', kind: '!zkind', hp: '!pos', effects: ['fxword'], recoverSec: 'nn', suppress: 'nn', armorMm: 'armor', needsPower: 'bool', fire: 'frac', repairSec: 'nn', fuel: 'nn', whenState: [{ if: '!obj', fuel: 'nn', chain: ['node'], delaySec: 'n2' }], mat: 'id', parent: 'node?null', fx: 'obj', manual: 'bool', shape: 'any' }]), aimCells: { bow: must(['num']), mid: must(['num']), stern: must(['num']) }, aimScatterM: 'pos', arcs: { '*': 'n2' }, manualFingerprint: 'str', estimated: ['str'] },
+  zonesSrc: { schema: '!int', zones: must([{ zone: '!node', kind: '!zkind', hp: '!pos', effects: ['fxword'], recoverSec: 'nn', suppress: 'nn?null', armorMm: 'armor', needsPower: 'bool', fire: 'frac', repairSec: 'nn?null', fuel: 'nn', whenState: [{ if: '!obj', fuel: 'nn', chain: ['node'], delaySec: 'n2' }], mat: 'zmat', parent: 'node?null', fx: 'obj', manual: 'bool', shape: 'any' }]), aimCells: { bow: must(['num']), mid: must(['num']), stern: must(['num']) }, aimScatterM: 'pos', arcs: { '*': 'n2' }, manualFingerprint: 'str', estimated: ['str'] },
   sinkSrc: { schema: '!int', kind: 'own|generic', estimated: must(['str']), massT: '!pos', gmM: '!pos', rollSec: '!pos', draftM: 'pos', levels: ['num'], sections: 'any', sectionsAt: ['num'],
     compartments: must([{ id: '!node', name: 'str', z0: '!num', z1: '!num', side: '!C|P|S', y0: '!num', y1: '!num', volM3: 'pos', perm: '!frac', xM: 'num', capT: 'pos', to: must(['node']) }]), cuts: must(['num']), segments: 'arr', turrets: 'arr', weights: must([{ z0: '!num', z1: '!num', tons: '!pos' }]), spotWeights: [{ z: '!num', tons: '!pos' }],
     magazines: must([{ id: '!node', z0: '!num', z1: '!num', turret: 'str?null', tons: '!pos', kind: 'str' }]), tanks: [{ id: '!node', z0: '!num', z1: '!num', side: 'C|P|S', tons: '!pos', kind: 'str' }], openings: must({ '*': 'arr' }),
@@ -58,6 +65,9 @@ export function validate(kind, v, where = kind) {
     if (v.extends && v.hullFrom) bad.push(`${where} 不可以同時寫 extends 和 hullFrom`);
     for (const k of ['origin', 'flags']) if (k === 'flags' && Object.values(v.flags || {}).includes(false)) bad.push(`${where} 的 flags 只寫成立的`);
   }
+  if (kind === 'detail') dup(v, 'id', '零件');
+  if (kind === 'variant') { for (const [i, a] of (v.add || []).entries()) check(a, ADD[a.to || 'detail'], `${where}.add[${a.id ?? i}]`, bad); dup(v.add, 'id', '新增零件'); }
+  if (kind === 'patch') for (const [i, { do: what, why, expect, ...s }] of v.steps.entries()) check(s, STEP[what], `${where} 第 ${i + 1} 步（${what}）`, bad);
   if (kind === 'params') { dup(v.zones, 'zone', '分區'); dup([...(v.turrets || []), ...(v.mounts || [])], 'id', '砲座'); (v.stations || []).forEach((s, i, a) => { if (i && s.z <= a[i - 1].z) bad.push(`${where} 的站位要由艦艏往艦艉排：${s.z}`); });
     for (const n of Object.keys(v.points || {})) if (!/^(fire|smoke|blast|leak)_/.test(n)) bad.push(`${where} 的點 ${n} 要用 fire_、smoke_、blast_、leak_ 開頭`); for (const n of Object.keys(v.chunks || {})) if (!/^[a-z0-9_]+$/.test(n)) bad.push(`${where} 的分塊 ${n} 名稱不合`); }
   if (kind === 'zonesSrc') { dup(v.zones, 'zone', '分區'); const go = new Map(v.zones.map((z) => [z.zone, (z.whenState || []).flatMap((w) => w.chain || [])]));
