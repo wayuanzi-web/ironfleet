@@ -8,5 +8,6 @@
 | `packs/pacific/models/sea/yamato-1945/ship.json`、`zones.json`、`wreck.json` | `tools/yamato.json`、`zones.json`、`wreck.json` | A：數值沒動，只改註解裡的檔名 |
 | `tools/models/lib/ship.py` | `tools/build_ship.py` | B：改成明確引用下面各檔；內容與順序沒動 |
 | `tools/models/lib/geom.py`、`lod.py`、`export.py`、`materials.py`、`session.py` | `tools/build_ship.py` 的幾何工具、合併減面、輸出、材質 | B |
+| `tools/models/lib/textures.py`、`shade.py` | `tools/build_ship.py` 的平鋪貼圖、整船貼圖、頂點陰影 | B |
 | `tools/models/lib/audit.py` | `tools/cine/audit_parts.py` | B |
 | `tools/models/lib/wreck.py`、`glass.py` | `tools/wreck_build.py`、`tools/cine/work_glass/tower_glaze.py` | B：原本靠共用的全域變數，改成明確引用 |

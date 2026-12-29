@@ -28,6 +28,8 @@ node tools/models/ship-compare.mjs packs/pacific/models/sea/yamato-1945 out/ship
 | `ship.py` | 入口：照順序把一艘船組起來。還沒拆完的段落暫時留在這裡 |
 | `session.py` | 這一次在做哪艘船、哪一種檔。一個程序只做一艘，所以大家直接讀它 |
 | `materials.py` | 材質與每公尺鋪幾格 |
+| `textures.py` | 近景平鋪貼圖（`tiles`，和船形無關）、整張甲板與舷側（`paint`，照船形畫） |
+| `shade.py` | 接觸陰影：乘進頂點色，甲板另烘一張給貼圖 |
 | `geom.py` | 基本形狀：方塊、圓柱、放樣、旋轉、收成網格 |
 | `lod.py` | 合併、遠距版減面、擺放小砲 |
 | `export.py` | 存檔、量三角形、寫報告 |
@@ -37,5 +39,6 @@ node tools/models/ship-compare.mjs packs/pacific/models/sea/yamato-1945 out/ship
 
 船自己的資料在 `packs/<包>/models/sea/<代號>/`：`ship.json`（外形參數）、`zones.json`（每一片屬於哪個損傷分區）、`wreck.json`（殘骸）。這是搬過來時的格式，第 4 步起逐步換成 `params.json` 與 `detail/`。
 
+- 要用到船形的模組（`shade.bake`、`textures.paint`、`wreck.build`）都收一個 `s`，要有哪些欄位寫在函式開頭。
 - 程式註解提到的 `tools/cine/…`、`docs/audit_yamato.md`、`index.html` 是經典版的檔，這裡沒有。
 - 亂數只有一個種子，**依呼叫順序取用**。把段落搬到別的檔時，呼叫的先後不可以變，不然後面的零件全部會微微移位（比對工具會抓到）。
