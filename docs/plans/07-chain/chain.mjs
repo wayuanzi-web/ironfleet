@@ -1,9 +1,11 @@
-// 走一條鏈的參考程式（0-5d 第 4 輪）。
+// 【未定案，由 0-5e 定】走一條鏈的參考程式（0-5d 第 4 輪留下的）。**1-1 不要照它做**，留著給 0-5e 當起點。
+// 只有一段的戰役（擊沉大和）已定案，看 ../07-single/，不受這裡影響。
+// 已知錯在五處（07-crosscheck.md 1.3）：①任務漏套難度、題目、挑戰卡、時間乘數、"@段"，鍵也和核心看到的對不上 ②最後一段自己的小任務達成會被當成整條贏
+// ③最後一段有的一開場就成立、有的收不了場，查不出來 ④打完後面還有步時，沒有「重來這一段」⑤「一次齊射」「同一趟」「不同目標」跨段被加起來。
 //
-// 這是**設計書的參考**，不是引擎：1-1 做 engine/core/ 與 engine/schema/ 時照它寫，把 walk.mjs 改成正式測試，然後刪掉這個資料夾。
-// 文字（07-engine.md 第 17 題、08-content-format.md 第 1 題、09-shell-look.md 第 7 題）和這支程式不同時，以程式為準。
+// 這是設計書的參考，不是引擎。
 // 只用 engine/public.d.ts 的型別與戰役檔的格子，核對：
-//   tsc --noEmit --allowJs --checkJs --strict --target es2022 --module nodenext --lib es2022 --types "" docs/plans/07-chain/chain.mjs
+//   tsc --noEmit --allowJs --checkJs --strict --target es2023 --module nodenext docs/plans/07-chain/chain.mjs
 //
 /** @typedef {import('../../../engine/public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../../../engine/public.d.ts').RunStep} RunStep */

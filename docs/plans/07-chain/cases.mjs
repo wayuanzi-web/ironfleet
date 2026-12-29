@@ -1,4 +1,4 @@
-// 點名的情形與故意寫壞的路線（0-5d 第 4 輪）。用法：node docs/plans/07-chain/cases.mjs <08-samples 資料夾>
+// 【未定案，由 0-5e 定】點名的情形與故意寫壞的路線（0-5d 第 4 輪留下的）。用法：node docs/plans/07-chain/cases.mjs <08-samples 資料夾>
 import fs from 'node:fs';
 import { nextStep, endSegment, settleChain, carryIn, chainState, checkRoutes, condKey, stepId } from './chain.mjs';
 import { walk } from './walk.mjs';
