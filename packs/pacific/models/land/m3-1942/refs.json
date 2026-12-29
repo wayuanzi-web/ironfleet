@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "m3-1942",
+  "name": "M3 輕戰車（陸戰隊，塔南博戈）",
+  "year": "1942-08",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "afv": {"title": "AFV Database：M3", "url": "https://afvdatabase.com/usa/m3stuart.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "cn": {"title": "海軍戰鬥記述 第 17 章", "url": "https://ibiblio.org/hyperwar/USN/USN-CN-Solomons/USN-CN-Solomons-17.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "en": {"title": "英文維基：M3 輕戰車", "url": "https://en.wikipedia.org/wiki/M3_Stuart", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目表是 M5A1 的，不可以抄來當 M3"},
+    "pw": {"title": "Pacific Wrecks：塔南博戈", "url": "https://img.pacificwrecks.com/location/solomons_tanambogo.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "車長", "value": 4.53, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "178.4 吋；砲管不超出車頭"},
+    {"item": "車寬", "value": 2.24, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "88 吋"},
+    {"item": "車高（到車頂機槍架）", "value": "早期 2.64、晚期 2.40", "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "104 與 94 吋；早期有車長塔"},
+    {"item": "離地高", "value": 0.419, "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "戰鬥重", "value": 12.7, "unit": "公噸", "src": ["afv"], "conf": "單源"},
+    {"item": "砲塔環直徑", "value": 1.187, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "46.75 吋；LVT(A)-1 同一個數字"},
+    {"item": "履帶", "value": "寬 0.295、節距 0.14、每邊 66 節、接地長 2.97", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "履帶中心距", "value": 1.85, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "73 吋"},
+    {"item": "輪組", "value": "每邊 2 個台車、每個 2 輪；托帶輪 3；前驅動輪 14 齒；後面拖曳式惰輪著地", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "主砲", "value": "37 公釐；俯仰 +20 到 -10 度；砲塔 360 度，早期砲架自己再左右共 20 度；彈 103 發", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "火線高", "value": 1.9, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "76 吋"},
+    {"item": "機槍", "value": "同軸 1、車頭球座 1（左 17 右 14 度）、車頂 1、**兩側突出部各 1 挺固定**", "unit": "挺", "src": ["afv"], "conf": "單源", "note": "M3A1 才拿掉兩側的"},
+    {"item": "裝甲：車體", "value": "前上 38 公釐（離垂直 17 度）、中段 16（69 度）、前下 44（23 度）、側後 25、頂 13、底 13 到 9.5", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "裝甲：砲塔", "value": "防盾 38（晚期 51）、前 38、側後 25（晚期 32）、頂 13", "unit": "公釐", "src": ["afv"], "conf": "單源"},
+    {"item": "路上最高速", "value": 58, "unit": "公里／時", "src": ["afv"], "conf": "單源", "note": "36 哩"},
+    {"item": "能力", "value": "爬坡 60%、過 0.61 公尺垂直牆、1.8 公尺壕、涉水 0.91", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "塔南博戈的車", "value": "第 2 戰車營 C 連第 3 排 2 輛，37 公釐砲；M3", "unit": "", "src": ["cn", "pw"], "conf": "大致兩源一致", "note": "型號只有 pw 寫；海軍記述只寫 37 公釐砲"}
+  ],
+  "yearDiff": [
+    {"state": "早期", "what": "鉚接的多面砲塔、六角形車長塔單片艙蓋、手槍孔 3 個", "src": ["afv"], "conf": "單源"},
+    {"state": "中期（柴油 1,285 輛）", "what": "車尾甲板有長的進氣管橫過", "src": ["afv"], "conf": "單源"},
+    {"state": "晚期", "what": "圓的焊接砲塔、圓車長塔兩片艙蓋、可拋的 95 公升副油箱 2 個", "src": ["afv"], "conf": "單源"},
+    {"state": "M3A1", "what": "沒有車長塔、砲塔有吊籃、砲有穩定器、兩側機槍拿掉", "src": ["en"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-10973：陸戰隊的 M2A4 輕戰車吊進登陸艇 LCM(2)", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/guadlcnl/guad-1.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-07", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同一次作戰的戰車塗裝與標誌、吊掛點；**車是 M2A4 不是 M3**，艇是 LCM(2) 不是 LCM(3)", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "AFV Database：M3（主頁，裡面連到實車照片）", "url": "https://afvdatabase.com/usa/m3stuart.html", "by": "網站作者（博物館實車照）", "year": "現代", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "實車各角度近照，只看不用", "conf": "只讀了文字，照片沒打開"},
+    {"title": "塔南博戈燒毀的戰車", "url": "https://img.pacificwrecks.com/location/solomons_tanambogo.html", "by": "私人網站", "year": "1942-08 之後", "license": "查不到", "use": "當天那兩輛的型式：先看這一頁有沒有照片", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "砲塔型式", "pick": "先做晚期圓形焊接砲塔、有圓車長塔，兩側機槍保留，標「推定」", "why": "1942 年 8 月離生產只差幾個月；當天兩輛的照片沒找到。砲塔做成可換的零件，看到照片再換"},
+    {"what": "涉水用高排氣管", "pick": "不做", "why": "沒有任何來源說這兩輛有；手冊寫待查證，涉水深只有 0.91 公尺"}
+  ],
+  "conflicts": [
+    "英文維基的要目表是 M5A1（長 4.84、寬 2.29、高 2.57），不是 M3。",
+    "海軍戰鬥記述只說「戰車」與 37 公釐砲；Pacific Wrecks 寫 M3，沒有分 M3 與 M3A1。採 M3。"
+  ],
+  "deviations": [],
+  "todo": [
+    "塔南博戈那兩輛的砲塔型式與標誌、編號",
+    "砲塔與車體的輪廓線圖（沒找到授權清楚又打得開的線圖）"
+  ],
+  "forBattle": {"hits": "一輛衝在步兵前面，被包圍、停住、起火；另一輛的登陸艇擱在灘頭外，艇的跳板沒有馬達。Pacific Wrecks 寫一輛被燒掉", "src": ["cn", "pw"]}
+}

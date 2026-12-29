@@ -1,6 +1,6 @@
-# 接點需求單：景18（`rota-range-1945`）
+# 接點需求單：景18（`rota-offshore-1945`）
 
-鎖住的場專用，只寫編號與代號。出處與數字見 `packs/pacific/models/scene/rota-range-1945/refs.json`。
+鎖住的場專用，只寫編號與代號。出處與數字見 `packs/pacific/models/scene/rota-offshore-1945/refs.json`。
 
 | 項目 | 內容 |
 |---|---|

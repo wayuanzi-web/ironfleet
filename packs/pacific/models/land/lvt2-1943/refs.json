@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "lvt2-1943",
+  "name": "履帶登陸車 LVT-2",
+  "year": "1943",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "afv": {"title": "AFV Database：LVT(2)", "url": "https://afvdatabase.com/usa/lvt2.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "hl": {"title": "ibiblio：LVT 各型表", "url": "https://ibiblio.org/hyperwar/USN/ships/LVT/LVT.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "en": {"title": "英文維基：履帶登陸車", "url": "https://en.wikipedia.org/wiki/Landing_Vehicle_Tracked", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "gat": {"title": "陸戰隊史專書：登陸車 第 6 章", "url": "https://ibiblio.org/hyperwar/USMC/ref/Gators/Gators-6.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 7.95, "unit": "公尺", "src": ["afv", "hl"], "conf": "兩源一致", "note": "26 呎 1 吋"},
+    {"item": "全寬", "value": 3.25, "unit": "公尺", "src": ["afv", "hl"], "conf": "兩源一致", "note": "10 呎 8 吋"},
+    {"item": "全高", "value": 2.5, "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "離地高", "value": 0.46, "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "重量", "value": "空車 11.1、滿載 14.0", "unit": "公噸", "src": ["afv", "gat"], "conf": "兩源一致", "note": "24,400 與 30,900 磅；另一表寫 25,200"},
+    {"item": "履帶", "value": "寬 0.362、節距 0.203、每邊 73 節、接地長 3.21", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "輪組", "value": "每邊 11 個小路輪（橡膠扭力彈簧）、托帶輪 2；前驅動輪 37 齒、後惰輪 33 齒", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "履齒", "value": "W 形", "unit": "", "src": ["afv"], "conf": "單源", "note": "高度沒查到"},
+    {"item": "貨艙長", "value": 3.28, "unit": "公尺", "src": ["gat"], "conf": "單源", "note": "129 吋；寬沒查到"},
+    {"item": "武裝", "value": "12.7 公釐 1、7.62 公釐 1 到 3，裝在艙邊的滑軌上", "unit": "挺", "src": ["afv", "hl"], "conf": "打架"},
+    {"item": "速度", "value": "陸上 32 到 50、水上 10 到 12", "unit": "公里／時", "src": ["afv", "gat", "hl"], "conf": "打架", "note": "陸上 20、25、31 哩三種；水上 5.4 節、6、7.5 哩"},
+    {"item": "載量", "value": "約 2.7 到 2.9 公噸或 24 人", "unit": "", "src": ["afv", "hl", "en"], "conf": "大致多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "塔拉瓦 1943-11", "what": "第一次實戰；50 輛", "src": ["en"], "conf": "大致單源", "note": "車數是手冊的"},
+    {"state": "馬紹爾、塞班", "what": "貨運型加裝鋼板：車體 6 到 10 公釐、駕駛艙與艦艏 13 公釐", "src": ["gat"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 104311-KN：硫磺島外的登陸車（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/iwojima/iwo-4w1.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02-19", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**浮在水上的樣子、水線**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-310961：第一波登陸車往東南海灘", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g310000/g310961c.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-02-19", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "車隊隊形、航跡", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "AFV Database 照片頁：LVT(2)", "url": "https://afvdatabase.com/usa/pics/lvt2/lvt2.html", "by": "網站作者（博物館實車照）", "year": "現代", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "實車各角度近照，只看不用", "conf": "從主頁連結知道有這一頁，沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "水上速度", "pick": "10 公里／時（5.4 節）", "why": "官方表與維基相同"},
+    {"what": "陸上速度", "pick": "32 公里／時", "why": "車輛資料庫與維基相同"}
+  ],
+  "conflicts": [
+    "陸上最高速 32、40、50 公里／時三種。",
+    "履帶節距：表格 0.203，同一頁內文寫 0.10。採表格，73 節×0.203＝14.8 公尺，和車長 7.95 相符。"
+  ],
+  "deviations": [],
+  "todo": [
+    "吃水與水線在車身哪個高度（要看照片）",
+    "貨艙寬、深",
+    "履齒高"
+  ]
+}
