@@ -18,7 +18,7 @@ GitHub 檢查的是「分支併進當下最新主線」之後的樣子，不是�
 | 開頭 | 意思 | 怎麼修 |
 |---|---|---|
 | 引擎不認識內容 | `engine/`、`modes/`、`seats/` 出現國名、年代、艦名、機型，或內容包裡的代號（註解也算） | 把那個值搬到資料檔。只是撞名：在 `tools/check/words-allow.json` 加一筆，寫字、檔案、理由 |
-| 依賴方向 | 引用了不可以引用的一層 | 執行時要用的由參數傳進來；型別寫在註解裡，只准指 `engine/public.d.ts`。見 [contract.md](contract.md) |
+| 依賴方向 | 引用了不可以引用的一層 | 執行時要用的由參數傳進來；型別寫在註解裡，只准指 `engine/public.d.ts`。見 [contract.md](contract.md)。說「不在任何一層」的，是新的引擎資料夾還沒登記：請 08 在 `tools/check/deps.js` 的 `SIM`（模擬）或 `DRAW`（畫面）加上 |
 | 公開接口、模組、做法簿 | 接口、約定頁、模組說明或做法簿對不起來 | 見 [contract.md](contract.md) |
 | 名單 | 戰役檔的 `tier` 和 `locked.json`、`public.json` 對不起來 | 照訊息改戰役檔。`locked.json` 只准加 |
 | 引擎能力 | 用到還沒做的 CAP | 先做完那個能力，把 `docs/caps.json` 那一項的 `state` 改成 `done`。只做一部分寫 `part`，並用 `ready` 列出能用的欄位 |
