@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { createHash } = require('crypto');
 const { walk, read, json, changes } = require('./lib.js');
+const { lib, visit, loose } = require('./syntax.js');
 
 const API = 'engine/public.d.ts';
 const BOOK = 'engine/CONTRACT.md';
@@ -18,10 +19,9 @@ const GIVE = [[/^modes\/[^/]+\/rules\.js$/, 'rules', 'ModeRules<any>'], [/^modes
 // 這幾種由 modes/、seats/ 寫、引擎來叫：多一格必填的，舊零件就缺一格，所以算改了
 const THEIRS = new Set(['ModeRules', 'ModeViewModule', 'ViewPart', 'SeatModule', 'Seat', 'CameraIntent', 'Prompt', 'SoundOpts', 'QualityKnob', 'SeatFile', 'SeatView', 'LayoutFile', 'SpotRect']);
 
-const lib = () => { try { return require('typescript'); } catch { throw new Error('沒有 typescript，先跑 npm ci --ignore-scripts'); } };
-
-// 過型別：files 是硬碟上的檔，extra 是只在記憶體裡的 { 路徑: 內容 }。回傳 ["檔 第 n 行：訊息"]
-function types(root, files, extra = {}) {
+const LIBS = new Map();
+// 過型別：files 是硬碟上的檔，extra 是只在記憶體裡的 { 路徑: 內容 }。回傳 ["檔 第 n 行：訊息"]；look 可以再看一遍型別，回傳 [節點, 訊息]
+function types(root, files, extra = {}, look = () => []) {
   const ts = lib();
   const { options } = ts.convertCompilerOptionsFromJson(OPT, root);
   const host = ts.createCompilerHost(options);
@@ -30,12 +30,16 @@ function types(root, files, extra = {}) {
   host.directoryExists = undefined; // 只在記憶體裡的檔，資料夾不在硬碟上
   host.readFile = (f) => extra[at(f)] ?? readFile(f);
   host.fileExists = (f) => at(f) in extra || fileExists(f);
-  host.getSourceFile = (f, ...a) => (at(f) in extra ? ts.createSourceFile(f, extra[at(f)], ...a) : getSourceFile(f, ...a));
+  // 語言內建的宣告很大又不會變，讀過就留著
+  const kept = (f, ...a) => { if (!/[\\/]typescript[\\/]lib[\\/]lib\./.test(f)) return getSourceFile(f, ...a); if (!LIBS.has(f)) LIBS.set(f, getSourceFile(f, ...a)); return LIBS.get(f); };
+  host.getSourceFile = (f, ...a) => (at(f) in extra ? ts.createSourceFile(f, extra[at(f)], ...a) : kept(f, ...a));
   const p = ts.createProgram([...files, ...Object.keys(extra)].map((f) => path.join(root, f)), options, host);
-  return ts.getPreEmitDiagnostics(p).map((d) => {
+  const place = (src, pos) => `${at(src.fileName)} 第 ${src.getLineAndCharacterOfPosition(pos).line + 1} 行`;
+  const more = look(p, at).map(([n, s]) => `${place(n.getSourceFile(), n.getStart())}：${s}`);
+  return [...ts.getPreEmitDiagnostics(p).map((d) => {
     const msg = ts.flattenDiagnosticMessageText(d.messageText, ' ');
-    return d.file ? `${at(d.file.fileName)} 第 ${d.file.getLineAndCharacterOfPosition(d.start).line + 1} 行：${msg}` : msg;
-  });
+    return d.file ? `${place(d.file, d.start)}：${msg}` : msg;
+  }), ...more];
 }
 
 // 公開了哪些：{ 名稱: 雜湊 } 或 { 名稱: { 成員: 雜湊 } }；去掉註解與空白。選填的成員、只有字串的聯集各算一項，多一項不影響別項
@@ -87,7 +91,7 @@ function contract(text, pub) {
   const plain = text.replace(/```[^]*?```/g, '');
   const has = (n, m) => pub[n] !== undefined && (!m || (typeof pub[n] === 'object' && m in pub[n]));
   for (const [, s] of plain.matchAll(/`([^`\n]+)`/g)) {
-    if (/\.(md|js|ts|json)$/.test(s)) continue;
+    if (/\.(md|m?js|ts|json)$|^(?:Function|Object|Date|Math|JSON|Map|Set)\b/.test(s)) continue; // 檔名、語言自己的東西
     const t = /^([A-Z][A-Za-z0-9]*)(?:\.(\w+)(?:\(.*\))?)?$/.exec(s);
     const f = /^([a-z]\w*)\(.*\)$/.exec(s);
     if (t && !has(t[1], t[2])) bad.push(`${BOOK} 寫到 ${s}，public.d.ts 沒有`);
@@ -97,18 +101,53 @@ function contract(text, pub) {
   for (const [, path1, code] of text.matchAll(/```js\n\/\/ ((?:modes|seats)\/[\w./-]+\.js)[^\n]*\n([^]*?)```/g)) demo[path1] = `\n${code}`;
   return { bad, demo };
 }
+// 零件的函式只准拿公開型別給的：方法寫法的參數 TypeScript 放得比較鬆（自己多寫一格也過），檢查零件時換成屬性寫法就嚴了。不換行，行號不變
+function tight(text) {
+  const ts = lib();
+  const src = ts.createSourceFile(API, text, ts.ScriptTarget.ES2023, true);
+  const cuts = [];
+  visit(src, (n) => { if (ts.isMethodSignature(n) && THEIRS.has(n.parent.name?.text) && n.type) cuts.push([n.questionToken ? n.questionToken.end : n.name.end, ': '], [n.type.getFullStart() - 1, ' =>', 1]); });
+  return cuts.sort((a, b) => b[0] - a[0]).reduce((s, [i, put, drop = 0]) => s.slice(0, i) + put + s.slice(i + drop), text);
+}
+// 沒寫 any 也會變成 any 的（JSON.parse、沒給型別的 Map…），和硬轉成公開型別沒有的樣子：拿來用就紅
+function leaks(p, mine, at) {
+  const ts = lib();
+  const c = p.getTypeChecker();
+  const out = [];
+  const isAny = (n) => { const t = c.getTypeAtLocation(n); return !!(t.flags & ts.TypeFlags.Any) && t.intrinsicName !== 'error'; };
+  const bare = (n) => (ts.isParenthesizedExpression(n) && !ts.getJSDocType(n) ? bare(n.expression) : n);
+  const parts = (t) => (t.isUnion() ? t.types : [t]);
+  const open = (t) => [t.aliasSymbol, t.symbol].some((s) => s?.declarations?.some((d) => at(d.getSourceFile().fileName) === API));
+  for (const src of p.getSourceFiles().filter((s) => mine(s.fileName))) visit(src, (n, doc) => {
+    if (doc) return;
+    const from = ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n) || ts.isCallExpression(n) || ts.isNewExpression(n) ? n.expression : ts.isVariableDeclaration(n) && ts.isObjectBindingPattern(n.name) ? n.initializer : null;
+    if (from && from.kind !== ts.SyntaxKind.ImportKeyword && isAny(from)) out.push([from, `${from.getText().slice(0, 40)} 的型別是 any，檢查看不到裡面。先寫明型別`]);
+    if (ts.isCallExpression(n) || ts.isNewExpression(n)) for (const a of n.arguments || []) if (isAny(a)) out.push([a, `${a.getText().slice(0, 40)} 的型別是 any，傳進去也沒有人檢查。先寫明型別`]);
+    const to = ts.isParenthesizedExpression(n) && ts.getJSDocType(n);
+    if (!to) return;
+    const e = bare(n.expression);
+    const t = c.getTypeAtLocation(n.expression);
+    const caught = ts.isIdentifier(e) && c.getSymbolAtLocation(e)?.valueDeclaration?.parent?.kind === ts.SyntaxKind.CatchClause;
+    if (ts.isParenthesizedExpression(e) || (t.flags & ts.TypeFlags.Unknown && !caught)) { out.push([n, '不可以先轉成 unknown 再轉成別的型別']); return; }
+    if (![t, ...parts(t)].some(open) || parts(t).some((x) => c.getIndexInfosOfType(x).length)) return;
+    const has = new Set(parts(t).flatMap((x) => c.getPropertiesOfType(c.getApparentType(x)).map((s) => s.name)));
+    const extra = parts(c.getTypeAtLocation(n)).flatMap((x) => c.getPropertiesOfType(c.getApparentType(x))).find((s) => !has.has(s.name));
+    if (extra) out.push([n, `硬轉的型別多了公開接口沒有的 ${extra.name}`]);
+  });
+  return out;
+}
 // 每個零件要交的那一個，拿去和公開的型別比；放在記憶體裡的一個小檔
 const SHIM = 'tools-check-public.ts';
 function shapes(root, files, extra = {}) {
   const mine = files.map((f) => [f, GIVE.find(([re]) => re.test(f))]).filter(([, g]) => g);
   const lines = mine.map(([f, g], i) => `import { ${g[1]} as g${i} } from './${f}'; export const c${i}: ${g[2]} = g${i};`);
   const src = [`import type { ModeRules, ModeViewModule, SeatModule } from './${API}';`, ...lines].join('\n');
-  return types(root, [API, ...files.filter((f) => !(f in extra))], { ...extra, [SHIM]: src }).map((s) => {
+  return types(root, [API, ...files.filter((f) => !(f in extra))], { ...extra, [API]: tight(read(root, API)), [SHIM]: src }, (p, at) => leaks(p, (f) => files.includes(at(f)), at)).map((s) => {
     const m = new RegExp(`^${SHIM} 第 (\\d+) 行：`).exec(s);
     return m ? `${mine[m[1] - 2][0]} 交出來的 ${mine[m[1] - 2][1][2].replace("<any>", "")} 不對：${s.slice(m[0].length)}` : s;
   });
 }
-const ESCAPE = [[/@ts-(ignore|nocheck|expect-error)/, '關掉型別檢查'], [/\/\*\*?(?:(?!\*\/)[^])*?@(?:type|param|returns?|typedef|template)\s*\{[^}\n]*\bany\b/, '把型別寫成 any']];
+const ESCAPE = /@ts-(ignore|nocheck|expect-error)/;
 
 function check(root, list = changes(root)) {
   if (!fs.existsSync(path.join(root, API))) return { bad: [`公開接口：找不到 ${API}`], notes: [] };
@@ -121,7 +160,12 @@ function check(root, list = changes(root)) {
   if (!fs.existsSync(path.join(root, BOOK))) bad.push(`找不到 ${BOOK}`);
   else { const c = contract(read(root, BOOK), pub); bad.push(...c.bad); demo = c.demo; }
   const parts = ['modes', 'seats'].flatMap((d) => walk(root, d)).filter((f) => /\.m?js$/.test(f) && !/\.test\.m?js$|\/test\//.test(f));
-  for (const f of parts) for (const [re, what] of ESCAPE) if (re.test(read(root, f))) bad.push(`${f}：不可以${what}，接口不夠用就提接口修改案`);
+  for (const f of parts) {
+    const src = read(root, f);
+    const ask = '接口不夠用就提接口修改案';
+    if (ESCAPE.test(src)) bad.push(`${f}：不可以關掉型別檢查，${ask}`);
+    for (const x of loose(f, src)) bad.push(`${f} 第 ${x.line} 行：不可以把型別寫成 ${x.name}，${ask}`);
+  }
   for (const dir of new Set(parts.map((f) => f.split('/').slice(0, 2).join('/')))) {
     const main = `${dir}/${dir.startsWith('modes/') ? 'rules' : 'index'}.js`;
     if (!parts.includes(main)) bad.push(`${dir}/ 少了 ${main.split('/').pop()}（${BOOK} 第 2 節）`);

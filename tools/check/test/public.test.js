@@ -105,10 +105,11 @@ test('依賴方向：公開接口只能當型別、寫在註解裡；指到引�
 });
 
 test('模組：沒有說明、說明沒寫做什麼、沒有測試會紅；都有就過，目錄列得出來', () => {
-  const ok = { 'engine/air/core.js': 'export const step = 1;\nexport function fly() {}\n', 'engine/air/README.md': '# 飛行\n\n一架飛機怎麼動。\n', 'engine/air/core.test.js': '' };
+  const T1 = "require('node:test').test('x', () => {});\n";
+  const ok = { 'engine/air/core.js': 'export const step = 1;\nexport function fly() {}\n', 'engine/air/README.md': '# 飛行\n\n一架飛機怎麼動。\n', 'engine/air/core.test.js': T1 };
   const at = (files) => tree(files, (d) => index.check(d));
   clean(at(ok));
-  clean(at({ 'engine/air/core.js': '', 'engine/air/README.md': ok['engine/air/README.md'], 'test/air/core.test.js': '' }));
+  clean(at({ 'engine/air/core.js': '', 'engine/air/README.md': ok['engine/air/README.md'], 'test/air/core.test.js': T1 }));
   clean(at({ 'engine/core/limits.json': '{}', 'engine/VERSION': '0.1.0' }));
   hit(at({ 'modes/a/rules.js': '' }), 'modes/a/ 沒有 README.md', 'modes/a/ 沒有測試');
   hit(at({ 'engine/weapons/gun/x.js': '', 'engine/weapons/gun/README.md': '# 槍\n' }), 'engine/weapons/gun/README.md 標題下面', 'engine/weapons/gun/ 沒有測試');
