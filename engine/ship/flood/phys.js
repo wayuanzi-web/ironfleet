@@ -8,7 +8,7 @@
 export const KNOBS = Object.freeze({
   tc: 60, tcW: .35, tcV: .6, ua: 0, uaGM: 5, uaRoll: 0, bab: 0, babR: .2, te: 0, kappa: 3.5, damp: 1, rollZ: .06, Tf: 16, rA: .62, cSplit: .22, tear: 24, hinge: .04,
   cf: 1, cfRate: 15, cfMax: null, pBurst: 2, magTilt: 120, tiltMag: 1, magDelay: 2, fire: 1, heatMax: 5400, turDrop: 135, lock3: 0, tMax: 260, endHold: 8, leak: .0005, upA: .3, upk: 1, cutk: 1, kseg: 3, tdmg: .86,
-  boilOut: .5, implode: 45, tearTrim: 0, bhFail: 18, rollQ: 12, pitchQ: 4, torpA: 9, torpY: -4.5, inner: .2, seed: 1, v0: 0, sweep: 0 });
+  boilOut: .5, implode: 45, tearTrim: 0, bhFail: 18, rollQ: 12, pitchQ: 4, torpA: 9, torpY: -4.5, inner: .2, seed: 1, v0: 0, sweep: 0, still: 0 });
 
 /** 一種船的物理。`D`＝toPhys() 的輸出，沒有預設船型；`hz`＝每秒幾小步 @param {any} D @param {{ hz?: number }} [opt] */
 export function makePhysics(D,{hz=20}={}){
@@ -114,9 +114,10 @@ function init(o,hits){build();var K={},k;for(k in KNOB)K[k]=KNOB[k];if(o)for(k i
   var b=mkBody(S,'hull','hull');b.i0=0;b.i1=MD.NS;for(k=0;k<TUR.length;k++)S.tur.push({b:b.id,on:1});props(S,b);b.X=[0,b.gc[1],b.gc[2]];b.V=[0,0,-(K.v0||0)];rot(b);
   for(k=0;k<MD.C.length;k++){var c=MD.C[k];S.C.push(new Comp({id:c.id,zn:c.zn,kind:c.kind,side:c.side,x0:c.x0,x1:c.x1,y0:c.y0,y1:c.y1,z0:c.z0,z1:c.z1,cap:c.cap,vb:c.vb,b:b.id,sealed:c.kind==='up'||D.vent?0:1}))}
   // 上層艙（居住區）的非水密開口：舷窗、通風口、艙口（沒入水中才進水）
-  for(k=0;k<S.C.length;k++){var u=S.C[k];if(u.kind!=='up')continue;var zm=(u.z0+u.z1)/2,P0=stp(zm,[0,0,0,0,0,0,0]),Ln=(u.z1-u.z0)/40;if(!(BIG&&BIG.edgeOpen)){var oq=D.open[u.zn]||D.open['*']||[];for(var oi=0;oi<oq.length;oi++){var sx=u.side||(oi%2?1:-1);S.H.push(new Hole({c:k,x:sx*Math.max(1,hb(P0,oq[oi][0])-.2),y:Math.min(oq[oi][0],P0[3]-.3),z:zm,A:oq[oi][1]*Ln*K.upA,k:'open'}))}continue}S.H.push(new Hole({c:k,x:u.side*Math.max(1,hb(P0,6.2)-.2),y:6.2,z:zm,A:.35*Ln*K.upA,k:'open'}));S.H.push(new Hole({c:k,x:u.side*Math.max(1,P0[1]-1.2),y:P0[3]-.3,z:zm,A:1.2*Ln*K.upA,k:'open'}))}
+  for(k=0;k<S.C.length;k++){var u=S.C[k];if(u.kind!=='up')continue;var zm=(u.z0+u.z1)/2,P0=stp(zm,[0,0,0,0,0,0,0]),Ln=(u.z1-u.z0)/40;var oq=D.open[u.zn]||D.open['*']||[],edge=oq.some(function(q){return q[0]>=99});   // 高度寫 99＝開在甲板邊；這種寫法的中央艙，口開在中線
+    for(var oi=0;oi<oq.length;oi++){var up=oq[oi][0]>=99,sx=u.side||(edge?0:oi%2?1:-1);S.H.push(new Hole({c:k,x:sx*Math.max(1,up?P0[1]-1.2:hb(P0,oq[oi][0])-.2),y:Math.min(oq[oi][0],P0[3]-.3),z:zm,A:oq[oi][1]*Ln*K.upA,k:'open'}))}}
   for(k=0;k<MD.L.length;k++){var l=MD.L[k];S.L.push(new Link({a:l.a,b:l.b,A:l.A>0?(l.A===.25?.25*K.upk:l.A):K.leak,pf:l.pf*K.bhFail,p:l.p,f:0}))}
-  for(k=0;k<MAGS.length;k++)S.MG.push({id:MAGS[k][0],c:MD.zi[MAGS[k][0]][0],st:0,heat:0,tT:-1,cause:''});
+  for(k=0;k<MAGS.length;k++)S.MG.push({id:MAGS[k][0],c:MD.zi[MAGS[k][0]][0],st:0,heat:0,rate:0,n:0,warn:0,tT:-1,cause:''});
   if(hits)for(k=0;k<hits.length;k++)S.sched.push(hits[k].slice());S.sched.sort(function(a,b){return (a[0]==='t'?a[1]*1e3:a[1])-(b[0]==='t'?b[1]*1e3:b[1])});
   return S}
 // ---------- 海面（解析環狀波，決定性）----------
@@ -153,12 +154,12 @@ function hit(S,w,x,y,z,ex){var o=S.o,M=MD,P=[0,0,0,0,0,0,0];z=Math.max(-ZHT,Math
     var c=findComp(S,xx,yy,z,b.id);if(c>=0){addHole(S,c,xx,yy,z,A,w);var C=S.C[c];
       // 內側隔壁：同一處再中彈破口變大（魚雷 0.5、1.6、3.0 m²）
       var inn=-1,id=-1;for(var k=0;k<S.L.length;k++){var l=S.L[k];if(l.a!==c&&l.b!==c)continue;var n=l.a===c?l.b:l.a,N=S.C[n];if(N.b!==b.id||N.kind==='up')continue;if(z<N.z0-1||z>N.z1+1)continue;var dx=Math.abs((N.x0+N.x1)/2)-Math.abs((C.x0+C.x1)/2);if(dx<0&&(inn<0||Math.abs(dx)<id)){inn=k;id=Math.abs(dx)}}
-      if(inn>=0&&w!=='near')S.L[inn].A+=(w==='torp'?o.inner:o.inner*.5)*(nh===1?1:nh===2?3.2:6)}
+      if(inn>=0&&w!=='near')S.L[inn].A+=(w==='torp'?o.inner*(ex&&ex.A?Math.min(1,ex.A/o.torpA):1):o.inner*.5)*(nh===1?1:nh===2?3.2:6)}
     if(y>1.5&&w==='hpn')S.F.push({x:xx,y:3,z:z,s:1,tf:S.tf+2400,b:b.id});
     wpt(b,xx,yy,z,WP);e=ev(S,'hit',b,WP,{w:w,side:sd,below:1,r:+Math.sqrt(A/Math.PI).toFixed(2),E:w==='torp'?1.5:w==='near'?.4:1,lp:[+xx.toFixed(2),+yy.toFixed(2),+z.toFixed(2)]});if(w!=='hpn')ring(S,WP[0],WP[2],(w==='torp'?1.2:.5)*SW,50);
     if(SM&&w==='torp')for(var e3=0;e3<=M.NS;e3++){var d3=Math.abs(M.E[e3]-z);if(d3<11*SR)S.dmg[e3]*=1-o.tdmg*(1-d3/(11*SR))}}   // 小艦：一枚魚雷就會炸斷龍骨與舷側的縱向強度
-  else if(w==='bomb'||w==='agm'){var dk=M.YD[tStrip(z)];if(w==='bomb'&&y>dk-1.5){var c2=findComp(S,x,D.bombY||6,z,b.id);if(c2>=0)addHole(S,c2,x,dk-.2,z,3,'deck')}else{var xx2=sd*Math.max(.5,hb(P,y)-.3),c3=findComp(S,xx2,y,z,b.id);if(c3>=0)addHole(S,c3,xx2,y,z,w==='agm'?2:3,w)}
-    S.F.push({x:x,y:y,z:z,s:w==='bomb'?1.2:.8,tf:S.tf+3000,b:b.id});wpt(b,x,y,z,WP);ev(S,'hit',b,WP,{w:w,side:sd,below:0,r:w==='bomb'?2:1.2,E:w==='bomb'?1:.7,lp:[x,y,z]})}
+  else if(w==='bomb'||w==='agm'){var dk=M.YD[tStrip(z)];if(w==='bomb'&&y>dk-1.5){var c2=findComp(S,x,D.bombY||6,z,b.id);if(c2>=0)addHole(S,c2,x,dk-.2,z,ex&&ex.A||3,'deck')}else{var xx2=sd*Math.max(.5,hb(P,y)-.3),c3=findComp(S,xx2,y,z,b.id);if(c3>=0)addHole(S,c3,xx2,y,z,ex&&ex.A||(w==='agm'?2:3),w)}
+    if(!(ex&&ex.cold))S.F.push({x:x,y:y,z:z,s:w==='bomb'?1.2:.8,tf:S.tf+3000,b:b.id});wpt(b,x,y,z,WP);ev(S,'hit',b,WP,{w:w,side:sd,below:0,r:w==='bomb'?2:1.2,E:w==='bomb'?1:.7,lp:[x,y,z]})}
   else if(w==='keel'){var Q=ex&&ex.Q||300,dep=ex&&ex.depth||7,y0=M.YK[tStrip(z)]-dep,Tb=2.11*Math.pow(Q,1/3)/Math.pow(-y0+10,5/6);
     for(var s2=-1;s2<=1;s2+=2){var c4=findComp(S,s2*3,M.YK[tStrip(z)]+1.9,z,b.id);if(c4>=0)addHole(S,c4,s2*2,M.YK[tStrip(z)]+.6,z,12,'keel')}
     S.kick.push([b.id,0,y0+2,z,1.6e5*Q/300,S.t,.15],[b.id,0,y0+2,z,-.45e5*Q/300,S.t+Tb*.5,.3],[b.id,0,y0+2,z,.8e5*Q/300,S.t+Tb,.15]);
@@ -206,11 +207,19 @@ function forces(S,b){var o=S.o,R=b.R,g=b.gc,i,k;b.fr[1]-=b.m*G;
   for(k=0;k<S.kick.length;k++){var K=S.kick[k];if(K[0]!==b.id||S.t<K[5]||S.t>K[5]+K[6])continue;var F=K[4]/K[6];wpt(b,K[1],K[2],K[3],WP);var px=WP[0]-b.X[0],pz=WP[2]-b.X[2];b.fr[1]+=F;b.tq[0]-=pz*F;b.tq[2]+=px*F}
   // 海底
   if(S.sea!=null)touch(S,b)}
-// 海底：船首、舯、船尾各用自己的水深。平底（給一個數字）只看兩端
-function touch(S,b){var k,o=S.o,R=b.R,sea=S.sea,flat=typeof sea==='number',lowest=flat?sea:Math.min(sea[0],sea[1],sea[2]);
-  if(b.X[1]<(flat?60:ZE*2)-lowest){var lo=0,nk=flat?8:12;for(k=0;k<nk;k++){var zz=k>7?(b.z0+b.z1)/2:k&1?b.z1-2:b.z0+2,SEA=-(flat?sea:zz<0?sea[1]+(sea[0]-sea[1])*Math.min(1,zz/-ZE):sea[1]+(sea[2]-sea[1])*Math.min(1,zz/ZE)),ii=tStrip(zz),yy=(k>7?k&1:k&2)?MD.YD[ii]:MD.YK[ii],xx=((k>7?k&2:k&4)?1:-1)*MD.RM[ii];wpt(b,xx,yy,zz,WP);var pen=SEA-WP[1];if(pen>0){lo=1;var rx2=WP[0]-b.X[0],ry2=WP[1]-b.X[1],rz2=WP[2]-b.X[2],vy2=b.V[1]+b.W[2]*rx2-b.W[0]*rz2,vx2=b.V[0]+b.W[1]*rz2-b.W[2]*ry2,vz2=b.V[2]+b.W[0]*ry2-b.W[1]*rx2,
+// 海底：沿船長七處，龍骨與甲板兩舷各一點，撐得住整船加艙裡的水；船首、舯、船尾之間的水深用內插
+var LIE=[-.86,-.6,-.3,0,.3,.6,.86],NLIE=LIE.length*2;
+function touch(S,b){if(S.o.sweep)return deepFloor(S,b);var sea=S.sea,flat=typeof sea==='number',k,j;
+  if(b.X[1]>ZE-(flat?sea:Math.min(sea[0],sea[1],sea[2])))return;var on=0,m=(b.m+b.mw)/NLIE,zm=(b.z0+b.z1)/2,zh=(b.z1-b.z0)/2;
+  for(k=0;k<LIE.length;k++){var z=zm+zh*LIE[k],i=tStrip(z)*NV,u=z/ZE,floor=-(flat?sea:u<0?sea[1]+(sea[0]-sea[1])*Math.min(1,-u):sea[1]+(sea[2]-sea[1])*Math.min(1,u));
+    for(j=0;j<4;j++){var top=j>1,sd=j&1?1:-1;wpt(b,sd*(top?MD.PX[i+NY-1]:MD.PX[i+1]),top?MD.PY[i+NY-1]:MD.PY[i],z,WP);var pen=floor-WP[1];if(pen<=0)continue;on=1;
+      var x=WP[0]-b.X[0],y=WP[1]-b.X[1],w=WP[2]-b.X[2],vy=b.V[1]+b.W[2]*x-b.W[0]*w,vx=b.V[0]+b.W[1]*w-b.W[2]*y,vz=b.V[2]+b.W[0]*y-b.W[1]*x,Fy=Math.max(0,m*(20*pen-8*vy)),Fx=-m*2*vx,Fz=-m*2*vz;
+      b.fr[0]+=Fx;b.fr[1]+=Fy;b.fr[2]+=Fz;b.tq[0]+=y*Fz-w*Fy;b.tq[1]+=w*Fx-x*Fz;b.tq[2]+=x*Fy-y*Fx}}
+  if(on){if(!b.f.bottom){b.f.bottom=1;ev(S,'bottom',b,b.X,{v:+(-b.V[1]).toFixed(2)})}b.bt+=DT}else b.bt=0}
+// 錄演出用的深海底（經典版的寫法：平的、只看八個角，沉到底過一會兒就把船體拿掉）
+function deepFloor(S,b){var SEA=-S.sea,R=b.R,lo=0;if(b.X[1]<SEA+60){for(var k=0;k<8;k++){var zz=k&1?b.z1-2:b.z0+2,ii=tStrip(zz),yy=k&2?MD.YD[ii]:MD.YK[ii],xx=(k&4?1:-1)*MD.RM[ii];wpt(b,xx,yy,zz,WP);var pen=SEA-WP[1];if(pen>0){lo=1;var rx2=WP[0]-b.X[0],ry2=WP[1]-b.X[1],rz2=WP[2]-b.X[2],vy2=b.V[1]+b.W[2]*rx2-b.W[0]*rz2,vx2=b.V[0]+b.W[1]*rz2-b.W[2]*ry2,vz2=b.V[2]+b.W[0]*ry2-b.W[1]*rx2,
       Fy=b.m*(1.2*pen)-b.m*.35*Math.min(0,vy2)*1.5,Fx=-b.m*.12*vx2,Fz=-b.m*.12*vz2;b.fr[0]+=Fx;b.fr[1]+=Fy;b.fr[2]+=Fz;b.tq[0]+=ry2*Fz-rz2*Fy;b.tq[1]+=rz2*Fx-rx2*Fz;b.tq[2]+=rx2*Fy-ry2*Fx}}
-    if(lo){if(!b.f.bottom){b.f.bottom=1;ev(S,'bottom',b,b.X,{v:+(-b.V[1]).toFixed(2)})}b.bt+=DT}else if(!o.sweep)b.bt=0}}
+    if(lo){if(!b.f.bottom){b.f.bottom=1;ev(S,'bottom',b,b.X,{v:+(-b.V[1]).toFixed(2)})}b.bt+=DT}}}
 function integ(S,b){var o=S.o,R=b.R,sub=b.sub,m=b.m+b.mw,fr=b.fr,tq=b.tq,ax,ay,az;
   // 線加速度：船軸方向的附加質量
   sub=Math.min(1,sub*1.9);var f0=R[0]*fr[0]+R[3]*fr[1]+R[6]*fr[2],f1=R[1]*fr[0]+R[4]*fr[1]+R[7]*fr[2],f2=R[2]*fr[0]+R[5]*fr[1]+R[8]*fr[2],a0=f0/(m+b.m*.6*sub),a1=f1/(m+b.m*.9*sub),a2=f2/(m+b.m*.05*sub);
@@ -251,6 +260,7 @@ function joint(S,J){var a=S.B[J.a],b=S.B[J.b],o=S.o;wpt(a,J.p[0],J.p[1],J.p[2],J
 function water(S,dt2){var o=S.o,tc=S.tce,k,c,b,C=S.C,i;
   for(k=0;k<C.length;k++){c=C[k];b=S.B[c.b];if(!b.alive)continue;var R=b.R,u0=R[3],u1=R[4],u2=R[5],L=Math.max(c.x1-c.x0,c.z1-c.z0),tau=.8+.04*L,a=Math.min(1,dt2/tau),us=c.us;
     us[0]+=(u0-us[0])*a;us[1]+=(u1-us[1])*a;us[2]+=(u2-us[2])*a;var n=Math.sqrt(us[0]*us[0]+us[1]*us[1]+us[2]*us[2]);us[0]/=n;us[1]/=n;us[2]/=n;level(c);c.qo=0;c.op=0}
+  if(o.still)return;
   // 破口：海水↔艙
   for(k=0;k<S.H.length;k++){var h=S.H[k];c=C[h.c];b=S.B[c.b];if(!b.alive)continue;wpt(b,h.x,h.y,h.z,WP);var eo=(S.rings.length?waterH(S,WP[0],WP[2]):0)-WP[1],ei=eIn(c,h.x,h.y,h.z),Po=Math.max(0,eo),full=c.Vw>=c.cap*.995,Pi=full&&c.op?Po:Math.max(0,ei)+c.pa,Q=0;if(eo>0&&h.A>.5)c.op=1;
     if(ei<0&&c.sealed&&(eo<0||h.A>=2)){c.sealed=0;if(c.pa>.3)jet(S,c,b,h,eo)}
@@ -362,7 +372,7 @@ function mags(S,dt2){var o=S.o,k,tc=S.tce;
     if(G2.tT>=0&&S.t>=G2.tT){if(wet<.9)magBoom(S,k,G2.cause||'tilt');else{ev(S,'cancel',b,null,{id:G2.id});G2.tT=-1;G2.cause=''}continue}
     // 火災加熱（艙浸水過半就安全）
     var heat=0;for(var f=0;f<S.F.length;f++){var F=S.F[f];if(F.b!==b.id||S.tf>F.tf)continue;var dz=F.z<MAGS[k][1]?MAGS[k][1]-F.z:F.z>MAGS[k][2]?F.z-MAGS[k][2]:0;if(dz<15)heat+=F.s/(1+dz/6)}
-    if(wet>.4)G2.heat=0;else if(o.fire)G2.heat+=heat*dt2*tc;if(G2.heat>o.heatMax){magBoom(S,k,'fire');continue}
+    G2.rate=o.fire&&wet<=.4?heat*tc:0;if(wet>.4)G2.heat=0;else if(o.fire)G2.heat+=heat*dt2*tc;if(G2.heat>o.heatMax){magBoom(S,k,'fire');continue}
     // 翻覆過大（約 120°）：彈藥滑出、落下 → 殉爆（先後由各庫的延遲決定：二番最快）
     var rl=Math.acos(Math.max(-1,Math.min(1,b.R[4])))*R2D;if(G2.tT<0&&o.tiltMag&&rl>=o.magTilt&&wet<.9&&(!S.magN||S.t-S.tMag0<2)){G2.tT=S.t+o.magDelay*(k===1?1:k===0?1.8:2.6);G2.cause='tilt'}}
   // 熄火：沒入水中的火場
