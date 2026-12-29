@@ -70,7 +70,7 @@ export function carryIn(run, B, core = {}) {
       out.from[c.world.join('+')] = hit.s.step;
     } else if (c.count) {
       if (!res) { if (!(c.as in out.numbers)) out.numbers[c.as] = Number(skip(c.as)); continue; }
-      const q = c.count; if (q.ammo && !core.full) throw Error(`${S.id}：帶入 ${c.as} 要知道彈剩幾成，要有 full`); if (q.when && !core.holds) throw Error(`${S.id}：帶入 ${c.as} 要判前段的條件，要有 holds（0-5e）`);
+      const q = c.count; if (q.ammo && !core.full) throw Error(`${S.id}：帶入 ${c.as} 要知道彈剩幾成，要有 full`); if (q.when && !core.holds) throw Error(`${S.id}：帶入 ${c.as} 要判前段的條件，要有 holds`);
       const us = (/** @type {any} */ n) => res.units.filter((/** @type {UnitResult} */ u) => names(from, n).includes(u.group));
       out.numbers[c.as] = q.group ? us(q.group).filter((/** @type {UnitResult} */ u) => is(u, q.state ?? 'alive')).length : q.ammo ? (u => u ? /** @type {any} */ (core).full(u.unit, u.ammo) : 0)(us(q.ammo).at(-1)) : /** @type {any} */ (core).holds(q.when, res) ? 1 : 0;
       out.from[c.as] = hit.s.step;
