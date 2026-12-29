@@ -1,6 +1,6 @@
 // 交辦單產生器（手冊1 第 3.4 節的格式）：用「只能改」的資料夾對出做法簿要照哪幾條，主控只補重點。印在畫面上，不寫檔。
 // 用法：node tools/new-task.js --id 1-7 --lane 03 --title "空襲規則：船" --only "engine/ship/,packs/pacific/units/example-1944/" [--manual <手冊2 的檔案>]
-// 給了 --manual 就從工作項那一列抄「做什麼、審、模型、驗收、停損」；沒給就留空格。
+// 「做什麼、條件、審、模型、驗收、停損」從 docs/plans/items.json 抄；給了 --manual 就改抄手冊2 那一列。清單裡沒有的留空格。
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -28,10 +28,15 @@ function row(file, id) {
   const c = l.split(/(?<!\\)\|/).slice(1, -1).map((s) => s.trim());
   return { what: c[1], after: c[4], review: c[5], model: c[6], done: c[7], stop: c[9] };
 }
+function listed(root, id) {
+  const f = path.join(root, 'docs/plans/items.json');
+  const i = fs.existsSync(f) && JSON.parse(fs.readFileSync(f, 'utf8')).items.find((x) => x.id === id);
+  return i && { what: i.what, after: i.needs, review: i.review, model: i.model, done: i.accept, stop: i.stop };
+}
 function task({ root, id, lane, title, only, manual }) {
   const { no, list } = practices(root);
   const hit = match(list, only);
-  const w = manual ? row(manual, id) : { what: '（照工作項那一列，加上這次的重點）', review: '（免審，或要審第幾種與理由）', model: '（Opus／Sonnet，思考高／中）', done: '（逐條）', stop: '（幾次）', after: '' };
+  const w = manual ? row(manual, id) : listed(root, id) || { what: '（照工作項那一列，加上這次的重點）', review: '（免審，或要審第幾種與理由）', model: '（Opus／Sonnet，思考高／中）', done: '（逐條）', stop: '（幾次）', after: '' };
   const others = [...new Set(only.map((d) => [d, owner(d)]).filter(([, o]) => o && o !== lane).map(([d, o]) => `${d}（${o}）`))];
   const must = hit.filter((p) => p.must);
   return [
