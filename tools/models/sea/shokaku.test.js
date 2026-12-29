@@ -46,6 +46,9 @@ for (const [id, singles] of SHIPS) {
     
   });
 }
+for (const [id] of SHIPS) test(`${id}：有旗，材質用引擎認得的名字`, () => {
+  const m = JSON.parse(read(`packs/pacific/models/sea/${id}/meta.json`)); assert.ok(m.materials.includes('canvas'), '旗的材質不見了'); assert.ok(read(`tools/models/patches/${id}.mjs`).toString().includes("flags(d, ['ensign'"), '沒有掛軍艦旗');
+});
 test('瑞鶴沿用翔鶴的砲位：兩艘都有的代號，位置相同', () => {
   const [a, b] = SHIPS.map(([id]) => Object.fromEntries(hull(id).mounts.map((m) => [m.id, m.at]))); for (const k of Object.keys(a)) near(b[k], a[k], k);
 });
