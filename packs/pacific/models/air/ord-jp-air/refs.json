@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "ord-jp-air",
+  "name": "日軍航空彈藥",
+  "year": "1941–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nw": {"title": "NavWeaps：日本魚雷", "url": "https://navweaps.com/Weapons/WTJAP_WWII.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "t91": {"title": "英文維基：九一式魚雷", "url": "https://en.wikipedia.org/wiki/Type_91_torpedo", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "頁面摘錄說表格有幾格對不齊"},
+    "usni": {"title": "海軍歷史雜誌：日軍「雷魚」", "url": "https://www.usni.org/magazines/naval-history/1991/december/technical-report-japanese-thunderfish", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wb": {"title": "英文維基：日本海軍炸彈一覽", "url": "https://en.wikipedia.org/wiki/List_of_Japanese_World_War_II_navy_bombs", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "wd": {"title": "WW2 爆裂物資料：日本海軍炸彈", "url": "https://ww2data.blogspot.com/2016/03/imperial-japanese-navy-explosives-bombs.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "轉錄美國海軍 OP 1667"},
+    "bp": {"title": "Bulletpicker：日本海軍炸彈（OP 1667）", "url": "https://bulletpicker.com/bomb_-250-kg-ordinary_-type-99.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "九一式魚雷改二（1941-12）：長", "value": 5.486, "unit": "公尺", "src": ["nw"], "conf": "單源", "note": "216 吋"},
+    {"item": "九一式魚雷改三以後：長", "value": 5.27, "unit": "公尺", "src": ["t91", "nw"], "conf": "兩源一致", "note": "5.270、5.275"},
+    {"item": "九一式魚雷：直徑", "value": 0.45, "unit": "公尺", "src": ["t91"], "conf": "單源"},
+    {"item": "九一式魚雷改二：重", "value": 838, "unit": "公斤", "src": ["t91", "nw"], "conf": "兩源一致", "note": "NavWeaps 1,841 磅；彈頭裝藥 204"},
+    {"item": "九一式魚雷改三：重", "value": 848, "unit": "公斤", "src": ["t91", "nw"], "conf": "兩源一致", "note": "裝藥 235–240"},
+    {"item": "800 公斤穿甲彈（九九式八十番五號）：長、尾長", "value": "2.43、1.10", "unit": "公尺", "src": ["wb"], "conf": "單源", "note": "重 744 到 800 公斤；直徑查不到"},
+    {"item": "八十番通常彈（一型）：長、徑、尾寬", "value": "2.83、0.445、0.62", "unit": "公尺", "src": ["wd"], "conf": "單源"},
+    {"item": "二十五番通常彈：長、徑、尾長、尾寬", "value": "1.82、0.356、0.686、0.356", "unit": "公尺", "src": ["wd", "wb"], "conf": "打架", "alt": [{"value": "長 1.70", "src": "wb"}], "note": "71.5 × 14 吋"},
+    {"item": "六番通常彈：長、徑、尾長、尾寬", "value": "1.08、0.229、0.43、0.24", "unit": "公尺", "src": ["wd"], "conf": "單源"},
+    {"item": "六番陸用彈：長、徑、尾寬", "value": "1.07、0.24、0.34", "unit": "公尺", "src": ["wd", "wb"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12-07 珍珠港的魚雷", "what": "改二，尾部加木製大尾翼、滾轉舵上加小木片，入水時脫落；彈頭有軟木罩", "src": ["t91", "usni"], "conf": "兩源一致"},
+    {"state": "1942 以後", "what": "改三；木尾翼一樣留著", "src": ["t91", "nw"], "conf": "兩源一致"},
+    {"state": "顏色", "what": "通常彈：灰色，彈頭一圈綠、尾翼支柱綠；穿甲彈：灰色，彈頭綠與白；陸用彈：灰色，綠頭後面加一圈藍；身上兩條細紅線", "src": ["bp", "wd", "wb"], "conf": "多源一致"}
+  ],
+  "images": [
+    {"title": "OP 1667 第 1 冊（日本爆裂物手冊）", "url": "https://bulletpicker.com/japanese-navy-bombs.html", "by": "美國海軍", "year": "1945 以後", "license": "查不到；推估為美國政府作品（公有領域）", "use": "每一種的剖面圖與尺寸", "conf": "目錄頁看過，掃描檔沒打開"}
+  ],
+  "license": "OP 1667 推估是美國政府作品，可以標出處。",
+  "decide": [
+    {"what": "穿甲彈直徑", "pick": "先取 0.41 公尺，標推估", "why": "比同重量的通常彈細長；要看 OP 1667 圖"},
+    {"what": "魚雷", "pick": "一個本體兩個長度，木尾翼做成可脫落的零件", "why": "珍珠港的招牌瞬間：入水時木尾翼飛散"},
+    {"what": "哪一種炸彈用在哪", "pick": "九九式艦爆：二十五番通常彈；水平轟炸的 B5N2：800 公斤穿甲彈；零戰與特攻：六番、二十五番", "why": "總表就是這樣分"}
+  ],
+  "conflicts": [
+    "改二重量：838 對 1,841 磅（NavWeaps 同一列又寫 935 公斤，明顯是換算錯）。",
+    "二十五番通常彈長：1.82 對 1.70。"
+  ],
+  "deviations": [],
+  "todo": [
+    "800 公斤穿甲彈的直徑",
+    "木尾翼的尺寸",
+    "魚雷本體的顏色"
+  ]
+}

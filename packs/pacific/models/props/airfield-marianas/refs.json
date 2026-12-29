@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "airfield-marianas",
+  "name": "馬里亞納機場（天寧島北場、塞班）",
+  "year": "1944-11 至 1945-08",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "bb": {"title": "美國海軍《戰時基地建設》第 28 章", "url": "https://ibiblio.org/hyperwar/USN/Building_Bases/bases-28.html", "kind": "官方戰史（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "np": {"title": "美國國家公園署：天寧島史蹟登錄", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/85003268_text", "kind": "史蹟登錄", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "ns": {"title": "美國國家公園署：塞班島史蹟登錄", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/85001789_text", "kind": "史蹟登錄", "license": "查不到；推估為美國政府作品（公有領域）"}
+  },
+  "dims": [
+    {"item": "天寧北場跑道", "value": "4 條，各 2,591 長", "unit": "公尺", "src": ["bb", "np"], "conf": "兩源一致", "note": "8,500 呎"},
+    {"item": "跑道鋪面寬", "value": 61, "unit": "公尺", "src": ["bb"], "conf": "單源", "note": "200 呎，寫的是天寧島機場通則；整地帶 152"},
+    {"item": "跑道間距", "value": 488, "unit": "公尺", "src": ["bb"], "conf": "單源", "note": "1,600 呎；和場景高度檔量到的 400–490 對得上"},
+    {"item": "鋪面", "value": "瀝青混凝土 6.4 公分厚", "unit": "", "src": ["bb"], "conf": "單源"},
+    {"item": "滑行道", "value": "約 17.7 公里", "unit": "", "src": ["bb", "np"], "conf": "兩源一致"},
+    {"item": "停機位", "value": 265, "unit": "個", "src": ["bb", "np"], "conf": "兩源一致"},
+    {"item": "維修坪", "value": 2, "unit": "處", "src": ["np"], "conf": "單源"},
+    {"item": "圓拱營舍", "value": 173, "unit": "棟", "src": ["bb"], "conf": "單源"},
+    {"item": "鋼架建物", "value": 92, "unit": "棟", "src": ["bb"], "conf": "單源"},
+    {"item": "天寧西場管制塔高", "value": 22.9, "unit": "公尺", "src": ["bb"], "conf": "單源", "note": "75 呎；北場的沒寫，先共用"},
+    {"item": "塞班伊斯利場", "value": "2 條平行，各 2,591 長", "unit": "公尺", "src": ["ns"], "conf": "單源", "note": "停機位 181；滑行道約 11 公里"},
+    {"item": "停機位直徑", "value": "約 45", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；B-29 翼展 43 加一點餘裕"},
+    {"item": "裝彈坑", "value": "約 6 × 2.4，深 2", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；只做蓋板，不演內容"}
+  ],
+  "yearDiff": [
+    {"state": "1944-11", "what": "只有塞班能用；天寧北場第一架 B-29 是 1944-12-22 才到", "src": ["bb"], "conf": "單源"},
+    {"state": "1945-03", "what": "天寧北場 3 條可用（1 號 1 月 1 日、3 號 1 月中、2 號 2 月 27 日）", "src": ["np", "bb"], "conf": "兩源一致"},
+    {"state": "1945-08", "what": "天寧北場 4 條全開（4 號 5 月 5 日）；裝彈坑兩個", "src": ["np", "bb"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "80-G-306715：1945 年的北場", "url": "https://www.history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/tinian-invasion/80-g-306715-tinian-island--marianas.html", "by": "美國海軍；原件國家檔案館", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "停機位排法、滑行道", "conf": "只讀到說明"}
+  ],
+  "license": "美國政府照片推估是公有領域，標出處。",
+  "decide": [
+    {"what": "跑道寬", "pick": "61 公尺", "why": "官方戰史寫明；場景檔 marianas-field-1945 的「待查證」可以補"},
+    {"what": "零件", "pick": "一組 45 公尺停機位、一段滑行道、圓拱營舍、管制塔，重複排", "why": "和手冊一樣"}
+  ],
+  "conflicts": [
+    "沒有打架的；整地帶 152 公尺不要當成跑道寬。"
+  ],
+  "deviations": [],
+  "todo": [
+    "停機位直徑與滑行道寬：打開 80-G-306715",
+    "裝彈坑尺寸",
+    "塞班跑道 1944-11 的鋪面狀況"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "city-blocks",
+  "name": "市區街廓（六種模塊、橋、運河、倉庫）",
+  "year": "1942 至 1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "fe": {"title": "Fire Effects of Bombing Attacks（1950）", "url": "https://generalstaff.org/WW3/Docs/CD/Fire_Effects_of_Bombing_Attacks_1950.htm", "kind": "官方研究（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "us": {"title": "美國戰略轟炸調查：大阪、神戶、京都", "url": "https://www.ibiblio.org/hyperwar/NHC/NewPDFs/USAAF/United%20States%20Strategic%20Bombing%20Survey/USSBS%20Effects%20of%20Air%20Attack%20on%20Osaka-Kobe-Kyoto.pdf", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "dv": {"title": "亞太期刊：達格威的日本村", "url": "https://apjjf.org/2018/08/plung", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ha": {"title": "美國國會圖書館 HAER UT-92：日本村", "url": "https://loc.gov/pictures/item/ut0664/", "kind": "官方測繪紀錄", "license": "頁面寫沒有已知限制"},
+    "br": {"title": "ニッポン旅マガジン：隅田川復興橋", "url": "https://tabi-mag.jp/reconstructionbridge9/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "yk": {"title": "橫濱市：紅磚倉庫", "url": "https://www.city.yokohama.lg.jp/kanko-bunka/minato/taikan/asobu/spot/red-renga/gaiyo/architecture.html", "kind": "官方網頁", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ap": {"title": "1938 年東京鋼筋混凝土公寓調查", "url": "https://bunka.repo.nii.ac.jp/record/109/files/00101_000079.pdf", "kind": "實測調查", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "住宅", "value": "木造一至兩層、瓦頂、竹條泥牆", "unit": "", "src": ["fe", "us"], "conf": "兩源一致"},
+    {"item": "長屋一戶", "value": "間口約 3.6 × 進深約 7.3，簷高約 5.5（兩層）", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到實測；用 1 間＝1.82 公尺的 2×4 間推估"},
+    {"item": "建蔽率", "value": "東京住宅密集區 46", "unit": "%", "src": ["fe"], "conf": "單源", "note": "工廠 34–46；混合區 28–50"},
+    {"item": "房屋間距", "value": "0 至 1", "unit": "公尺", "src": ["fe"], "conf": "單源", "note": "鬧區無間隙；可以時約 3 呎"},
+    {"item": "窄巷", "value": "不到 6.1", "unit": "公尺", "src": ["us"], "conf": "單源", "note": "20 呎以下，寫的是大阪；東京長屋巷先取 2.7，推估"},
+    {"item": "防火帶", "value": "24 至 55", "unit": "公尺", "src": ["fe", "us"], "conf": "兩源一致", "note": "80–180 呎；大阪 45–60"},
+    {"item": "鋼筋混凝土公寓樣本", "value": "16.2 × 8.2，三層，天花板高 3.24", "unit": "公尺", "src": ["ap"], "conf": "單源", "note": "東京，1938"},
+    {"item": "碼頭磚倉庫樣本", "value": "149.0 × 22.6 × 17.8（三層）", "unit": "公尺", "src": ["yk"], "conf": "單源", "note": "橫濱 2 號；1 號長 76.0。東京的沒查到"},
+    {"item": "橋：言問", "value": "237.7 × 22", "unit": "公尺", "src": ["br"], "conf": "單源"},
+    {"item": "橋：吾妻", "value": "150.3 × 20", "unit": "公尺", "src": ["br"], "conf": "單源"},
+    {"item": "橋：駒形", "value": "149.6 × 22", "unit": "公尺", "src": ["br"], "conf": "單源"},
+    {"item": "橋：廄", "value": "151.4 × 24.5", "unit": "公尺", "src": ["br"], "conf": "單源"},
+    {"item": "橋：藏前", "value": "173.2 × 22", "unit": "公尺", "src": ["br"], "conf": "單源"},
+    {"item": "橋：兩國", "value": "164.5 × 24", "unit": "公尺", "src": ["br"], "conf": "單源"},
+    {"item": "橋：清洲", "value": "186.2 × 25.9", "unit": "公尺", "src": ["br"], "conf": "單源", "note": "自錨式吊橋"},
+    {"item": "橋：永代", "value": "184.7 × 25", "unit": "公尺", "src": ["br"], "conf": "單源", "note": "拱橋"},
+    {"item": "達格威日本村", "value": "12 棟雙戶，共 24 戶", "unit": "", "src": ["dv", "ha"], "conf": "單源", "note": "HAER 有一張實測圖、27 頁資料，沒打開"}
+  ],
+  "yearDiff": [
+    {"state": "1942-04", "what": "還沒有大規模拆出的防火帶；街上完整", "src": [], "conf": "待查證"},
+    {"state": "1944 至 1945", "what": "拆房開防火帶；名古屋 46 公尺寬的防火帶擋住約四分之三的火頭", "src": ["fe"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "HAER UT-92 測繪圖與照片", "url": "https://loc.gov/pictures/item/ut0664/", "by": "美國國會圖書館", "year": "1943 建，現代測繪", "license": "頁面寫沒有已知限制", "use": "**最重要**：木造雙戶的平面與高度", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "HAER 的圖可以標出處核對。其他只取數字。",
+  "decide": [
+    {"what": "街廓模塊", "pick": "住宅密、住宅疏、商店街、工場混合、學校醫院、碼頭倉庫，共六種", "why": "和手冊一樣；建蔽率分別取 46、30、50、40、25、45（中間值，推估）"},
+    {"what": "倉庫", "pick": "磚倉庫縮成 76×22.6 那一座", "why": "兩座同寬同高，短的好拼"}
+  ],
+  "conflicts": [
+    "大阪的防火帶寬掃描字缺一位，可能是 150–200 呎。"
+  ],
+  "deviations": [],
+  "todo": [
+    "長屋、小學校、醫院的實測尺寸：開 HAER 圖，學校找復興小學校圖集",
+    "東京港倉庫尺寸",
+    "1942 年防火帶有沒有開始拆"
+  ]
+}

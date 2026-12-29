@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "radar-jp",
+  "name": "日軍雷達站（海軍 11、12、13 號，陸軍乙型）",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：日本二戰雷達列表", "url": "https://en.wikipedia.org/wiki/List_of_Japanese_World_War_II_radars", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "j13": {"title": "日文維基：三式一號電波探信儀三型", "url": "https://ja.wikipedia.org/wiki/三式一号電波探信儀三型", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "d3": {"title": "美軍日本雷達報告（海軍篇）", "url": "https://apps.dtic.mil/sti/pdfs/AD0895893.pdf", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "d2": {"title": "美軍日本雷達報告（陸軍篇）", "url": "https://apps.dtic.mil/sti/pdfs/AD0895892.pdf", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "ls": {"title": "美國海軍照片情報報告 1：車載床墊型", "url": "https://www.lonesentry.com/blog/mobile-mattress-radar.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）", "note": "1945-01"}
+  },
+  "dims": [
+    {"item": "11 號：天線", "value": "收 3×4、發 2×4 兩組，裝在會轉的小屋上，走圓形軌道", "unit": "", "src": ["d3"], "conf": "單源", "note": "尺寸沒寫；維基寫 3 個兩排"},
+    {"item": "11 號：天線寬×高", "value": "約 9 × 7", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；波長 3 公尺、半波間隔 1.5 推估"},
+    {"item": "11 號：重", "value": "8,700", "unit": "公斤", "src": ["en"], "conf": "單源"},
+    {"item": "12 號：天線", "value": "4.27 × 2.13 × 0.51", "unit": "公尺", "src": ["ls", "d3"], "conf": "兩源一致", "note": "14×7×1.7 呎"},
+    {"item": "12 號：載具", "value": "九四式拖車，小屋與天線可拆", "unit": "", "src": ["ls"], "conf": "單源", "note": "重 6,000 公斤（維基）"},
+    {"item": "13 號：天線高", "value": 4.236, "unit": "公尺", "src": ["j13"], "conf": "單源", "note": "八木天線疊 4 層"},
+    {"item": "13 號：總重", "value": 110, "unit": "公斤", "src": ["en", "j13"], "conf": "兩源一致"},
+    {"item": "陸軍乙型固定式（Tachi-6）", "value": "發射：一根很高的木桿掛 4 層天線；接收：數百公尺外幾座手轉天線", "unit": "", "src": ["d2"], "conf": "單源", "note": "尺寸沒寫"},
+    {"item": "陸軍乙型：桿高", "value": "約 30", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到"},
+    {"item": "陸軍攜帶式（Tachi-18）", "value": "6×4 天線，每分鐘 2 轉，全重約 4 噸", "unit": "", "src": ["d2"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1942", "what": "只有 11 號", "src": ["en"], "conf": "單源"},
+    {"state": "1943 以後", "what": "12 號與 13 號；13 號最多（約 1,000 至 2,000 具）", "src": ["en", "j13"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "日本雷達報告：Tachi-6、Tachi-18 天線照片", "url": "https://apps.dtic.mil/sti/pdfs/AD0895892.pdf", "by": "美軍調查", "year": "約 1946", "license": "查不到；推估為美國政府作品（公有領域）", "use": "桿與天線的樣子（第 7、11、14 頁）", "conf": "掃描檔，圖沒打開"},
+    {"title": "12 號天線照片", "url": "https://www.lonesentry.com/blog/mobile-mattress-radar.html", "by": "美國海軍", "year": "1945-01", "license": "查不到；推估為美國政府作品（公有領域）", "use": "床墊天線、拖車", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美軍報告推估是公有領域，標出處。",
+  "decide": [
+    {"what": "做哪三種", "pick": "11 號（大床墊）、13 號（細高八木）、陸軍乙型（高桿）", "why": "剪影差最大，遠看就分得出來；12 號有尺寸，當備案"},
+    {"what": "九州與本土", "pick": "13 號為主，加一座 11 號", "why": "數量最多、最輕"}
+  ],
+  "conflicts": [
+    "11 號天線排列：3×4 加 2×4（調查報告）對 2 排各 3 個（維基）。",
+    "13 號產量：1,000 對 2,000。"
+  ],
+  "deviations": [],
+  "todo": [
+    "11 號、陸軍乙型的實際尺寸：開報告的圖",
+    "各站的位置",
+    "小屋外形"
+  ]
+}
