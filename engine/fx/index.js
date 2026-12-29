@@ -7,6 +7,7 @@ import { measure, shakeOf } from './director/size.js';
 import { makeDecals } from './draw/decals.js';
 import { TRIS, makeGpu } from './draw/gpu.js';
 import { makePool } from './draw/pool.js';
+import { makeSheets } from './draw/sheets.js';
 import { heavy, loops, recipeOf } from './audio/recipes.js';
 import { blend, hash, stream } from './rand.js';
 export { RECIPES } from './audio/recipes.js';
@@ -27,8 +28,9 @@ const NEW = 64, DEEP = 2, LOOPS = 6;
  *   unit?: (id: string) => any, hull?: (id: string) => any, weapon?: (id: string) => any,
  *   surface?: (x: number, z: number) => number, ground?: (x: number, z: number) => number, wind?: (x: number, y: number, z: number, out: { x: number, y: number, z: number }) => void,
  *   shared?: any, light?: any, lamps?: readonly any[], sound?: any, shake?: (size: number, inSec: number, sec: number) => void, buzz?: (strong: number) => void, calm?: () => { flash?: boolean, shake?: boolean },
- *   tier?: { detail: number, particles: number, tris: number }, world?: () => ({ fires?: any, slicks?: any, wrecks?: any } | null), ledger?: import('../public.d.ts').MemoryLedger, note?: (what: string, why: string) => void, stepSec?: number, noise?: any }} FxOptions
- * `table`＝全部的效果檔；`unit`／`hull`／`weapon`＝查那一型的資料檔；`surface`／`ground`＝海面、地面多高；`calm`＝設定裡「閃光少一點」「晃動少一點」（晃動少＝沒有熱浪）；`world`＝持續的火、油、船骸（快照自己帶了 `world` 就用快照的）
+ *   tier?: { detail: number, particles: number, tris: number }, world?: () => ({ fires?: any, slicks?: any, wrecks?: any } | null), ledger?: import('../public.d.ts').MemoryLedger, note?: (what: string, why: string) => void, stepSec?: number, noise?: any,
+ *   gl?: any, rolls?: Readonly<Record<string, import('./draw/sheets.js').Roll>>, sheet?: (file: string) => Promise<ArrayBuffer> }} FxOptions
+ * `table`＝全部的效果檔；`unit`／`hull`／`weapon`＝查那一型的資料檔；`surface`／`ground`＝海面、地面多高；`calm`＝設定裡「閃光少一點」「晃動少一點」（晃動少＝沒有熱浪）；`world`＝持續的火、油、船骸（快照自己帶了 `world` 就用快照的）；`gl`、`rolls`、`sheet`＝火球的貼圖序列：畫圖的那一個、說明、檔名換內容，三樣都有才用，沒有就全用團塊
  */
 /** @param {FxOptions} o @returns {FxHost & { clear(): void, light(l: any): void, sea(s: any): void, dispose(): void, detail(t: { detail: number }): void, readonly stat: any }} */
 export function makeFx(o) {
@@ -36,7 +38,8 @@ export function makeFx(o) {
   const none = () => undefined, surface = o.surface ?? (() => 0), ground = o.ground ?? (() => -1e4), W = { x: 0, y: 0, z: 0 }, said = new Set();
   const book = { defaults: D, unit: o.unit ?? none, hull: o.hull ?? none, weapon: o.weapon ?? none, land: (/** @type {number} */ x, /** @type {number} */ z) => ground(x, z) > surface(x, z), stepSec };
   const pool = makePool(tier.particles), decals = makeDecals(Math.max(4, Math.min(96, Math.floor(tier.tris * 0.35 / TRIS.mark))));
-  const gpu = makeGpu({ scene: o.scene, fog: o.fog, shared: o.shared, pool, marks: decals.rows, ledger: o.ledger, noise: o.noise }); if (o.shared) gpu.sea(o.shared); if (o.light) gpu.light(o.light);
+  const sheets = o.gl && o.rolls && o.sheet ? makeSheets({ gl: o.gl, rolls: o.rolls, sheet: o.sheet, detail: tier.detail, note }) : null, ready = sheets?.ready ?? new Set();
+  const gpu = makeGpu({ sheets, scene: o.scene, fog: o.fog, shared: o.shared, pool, marks: decals.rows, ledger: o.ledger, noise: o.noise }); if (o.shared) gpu.sea(o.shared); if (o.light) gpu.light(o.light);
   const knob = makeKnob(), glare = makeGlare(K.flash); let detail = tier.detail;
 
   /**
@@ -61,7 +64,7 @@ export function makeFx(o) {
   function context(L, rnd) {
     o.wind?.(L.at[0], Math.max(10, L.at[1]), L.at[2], W); const [n, s] = GRAIN[L.ring], many = n * Math.sqrt(detail / 4) * knob.now().many, fat = s * Math.min(1.5, (n / Math.max(many, 0.02)) ** 0.3), calm = calmOn() ? K.flash.calm : 1, room = L.hand ? 'own' : 'other', level = L.hand ? 3 : L.spec.priority;
     return {
-      z: L.z, q: L.q, rnd, src: t => source(L, t), dir: L.dir, wet: L.wet, floor: L.floor, slope: L.slope, wind: [W.x, W.y, W.z], many, fat, calm, near: L.ring === 0, level, until: L.stop,
+      z: L.z, q: L.q, rnd, src: t => source(L, t), dir: L.dir, wet: L.wet, floor: L.floor, slope: L.slope, wind: [W.x, W.y, W.z], many, fat, calm, near: L.ring === 0, roll: k => L.ring < 2 && ready.has(k) ? /** @type {any} */ (o.rolls)[k] : null, ball: !L.parts.some(p => p.p === 'ball' && p.along !== 'dir') ? null : L.spec.drive?.by === 'powder' ? 'powder' : L.z.fuel > 0.5 || L.spec.drive?.by === 'fuelKg' || L.parts.some(p => p.p === 'ball' && (p.fuel ?? 0) > 0.5) ? 'fuel' : 'he', level, until: L.stop,
       add: (b, r) => { if (pool.add(b, r && r !== 'own' ? r : room, level)) born++; }, mark: m => { decals.add({ ...m, level: Math.max(m.level, L.hand ? 3 : 1) }); },
       quick: b => pool.quick(b), quickMark: m => decals.quick(m), lamp: l => { lamps.push({ ...l, far: dist(l.p) }); }, glare: (p, sec) => { if (glare.ask(real)) glare.push(real, p * calm, sec); },
       haze: h => gpu.heat.quick(h),
@@ -165,7 +168,7 @@ export function makeFx(o) {
     /** 換一段、還原存檔：全部收掉，下一格照狀態重新長出來 */ clear() { waiting.length = 0; clear(); },
     /** @param {any} l `world.light` */ light: l => gpu.light(l), /** @param {any} s `world.shared` */ sea: s => gpu.sea(s),
     /** 換畫質檔的細節（片數名額要重開才會變） @param {{ detail: number }} t */ detail(t) { detail = t.detail; },
-    get stat() { return { live: live.length, born, bits: pool.stat, marks: decals.stat, flashes: glare.stat, bytes: gpu.bytes, sent: gpu.sent, haze: gpu.heat.live, rings: live.map(L => RING_NAMES[L.ring]), white: veil.white }; },
+    get stat() { return { live: live.length, born, bits: pool.stat, marks: decals.stat, flashes: glare.stat, bytes: gpu.bytes, sent: gpu.sent, rolls: [...ready], loading: !!sheets?.busy, haze: gpu.heat.live, rings: live.map(L => RING_NAMES[L.ring]), white: veil.white }; },
     dispose() { clear(); gpu.dispose(); },
   };
 }

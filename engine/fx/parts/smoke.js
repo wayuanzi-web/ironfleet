@@ -9,9 +9,11 @@ export const SMOKES = {
   // 爆炸煙：大團帶小團，往外翻、慢慢停、往上飄，越散越薄。`fuel`＝從火裡翻出來，剛出來還是燒著的
   puff: { run: 'once', make(c, a, t) {
     const n = count(c, (a.n ?? 12) * 1.4, 3), life = a.dur ?? 12, R = max(c.z.ballM, 0.3) * (a.size ?? 1), col = smoke(a.color ?? 'he', c.q.mat), { p, v } = c.src(t), side = a.along === 'dir', rise = a.up ?? c.z.topM * 0.6;
+    // 火球用貼圖序列時自己會燒成煙：這裡的煙等它冷下來，一團一團慢慢接上去
+    const wait = c.ball && !side && (a.t ?? 0) < c.z.ballSec * 0.5 && /^(he|oil)$/.test(a.color ?? 'he') && c.roll(c.ball) ? c.z.ballSec : 0;
     for (let i = 0; i < n; i++) {
       const big = i % 3 === 0, d = side ? cone(c.rnd, c.dir, 0.4) : cone(c.rnd, c.dir, 1.6), s = R * (side ? 3 : 1.5) * (0.3 + 0.8 * c.rnd()), at = R * (big ? 0.35 : 0.6) * c.rnd(), size = big ? 1.25 : 0.75;
-      puff(c, { t: t + c.rnd() * 0.12 * min(1, life / 4), life: life * (0.55 + 0.65 * c.rnd()), x: p[0] + d[0] * at, y: p[1] + d[1] * at, z: p[2] + d[2] * at, vx: v[0] * 0.2 + d[0] * s, vy: v[1] * 0.2 + d[1] * s, vz: v[2] * 0.2 + d[2] * s, k: 1.5, rise: rise * (0.35 + 0.85 * c.rnd()), q: 1.6 / life, s0: R * 0.5 * size, s1: R * (1.25 + 0.7 * c.rnd()) * size, spin: (c.rnd() - 0.5) * 0.5, ...rgb(col, 0.75 + 0.5 * c.rnd()), a: a.power ?? 0.85, in: 0.04, fade: 1.15, ...(a.fuel ? { heat: a.fuel * (0.8 + 0.4 * c.rnd()), cool: c.z.ballSec * (0.4 + 0.3 * c.rnd()) } : {}) }, life >= 10 ? 'hold' : undefined);
+      puff(c, { t: t + wait * (0.3 + 0.9 * i / n) + c.rnd() * 0.12 * min(1, life / 4), life: life * (0.55 + 0.65 * c.rnd()), x: p[0] + d[0] * at, y: p[1] + d[1] * at, z: p[2] + d[2] * at, vx: v[0] * 0.2 + d[0] * s, vy: v[1] * 0.2 + d[1] * s, vz: v[2] * 0.2 + d[2] * s, k: 1.5, rise: rise * (0.35 + 0.85 * c.rnd()), q: 1.6 / life, s0: R * 0.5 * size, s1: R * (1.25 + 0.7 * c.rnd()) * size, spin: (c.rnd() - 0.5) * 0.5, ...rgb(col, 0.75 + 0.5 * c.rnd()), a: a.power ?? 0.85, in: wait ? min(0.3, 1.1 * wait / life) : 0.04, fade: 1.15, ...(a.fuel ? { heat: a.fuel * (0.8 + 0.4 * c.rnd()), cool: c.z.ballSec * (0.4 + 0.3 * c.rnd()) } : {}) }, life >= 10 ? 'hold' : undefined);
     }
   } },
   // 煙柱：底下細而濃、一團頂一團，越高越寬越淡，跟著風歪過去

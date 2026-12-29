@@ -13,8 +13,8 @@ import { blaze } from './size.js';
 /** @typedef {import('./types.js').Dose} Dose */
 /** @typedef {import('../draw/pool.js').Birth} Birth */
 /**
- * 零件拿得到的：`z` 尺寸、`q` 物理量、`rnd` 亂數、`src(t)` 那一刻從哪裡噴（位置與速度）、`dir` 往哪噴、`floor` 地面或水面多高、`wind` 風、`many` 片數的倍數、`fat` 片少的時候放大多少、`calm` 減少閃光的倍數
- * @typedef {{ z: Size, q: Dose, rnd: () => number, src: (t: number) => { p: number[], v: number[] }, dir: readonly number[], wet: boolean, floor: number, slope: readonly number[], wind: readonly number[], many: number, fat: number, gap?: number, every?: number, calm: number, near: boolean, level: number,
+ * 零件拿得到的：`z` 尺寸、`q` 物理量、`rnd` 亂數、`src(t)` 那一刻從哪裡噴（位置與速度）、`dir` 往哪噴、`floor` 地面或水面多高、`wind` 風、`many` 片數的倍數、`fat` 片少的時候放大多少、`calm` 減少閃光的倍數、`roll` 這種火球的貼圖序列（圖還沒到或太遠是 null，用團塊）、`ball` 這個效果的火球是哪一種（沒有火球是 null）
+ * @typedef {{ z: Size, q: Dose, rnd: () => number, src: (t: number) => { p: number[], v: number[] }, dir: readonly number[], wet: boolean, floor: number, slope: readonly number[], wind: readonly number[], many: number, fat: number, gap?: number, every?: number, calm: number, near: boolean, roll: (kind: string) => import('../draw/sheets.js').Roll | null, ball: 'he' | 'fuel' | 'powder' | null, level: number,
  *   add(b: Birth, room?: import('../draw/pool.js').Room): void, mark(m: any): void, quick(b: Birth): void, quickMark(m: any): void, lamp(l: { p: readonly number[], color: readonly number[], power: number, radiusM: number, sizeM?: number }): void, glare(power: number, sec: number): void, haze(h: import('../draw/heat.js').Haze): void, veil(kind: 'fog' | 'lens' | 'white', amount: number): void, calmFlash(sizeM: number): number, child(id: string, at: readonly number[], t: number, o: { chargeKg?: number, sizeM?: number }): void, until: number }} Ctx
  */
 /** @typedef {{ run: 'once' | 'flow' | 'hold', rate?: number, make(c: Ctx, part: Part, t: number, age: number, i: number): void }} Kind */
