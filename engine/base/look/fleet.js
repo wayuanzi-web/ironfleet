@@ -57,7 +57,7 @@ void main(){float u=vP.x,t=vP.y,k=vP.z,a,br=1.,uK=vA;vec3 col;
   else{vec2 q=vec2(vL.x+vL.y*.7,vL.z);float n1=no(q*.043),n2=no(q.yx*.0147+.37),lace=smoothstep(.36,.66,n1*.65+n2*.4);
     if(k<.5)a=pow(1.-u,1.3)*(.50+.45*smoothstep(0.,.10,t)+.4*smoothstep(.75,1.,t));
     else if(k<1.5){float e=1.-abs(2.*u-1.);a=e*pow(1.-t,1.4)*smoothstep(0.,.02,t)*.62;lace*=smoothstep(.30,.62,n2);br=.8;}
-    else if(k<2.5){float e=1.-u*u,st=no(vec2(vL.x*.085,vL.z*.016));a=e*pow(1.-t,1.2)*smoothstep(0.,.04,t)*.66*(.45+.9*st);lace=.5+.5*smoothstep(.30,.70,n1*.5+st*.55);br=.80;}
+    else if(k<2.5){float e=1.-u*u,st=no(vec2(vL.x*.085,vL.z*.016));a=e*pow(1.-t,1.2)*smoothstep(0.,.04,t)*.95*(.55+.8*st);lace=.5+.5*smoothstep(.30,.70,n1*.5+st*.55);br=.80;}
     else if(k<3.5)a=(1.-u)*(1.-u)*(.42+.9*exp(-t*7.)+.5*smoothstep(.78,1.,t))*(.35+.65*smoothstep(.42,.60,n2*.6+n1*.45));
     else if(k<4.5)a=(1.-u)*pow(1.-t,1.2)*smoothstep(0.,.03,t)*.66;
     else{a=pow(1.-u,1.6)*(.20+.50*exp(-t*5.))*(.55+.75*n2)*smoothstep(0.,.04,u);lace=1.;br=.88;}
