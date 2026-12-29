@@ -1,61 +1,395 @@
 {
   "schema": 1,
   "id": "shokaku-1942-05",
-  "name": "翔鶴（1942 年 5 月狀態；瑞鶴 1942-05 共用這一份的查證）",
+  "name": "翔鶴（1942 年 5 月，珊瑚海）",
   "year": "1942-05",
   "checked": "2026-12-29",
-  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": null,
+  "method": "網頁摘錄加上用瀏覽器開公開照片頁對照；只看、只量數字，沒有下載、圖不進 repo",
+  "source": {
+    "author": "同一個專案的經典版",
+    "license": "自己做的",
+    "classic": {
+      "file": "assets/shokaku.glb",
+      "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"
+    }
+  },
   "sources": {
-    "enC": {"title": "英文維基：翔鶴型", "url": "https://en.wikipedia.org/wiki/Shōkaku-class_aircraft_carrier", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "頁內註明多數尺寸引自 Warship 2015"},
-    "enS": {"title": "英文維基：翔鶴", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Sh%C5%8Dkaku", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
-    "jaC": {"title": "日文維基：翔鶴型", "url": "https://ja.wikipedia.org/wiki/翔鶴型航空母艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
-    "jaS": {"title": "日文維基：翔鶴（空母）", "url": "https://ja.wikipedia.org/wiki/%E7%BF%94%E9%B6%B4_(%E7%A9%BA%E6%AF%8D)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
-    "navy": {"title": "Navypedia：翔鶴型", "url": "https://www.navypedia.org/ships/japan/jap_cv_shokaku.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
-    "nishi": {"title": "Materials of IJN：翔鶴型", "url": "https://rikukaigun.org/Nishida/e/stc0208.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
-    "nk": {"title": "日本海軍：翔鶴、瑞鶴", "url": "https://nihonkaigun.ikaduchi.com/kuubo/shoukaku.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
-    "koj": {"title": "光人社《日本の軍艦》第 6 冊英譯", "url": "https://combinedfleet.com/kojinshavolume6.pdf", "kind": "二手整理", "license": "商業書的譯本，有版權；只取數字與事實"},
-    "tromS": {"title": "翔鶴行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/shokaku.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
-    "tromZ": {"title": "瑞鶴行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/Zuikak.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+    "enC": {
+      "title": "英文維基：翔鶴型",
+      "url": "https://en.wikipedia.org/wiki/Shōkaku-class_aircraft_carrier",
+      "kind": "二手整理",
+      "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句",
+      "note": "頁內註明多數尺寸引自 Warship 2015"
+    },
+    "enS": {
+      "title": "英文維基：翔鶴",
+      "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Sh%C5%8Dkaku",
+      "kind": "二手整理",
+      "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"
+    },
+    "jaC": {
+      "title": "日文維基：翔鶴型",
+      "url": "https://ja.wikipedia.org/wiki/翔鶴型航空母艦",
+      "kind": "二手整理",
+      "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"
+    },
+    "jaS": {
+      "title": "日文維基：翔鶴（空母）",
+      "url": "https://ja.wikipedia.org/wiki/%E7%BF%94%E9%B6%B4_(%E7%A9%BA%E6%AF%8D)",
+      "kind": "二手整理",
+      "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"
+    },
+    "navy": {
+      "title": "Navypedia：翔鶴型",
+      "url": "https://www.navypedia.org/ships/japan/jap_cv_shokaku.htm",
+      "kind": "二手整理",
+      "license": "查不到（頁面沒有授權說明）；只取數字"
+    },
+    "nishi": {
+      "title": "Materials of IJN：翔鶴型",
+      "url": "https://rikukaigun.org/Nishida/e/stc0208.html",
+      "kind": "二手整理",
+      "license": "查不到（頁面沒有授權說明）；只取數字"
+    },
+    "nk": {
+      "title": "日本海軍：翔鶴、瑞鶴",
+      "url": "https://nihonkaigun.ikaduchi.com/kuubo/shoukaku.html",
+      "kind": "二手整理",
+      "license": "查不到（頁面沒有授權說明）；只取數字"
+    },
+    "koj": {
+      "title": "光人社《日本の軍艦》第 6 冊英譯",
+      "url": "https://combinedfleet.com/kojinshavolume6.pdf",
+      "kind": "二手整理",
+      "license": "商業書的譯本，有版權；只取數字與事實"
+    },
+    "tromS": {
+      "title": "翔鶴行動紀錄（combinedfleet）",
+      "url": "http://www.combinedfleet.com/shokaku.htm",
+      "kind": "二手整理",
+      "license": "查不到（頁面沒有授權說明）；只取數字"
+    },
+    "tromZ": {
+      "title": "瑞鶴行動紀錄（combinedfleet）",
+      "url": "http://www.combinedfleet.com/Zuikak.htm",
+      "kind": "二手整理",
+      "license": "查不到（頁面沒有授權說明）；只取數字"
+    },
+    "navyS": {
+      "title": "美國海軍歷史館藏照片目錄：翔鶴（NH 73066、80-G-17027、80-G-17031）",
+      "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-s/shokaku.htm",
+      "kind": "照片",
+      "license": "館方總說明寫館藏多為公有領域；只看、不進 repo"
+    },
+    "navyZ": {
+      "title": "美國海軍歷史館藏照片目錄：瑞鶴（NH 73067）",
+      "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-xz/zuikaku.htm",
+      "kind": "照片",
+      "license": "館方總說明寫館藏多為公有領域；只看、不進 repo"
+    }
   },
   "dims": [
-    {"item": "全長", "value": 257.5, "unit": "公尺", "src": ["navy", "nishi", "enC"], "conf": "多源一致"},
-    {"item": "水線長", "value": 250.0, "unit": "公尺", "src": ["navy", "nishi", "nk"], "conf": "多源一致"},
-    {"item": "垂線間長", "value": 236.06, "unit": "公尺", "src": ["nishi", "navy"], "conf": "兩源一致"},
-    {"item": "水線寬", "value": 26.0, "unit": "公尺", "src": ["navy", "nishi", "nk"], "conf": "多源一致", "note": "英文維基寫的寬 29 是飛行甲板的寬"},
-    {"item": "飛行甲板", "value": "242.2×29.0", "unit": "公尺", "src": ["navy", "enC", "jaC", "nk"], "conf": "多源一致"},
-    {"item": "吃水（公試）", "value": 8.87, "unit": "公尺", "src": ["navy", "nishi"], "conf": "兩源一致"},
-    {"item": "吃水（滿載平均）", "value": 9.32, "unit": "公尺", "src": ["jaC", "enC"], "conf": "兩源一致"},
-    {"item": "型深", "value": 23.0, "unit": "公尺", "src": ["enC"], "conf": "單源"},
-    {"item": "標準排水量", "value": 25675, "unit": "噸", "src": ["navy", "nishi", "nk"], "conf": "多源一致"},
-    {"item": "公試排水量", "value": 29800, "unit": "噸", "src": ["nk"], "conf": "打架", "alt": [{"value": 29330, "src": "nishi"}]},
-    {"item": "滿載排水量", "value": 32105, "unit": "噸", "src": ["navy", "nishi", "enC"], "conf": "多源一致"},
-    {"item": "升降機", "value": "前 13×16；中、後 13×12", "unit": "公尺", "src": ["navy", "enC"], "conf": "兩源一致"},
-    {"item": "機庫", "value": "上層約 200 長、18.5–24 寬、4.85 高；下層短約 20、17.5–20 寬、4.7 高", "unit": "公尺", "src": ["enC"], "conf": "單源"},
-    {"item": "高角砲", "value": "12.7 公分連裝 8 座", "unit": "", "src": ["navy", "nishi", "enC", "koj"], "conf": "多源一致"},
-    {"item": "著艦裝置", "value": "攔阻索 10 條、防撞網 3 道", "unit": "", "src": ["enC"], "conf": "單源"}
+    {
+      "item": "全長",
+      "value": 257.5,
+      "unit": "公尺",
+      "src": [
+        "navy",
+        "nishi",
+        "enC"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "item": "水線長",
+      "value": 250.0,
+      "unit": "公尺",
+      "src": [
+        "navy",
+        "nishi",
+        "nk"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "item": "垂線間長",
+      "value": 236.06,
+      "unit": "公尺",
+      "src": [
+        "nishi",
+        "navy"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "item": "水線寬",
+      "value": 26.0,
+      "unit": "公尺",
+      "src": [
+        "navy",
+        "nishi",
+        "nk"
+      ],
+      "conf": "多源一致",
+      "note": "英文維基寫的寬 29 是飛行甲板的寬"
+    },
+    {
+      "item": "飛行甲板",
+      "value": "242.2×29.0",
+      "unit": "公尺",
+      "src": [
+        "navy",
+        "enC",
+        "jaC",
+        "nk"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "item": "吃水（公試）",
+      "value": 8.87,
+      "unit": "公尺",
+      "src": [
+        "navy",
+        "nishi"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "item": "吃水（滿載平均）",
+      "value": 9.32,
+      "unit": "公尺",
+      "src": [
+        "jaC",
+        "enC"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "item": "型深",
+      "value": 23.0,
+      "unit": "公尺",
+      "src": [
+        "enC"
+      ],
+      "conf": "單源"
+    },
+    {
+      "item": "標準排水量",
+      "value": 25675,
+      "unit": "噸",
+      "src": [
+        "navy",
+        "nishi",
+        "nk"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "item": "公試排水量",
+      "value": 29800,
+      "unit": "噸",
+      "src": [
+        "nk"
+      ],
+      "conf": "打架",
+      "alt": [
+        {
+          "value": 29330,
+          "src": "nishi"
+        }
+      ]
+    },
+    {
+      "item": "滿載排水量",
+      "value": 32105,
+      "unit": "噸",
+      "src": [
+        "navy",
+        "nishi",
+        "enC"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "item": "升降機",
+      "value": "前 13×16；中、後 13×12",
+      "unit": "公尺",
+      "src": [
+        "navy",
+        "enC"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "item": "機庫",
+      "value": "上層約 200 長、18.5–24 寬、4.85 高；下層短約 20、17.5–20 寬、4.7 高",
+      "unit": "公尺",
+      "src": [
+        "enC"
+      ],
+      "conf": "單源"
+    },
+    {
+      "item": "高角砲",
+      "value": "12.7 公分連裝 8 座",
+      "unit": "",
+      "src": [
+        "navy",
+        "nishi",
+        "enC",
+        "koj"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "item": "著艦裝置",
+      "value": "攔阻索 10 條、防撞網 3 道",
+      "unit": "",
+      "src": [
+        "enC"
+      ],
+      "conf": "單源"
+    }
   ],
   "yearDiff": [
-    {"state": "1942-05（這一個模型）", "what": "25 公釐三聯裝 12 座 36 管；沒有電探；沒有單裝", "src": ["navy", "enC", "koj", "nk"], "conf": "多源一致"},
-    {"state": "和母檔 1944-06 的差別", "what": "拿掉後加的三聯裝 8 座、單裝 10 挺；拿掉 21 號電探 2 座、13 號電探與它的三腳桅；拿掉艦首尾加裝的機砲台", "src": ["koj", "nk", "enC"], "conf": "多源一致"},
-    {"state": "1942-06 至 08（珊瑚海之後）", "what": "翔鶴裝 21 號電探；艦首尾與艦橋前後加三聯裝 4 到 6 座", "src": ["tromS", "enC", "koj"], "conf": "打架", "note": "時間說法不同，但都在 1942-05 之後"},
-    {"state": "1942-10 以後", "what": "三聯裝到 20 座", "src": ["koj", "nk"], "conf": "兩源一致"},
-    {"state": "瑞鶴 1942-05", "what": "同一個外形；飛行甲板字母不同；電探更晚（1942-10 還沒有，1943-05 確定有）", "src": ["koj", "tromZ", "jaC"], "conf": "多源一致"},
-    {"state": "飛行甲板記號", "what": "前端左邊有白色片假名：翔鶴「シ」、瑞鶴「ス」，位置略有不同；著艦區 12 白 11 紅條紋。1942-05 當時有沒有，待查證", "src": ["koj", "jaC", "jaS"], "conf": "兩源一致", "note": "日期待查證"}
+    {
+      "state": "1942-05（這一個模型）",
+      "what": "25 公釐三聯裝 12 座 36 管；沒有電探；沒有單裝",
+      "src": [
+        "navy",
+        "enC",
+        "koj",
+        "nk"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "state": "和母檔 1944-06 的差別",
+      "what": "拿掉後加的三聯裝 8 座、單裝 10 挺；拿掉 21 號電探 2 座、13 號電探與它的三腳桅；拿掉艦首尾加裝的機砲台",
+      "src": [
+        "koj",
+        "nk",
+        "enC"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "state": "1942-06 至 08（珊瑚海之後）",
+      "what": "翔鶴裝 21 號電探；艦首尾與艦橋前後加三聯裝 4 到 6 座",
+      "src": [
+        "tromS",
+        "enC",
+        "koj"
+      ],
+      "conf": "打架",
+      "note": "時間說法不同，但都在 1942-05 之後"
+    },
+    {
+      "state": "1942-10 以後",
+      "what": "三聯裝到 20 座",
+      "src": [
+        "koj",
+        "nk"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "state": "瑞鶴 1942-05",
+      "what": "同一個外形；飛行甲板字母不同；電探更晚（1942-10 還沒有，1943-05 確定有）",
+      "src": [
+        "koj",
+        "tromZ",
+        "jaC"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "state": "飛行甲板記號",
+      "what": "前端左邊有白色片假名：翔鶴「シ」、瑞鶴「ス」，位置略有不同；著艦區 12 白 11 紅條紋。1942-05 當時有沒有，待查證",
+      "src": [
+        "koj",
+        "jaC",
+        "jaS"
+      ],
+      "conf": "兩源一致",
+      "note": "日期待查證"
+    }
   ],
   "images": [
-    {"title": "NH 73066：翔鶴在橫須賀，1941-08-23", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-s/shokaku.htm", "by": "美國海軍歷史與遺產司令部", "year": "1941-08-23", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "剛竣工的側面：機砲台、艦橋、煙囪，最接近 1942-05", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
-    {"title": "NH 73067：瑞鶴，1941-09-25 竣工日", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-xz/zuikaku.htm", "by": "美國海軍歷史與遺產司令部", "year": "1941-09-25", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上，瑞鶴", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
-    {"title": "80-G-17031、17030、17027、17422：翔鶴遭攻擊，珊瑚海", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-s/shokaku.htm", "by": "美國海軍；美國國家檔案館", "year": "1942-05-08", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "當天的甲板與記號、艦首起火位置", "conf": "只看過目錄頁，圖沒打開"},
-    {"title": "NH 111729：翔鶴型（圖）", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111729.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒寫", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面與俯視配置；年份狀態要核對", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "6214×4928 TIFF"},
-    {"title": "翔鶴型識別圖", "url": "https://www.historyofwar.org/Pictures/pictures_shokaku_plan.html", "by": "美國 Recognition 雜誌（戰時）", "year": "頁面沒寫", "license": "查不到（頁面沒有授權說明）；原件是美國戰時識別雜誌，推估為美國政府作品", "use": "配置核對", "conf": "只看過目錄頁，圖沒打開", "image": "https://www.historyofwar.org/Pictures/shokaku_plan.jpg"}
+    {
+      "title": "NH 73066：翔鶴在橫須賀，1941-08-23",
+      "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-s/shokaku.htm",
+      "by": "美國海軍歷史與遺產司令部",
+      "year": "1941-08-23",
+      "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄",
+      "use": "剛竣工的側面：機砲台、艦橋、煙囪，最接近 1942-05",
+      "conf": "用瀏覽器看過（只看，沒有下載）",
+      "licenseUrl": "https://history.navy.mil/our-collections/photography.html"
+    },
+    {
+      "title": "NH 73067：瑞鶴，1941-09-25 竣工日",
+      "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-xz/zuikaku.htm",
+      "by": "美國海軍歷史與遺產司令部",
+      "year": "1941-09-25",
+      "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄",
+      "use": "同上，瑞鶴",
+      "conf": "用瀏覽器看過（只看，沒有下載）",
+      "licenseUrl": "https://history.navy.mil/our-collections/photography.html"
+    },
+    {
+      "title": "80-G-17031、17030、17027、17422：翔鶴遭攻擊，珊瑚海",
+      "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-s/shokaku.htm",
+      "by": "美國海軍；美國國家檔案館",
+      "year": "1942-05-08",
+      "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域",
+      "use": "當天的甲板與記號、艦首起火位置",
+      "conf": "用瀏覽器看過（只看，沒有下載）"
+    },
+    {
+      "title": "NH 111729：翔鶴型（圖）",
+      "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111729.html",
+      "by": "美國海軍歷史與遺產司令部",
+      "year": "頁面沒寫",
+      "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄",
+      "use": "側面與俯視配置；年份狀態要核對",
+      "conf": "只看過目錄頁，圖沒打開",
+      "licenseUrl": "https://history.navy.mil/our-collections/photography.html",
+      "size": "6214×4928 TIFF"
+    },
+    {
+      "title": "翔鶴型識別圖",
+      "url": "https://www.historyofwar.org/Pictures/pictures_shokaku_plan.html",
+      "by": "美國 Recognition 雜誌（戰時）",
+      "year": "頁面沒寫",
+      "license": "查不到（頁面沒有授權說明）；原件是美國戰時識別雜誌，推估為美國政府作品",
+      "use": "配置核對",
+      "conf": "只看過目錄頁，圖沒打開",
+      "image": "https://www.historyofwar.org/Pictures/shokaku_plan.jpg"
+    }
   ],
   "license": "可以看著核對並標出處：80-G 那四張（官方美國海軍照片，推估公有領域）、NH 73066、NH 73067、NH 111729（館方總說明寫多為公有領域）。圖不存檔、不散布。",
   "decide": [
-    {"what": "長、寬", "pick": "全長 257.5、水線 250.0、水線寬 26.0、飛行甲板 242.2×29.0", "why": "來源全部相同；和母檔共用船殼"},
-    {"what": "機砲", "pick": "三聯裝 12 座", "why": "四個來源都說竣工時 12 座，加裝都在 1942-05 之後"},
-    {"what": "電探", "pick": "不裝", "why": "最早的說法是 1942-06-27"},
-    {"what": "甲板記號", "pick": "預設關閉，做成可以開的標誌", "why": "有兩個來源說有字母，但沒寫是哪一天的狀態；先看 1942-05-08 的空拍再決定"}
+    {
+      "what": "長、寬",
+      "pick": "全長 257.5、水線 250.0、水線寬 26.0、飛行甲板 242.2×29.0",
+      "why": "來源全部相同；和母檔共用船殼"
+    },
+    {
+      "what": "機砲",
+      "pick": "三聯裝 12 座",
+      "why": "四個來源都說竣工時 12 座，加裝都在 1942-05 之後"
+    },
+    {
+      "what": "電探",
+      "pick": "不裝",
+      "why": "最早的說法是 1942-06-27"
+    },
+    {
+      "what": "甲板記號",
+      "pick": "預設關閉，做成可以開的標誌",
+      "why": "有兩個來源說有字母，但沒寫是哪一天的狀態；先看 1942-05-08 的空拍再決定"
+    }
   ],
   "conflicts": [
     "翔鶴 21 號電探：1942-06-27（行動紀錄）、珊瑚海後在吳修理時（日本海軍網站）、1942-09 左右（英文維基）、圖說寫 2 月在橫須賀（光人社）。全部晚於 1942-05。",
@@ -65,7 +399,10 @@
     "Materials of IJN 寫 25 公釐 42 管，沒寫日期，和 36 管不合；採 36。",
     "日文維基有一份日方文件寫長 230、寬 26、吃水 6.20，和其他全部不合，不採用。"
   ],
-  "deviations": [],
+  "deviations": [
+    "殘骸與母檔共用（差分做不到）；遠距層照這一份重做",
+    "船殼、甲板網格、艦橋位置的誤差和母檔相同，見 shokaku-1944-06/refs.json"
+  ],
   "todo": [
     "1942-05-08 空拍裡看不看得到甲板字母與條紋",
     "每座三聯裝的位置（看 1941-08-23 側面照）",
@@ -76,6 +413,110 @@
   ],
   "forBattle": {
     "hits": "1942-05-08：上午 09 時多約克鎮的飛機命中兩枚，一枚左舷艦首、前部起火，一枚在飛行甲板末端右舷；09:40 列克星頓的飛機命中一枚，在艦橋後方右舷。沒有沉",
-    "src": ["tromS", "enS"]
-  }
+    "src": [
+      "tromS",
+      "enS"
+    ]
+  },
+  "features": [
+    {
+      "what": "三聯裝機砲",
+      "model": "12 座，前後舷側各 3 座一組（aa1–aa12）",
+      "basis": "資料一致；1941 年竣工照片看得到同樣的砲台",
+      "src": [
+        "navy",
+        "enC",
+        "koj",
+        "navyS"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "what": "單裝機砲、艦首尾與艦島前後的三聯裝",
+      "model": "沒有，砲圍與小砲台一起拿掉",
+      "basis": "都是 1942-06 以後加的",
+      "src": [
+        "enC",
+        "koj",
+        "nk"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "what": "電探",
+      "model": "沒有：方位盤前的 21 號、左舷 21 號、桅上的 13 號都拿掉；方位盤、測距儀、方向探測環留著",
+      "basis": "翔鶴 1942-06-27 才裝 21 號；1941 年照片方位盤上沒有天線",
+      "src": [
+        "tromS",
+        "navyS"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "what": "舷窗",
+      "model": "照母檔，全部開著（沒有封掉的）",
+      "basis": "1941 年照片看得到成排舷窗；封舷窗查不到日期",
+      "src": [
+        "navyS"
+      ],
+      "conf": "推估"
+    },
+    {
+      "what": "消磁電路",
+      "model": "照母檔（舷側上緣一條）",
+      "basis": "1941 年照片的解析度看不出來有沒有",
+      "src": [
+        "navyS"
+      ],
+      "conf": "推估"
+    },
+    {
+      "what": "塗裝",
+      "model": "灰色船身、木色甲板，沒有迷彩",
+      "basis": "照片是單一灰色；迷彩是 1944-07 以後",
+      "src": [
+        "navyS",
+        "nk"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "what": "甲板識別字",
+      "model": "不畫；留接點 mark_deck_aft（左舷後方，7×7 公尺），引擎要畫再打開",
+      "basis": "1942-05-08 的空拍太小，看不出有沒有；字的日期查不到",
+      "src": [
+        "navyS",
+        "koj",
+        "jaC"
+      ],
+      "conf": "推估"
+    },
+    {
+      "what": "甲板前後端條紋、中線",
+      "model": "照母檔",
+      "basis": "同型常見的畫法，這一艘這個月沒有找到照片",
+      "src": [
+        "koj"
+      ],
+      "conf": "推估"
+    },
+    {
+      "what": "旗",
+      "model": "斜桁掛軍艦旗",
+      "basis": "不是旗艦",
+      "src": [
+        "tromS"
+      ],
+      "conf": "單源；旗的位置與大小是推估"
+    },
+    {
+      "what": "主桅",
+      "model": "沿用母檔的桅杆與三腳撐，只拿掉天線梯",
+      "basis": "1941 年照片上艦島後面是一根細桅，三腳撐看不清楚",
+      "src": [
+        "navyS"
+      ],
+      "conf": "推估"
+    }
+  ]
 }

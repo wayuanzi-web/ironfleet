@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "do": "unmount",
+      "ids": [
+        "aa1",
+        "aa2",
+        "aa5"
+      ],
+      "why": "1943 年以後才加的機砲：甲板室上兩座、艦橋前一座。畫在船身裡的那幾塊由 tools/models/patches/kagero-1942.mjs 拿掉"
+    }
+  ]
+}
