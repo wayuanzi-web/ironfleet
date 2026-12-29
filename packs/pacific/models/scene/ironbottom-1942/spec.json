@@ -1,0 +1,8 @@
+{
+ "id": "ironbottom-1942",
+ "schema": 1,
+ "kind": "scene",
+ "level": 1,
+ "targetLevel": 3,
+ "flags": {"proxy":true}
+}
