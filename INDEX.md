@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | `engine/base/` | 把模擬的快照畫出來、放聲音、下載與釋放模型，手機切出去再回來也接得上；只有外殼叫它。 | 09 | `FAR` `lookQuat` `tallFov` `makeCamera` `fogDepth` `fogGlsl` `makeFog` `placesOf` `makeReader` `poseMovers` `NOCUT` `makeHerd` …共 96 個 | 8 |
 | `engine/core/` | 一場交戰從開到收：時鐘、單位名冊、陣營、命令、座位、會變的世界、條件、時間表、收場、存檔與重播；不碰畫面，在沒有瀏覽器的地方也能跑。 | 07 | `BLEND` `playerRole` `openSim` `carryIn` `howMany` `applyCarry` `MAX` `combine` `makeClock` `encode` `decode` `hashBytes` …共 112 個 | 10 |
-| `engine/padkit/` | 把「座位檔＋版面檔＋字」變成畫面上的鍵，把手指、鍵盤、體感變成動作。外殼只叫 `openPad()`（`index.js`）；座位包與玩法零件不直接碰這裡，走 `api`。 | 09 | `checkPad` `unreachable` `NOW_SEC` `dangers` `bearing` `bigMap` `DOTS` `map` `STAT_KINDS` `stat` `bar` `ruler` …共 97 個 | 10 |
+| `engine/padkit/` | 把「座位檔＋版面檔＋字」變成畫面上的鍵，把手指、鍵盤、體感變成動作。外殼只叫 `openPad()`（`index.js`）和 `openPanels()`（`panels/index.js`，設定、暫停、結算這些整頁的）；座位包與玩法零件不直接碰這裡，走 `api`。 | 09 | `checkPad` `unreachable` `MAX_STEPS` `lit` `checkSteps` `makeCoach` `rusty` `NOW_SEC` `dangers` `bearing` `bigMap` `DOTS` …共 127 個 | 14 |
 | `engine/save/` | 設定、戰績、進度、打到一半的存檔與備份碼；存不進去也照玩，一律不丟例外。 | 09 | `makeVault` `memoryVault` `KEEP_DAYS` `openSave` `DEFAULTS` `UP` `lift` `mend` `complete` `crc` `to64` `from64` …共 20 個 | 1 |
 | `engine/schema/` | （沒有說明） | 08 | — | 0 |
 | `engine/world/` | 回答「這裡地面多高、浪多高、看不看得到、多亮、風往哪吹」，再把同一份資料畫出來。 | 09 | `EDGE` `RAIN_RADAR` `dense` `veil` `groundCells` `N` `SOFT` `THICK` `bake` `HOLES` `punch` `makeClouds` …共 72 個 | 10 |
@@ -19,4 +19,4 @@
 | `seats/sub/` | （沒有說明） | 02 | — | 0 |
 | `seats/tank/` | （沒有說明） | 04 | — | 0 |
 
-引擎能力：做完 6 項、做了一部分 3 項、還沒做 89 項。清單在 `docs/caps.json`。
+引擎能力：做完 7 項、做了一部分 2 項、還沒做 89 項。清單在 `docs/caps.json`。
