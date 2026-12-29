@@ -7,7 +7,7 @@
  "flags": {"proxy": true},
  "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
  "priority": 2,
- "cost": {"near": {"particles": 84, "draws": 0, "tris": 502}, "mid": {"particles": 26, "draws": 0, "tris": 424}, "far": {"particles": 22, "draws": 0, "tris": 410}, "outline": {"particles": 22, "draws": 0, "tris": 410}},
+ "cost": {"near": {"particles": 268, "draws": 0, "tris": 4014}, "mid": {"particles": 53, "draws": 0, "tris": 2036}, "far": {"particles": 51, "draws": 0, "tris": 2029}, "outline": {"particles": 51, "draws": 0, "tris": 2029}},
  "lightSec": 0.6,
  "sound": "blast",
  "shake": true,

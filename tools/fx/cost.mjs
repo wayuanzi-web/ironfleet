@@ -8,9 +8,9 @@ const write = process.argv.includes('--write'), only = new RegExp(process.argv.s
 export function costOf(id) {
   const spec = DATA.table[id], cost = {}, high = /^(trail|break\.(balloon|aircraft)|smoke\.aircraft|fire\.aircraft|blast\.flak)/.test(id) && id !== 'trail.wake' && id !== 'trail.torpedo' ? 80 : 0;
   RINGS.forEach((ring, i) => {
-    let bits = 0, tris = 0; for (const { dose } of doses(spec)) {
-      const r = rig(), s = measure(spec, dose, DATA.scale).L / DATA.scale.rings.refM * 4, m = DATA.scale.rings.m; r.cam.pos = [0, high + 5, i === 0 ? m[0] * s * 0.5 : i < 3 ? m[i] * s * 0.95 : m[2] * s * 1.3]; r.run(1 / 60);
-      const at = [0, high, 0]; r.fx.play(id, at, { seed: 5, dose }); if (i && !r.fx.stat.rings.every(x => x === ring || x === 'near') && process.env.DEBUG) console.log(id, ring, r.fx.stat.rings);
+    let bits = 0, tris = 0; for (const { dose } of [...doses(spec), { dose: {} }]) for (const seed of [5, 99]) {
+      const r = rig(), s = measure(spec, dose, DATA.scale).L / DATA.scale.rings.refM * 4, m = DATA.scale.rings.m; r.cam.pos = [0, high + 5, i === 0 ? 60 : i < 3 ? m[i] * s * 0.95 : m[2] * s * 1.3]; r.run(1 / 60);
+      const at = [0, high, 0]; r.fx.play(id, at, { seed, dose }); if (i && !r.fx.stat.rings.every(x => x === ring || x === 'near') && process.env.DEBUG) console.log(id, ring, r.fx.stat.rings);
       const see = () => { bits = Math.max(bits, r.fx.stat.bits.live + (r.fx.stat.bits.quick ?? 0)); tris = Math.max(tris, r.fx.cost.tris); }; see();
       for (let k = 0; k < 30; k++) { r.run(1 / 30, [], 30); see(); } for (let k = 0; k < 24; k++) { r.run(k < 12 ? 0.25 : 1.5, [], 8); see(); }
     }

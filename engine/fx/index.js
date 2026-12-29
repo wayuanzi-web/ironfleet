@@ -46,6 +46,7 @@ export function makeFx(o) {
   /** @type {Live[]} */ let live = []; /** @type {Map<string, Live>} */ const kept = new Map(), shots = /** @type {Map<number, number[]>} */ (new Map());
   let now = -Infinity, step = -1, eye = [0, 0, 0], fwd = [0, 0, -1], tanHalf = 0.5, real = 0, wide = 16 / 9, /** @type {any} */ snap = null, alpha = 1, born = 0;
   /** @type {{ p: readonly number[], color: readonly number[], power: number, radiusM: number, far: number }[]} */ let lamps = [];
+  /** @type {Cue[]} */ const waiting = [];
   const veil = { white: 0, fog: 0, lens: 0, wide: 1 }, /** @type {{ id: string, t: number, at: readonly number[] }[]} */ heard = [];
   const dist = (/** @type {readonly number[]} */ p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]), calmOn = () => !!o.calm?.().flash;
 
@@ -123,6 +124,11 @@ export function makeFx(o) {
   }
   function clear() { for (const L of live) L.voice?.stop(0.1); live = []; kept.clear(); shots.clear(); heard.length = 0; pool.clear(); decals.clear(); lamps = []; glare.clear(); now = -Infinity; step = -1; for (const l of o.lamps ?? []) l.intensity = 0; gpu.frame(0, 0, eye, { white: 0, fog: 0, lens: 0, wide }); }
 
+  /** 這一格收到的開演：等鏡頭定了才開，遠近才算得對。近的先開；同一座幾秒內回報兩次的大爆炸只演一次 */
+  function open() {
+    if (!waiting.length) return; const cues = waiting.splice(0).sort((a, b) => +!!b.hand - +!!a.hand || dist(a.at) - dist(b.at));
+    for (const c of merge(cues, NEW)) { if (familyOf(c.id) === 'blast' && c.unit !== undefined && live.some(L => L.unit === null && L.spec.id === c.id && L.gone === c.unit && Math.abs(L.t0 - c.t) < 1)) continue; const L = start(c); if (L && c.unit !== undefined) L.gone = c.unit; }
+  }
   /** 照快照把「會一直冒的」對齊：多的收掉，少的長出來（從現在往回補，不從零開始冒） @param {any} s */
   function settle(s) {
     const want = standing(s, book, o.world?.() ?? null);
@@ -136,15 +142,13 @@ export function makeFx(o) {
 
   return {
     onEvents(evs, s) {
-      snap = s; const cues = gather(evs, s, book, id => shots.get(id)); if (now === -Infinity) now = s.t - stepSec; pool.at(now);
+      snap = s; waiting.push(...gather(evs, s, book, id => shots.get(id))); if (now === -Infinity) now = s.t - stepSec; pool.at(now);
       for (const e of /** @type {any[]} */ (evs)) if (e.kind === 'cookoff-cancel') for (const L of live) if (L.unit === e.target || L.unit === e.who) if (L.spec.id === D.events['cookoff-start'][0]) { L.stop = L.end = Math.min(L.stop, now); }
-      // 近的先開；同一座幾秒內回報兩次的大爆炸只演一次
-      cues.sort((a, b) => +!!b.hand - +!!a.hand || dist(a.at) - dist(b.at)); for (const c of merge(cues, NEW)) { if (familyOf(c.id) === 'blast' && c.unit !== undefined && live.some(L => L.unit === null && L.spec.id === c.id && L.gone === c.unit && Math.abs(L.t0 - c.t) < 1)) continue; const L = start(c); if (L && c.unit !== undefined) L.gone = c.unit; }
     },
     frame(f, cam) {
       const s = f.snap, t = s.t - (1 - f.alpha) * stepSec; if (t < now - 0.5) clear(); snap = s; alpha = f.alpha; now = t; real += f.dt; eye = [cam.pos[0], cam.pos[1], cam.pos[2]]; fwd = onUnit({ pos: [0, 0, 0], rot: /** @type {any} */ (cam.rot) }, [0, 0, -1]); tanHalf = Math.tan(cam.fovDeg * Math.PI / 360); const cv = typeof innerWidth === 'number' ? innerWidth / Math.max(1, innerHeight) : 16 / 9; wide = cv;
-      pool.at(now); if (s.step !== step) { settle(s); step = s.step; shots.clear(); for (const x of s.shots.values()) shots.set(x.id, [...x.pos]); }
-      lamps = []; veil.white = veil.fog = veil.lens = 0; veil.wide = wide; for (const L of live) run(L); live = live.filter(L => now < L.end || (L.key !== null && kept.get(L.key) === L)); hum();
+      pool.at(now); open(); if (s.step !== step) { settle(s); step = s.step; shots.clear(); for (const x of s.shots.values()) shots.set(x.id, [...x.pos]); }
+      lamps = []; veil.white = veil.fog = veil.lens = 0; veil.wide = wide; for (const L of live) run(L); live = live.filter(L => { const on = now < L.end || (L.key !== null && kept.get(L.key) === L); if (!on && L.voice) { L.voice.stop(0.4); L.voice = null; } return on; }); hum();
       veil.white = Math.max(veil.white, glare.level(real)); const n = pool.draw(now, eye, fwd), m = decals.draw(now, eye); gpu.frame(n, m, eye, veil);
       // 會動的光：名額固定，只搬位置與強度
       lamps.sort((a, b) => b.power / (b.far * b.far + 400) - a.power / (a.far * a.far + 400)); (o.lamps ?? []).forEach((l, i) => { const x = lamps[i]; if (!x) { l.intensity = 0; return; } l.position.set(x.p[0], x.p[1], x.p[2]); l.color.setRGB(x.color[0], x.color[1], x.color[2]); l.intensity = x.power; l.distance = x.radiusM; });
@@ -155,10 +159,10 @@ export function makeFx(o) {
       return { stop() { if (L) { L.stop = Math.min(L.stop, now); L.end = L.stop; } } };
     },
     knob, get cost() { return { particles: pool.stat.live, tris: pool.stat.live * TRIS.bit + decals.stat.live * TRIS.mark, draws: gpu.draws }; },
-    /** 換一段、還原存檔：全部收掉，下一格照狀態重新長出來 */ clear,
+    /** 換一段、還原存檔：全部收掉，下一格照狀態重新長出來 */ clear() { waiting.length = 0; clear(); },
     /** @param {any} l `world.light` */ light: l => gpu.light(l), /** @param {any} s `world.shared` */ sea: s => gpu.sea(s),
     /** 換畫質檔的細節（片數名額要重開才會變） @param {{ detail: number }} t */ detail(t) { detail = t.detail; },
-    get stat() { return { live: live.length, born, bits: pool.stat, marks: decals.stat, flashes: glare.stat, bytes: pool.bytes + gpu.bytes, rings: live.map(L => RING_NAMES[L.ring]) }; },
+    get stat() { return { live: live.length, born, bits: pool.stat, marks: decals.stat, flashes: glare.stat, bytes: pool.bytes + gpu.bytes, rings: live.map(L => RING_NAMES[L.ring]), white: veil.white }; },
     dispose() { clear(); gpu.dispose(); },
   };
 }
