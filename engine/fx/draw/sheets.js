@@ -23,11 +23,11 @@ async function grey(buf, each) {
 const pour = (sum, out, many, ch, W, k) => { const n = W / k; for (let i = 0; i < n * n; i++) { out[i * many + ch] = Math.round(sum[i] / (k * k)); sum[i] = 0; } };
 
 /**
- * @param {{ gl: any, rolls: Readonly<Record<string, Roll>>, sheet: (file: string) => Promise<ArrayBuffer>, detail: number, note?: (what: string, why: string) => void }} o `gl`＝畫圖的那一個；`sheet`＝檔名 → 內容
+ * @param {{ gl: any, sheet: (file: string) => Promise<ArrayBuffer>, detail: number, note?: (what: string, why: string) => void }} o `gl`＝畫圖的那一個；`sheet`＝檔名 → 內容；說明 `rolls.json` 也從它拿
  */
-export function makeSheets({ gl, rolls, sheet, detail, note = () => {} }) {
+export function makeSheets({ gl, sheet, detail, note = () => {} }) {
   const k = shrinkOf(detail), make = (/** @type {number} */ w, /** @type {any} */ format) => { const t = new WebGLArrayRenderTarget(w / k, w / k, ROLLS.length, { depthBuffer: false }); Object.assign(t.texture, { format, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter }); return t; };
-  const room = { fire: make(WIDE.fire, RGFormat), light: make(WIDE.light, RGBAFormat), move: make(WIDE.move, RGFormat) }, ready = new Set(), wait = /** @type {{ to: keyof typeof room, layer: number, data: Uint8Array, last: string | null }[]} */ ([]); let dead = false, round = 0, going = false;
+  const room = { fire: make(WIDE.fire, RGFormat), light: make(WIDE.light, RGBAFormat), move: make(WIDE.move, RGFormat) }, ready = new Set(), wait = /** @type {{ to: keyof typeof room, layer: number, data: Uint8Array, last: string | null }[]} */ ([]); let dead = false, round = 0, going = false, rolls = /** @type {Readonly<Record<string, Roll>>} */ ({});
   const held = () => !!gl.properties.get(room.fire.texture).__webglTexture;
   function open() { const was = gl.getRenderTarget(); for (const t of Object.values(room)) { gl.setRenderTarget(t, 0); gl.clear(true, false, false); } gl.setRenderTarget(was); }
   /** 下載、解開一種；`mine` 是第幾輪，圖形環境重開過的舊工作不算 @param {typeof ROLLS[number]} id @param {number} layer @param {number} mine */
@@ -41,12 +41,14 @@ export function makeSheets({ gl, rolls, sheet, detail, note = () => {} }) {
     await read(r.files.light, [...[0, 1, 2, 3].map(ch => ({ to: light, many: 4, ch, W: L, X: L * (ch & 1), Y: L * (ch >> 1) })), ...[0, 1].map(ch => ({ to: move, many: 2, ch, W: M, X: M * ch, Y: 2 * L }))]); if (off()) return;
     wait.push({ to: 'light', layer, data: light, last: null }, { to: 'move', layer, data: move, last: null }, { to: 'fire', layer, data: fire, last: id });
   }
-  function start() { round++; ready.clear(); wait.length = 0; open(); const mine = round; going = true; void (async () => { for (const [i, id] of ROLLS.entries()) try { await load(id, i, mine); } catch (e) { if (!dead) note('效果', `火球的圖拿不到，先用團塊：${/** @type {any} */ (e)?.message ?? e}`); } if (mine === round) going = false; })(); }
+  function start() { round++; ready.clear(); wait.length = 0; open(); const mine = round; going = true; void (async () => { try { if (!rolls.he) { rolls = JSON.parse(new TextDecoder().decode(await sheet('rolls.json'))); if (!dead) learn(); } } catch (e) { if (!dead) note('效果', `火球的說明拿不到，先用團塊：${/** @type {any} */ (e)?.message ?? e}`); } for (const [i, id] of ROLLS.entries()) try { await load(id, i, mine); } catch (e) { if (!dead) note('效果', `火球的圖拿不到，先用團塊：${/** @type {any} */ (e)?.message ?? e}`); } if (mine === round) going = false; })(); }
   const box = new Box3(), at = new Vector3(), knots = new Float32Array(ROLLS.length * KNOTS * 2), looks = new Float32Array(ROLLS.length * 4);
-  ROLLS.forEach((id, i) => { const r = rolls[id]; if (!r) return; for (let j = 0; j < KNOTS; j++) { const [h, y] = r.track[Math.min(j, r.track.length - 1)]; knots[(i * KNOTS + j) * 2] = h / r.ref; knots[(i * KNOTS + j) * 2 + 1] = y / r.ref; } looks.set([1 / r.warp, r.move, 0, 0], i * 4); });
+  const learn = () => ROLLS.forEach((id, i) => { const r = rolls[id]; if (!r) return; for (let j = 0; j < KNOTS; j++) { const [h, y] = r.track[Math.min(j, r.track.length - 1)]; knots[(i * KNOTS + j) * 2] = h / r.ref; knots[(i * KNOTS + j) * 2 + 1] = y / r.ref; } looks.set([1 / r.warp, r.move, 0, 0], i * 4); });
   start();
   return {
-    bytes: bytesOf(k), ready, /** 還有圖在路上 */ get busy() { return going || wait.length > 0; }, knots, looks, fire: room.fire.texture, light: room.light.texture, move: room.move.texture,
+    bytes: bytesOf(k), ready,
+    /** 這一種的說明，圖還沒到是 null @param {string} id */
+    roll: id => ready.has(id) ? rolls[id] : null, /** 還有圖在路上 */ get busy() { return going || wait.length > 0; }, knots, looks, fire: room.fire.texture, light: room.light.texture, move: room.move.texture,
     /** 每一格叫一次：一格最多送一張。圖形環境重開過就重來 */
     frame() {
       if (!held()) { start(); return; } const w = wait.shift(); if (!w) return; const n = WIDE[w.to] / k, t = new DataTexture(w.data, n, n, w.to === 'light' ? RGBAFormat : RGFormat); box.min.set(0, 0, 0); box.max.set(n - 1, n - 1, 0);

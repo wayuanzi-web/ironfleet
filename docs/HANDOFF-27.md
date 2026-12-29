@@ -35,7 +35,7 @@
 | 每一顆：隨機轉、左右相反、輪廓各自扭、快慢與排法不同 | 不讓人看出是同一段 | `parts/fire.js` 的 `roll()`、`ball` |
 
 ### 給別條線的話
-- **1-9**：`makeFx` 多交 `rolls`（`readFx()` 已經會讀）與 `sheet`（檔名換內容）；`packs/common/fx/tex/` 要一起打包。沒交就全用團塊，不會壞。
+- **1-9**：`makeFx` 多交 `sheet`（檔名換內容）；`packs/common/fx/tex/` 要一起打包。沒交就全用團塊，不會壞。
 - **1-f7**：`c.roll('powder')` 與 `roll()`，寫在 `engine/fx/README.md`〈火球的貼圖序列〉。火柱 `column` 由 1-f7 接，這裡沒動。
 - **1-f4**：熱機先量不限檔近看一顆火球填滿畫面的時間。
 

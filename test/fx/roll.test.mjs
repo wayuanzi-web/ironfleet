@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { bytesOf, shrinkOf, KNOTS, ROLLS } from '../../engine/fx/draw/sheets.js';
 import { KINDS, simulate } from '../../tools/fx/fireball/bake.mjs';
-import { DATA, ROOT, rig } from './rig.mjs';
+import { ROOT, rig } from './rig.mjs';
 import { open } from './shoot.mjs';
 const TEX = join(ROOT, 'packs/common/fx/tex'), rolls = JSON.parse(readFileSync(join(TEX, 'rolls.json'), 'utf8'));
 
@@ -18,7 +18,6 @@ test('同一份設定算兩次一個位元都不差，用幾個執行緒也一�
 test('三種火球都有圖、有說明；說明和設定是同一份', () => {
   assert.deepEqual(Object.keys(rolls).sort(), [...ROLLS].sort());
   for (const id of ROLLS) { const r = rolls[id], K = KINDS[id]; assert.deepEqual([r.sec, r.warp], [K.sec, K.warp], `${id} 的設定改過，圖要重算`); assert.equal(r.track.length, KNOTS); for (const [h] of r.track) assert.ok(h > 0); assert.ok(r.track.at(-1)[0] >= r.track[0][0]); assert.ok(r.ref > 0 && r.move > 0); }
-  assert.deepEqual(DATA.rolls, rolls);
 });
 test('相鄰兩格差得不多，最後一格是冷的煙，邊上是空的', async () => {
   for (const id of ROLLS) {

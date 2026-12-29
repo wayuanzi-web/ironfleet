@@ -16,7 +16,7 @@
 import { makeFx, RECIPES } from '../fx/index.js';
 const base = openBase({ …, sounds: { ...其他聲音, ...RECIPES } });
 const fx = makeFx({
-  scene: base.scene, table, defaults, scale, rolls,   // 四樣由 tools/fx/table.mjs 的 readFx() 讀出來一起打包
+  scene: base.scene, table, defaults, scale,          // 三樣由 tools/fx/table.mjs 的 readFx() 讀出來一起打包
   fog: base.view.fog, shared: worldView.shared, gl: base.view.renderer, light: worldView.light, lamps: base.lamps,   // 有 shared 和 gl 才有互動海面
   unit: id => 兵器檔, hull: id => 船體檔, weapon: id => 武器檔,   // 查不到回 undefined，不會壞
   surface: (x, z) => 海面高, ground: (x, z) => 地面高, wind: (x, y, z, out) => 風,
@@ -25,7 +25,7 @@ const fx = makeFx({
   tier: limits.view.tiers[檔位].fx,   // 檔位是 auto 時用 unlimited
   world: () => ({ fires, slicks, wrecks }),           // 持續的火、油、船骸，見下面
   ledger: base.ledger, note: base.note,
-  sheet: async 檔名 => (await fetch(`packs/common/fx/tex/${檔名}`)).arrayBuffer(),   // 火球的圖；連同 gl 與 readFx() 讀出來的 rolls 三樣都有才用，少一樣就全用團塊，不會壞
+  sheet: async 檔名 => (await fetch(`packs/common/fx/tex/${檔名}`)).arrayBuffer(),   // 火球的圖；和 gl 兩樣都有才用，少一樣就全用團塊，不會壞
 });
 // 每一格，照這個順序
 const cam = base.look(f, rig);                        // 鏡頭先定，效果才知道遠近
