@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "seat": "ship",
+  "preset": "captain",
+  "mover": "helm",
+  "aimModel": "separate",
+  "layouts": ["unified"],
+  "defaultLayout": "unified",
+  "auto": ["guns","aa"],
+  "phases": {},
+  "timeScale": [1,1],
+  "bar": "campaign",
+  "reticle": ["director","binocular"],
+  "stat": ["speed","hull","turrets","flood"],
+  "ruler": "range",
+  "assists": ["correct.auto","lead.mark","fire.friendly","torpedo.reliable"],
+  "coach": "ship-captain",
+  "sight": ["binocular","drone","main"],
+  "keys": {
+    "HELM": "steer", "P1": "power.astern", "P2": "power.stop", "P3": "power.half", "P4": "power.full", "D1": "sail.hold", "D2": "sail.zigzag", "D3": "sail.broadside", "D4": "sail.follow",
+    "W1": "fire.main", "W2": {"do":"fire.second","goto":"secondary"}, "W3": {"do":"fire.third","goto":"torpedo"}, "W4": "fire.mode", "W5": "save", "W6": "aim.correct", "W7": "ammo.next", "W8": "cam.weapon",
+    "V1": "view.sight", "V2": "view.home", "V3": "view.target", "V4": "view.port", "V5": "view.starboard",
+    "S1": "sys.pause", "S2": "sys.map", "S3": "auto:helm", "S4": "target.next", "S5": "special:damage-control"
+  },
+  "views": [
+    {"id":"main","camera":"orbit"},
+    {"id":"binocular","camera":"scope","reticle":"binocular"},
+    {"id":"drone","camera":"fixed","needs":"drone"},
+    {"id":"secondary","camera":"scope","aimModel":"view","reticle":"ring"},
+    {"id":"torpedo","camera":"orbit","needs":"torpedo-tube"}
+  ]
+}

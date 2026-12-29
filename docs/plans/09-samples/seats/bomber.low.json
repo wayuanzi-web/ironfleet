@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "seat": "bomber",
+  "preset": "low",
+  "extends": "high",
+  "reticle": ["bombline"],
+  "coach": "bomber-low",
+  "views": [
+    {"id":"main","camera":"cockpit"},
+    {"id":"bombsight","camera":"scope","reticle":"bombline"},
+    {"id":"gun","camera":"cockpit","aimModel":"view","reticle":"ring","needs":"turret-gun"}
+  ]
+}
