@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "midway-strike-bg",
+  "name": "中途島的友機：SB2U-3 與 B-26（遠景，各一份外形）",
+  "year": "1942-06-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "vS": {"title": "Vought 公司史料：SB2U-3", "url": "https://mail.vought.org/products/html/sb2u-3-spec.html", "kind": "原廠史料整理", "license": "有著作權；只取數字與事實"},
+    "enSB2U": {"title": "英文維基：SB2U", "url": "https://en.wikipedia.org/wiki/Vought_SB2U_Vindicator", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enB26": {"title": "英文維基：B-26", "url": "https://en.wikipedia.org/wiki/Martin_JM", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "b26P": {"title": "History of War：太平洋的 B-26", "url": "https://www.historyofwar.org/articles/weapons_B-26_Pacific.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "SB2U-3 全長", "value": 10.36, "unit": "公尺", "src": ["vS", "enSB2U"], "conf": "兩源一致", "note": "34 呎"},
+    {"item": "SB2U-3 翼展", "value": 12.8, "unit": "公尺", "src": ["vS", "enSB2U"], "conf": "兩源一致", "note": "42 呎；維基 12.77"},
+    {"item": "SB2U-3 高度", "value": 3.12, "unit": "公尺", "src": ["vS"], "conf": "打架", "alt": [{"value": 4.34, "src": "enSB2U"}], "note": "10 呎 3 吋；維基寫 14 呎 3 吋，剛好差 4 呎，推估有一邊是姿勢或筆誤"},
+    {"item": "SB2U-3 發動機", "value": "R-1535，825 至 835 馬力，星型", "unit": "", "src": ["vS", "enSB2U"], "conf": "兩源一致"},
+    {"item": "SB2U-3 掛彈", "value": "機腹擺架 1 枚，500 磅", "unit": "", "src": ["vS"], "conf": "單源", "note": "維基寫也可以掛 1,000 磅"},
+    {"item": "B-26 翼展", "value": 19.81, "unit": "公尺", "src": ["enB26"], "conf": "單源", "note": "65 呎，短翼；之後才加長到 71 呎，不可以用長翼"},
+    {"item": "B-26 全長", "value": 17.75, "unit": "公尺", "src": ["enB26"], "conf": "推估", "note": "58 呎 3 吋是後期型的數字，早期型沒寫"},
+    {"item": "B-26 高度", "value": 6.05, "unit": "公尺", "src": ["enB26"], "conf": "單源", "note": "19 呎 10 吋，矮尾翼"},
+    {"item": "B-26 發動機", "value": "R-2800-5，2 具，Curtiss 電動螺旋槳", "unit": "", "src": ["enB26"], "conf": "單源", "note": "葉數與直徑待查證"}
+  ],
+  "yearDiff": [
+    {"state": "SB2U-3", "what": "陸戰隊的長航程型：尾翼加寬、油箱加大、2 挺 12.7 公厘", "src": ["enSB2U"], "conf": "單源"},
+    {"state": "B-26 早期型（這一個模型）", "what": "短翼、矮尾翼；四架掛魚雷出擊", "src": ["enB26", "b26P"], "conf": "兩源一致", "note": "短翼與矮尾翼只有維基寫"},
+    {"state": "當天的四架是哪一型", "what": "維基寫兩架 B-26B、兩架 B-26", "src": ["enB26"], "conf": "單源", "note": "尾部機槍不同；遠景看不出來"}
+  ],
+  "images": [
+    {"title": "SB2U-3 從中途島起飛（74237908）", "url": "https://de.wikipedia.org/wiki/Datei:Vought_SB2U-3_Vindicators_of_VMSB-241_take_off_from_Midway,_June_1942_(74237908).jpg", "by": "頁面沒讀到", "year": "1942-06", "license": "查不到（只看到搜尋結果的標題）", "use": "當天的側影", "conf": "只有標題"},
+    {"title": "B-26「Susie-Q」", "url": "https://en.wikipedia.com/wiki/File:B-26_Susie-Q.jpg", "by": "頁面讀不到", "year": "1942", "license": "查不到（只看到搜尋結果的標題）", "use": "當天其中一架的機首", "conf": "只有標題"}
+  ],
+  "license": "兩張照片的授權頁都讀不到，寫查不到。遠景只需要主尺寸與側影。",
+  "decide": [
+    {"what": "B-26 翼展", "pick": "19.81", "why": "1942-06 還沒有長翼型"},
+    {"what": "SB2U-3 高度", "pick": "先照 3.12，看照片再改", "why": "原廠史料優先"}
+  ],
+  "conflicts": [
+    "SB2U-3 高度：3.12 對 4.34。"
+  ],
+  "deviations": [],
+  "todo": [
+    "B-26 早期型的全長、螺旋槳",
+    "B-26 魚雷掛在機腹外的位置",
+    "兩張照片的授權"
+  ]
+}
