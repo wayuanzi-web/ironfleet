@@ -3,7 +3,7 @@
   "materials": [
     {
       "id": "bark",
-      "key": "3376a8eb0fc3840b5c12",
+      "key": "aaf9551d9c63dec0677c",
       "name": "樹皮",
       "license": "自己做的，用程式產生",
       "tileM": 1,
@@ -25,7 +25,7 @@
     },
     {
       "id": "canvas",
-      "key": "4478f9db4d35302dbdff",
+      "key": "85f7ce79320ceb2c02fe",
       "name": "帆布",
       "license": "自己做的，用程式產生",
       "tileM": 0.5,
@@ -47,7 +47,7 @@
     },
     {
       "id": "concrete",
-      "key": "a73245709d5a6dfdacd0",
+      "key": "d12eb46decd04b68963c",
       "name": "混凝土",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -69,7 +69,7 @@
     },
     {
       "id": "glass",
-      "key": "b99ac53f06ccbde0edf2",
+      "key": "88edc6ec5321d51ca0de",
       "name": "玻璃",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -91,7 +91,7 @@
     },
     {
       "id": "grass",
-      "key": "0fae34d5bb72c45446b2",
+      "key": "c8579ca412f0de640592",
       "name": "草",
       "license": "自己做的，用程式產生",
       "tileM": 2,
@@ -112,8 +112,30 @@
       }
     },
     {
+      "id": "linoleum",
+      "key": "efb4c59a35e366f10d8e",
+      "name": "油氈甲板",
+      "license": "自己做的，用程式產生",
+      "tileM": 3.6,
+      "color": [0.6,0.52,0.45],
+      "metal": 0,
+      "env": 0.3,
+      "tex": {
+        "half": {
+          "linoleum-col": {"file": "aed06ac444db355c5add.webp", "bytes": 828},
+          "linoleum-nrm": {"file": "a11a5b4e1b7429dbc4d6.webp", "bytes": 414},
+          "linoleum-orm": {"file": "bf5fbb9f02a1a19f36ba.webp", "bytes": 1274}
+        },
+        "full": {
+          "linoleum-col": {"file": "1d670ed0f3149bd68bb3.webp", "bytes": 1876},
+          "linoleum-nrm": {"file": "6934fe399eeba9307e28.webp", "bytes": 870},
+          "linoleum-orm": {"file": "8d3de482626fbb930e4f.webp", "bytes": 2914}
+        }
+      }
+    },
+    {
       "id": "metal-bare",
-      "key": "ae93177e1e7fbeb56f61",
+      "key": "84e33b901ee477bf9b33",
       "name": "金屬裸面",
       "license": "自己做的，用程式產生",
       "tileM": 1,
@@ -135,7 +157,7 @@
     },
     {
       "id": "mud",
-      "key": "65916b006a20af8e32fb",
+      "key": "22e076ff7ce158b7c3e3",
       "name": "泥",
       "license": "自己做的，用程式產生",
       "tileM": 3,
@@ -157,7 +179,7 @@
     },
     {
       "id": "paint-matte",
-      "key": "5b33081638d30d8ffd97",
+      "key": "1f516bbb1fadecd2c2c0",
       "name": "霧面漆",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -179,7 +201,7 @@
     },
     {
       "id": "rubber",
-      "key": "6f7e5c362194a6587136",
+      "key": "1f34059a69806ff8566c",
       "name": "橡膠",
       "license": "自己做的，用程式產生",
       "tileM": 0.5,
@@ -201,7 +223,7 @@
     },
     {
       "id": "sand",
-      "key": "705099ce058a7c54eb9f",
+      "key": "21ab4ba20fc6d3bd9d11",
       "name": "沙",
       "license": "自己做的，用程式產生",
       "tileM": 3,
@@ -223,7 +245,7 @@
     },
     {
       "id": "steel-deck",
-      "key": "dcb8a5c539a8a2dcaceb",
+      "key": "70d1f0f00da39c5444d9",
       "name": "防滑鋼甲板",
       "license": "自己做的，用程式產生",
       "tileM": 2,
@@ -245,7 +267,7 @@
     },
     {
       "id": "steel-hull",
-      "key": "92a93b2829c0aedf7796",
+      "key": "bc8f66efce6c17cc022d",
       "name": "艦體鋼",
       "license": "自己做的，用程式產生",
       "tileM": 8,
@@ -267,7 +289,7 @@
     },
     {
       "id": "wood-deck",
-      "key": "f3c81e2378baa60d9a8d",
+      "key": "1e99352174d382e7562b",
       "name": "木甲板",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -291,6 +313,7 @@
   "paints": [
     {"id": "jp-ship-gray-kure", "name": "日本海軍艦艇灰（吳工廠）", "srgb": [110,117,122]},
     {"id": "jp-hull-red", "name": "船底紅", "srgb": [112,71,59]},
+    {"id": "jp-deck-linoleum", "name": "日本軍艦油氈甲板", "srgb": [124,80,58]},
     {"id": "jp-air-pale-olive-gray", "name": "零戰初期淡橄欖灰（三菱）", "srgb": [140,133,109]},
     {"id": "jp-air-gray-nakajima", "name": "零戰初期中灰（中島）", "srgb": [128,121,93]},
     {"id": "jp-air-upper-green", "name": "日軍機上面濃綠", "srgb": [74,78,63]},
@@ -317,10 +340,10 @@
       "year": "1945-04",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.yamato-1945"],
-      "key": "0af94bfa300d1758284e",
+      "key": "a9351d86014e78ac1cab",
       "index": {
         "id": "yamato-1945",
-        "key": "0af94bfa300d1758284e",
+        "key": "a9351d86014e78ac1cab",
         "layers": {
           "far": {"file": "dcb8941c2813c6faa118.glb", "bytes": 894692, "tris": 26192},
           "near": {"file": "34d4af432df4e35d45df.glb", "bytes": 1245568, "tris": 101264},
