@@ -34,6 +34,7 @@ jobs:
           node-version: 22
       - id: version
         run: echo "text=$(node tools/build/version.js)" >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts
       - name: 重驗（紅了就留舊版）
         run: npm run check
       - run: node tools/build/pack.js

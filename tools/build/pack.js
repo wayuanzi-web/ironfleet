@@ -7,7 +7,7 @@ const path = require('path');
 const version = require('./version.js');
 
 const TOP = ['engine', 'modes', 'seats', 'packs'];
-const SKIP = (rel) => /(^|\/)(_fake|test|node_modules)(\/|$)|\.test\.m?js$|\.md$|(^|\/)\.[^/]+$/.test(rel);
+const SKIP = (rel) => /(^|\/)(_fake|test|node_modules)(\/|$)|\.test\.m?js$|\.md$|\.d\.ts$|(^|\/)VERSION$|(^|\/)\.[^/]+$/.test(rel);
 const canPublish = (root) => Boolean(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).scripts?.['check:publish']);
 const probe = (v) => `<!doctype html><meta charset="utf-8">發佈測試 ${v}\n`;
 const isProbe = (s) => /^<!doctype html><meta charset="utf-8">發佈測試 [\d :-]+ [0-9a-f]{7}\n$/.test(s);
