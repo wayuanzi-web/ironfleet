@@ -2,6 +2,7 @@
 // 從經典版搬模型（單向，只讀經典版）。說明在 docs/howto/models/import.md。
 //   npm run import:classic -- <模型代號> --from <經典版資料夾> [--commit 提交編號]   換原檔、記新的提交編號、重套 patch.json
 //   npm run import:classic -- look <檔.glb>                                        列出節點、外框、三角形數，寫 patch.json 用
+//   npm run import:classic -- look <檔.glb> --lumps <節點> [--near x,y,z,半徑]            列出那個節點裡互不相連的塊，split 的 by: "lump" 用
 //   npm run import:classic -- <模型代號> --accept                                  看過差異、確認修補還對，把 expect 換成現在量到的
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,8 +10,9 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { Repo } from './lib/repo.mjs';
 import { buildClassic, open, state } from './lib/classic.mjs';
-import { nodes } from './lib/doc.mjs';
-import { readJson, writeJson } from './lib/util.mjs';
+import { find, nodes } from './lib/doc.mjs';
+import { lumpsOf } from './lib/lumps.mjs';
+import { cm, readJson, writeJson } from './lib/util.mjs';
 const KEYS = [['file', 'source'], ['close', 'source-close'], ['wreck', 'source-wreck']];
 export async function importClassic(repo, e, { from, commit } = {}) {
   if (e.spec.origin !== 'classic') throw new Error(`${e.ref} 已經是自己的模型（origin 不是 classic），經典版的更新只通知、不覆蓋`); const patch = repo.json(e, 'patch.json'); if (!patch) throw new Error(`${e.ref} 沒有 patch.json`); const refs = repo.json(e, 'refs.json', {}); const git = (...a) => execFileSync('git', a, { cwd: from, maxBuffer: 1 << 28 });
@@ -23,13 +25,13 @@ export async function importClassic(repo, e, { from, commit } = {}) {
 }
 // 一步一步套，每一步做之前量一次，量到的寫進 expect
 export async function accept(repo, e, file) {
-  const patch = repo.json(e, 'patch.json'); const changed = []; for (let i = 0; i < patch.steps.length; i++) { const d = await buildClassic(repo, e, { patch: { ...patch, steps: patch.steps.slice(0, i) }, files: { source: file || path.join(e.dir, 'source.glb') }, quick: true, partial: true }); const s = patch.steps[i]; const names = s.nodes || s.on || (s.node ? [s.node] : s.do === 'anchors' ? ['LOD0'] : []); if (!names.length) continue; const now = names.map((n) => { const v = state(d.doc, n); if (!v) throw new Error(`第 ${i + 1} 步的節點 ${n} 已經不在，這一步要人改`); return [n, v]; }); const next = now.length === 1 ? now[0][1] : Object.fromEntries(now); if (JSON.stringify(next) !== JSON.stringify(s.expect)) changed.push(`第 ${i + 1} 步 ${s.do} ${names.join('、')}`); s.expect = next; }
+  const patch = repo.json(e, 'patch.json'); const changed = []; for (let i = 0; i < patch.steps.length; i++) { const d = await buildClassic(repo, e, { patch: { ...patch, steps: patch.steps.slice(0, i) }, files: { source: file || path.join(e.dir, 'source.glb') }, quick: true, partial: true }); const s = patch.steps[i]; if (s.do === 'include') continue; const names = s.nodes || s.on || (s.node ? [s.node] : s.do === 'anchors' ? ['LOD0'] : []); if (!names.length) continue; const now = names.map((n) => { const v = state(d.doc, n); if (!v) throw new Error(`第 ${i + 1} 步的節點 ${n} 已經不在，這一步要人改`); return [n, v]; }); const next = now.length === 1 ? now[0][1] : Object.fromEntries(now); if (JSON.stringify(next) !== JSON.stringify(s.expect)) changed.push(`第 ${i + 1} 步 ${s.do} ${names.join('、')}`); s.expect = next; }
   writeJson(path.join(e.dir, 'patch.json'), patch); return changed;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
   const a = process.argv.slice(2); const flag = (n) => { const i = a.indexOf(`--${n}`); return i < 0 ? null : a[i + 1] && !a[i + 1].startsWith('--') ? a[i + 1] : true; };
   try {
-    if (a[0] === 'look') { const d = await open(a[1]); for (const { name, parent } of nodes(d)) console.log(`${parent ? '  ' : ''}${name}　${JSON.stringify(state(d, name))}`); console.log('材質：', d.getRoot().listMaterials().map((m) => m.getName()).join('、')); } else {
+    if (a[0] === 'look' && flag('lumps')) { const n = find(await open(a[1]), flag('lumps')); if (!n?.getMesh()) throw new Error(`沒有節點 ${flag('lumps')}，或它自己沒有網格`); const near = typeof flag('near') === 'string' ? flag('near').split(',').map(Number) : null; for (const l of lumpsOf(n)) { const c = l.lo.map((x, k) => (x + l.hi[k]) / 2); if (near && Math.hypot(...c.map((x, k) => x - near[k])) > near[3]) continue; console.log(`${l.tris.length} 面　${l.lo.map(cm)} 到 ${l.hi.map(cm)}`); } } else if (a[0] === 'look') { const d = await open(a[1]); for (const { name, parent } of nodes(d)) console.log(`${parent ? '  ' : ''}${name}　${JSON.stringify(state(d, name))}`); console.log('材質：', d.getRoot().listMaterials().map((m) => m.getName()).join('、')); } else {
       const repo = new Repo(process.cwd()); const e = [...repo.models.values()].find((x) => x.id === a[0] || x.ref === a[0]); if (!e) throw new Error('用法：npm run import:classic -- <模型代號> --from <經典版資料夾> [--commit 提交編號]｜look <檔.glb>｜<模型代號> --accept');
       if (flag('accept')) console.log((await accept(repo, e)).join('\n') || '沒有要換的'); else { if (!flag('from')) throw new Error('要寫 --from <經典版資料夾>'); const r = await importClassic(repo, e, { from: path.resolve(flag('from')), commit: flag('commit') }); console.log(`${e.ref}：${r.files.join('、')} 換成 ${r.commit.slice(0, 7)}，${r.log.length} 條修補都套上了\n接著跑 npm run models -- write ${e.id}`); } }
   } catch (x) { console.error(x.message); process.exit(1); }
