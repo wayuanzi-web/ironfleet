@@ -197,6 +197,8 @@
         "wind": [[0, 300, 8], [500, 300, 11]]
       },
       "world": {"terrain": "yokosuka-1942", "origin": "@area_port", "radiusKm": 14},
+      "carry": [{"from": "takeoff", "group": "pilot", "fields": ["zones", "fuel", "ammo"]}],
+      "ifSkipped": {"pilot": {}},
       "groups": [
         {"id": "flak", "side": "red", "unit": "pacific.aa-battery-1941", "count": 3, "at": "@gun_flak", "order": {"do": "hold"}, "alert": "unaware"},
         {"id": "balloons", "side": "red", "unit": "pacific.balloon", "count": 6, "at": "@obs_balloon", "alt": 300, "order": {"do": "hold"}}
@@ -296,8 +298,17 @@
           }
         }
       ],
-      "carry": [{"from": "approach", "group": "pilot", "fields": ["zones", "fuel"]}, {"from": "approach", "group": "flak", "fields": ["zones"]}],
-      "ifSkipped": {"pilot": {"fuel": 0.55}, "flak": {}},
+      "carry": [
+        {"from": "approach", "group": "pilot", "fields": ["zones", "fuel", "ammo"]},
+        {"from": "approach", "group": "flak", "fields": ["zones", "alive"]},
+        {"from": "drop", "group": "pilot", "fields": ["zones", "fuel", "ammo"]},
+        {"from": "drop", "group": "flak", "fields": ["zones", "alive"]},
+        {"from": "drop", "group": "dock", "fields": ["zones", "fires", "alive"]},
+        {"from": "drop", "group": "yard", "fields": ["zones", "fires", "alive"]},
+        {"from": "drop", "group": "tanks", "fields": ["zones", "fires", "alive"]},
+        {"from": "drop", "world": ["fires", "props"]}
+      ],
+      "ifSkipped": {"pilot": {"fuel": 0.55}, "flak": {}, "dock": {}, "yard": {}, "tanks": {}},
       "endWhen": {"any": [{"reach": {"group": "player", "area": "@line_run_out"}}, {"t": 180}]},
       "roles": {
         "pilot": {
