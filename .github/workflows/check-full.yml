@@ -41,6 +41,9 @@ jobs:
           path: out
           retention-days: 7
           if-no-files-found: ignore
+      - name: 截圖放進 shots 分支，對話線才看得到
+        if: always()
+        run: node tools/build/shots.js full
       - name: 記下結果
         if: always()
         env:

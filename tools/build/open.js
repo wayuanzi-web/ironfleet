@@ -31,7 +31,7 @@ async function openWith(kind, url, version, shot) {
     const text = await p.locator('#version').innerText();
     if (text !== version) bad.push(`版本字是「${text}」，應該是「${version}」`);
     fs.mkdirSync(path.dirname(shot), { recursive: true });
-    await p.screenshot({ path: shot });
+    await p.screenshot({ path: shot, type: 'jpeg', quality: 75 });
     return { kind, browser: b.version(), bad };
   } finally { await b.close(); }
 }
@@ -39,7 +39,7 @@ async function openAll({ root = 'dist', out = 'out', version, kinds }) {
   const s = await serve(path.resolve(root));
   try {
     const r = [];
-    for (const k of kinds) r.push(await openWith(k, `http://127.0.0.1:${s.address().port}/`, version, path.join(out, `${k}.png`)));
+    for (const k of kinds) r.push(await openWith(k, `http://127.0.0.1:${s.address().port}/`, version, path.join(out, `${k}.jpg`)));
     return r;
   } finally { s.close(); }
 }

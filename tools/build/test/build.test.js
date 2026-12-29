@@ -9,6 +9,7 @@ const { pack, isProbe } = require('../pack.js');
 const { guard, publish } = require('../publish.js');
 const { pushTo } = require('../push.js');
 const status = require('../status.js');
+const { shots } = require('../shots.js');
 const version = require('../version.js');
 
 const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', GIT_AUTHOR_NAME: 'bot', GIT_COMMITTER_NAME: 'bot', GIT_AUTHOR_EMAIL: '1+b@users.noreply.github.com', GIT_COMMITTER_EMAIL: '1+b@users.noreply.github.com', GIT_COMMITTER_DATE: '2026-12-29T20:30:00Z' };
@@ -115,4 +116,14 @@ test('狀態分支：第一次自己建，之後各項互不蓋掉', () => repo(
   assert.match(read(), /主線檢查 \| 🟢 綠 \| v1/);
   assert.strictEqual(git(origin, 'ls-tree', '--name-only', 'status'), 'STATUS.md\nstatus.json');
   assert.throws(() => status.set('別的', 'success', 'v', 'n', { repo: root }));
+}));
+
+test('截圖分支：只放圖，各項分開放，沒有圖就不推', () => repo(({ root, origin }) => {
+  assert.strictEqual(shots('full', { root }), null);
+  put(root, 'out/chromium.jpg', '圖');
+  put(root, 'out/log.txt', '字');
+  shots('full', { root });
+  shots('models', { root });
+  assert.strictEqual(git(origin, 'ls-tree', '-r', '--name-only', 'shots'), 'full/chromium.jpg\nmodels/chromium.jpg');
+  assert.throws(() => shots('../x', { root }), /名字/);
 }));
