@@ -75,6 +75,7 @@ export const CONDITIONS = {
   hold: { args: { area, sec: num(0) }, hold: 'no' },
   'survive-until': { args: { sec: num(0) }, hold: 'no' },
   t: { args: { sec: num(0) }, bare: 'sec', hold: 'no' },
+  // 沒寫 group＝敵方全部的船
   'time-bought': { args: { group: grps, atLeast: num(0), capSec: num(1) }, hold: 'no' },
   'state-time': { args: { who: grps, state: en('turn-fight', 'lit', 'exposed', 'stopped', 'bogged', 'above-alt'), atLeast: num(0), atMost: num(0), atMostFrac: num(0, 1), maxRun: num(0), altM: num(0), area }, hold: 'atMost' },
   pinned: { args: { group: grps, sec: num(0) }, hold: 'no', later: '潛艦線' },

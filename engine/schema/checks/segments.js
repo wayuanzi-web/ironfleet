@@ -71,6 +71,11 @@ export function checkSegment(file, S, report, look = {}) {
     const arms = new Set(mine.flatMap((c) => combosOf(c).map(([a]) => a)));
     if (Q.side && !file.sides.some((s) => s.id === Q.side)) report.bad(`${q}.side`, `沒有陣營 ${Q.side}`);
     for (const k of ['preset', 'onPlayerLost', 'onDry', 'bar', 'fuelRule', 'support']) if (isObj(Q[k]) && (Q[k].historic !== undefined || Q[k].breakthrough !== undefined)) for (const a of arms) if (Q[k][a] === undefined) report.bad(`${q}.${k}.${a}`, '分兵器寫，就要每一種都有');
+    for (const a of arms) {
+      const u = (Q.unit ?? '@arms') === '@arms' ? file.arms[a]?.units?.[r] : Q.unit;
+      const kind = typeof u === 'string' ? look.unit?.(u)?.class : undefined;
+      if (kind && Q.seat && !SITS[Q.seat]?.includes(kind)) report.bad(`${q}.seat`, `${u} 是 ${kind}，坐不了 ${Q.seat}；${Q.seat} 只收 ${SITS[Q.seat]?.join('、')}`);
+    }
     if (Q.shareWith) {
       if (!S.roles[Q.shareWith]) report.bad(`${q}.shareWith`, `沒有角色 ${Q.shareWith}`);
       else if (S.roles[Q.shareWith].shareWith) report.bad(`${q}.shareWith`, `${Q.shareWith} 自己也是和別人共用，要直接指到最前面那一個`);
@@ -86,6 +91,8 @@ export function checkSegment(file, S, report, look = {}) {
   }
   carry(file, S, p, report);
 }
+/** 哪一種座位坐得了哪一類兵器 */
+const SITS = { air: ['air'], bomber: ['air'], sub: ['sub'], ship: ['ship', 'sub', 'fixed'], tank: ['vehicle', 'fixed'], infantry: ['squad', 'fixed'] };
 /** 有場景的段，位置一律用接點 */
 function fixedSpots(S, p, report) {
   const walk = (v, q, key) => {

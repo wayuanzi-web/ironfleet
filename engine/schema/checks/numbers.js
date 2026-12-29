@@ -47,6 +47,11 @@ export function noteSlots(file, S, arms, x, classOf, report) {
 /** 走廊：長度 ÷ 機種的巡航速度，和 arriveAt 差超過一成就擋，並說正確的秒數。spots(接點名)→ 一串點 */
 export function checkArrivals(S, report, look, spots) {
   for (const l of S.lanes ?? []) {
+    const q = `segments.${S.id}.lanes.${l.id}.altM`;
+    // 走廊接點自己帶高度；一點一點寫的沒有
+    const flat = Array.isArray(l.path) && !l.path.some((x) => typeof x === 'string' || x.length > 2);
+    if (flat && l.altM === undefined && l.waves.some((w) => look.unit?.(S.groups.find((g) => g.id === w.group)?.unit)?.class === 'air')) report.bad(q, '走的是飛機，路線又是一點一點寫的，要寫每一點多高（或一個數）');
+    if (Array.isArray(l.path) && l.altM && ![1, l.path.length].includes(l.altM.length)) report.bad(q, `要一個數，或和路線一樣 ${l.path.length} 個，現在 ${l.altM.length} 個`);
     const line = typeof l.path === 'string' ? spots(l.path) : l.path.map((x) => (typeof x === 'string' ? spots(x)?.[0] : x));
     if (!line || line.some((x) => !x)) continue;
     const metres = line.slice(1).reduce((n, b, i) => n + Math.hypot(b[0] - line[i][0], b[1] - line[i][1], (b[2] ?? 0) - (line[i][2] ?? 0)), 0);

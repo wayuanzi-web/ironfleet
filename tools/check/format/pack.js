@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { walk } = require('../lib.js');
 const { checkCampaign } = require('../../../engine/schema/campaign.js');
-const { checkFile } = require('../../../engine/schema/checks/files.js');
+const { checkFile, unsourced } = require('../../../engine/schema/checks/files.js');
 const { PATHS, makeLibrary, applyOverrides, checkOverrides } = require('../../../engine/schema/load.js');
 const { upgrade } = require('../../../engine/schema/migrate.js');
 const { makeReport } = require('../../../engine/schema/report.js');
@@ -90,6 +90,7 @@ function campaign(w, file, k, j) {
   if (report.count('bad')) return { ...r, firm: firm(now), lib, file: now };
   const files = text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`]);
   stars(now, files, report);
+  if (now.tier === 'public') facts(w, file, report);
   const path2 = `packs/${k.pack}/overrides/${k.name}.json`;
   const table = w.read(path2);
   if (table) {
@@ -103,6 +104,14 @@ function campaign(w, file, k, j) {
     if (!t.count('bad')) report.put(checkCampaign(applyOverrides(now, { ...table, on: true }), lib).report.list.filter((x) => x.level !== 'info' && !said.has(x.say)).map((x) => ({ ...x, path: `（換過以後）${x.path}` })));
   }
   return { ...r, firm: firm(now), lib, file: now };
+}
+/** 公開的場：用到的兵器、武器，每個數字要有出處或列成假設 */
+function facts(w, file, report) {
+  for (const f of filesOf(w, file)) {
+    if (!/\/(unit|weapon)\.json$/.test(f)) continue;
+    const { missing } = unsourced(w.read(f));
+    if (missing.length) report.full('tier', `公開的場用到 ${f}，還有數字沒標出處，也沒列成假設：${missing.join('、')}`);
+  }
 }
 /** 每顆星要有一句說明。代號照 starIds，戰役檔不用寫；共用的那一句只有條件都一樣時能用 */
 function stars(j, files, report) {
@@ -158,21 +167,25 @@ function checkOne(w, file, used) {
   text(w, k, r, []);
   return { ...r, firm: true };
 }
-/** 一場戰役（或一個兵器）連同它指到的檔，用了哪些還沒做的能力：[{ id, field, file }] */
-function capsOf(w, file, caps) {
+/** 一場戰役（或一個兵器）連同它指到的兵器、船體、武器、場景：檔案路徑 */
+function filesOf(w, file) {
   const seen = new Set();
-  const out = [];
   const go = (f) => {
-    const kind = CAP_KIND[kindOf(f)?.format];
-    if (seen.has(f) || !kind || w.read(f) === undefined) return;
+    if (!f || seen.has(f) || w.read(f) === undefined) return;
     seen.add(f);
-    for (const [id, field] of used(w.read(f), kind, caps)) if (!ready(caps[id], field)) out.push({ id, field, file: f });
-    if (['hull', 'anchors'].includes(kindOf(f).format)) return;
-    for (const { kind: k, id } of checkOne(w, f).refs.values()) for (const x of { unit: ['unit', 'hull'], weapon: ['weapon'] }[k] ?? []) go(PATHS[x](id));
-    if (kind === 'campaign') for (const S of w.read(f).segments) if (S.world?.terrain) go(PATHS.terrain(S.world.terrain, kindOf(f).pack));
+    const k = kindOf(f);
+    if (!['campaign', 'unit', 'weapon'].includes(k?.format)) return;
+    const { refs } = k.format === 'campaign' ? checkCampaign(w.read(f), w.library(k.pack)) : checkFile(k.format, w.read(f), w.library(k.pack));
+    for (const { kind, id } of refs.values()) for (const x of { unit: ['unit', 'hull'], weapon: ['weapon'] }[kind] ?? []) go(PATHS[x](id));
+    if (k.format === 'campaign') for (const S of w.read(f).segments ?? []) if (S.world?.terrain) go(PATHS.terrain(S.world.terrain, k.pack));
   };
   go(file);
-  return out;
+  return [...seen];
 }
+/** 這些檔用了哪些還沒做的能力：[{ id, field, file }] */
+const capsOf = (w, file, caps) => filesOf(w, file).flatMap((f) => {
+  const kind = CAP_KIND[kindOf(f)?.format];
+  return kind ? used(w.read(f), kind, caps).filter(([id, field]) => !ready(caps[id], field)).map(([id, field]) => ({ id, field, file: f })) : [];
+});
 const CAP_KIND = { campaign: 'campaign', unit: 'unit', weapon: 'unit', hull: 'hull', terrain: 'terrain' };
 module.exports = { open, checkOne, kindOf, firm, capsOf };

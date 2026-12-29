@@ -28,6 +28,9 @@
   {"name":"公開的場，主要目標在還沒換掉的名單","of":"campaigns/full-fields","patch":[{"set":"tier","to":"public"},{"set":"substitutes","to":[{"unit":"_fake.odd-iron","use":"_fake.big-iron","text":"card.stand-in"}]}],"path":"substitutes","say":"主要目標"},
   {"name":"公開的場，玩家的兵器在還沒換掉的名單","of":"campaigns/full-fields","patch":[{"set":"tier","to":"public"},{"set":"substitutes","to":[{"unit":"_fake.odd-swan","use":"_fake.old-swan","text":"card.stand-in"}]}],"path":"substitutes","say":"玩家開的"},
   {"name":"放寬名額沒寫理由","of":"campaigns/small-island","patch":[{"set":"segments.ashore.budget","to":[{"item":"slots.squad","to":99,"why":""}]}],"path":"segments.ashore.budget.0.why","say":"要寫字串"},
+  {"name":"座位和兵器不同類","of":"campaigns/small-island","patch":[{"set":"arms.breakthrough.units.scout","to":"_fake.dash"}],"path":"segments.ashore.roles.scout.seat","say":"坐不了"},
+  {"name":"飛機的走廊沒寫高度","of":"campaigns/mixed-sea","patch":[{"set":"segments.day-strike.lanes","to":[{"id":"in","path":[[0,0],[0,9000]],"waves":[{"group":"cap","arriveAt":82}]}]}],"path":"segments.day-strike.lanes.in.altM","say":"每一點多高"},
+  {"name":"公開的場，兵器的數字沒標出處","of":"campaigns/small-island","patch":[{"set":"tier","to":"public"}],"path":"tier","say":"units/crab/unit.json，還有數字沒標出處","level":"full","also":{"units/crab/unit":[{"set":"assumed","to":["engines"]}]}},
   {"name":"語言檔沒有這一句","of":"campaigns/small-island","patch":[{"set":"scaleNote.0.text","to":"island.scale.nothing"}],"path":"scaleNote.0.text","say":"語言檔沒有","level":"full"},
   {"name":"少一顆星的說明","of":"campaigns/small-island","patch":[],"path":"segments.ashore.roles.scout.goal.breakthrough.stars.1","say":"說明","level":"full","also":{"lang/zh-TW/small-island":[{"remove":"small-island.star.breakthrough.2"}]}}
  ]

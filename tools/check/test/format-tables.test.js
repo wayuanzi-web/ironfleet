@@ -110,3 +110,10 @@ test('能力總表寫的欄位，欄位表裡都有', () => {
   }
   assert.deepEqual(miss, []);
 });
+test('設計書的九份試填：除了 0-5e 才定的「中間那段什麼時候結束」，沒有會擋的', () => {
+  const { checkCampaign } = require('../../../engine/schema/campaign.js');
+  const special = require('../format/settings.json');
+  const files = require('../lib.js').walk(ROOT, 'docs/plans/08-samples').filter((f) => f.endsWith('.json'));
+  assert.ok(files.length >= 9);
+  for (const f of files) assert.deepEqual(checkCampaign(json(ROOT, f), { special }).report.list.filter((x) => x.level === 'bad' && !/\.endWhen$/.test(x.path)), [], f);
+});
