@@ -1,6 +1,6 @@
 # 交接：07 戰場核心・1-3a 補（好幾段的路線與收場）
 
-**做完的**：好幾段的鏈、打完還有航程或選擇的鏈，核心都走得動、收得了場。中間段離開、被擊落、「看結算」，整條鏈的累計、輸贏、重來、「還贏不贏得了」，存檔與重播都接上。參考程式 `docs/plans/07-chain/` 搬進引擎並刪掉，只留 `chain.mjs` 一行轉出 `engine/core/chain.js`：`test/core/route-one.test.js` 是既有的標準，還在引用它，不能和功能同一筆改。**另開一筆**把那一行引用改成引擎的，再刪這個檔。規則沒有改，正本還是 `docs/plans/07-engine.md` 第 17 題。
+**做完的**：好幾段的鏈、打完還有航程或選擇的鏈，核心都走得動、收得了場。中間段離開、被擊落、「看結算」，整條鏈的累計、輸贏、重來、「還贏不贏得了」，存檔與重播都接上。參考程式 `docs/plans/07-chain/` 搬進引擎並刪掉（`route-one.test.js` 的引用在 #150 單獨改）。規則沒有改，正本還是 `docs/plans/07-engine.md` 第 17 題。
 
 **做法簿**：第 1 號，照 BP-FLOW-001。**引擎能力**：用到 CAP-03，已做好。
 
@@ -40,6 +40,17 @@
 | 合稱兩段指不同隊、沒寫 `segment`：核心丟例外 | 主控定案。只有一段寫、或各段一樣的，沒有第二種意思，不用寫 | `chain.js` 的 `whoIs()` |
 | `protect` 沒寫數量＝全部；`strafe-chain` 要滿 `times`；`close` 照規則的 `hits` | 段裡本來就這樣判，參考程式把沒寫的當 1 | `tally.js` 的 `bounds()` |
 
+### 後續小修（#125 第 3 輪審核的建議，主控定案）
+| 決定 | 為什麼 | 退回 |
+|---|---|---|
+| 收場以後等彈落地的時間不算進無雙的場長上限：當場不判 `timeout`，`BattleResult.waited` 記等了幾步，下一段的 `usedSec` 用 `playedSec()` 扣掉，畫面上剩幾秒停住 | 玩家這時候什麼都不能做，不該因為等而輸 | `end.js` 第 4 點拿掉 `!s0.due`；`waited` 留著給 0 |
+| 提早按離開的照算進上限，到了這一段自己的收場才開始不算 | 不然快到上限時先按離開會比留下來划算；`single.test.js` 本來就這樣定 | 同上 |
+| 中間段停手以後全場停火、不再放新的進場；時間表照跑，寫好的爆炸照算 | 只改計數會自相矛盾：船到下一段已經沉了，卻算有保住 | `battle.js` 的 `truce()` |
+| 等落地只看「敵人射的、重武器」，不再另外查是不是收場以前射的 | 停火以後不會有新的 | `nowIs()` 的 `foe` |
+| 合稱互相包含，開場就丟例外 | 拆不完；合稱裡只該列分隊 | `roster.js` 的 `noLoops()` |
+
+還沒定的：「整條鏈幾秒內贏」那種星（`win` 的 `within`）照舊把等落地的時間算進去；從第二段起會吃到前一段等的那幾十秒。灰模量到不公平再改。敵機收場以前就在飛、收場以後才撞下來的，照算。
+
 ## 限制
 - `close`、`strafe-chain`、`streak` 要在同一段裡做滿。同一隊兩段都到同一個地方，`reach` 各算一次。
 - 每段各自有任務的鏈，被擊落可能比留到最後好（0-5e 就列出來的），由 1-2 列出提醒。
@@ -48,7 +59,7 @@
 
 ## 請主控轉給別條線
 - **08（1-2 接好幾段的開場）**：
-  - `goal`、`watch`、`chainState` 直接叫 `taskOf`、`watchList`、`chainState`；`carryIn()` 的 `holds` 給 `holdsBefore(run, campaign)`。不要另寫。寫法照 `test/core/chain-fight.mjs` 的 `setupOf()`。
+  - `goal`、`watch`、`chainState` 直接叫 `taskOf`、`watchList`、`chainState`；`carryIn()` 的 `holds` 給 `holdsBefore(run, campaign)`。無雙的 `usedSec` 叫 `playedSec(前面的整場紀錄)`，不要自己加 `step`。不要另寫。寫法照 `test/core/chain-fight.mjs` 的 `setupOf()`。
   - `checkRoutes`、`fitRun`、`combosOf` 的替身在 `test/core/route-kit.mjs`，做好正式的就讓測試改讀正式的。
   - **合稱的檢查一起搬**：`checkRoutes` 裡「合稱只在自己那一段有效」那一節，用核心 `makeRoute` 給的 `meanings(名字, run, campaign)`，超過一筆又沒寫 `segment` 就擋；錯誤樣本照 `chain.test.js` 最後一節那九種寫法。點名的那一段沒有這個合稱，也擋。`08-content-format.md` 的 `sets` 那一格請補一句「只在自己那一段有效」。
   - 請加一條提醒（不擋）：第一段的隊在第二段寫進 `fresh`、任務又問「保住」它的，第一段沉掉的會不算數，因為只看最後一段。

@@ -45,8 +45,20 @@ function makeSquad(d) {
     /** 給電腦駕駛看的：要去哪、打誰。由命令算出來 */ goal: { kind: 'none', x: 0, y: 0, z: 0, hdg: NaN, speed: NaN, target: 0, /** 目標在自己這一方情報裡的編號；看不到是 0 */ contact: 0, part: '', away: false, r: 0 } };
 }
 
+/** 合稱互相包含（甲裡有乙、乙裡又有甲）永遠拆不完，先擋下。合稱裡有一隊和自己同名的可以，那是指那一隊 @param {Readonly<Record<string, readonly string[]>>} sets */
+export function noLoops(sets) {
+  const done = new Set();
+  /** @param {string} n @param {string[]} path */
+  const walk = (n, path) => {
+    if (path.includes(n)) throw Error(`合稱互相包含：${[...path.slice(path.indexOf(n)), n].join(' → ')}。合稱裡只能列分隊`);
+    if (!sets[n] || done.has(n)) return; for (const x of sets[n]) if (x !== n) walk(x, [...path, n]); done.add(n);
+  };
+  for (const n of Object.keys(sets)) walk(n, []);
+}
+
 /** 名冊。`S`＝存檔裡的那一塊 `{ units, squads }`；對照表每次從它重建 @param {BattleSetup} setup @param {{ units: Unit[], squads: Squad[] }} S */
 export function roster(setup, S) {
+  noLoops(setup.sets);
   const squad = new Map(S.squads.map(q => [q.id, q])), cache = /** @type {Map<string, readonly number[]>} */ (new Map());
   const pair = new Map(setup.relations.flatMap(([a, b, r]) => [[a + '|' + b, r], [b + '|' + a, r]]));
   /** 誰是誰的敵人。沒寫的：自己人是盟友，其他是中立 @param {string} a @param {string} b @returns {'enemy' | 'ally' | 'neutral'} */

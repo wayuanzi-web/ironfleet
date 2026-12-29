@@ -25,7 +25,7 @@ export function makeSnapshot(sim, clock, freeze) {
     const r = sim.ctx.setup.rampage; if (!r) return null; let left = 0; const by = new Map();
     for (const u of S.units) { if (!R.hostile(u.side) || u.presence !== 'full') continue; if (!u.cleared) left++; const g = by.get(u.name) ?? { group: u.name, total: 0, cleared: 0, entered: 0, batch: 1, batches: 1, state: 'idle', nextSec: null, fromDeg: null }; g.total++; if (u.cleared) g.cleared++; if (u.entered) g.entered++; if (u.wait) g.state = 'standby'; by.set(u.name, g); }
     const ago = S.combo.at < 0 ? Infinity : (S.step - S.combo.at) * STEP, on = ago < r.comboSec;
-    return { left, combo: r.showCombo ? { count: on ? S.combo.n : 0, leftSec: on ? r.comboSec - ago : 0, ofSec: r.comboSec } : null, timeLeftSec: Math.max(0, r.failAfterSec - r.usedSec - S.step * STEP), groups: [...by.values()] };
+    return { left, combo: r.showCombo ? { count: on ? S.combo.n : 0, leftSec: on ? r.comboSec - ago : 0, ofSec: r.comboSec } : null, timeLeftSec: Math.max(0, r.failAfterSec - r.usedSec - (S.end.dueAt ?? S.step * STEP)), groups: [...by.values()] };
   }
   /** @returns {Snapshot} */
   return () => {
