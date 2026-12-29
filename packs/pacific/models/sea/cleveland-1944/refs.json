@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "cleveland-1944",
+  "name": "克里夫蘭級輕巡（丹佛等）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：克里夫蘭級", "url": "https://en.wikipedia.org/wiki/Cleveland-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nC": {"title": "Navypedia：克里夫蘭級", "url": "https://www.navypedia.org/ships/usa/us_cr_cleveland.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 186.0, "unit": "公尺", "src": ["nC", "enC"], "conf": "兩源一致", "note": "英文維基 185.42"},
+    {"item": "水線長", "value": 182.9, "unit": "公尺", "src": ["nC", "enC"], "conf": "兩源一致"},
+    {"item": "寬", "value": 20.2, "unit": "公尺", "src": ["nC", "enC"], "conf": "兩源一致"},
+    {"item": "滿載吃水", "value": 7.47, "unit": "公尺", "src": ["nC", "enC"], "conf": "大致兩源一致", "note": "英文維基 7.6"},
+    {"item": "滿載排水量", "value": "13,897–14,131", "unit": "長噸", "src": ["nC", "enC"], "conf": "大致兩源一致"},
+    {"item": "主砲", "value": "152 公釐三聯裝 4 座：前 2 後 2", "unit": "", "src": ["enC", "nC"], "conf": "大致兩源一致", "note": "前後分配由船廠照片（前後各兩座砲座）得知"},
+    {"item": "副砲", "value": "127 公釐 38 倍徑連裝 6 座", "unit": "", "src": ["enC"], "conf": "單源"},
+    {"item": "40 公釐：丹佛、蒙彼利埃", "value": "四聯裝 4、連裝 4，共 24 管", "unit": "", "src": ["nC"], "conf": "單源", "note": "竣工起；1944 年有沒有再加沒寫"},
+    {"item": "40 公釐：克里夫蘭、哥倫比亞", "value": "連裝 4 加 2（1942-11）", "unit": "", "src": ["nC"], "conf": "單源", "note": "1944 年應該更多，沒寫"},
+    {"item": "20 公釐：丹佛", "value": "單裝 17", "unit": "", "src": ["nC"], "conf": "單源"},
+    {"item": "彈射器", "value": "艦艉 2 座", "unit": "", "src": ["enC"], "conf": "單源", "note": "戰爭末期有的拆 1 座"}
+  ],
+  "yearDiff": [
+    {"state": "1942", "what": "40 公釐少，各艦不同", "src": ["enC", "nC"], "conf": "兩源一致"},
+    {"state": "丹佛 1943-11 到 1944-06", "what": "中魚雷後修理", "src": ["nC"], "conf": "單源", "note": "照片顯示 1944-05 已出廠"},
+    {"state": "艦橋", "what": "早期圓、後期方的說法這次沒查到出處", "src": [], "conf": "待查證"},
+    {"state": "1945", "what": "拆 1 座彈射器", "src": ["enC"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 98089 到 98092：丹佛，馬雷島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-d/cl58.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-05-03", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**蘇里高五個月前**：四個角度，迷彩 Measure 33 Design 3d", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 98093 到 98096：丹佛，吊車上往下拍", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-d/cl58.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-05-01", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**甲板、艦橋、煙囪、機庫近照**：升 5 級最好的一組", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-31741、19-N-31744：克里夫蘭建造中", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-c/cl55.htm", "by": "美國國家檔案館（美國海軍）", "year": "1941-10-01", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "砲座位置", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "邁阿密總圖冊 1946", "url": "https://legacy.maritime.org/doc/plans/cl89.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1946", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "同級，年份較晚，沒打開", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "丹佛 1944-05", "why": "八張照片；其他艦換機砲與塗裝"}
+  ],
+  "conflicts": [
+    "全長：186.0 對 185.42。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1944-10 各艦機砲",
+    "艦橋圓或方，哪幾艘",
+    "桅高"
+  ]
+}

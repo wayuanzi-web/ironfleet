@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "yamato-1944-10",
+  "name": "大和（1944-10；大和 1945 的差分）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nishi": {"title": "Materials of IJN：大和型", "url": "https://rikukaigun.org/Nishida/e/stc0130.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機砲寫的是竣工時"},
+    "enY": {"title": "英文維基：大和型", "url": "https://en.wikipedia.org/wiki/Yamato-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "1944 年兩艘合著寫，沒有分開"},
+    "trom": {"title": "大和行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/yamato.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 263.0, "unit": "公尺", "src": ["nishi"], "conf": "單源", "note": "主尺寸照母檔 yamato-1945（官方主要目表，見手冊7）"},
+    {"item": "水線長", "value": 256.0, "unit": "公尺", "src": ["nishi"], "conf": "單源"},
+    {"item": "水線寬", "value": 36.9, "unit": "公尺", "src": ["nishi"], "conf": "單源", "note": "最大 38.9 見母檔"},
+    {"item": "公試吃水", "value": 10.4, "unit": "公尺", "src": ["nishi"], "conf": "單源"},
+    {"item": "副砲", "value": "15.5 公分三聯裝 2 座，前後各一", "unit": "", "src": ["trom", "enY"], "conf": "兩源一致", "note": "兩側的 1944-02 拆掉"},
+    {"item": "高角砲", "value": "12.7 公分連裝 12 座，共 24 門", "unit": "", "src": ["trom", "enY"], "conf": "兩源一致", "note": "1945 相同"},
+    {"item": "25 公釐（1944-10）", "value": "**三聯裝 41、單裝 26，共 149 管**", "unit": "", "src": ["trom"], "conf": "推估", "alt": [{"value": 162, "src": "enY"}], "note": "由行動紀錄逐次相加，見 decide；維基兩艘合寫 162"},
+    {"item": "電探", "value": "21 號、22 號 4 型、13 號", "unit": "", "src": ["trom"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1943-07", "what": "25 公釐加三聯裝 4，共 36 管（三聯裝 12）；21 號電探", "src": ["trom"], "conf": "單源"},
+    {"state": "1944-02-25", "what": "拆兩側副砲，加 12.7 公分連裝 6 座；三聯裝加 24、單裝加 26；13 號、22 號電探", "src": ["trom"], "conf": "單源"},
+    {"state": "1944-07（這一個模型）", "what": "三聯裝加 5", "src": ["trom"], "conf": "單源"},
+    {"state": "1944-11-25 起＝1945 母檔", "what": "拆單裝 24、加三聯裝 9；最後三聯裝 50、單裝 2，共 152 管", "src": ["trom"], "conf": "單源", "note": "倒推：50−9＝41，2＋24＝26，和正著加一樣，兩頭對得上"}
+  ],
+  "images": [
+    {"title": "80-G-325952、80-G-325953：錫布延海，大和遭攻擊", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-xz/yamato-k.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-10-24", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "俯視：機砲座配置；**拿來驗 41 座**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-378525：薩馬島，大和與重巡", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g370000/g378525c.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-10-25", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "當天的側面與俯視", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-48888：薩馬島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-xz/yamato-k.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-10-25", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 73090：汶萊", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h73000/h73090c.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-10", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "機砲", "pick": "三聯裝 41、單裝 26", "why": "正推和倒推都是這個數；手冊的待查證可以先用它，標「推估」"},
+    {"what": "差分做法", "pick": "從母檔拿掉 9 座三聯裝，補 26 門單裝", "why": "不是只減，單裝比 1945 多很多"}
+  ],
+  "conflicts": [
+    "25 公釐：149（行動紀錄相加）對 162（英文維基，兩艘合寫）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1944-11 新加的 9 座三聯裝在哪裡（比兩個月份的俯視照）",
+    "26 門單裝的位置",
+    "1944-10 甲板是不是塗黑"
+  ],
+  "forBattle": {
+    "oct24": {"what": "錨甲板、艦艏與一號砲塔附近中彈，進水約 3,000 噸，左右傾從 5 度修到 1 度", "src": ["trom"]},
+    "oct26": {"what": "08:34 又中 2 枚：前甲板與一號砲塔側", "src": ["trom"]}
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "ord-ship-torp",
+  "name": "水面艦魚雷：Mark 15、九三式",
+  "year": "1942–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nwU": {"title": "NavWeaps：美國二戰魚雷", "url": "http://www.navweaps.com/Weapons/WTUS_WWII.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nwJ": {"title": "NavWeaps：日本二戰魚雷", "url": "http://www.navweaps.com/Weapons/WTJAP_WWII.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "Mark 15 直徑", "value": 53.3, "unit": "公分", "src": ["nwU"], "conf": "單源"},
+    {"item": "Mark 15 Mod 0 長", "value": 6.883, "unit": "公尺", "src": ["nwU"], "conf": "單源"},
+    {"item": "Mark 15 Mod 3 長", "value": 7.315, "unit": "公尺", "src": ["nwU"], "conf": "單源"},
+    {"item": "Mark 15 重", "value": "Mod 0：1,559；Mod 3：1,742", "unit": "公斤", "src": ["nwU"], "conf": "單源"},
+    {"item": "Mark 15 裝藥", "value": "Mod 0：TNT 224；Mod 3：TNT 363 或 HBX 373", "unit": "公斤", "src": ["nwU"], "conf": "單源"},
+    {"item": "Mark 15 射程", "value": "Mod 0：45 節 5,500、33.5 節 9,150、26.5 節 13,700；Mod 3：45 節 4,100、33.5 節 8,200、26.5 節 12,800", "unit": "公尺", "src": ["nwU"], "conf": "單源"},
+    {"item": "九三式直徑", "value": 61, "unit": "公分", "src": ["nwJ"], "conf": "單源"},
+    {"item": "九三式長", "value": 9.0, "unit": "公尺", "src": ["nwJ"], "conf": "單源"},
+    {"item": "九三式重", "value": "一型改一：2,700；三型：2,800", "unit": "公斤", "src": ["nwJ"], "conf": "單源"},
+    {"item": "九三式裝藥", "value": "一型：490；三型：780", "unit": "公斤", "src": ["nwJ"], "conf": "單源"},
+    {"item": "九三式三型射程", "value": "48–50 節 15,000、40–42 節 25,000、36–38 節 30,000", "unit": "公尺", "src": ["nwJ"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1942（瓜島）", "what": "Mark 15 用較短的 Mod 0；九三式用一型", "src": ["nwU", "nwJ"], "conf": "推估", "note": "頁面沒寫每一場用哪一型"},
+    {"state": "1944（蘇里高、薩馬島）", "what": "Mark 15 Mod 3，長 0.43 公尺；九三式可能有三型", "src": ["nwU", "nwJ"], "conf": "推估"},
+    {"state": "九三式引信", "what": "1942 年太敏感，常在艦尾波裡提早爆", "src": ["nwJ"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NavWeaps 頁面內的照片（九三式）", "url": "http://www.navweaps.com/Weapons/WTJAP_WWII.php", "by": "頁面各自寫明", "year": "戰後", "license": "查不到（頁面沒有授權說明）", "use": "圓頭、尾翼、對轉螺旋槳；轉載圖，作者寫在頁面", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "文字來源只取數字。照片授權要逐張查；沒有找到寫明公有領域的單張頁。",
+  "decide": [
+    {"what": "做幾支", "pick": "三支：Mark 15 短、Mark 15 長、九三式一支", "why": "九三式一型與三型外形長度相同，只差裝藥"},
+    {"what": "航跡", "pick": "九三式幾乎看不到、Mark 15 明顯", "why": "九三式用純氧；頁面本身這次沒有摘到這句，標「推定」"}
+  ],
+  "conflicts": [
+    "沒有打架的（都只有一個來源）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "尾翼與螺旋槳的尺寸",
+    "塗色",
+    "九三式航跡的來源",
+    "授權清楚的照片（海軍歷史館有戰後展示品，還沒找）"
+  ]
+}

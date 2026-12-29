@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "sumner-1945",
+  "name": "艾倫·薩姆納級",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enS": {"title": "英文維基：艾倫·薩姆納級", "url": "https://en.wikipedia.org/wiki/Allen_M._Sumner-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nS": {"title": "Navypedia：艾倫·薩姆納級", "url": "https://navypedia.org/ships/usa/us_dd_a_m_sumner.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "plan": {"title": "薩姆納級總圖冊 1947（舊金山海事公園協會）", "url": "https://legacy.maritime.org/doc/plans/dd692.pdf", "kind": "官方或官方轉載", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "note": "只知道有這一份，沒打開"}
+  },
+  "dims": [
+    {"item": "全長", "value": 114.8, "unit": "公尺", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "水線長", "value": 112.5, "unit": "公尺", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "寬", "value": 12.5, "unit": "公尺", "src": ["enS", "nS"], "conf": "兩源一致", "note": "DD-692 到 709 是 12.2"},
+    {"item": "吃水", "value": "正常 4.8、滿載 5.7–5.8", "unit": "公尺", "src": ["enS"], "conf": "打架", "alt": [{"value": 4.32, "src": "nS"}], "note": "Navypedia 4.32"},
+    {"item": "排水量", "value": "標準 2,200／滿載 3,515", "unit": "長噸", "src": ["enS"], "conf": "打架", "note": "Navypedia 標準 2,610、滿載 3,218"},
+    {"item": "主砲", "value": "127 公釐 38 倍徑連裝 3 座：前 2 後 1", "unit": "", "src": ["enS", "nS"], "conf": "兩源一致", "note": "前後分配頁面沒摘到，推定"},
+    {"item": "40 公釐（1945-04）", "value": "四聯裝 2、連裝 2，共 12 管", "unit": "", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "20 公釐（1945-04）", "value": "單裝 11", "unit": "", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "魚雷管（1945-04）", "value": "五聯裝 2 座", "unit": "", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "深水炸彈", "value": "投射器 6、軌 2", "unit": "", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "舵", "value": "2 片", "unit": "", "src": ["enS"], "conf": "單源", "note": "弗萊徹級 1 片，轉彎比較小"},
+    {"item": "射控", "value": "Mark 37", "unit": "", "src": ["enS"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1945-04（這一個模型）", "what": "40 公釐 12、20 公釐 11、魚雷管 2 座", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"state": "**1945 年夏天**", "what": "後魚雷管換成第三座四聯裝 40 公釐、20 公釐改連裝 10", "src": ["nS", "enS"], "conf": "兩源一致", "note": "四月的沖繩推估還不是這個樣子"},
+    {"state": "布雷型（DM-23 到 34）", "what": "沒有魚雷管、有水雷軌", "src": ["nS"], "conf": "單源", "note": "本作不做"}
+  ],
+  "images": [
+    {"title": "薩姆納級迷彩設計圖清單", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-co-mk/camouflg/usn-wwii/dd692-ls.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944–45", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**薩姆納級每一種迷彩設計圖**：Measure 32 Design 9D、11A 等", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 89423、NH 89424：同級艦", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-co-mk/camouflg/usn-wwii/dd692-ls.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "薩姆納級總圖冊", "url": "https://legacy.maritime.org/doc/plans/dd692.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1947", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "甲板配置；年份較晚，機砲不同", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "機砲與魚雷管", "pick": "照竣工狀態", "why": "手冊寫四聯裝 2、連裝 2、20 公釐 11，查證相符"},
+    {"what": "穿越外掛", "pick": "不受影響", "why": "掛點照骨架"}
+  ],
+  "conflicts": [
+    "吃水：4.80 對 4.32。",
+    "排水量：兩邊定義不同。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1945-04 沖繩哨戒站上哪幾艘已改",
+    "桅與雷達高度",
+    "迷彩圖和實際艦的對應"
+  ]
+}

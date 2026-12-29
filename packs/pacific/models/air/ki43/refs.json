@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "ki43",
+  "name": "隼 Ki-43 二型",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enK": {"title": "英文維基：Ki-43", "url": "https://en.wikipedia.org/wiki/Nakajima_Ki-43_Hayabusa", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目沒分型"},
+    "nasm": {"title": "史密森尼：Ki-43-IIb", "url": "https://si.edu/object/nasm_A19600098000", "kind": "二手整理", "license": "頁面標 CC0，另註「有使用條件」"},
+    "pw": {"title": "Pacific Wrecks：Ki-43", "url": "https://img.pacificwrecks.com/aircraft/ki-43/tech.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "翼展誤印成 1.84"}
+  },
+  "dims": [
+    {"item": "全長", "value": 8.92, "unit": "公尺", "src": ["enK", "nasm", "pw"], "conf": "多源一致"},
+    {"item": "翼展", "value": 10.84, "unit": "公尺", "src": ["enK", "nasm"], "conf": "兩源一致"},
+    {"item": "高度", "value": 3.27, "unit": "公尺", "src": ["enK", "nasm", "pw"], "conf": "多源一致"},
+    {"item": "翼面積", "value": 21.4, "unit": "平方公尺", "src": ["enK"], "conf": "單源"},
+    {"item": "空重", "value": 1910, "unit": "公斤", "src": ["enK", "nasm"], "conf": "兩源一致"},
+    {"item": "全備重", "value": 2590, "unit": "公斤", "src": ["enK", "nasm"], "conf": "兩源一致"},
+    {"item": "最高速度", "value": 530, "unit": "公里／時", "src": ["enK", "pw"], "conf": "兩源一致", "note": "三型 576"},
+    {"item": "螺旋槳", "value": "三葉", "unit": "", "src": ["enK", "pw"], "conf": "兩源一致"},
+    {"item": "武裝", "value": "機首 12.7 公釐 2 挺", "unit": "", "src": ["enK", "pw"], "conf": "兩源一致"},
+    {"item": "掛載", "value": "翼下 2 處：副油箱 200 公升，或 250 公斤炸彈", "unit": "", "src": ["enK", "pw"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "一型", "what": "兩葉螺旋槳、筒形瞄準鏡，翼較長", "src": ["enK"], "conf": "單源", "note": "不做"},
+    {"state": "二型初期", "what": "機首下方蜂巢式滑油冷卻器", "src": ["enK"], "conf": "單源"},
+    {"state": "二型改", "what": "**推力式排氣管**（一排小管）、掛架在起落架外側", "src": ["enK"], "conf": "單源"},
+    {"state": "三型甲（1945 沖繩）", "what": "引擎更強，排氣管再改；武裝相同", "src": ["enK"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "Ki-43-IIb 實機", "url": "https://si.edu/object/nasm_A19600098000", "by": "史密森尼學會", "year": "現存", "license": "頁面標 CC0，另註有使用條件", "use": "外形、冷卻器、瞄準具", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "史密森尼的照片標 CC0 但另註使用條件，用前逐張看。其他只取數字。",
+  "decide": [
+    {"what": "型號", "pick": "二型改", "why": "1945 年和三型甲外形差別只在排氣管與整流罩（推估），數字最全"},
+    {"what": "掛載", "pick": "左右不對稱：一邊 250 公斤炸彈、一邊副油箱", "why": "特攻常見；這次沒有出處，標「推定」"}
+  ],
+  "conflicts": [
+    "最高速度：530 對 576，不同型。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "沖繩當時的塗裝與部隊標誌（標誌不用真實部隊人名）",
+    "三面圖授權"
+  ]
+}
