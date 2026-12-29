@@ -57,7 +57,7 @@ export function makeWorld({ terrain = null } = {}) {
     const heaven = () => { const n = Math.floor(step() / SKY_STEPS), k = `${n}|${env.date}|${env.timeSec}|${env.clock}|${env.moon}`; if (k !== was) { was = k; skyOf(env, at, n * SKY_STEPS / 60, sky); } return sky; };
     const see = makeSight({ earth, clouds, areas: () => live.areas, visibilityM: () => (env.visibilityKm ?? 20) * 1000 });
     const depth = (/** @type {number} */ x, /** @type {number} */ z) => Math.max(0, tide - earth.height(x, z));
-    heaven(); // 時刻、經緯度不對，開場就說，不等有人問
+    skyOf(env, at, 0, sky); // 時刻、日期不對，開場就說，不等有人問；這時還不能問 `step`
     return {
       height: earth.height, depth,
       slope(x, z, out) { const s = earth.span(x, z), a = (earth.height(x + s, z) - earth.height(x - s, z)) / (2 * s), b = (earth.height(x, z + s) - earth.height(x, z - s)) / (2 * s); out.deg = Math.atan(Math.hypot(a, b)) * 180 / Math.PI; out.dir = a || b ? Math.atan2(-a, b) : 0; },

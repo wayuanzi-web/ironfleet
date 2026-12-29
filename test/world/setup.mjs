@@ -10,7 +10,7 @@ export const REAL = ['pearl-harbor-1941', 'pacific'];
 /** @returns {Promise<any[] | null>} 還沒有組開場的程式就是 null */
 export async function build() {
   if (!existsSync(SCHEMA)) return null;
-  const S = await import(SCHEMA.href), out = [];
+  const S = await import(SCHEMA.href), out = []; if (!S.buildSetup) return null;
   for (const [name, terrain] of [['alpha-1944'], ['mixed-sea'], ['small-island'], ['full-fields'], ['alpha-1944', REAL[0]]]) {
     const file = `packs/_fake/campaigns/${name}.json`, own = json(file); if (terrain) for (const s of own.segments) s.world = { terrain, radiusKm: 20, anchors: s.world.anchors };
     const read = (/** @type {string} */ f) => f === file ? own : json(f.replace(/^modes\//, 'packs/_fake/modes/').replace(`_fake/terrain/${REAL[0]}`, `${REAL[1]}/terrain/${REAL[0]}`)), B = S.openCampaign(read, `_fake.${name}`, ['common']);
