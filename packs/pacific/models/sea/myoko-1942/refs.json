@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "myoko-1942",
+  "name": "妙高型重巡（妙高、羽黑）",
+  "year": "1942-05",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：妙高型", "url": "https://en.wikipedia.org/wiki/Myōkō-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enM": {"title": "英文維基：妙高", "url": "https://en.wikipedia.org/wiki/Japanese_cruiser_Myōkō", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jaC": {"title": "日文維基：妙高型", "url": "https://ja.wikipedia.org/wiki/妙高型重巡洋艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：妙高型", "url": "https://navypedia.org/ships/japan/jap_cr_nachi.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：妙高型", "url": "https://rikukaigun.org/Nishida/e/stc0331.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "竣工、1936、1941 三個狀態分開列"},
+    "jwM": {"title": "大日本帝国海軍艦艇：妙高", "url": "https://japanese-warship.com/heavy/myoko/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jwH": {"title": "大日本帝国海軍艦艇：羽黑", "url": "https://japanese-warship.com/heavy/haguro/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tromM": {"title": "妙高行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/myoko_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tromH": {"title": "羽黑行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/haguro_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 203.76, "unit": "公尺", "src": ["nishi", "jwM"], "conf": "多源一致", "alt": [{"value": 203.8, "src": "navy"}, {"value": 203.8, "src": "enM"}]},
+    {"item": "水線長（1941 改裝後）", "value": 201.7, "unit": "公尺", "src": ["nishi", "enM"], "conf": "兩源一致", "alt": [{"value": 201.5, "src": "navy"}], "note": "201.5 是竣工時"},
+    {"item": "垂線間長", "value": 192.39, "unit": "公尺", "src": ["nishi", "navy"], "conf": "兩源一致"},
+    {"item": "最大寬（1941 改裝後，含外鼓的防雷凸出部）", "value": 20.73, "unit": "公尺", "src": ["nishi", "enM"], "conf": "多源一致", "alt": [{"value": 20.7, "src": "navy"}, {"value": 19.5, "src": "enC"}, {"value": 19.51, "src": "jwM"}], "note": "19.5 大概是不含凸出部的船身寬，推估"},
+    {"item": "最大寬（竣工）", "value": 17.34, "unit": "公尺", "src": ["nishi"], "conf": "兩源一致", "alt": [{"value": 17.3, "src": "navy"}], "note": "船殼主體，凸出部加在外面"},
+    {"item": "吃水（1941 改裝後）", "value": 6.32, "unit": "公尺", "src": ["nishi", "enM"], "conf": "打架", "alt": [{"value": 6.4, "src": "navy"}, {"value": 6.36, "src": "enC"}]},
+    {"item": "標準排水量（1941）", "value": 13000, "unit": "噸", "src": ["nishi", "jwM"], "conf": "兩源一致"},
+    {"item": "公試排水量（1941）", "value": 14743, "unit": "噸", "src": ["nishi"], "conf": "單源"},
+    {"item": "滿載排水量", "value": 15933, "unit": "噸", "src": ["enM"], "conf": "單源", "alt": [{"value": 14980, "src": "enC"}]},
+    {"item": "主砲", "value": "20.3 公分連裝 5 座", "unit": "", "src": ["nishi", "jwM", "navy", "tromH"], "conf": "多源一致", "note": "前後怎麼分（一般說前 3 後 2），讀到的摘錄沒寫，看圖核對"},
+    {"item": "高角砲", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["nishi", "jwM", "navy"], "conf": "多源一致"},
+    {"item": "魚雷管", "value": "61 公分四聯裝 4 座", "unit": "", "src": ["nishi", "jwM", "navy"], "conf": "多源一致"},
+    {"item": "彈射器／水上機", "value": "2 座；水上機 3 架", "unit": "", "src": ["enC", "nishi", "jwH"], "conf": "多源大致一致", "alt": [{"value": "2 架", "src": "jwM"}]},
+    {"item": "裝甲（舷側／甲板／砲塔）", "value": "102／35／25", "unit": "公釐", "src": ["enC"], "conf": "單源"},
+    {"item": "推進", "value": "4 軸", "unit": "", "src": ["jwM"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1942-05（這一個模型，珊瑚海）", "what": "25 公釐雙聯裝 4 座 8 管；13 公釐 2 座；沒有電探；魚雷管 4 座", "src": ["nishi", "jwM", "jwH", "tromM", "tromH"], "conf": "多源一致"},
+    {"state": "1943-06 至 07", "what": "加雙聯裝 4 座（共 16 管）；21 號電探", "src": ["tromM", "tromH"], "conf": "兩源一致"},
+    {"state": "1943-11 至 12", "what": "加單裝 8 挺（共 24 管）", "src": ["tromM", "tromH"], "conf": "兩源一致"},
+    {"state": "1944 差分（1944-06 底起）", "what": "加三聯裝 4 座、單裝 16 挺，共 52 管；13 號與 22 號電探；後面兩座魚雷管拆掉", "src": ["tromM", "tromH", "enC", "jwM"], "conf": "多源一致"},
+    {"state": "妙高和羽黑", "what": "查到的來源沒寫外形差別；都先用同一份", "src": ["jwH"], "conf": "待查證"}
+  ],
+  "images": [
+    {"title": "NH 111737：那智，二戰初期狀態（圖）", "url": "https://wiki.riteme.site/wiki/File:NH_111737_Japanese_Heavy_Cruiser,_NACHI._Early_World_War_II_rig.jpg", "by": "美國海軍歷史與遺產司令部", "year": "1939–1945", "license": "頁面標公有領域", "use": "側面比例與配置的主要依據（同型艦、年代最近）", "conf": "只看過目錄頁，圖沒打開", "size": "5732×2712"},
+    {"title": "軍艦妙高那智一般艤裝圖，大正 12 年 3 月，4 張", "url": "https://da.dl.itc.u-tokyo.ac.jp/portal/en/assets/38a833b2-9ee9-402b-8d4a-a3e00ed953ee", "by": "平賀讓數位典藏（東京大學柏圖書館）", "year": "1923-03", "license": "查不到（目錄資料標 CC BY 4.0；影像依東京大學柏圖書館的再利用條件，那一頁沒讀到。總合圖書館的免申請條件寫明不是全館適用，不能直接套）", "use": "官方原圖：船身線形與甲板高度；是開工前的設計，上層全都不同", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "軍艦妙高那智中央切斷構造圖（中、前、後）", "url": "https://da.dl.itc.u-tokyo.ac.jp/portal/en/assets/66fbc869-1f45-408f-b8f9-8825815c8c75", "by": "平賀讓數位典藏（東京大學柏圖書館）", "year": "頁面沒寫", "license": "查不到（目錄資料標 CC BY 4.0；影像依東京大學柏圖書館的再利用條件，那一頁沒讀到。總合圖書館的免申請條件寫明不是全館適用，不能直接套）", "use": "剖面、隔艙與裝甲（沉沒資料）", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "一萬噸巡洋艦（妙高級）一般配置圖，演講掛圖", "url": "https://da.dl.itc.u-tokyo.ac.jp/portal/en/assets/de142d3a-9151-4339-bc37-3c27bca5ce31", "by": "平賀讓數位典藏（東京大學柏圖書館）", "year": "頁面沒打開", "license": "查不到（目錄資料標 CC BY 4.0；影像依東京大學柏圖書館的再利用條件，那一頁沒讀到。總合圖書館的免申請條件寫明不是全館適用，不能直接套）", "use": "整體配置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 73018：羽黑，1937", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h73000/h73018c.htm", "by": "美國海軍歷史中心", "year": "1937", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "12.7 公分連裝高角砲與指揮儀近景", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 73016、NH 73017：羽黑航行，1936", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-h/haguro.htm", "by": "美國海軍歷史與遺產司令部", "year": "1936", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "煙囪與艦橋的側面；1936 改裝前後要分清楚", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 95558：羽黑在拉包爾，1943-11-02", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-h/haguro.htm", "by": "美國陸軍航空軍", "year": "1943-11-02", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "改裝後的俯視配置（已有 21 號電探）", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "妙高第二次改裝後公試，1941-03-31", "url": "https://www.alamy.com/japanese-cruiser-myoko-on-trials-after-her-second-modernization-31-march-1941-image390864893.html", "by": "商業圖庫", "year": "1941-03-31", "license": "商業圖庫，要付費；不買、不存", "use": "年代最對的側面照，只知道有這張；找免費來源", "conf": "只有標題"}
+  ],
+  "license": "可以看著核對並標出處：NH 111737（公有領域）。平賀讓典藏三份是官方原圖，影像條件沒讀到，先只核對數字、不描形。其餘不描形、不存檔、不散布。",
+  "decide": [
+    {"what": "長、寬、吃水", "pick": "全長 203.76、水線 201.70、寬 20.73、吃水 6.32", "why": "Materials of IJN 是唯一把 1941 狀態單獨列出的"},
+    {"what": "高度", "pick": "量 NH 111737 的比例", "why": "同型艦、二戰初期、有側面"},
+    {"what": "船殼剖面", "pick": "平賀讓的切斷構造圖定主體，外面再加凸出部", "why": "凸出部的剖面沒查到，先標推定"},
+    {"what": "配置", "pick": "1941 改裝後：雙聯裝機砲 4 座、魚雷管 4 座、沒有電探", "why": "21 號電探兩艘都在 1943 才裝"}
+  ],
+  "conflicts": [
+    "全長：英文維基艦型頁同一頁出現 201、203.8、204 三種。採 203.76。",
+    "寬：19.5、19.51 對 20.7、20.73。差 1.2 公尺，超過 1 公尺：外緣用 20.73，凸出部以上的船身寬先用 19.5，標推估。",
+    "吃水：6.32、6.36、6.40。",
+    "水上機：3 架對 2 架。",
+    "13 公釐機砲：1935 年四聯裝 2 座（英文維基、Navypedia），1941 年雙聯裝 2 座（japanese-warship、Materials of IJN 寫 4 挺）。1942 年採雙聯裝。",
+    "羽黑 1944 單裝：20 挺（japanese-warship，合計 48）對 24 挺（行動紀錄，合計 52）。採 52。",
+    "1944 年 22 號電探：1 座或 2 座兩說。",
+    "1942 年底加裝：英文維基妙高頁寫 1942-11 加單裝 8 挺到 24，行動紀錄是 1943-11。採行動紀錄；兩者都不影響 1942-05。"
+  ],
+  "deviations": [],
+  "todo": [
+    "凸出部的剖面與前後長度",
+    "平賀讓典藏影像的再利用條件",
+    "桅頂高、煙囪高",
+    "妙高和羽黑的外形差別",
+    "1941-03-31 公試照有沒有公有領域的版本",
+    "1942-05 飛機甲板上放幾架、哪一型"
+  ]
+}
