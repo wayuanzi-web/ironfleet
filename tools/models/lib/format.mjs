@@ -48,7 +48,7 @@ const SOURCE = { author: '!text', license: '!text', licenseUrl: 'str?null', chan
 export const F = {
   spec: { id: '!id', schema: '!int', kind: 'model|scene', level: '!level', targetLevel: 'level', origin: 'own|classic', template: 'id?null', parts: ['pid'], materials: ['id'], extends: 'pid?null', hullFrom: 'pid?null', libPin: 'str?null', flags: FLAGS, renames: { '*': 'node' } },
   params: { schema: '!int', type: '!ship|sub|air|land|fixed', dims: must({ _open: true, length: '!pos' }), stations: [{ z: '!num', deck: '!nn', wl: '!nn', deckY: '!num', keelY: '!num', flat: 'nn', n: 'pos' }], hull: HULL, blocks: SHAPES, joints: [{ id: '!node', at: '!at', axis: '!v3', ...LIMIT, shapes: SHAPES, parent: 'node' }], turrets: [{ ...MOUNT, id: '!node' }], mounts: [MOUNT], ...ANCHORS, lods: ['int'], groundY: 'num' },
-  part: { schema: '!int', type: 'ship|air|sub|land|fixed', shapes: must(SHAPES), yaw: LIMIT, guns: [{ at: '!v3', shapes: must(SHAPES), muzzle: '!v3', pitch: LIMIT }], note: 'str' },
+  part: { schema: '!int', type: 'ship|air|sub|land|fixed', shapes: SHAPES, recipe: { _open: true, make: '!id' }, yaw: LIMIT, guns: [{ at: '!v3', shapes: SHAPES, muzzle: '!v3', pitch: LIMIT }], note: 'str' },
   detail: [DETAIL],
   variant: { add: [{ to: 'detail|mounts|turrets', _open: true }], remove: ['str'], replace: { '*': 'str' }, move: { '*': 'v3' }, params: 'obj' },
   patch: { schema: '!int', from: must({ file: '!text', commit: '!text', close: 'str', wreck: 'str' }), type: '!ship|sub|air|land|fixed', steps: must([{ do: '!rename|merge|split|part|anchors|material|joint|drop|include|extras', why: '!text', _open: true }]) },
@@ -69,6 +69,7 @@ export function validate(kind, v, where = kind) {
     if (v.extends && v.hullFrom) bad.push(`${where} 不可以同時寫 extends 和 hullFrom`);
     for (const k of ['origin', 'flags']) if (k === 'flags' && Object.values(v.flags || {}).includes(false)) bad.push(`${where} 的 flags 只寫成立的`);
   }
+  if (kind === 'part') { const g = v.guns || []; if (!v.shapes === !v.recipe) bad.push(`${where} 的 shapes（方塊清單）和 recipe（Blender 做的）要寫一個、只寫一個`); else if (v.recipe ? g.some((x) => x.shapes) : g.some((x) => !x.shapes)) bad.push(`${where} 的 guns：${v.recipe ? '用 recipe 就不寫 shapes，砲管由程式做' : '少了 shapes'}`); }
   if (kind === 'detail') dup(v, 'id', '零件');
   if (kind === 'variant') { for (const [i, a] of (v.add || []).entries()) check(a, ADD[a.to || 'detail'], `${where}.add[${a.id ?? i}]`, bad); dup(v.add, 'id', '新增零件'); }
   if (kind === 'patch') for (const [i, { do: what, why, expect, ...s }] of v.steps.entries()) check(s, STEP[what], `${where} 第 ${i + 1} 步（${what}）`, bad);

@@ -11,6 +11,9 @@ import { body } from '../../models/lib/templates/warship.mjs';
 import { readJson } from '../../models/lib/util.mjs';
 import { validate } from '../../models/lib/format.mjs';
 import { buildAny } from '../../models/lib/check.mjs';
+import { Repo } from '../../models/lib/repo.mjs';
+import { partOf } from '../../models/lib/build-own.mjs';
+import { gunErrors, partMesh } from '../../models/lib/recipe.mjs';
 import { sand } from './helper.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../../..'); const BASE = readJson(path.join(ROOT, 'tools/models/baseline/yamato-1945.json'));
 async function glb(fn = () => {}) {
@@ -40,6 +43,23 @@ test('用船殼樣板的船走完整條管線：規則都過，接點和簡單�
   const s = await sand(t); const get = async () => { const R = s.repo(); return buildAny(R, R.models.get('_fake.fake-ship-a'), { out: s.out }); }; const was = (await get()).units[0].hull;
   s.edit('models/sea/fake-ship-a/spec.json', (p) => { p.template = 'warship'; }); s.edit('models/sea/fake-ship-a/params.json', (p) => { p.hull = { camber: 0.1 }; }); const now = await get(); assert.deepEqual(now.rules.bad, []);
   for (const k of ['zones', 'mounts']) assert.deepEqual(now.units[0].hull[k].map((x) => x.id || x.zone), was[k].map((x) => x.id || x.zone));
+});
+// 零件庫裡 Blender 做的零件（recipe）
+const PARTS = [...new Repo(ROOT).parts.values()].filter((e) => readJson(path.join(e.dir, 'params.json')).recipe);
+test('零件的網格來源只准寫一種；砲位寫錯會被抓', () => {
+  assert.ok(PARTS.length >= 8); for (const e of PARTS) assert.deepEqual(validate('part', readJson(path.join(e.dir, 'params.json')), e.ref), []);
+  const p = readJson(path.join(PARTS.find((e) => e.id === 'jp-155mm-triple').dir, 'params.json')); assert.match(validate('part', { ...p, shapes: [] }).join(), /寫一個、只寫一個/); assert.match(validate('part', { ...p, guns: [{ ...p.guns[0], shapes: [] }] }).join(), /就不寫 shapes/);
+  const made = { body: {}, guns: p.guns.map((g) => ({ at: g.at, mesh: { steel: g.muzzle } })) }; assert.deepEqual(gunErrors(p, made), []); assert.match(gunErrors({ ...p, guns: p.guns.map((g) => ({ ...g, at: [g.at[0], g.at[1] + 0.1, g.at[2]] })) }, made).join(), /樞紐/); assert.match(gunErrors({ ...p, guns: p.guns.map((g) => ({ ...g, muzzle: [0, 0, g.muzzle[2] - 1] })) }, made).join(), /砲口/);
+});
+test('零件庫每一個零件的平常版與近景都做得出來，砲位和 params.json 對得上，近景比較細', { skip: NO }, () => {
+  const R = new Repo(ROOT); const tris = (m) => [...m.body, ...m.guns.flat()].reduce((n, s) => n + s.p.length / 9, 0);
+  for (const e of PARTS) { const { p } = partOf(R, e.ref, e.pack); const [a, b] = [false, true].map((close) => tris(partMesh(p, { close }))); assert.ok(a > 100 && b > a, `${e.id} ${a} ${b}`); }
+});
+test('別艘船引用零件庫的砲塔與小砲：每根砲管各有轉軸與砲口，規則都過', { skip: NO }, async (t) => {
+  const s = await sand(t); const use = ['jp-155mm-triple', 'jp-127mm-twin', 'jp-25mm-triple-s']; for (const id of use) fs.cpSync(PARTS.find((e) => e.id === id).dir, s.at(`models/parts/${id}`), { recursive: true });
+  s.edit('models/sea/fake-ship-a/spec.json', (p) => { p.parts.push(...use); }); s.edit('models/sea/fake-ship-a/params.json', (p) => { p.turrets[0].part = use[0]; p.mounts[0].part = use[1]; p.mounts[1].part = use[2]; });
+  const R = s.repo(); const b = await buildAny(R, R.models.get('_fake.fake-ship-a'), { out: s.out }); assert.deepEqual(b.rules.bad, []); const { mounts } = b.units[0].hull; const gun = mounts.find((m) => m.id === 'gun-1'); assert.deepEqual(gun.elev.map((x) => +x.toFixed(2)), [-0.12, 1.57]);
+  for (const i of [0, 1, 2]) for (const n of [`T1g${i}`, `muzzle_T1_${i}`]) assert.ok(node(b.doc, n), n);
 });
 test('大和三個檔重建後和基準相同', { skip: process.env.MODELS_PYTHON ? false : '沒有裝 Blender（MODELS_PYTHON），改建模腳本的人要在自己的機器跑' }, async () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ship-')); const dir = path.join(ROOT, 'packs/pacific/models/sea/yamato-1945');
