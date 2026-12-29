@@ -66,7 +66,7 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 | `slots.js`、`limits.json`、`rates.json` | 名額與硬保護；上限檔；每一件事隔幾步做 |
 
 ## 還沒做、碰到會丟例外的
-好幾段的鏈怎麼收尾（0-5e）、段間浮沉與往後預跑（1-7a）、航程結算（CAP-08）、搭載（1-3b）、背景單位（CAP-17）、來襲走廊（CAP-11）、無雙的分批進場（CAP-95）與當場換一架（1-9）。開場時一次列出來，不會打到一半才壞。
+好幾段的鏈怎麼收尾（0-5e）、動作帶參數（`special:stunt`、`auto:level`，等按鍵格）、段間浮沉與往後預跑（1-7a）、航程結算（CAP-08）、搭載（1-3b）、背景單位（CAP-17）、來襲走廊（CAP-11）、無雙的分批進場（CAP-95）與當場換一架（1-9）。開場時一次列出來，不會打到一半才壞。
 
 ## 量到的
 滿名額（84 個假單位）每步約 0.1 毫秒，全部開打約 0.2 到 0.3，上限 4；配置每步不到 1 KB，上限 4。雲端量的，假單位很輕，真的行為接上後要重量：`node --expose-gc --max-semi-space-size=256 engine/core/test/cost.mjs`。
