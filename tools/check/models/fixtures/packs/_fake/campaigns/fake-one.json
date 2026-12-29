@@ -1,0 +1,8 @@
+{
+  "id": "fake-one",
+  "schema": 1,
+  "tier": "preview",
+  "arms": {"historic": {"units": {"captain": "fake-ship-b"}}, "breakthrough": {"units": {"captain": "fake-ship-b"}}},
+  "chains": [{"id": "sea", "scene": "1甲", "arms": ["historic", "breakthrough"], "steps": [{"seg": "s1", "roles": ["captain"]}]}],
+  "segments": [{"id": "s1", "spawns": [{"unit": "fake-ship-a", "count": 1}]}]
+}

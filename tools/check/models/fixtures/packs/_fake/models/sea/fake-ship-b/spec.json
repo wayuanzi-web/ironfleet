@@ -1,0 +1,9 @@
+{
+  "id": "fake-ship-b",
+  "schema": 1,
+  "level": 3,
+  "origin": "own",
+  "template": "ship",
+  "parts": ["fake-gun", "fake-turret"],
+  "materials": ["steel-hull", "wood-deck", "paint-matte"]
+}
