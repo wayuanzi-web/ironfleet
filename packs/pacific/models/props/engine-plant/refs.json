@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "engine-plant",
+  "name": "航空發動機廠（東京西郊）",
+  "year": "1944-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "mu": {"title": "武藏野市：工廠歷史資料（英文版）", "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/032/395/siryouENG.pdf", "kind": "官方資料", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "sh": {"title": "社史資料：發動機工場的建設", "url": "https://the-shashi.com/tse/7270/decisions/musashino-engine-plant-1937/", "kind": "社史（二手整理）", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ko": {"title": "武藏野市報：工廠的歷史", "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/014/302/musashino116_010-011_history_0915koryo.pdf", "kind": "官方資料", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "廠區面積", "value": "56 萬", "unit": "平方公尺", "src": ["mu"], "conf": "單源"},
+    {"item": "東廠建築面積", "value": "約 11.9 萬", "unit": "平方公尺", "src": ["sh"], "conf": "單源", "note": "3.6 萬坪；用地 20 萬坪"},
+    {"item": "組立工場", "value": "鋼筋混凝土 4 層", "unit": "", "src": ["mu"], "conf": "單源", "note": "其中兩棟戰後改成研究所"},
+    {"item": "地下通道", "value": "連各棟，約 7 公里", "unit": "", "src": ["mu", "sh", "ko"], "conf": "多源一致", "note": "長度只有社史寫；現場挖到約 3 公尺寬的混凝土板"},
+    {"item": "棟數", "value": 12, "unit": "棟", "src": [], "conf": "待查證", "note": "手冊的數字，出處查不到"},
+    {"item": "大型棟（樣本）", "value": "約 140 × 60，四層約 18 高", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；先取這個數，用廠區圖校正"},
+    {"item": "大煙囪", "value": "約 60 高", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；圖上有標煙囪"}
+  ],
+  "yearDiff": [
+    {"state": "1938 至 1943-10", "what": "東廠（陸軍用）與西廠（海軍用）是分開的兩廠", "src": ["mu"], "conf": "單源"},
+    {"state": "1943-10 以後", "what": "合併成一廠", "src": ["mu"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "武藏野市的廠區配置圖", "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/032/395/siryouENG.pdf", "by": "武藏野市", "year": "現代製圖", "license": "查不到；只能看", "use": "各棟名稱與位置：本館、鐘塔、大煙囪、組立、機械、淬火、變電室、1–6 號棟、鐵路支線", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "廠區圖（1945-02）", "url": "https://www.pritzkermilitary.org/node/425", "by": "不明；普立茲克軍事博物館收藏", "year": "1945-02", "license": "查不到（頁面沒寫作者與授權）", "use": "**動工第一步先開這張**：棟的長寬", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "廠區圖的作者與授權沒寫，只能看；數字與位置可以取。",
+  "decide": [
+    {"what": "屋頂", "pick": "組立棟做多層平頂鋼筋混凝土；機械工場與倉庫才做鋸齒", "why": "市政府資料寫組立棟 4 層；手冊寫全廠鋸齒不成立"},
+    {"what": "棟數", "pick": "12 棟", "why": "和手冊一樣；外形分四種重複用"}
+  ],
+  "conflicts": [
+    "手冊的「12 棟、鋸齒屋頂」沒有出處；查到的是多層鋼筋混凝土。"
+  ],
+  "deviations": [],
+  "todo": [
+    "每一棟的長寬高：開 1945-02 廠區圖與戰略轟炸調查的中島飛機報告",
+    "煙囪高",
+    "地下通道入口位置",
+    "地形與目標座標在 scene/tokyo-west-1944"
+  ]
+}

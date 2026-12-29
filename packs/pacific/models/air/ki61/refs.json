@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "ki61",
+  "name": "三式戰 Ki-61 一型",
+  "year": "1944 至 1945；1942 原型機",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：Ki-61", "url": "https://en.wikipedia.org/wiki/Kawasaki_Ki-61_Hien", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ja": {"title": "日文維基：三式戰鬥機", "url": "https://ja.wikipedia.org/wiki/三式戦闘機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ap": {"title": "Airpages：Ki-61", "url": "https://airpages.ru/eng/jp/ki61.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長（甲、乙）", "value": 8.74, "unit": "公尺", "src": ["ja", "ap"], "conf": "兩源一致", "note": "Airpages 8.75"},
+    {"item": "全長（丁、改）", "value": 8.94, "unit": "公尺", "src": ["ja", "ap", "en"], "conf": "多源一致", "note": "機首加長約 0.19"},
+    {"item": "翼展", "value": 12.0, "unit": "公尺", "src": ["en", "ja", "ap"], "conf": "多源一致"},
+    {"item": "高度", "value": 3.7, "unit": "公尺", "src": ["en", "ja"], "conf": "兩源一致", "note": "丁型 3.75"},
+    {"item": "翼面積", "value": 20, "unit": "平方公尺", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "空重（改）", "value": "2,630", "unit": "公斤", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "全備重（改）", "value": "3,470", "unit": "公斤", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "引擎", "value": "Ha-40 液冷倒 V12，約 1,160 匹馬力", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "螺旋槳", "value": "三葉", "unit": "", "src": ["en"], "conf": "單源", "note": "直徑查不到"},
+    {"item": "最高速度", "value": 580, "unit": "公里／時", "src": ["en"], "conf": "單源", "note": "5,000 公尺"},
+    {"item": "武裝（丁）", "value": "機首 20 公釐 2 門、翼 12.7 公釐 2 挺", "unit": "", "src": ["en", "ja", "ap"], "conf": "多源一致"},
+    {"item": "武裝（甲、乙）", "value": "機首 12.7 公釐 2 挺；翼：甲 7.7、乙 12.7 公釐各 2 挺", "unit": "", "src": ["en", "ja", "ap"], "conf": "多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942-04 原型機", "what": "短機首、機首 12.7 加翼 7.7 公釐；兩架升空，一架打中一架 B-25", "src": ["ja"], "conf": "單源"},
+    {"state": "丙型", "what": "翼內 20 公釐，砲管突出", "src": ["ja", "en"], "conf": "兩源一致"},
+    {"state": "丁型", "what": "機首加長、機首 20 公釐；尾輪固定", "src": ["ja", "ap"], "conf": "兩源一致"},
+    {"state": "撞擊機", "what": "拆武裝與裝甲，漆也剝掉", "src": ["ja"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "TAIC 第 1 號手冊：日軍機性能與特徵", "url": "https://aviationarchives.blogspot.com/2025/11/japanese-aircraft-performance-and.html", "by": "美國海軍技術航空情報中心", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "**動工第一步先開這本**：三面圖、剪影、弱點", "conf": "掃描檔，字讀不出來，只確認有這本"},
+    {"title": "美國陸軍日軍手冊：飛機剪影圖", "url": "https://collection.lonesentry.com/manuals/handbook-japanese-military/japanese-airplanes.html", "by": "美國陸軍", "year": "1944", "license": "查不到；推估為美國政府作品（公有領域）", "use": "剪影", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "各務原實機（二型改）", "url": "https://ja.wikipedia.org/wiki/三式戦闘機", "by": "不明", "year": "現存", "license": "查不到；只能看", "use": "液冷機首、機腹散熱器", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以標出處核對的是美國政府手冊。其他只取數字，照片只能看。",
+  "decide": [
+    {"what": "1944-11 與 1945", "pick": "丁型", "why": "生產最多的後期型（推估）；和 1942 差一段機首，差分好做"},
+    {"what": "1942-04 原型機", "pick": "短機首＋收放尾輪，不塗部隊標誌", "why": "日文維基有升空紀錄"},
+    {"what": "空重", "pick": "用改的數字", "why": "一般一型的重量來源自己打架"}
+  ],
+  "conflicts": [
+    "一型總重：3,130、3,170、3,470，型別標示混亂。",
+    "丙型全長兩種說法（8.74 或 8.94）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "原型機的塗裝",
+    "首都圈部隊的塗裝與尾翼標誌"
+  ]
+}
