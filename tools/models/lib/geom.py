@@ -6,6 +6,9 @@ from lib.session import AUDIT, B, CINE, Gm, L, P, Z0, srgb
 
 SEGK = 1.75 if CINE else 1.0            # 近景：圓柱／旋轉體分段加密
 TEXM = ["hull", "deck", "gold", "glass"] + (["deckS", "canvasB", "glassW", "glassLamp"] if CINE else [])   # 有貼圖或特殊金屬感的獨立材質；其餘顏色全部走頂點色（同一個材質＝一次繪製）。canvasB 是近景砲衣（帆布不能和砲管共用粗糙度），glassW 艦橋窗玻璃（半透明），glassLamp 室內燈。殘骸會再加三種
+class AnyColor(list):
+    """給管線用的入口（warship.py、part.py）把 TEXM 換成這個：什麼顏色都算獨立材質。"""
+    def __contains__(s, name): return True
 _PRIM = {"f", "tint", "loft", "box", "prism", "blk", "cyl", "revolve", "slab", "horn", "pleat", "vladder", "mattress", "wdoor", "obox", "sweep", "ring", "poly_", "plate", "inner", "stamp"}
 FILES = []   # 稽核用：面上記的來源＝檔案編號 × 100000 ＋行號
 def _src():
@@ -41,6 +44,12 @@ class MB:
         if fc is None: return
         k = (k, k, k) if isinstance(k, (int, float)) else k
         for l in fc.loops: c = l[s.col]; l[s.col] = (c[0] * k[0], c[1] * k[1], c[2] * k[2], 1)
+def triangles(bm, names, out):
+    """網格 → out[材質名]：[x, y, z, …每三點一個三角形]，座標同參數檔。"""
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    for f in bm.faces:
+        if f.calc_area() > 1e-9: out.setdefault(names[f.material_index], []).extend(round(c, 4) + 0.0 for v in f.verts for c in Gm(v.co))
+    return out
 def loft(mb, rings, m, cap0=True, cap1=True, closed=True):
     for a, b in zip(rings, rings[1:]):
         n = len(a)

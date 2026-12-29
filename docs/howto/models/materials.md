@@ -1,13 +1,16 @@
 # 共用材質、漆色、貼圖
 
-## 共用材質（13 種）
+## 共用材質（14 種）
 配方在 `packs/common/materials/<代號>.json`，貼圖由 `tools/models/lib/tiles.mjs` 照配方算出來：顏色、法線、質感各一張，四邊接得起來，全是自己做的。
 要新的：抄一份配方改數字，不另外找圖。`tileM` 是一格鋪幾公尺，`rough` 是最亮到最霧的範圍。
 
 **畫面上的顏色＝漆色 × 貼圖 ÷ 配方的 `color`**，所以換漆色不必重做貼圖。鋪的次數＝UV0 ÷（每公尺幾個單位 × `tileM`）；每公尺幾個單位：船與場景 0.25，飛機與車輛 1。
 
+**甲板**：`params.json` 的 `dims.deckLib` 選材質（`wood-deck`、`steel-deck`、`linoleum`），`dims.deckColor` 選底色（漆色表的代號，不寫就是木頭色）。日本巡洋艦、驅逐艦寫 `"deckLib": "linoleum", "deckColor": "jp-deck-linoleum"`。
+油氈的黃銅壓條每 1.8 公尺一道、橫過船身：有壓條、寬約 1 公分是查到的，間距沒有查到，是推估，改 `linoleum.json` 的 `grid` 就好。
+
 ## 漆色表
-`packs/pacific/liveries/palette.json`，18 種。只能從這裡選，不自己調。每一種寫依據、來源、可信度；可信度「低」的先用，查到再改。顏色是 sRGB。
+`packs/pacific/liveries/palette.json`，19 種。只能從這裡選，不自己調。每一種寫依據、來源、可信度；可信度「低」的先用，查到再改。顏色是 sRGB。
 
 ## 貼圖兩份尺寸
 原尺寸與一半，都是 webp（漆色品質 80，法線 90）。經典版本來就是 webp 的原尺寸不重壓。

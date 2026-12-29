@@ -176,7 +176,7 @@ def tex_deck(s, path, W=4096, Hh=1024):
     # 鋼質區：艦艏錨甲板、主砲座周圍、艦艉飛機甲板（含軌道）
     def poly_steel(zs, xs_):
         dr.polygon([px(z, x) for z, x in zip(zs, xs_)], fill=steel)
-    zE_, zC_ = P["bow"]["steelZ"]   # 艦首：艦艏鋼甲板與木甲板分界＝舷側 z −84.5、中線 −86.5 的 V 形（Alexpl 平面；1/10 模型中線往前凸）
+    zE_, zC_ = P["hull"]["foredeck"]["side"], P["hull"]["foredeck"]["center"]   # 艦首：艦艏鋼甲板與木甲板分界＝舷側 z −84.5、中線 −86.5 的 V 形（Alexpl 平面；1/10 模型中線往前凸）
     xs_ = [-20 + i * 0.5 for i in range(81)]
     dr.polygon([px(Z0 - 1, -20), px(Z0 - 1, 20)] + [px(zC_ + (zE_ - zC_) * min(1.0, abs(x) / 14.0), x) for x in xs_[::-1]], fill=steel)
     for sg in (-1, 1):   # 艦首：錨鏈走道（錨鏈拖磨的鋼板帶）：甲板口 → 制鎖器 → 揚錨機（Alexpl 鏈道 x ±4.6…5.4）
@@ -203,7 +203,7 @@ def tex_deck(s, path, W=4096, Hh=1024):
         for x in range(-12, 13, 2): dr.line([px(70, x), px(-Z0 - 1, x)], fill=(94, 98, 100), width=1)                              # 鋼板縱縫
     else:
         for x in (-1.2, 1.2):   # 飛機搬運軌道
-            dr.line([px(P["hull"].get("railZ0", P["hull"]["stepZ"]) + 2, x), px(-Z0 - 4, x)], fill=(40, 40, 42), width=3)
+            dr.line([px(P["deckRailZ"] + 2, x), px(-Z0 - 4, x)], fill=(40, 40, 42), width=3)
         for sg in (-1, 1):
             dr.line([px(96, sg * 1.2), px(110, sg * Sn["catX"])], fill=(40, 40, 42), width=3)
         for z in range(80, 128, 4): dr.line([px(z, -8), px(z, 8)], fill=(80, 84, 86), width=1)
@@ -212,7 +212,7 @@ def tex_deck(s, path, W=4096, Hh=1024):
         dr.line([px(z, sg * (halfDeck(z) - 0.25)) for z in [Z0 + i for i in range(int(L) + 1)]], fill=(70, 70, 70), width=3)
     rn = random.Random(9)   # 木甲板釘孔列（每 1.2 m 一排橫樑位置的小黑點）、上層結構周圍的污漬
     for z in [Z0 + 30 + i * 1.2 for i in range(int((L - 60) / 1.2))]:
-        if P["hull"].get("railZ0", P["hull"]["stepZ"]) < z: break
+        if P["deckRailZ"] < z: break
         for x in [-19 + k * 0.36 for k in range(106)]:
             if abs(x) < halfDeck(z) - 0.6 and rn.random() < 0.8 and z > zC_ + (zE_ - zC_) * min(1.0, abs(x) / 14.0):   # 艦首：鋼甲板區不畫木釘孔
                 a = px(z, x + 0.18); dr.point((a[0], a[1]), fill=DK2)

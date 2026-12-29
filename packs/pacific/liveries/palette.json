@@ -1,7 +1,9 @@
 {
  "schema": 1,
- "note": "漆色表第一版。塗裝只能從這裡選，對話線不自己調色；要加新色先查依據，提給 25。佐世保、舞鶴、橫須賀的灰與油氈甲板色還沒查到數字，先不列。",
+ "note": "漆色表第一版。塗裝只能從這裡選，對話線不自己調色；要加新色先查依據，提給 25。佐世保、舞鶴、橫須賀的灰還沒查到數字，先不列。",
  "sources": {
+  "jafaq": {"title": "Naval Ship Colors FAQ（j-aircraft.com）", "url": "https://j-aircraft.com/faq/naval_ship_colors.htm", "license": "查不到（頁面沒有授權說明）；只取色號"},
+  "w3fs": {"title": "FS 595 顏色表（w3schools）", "url": "https://w3schools.com/colors/colors_fs595.asp", "license": "查不到；只取一個數值。頁面自己註明是非官方的近似值"},
   "classic": {"title": "經典版大和參數檔的顏色", "url": "https://github.com/wayuanzi-web/skyhawk/blob/3c6898f/tools/yamato.json", "license": "自己的專案"},
   "fs595": {"title": "FED-STD-595C 量測值整理", "url": "https://people.csail.mit.edu/jaffer/Color/FED-STD-595C.txt", "license": "整理檔要求保留版權聲明；這裡只取個別數值再換算，不抄整份檔"},
   "zeroclr": {"title": "Zero Camouflage Schemes（j-aircraft.com）", "url": "https://j-aircraft.com/research/zeroclr.htm", "license": "查不到（頁面沒有授權說明）；只取數字"},
@@ -11,6 +13,7 @@
  "paints": [
   {"id": "jp-ship-gray-kure", "name": "日本海軍艦艇灰（吳工廠）", "srgb": [110, 117, 122], "basis": "沿用經典版大和的艦體灰。四個工廠的灰深淺不同是查到的說法，但沒有查到任何色號或反射率，數值是推估", "src": ["classic", "ijnset"], "conf": "低", "use": "大和等在吳塗裝的艦艇船殼與上層"},
   {"id": "jp-hull-red", "name": "船底紅", "srgb": [112, 71, 59], "basis": "沿用經典版大和的船底色，沒有查到色號", "src": ["classic"], "conf": "低", "use": "日艦水線以下"},
+  {"id": "jp-deck-linoleum", "name": "日本軍艦油氈甲板", "srgb": [124, 80, 58], "basis": "討論串轉述一篇模型雜誌的比對：等於 FS 20117；另一人說 FS 30117 有點接近、實物再偏棕。取 20117 的近似值。沒有看到實物的量測，日曬與海水會讓它變淡，屬推估", "src": ["jafaq", "w3fs"], "conf": "低", "use": "日本巡洋艦、驅逐艦的油氈甲板（params.json 的 dims.deckColor）"},
   {"id": "jp-air-pale-olive-gray", "name": "零戰初期淡橄欖灰（三菱）", "srgb": [140, 133, 109], "basis": "珍珠港殘骸比對：芒塞爾 7.8Y 5.5/2.5，落在 FS 24201 與 16350 之間、較近 16350。取 16350；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["zeroclr", "fs595"], "conf": "中", "use": "零戰等 1939–1943 年初全機"},
   {"id": "jp-air-gray-nakajima", "name": "零戰初期中灰（中島）", "srgb": [128, 121, 93], "basis": "殘骸比對多數接近 FS 24201，另有不同說法；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["zeroclr", "fs595"], "conf": "中", "use": "中島製零戰、中島機下面"},
   {"id": "jp-air-upper-green", "name": "日軍機上面濃綠", "srgb": [74, 78, 63], "basis": "同一份研究列了 FS 24077、24052、34084、24079 幾種；取有量測值的 34079；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["zeroclr", "fs595"], "conf": "中", "use": "1943 年春以後的零戰、彗星、天山、彩雲上面"},

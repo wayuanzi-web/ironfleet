@@ -37,7 +37,7 @@ def bake_ao(o, bvh, dist=6.0 if CINE else 4.5, k=0.75 if CINE else 0.62, post=No
 
 def soot(g, lc):
     """煙囪頂部煤煙：頂罩以上 3 m 內往上漸黑。"""
-    F_ = P["funnel"]; y, z = g[1], g[2]
+    F_ = P["super"]["funnels"][0]; y, z = g[1], g[2]
     if y > F_["y1"] - 3.2 and abs(g[0]) < F_["w1"] / 2 + 1.5 and F_["z"] - 2 < z < F_["z"] + (y - F_["y0"]) * F_["rake"] + F_["l1"] / 2 + 3:
         return 1.0 - 0.62 * min(1.0, (y - (F_["y1"] - 3.2)) / 3.4)
     return 1.0
