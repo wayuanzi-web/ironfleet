@@ -23,7 +23,9 @@ body.menu .btn,body.menu #thr,body.menu .sb,body.menu .sk,body.menu #hud{visibil
 #box{margin-left:auto;margin-right:calc(24px + env(safe-area-inset-right,0px));width:min(430px,86vw);max-height:94vh;overflow:auto;box-sizing:border-box;padding:12px 16px;background:rgba(12,20,24,.82);border:1px solid rgba(200,185,138,.3);border-radius:8px}
 h1{font-size:22px;margin:0 0 2px}p{font-size:13px;line-height:1.5;color:var(--dim);margin:0 0 6px}.r{display:flex;align-items:center;gap:6px;margin:6px 0}.r>span{width:64px;flex:none;font-size:13px;color:var(--amb);font-weight:700}
 button{flex:1;min-height:44px;border:1px solid rgba(200,185,138,.45);border-radius:6px;background:#1d2726;color:var(--ink);font:700 14px inherit;font-family:inherit;padding:0 6px;cursor:pointer}button.sel{background:linear-gradient(180deg,#6f8236,#4a5824);border-color:#c9de86;color:#fff}button.go{background:linear-gradient(180deg,#e8a23a,#b8741c);border-color:#ffd690;color:#1a1306;font-size:17px}
-#msg{min-height:0;color:#ffcf7a}#load{color:var(--dim)}#rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b1c2a;font-size:20px;letter-spacing:3px;z-index:9}@media(orientation:portrait) and (max-width:900px){#rot{display:flex}}
+#msg{min-height:0;color:#ffcf7a}#msg:empty{display:none}#goRow{position:sticky;bottom:-1px}
+@media(max-height:400px){#box{padding:6px 14px;max-height:97vh}h1{font-size:17px}#box p{line-height:1.35;margin-bottom:3px}.r{margin:3px 0}}
+#load{color:var(--dim)}#rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b1c2a;font-size:20px;letter-spacing:3px;z-index:9}@media(orientation:portrait) and (max-width:900px){#rot{display:flex}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head>
 <body class="menu"><canvas id="gl"></canvas><div id="safe"></div><div id="pad"></div>
@@ -35,5 +37,5 @@ button{flex:1;min-height:44px;border:1px solid rgba(200,185,138,.45);border-radi
 <div class="r"><span>操控</span><button data-k="ctl" data-v="0">簡易搖桿</button><button data-k="ctl" data-v="1">體感</button><button data-k="ctl" data-v="2">指向圈</button></div>
 <div class="r"><span>機砲鍵</span><button data-k="gundrag" data-v="0">只開火</button><button data-k="gundrag" data-v="1">可以按著拖</button></div>
 <div class="r"><span>左右手</span><button data-k="mirror" data-v="0">右手打</button><button data-k="mirror" data-v="1">左手打</button></div>
-<p id="msg"></p><div class="r"><button id="back" style="display:none">繼續</button><button id="go" class="go">起飛</button></div><p id="load">飛機模型載入中…</p><p id="ver"><!--VERSION--></p></div></div>
+<p id="msg"></p><div class="r" id="goRow"><button id="back" style="display:none">繼續</button><button id="go" class="go">起飛</button></div><p id="load">飛機模型載入中…</p><p id="ver"><!--VERSION--></p></div></div>
 <div id="rot">請把手機轉橫</div><script type="module" src="src/main.js"></script></body></html>

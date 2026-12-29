@@ -14,6 +14,7 @@ async function one(kind){const b=await pw[kind].launch(kind==='chromium'?{args:[
   await p.goto(url,{waitUntil:'load',timeout:90000});await p.waitForFunction(()=>window.__G&&__G.model!=='載入中',null,{timeout:120000});
   const tag=`${kind} ${b.version()} ${DEV[kind]}：`,shot=n=>p.screenshot({path:path.join(out,`${kind}-${n}.jpg`),type:'jpeg',quality:82,timeout:90000});
   say(await p.evaluate(()=>__G.model)==='fa18e.glb',tag+'頁面打開、F/A-18 模型載入，'+await p.locator('#ver').innerText());await shot('1-menu');
+  const g=await p.evaluate(()=>{const r=document.getElementById('go').getBoundingClientRect(),b=document.getElementById('box').getBoundingClientRect();return Math.min(innerHeight,b.bottom)-r.bottom});say(g>=0,tag+'「起飛」鍵整顆看得到，離下緣 '+g.toFixed(0));
   await p.tap('#go');say(await p.evaluate(()=>!__G.M.paused&&__G.P.state==='fly'),tag+'點「起飛」開始飛');
   const s=await p.evaluate(()=>({x:__G.C.STICK.cx,y:__G.C.STICK.cy,r:__G.C.STICK.r}));
   const cdp=kind==='chromium'?await cx.newCDPSession(p):null;
