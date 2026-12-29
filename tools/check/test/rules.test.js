@@ -141,7 +141,7 @@ test('資料夾重疊：萬用字元、省略內容包、不相干', () => {
 test('內容檢查：接點名稱寫錯會紅，還沒有的檢查會說，外掛檔放進去就會跑', () => {
   const caps98 = { 'docs/caps.json': { caps: CAPS } };
   tree({ ...caps98, 'packs/zone/terrain/bay/anchors.json': { anchors: { spawn_1: [0, 0, 0], smoke_row: [0, 0, 0], tree_1: [0, 0, 0] } } }, (d) => {
-    const r = content.check(d);
+    const r = content.check(d, path.join(d, 'empty'));
     hit(r, 'tree_1');
     assert.strictEqual(r.bad.length, 1);
     assert.match(r.notes.join(), /還沒有這項檢查：場景/);
