@@ -7,19 +7,19 @@
 |---|---|
 | `source.glb` | 經典版程式人形烘成四層：LOD0 5,802、LOD1 2,412、LOD2 875、LOD3 184 個三角形。LOD0 有顏色（2048）、法線（1024）、粗糙度（512）貼圖，LOD1 有顏色貼圖（1024）；LOD2、LOD3 只有頂點顏色，和經典版一樣 |
 | `clips.json` | 15 根骨的靜止位置與父子、17 種動作各 32 格、10 個部位的顏色、可拿掉的部位（鐵帽、救生衣、略帽）、蒙皮算法 |
-| `docs/from-classic/scripts/24-crew-make-source.mjs` | 產生上面兩個檔（內容包裡不可以放程式，所以不在模型資料夾） |
+| `tools/models/make/crew.mjs` | 產生上面兩個檔（內容包裡不可以放程式，所以不在模型資料夾） |
 
 怎麼確認：同一姿勢、同一鏡頭和經典版（提交 3c6898f）原樣的畫面比，臉、上身、全身、四層的輪廓差不到 0.1% 的像素，顏色平均差 0.4–2.8（滿分 255）；`clips.json` 算出的骨矩陣和經典版 97,920 個數字最多差 0.0000006。比對時兩邊都固定成同一個人（拿掉隨機的身高、膚色、衣色、略帽與眨眼）。
 
 貼圖記憶體：原尺寸 33.3 MB、半尺寸 8.3 MB（`meta.json` 實算；全場共用一份）。
 
 ### 換經典版的版本
-人形沒有模型檔，`npm run import:classic` 對它會停下來（它以為來源是 glb）。改 `patch.json` 的提交編號後跑：
+和其他匯入的模型一樣（1-4a 起；寫法在 `docs/howto/models/import.md`「程式算出來的模型」）：
 ```
-node docs/from-classic/scripts/24-crew-make-source.mjs <經典版資料夾>
+npm run import:classic -- crew-sea --from <經典版資料夾> --commit <提交編號>
 npm run models -- write crew-sea
 ```
-再用 `node tools/check/licenses.js add` 重新登記 `source.glb`。
+再用 `node tools/check/licenses.js add` 重新登記 `source.glb`。做別種服裝的人：另開一個資料夾，在 `patch.json` 的 `from.with` 寫換掉的顏色與不要的配件，不必複製程式。
 
 ### 畫它的人要知道（09、07）
 - 頂點屬性 `_BONE`（兩根骨）、`_WEIGHT`（第二根的比重）、`_PART`（部位）。載入器可能把名字變小寫。
@@ -37,6 +37,6 @@ npm run models -- write crew-sea
 - 船員行為模擬（`crewsim.js`、甲板高度圖）與 7 種漂浮物不在這件的範圍，先跳過。
 - 12,000 面的 5 級近景經典版沒有，這一件做到 4 級。
 
-### 工具缺口（要 25 補，這次沒改 tools/）
-- 匯入器只認 glb 來源；程式產生的模型沒有正式的換版路徑。
-- 沒有骨架與動作的格式（`clips.json` 是暫時自訂的），檢查工具不看它，展示頁只有靜止姿勢。
+### 工具缺口（25 已補，1-4a）
+- 換版：`patch.json` 的 `from.make` 指到產生程式，`npm run import:classic` 就會跑它。
+- 骨架與動作：`clips.json` 有正式格式（`docs/howto/models/format.md`），檢查會對網格；展示頁可以選動作、拉時間。

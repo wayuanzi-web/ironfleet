@@ -86,6 +86,18 @@
 
 瑞鶴那種「有自己的原檔、只是船身和翔鶴同一副」的，照舊在 `patch.json` 用 `include` 借節點。
 
+## 程式算出來的模型（人形）
+經典版的人不是模型檔，是一支程式每次現算的。做法一樣是固定提交編號、一行指令，只是中間多一支**產生程式**：
+1. 產生程式放 `tools/models/make/<代號>.mjs`（內容包裡不可以放程式），匯出一個函式 `({ read, with }) → { doc, clips, note }`。`read('路徑')` 讀的是固定那個提交裡的檔；`doc` 是 glTF 文件，`clips` 是骨架與動作（格式見 [format.md](format.md#clipsjson)）。照抄 `crew.mjs`。
+2. `patch.json` 的 `from` 寫 `{"file": "tools/crew/p2_body.js", "commit": "…", "make": "crew"}`，後面的指令和匯入一樣：`npm run import:classic -- 代號 --from <經典版資料夾>` 寫出 `source.glb`、`clips.json`，再跑 `npm run models -- write 代號`、`node tools/check/licenses.js add`。
+3. `from.made` 是工具寫的，記產生當時的程式。之後改了產生程式卻沒重跑，檢查會擋。
+
+**同一支程式做不同的人**：另開一個模型資料夾，在 `from.with` 寫要換什麼，不要複製程式。`crew` 收兩格：
+- `colors`：`{"jacket": [0.6, 0.6, 0.55], "trousers": […]}`，部位名見 `clips.json` 的 `parts`，數字是線性的紅綠藍（0–1）。
+- `drop`：不要的東西，`["helmet", "lifevest"]` 或 `"cap"`，三角形真的拿掉。
+
+試過一次白色作業服、不戴鐵帽、不穿救生衣，展示頁看過。**看動作**：展示頁選了有動作的模型，會多一排「動作」，選一個、拉時間；驗收圖用 `{"clip": "run", "time": 0.6}`。
+
 ## 經典版改了，怎麼換
 再跑一次第 3 步，給新的提交編號。原檔的節點和 `expect` 差超過 5 公分或 2%，就停下來，把對不上的一次列完，**原檔與修補都不動**。看過差異、確認修補還對，跑 `npm run import:classic -- 代號 --accept`，再匯入一次。`include` 的節點在別的模型裡，沒有 `expect`，會跳過。
 
