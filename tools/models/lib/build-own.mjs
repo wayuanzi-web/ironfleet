@@ -53,7 +53,7 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   for (const d of farDetails) push(partSoups(partOf(repo, d.part, d.pack).p, 1), resolveAt(d.at, deck), d.yaw || 0); // 遠距層只放第 3 級的細節
   const protoNodes = [...protos.values()].map(({ id, p }) => { const n = doc.createNode(`part_${id}`).setMesh(meshOf(doc, `part_${id}`, partSoups(p, 0, close))).setExtras({ part: id }); scene.addChild(n); return n; });
   const chunks = addAnchors(doc, L0, P, { deck, dims: P.dims });
-  L0.setExtras({ ...(mounts.length && { mounts }), ...(Object.keys(placed).length && { placed }), ...(P.layout && { layout: P.layout }), ...(Object.keys(chunks).length && { chunks }) });
+  L0.setExtras({ ...(mounts.length && { mounts }), ...(body.wires?.length && { wires: body.wires }), ...(Object.keys(placed).length && { placed }), ...(P.layout && { layout: P.layout }), ...(Object.keys(chunks).length && { chunks }) });
   // 遠距層：近景那一份不用
   const len = P.dims.length; box ||= bbox(triangles(L0)); const lods = root === 'LOD0' ? P.lods || [800, 300] : [];
   for (const [i, r] of (lods.length ? await shrink(far, lods, len) : []).entries()) { const N = doc.createNode(`LOD${i + 1}`).setMesh(meshOf(doc, `LOD${i + 1}`, r.soups)); scene.addChild(N); if (i === lods.length - 1) oneMaterial(doc, N); }
