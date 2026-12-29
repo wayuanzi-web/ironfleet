@@ -1,0 +1,14 @@
+{
+ "說明": "座位檔的兩項：CAP-75 哪一半由電腦管（auto）、CAP-76 同座位的第二個畫面（views）。按鍵、格子、版面寫壞的在 test/padkit/pad.test.js，這裡不重複。",
+ "samples": [
+  {"cap": "CAP-75", "name": "電腦管的那一半，名字不在表上", "of": "seats/ship/captain", "patch": [{"set": "auto", "to": ["gun"]}], "path": "座位檔 ship/captain：", "say": "auto 的 gun 不在表上"},
+  {"cap": "CAP-75", "name": "沒寫哪一半由電腦管", "of": "seats/ship/captain", "patch": [{"remove": "auto"}], "path": "座位檔 ship/captain：", "say": "少了 auto"},
+  {"cap": "CAP-76", "name": "第二個畫面的鏡頭不在表上", "of": "seats/ship/captain", "patch": [{"set": "views.binocular.camera", "to": "zoom"}], "path": "座位檔 ship/captain：", "say": "畫面 binocular 不在表上"},
+  {"cap": "CAP-76", "name": "第二個畫面的看法不在表上", "of": "seats/ship/captain", "patch": [{"set": "views.binocular.filter", "to": "night"}], "path": "座位檔 ship/captain：", "say": "binocular 的 filter 不在表上"},
+  {"cap": "CAP-76", "name": "第二個畫面的瞄準方式不在表上", "of": "seats/ship/captain", "patch": [{"set": "views.secondary.aimModel", "to": "free"}], "path": "座位檔 ship/captain：", "say": "secondary 的 aimModel 不在表上"},
+  {"cap": "CAP-76", "name": "第二個畫面多一欄", "of": "seats/ship/captain", "patch": [{"set": "views.drone.zoom", "to": 4}], "path": "座位檔 ship/captain：", "say": "畫面 drone 不認得 zoom 這一欄"},
+  {"cap": "CAP-76", "name": "第二個畫面要的裝備不在表上", "of": "seats/ship/captain", "patch": [{"set": "views.drone.needs", "to": "balloon"}], "path": "座位檔 ship/captain：", "say": "drone 的 needs 不在表上"},
+  {"cap": "CAP-76", "name": "拿掉鍵會切過去的那個畫面", "of": "seats/ship/captain", "patch": [{"remove": "views.secondary"}], "path": "座位檔 ship/captain：", "say": "goto secondary 沒有這個畫面"},
+  {"cap": "CAP-76", "name": "輪著看的清單寫了沒有的畫面", "of": "seats/ship/captain", "patch": [{"set": "sight", "to": ["binocular", "thermal", "main"]}], "path": "座位檔 ship/captain：", "say": "沒有 thermal 這個畫面"}
+ ]
+}

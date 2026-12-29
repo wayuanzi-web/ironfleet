@@ -3,7 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
-const { load, run } = require('../format/samples.js');
+const { load, run, pad } = require('../format/samples.js');
+const { checkPad } = require('../../../engine/padkit/check.js');
 const { open, checkOne, kindOf } = require('../format/pack.js');
 const { draft } = require('../draft.js');
 const { json } = require('../lib.js');
@@ -47,7 +48,7 @@ test('填滿 31 項的樣本：草稿過、一項一行列出來；完整檢查�
   const { caps } = json(ROOT, 'docs/caps.json');
   const later = Object.entries(caps).filter(([, c]) => c.when === '留欄位');
   assert.equal(later.length, 31);
-  // 座位的兩項在座位檔裡，由做座位檔的那一件放樣本
+  // 座位的兩項在座位檔裡，樣本在 bad/seats.json，最後一條測試核對
   const want = later.filter(([, c]) => c.state !== 'done' && !c.fields.every(([k]) => k === 'seat')).map(([id]) => id).sort();
   const f = 'packs/_fake/campaigns/full-fields.json';
   const loose = draft(ROOT, f);
@@ -84,4 +85,15 @@ test('完整檢查和 check:content 同一套：兵器、船體、場景裡還�
 test('假場景的高度檔與地面圖，就是產生程式做出來的那一份', () => {
   const fs = require('fs');
   for (const [f, b] of require('../format/fake-terrain.js').files(ROOT)) assert.ok(fs.readFileSync(path.join(ROOT, f)).equals(b), `${f}：跑 node tools/check/format/fake-terrain.js`);
+});
+test('座位檔的兩項（自動分工、第二個畫面）：有對的樣本，每一項也都有寫錯的', () => {
+  const { caps } = json(ROOT, 'docs/caps.json');
+  const seat = Object.entries(caps).filter(([, c]) => c.when === '留欄位' && c.fields.every(([k]) => k === 'seat')).map(([id]) => id);
+  assert.deepEqual(seat, ['CAP-75', 'CAP-76']);
+  const mine = all.filter((s) => s.file === 'seats.json');
+  assert.deepEqual([...new Set(mine.map((s) => s.cap))].sort(), seat);
+  const now = pad(ROOT);
+  assert.deepEqual(checkPad(now).bad, []);
+  const { auto, views } = now.seats['ship/captain'];
+  assert.ok(auto.length && views.length > 1, '對的樣本要兩項都有用到');
 });
