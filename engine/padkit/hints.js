@@ -24,7 +24,7 @@ export function makeHints(level) {
       if (p.tmp) { if (standing?.p.tmp !== p.tmp) standing = { p, from: t }; else standing.p = p; if (p.priority === 4) return true; }
       if (p.priority === 4 && !p.tmp) {
         if (level() === 'alert') return false;
-        if (level() === 'brief' && t - (seen.get(p.text) ?? -Infinity) < 60 && now?.p.text !== p.text) return false;
+        if (level() === 'brief' && t - (seen.get(p.text) ?? -Infinity) < 60 && !(now && t < now.to && now.p.text === p.text)) return false;
       }
       if (now && t < now.to) {
         if (now.p.text === p.text) { now.p = p; if (t - now.from > MERGE || p.priority === 1) now.to = t + secs(p); return true; }

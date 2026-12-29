@@ -8,8 +8,8 @@ import { SIZE } from '../marks.js';
 /** @typedef {{ up: number, down: number, left: number, right: number }} Rim 準星外圍那一圈四邊的半徑 */
 /** @typedef {{ pen: Pen, cx: Cx, w: number, h: number, boxes: Record<string, import('../layout.js').Box>, t: number, rim: Rim, project: (p: import('../../public.d.ts').Vec3) => readonly [number, number] | null }} Stage */
 
-/** 顏色的說法 → 色盤 @param {Cx} cx @param {string} [tone] */
-export const tint = (cx, tone) => (tone === 'bad' ? cx.pal.danger : tone === 'ok' ? cx.pal.gold : tone === 'good' || !tone ? cx.pal.own : /** @type {Record<string, string>} */ (cx.pal)[tone] ?? cx.pal.own);
+/** 顏色的說法 → 色盤 @param {Cx} cx @param {string} [hue] */
+export const tint = (cx, hue) => (hue === 'bad' ? cx.pal.danger : hue === 'ok' ? cx.pal.gold : hue === 'good' || !hue ? cx.pal.own : /** @type {Record<string, string>} */ (cx.pal)[hue] ?? cx.pal.own);
 /** 點：世界座標三個數，或螢幕座標兩個數 @param {Stage} s @param {readonly number[]} p @returns {readonly [number, number] | null} */
 const at = (s, p) => (p.length === 2 ? /** @type {[number, number]} */ (/** @type {unknown} */ (p)) : s.project(/** @type {import('../../public.d.ts').Vec3} */ (/** @type {unknown} */ (p))));
 
@@ -36,7 +36,7 @@ export const RETICLES = Object.keys(RETICLE);
 export function reticle(s, p) {
   const { pen, cx, w, h } = s, spot = p.at ? at(s, p.at) : /** @type {const} */ ([w / 2, h / 2]);
   if (!spot || p.hide) return;
-  const [x, y] = spot, c = tint(cx, p.tone);
+  const [x, y] = spot, c = tint(cx, p.hue);
   if (p.fog) pen.g.globalAlpha = Math.max(0.35, 1 - p.fog * 0.6);
   (RETICLE[p.style] ?? RETICLE.hud)(pen, x, y, c, p, s);
   pen.g.globalAlpha = 1;
@@ -54,7 +54,7 @@ export function reticle(s, p) {
 export function lead(s, p) {
   const spot = at(s, p.at);
   if (!spot) return;
-  const { pen, cx } = s, g = pen.g, [x, y] = spot, c = tint(cx, p.tone ?? 'ok');
+  const { pen, cx } = s, g = pen.g, [x, y] = spot, c = tint(cx, p.hue ?? 'ok');
   if (p.from) { const f = at(s, p.from); if (f) { g.beginPath(); g.moveTo(f[0], f[1]); g.lineTo(x, y); pen.line(c, 1.2, [3, 5]); } }
   if (p.style === 'ship') { g.beginPath(); g.moveTo(x - 22, y); g.lineTo(x + 24, y); g.lineTo(x + 17, y + 7); g.lineTo(x - 18, y + 7); g.closePath(); g.moveTo(x - 6, y); g.lineTo(x - 6, y - 9); g.lineTo(x + 6, y - 9); g.lineTo(x + 6, y); pen.line(c, 1.5, [4, 3]); } else { pen.shape(p.style === 'diamond' ? 'diamond' : 'circle', x, y, 9); pen.line(c, 2); }
   if (p.err > 12) { g.beginPath(); g.arc(x, y, p.err, 0, 7); pen.line(c, 1, [2, 6]); }
@@ -63,11 +63,11 @@ export function lead(s, p) {
 /** 會不會中：準星區下面一行；有三燈時再往下讓 @param {Stage} s @param {P} p @param {number} i 第幾行 @param {boolean} [lit] 有沒有三燈 */
 export function odds(s, p, i, lit) {
   const px = sizeOf(s.cx.type, 'hint', s.cx.scale);
-  s.pen.text(s.cx.say(p.text, p.args), s.w / 2, s.h / 2 + (lit ? 40 + sizeOf(s.cx.type, 'num', s.cx.scale) : 44) + i * (px + 4), px, tint(s.cx, p.tone ?? 'ok'), 'center', 260);
+  s.pen.text(s.cx.say(p.text, p.args), s.w / 2, s.h / 2 + (lit ? 40 + sizeOf(s.cx.type, 'num', s.cx.scale) : 44) + i * (px + 4), px, tint(s.cx, p.hue ?? 'ok'), 'center', 260);
 }
 /** 一串點連起來：route 航路帶、weapon 武器線、fan 扇形（第一點是頂點）、line 投彈線、rings 彈著圈、gates 進場門、angle 撞擊角。`sure`＝可信到第幾點，後面畫虛線 @param {Stage} s @param {P} p */
 export function path(s, p) {
-  const { pen, cx } = s, g = pen.g, c = tint(cx, p.tone ?? (p.kind === 'route' ? 'good' : 'ok'));
+  const { pen, cx } = s, g = pen.g, c = tint(cx, p.hue ?? (p.kind === 'route' ? 'good' : 'ok'));
   const pts = /** @type {(readonly number[])[]} */ (p.points).map((q) => at(s, q));
   const r = p.r ?? 14;
   if (p.kind === 'rings') { pts.forEach((q) => { if (q) { g.beginPath(); g.ellipse(q[0], q[1], r, r * 0.45, 0, 0, 7); pen.line(c, 2, [6, 4]); } }); return; }

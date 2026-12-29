@@ -104,14 +104,14 @@ export function stat(s, cells, values, over) {
 export function bar(s, p) {
   const b = s.boxes.BAR;
   if (!b) return;
-  const { pen, cx } = s, g = pen.g, px = sizeOf(cx.type, 'bar', cx.scale), k = p.need > 0 ? Math.min(1, Math.max(0, p.have / p.need)) : 0, c = tone(s, p.tone);
+  const { pen, cx } = s, g = pen.g, px = sizeOf(cx.type, 'bar', cx.scale), k = p.need > 0 ? Math.min(1, Math.max(0, p.have / p.need)) : 0, c = hue(s, p.hue);
   pen.plate(b, cx.pal.deep);
   g.fillStyle = c; g.globalAlpha = 0.35; g.fillRect(b.x, b.y, b.w * k, b.h); g.globalAlpha = 1; g.fillRect(b.x, b.y + b.h - 3, b.w * k, 3);
   for (const t of p.ticks ?? []) { const x = b.x + (b.w * t) / p.need; g.fillStyle = cx.pal.ink; g.fillRect(x - 0.75, b.y + b.h - 6, 1.5, 6); }
   const list = cx.say.both(p.text, p.args), f = fit(cx.type, list, px, b.w - 8);
   pen.text(f.text, b.x + b.w / 2, b.y + (b.h - 3 - px) / 2, px, cx.pal.ink, 'center', b.w - 8);
 }
-const tone = (/** @type {Stage} */ s, /** @type {string} */ t) => (t === 'bad' ? s.cx.pal.danger : t === 'ok' ? s.cx.pal.gold : s.cx.pal.olive);
+const hue = (/** @type {Stage} */ s, /** @type {string} */ t) => (t === 'bad' ? s.cx.pal.danger : t === 'ok' ? s.cx.pal.gold : s.cx.pal.olive);
 /** 直尺：`ok` 綠區 [從, 到]、`last` 最晚線、`unit` alt 高度（上大）或 dist 距離 @param {Stage} s @param {P} p */
 export function ruler(s, p) {
   const b = s.boxes.RULER;

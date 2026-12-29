@@ -43,7 +43,7 @@ export function makeMarks() {
       // 剛升上來不到 1 秒的先留著，其他照名次補
       const young = foes.filter((m) => { const k = kept.get(m.c.id); return k?.tier === 'full' && t - k.since < STAY; });
       const free = foes.filter((m) => m.main);
-      const full = new Set([...foes.filter((m) => m.target), ...young, ...foes].filter((m) => !m.main).slice(0, most.full));
+      const full = new Set([...new Set([...foes.filter((m) => m.target), ...young, ...foes])].filter((m) => !m.main).slice(0, most.full)); // 先去掉重複再取，目標才不會占兩個名額
       for (const m of free) full.add(m); // 主要目標不占名額
       const list = [...foes.filter((m) => full.has(m)), ...foes.filter((m) => !full.has(m)).slice(0, most.simple)];
       /** @type {Rect[]} */
