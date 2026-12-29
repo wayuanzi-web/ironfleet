@@ -228,7 +228,7 @@ export interface UnitResult {
   readonly flood: Json; readonly heel: number; readonly fires: Json; readonly ammo: Readonly<Record<RefId, number>>; readonly fuel: number;
   readonly hangar: "empty" | "planes" | "armed" | null;
   readonly sinkClass: string | null; readonly also: readonly string[];
-  /** 這一刻算不算「清掉」（沒了、打停、逼退、離場、回到船上、停飛沒放出來）；沒寫＝看 `life` 與 `left` */ readonly cleared?: boolean;
+  /** 收場這一刻算不算「清掉」（沒了、打停、隊伍失去戰力、提早丟彈逃走、離場、回到船上、停飛沒放出來）；沒寫＝看 `life` 與 `left`。收回又放出來的是 `false`，和條件 `cleared` 記「曾經清掉的」不同 */ readonly cleared?: boolean;
 }
 /** 整條鏈的輸贏與星數；戰績、結算頁、主線只認這一份。只有一段的，每一格照抄那一段的 `BattleResult`；好幾段的怎麼來看 `settleChain()` */
 export interface ChainResult {

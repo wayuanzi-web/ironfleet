@@ -34,8 +34,8 @@ function makeUnit(d) {
     ai: stream(d.seed, 'ai' + d.id), dice: stream(d.seed, 'weapon' + d.id),
     /** 回到船上時的分區；再放出來時帶著 */ kept: /** @type {any} */ (null),
     /** 開場帶多少彈 */ carried: /** @type {Record<string, number>} */ ({}), /** 哪一種武器到第幾步才能再射 */ cool: /** @type {Record<string, number>} */ ({}), salvo: 0, /** 最後一次開火是第幾步 */ shotAt: -1e9,
-    /** 功勞（`credit.js`）：最後打到它的、讓它沒救的、每一區是誰點著的、正在逼它的；`script`＝時間表哪一步改過它的分區 */
-    last: /** @type {import('./credit.js').Blame | null} */ (null), doom: /** @type {import('./credit.js').Blame | null} */ (null), lit: /** @type {Record<string, import('./credit.js').Blame>} */ ({}), press: /** @type {any} */ (null), script: -1,
+    /** 功勞（`credit.js`）：最後打到它的、讓它沒救的、每一區是誰點著的、正在逼它的、最後撞到它的、每一個打中過它的人最後那一下多遠；`script`＝時間表哪一步改過它的分區 */
+    last: /** @type {import('./credit.js').Blame | null} */ (null), doom: /** @type {import('./credit.js').Blame | null} */ (null), lit: /** @type {Record<string, import('./credit.js').Blame>} */ ({}), press: /** @type {any} */ (null), ram: /** @type {import('./credit.js').Blame | null} */ (null), shot: /** @type {Record<number, { rel: import('./shots.js').Shot['rel'] | null, ext: import('./shots.js').Shot['ext'] | null }>} */ ({}), script: -1,
     /** 十秒內的高度與俯角，每 30 步一格 */ histAlt: new Float32Array(TEN_SEC).fill(d.at[1]), histDive: new Float32Array(TEN_SEC), histHdg: new Float32Array(TEN_SEC).fill(d.hdg),
     /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, /** 飛行甲板是誰弄壞的 */ deckBy: /** @type {import('./credit.js').Blame | null} */ (null), /** 最後一次被別艘的爆炸燒到：哪一步、哪一艘 */ lick: { step: -1, from: 0 }, turnedAt: -1e9, fled: false, warned: 0,
     /** 上一步的樣子，拿來比對發事件 */ was: { life: 'ok', power: /** @type {boolean | null} */ (null), rest: /** @type {string | null} */ (null), sink: /** @type {string | null} */ (null), also: 0, zones: /** @type {Record<string, string>} */ ({}), fires: /** @type {Record<string, number>} */ ({}) },
