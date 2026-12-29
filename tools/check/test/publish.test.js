@@ -50,6 +50,12 @@ for (const [name, bad] of Object.entries(BAD)) {
     assert.ok(scan({ 'm.glb': g }, { book: book(g) }).length);
   });
 }
+test('斜線寫成跳脫的樣子，網址與路徑一樣抓得到', () => {
+  for (const name of ['對話網址', '含斜線的家目錄']) {
+    assert.ok(BAD[name].includes('/'));
+    for (const k of [1, 2]) caught({ 'a.json': `{"a":"${BAD[name].replaceAll('/', `${'\\'.repeat(k)}/`)}"}` }, '');
+  }
+});
 test('工作區路徑：掛載點與 file 網址也算', () => {
   caught({ 'a.js': `// ${['', 'mnt', 'files', 'x'].join('/')}` }, '工作區路徑');
   caught({ 'a.json': JSON.stringify({ a: ['file:', '', '', 'c'].join('/') }) }, '工作區路徑');

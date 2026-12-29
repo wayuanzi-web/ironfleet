@@ -39,7 +39,7 @@ function once(t) {
     .replace(/(?:\\+x[0-9a-f]{2})+/gi, (m) => bytes(m.match(/[0-9a-f]{2}(?=\\|$)/gi).map((h) => parseInt(h, 16))))
     .replace(/(?:\\+[0-3][0-7]{2}){2,}|\\+[0-3][0-7]{2}(?![0-9a-f])/gi, (m) => bytes(m.match(/[0-7]{3}/g).map((h) => parseInt(h, 8))))
     .replace(/\\+0{0,2}([0-9a-f]{4})(?:\r\n|[ \t\r\n\f])?/gi, (_, h) => cp(h, 16))
-    .replace(/\\[nrt]/g, '\n')
+    .replace(/\\[nrt]/g, '\n').replace(/\\+\//g, '/')
     .replace(/&#x0*([0-9a-f]{1,6});?/gi, (_, h) => cp(h, 16)).replace(/&#0*(\d{1,7});?/g, (_, d) => cp(d, 10))
     .replace(/&([a-z]{2,31});/gi, (_, n) => NAMED[n.toLowerCase()] || ' ')
     .replace(/(?:%[0-9a-f]{2})+/gi, (m) => bytes(m.match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16))));
