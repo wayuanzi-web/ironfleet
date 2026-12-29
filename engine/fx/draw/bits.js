@@ -5,7 +5,7 @@ import { HIGH, WIDE, bake } from './bake.js';
 import { F, LINE } from './pool.js';
 import { BLEND, TOOLS } from './shade/base.js';
 import { FLAME, GLOW, PUFF, PUFF_TOOLS, SPARK } from './shade/hot.js';
-import { BEAM, CHIP, SHELL, WATER } from './shade/wet.js';
+import { BEAM, CHIP, MIST, SHELL, WATER } from './shade/wet.js';
 /** 一片幾個三角形；最多幾盞火光照得到煙 */
 export const TRIS = 2, LAMPS = 4;
 const COLS = LINE * F / 4;
@@ -61,7 +61,8 @@ void main() {
   } else if (k < 4.5) {${SHELL}
   } else if (k < 5.5) {${WATER}
   } else if (k < 6.5) {${BEAM}
-  } else {${FLAME}
+  } else if (k < 7.5) {${FLAME}
+  } else {${MIST}
   }
   float mist = fogAmount(vRay); if (add > 0.5) cover *= 1.0 - mist; else c = mix(c, uFogColor, mist);
   vec3 lit = add > 0.95 ? show(c * cover) : show(c) * cover; gl_FragColor = vec4(lit, cover * (1.0 - add));

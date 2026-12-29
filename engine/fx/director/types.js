@@ -6,7 +6,7 @@
  *   fuel: { diameter: number, sec: number, burn: Readonly<Record<string, number>> }, wave: { radiusS: number, sec: readonly number[], seaS: number }, crater: { widthS: number, buried: number, buriedM: number },
  *   smokeTopS: number, chips: { rangeS: number, maxM: number }, medium: { surface: number, concrete: number },
  *   water: { heightM: number, rootM: number, refKg: number, heightPow: number, bubbleR: number, bubbleT: number, airM: number, bands: readonly Band[] },
- *   falling: { h: number, w: number, mjPerKg: number, share: number }, own: number, calMmPerS: number, shakeR: number, soundMps: number, hear: Hear,
+ *   falling: { h: number, w: number, mjPerKg: number, share: number }, sea: import('../sea/steps.js').SeaK, own: number, calMmPerS: number, shakeR: number, soundMps: number, hear: Hear,
  *   rings: { m: readonly number[], refM: number }, flash: { perSec: number, screen: number, calm: number } }} Scale */
 /** 聽起來怎樣：`waterMps` 水裡的音速、`cutHz`＋`cutM` 越遠越悶（門檻＝第一個＋第二個 × e 的 −距離／cutM 次方）、`dullHz` 水下聽水面上的、`tailHz` 尾音最亮到哪、`zoneM` 近與中的分界、`ownBallM` 火球多大以上打在自己身上才算滿震、`buzzMs` 手機震動三種長短、`buzzGapSec` 最密多久一次
  * @typedef {{ waterMps: number, cutHz: readonly number[], cutM: number, dullHz: number, tailHz: number, zoneM: readonly number[], ownBallM: number, buzzMs: readonly number[], buzzGapSec: number }} Hear */

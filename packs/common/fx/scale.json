@@ -21,6 +21,7 @@
   ]
  },
  "falling": {"h": 1.8, "w": 0.6, "mjPerKg": 4.2, "share": 0.5},
+ "sea": {"lift": 0.28, "waveSec": 22, "foamSec": 9, "milkSec": 14, "minM": 0.6, "cell": [0.5, 2.4]},
  "own": 2.5,
  "calMmPerS": 85,
  "shakeR": 25,
