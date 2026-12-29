@@ -1,0 +1,13 @@
+{
+ "id": "_fake.stump",
+ "schema": 1,
+ "class": "fixed",
+ "kind": "gun-post",
+ "move": [{"kind": "static", "params": {}}],
+ "sensors": [{"kind": "eye", "rangeM": 3000}],
+ "model": "stump",
+ "sound": "engine-t",
+ "sources": [],
+ "assumed": ["move", "engines", "traction", "fordM", "sensors", "mounts", "squad", "carries"],
+ "mounts": [{"part": "_fake.gun-a", "zone": "body"}]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "fish",
+ "schema": 1,
+ "from": {"zonesSrc": "fake", "params": "fake", "zoneList": "fake"},
+ "size": {"lo": [-4, -5, -40], "hi": [4, 12.5, 40]},
+ "zones": [
+  {"zone": "bow", "kind": "hull", "shape": "box", "at": [0, 0, -32], "size": [8, 5, 16], "hp": 100},
+  {"zone": "mid", "kind": "hull", "shape": "box", "at": [0, 0, 0], "size": [8, 5, 40], "hp": 166.66666666666666},
+  {"zone": "stern", "kind": "hull", "shape": "box", "at": [0, 0, 32], "size": [8, 5, 16], "hp": 100},
+  {
+   "zone": "engine",
+   "kind": "engine",
+   "shape": "box",
+   "at": [0, -1, 14],
+   "size": [6.4, 2.5, 9.6],
+   "hp": 66.66666666666667,
+   "effects": [{"speed": 0.5}]
+  },
+  {"zone": "rudder", "kind": "rudder", "shape": "box", "at": [0, -2, 38], "size": [2, 3, 3], "hp": 33.333333333333336, "effects": ["rudder"]},
+  {"zone": "bridge", "kind": "bridge", "shape": "box", "at": [0, 5, -6], "size": [3.2, 6, 8], "hp": 33.333333333333336, "effects": ["firecontrol"]}
+ ],
+ "mounts": [],
+ "cuts": {"fore": {"axis": "z", "at": -13.33}, "mid": {"axis": "z", "at": 0}, "aft": {"axis": "z", "at": 13.33}},
+ "outline": {"levels": [-2.5, 0, 2.5], "rows": [[-40, 5, -1, 0.1, 0.5, 1], [0, 5, -2.5, 3.2, 4, 4], [40, 5, -1, 0.5, 2.4, 3.2]]},
+ "aimCells": {"bow": [-30, -20], "mid": [-8, 2], "stern": [14, 26]},
+ "stations": {"bow": {"at": [0, -2, -39], "kinds": ["torpedo"]}, "stern": {"at": [0, -2, 39], "kinds": ["torpedo"]}}
+}

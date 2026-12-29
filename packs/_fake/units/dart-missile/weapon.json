@@ -1,0 +1,16 @@
+{
+ "id": "_fake.dart-missile",
+ "schema": 1,
+ "class": "missile",
+ "chargeKg": 220,
+ "massKg": 550,
+ "speed": 290,
+ "reloadSec": 3,
+ "damage": {"kind": "underwater", "power": 0, "holeM2": 7},
+ "lock": {"kinds": ["ship"], "minM": 1200, "maxM": 30000, "coneDeg": 28.6, "timeSec": 0.9, "parts": true},
+ "guidance": {"type": "antiship", "fovDeg": 68.8, "n": 3, "maxG": 12},
+ "flight": {"thrust": 60, "maxSpeed": 290, "cruiseAltM": 8, "terminalM": 1300, "terminalAltM": 1.6},
+ "sides": ["near", "port", "starboard"],
+ "sources": [],
+ "assumed": ["chargeKg", "massKg", "damage", "speed", "reloadSec", "lock", "guidance", "flight"]
+}

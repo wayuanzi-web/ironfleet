@@ -1,0 +1,23 @@
+{
+ "id": "_fake.second-iron",
+ "schema": 1,
+ "class": "ship",
+ "kind": "cruiser",
+ "move": [{"kind": "surface", "params": {"maxSpeed": 17, "accel": 0.1, "turnRate": 2}}],
+ "engines": [{"id": "e1", "power": 1, "zone": "engine"}],
+ "draft": 6,
+ "tons": 12000,
+ "sensors": [{"kind": "eye", "rangeM": 18000}],
+ "mounts": [
+  {"part": "_fake.gun-a", "zone": "turret-1"},
+  {"part": "_fake.gun-a", "zone": "turret-2"},
+  {"part": "_fake.gun-a", "zone": "turret-3"},
+  {"part": "_fake.gun-20", "zone": "aa-1"},
+  {"part": "_fake.gun-20", "zone": "aa-2"}
+ ],
+ "seats": [{"seat": "ship", "preset": "captain"}, {"seat": "ship", "preset": "gunner"}],
+ "model": "second-iron",
+ "sound": "engine-ship",
+ "sources": [],
+ "assumed": ["move", "engines", "draft", "tons", "sensors", "mounts", "variants", "asw", "battery", "carries", "guideChannels", "fireControl"]
+}

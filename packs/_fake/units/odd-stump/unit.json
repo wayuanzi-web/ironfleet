@@ -1,0 +1,14 @@
+{
+ "id": "_fake.odd-stump",
+ "schema": 1,
+ "class": "fixed",
+ "kind": "flak",
+ "move": [{"kind": "static", "params": {}}],
+ "sensors": [{"kind": "eye", "rangeM": 3000}],
+ "model": "odd-stump",
+ "sound": "engine-t",
+ "sources": [],
+ "assumed": ["move", "engines", "traction", "fordM", "sensors", "mounts", "squad", "carries", "battery"],
+ "mounts": [{"part": "_fake.gun-20", "zone": "body"}],
+ "battery": {"guns": 6, "salvoSec": 5, "spreadM": 80, "ceilingM": 9000}
+}

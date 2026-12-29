@@ -1,0 +1,18 @@
+{
+ "id": "dot",
+ "schema": 1,
+ "latLon": [9.2, 155.4],
+ "radiusM": 200,
+ "tides": {"high": 1.2, "low": -0.8},
+ "height": [{"id": "all", "at": [-200, -200], "stepM": 4, "nx": 101, "ny": 101, "offset": 0, "bytes": 20402}],
+ "outer": {"radiusM": 12000, "height": {"id": "far", "at": [-12000, -12000], "stepM": 200, "nx": 121, "ny": 121, "offset": 20402, "bytes": 29282}},
+ "groundM": 4,
+ "ground": [
+  {"id": "seabed", "speed": 1, "mat": "sand"},
+  {"id": "sand", "speed": 0.6, "sinkRate": 0.02, "mat": "sand", "bog": {"afterSec": 20, "freeSec": 6}},
+  {"id": "rock", "speed": 0.5, "mat": "rock"}
+ ],
+ "props": [{"id": "hut", "part": "proxy", "at": [20, 30], "hdg": 45, "sizeM": [6, 4], "hp": 80, "mat": "wood", "tag": "civil"}],
+ "zones": [{"id": "hamlet", "poly": [[0, 10], [50, 10], [50, 50], [0, 50]], "tag": "civil"}],
+ "from": "fake"
+}
