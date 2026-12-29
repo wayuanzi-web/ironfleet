@@ -11,7 +11,7 @@
 ## 怎麼跑
 
 ```
-node docs/plans/07-single/check.mjs docs/plans/08-samples   # 只有一段的，約 10 秒
+node --test test/core/single.test.js                         # 只有一段的（1-3a 從 07-single/ 搬過去的），幾秒
 node docs/plans/07-chain/check.mjs                          # 點名 180 項、寫壞 24 份、按離開 15,162 次，約 30 秒
 node docs/plans/07-chain/walk.mjs docs/plans/08-samples hard  # 每一條路線；easy、normal、hard，約 40 秒
 node docs/plans/07-surface/check.mjs                        # 夜間亮度、爭到的時間、艦砲與防空每一場怎麼收，59 項
