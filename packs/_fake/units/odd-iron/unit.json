@@ -1,0 +1,28 @@
+{
+ "id": "_fake.odd-iron",
+ "schema": 1,
+ "class": "ship",
+ "kind": "battleship",
+ "move": [{"kind": "surface", "params": {"maxSpeed": 12, "accel": 0.1, "turnRate": 2}}],
+ "engines": [{"id": "e1", "power": 1, "zone": "engine"}],
+ "draft": 9,
+ "tons": 30000,
+ "sensors": [{"kind": "eye", "rangeM": 18000}],
+ "mounts": [
+  {"part": "_fake.odd-shell", "zone": "turret-1"},
+  {
+   "part": "_fake.gun-20",
+   "zone": "aa-1",
+   "crew": "player",
+   "heat": {"perShot": 0.02, "coolPerSec": 0.1, "stopAt": 1},
+   "clip": {"rounds": 60, "reloadSec": 4}
+  }
+ ],
+ "seats": [{"seat": "ship", "preset": "captain"}, {"seat": "ship", "preset": "gunner"}],
+ "model": "odd-iron",
+ "sound": "engine-ship",
+ "sources": [],
+ "assumed": ["move", "engines", "draft", "tons", "sensors", "mounts", "variants", "asw", "battery", "carries", "guideChannels", "fireControl"],
+ "guideChannels": 2,
+ "fireControl": {"radar": 0.5, "targets": 2}
+}

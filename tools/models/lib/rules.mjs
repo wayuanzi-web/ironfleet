@@ -49,7 +49,7 @@ export function modelRules(repo, e, b, hull) {
   if (b.closeDoc) { const C = roots(b.closeDoc).find((n) => n.getName() === 'CLOSE'); if (C) { const ids = new Set(mountsOf(C.getExtras()).map((m) => m.id)); for (const [id, x] of Object.entries(extra(L0, 'drops') || {})) { const q = dropParts(id, x); const miss = [...q.nodes.filter((n) => !find(b.closeDoc, n)), ...q.mounts.filter((m) => !ids.has(m))]; if (miss.length) bad.push(`${e.ref} 會掉的零件 ${id} 在近景沒有 ${miss.join('、')}：平常版掉了，近景還留著`); } } }
   // 等級和細節層對不對得上：做少了只列出，不擋
   if (b.src) for (const l of [3, 4, 5]) { const n = b.src.details.filter((d) => d.level === l).length; if (n && l > e.spec.level) warn.push(`${e.ref} 有第 ${l} 級的細節 ${n} 個，但等級寫 ${e.spec.level}，不會畫出來`); if (l === 5 && !n && e.spec.level === 5) warn.push(`${e.ref} 是 5 級，沒有 detail/5.json，所以沒有近景`); }
-  if (b.closeDoc && b.params?.closeCuts?.length) warn.push(`${e.ref} 寫了 closeCuts：近景還沒分段（1-11e 做），現在整艘一份`);
+  if (!b.closeDoc && b.params?.closeCuts?.length) warn.push(`${e.ref} 寫了 closeCuts，還沒有近景可以分段`);
   return { bad: [...new Set(bad)], warn: [...new Set(warn)] };
 }
 // 船殼封閉，而且切三刀之後每一段仍封閉、體積加起來相同

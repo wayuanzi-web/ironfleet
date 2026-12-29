@@ -1,0 +1,1 @@
+{"id": "_fake.can", "schema": 1, "class": "store", "chargeKg": 0, "massKg": 250, "sources": [], "assumed": ["chargeKg", "massKg"]}

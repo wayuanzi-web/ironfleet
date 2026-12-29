@@ -1,0 +1,1 @@
+{"id": "_fake.strange-crate", "schema": 1, "class": "store", "chargeKg": 0, "massKg": 1000, "sources": [], "assumed": ["chargeKg", "massKg"]}
