@@ -1,0 +1,23 @@
+{
+ "id": "_fake.dart",
+ "schema": 1,
+ "class": "ship",
+ "kind": "destroyer",
+ "move": [{"kind": "surface", "params": {"maxSpeed": 18, "accel": 0.1, "turnRate": 4}}],
+ "engines": [{"id": "e1", "power": 1, "zone": "engine"}],
+ "draft": 4,
+ "tons": 2200,
+ "sensors": [{"kind": "eye", "rangeM": 18000}],
+ "mounts": [
+  {"part": "_fake.gun-a", "zone": "turret-1"},
+  {"part": "_fake.gun-a", "zone": "turret-2"},
+  {"part": "_fake.gun-20", "zone": "aa-1"},
+  {"part": "_fake.gun-20", "zone": "aa-2"}
+ ],
+ "seats": [{"seat": "ship", "preset": "captain"}, {"seat": "ship", "preset": "gunner"}],
+ "model": "dart",
+ "sound": "engine-ship",
+ "sources": [],
+ "assumed": ["move", "engines", "draft", "tons", "sensors", "mounts", "variants", "asw", "battery", "carries", "guideChannels", "fireControl"],
+ "asw": {"listenM": 3000, "pingM": 1500, "blindDeg": 40, "pattern": 6, "total": 36, "depths": [30, 60, 100], "loseM": 2500, "againSec": 90}
+}

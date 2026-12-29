@@ -1,0 +1,520 @@
+{
+ "id": "_fake.alpha-1944",
+ "schema": 1,
+ "version": "0.1.0",
+ "tier": "preview",
+ "status": {"1甲": {"historic": "design", "breakthrough": "design"}, "1乙": {"historic": "design", "breakthrough": "design"}},
+ "date": "1944-10-25",
+ "allowSwap": false,
+ "fictional": false,
+ "defaults": {"chain": "air-modern", "role": "pilot", "arms": "breakthrough", "rampage": 0},
+ "sides": [{"id": "blue", "playable": true}, {"id": "red", "playable": false}],
+ "relations": [["blue", "red", "enemy"]],
+ "friendlyFire": "warn",
+ "intel": {"friendlyId": "always"},
+ "rules": ["_fake.era-1945"],
+ "arms": {
+  "historic": {
+   "units": {"pilot": "_fake.old-swan", "captain": "_fake.dart", "gunner": "_fake.dart"},
+   "loadouts": {"pilot": ["one-heavy", "one-medium-two-light"]}
+  },
+  "breakthrough": {
+   "units": {"pilot": "_fake.dash", "captain": "_fake.dart", "gunner": "_fake.dart"},
+   "ammo": ["standard", "plus"],
+   "ammoDefault": "plus",
+   "wip": ["gunner"]
+  }
+ },
+ "rampage": {
+  "ammo": "infinite",
+  "choices": [2, 3],
+  "refillSec": {"default": 2, "_fake.eel": 4},
+  "exempt": [],
+  "combo": true,
+  "comboSec": 10,
+  "respawn": {"limit": null, "delaySec": 3},
+  "x3TimeScale": 1.5,
+  "byArms": {"historic": {"timeScale": 1.5}}
+ },
+ "chains": [
+  {
+   "id": "air",
+   "scene": "1甲",
+   "arms": ["historic"],
+   "rampageArms": [],
+   "steps": [{"seg": "wave-1", "roles": ["pilot"]}, {"choices": "after-wave-1"}, {"seg": "wave-2", "roles": ["pilot"]}]
+  },
+  {
+   "id": "air-modern",
+   "scene": "1甲",
+   "arms": ["breakthrough"],
+   "rampageArms": ["historic", "breakthrough"],
+   "steps": [{"seg": "single-run", "roles": ["pilot"]}]
+  },
+  {"id": "sea", "scene": "1乙", "arms": ["historic", "breakthrough"], "steps": [{"seg": "charge", "roles": ["captain", "gunner"]}]}
+ ],
+ "segments": [
+  {
+   "id": "wave-1",
+   "play": "strike",
+   "env": {
+    "date": "1944-10-25",
+    "time": "09:10",
+    "sea": 3,
+    "visibilityKm": 20,
+    "cloud": {"cover": 0.5, "baseM": 900, "topM": 1800, "holes": 4},
+    "wind": [[0, 60, 5]]
+   },
+   "world": {"terrain": "open-sea", "latLon": [11.5, 126.3], "radiusKm": 25, "anchors": {"area_cap": {"at": [0, 8000], "r": 4000}}},
+   "areas": [{"id": "rain-1", "kind": "rain", "at": [2000, 3000], "radiusM": 2000, "topM": 2500, "drift": [3, 1]}],
+   "groups": [
+    {"id": "bb1", "side": "red", "unit": "_fake.big-iron", "at": [0, 9000], "hdg": 180, "order": {"do": "goto", "at": [0, -9000]}, "initial": {}},
+    {
+     "id": "ca2",
+     "side": "red",
+     "unit": "_fake.second-iron",
+     "count": 2,
+     "at": [2500, 9000],
+     "hdg": 180,
+     "formation": {"type": "column", "spacingM": 800},
+     "order": {"do": "follow", "target": "bb1"}
+    },
+    {
+     "id": "cap1",
+     "side": "red",
+     "unit": "_fake.needle",
+     "count": 4,
+     "at": [0, 12000],
+     "hdg": 180,
+     "alt": 3000,
+     "order": {"do": "patrol", "area": "@area_cap"}
+    },
+    {
+     "id": "wing1",
+     "side": "blue",
+     "unit": "_fake.old-swan",
+     "count": 4,
+     "at": [-1500, -9000],
+     "hdg": 0,
+     "alt": 3000,
+     "formation": {"type": "vee", "spacingM": 60},
+     "order": {"do": "attack", "target": "bb1", "releaseWith": "leader"}
+    }
+   ],
+   "roles": {
+    "pilot": {
+     "side": "blue",
+     "seat": "air",
+     "preset": "dive",
+     "start": {"from": "air", "at": [0, -9000], "hdg": 0, "alt": 3000, "speed": 110},
+     "goal": {
+      "historic": {
+       "win": {"hit": {"group": "bb1", "by": "player", "atLeast": 1}},
+       "stars": [
+        {"win": true},
+        {"dive": {"rule": "@weapon", "by": "player", "atLeast": 1}},
+        {"hit": {"group": "bb1", "by": "player", "weapon": "bomb", "atLeast": 2}}
+       ]
+      }
+     },
+     "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
+     "onDry": [
+      {"when": {"not": {"hit": {"group": "bb1", "by": "player", "atLeast": 1}}}, "do": "retry", "text": "dry.missed"},
+      {"do": "return", "text": "dry.bomb"}
+     ],
+     "bar": {"text": "bar.hits", "show": {"hit": {"group": "bb1", "by": "player", "atLeast": 3}}, "ticks": [1]}
+    }
+   }
+  },
+  {
+   "id": "wave-2",
+   "play": "strike",
+   "env": {
+    "date": "1944-10-25",
+    "time": "10:40",
+    "sea": 3,
+    "visibilityKm": 20,
+    "cloud": {"cover": 0.5, "baseM": 900, "topM": 1800, "holes": 4},
+    "wind": [[0, 60, 5]]
+   },
+   "world": {"terrain": "open-sea", "latLon": [11.5, 126.3], "radiusKm": 25, "anchors": {"area_cap": {"at": [0, 8000], "r": 4000}}},
+   "groups": [
+    {"id": "bb1", "side": "red", "unit": "_fake.big-iron", "at": [0, 9000], "hdg": 180, "order": {"do": "goto", "at": [0, -9000]}, "initial": {}},
+    {
+     "id": "ca2",
+     "side": "red",
+     "unit": "_fake.second-iron",
+     "count": 2,
+     "at": [2500, 9000],
+     "hdg": 180,
+     "formation": {"type": "column", "spacingM": 800},
+     "order": {"do": "follow", "target": "bb1"}
+    },
+    {
+     "id": "cap1",
+     "side": "red",
+     "unit": "_fake.needle",
+     "count": 4,
+     "at": [0, 12000],
+     "hdg": 180,
+     "alt": 3000,
+     "order": {"do": "patrol", "area": "@area_cap"}
+    },
+    {
+     "id": "wing2",
+     "side": "blue",
+     "unit": "_fake.old-swan",
+     "count": 4,
+     "at": [-1500, -9000],
+     "hdg": 0,
+     "alt": 3000,
+     "formation": {"type": "vee", "spacingM": 60},
+     "order": {"do": "attack", "target": "bb1", "releaseWith": "leader"}
+    }
+   ],
+   "roles": {
+    "pilot": {
+     "side": "blue",
+     "seat": "air",
+     "preset": "dive",
+     "start": {"from": "air", "at": [0, -9000], "hdg": 0, "alt": 3000, "speed": 110},
+     "goal": {
+      "historic": {
+       "win": {"hit": {"group": "bb1", "by": "player", "atLeast": 1}},
+       "stars": [
+        {"win": true},
+        {"dive": {"rule": "@weapon", "by": "player", "atLeast": 1}},
+        {"hit": {"group": "bb1", "by": "player", "weapon": "bomb", "atLeast": 2}}
+       ]
+      }
+     },
+     "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
+     "onDry": [
+      {"when": {"not": {"hit": {"group": "bb1", "by": "player", "atLeast": 1}}}, "do": "retry", "text": "dry.missed"},
+      {"do": "return", "text": "dry.bomb"}
+     ],
+     "bar": {"text": "bar.hits", "show": {"hit": {"group": "bb1", "by": "player", "atLeast": 3}}, "ticks": [1]}
+    }
+   },
+   "carry": [
+    {
+     "from": "wave-1",
+     "group": "bb1",
+     "fields": ["zones", "flood", "heel", "fires", "speed"],
+     "between": {"floodSec": 60, "counterFlood": "finish"},
+     "worst": {"speedFrac": 0.6}
+    },
+    {"from": "wave-1", "group": "ca2", "fields": ["zones", "alive"]}
+   ],
+   "ifSkipped": {"bb1": {"speedFrac": 0.6, "fires": [{"zone": "aa-1", "size": 0.5}]}, "ca2": {}},
+   "fresh": ["cap1", "pilot"]
+  },
+  {
+   "id": "single-run",
+   "play": "strike",
+   "env": {
+    "date": "1944-10-25",
+    "time": "09:10",
+    "sea": 3,
+    "visibilityKm": 20,
+    "cloud": {"cover": 0.5, "baseM": 900, "topM": 1800, "holes": 4},
+    "wind": [[0, 60, 5]]
+   },
+   "world": {"terrain": "open-sea", "latLon": [11.5, 126.3], "radiusKm": 25, "anchors": {"area_cap": {"at": [0, 8000], "r": 4000}}},
+   "groups": [
+    {"id": "bb1", "side": "red", "unit": "_fake.big-iron", "at": [0, 9000], "hdg": 180, "order": {"do": "goto", "at": [0, -9000]}, "initial": {}},
+    {
+     "id": "ca2",
+     "side": "red",
+     "unit": "_fake.second-iron",
+     "count": 2,
+     "at": [2500, 9000],
+     "hdg": 180,
+     "formation": {"type": "column", "spacingM": 800},
+     "order": {"do": "follow", "target": "bb1"}
+    },
+    {
+     "id": "cap1",
+     "side": "red",
+     "unit": "_fake.needle",
+     "count": 4,
+     "at": [0, 12000],
+     "hdg": 180,
+     "alt": 3000,
+     "order": {"do": "patrol", "area": "@area_cap"}
+    },
+    {
+     "id": "dd3",
+     "side": "red",
+     "unit": "_fake.dart",
+     "count": 3,
+     "at": [-2500, 9000],
+     "hdg": 180,
+     "formation": {"type": "ring", "spacingM": 1500, "around": "bb1"},
+     "order": {"do": "escort", "target": "bb1"}
+    }
+   ],
+   "roles": {
+    "pilot": {
+     "side": "blue",
+     "seat": "air",
+     "preset": {"historic": "dive", "breakthrough": "modern"},
+     "start": {"from": "air", "at": [0, -12000], "hdg": 0, "alt": 2500, "speed": 230},
+     "onPlayerLost": {"do": "end"},
+     "onDry": [
+      {
+       "when": {"not": {"doomed": {"group": "bb1", "atLeast": 1}}},
+       "do": "resupply",
+       "beyond": {"group": "bb1", "m": 5000},
+       "sec": 5,
+       "times": 1,
+       "text": "dry.one-more"
+      },
+      {"do": "other-weapon", "weapon": "_fake.gun-20", "text": "dry.guns"}
+     ],
+     "bar": {"text": "bar.bb", "show": {"hit": {"group": "bb1", "by": "player", "atLeast": 3}}},
+     "goal": {
+      "common": {"win": {"doomed": {"group": "bb1", "atLeast": 1}}},
+      "breakthrough": {
+       "stars": [{"win": true}, {"close": {"rule": "@passRule"}}, {"sink": {"group": "bb1", "atLeast": 1, "within": 150, "after": "last-hit"}}],
+       "orders": [
+        {
+         "id": "defang",
+         "text": "order.defang",
+         "kind": "defang",
+         "target": "bb1",
+         "need": {"where": "turret", "hits": 6},
+         "when": {
+          "sequence": {
+           "steps": [
+            {"all": [{"disabled": {"group": "bb1", "what": "guns"}}, {"disabled": {"group": "bb1", "what": "aa", "leftAtMost": 0.33}}]},
+            {"sink": {"group": "bb1"}}
+           ]
+          }
+         },
+         "tips": [{"text": "tip.next-turret"}]
+        }
+       ]
+      },
+      "rampage": {
+       "win": {
+        "all": [
+         {"doomed": {"group": "bb1", "atLeast": 1}},
+         {"cleared": {"group": ["escorts", "cap1"], "atLeastFrac": 0.8}},
+         {"cleared": {"group": ["escorts", "cap1"], "by": "player", "atLeastFrac": 0.34}}
+        ]
+       },
+       "stars": [{"win": true}, {"win": {"within": 300}}, {"not": {"player-lost": true}}]
+      }
+     }
+    }
+   },
+   "byArms": {"historic": [{"set": "env.cloud.baseM", "to": 1500}, {"set": "env.cloud.topM", "to": 2400}]},
+   "rampage": {
+    "scale": [
+     {
+      "group": ["ca2", "dd3"],
+      "id": "escorts",
+      "batch": 2,
+      "liveMax": 5,
+      "from": [{"at": [9000, 6000], "hdg": 240}, {"at": [-9000, 6000], "hdg": 120}]
+     },
+     {"group": "cap1", "batch": 4, "liveMax": 4, "nextAt": 1, "from": [{"at": [0, 14000], "hdg": 180, "alt": 3500}]}
+    ],
+    "attackersScale": 1.5,
+    "mainTough": {"group": "bb1", "hpScale": 1.5},
+    "byArms": {
+     "historic": {
+      "playerBoost": {"damage": 2, "blast": 1.5, "byWeapon": {"gun": {"damage": 3, "aimAssist": 1.5}}},
+      "patch": [{"set": "roles.pilot.start", "to": {"from": "air", "at": [0, -4000], "hdg": 0, "alt": 2500, "speed": 110}}],
+      "scale": {"escorts": {"batch": 1}},
+      "timeScale": 1.6
+     }
+    }
+   }
+  },
+  {
+   "id": "charge",
+   "play": "gunnery",
+   "env": {
+    "date": "1944-10-25",
+    "time": "06:58",
+    "clock": 1,
+    "moon": 0,
+    "sea": 3,
+    "visibilityKm": 14,
+    "cloud": {"cover": 0.8, "baseM": 600, "topM": 1500, "holes": 6},
+    "wind": [[0, 60, 5], [3000, 70, 12]]
+   },
+   "world": {"terrain": "open-sea", "latLon": [11.5, 126.3], "radiusKm": 25, "tideM": 0, "grids": [], "networks": []},
+   "areas": [{"id": "rain-1", "kind": "rain", "at": [2000, 3000], "radiusM": 2000, "topM": 2500, "drift": [3, 1]}],
+   "groups": [
+    {
+     "id": "ca1",
+     "side": "red",
+     "unit": "_fake.second-iron",
+     "count": 2,
+     "at": [0, 14000],
+     "hdg": 180,
+     "formation": {"type": "column", "spacingM": 800},
+     "order": {"do": "attack", "target": "cve"},
+     "initial": {},
+     "alert": "alert"
+    },
+    {
+     "id": "dd1",
+     "side": "red",
+     "unit": "_fake.dart",
+     "count": 2,
+     "at": [-3000, 13000],
+     "hdg": 170,
+     "formation": {"type": "column", "spacingM": 600},
+     "order": {"do": "attack", "target": "cve"}
+    },
+    {
+     "id": "cve",
+     "side": "blue",
+     "unit": "_fake.flat-top",
+     "count": 6,
+     "at": [0, -8000],
+     "hdg": 180,
+     "formation": {"type": "ring", "spacingM": 1200},
+     "order": {"do": "retreat"}
+    },
+    {
+     "id": "dd2",
+     "side": "blue",
+     "unit": "_fake.dart",
+     "count": 1,
+     "at": [4000, -6000],
+     "hdg": 0,
+     "enter": "event",
+     "order": {"do": "attack", "target": "ca1"}
+    },
+    {"id": "far", "side": "red", "unit": "_fake.big-iron", "count": 4, "at": [0, 24000], "presence": "backdrop"}
+   ],
+   "lanes": [],
+   "events": [
+    {"id": "sister-joins", "when": {"t": 60}, "do": {"spawn": "dd2"}},
+    {"id": "enemy-turns", "when": {"any": [{"t": 330}, {"time-bought": {"atLeast": 300}}]}, "do": {"order": "ca1", "to": {"do": "withdraw"}}}
+   ],
+   "endWhen": {"any": [{"cleared": {"group": ["ca1", "dd1"], "atLeast": "all"}}, {"t": 480}]},
+   "roles": {
+    "captain": {
+     "side": "blue",
+     "seat": "ship",
+     "preset": "captain",
+     "unit": "@arms",
+     "ifNotChosen": "ai",
+     "order": {"do": "attack", "target": "ca1"},
+     "start": {"from": "sea", "at": [0, 0], "hdg": 0, "speed": 17},
+     "onPlayerLost": {"do": "ai-takeover", "until": "end", "needs": {"time-bought": {"atLeast": 360}}},
+     "bar": {"text": "bar.time-bought", "show": {"time-bought": {"atLeast": 600}}, "ticks": [360]},
+     "fuelRule": "off",
+     "home": null,
+     "support": [],
+     "passRule": {"inM": 5000, "outM": 7000},
+     "onDry": {"do": "other-weapon", "weapon": "_fake.gun-a", "text": "dry.guns"},
+     "goal": {
+      "common": {
+       "win": {"all": [{"protect": {"group": "cve", "atLeast": 4}}, {"forced-turn": {"group": "ca1", "by": "player", "atLeast": 1}}]},
+       "lose": {"protect-failed": {"group": "cve", "atLeast": 4}}
+      },
+      "historic": {
+       "stars": [
+        {"win": true},
+        {"protect": {"group": "cve", "atLeast": 5}},
+        {
+         "any": [
+          {"hit": {"group": "ca1", "weapon": "torpedo", "by": "player", "atLeast": 1}},
+          {"forced-turn": {"group": "far", "by": "player", "atLeast": 1}}
+         ]
+        }
+       ]
+      },
+      "breakthrough": {"stars": [{"win": true}, {"protect": {"group": "cve", "atLeast": 6}}, {"close": {"rule": "@passRule"}}]},
+      "rampage": {
+       "win": {
+        "all": [
+         {"cleared": {"group": ["dd1"], "atLeastFrac": 0.8}},
+         {"cleared": {"group": ["dd1"], "by": "player", "atLeastFrac": 0.34}},
+         {"protect": {"group": "cve", "atLeast": 3}}
+        ]
+       },
+       "stars": [{"win": true}, {"win": {"within": 300}}, {"not": {"player-lost": true}}]
+      }
+     }
+    },
+    "gunner": {"side": "blue", "seat": "ship", "preset": "gunner", "shareWith": "captain", "goal": "@captain"}
+   },
+   "byArms": {},
+   "carry": [],
+   "ifSkipped": null,
+   "ceaseFire": null,
+   "budget": [],
+   "rampage": {
+    "scale": [
+     {
+      "group": "dd1",
+      "batch": 2,
+      "liveMax": 2,
+      "nextAt": 0,
+      "maxWaitSec": 40,
+      "gapSec": 5,
+      "from": [{"at": [-6000, 13000], "hdg": 150}, {"at": [6000, 13000], "hdg": 210}]
+     }
+    ],
+    "attackersScale": 1.5,
+    "mainTough": {"group": ["ca1"], "hpScale": 1.5},
+    "patch": [
+     {"set": "events.sister-joins.when", "to": {"t": 30}},
+     {
+      "set": "endWhen",
+      "to": {
+       "any": [
+        {"all": [{"cleared": {"group": ["dd1"], "atLeastFrac": 0.8}}, {"cleared": {"group": ["dd1"], "by": "player", "atLeastFrac": 0.34}}]},
+        {"t": 600}
+       ]
+      }
+     }
+    ],
+    "byArms": {
+     "historic": {
+      "playerBoost": {"damage": 2, "reload": 1.5, "aimAssist": 1.3, "byWeapon": {"torpedo": {"shellSpeed": 1.3}}},
+      "patch": [{"set": "roles.captain.start.at", "to": [0, 3000]}],
+      "scale": {"dd1": {"batch": 1}},
+      "timeScale": 1.6
+     }
+    }
+   }
+  }
+ ],
+ "transits": [],
+ "choices": [
+  {
+   "id": "after-wave-1",
+   "title": "choice.next-wave.title",
+   "seconds": 20,
+   "default": "aa",
+   "options": [
+    {"id": "aa", "text": "choice.next-wave.aa", "effect": [{"group": "wing2", "order": {"do": "attack", "target": "bb1", "part": "aa"}}]},
+    {"id": "port", "text": "choice.next-wave.port", "effect": [{"group": "wing2", "order": {"do": "attack", "target": "bb1", "side": "left"}}]},
+    {
+     "id": "home",
+     "text": "choice.next-wave.home",
+     "showIf": {"fuel": {"atLeast": 0.3}},
+     "effect": [{"set": "segments.wave-2.env.cloud.baseM", "to": 900}, {"goto": "end"}]
+    }
+   ]
+  }
+ ],
+ "variants": [],
+ "challenges": [{"id": "low-cloud", "rampage": [0, 2, 3], "scoreMul": 1.15, "patch": [{"set": "segments.single-run.env.cloud.baseM", "to": 600}]}],
+ "sinkTuning": {},
+ "substitutes": [],
+ "gameAdded": [],
+ "scaleNote": [{"kind": "time", "text": "alpha.scale.time"}, {"kind": "count", "text": "alpha.scale.count", "real": 24, "game": 12}],
+ "result": {"win": "last", "stars": "whole"},
+ "text": "alpha-1944",
+ "card": "alpha-1944"
+}

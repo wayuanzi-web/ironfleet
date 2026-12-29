@@ -1,0 +1,36 @@
+{
+ "id": "dart",
+ "schema": 1,
+ "from": {"kind": "generic", "hash": "fake"},
+ "estimated": ["*"],
+ "lengthM": 110,
+ "z0": -55,
+ "z1": 55,
+ "beamWlM": 11,
+ "draftM": 4,
+ "massT": 2200,
+ "gmM": 1.2,
+ "rollSec": 10,
+ "levels": [-3, 0, 6],
+ "stations": [
+  {"z": -55, "deck": 2.75, "wl": 1.8333333333333333, "deckY": 6, "keelY": -3},
+  {"z": 0, "deck": 5.5, "wl": 5.5, "deckY": 6, "keelY": -3},
+  {"z": 55, "deck": 2.75, "wl": 1.8333333333333333, "deckY": 6, "keelY": -3}
+ ],
+ "compartments": [
+  {"id": "C1", "z0": -55, "z1": -18.33, "side": "C", "y0": -3, "y1": 6, "volM3": 1452, "perm": 0.9, "xM": 0, "capT": 1452, "to": ["C2"]},
+  {"id": "C2", "z0": -18.33, "z1": 0, "side": "C", "y0": -3, "y1": 6, "volM3": 1452, "perm": 0.9, "xM": 0, "capT": 1452, "to": ["C1", "C3"]},
+  {"id": "C3", "z0": 0, "z1": 18.33, "side": "C", "y0": -3, "y1": 6, "volM3": 1452, "perm": 0.9, "xM": 0, "capT": 1452, "to": ["C2", "C4"]},
+  {"id": "C4", "z0": 18.33, "z1": 55, "side": "C", "y0": -3, "y1": 6, "volM3": 1452, "perm": 0.9, "xM": 0, "capT": 1452, "to": ["C3"]}
+ ],
+ "cuts": [-18.33, 0, 18.33],
+ "segments": [{"id": "fore", "z0": -55, "z1": -18.33}, {"id": "rest", "z0": -18.33, "z1": 55}],
+ "weights": [{"z0": -55, "z1": 55, "tons": 2200}],
+ "magazines": [{"id": "C2", "z0": -27.5, "z1": 0, "turret": "T1", "tons": 40}],
+ "openings": {"*": []},
+ "deckMap": {"cellM": 55, "x0": -5.5, "z0": -55, "nx": 1, "nz": 2, "y": [[6], [null]]},
+ "clockScale": 1,
+ "counterFloodMaxM3": 200,
+ "innerBreach": 0.3,
+ "floodT": 660
+}

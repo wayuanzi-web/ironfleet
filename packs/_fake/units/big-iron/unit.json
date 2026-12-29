@@ -1,0 +1,26 @@
+{
+ "id": "_fake.big-iron",
+ "schema": 1,
+ "class": "ship",
+ "kind": "battleship",
+ "move": [{"kind": "surface", "params": {"maxSpeed": 13, "accel": 0.1, "turnRate": 1.2}}],
+ "engines": [{"id": "e1", "power": 1, "zone": "engine"}],
+ "draft": 10,
+ "tons": 60000,
+ "sensors": [{"kind": "eye", "rangeM": 18000}],
+ "mounts": [
+  {"part": "_fake.gun-a", "zone": "turret-1"},
+  {"part": "_fake.gun-a", "zone": "turret-2"},
+  {"part": "_fake.gun-a", "zone": "turret-3"},
+  {"part": "_fake.gun-a", "zone": "turret-4"},
+  {"part": "_fake.gun-20", "zone": "aa-1"},
+  {"part": "_fake.gun-20", "zone": "aa-2"},
+  {"part": "_fake.gun-20", "zone": "aa-3"},
+  {"part": "_fake.gun-20", "zone": "aa-4"}
+ ],
+ "seats": [{"seat": "ship", "preset": "captain"}, {"seat": "ship", "preset": "gunner"}],
+ "model": "big-iron",
+ "sound": "engine-ship",
+ "sources": [],
+ "assumed": ["move", "engines", "draft", "tons", "sensors", "mounts", "variants", "asw", "battery", "carries", "guideChannels", "fireControl"]
+}

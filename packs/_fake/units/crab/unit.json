@@ -1,0 +1,17 @@
+{
+ "id": "_fake.crab",
+ "schema": 1,
+ "class": "vehicle",
+ "kind": "tank",
+ "move": [{"kind": "tracked", "params": {"maxSpeed": 11, "accel": 1, "turnRate": 30, "turretRate": 24}}],
+ "sensors": [{"kind": "eye", "rangeM": 3000}],
+ "model": "crab",
+ "sound": "engine-t",
+ "sources": [],
+ "assumed": ["move", "engines", "traction", "fordM", "sensors", "mounts", "squad", "carries"],
+ "engines": [{"id": "e1", "power": 1}],
+ "traction": {"type": "tracked", "climbM": 0.6, "gradeDeg": 30},
+ "fordM": 1,
+ "mounts": [{"part": "_fake.gun-a", "zone": "turret", "crew": "player", "rounds": 60}],
+ "seats": [{"seat": "tank", "preset": "medium", "takeover": true}]
+}
