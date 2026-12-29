@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "items": [
+  {"id":"hangar-1","part":"proxy","at":[2700,-4860],"hdg":0,"size":[60,45,14],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"hangar-2","part":"proxy","at":[2850,-4860],"hdg":0,"size":[60,45,14],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"hangar-3","part":"proxy","at":[3150,-4860],"hdg":0,"size":[60,45,14],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"hangar-4","part":"proxy","at":[3300,-4860],"hdg":0,"size":[60,45,14],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"store-1","part":"proxy","at":[3470,-4850],"hdg":0,"size":[40,25,8],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"store-2","part":"proxy","at":[3560,-4850],"hdg":0,"size":[40,25,8],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"barracks-1","part":"proxy","at":[2720,-4740],"hdg":0,"size":[50,14,8],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"barracks-2","part":"proxy","at":[2830,-4740],"hdg":0,"size":[50,14,8],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"tent-1","part":"proxy","at":[2975,-4860],"hdg":0,"size":[8,6,3],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"tent-2","part":"proxy","at":[3000,-4860],"hdg":0,"size":[8,6,3],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"tent-3","part":"proxy","at":[3025,-4860],"hdg":0,"size":[8,6,3],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"fuel","part":"proxy","at":[3660,-4880],"hdg":0,"size":[24,16,5],"tag":"industry","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"}
+ ]
+}
