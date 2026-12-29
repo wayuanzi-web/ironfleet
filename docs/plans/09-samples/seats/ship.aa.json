@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "seat": "ship",
+  "preset": "aa",
+  "mover": "helm2",
+  "aimModel": "view",
+  "layouts": ["unified"],
+  "defaultLayout": "unified",
+  "auto": ["helm"],
+  "phases": {},
+  "timeScale": [1,1],
+  "bar": "campaign",
+  "reticle": ["ring","binocular"],
+  "stat": ["turrets","hull","fires","flood"],
+  "ruler": null,
+  "assists": ["lead.mark","fire.friendly"],
+  "coach": "ship-aa",
+  "targetOrder": "most-urgent",
+  "sight": ["binocular","main"],
+  "keys": {
+    "HELM.1": "turn.bow-on", "HELM.2": "turn.beam-on",
+    "W1": "fire.main", "W2": "assign.heavy", "W3": "fire.third", "W4": "battery.next", "W5": "save", "W6": "aim.hold", "W7": "ammo.next", "W8": "cam.weapon",
+    "V1": "view.sight", "V2": "view.home", "V3": "view.target", "V4": "view.port", "V5": "view.starboard",
+    "S1": "sys.pause", "S2": "sys.map", "S4": "target.next", "S5": "special:damage-control"
+  },
+  "views": [
+    {"id":"main","camera":"orbit"},
+    {"id":"binocular","camera":"scope","reticle":"binocular"}
+  ]
+}
