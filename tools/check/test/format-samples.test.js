@@ -85,3 +85,10 @@ test('假場景的高度檔與地面圖，就是產生程式做出來的那一�
   const fs = require('fs');
   for (const [f, b] of require('../format/fake-terrain.js').files(ROOT)) assert.ok(fs.readFileSync(path.join(ROOT, f)).equals(b), `${f}：跑 node tools/check/format/fake-terrain.js`);
 });
+test('原因的共用句可以分在共用包的好幾個檔；少一句還是擋', () => {
+  const file = 'packs/common/lang/zh-TW/seats.json';
+  const cut = json(ROOT, file);
+  delete cut['why.masked'];
+  const miss = (w) => checkOne(w, 'packs/common/lang/zh-TW/ui.json').report.list.filter((x) => x.path.startsWith('why.')).map((x) => x.path);
+  assert.deepEqual([miss(open(ROOT)), miss(open(ROOT, { over: { [file]: cut } }))], [[], ['why.masked']]);
+});
