@@ -1,0 +1,369 @@
+{
+  "id": "europe.britain-1940",
+  "schema": 1,
+  "version": "0.1.0",
+  "tier": "preview",
+  "status": {"歐甲": {"historic": "design", "breakthrough": "design"}},
+  "date": "1940-09-15",
+  "allowSwap": false,
+  "fictional": false,
+  "defaults": {"chain": "raids", "role": "fighter", "arms": "breakthrough", "rampage": 0},
+  "sides": [{"id": "blue", "playable": true}, {"id": "green"}, {"id": "red"}],
+  "relations": [["blue", "green", "ally"], ["blue", "red", "enemy"], ["green", "red", "enemy"]],
+  "friendlyFire": "warn",
+  "intel": {"friendlyId": "always"},
+  "rules": ["europe.era-1940"],
+  "arms": {
+    "historic": {"units": {"fighter": "europe.spitfire1"}},
+    "breakthrough": {"units": {"fighter": "common.fa18e"}, "ammo": ["standard", "plus"], "ammoDefault": "plus"}
+  },
+  "rampage": {
+    "ammo": "infinite",
+    "choices": [2, 3],
+    "refillSec": 2,
+    "exempt": [],
+    "combo": true,
+    "comboSec": 10,
+    "respawn": {"limit": null, "delaySec": 3},
+    "x3TimeScale": 1.5,
+    "byArms": {"historic": {"timeScale": 1.5}},
+    "timeCapSec": 720,
+    "failAfterSec": 900
+  },
+  "chains": [
+    {
+      "id": "bounce",
+      "scene": "歐甲",
+      "arms": ["historic"],
+      "rampageArms": [],
+      "steps": [{"choices": "climb-or-go"}, {"seg": "bounce", "roles": ["fighter"]}]
+    },
+    {
+      "id": "raids",
+      "scene": "歐甲",
+      "arms": ["breakthrough"],
+      "rampageArms": ["historic", "breakthrough"],
+      "steps": [{"seg": "three-raids", "roles": ["fighter"]}]
+    }
+  ],
+  "segments": [
+    {
+      "id": "bounce",
+      "play": "air",
+      "env": {
+        "time": "14:30",
+        "sea": 2,
+        "visibilityKm": 25,
+        "cloud": {"cover": 0.7, "baseM": 600, "topM": 3600, "holes": 7},
+        "wind": [[0, 250, 6], [5000, 260, 18]]
+      },
+      "world": {"terrain": "kent-1940", "origin": "@area_kent", "radiusKm": 25},
+      "groups": [
+        {"id": "raid", "side": "red", "unit": "europe.do17z", "count": 9, "alt": 5000, "formation": {"type": "vee", "spacingM": 60}},
+        {"id": "raid-2", "side": "red", "unit": "europe.do17z", "count": 9, "alt": 5000, "formation": {"type": "vee", "spacingM": 60}},
+        {"id": "raid-3", "side": "red", "unit": "europe.do17z", "count": 9, "alt": 5000, "formation": {"type": "vee", "spacingM": 60}},
+        {
+          "id": "top-cover",
+          "side": "red",
+          "unit": "europe.bf109e",
+          "count": 6,
+          "at": "@spawn_escort",
+          "alt": 6500,
+          "order": {"do": "attack", "target": "player"}
+        },
+        {
+          "id": "cover-2",
+          "side": "red",
+          "unit": "europe.bf109e",
+          "count": 9,
+          "at": "@spawn_escort_b",
+          "alt": 6500,
+          "order": {"do": "escort", "target": "raid-2"}
+        },
+        {
+          "id": "cover-3",
+          "side": "red",
+          "unit": "europe.bf109e",
+          "count": 9,
+          "at": "@spawn_escort_c",
+          "alt": 6500,
+          "order": {"do": "escort", "target": "raid-3"}
+        },
+        {
+          "id": "hurricanes",
+          "side": "green",
+          "unit": "europe.hurricane1",
+          "count": 4,
+          "at": "@spawn_flight",
+          "alt": 5300,
+          "order": {"do": "attack", "target": "raid"}
+        },
+        {
+          "id": "spitfires",
+          "side": "green",
+          "unit": "europe.spitfire1",
+          "count": 3,
+          "at": "@spawn_flight_b",
+          "alt": 5600,
+          "order": {"do": "intercept", "target": "top-cover"}
+        },
+        {
+          "id": "others",
+          "side": "green",
+          "unit": "europe.hurricane1",
+          "count": 12,
+          "at": "@spawn_other_squadron",
+          "alt": 5000,
+          "order": {"do": "attack", "target": "raid-2"}
+        },
+        {"id": "high-escort", "side": "red", "unit": "europe.bf109e", "count": 40, "at": "@spawn_high_escort", "alt": 8000, "presence": "backdrop"},
+        {"id": "docks", "side": "green", "unit": "europe.warehouse-yard", "count": 4, "at": "@tgt_docks"}
+      ],
+      "lanes": [
+        {
+          "id": "se",
+          "path": "@lane_se",
+          "altM": [5000, 5000, 5000],
+          "waves": [
+            {"group": "raid", "arriveAt": 210, "spacingM": 150, "targets": ["docks"]},
+            {"group": "raid-2", "arriveAt": 255, "spacingM": 150, "targets": ["docks"]},
+            {"group": "raid-3", "arriveAt": 300, "spacingM": 150, "targets": ["docks"]}
+          ]
+        }
+      ],
+      "events": [
+        {"id": "controller", "when": {"t": 2}, "do": {"report": "britain.report.target-below", "about": "raid"}},
+        {"id": "fuel-out", "when": {"t": 240}, "do": {"order": "top-cover", "to": {"do": "withdraw"}}}
+      ],
+      "roles": {
+        "fighter": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "fighter",
+          "start": {"from": "air", "at": "@spawn_player", "alt": 5500, "speed": 110},
+          "onPlayerLost": {"do": "end"},
+          "onDry": {"do": "next-unit", "lives": 2, "from": "@same", "text": "dry.guns"},
+          "bar": {"text": "bar.bomb-line", "show": {"released": {"group": "raid", "atLeastFrac": 1}}},
+          "goal": {
+            "historic": {
+              "win": {
+                "all": [{"enemy-withdraw": {"group": "raid", "atLeast": 5, "countKills": true}}, {"hit": {"group": "raid", "by": "player", "atLeast": 1}}]
+              },
+              "stars": [
+                {"win": true},
+                {"all": [{"hull": {"atLeastFrac": 0.5}}, {"not": {"player-lost": true}}]},
+                {"shoot-down": {"by": "player", "atLeast": 2, "withinM": 250}}
+              ],
+              "orders": [
+                {
+                  "id": "bombers-first",
+                  "text": "order.bombers-first",
+                  "kind": "pick",
+                  "when": {
+                    "sequence": {
+                      "steps": [{"hit": {"group": "raid", "by": "player", "atLeast": 1}}, {"hit": {"group": "top-cover", "by": "player", "atLeast": 1}}]
+                    }
+                  }
+                },
+                {
+                  "id": "from-sun",
+                  "text": "order.from-sun",
+                  "kind": "approach",
+                  "when": {"undetected": {"from": "top-cover", "until": {"hit": {"group": "raid", "by": "player", "atLeast": 1}}}}
+                },
+                {
+                  "id": "short-bursts",
+                  "text": "order.short-bursts",
+                  "kind": "skill",
+                  "when": {"shoot-down": {"by": "player", "atLeast": 1, "maxShots": 300}}
+                }
+              ]
+            }
+          }
+        }
+      },
+      "budget": [{"item": "slots.air", "to": 71, "why": "四百多架的一波，黑壓壓的編隊就是這一場的樣子"}]
+    },
+    {
+      "id": "three-raids",
+      "play": "air",
+      "env": {
+        "time": "14:30",
+        "sea": 2,
+        "visibilityKm": 25,
+        "cloud": {"cover": 0.7, "baseM": 600, "topM": 3600, "holes": 7},
+        "wind": [[0, 250, 6], [5000, 260, 18]]
+      },
+      "world": {"terrain": "kent-1940", "origin": "@area_kent", "radiusKm": 25},
+      "groups": [
+        {"id": "raid-a", "side": "red", "unit": "europe.do17z", "count": 6, "alt": 5000, "formation": {"type": "vee", "spacingM": 60}},
+        {"id": "raid-b", "side": "red", "unit": "europe.do17z", "count": 6, "alt": 5000, "formation": {"type": "vee", "spacingM": 60}},
+        {"id": "raid-c", "side": "red", "unit": "europe.do17z", "count": 6, "alt": 5000, "formation": {"type": "vee", "spacingM": 60}},
+        {
+          "id": "escorts",
+          "side": "red",
+          "unit": "europe.bf109e",
+          "count": 6,
+          "at": "@spawn_escort",
+          "alt": 6000,
+          "order": {"do": "escort", "target": "raid-a"}
+        },
+        {
+          "id": "estuary",
+          "side": "green",
+          "unit": "europe.spitfire1",
+          "count": 3,
+          "at": "@spawn_estuary",
+          "alt": 4000,
+          "order": {"do": "patrol", "area": "@area_estuary"}
+        },
+        {
+          "id": "others",
+          "side": "green",
+          "unit": "europe.hurricane1",
+          "count": 12,
+          "at": "@spawn_other_squadron",
+          "alt": 5000,
+          "order": {"do": "attack", "target": "far-raid"}
+        },
+        {
+          "id": "far-raid",
+          "side": "red",
+          "unit": "europe.do17z",
+          "count": 9,
+          "alt": 5000,
+          "formation": {"type": "vee", "spacingM": 60},
+          "at": "@spawn_far_raid",
+          "order": {"do": "follow-route", "route": "@lane_far"}
+        },
+        {
+          "id": "far-escort",
+          "side": "red",
+          "unit": "europe.bf109e",
+          "count": 6,
+          "at": "@spawn_escort_b",
+          "alt": 6500,
+          "order": {"do": "escort", "target": "far-raid"}
+        },
+        {"id": "docks", "side": "green", "unit": "europe.warehouse-yard", "count": 4, "at": "@tgt_docks"}
+      ],
+      "sets": {"bombers": ["raid-a", "raid-b", "raid-c"]},
+      "lanes": [
+        {
+          "id": "se",
+          "path": "@lane_se",
+          "altM": [5000, 5000, 5000],
+          "waves": [{"group": "raid-a", "arriveAt": 120, "spacingM": 150, "targets": ["docks"]}]
+        },
+        {
+          "id": "e",
+          "path": "@lane_e",
+          "altM": [5000, 5000, 5000],
+          "waves": [{"group": "raid-b", "arriveAt": 165, "spacingM": 150, "targets": ["docks"]}]
+        },
+        {
+          "id": "s",
+          "path": "@lane_s",
+          "altM": [5000, 5000, 5000],
+          "waves": [{"group": "raid-c", "arriveAt": 210, "spacingM": 150, "targets": ["docks"]}]
+        }
+      ],
+      "events": [
+        {"id": "call-raid-a", "when": {"t": 2}, "do": {"report": "britain.report.bearing", "from": "docks", "about": "raid-a"}},
+        {"id": "call-raid-b", "when": {"t": 47}, "do": {"report": "britain.report.bearing", "from": "docks", "about": "raid-b"}},
+        {"id": "call-raid-c", "when": {"t": 92}, "do": {"report": "britain.report.bearing", "from": "docks", "about": "raid-c"}}
+      ],
+      "roles": {
+        "fighter": {
+          "side": "blue",
+          "seat": "air",
+          "preset": {"historic": "fighter", "breakthrough": "modern"},
+          "start": {"from": "air", "at": "@spawn_player_far", "alt": 6000, "speed": 240},
+          "onPlayerLost": {"do": "end"},
+          "bar": {"text": "bar.bomb-line", "show": {"released": {"group": "bombers", "atLeastFrac": 1}}},
+          "goal": {
+            "breakthrough": {
+              "win": {
+                "all": [
+                  {"enemy-withdraw": {"group": "bombers", "atLeast": 16, "countKills": true}},
+                  {"hit": {"group": "bombers", "by": "player", "atLeast": 1}}
+                ]
+              },
+              "lose": {"released": {"group": "bombers", "atLeast": 3}},
+              "stars": [{"win": true}, {"strafe-chain": {"by": "player", "count": 2, "times": 2}}, {"protect": {"group": "estuary", "atLeast": "all"}}]
+            },
+            "rampage": {
+              "win": {
+                "all": [
+                  {"cleared": {"group": ["bombers", "escorts"], "atLeastFrac": 0.8}},
+                  {"cleared": {"group": ["bombers", "escorts"], "by": "player", "atLeastFrac": 0.34}}
+                ]
+              },
+              "lose": {"released": {"group": "bombers", "atLeastFrac": 0.2}},
+              "stars": [{"win": true}, {"win": {"within": 300}}, {"not": {"player-lost": true}}]
+            }
+          }
+        }
+      },
+      "budget": [{"item": "slots.air", "to": 55, "why": "三批都看得到，遠處還有別的編隊在打"}],
+      "rampage": {
+        "scale": [
+          {"group": "bombers", "id": "bombers", "batch": 6, "liveMax": 24, "nextAt": 18, "lastTogether": 2, "from": "same"},
+          {"group": "escorts", "batch": 3, "liveMax": 12, "nextAt": 9, "from": [{"at": "@spawn_escort", "alt": 6000}]}
+        ],
+        "attackersScale": 1.5,
+        "mainTough": null,
+        "timeCapSec": 720,
+        "failAfterSec": 900,
+        "patch": [
+          {"remove": "groups.far-raid"},
+          {"remove": "groups.far-escort"},
+          {"set": "groups.others.order", "to": {"do": "patrol", "area": "@area_estuary"}}
+        ],
+        "byArms": {
+          "historic": {
+            "playerBoost": {"damage": 4, "shellSpeed": 1.5, "aimAssist": 1.5},
+            "timeScale": 1.5,
+            "patch": [{"set": "roles.fighter.start", "to": {"from": "air", "at": "@spawn_player_near", "alt": 5800, "speed": 110}}]
+          }
+        }
+      }
+    }
+  ],
+  "transits": [],
+  "choices": [
+    {
+      "id": "climb-or-go",
+      "title": "choice.climb.title",
+      "seconds": null,
+      "default": "climb",
+      "options": [
+        {"id": "climb", "text": "choice.climb.climb", "cost": "choice.climb.climb-cost"},
+        {
+          "id": "go",
+          "text": "choice.climb.go",
+          "cost": "choice.climb.go-cost",
+          "effect": [{"set": "segments.bounce.roles.fighter.start.alt", "to": 4200}, {"set": "segments.bounce.groups.top-cover.count", "to": 4}]
+        }
+      ]
+    }
+  ],
+  "variants": [{"id": "he111", "set": "type", "patch": [{"set": "segments.three-raids.groups.raid-b.unit", "to": "europe.he111h"}]}],
+  "byDifficulty": {
+    "easy": {
+      "ai": {"reactSec": 1.8, "attackers": {"air": 1}},
+      "patch": [{"set": "segments.three-raids.roles.fighter.goal.breakthrough.win.all.0.enemy-withdraw.atLeast", "to": 14}]
+    },
+    "normal": {"ai": {"attackers": {"air": 2}}},
+    "hard": {"ai": {"reactSec": 0.7, "attackers": {"air": 3}}}
+  },
+  "challenges": [],
+  "badges": [{"id": "no-stopping", "text": "badge.no-stopping", "rampage": [2, 3], "when": {"streak": {"count": 10}}, "score": 200}],
+  "sinkTuning": {},
+  "scaleNote": [{"kind": "time", "text": "britain.scale.time"}, {"kind": "count", "text": "britain.scale.count", "real": 114, "game": 27}],
+  "substitutes": [{"unit": "europe.hurricane1", "use": "europe.spitfire1", "text": "sub.hurricane"}],
+  "gameAdded": [],
+  "result": {"win": "last", "stars": "whole"},
+  "text": "britain-1940",
+  "card": "britain-1940"
+}

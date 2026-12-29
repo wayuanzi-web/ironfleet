@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "seat": "tank",
+  "preset": "amphib",
+  "extends": "medium",
+  "ruler": "range",
+  "coach": "tank-amphib",
+  "keys": {
+    "W3": null,
+    "S5": "special:follow-column"
+  }
+}

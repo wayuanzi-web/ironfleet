@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "seat": "tank",
+  "preset": "spg",
+  "extends": "medium",
+  "coach": "tank-spg",
+  "keys": {
+    "S5": null
+  }
+}
