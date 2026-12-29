@@ -9,7 +9,7 @@ export const FRAMES = 64, ACROSS = 8, KNOTS = 22;
 const WIDE = { fire: 2048, light: 1024, move: 512 };
 /** rolls.json 的一種 @typedef {{ files: { fire: string, light: string }, warp: number, sec: number, ref: number, move: number, track: readonly (readonly number[])[] }} Roll */
 /** @param {number} detail 畫質檔的細節倍數 @returns {number} 縮小幾倍 */
-export const shrinkOf = detail => detail >= 1.5 ? 1 : detail >= 1 ? 2 : 4;
+export const shrinkOf = detail => detail >= 2 ? 1 : detail >= 1 ? 2 : 4;
 /** 三張貼圖一共佔多少（含縮小圖） @param {number} k 縮小幾倍 */
 export const bytesOf = k => Math.round(ROLLS.length * ((WIDE.fire / k) ** 2 * 2 + (WIDE.light / k) ** 2 * 4 + (WIDE.move / k) ** 2 * 2) * 4 / 3);
 

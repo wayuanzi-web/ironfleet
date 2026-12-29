@@ -18,6 +18,7 @@ export const ROLL = /* glsl */`
     float side = (L.r + L.g) * 0.5, under = side * 0.75, behind = exp(-thick * 0.6); vec3 s2 = vSun * vSun, t2 = vUp * vUp;
     float pale = dot(vRgb.rgb, vec3(0.333)), bend = mix(1.10, 0.62, smoothstep(0.02, 0.7, pale));
     float lit = pow(dot(s2, vec3(vSun.x > 0.0 ? L.r : L.g, vSun.y > 0.0 ? L.b : under, vSun.z > 0.0 ? L.a : behind)), bend) * 1.12, sky = dot(t2, vec3(vUp.x > 0.0 ? L.r : L.g, vUp.y > 0.0 ? L.b : under, vUp.z > 0.0 ? L.a : behind));
-    c = vRgb.rgb * (uUp * (0.28 + 0.78 * sky) + uDn * 0.6 * under + uSunC * lit) * (0.86 + 0.28 * n); float near = dot(vGlowDir, vGlowDir); if (near > 1e-6) c += vRgb.rgb * vGlow * (0.22 + 0.95 * side);
-    // 還在燒的地方幾乎不反光，不然太陽一照就變粉紅
-    float h = fire.r * ${DEPTH} * heat * (0.95 + 0.10 * n); h = mix(h, 1.9, exp(-u * 30.0) * 0.85); // 最早一瞬間亮到看不出表面 c = c * (1.0 - 0.92 * smoothstep(0.10, 0.55, h)) + ember(h);`;
+    vec3 skin = vRgb.rgb * 0.62; c = skin * (uUp * (0.28 + 0.78 * sky) + uDn * 0.6 * under + uSunC * lit) * (0.86 + 0.28 * n); float near = dot(vGlowDir, vGlowDir); if (near > 1e-6) c += skin * vGlow * (0.10 + 0.40 * side);
+    // 還在燒的地方幾乎不反光，不然太陽一照就變粉紅；最早一瞬間亮到看不出表面
+    float h = fire.r * ${DEPTH} * heat * (0.95 + 0.10 * n); h = mix(h, 1.9, exp(-u * 30.0) * 0.85);
+    c = c * (1.0 - 0.96 * smoothstep(0.02, 0.30, h)) + ember(h);`;

@@ -43,6 +43,8 @@ export function kernels(mem, { N, seed }) {
   /** 六格一起取：回傳左下角的編號，三個方向的份量放在 `G` */
   const G = [0, 0, 0], spot = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { x = x < 0 ? 0 : x > top ? top : x; y = y < 0 ? 0 : y > top ? top : y; z = z < 0 ? 0 : z > top ? top : z; const i = x | 0, j = y | 0, k = z | 0; G[0] = x - i; G[1] = y - j; G[2] = z - k; return (k * N + j) * N + i; };
   const tri = (/** @type {Float32Array} */ q, /** @type {number} */ o, /** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ c) => { const p = o + N2, x0 = q[o] + (q[o + 1] - q[o]) * a, x1 = q[o + N] + (q[o + N + 1] - q[o + N]) * a, x2 = q[p] + (q[p + 1] - q[p]) * a, x3 = q[p + N] + (q[p + N + 1] - q[p + N]) * a, y0 = x0 + (x1 - x0) * b, y1 = x2 + (x3 - x2) * b; return y0 + (y1 - y0) * c; };
+  /** 離中心半個盒子的那一面上，球外面的壓力（合計是 1 的時候） */
+  const edge = (/** @type {number} */ s, /** @type {number} */ t) => 1 / (4 * Math.PI * sqrt(N * N / 4 + s * s + t * t));
   const M = WHIRL, whirl = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => {
     const W = table ??= whirls(seed + 200), q = M / TURN; x *= q; y *= q; z *= q; const i = floor(x), j = floor(y), k = floor(z), a = x - i, b = y - j, c = z - k, i0 = i & M - 1, i1 = i + 1 & M - 1, j0 = (j & M - 1) * M, j1 = (j + 1 & M - 1) * M, k0 = (k & M - 1) * M * M, k1 = (k + 1 & M - 1) * M * M;
     for (let e = 0; e < 3; e++) { const g = (/** @type {number} */ I, /** @type {number} */ J, /** @type {number} */ K) => W[(K + J + I) * 3 + e], y0 = (g(i0, j0, k0) * (1 - a) + g(i1, j0, k0) * a) * (1 - b) + (g(i0, j1, k0) * (1 - a) + g(i1, j1, k0) * a) * b, y1 = (g(i0, j0, k1) * (1 - a) + g(i1, j0, k1) * a) * (1 - b) + (g(i0, j1, k1) * (1 - a) + g(i1, j1, k1) * a) * b; V[e] = y0 * (1 - c) + y1 * c; }
@@ -94,6 +96,11 @@ export function kernels(mem, { N, seed }) {
         if (stir > 0 && d > 0.02) { const X = ((i + 0.5) / N * 2 - 1) * half * eddy, Y = (((j + 0.5) / N * 2 - 1) * half + high) * eddy, Z = ((k + 0.5) / N * 2 - 1) * half * eddy; whirl(X, Y - t * 0.7, Z + t * 1.3); const s = stir * dt * min(1, d) * min(1, tt * 1.5 + 0.2); u[o] += V[0] * s; v[o] += V[1] * s; w[o] += V[2] * s; }
       }
     },
+    /** 只濾掉一格正、一格負的假波（壓力看不到它，不濾會沿著格子長出梳齒）。`next` 還留著剛搬完的速度。a＝多用力 */
+    comb(k, a) {
+      const e = a[0] / 16; if (k < 2 || k > N - 3) return;
+      for (let q = 0; q < 3; q++) { const s = next[q], to = f[q]; for (let j = 2; j < N - 2; j++) for (let i = 2, o = (k * N + j) * N + 2; i < N - 2; i++, o++) to[o] -= e * (18 * s[o] - 4 * (s[o - 1] + s[o + 1] + s[o - N] + s[o + N] + s[o - N2] + s[o + N2]) + s[o - 2] + s[o + 2] + s[o - 2 * N] + s[o + 2 * N] + s[o - 2 * N2] + s[o + 2 * N2]); }
+    },
     /** 渦度：先算大小放進 dx…dz 與 tmp */
     spin1(k) {
       if (k < 1 || k > N - 2) { for (const q of [dx, dy, dz, tmp]) q.fill(0, k * N2, (k + 1) * N2); return; }
@@ -103,10 +110,14 @@ export function kernels(mem, { N, seed }) {
       if (k < 1 || k > N - 2) return; const e = a[0];
       for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const o = (k * N + j) * N + i; if (D[o] < 0.02) continue; const x = tmp[o + 1] - tmp[o - 1], y = tmp[o + N] - tmp[o - N], z = tmp[o + N2] - tmp[o - N2], l = sqrt(x * x + y * y + z * z); if (l < 1e-7) continue; const s = e / l; u[o] += s * (y * dz[o] - z * dy[o]); v[o] += s * (z * dx[o] - x * dz[o]); w[o] += s * (x * dy[o] - y * dx[o]); }
     },
-    /** 右手邊：該有的發散減掉現在的。a＝一格多寬 */
+    /** 右手邊：該有的發散減掉現在的，回傳這一層的合計。a＝一格多寬 */
     need(k, a) {
-      const h = a[0], b = L[0].b;
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (k * N + j) * N + i, x0 = i ? u[o - 1] : u[o], x1 = i < N - 1 ? u[o + 1] : u[o], y0 = j ? v[o - N] : v[o], y1 = j < N - 1 ? v[o + N] : v[o], z0 = k ? w[o - N2] : w[o], z1 = k < N - 1 ? w[o + N2] : w[o]; b[o] = -((x1 - x0 + y1 - y0 + z1 - z0) / 2 - rhs[o] * h); }
+      const h = a[0], b = L[0].b; let all = 0;
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (k * N + j) * N + i, x0 = i ? u[o - 1] : u[o], x1 = i < N - 1 ? u[o + 1] : u[o], y0 = j ? v[o - N] : v[o], y1 = j < N - 1 ? v[o + N] : v[o], z0 = k ? w[o - N2] : w[o], z1 = k < N - 1 ? w[o + N2] : w[o]; b[o] = -((x1 - x0 + y1 - y0 + z1 - z0) / 2 - rhs[o] * h); all += b[o]; } return all;
+    },
+    /** 盒子邊上的壓力照「球外面」的公式給，不是零；給零的話氣體會往六個面的正中央衝，火球變成十字。a＝全部的右手邊合計 */
+    rim(k, a) {
+      const b = L[0].b, e = N - 1, B = a[0] * 2; for (let j = 0; j < N; j++) { const y = j + 0.5 - N / 2, z = k + 0.5 - N / 2, step = k && k < e && j && j < e ? e : 1; for (let i = 0; i < N; i += step) { const o = (k * N + j) * N + i, x = i + 0.5 - N / 2; if (!i || i === e) b[o] += B * edge(y, z); if (!j || j === e) b[o] += B * edge(x, z); if (!k || k === e) b[o] += B * edge(x, y); } }
     },
     /** 鬆弛一種顏色。a＝第幾層、顏色 */
     relax(k, a) {
@@ -122,10 +133,10 @@ export function kernels(mem, { N, seed }) {
       const { n, p } = L[a[0]], { n: m, p: q } = L[a[0] + 1], m2 = m * m, K = k >> 1, sk = k & 1 ? 1 : -1, g = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => x < 0 || y < 0 || z < 0 || x >= m || y >= m || z >= m ? 0 : q[z * m2 + y * m + x];
       for (let j = 0; j < n; j++) { const J = j >> 1, sj = j & 1 ? 1 : -1; for (let i = 0; i < n; i++) { const I = i >> 1, si = i & 1 ? 1 : -1; p[(k * n + j) * n + i] += (27 * g(I, J, K) + 9 * (g(I + si, J, K) + g(I, J + sj, K) + g(I, J, K + sk)) + 3 * (g(I + si, J + sj, K) + g(I + si, J, K + sk) + g(I, J + sj, K + sk)) + g(I + si, J + sj, K + sk)) / 64; } }
     },
-    /** 扣掉壓力的坡度。回傳這一層最快的 */
-    fix(k) {
-      const p = L[0].p; let most = 0;
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (k * N + j) * N + i, c = p[o]; u[o] -= ((i < N - 1 ? p[o + 1] : -c) - (i ? p[o - 1] : -c)) / 2; v[o] -= ((j < N - 1 ? p[o + N] : -c) - (j ? p[o - N] : -c)) / 2; w[o] -= ((k < N - 1 ? p[o + N2] : -c) - (k ? p[o - N2] : -c)) / 2; most = max(most, abs(u[o]), abs(v[o]), abs(w[o])); } return most;
+    /** 扣掉壓力的坡度。回傳這一層最快的。a＝和 `rim` 同一個合計 */
+    fix(k, a) {
+      const p = L[0].p, B = a[0] * 2, R = (/** @type {number} */ s, /** @type {number} */ t) => B * edge(s + 0.5 - N / 2, t + 0.5 - N / 2); let most = 0;
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (k * N + j) * N + i, c = p[o]; u[o] -= ((i < N - 1 ? p[o + 1] : R(j, k) - c) - (i ? p[o - 1] : R(j, k) - c)) / 2; v[o] -= ((j < N - 1 ? p[o + N] : R(i, k) - c) - (j ? p[o - N] : R(i, k) - c)) / 2; w[o] -= ((k < N - 1 ? p[o + N2] : R(i, j) - c) - (k ? p[o - N2] : R(i, j) - c)) / 2; most = max(most, abs(u[o]), abs(v[o]), abs(w[o])); } return most;
     },
     /** 這一層的煙伸到多遠（盒子的幾成）。a＝問哪一邊：0 橫的、1 最高、2 最低 */
     span(k, a) {

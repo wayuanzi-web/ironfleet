@@ -33,8 +33,12 @@ export const FIRE = {
     const R = c.z.ballM * (a.size ?? 1), sec = max(a.dur ?? c.z.ballSec, 0.12), n = count(c, (a.n ?? 14) * 1.7, 4), fuel = max(a.fuel ?? 0, c.z.fuel), up = a.up ?? 0.4, { p, v } = c.src(t), side = a.along === 'dir', col = fuel > 0.5 ? SMOKE.oil : SMOKE.he, k = 6.5 / sec, heart = max(1, Math.round(n * 0.3));
     const kind = /** @type {'he' | 'fuel' | 'powder'} */ (a.kind ?? c.ball ?? 'he'), seq = side ? null : c.roll(kind);
     if (seq) {
-      // 一顆大的，旁邊幾顆小的晚一點點、歪一點，前後疊起來才有厚度
-      for (let i = 0, m = c.near ? 4 : 2; i < m; i++) { const g = (i + c.rnd() * 0.7) / 3 * TAU, off = i ? R * (0.42 + 0.2 * c.rnd()) : 0, size = i ? R * (0.52 + 0.16 * c.rnd()) : R, push = off * 5 / sec; roll(c, kind, seq, sec * (i ? 0.82 + 0.3 * c.rnd() : 1), size, { t: t + (i ? 0.05 * sec * c.rnd() : 0), x: p[0], y: p[1] + (i ? 0 : R * 0.1), z: p[2], vx: v[0] * 0.3 + Math.cos(g) * push, vy: v[1] * 0.3 + (c.dir[1] * 0.4 + 0.35 * (c.rnd() - 0.3)) * push, vz: v[2] * 0.3 + Math.sin(g) * push, k: 5 / sec, heat: i ? 0.82 + 0.1 * c.rnd() : 1.05, ...rgb(col, 0.85 + 0.3 * c.rnd()) }); }
+      // 一顆大的，旁邊幾顆小的晚一點點、歪一點，前後疊起來才有厚度；往上衝的（`up` 大）多幾顆，一路拉成一柱
+      const tall = R * max(0, up - 0.4) * 2.7, m = (c.near ? 4 : 2) + (tall > R ? 2 : 0);
+      for (let i = 0; i < m; i++) {
+        const g = (i + c.rnd() * 0.7) / (m - 1) * TAU, off = i ? R * (0.42 + 0.2 * c.rnd()) : 0, push = off * 5 / sec, late = i ? 0.05 * sec * c.rnd() : 0;
+        roll(c, kind, seq, sec * (i ? 0.82 + 0.3 * c.rnd() : 1), i ? R * (0.52 + 0.16 * c.rnd()) : R, { t: t + late, x: p[0], y: p[1] + (i ? 0 : R * 0.1), z: p[2], vx: v[0] * 0.3 + Math.cos(g) * push, vy: v[1] * 0.3 + (c.dir[1] * 0.4 + 0.35 * (c.rnd() - 0.3)) * push, vz: v[2] * 0.3 + Math.sin(g) * push, k: 5 / sec, rise: tall * (i ? (i - 0.6) / (m - 1) : 0.75), q: 0.7 / sec, heat: i ? 0.82 + 0.1 * c.rnd() : 1.05, ...rgb(col, 0.85 + 0.3 * c.rnd()) });
+      }
     } else
     for (let i = 0; i < n; i++) {
       const mid = i < heart, d = side ? cone(c.rnd, c.dir, a.wide ?? 0.35) : cone(c.rnd, c.dir, 2.2), far = R * (side ? (0.3 + 2.1 * c.rnd()) : mid ? 0.28 * c.rnd() : 0.42 + 0.28 * c.rnd()), late = (side ? 0.3 : mid ? 0.02 : 0.08) * sec * c.rnd(), size = R * (mid ? 0.62 + 0.16 * c.rnd() : 0.34 + 0.2 * c.rnd()) * (side ? 1.05 : 1), push = far * k, off = R * 0.06;

@@ -25,8 +25,9 @@ export async function simulate(K, { N, hands, say = () => {} }) {
       team.run('trace', N, box); team.run('move1', N, []); team.run('move2', N, []); team.run('keep', N, []);
       half += grow * dt; high += lift * dt; const h2 = 2 * half / N;
       team.run('burn', N, [dt, B.rate, B.heat, B.rad, B.cool, B.lift, line(B.skin, t), line(K.grow, t), line(B.stirs ?? [[0, B.stir]], t), B.eddy, h2, B.thin, t, half, high, B.weigh]);
+      team.run('comb', N, [B.comb]);
       if (B.curl) { team.run('spin1', N, []); team.run('spin2', N, [B.curl * dt]); }
-      team.run('need', N, [h2]); solve(); quick = max(most(team.run('fix', N, [])), abs(grow)); t += dt;
+      const all = team.run('need', N, [h2]).slice(0, N).reduce((a, b) => a + b, 0); team.run('rim', N, [all]); solve(); quick = max(most(team.run('fix', N, [all])), abs(grow)); t += dt;
       // 盒子跟著火球：留兩成邊
       const x = most(team.run('span', N, [0])), y1 = most(team.run('span', N, [1])), y0 = -most(team.run('span', N, [2])), cy = (y1 + y0) / 2, r = max(x, y1, -y0), speed = (r - reach) * half / dt + grow * r; reach = r; if (r > 0.98) throw Error(`火球碰到盒子的邊（第 ${t.toFixed(3)} 秒）：開場的 R、lump、spread 收小一點`);
       const want = max(0, speed / 0.8 + (r / 0.8 - 1) * half / 0.06); grow += (want - grow) * min(1, dt / 0.015); lift += (cy * half / 0.12 - lift) * min(1, dt / 0.05);
