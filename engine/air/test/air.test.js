@@ -70,6 +70,11 @@ test('每一個動作都說得出現在的樣子；特技不能做時有原因',
   const b = start(); b.sit(SIT); run(b, 2); const k = b.snapshot().player.keys; for (const a of W.actions) assert.ok(k[a], `少了 ${a}`); for (const a of ['power.auto', 'power.strafe', 'brake.air']) { assert.equal(k[a].on, false); assert.equal(k[a].next, 'on'); }
   const s = W.create({ spec: JET, at: [0, 1500, 0], hdg: 0, speed: 90, initial: {}, carried: null, tables: {}, rng: [] }), o = {}; W.keys(s, 'special:stunt', o); assert.equal(o.why, 'stunt-slow');
 });
+test('改平和特技從核心送得進來：按改平就放平；按特技會多轉一圈，做完還能再改平', () => {
+  const b = start(); b.sit(SIT); run(b, 1.5); assert.equal(b.act('steer', { as: 'direct', x: 127, y: 0 }), ''); run(b, 0.6); b.act('steer', undefined, true); run(b, 0.2); assert.ok(Math.abs(bank(unit(b, 2))) > 0.5, '有歪');
+  assert.equal(b.act('auto', 'level'), ''); run(b, 4); assert.ok(Math.abs(bank(unit(b, 2))) * DEG < 3, `改平 ${bank(unit(b, 2)) * DEG}`);
+  assert.equal(b.act('special', 'stunt'), ''); run(b, 0.2); assert.equal(b.snapshot().player.keys['special:stunt'].why, 'stunt-wait'); let sum = 0, was = bank(unit(b, 2)), up = 1; run(b, 6, (g) => { const u = unit(g, 2), v = bank(u); sum += Math.abs(wrap(v - was)); was = v; up = Math.min(up, 1 - 2 * (u.rot[0] ** 2 + u.rot[2] ** 2)); }); assert.ok(sum > Math.PI || up < -0.5, `沒有做特技：滾 ${sum}，最翻 ${up}`);
+});
 test('二十五架飛機一起飛：每一步的時間', (t) => {
   const b = start({ groups: [group('bb', 'red', 'hull', [0, 0, -39000]), ...[0, 1, 2].map((i) => group('g' + i, i % 2 ? 'red' : 'blue', 'jet', [i * 3000, 1200, 0], { count: 8, speed: 220, order: { to: 'g' + i, do: 'hold', at: [i * 3000, 1200, 0] } }))] }); run(b, 2); const t0 = performance.now(); run(b, 10); t.diagnostic(`平均每步 ${((performance.now() - t0) / 600).toFixed(3)} 毫秒（這台機器，25 架）`);
 });

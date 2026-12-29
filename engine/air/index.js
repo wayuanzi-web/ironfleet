@@ -60,7 +60,7 @@ function throttle(s, e, m, dt) {
 }
 /** 玩家這一步的操縱量：先處理剛按下的，再算這一小步 @param {State} s @param {any} x @param {readonly string[]} assists @param {number} dt */
 export function byHand(s, x, assists, dt) {
-  const h = s.hand, v = x.held.steer, e = look(s.body); h.flat = press(s, e, x.edges) || x.auto === 'level'; h.real = x.feel === 'real'; h.pullup = assists.includes('pullup.auto');
+  const h = s.hand, v = x.held.steer, e = look(s.body); h.flat = press(s, e, x.edges) || (x.auto === 'level' && !h.stunt); /* 改平一直開著，特技做到一半不打斷 */ h.real = x.feel === 'real'; h.pullup = assists.includes('pullup.auto');
   h.as = v && typeof v === 'object' ? v.as : ''; h.toX = h.as ? v.x / 127 : 0; h.toY = h.as ? v.y / 127 : 0; if (v?.dir) for (let i = 0; i < 3; i++) h.toDir[i] = v.dir[i];
   return again(s, dt);
 }
