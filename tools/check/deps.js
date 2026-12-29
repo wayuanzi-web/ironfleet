@@ -7,9 +7,9 @@ const { refs, impure } = require('./syntax.js');
 const CODE = /\.[cm]?[jt]sx?$/;
 const PLAIN = /\.m?js$/; // 引擎與零件的程式只有這兩種；別種型別檢查與測試都看不到
 const PACK_CODE = /\.([cm]?[jt]sx?|wasm|html?|py|sh)$/i;
-// 模擬那一半：沒有瀏覽器也要能跑（docs/plans/07-skeleton.md 第 2 節）。world/ 分兩半，等落地後再加
-const SIM = /^engine\/(core|sense|air|ship|sub|land|weapons|schema)\//;
-const DRAW = /^engine\/(base|fx|padkit|shell|save)\//;
+// 模擬那一半：沒有瀏覽器也要能跑（docs/plans/07-skeleton.md 第 2 節）。world/ 分兩半：draw/ 是畫，其餘是模擬在問的
+const SIM = /^engine\/(?:(?:core|sense|air|ship|sub|land|weapons|schema)\/|world\/(?!draw\/))/;
+const DRAW = /^engine\/(base|fx|padkit|shell|save|world\/draw)\//;
 // 玩法零件與座位包可以指到的引擎檔，只有公開接口這一份宣告，而且只能當型別用（寫在註解的 import('…') 或 @import）。執行時要用的一律由參數傳進來
 const ENTRY = ['engine/public.d.ts'];
 
@@ -32,7 +32,8 @@ function why(from, to) {
   const part = (f) => f.split('/').slice(0, 2).join('/');
   if (top(from) === 'engine') {
     if (top(to) !== 'engine') return `引擎不可以引用 ${top(to)}/`;
-    if (SIM.test(from) && DRAW.test(to)) return `模擬不可以引用畫面那一邊（${part(to)}）`;
+    // 世界自己的測試要拿查到的和畫出來的比，才放行
+    if (SIM.test(from) && DRAW.test(to) && !(/^engine\/world\/test\//.test(from) && /^engine\/world\/draw\//.test(to))) return `模擬不可以引用畫面那一邊（${DRAW.exec(to)[0].slice(0, -1)}）`;
   }
   if (['modes', 'seats'].includes(top(from)) && part(to) !== part(from)) {
     if (top(to) !== 'engine') return `${part(from)} 不可以引用 ${part(to)}，要用的由參數傳進來`;

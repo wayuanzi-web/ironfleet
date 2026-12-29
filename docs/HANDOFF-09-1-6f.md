@@ -20,6 +20,11 @@
 
 順手做掉的建議：少移動鍵、`timeScale` 是負的、`schema` 寫錯、油門直條接錯格、兩個位置放一模一樣的鍵都會擋；7 個開關補上 `on`／`off`；沒用到的 `CellDef.narrow` 拿掉；`09-shell-look.md` 改 96 個；說明頁補「新的座位包要改哪裡」「加第三種版面」。
 
+**第 2 輪通過（審的是 `77d1b05`），三條建議還沒做，下一筆動到 `public.d.ts` 時改，鎖地基以前要完成**
+1. `KeyState.next` 那一句寫「開關是 `on` 或 `off`」不夠準：`bay`、`sys.map` 是 `open`／`shut`，`gear`、`hook` 是 `down`／`up`，`auto` 是它的參數或 `off`。改成「填 `values` 裡的另一個；`auto:level` 開著時填 `off`，沒開時不用填」，說明頁的表補 `auto:level` 一列，加一項開關值的測試。
+2. 補一句：`why("zone.next:bow")` 這種座位檔沒有單獨寫的，等於問 `zone.next`，不可以回 `"none"`。
+3. 說明頁範例：`resolve` 不改值要原樣回傳 `v`；補「按住」類放開時送第三個參數 `up`，和長按 `zone.side`、`target.main` 怎麼走。1-6g 做。
+
 **引擎能力**：先做一部分 CAP-74（`docs/caps.json` 已改成 `part`）。
 
 ## 驗收怎麼證明

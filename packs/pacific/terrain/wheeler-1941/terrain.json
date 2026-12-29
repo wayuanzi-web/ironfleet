@@ -1,0 +1,42 @@
+{
+ "id": "wheeler-1941",
+ "schema": 1,
+ "latLon": [21.53,-158.07],
+ "radiusM": 14000,
+ "tides": {"normal":0},
+ "height": [
+  {"id":"wheeler","at":[2382,-5898],"stepM":2,"nx":759,"ny":759,"offset":0,"bytes":1152162},
+  {"id":"haleiwa","at":[-3908,7742],"stepM":2,"nx":584,"ny":534,"offset":1152162,"bytes":623712},
+  {"id":"rest","at":[-14000,-14000],"stepM":16,"nx":1751,"ny":1751,"offset":1775874,"bytes":6132002}
+ ],
+ "outer": {"radiusM":22000,"height":{"id":"outer","at":[-22000,-22000],"stepM":100,"nx":441,"ny":441,"offset":7907876,"bytes":388962},"cover":"jungle"},
+ "groundM": 14,
+ "ground": [
+  {"id":"seabed","speed":1,"mat":"sand"},
+  {"id":"reef","speed":0.6,"mat":"coral"},
+  {"id":"coral-sand","speed":0.7,"sinkRate":0.01,"mat":"coral"},
+  {"id":"grass","speed":0.9,"mat":"grass"},
+  {"id":"soil","speed":0.85,"mat":"soil"},
+  {"id":"rock","speed":0.5,"mat":"rock"}
+ ],
+ "props": [
+  {"id":"hangar-1","part":"proxy","at":[2700,-4860],"hdg":0,"heightM":14,"sizeM":[60,45],"tag":"military"},
+  {"id":"hangar-2","part":"proxy","at":[2850,-4860],"hdg":0,"heightM":14,"sizeM":[60,45],"tag":"military"},
+  {"id":"hangar-3","part":"proxy","at":[3150,-4860],"hdg":0,"heightM":14,"sizeM":[60,45],"tag":"military"},
+  {"id":"hangar-4","part":"proxy","at":[3300,-4860],"hdg":0,"heightM":14,"sizeM":[60,45],"tag":"military"},
+  {"id":"store-1","part":"proxy","at":[3470,-4850],"hdg":0,"heightM":8,"sizeM":[40,25],"tag":"military"},
+  {"id":"store-2","part":"proxy","at":[3560,-4850],"hdg":0,"heightM":8,"sizeM":[40,25],"tag":"military"},
+  {"id":"barracks-1","part":"proxy","at":[2720,-4740],"hdg":0,"heightM":8,"sizeM":[50,14],"tag":"military"},
+  {"id":"barracks-2","part":"proxy","at":[2830,-4740],"hdg":0,"heightM":8,"sizeM":[50,14],"tag":"military"},
+  {"id":"tent-1","part":"proxy","at":[2975,-4860],"hdg":0,"heightM":3,"sizeM":[8,6],"tag":"military"},
+  {"id":"tent-2","part":"proxy","at":[3000,-4860],"hdg":0,"heightM":3,"sizeM":[8,6],"tag":"military"},
+  {"id":"tent-3","part":"proxy","at":[3025,-4860],"hdg":0,"heightM":3,"sizeM":[8,6],"tag":"military"},
+  {"id":"fuel","part":"proxy","at":[3660,-4880],"hdg":0,"heightM":5,"sizeM":[24,16],"tag":"industry"}
+ ],
+ "zones": [
+  {"id":"wheeler-field","tag":"military","poly":[[2390,-5250],[3890,-5250],[3890,-4650],[2390,-4650]]},
+  {"id":"haleiwa-field","tag":"military","poly":[[-3750,7850],[-2800,7850],[-2800,8700],[-3750,8700]]},
+  {"id":"wheeler-tents","tag":"forbidden","poly":[[2940,-4930],[3060,-4930],[3060,-4810],[2940,-4810]]}
+ ],
+ "from": "sha256-fbb8d2e1dc49cb4676fe74c35668bdf4ac8dd646bcad144c89c4b32af1b767b6"
+}

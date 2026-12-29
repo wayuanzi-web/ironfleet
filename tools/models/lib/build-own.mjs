@@ -2,8 +2,9 @@
 import { Document, find } from './doc.mjs';
 import { moved, shapes } from './geom.mjs';
 import { partMesh } from './recipe.mjs';
-import { bakeColor, fillUv, linear, lod, material, meshOf, UV0 } from './mesh.mjs';
+import { bakeColor, fillUv, linear, material, meshOf, UV0 } from './mesh.mjs';
 import { bbox, triangles } from './doc.mjs';
+import { shrink } from './far.mjs';
 import { pick, resolve } from './source.mjs';
 import { validate } from './format.mjs';
 import { addAnchors, deckOf, resolveAt } from './anchors.mjs';
@@ -59,8 +60,8 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   const chunks = addAnchors(doc, L0, P, { deck, dims: P.dims });
   L0.setExtras({ ...(mounts.length && { mounts }), ...(body.wires?.length && { wires: body.wires }), ...(Object.keys(placed).length && { placed }), ...(P.layout && { layout: P.layout }), ...(Object.keys(chunks).length && { chunks }) });
   // 遠距層：近景那一份不用
-  const len = P.dims.length; box ||= bbox(triangles(L0)); let prev = far; const lods = root === 'LOD0' ? P.lods || [800, 300] : [];
-  for (const [i, t] of lods.entries()) { const r = lod(prev, t, { weldM: Math.min(0.02, len / 5000), dropM: Math.min(2.5, len * (i ? 0.02 : 0.008)), error: i ? 0.05 : 0.02 }); const N = doc.createNode(`LOD${i + 1}`).setMesh(meshOf(doc, `LOD${i + 1}`, r.soups)); scene.addChild(N); prev = r.soups; if (i === lods.length - 1) oneMaterial(doc, N); }
+  const len = P.dims.length; box ||= bbox(triangles(L0)); const lods = root === 'LOD0' ? P.lods || [800, 300] : [];
+  for (const [i, r] of (lods.length ? await shrink(far, lods, len) : []).entries()) { const N = doc.createNode(`LOD${i + 1}`).setMesh(meshOf(doc, `LOD${i + 1}`, r.soups)); scene.addChild(N); if (i === lods.length - 1) oneMaterial(doc, N); }
   for (const m of tinted) if (m.listParents().length < 2) m.dispose(); // 沒用到的不留
   fillUv(doc, box, UV0[P.type]); for (const n of [L0, ...protoNodes, ...scene.listChildren().filter((x) => /^LOD[1-9]/.test(x.getName()))]) bakeColor(doc, n, { reach: Math.max(1, len * 0.03) });
   return { doc, box };
