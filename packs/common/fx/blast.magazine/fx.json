@@ -8,7 +8,7 @@
  "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
  "priority": 3,
  "then": ["debris.steel"],
- "cost": {"near": {"particles": 933, "draws": 0, "tris": 14918}, "mid": {"particles": 527, "draws": 0, "tris": 8103}, "far": {"particles": 528, "draws": 0, "tris": 7377}, "outline": {"particles": 528, "draws": 0, "tris": 7377}},
+ "cost": {"near": {"particles": 996, "draws": 0, "tris": 14737}, "mid": {"particles": 526, "draws": 0, "tris": 8096}, "far": {"particles": 527, "draws": 0, "tris": 7370}, "outline": {"particles": 527, "draws": 0, "tris": 7370}},
  "lightSec": 6,
  "sound": "blast",
  "shake": true,
