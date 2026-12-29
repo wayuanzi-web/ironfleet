@@ -1,5 +1,5 @@
 // 語言檔：拆句子、取字、假語言、檢查。這裡只有「怎麼找、怎麼換」，字都在 packs/ 的語言檔。
-import { HEADS, LIMIT, CHANGED, KINDS, PLAIN, WHY, PLACED, ARMED } from './tables/lang.js';
+import { HEADS, LIMIT, CHANGED, KINDS, PLAIN, WHY, PLACED, ARMED, TODO } from './tables/lang.js';
 import { makeReport } from './report.js';
 import { near } from './shape.js';
 
@@ -100,6 +100,7 @@ export function checkLang(file, { known = () => false } = {}) {
     if (!CODE.test(id)) { report.bad(id, '代號要全部小寫英文、用點分層：類別.對象.狀況'); continue; }
     if (!HEADS.includes(head) && !known(head)) report.bad(id, `第一段 ${head} 不認得${near(head, HEADS)}；只收 ${HEADS.join('、')} 與戰役代號`);
     if (typeof s !== 'string' || !s.trim()) { report.bad(id, '是空的'); continue; }
+    if (s.startsWith(TODO)) continue; // 還沒寫的不量長度；用到它的地方會講
     const parts = parse(s);
     for (const x of parts) if (x.broken) report.bad(id, `帶入看不懂：${x.broken}。寫 {n}、{t}、{side}，或 ${Object.keys(KINDS).map((k) => `{${k}:…}`).join(' ')}`);
     const plain = parts.filter((x) => typeof x === 'string').join('');
@@ -134,7 +135,10 @@ export function checkUsed(used, files, { why = false } = {}) {
   const report = makeReport();
   const have = (id) => files.some((f) => f?.[id] !== undefined);
   const all = [...new Set(files.flatMap((f) => Object.keys(f ?? {})))];
-  for (const [id, path] of used) if (!have(id)) report.full(path, `語言檔沒有 ${id}${near(id, all)}`);
+  for (const [id, path] of used) {
+    if (!have(id)) report.full(path, `語言檔沒有 ${id}${near(id, all)}`);
+    else if (files.some((f) => f?.[id]?.startsWith?.(TODO))) report.full(path, `${id} 那一句還是「${TODO}」`);
+  }
   if (why) for (const x of WHY) if (!have(`why.${x}`)) report.full(`why.${x}`, '每個原因都要有共用的那一句');
   return report;
 }

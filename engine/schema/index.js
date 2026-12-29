@@ -9,4 +9,4 @@ export { checkFile, unsourced } from './checks/files.js';
 export { makeText, fakeLang, starIds, parse, checkLang, checkPair, checkUsed, unused } from './lang.js';
 export { applyOne, look } from './patch.js';
 export { makeReport, lines, blocks } from './report.js';
-export { OBJECTS, FORMATS, CONDITIONS, COMMANDS, ACTIONS, MUST, defaultOf } from './tables/index.js';
+export { OBJECTS, FORMATS, CONDITIONS, COMMANDS, ACTIONS, MOVES, MUST, defaultOf } from './tables/index.js';
