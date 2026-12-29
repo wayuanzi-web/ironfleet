@@ -82,3 +82,21 @@ test('5 級：第 5 級的零件只進近景，平常版與接點、模擬資料
   const close = await read(fs.readFileSync(`${s.out}/assets/${now.index.layers.close[0].file}`)); const x = find(close, 'CLOSE').getExtras().placed['fake-locker']; assert.equal(x.length, 3); assert.ok(x.some((p) => p[2] === -13) && !x.some((p) => p[2] === -14 && p[0] > 0), '同代號的要換掉'); await s.write(); r = await s.check(); assert.deepEqual(r.bad, []); assert.equal(r.rows[0].kind, 'look');
 });
 test('經典版修補清單的步驟欄位拼錯：抓到', async () => { const { validate } = await import('../../models/lib/format.mjs'); const p = readJson(new URL('./classic/yamato.patch.json', import.meta.url).pathname); assert.deepEqual(validate('patch', p), []); p.steps[1].rat = 1; assert.match(validate('patch', p).join(), /第 2 步（joint） 有不認得的欄位 rat/); });
+
+// ---- 第 2 輪審核自己做的壞樣本 ----
+const copy = (from, to, id) => { fs.renameSync(from, to); const f = `${to}/unit.json`; writeJson(f, { ...readJson(f), id }); };
+const swapName = (s, a, b) => { for (const c of ['one', 'two']) { const f = s.at(`campaigns/fake-${c}.json`); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replaceAll(`"${a}"`, `"${b}"`)); } };
+test('兵器資料改名、模型不動，用改名前留下的快取：不會當掉，產生的檔是新代號', async (t) => {
+  const s = await sand(t); const kept = `${s.dir}/kept`; fs.cpSync(s.out, kept, { recursive: true }); copy(s.at('units/fake-ship-b'), s.at('units/ship-bee'), 'ship-bee'); s.edit('pack.json', (p) => { p.moved = { '_fake.fake-ship-b': '_fake.ship-bee' }; }); s.edit('units/ship-bee/unit.json', (u) => { u.model = 'fake-ship-b'; }); swapName(s, 'fake-ship-b', 'ship-bee');
+  await s.write(); assert.equal(readJson(s.at('units/ship-bee/hull.json')).id, '_fake.ship-bee'); assert.deepEqual((await s.check()).bad, []); fs.rmSync(s.out, { recursive: true }); fs.renameSync(kept, s.out); assert.deepEqual((await s.check()).bad, [], '換回主線留下的快取');
+});
+test('只把兵器搬到別的包、模型不動，用搬之前的快取：不會當掉', async (t) => {
+  const s = await sand(t); const kept = `${s.dir}/kept`; fs.cpSync(s.out, kept, { recursive: true }); const to = `${s.dir}/packs/_next`; fs.mkdirSync(`${to}/units`, { recursive: true }); writeJson(`${to}/pack.json`, { id: '_next', schema: 1, note: '搬家測試' }); fs.renameSync(s.at('units/fake-ship-b'), `${to}/units/fake-ship-b`); const f = `${to}/units/fake-ship-b/unit.json`; writeJson(f, { ...readJson(f), model: '_fake.fake-ship-b' });
+  s.edit('pack.json', (p) => { p.moved = { '_fake.fake-ship-b': '_next.fake-ship-b' }; }); await s.write(); fs.rmSync(s.out, { recursive: true }); fs.renameSync(kept, s.out); assert.deepEqual((await s.check()).bad, []);
+});
+test('差分船沒寫沉沒資料：用母檔的；母檔一改，差分的也跟著變；自己有寫就整份用自己的', async (t) => {
+  const s = await sand(t); const U = 'units/fake-ship-a-late'; fs.mkdirSync(s.at(U), { recursive: true }); writeJson(s.at(`${U}/unit.json`), { id: 'fake-ship-a-late', class: 'ship', schema: 1, model: 'fake-ship-a-late', seats: [] }); fs.copyFileSync(s.at(Z), s.at(`${U}/zones.src.json`)); await s.write(); const sink = (u) => { const { id, from, generated, ...x } = readJson(s.at(`${u}/sink.json`)); return x; }; assert.deepEqual((await s.check()).bad, []); assert.deepEqual(sink(U).compartments, sink('units/fake-ship-a').compartments);
+  s.commit(); const { git } = await import('./helper.mjs'); git(s.dir, 'branch', '-f', 'main', 'HEAD'); s.edit(K, (k) => { k.massT += 100; }); assert.match((await s.check()).bad.join('\n'), /fake-ship-a-late\/sink\.json 和重建出來的不同/); await s.write(); assert.match((await s.check()).bad.join('\n'), /_fake\.fake-ship-a-late 是約定變更[^]*massT/);
+  const own = readJson(s.at(K)); own.massT = 777; writeJson(s.at(`${U}/sink.src.json`), own); await s.write(); assert.equal(sink(U).massT, 777); fs.rmSync(s.at(`${U}/sink.src.json`)); fs.rmSync(s.at(K)); assert.match((await s.check()).bad.join('\n'), /fake-ship-a-late 是船，要有 sink\.src\.json（自己和母檔都沒有）/);
+});
+test('兵器表把 model 拿掉，分區資料沒有人比：抓到', async (t) => { const s = await sand(t); s.edit('units/fake-ship-a/unit.json', (u) => { delete u.model; }); assert.match((await s.check()).bad.join('\n'), /兵器 _fake\.fake-ship-a 有分區資料，unit\.json 沒寫 model/); });

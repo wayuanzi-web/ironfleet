@@ -1,7 +1,7 @@
 // 模擬讀的船體資料 hull.json：位置與大小從模型的接點量出來，耐久、後果、射界從 zones.src.json 抄。取到公分。不手改。
 import { anchorKind } from './names.mjs';
 import { apply, bbox, extra, find, nodes, roots, triangles } from './doc.mjs';
-import { classicPart } from './process.mjs';
+import { mountsOf } from './mounts.mjs';
 import { sections } from './section.mjs';
 import { aimCells, skin } from './sink.mjs';
 import { validate } from './format.mjs';
@@ -21,9 +21,8 @@ export function makeHull(doc, src, { ref, type, flags = {}, sink = null, partInf
   out.muzzles = Object.fromEntries(list('muzzle').map(([id, n]) => [id, clean({ joint: n.getParentNode() === L0 ? null : n.getParentNode().getName(), at: at(n), dir: dir3(n, n.getExtras().dir || [0, 0, -1]) })]));
   out.stations = Object.fromEntries(list('station').map(([id, n]) => [id, clean({ at: at(n), dir: dir3(n, n.getExtras().dir || [0, 0, -1]), kinds: n.getExtras().kinds, maxKg: n.getExtras().maxKg })]));
   out.mounts = []; for (const { node, name } of nodes(doc, [L0])) { const x = node.getExtras(); if (!x.part || !x.axis) continue; out.mounts.push({ id: name, part: x.part, at: cm3(x.pivot || node.getWorldTranslation()), yaw: ang(x.base || 0), arc: arc(name, [x.min, x.max]), zone: zoneOf(name, x.zone) ?? null, ...(x.magazine && { magazine: x.magazine }), muzzles: list('muzzle').filter(([id]) => id.startsWith(`${name}_`)).map(([id]) => id) }); }
-  const elev = (e) => (e ? { elev: e.map(ang) } : {}); const m = extra(L0, 'mounts'); // elev＝仰角上下限：這種砲座沒有自己的俯仰關節，模擬只看得到這一格
-  if (Array.isArray(m)) for (const q of m) out.mounts.push({ id: q.id, part: q.part, at: cm3(q.at), yaw: ang(q.yaw), arc: arc(q.id, q.arc || partInfo(q.part).arc), ...elev(q.elev || partInfo(q.part).elev), zone: zoneOf(q.id, q.zone) ?? null, muzzles: (q.muzzles || []).map(cm3) });
-  else if (m) for (const [k, base] of [['aa', 'aa25'], ['ha', 'ha127']]) (m[k] || []).forEach((q, i) => out.mounts.push({ id: `${k}${i + 1}`, part: classicPart(base, q[5]), at: cm3(q.slice(0, 3)), yaw: ang(q[3] || 0), arc: arc(`${k}${i + 1}`, partInfo(classicPart(base, q[5])).arc), ...elev(partInfo(classicPart(base, q[5])).elev), zone: has.has(q[4]) ? q[4] : null, muzzles: [] }));
+  const elev = (e) => (e ? { elev: e.map(ang) } : {}); // elev＝仰角上下限：這種砲座沒有自己的俯仰關節，模擬只看得到這一格
+  for (const q of mountsOf(L0.getExtras())) { const info = partInfo(q.part); out.mounts.push({ id: q.id, part: q.part, at: cm3(q.at), yaw: ang(q.yaw), arc: arc(q.id, q.arc || info.arc), ...elev(q.elev || info.elev), zone: q.loose && !has.has(q.zone) ? null : zoneOf(q.id, q.zone) ?? null, ...(q.magazine && { magazine: q.magazine }), muzzles: (q.muzzles || []).map(cm3) }); }
   for (const k of Object.keys(arcs)) if (!used.has(k)) err.push(`${ref} 的射界寫了沒有的砲座 ${k}`);
   const round = (v) => (typeof v === 'number' ? cm(v) : Array.isArray(v) ? v.map(round) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, round(b)])) : v); out.layout = round(extra(L0, 'layout') || {});
   out.points = {}; for (const k of ['fire', 'smoke', 'blast', 'leak']) for (const [, n, name] of list(k)) { const x = n.getExtras(); out.points[name] = { at: at(n), dir: dir3(n, x.dir || [0, 1, 0]), sizeM: cm(x.sizeM ?? 2), zone: zoneOf(name, x.zone) ?? null }; }

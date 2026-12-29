@@ -17,5 +17,6 @@ export function packsAt(root, ref, dir) {
 // 某一版的建模工具：從歷史找到 VERSION.json 寫那一版的最後一次提交，攤到 out/lib/<版本>/
 export async function libAt(repo, version, out) {
   const dir = path.join(out, 'lib', version); const lib = path.join(dir, HERE); if (!fs.existsSync(path.join(lib, 'build.mjs'))) { const f = `${HERE}/VERSION.json`; const hit = git(repo.root, 'log', '--format=%H', '--', HERE).toString().split('\n').filter(Boolean).find((c) => jsonAt(repo.root, c, f)?.version === version); if (!hit) throw new Error(`歷史裡找不到第 ${version} 版的建模工具（libPin）`); treeAt(repo.root, hit, dir, [HERE]); if (!fs.existsSync(path.join(dir, 'node_modules'))) fs.symlinkSync(path.join(path.resolve(new URL('../../..', import.meta.url).pathname), 'node_modules'), path.join(dir, 'node_modules')); }
+  fs.copyFileSync(path.join(path.resolve(new URL('../../..', import.meta.url).pathname), 'package-lock.json'), path.join(dir, 'package-lock.json')); // 舊版工具用的也是現在裝的套件
   return { lib, build: await import(pathToFileURL(path.join(lib, 'build.mjs'))), repo: await import(pathToFileURL(path.join(lib, 'repo.mjs'))) };
 }

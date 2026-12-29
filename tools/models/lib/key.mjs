@@ -4,7 +4,7 @@ import path from 'node:path';
 import { canon, readJson, sha, walk } from './util.mjs';
 const HERE = new URL('.', import.meta.url).pathname;
 // 會影響產物的程式；改到其中一個就要升版（node tools/models/lib/cli.mjs version patch）
-export const CODE = ['names.json', 'names.mjs', 'util.mjs', 'geom.mjs', 'doc.mjs', 'mesh.mjs', 'source.mjs', 'build-own.mjs', 'anchors.mjs', 'blender.mjs', 'classic.mjs', 'cut.mjs', 'tiles.mjs', 'textures.mjs', 'process.mjs', 'templates'];
+export const CODE = ['names.json', 'names.mjs', 'util.mjs', 'geom.mjs', 'doc.mjs', 'mesh.mjs', 'source.mjs', 'build-own.mjs', 'anchors.mjs', 'blender.mjs', 'classic.mjs', 'cut.mjs', 'tiles.mjs', 'textures.mjs', 'process.mjs', 'mounts.mjs', 'templates'];
 // 只影響模擬資料、登記檔、規則結果的程式：改了不必升版（分層檔不變），但快取要重算
 export const DATA_CODE = ['hull.mjs', 'sink.mjs', 'section.mjs', 'meta.mjs', 'build.mjs', 'format.mjs', 'rules.mjs'];
 // 壓縮、減面、貼圖的套件換了版本，產物也會變：一起算進程式的雜湊，換了就要升版

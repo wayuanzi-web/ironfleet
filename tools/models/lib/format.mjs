@@ -39,7 +39,7 @@ const DETAIL = { id: '!id', part: '!pid', at: '!at', yaw: 'num', scale: 'pos', w
 const ADD = { detail: { to: 'str', ...DETAIL }, mounts: { to: 'str', ...MOUNT }, turrets: { to: 'str', ...MOUNT, id: '!node' } };
 // 經典版修補清單的每一步有哪些格
 const STEP = { rename: { node: '!node', to: '!node' }, drop: { node: '!node' }, extras: { node: '!node', set: 'obj', remove: ['str'] }, material: { from: '!text', to: '!mat', lib: 'id', node: 'node' }, joint: { node: '!node', to: 'node', at: 'v3', axis: 'v3', min: '!num', max: '!num', rate: 'nn' }, merge: { nodes: must(['node']), to: '!node' }, split: { node: '!node', by: 'material|plane', into: '!obj', keep: 'node', cap: 'mat', maxOpen: 'int' },
-  part: { part: '!pid', nodes: ['node'], mounts: [{ id: '!id', at: '!v3', yaw: 'num', arc: 'n2', zone: 'node', magazine: 'str?null', muzzles: ['v3'] }] }, anchors: { on: ['node'], ...ANCHORS }, include: { model: '!pid', nodes: must(['node']), under: 'node' } };
+  part: { part: '!pid', nodes: ['node'], closeNodes: ['node'], swap: 'str', mounts: [{ id: '!id', at: 'v3', yaw: 'num', arc: 'n2', zone: 'node', magazine: 'str?null', muzzles: ['v3'] }] }, anchors: { on: ['node'], ...ANCHORS }, include: { model: '!pid', nodes: must(['node']), under: 'node' } };
 const SOURCE = { author: '!text', license: '!text', licenseUrl: 'str?null', changes: 'str', classic: { file: '!text', commit: '!text' } };
 export const F = {
   spec: { id: '!id', schema: '!int', kind: 'model|scene', level: '!level', targetLevel: 'level', origin: 'own|classic', template: 'id?null', parts: ['pid'], materials: ['id'], extends: 'pid?null', hullFrom: 'pid?null', libPin: 'str?null', flags: FLAGS, renames: { '*': 'node' } },

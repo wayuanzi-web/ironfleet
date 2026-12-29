@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { validate } from './format.mjs';
 import { kindOf } from './names.mjs';
-import { bbox, extra, find, nodes, roots, triangles } from './doc.mjs';
+import { bbox, find, nodes, roots, triangles } from './doc.mjs';
 import { partOf, partSoups } from './build-own.mjs';
 import { openEdges, volume } from './geom.mjs';
+import { mountsOf } from './mounts.mjs';
 import { slab, cap } from './cut.mjs';
 import { NAMES } from './names.mjs';
 import { r, sha } from './util.mjs';
@@ -22,7 +23,8 @@ export function repoRules(repo) {
     run(() => { const u = repo.uses(e); for (const p of u.parts) repo.part(p, e.pack); for (const m of u.materials) repo.material(m); for (const m of u.models) repo.model(m, e.pack); const said = new Set((e.spec.parts || []).map((p) => repo.full(p, e.pack, repo.parts))); const miss = u.parts.filter((p) => !said.has(p)); if (what === 'model' && miss.length) warn.push(`${e.ref} 用到 ${miss.join('、')}，spec.json 的 parts 沒寫`); });
     if (what === 'part') run(() => { const { p } = partOf(repo, e.ref, e.pack); const h = meshHash(partSoups(p, 0).flatMap((s) => s.p)); if (h) shapes.push({ ref: e.ref, ...h }); });
   }
-  for (const u of repo.units.values()) if (u.unit?.model && !repo.models.has(repo.full(u.unit.model, u.pack, repo.models))) { const have = ['zones.src.json', 'hull.json'].some((n) => fs.existsSync(path.join(u.dir, n))); (have ? bad : warn).push(`兵器 ${u.ref} 的 model 寫 ${u.unit.model}，沒有這個模型${have ? '，它的 hull.json 沒有東西可以量' : '（還沒做？）'}`); }
+  const taken = new Set([...repo.models.values()].flatMap((e) => repo.unitsOf(e).map((u) => u.ref)));
+  for (const u of repo.units.values()) if (!taken.has(u.ref)) { const have = ['zones.src.json', 'hull.json'].some((n) => fs.existsSync(path.join(u.dir, n))); const id = u.unit?.model; if (have) bad.push(id ? `兵器 ${u.ref} 的 model 寫 ${id}，沒有這個模型，它的 hull.json 沒有東西可以量` : `兵器 ${u.ref} 有分區資料，unit.json 沒寫 model，對不到模型`); else if (id) warn.push(`兵器 ${u.ref} 的 model 寫 ${id}，沒有這個模型（還沒做？）`); }
   for (const { file, pack, ...m } of repo.materials.values()) { bad.push(...validate('material', m, `材質 ${m.id}`)); if (m.px !== 2 ** Math.round(Math.log2(m.px))) bad.push(`材質 ${m.id} 的 px 要是 2 的次方`); }
   for (const p of repo.palettes) bad.push(...validate('palette', p.data, `${p.pack} 的漆色表`)); const d = duplicates(shapes); bad.push(...d.bad); warn.push(...d.warn); return { bad, warn, pinned: pinned(repo) };
 }
@@ -33,7 +35,7 @@ export function modelRules(repo, e, b, hull) {
   const bad = []; const warn = []; const flags = e.spec.flags || {}; const L0 = roots(b.doc).find((n) => n.getName() === 'LOD0'); const mats = new Set(b.doc.getRoot().listMaterials().map((m) => m.getName())); if (!L0) return { bad: [`${e.ref} 沒有 LOD0`], warn }; const docs = [b.doc, ...(b.closeDoc && e.spec.origin !== 'classic' ? [b.closeDoc] : [])];
   for (const { name } of docs.flatMap((d) => [...nodes(d)])) if (name && !kindOf(name)) bad.push(`${e.ref} 有不認得的節點 ${name}：照固定名稱改，或登記進 names.json`); for (const m of mats) if (!NAMES.materials.includes(m)) bad.push(`${e.ref} 有不認得的材質 ${m}`);
   if (mats.size > 6) warn.push(`${e.ref} 有 ${mats.size} 種材質（預設最多 6 種）`); for (const { node, name } of docs.flatMap((d) => [...nodes(d)])) for (const p of node.getMesh()?.listPrimitives() || []) for (const a of ['NORMAL', 'TEXCOORD_0', 'TEXCOORD_1', 'COLOR_0']) if (!p.getAttribute(a)) bad.push(`${e.ref} 的 ${name} 少了 ${a}`);
-  const use = extra(L0, 'mounts'); for (const m of Array.isArray(use) ? use : []) if (!find(b.doc, `part_${m.part}`)) bad.push(`${e.ref} 的砲座 ${m.id} 沒有原型 part_${m.part}`);
+  for (const m of mountsOf(L0.getExtras())) if (!find(b.doc, `part_${m.part}`)) bad.push(`${e.ref} 的砲座 ${m.id} 沒有原型 part_${m.part}`);
   if (b.type === 'ship' && !flags.noHull && e.spec.origin !== 'classic') bad.push(...closed(triangles(find(b.doc, 'hull'), { deep: false }), (b.params?.cuts || []).filter((c) => typeof c === 'number'), e.ref));
   if (hull && e.spec.level >= CHECK_LEVEL) { const by = new Set(Object.entries(hull.points).filter(([n]) => /^(fire|smoke)_/.test(n)).map(([, p]) => p.zone)); const miss = hull.zones.filter((z) => z.effects.length && !by.has(z.zone) && !by.has(z.parent)).map((z) => z.zone); if (miss.length) warn.push(`${e.ref} 的分區 ${miss.join('、')} 壞了沒有起火或冒煙的點`); if (hull.zones.some((z) => /^magazine/.test(z.zone)) && !Object.keys(hull.points).some((n) => n.startsWith('blast_'))) bad.push(`${e.ref} 有彈藥庫，沒有 blast_ 點`); }
   // 等級和細節層對不對得上：做少了只列出，不擋

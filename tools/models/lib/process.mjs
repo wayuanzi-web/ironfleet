@@ -5,6 +5,7 @@ import { EXTTextureWebP } from '@gltf-transform/extensions';
 import { compareInventory, inventory, io, jsonOf, MeshoptEncoder, nodes, primTris, roots } from './doc.mjs';
 import { mergeStatic, swatch } from './mesh.mjs';
 import { extract, lossless } from './textures.mjs';
+import { placesOf } from './mounts.mjs';
 import { sha } from './util.mjs';
 
 // 名稱與材質定案之後的整理。回傳 { merged, before }
@@ -40,13 +41,8 @@ export function stats(doc) {
   for (const n of roots(doc)) { const name = n.getName(); if (name.startsWith('part_')) continue; const c = count(n); const x = n.getExtras(); let t = c.tris; let dr = c.draws; const use = placements(x); for (const [p, k] of Object.entries(use)) if (parts[p]) { t += parts[p].tris * k; dr += parts[p].draws; } tris[name] = t; draws[name] = dr; if (t !== c.tris) tris[`${name}-own`] = c.tris; }
   return { tris, draws, nodes: [...nodes(doc)].length, materials: doc.getRoot().listMaterials().length };
 }
-// 一份擺放表裡，每種零件擺了幾個（自己做的寫 part；經典版寫 aa、ha 加型式字母）
-export function placements(x) {
-  const out = {}; const parse = (v) => (typeof v === 'string' ? JSON.parse(v) : v); const add = (p) => { out[p] = (out[p] || 0) + 1; }; const m = parse(x.mounts || null); const pl = parse(x.placed || null);
-  if (Array.isArray(m)) m.forEach((q) => add(q.part)); else if (m) for (const [k, base] of [['aa', 'aa25'], ['ha', 'ha127']]) for (const q of m[k] || []) add(classicPart(base, q[5]));
-  if (pl) for (const [p, l] of Object.entries(pl)) out[p] = (out[p] || 0) + l.length; return out;
-}
-export const classicPart = (base, type) => (base === 'aa25' ? (type === 's' || type === 't' ? `aa25${type}` : 'aa25') : type === 'o' ? 'ha127o' : 'ha127');
+// 一份擺放表裡，每種零件擺了幾個
+export function placements(x) { const out = {}; for (const [p] of placesOf(x)) out[p] = (out[p] || 0) + 1; return out; }
 // 切好的塊平常不畫，不算進平常的面數
 const count = (n) => { let tris = 0; let draws = 0; const go = (x) => { if (x.getExtras().piece) return; for (const p of x.getMesh()?.listPrimitives() || []) { tris += primTris(p); draws++; } x.listChildren().forEach(go); }; go(n); return { tris, draws }; };
 

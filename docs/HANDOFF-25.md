@@ -26,8 +26,18 @@
 | 約定變更動到沉沒資料時自動重跑每一場。現在的流程、哪幾格要跑、結果怎麼並排都做好、用假的程式測過；真的要跑的物理還沒有，所以先一律擋 | 03／07 的 1-7：交出 `engine/ship/flood/accept.mjs`，輸出 `run({hull, sink, campaign, scene, arms, rampage}) → {class, sec}` |
 | 展示頁公開。推送程式寫好了，主線有 `check:publish` 才會動；用 0-9 的初稿掃過會過 | 08 的 0-9。另外請它的 `licenses.js` 多讀 `out/licenses.json`（格式一樣，由管線產生），不然會說產物沒登記授權 |
 | KTX2、記憶體在真手機上的樣子 | 有真手機可量的時候 |
-| 近景分成幾段（`closeCuts`）、瘦身版。現在整艘一份；寫了 `closeCuts` 只會提醒 | 22 的 1-11e |
+| 近景分成幾段（`closeCuts`）、瘦身版。現在整艘一份；寫了 `closeCuts` 只會提醒 | 22 的 1-11e，看下一節 |
 | 經典版匯入的近景沒有跟平常版比接點（自己做的有比） | 22 的 1-11e，做大和近景時一起 |
+| `part` 換砲座時，遠距層與殘骸仍是舊砲（和船身烘成一片）；主砲塔不能用 `part` 換 | 1-5b、1-5e 換大和的砲時，遠處看得出來再處理 |
+| `tools/build/changes.js` 的 `models` 規則還少 `packs/*/pack.json`（搬包要寫 `moved`）、`tools/build/push.js`、`shots.js`、`classic.json`。這次只准我補五項，所以沒加；只改這幾個檔的合併請求現在不會跑 `models` | 00 的小件 |
+
+## 近景分段：1-11e 一次做好，大和與自己做的 5 級大船都要能用
+主控定案。要在第一艘自己做的 5 級大船之前做完，不是只做大和。
+- **幾段**：戰艦、航母三段，巡洋艦兩段，其他整艘一份。手機一次只載看得到的那幾段。
+- **切在哪**：讀 `closeCuts`（船的前後位置，公尺）。自己做的寫在 `params.json`，格式已經收；大和是匯入的，`patch.json` 還沒有這一格，1-11e 要加，並從 `classic.mjs` 最後的 `params.closeCuts` 傳出去（現在固定是空的）。兩種來源進到 `process.mjs` 的 `finish()` 以後走同一段程式，不要各寫一套。
+- **怎麼切**：砲塔、砲座整座算在轉軸所在的那一段，不可以切開；船身與上層用平面切，切口要兩邊接得起來。`close` 根 `CLOSE` 底下分成 `SEG_A`、`SEG_B`、`SEG_C`，由艦首往艦尾。
+- **輸出**：產物清單 `close[]` 一段一筆 `{file, bytes, tris, z0, z1}`。現在是一筆、`z0`、`z1` 是 `null`，讀的人照清單長度走就不用改。
+- **要測的**：各段三角形加起來等於整艘（切口多出來的另計）、接點與平常版逐字相同、只載一段時另外兩段用平常版補得起來、經典版與自己做的各一艘。
 
 `tools/build/changes.js` 的 `models` 規則已在這一筆補上（主控准的）：`packs/*/units/`、`packs/*/campaigns/`、`tools/check/models/`、`package.json`、`package-lock.json`。它的測試原本寫「只改戰役檔不跑 `models`」，跟著改成要跑。
 

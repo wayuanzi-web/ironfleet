@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { placesOf as places } from './mounts.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const $ = (id) => document.getElementById(id); const G = await (await fetch('gallery.json')).json();
 const canvas = $('view'); const R = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -28,8 +29,7 @@ if(d>0.){float f=fb(vW*.55)+.25*(fb(vW*2.6)-.5)+(w.b-.5)*.2;burnt=smoothstep(.72
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,burnt);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-burnt;');
   }; m.customProgramCacheKey = () => `g${own}${Boolean(lib)}`; m.needsUpdate = true;
 }
-const ang = (v) => (Math.abs(v) > 100 ? Math.sign(v) * Math.PI : v); const parse = (v) => (typeof v === 'string' ? JSON.parse(v) : v);
-const places = (x) => { const out = []; const m = parse(x.mounts); const p = parse(x.placed); if (Array.isArray(m)) for (const q of m) out.push([q.part, q.at, q.yaw || 0, 1]); else if (m) for (const k of ['aa', 'ha']) for (const q of m[k] || []) out.push([G.classicParts[k][q[5]] || G.classicParts[k].d, q.slice(0, 3), q[3] || 0, 1]); for (const [id, l] of Object.entries(p || {})) for (const q of l) out.push([id, q.slice(0, 3), q[3] || 0, q[4] || 1]); return out; };
+const ang = (v) => (Math.abs(v) > 100 ? Math.sign(v) * Math.PI : v);
 async function load(model) {
   const x = model.index; const man = new THREE.LoadingManager(); man.setURLModifier((u) => { const t = u.match(/tex\/([^/]+)\.webp$/); return t ? G.assets + (x.tex.full?.[t[1]] || x.tex.half[t[1]]).file : u; });
   const L = new GLTFLoader(man).setMeshoptDecoder(MeshoptDecoder); const files = [x.layers.far, x.layers.near, x.layers.close[0], x.layers.wreck]; const got = await Promise.all(files.map((f) => (f ? L.loadAsync(G.assets + f.file) : null))); const root = new THREE.Group(); const lod = {}; const mats = new Set();
