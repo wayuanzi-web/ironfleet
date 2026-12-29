@@ -1,5 +1,6 @@
 # 每次推送的快檢查。主線保護只認「check」這個工作名稱，不要改名。
 # models、content 是前置工作：沒動到就略過，失敗或取消時 check 跟著紅。工具由 25、08 之後接上 npm run check:models、check:content。
+# 合併請求檢查的是「併進最新主線之後的樣子」（tools/build/merged.js），不是分支自己。主線又往前走了，舊的綠燈就過期，合併前重跑一次。
 name: check
 on:
   pull_request:
@@ -42,10 +43,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ env.HEAD_SHA }}
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - run: node tools/build/merged.js
       - if: inputs.sample == 'models'
         run: echo "故意失敗的樣本"; exit 1
       - run: |
@@ -60,10 +62,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ env.HEAD_SHA }}
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - run: node tools/build/merged.js
       - if: inputs.sample == 'content'
         run: echo "故意失敗的樣本"; exit 1
       - run: |
@@ -80,10 +83,12 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ env.HEAD_SHA }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          cache: npm
+      - run: node tools/build/merged.js
+      - run: npm ci --ignore-scripts
       - run: npm run check
       - name: 前置工作有沒有失敗
         if: always()
