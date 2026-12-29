@@ -1,5 +1,5 @@
 # 每次推送的快檢查。主線保護只認「check」這個工作名稱，不要改名。
-# models、content 是前置工作：沒動到就略過，失敗或取消時 check 跟著紅。工具由 25、08 之後接上 npm run check:models、check:content。
+# models、content 是前置工作：沒動到就略過，失敗或取消時 check 跟著紅。models 由 25 接上；check:content 由 08 之後接上。
 name: check
 on:
   pull_request:
@@ -34,23 +34,59 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node tools/build/changes.js "$BASE_SHA" "$HEAD_SHA"
 
+  # 重建受影響的模型、判定變更、比畫面。由 25 維護；說明在 docs/howto/models/README.md
   models:
     needs: changes
     if: needs.changes.outputs.models == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      NAME: ${{ github.event.pull_request.number && format('models-pr{0}', github.event.pull_request.number) || 'models-main' }}
     steps:
       - uses: actions/checkout@v5
         with:
+          fetch-depth: 0
           ref: ${{ env.HEAD_SHA }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          cache: npm
       - if: inputs.sample == 'models'
         run: echo "故意失敗的樣本"; exit 1
-      - run: |
-          npm pkg get scripts.check:models | grep -q '^{}$' && echo "::notice::還沒有模型檢查（1-4 才接上），這次沒查" || true
-          npm run check:models --if-present
+      - uses: actions/cache@v4
+        with:
+          path: |
+            out/assets
+            out/models
+          key: models-${{ hashFiles('tools/models/lib/VERSION.json', 'packs/**') }}
+          restore-keys: models-
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps --only-shell chromium
+      - env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: npm run check:models
+      - name: 展示頁與截圖（改前改後）
+        run: npm run models -- gallery --base "$BASE" --shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery
+          path: out/25-gallery
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: 截圖放進 shots 分支，表貼到合併請求
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: node tools/models/lib/report.mjs "$NAME" "$NUMBER"
+      - name: 模型產物與展示頁放上公開網站（check:publish 沒過就不推，也不讓主線變紅）
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: npm run models -- publish
 
   content:
     needs: changes

@@ -1,0 +1,46 @@
+{
+ "id": "mud",
+ "schema": 1,
+ "name": "泥",
+ "kind": "paint",
+ "tileM": 3,
+ "px": 512,
+ "normalScale": 1.2,
+ "color": [
+  0.3,
+  0.25,
+  0.19
+ ],
+ "rough": [
+  0.45,
+  0.95
+ ],
+ "metal": 0,
+ "env": 0.2,
+ "layers": [
+  {
+   "do": "noise",
+   "cells": [
+    5,
+    5
+   ],
+   "octaves": 5,
+   "seed": 1,
+   "height": 2.2,
+   "color": 0.14,
+   "rough": -0.22
+  },
+  {
+   "do": "cracks",
+   "cells": [
+    7,
+    7
+   ],
+   "width": 0.1,
+   "height": 0.8,
+   "color": 0.14
+  }
+ ],
+ "license": "自己做的，用程式產生",
+ "source": "tools/models/lib/tiles.mjs"
+}

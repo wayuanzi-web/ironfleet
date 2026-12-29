@@ -1,0 +1,58 @@
+{
+ "id": "steel-deck",
+ "schema": 1,
+ "name": "防滑鋼甲板",
+ "kind": "deck",
+ "tileM": 2,
+ "px": 512,
+ "normalScale": 1.2,
+ "color": [
+  0.55,
+  0.56,
+  0.57
+ ],
+ "rough": [
+  0.7,
+  0.95
+ ],
+ "metal": 0,
+ "env": 0.3,
+ "layers": [
+  {
+   "do": "dots",
+   "grid": [
+    40,
+    40
+   ],
+   "width": 0.009,
+   "stagger": true,
+   "height": 1.4,
+   "color": 0.1,
+   "rough": -0.08
+  },
+  {
+   "do": "seams",
+   "grid": [
+    1,
+    1
+   ],
+   "width": 0.004,
+   "height": 1.2,
+   "color": 0.15
+  },
+  {
+   "do": "noise",
+   "cells": [
+    4,
+    4
+   ],
+   "octaves": 4,
+   "seed": 1,
+   "height": 0,
+   "color": 0.08,
+   "rough": 0.08
+  }
+ ],
+ "license": "自己做的，用程式產生",
+ "source": "tools/models/lib/tiles.mjs"
+}
