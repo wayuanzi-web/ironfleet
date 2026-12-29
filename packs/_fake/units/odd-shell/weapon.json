@@ -1,0 +1,17 @@
+{
+ "id": "_fake.odd-shell",
+ "schema": 1,
+ "class": "shell",
+ "chargeKg": 30,
+ "massKg": 900,
+ "calMm": 356,
+ "speed": 760,
+ "reloadSec": 40,
+ "damage": {"kind": "pierce", "power": 900},
+ "salvo": {"guns": 3, "intervalSec": 0.2},
+ "dispersion": {"rangeFrac": 0.012, "deflFrac": 0.004},
+ "spotting": 0.6,
+ "ammo": [{"id": "ap", "kind": "ap", "pen": [[5000, 600], [20000, 350]], "armMinMm": 60}, {"id": "far", "kind": "he", "guidance": "coord"}],
+ "sources": [],
+ "assumed": ["chargeKg", "massKg", "calMm", "damage", "speed", "reloadSec", "ammo", "salvo", "dispersion", "spotting"]
+}

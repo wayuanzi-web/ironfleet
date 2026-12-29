@@ -1,0 +1,18 @@
+{
+ "id": "glow.star",
+ "schema": 1,
+ "family": "glow",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel"],
+ "priority": 3,
+ "cost": {"near": {"particles": 32, "draws": 0, "tris": 449}, "mid": {"particles": 15, "draws": 0, "tris": 417}, "far": {"particles": 6, "draws": 0, "tris": 398}, "outline": {"particles": 5, "draws": 0, "tris": 396}},
+ "lightSec": 1,
+ "sound": "pop",
+ "lenM": 60,
+ "drive": {"by": "sizeM", "def": 1, "min": 0.5, "max": 2, "hold": 20},
+ "parts": [
+  {"p": "head", "size": 5, "color": "white", "power": 10, "wide": 2.2, "speed": 4, "kind": "pool"},
+  {"p": "ribbon", "rate": 5, "color": "steam", "life": 5, "wide": 5, "up": 3, "power": 0.3}]
+}

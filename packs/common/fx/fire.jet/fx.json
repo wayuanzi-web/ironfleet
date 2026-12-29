@@ -1,0 +1,19 @@
+{
+ "id": "fire.jet",
+ "schema": 1,
+ "family": "fire",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 52, "draws": 0, "tris": 490}, "mid": {"particles": 25, "draws": 0, "tris": 435}, "far": {"particles": 10, "draws": 0, "tris": 405}, "outline": {"particles": 9, "draws": 0, "tris": 403}},
+ "lightSec": 1,
+ "sound": "hiss",
+ "lenM": 60,
+ "drive": {"by": "sizeM", "def": 3, "min": 1, "max": 8, "hold": 4},
+ "parts": [
+  {"p": "jet", "rate": 60, "wide": 0.05, "size": 5, "speed": 9},
+  {"p": "pillar", "t": 0.5, "rate": 2, "up": 30, "life": 8},
+  {"p": "lit"}]
+}

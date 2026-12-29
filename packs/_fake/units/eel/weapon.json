@@ -1,0 +1,16 @@
+{
+ "id": "_fake.eel",
+ "schema": 1,
+ "class": "torpedo",
+ "chargeKg": 270,
+ "massKg": 900,
+ "speed": 17,
+ "reloadSec": 40,
+ "damage": {"kind": "underwater", "power": 0, "holeM2": 12},
+ "release": {"maxM": 60, "maxSpeed": 80, "onFail": "dud"},
+ "depth": [1, 3, 6],
+ "armM": 180,
+ "variants": {"1943": {"speed": 15, "chargeKg": 230}, "1945": {"speed": 22, "chargeKg": 270}},
+ "sources": [],
+ "assumed": ["chargeKg", "massKg", "damage", "speed", "reloadSec", "release", "depth", "armM", "variants"]
+}

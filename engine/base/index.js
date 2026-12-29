@@ -18,10 +18,10 @@ import { makeLife } from './life/guard.js';
 /** @typedef {import('./draw/view.js').WorldView} WorldView */
 /** @typedef {import('./load/plan.js').Plan} Plan */
 
-/** 畫質表的一列 → 這裡用的幾格。近景不管哪一檔預設都只給一種模型，有餘裕再由自動調整多開 @param {any} view 上限檔的 `view` @param {string} tier @returns {Quality} */
+/** 畫質表的一列 → 這裡用的幾格。`finest`＝最細的那一份給幾個：固定的三檔只給一個（場景近圈或兵器近景），自動與不限兩個都給，吃緊再收成一個。近景不管哪一檔預設都只給一種模型，有餘裕再由自動調整多開 @param {any} view 上限檔的 `view` @param {string} tier @returns {Quality} */
 export function qualityOf(view, tier) {
   const t = view.tiers[tier === 'auto' ? 'unlimited' : tier];
-  return { closeModels: Math.min(1, t.closeModels ?? 1), closeSegs: t.closeSegs, tex: t.tex, res: t.res, shadow: t.shadow, lights: t.lights, pipHz: t.pipHz, coarser: 1 };
+  return { closeModels: Math.min(1, t.closeModels ?? 1), closeSegs: t.closeSegs, tex: t.tex, res: t.res, shadow: t.shadow, lights: t.lights, pipHz: t.pipHz, coarser: 1, finest: tier === 'auto' || tier === 'unlimited' ? 2 : 1 };
 }
 
 /**
@@ -29,9 +29,9 @@ export function qualityOf(view, tier) {
  *   canvas: HTMLCanvasElement, limits: { view: any, guard: any }, tier?: import('../public.d.ts').QualityTier, saver?: boolean,
  *   catalog: import('./draw/models.js').Catalog, asset: (file: string) => string, json?: (id: string) => string,
  *   sounds?: Record<string, any>, volume?: import('../public.d.ts').Settings['volume'], calm?: () => boolean,
- *   look?: (material: any, id: string) => void, fetch?: typeof fetch, note?: (what: string, detail: unknown) => void,
- *   life?: Partial<import('./life/guard.js').LifeParts>, quality?: Partial<Quality>, kinds?: Record<string, import('./load/scope.js').Opener>, tag?: () => void
- * }} o `asset`＝檔名 → 網址；`json`＝代號 → 網址；`look`＝材質長什麼樣（1-6d 接）；`kinds`＝別的東西怎麼開（地形…）；`tag`＝記憶體吃緊時提示一次
+ *   look?: ((material: any, id: string) => void) & Partial<Omit<ReturnType<typeof import('./look/index.js').makeLook>, never>>, fetch?: typeof fetch, note?: (what: string, detail: unknown) => void,
+ *   life?: Partial<import('./life/guard.js').LifeParts>, quality?: Partial<Quality>, kinds?: Record<string, import('./load/scope.js').Opener> | ((p: { get: (url: string, signal: AbortSignal) => Promise<ArrayBuffer>, ledger: import('../public.d.ts').MemoryLedger }) => Record<string, import('./load/scope.js').Opener>), tag?: () => void
+ * }} o `asset`＝檔名 → 網址；`json`＝代號 → 網址；`look`＝材質長什麼樣，`look/` 的 `makeLook()`；只給一個函式也可以；`kinds`＝別的東西怎麼開（地形…），要用這裡的下載與記帳就給函式；`tag`＝記憶體吃緊時提示一次
  */
 export function openBase(o) {
   const V = o.limits.view, G = o.limits.guard, note = o.note || (() => {}), tier = o.tier || 'auto';
@@ -40,9 +40,10 @@ export function openBase(o) {
   const net = makeFetcher({ fetch: o.fetch || ((u, i) => fetch(u, i)), retrySec: V.download.retrySec });
   let noClose = false;
   const quality = { ...qualityOf(V, tier), ...o.quality }, capped = tier !== 'auto' && tier !== 'unlimited' || !!o.saver;
-  const view = makeView({ canvas: o.canvas, ledger, quality, uploadMs: V.download.uploadMsPerFrame });
+  const view = makeView({ canvas: o.canvas, ledger, quality, uploadMs: V.download.uploadMsPerFrame, marked: !!o.look?.marked });
   const background = makeBackground({ holdMB: V.download.holdMB, totalMB: V.download.totalMB, room: b => ledger.room(b * 3) }); background.cap(capped);
   const textures = makeTextures({ get: (f, rank, signal) => net.get(o.asset(f), { rank, signal }), ledger, upload: t => view.work(() => { view.renderer.initTexture(t); }) });
+  o.look?.open?.({ view, textures, ledger, tier, note });
 
   // —— 下載計畫：哪個檔屬於哪一批、那一批的時機到了沒 ——
   /** @type {Plan | null} */ let plan = null;
@@ -64,11 +65,11 @@ export function openBase(o) {
     return (mine ? 0 : aimed ? 10 : 20) + (ORDER[layer] ?? 5) + Math.min(0.99, (dist.get(id) ?? 1e5) / 1e5);
   }
   const models = makeModels({ catalog: o.catalog, get: (f, r, signal) => net.get(o.asset(f), { rank: r, signal }), textures, ledger, background, before: f => before.has(f), rank, fullTex: () => quality.tex === 'full', note,
-    dress: (m, id) => { o.look?.(m, id); view.dress(m); }, finish: view.finish, gone: view.gone });
+    dress: (m, id) => { o.look?.(m, id); view.dress(m); }, shape: o.look?.shape, finish: view.finish, gone: view.gone });
   const sound = makeSound({ ledger, note, recipes: o.sounds || {}, tier, limits: V, volume: o.volume, get: (f, signal) => net.get(o.asset(f), { rank: 50, signal }) });
   const store = makeStore({ roomy: ledger.idle, note, kinds: {
     model: models.open, audio: (id, signal) => sound.open(id, signal),
-    json: (id, signal) => ({ value: net.json(o.json ? o.json(id) : id, { signal }), free() {} }), ...o.kinds,
+    json: (id, signal) => ({ value: net.json(o.json ? o.json(id) : id, { signal }), free() {} }), ...(typeof o.kinds === 'function' ? o.kinds({ get: (url, signal) => net.get(url, { rank: -1, signal }), ledger }) : o.kinds),
   } });
 
   // —— 記憶體不夠：照順序請人放 ——
@@ -79,6 +80,7 @@ export function openBase(o) {
     'hidden-close-wreck': () => measure(() => { store.sweep(true); models.shed((m, n) => (n.startsWith('close') && !inUse(m, n)) || (n === 'wreck' && !m.wants.get('wreck'))); }),
     'far-close-lod0': need => measure(() => { const mine = ownUnit(), t = ledger.total; for (const m of [...models.all.values()].sort((a, b) => (dist.get(b.id) ?? 1e9) - (dist.get(a.id) ?? 1e9))) { if (t - ledger.total >= need) break; if (m.id === mine || !m.row?.layers.far) continue; for (const n of [...m.packs.keys()]) if (n !== 'far') models.lose(m, n); } }),
     'far-tex-half+fx-tex': () => { let n = 0; for (const m of [...models.all.values()].sort((a, b) => (dist.get(b.id) ?? 1e9) - (dist.get(a.id) ?? 1e9))) if (m.id !== ownUnit()) for (const l of m.levels) for (const p of l.pieces) if (p.material.map) { const s = textures.use(p.material.map); if (s?.tier === 'full') { n += 1; void textures.swap(s, 'half', 1).catch(() => {}); } } return n; },
+    'left-scene-near': need => measure(() => { world?.shed?.(need); book(); }),
     'stop-new-close': () => { noClose = true; return 0; },
   });
   ledger.onPressure(G.memory.order.map((/** @type {string} */ id) => ({ id, free: (/** @type {number} */ n) => (relief[id]?.(n) || 0) + (extra.get(id)?.free(n) || 0) })));
@@ -86,6 +88,10 @@ export function openBase(o) {
   // —— 每一格 ——
   const poses = makePoses(), camera = makeCamera(), pipCamera = makeCamera();
   /** @type {WorldView | null} */ let world = null;
+  /** 場景與海佔多少，差很多才重記一筆 */ const worldRow = { n: 0, off: () => {} };
+  function book() { const n = world?.bytes() ?? 0; if (Math.abs(n - worldRow.n) > 65536 || !n && worldRow.n) { worldRow.off(); worldRow.n = n; worldRow.off = n ? ledger.add('mesh', n, '場景與海') : () => {}; } }
+  /** 最細的那一份只有一個時給誰：貼著地面看就給場景，兵器近景先讓；其他時候給兵器 */
+  const sceneFirst = () => (quality.finest ?? 1) < 2 && !!world?.near?.();
   let solid = { surface: (/** @type {number} */ _x, /** @type {number} */ _z) => 0, ground: (/** @type {number} */ _x, /** @type {number} */ _z) => -1e4 };
   /** @type {{ intent: CameraIntent, rect: { x: number, y: number, w: number, h: number } } | null} */ let pip = null;
   let inside = false, hideOwn = false, stepSec = 1 / 60, asked = 0;
@@ -120,7 +126,7 @@ export function openBase(o) {
 
   const life = makeLife({ doc: document, win: window, canvas: o.canvas, hold: () => () => {}, save: () => {}, say: () => {}, reload: () => location.reload(),
     stamp: { get: () => { try { return +(sessionStorage.getItem('ironfleet_lost_at') || 0); } catch { return 0; } }, set: v => { try { sessionStorage.setItem('ironfleet_lost_at', String(v)); } catch { /* 存不了就算了 */ } } },
-    ...o.life, quiet: on => { sound.quiet(on); o.life?.quiet?.(on); }, lost: on => { view.lost = on; if (on) models.strip(); o.life?.lost?.(on); },
+    ...o.life, quiet: on => { sound.quiet(on); o.life?.quiet?.(on); }, lost: on => { view.lost = on; if (on) { models.strip(); o.look?.lost?.(on); } o.life?.lost?.(on); },
     // 順序：自己 → 目標 → 地面與海 → 其他
     rebuild: async () => {
       const s = last?.snap, first = [ownUnit(), targetId === null ? undefined : s?.units.get(targetId)?.unit].filter(x => x !== undefined);
@@ -133,9 +139,9 @@ export function openBase(o) {
     /** 這條鏈的下載計畫。開打前叫；`before` 的檔載入頁等它，其他的時機到了才抓 @param {Plan | null} p */
     plan(p) { plan = p; batchOf = new Map(); before = new Set(p?.before.files); for (const b of p?.batches || []) for (const f of b.files) batchOf.set(f, [...batchOf.get(f) || [], b]); background.reset(); noClose = false; told = false; },
     /** 現在在哪一段、哪個階段：載入頁不在背景抓東西 @param {string} id @param {'load' | 'fight' | 'between'} state */
-    phase(id, state) { seg = id; phase = state; if (state === 'load') background.pause(); else background.begin(); life.fight(state === 'fight'); if (state !== 'fight') { poses.clear(); camera.reset(); pipCamera.reset(); view.clear(); last = null; } },
+    phase(id, state) { seg = id; phase = state; if (state === 'load') background.pause(); else background.begin(); life.fight(state === 'fight'); if (state !== 'fight') { poses.clear(); camera.reset(); pipCamera.reset(); view.clear(); o.look?.clear?.(); last = null; } },
     /** 地面與海，換場景時換掉；`solid` 給鏡頭避開用 @param {WorldView | null} w @param {typeof solid} [s] */
-    world(w, s) { if (world) view.scene.remove(world.object); world = w; if (w) { view.scene.add(w.object); view.light(w.light); } solid = s || { surface: () => 0, ground: () => -1e4 }; },
+    world(w, s) { if (world) view.scene.remove(world.object); world = w; book(); if (w) { view.scene.add(w.object); view.light(w.light); o.look?.light?.(w.light); } o.look?.world?.(w); solid = s || { surface: () => 0, ground: () => -1e4 }; },
     /** 模擬一步幾秒、誰是目標、哪一隊已經沒救 @param {{ stepSec?: number, target?: number | null, doomed?: (group: string) => boolean }} v */
     tell(v) { if (v.stepSec) stepSec = v.stepSec; if (v.target !== undefined) targetId = v.target; if (v.doomed) doomed = v.doomed; },
     /** 小窗；`null` 收掉。`rect` 是畫面左上角起算的點 @param {typeof pip} v */
@@ -152,12 +158,14 @@ export function openBase(o) {
     paint(f) {
       const t = f.snap.t, own = f.snap.player.unit;
       if (!view.lost) {
-        if (world) view.light(world.light);
-        view.fill({ poses: poses.units, shots: poses.shots, models: models.all, ownId: own, inside, hideOwn, target: targetId, dt: f.dt, near: models.match });
-        view.paint({ poses: poses.units, shots: poses.shots, models: models.all, inside, t, pip: pip && { view: pipCamera.run(pip.intent, around, f.dt, { calm: true }), rect: pip.rect } }, world);
+        if (world) { view.light(world.light); o.look?.light?.(world.light); }
+        o.look?.marks?.begin(); const mark = o.look?.mark && ((/** @type {number} */ id) => { const u = f.snap.units.get(id); return u && o.look?.mark ? o.look.mark(id, u, t) : undefined; });
+        view.fill({ poses: poses.units, shots: poses.shots, models: models.all, ownId: own, inside, hideOwn, target: targetId, dt: f.dt, near: models.match, mark, close: sceneFirst() ? 0 : quality.closeModels });
+        o.look?.frame?.({ snap: f.snap, poses: poses.units, dt: f.dt }, view.cam);
+        view.paint({ poses: poses.units, shots: poses.shots, models: models.all, inside, t, mark, now: { env: f.snap.env, areas: f.snap.areas, world: /** @type {any} */ (f.snap).world, worldRev: f.snap.worldRev, finest: (quality.finest ?? 1) > 1 || sceneFirst() }, pip: pip && { view: pipCamera.run(pip.intent, around, f.dt, { calm: true }), rect: pip.rect } }, world); o.look?.marks?.end();
       }
       sound.frame({ cam: camera.view, t, rate: f.snap.rate, own, where: id => poses.units.get(id) || null, dt: f.dt });
-      if ((asked += f.dt) > 0.5) { asked = 0; if (!ledger.room(0)) noClose = true; else if (ledger.idle()) { noClose = false; for (const m of models.all.values()) models.match(m); } background.pump(); }
+      if ((asked += f.dt) > 0.5) { asked = 0; book(); if (!ledger.room(0)) noClose = true; else if (ledger.idle()) { noClose = false; for (const m of models.all.values()) models.match(m); } background.pump(); }
     },
     nodeAt,
     /** 世界座標 → 螢幕（畫面左上角起算的點）；在背後回傳 null @param {readonly number[]} p @returns {[number, number] | null} */
@@ -165,7 +173,7 @@ export function openBase(o) {
     /** 記憶體不夠時，別人也有東西可以放（場景、效果貼圖）：掛在同一份順序裡 @param {string} id @param {(need: number) => number} free */
     pressure(id, free) { extra.set(id, { id, free }); return () => { extra.delete(id); }; },
     get stat() { return { ...view.stat, memory: ledger.total, download: background.stat, plan: plan?.chain || '' }; },
-    close() { life.close(); root.close(); store.sweep(true); if (world) view.scene.remove(world.object); sound.close(); models.dispose(); view.dispose(); },
+    close() { life.close(); root.close(); store.sweep(true); if (world) view.scene.remove(world.object); worldRow.off(); sound.close(); models.dispose(); o.look?.close?.(); view.dispose(); },
   };
   /** 每一種模型、每一隊離鏡頭多近：排下載與近景用 */
   function near() {

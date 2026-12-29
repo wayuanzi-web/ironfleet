@@ -43,7 +43,7 @@ export function makeGround(f) {
   });
   const gm = t.groundM, cells = f.ground ?? (f.png ? groundCells(f.png, t) : null), gn = cells ? Math.round(Math.sqrt(cells.length)) : 0, ids = t.ground.map((/** @type {any} */ g) => g.id);
   return {
-    info: t, blocks, wide, bare, peak, props, hold, solids: new Set(solids), high, cw, ch, anchors: f.anchors?.anchors ?? {}, zones: t.zones ?? [],
+    info: t, blocks, wide, bare, peak, props, /** 每一格的號碼（`info.ground` 的第幾個），畫地面用；沒有圖是 null */ map: cells ? { cells, n: gn, m: gm } : null, hold, solids: new Set(solids), high, cw, ch, anchors: f.anchors?.anchors ?? {}, zones: t.zones ?? [],
     /** 地面種類；沒有圖就全部當第一種 */
     kind(/** @type {number} */ x, /** @type {number} */ z) { if (!gn) return ids[0] ?? 'soil'; const R = gn * gm / 2, i = clamp(Math.floor((x + R) / gm), 0, gn - 1), j = clamp(Math.floor((z + R) / gm), 0, gn - 1); return ids[/** @type {Uint8Array} */ (cells)[j * gn + i]] ?? ids[0]; },
     /** 這附近最細的格距 */

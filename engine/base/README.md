@@ -16,7 +16,7 @@ const base = openBase({
 const chain = base.scope.open('chain'), seg = chain.open('seg');
 base.plan(下載計畫);                       // 開打前必要的、背景分批的
 await seg.model('example.cruiser', 'close'); // 拿到把手就可以開打；細的層自己在背景補
-base.world(worldView, { surface, ground });  // engine/world 交過來的海、天、地面
+base.world(worldView, { surface, ground });  // engine/world 交過來的海、天、地面；環境、遮蔽區、彈坑底座每一格自己從快照帶過去，佔的記憶體也記帳
 base.phase('seg-1', 'fight');                // 從這一刻起背景才開始抓
 // 每一格
 const cam = base.look(f, seat.camera(f));    // 內插、鏡頭
@@ -50,12 +50,14 @@ base.paint(f);                               // 畫、放聲音、背景下載�
 
 ## 材質的約定（`look/` 看這裡）
 - `openBase({ look: (material, id) => … })`：每個材質進場前叫一次。可以改參數、可以設 `onBeforeCompile`；設了就要一起給 `customProgramCacheKey`。霧接在它後面。
+- 整套外觀已經做好：`openBase({ look: makeLook({ … }) })`，見 [look/README.md](look/README.md)。它除了是函式，還可以帶 `shape`（讀完、登記材質以前）、`marked`＋`mark`（每一台多帶四個數字）、`frame`、`light`、`world`、`lost`、`close`，底座有看到才叫。
 - 頂點顏色是髒污的遮罩，除非清單的 `flags.vertexPaint` 是真的；不是的話底座先把 `vertexColors` 關掉，要用遮罩自己打開讀。
 
 ## 換掉、加東西
 - 近景多開幾種：改 `base.quality.closeModels`（`null`＝不限）。解析度、小窗頻率、`coarser`（整體退幾層）也在這裡，下一格生效。
+- 最細的那一份給幾個：`base.quality.finest`。固定三檔是 1：貼著地面看就給場景近圈，兵器近景先讓，其他時候給兵器；自動與不限是 2，兩個都給。
 - 別的東西也想在記憶體不夠時讓位：`base.pressure('left-scene-near', need => 放掉幾位元組)`，代號用上限檔 `guard.memory.order` 的。
-- 新的一種要下載的東西：`openBase({ kinds: { terrain: (id, signal) => ({ value, free, solo: true }) } })`，再用 `scope.take('terrain', id)`。
+- 新的一種要下載的東西：`openBase({ kinds: { terrain: (id, signal) => ({ value, free, solo: true }) } })`，再用 `scope.take('terrain', id)`。要用底座的下載與記帳，`kinds` 給函式：`({ get, ledger }) => ({ … })`。
 - 新聲音：給 `sounds: { 代號: 配方 }`，種類見 `sound/synth.js` 開頭。
 
 ## 測試

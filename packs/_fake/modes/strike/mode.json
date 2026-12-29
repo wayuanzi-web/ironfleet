@@ -1,0 +1,12 @@
+{
+ "id": "strike",
+ "schema": 1,
+ "seats": ["air"],
+ "needs": ["sea"],
+ "conditions": ["sink", "hit", "doomed"],
+ "passRule": null,
+ "afterWinSec": 90,
+ "highlight": {"id": "big-one", "when": {"doomed": {"by": "player", "atLeast": 1}}},
+ "second": {"id": "first-hit", "when": {"hit": {"by": "player", "atLeast": 1}}, "min": 0},
+ "nextContact": ["attack"]
+}

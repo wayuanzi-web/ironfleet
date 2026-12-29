@@ -1,0 +1,15 @@
+{
+ "id": "_fake.odd-eel",
+ "schema": 1,
+ "class": "torpedo",
+ "chargeKg": 200,
+ "massKg": 800,
+ "speed": 15,
+ "reloadSec": 60,
+ "damage": {"kind": "underwater", "power": 0, "holeM2": 9},
+ "guidance": {"type": "wire", "channels": 2},
+ "flight": {"thrust": 5},
+ "reliability": {"depthErrorM": 3, "premature": 0.05, "dudByAngle": [[0, 0.7], [45, 0.1]]},
+ "sources": [],
+ "assumed": ["chargeKg", "massKg", "damage", "speed", "reloadSec", "guidance", "flight", "reliability"]
+}

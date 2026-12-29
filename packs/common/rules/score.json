@@ -1,0 +1,13 @@
+{
+  "id": "score",
+  "schema": 1,
+  "win": 1000,
+  "star": 500,
+  "time": 500,
+  "timeRampage": 1000,
+  "streakFrom": 3,
+  "streakEach": 50,
+  "closePass": 100,
+  "standardAmmo": 1.1,
+  "x3": 1.2
+}

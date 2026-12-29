@@ -1,0 +1,7 @@
+{
+ "id": "era-1945",
+ "schema": 1,
+ "use": [{"weapon": "_fake.eel", "variant": "1945"}, {"unit": "_fake.needle", "variant": "1945"}],
+ "notYet": ["_fake.dash"],
+ "liveryYear": 1945
+}

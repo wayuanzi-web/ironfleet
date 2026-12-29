@@ -3,41 +3,48 @@
 const NULL = 0, FALSE = 1, TRUE = 2, INT = 3, F64 = 4, STR = 5, REF = 6, ARR = 7, OBJ = 8, TYPED = 9, UNDEF = 10;
 const TYPES = [Float64Array, Float32Array, Int32Array, Uint32Array, Int16Array, Uint16Array, Int8Array, Uint8Array];
 
-/** @param {unknown} value @returns {Uint8Array} */
-export function encode(value) {
-  let buf = new Uint8Array(65536), dv = new DataView(buf.buffer), at = 0;
-  const refs = new Map(), text = new TextEncoder();
+/** `sort` 開著時鍵照順序寫，和放進去的先後無關 @param {unknown} value @param {boolean} sort @returns {Uint8Array} */
+function write(value, sort) {
+  let buf = new Uint8Array(262144), dv = new DataView(buf.buffer), at = 0;
+  const refs = /** @type {Map<string, number>} */ (new Map()), text = new TextEncoder();
   const room = (/** @type {number} */ n) => {
     if (at + n <= buf.length) return;
     const b = new Uint8Array(Math.max(buf.length * 2, at + n)); b.set(buf); buf = b; dv = new DataView(b.buffer);
   };
-  const byte = (/** @type {number} */ v) => { room(1); buf[at++] = v; };
-  const uint = (/** @type {number} */ v) => { room(5); while (v > 127) { buf[at++] = (v & 127) | 128; v >>>= 7; } buf[at++] = v; };
+  const uint = (/** @type {number} */ v) => { while (v > 127) { buf[at++] = (v & 127) | 128; v >>>= 7; } buf[at++] = v; };
   const str = (/** @type {string} */ s) => {
-    const i = refs.get(s);
-    if (i !== undefined) { byte(REF); uint(i); return; }
-    refs.set(s, refs.size); const b = text.encode(s); byte(STR); uint(b.length); room(b.length); buf.set(b, at); at += b.length;
+    room(6); const i = refs.get(s);
+    if (i !== undefined) { buf[at++] = REF; uint(i); return; }
+    refs.set(s, refs.size); const b = text.encode(s); buf[at++] = STR; uint(b.length); room(b.length); buf.set(b, at); at += b.length;
   };
-  /** @param {any} v */
+  /** 陣列、物件的開頭 @param {number} tag @param {number} n */
+  const head = (tag, n) => { room(6); buf[at++] = tag; uint(n); };
+  /** @param {any} v @returns {string[]} */
+  const keys = v => { const ks = Object.keys(v); if (!sort) return ks; let i = 0; while (i < ks.length && INDEX.test(ks[i])) i++; return i ? [...ks.slice(0, i), ...ks.slice(i).sort()] : ks.sort(); };
+  /** @param {any} v @returns {void} */
   const put = v => {
-    if (v === null) return byte(NULL);
-    if (v === undefined) return byte(UNDEF);
-    if (typeof v === 'boolean') return byte(v ? TRUE : FALSE);
-    if (typeof v === 'string') return str(v);
     if (typeof v === 'number') {
-      if (Number.isInteger(v) && Math.abs(v) < 0x3fffffff && !Object.is(v, -0)) { byte(INT); return uint(((v << 1) ^ (v >> 31)) >>> 0); }
-      byte(F64); room(8); dv.setFloat64(at, v, true); at += 8; return;
+      room(9);
+      if (Number.isInteger(v) && Math.abs(v) < 0x3fffffff && !Object.is(v, -0)) { buf[at++] = INT; uint(((v << 1) ^ (v >> 31)) >>> 0); } else { buf[at++] = F64; dv.setFloat64(at, v, true); at += 8; }
+      return;
     }
-    if (Array.isArray(v)) { byte(ARR); uint(v.length); for (const x of v) put(x); return; }
-    const t = TYPES.findIndex(T => v instanceof T);
-    if (t >= 0) { byte(TYPED); byte(t); uint(v.length); room(v.byteLength); buf.set(new Uint8Array(v.buffer, v.byteOffset, v.byteLength), at); at += v.byteLength; return; }
-    const p = Object.getPrototypeOf(v);
-    if (typeof v !== 'object' || (p !== Object.prototype && p !== null)) throw Error('存檔只收純資料，不收 ' + (v?.constructor?.name ?? typeof v));
-    const ks = Object.keys(v); byte(OBJ); uint(ks.length); for (const k of ks) { str(k); put(v[k]); }
+    if (typeof v === 'string') return str(v);
+    if (v === null || v === undefined || typeof v === 'boolean') { room(1); buf[at++] = v === null ? NULL : v === undefined ? UNDEF : v ? TRUE : FALSE; return; }
+    if (Array.isArray(v)) { head(ARR, v.length); for (let i = 0; i < v.length; i++) put(v[i]); return; }
+    if (plain(v)) { const ks = keys(v); head(OBJ, ks.length); for (let i = 0; i < ks.length; i++) { str(ks[i]); put(v[ks[i]]); } return; }
+    const t = TYPES.findIndex(T => v instanceof T); if (t < 0) throw Error('存檔只收純資料，不收 ' + (v?.constructor?.name ?? typeof v));
+    room(7 + v.byteLength); buf[at++] = TYPED; buf[at++] = t; uint(v.length); buf.set(new Uint8Array(v.buffer, v.byteOffset, v.byteLength), at); at += v.byteLength;
   };
   put(value);
   return buf.slice(0, at);
 }
+/** 像陣列索引的鍵：物件自己就把它們排在最前面、由小到大 */
+const INDEX = /^(0|[1-9]\d{0,8})$/;
+/** @param {any} v */
+const plain = v => { if (typeof v !== 'object') return false; const p = Object.getPrototypeOf(v); return p === Object.prototype || p === null; };
+
+/** @param {unknown} value @returns {Uint8Array} */
+export const encode = value => write(value, false);
 
 /** 壞掉的位元組會丟例外 @param {Uint8Array} buf @returns {any} */
 export function decode(buf) {
@@ -70,6 +77,4 @@ export function hashBytes(b) {
   return (g >>> 0).toString(16).padStart(8, '0') + (h >>> 0).toString(16).padStart(8, '0');
 }
 /** 內容的雜湊；和鍵的先後無關 @param {unknown} v */
-export const hash = v => hashBytes(encode(sorted(v)));
-/** @param {any} v @returns {any} */
-const sorted = v => Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' && !ArrayBuffer.isView(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v;
+export const hash = v => hashBytes(write(v, true));

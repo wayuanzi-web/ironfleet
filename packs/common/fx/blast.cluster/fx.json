@@ -1,0 +1,19 @@
+{
+ "id": "blast.cluster",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat"],
+ "priority": 2,
+ "cost": {"near": {"particles": 501, "draws": 0, "tris": 1001}, "mid": {"particles": 92, "draws": 0, "tris": 184}, "far": {"particles": 37, "draws": 0, "tris": 74}, "outline": {"particles": 36, "draws": 0, "tris": 72}},
+ "lightSec": 2,
+ "sound": "crackle",
+ "lenM": 150,
+ "drive": {"by": "chargeKg", "def": 2.7, "min": 0.2, "max": 40},
+ "parts": [
+  {"p": "volley", "n": 18, "dur": 1.6, "wide": 90, "kind": "fire.flash"},
+  {"p": "embers", "dur": 5, "rate": 30, "wide": 14, "kind": "always"},
+  {"p": "puff", "t": 1.5, "dur": 20, "n": 10, "color": "grey", "size": 5}]
+}

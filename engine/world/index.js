@@ -4,6 +4,7 @@ import { bake, makeClouds, setClouds } from './clouds.js';
 import { calm, lift, scaleOf, shoalAt } from './waves.js';
 import { days, moonFactor, newSky, NIGHT, skyAt } from './sky.js';
 import { liveGround, makeGround, makePlaces } from './terrain.js';
+import { makeSpots } from './places.js';
 import { makeSight } from './sight.js';
 import { windAt } from './wind.js';
 /** @typedef {import('../public.d.ts').World} World */
@@ -79,7 +80,11 @@ export function makeWorld({ terrain = null } = {}) {
       inArea: place,
     };
   }
-  return { create, ground, cloudMap, cloudsOf, shoal, latLon };
+  /** 接點換成真的座標：`spots(setup)` 給一支函式，交接點、還換好的 @param {any} setup */
+  const spots = setup => makeSpots({ height: ground ? ground.bare : () => -OPEN_SEA, tideM: typeof setup.world?.tideM === 'number' ? setup.world.tideM : 0 });
+  /** 記憶體大約多少位元組：高度、地面種類、粗格 */
+  const bytes = () => ground ? ground.blocks.reduce((n, b) => n + b.v.byteLength, 0) + (ground.map?.cells.byteLength ?? 0) + ground.high.byteLength + ground.props.length * 200 : 0;
+  return { create, ground, cloudMap, cloudsOf, shoal, latLon, spots, bytes };
 }
 /** 一團火照得多亮（夜裡的倍率）：近處 3 倍，往外淡到 1。照得多遠看火多大【預設】 @param {any} f @param {number} x @param {number} y @param {number} z */
 function glow(f, x, y, z) { const r = clamp((f.radiusM ?? 10) * 25, 150, 1500), d = Math.hypot(x - f.at[0], y - f.at[1], z - f.at[2]); return 1 + 2 * clamp(1.5 * (1 - d / r), 0, 1); }
