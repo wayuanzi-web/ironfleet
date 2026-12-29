@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "surigao-1944",
+  "kind": "scene",
+  "name": "景07 蘇里高海峽",
+  "year": "1944-10-25",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N10_00_E125_00。雲端機器讀得到"},
+    "etopo": {"title": "ETOPO1 海底地形（AWS Terrain Tiles 的 terrarium 格式）", "url": "https://registry.opendata.aws/terrain-tiles", "kind": "水深資料", "license": "公有領域，標美國海洋暨大氣總署（https://github.com/tilezen/joerd/blob/master/docs/attribution.md ）", "note": "海底格距約 1.8 公里，只夠看外海深不深；岸邊、礁盤、港內不能用。雲端機器讀得到"},
+    "wiki": {"title": "英文維基：蘇里高海峽", "url": "https://en.wikipedia.org/wiki/Surigao_Strait", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nwc": {"title": "海軍戰爭學院 雷伊泰灣戰鬥評估", "url": "https://ibiblio.org/hyperwar/USN/rep/Leyte/BatExp/Leyte-BE-78.1.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [10.42, 125.36], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "**選在海峽北口**，戰列線與希布森島都在 25 公里裡。放在海峽正中（北緯 10.25）的話戰列線會跑到 37 公里外"},
+    {"item": "戰列線位置", "value": [[-10220, 18090], [9860, 18090]], "unit": "公尺，離原點東、北", "src": ["nwc"], "conf": "單源", "note": "約北緯 10 度 35 分、東經 125 度 16 分到 27 分"},
+    {"item": "希布森島", "value": {"center": [13564, 2496], "x": [11359, 15525], "y": [255, 4710], "top": 189}, "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "10.3 平方公里"},
+    {"item": "西岸（帕納翁島、雷伊泰南端）", "value": {"x": [-24987, -10114], "top": [934, -15558, -14861]}, "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "近岸的山 450–930 公尺"},
+    {"item": "東岸（迪納加特島）", "value": {"x": [16712, 25015], "y": [-24908, -3861], "top": [472, 24011, -22665]}, "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "再往南有 775 公尺的山，在場景外"},
+    {"item": "海峽寬、長", "value": "寬約 25、長約 75", "unit": "公里", "src": ["wiki"], "conf": "單源"},
+    {"item": "海流", "value": "最急 8", "unit": "節", "src": ["wiki"], "conf": "單源", "note": "遊戲用不用由戰役定"},
+    {"item": "中線水深", "value": "130–190", "unit": "公尺", "src": ["etopo"], "conf": "量到", "note": "格子 1.8 公里；南邊更深"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -0.5, "normal": 0, "high": 0.5}, "unit": "公尺", "src": [], "conf": "依戰史推定", "note": "潮高沒查到；大船不受影響"},
+    {"item": "03:00 的月亮", "value": "已落", "unit": "", "src": ["nwc"], "conf": "兩源一致", "note": "天文程式算出來也是已落；有雨飑"},
+    {"item": "雷達", "value": "貼岸的船被陸地回波蓋住", "unit": "", "src": ["nwc"], "conf": "單源", "note": "貼岸路線的根據"}
+  ],
+  "yearDiff": [
+    {"state": "1944-10-25", "what": "岸上全黑，沒有燈", "src": [], "conf": "依戰史推定"},
+    {"state": "現在", "what": "地形幾乎沒變；岸邊有鎮與橋", "src": ["cop"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "戰鬥評估附圖", "url": "https://ibiblio.org/hyperwar/USN/rep/Leyte/BatExp/img/Leyte-BE-p18.jpg", "by": "美國海軍戰爭學院", "year": "戰後", "license": "美國政府作品，公有領域", "use": "驅逐艦雷擊的航跡；另有 p19、p22", "conf": "只讀到標題"},
+    {"title": "菲律賓 1:250,000（S501）", "url": "https://maps.lib.utexas.edu/maps/philippines.html", "by": "美國陸軍製圖局", "year": "1950 年代", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "use": "岸線、山形、地名", "conf": "只讀到目錄"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "原點", "pick": "往北移到海峽北口", "why": "手冊的艦砲開場距離 20.8 公里要戰列線在場景裡；移過去就不用加外圈"}
+  ],
+  "conflicts": [
+    "海峽正中當原點時，戰列線在 37 公里外；北移後兩者都放得下，但南邊最窄處只剩一半。"
+  ],
+  "deviations": [],
+  "todo": [
+    "貼岸 1 公里內的水深",
+    "當夜的潮高與海流",
+    "S501 是哪幾張"
+  ],
+  "forBattle": [
+    "魚雷艇在北緯 10 度 10 分以南，在這個場景的南緣外（nwc）。"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "escort-c-1944",
+  "name": "海防艦丙型（海防艦的母檔）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：丙型海防艦", "url": "https://en.wikipedia.org/wiki/Type_C_escort_ship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jw": {"title": "japanese-warship.com：丙型、丁型海防艦", "url": "https://japanese-warship.com/other/hei-tei/", "kind": "二手整理", "license": "有著作權；只取數字與事實"},
+    "ja": {"title": "日文維基：丙型海防艦", "url": "https://ja.wikipedia.org/wiki/丙型海防艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ne": {"title": "Naval Encyclopedia：丙型海防艦", "url": "https://naval-encyclopedia.com/ww2/japan/type-c-escort.php", "kind": "二手整理", "license": "有著作權；只取數字與事實"}
+  },
+  "dims": [
+    {"item": "全長", "value": 67.5, "unit": "公尺", "src": ["en", "jw", "ne"], "conf": "多源一致"},
+    {"item": "水線長", "value": 66.0, "unit": "公尺", "src": ["ne"], "conf": "單源"},
+    {"item": "垂線間長", "value": 63.0, "unit": "公尺", "src": ["ne"], "conf": "單源"},
+    {"item": "最大寬", "value": 8.4, "unit": "公尺", "src": ["en", "jw", "ne"], "conf": "多源一致"},
+    {"item": "吃水", "value": 2.9, "unit": "公尺", "src": ["en", "ne"], "conf": "兩源一致"},
+    {"item": "基準排水量", "value": 745, "unit": "長噸", "src": ["en", "jw", "ne"], "conf": "多源一致", "note": "滿載 810"},
+    {"item": "速度", "value": 16.5, "unit": "節", "src": ["en", "jw", "ja", "ne"], "conf": "多源一致"},
+    {"item": "主機", "value": "柴油機 2 部、雙軸、1,900 匹", "unit": "", "src": ["en", "jw", "ja", "ne"], "conf": "多源一致"},
+    {"item": "主砲", "value": "12 公分單裝高角砲 2，前後各 1", "unit": "", "src": ["en", "jw", "ne"], "conf": "多源一致"},
+    {"item": "機砲", "value": "25 公厘三聯裝 2 座，在煙囪兩側；後期最多再加單裝 6", "unit": "", "src": ["ne", "en"], "conf": "兩源一致", "note": "jw 也是三聯裝 2 座"},
+    {"item": "反潛", "value": "三式投射器 12、投放軌 1、深水炸彈 120；1944 年起 81 公厘迫擊砲 1（艦橋前）", "unit": "", "src": ["en", "jw", "ne"], "conf": "多源一致", "note": "ja 的投射器、軌、枚數也相同"},
+    {"item": "電探與聲納", "value": "二二號電探、九三式探信儀、三式水中聽音機", "unit": "", "src": ["en", "ne"], "conf": "兩源一致", "note": "電探在桅的中段"},
+    {"item": "完成數", "value": 56, "unit": "艘", "src": ["ja"], "conf": "打架", "alt": [{"value": 59, "src": "jw"}], "note": "0-8 寫戰時 53、戰後補 3，合起來也是 56"}
+  ],
+  "yearDiff": [
+    {"state": "1944 年上半（這一個模型）", "what": "三聯裝機砲 2、二二號電探", "src": ["en", "ne"], "conf": "大致兩源一致", "note": "第一艘 1944-02-29 完成"},
+    {"state": "1944 年底到 1945", "what": "加單裝機砲；初期船補裝另一種電探（十三號）", "src": ["ne"], "conf": "單源", "note": "原文寫 3-shiki 1-go，推估是十三號"},
+    {"state": "丁型", "what": "69.5×8.6、渦輪機單軸、17.5 節；煙囪位置與形狀不同；艦名是偶數，丙型是奇數", "src": ["jw"], "conf": "單源", "note": "單軸、煙囪是一眼分得出的差別；沒有列在總表"},
+    {"state": "外形", "what": "艦橋簡化；煙囪接近方形、在船中偏後；方艉；三腳桅，後面有探照燈；吊架小艇 2；船側板有折角", "src": ["ne"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 96194：日本丙型海防艦", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-96000/NH-96194.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面空白", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側影、煙囪、艦橋", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 102098：日本丙型海防艦，戰後解除武裝", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-102000/NH-102098.html", "by": "美國海軍歷史與遺產司令部", "year": "戰後", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "上層結構看得清楚；武裝已拆，不能拿來定砲位", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 111547：第 126 號海防艦（丁型）", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111547.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒讀", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "對照用：確認不要做成丁型", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "第 17 號試航照（Naval Encyclopedia 頁首，後人上色）", "url": "https://naval-encyclopedia.com/ww2/japan/type-c-escort.php", "by": "後人上色", "year": "1944", "license": "上色版有著作權，原照查不到；只看不描", "use": "1944 年完工狀態的側面", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "館藏三張推估公有領域，可以標出處核對；上色照與圖面集只看。",
+  "decide": [
+    {"what": "主尺寸", "pick": "67.5×8.4×2.9", "why": "三個來源一致，和手冊相同"},
+    {"what": "投射器排列", "pick": "後甲板兩舷各 6，中間投放軌 1", "why": "數量四個來源一致；排列是推估，要看照片"},
+    {"what": "年份狀態", "pick": "1944 年上半的機砲數", "why": "預設場次是 1944 年夏"}
+  ],
+  "conflicts": [
+    "完成數：56 對 59。",
+    "投射炸彈的迫擊砲型號，同一頁有兩種寫法；三個來源都說是 81 公厘或三式單裝迫擊砲。"
+  ],
+  "deviations": [],
+  "todo": [
+    "投射器與裝彈架的實際排列",
+    "桅高、煙囪位置",
+    "聲納罩的位置與大小",
+    "打開 NH 96194、NH 102098 量比例",
+    "塗裝"
+  ]
+}

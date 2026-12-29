@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "f4f4",
+  "name": "F4F-4 戰鬥機（F4F 的母檔）",
+  "year": "1942-06 至 1942-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enF4F": {"title": "英文維基：F4F", "url": "https://en.wikipedia.org/wiki/Grumman_F4F_Wildcat", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "how4": {"title": "History of War：F4F 各型", "url": "https://www.historyofwar.org/articles/weapons_F4F_wildcat_stats.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ibF4": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：F4F", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/f4f.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "只有 F4F-4 的要目"},
+    "avF4": {"title": "Air Vectors：F4F", "url": "https://airvectors.net/avwcat.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "mF4": {"title": "二戰飛機性能與重量整理：F4F、FM", "url": "https://www.mnvdet.com/PAOWWIIACWTS/Grumman_F4F_FM.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "siFM": {"title": "史密森尼：FM-1（和 F4F-4 同外形）", "url": "https://www.si.edu/object/nasm_A19610122000", "kind": "博物館", "license": "頁面寫使用條件另訂；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 8.76, "unit": "公尺", "src": ["enF4F", "how4", "ibF4", "avF4"], "conf": "多源一致", "alt": [{"value": 8.81, "src": "mF4"}], "note": "28 呎 9 吋"},
+    {"item": "翼展（展開）", "value": 11.58, "unit": "公尺", "src": ["enF4F", "how4", "ibF4", "avF4"], "conf": "多源一致", "note": "38 呎"},
+    {"item": "翼面積", "value": 24.15, "unit": "平方公尺", "src": ["avF4", "ibF4", "mF4"], "conf": "多源一致", "note": "260 平方呎"},
+    {"item": "摺翼後的寬", "value": 4.37, "unit": "公尺", "src": ["avF4"], "conf": "單源", "note": "14 呎 4 吋"},
+    {"item": "高度", "value": 3.61, "unit": "公尺", "src": ["enF4F", "siFM"], "conf": "打架", "alt": [{"value": 2.81, "src": "avF4"}, {"value": 4.5, "src": "siFM"}], "note": "11 呎 10 吋；2.81 是 9 呎 2 吋，推估是別的姿勢或量到別處"},
+    {"item": "螺旋槳", "value": "三葉 Curtiss Electric，直徑 2.97 公尺", "unit": "", "src": ["mF4", "avF4"], "conf": "兩源一致", "note": "9.75 呎；直徑只有前者寫，廠牌寫在 F4F-3"},
+    {"item": "發動機", "value": "R-1830-86，1,200 馬力", "unit": "", "src": ["how4", "ibF4"], "conf": "兩源一致"},
+    {"item": "最高速度", "value": 515, "unit": "公里／時", "src": ["ibF4", "avF4"], "conf": "兩源一致", "note": "320 哩／時"},
+    {"item": "武裝", "value": "12.7 公厘 6 挺，每挺 240 發", "unit": "", "src": ["enF4F", "avF4"], "conf": "兩源一致", "note": "約 20 秒打完"},
+    {"item": "外掛", "value": "左右翼可以各掛 220 公升副油箱，或 100 磅炸彈各 1", "unit": "", "src": ["avF4", "ibF4"], "conf": "兩源一致", "note": "副油箱只有前者寫，炸彈只有後者寫"}
+  ],
+  "yearDiff": [
+    {"state": "F4F-3（空29）", "what": "不能摺翼、4 挺，每挺 450 發", "src": ["enF4F", "how4", "avF4"], "conf": "多源一致", "note": "差分見 ../f4f3/refs.json"},
+    {"state": "F4F-4（這一個模型）", "what": "手動往後摺翼、6 挺；引擎罩上唇有進氣口，後緣兩邊合計 8 片散熱片；空速管改過、風擋較簡單", "src": ["enF4F", "avF4"], "conf": "兩源一致", "note": "引擎罩細節只有後者寫"},
+    {"state": "FM-2（空37）", "what": "換 R-1820 引擎、垂尾加高、4 挺", "src": ["enF4F", "avF4", "how4"], "conf": "多源一致", "note": "差分見 ../fm2/refs.json"},
+    {"state": "起落架", "what": "收在機身兩側，手搖收放，輪距窄", "src": ["enF4F"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-66154：地勤正在摺右翼的 F4F-4", "url": "https://www.history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/midway/80-G-66154.html", "by": "美國國家檔案館（美國海軍）", "year": "1942-05-29", "license": "頁面寫官方美國海軍照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "摺翼過程、轉軸、標誌；中途島前六天，最值得先打開", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-7026、80-G-16511：F4F-4", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/f4f.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942 年初；1942-04-10", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "側面、1942 年塗裝", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-K-15634、80-G-K-15611：F4F-4（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/f4f.htm", "by": "美國國家檔案館（美國海軍）", "year": "約 1942 年底至 1943 年", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "顏色", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "史密森尼 FM-1 實機", "url": "https://www.si.edu/object/nasm_A19610122000", "by": "史密森尼國家航空太空博物館", "year": "1943 年造", "license": "標 CC0，但同一頁又寫有使用條件；動工前先讀清楚", "use": "近景、起落架；FM-1 是 4 挺", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "美國海軍標準飛機性能表：F4F-4", "url": "https://aahs-online.org/images/Navy_SAC/F4F-4.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "主尺寸", "pick": "8.76×11.58×3.61", "why": "長寬多源一致；高度取兩個來源那一個"},
+    {"what": "摺翼寬", "pick": "4.37", "why": "單源，沒有相反的說法"}
+  ],
+  "conflicts": [
+    "高度：3.61 對 2.81；史密森尼另一欄又寫 4.50。",
+    "全長：8.76 對 8.81。"
+  ],
+  "deviations": [],
+  "todo": [
+    "停機姿勢與高度的量法",
+    "輪距",
+    "摺翼轉軸的角度（看 80-G-66154）",
+    "1942-06 與 1942-10 的標誌差別"
+  ]
+}

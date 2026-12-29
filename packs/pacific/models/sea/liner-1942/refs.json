@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "liner-1942",
+  "name": "客貨船改運兵船（約一萬噸；含醫院船塗裝）",
+  "year": "1942–1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "mk": {"title": "日文維基：三池丸級客貨船", "url": "https://ja.wikipedia.org/wiki/三池丸級貨客船", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目表錯欄，只取三池丸那一列"},
+    "aw": {"title": "英文維基：阿波丸", "url": "https://en.wikipedia.org/wiki/MV_Awa_Maru", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "hd": {"title": "氷川丸の設計と建造（造船技術史論文）", "url": "http://cruise-ferry.main.jp/wp-content/uploads/2025/04/2025-25.pdf", "kind": "研究論文", "license": "有著作權；只取數字與事實"},
+    "hy": {"title": "氷川丸の生涯（日本郵船歷史博物館顧問）", "url": "https://www.ymf.or.jp/wp-content/themes/yamagata/images/56_2.pdf", "kind": "研究文章", "license": "有著作權；只取數字與事實"},
+    "he": {"title": "英文維基：冰川丸", "url": "https://en.wikipedia.org/wiki/Hikawa_Maru", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "hj": {"title": "日文維基：冰川丸", "url": "https://ja.wikipedia.org/wiki/氷川丸", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "hg": {"title": "海牙第三公約（1899）第 5 條", "url": "https://avalon.law.yale.edu/20th_century/hague993.asp", "kind": "條約", "license": "查不到；只取事實", "note": "1907 年的公約取代它；規定的字句這次只核到 1899 年版"}
+  },
+  "dims": [
+    {"item": "垂線間長", "value": 153, "unit": "公尺", "src": ["aw", "mk"], "conf": "大致兩源一致", "note": "阿波丸 153（頁面只寫長，沒寫哪一種）；準同型三池丸 154.85（垂線間）"},
+    {"item": "型寬", "value": 20.0, "unit": "公尺", "src": ["aw", "mk"], "conf": "兩源一致"},
+    {"item": "型深", "value": 12.6, "unit": "公尺", "src": ["mk"], "conf": "單源", "note": "三池丸"},
+    {"item": "總噸位", "value": 11249, "unit": "總噸", "src": ["aw", "mk"], "conf": "兩源一致", "note": "阿波丸；安藝丸 11,409、三池丸 11,738"},
+    {"item": "速度", "value": 17, "unit": "節", "src": ["aw"], "conf": "單源", "note": "三池丸公試 20.6"},
+    {"item": "主機", "value": "柴油機 2 部、雙軸", "unit": "", "src": ["aw", "mk"], "conf": "兩源一致"},
+    {"item": "醫院船參考：冰川丸全長", "value": 163.3, "unit": "公尺", "src": ["hd", "hy", "he"], "conf": "多源一致", "note": "垂線間長 510 呎＝155.5"},
+    {"item": "冰川丸：寬", "value": 20.12, "unit": "公尺", "src": ["hd", "hy", "he"], "conf": "多源一致", "note": "66 呎"},
+    {"item": "冰川丸：型深", "value": 12.5, "unit": "公尺", "src": ["hd", "hy"], "conf": "打架", "alt": [{"value": 12.2, "src": "hd hy"}], "note": "兩篇都寫 41 呎或 12.2 公尺；41 呎換算是 12.50，推估是換算錯"},
+    {"item": "冰川丸：滿載吃水", "value": 9.23, "unit": "公尺", "src": ["hd", "hy"], "conf": "兩源一致", "note": "30 呎 2 吋換算是 9.19"},
+    {"item": "冰川丸：水密隔艙壁", "value": "6 道、7 區；貨艙機艙前後共 6 個", "unit": "", "src": ["hd"], "conf": "單源", "note": "可以當這個模型的分艙起點"},
+    {"item": "醫院船綠帶寬", "value": 1.5, "unit": "公尺", "src": ["hg"], "conf": "單源", "note": "條約寫「約一公尺半」"}
+  ],
+  "yearDiff": [
+    {"state": "運兵船", "what": "灰色船體；加自衛砲、救生筏", "src": [], "conf": "待查證", "note": "讀到的頁面沒寫，是一般說法"},
+    {"state": "醫院船", "what": "船體白色、水平綠帶、紅十字，夜間有燈", "src": ["hj", "hg"], "conf": "兩源一致", "note": "冰川丸 1941-12-01 起當醫院船"},
+    {"state": "阿波丸 1945", "what": "以安全通行船身分航行時另有標誌", "src": [], "conf": "待查證", "note": "讀到的頁面沒寫標誌的樣子；這一場不用"}
+  ],
+  "images": [
+    {"title": "80-G-224970：日本醫院船", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-224000/80-G-224970.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面空白", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "綠帶與紅十字的位置和大小；哪一艘沒寫", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "冰川丸（橫濱，現存實船）", "url": "https://hikawamaru.nyk.com/history.html", "by": "日本郵船", "year": "現在", "license": "有著作權；只看不描", "use": "現存最接近的實船，船樓、救生艇、吊桿柱的比例；1950 年代改裝過", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "冰川丸醫院船時期照片", "url": "https://ja.wikipedia.org/wiki/氷川丸", "by": "頁面只有圖說", "year": "1941–1945", "license": "查不到（檔案頁沒讀）", "use": "塗裝", "conf": "只有圖說"}
+  ],
+  "license": "美國海軍那一張推估公有領域，可以標出處核對；其他只看。",
+  "decide": [
+    {"what": "照哪一艘做", "pick": "船殼與比例用阿波丸、安藝丸這一型（153×20.0×12.6，約 11,000 總噸）", "why": "噸位合；安藝丸 1942、阿波丸 1943-03 完工，1942 到 1944 都說得通"},
+    {"what": "醫院船", "pick": "同一個模型換塗裝：白船體、1.5 公尺綠帶、紅十字、夜間打燈", "why": "冰川丸的長寬和它差不到 2%，用同一副船殼看不出來"},
+    {"what": "名字", "pick": "遊戲裡不寫任何真實船名", "why": "0-8 的小卡已經寫「不影射任何一艘真實的船」"}
+  ],
+  "conflicts": [
+    "冰川丸型深：41 呎（＝12.50）對 12.2 公尺，同一篇裡就不一致。",
+    "日文維基的船橋與煙囪離水面 12.19 公尺：對這麼大的船太低，推估是單位或欄位錯，不採用。"
+  ],
+  "deviations": [],
+  "todo": [
+    "阿波丸、安藝丸的全長與吃水",
+    "船橋、煙囪、桅的高度",
+    "救生艇數量與位置",
+    "改裝運兵船加了哪些砲",
+    "1907 年公約的綠帶字句",
+    "運兵船塗裝"
+  ],
+  "forBattle": {
+    "note": "醫院船攻擊就任務失敗，夜間一定要看得到燈與綠帶；打沉運兵船不扣分，見 docs/history/convoy-1942-1945.md"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "f4f3",
+  "name": "F4F-3（f4f4 的差分）",
+  "year": "1942-05",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enF4F": {"title": "英文維基：F4F", "url": "https://en.wikipedia.org/wiki/Grumman_F4F_Wildcat", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "how4": {"title": "History of War：F4F 各型", "url": "https://www.historyofwar.org/articles/weapons_F4F_wildcat_stats.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ibF4": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：F4F", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/f4f.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "只有 F4F-4 的要目"},
+    "avF4": {"title": "Air Vectors：F4F", "url": "https://airvectors.net/avwcat.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "mF4": {"title": "二戰飛機性能與重量整理：F4F、FM", "url": "https://www.mnvdet.com/PAOWWIIACWTS/Grumman_F4F_FM.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "siFM": {"title": "史密森尼：FM-1（和 F4F-4 同外形）", "url": "https://www.si.edu/object/nasm_A19610122000", "kind": "博物館", "license": "頁面寫使用條件另訂；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 8.76, "unit": "公尺", "src": ["enF4F", "how4", "mF4"], "conf": "多源一致", "note": "28 呎 9 吋；第三個是 28.78 呎"},
+    {"item": "翼展（展開）", "value": 11.58, "unit": "公尺", "src": ["enF4F", "how4", "ibF4", "avF4"], "conf": "多源一致", "note": "38 呎"},
+    {"item": "翼面積", "value": 24.15, "unit": "平方公尺", "src": ["avF4", "ibF4", "mF4"], "conf": "多源一致", "note": "260 平方呎"},
+    {"item": "高度", "value": 3.61, "unit": "公尺", "src": ["enF4F", "siFM"], "conf": "打架", "alt": [{"value": 2.81, "src": "avF4"}, {"value": 4.5, "src": "siFM"}], "note": "11 呎 10 吋；2.81 是 9 呎 2 吋，推估是別的姿勢或量到別處"},
+    {"item": "螺旋槳", "value": "三葉 Curtiss Electric，葉根有套，直徑 2.97 公尺", "unit": "", "src": ["avF4", "mF4"], "conf": "兩源一致", "note": "套只有前者寫，直徑只有後者寫"},
+    {"item": "武裝", "value": "12.7 公厘 4 挺，每挺 450 發", "unit": "", "src": ["enF4F", "avF4"], "conf": "兩源一致", "note": "約 34 秒打完"},
+    {"item": "外掛", "value": "左右翼下各 1 個 45 公斤炸彈架", "unit": "", "src": ["avF4"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "和 F4F-4 的差別", "what": "翼不能摺，沒有摺縫；每邊 2 挺", "src": ["enF4F", "how4", "avF4"], "conf": "多源一致"},
+    {"state": "前期（R-1830-76）", "what": "引擎罩上唇有進氣口，每邊只有一大片散熱片", "src": ["avF4"], "conf": "單源"},
+    {"state": "後期（R-1830-86）", "what": "沒有上唇進氣口，合計 8 片散熱片", "src": ["avF4"], "conf": "單源", "note": "珊瑚海用哪一批，待查證"},
+    {"state": "F4F-3A", "what": "R-1830-90，每邊一大片散熱片", "src": ["avF4"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-10613、NH 97483：F4F-3", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/f4f.htm", "by": "美國國家檔案館（美國海軍）；美國海軍歷史與遺產司令部", "year": "1942-04-10；1942–43", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "珊瑚海前一個月的側面與塗裝", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "差分怎麼做", "pick": "翼換成不能摺的一整片，每邊拿掉一挺，改引擎罩散熱片", "why": "翼面換掉以後要重算零件數，接近三成"},
+    {"what": "引擎罩", "pick": "先做後期 8 片", "why": "推估；可以和母檔共用，查到批號再改"}
+  ],
+  "conflicts": [
+    "高度同 f4f4。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1942-05 約克鎮、列克星頓的 F4F-3 是哪一批引擎罩",
+    "中途島基地機的批號"
+  ]
+}

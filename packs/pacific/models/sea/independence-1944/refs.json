@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "independence-1944",
+  "name": "獨立級輕航母",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nI": {"title": "Navypedia：獨立級", "url": "https://navypedia.org/ships/usa/us_cv_independence.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enIn": {"title": "英文維基：獨立級", "url": "https://en.wikipedia.org/wiki/Independence-class_aircraft_carrier", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "s22": {"title": "NavSource：獨立 CVL-22", "url": "https://www.navsource.org/archives/02/22.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "oob": {"title": "NavWeaps：菲律賓海海戰戰鬥序列", "url": "https://navweaps.com/index_oob/OOB_WWII_Pacific/OOB_WWII_Phillipine_Sea.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機種只寫 F6F、SB2C、SBD、TBF，沒寫型號"},
+    "enDz": {"title": "英文維基：美國海軍炫目迷彩（航母）", "url": "https://en.wikipedia.org/wiki/World_War_II_US_Navy_dazzle_camouflage_measures_31,_32_and_33:_aircraft_carriers", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "沒寫日期"}
+  },
+  "dims": [
+    {"item": "全長", "value": 189.7, "unit": "公尺", "src": ["nI", "enIn"], "conf": "兩源一致", "note": "622 呎 6 吋"},
+    {"item": "水線長", "value": 182.9, "unit": "公尺", "src": ["nI", "enIn"], "conf": "兩源一致", "note": "600 呎"},
+    {"item": "水線寬", "value": 21.8, "unit": "公尺", "src": ["nI", "enIn"], "conf": "兩源一致", "note": "71 呎 6 吋，船殼兩側有加寬"},
+    {"item": "最大寬", "value": 33.3, "unit": "公尺", "src": ["nI", "enIn"], "conf": "兩源一致", "note": "109 呎 2 吋"},
+    {"item": "吃水", "value": 7.39, "unit": "公尺", "src": ["nI"], "conf": "打架", "alt": [{"value": 7.92, "src": "enIn"}], "note": "滿載；維基 26 呎"},
+    {"item": "排水量", "value": "標準 10,622／滿載 14,751", "unit": "噸", "src": ["nI"], "conf": "單源"},
+    {"item": "飛行甲板長×寬", "value": "169.2×22.3", "unit": "公尺", "src": ["nI"], "conf": "打架", "alt": [{"value": "長 168.2", "src": "enIn"}], "note": "維基只寫長 552 呎"},
+    {"item": "機庫長×寬×高", "value": "78.6×16.7×5.3", "unit": "公尺", "src": ["nI"], "conf": "單源"},
+    {"item": "升降機", "value": "中線 2 座，12.8×13.4", "unit": "公尺", "src": ["nI"], "conf": "單源"},
+    {"item": "彈射器", "value": "1 具，1944 至 1945 年加第 2 具", "unit": "", "src": ["nI"], "conf": "單源"},
+    {"item": "煙囪", "value": "右舷 4 支，往外彎", "unit": "", "src": ["enIn"], "conf": "單源", "note": "遠看就認得出來的一點"},
+    {"item": "40 公厘", "value": "四聯裝 2 座、雙聯裝 8 座；很快改成雙聯 9 座", "unit": "", "src": ["nI", "s22"], "conf": "兩源一致", "note": "後半句只有獨立號那一頁寫"},
+    {"item": "20 公厘單裝", "value": "16 至 22", "unit": "門", "src": ["nI", "enIn"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1944-06 在場的八艘", "what": "貝勞伍德、巴丹、卡伯特、蒙特里、聖哈辛托、普林斯頓、蘭利、考本斯", "src": ["oob"], "conf": "單源", "note": "和手冊8中寫的 8 艘相符"},
+    {"state": "獨立號本人", "what": "1943-11 中魚雷後在舊金山整修，1944-06 不在場", "src": ["s22", "oob"], "conf": "兩源一致", "note": "不可以用它的艦名"},
+    {"state": "迷彩（1944）", "what": "普林斯頓、考本斯、聖哈辛托 33/7A；巴丹 8A；貝勞伍德、蒙特里 33/3D", "src": ["enDz"], "conf": "單源", "note": "沒寫日期；卡伯特、蘭利待查證"}
+  ],
+  "images": [
+    {"title": "NH 45508：巴丹", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cvl22cl.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-03-02", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "側面、迷彩", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 95648：普林斯頓", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cvl22cl.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-01-01", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "側面", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-276768：貝勞伍德", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cvl22cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943-12-22", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "側面、艦島", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-290628：蒙特里", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cvl22cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-11-24", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "甲板、停放", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-K-527：考本斯（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cvl22cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943 年", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "顏色", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "蒙特里 CVL-26 總圖冊（1950 年）", "url": "https://legacy.maritime.org/doc/plans/cvl26.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1950", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "船殼、機庫、艦島；戰後狀態，砲位不可以照抄，目錄寫缺第 16 張", "conf": "檔案存在，這次沒打開"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。總圖冊的掃描檔使用條件沒讀到，先只看不描。",
+  "decide": [
+    {"what": "照哪一艘做", "pick": "普林斯頓或巴丹，不用獨立號", "why": "獨立號當時不在場；級名照舊"},
+    {"what": "吃水、飛行甲板", "pick": "7.39；169.2×22.3", "why": "同一個來源的整組數字"}
+  ],
+  "conflicts": [
+    "吃水：7.39 對 7.92。",
+    "飛行甲板長：169.2 對 168.2。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1944-06 的 40、20 公厘位置",
+    "飛行甲板離水線的高度",
+    "卡伯特、蘭利的塗裝",
+    "雷達型號"
+  ]
+}
