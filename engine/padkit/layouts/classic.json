@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "classic",
+  "note": "經典版面，只給飛機。maps＝這個預設的哪個位置放哪一格；沒列的位置放同名格；main 以外的鍵組只寫不同的；字串＝和那個預設相同。st sb＝離螢幕上下緣（不扣安全區）。over:aim＝准許底盤蓋到準星區下緣 24 像素。slider＝油門直條：down up 兩格合成一條，detent 那一格的每個選項是直條上的一個吸附刻度，detents 是由下往上 0–1。instead＝沒有自己位置的格改用什麼：tap＝點那裡、hold＝按住那裡 0.4 秒、weapon-cam＝看武器時那個位置變成這一格、again＝再點一次現在的目標、release＝放開就會做，不必按",
+  "for": ["air"],
+  "slider": {"spot":"SLIDER","down":"P1","up":"P2","detent":"P3","detents":[0.5,0.7]},
+  "drag": {"modern":"direct","fighter":"stick","dive":"stick"},
+  "instead": [
+    {"cell":"S2","how":"tap","spot":"MAP"},
+    {"cell":"V2","how":"weapon-cam","spot":"V1"},
+    {"cell":"S3","how":"release","spot":"STICK"},
+    {"cell":"V3","how":"again","spot":"FREE","for":["modern"]},
+    {"cell":"V5","how":"hold","spot":"V1","for":["modern"]}
+  ],
+  "maps": {
+    "modern": {"main":{"SLIDER":["P1","P2","P3"],"K1":"W7:bow","K2":"W7:mid","K3":"W7:stern"},"deck":{"K1":null,"K2":null,"K3":"W7"}},
+    "escort-modern": "modern",
+    "fighter": {"main":{"SLIDER":["P1","P2"],"W4":"P3","K1":"V3","K2":"V5","K3":"W7"},"deck":{"SLIDER":["P1","P2","P3"],"W4":"W4"}},
+    "escort": "fighter",
+    "dive": {"main":{"SLIDER":["P1","P2"],"W4":"W6","W6":"P3","K1":"V3","K2":"V5","K3":"W7"},"deck":{"SLIDER":["P1","P2","P3"],"W6":"W4"}},
+    "torpedo": "dive"
+  },
+  "spots": {
+    "STICK": {"r":281,"sb":"max(96,ib+77)-75","w":150,"h":150,"round":true,"over":"aim"},
+    "SLIDER": {"l":6,"st":"sh*0.2","w":34,"h":"sh*0.62"},
+    "K1": {"l":48,"b":56,"w":52,"h":44,"label":"wide"},
+    "K2": {"l":108,"b":56,"w":52,"h":44,"label":"wide"},
+    "K3": {"l":168,"b":56,"w":52,"h":44},
+    "W1": {"r":18,"b":22,"w":84,"h":84,"round":true},
+    "W2": {"r":116,"b":22,"w":64,"h":64,"round":true},
+    "W3": {"r":116,"b":96,"w":64,"h":64,"round":true},
+    "P4": {"r":190,"b":32,"w":70,"h":44},
+    "W5": {"r":190,"b":86,"w":70,"h":44},
+    "W4": {"r":190,"b":140,"w":70,"h":44},
+    "V1": {"r":26,"b":118,"w":68,"h":44},
+    "W8": {"r":26,"b":170,"w":68,"h":44},
+    "S4": {"r":8,"t":8,"w":70,"h":44},
+    "S5": {"r":86,"t":8,"w":70,"h":44},
+    "W6": {"r":8,"t":60,"w":70,"h":44},
+    "S1": {"cx":0,"t":8,"w":48,"h":44},
+    "MAP": {"l":48,"t":8,"w":96,"h":96},
+    "PIP": {"l":152,"t":8,"w":"min(176,S1.l-8-152)","h":"PIP.w*9/16"},
+    "STAT": {"l":"sw/2-il+32","t":8,"w":"min(220,aw-164-STAT.l)","h":60},
+    "BAR": {"l":"sw/2-il+32","t":72,"w":"min(220,aw-164-BAR.l)","h":24},
+    "TAPE": {"cx":0,"t":112,"w":"min(420,aw-352)","h":26},
+    "RULER": {"l":48,"t":112,"w":36,"h":"ah-160-112"},
+    "HINT": {"l":48,"b":108,"w":"min(260,STICK.l-8-48,AIM.l-8-48)","h":44},
+    "AIM": {"cx":0,"cy":0,"w":120,"h":80}
+  }
+}

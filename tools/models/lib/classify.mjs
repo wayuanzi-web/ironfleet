@@ -32,7 +32,11 @@ export function classify(before, after, { renames = {} } = {}) {
   }
   if (sa && !sb) add('contract', '沉沒資料', 'sink.json 不見了', { sink: true }); if (sa && sb) {
     const PROFILE = ['stations', 'levels', 'lengthM', 'beamWlM', 'draftM', 'z0', 'z1', 'deckMap']; const same = (x) => x && { ...x, y: undefined };
-    for (const k of new Set([...Object.keys(sa), ...Object.keys(sb)])) { if (PROFILE.includes(k) || ['generated', 'compartments', 'from', 'id'].includes(k) || k === 'turrets' || eq(sa[k], sb[k])) continue; add('contract', '沉沒資料', `${k} 從 ${show(sa[k])} 變成 ${show(sb[k])}`, { sink: true }); }
+    // 沉沒情境（試沉用的劇本）：只有新增算小改。舊的改了、少了、不是一格一格寫的，照舊是約定
+    const plain = (x) => x && typeof x === 'object' && !Array.isArray(x); const listed = plain(sa.cases ?? {}) && plain(sb.cases); if (listed && !eq(sa.cases, sb.cases)) { const [ca, cb] = [sa.cases ?? {}, sb.cases]; const mark = (x) => sha(canon(x), 6);
+      for (const id of Object.keys(ca)) { if (!Object.hasOwn(cb, id)) add('contract', '沉沒情境', `沉沒情境 ${id} 不見了`, { sink: true }); else if (!eq(ca[id], cb[id])) add('contract', '沉沒情境', `沉沒情境 ${id} 改了（${mark(ca[id])} → ${mark(cb[id])}）`, { sink: true }); }
+      for (const id of Object.keys(cb)) if (!Object.hasOwn(ca, id)) add('minor', '沉沒情境', `沉沒情境多了 ${id}`); }
+    for (const k of new Set([...Object.keys(sa), ...Object.keys(sb)])) { if (PROFILE.includes(k) || ['generated', 'compartments', 'from', 'id'].includes(k) || (k === 'cases' && listed) || k === 'turrets' || eq(sa[k], sb[k])) continue; add('contract', '沉沒資料', `${k} 從 ${show(sa[k])} 變成 ${show(sb[k])}`, { sink: true }); }
     if (sa.from?.kind !== sb.from?.kind) add('contract', '沉沒資料', `分艙從 ${show(sa.from?.kind)} 變成 ${show(sb.from?.kind)}`, { sink: true }); // from.hash 只記來源，內容有沒有變看上面
     const derived = ['volM3', 'capT', 'xM']; const A = by(sa.compartments, 'id'); const B = by(sb.compartments, 'id'); const drop = (c) => Object.fromEntries(Object.entries(c).filter(([k]) => !derived.includes(k)));
     for (const id of new Set([...Object.keys(A), ...Object.keys(B)])) { if (!A[id] || !B[id] || !eq(drop(A[id]), drop(B[id]))) add('contract', '進水區', `進水區 ${id} 變了：${show(A[id])} → ${show(B[id])}`, { sink: true }); else if (!eq(A[id], B[id])) { const big = derived.some((k) => Math.abs((A[id][k] || 0) - (B[id][k] || 0)) > (k === 'xM' ? tolerance(L) : 0.01 * Math.abs(A[id][k] || 0) + 0.1)); add(big ? 'contract' : 'minor', '進水區', `進水區 ${id} 的容積 ${A[id].volM3} → ${B[id].volM3}`, { sink: big }); } }
