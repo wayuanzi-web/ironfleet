@@ -1,0 +1,13 @@
+{
+ "source": {"author": "本專案（照公開的尺寸數字做的）", "license": "自己做的"},
+ "year": "1945",
+ "checked": "2026-12-29",
+ "refs": [
+  {"title": "呉式二号五型射出機（模型製作紀錄）", "url": "https://www.ne.jp/asahi/tsmc/net/work-37.html", "license": "查不到（頁面沒有授權說明）；只取數字"}
+ ],
+ "dims": [
+  {"item": "全長", "value": 19.4, "unit": "公尺", "conf": "單源"},
+  {"item": "有效滑走距離", "value": 15.4, "unit": "公尺", "conf": "單源"},
+  {"item": "台座高、旋轉台到後端的距離", "value": "1.3、7.4", "unit": "公尺", "conf": "推估", "note": "沒有查到"}
+ ]
+}
