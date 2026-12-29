@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "he111h",
+  "name": "He 111H（H-2／H-3）",
+  "year": "1940-09-15",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：He 111", "url": "https://en.wikipedia.org/wiki/Heinkel_He_111", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "wb": {"title": "Warbirds Resource Group：He 111H-3", "url": "https://warbirdsresourcegroup.org/LRG/luftwaffe_heinkel_he111h3.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "oo": {"title": "He 111 技術資料整理", "url": "https://www.oocities.org/pentagon/2833/luftwaffe/bomber/he111/he111data.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ap": {"title": "Aviation of World War II：He 111H", "url": "https://airpages.ru/eng/lw/he111h.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "數字是 H-16"},
+    "raf": {"title": "英國皇家空軍博物館：He 111H-20 履歷", "url": "https://www.rafmuseum.org.uk/documents/collections/78-AF-1033-Heinkel-111.pdf", "kind": "博物館紀錄", "license": "有著作權；只取數字與事實", "note": "1944 年造的傘兵型"}
+  },
+  "dims": [
+    {"item": "翼展", "value": 22.6, "unit": "公尺", "src": ["en", "wb", "oo", "ap"], "conf": "多源一致"},
+    {"item": "全長", "value": 16.4, "unit": "公尺", "src": ["en", "wb", "oo", "ap"], "conf": "多源一致"},
+    {"item": "高度", "value": 4.0, "unit": "公尺", "src": ["en", "wb", "oo", "ap"], "conf": "多源一致"},
+    {"item": "翼面積", "value": 87.6, "unit": "平方公尺", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "螺旋槳直徑", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "三葉可變距；沒查到數字"},
+    {"item": "引擎", "value": "Jumo 211 倒 V 液冷 2 具；H-2 是 A 型、H-3 是 D 型", "unit": "", "src": ["en", "wb"], "conf": "大致兩源一致", "note": "P 型是 DB 601，引擎罩不同"},
+    {"item": "武裝（H-2、H-3）", "value": "7.9 公厘機槍 5–7 挺：機頭、背部、腹部艙、兩側窗；H-3 有的在機頭或腹艙加 20 公厘 1 門", "unit": "", "src": ["en", "wb"], "conf": "兩源一致"},
+    {"item": "炸彈", "value": "機內直立格 8 個，最多 2,000 公斤，彈頭朝上放", "unit": "", "src": ["en", "wb"], "conf": "兩源一致", "note": "H-1 是 250 公斤 8 枚或 50 公斤 32 枚"}
+  ],
+  "yearDiff": [
+    {"state": "H-1", "what": "機槍 3 挺，沒有側窗槍", "src": ["en"], "conf": "單源"},
+    {"state": "H-2", "what": "加兩側窗槍，共約 5 挺", "src": ["en"], "conf": "單源"},
+    {"state": "H-3（預設）", "what": "引擎加強，最多 7 挺，可加 20 公厘", "src": ["en", "wb"], "conf": "兩源一致"},
+    {"state": "H-16、H-20（1943 起）", "what": "背部動力槍塔、大口徑機槍", "src": ["en", "ap", "raf"], "conf": "多源一致", "note": "不可以用在 1940；博物館那一架就是這種"},
+    {"state": "機頭", "what": "玻璃機頭往左右不對稱：駕駛在左、機頭槍偏右；沒有階梯的整片機頭", "src": ["en"], "conf": "單源", "note": "和手冊相符"}
+  ],
+  "images": [
+    {"title": "He 111 在東倫敦沃平上空", "url": "https://commons.wikimedia.org/wiki/File:Heinkel_He_111_over_Wapping,_East_London.jpg", "by": "檔案頁讀不到", "year": "1940-09-07（照同題照片的標題）", "license": "查不到（檔案頁讀不到）", "use": "俯視外形、倫敦碼頭的樣子", "conf": "只有標題"},
+    {"title": "HU 104726：查看擄獲 He 111 的座艙", "url": "https://www.iwm.org.uk/collections/item/object/205227714", "by": "帝國戰爭博物館", "year": "1940-10-02", "license": "IWM 非商業授權：私人與非商業研究、教學可用低解析圖，其他用途要另外買授權；只看不描、不存、不散布", "use": "座艙與機頭玻璃", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "CH 1823：空戰照相槍畫面", "url": "https://www.iwm.org.uk/collections/item/object/205022999", "by": "英國皇家空軍", "year": "1940-09-25", "license": "IWM 非商業授權：私人與非商業研究、教學可用低解析圖，其他用途要另外買授權；只看不描、不存、不散布", "use": "從後方看的外形、曳光", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "沒有找到授權清楚的線圖；帝國戰爭博物館的只看著核對。",
+  "decide": [
+    {"what": "主尺寸", "pick": "22.6×16.4×4.0", "why": "四個來源一致"},
+    {"what": "型別", "pick": "H-3 當母檔，H-2 改引擎與槍", "why": "1940 年 9 月的主力是這兩種（推估）"},
+    {"what": "和 Do 17Z 共用什麼", "pick": "只共用機槍、輪胎與骨架寫法；引擎不同（液冷對星型）", "why": "手冊寫雙發機樣板；引擎艙要各做一種"}
+  ],
+  "conflicts": [
+    "手冊沒有尺寸，不衝突。",
+    "四個來源的數字完全相同，推估抄自同一份原廠表，不算四個獨立來源。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "輪距",
+    "當天 H 型與 P 型的比例",
+    "機頭玻璃框架的線條",
+    "塗裝"
+  ]
+}

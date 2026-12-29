@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "gun-mortar",
+  "name": "320 公釐臼砲與迫擊砲",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：九八式臼砲", "url": "https://en.wikipedia.org/wiki/Type_98_320_mm_mortar", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "iwoM": {"title": "陸戰隊史專書：硫磺島 第 1 章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/USMC-M-IwoJima-1.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "cin": {"title": "美軍太平洋艦隊情報公報 152-45：日軍火砲", "url": "https://www.bulletpicker.com/pdf/CINCPAC-Bulletin-152-45-Japanese-Artillery-Weapons.pdf", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "每一門砲都有外形尺寸與照片；讀到的是文字摘錄"},
+    "ih": {"title": "CINCPAC 公報 136-45 照片頁（轉載）：320 公釐臼砲陣地", "url": "https://iwojimahistory.com/photo_albums/pages/pict89-2.htm", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "320 公釐：彈", "value": "重 300 到 306 公斤、長約 1.5、直徑 0.325 到 0.330", "unit": "公尺", "src": ["en", "iwoM", "cin"], "conf": "多源一致", "note": "彈套在外面，比砲管粗"},
+    {"item": "320 公釐：芯管", "value": "長 0.805、直徑 0.257；重 102 公斤", "unit": "公尺", "src": ["iwoM", "cin"], "conf": "兩源一致", "note": "31.7 吋、10.1 吋"},
+    {"item": "320 公釐：底座", "value": "木頭平台加鋼底板；鋼底板 98 公斤，整組（不含木座）295 公斤", "unit": "", "src": ["cin", "en"], "conf": "大致兩源一致", "note": "木平台大小沒查到"},
+    {"item": "320 公釐：仰角", "value": "固定約 45 度，靠裝藥調距離", "unit": "", "src": ["cin"], "conf": "單源"},
+    {"item": "320 公釐：左右", "value": "兩側各 20 度；公報寫 150 密位（約 8 度）", "unit": "度", "src": ["iwoM", "cin"], "conf": "打架"},
+    {"item": "320 公釐：最大射程", "value": 1317, "unit": "公尺", "src": ["iwoM"], "conf": "單源", "note": "1,440 碼"},
+    {"item": "320 公釐：壽命", "value": "5 到 6 發", "unit": "", "src": ["en", "iwoM"], "conf": "兩源一致"},
+    {"item": "硫磺島數量", "value": "12（另一說到 24）", "unit": "門", "src": ["iwoM", "en"], "conf": "打架"},
+    {"item": "九七式 150 公釐迫擊砲", "value": "砲膛 1.63；砲管 117 公斤、腳架 45、底板 153；仰角 45 到 85", "unit": "公尺、公斤", "src": ["cin"], "conf": "單源"},
+    {"item": "90 公釐迫擊砲", "value": "砲膛 0.85", "unit": "公尺", "src": ["cin"], "conf": "單源", "note": "公報列的是後膛裝填那一型"}
+  ],
+  "yearDiff": [
+    {"state": "硫磺島 1945", "what": "放在洞口或土坡後，開口蓋上插滿樹枝的屏幕", "src": ["ih", "en"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "公報 136-45：320 公釐臼砲陣地的偽裝", "url": "https://iwojimahistory.com/photo_albums/pages/pict89-2.htm", "by": "美軍太平洋艦隊情報單位；網站轉載", "year": "1945-06-10", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "陣地與偽裝屏幕", "conf": "只讀了圖說，圖沒打開"},
+    {"title": "公報 152-45：日軍火砲（掃描檔）", "url": "https://www.bulletpicker.com/pdf/CINCPAC-Bulletin-152-45-Japanese-Artillery-Weapons.pdf", "by": "美軍太平洋艦隊情報單位", "year": "1945", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "臼砲、150 公釐迫擊砲外形", "conf": "只讀了文字，圖沒打開"}
+  ],
+  "license": "官方照片推估是美國政府作品、公有領域；私人網站的照片授權查不到，只看不用。戰時手冊推估是美國政府作品，可以標出處核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "左右轉", "pick": "各 20 度", "why": "戰史專書的數字；離得近，公報的 8 度也看不出差別"},
+    {"what": "數量", "pick": "12", "why": "戰史專書列明編制"}
+  ],
+  "conflicts": [
+    "數量 12 與 12 到 24。",
+    "左右 20 度與 8 度。"
+  ],
+  "deviations": [],
+  "todo": [
+    "木平台長寬",
+    "81 公釐迫擊砲（沒列在公報裡）",
+    "塗色"
+  ]
+}

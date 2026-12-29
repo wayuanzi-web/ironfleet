@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "airfield-okinawa",
+  "name": "沖繩機場（讀谷、嘉手納）",
+  "year": "1945-08",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "yo": {"title": "Pacific Wrecks：讀谷機場", "url": "https://img.pacificwrecks.com/airfield/japan/yontan/index.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ka": {"title": "Pacific Wrecks：嘉手納機場", "url": "https://img.pacificwrecks.com/airfield/japan/kadena/index.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "bs": {"title": "海軍基地建設史 第 30 章", "url": "https://www.ibiblio.org/hyperwar/NHC/bases/bases-30.htm", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "bc": {"title": "Pacific Wrecks：B-29 44-27297", "url": "https://img.pacificwrecks.com/aircraft/b-29/44-27297.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "yw": {"title": "英文維基：讀谷機場", "url": "https://en.wikipedia.org/wiki/Yontan_Airfield", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "讀谷：跑道", "value": "兩條平行：2,134×46 與 2,134×30", "unit": "公尺", "src": ["yo"], "conf": "單源", "note": "7,000×150、7,000×100 呎"},
+    {"item": "嘉手納：跑道", "value": "兩條平行：1,981×61 與 2,286×61", "unit": "公尺", "src": ["ka"], "conf": "單源", "note": "6,500×200、7,500×200 呎；東北到西南向"},
+    {"item": "材料", "value": "珊瑚石填碾壓", "unit": "", "src": ["bs"], "conf": "大致單源", "note": "原文寫的是同島的泡瀨"},
+    {"item": "讀谷設施", "value": "滑行道、停機坪、暖機坪；日軍留下菱形掩體", "unit": "", "src": ["bs"], "conf": "單源"},
+    {"item": "08-09 的降落", "value": "讀谷：執行長崎任務的 B-29 降落、加油後飛回天寧", "unit": "", "src": ["bc", "yw"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1945-04-01 到 04", "what": "被占領；04-02 緊急降落、04-04 三條跑道給戰鬥機用", "src": ["yo", "bs"], "conf": "兩源一致"},
+    {"state": "1945-04 底到 06-17", "what": "新的轟炸機跑道開工、擴建完成", "src": ["yo", "bs"], "conf": "兩源一致"},
+    {"state": "1945-08-09", "what": "兩條 2,134", "src": ["yo"], "conf": "大致單源"}
+  ],
+  "images": [
+    {"title": "Pacific Wrecks：讀谷完工後航照", "url": "https://img.pacificwrecks.com/airfield/japan/yontan/1945/aerial-yontan-completed.html", "by": "美國海軍或工兵營；網站轉載", "year": "1945", "license": "查不到", "use": "**8 月的排列**", "conf": "只在搜尋結果看到標題"},
+    {"title": "Pacific Wrecks：嘉手納航照", "url": "https://img.pacificwrecks.com/airfield/japan/kadena/index.html", "by": "美國陸戰隊、陸軍；網站轉載", "year": "1945-04", "license": "查不到", "use": "排列", "conf": "只讀了文字，圖沒打開"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "降落在哪一座", "pick": "讀谷，跑道 2,134×46", "why": "兩個來源都寫讀谷"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "跑道方位與兩條的距離",
+    "塔台、油槽"
+  ],
+  "forBattle": {"hits": "沒有戰鬥；油快用完、沒聯絡上塔台的說法這次沒讀到原文", "src": ["bc"]}
+}

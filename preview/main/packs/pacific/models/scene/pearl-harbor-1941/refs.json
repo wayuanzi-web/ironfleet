@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "pearl-harbor-1941",
+  "kind": "scene",
+  "name": "景01 珍珠港：福特島與港區",
+  "year": "1941-12-07",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cudem": {"title": "NOAA NCEI CUDEM 1/9 角秒 陸地加水深（夏威夷）", "url": "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_Hawaii_9428/cudem_HI_m9428_met_forHumans.html", "data": "https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/dem/NCEI_ninth_Topobathy_Hawaii_9428/index.html", "kind": "高度與水深資料", "license": "頁面寫在美國境內不受著作權保護；不可用於航海", "note": "格距約 3.4 公尺；水平 WGS 84；高度基準是平均海平面。用到兩塊：ncei19_n21x50_w158x00、ncei19_n21x50_w158x25。雲端機器讀得到"},
+    "usace": {"title": "2013 USACE NCMP 陸地加淺水光達 DEM（歐胡島）", "url": "https://www.fisheries.noaa.gov/inport/item/65476", "data": "https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/dem/USACE_Oahu_HI_LMSL_DEM_2013_9365/index.html", "kind": "高度資料", "license": "取用與使用限制都寫「None」；提醒不要用在關鍵用途", "note": "格距 1 公尺；平均海平面；2013-09 到 2013-11；陸地垂直誤差 19.6 公分內（95%）。索引頁讀得到，圖塊還沒下載"},
+    "noaa13": {"title": "2013 NOAA 歐胡島陸地光達 DEM", "url": "https://fisheries.noaa.gov/inport/item/52020/printable-form", "kind": "高度資料", "license": "頁面寫公有領域", "note": "格距約 1 公尺，裸地；高度是橢球高，要換算才能和別份一起用。備用"},
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深"},
+    "tideFord": {"title": "NOAA 驗潮站 1612404 福特島渡輪碼頭", "url": "https://tidesandcurrents.noaa.gov/benchmarks/1612404.html", "kind": "潮位", "license": "美國政府作品，公有領域", "note": "只有 1987-02 一個月的資料，用檀香山站推算"},
+    "tideHon": {"title": "NOAA 驗潮站 1612340 檀香山", "url": "https://tidesandcurrents.noaa.gov/benchmarks/1612340.html", "kind": "潮位", "license": "美國政府作品，公有領域"},
+    "usni46": {"title": "美國海軍學會會刊 1946-12：珍珠港的復原", "url": "https://www.usni.org/magazines/proceedings/1946/december/rejuvenation-pearl-harbor", "kind": "期刊", "license": "有著作權；只取數字"},
+    "usni91": {"title": "美國海軍學會 1991：淺水魚雷", "url": "https://www.usni.org/magazines/naval-history/1991/december/technical-report-japanese-thunderfish", "kind": "期刊", "license": "有著作權；只取數字", "note": "轉引 docs/history/pearl-harbor-1941.md 的 H15"},
+    "bases": {"title": "官方史 Building the Navy's Bases 第 22 章", "url": "https://ibiblio.org/hyperwar/USN/Building_Bases/bases-22.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域", "note": "只讀到前 10 萬字"},
+    "wikiFord": {"title": "英文維基：福特島", "url": "https://en.wikipedia.org/wiki/Ford_Island", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "wikiShips": {"title": "英文維基：珍珠港在港艦艇清單（含泊位號）", "url": "https://en.wikipedia.org/wiki/Ships_of_Pearl_Harbor_attack", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [21.3635, -157.9603], "unit": "緯度、經度", "src": ["cudem"], "conf": "量到", "note": "福特島現在陸地的面積中心"},
+    {"item": "福特島長×寬", "value": "2,290×1,155", "unit": "公尺", "src": ["cudem"], "conf": "量到", "alt": [{"value": "2,400×1,210", "src": "wikiFord"}], "note": "長軸方位約 50 度"},
+    {"item": "福特島面積", "value": 180, "unit": "公頃", "src": ["cudem"], "conf": "兩源一致", "alt": [{"value": 178, "src": "wikiFord"}, {"value": 134, "src": "bases"}], "note": "維基：1930–1940 填到 441 英畝＝178 公頃，和現在量到的相同；官方史的 330 英畝和 1825 年測量的 334 英畝相近，推估是抄舊數字"},
+    {"item": "福特島高度", "value": "中央約 4，最高 10", "unit": "公尺", "src": ["cudem"], "conf": "量到"},
+    {"item": "港內水深，1941 年", "value": "12.2–13.7（40–45 呎）；戰艦列旁 40–50 呎", "unit": "公尺，海圖基準面", "src": ["usni46", "usni91"], "conf": "兩源一致", "note": "奧格拉拉旁約 45 呎（usni46）"},
+    {"item": "戰艦列外側水深，現在", "value": "離岸 100–300 公尺處 11–15", "unit": "公尺，平均海平面", "src": ["cudem"], "conf": "量到", "note": "四條剖面，間隔 30 公尺；岸邊 60 公尺內是 0–8 公尺的斜坡"},
+    {"item": "出港水道水深，現在", "value": "中線 14.4–17.8", "unit": "公尺，平均海平面", "src": ["cudem"], "conf": "量到", "note": "戰後可能再浚深，比 1941 年深約 1–4 公尺；見 decide"},
+    {"item": "出港水道寬（深過 10 公尺的部分），現在", "value": "約 310–460", "unit": "公尺", "src": ["cudem"], "conf": "量到", "note": "北緯 21.31 到 21.348 度之間，東西向切六處；醫院角那一段另外更寬"},
+    {"item": "出港水道中線的點（離原點，東、北）", "value": [[-1006, -1716], [-840, -2159], [-1057, -3045], [-1016, -3709], [-840, -4263], [-819, -4816], [-197, -5924]], "unit": "公尺", "src": ["cudem"], "conf": "量到", "note": "現在的中線，給 lane_channel 當初稿"},
+    {"item": "東灣、中灣、南水道水深中位數，現在", "value": "11.4、9.9、13.8", "unit": "公尺", "src": ["cudem"], "conf": "量到", "note": "只算比 6 公尺深的地方"},
+    {"item": "底質", "value": "軟泥；西維吉尼亞那一段較硬", "unit": "", "src": ["usni46"], "conf": "單源"},
+    {"item": "潮位（離平均海平面）", "value": {"mhhw": 0.33, "mhw": 0.19, "msl": 0, "mlw": -0.22, "mllw": -0.26}, "unit": "公尺", "src": ["tideFord"], "conf": "兩源一致", "note": "檀香山站差 0.01 公尺以內；整個潮差不到 0.6 公尺，不影響玩法"},
+    {"item": "1941-12-07 早上的潮位", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "NOAA 的推算頁讀不到數字；用平均海平面 0"},
+    {"item": "福特島陸上機場鋪面", "value": "1,372×198", "unit": "公尺", "src": ["bases"], "conf": "打架", "alt": [{"value": "跑道長 1,646（5,400 呎）", "src": "bases"}], "note": "4,500×650 呎、瀝青混凝土、1941-06 完工；同一章前面另寫跑道 5,400 呎。採前者，因為有完工年月；方位要看航照"},
+    {"item": "二號乾塢", "value": "305×40.5，塢檻水深 14.0", "unit": "公尺", "src": ["bases"], "conf": "單源", "note": "1,000×133×46 呎；當天已勉強可用、還沒完工"},
+    {"item": "韋阿奈山脈最高點", "value": "1,223，離原點 24.7 公里", "unit": "公尺", "src": ["cop"], "conf": "兩源一致", "note": "0-8 查到 1,227"},
+    {"item": "柯奧勞山脈最高點", "value": "957，離原點 17.8 公里", "unit": "公尺", "src": ["cop"], "conf": "兩源一致", "note": "0-8 查到 960 或 945"},
+    {"item": "從港中心看山的仰角", "value": "東北到東 2–3 度；西邊約 2–3 度；南邊沒有山", "unit": "", "src": ["cop"], "conf": "量到", "note": "每 15 度量一條；12 公里半徑內看不到兩座主稜"},
+    {"item": "希卡姆、埃瓦、韋勒的地面高", "value": "約 2、12、251", "unit": "公尺", "src": ["cudem"], "conf": "量到", "note": "取樣點的座標是照地圖位置估的"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12 有、現在沒有或不同", "what": "福特島停機線與草地、上下油槽區的地面油槽、浮動乾塢、甘蔗田", "src": ["bases", "wikiFord"], "conf": "單源"},
+    {"state": "現在有、1941-12 沒有", "what": "克拉里橋（福特島北端，長 1,424 公尺）、三號與四號乾塢完工後的樣子、亞利桑那紀念館、福特島北岸兩座 T 形碼頭和填出的約 7 英畝", "src": ["wikiFord", "bases"], "conf": "單源", "note": "四號乾塢 1943-10 才第一次進塢；紀念館與其他戰後建物沒有逐一列，要對航照"},
+    {"state": "1941 的岸線", "what": "福特島面積和現在相差 2% 以內，現在的岸線可以當底，再用 1941-10、11 的垂直航照修", "src": ["wikiFord", "cudem"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "Pearl Harbor Mooring and Berthing Plans（兩張）", "url": "https://www.history.navy.mil/research/archives/digital-exhibits-highlights/action-reports/wwii-pearl-harbor-attack/pearl-harbor-mooring-and-berthing-plans.html", "by": "美國海軍部圖書館", "year": "頁面沒寫", "license": "頁面沒寫；推估是美國政府作品", "use": "泊位、設施編號；第一張不照比例", "conf": "只讀到說明"},
+    {"title": "NH 83109：0800 左右各艦位置圖", "url": "https://www.history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/pearl-harbor-raid/overall-views-of-the-pearl-harbor-attack/NH-83109.html", "by": "美國海軍歷史與遺產司令部", "year": "1941-12-07 的狀態", "license": "頁面沒列限制；該館說多數照片是公有領域", "use": "各艦泊位；頁面自己說羅盤轉了約 45 度、北邊部分艦名順序有錯", "conf": "只讀到說明"},
+    {"title": "Map of Pearl Harbor After the Attack，NAID 29032720", "url": "https://docsteach.org/document/map-of-pearl-harbor-after-the-attack/", "by": "美國國家檔案館", "year": "1941", "license": "公有領域（頁面寫明）", "use": "泊位與受損位置", "conf": "只讀到說明"},
+    {"title": "80-G-279385：福特島垂直航照", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g270000/g279385.jpg", "by": "美國海軍；原件國家檔案館", "year": "1941-11-10", "license": "轉載頁說應為公有領域", "use": "福特島岸線、停機線、水上機坡道；離攻擊最近的一張垂直照", "conf": "只讀到清單"},
+    {"title": "80-G-279370：福特島垂直航照", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g270000/g279370c.htm", "by": "同上", "year": "1941-10-22", "license": "同上", "use": "戰艦列、施工中的二號乾塢", "conf": "只讀到說明"},
+    {"title": "80-G-182874：福特島，朝西南", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g100000/g182874.jpg", "by": "同上", "year": "1941-10-30", "license": "同上", "use": "福特島、海軍船廠、希卡姆的相對位置", "conf": "只讀到清單"},
+    {"title": "80-G-451123：船廠與油槽區，朝西南", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g450000/g451123c.htm", "by": "同上", "year": "1941-10-13", "license": "同上", "use": "油槽區、出港水道", "conf": "只讀到說明"},
+    {"title": "NH 89041：希卡姆，朝東", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h89000/h89041.jpg", "by": "海軍歷史與遺產司令部（美國海軍學會提供）", "year": "1941-10-13", "license": "轉載頁說應為公有領域；提供者是民間學會，用前再確認", "use": "希卡姆機場配置", "conf": "只讀到清單"},
+    {"title": "80-G-411117：東灣與福特島，17,200 呎垂直", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g410000/g411117.jpg", "by": "美國海軍；原件國家檔案館", "year": "1940-05-03", "license": "轉載頁說應為公有領域", "use": "東灣泊位", "conf": "只讀到清單"},
+    {"title": "NOAA 歷史地圖與海圖典藏", "url": "https://historicalcharts.noaa.gov/", "by": "NOAA 海岸測量局", "year": "1700 年代中到 2020 年代", "license": "公有領域，資料 CC0-1.0（說明頁：https://www.fisheries.noaa.gov/inport/item/39977）", "use": "1941 年前後的珍珠港海圖，定水深與水道；哪一號、哪一年還沒查到", "conf": "只讀到典藏說明"}
+  ],
+  "license": "高度、水深、潮位都可以改作後放進公開 repo（NOAA 公有領域；Copernicus 要標示）。航照與泊位圖看著核對、可標出處，圖檔照規定不進 repo。",
+  "credits": [
+    "Elevation and bathymetry: NOAA National Centers for Environmental Information, CUDEM, doi:10.25921/ds9v-ky35",
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "高度與水深", "pick": "CUDEM 1/9 角秒管港區與 12 公里內；交戰區地面要更細再用 2013 USACE 1 公尺", "why": "同一份就有陸地加水深，高度基準都是平均海平面，雲端機器讀得到"},
+    {"what": "1941 年的水深", "pick": "港內比平均海平面深過 14.0 公尺的，一律墊到 14.0；水道也一樣", "why": "當年最深約 45 呎（13.7 公尺）加海圖基準面差 0.26。不墊的話，船坐底後上甲板會比史實低"},
+    {"what": "岸線", "pick": "用現在的岸線當底，照 1941-10、11 航照修", "why": "面積和 1940 年的數字相差 2% 以內"},
+    {"what": "遠山", "pick": "12 公里外另用 Copernicus 做一圈粗地形，到 26 公里", "why": "兩座主稜離港 13–25 公里，照 12 公里半徑裁會沒有山；玩法要山擋目視與鎖定"},
+    {"what": "潮位", "pick": "只用一種 normal＝0", "why": "潮差不到 0.6 公尺，當天的值查不到"}
+  ],
+  "conflicts": [
+    "福特島面積：330 英畝（官方史）對 441 英畝（維基，1940）；量到 180 公頃＝445 英畝。採後者。",
+    "福特島北岸 7 英畝是兩座 T 形碼頭浚渫填的，日期沒寫清楚是攻擊前或後。",
+    "亞利桑那那一段水深：40–45 呎（港內）對 40–50 呎（戰艦列旁）。都在 14.0 公尺以內。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開 80-G-279385 與泊位圖，描岸線、量泊位座標（現在只有泊位號）",
+    "找 1941 年前後的海圖編號，核對水道深度與浚渫範圍",
+    "一號乾塢、浮動乾塢的長寬與座標",
+    "福特島鋪面的方位與確切位置",
+    "當天早上的潮位",
+    "高射砲的真實位置"
+  ]
+}

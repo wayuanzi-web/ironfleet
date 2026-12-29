@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "pennsylvania-1941",
+  "name": "賓夕法尼亞（BB-38，乾塢內）",
+  "year": "1941-12",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "np": {"title": "Navypedia：賓夕法尼亞級", "url": "https://www.navypedia.org/ships/usa/us_bb_pennsylvania.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：賓夕法尼亞級", "url": "https://en.wikipedia.org/wiki/Pennsylvania-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：賓夕法尼亞級", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb38cl.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "gun": {"title": "NavWeaps：14 吋 45 倍徑砲", "url": "https://www.navweaps.com/Weapons/WNUS_14-45_mk1.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "rep": {"title": "艦長戰報：賓夕法尼亞（1941-12）", "url": "https://history.navy.mil/research/archives/digital-exhibits-highlights/action-reports/wwii-pearl-harbor-attack/ships-m-r/uss-pennsylvania-bb-38-action-report.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "wd": {"title": "海軍戰損總表 1941-10 至 1942-12", "url": "https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/w/war-damage-reports/summary-of-war-damage-17-oct-1941-to-7-dec-1942.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "cx": {"title": "英文維基：CXAM 雷達", "url": "https://en.wikipedia.org/wiki/CXAM_radar", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "camo": {"title": "戰艦塗裝研究：1941 年美國海軍塗裝規定", "url": "https://cdn.shopify.com/s/files/1/0730/0927/files/USN_Camo_and_Color_Doctrine_1941_1.pdf", "kind": "研究文章（引用當年公文）", "license": "查不到（模型塗料商的檔案，推估有著作權）；只取事實", "note": "作者自己註明部分照片不可靠"},
+    "dd": {"title": "HAER HI-65：一號乾塢", "url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/hi/hi0700/hi0747/data/hi0747data.pdf", "kind": "官方建物紀錄", "license": "美國國會圖書館 HABS/HAER：美國政府做的圖沒有已知限制，翻拍別處的可能有限制"}
+  },
+  "dims": [
+    {"item": "全長", "value": 185.4, "unit": "公尺", "src": ["np", "enC", "ib"], "conf": "多源一致", "note": "608 呎＝185.3；Navypedia 給賓夕法尼亞 185.4、亞利桑那 185.3"},
+    {"item": "水線長", "value": 182.9, "unit": "公尺", "src": ["np", "enC"], "conf": "兩源一致", "note": "600 呎"},
+    {"item": "最大寬（1931 年改裝後，加了防雷凸出部）", "value": 32.4, "unit": "公尺", "src": ["np"], "conf": "單源", "alt": [{"value": "29.6–29.7（完工時）", "src": "enC"}], "note": "維基只寫完工時的寬，沒寫改裝後"},
+    {"item": "吃水（改裝後滿載）", "value": 9.19, "unit": "公尺", "src": ["np"], "conf": "單源"},
+    {"item": "排水量（改裝後）", "value": "標準 33,384，滿載 35,929", "unit": "公噸", "src": ["np"], "conf": "單源"},
+    {"item": "主砲", "value": "14 吋 45 倍徑 12 門，三聯 4 座（3-3-3-3）", "unit": "", "src": ["np", "enC", "ib"], "conf": "多源一致"},
+    {"item": "主砲管全長", "value": 16.32, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "642.5 吋"},
+    {"item": "砲管間距", "value": 1.5, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "約 59 吋"},
+    {"item": "副砲", "value": "5 吋 51 倍徑 12 門，往上移一層", "unit": "", "src": ["np"], "conf": "單源", "note": "圖片目錄寫後來剩 14 門，那是 1920 年代的數字"},
+    {"item": "高射砲", "value": "5 吋 25 倍徑 8 門，兩舷各 4", "unit": "", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"item": "彈射器", "value": "2 座；水上機 3 架", "unit": "", "src": ["np"], "conf": "單源"},
+    {"item": "桅", "value": "兩座三腳桅（1929–31 年換的）", "unit": "", "src": ["enC"], "conf": "單源"},
+    {"item": "3 吋 50 倍徑高射砲", "value": 4, "unit": "門", "src": ["np"], "conf": "單源", "note": "1941 年中加的；戰報寫打了約 350 發 3 吋彈，確定當天有。亞利桑那沒有這四門"}
+  ],
+  "yearDiff": [
+    {"state": "1929-06 至 1931-05 改裝", "what": "和亞利桑那同一套；另外因為當旗艦，裝甲指揮塔加大", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"state": "1941 年中", "what": "加 3 吋 4 門、機槍 8 到 9 挺；前桅桅樓上有機槍", "src": ["np", "rep"], "conf": "兩源一致"},
+    {"state": "雷達", "what": "Navypedia 列在 1942 年初；維基只列她裝過 CXAM-1，沒寫日期", "src": ["np", "cx"], "conf": "待查證", "note": "預設 1941-12 沒有"},
+    {"state": "1941-12-07 在乾塢裡", "what": "三根螺旋槳軸已拆下；船坐在墊塊上，船底全露", "src": ["rep", "dd"], "conf": "兩源一致"},
+    {"state": "1941-12 塗裝", "what": "全艦深灰 5-D，戰鬥桅樓淺灰 5-L", "src": ["camo"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 67583：紐約外海校閱", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h67000/h67583.jpg", "by": "美國海軍；海軍歷史與遺產司令部", "year": "1934-05-31", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "改裝後側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 50758：前主砲與艦橋近照", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb38cl.htm", "by": "美國海軍；海軍歷史與遺產司令部", "year": "約 1930 年代初", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "艦橋與指揮塔，和亞利桑那比差別", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-19943、NH 64482、80-G-32511：乾塢裡，前面是卡辛與道恩斯", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-pcd.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12-07", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "當天的樣子、三艘的相對位置", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 64475：艦艏燒過的漆", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-pcd.htm", "by": "美國海軍；海軍歷史與遺產司令部", "year": "1941-12", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "艦艏受損貼圖", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-2106：浮塢裡，看得到凸出部", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/k02000/k02106.jpg", "by": "美國海軍；原件國家檔案館", "year": "約 1944", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "凸出部剖面；上層是後來的，不可以照", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "可以標出處核對：官方總圖冊與美國海軍官方照片（推估公有領域，逐張授權頁面沒寫）。照規定圖檔不進 repo。模型店轉售的掃描檔只當線索，不下載、不描。",
+  "decide": [
+    {"what": "骨架", "pick": "差分自亞利桑那，換艦橋與指揮塔，加 3 吋砲 4 門，拿掉主桅頂的機槍平台（待照片確認）", "why": "同級同改裝；旗艦設備不同"},
+    {"what": "船底", "pick": "乾塢裡看得到，要做；螺旋槳只留一具", "why": "戰報寫拆了三根軸"}
+  ],
+  "conflicts": [
+    "雷達裝上的日期：1942 年初，或沒寫。",
+    "炸彈 1 枚：戰報寫約 500 磅，落在右舷 7 號 5 吋高射砲後方。沒有別的說法。"
+  ],
+  "deviations": [],
+  "todo": [
+    "艦橋、指揮塔和亞利桑那的確切差別",
+    "主桅頂有沒有機槍平台",
+    "3 吋砲位置",
+    "1941 年的總圖（只查到 1922 年版的書目）",
+    "留著的是哪一根軸",
+    "肋位編號換算成公尺（肋距與零號肋位在哪裡），要從總圖冊第 2 張讀"
+  ],
+  "forBattle": {"hits": "炸彈 1 枚穿過右舷小艇甲板，在 9 號 5 吋砲的砲廓裡爆炸；另一枚落在乾塢右側、約第 20 肋位旁；前方兩艘驅逐艦的油火燒到艦艏", "src": ["rep", "wd"]}
+}

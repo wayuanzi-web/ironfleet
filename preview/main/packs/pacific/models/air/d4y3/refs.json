@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "d4y3",
+  "name": "彗星三三型 D4Y3（氣冷，d4y1 的差分）",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "jaD4Y": {"title": "日文維基：彗星", "url": "https://ja.wikipedia.org/wiki/彗星_(航空機)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enD4Y": {"title": "英文維基：D4Y", "url": "https://en.wikipedia.org/wiki/Yokosuka_D4Y", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "dwY": {"title": "Dave's Warbirds：彗星", "url": "https://daveswarbirds.com/Nippon/aircraft/Judy.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "pof": {"title": "Planes of Fame：D4Y3", "url": "https://planesoffame.org/aircraft/plane-D4Y3", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機體原本是愛知造的 D4Y1，2012 年修成 D4Y3 的樣子"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.22, "unit": "公尺", "src": ["jaD4Y", "enD4Y", "dwY"], "conf": "多源一致", "note": "愛知的資料寫 10.24"},
+    {"item": "翼展", "value": 11.5, "unit": "公尺", "src": ["jaD4Y", "dwY", "pof"], "conf": "多源一致", "note": "有沒有摺翼：兩份維基都沒提"},
+    {"item": "高度", "value": 3.74, "unit": "公尺", "src": ["dwY", "pof"], "conf": "兩源一致", "note": "12 呎 3 吋；姿勢沒寫。母檔採 3.295，不同量法，不可以把差當成垂尾變高"},
+    {"item": "發動機", "value": "金星六二型，1,560 馬力，14 汽缸星型", "unit": "", "src": ["jaD4Y", "enD4Y", "dwY"], "conf": "多源一致"},
+    {"item": "最高速度", "value": 575, "unit": "公里／時", "src": ["dwY"], "conf": "單源", "note": "357 哩／時"},
+    {"item": "武裝", "value": "機首 7.7 公厘 2 挺；後座 7.92 公厘 1 挺，三三甲型改 13 公厘", "unit": "", "src": ["enD4Y", "jaD4Y", "dwY"], "conf": "多源一致", "note": "機首兩挺是兩個英文來源寫"}
+  ],
+  "yearDiff": [
+    {"state": "和一一型的差別", "what": "整個引擎段換成星型；早期還有著艦鉤，之後拿掉", "src": ["enD4Y", "jaD4Y"], "conf": "兩源一致", "note": "日文說除了試作機都沒有；沖繩場從陸上起飛，不裝"},
+    {"state": "四三型（D4Y4）", "what": "單座、後座封起來、沒有彈艙門，800 公斤炸彈半露在機腹；裝甲加強", "src": ["jaD4Y", "enD4Y"], "conf": "兩源一致", "note": "特攻專用；沖繩場要不要另做一個變體，由 21 決定"},
+    {"state": "垂直尾翼", "what": "有沒有加大，兩份維基都沒寫", "src": [], "conf": "待查證"}
+  ],
+  "images": [
+    {"title": "Planes of Fame 的 D4Y3", "url": "https://planesoffame.org/aircraft/plane-D4Y3", "by": "Planes of Fame 博物館", "year": "2012 年修復", "license": "查不到；只看不描", "use": "引擎段與座艙；機體是 D4Y1 改的，不可以拿來證明型號之間的差別", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-328343：彗星衝向約克鎮 CV-10", "url": "https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/wwii/wwii-japan/kamikaze/pre-okinawa/80-g-328343.html", "by": "美國國家檔案館（美國海軍）", "year": "1945-03-18", "license": "頁面寫官方美國海軍照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "沖繩前三週；液冷或氣冷要看圖才知道", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美軍戰時照片可以標出處核對。博物館照片只看不描。沒有找到授權清楚的三面圖。",
+  "decide": [
+    {"what": "差分怎麼做", "pick": "換防火牆以前的整段，拿掉著艦鉤", "why": "機翼、後機身共用"},
+    {"what": "四三型", "pick": "先不做，寫進待辦", "why": "總表只有三三型"}
+  ],
+  "conflicts": [
+    "著艦鉤：早期有（英文）對試作機以外都沒有（日文）。",
+    "高度：和母檔的量法不同。"
+  ],
+  "deviations": [],
+  "todo": [
+    "垂直尾翼有沒有加大",
+    "螺旋槳直徑",
+    "1945-04 三三型與四三型的比例"
+  ]
+}

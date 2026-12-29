@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "spitfire-1",
+  "name": "噴火一型（Mk Ia）",
+  "year": "1940-09-15",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "cmp": {"title": "英文維基：噴火各型比較", "url": "https://en.wikipedia.org/wiki/Comparison_of_Supermarine_Spitfire_variants", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "early": {"title": "英文維基：早期噴火", "url": "https://en.wikipedia.org/wiki/Supermarine_Spitfire_(early_Merlin-powered_variants)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "how": {"title": "History of War：噴火一型", "url": "https://www.historyofwar.org/articles/weapons_spitfire_mkI.html", "kind": "二手整理", "license": "有著作權；只取數字與事實"},
+    "tdA": {"title": "This Day in Aviation：原型機 K5054", "url": "https://www.thisdayinaviation.com/5-march-1936/", "kind": "二手整理", "license": "有著作權；只取數字與事實", "note": "是原型機的數字"},
+    "x45": {"title": "英國皇家空軍博物館：X4590 單機履歷", "url": "https://www.rafmuseum.org.uk/documents/collections/78-A-872-Spitfire-1-X4590.pdf", "kind": "博物館紀錄", "license": "有著作權；只取數字與事實"},
+    "k99": {"title": "英國皇家空軍博物館：K9942 單機履歷", "url": "https://www.rafmuseum.org.uk/documents/collections/72-A-263-Spitfire-1-K9942.pdf", "kind": "博物館紀錄", "license": "有著作權；只取數字與事實"},
+    "cam": {"title": "Classic Warbirds：戰鬥機司令部塗裝", "url": "https://www.classicwarbirds.co.uk/articles/fighter-command-camouflage-during-the-battle-of-britain.php", "kind": "二手整理", "license": "有著作權；只取數字與事實"}
+  },
+  "dims": [
+    {"item": "全長", "value": 9.12, "unit": "公尺", "src": ["cmp", "how", "tdA"], "conf": "多源一致", "note": "29 呎 11 吋"},
+    {"item": "翼展", "value": 11.23, "unit": "公尺", "src": ["cmp", "how", "tdA"], "conf": "多源一致", "note": "36 呎 10 吋"},
+    {"item": "高度", "value": 3.02, "unit": "公尺", "src": ["cmp"], "conf": "打架", "alt": [{"value": 3.861, "src": "tdA"}], "note": "原型機 3.861；差 0.84 公尺，推估是姿勢或螺旋槳葉朝上"},
+    {"item": "翼面積", "value": 22.48, "unit": "平方公尺", "src": ["cmp", "tdA"], "conf": "兩源一致", "note": "242 平方呎"},
+    {"item": "上反角", "value": 6.0, "unit": "度", "src": ["tdA"], "conf": "單源", "note": "原型機；翼根安裝角 2.1、翼尖 0"},
+    {"item": "螺旋槳直徑（Rotol 三葉）", "value": 3.28, "unit": "公尺", "src": ["early"], "conf": "單源", "note": "10 呎 9 吋"},
+    {"item": "螺旋槳直徑（德哈維蘭三葉）", "value": 2.95, "unit": "公尺", "src": ["early"], "conf": "單源", "note": "9 呎 8 吋；和 Rotol 差 33 公分，推估是排印錯，要再查"},
+    {"item": "最高速度", "value": 582, "unit": "公里／時", "src": ["cmp", "how"], "conf": "大致兩源一致", "note": "來源的 367 哩換算是 591；另一頁 362–363 哩；加裝甲後 353 哩"},
+    {"item": "武裝", "value": "7.7 公厘機槍 8 挺", "unit": "", "src": ["cmp", "early", "how"], "conf": "多源一致"},
+    {"item": "每挺備彈", "value": 350, "unit": "發", "src": ["cmp"], "conf": "打架", "note": "手冊寫 300；這次只讀到這一個數字，另外的來源要再查"}
+  ],
+  "yearDiff": [
+    {"state": "1939 年初起", "what": "鼓起的座艙罩、流線型天線桿", "src": ["early", "how"], "conf": "大致兩源一致"},
+    {"state": "防彈", "what": "風擋外加防彈玻璃（1939 年起）；座椅後與頭後的裝甲 1940 年中才加", "src": ["early", "how"], "conf": "大致兩源一致"},
+    {"state": "1940-06-24 到 08-16", "what": "德哈維蘭螺旋槳全部改成定速", "src": ["early"], "conf": "單源", "note": "所以 9 月 15 日全部是定速"},
+    {"state": "1940-09 起", "what": "部分飛機加敵我識別器：水平尾翼尖到後機身有兩條細天線", "src": ["early"], "conf": "單源", "note": "當天兩種都可能有"},
+    {"state": "機腹塗裝", "what": "1940-06 起由黑白各半改成天空色；初期色調不一，8 月起較正", "src": ["cam"], "conf": "單源"},
+    {"state": "槍口", "what": "貼布片，開火後破掉", "src": ["early"], "conf": "單源", "note": "和手冊的「槍口膠帶」相符"},
+    {"state": "Mk Ib", "what": "兩門 20 公厘砲，1940-06 起少數給第 19 中隊；常卡彈", "src": ["early"], "conf": "單源", "note": "不是這一個模型"},
+    {"state": "負 G", "what": "化油器在俯衝推頭時熄火，要先半滾", "src": ["early"], "conf": "單源", "note": "和手冊相符"}
+  ],
+  "images": [
+    {"title": "CH 740：第 610 中隊 V 字編隊（N3289、R6595）", "url": "https://www.iwm.org.uk/collections/item/object/205193352", "by": "英國皇家空軍官方攝影；帝國戰爭博物館", "year": "1940-07-24", "license": "IWM 非商業授權：私人與非商業研究、教學可用低解析圖，其他用途要另外買授權；只看不描、不存、不散布", "use": "側影、塗裝、代號大小、編隊", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "CH 1451：噴火", "url": "https://commons.wikimedia.org/wiki/File:Aircraft_of_the_Royal_Air_Force,_1939-1945-_Supermarine_Spitfire._CH1451.jpg", "by": "推估英國皇家空軍官方攝影（檔案頁讀不到）", "year": "1939–1945", "license": "查不到（檔案頁這次讀不到）；同系列在帝國戰爭博物館是非商業授權", "use": "地面近照；型別要先確認", "conf": "只有標題"},
+    {"title": "X4590、K9942 實機", "url": "https://www.rafmuseum.org.uk/documents/collections/78-A-872-Spitfire-1-X4590.pdf", "by": "英國皇家空軍博物館", "year": "現存", "license": "有著作權；只看不描", "use": "細部；K9942 復原成早期狀態（平座艙罩、拆掉防彈風擋），不能當 1940-09", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "帝國戰爭博物館的照片是非商業授權，只看著核對、不描形。沒有找到授權清楚的三面圖。",
+  "decide": [
+    {"what": "長、翼展", "pick": "9.12×11.23", "why": "三個來源一致"},
+    {"what": "高度", "pick": "先建模型，用螺旋槳直徑與起落架算停機姿勢，再看 3.02、3.86 各對到哪一種", "why": "和零戰二一型同一種做法"},
+    {"what": "螺旋槳", "pick": "Rotol 三葉、3.28 公尺當預設", "why": "數字可信；德哈維蘭 9 呎 8 吋那個可疑"},
+    {"what": "九月十五日的狀態", "pick": "鼓座艙罩、防彈風擋、天空色機腹、定速螺旋槳；敵我識別器天線做成可關的零件", "why": "照上面的年份差異"}
+  ],
+  "conflicts": [
+    "高度：3.02 對 3.861。",
+    "最高速度：同一頁的 367 哩和 582 公里對不起來。",
+    "每挺備彈：350 對手冊 300。",
+    "德哈維蘭螺旋槳：9 呎 8 吋，和同時期 Rotol 差太多。"
+  ],
+  "deviations": [],
+  "todo": [
+    "輪距、停機高度",
+    "翼下散熱器與滑油冷卻器的尺寸（左右不對稱）",
+    "德哈維蘭螺旋槳直徑再查一次",
+    "天空色機身帶與螺旋槳罩是哪一天開始",
+    "代號字高",
+    "授權清楚的三面圖"
+  ]
+}

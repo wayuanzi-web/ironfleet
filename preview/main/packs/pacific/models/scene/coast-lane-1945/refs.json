@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "coast-lane-1945",
+  "kind": "scene",
+  "name": "景05 近岸水道（1945 年變體）",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N36_00_E129_00、N37_00_E129_00。雲端機器讀得到"},
+    "etopo": {"title": "ETOPO1 海底地形（AWS Terrain Tiles 的 terrarium 格式）", "url": "https://registry.opendata.aws/terrain-tiles", "kind": "水深資料", "license": "公有領域，標美國海洋暨大氣總署（https://github.com/tilezen/joerd/blob/master/docs/attribution.md ）", "note": "海底格距約 1.8 公里，只夠看外海深不深；岸邊、礁盤、港內不能用。雲端機器讀得到"},
+    "ah": {"title": "American Heritage：Culpable Negligence", "url": "https://www.americanheritage.com/culpable-negligence", "kind": "期刊", "license": "有著作權；只取數字與事實，不抄文句", "note": "只取「商船沿朝鮮海岸、躲在外島後面走」這件事"},
+    "sunk": {"title": "英文維基：1945 年 6 月沉船清單", "url": "https://en.wikipedia.org/wiki/List_of_shipwrecks_in_June_1945", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [37.05, 129.45], "unit": "緯度、經度", "src": ["cop"], "conf": "依戰史推定", "note": "**手冊沒寫真實地點**。拿朝鮮半島東岸這一段當樣子：岸邊山高、水深剛好 40–80 公尺；是樣子，不是哪一次戰鬥的地點"},
+    {"item": "岸線（東座標，南到北每 2 公里）", "value": [[-2640, -12000], [-3060, -10000], [-3920, -8000], [-2940, -6000], [-3190, -4000], [-3040, -2000], [-3240, 0], [-2620, 2000], [-4920, 4000], [-6530, 6000], [-6780, 8000], [-7390, 10000], [-8210, 12000]], "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "南北走向；1,000 公尺處有一個岬角往東伸到約 -1,880"},
+    {"item": "岸後的山", "value": [[651, -13800, -5466], [527, -14070, 5169], [475, -12020, -11754], [426, -12660, -7531]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到", "note": "含樹；大半在場景西緣上或外面"},
+    {"item": "航道水深", "value": [[-2400, -37], [0, -65], [2400, -98], [7200, -165]], "unit": "公尺：東座標、深", "src": ["etopo"], "conf": "量到", "note": "每一格取南北的中間值；格子 1.8 公里。模擬用的深度照手冊 40–80 另做平滑"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -0.15, "normal": 0, "high": 0.15}, "unit": "公尺", "src": [], "conf": "依戰史推定", "note": "日本海側潮差小，對潛艦沒有影響"},
+    {"item": "時刻與太陽", "value": "照戰役檔", "unit": "", "src": [], "conf": "不適用", "note": "手冊沒寫真實日期"}
+  ],
+  "yearDiff": [
+    {"state": "1945 年", "what": "商船沿岸走、躲在外島後面；美軍潛艦進日本海", "src": ["ah", "sunk"], "conf": "兩源一致"},
+    {"state": "現在", "what": "岸邊有核電廠、港口、防波堤", "src": [], "conf": "常識，沒查來源"}
+  ],
+  "images": [
+    {"title": "美國陸軍製圖局 朝鮮 1:250,000（L551）", "url": "https://maps.lib.utexas.edu/maps/ams/korea_250k/index.html", "by": "美國陸軍製圖局", "year": "1944 起", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "use": "岸線、等高線、漁村；候選 Samchok（J-52-P）、Yongdok（J-52-V），哪一張蓋到還沒對", "conf": "只讀到圖幅清單"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "地點", "pick": "朝鮮半島東岸北緯 37.05 度", "why": "岸近、山高、水深合手冊的 40–80 公尺，又合 1945 年商船沿岸走的說法。退回：只換原點與高度檔"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "對出 L551 是哪一張",
+    "岸邊 1 公里內的水深"
+  ],
+  "forBattle": [
+    "黃海側的外島區（北緯 34.6、東經 125.6）水深 45–75 公尺，是備案，島多但岸後的山矮。"
+  ]
+}

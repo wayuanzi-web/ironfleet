@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "essex-1944",
+  "name": "艾塞克斯級航母（短艦艏）",
+  "year": "1944-06；變體 1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nE": {"title": "Navypedia：艾塞克斯級", "url": "https://navypedia.org/ships/usa/us_cv_essex.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enEs": {"title": "英文維基：艾塞克斯級", "url": "https://en.wikipedia.org/wiki/Essex-class_aircraft_carrier", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "s9": {"title": "NavSource：艾塞克斯 CV-9", "url": "https://www.navsource.net/archives/02/09.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "s12": {"title": "NavSource：大黃蜂 CV-12", "url": "https://navsource.org/archives/02/12.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "oob": {"title": "NavWeaps：菲律賓海海戰戰鬥序列", "url": "https://navweaps.com/index_oob/OOB_WWII_Pacific/OOB_WWII_Phillipine_Sea.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機種只寫 F6F、SB2C、SBD、TBF，沒寫型號"},
+    "ib10": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：約克鎮 CV-10", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-xz/cv10.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "enDz": {"title": "英文維基：美國海軍炫目迷彩（航母）", "url": "https://en.wikipedia.org/wiki/World_War_II_US_Navy_dazzle_camouflage_measures_31,_32_and_33:_aircraft_carriers", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "沒寫日期"}
+  },
+  "dims": [
+    {"item": "全長（短艦艏）", "value": 265.8, "unit": "公尺", "src": ["nE", "enEs"], "conf": "兩源一致", "note": "872 呎；長艦艏 270.7（888 呎）"},
+    {"item": "水線長", "value": 249.9, "unit": "公尺", "src": ["nE", "enEs"], "conf": "兩源一致", "note": "820 呎"},
+    {"item": "水線寬", "value": 28.3, "unit": "公尺", "src": ["nE", "enEs"], "conf": "兩源一致", "note": "93 呎"},
+    {"item": "最大寬", "value": 45, "unit": "公尺", "src": ["nE", "enEs"], "conf": "兩源一致", "note": "147 呎 6 吋，含舷側升降機"},
+    {"item": "吃水", "value": 8.38, "unit": "公尺", "src": ["nE"], "conf": "單源", "note": "滿載；大黃蜂另有一說最深 8.71"},
+    {"item": "排水量", "value": "標準 27,208／滿載 34,881", "unit": "噸", "src": ["nE"], "conf": "打架", "alt": [{"value": "滿載約 36,960", "src": "enEs"}], "note": "維基的滿載是 36,380 長噸"},
+    {"item": "飛行甲板長×寬（短艦艏）", "value": "262.8×32.9", "unit": "公尺", "src": ["nE", "enEs"], "conf": "兩源一致", "note": "862×108 呎；長艦艏的飛行甲板反而短，257.4"},
+    {"item": "機庫長×寬×高", "value": "199.4×21.3×5.35", "unit": "公尺", "src": ["nE", "enEs"], "conf": "大致兩源一致"},
+    {"item": "升降機", "value": "中線 2 座 14.7×13.5；左舷舷側 1 座 18.3×10.4", "unit": "公尺", "src": ["nE", "enEs"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "127 公厘 38 倍徑 12 門：雙聯 4 座、單裝 4 座", "unit": "", "src": ["nE", "enEs"], "conf": "兩源一致", "note": "雙聯在艦島前後，單裝在左舷"},
+    {"item": "40 公厘四聯裝", "value": "8 至 10 座", "unit": "", "src": ["nE", "enEs"], "conf": "兩源一致", "note": "每艘、每次整修都不同"},
+    {"item": "20 公厘單裝", "value": "46 至 57", "unit": "門", "src": ["nE", "enEs"], "conf": "兩源一致", "note": "每艘不同"}
+  ],
+  "yearDiff": [
+    {"state": "1944-06 在場的", "what": "大黃蜂、約克鎮、碉堡山、胡蜂、列克星頓、艾塞克斯，加約克鎮級的企業", "src": ["oob"], "conf": "單源", "note": "六艘全是短艦艏（完工清單在 Navypedia）"},
+    {"state": "彈射器", "what": "艾塞克斯剛完工時沒有；約克鎮到大黃蜂那一批甲板 1、機庫 1；列克星頓只有甲板 1", "src": ["nE"], "conf": "單源"},
+    {"state": "艾塞克斯 1944-04 整修後", "what": "船尾 40 公厘變一座；拿掉艦島前方一座，艦隊司令艦橋往前加大", "src": ["s9"], "conf": "單源"},
+    {"state": "大黃蜂 1944-01", "what": "第三座 Mk 37 指揮儀的位置改裝 40 公厘", "src": ["s12"], "conf": "單源"},
+    {"state": "迷彩（1944-06）", "what": "大黃蜂 33/3A；約克鎮 33/10A；艾塞克斯 32/6-10D；碉堡山 6A；胡蜂 10A", "src": ["enDz", "s12", "ib10"], "conf": "多源一致", "note": "多半只有維基寫；大黃蜂、約克鎮另有一個來源；列克星頓待查證"},
+    {"state": "1945 年", "what": "40 公厘與 20 公厘再加；塗裝待查證", "src": ["nE"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-242616、80-G-242591、80-G-242589：大黃蜂 CV-12，馬久羅", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cv9cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-05-29", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "菲律賓海前三週；側面、迷彩、甲板停放", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-238298：約克鎮 CV-10", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-xz/cv10.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-06", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "就是那個月；迷彩 33/10A", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-367081：大黃蜂的艦島", "url": "https://navsource.org/archives/02/12.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-01-23", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "艦島、雷達、指揮儀", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-221142：胡蜂 CV-18", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cv9cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-02-22", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "迷彩 10A", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-68097、80-G-K-102", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/cv/cv9cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943 年", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "側面；彩色", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "S-511-45：初步設計圖", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/s-file/s511-45c.htm", "by": "美國海軍艦船局", "year": "1941-09-23", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "比例核對；是設計階段，不是完工", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。海事公園協會的艾塞克斯級圖冊是大黃蜂約 1969 年改裝後的，不可以用在 1944 年。",
+  "decide": [
+    {"what": "母檔", "pick": "短艦艏", "why": "1944-06 在場的六艘都是；長艦艏（漢考克、提康德羅加等）另做一個艦艏零件"},
+    {"what": "艦名", "pick": "照大黃蜂 CV-12 做，砲位與迷彩做成可換", "why": "1944-05-29 的照片最多，時間最近"},
+    {"what": "滿載排水量", "pick": "34,881", "why": "只給模擬用，外形不受影響"}
+  ],
+  "conflicts": [
+    "滿載排水量：兩個來源差約 2,000 噸。",
+    "40、20 公厘的數目每個來源、每艘、每年都不同，要照那一艘那個月的照片數。"
+  ],
+  "deviations": [],
+  "todo": [
+    "大黃蜂 1944-05 的 40 公厘、20 公厘位置（數照片）",
+    "飛行甲板離水線的高度",
+    "列克星頓的塗裝",
+    "長艦艏各艦的完工名單",
+    "1945-04 各艦的塗裝"
+  ]
+}

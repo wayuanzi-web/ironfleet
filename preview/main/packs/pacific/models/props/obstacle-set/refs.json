@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "obstacle-set",
+  "name": "灘頭障礙",
+  "year": "1943–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "lone": {"title": "戰時情報：貝蒂歐島的防禦（轉載）", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "附 18 張圖與全島圖"},
+    "bs": {"title": "本 repo 場景檔：貝蒂歐", "url": "https://github.com/wayuanzi-web/ironfleet/blob/main/packs/pacific/models/scene/betio-1943/refs.json", "kind": "本專案的查證", "license": "本專案自己的數字；裡面每一筆有原始來源"},
+    "hs": {"title": "本 repo 場景檔：羽具志", "url": "https://github.com/wayuanzi-web/ironfleet/blob/main/packs/pacific/models/scene/hagushi-1945/refs.json", "kind": "本專案的查證", "license": "本專案自己的數字；裡面每一筆有原始來源"},
+    "tar": {"title": "陸戰隊史專書：塔拉瓦（政府出版品）", "url": "https://www.govinfo.gov/content/pkg/GOVPUB-M-PURL-gpo86578/pdf/GOVPUB-M-PURL-gpo86578.pdf", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "iwoM": {"title": "陸戰隊史專書：硫磺島 第 1 章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/USMC-M-IwoJima-1.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "com": {"title": "美國艦隊總司令部報告：硫磺島 第 4 章", "url": "https://ibiblio.org/hyperwar/USN/rep/Iwo/Cominch/Iwo-4.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "混凝土角錐（四面體）", "value": "底寬約 1.2，間距 1.8 到 6.1，放在礁盤一半的地方", "unit": "公尺", "src": ["lone"], "conf": "單源", "note": "4 呎、6–20 呎"},
+    {"item": "珊瑚石堆", "value": "高 1.2 到 1.8", "unit": "公尺", "src": ["lone"], "conf": "單源"},
+    {"item": "反戰車壕", "value": "深 1.5 到 2.1、寬 3.7 到 4.3", "unit": "公尺", "src": ["lone"], "conf": "單源"},
+    {"item": "椰木柵（海堤）", "value": "幾乎繞島一圈；高約 1.2 到 1.5", "unit": "公尺", "src": ["lone", "bs"], "conf": "兩源一致"},
+    {"item": "南岸反艇柵", "value": "高 3.0；V 形，兩翼 640 與 274", "unit": "公尺", "src": ["lone"], "conf": "單源", "note": "10 呎、700 與 300 碼"},
+    {"item": "雙斜面鐵絲網", "value": "離岸 46 到 91，幾乎繞島一圈", "unit": "公尺", "src": ["tar", "lone"], "conf": "大致兩源一致", "note": "50–100 碼"},
+    {"item": "地雷", "value": "93 式間距約 0.76；反艇雷雙排，排距或間距約 18；硫磺島灘上一排，間距 1.2", "unit": "公尺", "src": ["lone", "com"], "conf": "大致兩源一致", "note": "20 碼是哪一個沒寫清楚"},
+    {"item": "海堤：塔拉瓦", "value": "1.2 到 1.5", "unit": "公尺", "src": ["bs"], "conf": "單源"},
+    {"item": "海堤：沖繩羽具志", "value": 3.0, "unit": "公尺", "src": ["hs"], "conf": "單源", "note": "10 呎"},
+    {"item": "硫磺島反戰車壕", "value": "6 到 9 公尺一段，段與段隔 6", "unit": "公尺", "src": ["iwoM"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "塔拉瓦 1943", "what": "角錐、石堆、鐵絲網、椰木堤都有", "src": ["lone", "tar"], "conf": "兩源一致"},
+    {"state": "馬紹爾、塞班 1944", "what": "比塔拉瓦少；塞班礁盤上的校射旗沒讀到來源", "src": [], "conf": "待查證"},
+    {"state": "硫磺島 1945", "what": "灘上地雷、反戰車壕；沒有海堤", "src": ["iwoM", "com"], "conf": "兩源一致"},
+    {"state": "沖繩 1945", "what": "石砌海堤，登陸前被打出缺口", "src": ["hs"], "conf": "大致單源"}
+  ],
+  "images": [
+    {"title": "戰時情報的貝蒂歐圖 1–18 與全島圖", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "by": "美國陸軍部情報單位；網站轉載", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**每一種工事的照片與剖面草圖：第一個打開**", "conf": "只讀了文字，圖沒打開"},
+    {"title": "NH-95704：貝蒂歐西北端", "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1943/tarawa/tarawa-landings.html", "by": "美國國家檔案館（美國海軍）", "year": "1943-11", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "岸邊障礙與海堤", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "角錐", "pick": "底 1.2、高 1.0，標推估", "why": "高沒寫；照四面體比例"},
+    {"what": "校射旗", "pick": "照手冊做，標「推定」", "why": "沒讀到來源"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "角錐的高",
+    "鐵絲網樁高與間距（照一般雙斜面網約 1.2，標推定）",
+    "塞班校射旗的樣子"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "lvta4-1944",
+  "name": "武裝登陸車 LVT(A)-4",
+  "year": "1944–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "afv": {"title": "AFV Database：LVT(A)(4)", "url": "https://afvdatabase.com/usa/lvta4.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "hl": {"title": "ibiblio：LVT 各型表", "url": "https://ibiblio.org/hyperwar/USN/ships/LVT/LVT.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "amt": {"title": "戰車史專欄：武裝登陸車", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-amtanks/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "gat": {"title": "陸戰隊史專書：登陸車 第 6 章", "url": "https://ibiblio.org/hyperwar/USMC/ref/Gators/Gators-6.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 7.95, "unit": "公尺", "src": ["afv", "hl"], "conf": "兩源一致"},
+    {"item": "全寬", "value": 3.25, "unit": "公尺", "src": ["afv", "hl"], "conf": "兩源一致"},
+    {"item": "全高", "value": 3.11, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "122.5 吋"},
+    {"item": "戰鬥重", "value": "17 到 18", "unit": "公噸", "src": ["afv", "hl", "amt"], "conf": "大致多源一致"},
+    {"item": "砲塔環直徑", "value": 1.38, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "54.4 吋；M8 自走砲的砲塔"},
+    {"item": "主砲", "value": "75 公釐 M3 榴彈砲，俯仰 +40 到 -20，彈 100 發；沒有穩定器", "unit": "", "src": ["afv", "gat"], "conf": "大致兩源一致"},
+    {"item": "履帶", "value": "寬 0.362、節距 0.203、每邊 73 節、接地長 3.21", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "輪組", "value": "每邊 11 個小路輪（橡膠扭力彈簧）、托帶輪 2；前驅動輪 37 齒、後惰輪 33 齒", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "裝甲", "value": "駕駛艙前 13 公釐、車體 6.4；砲塔防盾 38、前側後 25、**頂敞開**", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "速度", "value": "陸上 24 到 40、水上 9.6 到 11", "unit": "公里／時", "src": ["afv", "hl"], "conf": "打架", "note": "陸上 15 或 25 哩"},
+    {"item": "乘員", "value": "5 或 6", "unit": "人", "src": ["hl", "amt"], "conf": "打架"}
+  ],
+  "yearDiff": [
+    {"state": "早期（塞班）", "what": "砲塔後面環上 12.7 公釐 1 挺", "src": ["afv", "amt"], "conf": "兩源一致"},
+    {"state": "晚期（硫磺島、沖繩可能混用）", "what": "砲塔兩側 7.62 公釐各 1、車頭球座 1；砲塔後側加觀察塊", "src": ["afv", "amt"], "conf": "兩源一致"},
+    {"state": "部隊自己加的", "what": "側門加機槍、引擎與浮箱加鋼板；沖繩有放沙包的", "src": ["amt"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 104311-KN：硫磺島外的登陸車（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/iwojima/iwo-4w1.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02-19", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**浮在水上的樣子、水線**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 104307-KN：硫磺島，登陸車與 M4 戰車往內陸走（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/i04000/i04307kc.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02 下旬", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "車身顏色、黑沙、兩種車並排的大小", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "AFV Database：LVT(A)(4)（主頁，裡面連到實車照片）", "url": "https://afvdatabase.com/usa/lvta4.html", "by": "網站作者（博物館實車照）", "year": "現代", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "實車各角度近照，只看不用", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "武器", "pick": "塞班用早期；硫磺島與沖繩預設晚期，做成兩組可換零件", "why": "晚期車 1945 年已經有；硫磺島實際哪一種沒讀到原文"},
+    {"what": "陸上速度", "pick": "24 公里／時", "why": "技術手冊系的數字；比較重"}
+  ],
+  "conflicts": [
+    "陸上最高速 24 與 40 公里／時。",
+    "手冊寫「水上射擊車身會晃、沒有穩定器」：專書同意沒有穩定器。"
+  ],
+  "deviations": [],
+  "todo": [
+    "砲塔外形的線圖",
+    "水線",
+    "硫磺島用的是哪一期"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "escort-b-1944",
+  "name": "海防艦乙型（御藏型；鵜來型當後期變體）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "mi": {"title": "英文維基：御藏型海防艦", "url": "https://en.wikipedia.org/wiki/Mikura-class_escort_ship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "uk": {"title": "英文維基：鵜來型海防艦", "url": "https://en.wikipedia.org/wiki/Ukuru-class_escort_ship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jw": {"title": "japanese-warship.com：鵜來型海防艦", "url": "https://japanese-warship.com/other/ukuru/", "kind": "二手整理", "license": "有著作權；只取數字與事實"}
+  },
+  "dims": [
+    {"item": "全長", "value": 77.7, "unit": "公尺", "src": ["mi", "uk"], "conf": "打架", "alt": [{"value": 78.8, "src": "jw"}], "note": "兩頁都是維基；japanese-warship 寫 78.8"},
+    {"item": "最大寬", "value": 9.1, "unit": "公尺", "src": ["mi", "uk", "jw"], "conf": "多源一致"},
+    {"item": "吃水", "value": 3.05, "unit": "公尺", "src": ["mi", "uk"], "conf": "兩源一致"},
+    {"item": "基準排水量", "value": 940, "unit": "長噸", "src": ["mi", "uk", "jw"], "conf": "多源一致"},
+    {"item": "速度", "value": 19.5, "unit": "節", "src": ["mi", "jw"], "conf": "兩源一致"},
+    {"item": "主機", "value": "柴油機 2 部、雙軸、約 4,200–4,400 匹", "unit": "", "src": ["mi", "jw"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "12 公分 3 門：前單裝 1、後連裝 1", "unit": "", "src": ["jw", "mi"], "conf": "兩源一致", "note": "mi 只寫 3 門；單裝、連裝的配置只有 jw 寫"},
+    {"item": "御藏型反潛", "value": "九四式投射器 2 座，後來加到 3；深水炸彈 120", "unit": "", "src": ["mi"], "conf": "單源", "note": "一座投兩舷，所以要目寫 6 具"},
+    {"item": "鵜來型反潛", "value": "三式投射器 16、投放軌 1 或 2、深水炸彈 120", "unit": "", "src": ["uk", "jw"], "conf": "兩源一致"},
+    {"item": "機砲", "value": "御藏型完工時連裝 2 座；1944 年起共 14–18 管。鵜來型三聯裝 5 座加單裝 5–8", "unit": "", "src": ["mi", "jw"], "conf": "大致兩源一致", "note": "鵜來型維基要目寫連裝 2，和自己的內文不合"},
+    {"item": "電探", "value": "二二號、十三號", "unit": "", "src": ["mi", "uk", "jw"], "conf": "多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "御藏型", "what": "8 艘，1943-10-31 到 1944-07-01 完成；官方文件稱乙型", "src": ["mi"], "conf": "單源"},
+    {"state": "鵜來型", "what": "第一艘 1944-07-31 才完成；官方文件稱改乙型", "src": ["uk"], "conf": "單源"},
+    {"state": "御藏型 1944 年改裝", "what": "拆掉掃雷具、艉部加第 3 座投射器；艦橋前加三聯裝機砲 1、單裝 4；加 81 公厘迫擊砲", "src": ["mi"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "能美（御藏型），1944", "url": "https://en.wikipedia.org/wiki/Mikura-class_escort_ship", "by": "頁面只有圖說", "year": "1944", "license": "查不到（檔案頁沒讀）；只看不描", "use": "1944 年側影", "conf": "只有圖說"},
+    {"title": "鵜來照片集（13 張）的連結頁", "url": "https://japanese-warship.com/other/ukuru/", "by": "頁面沒寫", "year": "頁面沒寫", "license": "查不到；只看不描", "use": "鵜來型的艦橋與後甲板", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "沒有一張確認過授權，只看著核對。",
+  "decide": [
+    {"what": "用哪一型", "pick": "1944 年夏用御藏型；鵜來型當 1944 年底到 1945 年的變體", "why": "鵜來型第一艘 1944-07-31 才完成"},
+    {"what": "能不能從丙型改差分", "pick": "船殼、煙囪、上層各自一份；只共用砲、機砲、投射器、小艇、錨、欄杆", "why": "長 10 公尺、寬 0.7 公尺，主砲多 1 門而且後面是連裝，快 3 節"},
+    {"what": "全長", "pick": "77.7，差 1.1 公尺記著", "why": "差超過 1 公尺照手冊7 寫進這裡，分區用中間值 78.2"}
+  ],
+  "conflicts": [
+    "全長：77.7（維基兩頁）對 78.8（japanese-warship）。",
+    "鵜來型機砲：維基要目寫連裝 2 座，同一頁內文與 japanese-warship 寫三聯裝 5 座。"
+  ],
+  "deviations": [],
+  "todo": [
+    "水線長、垂線間長",
+    "煙囪位置與形狀",
+    "能美那張照片的授權",
+    "兩型的艦艏、艦艉差別"
+  ]
+}

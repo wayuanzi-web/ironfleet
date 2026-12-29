@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "sbd3",
+  "name": "SBD-3 俯衝轟炸機（SBD 的母檔）",
+  "year": "1942-05 至 1942-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enSBD": {"title": "英文維基：SBD", "url": "https://en.wikipedia.org/wiki/Douglas_SBD_Dauntless", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "規格表沒寫型號，發動機對得上 SBD-5"},
+    "avS": {"title": "Air Vectors：SBD 與 SB2C", "url": "https://airvectors.net/avsbd.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "siSBD": {"title": "史密森尼：SBD-6", "url": "https://www.si.edu/object/douglas-sbd-6-dauntless:nasm_A19610109000", "kind": "博物館", "license": "頁面標 CC0", "note": "兩欄尺寸不一樣：有一欄寫翼展 16.51、長 12.42，和 SBD 對不上，不採"},
+    "fsS": {"title": "FineScale 論壇：SBD 各型外形差別", "url": "https://forum.finescale.com/t/sbd-3-vs-sbd-4-visual-differences/216668", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "模型愛好者整理"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.09, "unit": "公尺", "src": ["enSBD", "avS"], "conf": "兩源一致", "alt": [{"value": 10.06, "src": "siSBD"}], "note": "33 呎 1¼ 吋。這是 SBD-5 的表，SBD-3 自己的表沒讀到；各來源都沒說機身長度改過"},
+    {"item": "翼展", "value": 12.66, "unit": "公尺", "src": ["enSBD", "avS"], "conf": "兩源一致", "note": "41 呎 6⅜ 吋；機翼不能摺，停機間距照全翼展算"},
+    {"item": "高度", "value": 4.14, "unit": "公尺", "src": ["enSBD", "avS"], "conf": "打架", "alt": [{"value": 3.94, "src": "siSBD"}], "note": "13 呎 7 吋；姿勢沒寫"},
+    {"item": "翼面積", "value": 30.2, "unit": "平方公尺", "src": ["enSBD", "avS"], "conf": "兩源一致"},
+    {"item": "螺旋槳", "value": "三葉，直徑待查證", "unit": "", "src": ["enSBD"], "conf": "單源", "note": "SBD-3 露出槳轂、沒有整流罩這一點，見年份差異"},
+    {"item": "發動機", "value": "R-1820-53，1,000 馬力，星型 9 汽缸", "unit": "", "src": ["avS"], "conf": "單源", "note": "後綴只有一個來源，要再核對；外形沒有差"},
+    {"item": "空重", "value": 2800, "unit": "公斤", "src": ["avS"], "conf": "單源"},
+    {"item": "武裝", "value": "機首上方 12.7 公厘 2 挺；後座 7.62 公厘 1 挺，生產中途改成雙聯", "unit": "", "src": ["avS", "enSBD", "fsS"], "conf": "多源一致"},
+    {"item": "掛彈", "value": "機腹擺架 1 枚，最重約 725 公斤；左右翼下各 1 個小掛架", "unit": "", "src": ["avS"], "conf": "單源", "note": "擺架讓炸彈離開機身再放，避開螺旋槳"}
+  ],
+  "yearDiff": [
+    {"state": "SBD-3（這一個模型）", "what": "引擎罩上面有進氣口；槳轂露出、沒有整流罩；望遠鏡式瞄準具穿過風擋；引擎罩後的散熱縫比早期型略大", "src": ["avS", "fsS"], "conf": "兩源一致", "note": "散熱縫那一點只有論壇寫"},
+    {"state": "SBD-3 前期與後期", "what": "後座機槍從單挺改雙聯", "src": ["avS", "fsS"], "conf": "兩源一致", "note": "珊瑚海、中途島用雙聯；確切日期待查證"},
+    {"state": "SBD-4", "what": "換 Hamilton Standard 定速螺旋槳、葉尖較寬較圓；可以裝雷達，翼下有八木天線", "src": ["avS", "fsS"], "conf": "兩源一致"},
+    {"state": "SBD-5（空20）", "what": "拿掉引擎罩上面的進氣口；反射式瞄準具；發動機 1,200 馬力；翼下可掛 220 公升副油箱", "src": ["avS", "fsS"], "conf": "兩源一致", "note": "差分見 ../sbd5/refs.json"},
+    {"state": "減速板", "what": "從第一型起就是打孔的", "src": ["avS"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 100740、NH 95557：轟炸六中隊的 SBD-3 降落在約克鎮號", "url": "https://www.history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/midway/NH-100740.html", "by": "美國海軍歷史與遺產司令部", "year": "1942-06-04", "license": "頁面沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "中途島當天的塗裝、減速板、後座雙聯機槍；尾部有戰損", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-737：SBD（彩色）", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-K-00001/80-G-K-737.html", "by": "美國國家檔案館（美國海軍）", "year": "頁面空白", "license": "頁面沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "顏色；型號要先看圖確認", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "SBD-3 從企業號起飛（76520）", "url": "https://commons.wikimedia.org/wiki/File:Douglas_SBD-3_Dauntless_of_VB-6_taking_off_from_USS_Enterprise_(CV-6),_in_May_1942_(76520).jpg", "by": "頁面讀不到", "year": "1942-05", "license": "查不到（只看到搜尋結果的標題）", "use": "起飛姿勢、下面的顏色", "conf": "只有標題"},
+    {"title": "美國海軍標準飛機性能表：SBD-5（沒有 SBD-3 的）", "url": "https://aahs-online.org/images/Navy_SAC/SBD-5.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "主尺寸", "pick": "10.09×12.66×4.14", "why": "兩個來源一致；史密森尼的 3.94 沒寫姿勢，先不採"},
+    {"what": "後座機槍", "pick": "雙聯", "why": "兩個來源都說 SBD-3 生產中途改雙聯"},
+    {"what": "母檔怎麼切", "pick": "引擎罩（含進氣口）、螺旋槳、瞄準具做成可換零件", "why": "SBD-3 和 SBD-5 只差這三樣加掛架，機身機翼相同"}
+  ],
+  "conflicts": [
+    "高度：4.14 對 3.94（史密森尼實機）。",
+    "史密森尼 SBD-6 頁有一欄寫翼展 16.51、長 12.42、高 4.19，和 SBD 的外形對不上，推估是別的飛機的數字，不採。",
+    "SBD-4 電系：24 伏特或 12 伏特，和外形無關。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "輪距、停機姿勢的角度",
+    "減速板的孔數與孔徑（要打開照片數）",
+    "SBD-3 自己的性能表",
+    "單挺換雙聯的日期"
+  ]
+}

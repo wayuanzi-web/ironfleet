@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "lvta1-1944",
+  "name": "武裝登陸車 LVT(A)-1",
+  "year": "1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "afv": {"title": "AFV Database：LVT(A)(1)", "url": "https://afvdatabase.com/usa/lvta1.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "hl": {"title": "ibiblio：LVT 各型表", "url": "https://ibiblio.org/hyperwar/USN/ships/LVT/LVT.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "amt": {"title": "戰車史專欄：武裝登陸車", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-amtanks/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "gat": {"title": "陸戰隊史專書：登陸車 第 6 章", "url": "https://ibiblio.org/hyperwar/USMC/ref/Gators/Gators-6.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 7.95, "unit": "公尺", "src": ["afv", "hl"], "conf": "兩源一致"},
+    {"item": "全寬", "value": 3.25, "unit": "公尺", "src": ["afv", "hl"], "conf": "兩源一致"},
+    {"item": "全高", "value": 3.07, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "121 吋"},
+    {"item": "戰鬥重", "value": 14.9, "unit": "公噸", "src": ["afv"], "conf": "單源", "note": "專欄約 16 短噸（14.5）"},
+    {"item": "砲塔環直徑", "value": 1.187, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "和 M3 輕戰車相同"},
+    {"item": "主砲", "value": "37 公釐 M6 加同軸機槍；俯仰 +25 到 -10；彈 104 發；有穩定器", "unit": "", "src": ["afv", "gat"], "conf": "大致兩源一致"},
+    {"item": "履帶", "value": "寬 0.362、節距 0.203、每邊 73 節、接地長 3.21", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "輪組", "value": "每邊 11 個小路輪（橡膠扭力彈簧）、托帶輪 2；前驅動輪 37 齒、後惰輪 33 齒", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "後面的機槍", "value": "砲塔後 2 個圓形機槍座，各 7.62 公釐 1 挺", "unit": "", "src": ["afv", "amt"], "conf": "兩源一致"},
+    {"item": "裝甲", "value": "駕駛艙前 13 公釐（30 度）、其餘 6.4；砲塔防盾 51、前側後 13；浮箱是薄鋼皮", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "速度", "value": "陸上 40、水上 10 到 11", "unit": "公里／時", "src": ["afv", "hl"], "conf": "兩源一致"},
+    {"item": "乘員", "value": 6, "unit": "人", "src": ["afv", "amt", "hl"], "conf": "多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "塞班 1944-06", "what": "陸軍第 708 營：每連 LVT(A)-1 13 輛、LVT(A)-4 4 輛", "src": ["amt"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "AFV Database：LVT(A)(1)（主頁，裡面連到實車照片）", "url": "https://afvdatabase.com/usa/lvta1.html", "by": "網站作者（博物館實車照）", "year": "現代", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "實車各角度近照，只看不用", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "砲塔", "pick": "砲塔環與 M3 相同，但外殼不同：裝甲 13 公釐、沒有車長塔。只共用砲管、防盾與環，外殼另做", "why": "AFV Database 的砲塔裝甲數字和 M3 不同；專欄說外形是 M5 的砲塔"}
+  ],
+  "conflicts": [
+    "砲塔來源：手冊寫 M3 輕戰車，專欄寫 M5 輕戰車，維基寫 M3。環一樣大，外形要看照片。"
+  ],
+  "deviations": [],
+  "todo": [
+    "砲塔外形是哪一型",
+    "水線"
+  ]
+}

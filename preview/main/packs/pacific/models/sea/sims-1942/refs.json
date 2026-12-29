@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "sims-1942",
+  "name": "西姆斯級（沃克）",
+  "year": "1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enS": {"title": "英文維基：西姆斯級", "url": "https://en.wikipedia.org/wiki/Sims-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nS": {"title": "Navypedia：西姆斯級", "url": "https://www.navypedia.org/ships/usa/us_dd_sims.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 106.2, "unit": "公尺", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "水線長", "value": 103.9, "unit": "公尺", "src": ["nS"], "conf": "單源"},
+    {"item": "寬", "value": 11.0, "unit": "公尺", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "滿載吃水", "value": 3.91, "unit": "公尺", "src": ["nS"], "conf": "打架", "alt": [{"value": 4.06, "src": "enS"}]},
+    {"item": "滿載排水量", "value": "2,293–2,313", "unit": "長噸", "src": ["enS", "nS"], "conf": "大致兩源一致"},
+    {"item": "主砲（1942）", "value": "127 公釐單裝 **4 座**", "unit": "", "src": ["enS"], "conf": "單源", "note": "設計 5 座，1941 年前拆 1 座"},
+    {"item": "砲塔", "value": "前 2 座與最後 1 座全罩；中間那座開放", "unit": "", "src": ["enS"], "conf": "單源"},
+    {"item": "魚雷管（1942）", "value": "533 公釐四聯裝 2 座，中線", "unit": "", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"item": "煙囪", "value": "**1 支**", "unit": "", "src": ["enS"], "conf": "單源", "note": "最後一型單煙囪驅逐艦"},
+    {"item": "20 公釐（1942）", "value": "沒查到數目", "unit": "", "src": [], "conf": "待查證", "note": "NH 97911 看得到"}
+  ],
+  "yearDiff": [
+    {"state": "設計", "what": "5 座主砲、四聯裝魚雷管 3 座（中線 1、舷側 2）", "src": ["enS", "nS"], "conf": "兩源一致"},
+    {"state": "1941 起（這一個模型）", "what": "4 座主砲、魚雷管 2 座中線", "src": ["enS"], "conf": "單源"},
+    {"state": "1944", "what": "40 公釐 4 門、20 公釐 4、投射器 6", "src": ["enS"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 97911：沃克，馬雷島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/dd416.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-08-24", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**沉沒前不到三個月**，迷彩", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-33273：沃克，改裝處畫圈", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/dd416.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-24", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**中段：新加的機砲與設備**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-33274：沃克艦艉", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/dd416.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-24", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "後部主砲、深水炸彈軌、煙幕罐", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97912：沃克", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/dd416.htm", "by": "美國海軍歷史與遺產司令部", "year": "約 1940", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "竣工側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔年份", "pick": "沃克 1942-08", "why": "三張清楚照片；中途島與珊瑚海的西姆斯號 20 公釐可能較少，另記"}
+  ],
+  "conflicts": [
+    "滿載吃水：3.91 對 4.06。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1942 年 20 公釐數目與位置（看 19-N-33273）",
+    "西姆斯號 1942-05 的狀態"
+  ],
+  "forBattle": {
+    "nov15": {"what": "沃克艦艏被魚雷炸掉，很快沉沒；深水炸彈沉下後的情形沒查", "src": ["enS"]}
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "lsmr-1945",
+  "name": "火箭中型登陸艦 LSM(R)",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enR": {"title": "英文維基：LSM(R)-188 級", "url": "https://en.wikipedia.org/wiki/LSM(R)-188-class_landing_ship_medium", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ns": {"title": "NavSource：LSM(R)-188", "url": "https://navsource.org/archives/10/06/06188.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 62.03, "unit": "公尺", "src": ["enR", "ns"], "conf": "兩源一致", "note": "和 LSM 相同"},
+    {"item": "寬", "value": "10.36–10.52", "unit": "公尺", "src": ["enR", "ns"], "conf": "大致兩源一致", "note": "34 呎對 34 呎 6 吋"},
+    {"item": "吃水", "value": "輕載 1.63、攻擊 1.73、滿載 2.36", "unit": "公尺", "src": ["enR", "ns"], "conf": "兩源一致"},
+    {"item": "排水量", "value": "輕載 758、攻擊 983、滿載 1,175", "unit": "長噸", "src": ["enR", "ns"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "127 公釐 38 倍徑單裝砲塔 1 座，在後面", "unit": "", "src": ["enR", "ns"], "conf": "兩源一致"},
+    {"item": "40 公釐", "value": "單裝 2：艦艏 1、艦橋前 1", "unit": "", "src": ["enR", "ns"], "conf": "兩源一致"},
+    {"item": "20 公釐", "value": "單裝 3", "unit": "", "src": ["enR", "ns"], "conf": "兩源一致"},
+    {"item": "火箭：188 到 195 號", "value": "Mark 36 四軌 75 座在上甲板、Mark 30 六軌 30 座在兩舷", "unit": "", "src": ["enR", "ns"], "conf": "兩源一致", "note": "Mark 30 在 1945-04 初拆掉"},
+    {"item": "火箭：196 到 199 號", "value": "Mark 51 自動發射器 85 座", "unit": "", "src": ["enR"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1945-03 底到 04 初", "what": "有 Mark 30（兩舷）", "src": ["enR"], "conf": "單源"},
+    {"state": "1945-04 以後（這一個模型）", "what": "只剩 Mark 36 或 Mark 51", "src": ["enR"], "conf": "單源"},
+    {"state": "哨戒站的損失", "what": "195 號 05-03、190 與 194 號 05-04 沉沒", "src": ["enR"], "conf": "單源", "note": "正好在本場的戰況裡"}
+  ],
+  "images": [
+    {"title": "80-G-342587：LSM(R)-188 受損", "url": "https://navsource.org/archives/10/06/06188.htm", "by": "美國國家檔案館；NavSource 轉載", "year": "1945-03-29", "license": "轉載頁沒另寫授權；推估為美國政府作品、公有領域", "use": "甲板與火箭架近照", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 89245：LSM(R)-188 航行", "url": "https://navsource.org/archives/10/06/06188.htm", "by": "海軍歷史館；NavSource 轉載", "year": "1945-08-28", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**側面全景**", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 183717、NH 700735：射擊火箭", "url": "https://navsource.org/archives/10/06/06188.htm", "by": "海軍歷史館；NavSource 轉載", "year": "沒有日期", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "發射時的煙與火（給 27）", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "做哪一種", "pick": "188 到 195 號，拿掉 Mark 30", "why": "本場沉的三艘都在這一組"},
+    {"what": "母檔", "pick": "LSM 的船殼，車艙蓋平成火箭甲板", "why": "長寬相同"}
+  ],
+  "conflicts": [
+    "寬：34 呎對 34 呎 6 吋。"
+  ],
+  "deviations": [],
+  "todo": [
+    "火箭架的排列（幾排幾列）",
+    "127 公釐砲塔離艦艉多遠",
+    "迷彩"
+  ]
+}

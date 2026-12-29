@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "d3a2",
+  "name": "九九式艦爆二二型 D3A2",
+  "year": "1944–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enD": {"title": "英文維基：九九式艦爆", "url": "https://en.wikipedia.org/wiki/Aichi_D3A", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ap": {"title": "airpages：九九式艦爆", "url": "https://airpages.ru/eng/jp/jp99.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "pf": {"title": "Pilotfriend：九九式艦爆", "url": "https://pilotfriend.com/photo_albums/timeline/ww2/Aichi%20D3A%20Val.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.2, "unit": "公尺", "src": ["enD", "ap"], "conf": "兩源一致", "note": "日文維基 10.231（見 d3a1），差在螺旋槳罩"},
+    {"item": "翼展", "value": 14.37, "unit": "公尺", "src": ["enD", "ap"], "conf": "兩源一致"},
+    {"item": "高度", "value": 3.85, "unit": "公尺", "src": ["enD", "ap"], "conf": "兩源一致", "note": "d3a1 母檔採 3.35；兩個高度同一種打架"},
+    {"item": "翼面積", "value": 34.9, "unit": "平方公尺", "src": ["enD"], "conf": "單源"},
+    {"item": "空重", "value": 2570, "unit": "公斤", "src": ["enD", "ap", "pf"], "conf": "多源一致"},
+    {"item": "全備重", "value": 3800, "unit": "公斤", "src": ["enD", "pf"], "conf": "打架", "alt": [{"value": 4120, "src": "ap"}]},
+    {"item": "最高速度", "value": 430, "unit": "公里／時", "src": ["enD", "ap", "pf"], "conf": "多源一致"},
+    {"item": "引擎", "value": "金星五四型，1,300 匹", "unit": "", "src": ["enD", "ap", "pf"], "conf": "多源一致"},
+    {"item": "武裝", "value": "機首 7.7 公釐 2、後座 7.7 公釐 1；250 公斤炸彈 1、60 公斤 2", "unit": "", "src": ["enD"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "**螺旋槳罩**", "what": "二二型有，一一型大多沒有", "src": ["enD", "ap", "pf"], "conf": "多源一致"},
+    {"state": "**座艙罩**", "what": "後半改長、改流線", "src": ["ap", "pf"], "conf": "兩源一致", "note": "英文維基沒提"},
+    {"state": "油箱", "what": "加大；航程沒有變長", "src": ["enD", "ap", "pf"], "conf": "多源一致"}
+  ],
+  "images": [
+    {"title": "D3A2 三面圖（History of War）", "url": "https://www.historyofwar.org/Pictures/pictures_aichi_D3A2_val_plans.html", "by": "網站轉載", "year": "沒有日期", "license": "查不到（頁面沒有授權說明）", "use": "只核對", "conf": "只有標題"},
+    {"title": "D3A2 正面照（History of War）", "url": "https://www.historyofwar.org/Pictures/pictures_aichi_D3A2_val_front.html", "by": "網站轉載", "year": "沒有日期", "license": "查不到（頁面沒有授權說明）", "use": "螺旋槳罩", "conf": "只有標題"}
+  ],
+  "license": "兩張都查不到授權，只核對、不描形。",
+  "decide": [
+    {"what": "差分", "pick": "從 d3a1 加螺旋槳罩、換整流罩與座艙罩後半", "why": "三個來源一致的外形差別"},
+    {"what": "高度", "pick": "照母檔 d3a1", "why": "同一種量法才不會跳動"}
+  ],
+  "conflicts": [
+    "全備重：3,800、4,120、3,650。",
+    "高度：3.85 對母檔 3.35。"
+  ],
+  "deviations": [],
+  "todo": [
+    "整流罩的形狀差別",
+    "1945 年特攻用的塗裝",
+    "授權清楚的照片"
+  ]
+}

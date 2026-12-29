@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "lcig-1945",
+  "name": "步兵登陸艇改砲艇 LCI(G)",
+  "year": "1944–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "ns": {"title": "NavSource：LCI(G)-449", "url": "https://www.navsource.net/archives/10/15/150449.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "hn": {"title": "HistoryNet：硫磺島的砲艇", "url": "https://historynet.com/gunboats-in-hell-unexpected-violence-at-iwo-jima/", "kind": "期刊文章", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：硫磺島登陸前", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/iwojima/iwo-3m.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "tr": {"title": "海軍登陸運輸手冊 第 2 章（轉載）", "url": "https://ibiblio.org/hyperwar/USN/ref/Transport/transport-2.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": "48.3 到 48.8", "unit": "公尺", "src": ["ns", "hn", "tr"], "conf": "多源一致", "note": "158 呎 5½ 吋；tr 160 呎"},
+    {"item": "寬", "value": 7.09, "unit": "公尺", "src": ["ns", "tr"], "conf": "兩源一致", "note": "23 呎 3 吋"},
+    {"item": "吃水", "value": "搶灘前 0.81、後 1.47；滿載前 1.63、後 1.80", "unit": "公尺", "src": ["ns", "tr"], "conf": "大致兩源一致"},
+    {"item": "排水量", "value": "輕 216、滿載 389", "unit": "噸", "src": ["ns"], "conf": "單源"},
+    {"item": "速度", "value": "持續 14、最高 16", "unit": "節", "src": ["ns"], "conf": "大致兩源一致", "note": "tr 寫 12"},
+    {"item": "武裝（LCI(G)-449）", "value": "40 公釐單裝 2（艦橋塔前）、20 公釐 4、12.7 公釐 6、4.5 吋火箭架 Mark 7 共 10 座", "unit": "", "src": ["ns"], "conf": "大致兩源一致", "note": "hn 寫後面 20 公釐 2"},
+    {"item": "火箭", "value": "4.5 吋，每舷約 60 發，架在兩舷外側的斜架上", "unit": "", "src": ["hn"], "conf": "單源"},
+    {"item": "乘員", "value": "約 60 到 70", "unit": "人", "src": ["hn"], "conf": "推估"}
+  ],
+  "yearDiff": [
+    {"state": "硫磺島 1945-02-17", "what": "第 3 支隊第 8 大隊 12 艘；掩護水下爆破隊", "src": ["hn", "ib"], "conf": "大致兩源一致"},
+    {"state": "塗裝", "what": "有圖案迷彩", "src": ["ib"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 65309：砲艇排隊往岸邊", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/iwojima/iwo-3m.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02-17", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**當天**：隊形、外形", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 65317：被打壞的砲艇甲板", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/iwojima/iwo-3m.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02-17", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "40 公釐單裝砲、艦橋塔的破片痕、迷彩。**照片裡有死傷者，只看船**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NavSource：LCI(G)-449", "url": "https://www.navsource.net/archives/10/15/150449.htm", "by": "轉載網站", "year": "1944–1945", "license": "查不到", "use": "乾塢、海上、硫磺島外", "conf": "只讀了照片清單，圖沒打開"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "武裝", "pick": "照 449：40 公釐 2、20 公釐 4、火箭架左右各 5", "why": "唯一一艘讀到完整清單的"},
+    {"what": "隊形", "pick": "單縱隊接近，一起轉向，並排往岸邊", "why": "文章寫 10:20 一起左轉"}
+  ],
+  "conflicts": [
+    "參戰砲艇：圖說寫 7 艘進去、8 艘重傷，文章寫 12 艘。"
+  ],
+  "deviations": [],
+  "todo": [
+    "艦橋塔的高與形狀（圓或方）",
+    "火箭架外形",
+    "塞班當時的武裝"
+  ],
+  "forBattle": {"hits": "1945-02-17 10:55 起連中三發：艦艏 40 公釐彈藥箱旁、艦橋前兩座 40 公釐之間、艦橋。LCI(G)-474 沉沒，另 8 艘重傷，共 44 人死亡", "src": ["hn", "ib"]}
+}
