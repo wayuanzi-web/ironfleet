@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "haruna-1942",
+  "name": "榛名（1942 年；霧島的差分）",
+  "year": "1942-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enH": {"title": "英文維基：榛名", "url": "https://en.wikipedia.org/wiki/Japanese_battleship_Haruna", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enC": {"title": "英文維基：金剛型", "url": "https://en.wikipedia.org/wiki/Kong%C5%8D-class_battlecruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：金剛型", "url": "https://www.navypedia.org/ships/japan/jap_bb_kongo.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "1943 年起的加裝表，金剛和榛名兩列疑似對調"},
+    "nishi": {"title": "Materials of IJN：金剛型（戰艦）", "url": "https://rikukaigun.org/Nishida/e/stc0119.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "trom": {"title": "榛名行動紀錄（combinedfleet）", "url": "https://www.combinedfleet.com/haruna.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "how": {"title": "History of War：榛名左側照", "url": "https://www.historyofwar.org/Pictures/pictures_haruna_left.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 222.05, "unit": "公尺", "src": ["nishi", "navy"], "conf": "大致兩源一致", "note": "同型共用；英文維基寫 222"},
+    {"item": "水線長", "value": 219.61, "unit": "公尺", "src": ["nishi", "navy", "enC"], "conf": "多源一致"},
+    {"item": "最大寬", "value": 31, "unit": "公尺", "src": ["enH"], "conf": "打架", "alt": [{"value": 29.3, "src": "navy"}], "note": "母檔用 31.02"},
+    {"item": "吃水", "value": 9.72, "unit": "公尺", "src": ["nishi", "navy", "enH"], "conf": "多源一致"},
+    {"item": "標準排水量", "value": 32156, "unit": "長噸", "src": ["nishi", "navy"], "conf": "兩源一致", "note": "英文維基寫 32,156 公噸，單位推估寫錯"},
+    {"item": "主砲", "value": "356 公釐連裝 4 座", "unit": "", "src": ["enH", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "副砲", "value": "152 公釐單裝 14 門", "unit": "", "src": ["navy", "nishi"], "conf": "兩源一致", "note": "1943-03 才開始拆"},
+    {"item": "高角砲", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["navy", "nishi"], "conf": "兩源一致"},
+    {"item": "機砲", "value": "25 公釐連裝 10 座", "unit": "", "src": ["navy"], "conf": "單源", "note": "1936 年裝上"},
+    {"item": "水上機", "value": "3 架", "unit": "", "src": ["enH", "nishi"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "和霧島的差別：前煙囪", "what": "**比同型的矮**，圖說拿這一點認出是榛名", "src": ["how"], "conf": "單源", "note": "可以當差分的第一個重點；矮多少要量照片"},
+    {"state": "和霧島的差別：艦橋、後檣、主砲塔外形", "what": "沒有查到文字說明", "src": [], "conf": "待查證", "note": "用 NH 73073 和霧島 NH 50904 並排看"},
+    {"state": "1942-06（這一個模型）", "what": "副砲 14 門、高角砲 4 座、25 公釐 20 管、沒有雷達", "src": ["navy", "trom"], "conf": "大致兩源一致", "note": "雷達 1943-03 才裝"},
+    {"state": "1943-02 到 04", "what": "裝 21 號電探；**塔式艦橋降低一層**；副砲減 2 門；加三聯裝 25 公釐 2 座", "src": ["trom"], "conf": "單源", "note": "只有行動紀錄寫降低一層"},
+    {"state": "1943-12 到 1944-02", "what": "副砲再減 4 門（剩 8）；加 12.7 公分連裝 2 座（共 6）、三聯裝 25 公釐 4 座", "src": ["trom", "enH"], "conf": "大致兩源一致"},
+    {"state": "1944-06 到 08（薩馬島用）", "what": "加 13 號、22 號電探；三聯裝加 22 座、單裝加 20 座", "src": ["trom"], "conf": "打架", "note": "最後的總數：108 管（三聯裝 30、單裝 18，enH）對 118 管（三聯裝 30、連裝 2、單裝 24，enC）"}
+  ],
+  "images": [
+    {"title": "NH 73073：榛名高速航行", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-h/haruna.htm", "by": "美國海軍歷史與遺產司令部", "year": "1933–34 改裝之後", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "側面：前煙囪、艦橋、砲塔", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 73074：榛名（右）和山城（左）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-h/haruna.htm", "by": "美國海軍歷史與遺產司令部", "year": "1930 年代後期", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "艦橋", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "榛名左側照", "url": "https://www.historyofwar.org/Pictures/pictures_haruna_left.html", "by": "頁面沒寫", "year": "頁面沒寫", "license": "查不到（頁面沒有授權說明）", "use": "較矮的前煙囪、四座砲塔；只看不描", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-490226、80-G-490224：吳港外遭攻擊", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-h/haruna.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-07-28", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "俯視配置；**1945 年狀態，不可以直接用在 1942**", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-231831：菲律賓海，榛名或金剛", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-h/haruna.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-06-20", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "1944 年差分參考；館方不確定是哪一艘", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "差分內容（1942）", "pick": "前煙囪降低；其餘先和霧島相同", "why": "唯一有來源的差別"},
+    {"what": "1944（海53）", "pick": "榛名、金剛各做一份差分，不共用", "why": "榛名艦橋降低一層、副砲剩 8 門，加裝的數目和日期也不同"}
+  ],
+  "conflicts": [
+    "1943-03 加裝：Navypedia 寫榛名減副砲 6、加高角砲 2 與連裝機砲 7；行動紀錄寫減副砲 2、加三聯裝 2。推估前者把金剛、榛名兩列對調。採行動紀錄。",
+    "1944 年的 25 公釐總數：三處三個說法，見 yearDiff。",
+    "輪機馬力：英文維基榛名頁的 64,000 是改裝前，採 136,000（nishi、enC）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "前煙囪比霧島矮多少",
+    "艦橋、後檣、砲塔的外形差別（並排看照片）",
+    "1942-05 前後有沒有像霧島那樣移動機砲座"
+  ],
+  "forBattle": {
+    "midway": {"what": "圓陣最後面；遭陸戰隊俯衝機、艦載機與 B-17 多次攻擊，都沒有命中，只有近失；6 月 5 日再遭俯衝機攻擊，輕微受損", "src": ["trom", "enH"]}
+  }
+}
