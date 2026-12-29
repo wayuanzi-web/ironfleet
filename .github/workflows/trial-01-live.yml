@@ -1,0 +1,25 @@
+# 只在試搬分支上：打開公開的試飛頁，用手機尺寸真的飛一次，截圖放 shots 分支。不併進主線。
+name: trial-01-live
+on:
+  push:
+    branches: [line/01-flight-trial]
+    paths: ['trial/01-flight/test/live.js', '.github/workflows/trial-01-live.yml']
+permissions:
+  contents: write
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps webkit
+      - run: node trial/01-flight/test/live.js
+      - if: always()
+        run: node tools/build/shots.js trial-01-flight
