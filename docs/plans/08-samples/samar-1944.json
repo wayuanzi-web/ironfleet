@@ -1,0 +1,390 @@
+{
+  "id": "pacific.samar-1944",
+  "schema": 1,
+  "version": "0.1.0",
+  "tier": "preview",
+  "status": {"8丙": {"historic": "design", "breakthrough": "design"}},
+  "date": "1944-10-25",
+  "allowSwap": false,
+  "fictional": false,
+  "defaults": {"chain": "charge", "role": "captain", "arms": "breakthrough", "rampage": 0},
+  "sides": [{"id": "blue", "playable": true}, {"id": "red", "playable": false}],
+  "relations": [["blue", "red", "enemy"]],
+  "friendlyFire": "warn",
+  "intel": {"friendlyId": "always"},
+  "rules": ["pacific.era-1944"],
+  "arms": {
+    "historic": {"units": {"captain": "pacific.fletcher-1944", "gunner": "pacific.fletcher-1944"}},
+    "breakthrough": {"units": {"captain": "common.ddg-modern", "gunner": "common.ddg-modern"}, "ammo": ["standard", "plus"], "ammoDefault": "plus"}
+  },
+  "rampage": {
+    "ammo": "infinite",
+    "choices": [2, 3],
+    "refillSec": 2,
+    "exempt": [],
+    "combo": true,
+    "comboSec": 10,
+    "respawn": {"limit": null, "delaySec": 3},
+    "x3TimeScale": 1.5,
+    "byArms": {"historic": {"timeScale": 1.5}},
+    "timeCapSec": 1020,
+    "failAfterSec": 1080
+  },
+  "chains": [{"id": "charge", "scene": "8丙", "arms": ["historic", "breakthrough"], "steps": [{"seg": "charge", "roles": ["captain", "gunner"]}]}],
+  "segments": [
+    {
+      "id": "charge",
+      "play": "gunnery",
+      "env": {
+        "date": "1944-10-25",
+        "time": "07:05",
+        "sea": 3,
+        "visibilityKm": 25,
+        "cloud": {"cover": 0.8, "baseM": 500, "topM": 1500, "holes": 6},
+        "wind": [[0, 60, 8]]
+      },
+      "world": {"terrain": "open-sea", "latLon": [11.7, 126.4], "radiusKm": 40, "bounds": {"follow": "cruisers"}},
+      "areas": [
+        {"id": "rain-1", "kind": "rain", "at": [-3500, -5000], "radiusM": 2500, "topM": 2000, "drift": [2, -2], "lifeSec": 240},
+        {"id": "own-smoke", "kind": "smoke", "at": [0, -500], "radiusM": 900, "topM": 120, "drift": [3, 1], "lifeSec": 180}
+      ],
+      "groups": [
+        {
+          "id": "yamato",
+          "side": "red",
+          "unit": "pacific.yamato-1944",
+          "at": [0, 20000],
+          "hdg": 190,
+          "name": "ship.yamato",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "nagato",
+          "side": "red",
+          "unit": "pacific.nagato-1944",
+          "at": [-900, 21000],
+          "hdg": 190,
+          "name": "ship.nagato",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "kongo",
+          "side": "red",
+          "unit": "pacific.kongo-1944",
+          "at": [1800, 19500],
+          "hdg": 190,
+          "name": "ship.kongo",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "haruna",
+          "side": "red",
+          "unit": "pacific.haruna-1944",
+          "at": [-2600, 20500],
+          "hdg": 190,
+          "name": "ship.haruna",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "kumano",
+          "side": "red",
+          "unit": "pacific.kumano-1944",
+          "at": [-2400, 14000],
+          "hdg": 190,
+          "name": "ship.kumano",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "suzuya",
+          "side": "red",
+          "unit": "pacific.suzuya-1944",
+          "at": [-1600, 14800],
+          "hdg": 190,
+          "name": "ship.suzuya",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "chikuma",
+          "side": "red",
+          "unit": "pacific.chikuma-1944",
+          "at": [2200, 15000],
+          "hdg": 190,
+          "name": "ship.chikuma",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "tone",
+          "side": "red",
+          "unit": "pacific.tone-1944",
+          "at": [3000, 15800],
+          "hdg": 190,
+          "name": "ship.tone",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "chokai",
+          "side": "red",
+          "unit": "pacific.chokai-1944",
+          "at": [4200, 16500],
+          "hdg": 190,
+          "name": "ship.chokai",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "haguro",
+          "side": "red",
+          "unit": "pacific.haguro-1944",
+          "at": [5000, 17200],
+          "hdg": 190,
+          "name": "ship.haguro",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "yahagi",
+          "side": "red",
+          "unit": "pacific.yahagi-1944",
+          "at": [-5000, 17000],
+          "hdg": 170,
+          "name": "ship.yahagi",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "noshiro",
+          "side": "red",
+          "unit": "pacific.noshiro-1944",
+          "at": [7000, 17000],
+          "hdg": 200,
+          "name": "ship.noshiro",
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "dd-east",
+          "side": "red",
+          "unit": "pacific.kagero-1944",
+          "count": 5,
+          "at": [-5200, 16500],
+          "hdg": 170,
+          "formation": {"type": "column", "spacingM": 600},
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "dd-west",
+          "side": "red",
+          "unit": "pacific.kagero-1944",
+          "count": 6,
+          "at": [7200, 16500],
+          "hdg": 200,
+          "formation": {"type": "column", "spacingM": 600},
+          "order": {"do": "attack", "target": "cve"}
+        },
+        {
+          "id": "cve",
+          "side": "blue",
+          "unit": "pacific.casablanca-1944",
+          "count": 6,
+          "at": [0, -8000],
+          "hdg": 180,
+          "formation": {"type": "ring", "spacingM": 2300},
+          "order": {"do": "retreat"}
+        },
+        {
+          "id": "dd-us",
+          "side": "blue",
+          "unit": "pacific.fletcher-1944",
+          "count": 2,
+          "at": [2500, -2500],
+          "hdg": 0,
+          "order": {"do": "attack", "target": "cruisers", "ifTargetGone": "next"}
+        },
+        {
+          "id": "de-us",
+          "side": "blue",
+          "unit": "pacific.samuel-1944",
+          "count": 4,
+          "at": [-1500, -5500],
+          "hdg": 0,
+          "formation": {"type": "line", "spacingM": 1500},
+          "order": {"do": "escort", "target": "cve"}
+        },
+        {
+          "id": "planes",
+          "side": "blue",
+          "unit": "pacific.fm2",
+          "count": 8,
+          "at": [0, -6000],
+          "hdg": 0,
+          "alt": 900,
+          "presence": "full",
+          "order": {"do": "attack", "target": "cruisers"}
+        }
+      ],
+      "sets": {
+        "battleships": ["yamato", "nagato", "kongo", "haruna"],
+        "cruisers": ["kumano", "suzuya", "chikuma", "tone", "chokai", "haguro"],
+        "screen": ["yahagi", "noshiro", "dd-east", "dd-west"],
+        "heavies": ["yamato", "nagato", "kongo", "haruna", "kumano", "suzuya", "chikuma", "tone", "chokai", "haguro"]
+      },
+      "events": [
+        {
+          "id": "second-wave",
+          "when": {"t": 180},
+          "do": [{"order": ["chikuma", "yahagi"], "to": {"do": "attack", "target": "cve"}}, {"report": "samar.report.second-wave"}]
+        },
+        {
+          "id": "turn-back",
+          "when": {
+            "any": [
+              {"time-bought": {"atLeast": 600}},
+              {"all": [{"t": 330}, {"not": {"inflight": {"kind": "torpedo", "by": "player", "atLeast": 1}}}]},
+              {"t": 510}
+            ]
+          },
+          "do": [
+            {"order": "heavies", "to": {"do": "withdraw"}},
+            {"order": "screen", "to": {"do": "withdraw"}},
+            {"report": "samar.report.turn-back"},
+            {"end": true, "ask": true}
+          ]
+        }
+      ],
+      "roles": {
+        "captain": {
+          "side": "blue",
+          "seat": "ship",
+          "preset": "captain",
+          "start": {"from": "sea", "at": [0, 0], "hdg": 0, "speed": 18},
+          "onPlayerLost": {"do": "ai-takeover", "until": "end", "needs": {"time-bought": {"atLeast": 360}}},
+          "onDry": {"do": "other-weapon", "weapon": "pacific.gun-5in", "text": "dry.torpedo"},
+          "order": {"do": "attack", "target": "cruisers"},
+          "passRule": {"inM": 5000, "outM": 7000},
+          "bar": {"text": "bar.time-bought", "show": {"time-bought": {"atLeast": 600}}, "ticks": [360]},
+          "goal": {
+            "common": {
+              "win": {"all": [{"protect": {"group": "cve", "atLeast": 4}}, {"forced-turn": {"group": ["heavies"], "by": "player", "atLeast": 1}}]},
+              "lose": {"protect-failed": {"group": "cve"}}
+            },
+            "historic": {
+              "stars": [
+                {"win": true},
+                {"protect": {"group": "cve", "atLeast": 5}},
+                {
+                  "any": [
+                    {"hit": {"group": "cruisers", "weapon": "torpedo", "by": "player", "atLeast": 1}},
+                    {"forced-turn": {"group": "battleships", "by": "player", "atLeast": 1}}
+                  ]
+                }
+              ],
+              "orders": [
+                {
+                  "id": "long-shot",
+                  "text": "order.long-shot",
+                  "kind": "range",
+                  "when": {"hit": {"by": "player", "weapon": "torpedo", "atLeast": 1, "beyondM": 9000}}
+                },
+                {
+                  "id": "point-blank",
+                  "text": "order.point-blank",
+                  "kind": "range",
+                  "when": {"hit": {"by": "player", "weapon": "torpedo", "atLeast": 1, "withinM": 5000}}
+                },
+                {
+                  "id": "smoke-screen",
+                  "text": "order.smoke-screen",
+                  "kind": "shield",
+                  "when": {"damage-taken": {"group": "cve", "kind": "any", "atMost": 6}}
+                }
+              ]
+            },
+            "breakthrough": {"stars": [{"win": true}, {"protect": {"group": "cve", "atLeast": 6}}, {"close": {"rule": "@passRule", "atLeast": 2, "distinct": true}}]},
+            "rampage": {
+              "win": {
+                "all": [
+                  {"cleared": {"group": ["cruisers", "screen"], "atLeastFrac": 0.8}},
+                  {"cleared": {"group": ["cruisers", "screen"], "by": "player", "atLeastFrac": 0.34}},
+                  {"protect": {"group": "cve", "atLeast": 4}}
+                ]
+              },
+              "stars": [{"win": true}, {"win": {"within": 540}}, {"not": {"player-lost": true}}]
+            }
+          }
+        },
+        "gunner": {"side": "blue", "seat": "ship", "preset": "gunner", "shareWith": "captain", "goal": "@captain"}
+      },
+      "budget": [{"item": "slots.ship", "to": 36, "why": "整支主力艦隊壓向幾艘小船，少一艘都看得出來"}, {"item": "inflight.torpedo", "to": 20, "why": "一次齊射就是十枚"}],
+      "byArms": {
+        "breakthrough": [
+          {"set": "groups.yahagi.at", "to": [-11000, 4000]},
+          {"set": "groups.dd-east.at", "to": [-11500, 3500]},
+          {"set": "groups.noshiro.at", "to": [11000, 3000]},
+          {"set": "groups.dd-west.at", "to": [11500, 2500]}
+        ]
+      },
+      "rampage": {
+        "scale": [
+          {
+            "group": "cruisers",
+            "batch": 2,
+            "liveMax": 6,
+            "nextAt": 4,
+            "from": [{"at": [-4000, 17000], "hdg": 180}, {"at": [4000, 17000], "hdg": 180}]
+          },
+          {
+            "group": "screen",
+            "batch": 5,
+            "liveMax": 13,
+            "nextAt": 8,
+            "from": [{"at": [0, 15000], "hdg": 180}, {"at": [13000, 2000], "hdg": 270}, {"at": [11000, -6000], "hdg": 300}]
+          }
+        ],
+        "attackersScale": 1.5,
+        "mainTough": {"group": "yamato", "hpScale": 1.5},
+        "patch": [
+          {
+            "set": "events.turn-back.when",
+            "to": {
+              "all": [
+                {"cleared": {"group": ["cruisers", "screen"], "atLeastFrac": 0.8}},
+                {"cleared": {"group": ["cruisers", "screen"], "by": "player", "atLeastFrac": 0.34}}
+              ]
+            }
+          }
+        ],
+        "byArms": {
+          "historic": {
+            "playerBoost": {"byWeapon": {"torpedo": {"damage": 2, "shellSpeed": 1.5}, "shell": {"damage": 2, "reload": 1.7}}},
+            "timeScale": 1.25,
+            "patch": [{"set": "roles.captain.start.at", "to": [0, 5000]}]
+          }
+        }
+      }
+    }
+  ],
+  "transits": [],
+  "choices": [],
+  "variants": [
+    {"id": "rain-east", "set": "rain", "first": 1, "patch": [{"set": "segments.charge.areas.rain-1.at", "to": [3500, -5000]}]},
+    {"id": "rain-late", "set": "rain", "patch": [{"set": "segments.charge.areas.rain-1.at", "to": [-3500, -9000]}]},
+    {"id": "chikuma-leads", "set": "lead", "patch": [{"set": "segments.charge.groups.chikuma.at", "to": [0, 13500]}]}
+  ],
+  "byDifficulty": {
+    "easy": {"ai": {"aimErr": 1.5, "attackers": {"ship": 2}}},
+    "normal": {"ai": {"attackers": {"ship": 3}}},
+    "hard": {"ai": {"aimErr": 0.7, "attackers": {"ship": 4}}}
+  },
+  "challenges": [{"id": "no-rain", "patch": [{"remove": "segments.charge.areas.rain-1"}]}],
+  "badges": [
+    {"id": "came-back", "text": "badge.came-back", "rampage": [0], "when": {"not": {"player-lost": true}}, "score": 200},
+    {"id": "none-lost", "text": "badge.none-lost", "rampage": [2, 3], "when": {"protect": {"group": "cve", "atLeast": "all"}}, "score": 300}
+  ],
+  "sinkTuning": {},
+  "scaleNote": [
+    {"kind": "time", "text": "samar.scale.time"},
+    {"kind": "distance", "text": "samar.scale.distance"},
+    {"kind": "outcome", "text": "samar.scale.player-share"}
+  ],
+  "substitutes": [{"unit": "pacific.noshiro-1944", "use": "pacific.yahagi-1944", "text": "sub.noshiro"}],
+  "gameAdded": [],
+  "result": {"win": "last", "stars": "whole"},
+  "text": "samar-1944",
+  "card": "samar-1944"
+}
