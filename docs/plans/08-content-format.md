@@ -57,8 +57,10 @@
 
 4. **段什麼時候結束、結束以後怎樣**（**補** `segments[].endWhen`）。手冊有「整條鏈一套星」的寫法，可是沒寫中間那一段怎麼收：角色沒有自己的 `goal`，核心就不知道何時進下一步。試填中途島、珍珠港、塔拉瓦、杜立德、鎖住場都撞到。規則：
    - 角色自己有 `goal`：`win` 或 `lose` 成立就結束，判這一段的輸贏。
-   - **鏈只有一段（後面也沒有航程與選擇）的已定案**，判法在 0-5a 第 17 題，擊沉大和就是這一種。**好幾段的鏈怎麼收尾【未定案，由 0-5e 定】**：下面「沒有」「另外會結束的」「最後都要有人判」三點，和最後一段一開場就成立、收不了場怎麼辦，都可能再改。
-   - **要守的要等收場**（**補**）：贏的條件裡有 `protect` `hull` `fuel` `usable` `survive` `undetected` `escort` `cease-fire`、`not` 或只寫「最多幾個」的，一開場就成立，所以不提早贏，收場那一刻才判。只有一段的這種戰役一定要寫 `endWhen`，或時間表的 `end`，沒寫就擋。例：`four-waves` 要保住 6 艘、打下 1 架，收場寫「來襲的全部清掉，或 780 秒」；無雙用 `rampage.patch` 換成「清到八成」，第二顆星的快慢才有意義。
+   - **鏈只有一段（後面也沒有航程與選擇）的已定案**，判法在 0-5a 第 17 題。擊沉大和的穿越與兩種無雙是這一種，它的史實（無雙關）是三波，不是。**好幾段的鏈怎麼收尾【未定案，由 0-5e 定，1-9 動工前定好】**：下面「沒有」「另外會結束的」「最後都要有人判」三點，和最後一段一開場就成立、收不了場怎麼辦，都可能再改。
+   - **要守的要等收場**（**補**）：一開場就成立、或成立了還會變壞的條件，放在贏的條件裡就不提早贏，收場那一刻才判。**哪些是要守的，只有一張表**：附錄 A「條件的參數」的「要守」那一欄；給程式讀的同一份是 `08-conditions.json`，兩份一起產生，0-5a、檢查工具、引擎都讀它，不各抄一份。套了 `not` 的一律算要守。新增一種條件，一定要填這一欄。只有一段的這種戰役一定要寫 `endWhen`，或時間表的 `end`，沒寫就擋。例：`four-waves` 要保住 6 艘、打下 1 架，收場寫「來襲的全部清掉，或 780 秒」；無雙用 `rampage.patch` 換成「清到八成」，第二顆星的快慢才有意義。瓜島第二夜要不讓戰艦走到砲擊線，收場寫「該癱的癱了，或 900 秒」。
+   - **只有一段、打得到就贏的，可以不寫 `endWhen`**：打光了沒有下一步、沒有敵人了、或滿 1,800 秒，引擎自己收（0-5a 第 17 題的收場表）。要短一點就自己寫。
+   - **只有一段的，出擊前的選擇**：步驟的 `when` 與選項的 `showIf` 只准問 `chose`（還沒開打）；選項不准 `goto: "end"`；那一段自己不准寫 `when`。不合就擋。
    - 沒有（【未定案・0-5e】）：`endWhen` 成立就打完，**不判輸贏、不給星**：這一段的 `outcome` 是 `"done"`、`stars` 是 `null`。整條鏈的 `goal` 每一段都在數，`lose` 成立就當場結束。
    - **`endWhen` 什麼時候必填**：這個角色沒有自己的 `goal`，而且**後面還有別的段**。後面沒有別的段（後面只剩航程或選擇也算沒有）就用鏈的 `goal` 收，可以不寫；要在達標以前就收場的還是可以寫（例如投完就收）。
    - **`endWhen` 一定要有時間保底**：最外層是 `{"t": 秒}`，或放進 `any` 裡。`t` 帶 `after` 的不算，因為那件事可能永遠不發生。沒有就擋。
@@ -98,7 +100,7 @@
   "needs": ["common"], "units": {"alt": "ft", "dist": "mi", "speed": "mph"} }
 ```
 
-**怎麼驗**：9 份樣本過 `--draft`；附錄 A 每一格故意寫錯型別一次、每個必填故意刪一次，都要抓到並講出路徑；把 `endWhen` 刪掉要擋；故意寫壞的路線各擋一次：繞圈、跳到不存在的步、沒有人判、打不完、一段都沒打、任務要看的段不在這條鏈、同名的隊伍沒寫 `carry` 也沒寫 `fresh`（`docs/plans/07-chain/cases.mjs`）；同一份檔展開兩次逐字相同。
+**怎麼驗**：9 份樣本過 `--draft`；附錄 A 每一格故意寫錯型別一次、每個必填故意刪一次，都要抓到並講出路徑；把 `endWhen` 刪掉要擋；故意寫壞的路線各擋一次：繞圈、跳到不存在的步、一段都沒打、同名的隊伍沒寫 `carry` 也沒寫 `fresh`（後面這幾項 1-2 就做）；只有一段的鏈，要守的沒寫什麼時候收、出擊前的選擇問了 `chose` 以外的，也各擋一次；**「沒有人判」「打不完」「任務要看的段不在這條鏈」三項【未定案・0-5e】，1-2 先不做，0-5e 補**；同一份檔展開兩次逐字相同。
 
 ---
 
@@ -382,7 +384,7 @@
 
 - **條件只由 `engine/core/` 判**。玩法零件的 `mode.json` 只列自己用哪些；`rules.js` 不登記條件、不判勝負，只記結算圖要的數字。每 6 步（0.1 秒）算一次；`sink`、`destroy` 這類靠事件的，事件發生那一步就算。
 - 每個條件只回三樣：成立了沒、做到多少、要多少。任務條、結算那一行、差多少都從這裡來，座位包不自己算。
-- **一段之內**，後一類在星星裡只看結束那一刻；放在贏的條件裡、要守的那幾個，也等收場才判（第 1 題第 4 點）。**跨好幾段**（整條鏈的 `goal`、步驟的 `when`）照第三欄疊，**這一欄【未定案，由 0-5e 定】**：已知「一次齊射」（`sameSalvo`）、「同一趟」（`samePass`）、「不同目標」（`distinct`）不能相加。每一段各記做到多少（結果的 `tally`），由 `chainState()` 疊起來（0-5a 第 17 題）：
+- **一段之內**，後一類在星星裡只看結束那一刻；放在贏的條件裡、要守的那幾個，也等收場才判（第 1 題第 4 點；哪幾個看附錄 A「條件的參數」的「要守」欄）。**跨好幾段**（整條鏈的 `goal`、步驟的 `when`）照第三欄疊，**這一欄【未定案，由 0-5e 定】**：已知「一次齊射」（`sameSalvo`）、「同一趟」（`samePass`）、「不同目標」（`distinct`）不能相加。每一段各記做到多少（結果的 `tally`），由 `chainState()` 疊起來（0-5a 第 17 題）：
 
 | 種類 | 哪些 | 好幾段怎麼疊【未定案・0-5e】 |
 |---|---|---|
@@ -393,7 +395,7 @@
 - 寫了 `segment` 只看那一段（走過好幾次的，照上表疊那幾次）；寫了 `eachSegment` 是走過的每一段都要成立。那一段沒走過，條件不成立。前面的段打掉、帶過來的殘骸，不在後面的段再算一次。
 - `not` 套在會變回去的條件上，星星一樣只看結束那一刻。
 - 數量：`"all"` 與幾成用倍增後的總數，含還沒進場的；幾成算出小數一律進位。
-- `within` 從 `after` 那件事開始數，沒寫從這一段開始。`after` 准寫：條件代號、`first-hit`、`last-hit`、`last-hit-underwater`、`first-shot`、事件的 `id`；寫別的就擋。`last-hit` 每打中一次就重新數，`last-hit-underwater` 只看水下的命中。
+- `within` 從 `after` 那件事開始數，沒寫從這一段開始；`{"win": {"within", "after"}}` 也一樣，量到贏的那一刻，`after` 那件事沒發生過就不成立。`after` 准寫：條件代號、`first-hit`、`last-hit`、`last-hit-underwater`、`first-shot`、事件的 `id`；寫別的就擋。`last-hit` 每打中一次就重新數，`last-hit-underwater` 只看水下的命中。
 - `protect-failed` 沒寫數量＝讀同一套 `win` 裡 `protect` 的數字（**補**）。不然難度只改了贏的那一格，兩邊會對不上。
 
 **二、每一條的精確判定**（手冊 3.5 打勾的；沒列的照字面）
@@ -407,7 +409,7 @@
 | `disabled` | 那一類分區全部不能用；`guns` 看主砲塔。**補** `aa`（機砲與高射砲）與 `leftAtMost`（剩幾成以下就算） | 最後一座 |
 | `heel` | 橫傾絕對值 ≥ 幾度，連續 1 秒 | — |
 | `flightdeck-out` | 放飛分區壞、橫傾 >8 度、停電、沉沒中，任一個 | 造成的那一發 |
-| `sink-class` | 0-5a 的 `sink-verdict` 裡，`sinkClass` 或 `also` 任一個等於指定的那一種。`also` 含 `cap-left`、`cap-right`，所以往左翻再爆也算左翻；定案以後才側翻的另記 `capsized-late`，不分左右、不補發。`"@order"` 看這次輪到的 | — |
+| `sink-class` | 0-5a 的 `sink-verdict` 裡，`sinkClass` 或 `also` 任一個等於指定的那一種。`also` 含 `cap-left`、`cap-right`，所以往左翻再爆也算左翻；定案以後才側翻的另記 `capsized-late`，不分左右、不補發。`"@order"` 在開打前就由 `schema/` 換成這次的題目（下面九），核心看不到 | — |
 | `hit` | 命中事件；啞彈看 `exploded` | — |
 | `close` | 見下面三 | 只算玩家 |
 | `dive` | `Release` 的 `diveDeg`（投彈前 5 秒內最大的俯角）與 `altM` 都在 `signatureDive` 內，落點離瞄準點 ≤ `missMaxM` | 只算玩家 |
@@ -473,7 +475,7 @@
 | `first` | 整數 | 選 | 第幾次玩固定給這一題 |
 | `inTurn` | 真假 | 選，預設真 | 假＝機器人打不穩，先不放進輪流；圖鑑照留 |
 
-- 星星寫 `{"sink-class": {"class": "@order"}}` 就是「照這一次的題目」：題目有 `class` 看沉法，只有 `when` 看 `when`，兩個都有就都要。
+- 星星寫 `{"sink-class": {"class": "@order"}}` 就是「照這一次的題目」。`schema/` 在組 `BattleSetup` 時把**整條**換掉：題目只有 `class` → 那一種沉法；只有 `when` → 題目的 `when`；兩個都有 → 兩條都要；沒選題目 → `{"any": []}`，永遠不成立。沉的是誰：題目的 `target`，沒寫用星星那一條的 `group`。對照表在 0-5a 第 17 題。
 - 輪流：先照 `first`，之後挑完成次數最少的，類別和上一次不同；一樣少就用場的種子抽。玩家可以自己改選，或不選（最多兩顆星）。由外殼挑，這次輪到的那一筆放進 `BattleSetup.pickedOrder`，也寫進整場紀錄（0-5a 第 17 題）；沒有就是 `null`。
 - 會給星的題目少於 4 種列提醒；`goal.rampage` 寫了 `orders` 就擋。
 
@@ -679,7 +681,7 @@
 
 **理由**：錯誤訊息是寫給下一個 AI 看的，說清楚哪一格、怎麼改，就不必來回問。
 
-**最小範例**：臨時檢查程式對 9 份好的樣本、36 份故意寫壞的跑過，結果在第 15 節。
+**最小範例**：臨時檢查程式對 9 份好的樣本、38 份故意寫壞的跑過，結果在第 15 節。
 
 **怎麼驗**：每一種錯誤一份壞樣本（1-2 放 `packs/_fake/bad/`），比對「抓到、路徑對、說得出怎麼改」；好樣本 0 個錯；字表放一個真的、一個誤判各一次。
 
@@ -984,7 +986,7 @@
 - `britain-1940`：歐洲包、三個陣營、英制顯示、替身。
 - `alpha-1944`：手冊4 第 3.2–3.4 節的範例拼起來。範例裡只列代號的地方補了內容（含一題「拔牙」：先打停主砲塔與機砲、再擊沉），**已經寫出來的格子一個字沒改**。
 
-**故意寫壞的 36 份**：34 份擋下、2 份照規定只列出（走不完、沒有人判的路線也擋，那幾條規則【未定案・0-5e】，參考程式在 `docs/plans/07-chain/`）。其中 2 份第一次跑時漏掉，補了規則才擋下。0-5d 另外手填一份假戰役（三方、兩個角色、選擇加航程）來試，找出檢查程式 4 個問題，其中 `beyond` 被誤擋是真的錯，都修好了，那一份現在 0 個錯：
+**故意寫壞的 38 份**：36 份擋下、2 份照規定只列出（走不完、沒有人判的路線也擋，那幾條規則【未定案・0-5e】，參考程式在 `docs/plans/07-chain/`）。其中 2 份第一次跑時漏掉，補了規則才擋下。0-5d 另外手填一份假戰役（三方、兩個角色、選擇加航程）來試，找出檢查程式 4 個問題，其中 `beyond` 被誤擋是真的錯，都修好了，那一份現在 0 個錯：
 
 | 寫壞什麼 | 結果 |
 |---|---|
@@ -1095,7 +1097,7 @@
 
 ## 20. 做法比較
 
-先寫標準，再填結果。數字標【實測】的是在雲端用 9 份試填檔和 36 份故意寫壞的檔跑出來的。
+先寫標準，再填結果。數字標【實測】的是在雲端用 9 份試填檔和 36 份故意寫壞的檔跑出來的（後來再加 2 份，都擋得下，沒有重跑比較）。
 
 ### 一、戰役檔怎麼寫
 
@@ -1688,7 +1690,7 @@
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
 | `when` | 條件 | 選 | — | 06 | 清單最後一筆不寫 |
-| `do` | `"other-weapon"`／`"return"`／`"resupply"`／`"next-unit"`／`"retry"`／`"finish"` | 必 | — | 06 |  |
+| `do` | `"other-weapon"`／`"return"`／`"resupply"`／`"next-unit"`／`"retry"`／`"finish"` | 必 | — | 06 | `return`、`retry` 只給鍵，不結束；`finish` 才開始收，而且等沉沒有結果（只有一段的看 0-5a 第 17 題） |
 | `text` | 語言檔代號 | 選 | 共用句 | — |  |
 | `weapon` | 跨包代號 | `other-weapon` 必 | — | — |  |
 | `at` | 分隊、角色或 `sets` 的代號，或 位置 | `resupply` 沒寫 `beyond` 必 | — | — |  |
@@ -3172,66 +3174,66 @@
 
 ### 條件的參數
 
-每個條件都收：`by` `within` `after` `segment` `eachSegment`。標「篩」的另收打中篩選：`withinM` `beyondM` `of` `aspect` `angleDeg` `aboveM` `sameSalvo` `samePass` `distinct` `part` `state` `missMaxM` `clean` `pincer` `friendsBeyondM` `playerState` `aim` `how` `weapon` `store` `maxShots` `maxHits`。
+每個條件都收：`by` `within` `after` `segment` `eachSegment`。標「篩」的另收打中篩選：`withinM` `beyondM` `of` `aspect` `angleDeg` `aboveM` `sameSalvo` `samePass` `distinct` `part` `state` `missMaxM` `clean` `pincer` `friendsBeyondM` `playerState` `aim` `how` `weapon` `store` `maxShots` `maxHits`。「要守」＝要不要守到收場（第 1 題第 4 點、第 5 題之一）：✓ 要；「只寫最多」＝只寫 `atMost`、`atMostFrac`、`maxRun` 而沒寫 `atLeast` 才算；空白不用。同一份給程式讀的是 `08-conditions.json`，兩份一起產生。
 
-| 條件 | 自己的參數 | 篩 | 鎖住前要 |
-|---|---|---|---|
-| `win` | — |  | ✓ |
-| `sink` | `group` `atLeast` `atMost` `atLeastFrac` `cargo` | ✓ | ✓ |
-| `destroy` | `group` `atLeast` `atMost` `atLeastFrac` | ✓ | ✓ |
-| `cleared` | `group` `atLeast` `atMost` `atLeastFrac` |  | ✓ |
-| `doomed` | `group` `atLeast` `atMost` `atLeastFrac` |  | ✓ |
-| `disabled` | `group` `atLeast` `atMost` `atLeastFrac` `what` `leftAtMost` |  | ✓ |
-| `heel` | `group` `atLeast` |  | ✓ |
-| `flightdeck-out` | `group` `atLeast` `atMost` `atLeastFrac` |  | ✓ |
-| `sink-class` | `group` `atLeast` `atMost` `atLeastFrac` `class` |  | ✓ |
-| `hit` | `group` `atLeast` `atMost` `atLeastFrac` `exploded` | ✓ | ✓ |
-| `straddle` | `group` `bySalvo` | ✓ | 之後（CAP-62） |
-| `close` | `rule` `group` `atLeast` | ✓ | ✓ |
-| `dive` | `rule` `group` `atLeast` `atMost` `atLeastFrac` | ✓ | ✓ |
-| `strafe-chain` | `group` `count` `times` | ✓ | ✓ |
-| `streak` | `group` `count` `windowSec` |  | ✓ |
-| `sequence` | `steps` |  | ✓ |
-| `shoot-down` | `group` `atLeast` `atMost` `atLeastFrac` | ✓ | ✓ |
-| `protect` | `group` `atLeast` `atMost` `atLeastFrac` `notIn` |  | ✓ |
-| `protect-failed` | `group` `atLeast` `atMost` `atLeastFrac` `notIn` |  | ✓ |
-| `damage-taken` | `group` `kind` `atMost` |  | ✓ |
-| `state-time` | `who` `state` `atLeast` `atMost` `atMostFrac` `maxRun` `altM` `area` |  | ✓ |
-| `usable` | `target` `atLeastFrac` |  | ✓ |
-| `hull` | `group` `atLeastFrac` |  | ✓ |
-| `restarts` | `atMost` |  | ✓ |
-| `player-lost` | — |  | ✓ |
-| `survive` | `group` |  | ✓ |
-| `returned` | `ditchNear` |  | ✓ |
-| `escape` | `sec` |  | ✓ |
-| `undetected` | `until` `from` |  | ✓ |
-| `released` | `store` `group` `atLeast` `atMost` `atLeastFrac` |  | ✓ |
-| `chose` | `choice` `option` |  | ✓ |
-| `enemy-withdraw` | `group` `atLeast` `atMost` `atLeastFrac` `countKills` |  | ✓ |
-| `forced-turn` | `group` `atLeast` `atMost` `atLeastFrac` `countKills` `attacking` |  | ✓ |
-| `time-bought` | `group` `atLeast` |  | ✓ |
-| `deny-arrival` | `group` `area` `around` `withinM` `holdSec` |  | ✓ |
-| `escort` | `group` `maxM` `awaySec` |  | ✓ |
-| `reach` | `group` `area` `atLeast` `atMost` `atLeastFrac` |  | ✓ |
-| `capture` | `area` `sec` |  | ✓ |
-| `hold` | `area` `sec` |  | ✓ |
-| `survive-until` | `sec` |  | ✓ |
-| `cease-fire` | `group` `withinM` |  | 之後（CAP-51） |
-| `tonnage` | `group` `atLeast` |  | ✓ |
-| `fuel` | `atLeast` |  | ✓ |
-| `no-friendly-fire` | `atMost` |  | ✓ |
-| `no-hit-tag` | `tag` `atMost` |  | ✓ |
-| `t` | `sec` |  | ✓ |
-| `pinned` | `group` `sec` |  | 之後（中途島） |
-| `dodged` | `kind` `atLeast` |  | 之後（中途島） |
-| `coverage` | `area` `grid` `atLeastFrac` `fresh` |  | 之後（CAP-44） |
-| `hit-rate` | `area` `atLeastFrac` |  | 之後（CAP-44） |
-| `procedure` | `what` `atMost` `atLeast` |  | 之後（階段 10） |
-| `seal` | `group` `area` `atLeast` |  | 之後（CAP-71） |
-| `breach` | `group` `area` `atLeast` |  | 之後（CAP-43） |
-| `keep-in-box` | `box` `of` `sec` `breaks` |  | 之後（CAP-84） |
-| `fire-spread` | `group` `atLeast` `atMost` `atLeastFrac` |  | 之後（海面油火，4-3b；**補**） |
-| `inflight` | `kind` `atMost` `atLeast` |  | ✓（**補**） |
+| 條件 | 自己的參數 | 篩 | 要守 | 鎖住前要 |
+|---|---|---|---|---|
+| `win` | — |  |  | ✓ |
+| `sink` | `group` `atLeast` `atMost` `atLeastFrac` `cargo` | ✓ | 只寫最多 | ✓ |
+| `destroy` | `group` `atLeast` `atMost` `atLeastFrac` | ✓ | 只寫最多 | ✓ |
+| `cleared` | `group` `atLeast` `atMost` `atLeastFrac` |  | 只寫最多 | ✓ |
+| `doomed` | `group` `atLeast` `atMost` `atLeastFrac` |  | 只寫最多 | ✓ |
+| `disabled` | `group` `atLeast` `atMost` `atLeastFrac` `what` `leftAtMost` |  | 只寫最多 | ✓ |
+| `heel` | `group` `atLeast` |  |  | ✓ |
+| `flightdeck-out` | `group` `atLeast` `atMost` `atLeastFrac` |  | 只寫最多 | ✓ |
+| `sink-class` | `group` `atLeast` `atMost` `atLeastFrac` `class` |  | 只寫最多 | ✓ |
+| `hit` | `group` `atLeast` `atMost` `atLeastFrac` `exploded` | ✓ | 只寫最多 | ✓ |
+| `straddle` | `group` `bySalvo` | ✓ |  | 之後（CAP-62） |
+| `close` | `rule` `group` `atLeast` | ✓ |  | ✓ |
+| `dive` | `rule` `group` `atLeast` `atMost` `atLeastFrac` | ✓ | 只寫最多 | ✓ |
+| `strafe-chain` | `group` `count` `times` | ✓ |  | ✓ |
+| `streak` | `group` `count` `windowSec` |  |  | ✓ |
+| `sequence` | `steps` |  |  | ✓ |
+| `shoot-down` | `group` `atLeast` `atMost` `atLeastFrac` | ✓ | 只寫最多 | ✓ |
+| `protect` | `group` `atLeast` `atMost` `atLeastFrac` `notIn` |  | ✓ | ✓ |
+| `protect-failed` | `group` `atLeast` `atMost` `atLeastFrac` `notIn` |  | 只寫最多 | ✓ |
+| `damage-taken` | `group` `kind` `atMost` |  | ✓ | ✓ |
+| `state-time` | `who` `state` `atLeast` `atMost` `atMostFrac` `maxRun` `altM` `area` |  | 只寫最多 | ✓ |
+| `usable` | `target` `atLeastFrac` |  | ✓ | ✓ |
+| `hull` | `group` `atLeastFrac` |  | ✓ | ✓ |
+| `restarts` | `atMost` |  | ✓ | ✓ |
+| `player-lost` | — |  |  | ✓ |
+| `survive` | `group` |  | ✓ | ✓ |
+| `returned` | `ditchNear` |  |  | ✓ |
+| `escape` | `sec` |  |  | ✓ |
+| `undetected` | `until` `from` |  | ✓ | ✓ |
+| `released` | `store` `group` `atLeast` `atMost` `atLeastFrac` |  | 只寫最多 | ✓ |
+| `chose` | `choice` `option` |  |  | ✓ |
+| `enemy-withdraw` | `group` `atLeast` `atMost` `atLeastFrac` `countKills` |  | 只寫最多 | ✓ |
+| `forced-turn` | `group` `atLeast` `atMost` `atLeastFrac` `countKills` `attacking` |  | 只寫最多 | ✓ |
+| `time-bought` | `group` `atLeast` |  |  | ✓ |
+| `deny-arrival` | `group` `area` `around` `withinM` `holdSec` |  | ✓ | ✓ |
+| `escort` | `group` `maxM` `awaySec` |  | ✓ | ✓ |
+| `reach` | `group` `area` `atLeast` `atMost` `atLeastFrac` |  | 只寫最多 | ✓ |
+| `capture` | `area` `sec` |  |  | ✓ |
+| `hold` | `area` `sec` |  |  | ✓ |
+| `survive-until` | `sec` |  |  | ✓ |
+| `cease-fire` | `group` `withinM` |  | ✓ | 之後（CAP-51） |
+| `tonnage` | `group` `atLeast` |  |  | ✓ |
+| `fuel` | `atLeast` |  | ✓ | ✓ |
+| `no-friendly-fire` | `atMost` |  | ✓ | ✓ |
+| `no-hit-tag` | `tag` `atMost` |  | ✓ | ✓ |
+| `t` | `sec` |  |  | ✓ |
+| `pinned` | `group` `sec` |  |  | 之後（中途島） |
+| `dodged` | `kind` `atLeast` |  |  | 之後（中途島） |
+| `coverage` | `area` `grid` `atLeastFrac` `fresh` |  |  | 之後（CAP-44） |
+| `hit-rate` | `area` `atLeastFrac` |  |  | 之後（CAP-44） |
+| `procedure` | `what` `atMost` `atLeast` |  |  | 之後（階段 10） |
+| `seal` | `group` `area` `atLeast` |  |  | 之後（CAP-71） |
+| `breach` | `group` `area` `atLeast` |  |  | 之後（CAP-43） |
+| `keep-in-box` | `box` `of` `sec` `breaks` |  |  | 之後（CAP-84） |
+| `fire-spread` | `group` `atLeast` `atMost` `atLeastFrac` |  | 只寫最多 | 之後（海面油火，4-3b；**補**） |
+| `inflight` | `kind` `atMost` `atLeast` |  | 只寫最多 | ✓（**補**） |
 
 ### 命令與時間表動作的參數
 
