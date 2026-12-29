@@ -104,8 +104,8 @@ export default {
   掛點: {
     at: [tup(num(), num(), num()), MUST, '—', ''],
     dir: [tup(num(), num(), num()), MAY, '朝前', '', '方向向量'],
-    kinds: [list(code), MAY, '不限', 'CAP-94', '收哪幾種'],
-    maxKg: [num(0), MAY, '不限', 'CAP-94', '能掛多重'],
+    kinds: [list(code), MAY, '不限', 'CAP-94', '收哪幾種：用〔武器〕`class` 那一套字；放飛機的彈射位例外'],
+    maxKg: [num(0), MAY, '不限', 'CAP-94', '能掛多重；超過只列出'],
   },
   標記: {
     at: [tup(num(), num(), num()), MUST, '—', ''],

@@ -37,10 +37,10 @@
 | `docs/reviews/budget.md` 過期只提醒；沒有正式戰役以前不產生 | 名額只列出不擋 | `budget.check.js` |
 | 戰役檔的格子有錯，先不查語言檔與替換表 | 一個錯字會連帶報一長串 | `format/pack.js` |
 | 自己配的掛載叫 `custom`，加量的叫 `名字+plus`，都多寫一套進兵器表 | 核心只照名字拿，不用認識「加量」 | `setup.js` 的 `loadoutOf()` |
-| 自己配的有掛不上的，拿掉那一樣、場照開，寫在 `roles[].more.missing`；太重的少掛 | 主控定：說得出是哪一種，不能整場丟例外 | `run.js` 的 `fitStores()` |
+| 自己配的有掛不上的，拿掉那一樣、場照開，寫在 `roles[].more.missing` | 主控定：說得出是哪一種，不能整場丟例外 | `run.js` 的 `fitStores()` |
 | 選項點名的隊被無雙、變化拿掉：開場略過那一筆，寫在 `BattleSetup.skipped`；檢查時，要改命令的那一隊不在只提醒，去找的隊不在就擋 | 主控定：拿掉背景的隊是正當寫法，要開得了場 | `engine/schema/orders.js`、`campaign.js` 的 `lostOrders()` |
 | 變化、題目、挑戰卡疊起來時，要改的東西前一層已經拿掉：略過並寫在 `skipped` | 疊起來的組合檢查不展開 | `patch.js` 的 `gone` |
-| 自己配的只查掛點在不在、多重；不查 `kinds` | 穿越是掛載自由 | 同上 |
+| 超重（單一掛點與合計、標準與加量）只列出，穿越自己配的也照掛；`kinds` 不合的照樣擋 | 設計書二第 4 節之四寫「列出來、不擋」；主控 12-29 定案標準與合計也一樣 | `checks/files.js` 的 `hang()`、`run.js` 的 `fitStores()` |
 | 新版多出來、有條件才問的題不補預設 | 條件要核心才判得了 | `run.js` 的 `withNew()` |
 | 兩個數的點一律換成三個數 `[東, 上, 南]` | 核心把兩個數的當 `[x, z]`，混著用會放錯 | `place.js` 的 `vec()` |
 | 存檔的最後一步不在了就整份重頭；前面少掉的丟掉並說出來 | 猜著接會接錯 | `run.js` 的 `fitRun()` |
@@ -52,6 +52,7 @@
 | 假場景的高度檔與地面圖用算式產生 | 真檔要用建模程式，假包不進模型線 | `format/fake-terrain.js` |
 
 ## 請主控轉給別條線
+- **21、22**：掛點的 `kinds` 用兵器表 `class` 那一套字（`gun` `bomb` `rocket` `missile` `torpedo` `depth` `shell` `flak` `store`），副油箱是 `store`。零戰的 `belly` 現在寫 `tank`，掛副油箱會被擋，要改 `store`。艦上放飛機的彈射位（`floatplane`）不掛武器，不受影響。
 - **07**：`attack` 的 `part` 可能是一整類（`aa`、`turret`），不只是一個分區名。
 - **00**：`package.json` 請加 `"draft": "node tools/check/draft.js"`、`"migrate": "node tools/check/format/migrate.js"`；鎖地基時跑 `node tools/check/format/lock.js --write`。
 - **26**：`tools/models/scene/lib/ground.js` 的地面種類改讀 `packs/common/rules/ground.json`，不要兩份。場景檢查讓 `check:content` 多約 40 秒，可以只算改過的場景。

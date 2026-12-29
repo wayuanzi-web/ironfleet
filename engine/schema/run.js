@@ -64,22 +64,18 @@ export function unitOf(file, seg, arms, role) {
   if (R.unit && R.unit !== '@arms') return R.unit;
   return file.arms[arms]?.units[role] ?? (R.shareWith ? unitOf(file, seg, arms, R.shareWith) : null);
 }
-/** 自己配的：武器不在包裡、掛點不存在的拿掉，太重的少掛。回傳 { stores, dropped } */
+/** 自己配的：武器不在包裡、掛點不存在、掛點不收這一種的拿掉。多重不管，超重只在檢查時列出。回傳 { stores, dropped } */
 export function fitStores(stores, id, lib) {
   const dropped = [];
   const { stations } = lib.hull(id) ?? {};
-  const load = new Map();
-  const left = stores.flatMap((s) => {
-    const no = (why) => { dropped.push(why); return []; };
+  const left = stores.filter((s) => {
+    const no = (why) => { dropped.push(why); return false; };
     if (!isObj(s) || typeof s.store !== 'string' || typeof s.station !== 'string' || !Number.isInteger(s.count) || s.count < 1) return no('看不懂的一格掛載');
     const w = lib.weapon(s.store);
     if (!w) return no(`武器 ${s.store}`);
     if (stations && !Object.hasOwn(stations, s.station)) return no(`掛點 ${s.station}`);
-    const room = (stations?.[s.station].maxKg ?? Infinity) - (load.get(s.station) ?? 0);
-    const count = w.massKg ? Math.min(s.count, Math.floor(room / w.massKg + 1e-6)) : s.count;
-    load.set(s.station, (load.get(s.station) ?? 0) + (w.massKg ?? 0) * count);
-    if (count < s.count) dropped.push(`掛點 ${s.station} 太重，${s.store} 只掛 ${count}`);
-    return count ? [{ ...s, count }] : [];
+    const { kinds } = stations?.[s.station] ?? {};
+    return !kinds?.length || kinds.includes(w.class) || no(`武器 ${s.store}，掛點 ${s.station} 不收`);
   });
   return { stores: left, dropped };
 }

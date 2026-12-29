@@ -125,18 +125,27 @@ function unit(j, c, by) {
   list(j.emits).forEach((x) => known(x.zone, `emits.${x.id}.zone`));
   list(j.mounts).forEach((x, i) => known(x.zone, `mounts.${i}.zone`));
   if (SHIPS.includes(j.class) && !by.sink) report.full('', '船要有 sink.json');
-  for (const [n, l] of Object.entries(j.loadouts ?? {})) for (const [part, stores] of Array.isArray(l) ? [['', l]] : [['stores', l.stores], ['plus', l.plus]]) {
+  for (const [n, l] of Object.entries(j.loadouts ?? {})) hang(n, l, h, c);
+}
+/** 一套掛載：掛點在不在、收不收這一種，擋；多重只列出（設計書二第 4 節之四），標準與加量、單一掛點與合計都算 */
+function hang(n, l, h, c) {
+  const { report } = c;
+  const one = Array.isArray(l);
+  const at = (part, i) => ['loadouts', n, part, i].filter((x) => x !== '').join('.');
+  const stores = list(one ? l : l.stores);
+  for (const [part, all] of [[one ? '' : 'stores', stores], ['plus', list(l.plus)]]) all.forEach((s, i) => {
+    const st = h.stations?.[s.station];
+    if (!st) { report.bad(`${at(part, i)}.station`, `船體檔沒有掛點 ${s.station}${c.near(s.station, Object.keys(h.stations ?? {}))}`); return; }
+    const w = c.look.weapon?.(s.store);
+    if (w && st.kinds?.length && !st.kinds.includes(w.class)) report.bad(`${at(part, i)}.store`, `掛點 ${s.station} 只收 ${st.kinds.join('、')}，${s.store} 是 ${w.class}`);
+  });
+  const k = c.look.get?.('ammo')?.plus ?? 2;
+  for (const [name, all] of [['標準', stores], ['加量', l.plus ?? stores.map((s) => ({ ...s, count: Math.ceil(s.count * k) }))]]) {
     const load = new Map();
-    list(stores).forEach((s, i) => {
-      const p = ['loadouts', n, part, i].filter((x) => x !== '').join('.');
-      const st = h.stations?.[s.station];
-      if (!st) { report.bad(`${p}.station`, `船體檔沒有掛點 ${s.station}${c.near(s.station, Object.keys(h.stations ?? {}))}`); return; }
-      const w = c.look.weapon?.(s.store);
-      if (!w) return;
-      if (st.kinds?.length && !st.kinds.includes(w.class)) report.bad(`${p}.store`, `掛點 ${s.station} 只收 ${st.kinds.join('、')}，${s.store} 是 ${w.class}`);
-      load.set(s.station, (load.get(s.station) ?? 0) + (w.massKg ?? 0) * s.count);
-      if (load.get(s.station) > st.maxKg) report.bad(p, `掛點 ${s.station} 最多 ${st.maxKg} 公斤，現在 ${load.get(s.station)}`);
-    });
+    for (const s of all) if (h.stations?.[s.station]) load.set(s.station, (load.get(s.station) ?? 0) + (c.look.weapon?.(s.store)?.massKg ?? 0) * s.count);
+    const over = (kg, max, who) => { if (kg > max + 1e-6) report.info(`loadouts.${n}`, `${name}：${who}最多 ${Math.round(max)} 公斤，現在 ${Math.round(kg)}`); };
+    for (const [id, kg] of load) over(kg, h.stations[id].maxKg ?? Infinity, `掛點 ${id} `);
+    over([...load.values()].reduce((x, y) => x + y, 0), Object.values(h.stations ?? {}).reduce((x, st) => x + (st.maxKg ?? Infinity), 0), '全部掛點合計');
   }
 }
 const GRID = { minM: 'maxM', minRangeM: 'maxRangeM' };

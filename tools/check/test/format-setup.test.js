@@ -120,7 +120,7 @@ test('掛載：沒選用預設、加量另成一套、自己配的照抄、沒�
   assert.match(plus, /\+plus$/);
   assert.equal(plain, name);
   assert.ok(many > few, `${many} 沒有比 ${few} 多`);
-  assert.deepEqual(carry({ stores: [{ station: 'belly', store: '_fake.egg', count: 2 }], ammo: 'standard' }), ['custom', 2]);
+  assert.deepEqual(carry({ stores: [{ station: 'left', store: '_fake.egg', count: 3 }], ammo: 'standard' }), ['custom', 3]);
   assert.throws(() => carry('no-such'), /沒有掛載 no-such/);
 });
 test('只有代號的兵器、沒有的角色、好幾段的鏈，都丟得出原因', () => {
@@ -262,12 +262,8 @@ test('穿越自己配：外殼給的武器清單收得進包；沒給的、不�
   assert.ok(gone.length, '沒有一種是包裡沒有的，這條測試就沒測到');
   for (const id of gone) assert.deepEqual(hang(bare, id).roles[0].more.missing, [`武器 ${id}`]);
   assert.deepEqual(hang(full, '_fake.no-such').roles[0].more.missing, ['武器 _fake.no-such']);
-  // 掛點不存在、太重：不收、少掛，一樣說出來
+  // 掛點不存在：不收，一樣說出來
   assert.deepEqual(hang(full, '_fake.egg', 1, 'nose').roles[0].more.missing, ['掛點 nose']);
-  const heavy = hang(full, '_fake.egg', 999);
-  const { maxKg } = json('packs/_fake/units/dash/hull.json').stations.belly;
-  assert.equal(heavy.tables.units[heavy.roles[0].unit].loadouts.custom.stores[0].count, Math.floor(maxKg / json('packs/_fake/units/egg/weapon.json').massKg));
-  assert.match(heavy.roles[0].more.missing[0], /^掛點 belly 太重/);
 });
 test('兵器表本來就有一套叫 custom：自己配的不蓋掉它', () => {
   const p = 'packs/_fake/units/dash/unit.json';
@@ -400,14 +396,24 @@ test('變化把坐的角色拿掉：接不上，回 null，不丟例外', () => 
   const got = S.fitRun(runOf(B, 'air-modern', 'breakthrough', 0, { variants: ['alone'] }, { role: 'other' }), B);
   assert.deepEqual([got.run, got.dropped], [null, ['角色 other 已經沒有可以開的']]);
 });
-test('剛好掛滿：小數誤差不會少掛一枚', () => {
-  const [u, w] = ['packs/_fake/units/dash/hull.json', 'packs/_fake/units/egg/weapon.json'];
-  const [hull, egg] = [json(u), json(w)];
-  hull.stations.belly.maxKg = 680.4;
-  egg.massKg = 226.8;
-  const B = S.openCampaign(reader({ [u]: hull, [w]: egg }), '_fake.alpha-1944', ['common']);
-  const hang = (count) => { const s = build(B, 'air-modern', 'breakthrough', 0, {}, { loadout: { stores: [{ station: 'belly', store: '_fake.egg', count }], ammo: 'standard' } }); return [s.tables.units[s.roles[0].unit].loadouts.custom.stores[0].count, s.roles[0].more.missing?.length]; };
-  assert.deepEqual([hang(3), hang(4)], [[3, undefined], [3, 1]]);
+test('超重只列出：檢查不擋，自己配的照掛；掛點不收那一種的照樣擋', () => {
+  const [u, h] = ['packs/_fake/units/dash/unit.json', 'packs/_fake/units/dash/hull.json'];
+  const { massKg } = json('packs/_fake/units/egg/weapon.json');
+  const [unit, hull] = [json(u), json(h)];
+  hull.stations = { left: { at: [-2, -0.5, 0], maxKg: massKg * 2 }, right: { at: [2, -0.5, 0], maxKg: massKg * 2, kinds: ['missile'] } };
+  const said = (loadouts) => {
+    const lib = S.makeLibrary(reader({ [h]: hull }), { pack: '_fake', others: ['common'] });
+    return S.checkFile('unit', { ...unit, loadouts }, lib, { hull }).report.list.filter((x) => x.path.startsWith('loadouts')).map((x) => [x.level, x.say]);
+  };
+  const egg = (station, count) => ({ station, store: '_fake.egg', count });
+  assert.deepEqual(said({ default: [egg('left', 1)] }), []); // 加量兩倍剛好滿
+  assert.deepEqual(said({ default: [egg('left', 2)] }), [['info', `加量：掛點 left 最多 ${massKg * 2} 公斤，現在 ${massKg * 4}`]]);
+  assert.deepEqual(said({ default: { stores: [egg('left', 1)], plus: [egg('left', 5)] } }), [['info', `加量：掛點 left 最多 ${massKg * 2} 公斤，現在 ${massKg * 5}`], ['info', `加量：全部掛點合計最多 ${massKg * 4} 公斤，現在 ${massKg * 5}`]]);
+  assert.deepEqual(said({ default: [egg('right', 1)] }), [['bad', '掛點 right 只收 missile，_fake.egg 是 bomb']]);
+  const B = S.openCampaign(reader({ [h]: hull }), '_fake.alpha-1944', ['common']);
+  const hang = (...stores) => { const s = build(B, 'air-modern', 'breakthrough', 0, {}, { loadout: { stores, ammo: 'standard' } }); return [s.tables.units[s.roles[0].unit].loadouts.custom.stores, s.roles[0].more.missing]; };
+  assert.deepEqual(hang(egg('left', 999)), [[egg('left', 999)], undefined]);
+  assert.deepEqual(hang(egg('left', 1), egg('right', 1)), [[egg('left', 1)], ['武器 _fake.egg，掛點 right 不收']]);
 });
 test('變化和挑戰卡都要動同一隊：前面那一層拿掉了，後面的略過並說出來，場照開', () => {
   for (const patch of [{ remove: 'segments.single-run.groups.far' }, { set: 'segments.single-run.groups.far.count', to: 1 }]) {
