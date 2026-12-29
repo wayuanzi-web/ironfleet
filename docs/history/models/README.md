@@ -193,6 +193,96 @@
 武08 照明彈放在 `models/air/`，和武06 美軍航空彈藥同一個地方；武07、武12 放在 `models/sea/`。FM-2 在批 6 查過。
 和手冊不合的地方與建議在 `docs/HANDOFF-06-r8.md`。
 
+## 批 10（工作 9-r，查證日 2026-12-29）：登陸與陸戰
+
+**10 甲：塔南博戈、馬坦尼考、樣板與共用件**
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海86 | LCVP | `packs/pacific/models/sea/lcvp/refs.json` | 長一致；寬、空重打架 | ONI 226 線圖（還沒打開） | 1942-08 還沒普及，見交接檔 |
+| 海87 | LCM(3) | `packs/pacific/models/sea/lcm3/refs.json` | 一致 | ONI 226 | 跳板與駕駛台 |
+| 海101 | 布坎南號 1942-08 | `packs/pacific/models/sea/buchanan-1942/refs.json` | 照班森級母檔 | 彩色照片三張（1942-08） | 28 或 40 公釐、迷彩名稱 |
+| 空59 | 東海 | `packs/pacific/models/air/tokai-1945/refs.json` | 一致 | 沒有授權清楚的圖 | 首次實戰年份、雷達天線 |
+| 陸01 | M3 輕戰車 | `packs/pacific/models/land/m3-1942/refs.json` | 單源（技術手冊系） | 博物館實車照 | 那兩輛的砲塔型式 |
+| 陸02 | 75 公釐自走砲 M3 | `packs/pacific/models/land/m3gmc-1942/refs.json` | 一致 | 博物館實車照 | 1942 年的標誌 |
+| 陸03 | 九七式 | `packs/pacific/models/land/type97-1942/refs.json` | 單源 | 馬坦尼考當天照片 | 砲塔環、輪徑 |
+| 陸04 | 九五式 | `packs/pacific/models/land/type95-1942/refs.json` | 單源；塔拉瓦 14 或 7 輛 | 80-G-211657 | 車體側面線圖 |
+| 陸05 | 37 公釐 M3 砲 | `packs/pacific/models/guns/m3-37mm/refs.json` | 單源 | 條目照片 | 砲盾尺寸 |
+| 陸29 | 現代主力戰車 | `packs/pacific/models/land/mbt-modern/refs.json` | 一致 | 國防部影像庫 | 路輪與履帶尺寸 |
+| 設07 | 塔南博戈基地 | `packs/pacific/models/props/tanambogo-base/refs.json` | 用場景檔 | NH 97748 編號圖 | 堤道寬 |
+| 設08 | 掩體與碉堡 | `packs/pacific/models/props/bunker-set/refs.json` | 單源但完整，阿金岸角是實測 | 戰時情報 18 張圖、史蹟登錄平面圖 | 塔南博戈的掩體 |
+| 設10 | 椰林 | `packs/pacific/models/props/palm-set/refs.json` | 一致 | 林務資料 | 斷口近照 |
+
+**10 乙：塔拉瓦、馬紹爾**
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 陸06 | M4A2 1943 | `packs/pacific/models/land/m4a2-1943/refs.json` | 單源（技術手冊系） | 80-G-57405 | 台車早晚期 |
+| 陸07 | LVT-2 | `packs/pacific/models/land/lvt2-1943/refs.json` | 長寬兩源 | NH 104311-KN | 貨艙寬、水線 |
+| 陸08 | LVT-1 | `packs/pacific/models/land/lvt1-1943/refs.json` | 長寬兩源 | NH-95704 | 履帶節數不合車長 |
+| 陸09 | LVT(A)-1 | `packs/pacific/models/land/lvta1-1944/refs.json` | 長寬兩源 | 博物館實車照 | 砲塔外形 |
+| 陸19 | 8 吋岸砲與砲座 | `packs/pacific/models/guns/gun-8in-1943/refs.json` | 砲座有 1945 年調查；砲管打架 | 調查圖（還沒打開） | 砲盾尺寸 |
+| 陸20 | 中口徑海岸砲 | `packs/pacific/models/guns/gun-coast-mid/refs.json` | 14 公分多源；其他單源 | 公報 136-45、152-45 | 陸上砲盾尺寸 |
+| 陸21 | 75 公釐砲 | `packs/pacific/models/guns/gun-75mm/refs.json` | 多源 | 戰時手冊插圖 | 各島型號與門數 |
+| 陸22 | 反戰車砲 37、47 | `packs/pacific/models/guns/gun-antitank/refs.json` | 37 公釐一致；47 公釐全長寬高查不到 | 戰時手冊 Fig. 213 | 47 公釐外形尺寸 |
+| 海88 | 馬里蘭 | `packs/pacific/models/sea/maryland-1943/refs.json` | 單源 | 80-G-54398 當天、19-N-63820 | 1943-11 塗裝 |
+| 海89 | 攻擊運輸艦 | `packs/pacific/models/sea/transport-1943/refs.json` | 長一致；寬打架 | NavSource 照片 | 吊架型式 |
+| 海90 | 船塢登陸艦 | `packs/pacific/models/sea/lsd-1943/refs.json` | 兩源一致 | ONI 226 | 塢艙尺寸 |
+| 海110 | 科羅拉多 | `packs/pacific/models/sea/colorado-1943/refs.json` | 單源 | 80-G-56232 當天 | 機砲位置 |
+| 設09 | 灘頭障礙 | `packs/pacific/models/props/obstacle-set/refs.json` | 單源（戰時情報） | 戰時情報 18 張圖 | 角錐高 |
+| 設11 | 大型指揮所 | `packs/pacific/models/props/bunker-command/refs.json` | 貝蒂歐的尺寸查不到，用推估 | 現場照片 | 長寬高 |
+| 設12 | 長碼頭與擱淺船 | `packs/pacific/models/props/betio-pier/refs.json` | 碼頭長打架 | USMC-67707 | 碼頭寬、貨輪尺寸 |
+| 設13 | 彈藥掩體 | `packs/pacific/models/props/bunker-magazine/refs.json` | 標準型單源 | 爆炸照片 | 大的那一座尺寸 |
+
+**10 丙：塞班、塞班夜**
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 陸10 | M4A2 1944 | `packs/pacific/models/land/m4a2-1944/refs.json` | 單源 | 二戰博物館照片 | 56 或 47 度車體 |
+| 陸11 | LVT(A)-4 | `packs/pacific/models/land/lvta4-1944/refs.json` | 長寬兩源 | NH 104307-KN | 砲塔線圖 |
+| 陸12 | LVT-4 | `packs/pacific/models/land/lvt4-1944/refs.json` | 多源一致 | 同上 | 跳板尺寸 |
+| 陸13 | 九七式改 | `packs/pacific/models/land/type97kai-1944/refs.json` | 長寬兩源；高打架 | 阿伯丁實車 | 塞班的比例 |
+| 陸14 | 二式內火艇 | `packs/pacific/models/land/type2kami-1944/refs.json` | 單源 | 庫賓卡實車 | 水線、浮箱線圖 |
+| 陸15 | M3A1 噴火戰車 | `packs/pacific/models/land/m3a1-flame/refs.json` | 照 M3 | 轉載照片 | 噴管尺寸 |
+| 陸23 | 榴彈砲 | `packs/pacific/models/guns/gun-howitzer/refs.json` | 兩源一致 | 公報 152-45 | 各島型號 |
+| 陸30 | 現代兩棲突擊車 | `packs/pacific/models/land/amphib-modern/refs.json` | 三種車對照 | 國防部影像庫 | 防浪板 |
+| 海91 | 北卡羅來納級 1944 | `packs/pacific/models/sea/northcarolina-1944/refs.json` | 兩源一致 | 80-G-K-1794（1944-06 彩色） | 華盛頓塗裝 |
+| 設14 | 糖廠 | `packs/pacific/models/props/sugar-mill/refs.json` | 塞班的查不到，用羅塔島同公司的廠 | 鋼架殘骸照片 | 煙囪高、廠房尺寸 |
+
+**10 丁：硫磺島、沖繩**
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 陸16 | M4A3 | `packs/pacific/models/land/m4a3-1945/refs.json` | 單源（技術手冊系） | NH 104307-KN | 乾式或濕式 |
+| 陸17 | M4 火焰戰車 | `packs/pacific/models/land/m4flame-1945/refs.json` | 照 M4A3 | 轉載照片 | 沖繩那營的車體 |
+| 陸18 | M4 推土車 | `packs/pacific/models/land/m4dozer-1945/refs.json` | 鏟兩源一致 | 技術手冊 TM 9-719 | 推臂位置 |
+| 陸24 | 320 公釐臼砲 | `packs/pacific/models/guns/gun-mortar/refs.json` | 多源一致 | 公報 136-45 照片 | 木平台尺寸 |
+| 海92 | 內華達 1945 | `packs/pacific/models/sea/nevada-1945/refs.json` | 單源 | 迷彩設計圖 19-N-73630、73631 | 煙囪帽 |
+| 海94 | LST | `packs/pacific/models/sea/lst-1944/refs.json` | 兩源一致 | 80-G-303099、ONI 226 | 艦艏門尺寸 |
+| 海95 | LCI(G) | `packs/pacific/models/sea/lcig-1945/refs.json` | 兩源一致 | NH 65309 當天 | 火箭架外形 |
+| 設15 | 洞穴砲台 | `packs/pacific/models/props/cave-battery/refs.json` | 厚度兩源；射口查不到 | 公報 136-45、射界圖 | 射口寬高 |
+| 設16 | 洞口 | `packs/pacific/models/props/cave-mouth/refs.json` | 深度單源；寬高查不到 | 技術情報公報 10 | 洞口寬高 |
+| 設17 | 沖繩村落與龜甲墓 | `packs/pacific/models/props/okinawa-village/refs.json` | 墓有發掘實測；房屋查不到 | 條目照片 | 房屋尺寸 |
+| 設18 | 硫磺島機場 | `packs/pacific/models/props/airfield-iwo/refs.json` | 兩源一致 | 80-G-304729 登陸日 | 停機坪排列 |
+| 設27 | 沖繩機場 | `packs/pacific/models/props/airfield-okinawa/refs.json` | 單源 | 讀谷完工航照 | 跑道方位 |
+
+空42、空43、設06 在批 7 查過，海93 在批 9 查過，不重做。
+
+**各島的高度與水深**：在場景查證（1-gr、2-gr）已經做完，數字只留在場景檔，這裡指過去。
+
+| 島 | 檔案 | 高度 | 礁盤與水深 |
+|---|---|---|---|
+| 塔南博戈、加武圖 | `packs/pacific/models/scene/tanambogo-1942/refs.json` | 丘 36.9、45.1 公尺，多源 | 依戰史推定，沒有海圖數字 |
+| 馬坦尼考 | `packs/pacific/models/scene/matanikau-1942/refs.json` | 量到 | 河深沒有數字 |
+| 貝蒂歐（塔拉瓦） | `packs/pacific/models/scene/betio-1943/refs.json` | 最高 3 公尺，兩源；現在的高度檔不能用 | 礁上水深依戰史推定 |
+| 羅伊—那慕爾 | `packs/pacific/models/scene/roi-namur-1944/refs.json` | 羅伊量到、那慕爾推估 | 礁盤寬單源、面高推定 |
+| 塞班西南 | `packs/pacific/models/scene/saipan-sw-1944/refs.json` | 量到 | 潟湖水深量到 |
+| 硫磺島 | `packs/pacific/models/scene/iwo-jima-1945/refs.json` | 折缽山 169 公尺，多源；島每年抬升，現在的高度檔不能用 | 外海量到，灘前推定 |
+| 沖繩羽具志 | `packs/pacific/models/scene/hagushi-1945/refs.json` | 量到 | 外海量到，礁盤推定 |
+| 嘉數 | `packs/pacific/models/scene/kakazu-1945/refs.json` | 量到 | 內陸，不需要 |
+
+和手冊不合的地方與建議在 `docs/HANDOFF-06-r9.md`。
+
 ## 查到什麼程度（每一批都一樣）
 
 - 讀的是網頁摘錄，不是原書、原圖。**一張圖都沒有打開，沒有量過比例。** 動工的對話線要自己打開圖核對。

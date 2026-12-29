@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "lcvp",
+  "name": "登陸艇 LCVP",
+  "year": "1942–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：LCVP", "url": "https://en.wikipedia.org/wiki/LCVP_(United_States)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "tr": {"title": "海軍登陸運輸手冊 第 2 章（轉載）", "url": "https://ibiblio.org/hyperwar/USN/ref/Transport/transport-2.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "cn": {"title": "海軍戰鬥記述 第 17 章", "url": "https://ibiblio.org/hyperwar/USN/USN-CN-Solomons/USN-CN-Solomons-17.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 11.05, "unit": "公尺", "src": ["en", "tr"], "conf": "兩源一致", "note": "36 呎 3 吋；tr 寫 36 呎"},
+    {"item": "全寬", "value": "3.30；另一說 3.19", "unit": "公尺", "src": ["en", "tr"], "conf": "打架", "note": "10 呎 10 對 10 呎 5¼"},
+    {"item": "吃水", "value": "後 0.91、前 0.66；tr 寫滿載 0.97", "unit": "公尺", "src": ["en", "tr"], "conf": "大致兩源一致"},
+    {"item": "重量", "value": "空 8,200", "unit": "公斤", "src": ["en"], "conf": "打架", "alt": [{"value": "3,674（8,100 磅）", "src": "tr"}]},
+    {"item": "最高速", "value": "9 到 12", "unit": "節", "src": ["en", "tr"], "conf": "打架"},
+    {"item": "載量", "value": "36 人，或 2,700 公斤的車，或 3,700 公斤貨", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "機槍", "value": "7.62 公釐 2 挺，在艇尾兩側", "unit": "挺", "src": ["en"], "conf": "單源", "note": "位置照一般說法，標推定"},
+    {"item": "艇員", "value": 4, "unit": "人", "src": ["en"], "conf": "單源"},
+    {"item": "材料", "value": "合板艇身；跳板與艇側有 6.4 公釐鋼板", "unit": "", "src": ["en", "tr"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942-08（塔南博戈）", "what": "LCVP 還沒普及：1943-04 才開始取代 LCP(R)", "src": ["en"], "conf": "單源", "note": "當天多半是 LCP(L)、LCP(R)、LCV（推估）"},
+    {"state": "1943 以後", "what": "各場都用", "src": ["en"], "conf": "大致單源"}
+  ],
+  "images": [
+    {"title": "ONI 226：盟軍登陸艇與登陸艦（掃描檔）", "url": "https://ibiblio.org/hyperwar/USN/ref/ONI/ONI-226/ONI-226.pdf", "by": "美國海軍情報局", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**側面與平面線圖：第一個打開**", "conf": "只在目錄看到，沒打開"},
+    {"title": "NH 65828：阿什蘭號上打撈 LCVP", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-65000/NH-65828.html", "by": "美國海軍歷史與遺產司令部", "year": "戰時", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "艇身與跳板的細節", "conf": "只在搜尋結果看到標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "寬", "pick": "3.30", "why": "維基寫的是完整外寬，tr 的 3.19 差 0.1，看不出來"},
+    {"what": "空重", "pick": "物理用 3,674 公斤（8,100 磅）", "why": "推估維基把磅當成公斤：數字幾乎一樣、單位不同，而戰時手冊寫磅"},
+    {"what": "塔南博戈", "pick": "照用 LCVP，戰役檔寫替代說明", "why": "差別只在有沒有寬跳板；想要準再加 LCP(R) 變體：10.92×3.28 公尺（tr）"}
+  ],
+  "conflicts": [
+    "空重 8,200 公斤（維基）對 8,100 磅（tr）：同一個數字、單位不同。",
+    "1942-08 有沒有 LCVP。"
+  ],
+  "deviations": [],
+  "todo": [
+    "側面與平面線圖（ONI 226）",
+    "滿載吃水：手冊寫塔拉瓦約 1.2 公尺，來源最多 0.97",
+    "艇身編號與顏色"
+  ]
+}

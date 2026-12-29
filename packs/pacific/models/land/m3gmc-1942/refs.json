@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "m3gmc-1942",
+  "name": "75 公厘自走砲 M3（半履帶）",
+  "year": "1942；1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "afv": {"title": "AFV Database：75 公釐自走砲 M3", "url": "https://afvdatabase.com/usa/75mmgmcm3.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "en": {"title": "英文維基：M3 自走砲", "url": "https://en.wikipedia.org/wiki/M3_Gun_Motor_Carriage", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ht": {"title": "英文維基：M3 半履帶車", "url": "https://en.wikipedia.org/wiki/M3_Half-track", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "mat": {"title": "戰車史專欄：馬坦尼考", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-mantankiau/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 6.24, "unit": "公尺", "src": ["afv", "en"], "conf": "兩源一致", "note": "245.5 吋"},
+    {"item": "全寬", "value": "車體裝甲 1.96；含外側 2.22", "unit": "公尺", "src": ["afv", "en", "ht"], "conf": "打架", "note": "77.25 吋是側裝甲外緣，7 呎 3.5 吋是整車"},
+    {"item": "高（到砲盾頂）", "value": 2.5, "unit": "公尺", "src": ["afv", "en"], "conf": "兩源一致", "note": "98.6 吋"},
+    {"item": "軸距", "value": 3.442, "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "輪距", "value": "前 1.64、後 1.62", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "戰鬥重", "value": 9.1, "unit": "公噸", "src": ["afv", "en"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "75 公釐 M1897A4，彈 59 發", "unit": "", "src": ["afv", "en"], "conf": "兩源一致"},
+    {"item": "俯仰", "value": "+29 到 -10", "unit": "度", "src": ["afv", "en"], "conf": "兩源一致", "note": "M3A1 是 +29 到 -6.5"},
+    {"item": "左右轉", "value": "左 19、右 21", "unit": "度", "src": ["afv", "en"], "conf": "兩源一致", "note": "M3A1 左右各 21"},
+    {"item": "火線高", "value": 2.08, "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "履帶", "value": "帶狀，寬 0.30、節距 0.10、58 節、接地長 1.19", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "裝甲", "value": "砲盾前 15.9 公釐、擋風板 13、其餘 6.4", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "最高速", "value": 72, "unit": "公里／時", "src": ["afv"], "conf": "單源", "note": "英文維基 75"},
+    {"item": "乘員", "value": 5, "unit": "人", "src": ["afv", "en"], "conf": "兩源一致"},
+    {"item": "涉水深", "value": 0.81, "unit": "公尺", "src": ["afv"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "M3（1942）", "what": "M2A3 砲盾", "src": ["en"], "conf": "單源"},
+    {"state": "M3A1", "what": "M5 砲盾，左右角度變 21／21、俯角變 6.5", "src": ["en", "afv"], "conf": "大致兩源一致"},
+    {"state": "馬坦尼考 1942-10-23", "what": "第 1 陸戰師的 75 公釐半履帶車開到近距離打掉最後一輛", "src": ["mat"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "AFV Database 照片頁：75 公釐自走砲 M3", "url": "https://afvdatabase.com/usa/pics/75mmgmcm3/75mmgmcm3.html", "by": "網站作者（博物館實車照）", "year": "現代", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "實車各角度近照，只看不用", "conf": "從主頁連結知道有這一頁，沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "1942 與 1944 差別", "pick": "只換砲盾；機槍做成可以關掉的零件，標「推定」", "why": "陸戰隊後期車有沒有加機槍沒查到"}
+  ],
+  "conflicts": [
+    "寬：1.96 與 2.22 是兩種量法，外形用 2.22。",
+    "英文維基說陸戰隊第一次用是塞班；戰車史專欄寫 1942-10-23 馬坦尼考就有。採後者，手冊的場次成立。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1942 年陸戰隊用車的標誌",
+    "車頭是滾筒還是絞盤",
+    "塞班當時加裝的機槍與護板"
+  ],
+  "forBattle": {"hits": "停在後方，開到幾乎貼著打；敞頂、後方沒有保護", "src": ["mat"]}
+}
