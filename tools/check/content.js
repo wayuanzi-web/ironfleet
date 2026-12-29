@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { walk } = require('./lib.js');
+const { walk, json } = require('./lib.js');
 const HOOKS = { format: '戰役、兵器、語言檔的格式', scene: '場景', fx: '效果' };
 
 function plugins(dir, name) {
@@ -15,7 +15,11 @@ function plugins(dir, name) {
 function scenes(root) {
   const { sceneJoints } = require('./joints.js');
   const bad = [];
-  for (const f of walk(root, 'packs').filter((x) => /^packs\/[^/]+\/terrain\/[^/]+\/anchors\.json$/.test(x))) bad.push(...sceneJoints(Object.keys(JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')).anchors || {})).map((s) => `${s}（${f}）`));
+  for (const f of walk(root, 'packs').filter((x) => /^packs\/[^/]+\/terrain\/[^/]+\/anchors\.json$/.test(x))) {
+    const { anchors } = json(root, f);
+    if (!anchors || typeof anchors !== 'object' || Array.isArray(anchors)) bad.push(`接點命名：${f} 的 anchors 要是「接點名稱: 位置」的對照`);
+    else bad.push(...sceneJoints(Object.keys(anchors)).map((s) => `${s}（${f}）`));
+  }
   return { bad, notes: [] };
 }
 function memory(root) {

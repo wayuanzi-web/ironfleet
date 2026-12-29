@@ -48,7 +48,8 @@ function sign(l) {
   if (m) {
     const a = args(l.slice(m.index + m[0].length));
     const one = !m[1] || ['ok', 'throws', 'doesNotThrow', 'rejects', 'fail'].includes(m[1]);
-    return `${m[1] || 'ok'}|${one ? `${/^\s*!/.test(a[0] || '') ? '!' : ''}${cmp(a[0] || '')}|${m[1] === 'throws' ? a[1] || '' : ''}` : a.slice(1, 2).join()}`;
+    // 只有一個參數的：有比較符號就看比較的那一半，沒有的整句都是預期
+    return `${m[1] || 'ok'}|${one ? `${/^\s*!/.test(a[0] || '') ? '!' : ''}${cmp(a[0] || '') || (m[1] === 'throws' ? '' : a[0])}|${m[1] === 'throws' ? a[1] || '' : ''}` : a.slice(1, 2).join()}`;
   }
   const e = /\bexpect\b.*?\)\s*\.(.*)$/.exec(l);
   return e ? `expect|${e[1]}` : `raw|${l}`;
@@ -87,8 +88,10 @@ function testFile(file, old, now, moved) {
   const gone = lost(a, b);
   const fresh = lost(b, a);
   const signs = [...fresh, ...moved].map(sign);
+  const tests = /\b(?:test|it)\s*\(/g;
+  let gave = 0; // 搬到新檔的測試有幾個
   for (const l of gone) {
-    if (moved.includes(l)) { moved.splice(moved.indexOf(l), 1); continue; }
+    if (moved.includes(l)) { gave += (l.match(tests) || []).length; moved.splice(moved.indexOf(l), 1); continue; }
     const named = /(?:const|let|var|,|\{)?\s*["']?([\w$\u4e00-\u9fff]+)["']?\s*[:=]\s*[-\d[]/.exec(l)?.[1] || '';
     const hard = CALL.test(l);
     if (!hard && !(UP.test(named) || DOWN.test(named) || EXACT.test(named))) continue;
@@ -102,8 +105,7 @@ function testFile(file, old, now, moved) {
   const count = (t, re) => (t.match(re) || []).length;
   const off = /\b(?:test|it|describe)\.(?:skip|todo|only)\b|\bskip\s*:\s*(?!false)|\btodo\s*:\s*(?!false)/g;
   if (count(now, off) > count(old, off)) out.push(`${file}：多了跳過的測試`);
-  const tests = /\b(?:test|it)\s*\(/g;
-  if (!moved.length && count(now, tests) < count(old, tests)) out.push(`${file}：測試的數目變少`);
+  if (count(now, tests) + gave < count(old, tests)) out.push(`${file}：測試的數目變少`);
   return out;
 }
 function leaves(v, trail = '', out = new Map()) {
