@@ -5,6 +5,6 @@
  "targetLevel": 5,
  "origin": "own",
  "template": "warship",
- "parts": [],
- "materials": ["steel-hull", "steel-deck", "metal-bare", "glass", "paint-matte"]
+ "parts": ["jp-25mm-single", "jp-25mm-triple-s"],
+ "materials": ["steel-hull", "steel-deck", "metal-bare", "glass", "paint-matte", "canvas"]
 }
