@@ -948,6 +948,8 @@ export interface Command {
   readonly with?: readonly GroupId[]; readonly arriveAt?: number | null; readonly releaseWith?: GroupId | null;
   readonly spotter?: string | null; readonly spreadNoSpotter?: number; readonly speedFrac?: number;
   readonly ifTargetGone?: "next" | "standing" | "nearest" | "leave";
+  /** 只給 `attack`：離目標多遠投（公尺，和 `Release.rangeM` 同一種量法）。沒寫＝電腦駕駛自己決定 */
+  readonly releaseM?: number;
   readonly [more: string]: Json | undefined;
 }
 export type DamageKind = "pierce" | "blast" | "frag" | "underwater" | "burn" | "ram";

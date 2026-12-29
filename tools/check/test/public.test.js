@@ -36,6 +36,13 @@ test('公開接口：零件用了沒公開的、交錯形狀、少交、改唯�
   hit(r, 'modes/a/rules.js', "'truth'", "'rules'", 'read-only', "'dispose'", 'laser');
   for (const f of ['modes/b/', 'modes/c/', 'modes/d/', 'seats/e/', 'seats/f/']) assert.ok(r.bad.some((s) => s.includes(f)), f);
 });
+test('攻擊命令「在多遠投」：不寫可以，要寫就是公尺的數字', () => {
+  const order = (more) => on({ [RULES]: `${demo(RULES)}\n/** @type {${T}.Command} */\nexport const order = { to: 'tb2', do: 'attack', target: 'yamato'${more} };\n` });
+  clean(order(''));
+  clean(order(', releaseM: 1400'));
+  hit(order(", releaseM: '1400'"), RULES, "is not assignable to type 'number");
+  hit(order(', releaseM: null'), RULES, "is not assignable to type 'number");
+});
 test('公開接口：只有畫面、沒有主要那一個檔會紅', () => {
   hit(on({ 'modes/a/view.js': 'export const x = 1;', 'seats/a/keys.js': 'export const x = 1;' }), 'modes/a/ 少了 rules.js', 'seats/a/ 少了 index.js', 'modes/a/view.js 交出來的 ModeViewModule 不對');
 });
