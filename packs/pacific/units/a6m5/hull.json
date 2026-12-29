@@ -1,7 +1,7 @@
 {
   "id": "pacific.a6m5",
   "schema": 1,
-  "from": {"zonesSrc": "7287b0eacc9cda9a", "params": "1628400c6a980940", "zoneList": "75e30ab95243aa8e"},
+  "from": {"zonesSrc": "7287b0eacc9cda9a", "params": "71886c44abcb1cef", "zoneList": "75e30ab95243aa8e"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-5.5,-1.71,-3.6], "hi": [5.5,1.76,5.52]},
   "zones": [
@@ -269,7 +269,7 @@
     "noseL": {"at": [-0.12,0.53,-3.03], "dir": [0,0,-1]},
     "noseR": {"at": [0.12,0.53,-3.03], "dir": [0,0,-1]}
   },
-  "stations": {"belly": {"at": [0,-0.6,-0.85], "dir": [0,0,-1], "kinds": ["tank"], "maxKg": 250}},
+  "stations": {"belly": {"at": [0,-0.6,-0.85], "dir": [0,0,-1], "kinds": ["store"], "maxKg": 250}},
   "mounts": [],
   "layout": {},
   "points": {

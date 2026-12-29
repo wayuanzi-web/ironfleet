@@ -1,0 +1,63 @@
+# engine/base：底座
+
+把模擬的快照畫出來、放聲音、下載與釋放模型，手機切出去再回來也接得上；只有外殼叫它。
+
+入口只有一支：`openBase()`（`index.js`）。玩法零件與座位包不直接碰這裡，走外殼給的 `api`。
+
+## 怎麼接
+```js
+import { openBase } from './engine/base/index.js';
+const base = openBase({
+  canvas, limits, tier: settings.view.quality, saver: settings.data.saver, volume: settings.volume,
+  catalog: { row: id => 清單, size: id => [寬, 高, 長], points: id => ({ 接點: [x, y, z] }) },
+  asset: file => `assets/${file}`,
+  life: { hold: () => port.requestRate({ by: 'pause', want: 0 }), save: why => 存一份, say: (state, left) => 顯示 },
+});
+const chain = base.scope.open('chain'), seg = chain.open('seg');
+base.plan(下載計畫);                       // 開打前必要的、背景分批的
+await seg.model('example.cruiser', 'close'); // 拿到把手就可以開打；細的層自己在背景補
+base.world(worldView, { surface, ground });  // engine/world 交過來的海、天、地面
+base.phase('seg-1', 'fight');                // 從這一刻起背景才開始抓
+// 每一格
+const cam = base.look(f, seat.camera(f));    // 內插、鏡頭
+fx.frame(f, cam);
+base.paint(f);                               // 畫、放聲音、背景下載往前走
+```
+換段：`base.phase(代號, 'between')` → `seg.close()` → 開下一個 `seg`。
+
+## 裡面有什麼
+| 檔 | 做什麼 |
+|---|---|
+| `ledger.js` | 記憶體記帳。主畫面的緩衝、影子、小窗、實例都算；到八成照順序請人放，放到七成二停 |
+| `load/fetch.js` | 下載：重試 1、2、4 秒；雜湊不對或回應是錯的就繞過快取 |
+| `load/scope.js` | 誰要的東西：`app`、`chain`、`seg` 三層，關掉就減一次引用 |
+| `load/plan.js` | 背景分批：時機、同一刻 16 MB、整場 32 MB（固定畫質檔與省流量才守，自動與不限只看記憶體） |
+| `draw/models.js` | 一個模型的方塊 → 遠層 → 平常層 → 近景一段一段；殘骸、座艙另外要 |
+| `draw/gltf.js`、`draw/textures.js` | 讀模型檔；貼圖全場只有一份，先一半尺寸再換原尺寸 |
+| `draw/herd.js`、`draw/pick.js` | 同一個模型的同一層一次畫完；誰用哪一層、近景給誰 |
+| `draw/view.js`、`draw/fog.js` | 三趟畫：世界 → 自己的座艙 → 小窗；影子、燈、霧、上傳每格 2 毫秒 |
+| `draw/pose.js`、`draw/camera.js` | 兩步之間的內插；鏡頭 |
+| `sound/` | `mix.js` 誰能響、`synth.js` 合成、`index.js` 接瀏覽器 |
+| `life/guard.js` | 切到背景、回來、圖形環境中斷、倒數、救不回來就重載 |
+| `offline/worker.js`、`offline/page.js` | 離線程式的兩邊 |
+| `vendor.json` | 打包要一起帶的外部檔 |
+
+## 鏡頭的約定（座位包看這裡）
+- `look: { yaw, pitch }` 是**相對掛的東西**：`up: "world"` 只跟航向，`up: "body"` 連翻滾一起跟。`on: { at }` 沒有方向，就是相對世界。
+- `chase`、`orbit`、`projectile` 繞著它轉；`cockpit`、`scope`、`fixed` 眼睛不動、只轉頭。
+- 方向順時針為正（往右看是正的），俯仰往上為正。
+- `cockpit`、`scope` 而且掛在自己身上時，自己那一台另外畫一趟（近 0.05 公尺），所以近處不會被切掉。
+
+## 材質的約定（`look/` 看這裡）
+- `openBase({ look: (material, id) => … })`：每個材質進場前叫一次。可以改參數、可以設 `onBeforeCompile`；設了就要一起給 `customProgramCacheKey`。霧接在它後面。
+- 整套外觀已經做好：`openBase({ look: makeLook({ … }) })`，見 [look/README.md](look/README.md)。它除了是函式，還可以帶 `shape`（讀完、登記材質以前）、`marked`＋`mark`（每一台多帶四個數字）、`frame`、`light`、`world`、`lost`、`close`，底座有看到才叫。
+- 頂點顏色是髒污的遮罩，除非清單的 `flags.vertexPaint` 是真的；不是的話底座先把 `vertexColors` 關掉，要用遮罩自己打開讀。
+
+## 換掉、加東西
+- 近景多開幾種：改 `base.quality.closeModels`（`null`＝不限）。解析度、小窗頻率、`coarser`（整體退幾層）也在這裡，下一格生效。
+- 別的東西也想在記憶體不夠時讓位：`base.pressure('left-scene-near', need => 放掉幾位元組)`，代號用上限檔 `guard.memory.order` 的。
+- 新的一種要下載的東西：`openBase({ kinds: { terrain: (id, signal) => ({ value, free, solo: true }) } })`，再用 `scope.take('terrain', id)`。
+- 新聲音：給 `sounds: { 代號: 配方 }`，種類見 `sound/synth.js` 開頭。
+
+## 測試
+`node --test test/base/*.test.*`。`browser.test.mjs` 會開一個瀏覽器，用軟體畫圖，所以它的速度不代表手機。

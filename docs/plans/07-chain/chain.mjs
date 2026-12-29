@@ -1,13 +1,14 @@
 // 一條路線怎麼收尾（0-5e，**定案**）：好幾段的、和打完還有航程或選擇的鏈，誰輸誰贏、什麼時候往下走、累計怎麼疊。
 //
-// 每一段都用 07-single/ 的同一個 `tick`、同樣七個出口，這裡只多三件事：
+// 每一段都用 `engine/core/end.js` 的同一個 `tick`、同樣七個出口，這裡只多三件事：
 //   一、每一段拿到哪一份任務（`taskOf`）：中間段沒有輸贏；整條鏈的任務只在最後判一次。
 //   二、好幾段加起來是多少（`tallyOf`）：戰鬥中、段與段之間、結算，都問這一支，所以不會對不上。
 //   三、接下來走哪一步（`nextStep`）、還有沒有希望（`outlook`）、重來（`redo`）、整條鏈的輸贏（`settleChain`）。
 // 設計書的參考，不是引擎：1-3a、1-9 照它寫，把 check.mjs 改成正式測試，然後刪掉這個資料夾。核對：
 //   tsc --noEmit --allowJs --checkJs --strict --target es2023 --module nodenext docs/plans/07-chain/chain.mjs
 //
-import { resolve, goalOf, leaves, holds, settleOne, picks, STEP_SEC, reached, guarded } from '../07-single/single.mjs';
+import { leaves, holds, settleOne, reached, guarded } from '../../../engine/core/end.js';
+import { resolve, goalOf, picks, STEP_SEC } from '../../../test/core/goal-of.mjs';
 /** @typedef {import('../../../engine/public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../../../engine/public.d.ts').RunStep} RunStep */
 /** @typedef {import('../../../engine/public.d.ts').NextStep} NextStep */
@@ -17,10 +18,10 @@ import { resolve, goalOf, leaves, holds, settleOne, picks, STEP_SEC, reached, gu
 /** @typedef {import('../../../engine/public.d.ts').UnitResult} UnitResult */
 /** @typedef {import('../../../engine/public.d.ts').StarResult} StarResult */
 /** @typedef {import('../../../engine/public.d.ts').Tally} Tally */
-/** @typedef {import('../07-single/single.mjs').Goal} Goal */
-/** @typedef {import('../07-single/single.mjs').State} State */
+/** @typedef {import('../../../engine/core/end.js').Goal} Goal */
+/** @typedef {import('../../../engine/core/end.js').State} State */
 /** @typedef {Extract<RunStep, {kind: 'seg'}>} SegStep */
-/** 打包好的戰役檔與它用到的資料：`file`＝戰役檔原文，`swap`＝把 `@接點` 這些換成內容，`kinds`＝條件表 @typedef {{ file: any, swap: (name: string) => any, kinds: import('../07-single/single.mjs').Kinds }} Pack */
+/** 打包好的戰役檔與它用到的資料：`file`＝戰役檔原文，`swap`＝把 `@接點` 這些換成內容，`kinds`＝條件表 @typedef {{ file: any, swap: (name: string) => any, kinds: import('../../../engine/core/end.js').Kinds }} Pack */
 
 const clone = (/** @type {any} */ x) => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
 const isObj = (/** @type {any} */ v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -39,7 +40,7 @@ function once(P, tag, run, make) {
   const key = JSON.stringify([tag, run.chain, run.arms, run.rampage, run.difficulty, run.challenges, run.variants, run.pickedOrder, picks(run, P.file)]);
   if (!m.has(key)) m.set(key, make()); return m.get(key);
 }
-/** 套好每一層的戰役檔（07-single/ 的 `resolve`）。段間、結算、開打前都拿這一份 @param {ChainRun} run @param {Pack} P @returns {any} */
+/** 套好每一層的戰役檔（`test/core/goal-of.mjs` 的 `resolve`）。段間、結算、開打前都拿這一份 @param {ChainRun} run @param {Pack} P @returns {any} */
 export const resolved = (run, P) => once(P, 'file', run, () => resolve(run, P.file));
 /** @param {ChainRun} run @param {any} B */
 export const chainOf = (run, B) => byId(B.chains, run.chain);
@@ -254,7 +255,7 @@ export const STOP = ['failed', 'lost', 'timeout', 'script-lose'];
  * @returns {Pick<BattleResult, 'outcome' | 'ended' | 'chain' | 'stars' | 'partialStars' | 'starCap' | 'tally'> & { text: string }}
  */
 export function endSegment(st, tally, run, P, since) {
-  const g = taskOf(run, P), ended = /** @type {import('../07-single/single.mjs').SegEnd} */ (st.ended), cur = run.path.at(-1), last = stepId(chainOf(run, P.file).steps.at(-1)) === cur?.step;
+  const g = taskOf(run, P), ended = /** @type {import('../../../engine/core/end.js').SegEnd} */ (st.ended), cur = run.path.at(-1), last = stepId(chainOf(run, P.file).steps.at(-1)) === cur?.step;
   const r = /** @type {any} */ (settleOne(g, ended, seenNow(run, P, tally), { wonAt: st.wonAt, cap: st.cap, can: st.can, due: reached(st), since }));
   const stop = last || STOP.includes(ended) || (!g.mid && !g.whole && r.outcome === 'lose' && ended !== 'trip');
   return { outcome: r.outcome, ended, chain: stop ? 'stop' : 'next', stars: r.stars, partialStars: r.partialStars, starCap: st.cap, tally, text: r.text };
