@@ -1,0 +1,7 @@
+{
+  "name": "ironfleet",
+  "private": true,
+  "scripts": {
+    "check": "node tools/check/redline.js"
+  }
+}
