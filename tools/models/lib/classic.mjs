@@ -61,7 +61,7 @@ function usePart(d, root, s, drop, lib) {
   if (s.swap) for (const q of list) if (q.part === s.swap) { delete q.arc; delete q.elev; Object.assign(q, facts); }
   for (const { zone, ...m } of s.mounts || []) { const q = list.find((x) => x.id === m.id); if (!q && !m.at) throw new Error(`砲座 ${m.id} 原檔沒有；要新加就寫 at`); const o = q || { yaw: 0 }; if (zone) { o.zone = zone; delete o.loose; } if (q) { delete q.arc; delete q.elev; } if (!q) list.push(o); Object.assign(o, facts, m); }
   for (const n of drop || []) { if (!find(d, n)) throw new Error(`${root === 'CLOSE' ? '近景' : '原檔'}找不到節點 ${n}`); DO.drop(d, { node: n }); }
-  if (!find(d, name)) { lib.fresh.add(`${root}|${name}`); d.getRoot().listScenes()[0].addChild(d.createNode(name).setMesh(meshOf(d, name, partSoups(p, 0))).setExtras({ part: pe.id })); }
+  if (!find(d, name)) { lib.fresh.add(`${root}|${name}`); d.getRoot().listScenes()[0].addChild(d.createNode(name).setMesh(meshOf(d, name, partSoups(p, 0, root === 'CLOSE'))).setExtras({ part: pe.id })); }
   R.setExtras({ ...R.getExtras(), mounts: list }); const used = new Set(placesOf(R.getExtras()).map(([id]) => `part_${id}`)); for (const n of [...roots(d)]) if (n.getName().startsWith('part_') && !used.has(n.getName())) n.dispose();
 }
 // 頂點顏色在這種模型是漆色，不是「陰影、髒污、磨損」：新放進來的零件只留陰影，寫成灰階

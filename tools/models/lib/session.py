@@ -5,15 +5,16 @@ import collections, json, os, random, sys
 import bpy
 from mathutils import Vector
 
-KINDS = ("game", "close", "wreck", "audit", "audit-close", "body", "body-close")   # 平常版、近景、殘骸、零件稽核（平常版、近景；不輸出模型）；body 是管線要的船身（warship.py）
+KINDS = ("game", "close", "wreck", "audit", "audit-close", "body", "body-close", "part", "part-close")   # 平常版、近景、殘骸、零件稽核（平常版、近景；不輸出模型）；body、part 是管線要的船身與零件（warship.py、part.py）
+PIPE = ("body", "part")
 if len(sys.argv) != 4 or sys.argv[3] not in KINDS: sys.exit("用法：python ship.py <模型資料夾> <輸出.glb> <%s>" % "|".join(KINDS))
 SRC, OUT, KIND = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3]
-CINE = KIND in ("close", "wreck", "audit-close", "body-close")   # 近景的細節全開：輸出 CINE 根節點（同 LOD0 結構）＋高細機砲原型，不出 LOD1、LOD2。殘骸用近景的網格切
+CINE = KIND in ("close", "wreck", "audit-close", "body-close", "part-close")   # 近景的細節全開：輸出 CINE 根節點（同 LOD0 結構）＋高細機砲原型，不出 LOD1、LOD2。殘骸用近景的網格切
 AUDIT = KIND.startswith("audit")
 TEXD = os.path.dirname(OUT)                        # 貼圖放在輸出檔旁邊
 def load(name): return json.load(open(os.path.join(SRC, name), encoding="utf8"))
-P = load("params.json") if KIND.startswith("body") else {**load("ship.json"), **load("params.json")}   # params.json 是標準格式；ship.json 是還沒拆進標準格式的大和資料
-if KIND.startswith("body"): P["colors"] = collections.defaultdict(lambda: (0.5, 0.5, 0.5))   # 顏色由管線上，這裡用不到
+P = load("params.json") if KIND.startswith(PIPE) else {**load("ship.json"), **load("params.json")}   # params.json 是標準格式；ship.json 是還沒拆進標準格式的大和資料
+if KIND.startswith(PIPE): P["colors"] = collections.defaultdict(lambda: (0.5, 0.5, 0.5))   # 顏色由管線上，這裡用不到
 def part(id):
     """零件庫裡一個零件的資料。先找自己的包，再找共用的。"""
     packs = os.path.join(SRC, "../../../..")   # packs/<包>/models/<類>/<代號>
