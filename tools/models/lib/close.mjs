@@ -15,7 +15,7 @@ export function finer(x, { protos, turrets }) {
   for (const make of turrets) { const box = x.createNode('tmp'); const T = make(x, box); for (const { node, name } of nodes(x, [T])) if (node.getMesh()) find(x, name)?.setMesh(node.getMesh()); drop(box); }
 }
 // 匯入的近景：接點、轉軸、砲座表一律抄平常版，網格留在原地。近景自己量的不算數，兩邊才會逐字相同
-const inv = (m) => { const [a, b, c, , d, e, f, , g, h, i, , x, y, z] = m; const D = a * (e * i - f * h) - d * (b * i - c * h) + g * (b * f - c * e); const n = [(e * i - f * h) / D, (c * h - b * i) / D, (b * f - c * e) / D, 0, (f * g - d * i) / D, (a * i - c * g) / D, (c * d - a * f) / D, 0, (d * h - e * g) / D, (b * g - a * h) / D, (a * e - b * d) / D, 0]; return [...n, -(n[0] * x + n[4] * y + n[8] * z), -(n[1] * x + n[5] * y + n[9] * z), -(n[2] * x + n[6] * y + n[10] * z), 1]; };
+export const inv = (m) => { const [a, b, c, , d, e, f, , g, h, i, , x, y, z] = m; const D = a * (e * i - f * h) - d * (b * i - c * h) + g * (b * f - c * e); const n = [(e * i - f * h) / D, (c * h - b * i) / D, (b * f - c * e) / D, 0, (f * g - d * i) / D, (a * i - c * g) / D, (c * d - a * f) / D, 0, (d * h - e * g) / D, (b * g - a * h) / D, (a * e - b * d) / D, 0]; return [...n, -(n[0] * x + n[4] * y + n[8] * z), -(n[1] * x + n[5] * y + n[9] * z), -(n[2] * x + n[6] * y + n[10] * z), 1]; };
 const mul = (p, q) => Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3].reduce((t, k) => t + p[(i % 4) + 4 * k] * q[4 * Math.floor(i / 4) + k], 0));
 const moves = (n) => Boolean(n.getExtras().axis) && Number.isFinite(n.getExtras().min); const still = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
 export function mirror(d, x, { baked = false } = {}) {
