@@ -36,11 +36,11 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   for (const [name, soups] of Object.entries(body)) node(name, L0, soups);
   const far = Object.entries(body).filter(([n]) => n !== 'fine').flatMap(([, l]) => l).map((s) => ({ ...s })); const push = (soups, at, yaw) => soups.forEach((s) => far.push(moved(s, at, yaw))); const deck = deckOf(P); const close = root === 'CLOSE';
   const limit = (o, d) => ({ min: o?.min ?? d[0], max: o?.max ?? d[1], rate: o?.rate ?? d[2] });
-  for (const t of P.turrets || []) { // 砲塔：自己的轉軸，砲管各自俯仰
+  for (const t of P.turrets || []) { // 砲塔：自己的轉軸，砲管各自俯仰；fixed 的（魚雷管）跟著座一起轉、沒有俯仰
     const { p } = partOf(repo, t.part, t.pack); const at = resolveAt(t.at, deck); const yaw = t.yaw || 0; const lim = limit(p.yaw, [-2.6, 2.6, 0.05]); if (t.arc) [lim.min, lim.max] = t.arc;
     const T = node(t.id, L0); T.setTranslation(at).setRotation([0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]).setExtras({ pivot: at, axis: [0, 1, 0], ...lim, base: yaw, part: t.part, ...(t.zone && { zone: t.zone }), ...(t.magazine && { magazine: t.magazine }) });
     const mesh = partMesh(p, { close }); node(`${t.id}_m`, T, mesh.body);
-    (p.guns || []).forEach((g, i) => { const G = node(`${t.id}g${i}`, T); G.setTranslation(g.at).setExtras({ pivot: g.at, axis: [1, 0, 0], ...limit(p.guns[i].pitch, [-0.1, 0.8, 0.1]) }); node(`${t.id}g${i}_m`, G, mesh.guns[i]); const z = node(`muzzle_${t.id}_${i}`, G); z.setTranslation(g.muzzle).setExtras({ dir: [0, 0, -1] }); });
+    (p.guns || []).forEach((g, i) => { if (g.fixed) { node(`muzzle_${t.id}_${i}`, T).setTranslation(g.at.map((x, k) => x + g.muzzle[k])).setExtras({ dir: [0, 0, -1] }); return; } const G = node(`${t.id}g${i}`, T); G.setTranslation(g.at).setExtras({ pivot: g.at, axis: [1, 0, 0], ...limit(p.guns[i].pitch, [-0.1, 0.8, 0.1]) }); node(`${t.id}g${i}_m`, G, mesh.guns[i]); const z = node(`muzzle_${t.id}_${i}`, G); z.setTranslation(g.muzzle).setExtras({ dir: [0, 0, -1] }); });
     push(partSoups(p, 1), at, yaw);
   }
   for (const j of P.joints || []) { const at = resolveAt(j.at, deck); const par = j.parent ? find(doc, j.parent) : L0; if (!par) throw new Error(`${e.ref} 的轉軸 ${j.id} 找不到上一層 ${j.parent}`); const J = node(j.id, par); J.setTranslation(at).setExtras({ pivot: at, axis: j.axis, min: j.min ?? 0, max: j.max ?? 0, rate: j.rate ?? 0 }); if (j.shapes) { const s = list(shapes(j.shapes)); node(`${j.id}_m`, J, s); const w = J.getWorldTranslation(); push(list(shapes(keep(j.shapes, 1))), w, 0); } }

@@ -1,0 +1,13 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "recipe": {"make": "jp-61cm-tubes"},
+ "yaw": {"min": -3.1416, "max": 3.1416, "rate": 0.2},
+ "guns": [
+  {"at": [-1.17, 1.0, 0], "muzzle": [0, 0, -4.5], "fixed": true},
+  {"at": [-0.39, 1.0, 0], "muzzle": [0, 0, -4.5], "fixed": true},
+  {"at": [0.39, 1.0, 0], "muzzle": [0, 0, -4.5], "fixed": true},
+  {"at": [1.17, 1.0, 0], "muzzle": [0, 0, -4.5], "fixed": true}
+ ],
+ "note": "九二式 61 公分四連裝魚雷發射管，有防盾。放在 params.json 的 turrets，代號 TT1、TT2。recipe.shield 寫 false 就沒有防盾。轉動範圍要在船上用 arc 限制；每秒 0.2 弧度（約 11 度）是推估"
+}

@@ -1,4 +1,4 @@
-"""日軍三聯裝砲塔：大和的 46 公分主砲與 15.5 公分副砲是同一種做法，只差外形數字。"""
+"""日軍砲塔：大和的 46 公分主砲、15.5 公分副砲與阿賀野型的 15 公分連裝砲是同一種做法，只差外形數字。"""
 import math, random
 from mathutils import Vector
 from lib.geom import MB, attach, blk, box, cyl, empty, finish, prism, revolve, slab
@@ -95,12 +95,13 @@ def bag_morph(ob, Sh, h, lf, sl, r0):
             sk.data[i].co = B(x, qy, qz)
 def turret(t, Sh, root):
     """一座砲塔：旋轉樞紐 → 砲塔殼 <名>m；三根砲管各一個俯仰樞紐 <名>g0…g2。
-    t：name、y、z、rot、barbH（砲座露出甲板多高）、roof（頂上的機砲 [x, z, 朝向（度）]）。Sh：外形，在零件的 recipe.shape。"""
+    t：name、y、z、rot、barbH（砲座露出甲板多高）、roof（頂上的機砲 [x, z, 朝向（度）]）。Sh：外形，在零件的 recipe.shape；n 是幾管（不寫＝3），沒有測距儀就不寫 rf。"""
     name = t["name"]; cy = t["y"]; cz = t["z"]; rot = t["rot"]
     piv = empty(name, (0, cy, cz), root, {"turret": 1, "base": rot})
     if rot: piv.rotation_euler = (0, 0, rot)   # Blender z 軸＝遊戲 y 軸
     mb = MB(); w, lf, lr, h, sl = Sh["w"], Sh["lf"], Sh["lr"], Sh["h"], Sh["slope"]
-    a = w / 2; k_ = w / 14.6; rs_ = Sh.get("rs", 1.0)
+    N = Sh.get("n", 3); hs = Sh.get("hood", 1.0); a = w / 2;   # hood：頂上的潛望鏡罩、艙口縮放
+    k_ = w / 14.6; rs_ = Sh.get("rs", 1.0)
     # 砲塔殼：低而寬，前面大斜面、前角斜切、側面微內傾、後面略後傾（線圖：長 17.8、高 4.0、寬 13.6）
     bot = [(-a * 0.6, -lf), (a * 0.6, -lf), (a, -lf + 3.0 * k_), (a, lr - 1.2 * k_), (a * 0.92, lr), (-a * 0.92, lr), (-a, lr - 1.2 * k_), (-a, -lf + 3.0 * k_)]
     top = [(-a * 0.52, -lf + sl), (a * 0.52, -lf + sl), (a * 0.9, -lf + sl + 1.6 * k_), (a * 0.9, lr - rs_ - 1.0 * k_), (a * 0.84, lr - rs_), (-a * 0.84, lr - rs_), (-a * 0.9, lr - rs_ - 1.0 * k_), (-a * 0.9, -lf + sl + 1.6 * k_)]
@@ -108,18 +109,18 @@ def turret(t, Sh, root):
     cyl(mb, (0, -t.get("barbH", 2.6), 0), (0, 0.05, 0), Sh["barbR"], "steel", 36)                  # 砲座（露出甲板的部分）
     cyl(mb, (0, -0.05, 0), (0, 0.12, 0), Sh["barbR"] + 0.12, "steel2", 36)                          # 旋轉部下緣
     # 測距儀耳（砲塔後部兩側）
-    rf = Sh["rf"]; ry = h * 0.6; rz = lr - 3.1 * k_
-    cyl(mb, (-rf / 2, ry, rz), (rf / 2, ry, rz), 0.48 * (w / 14.6), "steel2", 10)
-    for sg in (-1, 1):
+    rf = Sh.get("rf"); ry = h * 0.6; rz = lr - 3.1 * k_
+    if rf: cyl(mb, (-rf / 2, ry, rz), (rf / 2, ry, rz), 0.48 * (w / 14.6), "steel2", 10)
+    for sg in (-1, 1) if rf else ():
         box(mb, (sg * (rf / 2 - 0.2), ry, rz), (0.9 * w / 14.6, 1.25 * w / 14.6, 1.4 * w / 14.6), "steel2")
         box(mb, (sg * (rf / 2 - 0.2 + 0.45 * w / 14.6 + 0.02), ry, rz), (0.05, 0.45, 0.45), "lens")   # 稽核：貼在鏡箱端面（副砲塔較小時原本離開 0.1 m）
     # 砲眼（正面深色開口）、頂部艙口與潛望鏡罩
-    for k in range(3):
-        x = (k - 1) * Sh["gap"]; yp = Sh["trunY"] + 0.1; zp = -lf + sl * (yp / h) + 0.02
+    for k in range(N):
+        x = (k - (N - 1) / 2) * Sh["gap"]; yp = Sh["trunY"] + 0.1; zp = -lf + sl * (yp / h) + 0.02
         box(mb, (x, yp, zp), (Sh["gap"] * 0.42, 1.15 * k_, 0.5), "dark", 0, -math.atan2(sl, h))         # 砲眼（貼在前斜面上）
     for sg in (-1, 1):
-        box(mb, (sg * a * 0.45, h + 0.25, -lf + sl + 1.6), (0.9, 0.5, 1.1), "steel2")
-        cyl(mb, (sg * a * 0.25, h, lr - 2.5), (sg * a * 0.25, h + 0.4, lr - 2.5), 0.45, "steel2", 8)
+        box(mb, (sg * a * 0.45, h + 0.25 * hs, -lf + sl + 1.6 * hs), (0.9 * hs, 0.5 * hs, 1.1 * hs), "steel2")
+        cyl(mb, (sg * a * 0.25, h, lr - 2.5), (sg * a * 0.25, h + 0.4 * hs, lr - 2.5), 0.45 * hs, "steel2", 8)
     # 正面裝甲接縫、側面艙門、後部出入門、頂部通風罩、側面踏梯、頂部欄杆座、測距儀罩窗
     for x in (-a * 0.3, a * 0.3): box(mb, (x, h * 0.48, -lf + sl * 0.48 - 0.01), (0.05, h * 0.92, 0.05), "steel2", 0, -math.atan2(sl, h))   # 稽核：貼齊前斜面（原本上移 0.2 m、上端離面）
     for sg in (-1, 1):
@@ -129,7 +130,7 @@ def turret(t, Sh, root):
         box(mb, (sg * a * 0.7, h + 0.1, -lf + sl + 3.0 * k_), (0.6 * k_, 0.35, 0.6 * k_), "steel2")
     box(mb, (0, h * 0.45, lr + 0.02), (1.4 * k_, 2.0 * k_, 0.12), "steel2")
     box(mb, (0, h * 0.45, lr + 0.06), (1.0 * k_, 1.6 * k_, 0.06), "dark")
-    box(mb, (0, ry + 0.48 * k_ + 0.05, rz), (rf * 0.6, 0.12, 0.6 * k_), "steel2")   # 稽核：貼在測距儀筒頂（原本懸空 0.01–0.04 m）
+    if rf: box(mb, (0, ry + 0.48 * k_ + 0.05, rz), (rf * 0.6, 0.12, 0.6 * k_), "steel2")   # 稽核：貼在測距儀筒頂（原本懸空 0.01–0.04 m）
     blk(mb, (0, h, (lr - lf + sl) / 2), w * 0.5, 0.18, (lr + lf - sl) * 0.5, "steel2", 0.6)
     for x_, z_, a_ in t.get("roof", []): mount25(mb, (x_, h, z_), math.radians(a_))   # 砲塔頂機砲（跟砲塔一起轉）
     if CINE:   # 近景：頂部扶手、通風蓋、艙口鉸鏈、鞭狀天線、測距儀鏡窗蓋、側面踏梯扶手、砲眼防水布
@@ -142,12 +143,12 @@ def turret(t, Sh, root):
             cyl(mb, (xa_, h + 0.55, za_), (xb_, h + 0.55, zb_), 0.022, "dark", 4)
         for sg in (-1, 1):
             revolve(mb, [(0, 0.32), (0.45, 0.32), (0.5, 0.48), (0.62, 0.05)], (sg * a * 0.62, h, lr - 1.6 * k_), (0, 1, 0), "steel2", 10)
-            for dz in (-0.35, 0.35): box(mb, (sg * a * 0.45 + sg * 0.47, h + 0.3, -lf + sl + 1.6 + dz), (0.1, 0.12, 0.2), "dark")
-            box(mb, (sg * (rf / 2 - 0.2 + 0.45 * k_ + 0.075), ry, rz), (0.06, 0.55, 0.55), "steel2")   # 稽核：鏡窗遮板貼在鏡箱端面外（原本離開 0.1–0.3 m）
+            for dz in (-0.35, 0.35): box(mb, (sg * a * 0.45 + sg * 0.47 * hs, h + 0.3 * hs, -lf + sl + 1.6 * hs + dz * hs), (0.1 * hs, 0.12 * hs, 0.2 * hs), "dark")
+            if rf: box(mb, (sg * (rf / 2 - 0.2 + 0.45 * k_ + 0.075), ry, rz), (0.06, 0.55, 0.55), "steel2")   # 稽核：鏡窗遮板貼在鏡箱端面外（原本離開 0.1–0.3 m）
             for i in range(5): yq_ = 0.5 + i * 0.75 * k_; xq_ = sg * (a * (1 - 0.1 * yq_ / h) + 0.04); cyl(mb, (xq_, yq_, lr - 1.2 * k_ - 1.05), (xq_, yq_, lr - 1.2 * k_ - 0.45), 0.03, "dark", 4)   # 稽核：踏梯扶手貼內傾側壁（原本離壁 0.1–0.4 m 懸空）
         cyl(mb, (a * 0.3, h, lr - 1.2), (a * 0.3, h + 4.2, lr - 1.0), 0.03, "dark", 4)
-        for k in range(3):   # u1：砲衣框下方的擋水簷（砲塔正面，跟砲塔轉、不跟砲管俯仰）；艦首細節第三輪：砲衣框也改在砲塔殼上
-            x = (k - 1) * Sh["gap"]; k2, fw_, ft_, fb_, Lg_ = bag_dims(Sh, 0.62 * w / 14.6); yb_ = Sh["trunY"] - fb_ - 0.12
+        for k in range(N):   # u1：砲衣框下方的擋水簷（砲塔正面，跟砲塔轉、不跟砲管俯仰）；艦首細節第三輪：砲衣框也改在砲塔殼上
+            x = (k - (N - 1) / 2) * Sh["gap"]; k2, fw_, ft_, fb_, Lg_ = bag_dims(Sh, 0.62 * w / 14.6); yb_ = Sh["trunY"] - fb_ - 0.12
             bag_frame(mb, Sh, h, lf, sl, x, 0.62 * w / 14.6)
             zb_ = -lf + sl * (yb_ / h)
             slab(mb, [(x - (fw_ + 0.09 * k2), yb_, zb_ + 0.02), (x + (fw_ + 0.09 * k2), yb_, zb_ + 0.02), (x + (fw_ + 0.09 * k2), yb_ - 0.05, zb_ - 0.42 * k2), (x - (fw_ + 0.09 * k2), yb_ - 0.05, zb_ - 0.42 * k2)], 0.05, "steel2")
@@ -160,12 +161,13 @@ def turret(t, Sh, root):
             box(mb, (0, h + 0.015, zq), (2 * xh, 0.03, 0.07), "steel2")
         for xs_ in (-a * 0.28, a * 0.28): box(mb, (xs_, h + 0.015, (zr0 + zr1) / 2 + 0.5), (0.07, 0.03, zr1 - zr0 - 1.2), "steel2")
         for sg in (-1, 1):
-            hx_ = sg * a * 0.45; hz_ = -lf + sl + 1.6
-            box(mb, (hx_, h + 0.3, hz_ - 0.56), (0.62, 0.14, 0.03), "lens"); box(mb, (hx_, h + 0.42, hz_ - 0.62), (0.8, 0.05, 0.16), "steel")
-            slab(mb, [(hx_ - 0.42, h + 0.5, hz_ - 0.5), (hx_ + 0.42, h + 0.5, hz_ - 0.5), (hx_ + 0.42, h + 0.56, hz_ + 0.5), (hx_ - 0.42, h + 0.56, hz_ + 0.5)], 0.05, "steel2")
-            xe = sg * (rf / 2 - 0.2); dz_ = 0.7 * w / 14.6
-            box(mb, (xe, ry + 0.1 * k_, rz - dz_ - 0.02), (0.5 * k_, 0.4 * k_, 0.04), "dark"); box(mb, (xe, ry + 0.1 * k_, rz - dz_ - 0.035), (0.4 * k_, 0.3 * k_, 0.02), "lens")
-            slab(mb, [(xe - 0.32 * k_, ry + 0.36 * k_, rz - dz_ - 0.03), (xe + 0.32 * k_, ry + 0.36 * k_, rz - dz_ - 0.03), (xe + 0.32 * k_, ry + 0.5 * k_, rz - dz_ - 0.38 * k_), (xe - 0.32 * k_, ry + 0.5 * k_, rz - dz_ - 0.38 * k_)], 0.025, "steel2")
+            hx_ = sg * a * 0.45; hz_ = -lf + sl + 1.6 * hs
+            box(mb, (hx_, h + 0.3 * hs, hz_ - 0.56 * hs), (0.62 * hs, 0.14 * hs, 0.03), "lens"); box(mb, (hx_, h + 0.42 * hs, hz_ - 0.62 * hs), (0.8 * hs, 0.05, 0.16 * hs), "steel")
+            slab(mb, [(hx_ - 0.42 * hs, h + 0.5 * hs, hz_ - 0.5 * hs), (hx_ + 0.42 * hs, h + 0.5 * hs, hz_ - 0.5 * hs), (hx_ + 0.42 * hs, h + 0.56 * hs, hz_ + 0.5 * hs), (hx_ - 0.42 * hs, h + 0.56 * hs, hz_ + 0.5 * hs)], 0.05, "steel2")
+            if rf:   # 測距儀前向鏡窗與遮板
+                xe = sg * (rf / 2 - 0.2); dz_ = 0.7 * w / 14.6
+                box(mb, (xe, ry + 0.1 * k_, rz - dz_ - 0.02), (0.5 * k_, 0.4 * k_, 0.04), "dark"); box(mb, (xe, ry + 0.1 * k_, rz - dz_ - 0.035), (0.4 * k_, 0.3 * k_, 0.02), "lens")
+                slab(mb, [(xe - 0.32 * k_, ry + 0.36 * k_, rz - dz_ - 0.03), (xe + 0.32 * k_, ry + 0.36 * k_, rz - dz_ - 0.03), (xe + 0.32 * k_, ry + 0.5 * k_, rz - dz_ - 0.38 * k_), (xe - 0.32 * k_, ry + 0.5 * k_, rz - dz_ - 0.38 * k_)], 0.025, "steel2")
             for zo in (-lf + sl + 1.6 * k_ + 0.5, -lf + sl + 2.6 * k_ + 0.5):   # 側面觀測口（帶眉板；稽核：移出前角斜切區，原本在斜切面外懸空）
                 xo_ = sg * (a * (1 - 0.1 * 0.72) + 0.01); box(mb, (xo_, h * 0.72, zo), (0.04, 0.14, 0.42), "dark"); box(mb, (xo_ + sg * 0.05, h * 0.72 + 0.12, zo), (0.12, 0.04, 0.55), "steel")
             for zo in (-1.5 * k_, 2.5 * k_): revolve(mb, [(0, 0.1), (0.12, 0.1), (0.2, 0.06)], (sg * a * 0.75, h, zo), (0, 1, 0), "dark", 6)   # 吊環座
@@ -193,8 +195,8 @@ def turret(t, Sh, root):
     # 砲管（各自一個樞紐）：防水砲衣（布）＋砲管錐度＋砲口加厚
     BL = Sh["barrel"]; r0 = 0.62 * w / 14.6
     t0 = 1.0 - (Sh.get("trunZ0", Sh["trunZ"]) - Sh["trunZ"])   # 艦首細節第三輪：砲耳前移 → 砲管網格往後平移同樣距離（0° 時砲口與外形位置不變）
-    for k in range(3):
-        x = (k - 1) * Sh["gap"]; tp = (x, Sh["trunY"], Sh["trunZ"])
+    for k in range(N):
+        x = (k - (N - 1) / 2) * Sh["gap"]; tp = (x, Sh["trunY"], Sh["trunZ"])
         gp = empty(name + "g%d" % k, (x, cy + Sh["trunY"], cz + Sh["trunZ"]), None, {"gun": 1})
         gp.parent = piv; gp.location = B(x, Sh["trunY"], Sh["trunZ"])
         mb = MB()
