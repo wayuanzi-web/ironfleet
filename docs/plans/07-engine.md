@@ -24,7 +24,7 @@
 | 14 | 陸地三種動法加水陸轉換共用一個接口，靠岸是命令的一部分 |
 | 15 | 一格 40 公尺、每秒更新一次、一場合計 2 萬格為預設上限 |
 | 16 | 搭載是一台六個狀態的小機器，航母、登陸艦、母機共用 |
-| 17 | `BattleSetup` 進、`BattleResult` 出，後者可以直接餵給下一段 |
+| 17 | `BattleSetup` 進、`BattleResult` 出；一條鏈只有一份「整場紀錄」，每一步的結果都在，下一段只從它取 |
 | 18 | 航程結算是一個純函式，骰子的機率只從兵器表來 |
 | 19 | 快跑在背景執行緒，每 600 步回報一次進度，隨時可停 |
 | 20 | 交戰存檔每 12 秒一次、三格；引擎、存檔格式、內容任一個雜湊不同就作廢，退回這一段的開頭 |
@@ -41,7 +41,7 @@
 | ②模型：`params.json`、`zones.src.json`、`sink.src.json`，與產物 `hull.json`、`sink.json`（後四個雖然放在 `units/`，也算這一類） | **弧度，向左為正**；名字帶 `Deg` 的是度（`capsizeDeg`、`tiltDeg`） |
 | ③引擎裡 | **弧度，順時針（向右）為正**；名字帶 `Deg` 的是度 |
 
-換算只在 `schema/` 載入時做一次：①乘 π／180；②只把 `yaw`、`arc` 換正負（`arc` 換完兩端對調）。①裡帶 `Deg`（或就叫 `deg`）的格子換完改叫 `Rad`（`coneDeg` → `coneRad`），所以引擎裡的名字不會騙人。留著度的只有給條件與畫面比數字用的：`Release` 的 `diveDeg` 與 `aspectDeg`、無雙的 `fromDeg`，以及和它們比的門檻（`signatureDive.minDeg`、`release.dive`、條件的 `angleDeg`）。本文提到參數時：表格與資料範例寫檔案裡的單位，程式範例（`js`、`ts`）寫引擎裡的單位。
+換算只在 `schema/` 載入時做一次：①乘 π／180；②只把左右方向的換正負：`yaw`、`arc`（換完兩端對調）、`joints` 裡繞 y 軸轉的 `min` `max` `base`（`min`、`max` 對調；繞別的軸的不換）。`capsizeDeg`、`tiltDeg` 是側傾的門檻，不分左右：只換單位，改叫 `capsizeRad`、`tiltRad`。①裡帶 `Deg`（或就叫 `deg`）的格子換完改叫 `Rad`（`coneDeg` → `coneRad`），所以引擎裡的名字不會騙人。留著度的只有給條件與畫面比數字用的：`Release` 的 `diveDeg` 與 `aspectDeg`、無雙的 `fromDeg`，以及和它們比的門檻（`signatureDive.minDeg`、`release.dive`、條件的 `angleDeg`）。本文提到參數時：表格與資料範例寫檔案裡的單位，程式範例（`js`、`ts`）寫引擎裡的單位。
 
 **和別份稿子的共同名稱**照 `07-crosscheck.md`（0-5d）的定案。
 
@@ -244,7 +244,7 @@ worker.postMessage({ job: "fast", save, stop: ["contact"], maxSteps: 36000 });
 |---|---|---|---|
 | `end` | 再跑 3 秒【預設】讓人看清楚，判定，整條鏈結束。任務已達成就算贏 | 自己的殘骸 | 沒有人 |
 | `next-unit`、`when: "now"` | 生命數減一；3 秒後在起點生出下一個，自動坐進去；計時不停。沒有名額就先占離玩家最遠那個友軍的名額 | 殘骸 3 秒 → 新機 | 玩家 |
-| `next-unit`、`when: "next-seg"` | 這一段照 `ai-takeover` 跑到該段的結束條件，下一段用新的；剩幾條命放在 `chainState.livesLeft` 帶過去 | 戰場（主要目標） | 這段電腦，下段玩家 |
+| `next-unit`、`when: "next-seg"` | 這一段照 `ai-takeover` 跑到該段的結束條件，下一段用新的；剩幾條命記在這一段結果的 `chainState.livesLeft`，下一段接著用 | 戰場（主要目標） | 這段電腦，下段玩家 |
 | `ai-takeover` | 座位離開；同隊照命令打到 `until`；結束時查 `needs`，沒達到最多一顆星 | 戰場，可以拖曳、可以跳過（第 19 題的快跑） | 電腦 |
 | `watch` | 同上但不查 `needs`，到這一段結束 | 戰場 | 電腦 |
 
@@ -886,11 +886,11 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 | 欄位 | 內容 |
 |---|---|
-| `campaign` `scene` `chain`（鏈的代號） `seg` `role` `arms` `rampage` `challenges` `assists` `loadout` | 選了什麼。**只抄進紀錄與戰績，核心不拿來判斷** |
+| `run` | 整場紀錄（下面）：這條鏈選了什麼、走過哪幾步、現在是哪一步。**只抄進存檔、輸入紀錄與戰績，核心不拿來判斷** |
 | `play` | 用哪個玩法零件；外殼把它的 `ModeRules` 一起交給核心 |
 | `seed` | 亂數種子 |
 | `slots` | 這一場實際的名額，欄位照 0-5c 的 `SlotCounts`（含 `factor`、`attackers`、`inflight`） |
-| `env`、`world` | 環境；場景代號、半徑、`bounds`、潮位、格子、網路；`worldState`（從上一段帶來的） |
+| `env`、`world` | 環境；場景代號、半徑、`bounds`、潮位、格子、網路；`worldState`（從走過的段帶來的） |
 | `sides`、`relations`、`rules` | 陣營；誰是敵人；`friendlyFire`、`friendlyId` |
 | `tables` | 用到的兵器、武器、`hull`、`sink`（已套參數）、種類表：代號 → 內容，用幾個放幾個 |
 | `groups[]` | `id side unit count at hdg alt speed formation order standing alert discipline concealed decoy presence promote enter initial names` |
@@ -901,9 +901,10 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 | `goal`、`bar` | 已挑好這種組合的那一套 |
 | `endWhen` | 這一段什麼時候打完；中間段一定有時間保底（0-5b 檢查） |
 | `sets` | 分隊合稱：代號 → 分隊編號清單 |
-| `pickedOrder` | 這次輪到的題目，沒有是 `null`。變化與題目由外殼照戰績次數挑好，寫進輸入紀錄的 `head`；重播不看戰績 |
+| `pickedOrder` | 這次輪到的題目，沒有是 `null`。變化與題目由外殼照戰績次數挑好，寫進整場紀錄；重播不看戰績 |
 | `difficulty` | 第 7 題 |
-| `chainState` | 整條鏈到目前為止的累計（星星用得到的計數、重來次數、選過什麼、`livesLeft` 還剩幾條命，`null`＝不限）。單位的狀態由 `schema/` 換進 `groups[]`、世界在 `worldState`，沒有另一包 `carry` |
+| `watch` | 這條鏈後面還會問到的條件：步驟的 `when`、選項的 `showIf`、`carry` 的 `count.when`。核心每一段都一起數，數到多少放進 `chainState.counts`；不然走到那一步才問，前面已經沒有人記 |
+| `chainState` | 整條鏈到目前為止的累計：計數、每一段重來幾次（段 → 次數，因為條件 `restarts` 是一段一段問的）、選過什麼、`livesLeft` 還剩幾條命（`null`＝不限）。由 `schema/` 從整場紀錄照順序疊出來，不另外存；同一段走兩次，兩次的計數加在一起。單位的狀態由 `schema/` 換進 `groups[]`、世界在 `worldState`，沒有另一包 `carry` |
 
 `BattleResult`
 
@@ -921,7 +922,16 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 - **條件只由 `core/` 判**，玩法零件不登記自己的條件。`rules.js` 只有 `start`、`onEvent`、`tick`、`end`，記結算圖要的數字。類型特有的條件用 `mode.json` 的組合條件；真的沒有的，由 `core/` 新增一條（只增不改）。
 - **整條鏈的 `lose` 每一段都算**，成立就當場結束，不等這一段打完。
 - **「看結算」**：達標而且寫了 `ask` 的，核心發 `end-ask`、繼續跑；玩家按 `tmp.result` 才真的結束，或到了時間保底。
-- **接下一段**：`nextSetup(result, segment)` 是 `schema/` 的純函式，照 `carry` 挑欄位、套 `between`、`worst`、換算表。**`between.floodSec`**：核心提供 `settle(ship, sec, counterFlood)`，只跑浮沉。段間沉了的照實算，由檢查工具用四種組合各跑一次，沉的列警告。
+- **一條鏈只有一份整場紀錄 `ChainRun`**（型別在 `engine/public.d.ts`）。下一段的 `BattleSetup`、交戰存檔、輸入紀錄的開頭、換版後重開，**都從它取，別的地方不再各存一份**：
+
+| 哪裡 | 內容 |
+|---|---|
+| 外面：整條鏈不換的 | `schema`（格式版本）、`campaign` `scene` `chain` `arms` `rampage` `difficulty` `challenges`、外殼挑到的 `variants` `pickedOrder` |
+| `path`：一步一筆，照走過的先後，最後一筆就是現在這一步 | 打一段：`step` `seg` `role` `loadout` `assists` `seed` `slots` `restarts` `result`（還沒打完是 `null`）；選一次：`step` `choice` `picked`；飛一段航程：`step` `transit` `in` `out` `picked` |
+
+  - **`step` 是步驟代號**：步驟有寫 `id` 用 `id`，沒寫用 `seg`、`choices`、`transit` 的名字。一條鏈裡不重複，也不准和別的段同名（0-5b 檢查）。所以同一段走兩次，兩筆分得開；換版後步驟多一個、少一個，也不會認錯，記「第幾步」的數字就會。`goto` 只能往後跳，一步最多走一次。
+  - 沒走到的、條件不成立跳過的，不記。
+- **接下一段**：外殼叫 `nextStep(run)`（`core/`，條件只由它判）問下一步是什麼 → 選擇就記一筆；航程就算完記一筆；打一段就加一筆 `result: null` 的，再叫 `buildSetup(run)`（`schema/`）組出 `BattleSetup` → 打完把結果填進那一筆。`buildSetup` 照 `carry` 的 `from` 找**最近走過的那一步**，隔幾步都找得到；規則五條在 0-5b 第 1 題第 5 點。再套 `between`、`worst`、換算表。**重來這一段**：同一筆的 `result` 回到 `null`、`restarts` 加 1；整場再打一次：新的一份，`path` 是空的，變化與題目照舊。**`between.floodSec`**：核心提供 `settle(ship, sec, counterFlood)`，只跑浮沉。段間沉了的照實算，由檢查工具用四種組合各跑一次，沉的列警告。
 - 沒進場的隊伍原樣帶回（`left: "not-entered"`）。
 - **兩段登陸**：前段 `strike` 或 `gunnery`，後段 `landing`，帶 `zones`（火點三態）、`marks`、`fires` 與數量；兩邊認得同一組火點，靠的是同一個場景的接點名稱。
 - **主線**：每場結束存 `{ 戰役/場次, 組合, 結果 }`；主線只是照 `timeline.json` 讀這張表決定下一場，核心不知道有主線。
@@ -930,9 +940,20 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 **理由**：核心不認識組合，才不會有人在模擬裡寫「如果是無雙」。
 
-**最小範例**：第 1 題的 `createBattle(setup)`，加 `battle.result()`；`createBattle(nextSetup(battle.result(), seg2))` 就是下一段。
+**最小範例**：第 1 題的 `createBattle(setup)`，加 `battle.result()`；把結果填回整場紀錄，就能組下一段：
+```js
+// 杜立德：drop 走兩次。現在站在第二次，前面的每一步都在
+const run = { schema: 1, campaign: "pacific.doolittle-1942", chain: "raid", arms: "historic", /* … */ path: [
+  /* … */ { kind: "seg", step: "approach", seg: "approach", role: "pilot", result: r5 },
+  { kind: "seg", step: "drop-1", seg: "drop", role: "pilot", result: r6 },
+  { kind: "choice", step: "again", choice: "again", picked: "yes" },
+  { kind: "seg", step: "drop-2", seg: "drop", role: "pilot", restarts: 0, result: null } ] };
+const setup = buildSetup(run, campaign, { judge, settle });   // 飛機的油彈接 r6，不是 r5
+// 打完：填進最後一筆，再問下一步
+nextStep(run, campaign);   // { kind: "seg", step: "escape", seg: "escape", roles: ["pilot"] }
+```
 
-**怎麼驗**：掃 `engine/core` 找不到 `historic`、`breakthrough`；三條命的 `next-seg` 在第一段用掉一條，第二段開始時剩兩條；兩段假戰役自動接起來，火點狀態與數量對；把第二段單獨打（用 `ifSkipped`）也行；沒有玩家時，帶畫面與不帶畫面逐步相同；邊界三段各觸發一次，敵艦隊全沉時不當掉。
+**怎麼驗**：掃 `engine/core` 找不到 `historic`、`breakthrough`；三條命的 `next-seg` 在第一段用掉一條，第二段開始時剩兩條；兩段假戰役自動接起來，火點狀態與數量對；把第二段單獨打（用 `ifSkipped`）也行；**同一段在鏈上走兩次的，在第二次存檔、重開、打完，接到的是第二次後面那一步**，帶入的是第一次的結果；中間隔了一段的帶入（珍珠港末段接第一段的船）拿得到；9 份試填檔的每一條路線都從頭走到尾一次；沒有玩家時，帶畫面與不帶畫面逐步相同；邊界三段各觸發一次，敵艦隊全沉時不當掉。
 
 ## 18. 航程結算、下一次接觸、大編隊、背景單位
 
@@ -944,7 +965,7 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 故障   = 每具引擎 1 − exp(−每小時故障率 × 小時)     一具一個亂數
 掉隊   = 每架 每小時掉隊率 × 小時 ×（天候差 ×1.5）
 ```
-輸入：`{ units（油、引擎、受損）, distanceKm, altM, speed, hdg, holdSec, wind, startTime, roll, seed }`；輸出：同一批單位＋`{ arriveTime, fuel, engines, stragglers, log[] }`。機率只從兵器表來：`engines[].failPerHour`（預設 0.002）、`fuel`、`nerve.stragglePerHour`（預設 0.01），都標 `assumed`。骰子的順序固定照單位、引擎編號。它只在兩段之間發生，所以輸入與輸出記在**下一段開場單**（輸入紀錄的 `head`）的 `transits`，不在 `rows`；重播用**紀錄裡的輸出**，不重算。油不夠到：在油盡的地點算 `lost`（迫降），由下一步的條件或選項處理。
+輸入：`{ units（油、引擎、受損）, distanceKm, altM, speed, hdg, holdSec, wind, startTime, roll, seed }`；輸出：同一批單位＋`{ arriveTime, fuel, engines, stragglers, log[] }`。機率只從兵器表來：`engines[].failPerHour`（預設 0.002）、`fuel`、`nerve.stragglePerHour`（預設 0.01），都標 `assumed`。骰子的順序固定照單位、引擎編號。它只在兩段之間發生，所以輸入與輸出記成**整場紀錄的一步**（第 17 題），不在 `rows`；輸入是最近那一次結果裡玩家的那一隊，加上下一段同名的己方單位；重播用**紀錄裡的輸出**，不重算。油不夠到：在油盡的地點算 `lost`（迫降），由下一步的條件或選項處理。
 
 **決定二：下一次接觸**＝第 1 題第 9 點那份清單加玩法零件的 `nextContact`，任一成立就停；另外三個一定停：時間表要出選項、玩家離開座位的單位沒了、到了 `maxSteps`（預設遊戲時間 60 分鐘）。停下時往回留 3 秒：每 180 步留一份存檔，從前一份開始給玩家。
 
@@ -1008,15 +1029,17 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 | 整頁被重新載入 | 開頁問「要接著打嗎」→ 讀最近一份 → 載入這一段的模型 → 暫停在那一步。壞了用前一份，再壞用段開頭 |
 
 - **版本**：`header` 記引擎、存檔格式、這一場內容三個雜湊。任何一個不同，**交戰存檔作廢**，提示一句，**從這一段的開頭**用新版重開。
-- **靠「開場單」重開**：每一段開始時另存一份這一段的 `InputHead`（第 22 題），和 `seg-start` 一起存、一起清。選了什麼、輪到什麼、上一段的結果（`from`）全在裡面；第一段的 `from` 是 `null`，照樣能重開。它是普通的 JSON，**格式會升級**，不看引擎與內容的雜湊。新版內容裡少了分隊、變化、題目、選項，就丟掉那一樣、用新版的預設，並記一筆備註；**場次、場景、鏈、段、角色已經不在，才回到該場開頭**。
-- 要能升級的是：開場單（含裡面的 `BattleResult`）、戰績、設定、主線。
+- **靠整場紀錄重開**：整場紀錄（第 17 題）另存一格 `run`，**每走一步存一次**：選完、航程算完、一段開打之前、一段打完、按重來。同一筆交易清掉三格交戰存檔，所以存檔一定配得上紀錄；讀回來時還要比對兩邊的最後一步與 `restarts` 相同才用。它是普通的 JSON，**格式會升級**，不看引擎與內容的雜湊。一段打完、還在段間卡時關掉，回來就從段間卡接下去。
+- **換版後**先過 `fitRun`（`schema/`；`save/` 只存和拿，不看內容）：升到新格式，新版內容裡少了分隊、變化、題目、選項，或已經走過的某一步，就丟掉那一樣、用新版的預設（帶入改用 `ifSkipped`），並記一筆備註；**場次、場景、鏈、現在這一步與它的段、角色已經不在，或升不上來，才回到該場開頭**。
+- 要能升級的是：整場紀錄（含裡面每一步的 `BattleResult`）、戰績、設定、主線。
+- **大小**：每一步的結果都完整留著，不剪。拿 9 份試填檔最長的路線、每個單位塞滿 14 個分區來估，最大約 250 KB（珍珠港五步），壓縮後約 40 KB【推估，假資料】，比一份交戰存檔小。交戰存檔裡的 `setup` 也帶著它，所以那一條鏈的存檔最多再多約 40 KB。超過 1 MB 再改成只留後面還會用到的。
 - 瀏覽器不給存（無痕、空間不足）：照玩，提示一次「這次離開就不能接著打」。
 
 **理由**：升級一份打到一半的物理狀態，寫升級程式的成本遠大於重打一段。
 
 **最小範例**：`const s = battle.save(); const b2 = restoreBattle(s, rules);`（版本不合時回傳原因代號，不丟例外）
 
-**怎麼驗**：隨機 20 個時間點存、還原、跑到底，雜湊相同；「只留欄位」全部放非預設值再存；存到一半把頁面殺掉，仍讀得到前一份；改版本號，第一段與中間段各試一次，都用開場單從這一段開頭重開，選過的、帶入的都還在；存檔那一步的耗時列進壓力測試。
+**怎麼驗**：隨機 20 個時間點存、還原、跑到底，雜湊相同；「只留欄位」全部放非預設值再存；存到一半把頁面殺掉，仍讀得到前一份；改版本號，第一段與中間段各試一次，都用整場紀錄從這一段開頭重開，選過的、更早幾段帶入的都還在；拿掉一個已經走過的步，靠它帶入的改用 `ifSkipped`；存檔那一步的耗時列進壓力測試。
 
 ## 21. 編號與事件
 
@@ -1060,17 +1083,7 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 **決定一：格式**：打的時候在記憶體裡是 0-5c 的 `InputEntry` 清單；**存起來時**壓成 `{ head, rows }`，兩邊一對一。`rows` 只記開打以後的事。
 
-**`head` 就是「開場單」**：**`head` ＋同一版內容，組得回同一份 `BattleSetup`**，不用看戰績、也不用先讀 `rows`；`setupHash` 只拿來核對。
-
-| `head` 的格子 | 內容 |
-|---|---|
-| `campaign` `scene` `chain` `seg` `role` `arms` `rampage` `difficulty` `loadout` `challenges` `assists` | 玩家選了什麼 |
-| `variants`、`pickedOrder` | 外殼照戰績挑到的變化與題目 |
-| `from` | 上一段的 `BattleResult`；第一段是 `null`。不附存檔，因為存檔換版就作廢 |
-| `chose` | `from` 之後、這一段開打之前選過的：目標卡、段間卡 |
-| `transits` | `from` 之後的航程結算，每筆有輸入與輸出 |
-| `restarts` | `from` 之後重來了幾次；整條鏈的＝`from.chainState.restarts` 加它 |
-| `engine` `content` `setupHash` `seed` `slots` | 版本、核對、亂數種子、完整名額 |
+**`head` 四格**：`engine`、`content`（兩個版本）、`setupHash`、**`run`（整場紀錄，第 17 題）**。**`run` ＋同一版內容，組得回同一份 `BattleSetup`**，不用看戰績、也不用先讀 `rows`；`setupHash` 只拿來核對。種子、名額、輔助、掛載都在 `run` 最後一步那一筆；第一段選過的目標卡是 `path` 裡的一步。
 
 `rows` 每筆 `[步差, 種類, 值]`：
 
@@ -1080,7 +1093,7 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 | `b` 動作（按下／放開） | 代號、0／1 |
 | `c` 命令；`l` 離開 | 內容 |
 | `s` 座位 | 坐進去寫 `who`；自動分工換手寫 `auto`，例如 `{ guns: "ai" }`。兩格都選填 |
-| `r` 倍率；`o` 選項；`k` 跳過 | 值；`o` 只有**戰鬥中**跳出來的選擇，開打前的在 `head.chose`；跳過另記起訖步 |
+| `r` 倍率；`o` 選項；`k` 跳過 | 值；`o` 只有**戰鬥中**跳出來的選擇，開打前與段間的是整場紀錄的一步；跳過另記起訖步 |
 | `p` 背景單位互換、運算保護 | 單位、方向 |
 | `n` 備註（不影響結果） | 例如「算不完，掉到 0.8 倍」 |
 
@@ -1100,14 +1113,17 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 **最小範例**
 ```json
-{ "head": {"engine": "0.1.0", "seed": 48211, "arms": "breakthrough", "rampage": 0, "slots": {"ship": 12, "air": 24},
-            "assists": ["pullup.auto"], "variants": [], "pickedOrder": null, "from": null, "chose": {"target-card": "carrier"}, "transits": [], "restarts": 0},
-  "rows": [[0, "s", {"who": {"unit": 12, "seat": "air", "preset": "fighter", "assists": [], "turnFeel": "arcade"}}], [34, "a", ["steer", [58, -12]]], [2, "b", ["fire.main", 1]]] }
+{ "head": {"engine": "0.1.0", "content": "3fa9c1", "setupHash": "77b0e2", "run": {
+            "schema": 1, "arms": "breakthrough", "rampage": 0, "variants": [], "pickedOrder": null, "path": [
+              {"kind": "choice", "step": "target-card", "choice": "target-card", "picked": "carrier"},
+              {"kind": "seg", "step": "wave-1", "seg": "wave-1", "role": "pilot", "assists": ["pullup.auto"],
+               "seed": 48211, "slots": {"ship": 12, "air": 24}, "restarts": 0, "result": null} ]}},
+  "rows": [[0, "s", {"who": {"unit": 12, "seat": "air", "preset": "fighter", "assists": ["pullup.auto"], "turnFeel": "arcade"}}], [34, "a", ["steer", [58, -12]]], [2, "b", ["fire.main", 1]]] }
 ```
 
-（`head` 只列一部分。）
+（`run` 只列一部分。`rows` 第 0 步的 `assists` 就是抄 `run` 的；打到一半離開再坐進去，以 `rows` 那一筆為準。）
 
-**怎麼驗**：同一份紀錄跑兩次雜湊相同；**只拿 `head` 重組 `BattleSetup`，`setupHash` 相同**：第一段選過目標卡的、中間段選過段間卡又飛過航程的、重來過的，各一次；兩種版面、左右對調後的動作紀錄重播相同；每秒 20 與 60 張各錄一次，紀錄的動作步號不同也能各自重播；故意改掉一筆，雜湊檢查指得出是哪一段；用 `--expose-gc` 量配置，超過門檻就紅。
+**怎麼驗**：同一份紀錄跑兩次雜湊相同；**只拿 `head.run` 重組 `BattleSetup`，`setupHash` 相同**：第一段選過目標卡的、中間段選過段間卡又飛過航程的、重來過的、同一段第二次走的，各一次；兩種版面、左右對調後的動作紀錄重播相同；每秒 20 與 60 張各錄一次，紀錄的動作步號不同也能各自重播；故意改掉一筆，雜湊檢查指得出是哪一段；用 `--expose-gc` 量配置，超過門檻就紅。
 
 ---
 
@@ -1228,7 +1244,7 @@ SCALE.md 第 4 節第 5 條的「進水每 3 步錯開」同第 1 列，字面�
 | 第 8 題 傷害、投射記錄 | `Damage`、`DamageResult`、`Release` |
 | 第 11 題 情報 | `Intel`、`Contact` |
 | 第 13 題 世界 | `World`、`WorldState` |
-| 第 17 題 交戰的進與出 | `BattleSetup`、`ChainState`、`BattleResult`、`UnitResult` |
+| 第 17 題 交戰的進與出、一條鏈怎麼走 | `BattleSetup`、`BattleResult`、`UnitResult`、`ChainRun`、`RunStep`、`ChainState`；`nextStep`、`judge`、`buildSetup`、`fitRun` |
 | 第 20–22 題 存檔、事件、紀錄 | `SaveState`、`EventData`、`InputHead`、`InputEntry` |
 
 - `Behavior`、`Weapon`（第 23 節）只在 `engine/` 裡用，**不放進 `public.d.ts`**：`modes/`、`seats/` 用不到，放進去就會被一起鎖住。佔位可以刪掉。
