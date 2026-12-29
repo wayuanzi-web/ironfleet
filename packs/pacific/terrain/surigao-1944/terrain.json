@@ -1,0 +1,26 @@
+{
+ "id": "surigao-1944",
+ "schema": 1,
+ "latLon": [10.42,125.36],
+ "radiusM": 25000,
+ "tides": {"low":-0.5,"normal":0,"high":0.5},
+ "height": [
+  {"id":"rest","at":[-25024,-25024],"stepM":64,"nx":783,"ny":783,"offset":0,"bytes":1226178}
+ ],
+ "outer": null,
+ "groundM": 25,
+ "ground": [
+  {"id":"seabed","speed":1,"mat":"sand"},
+  {"id":"reef","speed":0.6,"mat":"coral"},
+  {"id":"coral-sand","speed":0.7,"sinkRate":0.01,"mat":"coral"},
+  {"id":"grass","speed":0.9,"mat":"grass"},
+  {"id":"soil","speed":0.85,"mat":"soil"},
+  {"id":"rock","speed":0.5,"mat":"rock"}
+ ],
+ "props": [],
+ "zones": [
+  {"id":"leyte-coast","tag":"civil","poly":[[-25000,-25000],[-10000,-25000],[-10000,25000],[-25000,25000]]},
+  {"id":"dinagat-coast","tag":"civil","poly":[[16700,-25000],[25000,-25000],[25000,-3900],[16700,-3900]]}
+ ],
+ "from": "sha256-8a2ea7c12390e3403942ffe225fb9b1a1bd84cf23138c9f66ca1e099f1085a02"
+}
