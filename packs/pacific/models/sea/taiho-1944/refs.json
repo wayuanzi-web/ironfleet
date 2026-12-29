@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "taiho-1944",
+  "name": "大鳳號（1944-06）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：大鳳", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Taihō", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：大鳳", "url": "https://navypedia.org/ships/japan/jap_cv_taiho.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ja": {"title": "日文維基：大鳳（空母）", "url": "https://ja.wikipedia.org/wiki/大鳳_(空母)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ac": {"title": "Armoured Carriers：大鳳", "url": "https://armouredcarriers.com/japanese-aircraft-carrier-taiho-armoured-flight-decks", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 260.6, "unit": "公尺", "src": ["en", "ja"], "conf": "兩源一致", "alt": [{"value": 260.0, "src": "navy"}]},
+    {"item": "水線長", "value": 253.0, "unit": "公尺", "src": ["navy"], "conf": "單源"},
+    {"item": "垂線間長", "value": 238.0, "unit": "公尺", "src": ["navy"], "conf": "單源"},
+    {"item": "水線寬", "value": 27.7, "unit": "公尺", "src": ["navy"], "conf": "打架", "alt": [{"value": 27.4, "src": "en"}]},
+    {"item": "吃水", "value": 9.6, "unit": "公尺", "src": ["en", "navy"], "conf": "兩源一致"},
+    {"item": "飛行甲板", "value": "257.5 × 30.0", "unit": "公尺", "src": ["ac", "navy"], "conf": "兩源一致", "alt": [{"value": "263 長", "src": "en"}], "note": "前端寬 18、中段 30、後端 27、艦橋旁 29；整片往左舷偏 2 公尺"},
+    {"item": "飛行甲板離水高", "value": "12.0（滿載）、12.5（標準）", "unit": "公尺", "src": ["ac", "ja"], "conf": "兩源一致"},
+    {"item": "機庫", "value": "上下兩層，各約 150 × 18／17 × 5", "unit": "公尺", "src": ["ac", "en"], "conf": "打架", "alt": [{"value": "152 × 22.5 × 5", "src": "navy"}]},
+    {"item": "升降機", "value": "前 14.0 × 13.6、後 14.0 × 14.0；只有前後兩座", "unit": "公尺", "src": ["navy", "ac", "en"], "conf": "多源一致", "note": "每座約 100 噸，一趟 15 秒"},
+    {"item": "飛行甲板裝甲", "value": "75 公釐加 20 公釐，兩座升降機之間約 150 × 20 公尺", "unit": "", "src": ["ja", "ac"], "conf": "兩源一致"},
+    {"item": "煙囪", "value": "和艦橋一體，向右舷外傾 26 度，高出甲板約 17 公尺", "unit": "", "src": ["en", "ja", "ac"], "conf": "多源一致"},
+    {"item": "標準排水量", "value": "29,300", "unit": "噸", "src": ["navy"], "conf": "單源", "note": "英文維基 29,770 長噸"},
+    {"item": "10 公分高角砲", "value": "98 式連裝 6 座", "unit": "", "src": ["en", "navy", "ac"], "conf": "多源一致"},
+    {"item": "25 公釐機砲", "value": "三聯裝 17、單裝 25（活動式）", "unit": "", "src": ["en", "ja"], "conf": "兩源一致", "alt": [{"value": "三聯裝 15", "src": "ac"}], "note": "三聯裝 17 有三個來源"},
+    {"item": "雷達", "value": "21 號 2 部，艦橋頂前後各一；13 號 1 部", "unit": "", "src": ["en", "ja"], "conf": "兩源一致", "note": "日文維基說 13 號很多人反對這個說法"},
+    {"item": "攔阻索、防撞網", "value": "14 條、3 道", "unit": "", "src": ["en"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1944-06", "what": "完工三個月就沉，只有這一種狀態", "src": ["en", "ja"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "NH 111668：大鳳識別圖", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111668.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒寫", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "側面與俯視配置；6208×5064 可下載", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "大鳳號右上方空拍", "url": "https://www.historyofwar.org/Pictures/pictures_taiho_right.html", "by": "頁面沒讀", "year": "1944", "license": "查不到；只能看", "use": "艦橋、煙囪、封閉艦艏", "conf": "只在搜尋結果看到標題"}
+  ],
+  "license": "NH 111668 可以看著核對（館方總說明寫多為公有領域）。當時的照片授權查不到，只能看。",
+  "decide": [
+    {"what": "全長", "pick": "260.6", "why": "兩個來源；差 0.6 公尺不影響外形"},
+    {"what": "飛行甲板表面", "pick": "鋪木條（縱向）", "why": "日文維基引圖面寫 45 公釐木板，乳膠說沒有文件；英文維基寫乳膠。兩種都不影響外形，只差材質"},
+    {"what": "機庫寬", "pick": "18／17", "why": "22.5 接近船寬，多半是外寬"},
+    {"what": "艦艏", "pick": "全封閉，一路包到飛行甲板", "why": "和其他日軍航母最大的外形差別"}
+  ],
+  "conflicts": [
+    "飛行甲板表面：木板（日文維基）對乳膠（英文維基）。",
+    "飛行甲板長：257 到 263。",
+    "機庫寬：17–18 對 22.5。",
+    "中魚雷的時刻：約 07:45（英文維基）對約 08:10（日文維基），推估差一個時區。"
+  ],
+  "deviations": [],
+  "todo": [
+    "飛行甲板的標線與識別字",
+    "舷側機砲座的位置",
+    "塗裝",
+    "13 號雷達到底有沒有"
+  ],
+  "forBattle": {
+    "sinking": "1944-06-19：早上右舷前方中一枚魚雷，前升降機卡在半路，用木料蓋住，約 09:20 恢復起降；油氣漫進機庫，約 14:30 大爆炸；16:28 艦尾先沉",
+    "src": ["en", "ja"]
+  }
+}
