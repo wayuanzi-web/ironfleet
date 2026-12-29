@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "nagara-1942",
+  "name": "長良（1942 年；5,500 噸型母檔）",
+  "year": "1942-06 與 1942-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：長良型", "url": "https://en.wikipedia.org/wiki/Nagara-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enN": {"title": "英文維基：長良", "url": "https://en.wikipedia.org/wiki/Japanese_cruiser_Nagara", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "武裝欄把不同年份混在一起，沒有採用"},
+    "enS": {"title": "英文維基：川內型", "url": "https://en.wikipedia.org/wiki/Sendai-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "how": {"title": "History of War：長良型右側照", "url": "https://www.historyofwar.org/Pictures/pictures_nagara_class_cruiser_right.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "navy": {"title": "Navypedia：長良型", "url": "https://www.navypedia.org/ships/japan/jap_cr_nagara.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：長良型", "url": "https://rikukaigun.org/Nishida/e/stc0326.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jaM": {"title": "日文維基轉載：長良型輕巡洋艦", "url": "https://pedia.3rd-in.co.jp/wiki/長良型軽巡洋艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ne": {"title": "naval-encyclopedia：長良型", "url": "https://naval-encyclopedia.com/ww2/japan/nagara-class-cruisers.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "同一頁裡數字有自己打架的"},
+    "usni": {"title": "美國海軍學會 2009-08：中途島最老的潛艦", "url": "https://www.usni.org/magazines/naval-history/2009/august/oldest-submarine-midway", "kind": "期刊", "license": "有著作權；只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 162.1, "unit": "公尺", "src": ["enC", "enN", "navy", "nishi"], "conf": "多源一致", "note": "navy 162.2"},
+    {"item": "水線長", "value": 158.6, "unit": "公尺", "src": ["enC", "navy", "nishi"], "conf": "多源一致", "note": "navy 158.5"},
+    {"item": "寬", "value": 14.2, "unit": "公尺", "src": ["enC", "enN", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "吃水", "value": 4.8, "unit": "公尺", "src": ["enC", "enN", "navy", "nishi"], "conf": "多源一致", "note": "1934–35 加壓艙物後會深一點"},
+    {"item": "常備排水量", "value": 5570, "unit": "噸", "src": ["enN", "navy", "nishi"], "conf": "多源一致", "note": "改裝後滿載約 8,000（navy）"},
+    {"item": "煙囪", "value": "3 支", "unit": "", "src": ["enS", "how"], "conf": "兩源一致", "note": "川內型 4 支；手冊寫的數字核對過了"},
+    {"item": "主砲", "value": "14 公分單裝 7 門", "unit": "", "src": ["enC", "enN", "navy", "nishi"], "conf": "多源一致", "note": "1942 年 6 月與 11 月都還是 7 門"},
+    {"item": "魚雷管", "value": "61 公分連裝 4 座", "unit": "", "src": ["navy", "enC"], "conf": "大致兩源一致", "note": "英文維基只寫 8 管；Materials of IJN 寫四聯裝 2 座，那是阿武隈或 1944 的樣子。長良 1944 是否真的換四聯裝，日文條目另有「沒換」一說"},
+    {"item": "彈射器", "value": "1 座，在後半部，主砲之間", "unit": "", "src": ["enC", "navy"], "conf": "打架", "note": "五、六號砲之間（enC、jaM）對六、七號砲之間（navy）。採五、六號（日文條目寫得最細：兩砲之間立支柱裝），看由良 1937 照片確認"},
+    {"item": "艦橋", "value": "羅針艦橋矩形，下面是飛機庫、前面原有滑走台", "unit": "", "src": ["jaM", "enC"], "conf": "大致兩源一致", "note": "矩形是 jaM 寫的；機庫兩處都寫。滑走台改裝後的樣子看照片"}
+  ],
+  "yearDiff": [
+    {"state": "1942-04 起（中途島）", "what": "艦橋前的四聯裝 13.2 公釐換成連裝 13.2 公釐；另有 25 公釐連裝 2 座（開戰前已換好）", "src": ["navy", "jaM"], "conf": "打架", "note": "Navypedia 寫換成 2 座連裝、日文條目寫 1 座；25 公釐 2 座只有日文條目寫"},
+    {"state": "1942 年底到 1943-01", "what": "拆掉五號主砲，加 25 公釐連裝 4 座", "src": ["navy", "enN", "jaM", "ne"], "conf": "大致多源一致", "note": "**一處寫約 1942-11 就拆（ne），一處寫 1942 年底以後（enN）**；11 月兩夜先照 7 門，標「推定」"},
+    {"state": "1943-08 到 10", "what": "裝 21 號電探", "src": ["navy", "enN"], "conf": "大致兩源一致"},
+    {"state": "1944-01 到 04", "what": "拆七號主砲，換 12.7 公分連裝高角砲；魚雷管改四聯裝 2 座；拆彈射器；加深彈軌 2 條（36 枚）、三聯裝 25 公釐 2 座", "src": ["navy", "enN", "ne"], "conf": "大致多源一致"},
+    {"state": "五十鈴 1944-09（恩加諾角）", "what": "14 公分砲全拆，改成 12.7 公分連裝高角砲 3 座、三聯裝 11 座、單裝 17 座，沒有彈射器", "src": ["enC", "navy"], "conf": "兩源一致", "note": "和 1942 的長良差很多"},
+    {"state": "阿武隈 1941 起（蘇里高）", "what": "魚雷管已是四聯裝 2 座、前部的拆掉；五號砲 1942 到 1943 初拆、七號砲 1943-10 到 11 拆", "src": ["navy", "enC", "jaM"], "conf": "大致多源一致", "note": "拆砲日期只有日文條目寫"}
+  ],
+  "images": [
+    {"title": "NH 111738：名取型（長良型）1944 年的樣子", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111738.html", "by": "美國海軍歷史與遺產司令部", "year": "1944", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "1944 年差分的配置", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 111740：名取型圖面", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111740.html", "by": "美國海軍歷史與遺產司令部", "year": "約 1944", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面與俯視；1942 狀態要把五號砲與彈射器加回來", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "5770×3056 TIFF"},
+    {"title": "NH 96193：長良", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-96000/NH-96193.html", "by": "美國海軍歷史與遺產司令部", "year": "標題寫 1921（推估是下水年）", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "早期狀態，艦橋與彈射器不同；只看船殼", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "6002×4926 TIFF"},
+    {"title": "NH 86299：長良型", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-86000/NH-86299.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒寫", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "年份與艦名要先辨認", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "6194×4866 TIFF"},
+    {"title": "NH 77698、NH 77699：由良，上海外海", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-xz/yura.htm", "by": "美國海軍歷史與遺產司令部", "year": "1937-08-18", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同型艦近代化改裝後的側面，最接近 1942", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "阿武隈側面線圖，1942 年（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0326a.gif", "by": "網站作者的後製圖", "year": "1942 年狀態", "license": "查不到（頁面沒有授權說明）", "use": "只核對配置，不描形；阿武隈的魚雷管和長良不同", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "1942 狀態", "pick": "主砲 7 門、連裝魚雷管 4 座、有彈射器、沒有雷達、沒有深彈軌", "why": "換裝都在 1942 年底以後（一處寫約 11 月）"},
+    {"what": "輕武器", "pick": "25 公釐連裝 2 座，加艦橋前 13.2 公釐連裝 1 座，標「推定」", "why": "日文條目分段寫得最清楚；遠看差別很小"},
+    {"what": "深水炸彈", "pick": "艦艉放一小組投放台，不做兩條軌，標「推定」", "why": "中途島當天確實投過，但軌是 1944 才裝"}
+  ],
+  "conflicts": [
+    "彈射器位置：五、六號砲之間（兩處）對六、七號砲之間（一處）。",
+    "1942 年的輕武器：13.2 公釐連裝 1 座或 2 座。",
+    "1944 年魚雷管：換成四聯裝 2 座，或維持連裝 4 座（日文條目另載一說）。",
+    "**深水炸彈：軌 1944 才裝（三個來源），但美國海軍學會寫 1942-06-04 08:10 到 08:17 長良投了 11 枚。** 用什麼投的沒有寫。",
+    "拆五號砲：約 1942-11、1942 年底到 1943 年初、1943-01，各處不同。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1942 年輕武器的位置與數目",
+    "投深水炸彈的設備",
+    "彈射器的確切位置（看由良 1937 兩張）",
+    "艦橋高度與層數"
+  ],
+  "forBattle": {
+    "midway": {"what": "08:10 投 5 枚、08:17 再投 6 枚深水炸彈；08:25 以後又攻擊一次；約 09:18 以前鸚鵡螺號對它射 1 枚，沒中。赤城被毀後，艦隊司令部經驅逐艦移到長良", "src": ["usni", "enN"]}
+  }
+}

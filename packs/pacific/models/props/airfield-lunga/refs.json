@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "airfield-lunga",
+  "name": "隆加機場（亨德森機場）的設施",
+  "year": "1942-08-20 到 10-14",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "usni": {"title": "美國海軍學會 2017-08：仙人掌航空隊的簡陋基地", "url": "https://www.usni.org/magazines/naval-history/2017/august/cactus-air-forces-humble-home", "kind": "期刊", "license": "有著作權；只取數字與事實，不抄文句"},
+    "bases": {"title": "美國海軍官方：二次大戰的基地建設，第 25 章", "url": "https://ibiblio.org/hyperwar/NHC/bases/bases-25.htm", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "mat": {"title": "英文維基：馬斯頓鋼板", "url": "https://en.wikipedia.org/wiki/Marston_Mat", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "pag": {"title": "PacificWrecks：寶塔", "url": "https://pacificwrecks.com/airfield/solomons/henderson/pagoda/henderson-pagoda.html", "kind": "照片說明", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "pag2": {"title": "PacificWrecks：寶塔（剛占領時）", "url": "https://pacificwrecks.com/airfield/solomons/henderson/pagoda/pagoda-early.html", "kind": "照片說明", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ph": {"title": "美國海軍圖片庫：80-G-12216", "url": "https://usnhistory.navylive.dodlive.mil/Recent/Image-Gallery/igphoto/2003150204", "kind": "官方圖片說明", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ph31": {"title": "PacificWrecks：1942-08-31 空照", "url": "https://pacificwrecks.com/airfields/solomons/henderson/1942/08-31-42/henderson-field-08-31-42.html", "kind": "照片說明", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "whn": {"title": "Warfare History Network：仙人掌航空隊的 P-400", "url": "https://warfarehistorynetwork.com/article/heroic-airacobras-of-the-cactus-air-force/", "kind": "雜誌文章", "license": "有著作權；只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "主跑道", "value": "1,152 × 46", "unit": "公尺", "src": ["usni", "bases"], "conf": "大致兩源一致", "note": "3,778 × 150 呎（bases 3,800 × 150）；和場景 lunga-1942 相同，以場景檔為準。1942-08-31 空照的標註寫 5,200 × 185 呎，推估含整地範圍（ph31）"},
+    {"item": "鋼板鋪設長度", "value": 305, "unit": "公尺", "src": ["usni"], "conf": "單源", "note": "1,000 呎；其餘是壓實的泥土與碎石"},
+    {"item": "鋼板單片", "value": "3.05 × 0.38", "unit": "公尺", "src": ["mat"], "conf": "單源", "note": "約 30 公斤，上面有整排圓孔"},
+    {"item": "東邊草地跑道（Fighter One）", "value": "1,402 × 91", "unit": "公尺", "src": ["bases"], "conf": "單源", "note": "4,600 × 300 呎，碾平的草地；在主跑道東邊約 1.6 公里（whn）"},
+    {"item": "「寶塔」管制所", "value": "日軍蓋的：大屋頂上再疊一個小屋頂，木柱，沒有牆", "unit": "", "src": ["pag2"], "conf": "單源", "note": "在機場西北側的小丘上；**長寬高沒查到**"},
+    {"item": "油料", "value": "55 加侖（208 公升）油桶，手搖幫浦", "unit": "", "src": ["usni"], "conf": "單源", "note": "油槽 1942-10 下旬才動工（bases）"},
+    {"item": "夜間照明", "value": "半個椰子殼裝汽油，沿跑道一側排開", "unit": "", "src": ["usni"], "conf": "單源"},
+    {"item": "防空", "value": "90 公釐砲 3 個連，加自動武器", "unit": "", "src": ["usni"], "conf": "單源"},
+    {"item": "機庫", "value": "沒有；日軍留下大量機庫用鋼桁架", "unit": "", "src": ["usni", "bases"], "conf": "大致兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942-08-20", "what": "第一批飛機進場；跑道是泥土碎石", "src": ["usni"], "conf": "單源"},
+    {"state": "1942-08-22", "what": "跑道南邊有幾棟日軍建物，推估要當修理間", "src": ["ph"], "conf": "單源", "note": "和「起初沒有修理建物」不合，見 conflicts"},
+    {"state": "1942-08-31", "what": "空照的標註寫跑道 5,200 × 185 呎（1,585 × 56 公尺）", "src": ["ph31"], "conf": "單源", "note": "推估把整地範圍算進去"},
+    {"state": "1942-09-01 到 02", "what": "工兵到場接手；東邊草地跑道開始用", "src": ["bases", "whn"], "conf": "兩源一致"},
+    {"state": "**1942-09-25 起**", "what": "才開始大量鋪鋼板", "src": ["bases"], "conf": "單源", "note": "之前不可以畫成整條鋼板"},
+    {"state": "1942-10-14", "what": "「寶塔」被美軍自己拆掉", "src": ["pag"], "conf": "單源", "note": "之後的場次要能關掉"},
+    {"state": "1942-10 下旬以後", "what": "開始蓋油槽；12 月再加大型油槽", "src": ["bases"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-12216：機場與跑道南邊的建物", "url": "https://usnhistory.navylive.dodlive.mil/Recent/Image-Gallery/igphoto/2003150204", "by": "美國海軍", "year": "1942-08-22", "license": "官方美國海軍照片；推估為美國政府作品、公有領域", "use": "跑道面、建物", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "1942-08-31 空照（有標註）", "url": "https://pacificwrecks.com/airfields/solomons/henderson/1942/08-31-42/henderson-field-08-31-42.html", "by": "美國陸戰隊", "year": "1942-08-31", "license": "查不到（頁面沒寫）；推估為美國政府作品", "use": "整體配置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-29536-413C：從機場看寶塔", "url": "https://c.enwp.org/wiki/File:GuadHFPagodaView.jpg", "by": "美國海軍", "year": "可能是 1942-09", "license": "檔案頁標公有領域", "use": "寶塔、停機與地面", "conf": "只看過目錄頁，圖沒打開", "size": "520×263"},
+    {"title": "寶塔（剛占領時）", "url": "https://pacificwrecks.com/airfield/solomons/henderson/pagoda/pagoda-early.html", "by": "美國陸戰隊", "year": "約 1942-08-07", "license": "查不到（頁面沒寫）；推估為美國政府作品", "use": "屋頂、柱子", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "寶塔（拆掉以前）", "url": "https://pacificwrecks.com/airfield/solomons/henderson/pagoda/henderson-pagoda.html", "by": "美國海軍", "year": "1942-09 到 10", "license": "查不到（頁面沒寫）；推估為美國政府作品", "use": "後期樣子", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "80-G 兩張推估公有領域，可以看著描並標出處；其餘只核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "跑道三段", "pick": "一段鋼板（305 公尺）、兩段泥土碎石；鋼板段可以關掉或加長", "why": "對得上 9-25 前後兩種樣子，也對得上「分段受損」"},
+    {"what": "寶塔", "pick": "做成可開關的一件；尺寸先照人高推估，標「推定」", "why": "10-14 以後沒有；長寬高沒查到"},
+    {"what": "設施", "pick": "油桶堆、帳篷、鋼桁架堆，不放機庫、油罐車、大油槽", "why": "起初都沒有"},
+    {"what": "地形與跑道位置", "pick": "不重寫，照場景 lunga-1942", "why": "一份來源"}
+  ],
+  "conflicts": [
+    "跑道長：3,778／3,800 呎對 5,200 呎（空照標註）。採前者。",
+    "修理建物：「起初沒有」（usni）對 08-22 照片裡有日軍留下的建物（ph）。做兩三棟簡單的鐵皮頂建物。"
+  ],
+  "deviations": [],
+  "todo": [
+    "寶塔的長寬高（從照片用人高量）",
+    "帳篷的位置與數目",
+    "飛機掩體的樣子與日期",
+    "90 公釐砲的陣位",
+    "草地跑道的方向"
+  ],
+  "forBattle": {
+    "airfield": {"what": "09-05 前後：泥土跑道加一小段鋼板、寶塔在、沒有機庫；P-400 在東邊草地跑道", "src": ["usni", "bases", "whn"]}
+  }
+}
