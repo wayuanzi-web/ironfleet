@@ -5,7 +5,8 @@
   "year": "現代",
   "checked": "2026-12-29",
   "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": null,
+  "source": {"author":"怒海雄鷹（經典版 skyhawk）專案","license":"本專案自製","changes":"網頁程式畫的飛彈匯出成模型檔、機頭改朝前、原點移到中心、拆成零件","classic":{"file":"index.html","commit":"3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
+  "basis": "飛彈是經典版 index.html 裡的程式畫出來的（形狀與貼圖都是程式產生），炸彈在 assets/fa18e.glb 的 bomb0；沒有載入外部模型或圖檔。source.glb 由tools/models/patches/ord-modern-export.mjs 產生",
   "sources": {
     "a9": {"title": "美國海軍：AIM-9X", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9-sidewinder-missile", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
     "a120": {"title": "美國海軍：AIM-120", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168352/aim-120-advanced-medium-range-air-to-air-missile-amraam", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
@@ -43,7 +44,11 @@
   "conflicts": [
     "AGM-65 官方頁一組數字涵蓋全部型號，重量是範圍。"
   ],
-  "deviations": [],
+  "deviations": [
+    "經典版沒有導引炸彈的外形，這一份沒有",
+    "source.glb 不是經典版裡現成的檔：換經典版版本時跑 tools/models/patches/ord-modern-export.mjs，不要跑 import:classic",
+    "炸彈保留經典版 fa18e.glb 的外形，沒有對原廠尺寸"
+  ],
   "todo": [
     "F/A-18E 每個掛點能掛什麼",
     "各彈的色環位置",

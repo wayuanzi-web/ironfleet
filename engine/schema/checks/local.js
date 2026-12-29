@@ -36,6 +36,7 @@ const variants = (name, fixed) => (v, p, c) => {
     if (!isObj(over)) { c.report.bad(q, '變體要寫物件'); continue; }
     for (const k of fixed) if (k in over) c.report.bad(`${q}.${k}`, '變體不准改這一格');
     const { variants: _, ...base } = v;
+    if (JSON.stringify(over).includes('"__proto__"')) c.report.bad(q, '不可以用 __proto__ 當格名');
     const plain = c.report.attempt(() => c.object(name, base, q)).map((x) => `${x.path}\n${x.say}`);
     c.report.put(c.report.attempt(() => c.object(name, merge(base, over), q)).filter((x) => !plain.includes(`${x.path}\n${x.say}`)));
   }
@@ -115,9 +116,6 @@ export const LOCAL = {
     const next = v.nextAt ?? Math.floor(v.liveMax / 3);
     if (next >= v.liveMax) c.report.bad(at(p, 'nextAt'), `要小於 liveMax（${v.liveMax}），現在是 ${next}`);
     if (v.spots && v.launchFrom) c.report.warn(p, 'spots 和 launchFrom 同時寫，只有 launchFrom 有用');
-  } },
-  主線一格: { check(v, p, c) {
-    if (v.gap === true) { if (v.scene) c.report.bad(p, '空位（gap）不寫 scene'); need(['card'], '空位要寫顯示哪一張小卡，', v, p, c); } else need(['scene'], '不是空位 ', v, p, c);
   } },
   選變體: { check(v, p, c) { oneOf(['unit', 'weapon'], v, p, c); } },
   組合條件: { own: ['as'], check(v, p, c) {

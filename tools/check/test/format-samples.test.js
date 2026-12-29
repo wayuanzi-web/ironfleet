@@ -55,9 +55,33 @@ test('填滿 31 項的樣本：草稿過、一項一行列出來；完整檢查�
   assert.deepEqual(want.filter((id) => !loose.todo.includes(id)), []);
   const strict = draft(ROOT, f, { full: true });
   assert.ok(!strict.ok);
-  for (const id of want) assert.match(strict.text, new RegExp(`✗ ${id} `));
+  // 戰役檔自己填的擋；兵器、船體、場景裡的只列出，和 check:content 同一套規則
+  const own = Object.keys(caps).filter((id) => require('../caps.js').used(json(ROOT, f), 'campaign', caps).some(([x, field]) => x === id && !require('../caps.js').ready(caps[id], field)));
+  assert.ok(own.length > 5 && own.some((id) => want.includes(id)));
+  for (const id of new Set([...want, ...own])) assert.match(strict.text, new RegExp(`${own.includes(id) ? '✗' : '△'} ${id} `));
 });
 test('草稿檢查：位置不對、讀不懂都說得清楚', () => {
   assert.throws(() => draft(ROOT, 'docs/caps.json'), /不認得這個位置/);
   assert.match(draft(ROOT, 'packs/_fake/campaigns/none.json').text, /讀不懂/);
+});
+test('鎖住的場：標題放在別的語言檔也抓得到', () => {
+  const f = 'packs/_fake/campaigns/small-island.json';
+  const over = { [f]: { ...json(ROOT, f), tier: 'locked' }, 'packs/_fake/lang/zh-TW/other.json': { 'small-island.title': '一個字' } };
+  const said = (o) => checkOne(open(ROOT, { over: o }), f).report.list.filter((x) => x.level === 'bad').map((x) => x.say).join('\n');
+  assert.match(said(over), /標題只准放在 small-island\.json/);
+  assert.equal(said({ [f]: over[f] }), '');
+});
+test('完整檢查和 check:content 同一套：兵器、船體、場景裡還沒做的能力只列出，不擋戰役', () => {
+  const f = 'packs/_fake/campaigns/full-fields.json';
+  const r = draft(ROOT, f, { full: true });
+  assert.ok(r.todo.some((id) => !r.own.includes(id)));
+  // 會擋的那幾項，就是 check:content 對這一份檔說「還沒做」的那幾項
+  const { used, ready } = require('../caps.js');
+  const { caps } = json(ROOT, 'docs/caps.json');
+  assert.deepEqual(r.own, [...new Set(used(json(ROOT, f), 'campaign', caps).filter(([id, field]) => !ready(caps[id], field)).map(([id]) => id))].sort());
+  assert.deepEqual(draft(ROOT, 'packs/_fake/units/odd-iron/unit.json', { full: true }).own, []);
+});
+test('假場景的高度檔與地面圖，就是產生程式做出來的那一份', () => {
+  const fs = require('fs');
+  for (const [f, b] of require('../format/fake-terrain.js').files(ROOT)) assert.ok(fs.readFileSync(path.join(ROOT, f)).equals(b), `${f}：跑 node tools/check/format/fake-terrain.js`);
 });

@@ -86,6 +86,7 @@ function campaign(w, file, k, j) {
   const r = checkCampaign(now, lib);
   const { report } = r;
   if (typeof now.id === 'string' && ![k.name, `${k.pack}.${k.name}`].includes(now.id)) report.bad('id', `要和檔名同名：${k.pack}.${k.name}`);
+  if (now.tier === 'locked') hiddenText(w, k, now, report);
   // 格子本身還有錯，先改那些：下面幾項要整份看得懂才查得了
   if (report.count('bad')) return { ...r, firm: firm(now), lib, file: now };
   const files = text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`]);
@@ -104,6 +105,16 @@ function campaign(w, file, k, j) {
     if (!t.count('bad')) report.put(checkCampaign(applyOverrides(now, { ...table, on: true }), lib).report.list.filter((x) => x.level !== 'info' && !said.has(x.say)).map((x) => ({ ...x, path: `（換過以後）${x.path}` })));
   }
   return { ...r, firm: firm(now), lib, file: now };
+}
+/** 鎖住的場：標題只准放在和代號同名的語言檔。標題有沒有進雜湊名單（locked.js）是照檔名去看的，放別處就看不到 */
+function hiddenText(w, k, j, report) {
+  if (j.text !== k.name) report.bad('text', `鎖住的場，語言檔名一定要和代號相同（${k.name}），現在是 ${j.text}；不同的話，標題就查不到有沒有藏好`);
+  const mine = (id) => [k.name, j.text].some((n) => id === `${n}.title` || id.startsWith(`${n}.title@`));
+  for (const f of w.files) {
+    const o = kindOf(f);
+    if (o?.format !== 'lang' || path.posix.basename(f) === `${k.name}.json`) continue;
+    if (Object.keys(w.read(f) ?? {}).some(mine)) report.bad('text', `鎖住的場，標題只准放在 ${k.name}.json，${f} 裡也有`);
+  }
 }
 /** 公開的場：用到的兵器、武器，每個數字要有出處或列成假設 */
 function facts(w, file, report) {

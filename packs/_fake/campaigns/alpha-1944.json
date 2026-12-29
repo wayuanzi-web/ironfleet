@@ -206,7 +206,7 @@
     },
     {"from": "wave-1", "group": "ca2", "fields": ["zones", "alive"]}
    ],
-   "ifSkipped": {"bb1": {"speedFrac": 0.6, "fires": [{"zone": "aa-mid", "size": 0.5}]}, "ca2": {}},
+   "ifSkipped": {"bb1": {"speedFrac": 0.6, "fires": [{"zone": "aa-1", "size": 0.5}]}, "ca2": {}},
    "fresh": ["cap1", "pilot"]
   },
   {

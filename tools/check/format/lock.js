@@ -19,17 +19,22 @@ function plain(t) {
 }
 const cells = (o) => Object.fromEntries(Object.entries(o).map(([k, [type, must, text]]) => [k, [plain(type), must, text]]));
 const args = (o = {}) => Object.fromEntries(Object.entries(o).map(([k, t]) => [k, plain(t)]));
-/** 現在的格式：每種檔第幾版、每種物件每一格、每個條件命令動作的參數、動法的參數、接點開頭 */
+/** 現在的格式：每種檔第幾版、每種物件每一格、每個條件命令動作的參數與規則、動法的參數、接點的寫法與預設 */
 function snapshot() {
   const body = {
     versions: { ...VERSIONS },
     files: { ...X.FORMATS },
     objects: Object.fromEntries(Object.entries(X.OBJECTS).map(([n, o]) => [n, cells(o)])),
+    // 每一種條件都能寫的、寫了打中篩選的那一組
+    common: args(X.COMMON), hits: args(X.HITS),
     conditions: Object.fromEntries(Object.entries(X.CONDITIONS).map(([n, c]) => [n, args(c.args)])),
+    conditionRules: Object.fromEntries(Object.entries(X.CONDITIONS).map(([n, c]) => [n, { hits: Boolean(c.hits), bare: c.bare ?? false, hold: c.hold, wait: c.wait ?? null }])),
+    commandMust: Object.fromEntries(Object.entries(X.COMMANDS).map(([n, c]) => [n, [...(c.must ?? [])]])),
     commands: Object.fromEntries(Object.entries(X.COMMANDS).map(([n, c]) => [n, args({ ...X.COMMAND_ALL, ...c.args })])),
     actions: Object.fromEntries(Object.entries(X.ACTIONS).map(([n, a]) => [n, args({ [n]: a.value, ...a.beside })])),
     moves: Object.fromEntries(Object.entries(X.MOVES).map(([n, m]) => [n, Object.fromEntries(Object.entries(m).map(([k, [unit, a, b, must, d]]) => [k, [unit, a, b, must, d]]))])),
-    anchors: Object.fromEntries(Object.entries(X.ANCHORS).map(([n, a]) => [n, { as: [...a.as], must: [...(a.must ?? [])], more: Object.keys(a.more ?? {}) }])),
+    anchors: Object.fromEntries(Object.entries(X.ANCHORS).map(([n, a]) => [n, { as: [...a.as], must: [...(a.must ?? [])], more: { ...a.more }, snap: a.snap ?? 'ground', up: a.up ?? 0 }])),
+    outer: [...X.OUTER_OK], reserved: [...X.RESERVED], naming: [...X.NAMING],
   };
   return { ...body, hash: hash(body) };
 }
@@ -79,6 +84,18 @@ function compare(locked, now) {
     if (!is) { say(`${what} ${c}`, '不見了'); continue; }
     for (const [k, t] of Object.entries(was)) if (!is[k]) say(`${what} ${c}.${k}`, '不見了'); else if (!accepts(is[k], t)) say(`${what} ${c}.${k}`, '型別改了或收窄了');
   }
+  for (const [kind, what] of [['common', '條件共用的參數'], ['hits', '打中的篩選']]) for (const [k, t] of Object.entries(locked[kind])) if (!now[kind][k]) say(`${what} ${k}`, '不見了'); else if (!accepts(now[kind][k], t)) say(`${what} ${k}`, '型別或單位改了，或收窄了');
+  for (const [c, was] of Object.entries(locked.conditionRules)) {
+    const is = now.conditionRules[c];
+    if (!is) continue; // 整種不見了，上面說過
+    if (was.hits && !is.hits) say(`條件 ${c}`, '不再收打中的篩選');
+    if (was.bare && is.bare !== was.bare) say(`條件 ${c}`, was.bare === 'sec' ? '不再收直接寫秒數' : '不再收直接寫 true');
+    if (is.hold !== was.hold) say(`條件 ${c}`, `「要守」從 ${was.hold} 改成 ${is.hold}，舊檔什麼時候算贏會變`);
+    if (is.wait !== was.wait) say(`條件 ${c}`, `「在等什麼」從 ${was.wait} 改成 ${is.wait}，舊檔什麼時候收場會變`);
+  }
+  for (const [c, was] of Object.entries(locked.commandMust)) for (const k of now.commandMust[c] ?? []) if (!was.includes(k)) say(`命令 ${c}.${k}`, '變成必填，舊檔沒有');
+  for (const x of locked.outer) if (!now.outer.includes(x)) say(`外圈 ${x}`, '不再准放');
+  for (const [k, what] of [['reserved', '保留的名字'], ['naming', '只准寫在史實的格子']]) for (const x of now[k]) if (!locked[k].includes(x)) say(`${what} ${x}`, '是新加的，舊檔可能用了');
   for (const [m, was] of Object.entries(locked.moves)) for (const [k, [unit, a, b, must, d]] of Object.entries(was)) {
     const c = now.moves[m]?.[k];
     if (!c) say(`動法 ${m}.${k}`, '不見了');
@@ -88,7 +105,12 @@ function compare(locked, now) {
   for (const [k, was] of Object.entries(locked.anchors)) {
     const is = now.anchors[k];
     if (!is) say(`接點 ${k}`, '不見了');
-    else if (was.as.some((x) => !is.as.includes(x)) || was.more.some((x) => !is.more.includes(x)) || is.must.some((x) => !was.must.includes(x))) say(`接點 ${k}`, '寫法收窄了');
+    else {
+      if (was.as.some((x) => !is.as.includes(x)) || Object.keys(was.more).some((x) => !(x in is.more)) || is.must.some((x) => !was.must.includes(x))) say(`接點 ${k}`, '寫法收窄了');
+      for (const x of Object.keys(was.more)) if (x in is.more && !same(is.more[x], was.more[x])) say(`接點 ${k}.${x}`, `預設從 ${JSON.stringify(was.more[x])} 改成 ${JSON.stringify(is.more[x])}`);
+      if (is.snap !== was.snap) say(`接點 ${k}`, `預設從貼 ${was.snap} 改成貼 ${is.snap}`);
+      if (is.up !== was.up) say(`接點 ${k}`, `預設高度從 ${was.up} 改成 ${is.up}`);
+    }
   }
   return { bad, notes };
 }

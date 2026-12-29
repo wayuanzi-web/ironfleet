@@ -4,7 +4,7 @@
   "type": "ship",
   "steps": [
     {"do": "include", "model": "shokaku-1944-06", "nodes": ["fine", "hull", "deck", "super"], "under": "LOD0", "why": "差分檔沒有船身，和翔鶴同一副"},
-    {"do": "include", "model": "shokaku-1944-06", "nodes": ["LOD1", "LOD2", "part_aa25", "part_ha127"], "why": "中遠距層與砲的原型也用翔鶴的"},
+    {"do": "include", "model": "shokaku-1944-06", "nodes": ["part_aa25", "part_ha127"], "why": "砲的原型也用翔鶴的"},
     {
       "do": "merge",
       "nodes": ["fine", "extra"],
@@ -48,6 +48,7 @@
       },
       "cuts": [-82,-66,-40,-16,8,26,44,64,78],
       "expect": {"tris": 71200, "box": [[-21.1,-62,-128.9],[21.1,33,129.71]], "at": [0,0,0]}
-    }
+    },
+    {"do": "far", "lods": [16000, 4400], "why": "經典版的最遠層船身只剩 5 個三角形，遠看只有甲板；瑞鶴照自己的樣子做，不借翔鶴的"}
   ]
 }

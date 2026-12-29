@@ -79,7 +79,7 @@
     "driver": {
      "side": "red",
      "seat": "tank",
-     "preset": "commander",
+     "preset": "medium",
      "start": {"from": "ground", "at": "@spawn_west", "hdg": 90},
      "onPlayerLost": {"do": "end"},
      "onDry": {"do": "finish"},

@@ -4,6 +4,8 @@ import { OBJECTS, MUST, COMMON, HITS, CONDITIONS, COMMANDS, COMMAND_ALL, ACTIONS
 import { LOCAL } from './checks/local.js';
 
 export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** 查表一律用這個：名字是 constructor、toString 時，直接查會查到程式語言自己的東西 */
+const own = (table, k) => (table && Object.hasOwn(table, k) ? table[k] : undefined);
 export const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const cut = (v, n = 80) => { const s = JSON.stringify(v) ?? '沒寫'; return s.length > n ? `${s.slice(0, n)}…` : s; };
 /** 打錯字時猜一個：大小寫、單複數、差一兩個字 */
@@ -54,7 +56,7 @@ export const KINDS = {
   },
   map(t, v, p, c) {
     if (!isObj(v)) return c.want({ s: '物件' }, v, p);
-    for (const k of Object.keys(v)) c.check(t.t, v[k], join(p, k));
+    for (const k of Object.keys(v)) { if (k in Object.prototype) c.report.bad(join(p, k), `不可以用 ${k} 當名字，程式語言自己要用`); else c.check(t.t, v[k], join(p, k)); }
     return undefined;
   },
   tup(t, v, p, c) {
@@ -80,6 +82,7 @@ export const KINDS = {
   pos(t, v, p, c) {
     if (typeof v === 'string' && v[0] === '@') c.anchor(v, p);
     else if (!Array.isArray(v) || v.length !== 2 || !v.every((x) => Number.isFinite(x))) c.want({ s: '[東, 北]（公尺）或 "@接點"' }, v, p);
+    else if (c.scope && !c.scope.sea) c.report.bad(p, FIXED);
   },
   poss(t, v, p, c) {
     if (Array.isArray(v) && typeof v[0] !== 'number') { if (!v.length) c.want(t, v, p); v.forEach((x, i) => c.check(T.pos, x, join(p, i))); } else c.check(T.pos, v, p);
@@ -87,7 +90,7 @@ export const KINDS = {
   path(t, v, p, c) {
     if (typeof v === 'string') return c.anchor(v, p, ['lane_', 'rwy_']);
     if (!Array.isArray(v) || v.length < 2) return c.want({ s: '至少兩個點，或 "@lane_…"、"@rwy_…"' }, v, p);
-    if (c.scope && !c.scope.sea) c.report.bad(p, '有場景的段不可以寫死座標，用 "@lane_…"');
+    if (c.scope && !c.scope.sea) return c.report.bad(p, FIXED);
     v.forEach((x, i) => c.check(T.pos, x, join(p, i)));
     return undefined;
   },
@@ -103,7 +106,7 @@ export const KINDS = {
     return undefined;
   },
   after(t, v, p, c) {
-    if (typeof v !== 'string' || !(AFTER.includes(v) || CONDITIONS[v] || !c.scope || c.scope.events.has(v))) c.want({ s: `條件代號、${AFTER.join('、')} 或這一段事件的 id` }, v, p);
+    if (typeof v !== 'string' || !(AFTER.includes(v) || own(CONDITIONS, v) || !c.scope || c.scope.events.has(v))) c.want({ s: `條件代號、${AFTER.join('、')} 或這一段事件的 id` }, v, p);
   },
   cond(t, v, p, c) { c.condition(v, p); },
   order(t, v, p, c) { c.command(v, p); },
@@ -133,6 +136,8 @@ export const KINDS = {
     return undefined;
   },
 };
+/** 有場景的段，位置一律用接點 */
+export const FIXED = '有場景的段不可以寫死座標，用場景的接點 "@…"';
 const AFTER = ['first-hit', 'last-hit', 'last-hit-underwater', 'first-shot'];
 const SPOTS = T.list(T.or(T.pos, T.o('進場點')), 1);
 export const byArms = (v) => isObj(v) && Object.keys(v).length > 0 && Object.keys(v).every((k) => k === 'historic' || k === 'breakthrough');
@@ -208,10 +213,10 @@ export function makeChecker(report, look = {}) {
       if (kind === TIDE) {
         if (only && !only.includes(TIDE)) return report.bad(p, `${v} 是潮位，這一格要 ${only.map((x) => `@${x}`).join('、')}`);
         if (s?.sea) return report.bad(p, '純海面沒有潮位表，直接寫公尺');
-        if (s?.tides && !(n.slice(TIDE.length) in s.tides)) report.full(p, `場景 ${s.terrain} 沒有潮位 ${v}${near(n.slice(TIDE.length), Object.keys(s.tides))}`);
+        if (s?.tides && !Object.hasOwn(s.tides, n.slice(TIDE.length))) report.full(p, `場景 ${s.terrain} 沒有潮位 ${v}${near(n.slice(TIDE.length), Object.keys(s.tides))}`);
         return undefined;
       }
-      const inSets = s?.anchors?.sets && n in s.anchors.sets;
+      const inSets = Boolean(s?.anchors?.sets && Object.hasOwn(s.anchors.sets, n));
       if (!kind && !inSets) {
         // 場景的 sets 可以叫任何名字；場景還沒做時不知道有沒有
         if (s && !s.sea && !s.anchors) return report.warn(p, `${v} 不是接點的開頭字，先當成場景 sets 的名字`);
@@ -230,7 +235,7 @@ export function makeChecker(report, look = {}) {
       const go = () => {
         const before = report.list.length;
         for (const k of Object.keys(v)) {
-          if (!table[k]) report.bad(join(p, k), `〔${n}〕沒有這一格${near(k, Object.keys(table))}`);
+          if (!own(table, k)) report.bad(join(p, k), `〔${n}〕沒有這一格${near(k, Object.keys(table))}`);
           else if (!(LOCAL[n]?.own ?? []).includes(k)) c.check(table[k][0], v[k], join(p, k));
         }
         for (const [k, [, must]] of Object.entries(table)) if (must === MUST && v[k] === undefined) report.bad(join(p, k), `〔${n}〕必填`);
@@ -257,7 +262,7 @@ export function makeChecker(report, look = {}) {
       if (keys.length !== 1) return report.bad(p, `一個條件只能有一個代號，現在是 ${keys.join('、') || '空的'}`);
       const [k] = keys;
       const a = v[k];
-      const d = CONDITIONS[k];
+      const d = own(CONDITIONS, k);
       const q = join(p, k);
       if (!d) return report.bad(p, `沒有條件 ${JSON.stringify(k)}${near(k, Object.keys(CONDITIONS))}`);
       if (d.later) report.full(q, `條件 ${k} 還沒做（${d.later}）`, /^CAP-/.test(d.later) ? d.later : undefined);
@@ -270,10 +275,11 @@ export function makeChecker(report, look = {}) {
         const S = look.segment(a.segment);
         if (S) scope = scopeOf(S, look); else report.bad(join(q, 'segment'), `沒有段 ${a.segment}`);
       }
+      if (a.maxRun !== undefined && (a.atLeast !== undefined || a.atMost !== undefined)) report.bad(q, 'maxRun（最長一次）不能和 atLeast、atMost（全部加起來）一起寫，分成兩個條件');
       if (a.segment && a.eachSegment) report.bad(q, 'segment 和 eachSegment 只能寫一個');
       c.within(scope, () => {
         for (const x of Object.keys(a)) {
-          if (args[x]) c.check(args[x], a[x], join(q, x));
+          if (own(args, x)) c.check(args[x], a[x], join(q, x));
           else report.bad(join(q, x), `條件 ${k} 沒有這個參數${near(x, Object.keys(args))}`);
         }
       });
@@ -286,9 +292,9 @@ export function makeChecker(report, look = {}) {
       const args = { ...COMMAND_ALL, ...d.args };
       for (const k of Object.keys(v)) {
         if (k === 'do') continue;
-        if (args[k]) c.check(args[k], v[k], join(p, k));
+        if (own(args, k)) c.check(args[k], v[k], join(p, k));
         else {
-          const owner = Object.keys(COMMANDS).filter((x) => COMMANDS[x].args[k]);
+          const owner = Object.keys(COMMANDS).filter((x) => own(COMMANDS[x].args, k));
           report.bad(join(p, k), `命令 ${v.do} 沒有這個參數${owner.length ? `，它只能寫在 ${owner.join('、')}` : near(k, Object.keys(args))}`);
         }
       }
@@ -298,7 +304,7 @@ export function makeChecker(report, look = {}) {
     action(v, p) {
       if (!isObj(v)) return c.want({ s: '動作 {"名稱": 值}' }, v, p);
       const keys = Object.keys(v);
-      const names = keys.filter((k) => ACTIONS[k]);
+      const names = keys.filter((k) => own(ACTIONS, k));
       // order 旁邊的 to 之類不是動作；兩個都是動作時，第一個算主要的
       const [k] = names;
       if (!k) return report.bad(p, `沒有動作 ${keys.map((x) => JSON.stringify(x)).join('、') || '（空的）'}${near(keys[0] ?? '', Object.keys(ACTIONS))}`);
@@ -306,7 +312,7 @@ export function makeChecker(report, look = {}) {
       c.check(d.value, v[k], join(p, k));
       for (const x of keys) {
         if (x === k) continue;
-        if (d.beside?.[x]) c.check(d.beside[x], v[x], join(p, x)); else report.bad(join(p, x), `動作 ${k} 旁邊沒有這一格${near(x, Object.keys(d.beside ?? {}))}`);
+        if (own(d.beside, x)) c.check(d.beside[x], v[x], join(p, x)); else report.bad(join(p, x), `動作 ${k} 旁邊沒有這一格${near(x, Object.keys(d.beside ?? {}))}`);
       }
       if (k === 'order' && v.to === undefined) report.bad(join(p, 'to'), '動作 order 要寫 to（新的命令）');
       return undefined;

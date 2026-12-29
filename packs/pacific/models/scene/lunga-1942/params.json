@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "id": "lunga-1942",
+ "origin": [-9.428,160.053],
+ "radiusM": 6000,
+ "outerRadiusM": 15000,
+ "combat": [
+  {"id":"airfield","poly":[[-1100,-550],[1100,-550],[1100,550],[-1100,550]]}
+ ],
+ "gridM": {"combat":2,"rest":16,"outer":100},
+ "roundM": {"combat":0.1,"rest":0.2,"outer":0.5},
+ "groundM": 6,
+ "water": {"seaM":-60,"fall":0.08,"tides":{"low":-0.35,"normal":0,"high":0.35}},
+ "zones": [
+  {"id":"henderson","tag":"military","poly":[[-800,-500],[800,-500],[800,500],[-800,500]]},
+  {"id":"dumps","tag":"military","poly":[[-1100,1100],[-700,1100],[-700,1600],[-1100,1600]]}
+ ],
+ "cover": "jungle",
+ "sources": [
+  {"id":"cop","ref":"cop","file":"dem-cop.bin","at":[-6000,-6000],"stepM":30,"nx":401,"ny":401,"pondHa":4,"roundM":0.2,"floorM":-60},
+  {"id":"far","ref":"cop","file":"dem-far.bin","at":[-15000,-15000],"stepM":100,"nx":301,"ny":301,"pondHa":4,"roundM":0.5,"floorM":-60}
+ ],
+ "paths": {},
+ "todo": ["替身：跑道方向（67.5 度）是推定，NH 97762 航照還沒打開看；方向照航照校正要走改骨架單","兩條河的河道、塔台、油料堆、岸邊卸貨堆、火砲、停機位、走廊航向全部推定","高度是現在的 Copernicus（含樹與房子）；現在的跑道與市區沒有另外拿掉"]
+}

@@ -6,7 +6,13 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const NEED = ['file', 'by', 'license', 'from'];
-const UNCLEAR = /^\s*$|待查|待確認|不明|不清|查不到|未知|沒寫|推估|推定|未授權|\?|？|\bunknown\b|\bunclear\b|\bn\/?a\b|\btbd\b|\bnone\b|all rights reserved/i;
+const UNCLEAR = /^\s*$|待查|待確認|不明|不清|查不到|未知|沒寫|未標|推估|推定|未授權|無授權|沒有授權|版權所有|保留(?:所有|一切)權利|\?|？|\bunknown\b|\bunclear\b|\b(?:un|not )specified\b|\bn[/.]?a\b|\btb[cd]\b|\bnone\b|all rights reserved/i;
+// 先整理成同一種寫法再看：全形變半形，看不見的字拿掉，空白併成一個
+const tidy = (v) => (typeof v === 'string' ? v.normalize('NFKC').replace(/\s+/g, ' ').replace(/[\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\u2800]/gu, '').trim() : '');
+const words = (v) => (tidy(v).match(/[\p{L}\p{N}]/gu) || []).length; // 真的有幾個字，符號不算
+// 只有這幾種寫法算自己做的（一字不差），其他一律當成別人的，要附授權連結。不列「認得的授權」去猜，換一種寫法就猜不到
+const OWN = ['自己做的', '自己做的，用程式產生', '本專案自製'].map(tidy);
+const LINK = /^https:\/\/(?:[\w-]+\.)+[a-z]{2,}(?:[/?#]\S*)?$/i;
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
 function* find(dir, name, root = dir) {
@@ -20,11 +26,12 @@ function* find(dir, name, root = dir) {
 // 一筆登記哪裡不對；沒問題回傳空字串
 function flaw(e) {
   if (!e || typeof e !== 'object') return '不是一筆登記';
-  const miss = NEED.filter((k) => typeof e[k] !== 'string' || !e[k].trim());
+  const miss = NEED.filter((k) => !words(e[k]));
   if (miss.length) return `少了 ${miss.join('、')}`;
-  if (UNCLEAR.test(e.license)) return '授權寫得不清楚';
-  if (/\bCC[ -]?BY/i.test(e.license) && !/^https:\/\//.test(e.url || '')) return 'CC BY 類的要附授權連結 url';
-  return '';
+  const license = tidy(e.license);
+  if (UNCLEAR.test(e.license) || UNCLEAR.test(license) || words(license) < 2) return '授權寫得不清楚';
+  if (OWN.includes(license) || (tidy(e.url) && tidy(e.url).split(' ').every((u) => LINK.test(u)))) return '';
+  return /\bCC[ -]?BY|creative ?commons/i.test(license) ? 'CC BY 類的要附授權連結 url' : `不是自己做的，要附授權連結 url（自己做的只能寫：${OWN.join('、')}）`;
 }
 // 其他來源的登記（例如模型的 meta.json）格式定了以後，在 SOURCES 加一個函式：(root) => [[內容雜湊, 登記], …]
 const SOURCES = [
