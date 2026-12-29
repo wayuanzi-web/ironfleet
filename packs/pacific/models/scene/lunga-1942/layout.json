@@ -1,0 +1,11 @@
+{
+ "schema": 1,
+ "items": [
+  {"id":"tower","part":"proxy","at":[-204,100],"hdg":0,"size":[10,10,10],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"fuel-dump","part":"proxy","at":[232,302],"hdg":0,"size":[30,20,3],"tag":"industry","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"shore-dump","part":"proxy","at":[-900,1420],"hdg":0,"size":[40,24,3],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"tent-1","part":"proxy","at":[-385,68],"hdg":0,"size":[8,6,3],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"tent-2","part":"proxy","at":[-358,79],"hdg":0,"size":[8,6,3],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"},
+  {"id":"tent-3","part":"proxy","at":[-330,91],"hdg":0,"size":[8,6,3],"tag":"military","why":"建物","src":"接點需求單 docs/history/scenes；位置是推定，還沒打開當年的圖校正"}
+ ]
+}
