@@ -130,11 +130,18 @@ export function bindsAt(layout, spec, { phase = 'main', view = 'main' } = {}) {
   return out;
 }
 
+/** 手指按得到的最小寬高 */
+export const TOUCH = 44;
+/** 手指按得到的範圍：畫得比 44 細的（油門直條）往兩邊補到 44 @param {Box} b @returns {Box} */
+export function touchBox(b) {
+  const [w, h] = [Math.max(b.w, TOUCH), Math.max(b.h, TOUCH)];
+  return { ...b, x: b.x - (w - b.w) / 2, y: b.y - (h - b.h) / 2, w, h };
+}
 const inBox = (b, x, y) => (b.round ? Math.hypot(x - b.x - b.w / 2, y - b.y - b.h / 2) <= b.w / 2 : x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
 /** 手指點到哪個位置。鍵優先於搖桿；都不是就回傳 "FREE"（空白處：看或瞄） @param {Record<string, Box>} placed @param {number} x @param {number} y */
 export function spotAt(placed, x, y) {
   const names = Object.keys(placed).filter((n) => n !== 'STICK' && !HUD.includes(n));
-  const key = names.find((n) => inBox(placed[n], x, y));
+  const key = names.find((n) => inBox(touchBox(placed[n]), x, y));
   if (key) return key;
   const s = placed.STICK;
   if (s && Math.hypot(x - s.x - s.w / 2, y - s.y - s.h / 2) <= (s.reach ?? s.w / 2)) return 'STICK';

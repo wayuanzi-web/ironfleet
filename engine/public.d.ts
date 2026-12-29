@@ -279,24 +279,27 @@ export interface PlayerView {
   readonly unit: UnitId | null;
   /** 哪幾件事目前由電腦管 */
   readonly auto: readonly AutoPart[];
-  /** 座位檔用到的每一個動作，加上收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）現在的樣子。由行為模組與武器算，按鍵零件照畫，不自己猜。每 6 步更新一次，按下那一刻另算 */
-  readonly keys: Readonly<Partial<Record<ActionId, KeyState>>>;
+  /** 座位檔用到的每一種寫法，加上長按的那幾個（`ActionDef.hold`）與收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）現在的樣子。**名字照座位檔原本的寫法**：寫 `"special:stunt"` 就有 `"special:stunt"` 這一筆，寫 `"zone.next"` 就是 `"zone.next"`；同一個動作的兩個參數各一筆，各有各的 `why`。由行為模組與武器算，按鍵零件照畫，不自己猜。每 6 步更新一次，按下那一刻另算 */
+  readonly keys: Readonly<Partial<Record<ActionRef, KeyState>>>;
   readonly target: { readonly unit: UnitId; readonly zone?: ZoneId } | null;
   readonly stat: Readonly<Record<string, number>>;
 }
+/** 一顆鍵現在的樣子。按下去送出 `act(動作, 值)`，值照這個順序拿第一個有的：這一種寫法自己那一筆的 `next` → 寫法裡的參數 → 動作那一筆的 `next` → `pick`。都沒有就不帶值，或由座位的 `resolve` 補（方向、目標） */
 export interface KeyState {
   /** 和 `BattlePort.why()` 同一個值 */
   readonly why: WhyCode;
-  /** 語言檔 `key.<動作>@<變體>` 的變體；沒寫用沒有 @ 的那一條 */
+  /** 語言檔 `key.<動作>@<變體>` 的變體；沒寫用沒有 @ 的那一條。`ActionDef.text` 是 `at` 的動作沒有那一條，一定要填 */
   readonly at?: string;
   /** 鍵的第二行。無雙：`inf` 是 true，打空等補彈時 `sec` 是還要幾秒、`reload` 是圓環 */
   readonly sub?: { readonly n?: number; readonly of?: number; readonly inf?: boolean; readonly sec?: number; readonly text?: TextId };
   /** 裝填圓環 0–1；1＝好了 */
   readonly reload?: number;
-  /** 開關類：現在開著嗎 */
+  /** 現在開著、正在做嗎。座位檔寫成 `cycle` 的，由它看出現在是哪一個：同一時間只有一個是 true，都不是就從第一個開始 */
   readonly on?: boolean;
-  /** 連按切換類：現在選到哪一個、下一個是哪一個 */
-  readonly pick?: string; readonly next?: string;
+  /** 現在選到哪一個；`save`、`call` 這種由單位決定做哪一種的，是現在按下去會做的那一種。`ActionDef.text` 是 `pick` 的動作，鍵上印的字跟著它，一定要填 */
+  readonly pick?: string;
+  /** 按下去會換成哪一個；開關是 `"on"` 或 `"off"`。連按切換的、開關的一定要填，紀錄記的就是它 */
+  readonly next?: string;
 }
 /** `left`＝全部還剩幾個；一群一筆：下一批幾秒後、從哪個方向（0＝北，度） */
 export interface RampageView {
@@ -462,10 +465,10 @@ export interface BattlePort {
   snapshot(): Snapshot;
   /** 【何時】`advance` 之後；取走這一格累積的事件，照發生順序 */
   drain(): readonly SimEvent[];
-  /** 動作排進下一步。暫停頁的「結束這一場」也走這裡，和 `tmp.result` 同一件事；同一顆可以再按一次，意思由核心定。【失敗】不能用：不排、回傳原因；仍記一筆「按了但不能用」給教學與測試，不進重播 */
+  /** 動作排進下一步。暫停頁的「結束這一場」也走這裡，和 `tmp.result` 同一件事；同一顆可以再按一次，意思由核心定。`v` 是 `ActionDef.values` 裡的字時，能不能用看 `why("動作:v")` 那一種，沒列出來的看 `why("動作")`。【失敗】不能用：不排、回傳原因；仍記一筆「按了但不能用」給教學與測試，不進重播 */
   act(a: ActionId, v?: ActionValue, up?: true): WhyCode;
-  /** 現在能不能用這個動作。收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）不看有沒有坐在座位上：離開以後、玩家沒了以後照樣問得到、按得到。【失敗】其他的沒有坐在座位上、座位沒有這個動作：回傳 "none" */
-  why(a: ActionId): WhyCode;
+  /** 現在能不能用這個動作。`"動作:參數"` 問的是那一種參數（`"special:deck"` 和 `"special:stunt"` 各有答案）；沒帶參數問的是現在按下去會做的那一種。收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）不看有沒有坐在座位上：離開以後、玩家沒了以後照樣問得到、按得到。【失敗】其他的沒有坐在座位上、座位沒有這個動作：回傳 "none" */
+  why(a: ActionRef): WhyCode;
   /** 【失敗】超出那一種來源的範圍：夾到範圍內。回傳的函式叫一次＝收回；重複叫沒事 */
   requestRate(r: RateRequest): () => void;
   /** 【何時】收到 `choice` 事件、玩家選好之後。【失敗】那一題已經過期或沒有這個選項：不理，照預設選項走 */
@@ -558,7 +561,7 @@ export interface SteerValue { readonly as: "stick" | "direct" | "tilt" | "circle
 export type ActionRef = ActionId | `${ActionId}:${string}`;
 /** 按下去做什麼。goto＝第一下只切到那個畫面，已經在那個畫面才真的做 */
 export type KeyDo = ActionRef | { readonly do: ActionRef; readonly goto: ViewId };
-/** first＝由上往下第一個 `why()` 不是 "none" 的；cycle＝每按一下換下一個 */
+/** first＝由上往下第一個 `why()` 不是 "none" 的；cycle＝每按一下換下一個，現在是哪一個看各自 `KeyState.on`。鍵上印的是這一下會做的那一個 */
 export type KeyBind = KeyDo | { readonly first: readonly KeyDo[] } | { readonly cycle: readonly KeyDo[] };
 
 export type Cell =
@@ -573,16 +576,18 @@ export interface ActionDef {
   /** 紀錄記什麼：發生在哪一步、選到哪一個、連續值、只在介面 */
   readonly log: "edge" | "value" | "axis" | "ui" | "axis-if-aim";
   readonly zh: string;
-  /** 參數是固定幾種時列出來；`args` 是其他參數的說明 */
+  /** 參數是固定幾種時列出來，送出的值一定是其中一個；`args` 是其他參數的說明 */
   readonly values?: readonly string[]; readonly args?: string;
   /** 按住 0.4 秒改做哪一個 */
   readonly hold?: ActionId;
+  /** 沒有單獨一條鍵名的動作，字跟著 `KeyState` 哪一格走：`at`＝武器或畫面的變體（`key.fire.main@gun`）、`pick`＝選到的那一種（`key.save.flare`）。沒寫＝有自己的字，那兩格可以不填 */
+  readonly text?: "at" | "pick";
   /** phase＝只准在階段鍵組；hint＝只准在提示條 */
   readonly only?: "phase" | "hint";
 }
-/** 格子表（`engine/schema/pad/cells.json`）的一格，全部角色共用。`cats` 只准放哪一類動作；`maxChars` 第一行最多幾個字；`narrow` 兩種版面裡最窄多寬；`always` 意思永遠不變；`hud` 只顯示、不是鍵 */
+/** 格子表（`engine/schema/pad/cells.json`）的一格，全部角色共用。`cats` 只准放哪一類動作；`maxChars` 第一行最多幾個字；`always` 意思永遠不變；`hud` 只顯示、不是鍵 */
 export interface CellDef {
-  readonly mean: string; readonly cats: readonly ActionCat[]; readonly maxChars: number; readonly narrow: number; readonly key: string | null;
+  readonly mean: string; readonly cats: readonly ActionCat[]; readonly maxChars: number; readonly key: string | null;
   readonly common?: true; readonly always?: true; readonly hud?: true;
 }
 /** 鍵上第一行准印的一條（`engine/schema/pad/labels.json`）。字在語言檔，代號是 `key.<動作>[.<參數>][@<at>]`；不在表上的不准印。`at`：`wide`＝版面檔寫了 `label` 的寬鍵、`unlock`＝有保險先解除，其他由單位、武器或畫面決定 */
@@ -763,7 +768,7 @@ export interface SeatApi extends PartApi {
   /** 【何時】`start` 之後。【失敗】座位檔沒有這個畫面、單位沒有那樣裝備：不換、記一筆 */
   goto(view: ViewId): void;
   /** 和 `BattlePort.why()` 同一個值。【何時】`start` 之後 */
-  why(a: ActionId): WhyCode;
+  why(a: ActionRef): WhyCode;
   /** 換鍵組；null＝回到預設那一組。【何時】`start` 之後。換完 1 秒內 W2、W3 不收。【失敗】座位檔沒有這一組：不換、記一筆 */
   phase(id: string | null): void;
 }

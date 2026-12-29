@@ -44,12 +44,29 @@ export function splitRef(ref) {
   return i < 0 ? { id: ref } : { id: ref.slice(0, i), param: ref.slice(i + 1) };
 }
 
-/** 這一下送出哪一個。first＝第一個 why() 不是 "none" 的；cycle＝now 的下一個。都輪不到回傳 null，那一格就空著
- * @param {KeyBind} bind @param {(id: string) => string} why @param {string} [now] cycle 現在是哪一個（「動作:參數」）
- * @returns {{do: string, goto?: string} | null} */
-export function choose(bind, why = () => '', now = undefined) {
-  const all = binds(bind).filter((k) => why(splitRef(k.do).id) !== 'none');
+/** @typedef {import('../public.d.ts').KeyState} KeyState */
+/** 快照的 `player.keys`：名字照座位檔的寫法 @typedef {Readonly<Record<string, KeyState | undefined>>} Keys */
+
+/** 一種寫法現在的樣子。版面檔把一格拆成三顆的（zone.next:bow）沒有自己那一筆，用動作那一筆 @param {Keys} keys @param {string} ref @returns {KeyState | undefined} */
+export const stateOf = (keys, ref) => keys[ref] ?? keys[splitRef(ref).id];
+
+/** 這一格現在是哪一個。first＝第一個 `why` 不是 "none" 的；cycle＝正開著的（`on`）下一個，都沒開就第一個。快照裡沒有的當成 "none"。都輪不到回傳 null，那一格就空著
+ * @param {KeyBind} bind @param {Keys} keys @returns {{do: string, goto?: string} | null} */
+export function choose(bind, keys) {
+  const all = binds(bind).filter((k) => (stateOf(keys, k.do)?.why ?? 'none') !== 'none');
   if (!all.length) return null;
-  if (typeof bind === 'object' && 'cycle' in bind) return all[(all.findIndex((k) => k.do === now) + 1) % all.length];
+  if (typeof bind === 'object' && 'cycle' in bind) return all[(all.findIndex((k) => stateOf(keys, k.do)?.on) + 1) % all.length];
   return all[0];
+}
+
+/** 按下去送出什麼：`act(a, v)`。v 照 `KeyState` 寫的順序拿：自己那一筆的 next → 寫法裡的參數 → 動作那一筆的 next → pick。
+ * 不能用時照樣回傳（鍵變暗、說原因），由叫的人看 `state.why`。那一格空著回傳 null
+ * @param {KeyBind} bind @param {Keys} keys @returns {{ref: string, a: string, v?: string, goto?: string, state: KeyState} | null} */
+export function press(bind, keys) {
+  const k = choose(bind, keys);
+  if (!k) return null;
+  const { id: a, param } = splitRef(k.do);
+  const state = /** @type {KeyState} */ (stateOf(keys, k.do));
+  const v = keys[k.do]?.next ?? param ?? state.next ?? state.pick;
+  return { ref: k.do, a, ...(v !== undefined && { v }), ...(k.goto && { goto: k.goto }), state };
 }

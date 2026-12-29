@@ -38,11 +38,12 @@ export function keyTextId(ref, at) {
   const { id, param } = splitRef(ref);
   return `key.${id}${param === undefined ? '' : `.${param}`}${at ? `@${at}` : ''}`;
 }
-/** 找第一行印什麼。順序：動作＋參數＋變體 → 動作＋參數 → 動作＋變體 → 動作。都沒有回傳 undefined
- * @param {Lang} lang @param {string} ref @param {string} [at] @returns {string | undefined} */
-export function keyText(lang, ref, at) {
+/** 找第一行印什麼。順序：版面給的變體（寬的鍵）→ 動作＋參數＋`at` → 動作＋參數 → 動作＋`at` → 動作 → 動作＋`pick`。都沒有回傳 undefined
+ * @param {Lang} lang @param {string} ref press() 回傳的 ref @param {{at?: string, pick?: string}} [state] 那顆鍵的 KeyState @param {string} [label] 版面檔那個位置的 label @returns {string | undefined} */
+export function keyText(lang, ref, { at, pick } = {}, label = undefined) {
   const { id } = splitRef(ref);
-  return [keyTextId(ref, at), keyTextId(ref), keyTextId(id, at), keyTextId(id)].map((k) => lang[k]).find((s) => s !== undefined);
+  const ids = [label && keyTextId(ref, label), keyTextId(ref, at), keyTextId(ref), keyTextId(id, at), keyTextId(id), pick && keyTextId(`${id}:${pick}`)];
+  return ids.map((k) => (k ? lang[k] : undefined)).find((s) => s !== undefined);
 }
 /** 第二行：快照的 `KeyState.sub` → 長短幾種寫法（長的在前），拿去給 fit。沒有第二行回傳空的
  * @param {Lang} lang @param {import('../public.d.ts').KeyState['sub']} sub @returns {string[]} */

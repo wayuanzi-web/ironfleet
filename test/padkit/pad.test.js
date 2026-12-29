@@ -59,6 +59,17 @@ const BROKEN = [
   ['動作沒有鍵名', (p) => { p.labels = p.labels.filter((l) => l.act !== 'dive:in' && l.act !== 'dive:out'); }, /沒有鍵名/],
   ['臨時鍵沒有鍵名', (p) => { p.labels = p.labels.filter((l) => l.act !== 'tmp.watch'); }, /臨時鍵 tmp\.watch 沒有鍵名/],
   ['動作代號重複', (p) => { p.actions.push(p.actions[0]); }, /動作代號重複/],
+  ['版面檔把一格拆開時，參數寫錯', (p) => { p.layouts.classic.maps.modern.main.K1 = 'W7:nose'; }, /zone\.next 沒有參數 nose/],
+  ['三顆鍵寫成同一個部位', (p) => { p.layouts.classic.maps.modern.main.K2 = 'W7:bow'; }, /一模一樣的鍵/],
+  ['一格裡同一個選項寫兩次', (p) => { seat(p, 'air/modern').keys.S5 = { first: ['special:stunt', 'special:stunt'] }; }, /special:stunt 永遠輪不到/],
+  ['油門直條接到別的格', (p) => { p.layouts.classic.slider.up = 'P4'; }, /油門直條要是/],
+  ['油門直條的動作不是油門', (p) => { seat(p, 'air/fighter').keys.P1 = 'flap'; }, /油門直條的 down/],
+  ['油門直條擠到旁邊的鍵', (p) => { p.layouts.classic.spots.SLIDER.l = 9; }, /按得到的範圍重疊|只隔/],
+  ['保命鍵的一種參數沒有字', (p) => { p.labels = p.labels.filter((l) => l.act !== 'save:smoke'); }, /W5 的 save:smoke 沒有鍵名/],
+  ['沒有單獨鍵名的動作沒寫字跟著哪一格', (p) => { delete p.actions.find((a) => a.id === 'fire.main').text; }, /fire\.main 沒有鍵名/],
+  ['沒有移動鍵', (p) => { delete seat(p, 'ship/aa').keys['HELM.2']; }, /少了 HELM\.2/],
+  ['倍率是負的', (p) => { seat(p, 'ship/coast').timeScale = [-3, 1]; }, /timeScale/],
+  ['版本寫錯', (p) => { seat(p, 'ship/coast').schema = 99; }, /schema 要是 1/],
   ['沒有人用的動作', (p) => { p.actions.push({ ...p.actions.find((a) => a.id === 'flap'), id: 'wing.fold' }); }, /wing\.fold 沒有座位用到/],
 ];
 for (const [name, breakIt, say] of BROKEN) test(`擋得下：${name}`, () => {

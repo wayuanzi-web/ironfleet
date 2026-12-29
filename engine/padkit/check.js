@@ -1,6 +1,6 @@
 // 按鍵格、動作清單、座位檔、版面檔、鍵名彼此對得上，而且排得下、印得下。合併前的測試與文件的核對都叫這一份；遊戲裡不叫。
-import { binds, expandSeat, keysFor, splitRef } from './seat.js';
-import { HUD, SCREENS, bindsAt, mapName, place } from './layout.js';
+import { binds, choose, expandSeat, keysFor, splitRef } from './seat.js';
+import { HUD, SCREENS, TOUCH, bindsAt, mapName, place, touchBox } from './layout.js';
 import { fill, fit, keyText, keyTextId, roomIn, sizeOf, widthOf } from './text.js';
 
 /** 全部資料：engine/schema/pad/、seats/、版面檔、字級表、語言檔。seats 的名字是「座位/預設」
@@ -9,6 +9,7 @@ import { fill, fit, keyText, keyTextId, roomIn, sizeOf, widthOf } from './text.j
 const SEAT_KEYS = ['schema', 'seat', 'preset', 'extends', 'reserve', 'mover', 'aimModel', 'layouts', 'defaultLayout', 'keys', 'phases', 'auto', 'views', 'sight', 'startView', 'reticle', 'assists', 'stat', 'bar', 'ruler', 'targetOrder', 'timeScale', 'coach'];
 const MUST = ['schema', 'seat', 'preset', 'mover', 'aimModel', 'layouts', 'defaultLayout', 'keys', 'phases', 'auto', 'views', 'sight', 'reticle', 'assists', 'stat', 'bar', 'ruler', 'timeScale', 'coach'];
 const VIEW_KEYS = ['id', 'camera', 'aimModel', 'reticle', 'keys', 'filter', 'needs'];
+const MOVE = { stick: ['STICK'], helm: ['HELM'], helm2: ['HELM.1', 'HELM.2'] };
 const HOW = ['tap', 'hold', 'weapon-cam', 'again', 'release'];
 const SCALES = ['s', 'l', 'xl'];
 const cellOf = (c) => c.replace(/\.\d$/, ''); // HELM.1 → HELM
@@ -30,6 +31,10 @@ export function checkPad(pad) {
       if (!need(cells[c], `動作 ${a.id}：沒有 ${c} 這一格`)) continue;
       if (a.only === 'phase') need(deckMaySwap.includes(c), `動作 ${a.id}：起降類不准放 ${c}`);
       else need(cells[c].cats.includes(a.cat), `動作 ${a.id}（${a.cat}）和 ${c} 的類別不同`);
+    }
+    if (a.text) {
+      need(['at', 'pick'].includes(a.text), `動作 ${a.id}：text 寫錯`);
+      need(!labels.some((l) => l.act === a.id && !l.at), `動作 ${a.id} 有自己的鍵名，不用寫 text`);
     }
     if (a.hold) need(act.get(a.hold)?.input === 'long', `動作 ${a.id} 的長按 ${a.hold} 沒登記成 long`);
   }
@@ -68,6 +73,7 @@ export function checkPad(pad) {
   /** @type {[string, any][]} */
   const seats = [];
   for (const [name, raw] of Object.entries(pad.seats)) {
+    need(raw.schema === 1, `座位檔 ${name}：schema 要是 1`);
     need(name === `${raw.seat}/${raw.preset}`, `座位檔 ${name}：檔名和 seat、preset 不同`);
     for (const k of Object.keys(raw)) need(SEAT_KEYS.includes(k), `座位檔 ${name}：不認得 ${k} 這一欄`);
     try { seats.push([name, expandSeat(pad.seats, name)]); } catch (e) { bad.push(`座位檔：${/** @type {Error} */ (e).message}`); }
@@ -78,6 +84,14 @@ export function checkPad(pad) {
     const { id, param } = splitRef(ref);
     return labels.filter((l) => { const x = splitRef(l.act); return l.cells.includes(cell) && x.id === id && (param === undefined || x.param === undefined || x.param === param); });
   };
+  // 照 KeyState 的說明填，這一格印不印得出字；回傳印不出來的那一個
+  const noText = (ref, a, cell) => {
+    const has = (act_, at) => labels.some((l) => l.act === act_ && l.at === at && l.cells.includes(cell));
+    if (splitRef(ref).param !== undefined) return has(ref, undefined) || has(a.id, undefined) ? '' : ref;
+    if (a.text === 'pick') return (a.values || [a.id]).map((v) => `${a.id}:${v}`).find((r) => !has(r, undefined)) || '';
+    if (a.text === 'at') return labels.some((l) => l.act === a.id && l.at && l.at !== 'unlock' && l.at !== 'wide' && l.cells.includes(cell)) ? '' : ref;
+    return has(a.id, undefined) ? '' : ref;
+  };
   for (const [name, s] of seats) {
     const who = `座位檔 ${name}`;
     const miss = MUST.filter((k) => s[k] === undefined);
@@ -86,7 +100,8 @@ export function checkPad(pad) {
     if (s.targetOrder !== undefined) need(vocab.targetOrder.includes(s.targetOrder), `${who}：targetOrder 不在表上`);
     for (const f of ['reticle', 'stat', 'assists', 'auto']) for (const v of s[f]) need(vocab[f].includes(v), `${who}：${f} 的 ${v} 不在表上`);
     need(s.stat.length === 4, `${who}：stat 要剛好 4 個`);
-    need(s.timeScale.length === 2 && s.timeScale[0] <= 1 && s.timeScale[1] >= 1, `${who}：timeScale 要是 [最慢, 最快]，1 在中間`);
+    need(s.timeScale.length === 2 && s.timeScale[0] > 0 && s.timeScale[0] <= 1 && s.timeScale[1] >= 1 && s.timeScale[1] <= 8, `${who}：timeScale 要是 [最慢, 最快]，0 到 8 之間，1 在中間`);
+    for (const c of MOVE[s.mover] || []) need(s.keys[c], `${who}：移動方式是 ${s.mover}，少了 ${c}`);
     need(s.layouts.includes(s.defaultLayout), `${who}：預設版面不在 layouts 裡`);
     const views = s.views.map((v) => v.id);
     for (const v of s.views) {
@@ -103,6 +118,7 @@ export function checkPad(pad) {
       if (!need(cells[cell] && !cells[cell].hud, `${who}：沒有 ${c} 這一格`)) continue;
       const list = bind ? binds(bind) : [];
       need(list.length && list.every((k) => typeof k.do === 'string'), `${who}：${c} 沒有寫動作代號`);
+      for (const k of unreachable(bind)) bad.push(`${who}：${c} 的 ${k} 永遠輪不到`);
       for (const k of list.filter((x) => typeof x.do === 'string')) {
         const a = known(k.do, `${who} 的 ${c}`);
         if (!a) continue;
@@ -114,7 +130,8 @@ export function checkPad(pad) {
         if (k.goto) need(views.includes(k.goto), `${who}：goto ${k.goto} 沒有這個畫面`);
         if (a.id === 'steer') continue;
         const hit = labelsFor(k.do, cell);
-        need(hit.some((l) => l.at !== 'unlock' && l.at !== 'wide'), `${who}：${c} 的 ${k.do} 沒有鍵名`);
+        const miss = noText(k.do, a, cell);
+        need(!miss, `${who}：${c} 的 ${miss} 沒有鍵名`);
         hit.forEach((l) => usedLabels.add(l));
       }
     }
@@ -128,10 +145,12 @@ export function checkPad(pad) {
   // 4 版面檔自己
   for (const [id, lay] of Object.entries(layouts)) {
     need(id === lay.id, `版面 ${id}：檔名和 id 不同`);
+    need(lay.schema === 1, `版面 ${id}：schema 要是 1`);
     const spotOk = (n) => need(lay.spots[n], `版面 ${id}：沒有 ${n} 這個位置`);
     for (const [preset, m] of Object.entries(lay.maps)) {
       if (typeof m === 'string') { need(lay.maps[m], `版面 ${id}：${preset} 指到沒有的 ${m}`); continue; }
       for (const [phase, map] of Object.entries(m)) {
+        for (const v of lay.slider && map[lay.slider.spot] ? [[].concat(map[lay.slider.spot])] : []) need(v[0] === lay.slider.down && v[1] === lay.slider.up && (v.length === 2 || (v.length === 3 && v[2] === lay.slider.detent)), `版面 ${id}/${preset}：油門直條要是 ${lay.slider.down}、${lay.slider.up}，加不加 ${lay.slider.detent}`);
         need(phase === 'main' || vocab.phase.includes(phase), `版面 ${id}/${preset}：鍵組 ${phase} 不在表上`);
         for (const [n, v] of Object.entries(/** @type {Record<string, any>} */ (map))) {
           spotOk(n);
@@ -160,6 +179,10 @@ export function checkPad(pad) {
       const at = `座位檔 ${name} 在 ${id} 版面的 ${phase}`;
       const got = bindsAt(lay, s, { phase, view });
       for (const c of Object.keys(keysFor(s, phase, view))) need(got.some((g) => g.cell === c), `${at}：按不到 ${c}`);
+      for (const g of got) for (const k of binds(g.bind)) known(k.do, `${at} 的 ${g.spot}`); // 版面檔拆出來的參數（W7:bow）也要在表上
+      const same = got.filter((g) => g.how === 'press').map((g) => `${g.cell} ${JSON.stringify(g.bind)}`);
+      need(new Set(same).size === same.length, `${at}：兩個位置放了一模一樣的鍵`);
+      if (lay.slider) for (const [f, a] of [['down', 'power.down'], ['up', 'power.up']]) need(!got.some((g) => g.how === 'slider') || keysFor(s, phase, view)[lay.slider[f]] === a, `${at}：油門直條的 ${f} 要是 ${a}`);
       const twice = got.filter((g) => g.how === 'press').map((g) => g.spot);
       need(new Set(twice).size === twice.length, `${at}：同一個位置放了兩格`);
       if (lay.slider) for (const g of got) if (g.cell === lay.slider.detent && g.spot === lay.slider.spot) need(binds(g.bind).length <= lay.slider.detents.length, `${at}：直條的吸附刻度不夠`);
@@ -170,7 +193,7 @@ export function checkPad(pad) {
         for (const k of binds(g.bind)) for (const l of labelsFor(k.do, cell)) {
           const wide = lay.spots[g.spot].label;
           if (l.at === 'wide' && wide !== 'wide') continue;
-          const text = keyText(lang, splitRef(k.do).param === undefined ? l.act : k.do, wide && lang[keyTextId(k.do, wide)] ? wide : l.at) ?? '';
+          const text = keyText(lang, splitRef(k.do).param === undefined ? l.act : k.do, { at: l.at }, wide) ?? '';
           for (const scale of SCALES) {
             stats.widths++;
             const [w, room] = [widthOf(type, text, sizeOf(type, 'key', scale)), roomIn(type, box, 'key', scale)];
@@ -200,6 +223,20 @@ export function checkPad(pad) {
   return { bad: [...new Set(bad)], stats };
 }
 
+/** 一格裡永遠輪不到的選項：把每個選項「沒有／有」、「開著」的組合全部試一次，沒有一種會送出的 @param {any} bind @returns {string[]} */
+export function unreachable(bind) {
+  const list = binds(bind).map((k) => k.do);
+  const got = new Set();
+  for (let mask = 1; mask < 2 ** Math.min(list.length, 8); mask++) for (let on = -1; on < list.length; on++) {
+    /** @type {Record<string, any>} */
+    const keys = {};
+    list.forEach((r, i) => { keys[r] = { why: mask & (1 << i) ? '' : 'none', on: i === on }; });
+    const k = choose(bind, keys);
+    if (k) got.add(k.do);
+  }
+  return list.filter((r, i) => !got.has(r) || list.indexOf(r) !== i);
+}
+
 // 每個位置在 17 種畫面裡最窄的那一個
 function narrowest(lay, need) {
   const out = {};
@@ -223,9 +260,12 @@ function geometry(lay, cells, need, stats) {
       if (n === 'AIM') continue;
       need(p.w > 0 && p.h > 0 && p.x >= s.l - 0.01 && p.x + p.w <= s.w - s.r + 0.01 && p.y >= 0 && p.y + p.h <= s.h - s.b + 0.01, `${at}：${n} 出界`);
       if (isKey(n)) {
-        const side = n === lay.slider?.spot ? 44 : Math.min(p.w, p.h); // 直條細，但手指只需落在 44 寬的帶子上
+        const t = touchBox(p); // 直條畫得細，按得到的帶子補到 44；spotAt 用的是同一個算法
+        const side = n === lay.slider?.spot ? Math.min(t.w, t.h) : Math.min(p.w, p.h);
+        need(t.x >= s.l - 0.01 && t.x + t.w <= s.w - s.r + 0.01, `${at}：${n} 按得到的範圍出界`);
+        for (const [m, q] of all) if (m !== n && isKey(m)) { const u = touchBox(q); need(Math.max(u.x - (t.x + t.w), t.x - (u.x + u.w), u.y - (t.y + t.h), t.y - (u.y + u.h)) >= -0.01, `${at}：${n} 和 ${m} 按得到的範圍重疊`); }
         stats.minKey = Math.min(stats.minKey, side);
-        need(side >= 44, `${at}：${n} 小於 44`);
+        need(side >= TOUCH, `${at}：${n} 小於 44`);
         if (lay.id !== 'classic' && cells[cellOf(n)]?.common) need(side >= 60, `${at}：常用格 ${n} 小於 60`);
       }
       for (const [m, q] of all) {

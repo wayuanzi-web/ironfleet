@@ -94,9 +94,12 @@ test('成績取哪一筆：星最多，再倍數高，再分數高；兵器與�
 test('鍵名：先找參數加變體，再退回去', () => {
   assert.equal(keyText(lang, 'save:flare'), '干擾彈');
   assert.equal(keyText(lang, 'zone.next:bow'), '船頭');
-  assert.equal(keyText(lang, 'drop.main', 'torpedo'), '投雷');
-  assert.equal(keyText(lang, 'drop.main', 'nothing'), '投彈');
-  assert.equal(keyText(lang, 'view.target', 'wide'), '看目標');
+  assert.equal(keyText(lang, 'drop.main', { at: 'torpedo' }), '投雷');
+  assert.equal(keyText(lang, 'drop.main', { at: 'nothing' }), '投彈');
+  assert.equal(keyText(lang, 'view.target', {}, 'wide'), '看目標');
+  assert.equal(keyText(lang, 'save', { pick: 'flare' }), '干擾彈');
+  assert.equal(keyText(lang, 'zone.next', { pick: 'bow' }), '打哪裡', '有自己的字就用自己的');
+  assert.equal(keyText(lang, 'fire.main', { at: 'gun' }), '主砲');
   assert.equal(keyText(lang, 'nobody'), undefined);
 });
 test('第二行：彈數、無限、秒數、用完、幾分之幾、指定的句子', () => {
