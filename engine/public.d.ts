@@ -254,8 +254,10 @@ export interface Snapshot {
   readonly bar: BarView | null;
   /** 停手等結果中（按了離開、贏了補完戰果、打到這一段自己的收場、玩家沒了）：`why`＝等完會是哪一種收場，`since`＝第幾步開始等；沒在等是 null。離開以後能不能取消、再按一次怎麼算【未定案・0-5e】，所以它可能又變回 null，外殼每一格照讀、不自己記 */
   readonly closing: { readonly why: SegEnd; readonly since: Step } | null;
-  /** 會動的遮蔽區：雲洞、雨、煙 */
+  /** 會動的遮蔽區：雲洞、雨、煙。`at` 是漂到現在的位置 */
   readonly areas: readonly { readonly id: string; readonly kind: "rain" | "cloud-hole" | "smoke" | "dust"; readonly at: Vec3; readonly radiusM: number; readonly topM: number }[];
+  /** 這一刻的環境：海況、雲、能見度、風…，格子和 `BattleSetup.env` 一樣，但時間表會在途中改它，所以畫面（天、海、雲）讀這一份，不讀開場那一份。核心一定會給；不是核心給的假快照可以不寫，沒寫就照開場的 */
+  readonly env?: Json;
   /** 會變的世界的版本號；變了畫面才重讀彈坑、建物、油火 */
   readonly worldRev: number;
 }
@@ -279,24 +281,27 @@ export interface PlayerView {
   readonly unit: UnitId | null;
   /** 哪幾件事目前由電腦管 */
   readonly auto: readonly AutoPart[];
-  /** 座位檔用到的每一個動作，加上收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）現在的樣子。由行為模組與武器算，按鍵零件照畫，不自己猜。每 6 步更新一次，按下那一刻另算 */
-  readonly keys: Readonly<Partial<Record<ActionId, KeyState>>>;
+  /** 座位檔用到的每一種寫法，加上長按的那幾個（`ActionDef.hold`）與收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）現在的樣子。**名字照座位檔原本的寫法**：寫 `"special:stunt"` 就有 `"special:stunt"` 這一筆，寫 `"zone.next"` 就是 `"zone.next"`；同一個動作的兩個參數各一筆，各有各的 `why`。由行為模組與武器算，按鍵零件照畫，不自己猜。每 6 步更新一次，按下那一刻另算 */
+  readonly keys: Readonly<Partial<Record<ActionRef, KeyState>>>;
   readonly target: { readonly unit: UnitId; readonly zone?: ZoneId } | null;
   readonly stat: Readonly<Record<string, number>>;
 }
+/** 一顆鍵現在的樣子。按下去送出 `act(動作, 值)`，值照這個順序拿第一個有的：這一種寫法自己那一筆的 `next` → 寫法裡的參數 → 動作那一筆的 `next` → `pick`。都沒有就不帶值，或由座位的 `resolve` 補（方向、目標） */
 export interface KeyState {
   /** 和 `BattlePort.why()` 同一個值 */
   readonly why: WhyCode;
-  /** 語言檔 `key.<動作>@<變體>` 的變體；沒寫用沒有 @ 的那一條 */
+  /** 語言檔 `key.<動作>@<變體>` 的變體；沒寫用沒有 @ 的那一條。`ActionDef.text` 是 `at` 的動作沒有那一條，一定要填 */
   readonly at?: string;
-  /** 鍵的第二行。無雙：`inf` 是 true，打空等補彈時 `sec` 是還要幾秒、`reload` 是圓環 */
+  /** 鍵的第二行。無雙會自己補的、本來就用不完的：`inf` 是 true；打空等補彈時 `sec` 是還要幾秒、`reload` 是圓環 */
   readonly sub?: { readonly n?: number; readonly of?: number; readonly inf?: boolean; readonly sec?: number; readonly text?: TextId };
   /** 裝填圓環 0–1；1＝好了 */
   readonly reload?: number;
-  /** 開關類：現在開著嗎 */
+  /** 現在開著、正在做嗎。座位檔寫成 `cycle` 的，由它看出現在是哪一個：同一時間只有一個是 true，都不是就從第一個開始 */
   readonly on?: boolean;
-  /** 連按切換類：現在選到哪一個、下一個是哪一個 */
-  readonly pick?: string; readonly next?: string;
+  /** 現在選到哪一個；`save`、`call` 這種由單位決定做哪一種的，是現在按下去會做的那一種。`ActionDef.text` 是 `pick` 的動作，鍵上印的字跟著它，一定要填 */
+  readonly pick?: string;
+  /** 按下去會換成哪一個；開關是 `"on"` 或 `"off"`。連按切換的、開關的一定要填，紀錄記的就是它 */
+  readonly next?: string;
 }
 /** `left`＝全部還剩幾個；一群一筆：下一批幾秒後、從哪個方向（0＝北，度） */
 export interface RampageView {
@@ -462,10 +467,10 @@ export interface BattlePort {
   snapshot(): Snapshot;
   /** 【何時】`advance` 之後；取走這一格累積的事件，照發生順序 */
   drain(): readonly SimEvent[];
-  /** 動作排進下一步。暫停頁的「結束這一場」也走這裡，和 `tmp.result` 同一件事；同一顆可以再按一次，意思由核心定。【失敗】不能用：不排、回傳原因；仍記一筆「按了但不能用」給教學與測試，不進重播 */
+  /** 動作排進下一步。暫停頁的「結束這一場」也走這裡，和 `tmp.result` 同一件事；同一顆可以再按一次，意思由核心定。`v` 是 `ActionDef.values` 裡的字時，能不能用看 `why("動作:v")` 那一種，沒列出來的看 `why("動作")`。【失敗】不能用：不排、回傳原因；仍記一筆「按了但不能用」給教學與測試，不進重播 */
   act(a: ActionId, v?: ActionValue, up?: true): WhyCode;
-  /** 現在能不能用這個動作。收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）不看有沒有坐在座位上：離開以後、玩家沒了以後照樣問得到、按得到。【失敗】其他的沒有坐在座位上、座位沒有這個動作：回傳 "none" */
-  why(a: ActionId): WhyCode;
+  /** 現在能不能用這個動作。`"動作:參數"` 問的是那一種參數（`"special:deck"` 和 `"special:stunt"` 各有答案）；沒帶參數問的是現在按下去會做的那一種。收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）不看有沒有坐在座位上：離開以後、玩家沒了以後照樣問得到、按得到。【失敗】其他的沒有坐在座位上、座位沒有這個動作：回傳 "none" */
+  why(a: ActionRef): WhyCode;
   /** 【失敗】超出那一種來源的範圍：夾到範圍內。回傳的函式叫一次＝收回；重複叫沒事 */
   requestRate(r: RateRequest): () => void;
   /** 【何時】收到 `choice` 事件、玩家選好之後。【失敗】那一題已經過期或沒有這個選項：不理，照預設選項走 */
@@ -489,7 +494,7 @@ export interface BattlePort {
   /** 【何時】換段、離開。之後其他函式都不准再叫；重複叫沒事 */
   close(): void;
 }
-// —— 走一條鏈：**只有一段的（鏈只有一個 `seg`，而且是最後一步）全部定案**，可以跑的在 `docs/plans/07-single/`。好幾段的【未定案・0-5e】，1-9 動工前定好；在那以前碰到好幾段的鏈，這幾支一律丟例外，不自己猜一種走法。已知錯在哪五處看〈07-crosscheck〉1.3。
+// —— 走一條鏈：**只有一段的（鏈只有一個 `seg`，而且是最後一步）全部定案**，可以跑的在 `engine/core/end.js` 與 `test/core/single.test.js`。好幾段的【未定案・0-5e】，1-9 動工前定好；在那以前碰到好幾段的鏈，這幾支一律丟例外，不自己猜一種走法。已知錯在哪五處看〈07-crosscheck〉1.3。
 // 外殼照這個順序叫，全是純函式，同樣的輸入得到同樣的輸出。`campaign`＝打包好的戰役檔與它用到的資料檔
 /** 【core/】【何時】一場剛開始（`path` 是空的），或最後一步已經做完。只有一段的：照順序問出擊前的選擇（`when` 不成立的跳過，選項有 `goto` 就跳到那一步）→ 那一段 → 有結果了就是 `end`。好幾段的【未定案・0-5e】：從最後一步往後找第一個 `when` 成立的；選了帶 `goto` 的就從那一步找起。最後一段的結果寫 `chain: "stop"` 就是 `end`。回 `end` 就叫 `settleChain`。【失敗】最後一段還沒有結果：程式錯，丟例外 */
 export declare function nextStep(run: ChainRun, campaign: Json): NextStep;
@@ -546,7 +551,7 @@ export type ActionId =
   // deck
   | "gear" | "flap.set" | "hook" | "launch" | "save.goaround" | "auto.finish" | "ship.next" | "deck.leave"
   // tmp
-  | "tmp.return" | "tmp.ident" | "tmp.ditch" | "tmp.skip" | "tmp.watch" | "tmp.retry" | "tmp.result" | "tmp.again"
+  | "tmp.return" | "tmp.ident" | "tmp.ditch" | "tmp.skip" | "tmp.watch" | "tmp.retry" | "tmp.result" | "tmp.again" | "tmp.ahead"
   // gesture
   | "look" | "aim.drag" | "target.pick" | "course.set"
   ;
@@ -558,7 +563,7 @@ export interface SteerValue { readonly as: "stick" | "direct" | "tilt" | "circle
 export type ActionRef = ActionId | `${ActionId}:${string}`;
 /** 按下去做什麼。goto＝第一下只切到那個畫面，已經在那個畫面才真的做 */
 export type KeyDo = ActionRef | { readonly do: ActionRef; readonly goto: ViewId };
-/** first＝由上往下第一個 `why()` 不是 "none" 的；cycle＝每按一下換下一個 */
+/** first＝由上往下第一個 `why()` 不是 "none" 的；cycle＝每按一下換下一個，現在是哪一個看各自 `KeyState.on`。鍵上印的是這一下會做的那一個 */
 export type KeyBind = KeyDo | { readonly first: readonly KeyDo[] } | { readonly cycle: readonly KeyDo[] };
 
 export type Cell =
@@ -573,13 +578,24 @@ export interface ActionDef {
   /** 紀錄記什麼：發生在哪一步、選到哪一個、連續值、只在介面 */
   readonly log: "edge" | "value" | "axis" | "ui" | "axis-if-aim";
   readonly zh: string;
-  /** 參數是固定幾種時列出來；`args` 是其他參數的說明 */
+  /** 參數是固定幾種時列出來，送出的值一定是其中一個；`args` 是其他參數的說明 */
   readonly values?: readonly string[]; readonly args?: string;
   /** 按住 0.4 秒改做哪一個 */
   readonly hold?: ActionId;
+  /** 沒有單獨一條鍵名的動作，字跟著 `KeyState` 哪一格走：`at`＝武器或畫面的變體（`key.fire.main@gun`）、`pick`＝選到的那一種（`key.save.flare`）。沒寫＝有自己的字，那兩格可以不填 */
+  readonly text?: "at" | "pick";
   /** phase＝只准在階段鍵組；hint＝只准在提示條 */
   readonly only?: "phase" | "hint";
 }
+/** 格子表（`engine/schema/pad/cells.json`）的一格，全部角色共用。`cats` 只准放哪一類動作；`maxChars` 第一行最多幾個字；`always` 意思永遠不變；`hud` 只顯示、不是鍵 */
+export interface CellDef {
+  readonly mean: string; readonly cats: readonly ActionCat[]; readonly maxChars: number; readonly key: string | null;
+  readonly common?: true; readonly always?: true; readonly hud?: true;
+}
+/** 鍵上第一行准印的一條（`engine/schema/pad/labels.json`）。字在語言檔，代號是 `key.<動作>[.<參數>][@<at>]`；不在表上的不准印。`at`：`wide`＝版面檔寫了 `label` 的寬鍵、`unlock`＝有保險先解除，其他由單位、武器或畫面決定 */
+export interface KeyLabel { readonly act: ActionRef; readonly at?: string; readonly cells: readonly (Cell | "HINT")[] }
+/** 鍵上第二行准印的一條。`max`＝帶入的數字最大到多少，量寬度用 */
+export interface KeySub { readonly id: TextId; readonly cells: readonly Cell[]; readonly max?: Readonly<Record<string, number>> }
 
 export type SeatId = "air" | "bomber" | "sub" | "ship" | "tank" | "infantry" | (string & {});
 export type ViewId = string;
@@ -619,18 +635,46 @@ export interface SeatView {
   readonly needs?: string;
 }
 export type LayoutId = "classic" | "unified";
-/** 數字，或只含加減乘除、min、max、aw ah sw sh il ir ib、別格的 .l .t .w .h 的算式 */
+/** 數字，或只含加減乘除、括號、min、max、aw ah sw sh il ir ib、別格的 .l .r .t .b .w .h 的算式。單位是像素 */
 export type Len = number | string;
+/** 一個位置。l r t b＝離安全區四邊多遠；st sb＝離螢幕上下緣（不扣安全區）；cx cy＝離螢幕正中多遠。左右對調由程式鏡射，不另寫 */
 export interface SpotRect {
   readonly l?: Len; readonly r?: Len; readonly t?: Len; readonly b?: Len; readonly st?: Len; readonly sb?: Len;
   readonly cx?: number; readonly cy?: number; readonly w: Len; readonly h: Len;
-  readonly round?: true; readonly mover?: string; readonly over?: "aim";
+  /** 只有這種移動方式才有這個位置 */
+  readonly mover?: "stick" | "helm" | "helm2";
+  /** 圓的。`reach`＝離中心多遠以內按下都算（重疊的地方以鍵優先） */
+  readonly round?: true; readonly reach?: number;
+  /** 准許蓋到準星區下緣 24 像素 */
+  readonly over?: "aim";
+  /** 這個位置比較寬，先找鍵名的這個變體 */
+  readonly label?: string;
 }
+/** 位置 → 放哪一格。`"W7:bow"`＝那一格加參數（一格連按的拆成三顆）；一串＝合成一個（油門直條）；null＝空著 */
+export type SpotMap = Readonly<Record<string, string | readonly string[] | null>>;
+/** 沒有自己位置的格改用什麼：`tap` 點那裡、`hold` 按住那裡 0.4 秒、`weapon-cam` 看武器時那個位置變成這一格、`again` 再點一次現在的目標、`release` 放開就會做。`for`＝只有這幾份對照表 */
+export interface SpotInstead { readonly cell: Cell; readonly how: "tap" | "hold" | "weapon-cam" | "again" | "release"; readonly spot: string; readonly for?: readonly string[] }
 export interface LayoutFile {
-  readonly schema: number; readonly id: LayoutId; readonly for: readonly SeatId[]; readonly spots: Readonly<Record<string, SpotRect>>;
-  /** 預設 → 鍵組 → 位置放哪一格。字串＝和那個預設相同 */
-  readonly maps: Readonly<Record<string, string | Readonly<Record<string, Readonly<Record<string, string | readonly string[] | null>>>>>>;
-  readonly [more: string]: unknown;
+  readonly schema: number; readonly id: LayoutId; readonly note?: string; readonly for: readonly SeatId[]; readonly spots: Readonly<Record<string, SpotRect>>;
+  /** 預設 → 鍵組 → 哪個位置放哪一格。沒列的位置放同名格；`main` 以外只寫不同的。字串＝和那個預設相同 */
+  readonly maps: Readonly<Record<string, string | Readonly<Record<string, SpotMap>>>>;
+  readonly instead?: readonly SpotInstead[];
+  /** 油門直條：`down` `up` 兩格合成一條；`detent` 那一格的第 n 個選項是直條上 `detents[n]` 高度（0–1）的吸附刻度 */
+  readonly slider?: { readonly spot: string; readonly down: Cell; readonly up: Cell; readonly detent: Cell; readonly detents: readonly number[] };
+  /** 左半邊拖曳是哪一種搖桿：對照表 → 直接操縱、簡易搖桿 */
+  readonly drag?: Readonly<Record<string, "direct" | "stick">>;
+}
+
+/** 成績的一格。`times`＝無雙幾倍，取星最多、再取倍數高的那一次；沒打過是 0 顆、不寫倍數 */
+export interface ScoreCell { readonly stars: 0 | 1 | 2 | 3; readonly times?: 2 | 3 }
+/** 一種兵器的兩格：`off` 無雙關、`on` 無雙開。`wip`＝還在製作中，寫「—」不畫空星 */
+export interface ScorePair { readonly off: ScoreCell; readonly on: ScoreCell; readonly wip?: true }
+/** 零件 `scoreCells`（成績四格）吃的資料。左 `historic`、右 `breakthrough`；沒有的那一欄給 null，不留空格。
+ * `shape`：`grid` 兩行兩欄（首頁大卡、時間線卡、結算）、`arms` 兵器卡下緣兩行（一張卡只給自己那一欄）、`row` 一行（戰績頁）。
+ * `fictional`＝這一場是假想的，左欄不寫「史」。`now`＝這次打的（或現在選的）那一格亮、其他暗；沒給就全亮。`room`＝字能用多寬（像素）：長的「史無 ★☆☆ ×2」有一格放不下，整塊一起換短的「史無 1★ ×2」 */
+export interface ScoreCellsParams {
+  readonly shape: "grid" | "arms" | "row"; readonly historic: ScorePair | null; readonly breakthrough: ScorePair | null;
+  readonly fictional?: true; readonly now?: { readonly arms: Arms; readonly rampage: boolean }; readonly room: number; readonly scale?: Settings["view"]["font"];
 }
 
 // ════════ 7 玩法零件（第 36 題） ════════
@@ -726,7 +770,7 @@ export interface SeatApi extends PartApi {
   /** 【何時】`start` 之後。【失敗】座位檔沒有這個畫面、單位沒有那樣裝備：不換、記一筆 */
   goto(view: ViewId): void;
   /** 和 `BattlePort.why()` 同一個值。【何時】`start` 之後 */
-  why(a: ActionId): WhyCode;
+  why(a: ActionRef): WhyCode;
   /** 換鍵組；null＝回到預設那一組。【何時】`start` 之後。換完 1 秒內 W2、W3 不收。【失敗】座位檔沒有這一組：不換、記一筆 */
   phase(id: string | null): void;
 }

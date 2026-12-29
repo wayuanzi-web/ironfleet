@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "seat": "air",
+  "preset": "escort-modern",
+  "extends": "modern",
+  "targetOrder": "attacking-escorted",
+  "coach": "air-escort-modern",
+  "keys": {
+    "S5": {"first":["special:deck","special:escort-post"]}
+  }
+}

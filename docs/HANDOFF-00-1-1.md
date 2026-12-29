@@ -35,6 +35,16 @@
 - 手冊1 第 7.2 節：「生效提交」可以寫合併請求編號。
 - 手冊4 第 1.3 節：`engine/public.d.ts` 歸 07、`engine/VERSION` 歸 00。
 
+## 待辦（審核第 2、3 輪的建議，沒有擋合併）
+原文在 #43 的審核留言。都是「誤擋或少抓一點」，現在都有別的寫法可以過。
+- **1-2、1-6a**：資料夾名先放進常數（`const DIR = './img/'; new URL(DIR + x, import.meta.url)`）會紅，把資料夾直接寫進去就過。
+- **00（下次動檢查時順手）**：`syntax.js` 的 `words()` 處理括號那一行沒有測試顧著，補 `import(('../../seats/' + id))` 的樣本。
+- **00（下次動檢查時順手）**：整條路徑先放進常數（`const P = '…'; new URL(P, import.meta.url)`）不紅也不列出，比照 `import()` 至少列出來。
+- **1-2、1-3a**：`const { sin, cos } = Math;` 在模擬裡會紅，訊息卻說「自己的亂數」；沒有拿 `random` 的放行，或改訊息。
+- **1-2**：`Date.UTC()`、`Date.parse()` 不看時鐘，在 `engine/schema/` 也會紅，用得到再放行。
+- **1-3a**：`rules.js` 檔案層級的 `const state = { hits: 0 }` 再 `state.hits++` 不會紅，契約卻寫會紅；補檢查，或契約寫明抓得到哪幾種。
+- **1-2、1-6a**：寫進 `docs/howto/check/contract.md`：`hit-test.js` 會被當成測試；測試共用檔引用 `node:test` 會紅；`.catch((e) => …)` 的 `e` 要先寫型別；`rules.js` 檔案層級的空清單會紅；引擎內部不能放 `.d.ts`。
+
 ## 坑
 - 流程要先 `npm ci --ignore-scripts` 才有型別檢查，`check.yml`、`preview.yml` 都加了。
 - 綠燈會過期：主線又合了別的，先前的綠燈看的就是舊主線。同一段時間合好幾件，後面的重跑一次再合。
