@@ -262,5 +262,9 @@
   "why.leaving": "已經離開，等結果出來",
   "why.no-seat": "現在沒有坐在位子上，先選一個",
   "why.not-ours": "那不是你的隊伍，選自己人",
-  "why.no-hold": "現在沒有按著，先按住"
+  "why.no-hold": "現在沒有按著，先按住",
+  "why.stunt-slow": "太慢，加油門再做",
+  "why.stunt-fast": "太快，收油門再做",
+  "why.stunt-low": "太低，爬高再翻下去",
+  "why.stunt-wait": "等幾秒再做"
 }
