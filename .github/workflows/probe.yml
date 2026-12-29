@@ -1,0 +1,135 @@
+name: probe
+# 0-1 試水 j3、v：只手動觸發。大和重建檔與截圖只放流程產物，不推公開網站。
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 要留言的合併請求編號（空白＝不留言）
+        required: false
+        default: ''
+permissions:
+  contents: write
+  pull-requests: write
+env:
+  CLASSIC_SHA: 3c6898f7f90b3d157f15098b6219c9a53b3dcd20
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: 快取
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: probe-pip-bpy-4.2.23-v1
+
+      - name: 下載經典版固定版本（只讀）
+        run: |
+          git clone -q https://github.com/wayuanzi-web/skyhawk.git "$RUNNER_TEMP/classic"
+          cd "$RUNNER_TEMP/classic"
+          git remote set-url --push origin DISABLED
+          git -c advice.detachedHead=false checkout -q "$CLASSIC_SHA"
+
+      - name: 裝 bpy 與 gltf-transform
+        id: tools
+        run: |
+          s=$(date +%s)
+          pip install -q bpy==4.2.23 numpy pillow scipy
+          mkdir -p "$RUNNER_TEMP/e/tools/cine/work_glass" "$RUNNER_TEMP/e/assets" "$RUNNER_TEMP/out"
+          cd "$RUNNER_TEMP/e"
+          npm install --silent @gltf-transform/cli@4.5.1
+          dpkg -s fonts-dejavu-core >/dev/null 2>&1 && echo "DejaVu 已有" || sudo apt-get install -y -q fonts-dejavu-core
+          echo "裝工具秒數 $(( $(date +%s)-s ))"
+
+      - name: 重建大和並比對
+        id: yamato
+        continue-on-error: true
+        run: |
+          C="$RUNNER_TEMP/classic"; cd "$RUNNER_TEMP/e"
+          cp "$C/tools/build_ship.py" "$C/tools/yamato.json" tools/
+          cp "$C/tools/cine/work_glass/tower_glaze.py" tools/cine/work_glass/
+          s=$(date +%s)
+          python -I tools/build_ship.py tools/yamato.json assets/yamato.glb > "$RUNNER_TEMP/out/build.log" 2>&1 || echo "build exit=$?"
+          echo "重建秒數 $(( $(date +%s)-s ))"
+          grep -E '^(REPORT|BUDGET|CHECK|ImportError|ModuleNotFoundError)' "$RUNNER_TEMP/out/build.log" | cut -c1-400 || tail -20 "$RUNNER_TEMP/out/build.log"
+          cp assets/yamato.glb "$RUNNER_TEMP/out/"
+          sha256sum assets/yamato.glb "$C/assets/yamato.glb"
+          cmp assets/yamato.glb "$C/assets/yamato.glb" && echo "大和：完全相同"
+
+      - name: 裝瀏覽器（Playwright 與 WebKit）
+        run: |
+          cd "$RUNNER_TEMP/classic"
+          google-chrome --version
+          npm install --silent --no-save --ignore-scripts three@0.160.0 playwright@1.63.0
+          npx playwright install --with-deps webkit
+
+      - name: Chrome 截圖
+        id: chrome
+        continue-on-error: true
+        run: |
+          cat > "$RUNNER_TEMP/shot.js" <<'EOF'
+          const path=require('path');
+          const root=process.env.RUNNER_TEMP+'/classic', out=process.env.RUNNER_TEMP+'/out';
+          const {chromium,webkit}=require(root+'/node_modules/playwright');
+          const kind=process.argv[2];
+          (async()=>{
+            const b=await (kind==='webkit'?webkit.launch():chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}));
+            const ctx=await b.newContext({viewport:{width:844,height:390}});
+            await ctx.addInitScript(()=>{window.__PRELOAD=1;try{localStorage.setItem('skyhawk_tut','1');localStorage.setItem('skyhawk_qa','0')}catch(e){}});
+            const p=await ctx.newPage(), errs=[];
+            p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE '+m.text())});
+            await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**',r=>r.fulfill({path:path.join(root,'node_modules/three',r.request().url().split('three@0.160.0/')[1].replace('.module.min.js','.module.js')),contentType:'application/javascript'}));
+            const types={'.html':'text/html','.js':'application/javascript','.glb':'model/gltf-binary','.json':'application/json'};
+            await p.route('http://sky.test/**',r=>{const f=path.join(root,decodeURIComponent(new URL(r.request().url()).pathname));require('fs').existsSync(f)?r.fulfill({path:f,contentType:types[path.extname(f)]||'application/octet-stream'}):r.fulfill({status:404,body:''})});
+            await p.goto('http://sky.test/index.html');
+            console.log(kind,'版本',b.version(),'webgl2',await p.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')));
+            let ok=true;
+            try{await p.waitForFunction(()=>window.__G,{timeout:60000});await p.evaluate(()=>{__G.start('free');__G.run(2)});await p.waitForTimeout(3000)}catch(e){ok=false;console.log('進不了自由飛行：'+e.message.split('\n')[0])}
+            await p.screenshot({path:out+'/'+kind+'.png'});
+            console.log(errs.slice(0,10).join(' | ')||'no errors');
+            await b.close();process.exit(ok?0:1);
+          })().catch(e=>{console.log(e.message.split('\n').slice(0,5).join('\n'));process.exit(1)});
+          EOF
+          node "$RUNNER_TEMP/shot.js" chromium
+
+      - name: WebKit 截圖
+        id: webkit
+        continue-on-error: true
+        run: node "$RUNNER_TEMP/shot.js" webkit
+
+      - name: 推 gh-pages（只有一行發佈測試）
+        id: pages
+        continue-on-error: true
+        run: |
+          git fetch -q origin gh-pages
+          git worktree add -q "$RUNNER_TEMP/ghp" origin/gh-pages
+          cd "$RUNNER_TEMP/ghp"
+          printf '<!doctype html><meta charset="utf-8">發佈測試 0-1 v2（GitHub 流程，第 %s 次）\n' "$GITHUB_RUN_NUMBER" > preview/00-probe/index.html
+          git add preview/00-probe/index.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m '0-1: 發佈測試（GitHub 流程）'
+          git push origin HEAD:gh-pages
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-output
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+
+      - name: 在合併請求留言
+        if: always() && inputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          RESULT: 大和 ${{ steps.yamato.outcome }}、Chrome ${{ steps.chrome.outcome }}、WebKit ${{ steps.webkit.outcome }}、gh-pages ${{ steps.pages.outcome }}、快取命中 ${{ steps.cache.outputs.cache-hit || 'false' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="試水 j3／v（流程第 $GITHUB_RUN_NUMBER 次）：$RESULT。檔案與截圖在這次流程的產物。" --jq .id
