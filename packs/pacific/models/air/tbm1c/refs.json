@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "tbm1c",
+  "name": "TBM-1C 魚雷機（TBF、TBM 的母檔）",
+  "year": "1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enTBF": {"title": "英文維基：TBF", "url": "https://en.wikipedia.org/wiki/Grumman_TBF_Avenger", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "規格表沒寫型號，發動機對得上 TBF-1 系列"},
+    "mTB": {"title": "二戰飛機性能與重量整理：TBF、TBM", "url": "https://mail.mnvdet.com/PAOWWIIACWTS/Grumman_TBF-TBM.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "只有 TBM-3 的數字"},
+    "nrhp": {"title": "美國國家史蹟名錄登記表：TBM-3E", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/03000019_text", "kind": "官方紀錄", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "實機；槍塔與螺旋槳不是原件"},
+    "narV": {"title": "Warbirds Resource Group：TBF 各型", "url": "https://warbirdsresourcegroup.org/NARG/avenger_variants.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tsT": {"title": "模型評論：TBF-1 與 TBM-3 的差別", "url": "https://tailspintopics.blogspot.com/2021/06/sword-172-grumman-tbf-1-avenger-and.html", "kind": "二手整理", "license": "有著作權；只取數字與事實"}
+  },
+  "dims": [
+    {"item": "全長", "value": 12.2, "unit": "公尺", "src": ["enTBF", "nrhp"], "conf": "兩源一致", "note": "維基 12.195；登記表說 TBF-1 是 40 呎整"},
+    {"item": "翼展", "value": 16.51, "unit": "公尺", "src": ["enTBF", "mTB", "nrhp"], "conf": "多源一致", "note": "54 呎 2 吋"},
+    {"item": "摺翼後的寬", "value": 5.79, "unit": "公尺", "src": ["enTBF", "nrhp"], "conf": "打架", "note": "19 呎；同一份史蹟登記表又寫 TBF-1 是 17 呎（5.18）"},
+    {"item": "高度", "value": 5, "unit": "公尺", "src": ["enTBF", "nrhp"], "conf": "兩源一致", "note": "16 呎 5 吋"},
+    {"item": "翼面積", "value": 45.5, "unit": "平方公尺", "src": ["enTBF", "mTB"], "conf": "兩源一致", "note": "490 平方呎"},
+    {"item": "螺旋槳", "value": "三葉 Hamilton Standard，直徑約 3.99 公尺", "unit": "", "src": ["mTB"], "conf": "單源", "note": "這是 TBM-3 的數字，-1C 是否相同待查證"},
+    {"item": "發動機", "value": "R-2600-8，1,700 馬力", "unit": "", "src": ["enTBF", "nrhp"], "conf": "兩源一致"},
+    {"item": "最高速度", "value": 447, "unit": "公里／時", "src": ["enTBF"], "conf": "單源"},
+    {"item": "武裝", "value": "左右翼 12.7 公厘各 1；背部動力砲塔 12.7 公厘 1；機腹 7.62 公厘 1", "unit": "", "src": ["enTBF", "narV"], "conf": "兩源一致", "note": "翼內兩挺兩個來源都寫，其他是維基"},
+    {"item": "掛載", "value": "彈艙內 Mark 13 魚雷 1 枚，或炸彈 907 公斤（例如 500 磅 4 枚）", "unit": "", "src": ["enTBF", "mTB"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "TBF-1（空25，1942）", "what": "前射只有機首 7.62 公厘 1 挺，沒有翼內機槍；油量較少", "src": ["enTBF", "narV", "tsT"], "conf": "多源一致", "note": "差分見 ../tbf1/refs.json"},
+    {"state": "TBM-1C（這一個模型）", "what": "前射改翼內 12.7 公厘 2 挺，油量加大；引擎罩每邊的散熱片少，合計四片", "src": ["enTBF", "narV", "tsT"], "conf": "多源一致", "note": "散熱片那一點是 TBF-1 的說法，-1C 推估相同"},
+    {"state": "TBM-3（空24，1945）", "what": "引擎罩每邊四片散熱片、進氣口兩個、翼下掛架", "src": ["enTBF", "narV", "tsT"], "conf": "多源一致", "note": "差分見 ../tbm3/refs.json"},
+    {"state": "誰造的", "what": "TBF 是格魯曼，TBM 是通用汽車；外形相同", "src": ["enTBF"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-238779：聖哈辛托號的 TBM-1C 飛過馬久羅", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-238000/80-G-238779.html", "by": "美國國家檔案館（美國海軍）", "year": "1944-05-30", "license": "頁面的版權欄寫國家檔案館，沒寫授權；推估公有領域", "use": "菲律賓海前三週的 -1C：側面、塗裝、標誌；最值得先打開", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-426849、80-G-469839、80-G-354275：TBF-1", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-426000/80-G-426849.html", "by": "美國國家檔案館（美國海軍）", "year": "沒讀", "license": "查不到（只看到搜尋結果的標題）", "use": "側面、砲塔", "conf": "只有標題"},
+    {"title": "美國海軍標準飛機性能表：TBF-1 與 TBF-1C", "url": "https://aahs-online.org/images/Navy_SAC/TBF-1C.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "主尺寸", "pick": "12.20×16.51×5.00", "why": "來源一致"},
+    {"what": "摺翼寬", "pick": "5.79", "why": "兩個來源；5.18 只在一份登記表的敘述裡，沒說明為什麼不同"},
+    {"what": "母檔怎麼切", "pick": "引擎罩整個做成可換零件，機首與翼內槍口也是", "why": "三個型號最看得出來的差別都在引擎罩和槍"}
+  ],
+  "conflicts": [
+    "摺翼寬：5.79（19 呎）對 5.18（17 呎）。",
+    "機腹與背部機槍口徑：有一個來源把背部砲塔也寫成 7.62 公厘，不採。",
+    "油量：維基把 -1C 的 726 加侖寫成總油量，推估含副油箱。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑（-1C）",
+    "輪距",
+    "彈艙長與寬（放不放得下 4.09 公尺的魚雷要靠這個核對）",
+    "摺翼的轉軸位置與角度",
+    "砲塔直徑"
+  ]
+}

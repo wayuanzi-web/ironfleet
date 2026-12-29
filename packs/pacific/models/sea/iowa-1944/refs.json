@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "iowa-1944",
+  "name": "愛荷華級戰艦（愛荷華、紐澤西）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nB": {"title": "Navypedia：愛荷華級", "url": "https://www.navypedia.org/ships/usa/us_bb_iowa.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enIo": {"title": "英文維基：愛荷華級", "url": "https://en.wikipedia.org/wiki/Iowa-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "s61": {"title": "NavSource：愛荷華 BB-61", "url": "https://navsource.org/archives/01/61a.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ibB": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：愛荷華級", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb61cl.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "oob": {"title": "NavWeaps：菲律賓海海戰戰鬥序列", "url": "https://navweaps.com/index_oob/OOB_WWII_Pacific/OOB_WWII_Phillipine_Sea.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機種只寫 F6F、SB2C、SBD、TBF，沒寫型號"}
+  },
+  "dims": [
+    {"item": "全長", "value": 270.4, "unit": "公尺", "src": ["nB", "enIo"], "conf": "兩源一致", "note": "887 呎 3 吋"},
+    {"item": "水線長", "value": 262.1, "unit": "公尺", "src": ["nB", "enIo"], "conf": "兩源一致", "note": "860 呎"},
+    {"item": "水線寬", "value": 33, "unit": "公尺", "src": ["nB", "enIo"], "conf": "兩源一致", "note": "108 呎 2 吋"},
+    {"item": "吃水", "value": 11, "unit": "公尺", "src": ["nB"], "conf": "打架", "alt": [{"value": 11.33, "src": "enIo"}, {"value": 11.51, "src": "s61"}], "note": "滿載"},
+    {"item": "排水量", "value": "標準 48,110／滿載 57,540", "unit": "噸", "src": ["nB"], "conf": "單源"},
+    {"item": "主砲", "value": "406 公厘 50 倍徑，三聯裝 3 座", "unit": "", "src": ["nB", "enIo", "s61"], "conf": "多源一致", "note": "前 2 後 1"},
+    {"item": "副砲", "value": "127 公厘 38 倍徑，雙聯裝 10 座", "unit": "", "src": ["nB", "enIo", "s61"], "conf": "多源一致", "note": "每舷 5 座"},
+    {"item": "40 公厘四聯裝", "value": "愛荷華 19、紐澤西 20", "unit": "座", "src": ["nB", "enIo"], "conf": "兩源一致", "note": "愛荷華二號砲塔頂上沒有，換成三門 20 公厘"},
+    {"item": "20 公厘", "value": "愛荷華 52、紐澤西 49", "unit": "門", "src": ["nB"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "愛荷華", "what": "司令艦橋在二號砲塔後面，艦橋形狀和姊妹艦不同；完工時 40 公厘 15 座，1943 年加 4 座", "src": ["nB", "ibB"], "conf": "兩源一致", "note": "艦橋差別的細節要看圖"},
+    {"state": "愛荷華的迷彩", "what": "Measure 32/1B", "src": ["ibB"], "conf": "單源", "note": "1944-01-24 的照片"},
+    {"state": "紐澤西的迷彩", "what": "1944-06 用哪一種", "src": [], "conf": "待查證"},
+    {"state": "菲律賓海的戰艦線", "what": "七艘：華盛頓、北卡羅來納、印第安納、南達科塔、阿拉巴馬、愛荷華、紐澤西", "src": ["oob"], "conf": "單源", "note": "另外五艘不是愛荷華級，長度與煙囪都不同"}
+  ],
+  "images": [
+    {"title": "80-G-235080：愛荷華", "url": "https://www.history.navy.mil/our-collections/photography/us-navy-ships/battleships/iowa-bb-61/80-G-235080.html", "by": "美國國家檔案館（美國海軍）", "year": "1944-01-24", "license": "頁面沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面、迷彩；最值得先打開", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-421138：紐澤西空照", "url": "https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/ships-us/ships-usn-n/uss-new-jersey-bb62/80-g-421138.html", "by": "美國國家檔案館（美國海軍）", "year": "1944-12-11", "license": "頁面寫官方美國海軍照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "甲板配置、40 公厘位置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-K-15631：愛荷華（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb61cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-12", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "顏色", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-235087、80-G-291047", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb61cl.htm", "by": "美國國家檔案館（美國海軍）", "year": "沒讀", "license": "查不到（只看到搜尋結果的標題）", "use": "側面", "conf": "只有標題"},
+    {"title": "密蘇里 BB-63 總圖冊（1950 年）", "url": "https://legacy.maritime.org/doc/plans/bb63.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1950", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "船殼、砲塔、煙囪；艦橋和愛荷華不同", "conf": "檔案存在，這次沒打開"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。紐澤西的圖冊是 1984 年改裝後的，不可以用在 1944 年。",
+  "decide": [
+    {"what": "兩艘怎麼做", "pick": "母檔紐澤西，愛荷華換艦橋前段、二號砲塔頂", "why": "船殼、砲塔、煙囪共用"},
+    {"what": "吃水", "pick": "11.0", "why": "只影響水線位置，差 0.5 公尺以內"}
+  ],
+  "conflicts": [
+    "吃水：11.0、11.33、11.51。"
+  ],
+  "deviations": [],
+  "todo": [
+    "愛荷華與紐澤西艦橋的差別（數照片）",
+    "紐澤西 1944-06 的迷彩",
+    "40 公厘的位置",
+    "從水線到桅頂的高度",
+    "另外五艘戰艦要不要各做一型：由主控決定"
+  ]
+}

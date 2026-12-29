@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "f6f5",
+  "name": "F6F-5（f6f3 的差分）",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enF6F": {"title": "英文維基：F6F", "url": "https://en.wikipedia.org/wiki/Grumman_F6F_Hellcat", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "avF6": {"title": "Air Vectors：F6F", "url": "https://airvectors.net/avf6f.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "how6": {"title": "History of War：F6F 各型", "url": "https://www.historyofwar.org/articles/weapons_F6F_statistics.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "mF6": {"title": "二戰飛機性能與重量整理：F6F", "url": "https://mnvdet.com/PAOWWIIACWTS/Grumman_F6F.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "hs6": {"title": "HyperScale 論壇：F6F-3 與 F6F-5 的差別", "url": "https://www.tapatalk.com/groups/hyperscale/f6f-3-f6f-5-hellcat-differences-t205276.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "模型愛好者整理，幾個人的說法"},
+    "thB": {"title": "F6F 機腹副油箱說明", "url": "https://tailhooktopics.blogspot.com/2019/09/grumman-f6f-hellcat-belly-tank.html", "kind": "二手整理", "license": "有著作權；只取數字與事實"},
+    "dt": {"title": "副油箱清單", "url": "https://warbirdphilosophy.com/wiki/Drop_Tank_List", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "愛好者整理"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.24, "unit": "公尺", "src": ["enF6F", "avF6", "how6"], "conf": "多源一致", "alt": [{"value": 10.31, "src": "mF6"}], "note": "33 呎 7 吋"},
+    {"item": "翼展", "value": 13.06, "unit": "公尺", "src": ["enF6F", "avF6", "how6", "mF6"], "conf": "多源一致", "note": "42 呎 10 吋"},
+    {"item": "摺翼後的寬", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "五個來源都沒寫"},
+    {"item": "高度", "value": 3.99, "unit": "公尺", "src": ["enF6F", "avF6"], "conf": "兩源一致", "note": "13 呎 1 吋；姿勢沒寫"},
+    {"item": "翼面積", "value": 31.03, "unit": "平方公尺", "src": ["avF6", "mF6"], "conf": "兩源一致"},
+    {"item": "螺旋槳", "value": "三葉 Hamilton Standard，直徑 3.99 公尺", "unit": "", "src": ["enF6F", "avF6", "mF6"], "conf": "多源一致", "note": "13 呎 1 吋"},
+    {"item": "發動機", "value": "R-2800-10W，2,200 馬力，噴水", "unit": "", "src": ["enF6F", "how6"], "conf": "兩源一致"},
+    {"item": "重量", "value": "空重 4,190；正常 5,714；最大 6,992", "unit": "公斤", "src": ["enF6F"], "conf": "單源", "note": "另一個來源把 6,990 寫成正常重量"},
+    {"item": "武裝", "value": "12.7 公厘 6 挺，每挺 400 發；少數內側換 20 公厘 2 門", "unit": "", "src": ["enF6F", "how6", "avF6"], "conf": "多源一致"},
+    {"item": "火箭", "value": "5 吋火箭 6 枚，左右翼各 3，零長度短掛架", "unit": "", "src": ["enF6F"], "conf": "單源"},
+    {"item": "炸彈", "value": "翼根下加兩個掛架；機腹加翼下合計最多約 1,800 公斤", "unit": "", "src": ["enF6F", "hs6"], "conf": "兩源一致", "note": "總重只有維基寫"}
+  ],
+  "yearDiff": [
+    {"state": "和 F6F-3 的差別", "what": "平的防彈風擋；引擎罩較順、下面沒有散熱片；多數沒有排氣口鼓包；多數沒有後側窗；直立無線電桅；翼下火箭短架與襟翼保護鐵皮；翼根掛架", "src": ["enF6F", "hs6"], "conf": "兩源一致", "note": "維基只寫風擋、引擎罩、側窗、掛架，其他是論壇"},
+    {"state": "F6F-5 早期（約前 1,500 架）", "what": "還有後側窗", "src": ["enF6F", "hs6"], "conf": "兩源一致", "note": "論壇只說很早期"},
+    {"state": "機腹副油箱 1945-04", "what": "「通用型」150 加侖油箱：兩邊前撐桿連起來，尾端有一支撐桿頂住機身", "src": ["thB", "dt"], "conf": "兩源一致", "note": "清單只寫用在哪些機型；1945-04 才核准，沖繩初期不一定換了"},
+    {"state": "塗裝 1945", "what": "整架深藍", "src": [], "conf": "待查證", "note": "這次沒讀到塗裝規定的日期"}
+  ],
+  "images": [
+    {"title": "80-G-428464：F6F 編隊", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-428000/80-G-428464.html", "by": "美國國家檔案館（美國海軍）", "year": "沒讀", "license": "查不到（只看到搜尋結果的標題）", "use": "編隊、側面；型號要先看圖確認", "conf": "只有標題"},
+    {"title": "美國海軍標準飛機性能表：F6F-5", "url": "https://aahs-online.org/images/Navy_SAC/F6F-5.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "差分怎麼做", "pick": "換風擋、引擎罩；拿掉後側窗；加火箭短架與翼根掛架", "why": "其他和 f6f3 相同，用 replace、remove、add 三個動作就夠"},
+    {"what": "武裝", "pick": "12.7 公厘 6 挺", "why": "20 公厘的主要是夜戰型"}
+  ],
+  "conflicts": [
+    "正常重量：5,714 對 6,990 公斤，後者等於別人的最大重量。",
+    "火箭：美軍 6 枚；另一個來源講的 8 條滑軌是英軍機。"
+  ],
+  "deviations": [],
+  "todo": [
+    "摺翼後的寬與高",
+    "1945-04 塗裝與艦載識別標誌",
+    "翼根掛架的位置",
+    "標準飛機性能表打開核對"
+  ]
+}

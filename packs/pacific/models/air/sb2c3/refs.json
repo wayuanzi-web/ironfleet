@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "sb2c3",
+  "name": "SB2C-3（sb2c1c 的差分）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enSB2C": {"title": "英文維基：SB2C", "url": "https://en.wikipedia.org/wiki/Curtiss_SB2C_Helldiver", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "規格表沒寫型號，發動機對得上 SB2C-3 以後"},
+    "avS": {"title": "Air Vectors：SBD 與 SB2C", "url": "https://airvectors.net/avsbd.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "siS2": {"title": "史密森尼：SB2C-5", "url": "https://si.edu/object/curtiss-sb2c-5-helldiver:nasm_A19610118000", "kind": "博物館", "license": "頁面寫使用條件另訂；只取數字", "note": "是 SB2C-5，外形和 -4 不同"},
+    "mmS": {"title": "Modeling Madness：SB2C 各型", "url": "https://modelingmadness.com/review/allies/msb2ccnv.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "模型愛好者整理"}
+  },
+  "dims": [
+    {"item": "全長", "value": 11.18, "unit": "公尺", "src": ["enSB2C", "avS", "siS2"], "conf": "多源一致", "note": "36 呎 8 吋；都是 -3 以後的表，-1C 換螺旋槳會差一點，待查證"},
+    {"item": "翼展", "value": 15.16, "unit": "公尺", "src": ["enSB2C", "avS", "siS2"], "conf": "多源一致", "note": "49 呎 9 吋；有一個來源換算成 15.14"},
+    {"item": "摺翼後的寬", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "四個來源都沒寫"},
+    {"item": "高度", "value": 4.01, "unit": "公尺", "src": ["enSB2C", "siS2"], "conf": "打架", "alt": [{"value": 4.49, "src": "avS"}], "note": "13 呎 2 吋；4.49 那個來源註明是尾輪著地的姿勢"},
+    {"item": "翼面積", "value": 39.2, "unit": "平方公尺", "src": ["enSB2C", "avS"], "conf": "兩源一致"},
+    {"item": "螺旋槳", "value": "四葉 Curtiss Electric，直徑待查證", "unit": "", "src": ["avS", "enSB2C"], "conf": "兩源一致", "note": "廠牌只有一個來源寫"},
+    {"item": "發動機", "value": "R-2600-20，1,900 馬力", "unit": "", "src": ["enSB2C", "avS"], "conf": "兩源一致"},
+    {"item": "最高速度", "value": 475, "unit": "公里／時", "src": ["enSB2C", "avS"], "conf": "兩源一致", "note": "295 哩／時"},
+    {"item": "武裝", "value": "20 公厘 2 門；後座 7.62 公厘雙聯", "unit": "", "src": ["enSB2C"], "conf": "單源"},
+    {"item": "彈艙", "value": "炸彈最多 907 公斤，或 Mark 13 魚雷 1 枚；翼下另有掛架", "unit": "", "src": ["enSB2C"], "conf": "單源", "note": "魚雷很少用"}
+  ],
+  "yearDiff": [
+    {"state": "和 SB2C-1C 的差別", "what": "四葉螺旋槳、換引擎", "src": ["enSB2C", "avS"], "conf": "兩源一致"},
+    {"state": "減速板", "what": "生產後期改打孔；前期實心", "src": ["mmS", "avS"], "conf": "打架", "note": "另一個來源說 -4 才打孔"},
+    {"state": "雷達", "what": "翼下八木天線（ASB），不是每一架都有；-3E 改掛 APS-4 雷達筒", "src": ["avS", "mmS"], "conf": "兩源一致", "note": "-3E 只有前者寫"},
+    {"state": "火箭短架", "what": "生產最後面才有", "src": ["mmS"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "SB2C，約克鎮 CV-10，硫磺島外海", "url": "https://commons.wikimedia.org/wiki/File:SB2Cs_from_USS_Yorktown_(CV-10)_off_Iwo_Jima.jpg", "by": "頁面讀不到", "year": "約 1945-02", "license": "查不到（只看到搜尋結果的標題）", "use": "四葉螺旋槳、編隊；型號要先看圖確認", "conf": "只有標題"},
+    {"title": "美國海軍標準飛機性能表：SB2C-3", "url": "https://aahs-online.org/images/Navy_SAC/SB2C-3.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "減速板", "pick": "實心", "why": "1944-10 在前線的多半是較早的批次，推估；打孔版留給 sb2c4e"},
+    {"what": "火箭短架", "pick": "不裝", "why": "只有最後面的批次有"}
+  ],
+  "conflicts": [
+    "打孔減速板從哪一型開始：-3 後期，或 -4。"
+  ],
+  "deviations": [],
+  "todo": [
+    "四葉螺旋槳直徑",
+    "1944-10 各中隊的批號",
+    "摺翼後的寬與高"
+  ]
+}
