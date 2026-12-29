@@ -6,6 +6,16 @@
 
 | 模組 | 做什麼 | 主人 | 匯出 | 測試檔 |
 |---|---|---|---|---|
+| `engine/base/` | 把模擬的快照畫出來、放聲音、下載與釋放模型，手機切出去再回來也接得上；只有外殼叫它。 | 09 | `FAR` `lookQuat` `tallFov` `makeCamera` `fogDepth` `fogGlsl` `makeFog` `placesOf` `makeReader` `poseMovers` `NOCUT` `makeHerd` …共 55 個 | 6 |
+| `engine/padkit/` | 把「座位檔＋版面檔＋字」變成「每顆鍵在哪、按下去是哪個動作、印什麼字」；全部只算，不碰網頁。畫出來、收手指由 1-6g 接在這上面。 | 09 | `checkPad` `unreachable` `HUD` `SCREENS` `solve` `place` `mapName` `bindsAt` `TOUCH` `touchBox` `spotAt` `bestCell` …共 29 個 | 4 |
+| `engine/save/` | 設定、戰績、進度、打到一半的存檔與備份碼；存不進去也照玩，一律不丟例外。 | 09 | `makeVault` `memoryVault` `KEEP_DAYS` `openSave` `DEFAULTS` `UP` `lift` `mend` `complete` `crc` `to64` `from64` …共 20 個 | 1 |
+| `engine/schema/` | （沒有說明） | 08 | — | 0 |
 | `engine/world/` | 回答「這裡地面多高、浪多高、看不看得到、多亮、風往哪吹」，再把同一份資料畫出來。 | 09 | `EDGE` `RAIN_RADAR` `dense` `veil` `groundCells` `N` `SOFT` `THICK` `bake` `HOLES` `punch` `makeClouds` …共 72 個 | 10 |
+| `seats/air/` | （沒有說明） | 01 | — | 0 |
+| `seats/bomber/` | （沒有說明） | 01 | — | 0 |
+| `seats/infantry/` | （沒有說明） | 04 | — | 0 |
+| `seats/ship/` | （沒有說明） | 03 | — | 0 |
+| `seats/sub/` | （沒有說明） | 02 | — | 0 |
+| `seats/tank/` | （沒有說明） | 04 | — | 0 |
 
-引擎能力：做完 1 項、做了一部分 1 項、還沒做 96 項。清單在 `docs/caps.json`。
+引擎能力：做完 2 項、做了一部分 2 項、還沒做 94 項。清單在 `docs/caps.json`。
