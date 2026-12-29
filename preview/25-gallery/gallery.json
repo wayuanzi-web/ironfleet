@@ -3,7 +3,7 @@
   "materials": [
     {
       "id": "bark",
-      "key": "cc7981e633dd30d32ec1",
+      "key": "53f63e2a38228540dd47",
       "name": "樹皮",
       "license": "自己做的，用程式產生",
       "tileM": 1,
@@ -25,7 +25,7 @@
     },
     {
       "id": "canvas",
-      "key": "6ae65f2c7f410d5a99e2",
+      "key": "b2081416d4b9da205ffe",
       "name": "帆布",
       "license": "自己做的，用程式產生",
       "tileM": 0.5,
@@ -47,7 +47,7 @@
     },
     {
       "id": "concrete",
-      "key": "ce9ff246727f43d6a50a",
+      "key": "567f74e6a193fbd2f098",
       "name": "混凝土",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -69,7 +69,7 @@
     },
     {
       "id": "glass",
-      "key": "43ba3e0c9a146713381f",
+      "key": "e6dea230e29b0f9557ab",
       "name": "玻璃",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -91,7 +91,7 @@
     },
     {
       "id": "grass",
-      "key": "4437148d5204fffd6a3a",
+      "key": "29404d97a1c98868e931",
       "name": "草",
       "license": "自己做的，用程式產生",
       "tileM": 2,
@@ -113,7 +113,7 @@
     },
     {
       "id": "linoleum",
-      "key": "2d2b50b26e903619752f",
+      "key": "3c93a1b2f30780475011",
       "name": "油氈甲板",
       "license": "自己做的，用程式產生",
       "tileM": 3.6,
@@ -135,7 +135,7 @@
     },
     {
       "id": "metal-bare",
-      "key": "20b6cd7106476097f030",
+      "key": "d274948d51dcb272ede1",
       "name": "金屬裸面",
       "license": "自己做的，用程式產生",
       "tileM": 1,
@@ -157,7 +157,7 @@
     },
     {
       "id": "mud",
-      "key": "20a1be02f07916660966",
+      "key": "d2f5d957132da49d6c1c",
       "name": "泥",
       "license": "自己做的，用程式產生",
       "tileM": 3,
@@ -179,7 +179,7 @@
     },
     {
       "id": "paint-matte",
-      "key": "35728b71d4f0ddccaa46",
+      "key": "7bb23384ca90c8678fa2",
       "name": "霧面漆",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -201,7 +201,7 @@
     },
     {
       "id": "rubber",
-      "key": "0a59c8b02f974520e13d",
+      "key": "0833960428fd06149686",
       "name": "橡膠",
       "license": "自己做的，用程式產生",
       "tileM": 0.5,
@@ -223,7 +223,7 @@
     },
     {
       "id": "sand",
-      "key": "03a096fd8c5db1a796cf",
+      "key": "3614fbc025b22d1343d7",
       "name": "沙",
       "license": "自己做的，用程式產生",
       "tileM": 3,
@@ -245,7 +245,7 @@
     },
     {
       "id": "steel-deck",
-      "key": "57271085df393754128e",
+      "key": "15555e2f25d6c6f996cf",
       "name": "防滑鋼甲板",
       "license": "自己做的，用程式產生",
       "tileM": 2,
@@ -267,7 +267,7 @@
     },
     {
       "id": "steel-hull",
-      "key": "d8f841381643f1e0540c",
+      "key": "278cdffc1868faa520df",
       "name": "艦體鋼",
       "license": "自己做的，用程式產生",
       "tileM": 8,
@@ -289,7 +289,7 @@
     },
     {
       "id": "wood-deck",
-      "key": "5d4890b148a07b371d09",
+      "key": "522ff9153e102f9844c9",
       "name": "木甲板",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -311,7 +311,7 @@
     },
     {
       "id": "paint-jp-air-green",
-      "key": "c12c1e3206256c81dfef",
+      "key": "8920c30d9ffba18befec",
       "name": "日軍機濃綠漆",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -333,7 +333,7 @@
     },
     {
       "id": "paint-jp-red",
-      "key": "bf92f267f69b9010f8f9",
+      "key": "6f6dabd021ea749be2df",
       "name": "日之丸紅",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -389,13 +389,13 @@
         "classic": {"file": "assets/fa18e.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": ["兵器 common.fa18e"],
-      "key": "4fbeb31a95161d1d11c4",
+      "key": "0bbc687f27632db6ddba",
       "index": {
         "id": "fa18e",
-        "key": "4fbeb31a95161d1d11c4",
+        "key": "0bbc687f27632db6ddba",
         "layers": {
-          "far": {"file": "97d01927ec8d8bcca66f.glb", "bytes": 455000, "tris": 15433},
-          "near": {"file": "b9cfecd84a10f7194971.glb", "bytes": 1887876, "tris": 79348},
+          "far": {"file": "b3a34327ba15a08b5264.glb", "bytes": 455000, "tris": 15433},
+          "near": {"file": "fc58bc8f888baec7c9df.glb", "bytes": 1887876, "tris": 79348},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -403,14 +403,14 @@
         "tex": {
           "half": {
             "fa18e-skin": {"file": "d981dc1b16f29d15eeed.webp", "bytes": 35314},
-            "swatch-canvas-1": {"file": "288feccb436d1fe83255.webp", "bytes": 42},
             "swatch-paint-0": {"file": "f855571ff88a2a003e4f.webp", "bytes": 92},
+            "swatch-canvas-1": {"file": "288feccb436d1fe83255.webp", "bytes": 42},
             "swatch-paint-2": {"file": "779f3bf09cdf141b39fd.webp", "bytes": 368}
           },
           "full": {
             "fa18e-skin": {"file": "21231649894acb1dd016.webp", "bytes": 117268},
-            "swatch-canvas-1": {"file": "288feccb436d1fe83255.webp", "bytes": 42},
             "swatch-paint-0": {"file": "f855571ff88a2a003e4f.webp", "bytes": 92},
+            "swatch-canvas-1": {"file": "288feccb436d1fe83255.webp", "bytes": 42},
             "swatch-paint-2": {"file": "779f3bf09cdf141b39fd.webp", "bytes": 368}
           }
         }
@@ -746,10 +746,10 @@
         "classic": {"file": "index.html", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": [],
-      "key": "ca693693f285848945be",
+      "key": "5eeb687113c256c9ee98",
       "index": {
         "id": "ord-modern",
-        "key": "ca693693f285848945be",
+        "key": "5eeb687113c256c9ee98",
         "layers": {"far": null, "near": {"file": "88b7e43324133c5d2d7d.glb", "bytes": 216636, "tris": 5820}, "close": [], "wreck": null, "seat": {}},
         "tex": {
           "half": {
@@ -784,10 +784,10 @@
         "changes": "程式人形烘成四層模型與動作資料；著色器畫的五官、縫線、皺褶烘成貼圖"
       },
       "users": [],
-      "key": "fde2e886db426c47ce37",
+      "key": "f28226b55408891001d3",
       "index": {
         "id": "crew-sea",
-        "key": "fde2e886db426c47ce37",
+        "key": "f28226b55408891001d3",
         "layers": {
           "far": {"file": "734e6ca9613eeac20dcb.glb", "bytes": 71692, "tris": 3471},
           "near": {"file": "1a868d1766bc5f64282d.glb", "bytes": 99612, "tris": 5802},
@@ -831,10 +831,10 @@
         "classic": {"file": "assets/a6m5.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": ["兵器 pacific.a6m5"],
-      "key": "99ae7660c88f530c71a6",
+      "key": "c00538cbf7dddaadfd79",
       "index": {
         "id": "a6m5",
-        "key": "99ae7660c88f530c71a6",
+        "key": "c00538cbf7dddaadfd79",
         "layers": {
           "far": {"file": "e0995325e82f1397ae0d.glb", "bytes": 246076, "tris": 7467},
           "near": {"file": "2f2833aca9b410e99090.glb", "bytes": 680688, "tris": 19746},
@@ -1150,10 +1150,10 @@
         "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": ["兵器 pacific.e13a"],
-      "key": "3898e91459722158aa5c",
+      "key": "058a6a95ba2bf822697b",
       "index": {
         "id": "e13a",
-        "key": "3898e91459722158aa5c",
+        "key": "058a6a95ba2bf822697b",
         "layers": {"far": null, "near": {"file": "0cecf5d973e281fd44f1.glb", "bytes": 66276, "tris": 452}, "close": [], "wreck": null, "seat": {}},
         "tex": {"half": {}, "full": null}
       },
@@ -1361,10 +1361,10 @@
       "year": "1945",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/kagero.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.kagero-1945"],
-      "key": "0ae7c8d78735d72274c3",
+      "key": "47f8bb1bee9a8887f6ca",
       "index": {
         "id": "kagero-1945",
-        "key": "0ae7c8d78735d72274c3",
+        "key": "47f8bb1bee9a8887f6ca",
         "layers": {
           "far": {"file": "4530efe4c02fc715bdee.glb", "bytes": 177492, "tris": 6798},
           "near": {"file": "699e015ee21b90740d3c.glb", "bytes": 386340, "tris": 21204},
@@ -1612,10 +1612,10 @@
       "year": "1944-06",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/shokaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["模型 pacific.zuikaku-1944-10", "兵器 pacific.shokaku-1944-06", "兵器 pacific.zuikaku-1944-10"],
-      "key": "21836eece53a4db581a9",
+      "key": "0cd27f29a1676ba58f6e",
       "index": {
         "id": "shokaku-1944-06",
-        "key": "21836eece53a4db581a9",
+        "key": "0cd27f29a1676ba58f6e",
         "layers": {
           "far": {"file": "c34b4759871e1b948090.glb", "bytes": 546548, "tris": 20155},
           "near": {"file": "22d720692f71f072cb15.glb", "bytes": 1287988, "tris": 78908},
@@ -1922,10 +1922,10 @@
       "year": "1945-04",
       "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
       "users": ["兵器 pacific.yahagi-1945"],
-      "key": "35645aac2c3a7214587d",
+      "key": "0dbdbf9d96e56a5d7e96",
       "index": {
         "id": "yahagi-1945",
-        "key": "35645aac2c3a7214587d",
+        "key": "0dbdbf9d96e56a5d7e96",
         "layers": {
           "far": {"file": "3e5705c15f379a2fe676.glb", "bytes": 399916, "tris": 11862},
           "near": {"file": "5b712f8ed26e89ed2843.glb", "bytes": 840584, "tris": 49438},
@@ -2878,10 +2878,10 @@
       "year": "1945-04",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.yamato-1945"],
-      "key": "0ada228337b2d6ca86b6",
+      "key": "17f147b920c82109a12d",
       "index": {
         "id": "yamato-1945",
-        "key": "0ada228337b2d6ca86b6",
+        "key": "17f147b920c82109a12d",
         "layers": {
           "far": {"file": "a020b0d3f13d62814acf.glb", "bytes": 804516, "tris": 26394},
           "near": {"file": "34d4af432df4e35d45df.glb", "bytes": 1245568, "tris": 101264},
@@ -3170,10 +3170,10 @@
       "year": "1944-10",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/zuikaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.zuikaku-1944-10"],
-      "key": "697f249104a486b64797",
+      "key": "93cd7a387b1c68483f04",
       "index": {
         "id": "zuikaku-1944-10",
-        "key": "697f249104a486b64797",
+        "key": "93cd7a387b1c68483f04",
         "layers": {
           "far": {"file": "7df33a539ff25b26736a.glb", "bytes": 454936, "tris": 20396},
           "near": {"file": "40f415f84c0e04160269.glb", "bytes": 1275240, "tris": 94012},
