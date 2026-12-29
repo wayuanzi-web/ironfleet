@@ -6,10 +6,10 @@
   "note": "網站自己重建；51 秒後網站看得到新版本"
  },
  "main": {
-  "result": "success",
-  "version": "2026-12-29 22:24 1a3ece0",
-  "at": "2026-12-29 14:25",
-  "note": "流程第 324 次"
+  "result": "failure",
+  "version": "2026-12-29 22:24 afc96a4",
+  "at": "2026-12-29 14:29",
+  "note": "流程第 322 次"
  },
  "classic": {
   "result": "success",
