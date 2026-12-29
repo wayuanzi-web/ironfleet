@@ -1,5 +1,7 @@
 // 遠距層照 LOD0 重做：不掉船身、不留懸空塊、細長的留得住、包在裡面的不佔面數、最遠一層可以只留一種材質。
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import { Document } from '@gltf-transform/core';
 import sharp from 'sharp';
@@ -8,6 +10,10 @@ import { buildGallery } from '../../models/lib/gallery/build.mjs';
 import { differ, shoot } from '../../models/lib/gallery/shots.mjs';
 import { bbox, find, primTris, triangles } from '../../models/lib/doc.mjs';
 import { bar, remake, settle, shrink, thin, visible } from '../../models/lib/far.mjs';
+import { open, state } from '../../models/lib/classic.mjs';
+import { read } from '../../models/lib/process.mjs';
+import { buildAny } from '../../models/lib/check.mjs';
+import { readJson, writeJson } from '../../models/lib/util.mjs';
 import { validate } from '../../models/lib/format.mjs';
 import { contacts, lumpIds, Sets } from '../../models/lib/inspect/touch.mjs';
 import { Mask, overlap } from '../../models/lib/inspect/outline.mjs';
@@ -57,6 +63,12 @@ test('只留一種材質：貼圖的顏色照位置留下來', async () => {
 test('同一份做兩次，結果一模一樣', async () => { const run = async () => { const { doc } = await model(); await remake(doc, [900, 300], { one: true }); return ['LOD1', 'LOD2'].map((n) => Array.from(triangles(find(doc, n))).join()).join('|'); }; assert.equal(await run(), await run()); });
 test('修補清單的 far：真的大和做得出來；寫兩次、順序寫反會停下來', async (t) => {
   const far = (lods) => ({ do: 'far', lods, why: '測試' }); const { d, build } = await ship(t, [far([12000, 3000])]); const r = await build(); assert.ok(r.meta.tris.LOD1 <= 12012 && r.meta.tris.LOD1 > 9000, `${r.meta.tris.LOD1}`); assert.ok(r.meta.tris.LOD2 <= 3012 && r.meta.tris.LOD2 > 2000); assert.ok(r.log.some((l) => /LOD2 重做/.test(l)));
-  const { readJson, writeJson } = await import('../../models/lib/util.mjs'); const p = readJson(`${d}/patch.json`); const put = (steps) => writeJson(`${d}/patch.json`, { ...p, steps }); put([far([3000, 12000])]); await assert.rejects(build(), /由多到少/); put([far([900]), far([800])]); await assert.rejects(build(), /只能寫一次/); assert.ok(validate('patch', { ...p, steps: [{ do: 'far', why: 'x' }] }, 'x').some((x) => /lods/.test(x)));
+  const p = readJson(`${d}/patch.json`); const put = (steps) => writeJson(`${d}/patch.json`, { ...p, steps }); put([far([3000, 12000])]); await assert.rejects(build(), /由多到少/); put([far([900]), far([800])]); await assert.rejects(build(), /只能寫一次/); assert.ok(validate('patch', { ...p, steps: [{ do: 'far', why: 'x' }] }, 'x').some((x) => /lods/.test(x)));
 });
 test('截圖：每一層並排的那一張拍得出來，層和層不一樣', async (t) => { const s = await sand(t); const only = new Set(['_fake.fake-ship-a']); const g = await buildGallery(s.repo(), { out: s.out, only }); const [r] = await shoot(g.dir, `${s.dir}/shots`, { only, scale: 1, w: 240, h: 150 }); assert.equal(r.layers.length, 1); const m = await sharp(r.layers[0]).metadata(); assert.equal(m.width, 3 * 240 + 12); assert.ok(m.height >= 2 * 150 + 6); const row = (top) => sharp(r.layers[0]).extract({ left: 0, top, width: 732, height: 150 }).png().toBuffer(); assert.ok((await differ(await row(0), await row(m.height - 150))).frac > 0.0005, '每一層拍起來一樣，層沒有換到'); });
+test('差分：母檔寫了 far，遠距層照差分改過的樣子做；差分自己寫就用自己的面數', async (t) => {
+  const { s, d } = await ship(t, [{ do: 'far', lods: [12000, 3000], why: '測試' }]); const v = s.at('models/sea/big-late'); fs.mkdirSync(v, { recursive: true }); const spec = readJson(`${d}/spec.json`); writeJson(`${v}/spec.json`, { ...spec, id: 'big-late', extends: 'big' }); fs.copyFileSync(`${d}/refs.json`, `${v}/refs.json`);
+  const make = async (steps) => { writeJson(`${v}/variant.json`, { steps }); const R = s.repo(); return buildAny(R, R.models.get('_fake.big-late'), { out: s.out }); }; const drop = { do: 'drop', node: 'S2', why: '拿掉後副砲', expect: state(await open(`${d}/source.glb`), 'S2') };
+  const over = async (r) => { const p = triangles(find(await read(fs.readFileSync(path.join(s.out, 'assets', r.index.layers.far.file))), 'LOD1')); const [lo, hi] = drop.expect.box; let n = 0; for (let i = 0; i < p.length; i += 3) if (p[i + 1] > (lo[1] + hi[1]) / 2 && p[i + 1] < hi[1] + 0.5 && p[i + 2] > lo[2] + 1 && p[i + 2] < hi[2] - 1 && Math.abs(p[i]) < hi[0]) n++; return n; };
+  const R0 = s.repo(); const mother = await over(await buildAny(R0, R0.models.get('_fake.big'), { out: s.out })); const a = await make([drop]); const less = await over(a); assert.ok(mother > 30 && less < mother * 0.3, `母檔 ${mother}、差分 ${less}`); assert.ok(a.meta.tris.LOD1 > 9000 && a.meta.tris.LOD1 <= 12012, `${a.meta.tris.LOD1}`); const b = await make([drop, { do: 'far', lods: [6000, 1500], why: '測試' }]); assert.ok(b.meta.tris.LOD1 <= 6012 && b.meta.tris.LOD2 <= 1512, JSON.stringify(b.meta.tris));
+});

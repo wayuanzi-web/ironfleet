@@ -23,7 +23,7 @@
     "5 級另缺：「會掉的零件」要 8 個以上"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.23",
+  "libVersion": "0.1.24",
   "tris": {"LOD0": 19746, "LOD1": 4485, "LOD2": 1989, "LOD3": 993},
   "draws": {"LOD0": 19, "LOD1": 3, "LOD2": 3, "LOD3": 1},
   "nodes": 81,
