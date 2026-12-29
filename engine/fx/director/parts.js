@@ -10,7 +10,7 @@ import { blaze } from './size.js';
 /** @typedef {import('../draw/pool.js').Birth} Birth */
 /**
  * 零件拿得到的：`z` 尺寸、`q` 物理量、`rnd` 亂數、`src(t)` 那一刻從哪裡噴（位置與速度）、`dir` 往哪噴、`floor` 地面或水面多高、`wind` 風、`many` 片數的倍數、`fat` 片少的時候放大多少、`calm` 減少閃光的倍數
- * @typedef {{ z: Size, q: Dose, rnd: () => number, src: (t: number) => { p: number[], v: number[] }, dir: readonly number[], wet: boolean, floor: number, slope: readonly number[], wind: readonly number[], many: number, fat: number, calm: number, near: boolean, level: number,
+ * @typedef {{ z: Size, q: Dose, rnd: () => number, src: (t: number) => { p: number[], v: number[] }, dir: readonly number[], wet: boolean, floor: number, slope: readonly number[], wind: readonly number[], many: number, fat: number, gap?: number, calm: number, near: boolean, level: number,
  *   add(b: Birth, room?: import('../draw/pool.js').Room): void, mark(m: any): void, quick(b: Birth): void, quickMark(m: any): void, lamp(l: { p: readonly number[], color: readonly number[], power: number, radiusM: number }): void, glare(power: number, sec: number): void, veil(kind: 'fog' | 'lens' | 'white', amount: number): void, calmFlash(sizeM: number): number, child(id: string, at: readonly number[], t: number, o: { chargeKg?: number, sizeM?: number }): void, until: number }} Ctx
  */
 /** @typedef {{ run: 'once' | 'flow' | 'hold', rate?: number, make(c: Ctx, part: Part, t: number, age: number, i: number): void }} Kind */
@@ -78,8 +78,8 @@ export const PARTS = {
   } },
   // 一條帶子：飛機的煙、火箭的煙、漏的冷卻液。釘在世界裡，自己開走
   ribbon: { run: 'flow', make(c, a, t) {
-    const { p, v } = c.src(t), life = a.dur && a.life === undefined ? a.dur : a.life ?? 5, w = (c.q.sizeM ?? c.z.ballM * 2) * (a.size ?? 0.35), f = c.q.fire ?? 1;
-    puff(c, { t, life: life * (0.8 + 0.4 * c.rnd()), x: p[0], y: p[1], z: p[2], vx: v[0] * 0.12 + (c.rnd() - 0.5) * w, vy: v[1] * 0.12 + (c.rnd() - 0.5) * w, vz: v[2] * 0.12 + (c.rnd() - 0.5) * w, k: 2.2, rise: a.up ?? w, q: 0.5, s0: w * 0.5, s1: w * (a.wide ?? 4), ...rgb(smoke(a.color ?? 'grey', c.q.mat), 0.85 + 0.3 * c.rnd()), a: (a.power ?? 0.6) * min(1, 0.35 + f), in: 0.03, fade: 1.2 });
+    const { p, v } = c.src(t), life = a.dur && a.life === undefined ? a.dur : a.life ?? 5, w = (c.q.sizeM ?? c.z.ballM * 2) * (a.size ?? 0.35), f = c.q.fire ?? 1, gap = c.gap ?? 0;
+    puff(c, { t, life: life * (0.8 + 0.4 * c.rnd()), x: p[0], y: p[1], z: p[2], vx: v[0] * 0.12 + (c.rnd() - 0.5) * w, vy: v[1] * 0.12 + (c.rnd() - 0.5) * w, vz: v[2] * 0.12 + (c.rnd() - 0.5) * w, k: 2.2, rise: a.up ?? w, q: 0.5, s0: max(w * 0.5, gap * 0.6), s1: max(w * (a.wide ?? 4), gap), ...rgb(smoke(a.color ?? 'grey', c.q.mat), 0.85 + 0.3 * c.rnd()), a: (a.power ?? 0.6) * min(1, 0.35 + f), in: 0.03, fade: 1.2 });
   } },
   // 飛機的火：被風拉長、貼著機身
   lick: { run: 'flow', make(c, a, t) {
@@ -147,7 +147,7 @@ export const PARTS = {
   // 魚雷、船拖的白線：貼著水面的一串小泡沫
   streakfoam: { run: 'flow', make(c, a, t) {
     const { p, v } = c.src(t), w = (c.q.sizeM ?? c.z.ballM * 2) * (a.size ?? 1), sp = Math.hypot(v[0], v[2]) || 1, off = (c.rnd() - 0.5) * w;
-    c.add(birth({ kind: KIND.puff, t, life: (a.life ?? 10) * (0.7 + 0.5 * c.rnd()), x: p[0] - v[2] / sp * off, y: c.floor + w * 0.08, z: p[2] + v[0] / sp * off, s0: w * 0.5 * c.fat, s1: w * 1.5 * c.fat, ...rgb(SMOKE.water), a: a.power ?? 0.5, in: 0.04, fade: 1.1, rot: c.rnd() * TAU, seed: c.rnd() }), 'water');
+    c.add(birth({ kind: KIND.puff, t, life: (a.life ?? 10) * (0.7 + 0.5 * c.rnd()), x: p[0] - v[2] / sp * off, y: c.floor + w * 0.08, z: p[2] + v[0] / sp * off, s0: max(w * 0.5 * c.fat, (c.gap ?? 0) * 0.6), s1: max(w * 1.5 * c.fat, c.gap ?? 0), ...rgb(SMOKE.water), a: a.power ?? 0.5, in: 0.04, fade: 1.1, rot: c.rnd() * TAU, seed: c.rnd() }), 'water');
   } },
   slick: { run: 'once', make(c, a, t) {
     const { p } = c.src(t), R = max(c.q.sizeM ?? 0, c.q.radiusM ?? 0, c.z.ballM * 2) * (a.size ?? 1);
