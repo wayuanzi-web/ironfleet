@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "arizona-1941",
+  "name": "亞利桑那（BB-39）",
+  "year": "1941-12",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "np": {"title": "Navypedia：賓夕法尼亞級", "url": "https://www.navypedia.org/ships/usa/us_bb_pennsylvania.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：賓夕法尼亞級", "url": "https://en.wikipedia.org/wiki/Pennsylvania-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enA": {"title": "英文維基：亞利桑那", "url": "https://en.wikipedia.org/wiki/USS_Arizona", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：賓夕法尼亞級", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb38cl.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "gun": {"title": "NavWeaps：14 吋 45 倍徑砲", "url": "https://www.navweaps.com/Weapons/WNUS_14-45_mk1.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wd": {"title": "海軍戰損總表 1941-10 至 1942-12", "url": "https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/w/war-damage-reports/summary-of-war-damage-17-oct-1941-to-7-dec-1942.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "camo": {"title": "戰艦塗裝研究：1941 年美國海軍塗裝規定", "url": "https://cdn.shopify.com/s/files/1/0730/0927/files/USN_Camo_and_Color_Doctrine_1941_1.pdf", "kind": "研究文章（引用當年公文）", "license": "查不到（模型塗料商的檔案，推估有著作權）；只取事實", "note": "作者自己註明部分照片不可靠"},
+    "mm": {"title": "1941-06-03 總圖冊的轉售頁", "url": "https://www.model-monkey.com/product-page/us-navy-booklet-of-general-plans-uss-arizona-bb-39-1941-pages-1-2-and-4", "kind": "模型店（說明圖的日期與出處）", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 185.3, "unit": "公尺", "src": ["np", "enC", "ib"], "conf": "多源一致", "note": "608 呎＝185.3；Navypedia 給賓夕法尼亞 185.4、亞利桑那 185.3"},
+    {"item": "水線長", "value": 182.9, "unit": "公尺", "src": ["np", "enC"], "conf": "兩源一致", "note": "600 呎"},
+    {"item": "最大寬（1931 年改裝後，加了防雷凸出部）", "value": 32.4, "unit": "公尺", "src": ["np"], "conf": "單源", "alt": [{"value": "29.6–29.7（完工時）", "src": "enC"}], "note": "維基只寫完工時的寬，沒寫改裝後"},
+    {"item": "吃水（改裝後滿載）", "value": 9.19, "unit": "公尺", "src": ["np"], "conf": "單源"},
+    {"item": "排水量（改裝後）", "value": "標準 33,384，滿載 35,929", "unit": "公噸", "src": ["np"], "conf": "單源"},
+    {"item": "主砲", "value": "14 吋 45 倍徑 12 門，三聯 4 座（3-3-3-3）", "unit": "", "src": ["np", "enC", "ib"], "conf": "多源一致"},
+    {"item": "主砲管全長", "value": 16.32, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "642.5 吋"},
+    {"item": "砲管間距", "value": 1.5, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "約 59 吋"},
+    {"item": "副砲", "value": "5 吋 51 倍徑 12 門，往上移一層", "unit": "", "src": ["np"], "conf": "單源", "note": "圖片目錄寫後來剩 14 門，那是 1920 年代的數字"},
+    {"item": "高射砲", "value": "5 吋 25 倍徑 8 門，兩舷各 4", "unit": "", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"item": "彈射器", "value": "2 座；水上機 3 架", "unit": "", "src": ["np"], "conf": "單源"},
+    {"item": "桅", "value": "兩座三腳桅（1929–31 年換的）", "unit": "", "src": ["enC"], "conf": "單源"},
+    {"item": "彈射器位置", "value": "艦尾甲板一座、三號砲塔頂一座", "unit": "", "src": ["enA"], "conf": "單源"},
+    {"item": "主桅頂機槍平台", "value": "12.7 公釐 4 挺", "unit": "", "src": ["enA"], "conf": "單源", "note": "1940-10 至 1941-01 加的，亞利桑那的辨認重點"}
+  ],
+  "yearDiff": [
+    {"state": "1929-05 至 1931-03 改裝", "what": "三腳桅、凸出部、副砲上移、5 吋 25 倍徑 8 門、新鍋爐", "src": ["np", "enC", "enA"], "conf": "多源一致"},
+    {"state": "1940-10 至 1941-01 大修", "what": "前桅頂加對空雷達的底座（只有底座，沒有寫裝了天線）、更新高射指揮儀、主桅頂加機槍平台", "src": ["enA"], "conf": "單源"},
+    {"state": "1941 年中", "what": "機槍加 8 到 9 挺", "src": ["np"], "conf": "單源", "note": "和上一列的 4 挺怎麼分配，沒查到"},
+    {"state": "1941-06-03 總圖冊", "what": "最接近 12 月的官方圖，日期在大修之後", "src": ["mm"], "conf": "單源"},
+    {"state": "1941-12 塗裝", "what": "海藍 5-S 為主、戰鬥桅樓淺灰 5-L，據生還者說正在重漆；砲塔頂是不是紅的沒有定論", "src": ["camo"], "conf": "單源", "note": "同時期多數艦仍是深灰"}
+  ],
+  "images": [
+    {"title": "官方總圖冊 1941-06-03", "url": "https://www.model-monkey.com/product-page/us-navy-booklet-of-general-plans-uss-arizona-bb-39-1941-pages-1-2-and-4", "by": "普吉灣海軍船廠；原件國家檔案館", "year": "1941-06", "license": "頁面沒寫；原件推估為美國政府作品，掃描檔是付費轉售", "use": "側視、俯視、縱剖；原件在國家檔案館馬里蘭分館，這一頁只當線索", "conf": "只看過說明頁，官方目錄編號沒查到"},
+    {"title": "NH 57663、NH 57665：海上航行", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h57000/h57663.jpg", "by": "美國海軍；海軍歷史與遺產司令部", "year": "1930 年代", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "改裝後的側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-463589：大浪中", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g460000/g463589.jpg", "by": "美國海軍；原件國家檔案館", "year": "1930 年代", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "艦艏與上層", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-13513、13512：前彈藥庫爆炸（彩色影片截圖）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-az.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12-07", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "爆炸的顏色、火球與煙的形狀", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-19942、80-G-1021538：沉沒後", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-a/bb39.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "前桅倒下的角度、坐底後露出多少", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "可以標出處核對：官方總圖冊與美國海軍官方照片（推估公有領域，逐張授權頁面沒寫）。照規定圖檔不進 repo。模型店轉售的掃描檔只當線索，不下載、不描。",
+  "decide": [
+    {"what": "寬", "pick": "32.4", "why": "只有一個來源，但完工時的寬明顯不能用；打開總圖冊後以圖上的數字為準"},
+    {"what": "側面比例", "pick": "照 1941-06-03 總圖冊", "why": "日期最近的官方原圖"},
+    {"what": "雷達", "pick": "只做底座，不做天線", "why": "來源只寫加了底座"},
+    {"what": "塗裝", "pick": "做成一張可換的貼圖，預設海藍船身", "why": "只有單源、又說正在重漆；預設可以改，不動模型"}
+  ],
+  "conflicts": [
+    "魚雷：早期戰損總表列 1 枚（約第 35 肋位左舷），後來的調查沒找到魚雷破洞；遊戲照 docs/history 的「沒有證據」。",
+    "炸彈：戰損總表 8 枚，後來定為 4 枚加 3 枚近失。",
+    "塗裝：海藍或深灰；砲塔頂紅色或不紅。"
+  ],
+  "deviations": [],
+  "todo": [
+    "總圖冊在檔案館目錄的編號與授權欄",
+    "煙囪、桅頂、艦橋高",
+    "機槍 8 到 9 挺的位置",
+    "凸出部剖面",
+    "殘骸實測圖（國家公園署報告）：網頁連不到，換網址再試",
+    "肋位編號換算成公尺（肋距與零號肋位在哪裡），要從總圖冊第 2 張讀"
+  ],
+  "forBattle": {"hits": "炸彈 4 枚：四號砲塔側彈開後在艦尾爆炸；主桅左舷側；左舷後段 5 吋高射砲旁；08:06 二號砲塔附近，約 7 秒後前彈藥庫爆炸、船身斷成兩截，前桅倒下。後半坐底，水淹過主甲板約 1.2 公尺（戰艦司令報告）", "src": ["enA", "wd"]}
+}

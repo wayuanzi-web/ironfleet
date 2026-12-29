@@ -1,4 +1,4 @@
-# 模型的圖與尺寸查證（06 做，21、22 用）
+# 模型的圖與尺寸查證（06 做，21、22、23 用）
 
 每個模型一份 `refs.json`，放在它自己的模型資料夾。這一頁只放總覽、讀法和要別人決定的事，數字不在這裡重寫。
 
@@ -19,7 +19,26 @@
 
 瑞鶴 1942-05（海13）的外形查證也在翔鶴那一份裡。
 
-## 這一批查到什麼程度
+## 批 3（工作 3-r，查證日 2026-12-29）：珍珠港
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海20 | 內華達 | `packs/pacific/models/sea/nevada-1941/refs.json` | 全長、寬一致 | 同級奧克拉荷馬的官方總圖冊 | 自己的 1941 年總圖 |
+| 海20 | 奧克拉荷馬 | `packs/pacific/models/sea/oklahoma-1941/refs.json` | 全長、寬一致 | 官方總圖冊 1941-02-13（這一批最好的來源） | 圖還沒打開量 |
+| 海22 | 亞利桑那 | `packs/pacific/models/sea/arizona-1941/refs.json` | 長一致；寬、吃水單源 | 官方總圖冊 1941-06-03 | 總圖冊在檔案館的編號 |
+| 海22 | 賓夕法尼亞（乾塢內） | `packs/pacific/models/sea/pennsylvania-1941/refs.json` | 長一致；寬、吃水單源 | 跟亞利桑那，加乾塢照片 | 艦橋、指揮塔的確切差別 |
+| 海23 | 田納西、加利福尼亞 | `packs/pacific/models/sea/tennessee-1941/refs.json` | 一致 | 海上照片 | 籠式桅的尺寸 |
+| 海24 | 西維吉尼亞、馬里蘭 | `packs/pacific/models/sea/colorado-1941/refs.json` | 長一致；兩艘的寬不同 | 馬里蘭 1942-02-09 照片 | 馬里蘭凸出部的剖面 |
+| 空06 | P-40B | `packs/pacific/models/air/p40b/refs.json` | 長、翼展一致；高度打架 | 大修手冊 T.O. 01-25CE-3 | 螺旋槳直徑 |
+| 空06 | P-36A | `packs/pacific/models/air/p36a/refs.json` | 翼展、高度一致；長差 10 公分 | 和 P-40B 的比對資料 | 主輪距、機首進氣口 |
+| 空07 | 九七式艦攻 B5N2 | `packs/pacific/models/air/b5n2/refs.json` | 一致 | 照片 | 折翼後的寬與高 |
+| 空08 | 九九式艦爆 D3A1 | `packs/pacific/models/air/d3a1/refs.json` | 長、翼展一致；高度打架 | 照片 | 翼尖折起後的寬 |
+| 設01 | 珍珠港港區 | `packs/pacific/models/props/port-pearl/refs.json` | 乾塢與多數機庫有官方建物紀錄 | HABS、HAER 紀錄與航照 | 戰艦列繫泊墩、1010 碼頭 |
+| 設02 | 歐胡島機場 | `packs/pacific/models/props/airfield-oahu/refs.json` | 韋勒機庫是推估 | 福特島同類機庫 | 韋勒、希卡姆機庫尺寸 |
+
+地形、海岸線、水深與山形的高度資料不在這一批，來源與授權在 `packs/pacific/models/scene/pearl-harbor-1941/refs.json`（工作 1-gr）。
+
+## 查到什麼程度（三批都一樣）
 
 - 讀的是網頁摘錄，不是原書、原圖。**一張圖都沒有打開，沒有量過比例。** 動工的對話線要自己打開圖核對。
 - 二手網站很可能抄同一份日本海軍要目表，「多源一致」不等於互相獨立。
