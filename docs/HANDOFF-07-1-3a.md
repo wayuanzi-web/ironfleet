@@ -42,12 +42,20 @@
 | 開場就寫了不存在的隊的命令，開場時丟例外 | 打到一半才壞最難查 | `openSim()` 開頭那一行 |
 | 按了收場的鍵，當步就判，不等每 6 步一次 | 按下去要馬上有反應 | `battle.js` 的 `input()` |
 
+## 每 600 步頓一下的修正（2026-12-29）
+- 原因：每 600 步把整場狀態抄一份算雜湊，那一步要 6 到 16 毫秒（上限 4）。
+- 決定：`makeCore({ …, marks: false })` 就不算，走出來的每一步都一樣；**正式遊玩（1-9）一律給 `false`**。沒寫是開著，測試與重播核對照舊。要核對某一場：拿它的輸入紀錄重播，那時再開。
+- 為什麼不分攤：分攤要先留一份快照，光快照在雲端就要 2 到 3 毫秒，手機會更久（推估），一樣會頓。退回法：拿掉 `index.js` 那一行的 `parts.marks !== false`。
+- 雜湊的值沒有變；算法改成一趟寫完，不先複製一份排好的，時間約為原來的四成。
+- **存檔也會佔一步**：滿名額 84 個假單位、131 KB，雲端量存檔中位 1.6 毫秒、讀檔 2.6；頁面剛開的第一次分別 9.6、7.2（程式還沒熱）。手機還沒量。存檔請放在暫停、過段、切到背景的時候做，不要在打的中間定時存（給 1-9）。
+
 ## 請主控轉給別條線
 - **08（1-2）**：①`buildSetup()` 要填核心多認的幾格，見 `engine/core/README.md` 的表：`tables.mode`、`groups[].more` 的 `loadout`、`ammo`、`initial`、`carried` ②段間帶入直接叫 `carryIn()`、`applyCarry()`、`howMany()`，不要另寫 ③`test/core/goal-of.mjs` 是任務那一半的參考，做好 `engine/schema/` 後讓 `test/core/single.test.js` 改讀正式的，再刪掉它 ④`carryIn()` 遇到 `count.ammo` 要給 `full(兵器, 彈)`＝剩幾成（兵器表在 `schema/` 手上），`count.when` 要給 `holds`（0-5e）；沒給會丟例外 ⑤`worst` 不能寫的五格請格式檢查先擋，`worst` 要壓的那一格 `fields` 也要有 ⑥`tools/check/budget.json` 說上限檔有了就改讀 `engine/core/limits.json`，現在有了。
 - **08（檢查）**：`tools/check/test/single-run.test.js` 的六條已經搬進 `test/core/single.test.js`，原檔會自動略過，可以單獨一筆刪掉；`plans.test.js` 也少一條。
 - **07（0-5e 那條線）**：`docs/plans/07-single/` 沒有了，以後單段的判法改 `engine/core/end.js`、`test/core/single.test.js`。`Snapshot.closing` 那一格要寫：離開以後不能取消；在等結果時 `why("tmp.result")` 是空字串，再按就照現在的判；自己先沒了、在等落地的，兩顆都是 `leaving`。`engine/CONTRACT.md` 第 124 行同一件事也請一起改。
 - **1-6、1-7、1-8**：照 `parts.js` 的 `Behavior`、`Weapon` 寫；最小的例子在 `engine/core/test/fakes.js`。1-7a 要給段間浮沉（`carryIn()` 的 `settle`），沒給而戰役檔寫了 `floodSec` 會丟例外。
 - **1-9**：同時攻擊玩家的上限（難度那一格的 `attackers`、`arriveGapSec`）跟著 CAP-14 做，這裡只算出名額、還沒有限制誰可以攻擊。
+- **09（1-9）**：`makeCore()` 要給 `marks: false`，不然每 10 秒頓一下；存檔放在暫停、過段、切到背景的時候。
 - **09（1-9）**：`parts.now` 給 `performance.now`，算不完才會自動降倍率；除錯時 `freeze: true` 會擋住寫快照的人。
 
 ## 坑

@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {"id": "turn", "text": "demo.coach.turn", "light": [], "learns": ["steer"], "done": {"steer": 0.5, "sec": 0.4}},
+  {"id": "sight", "text": "demo.coach.sight", "light": ["view.sight"], "learns": ["view.sight"], "done": {"act": "view.sight"}},
+  {"id": "dive", "text": "demo.coach.dive", "light": ["dive"], "learns": ["dive"], "done": {"act": "dive:in"}, "redo": [{"when": {"stat": "alt", "max": 120}, "why": "demo.coach.low"}]},
+  {"id": "drop", "text": "demo.coach.drop", "light": ["drop.main"], "learns": ["drop.main"], "rate": 0.35, "done": {"act": "drop.main"}}
+ ],
+ "words": {
+  "demo.coach.turn": "推{at:steer}的搖桿，讓飛機轉彎",
+  "demo.coach.sight": "按{at:view.sight}的「{key:view.sight}」，坐進座艙",
+  "demo.coach.dive": "按「{key:dive}」，對準底下的船",
+  "demo.coach.drop": "圈套住船，按「{key:drop.main}」",
+  "demo.coach.low": "太低了，幫你拉回高處再來一次"
+ }
+}

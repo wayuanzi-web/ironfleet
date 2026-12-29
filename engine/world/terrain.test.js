@@ -39,7 +39,7 @@ test('建物：擋彈、回報是哪一棟；轉了角度照轉；沒有碰撞�
 });
 test('殘骸會擋', () => { const { b, w } = open({ live: { wrecks: [{ id: 1, unit: 3, name: 'x', at: [2000, -3, 2000], hdg: Math.PI / 2, box: { lo: [-10, -5, -80], hi: [10, 15, 80] }, rest: 'aground' }] } }), o = hit(); w.block([2070, 50, 2000], [2070, -1, 2000], o); assert.equal(o.hit, true); assert.ok(Math.abs(o.t - 38 / 51) < 1e-9); assert.equal(w.sight([2000, 5, 1900], [2000, 5, 2100], 'eye'), 0); b.live.wrecks.length = 0; assert.equal(w.sight([2000, 5, 1900], [2000, 5, 2100], 'eye'), 1); });
 test('具名範圍：圓、多邊形、線帶、標籤區；戰場自己寫的優先；沒有這個名字回 false', () => {
-  const { w } = open({ world: { anchors: { area_bay: { at: [0, 0], r: 10 } } } }), v = open().w; assert.ok(v.inArea('area_top', 150, -120) && v.inArea('@area_top', 200, -120) && !v.inArea('area_top', 150, 120)); assert.ok(v.inArea('area_bay', -700, 700) && !v.inArea('area_bay', -700, -700));
+  const { w } = open({ world: { anchors: { area_bay: { at: [0, 0, 0], r: 10 } } } }), v = open().w; assert.ok(v.inArea('area_top', 150, -120) && v.inArea('@area_top', 200, -120) && !v.inArea('area_top', 150, 120)); assert.ok(v.inArea('area_bay', -700, 700) && !v.inArea('area_bay', -700, -700));
   assert.ok(w.inArea('area_bay', 0, 0) && !w.inArea('area_bay', -700, 700)); assert.ok(v.inArea('lane_in', 40, 1000) && !v.inArea('lane_in', 60, 1000)); assert.ok(v.inArea('village', -200, -300)); assert.equal(v.inArea('area_none', 0, 0), false);
 });
 test('浪：陸地是 0，靠岸變小，外海是整個高度', () => { const { b, w } = open(); assert.equal(w.wave(0, 0), 0); let near = 0, far = 0; for (let i = 0; i < 400; i++) { b.clock.n = i * 7; near = Math.max(near, Math.abs(w.wave(1040, 0))); far = Math.max(far, Math.abs(w.wave(3000, 0))); } assert.ok(near > 0 && near < far * .5 && far > .9, `${near} ${far}`); });

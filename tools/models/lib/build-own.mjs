@@ -3,11 +3,12 @@ import { Document, find } from './doc.mjs';
 import { moved, shapes } from './geom.mjs';
 import { partMesh } from './recipe.mjs';
 import { bakeColor, fillUv, linear, material, meshOf, UV0 } from './mesh.mjs';
-import { bbox, triangles } from './doc.mjs';
+import { bbox } from './doc.mjs';
 import { shrink } from './far.mjs';
 import { pick, resolve } from './source.mjs';
 import { validate } from './format.mjs';
 import { addAnchors, deckOf, resolveAt } from './anchors.mjs';
+import { bodyTris, dropHome, fallsOf, takeOff } from './wear.mjs';
 
 const list = (map) => [...map.values()]; const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }; const keep = (shapes_, l) => shapes_.filter((s) => (s.lod ?? 2) >= l);
 export function partOf(repo, id, pack) {
@@ -25,8 +26,8 @@ function oneMaterial(doc, node) { for (const p of node.getMesh().listPrimitives(
 // 平常版做到第 4 級；第 5 級的細節只放近景（CLOSE），同一副骨架再做一次，接點因此逐字相同
 export const CLOSE_LEVEL = 5;
 export async function buildOwn(repo, e, { level = e.spec.level } = {}) {
-  const src = resolve(repo, e); const all = pick(src.details, level); const closeUp = all.some((d) => d.level >= CLOSE_LEVEL); const main = await assemble(repo, e, src.params, pick(src.details, Math.min(level, CLOSE_LEVEL - 1)), { level: Math.min(level, CLOSE_LEVEL - 1), farDetails: pick(src.details, 3) });
-  const near = closeUp ? await assemble(repo, e, src.params, all, { level, root: 'CLOSE', box: main.box }) : null; return { doc: main.doc, closeDoc: near?.doc || null, type: src.params.type, params: src.params, box: main.box, src };
+  const src = resolve(repo, e); const all = pick(src.details, level); const closeUp = all.some((d) => d.level >= CLOSE_LEVEL); const main = await assemble(repo, e, src.params, pick(src.details, Math.min(level, CLOSE_LEVEL - 1)), { level: Math.min(level, CLOSE_LEVEL - 1), farDetails: pick(src.details, 3), known: src.details });
+  const near = closeUp ? await assemble(repo, e, src.params, all, { level, root: 'CLOSE', box: main.box, known: src.details }) : null; return { doc: main.doc, closeDoc: near?.doc || null, type: src.params.type, params: src.params, box: main.box, src };
 }
 // 砲塔節點：座繞 y 轉、砲管繞 x 俯仰、砲口在砲管底下。自己做的船與匯入的船的差分共用
 const limit = (o, d) => ({ min: o?.min ?? d[0], max: o?.max ?? d[1], rate: o?.rate ?? d[2] });
@@ -37,7 +38,7 @@ export function turretNode(doc, L0, t, p, close) {
   (p.guns || []).forEach((g, i) => { if (g.fixed) { node(`muzzle_${t.id}_${i}`, T).setTranslation(g.at.map((x, k) => x + g.muzzle[k])).setExtras({ dir: [0, 0, -1] }); return; } const G = node(`${t.id}g${i}`, T); G.setTranslation(g.at).setExtras({ pivot: g.at, axis: [1, 0, 0], ...limit(p.guns[i].pitch, [-0.1, 0.8, 0.1]) }); node(`${t.id}g${i}_m`, G, mesh.guns[i]); const z = node(`muzzle_${t.id}_${i}`, G); z.setTranslation(g.muzzle).setExtras({ dir: [0, 0, -1] }); });
   return T;
 }
-async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null, farDetails = [] }) {
+async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null, farDetails = [], known = details }) {
   const doc = new Document(); doc.createBuffer(); const scene = doc.createScene('scene'); doc.getRoot().setDefaultScene(scene);
   const L0 = doc.createNode(root); scene.addChild(L0); const tpl = e.spec.template || P.type; const mod = await import(`./templates/${tpl}.mjs`).catch((x) => { throw new Error(`${e.ref} 的樣板 ${tpl} 載不進來：${x.message}`); });
   const body = mod.body(P, { level }); // { 節點名: 湯清單 }
@@ -54,13 +55,15 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   // 小砲與細節零件：原型一份、擺放表一份
   const mounts = []; const placed = {}; const protos = new Map(); const proto = (id, pack) => { const { e: pe, p } = partOf(repo, id, pack); if (!protos.has(pe.ref)) protos.set(pe.ref, { p, id: pe.id }); return protos.get(pe.ref); };
   for (const m of P.mounts || []) { const q = proto(m.part, m.pack); const at = resolveAt(m.at, deck); mounts.push({ id: m.id, part: q.id, at, yaw: m.yaw || 0, ...(m.zone && { zone: m.zone }), ...(m.magazine && { magazine: m.magazine }), arc: m.arc || (q.p.yaw ? [q.p.yaw.min, q.p.yaw.max] : null), ...(elevOf(q.p) && { elev: elevOf(q.p) }), muzzles: (q.p.guns || []).map((g) => g.at.map((x, i) => x + g.muzzle[i])) }); push(partSoups(q.p, 1), at, m.yaw || 0); }
-  for (const d of details) { const q = proto(d.part, d.pack); if (d.scale && Math.abs(d.scale - 1) > 0.03) throw new Error(`${e.ref} 的零件 ${d.id} 縮放 ${d.scale}，只准 ±3%`); const at = resolveAt(d.at, deck); (placed[q.id] ||= []).push([...at, d.yaw || 0, d.scale || 1]); }
+  const falls = fallsOf(P.drops, { known: (n) => known.some((d) => d.id === n), low: (n) => known.some((d) => d.id === n && d.level < CLOSE_LEVEL) }); const off = new Map(); // 會掉的細節零件不進擺放表，各自一個節點
+  for (const d of details) { if (d.scale && Math.abs(d.scale - 1) > 0.03) throw new Error(`${e.ref} 的零件 ${d.id} 縮放 ${d.scale}，只准 ±3%`); if (falls.has(d.id)) { const { p } = partOf(repo, d.part, d.pack); const at = resolveAt(d.at, deck); for (const s of partSoups(p, 0, close)) (off.get(falls.get(d.id)) || off.set(falls.get(d.id), []).get(falls.get(d.id))).push(moved({ ...s, p: d.scale ? s.p.map((v) => v * d.scale) : s.p }, at, d.yaw || 0)); continue; } const q = proto(d.part, d.pack); const at = resolveAt(d.at, deck); (placed[q.id] ||= []).push([...at, d.yaw || 0, d.scale || 1]); }
   for (const d of farDetails) push(partSoups(partOf(repo, d.part, d.pack).p, 1), resolveAt(d.at, deck), d.yaw || 0); // 遠距層只放第 3 級的細節
   const protoNodes = [...protos.values()].map(({ id, p }) => { const n = doc.createNode(`part_${id}`).setMesh(meshOf(doc, `part_${id}`, partSoups(p, 0, close))).setExtras({ part: id }); scene.addChild(n); return n; });
   const chunks = addAnchors(doc, L0, P, { deck, dims: P.dims });
-  L0.setExtras({ ...(mounts.length && { mounts }), ...(body.wires?.length && { wires: body.wires }), ...(Object.keys(placed).length && { placed }), ...(P.layout && { layout: P.layout }), ...(Object.keys(chunks).length && { chunks }) });
+  for (const [id, soups] of off) { const n = dropHome(doc, L0, id, P.drops[id]); n.setMesh(meshOf(doc, n.getName(), soups)); } takeOff(doc, root);
+  L0.setExtras({ ...L0.getExtras(), ...(mounts.length && { mounts }), ...(body.wires?.length && { wires: body.wires }), ...(Object.keys(placed).length && { placed }), ...(P.layout && { layout: P.layout }), ...(Object.keys(chunks).length && { chunks }) });
   // 遠距層：近景那一份不用
-  const len = P.dims.length; box ||= bbox(triangles(L0)); const lods = root === 'LOD0' ? P.lods || [800, 300] : [];
+  const len = P.dims.length; box ||= bbox(bodyTris(L0)); const lods = root === 'LOD0' ? P.lods || [800, 300] : [];
   for (const [i, r] of (lods.length ? await shrink(far, lods, len) : []).entries()) { const N = doc.createNode(`LOD${i + 1}`).setMesh(meshOf(doc, `LOD${i + 1}`, r.soups)); scene.addChild(N); if (i === lods.length - 1) oneMaterial(doc, N); }
   for (const m of tinted) if (m.listParents().length < 2) m.dispose(); // 沒用到的不留
   fillUv(doc, box, UV0[P.type]); for (const n of [L0, ...protoNodes, ...scene.listChildren().filter((x) => /^LOD[1-9]/.test(x.getName()))]) bakeColor(doc, n, { reach: Math.max(1, len * 0.03) });

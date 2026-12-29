@@ -5,7 +5,7 @@
 ## 怎麼叫
 ```js
 import { makeCore, limits } from './engine/core/index.js';
-const core = makeCore({ behaviors, weapons, world, sense, engine: '0.1.0', content: '內容包的雜湊' });
+const core = makeCore({ behaviors, weapons, world, sense, engine: '0.1.0', content: '內容包的雜湊', marks: false });   // 正式遊玩 marks 一律 false：不然每 600 步會頓一下
 const battle = core.createBattle(setup, rules);          // setup＝BattleSetup，rules＝玩法零件
 battle.sit({ unit: 2, seat: 'air', preset: 'fighter', assists: [], turnFeel: 'arcade' });
 battle.advance(1 / 60);                                  // 畫面每一格；要快跑用 battle.step(600)
