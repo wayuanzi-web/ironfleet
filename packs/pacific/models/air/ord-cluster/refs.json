@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ord-cluster",
+  "name": "燃燒集束彈",
+  "year": "1942-04；1945-03",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "bpE": {"title": "Bulletpicker：E6R2 接合器", "url": "https://www.bulletpicker.com/cluster-adapter_-e6r2.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "bp1": {"title": "Bulletpicker：500 磅燃燒集束彈 M1", "url": "https://www.bulletpicker.com/cluster_-500-lb-incendiary_-m1.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "bp2": {"title": "Bulletpicker：500 磅燃燒集束彈 M2", "url": "https://bulletpicker.com/cluster_-500-lb-incendiary_-m2.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "en": {"title": "英文維基：M69 燃燒彈", "url": "https://en.wikipedia.org/wiki/M69_incendiary", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ww": {"title": "WW2Data：AN-M47", "url": "https://ww2data.blogspot.com/search/label/AN-M47", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "v20": {"title": "美國陸軍航空隊官方戰史 第五卷第 20 章", "url": "https://www.ibiblio.org/hyperwar/AAF/V/AAF-V-20.html", "kind": "官方戰史（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "rep": {"title": "1942-04-18 本土空襲 官方報告", "url": "https://www.ibiblio.org/hyperwar/AAF/rep/Doolittle/Report.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"}
+  },
+  "dims": [
+    {"item": "M69 小彈", "value": "六角管，直徑 0.076、長 0.51", "unit": "公尺", "src": ["en"], "conf": "單源", "note": "重約 2.7 公斤；尾帶約 1 公尺（另一份寫 11 公分，是測試型）"},
+    {"item": "流線型集束（1945-03）", "value": "38 枚，前後各 19，薄鋼殼、標準彈尾", "unit": "", "src": ["bpE", "en"], "conf": "兩源一致", "note": "約 600 公尺高打開"},
+    {"item": "流線型集束：長、直徑", "value": "約 1.5、0.38", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；用同裝 38 枚的 M1 推估"},
+    {"item": "M1 集束（非流線）", "value": "1.511 × 0.375，約 197 公斤", "unit": "公尺", "src": ["bp1"], "conf": "單源", "note": "裝 M69 38 枚"},
+    {"item": "M2 類集束（鐵鋁小彈）", "value": "1.524 × 0.378", "unit": "公尺", "src": ["bp2"], "conf": "單源", "note": "60×14.875 吋；4 磅小彈 108 枚"},
+    {"item": "4 磅小彈", "value": "六角，對邊 0.041", "unit": "公尺", "src": ["bp2"], "conf": "單源", "note": "長沒寫"},
+    {"item": "M47（先導機）", "value": "全長 1.242、彈身直徑 0.206", "unit": "公尺", "src": ["ww"], "conf": "單源", "note": "70 磅級；尾寬 0.277"},
+    {"item": "每架掛載（1945-03）", "value": "500 磅集束 24 個；先導機 M47 180 枚", "unit": "", "src": ["v20"], "conf": "單源"},
+    {"item": "1942-04 用的", "value": "500 磅集束，每個 128 枚小彈", "unit": "", "src": ["rep"], "conf": "單源", "note": "型號沒寫，推估是 4 磅小彈"}
+  ],
+  "yearDiff": [
+    {"state": "1942-04", "what": "非流線的一束小彈，外面用鋼帶綁", "src": ["rep", "bp1"], "conf": "推估"},
+    {"state": "1945-03", "what": "流線型外殼加彈尾；空中打開，小彈拖布尾帶", "src": ["bpE", "en"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "美國炸彈與引信手冊", "url": "https://cdn.shopify.com/s/files/1/1343/9895/files/USNBD_-_US_Bombs_and_Fuzes.pdf", "by": "美國海軍炸彈處理", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "**動工第一步先開**：第 105–127 頁集束彈圖", "conf": "只讀到目錄"}
+  ],
+  "license": "官方手冊推估是公有領域，標出處。Bulletpicker 只取數字。",
+  "decide": [
+    {"what": "做兩種", "pick": "1945 流線型、1942 非流線一束", "why": "外形差很多，不可以共用"},
+    {"what": "打開後", "pick": "小彈畫成群，每群最多 38 枚，尾帶做帶狀", "why": "近看才看得到"}
+  ],
+  "conflicts": [
+    "1942-04 的小彈數：128（官方報告）；M2 類是 108，所以不是同一種束。"
+  ],
+  "deviations": [],
+  "todo": [
+    "流線型集束的實際長與直徑",
+    "1942-04 集束的型號與鋼帶樣子",
+    "外殼塗色與色帶"
+  ]
+}

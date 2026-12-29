@@ -10,6 +10,8 @@ import { writeBack } from '../../models/lib/build.mjs';
 import { readJson, writeJson } from '../../models/lib/util.mjs';
 import { extra, find, io, nodes, roots } from '../../models/lib/doc.mjs';
 import { read } from '../../models/lib/process.mjs';
+import { bakedSizes } from '../../models/lib/meta.mjs';
+import { mountsOf } from '../../models/lib/mounts.mjs';
 const patch = (n) => readJson(new URL(`./classic/${n}.patch.json`, import.meta.url).pathname); const Y1 = () => classicFile('a2a4e7d', 'assets/yamato.glb');
 
 test('匯入器從頭到尾：抓原檔、套修補、登記提交編號、產生船體與沉沒資料、過檢查；換成新版時停下來，原檔不動；確認後再過', async (t) => {
@@ -45,3 +47,21 @@ test('修補的 part：整型一次換掉，舊原型拿掉，hull.json 有新�
 test('修補的 part 寫錯：沒有的砲座、沒有的原型、什麼都沒寫、近景找不到要拿掉的節點，都停下來', async (t) => {
   const { d, build } = await ship(t, [], { close: true }); const put = (x) => writeJson(`${d}/patch.json`, { ...readJson(`${d}/patch.json`), steps: [{ do: 'part', part: 'fake-gun', why: 'x', ...x }] }); for (const [x, want] of [[{ mounts: [{ id: 'zz9' }] }, /砲座 zz9 原檔沒有/], [{ swap: 'aa99' }, /沒有砲座用到原型 aa99；現在用的是 aa25s?、/], [{}, /要寫 swap/], [{ mounts: [{ id: 'aa1' }], closeNodes: ['nope'] }, /近景找不到節點 nope/]]) { put(x); await assert.rejects(build(), want); }
 });
+// 陽炎：平常版整艘只有一片網格，7 座砲已經畫在裡面，原檔只另外記擺在哪
+const DD = { file: 'kagero', flags: { vertexPaint: true, bakedParts: true, bakedMounts: true, noHull: true } }; const near2 = (a, b, why) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) <= 0.021, `${why}：${a} 和 ${b}`));
+const units = (s, zones) => { writeJson(s.at('units/big/unit.json'), { id: 'big', class: 'ship', schema: 1, model: 'big' }); writeJson(s.at('units/big/zones.src.json'), { schema: 1, zones: zones.map((z) => ({ zone: z.zone, kind: 'hull', hp: 100, effects: ['power'] })) }); const c = (id, z0, z1, to) => ({ id, z0, z1, side: 'C', y0: -4, y1: 4, perm: 0.7, to }); writeJson(s.at('units/big/sink.src.json'), { schema: 1, kind: 'generic', estimated: ['全部'], massT: 2500, gmM: 1, rollSec: 9, compartments: [c('B1', -57, -20, ['M1']), c('M1', -20, 20, ['A1']), c('A1', 20, 57, [])], cuts: [-20, 0, 20], weights: [{ z0: -30, z1: 30, tons: 900 }], magazines: [], openings: {}, clockScale: 30, counterFloodMaxM3: 100, innerBreach: 0.2 }); };
+test('陽炎：整艘一片網格也加得上接點、做得出 hull.json；7 座砲的位置與大小和原檔相同；砲變大是約定變更', async (t) => {
+  const p = patch('kagero'); const { s, d, only, build } = await ship(t, p.steps, DD); units(s, p.steps[0].zones); await s.write(); s.commit(); git(s.dir, 'branch', '-f', 'main', 'HEAD'); assert.deepEqual((await s.check({ only })).bad, []); const r = await build(); assert.equal(r.meta.tris.LOD0, 21204, '一個三角形都不能少，也不能多');
+  const hull = readJson(s.at('units/big/hull.json')); assert.equal(hull.zones.length, 3); assert.deepEqual(hull.mounts.map((m) => m.id), ['aa1', 'aa2', 'aa3', 'aa4', 'aa5', 'ha1', 'ha2']); const raw = find(await io().readBinary(new Uint8Array(fs.readFileSync(`${d}/source.glb`))), 'LOD0'); const want = bakedSizes(raw);
+  for (const m of mountsOf(raw.getExtras())) { const j = r.meta.joints[`mount:${m.id}`]; near2(j.at, m.at, `${m.id} 的位置`); near2(j.size, want[m.id], `${m.id} 的大小`); near2(hull.mounts.find((q) => q.id === m.id).at, m.at, `hull.json 的 ${m.id}`); } for (const [id, long] of [['aa1', 3.86], ['aa5', 3.86], ['ha1', 10.8], ['ha2', 10.8]]) assert.ok(Math.abs(want[id][2] - long) < 0.03, `${id} 長 ${want[id][2]}`); // 長度另外用程式把相連的網格一塊一塊列出來對過
+  const g = await io().readBinary(new Uint8Array(fs.readFileSync(`${d}/source.glb`))); const n = find(g, 'LOD0'); const M = n.getMatrix(); const P = n.getMesh().listPrimitives()[0].getAttribute('POSITION').clone(); const v = []; const k = [M[0], M[5], M[10]]; const o = [M[12], M[13], M[14]]; const A = new Float32Array(P.getCount() * 3);
+  for (let i = 0; i < P.getCount(); i++) { P.getElement(i, v); let w = v.map((x, q) => x * k[q] + o[q]); if (Math.abs(w[0]) < 1.9 && w[1] > 7 && w[2] > -49.2 && w[2] < -38.1) w = w.map((x, q) => [0, 8.62, -40.5][q] + (x - [0, 8.62, -40.5][q]) * 1.2); A.set(w, i * 3); } n.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); n.getMesh().listPrimitives()[0].setAttribute('POSITION', P.setNormalized(false).setArray(A)); fs.writeFileSync(`${d}/source.glb`, await io().writeBinary(g));
+  const R = s.repo(); writeBack(R, R.models.get('_fake.big'), await build()); const bad = await s.check({ only }); assert.equal(bad.rows[0].kind, 'contract'); assert.deepEqual(bad.rows[0].items.filter((x) => /^接點 mount:/.test(x)).map((x) => x.match(/mount:(\w+)/)[1]), ['ha1']);
+});
+test('砲畫在船身裡的船寫錯：沒寫 bakedMounts、又放一份原型、附近沒有砲、沒拿掉舊砲就換、對著 LOD0 切，都講清楚', async (t) => {
+  const { d, build } = await ship(t, [], DD); const put = (steps, flags = DD.flags) => { writeJson(`${d}/spec.json`, { ...readJson(`${d}/spec.json`), flags }); writeJson(`${d}/patch.json`, { ...readJson(`${d}/patch.json`), steps }); }; const bad = async () => (await build()).rules.bad;
+  assert.deepEqual(await bad(), []); const { bakedMounts, ...plain } = DD.flags; put([], plain); const no = await bad(); assert.equal(no.length, 7); assert.match(no[0], /aa1 沒有原型 part_aa25。先看圖：砲已經畫在船身裡，就在 spec\.json 的 flags 寫 bakedMounts/);
+  put([{ do: 'part', part: 'fake-gun', swap: 'aa25', why: 'x' }]); await assert.rejects(build(), /舊砲畫在船身裡.*先用 split/); put([{ do: 'split', node: 'LOD0', by: 'plane', into: { a: [{ axis: 'y', min: 7 }] }, why: 'x', expect: { tris: 21204 } }]); await assert.rejects(build(), /LOD0 自己沒有網格.*網格在 LOD0_m/);
+  put([{ do: 'extras', node: 'LOD0', set: { mounts: JSON.stringify({ aa: [[0, 40, 0, 0]], ha: [] }) }, why: 'x', expect: { tris: 21204 } }]); assert.match((await bad()).join(), /砲座 aa1 附近沒有砲的網格/); fs.copyFileSync(now('yamato'), `${d}/source.glb`); put([], { ...DD.flags, noHull: undefined }); const two = await bad(); assert.equal(two.length, 66); assert.match(two[0], /會疊成兩份/);
+});
+

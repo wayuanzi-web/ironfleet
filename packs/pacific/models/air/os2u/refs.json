@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "os2u",
+  "name": "OS2U 艦載水上機",
+  "year": "1941–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：OS2U", "url": "https://en.wikipedia.org/wiki/Vought_OS2U_Kingfisher", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nn": {"title": "美國海軍航空博物館：OS2U", "url": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/o/os2u-kingfisher.html", "kind": "館方說明", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "si": {"title": "史密森尼：OS2U-3", "url": "https://si.edu/object/vought-os2u-3-kingfisher:nasm_A19610106000", "kind": "館藏資料", "license": "頁面寫有使用條件"},
+    "pe": {"title": "Pacific Eagles：OS2U", "url": "https://pacificeagles.net/?p=1799", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "us": {"title": "海軍歷史雜誌：艦隊之眼", "url": "https://www.usni.org/magazines/naval-history/2002/december/eyes-fleet", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長（水上型）", "value": 10.31, "unit": "公尺", "src": ["nn", "si"], "conf": "兩源一致", "alt": [{"value": 10.24, "src": "en"}], "note": "33 呎 10 吋；英文維基 33 呎 7.2 吋"},
+    {"item": "翼展", "value": 10.94, "unit": "公尺", "src": ["en", "nn", "pe"], "conf": "多源一致", "note": "35 呎 10 吋到 36 呎"},
+    {"item": "全高（水上型）", "value": 4.6, "unit": "公尺", "src": ["nn", "si"], "conf": "兩源一致", "alt": [{"value": 4.47, "src": "en"}], "note": "15 呎 1 吋"},
+    {"item": "翼面積", "value": 24.3, "unit": "平方公尺", "src": ["en", "nn", "pe"], "conf": "多源一致"},
+    {"item": "全長、全高（輪型）", "value": "9.17、3.94", "unit": "公尺", "src": ["pe"], "conf": "推估", "note": "30 呎 1 吋、12 呎 11 吋；頁面沒寫是輪型，照數字推估"},
+    {"item": "最大起飛重", "value": "2,722", "unit": "公斤", "src": ["en"], "conf": "單源", "note": "空重 1,513"},
+    {"item": "引擎", "value": "R-985 9 缸氣冷，450 馬力；兩葉螺旋槳", "unit": "", "src": ["en"], "conf": "單源", "note": "槳徑查不到"},
+    {"item": "機槍", "value": "機首固定 1、後座 1，都是 7.62 公釐", "unit": "", "src": ["en", "nn"], "conf": "兩源一致"},
+    {"item": "掛載", "value": "翼下 100 磅炸彈 2 枚或 325 磅深水炸彈 2 枚", "unit": "", "src": ["en"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12 與 1942", "what": "OS2U-1、2、3 外形幾乎一樣，差在引擎小改、油箱與裝甲", "src": ["en", "pe"], "conf": "兩源一致"},
+    {"state": "放在哪些艦上", "what": "戰艦幾乎都是它；巡洋艦在戰爭初期多半是 SOC 雙翼機，後來才換", "src": ["pe", "us"], "conf": "打架"}
+  ],
+  "images": [
+    {"title": "80-G-K-13592（彩色）：吊上戰艦彈射器", "url": "https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/aircraft-us/aircraft-usn-o/os2u-kingfisher.html", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942 年末", "license": "查不到；推估為美國政府作品（公有領域）", "use": "彈射台車、主浮筒、塗裝", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-65895：OS2U 編隊", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-65000/80-G-65895.html", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "頁面沒讀", "license": "查不到；推估為美國政府作品（公有領域）", "use": "側面", "conf": "只看過標題，圖沒打開"},
+    {"title": "史密森尼實機 5909 號", "url": "https://si.edu/object/vought-os2u-3-kingfisher:nasm_A19610106000", "by": "史密森尼", "year": "現存", "license": "頁面寫有使用條件；只能看", "use": "近景細節", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "80-G 推估是公有領域，標出處；史密森尼只能看。",
+  "decide": [
+    {"what": "型號", "pick": "OS2U-3，1941-12 也用同一個", "why": "看不出差別；手冊的型號待查證可以結案"},
+    {"what": "全長", "pick": "10.31", "why": "兩個博物館的實機量測"},
+    {"what": "巡洋艦上的", "pick": "先一律放 OS2U；要更準再加一個 SOC 雙翼機遠景", "why": "兩個來源說法不同，而且夜戰時水上機多半停在艦上"}
+  ],
+  "conflicts": [
+    "巡洋艦載哪一種：SOC（Pacific Eagles）對 OS2U（海軍歷史雜誌、英文維基羅利號頁）。",
+    "全長、全高：博物館與英文維基差 7 到 13 公分。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "主浮筒的長",
+    "1942-11 夜戰各巡洋艦實際載的機型"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ki84",
+  "name": "四式戰 Ki-84 甲",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：Ki-84", "url": "https://en.wikipedia.org/wiki/Nakajima_Ki-84", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ja": {"title": "日文維基：四式戰鬥機", "url": "https://ja.wikipedia.org/wiki/四式戦闘機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ap": {"title": "Airpages：Ki-84", "url": "https://airpages.ru/eng/jp/ki84.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 9.92, "unit": "公尺", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "翼展", "value": 11.24, "unit": "公尺", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "高度", "value": 3.38, "unit": "公尺", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "翼面積", "value": 21, "unit": "平方公尺", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "螺旋槳", "value": "四葉，直徑 3.05", "unit": "公尺", "src": ["ja"], "conf": "單源", "note": "葉數兩源一致"},
+    {"item": "空重", "value": "2,660", "unit": "公斤", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "全備重", "value": "3,601", "unit": "公斤", "src": ["en"], "conf": "打架", "alt": [{"value": "3,716", "src": "ap"}]},
+    {"item": "最大起飛重", "value": "4,170", "unit": "公斤", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "引擎", "value": "Ha-45 星型 18 缸，約 2,000 匹馬力", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "最高速度", "value": 631, "unit": "公里／時", "src": ["ja"], "conf": "打架", "alt": [{"value": 687, "src": "en"}], "note": "實測 624–631；687 是美軍好油測的（推估）"},
+    {"item": "武裝（甲）", "value": "機首 12.7 公釐 2 挺、翼內 20 公釐 2 門", "unit": "", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "掛載", "value": "200 公升副油箱 2 個或 250 公斤炸彈 2 枚", "unit": "", "src": ["en"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1944-10", "what": "出廠無塗裝銀色", "src": ["ja"], "conf": "單源"},
+    {"state": "甲、乙", "what": "乙型機首換 20 公釐", "src": ["en", "ja"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "CINCPAC 105-45：第 14、15 頁兩張照片", "url": "https://www.ibiblio.org/hyperwar/USN/ref/KYE/CINCPAC-105-45/index.html", "by": "美國海軍", "year": "1945-07", "license": "查不到；推估為美國政府作品（公有領域）", "use": "**最好用**：美軍擄獲修好試飛的那一架", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "TAIC 第 1 號手冊：日軍機性能與特徵", "url": "https://aviationarchives.blogspot.com/2025/11/japanese-aircraft-performance-and.html", "by": "美國海軍技術航空情報中心", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "**動工第一步先開這本**：三面圖、剪影、弱點", "conf": "掃描檔，字讀不出來，只確認有這本"},
+    {"title": "知覽實機", "url": "https://ja.wikipedia.org/wiki/四式戦闘機", "by": "不明", "year": "現存唯一 1 架", "license": "查不到；只能看", "use": "細節", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以標出處核對的是美國政府手冊。其他只取數字，照片只能看。",
+  "decide": [
+    {"what": "最高速度", "pick": "631", "why": "實測；687 不用"}
+  ],
+  "conflicts": [
+    "最高速度：631 對 687。",
+    "全備重：3,601 對 3,716。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1945 年部隊塗裝",
+    "排氣管外形"
+  ]
+}

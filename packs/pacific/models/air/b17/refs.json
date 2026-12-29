@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "b17",
+  "name": "B-17",
+  "year": "1941-12；1942-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "var": {"title": "英文維基：B-17 各型", "url": "https://en.wikipedia.org/wiki/List_of_Boeing_B-17_Flying_Fortress_variants", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "en": {"title": "英文維基：B-17", "url": "https://en.wikipedia.org/wiki/Boeing_B-17_Flying_Fortress", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "hE": {"title": "History of War：B-17E", "url": "https://www.historyofwar.org/articles/weapons_B-17E.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "hD": {"title": "History of War：B-17D", "url": "https://www.historyofwar.org/articles/weapons_B-17D.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wh": {"title": "Warfare History Network：珍珠港的 B-17", "url": "https://warfarehistorynetwork.com/article/b-17s-at-pearl-harbor/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "翼展", "value": 31.62, "unit": "公尺", "src": ["hE", "hD", "en"], "conf": "多源一致", "note": "103 呎 9 吋，各型一樣"},
+    {"item": "全長（E 型）", "value": 22.5, "unit": "公尺", "src": ["hE"], "conf": "單源", "note": "73 呎 10 吋"},
+    {"item": "全長（C、D 型）", "value": 20.7, "unit": "公尺", "src": ["hD"], "conf": "單源", "note": "67 呎 11 吋"},
+    {"item": "全高（E 型）", "value": 5.8, "unit": "公尺", "src": ["en"], "conf": "推估", "note": "19 呎 1 吋是 G 型的，尾翼相同"},
+    {"item": "空重、最大重（E 型）", "value": "14,629、24,040", "unit": "公斤", "src": ["hE"], "conf": "單源", "note": "32,251、53,000 磅"},
+    {"item": "機槍（E 型）", "value": "12.7 公釐約 10、7.62 公釐 1", "unit": "", "src": ["hE"], "conf": "單源"},
+    {"item": "機槍（D 型）", "value": "12.7 公釐 6、7.62 公釐 1", "unit": "", "src": ["hD", "var"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "E 型（主要模型）", "what": "後機身加粗加長 1.8 公尺、大垂直尾翼接到機背；尾砲塔、機背砲塔、長方形腰窗", "src": ["var", "hE", "en"], "conf": "多源一致"},
+    {"state": "E 型的機腹砲塔", "what": "前 112 架是遙控式（扁、沒有人在裡面），之後才是球形砲塔", "src": ["hE", "var"], "conf": "兩源一致"},
+    {"state": "C、D 型（差分）", "what": "小垂直尾翼、細後機身；沒有尾砲與動力砲塔；機腹是「浴缸」形槍艙；D 型引擎有可調散熱片", "src": ["var", "hD"], "conf": "兩源一致"},
+    {"state": "1941-12-07", "what": "從加州飛來的 12 架是 C 型 4 與 E 型 8，槍都裝箱、沒有彈藥；希甘機場原本有 D 型 12", "src": ["en", "wh", "hD"], "conf": "多源一致"},
+    {"state": "1942-06 中途島", "what": "E 型", "src": ["en"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "SC 127002：B-17E 降落希甘機場，後面是 C 或 D 型", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/s100000/s127002c.htm", "by": "美國陸軍通信兵團；國家檔案館", "year": "1941-12-07", "license": "查不到；推估為美國政府作品（公有領域）", "use": "兩種外形同框，塗裝", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-32915：燒斷的 B-17C", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g30000/g32915c.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-12-07", "license": "查不到；推估為美國政府作品（公有領域）", "use": "燒毀的殘骸", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美國政府照片推估是公有領域，標出處。",
+  "decide": [
+    {"what": "主角型", "pick": "E 型", "why": "兩場都用得到；當天飛進來的 12 架有 8 架"},
+    {"what": "C、D 型", "pick": "做成換後機身與尾翼的差分", "why": "1941-12 停在地上的都是它"},
+    {"what": "機腹砲塔", "pick": "1941-12 用遙控式，1942-06 也先用遙控式", "why": "前 112 架就是最早出廠的；中途島那幾架是哪一種，待查證"},
+    {"what": "飛進來的 12 架", "pick": "不會還手", "why": "槍裝箱、沒彈藥，有兩個來源"}
+  ],
+  "conflicts": [
+    "12 架的分配：C 4、E 8（英文維基）；History of War 說飛來的是 D 型，不採用。",
+    "E 型機腹砲塔：英文維基型別頁沒寫幾架，History of War 寫 112。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "遙控式機腹砲塔的外形圖",
+    "1942-06 中途島各架的型號"
+  ]
+}
