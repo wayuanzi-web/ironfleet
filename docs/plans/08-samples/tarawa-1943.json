@@ -399,6 +399,7 @@
           "do": {"bar": {"text": "bar.to-airstrip", "show": {"reach": {"group": "tank", "area": "@area_airstrip"}}}}
         }
       ],
+      "endWhen": {"any": [{"win": true}, {"t": 1200}]},
       "roles": {
         "tank": {
           "side": "blue",
