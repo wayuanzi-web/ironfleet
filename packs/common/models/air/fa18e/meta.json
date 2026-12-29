@@ -26,7 +26,7 @@
     "國徽、機號、隊徽烤在貼圖裡（flags.bakedMarks）"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.21",
+  "libVersion": "0.1.23",
   "tris": {"LOD0": 79348, "LOD1": 7929, "LOD2": 2086, "LOD3": 589},
   "draws": {"LOD0": 63, "LOD1": 11, "LOD2": 11, "LOD3": 11},
   "nodes": 118,

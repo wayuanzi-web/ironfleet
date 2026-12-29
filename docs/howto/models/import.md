@@ -60,8 +60,43 @@
 
 檢查報「沒有原型 part_…」時，先打開圖看砲在不在，再決定是上面這一種，還是真的少了。**匯入的每一艘都要打開展示頁，和原檔並排看過**；0 項錯誤不代表畫面對。
 
-## 匯入的船不能當母檔
-`spec.json` 的 `extends`、`hullFrom` 都要指到自己做的骨架。指到匯入的船會停下來（由 1-4a 補）。瑞鶴那種「大半和翔鶴一樣」的，現在用 `include` 借節點，不要用 `extends`。
+## 匯入的船當母檔：做年代版本
+同一艘船的另一個年份，不複製原檔。新資料夾放三個檔：
+1. `spec.json`：`"extends": "shokaku-1944-06"`、`"origin": "classic"`，`flags` 要有母檔的每一個（用同一個原檔），`parts` 寫這次用到的零件。
+2. `refs.json`：這個年份自己的依據；`source.classic` 照母檔的抄。
+3. `variant.json`：和母檔差在哪。
+
+```json
+{
+  "remove": ["aa19", "zone:hangar"],
+  "replace": { "aa3": "part:jp-25mm-triple" },
+  "move": { "aa7": [0, 0, -3] },
+  "add": [{ "to": "mounts", "id": "aa30", "part": "jp-25mm-triple", "at": [0, "deck", -112] }],
+  "steps": [{ "do": "drop", "node": "…", "why": "…", "expect": {} }]
+}
+```
+- 順序：母檔的 `patch.json` → `remove`、`replace`、`move`、`add` → `steps` → `tools/models/patches/<代號>.mjs`（有寫才跑）。
+- 可以指名的：砲座（`aa1`、`ha1`…）、會轉的砲塔（`T1`…）、這次或上一層差分加的零件；`remove` 還可以寫 `zone:…`、`point:…`。代號寫錯會列出現有的砲座。
+- `add` 的 `to`：`mounts` 砲座、`turrets` 會轉的砲塔，不寫就是細節零件。`detail/3.json`～`5.json` 也能用；第 5 級的只放近景，母檔沒有近景就寫在第 4 級。
+- `steps` 和 `patch.json` 的步驟一樣，拿來改船身。`expect` 先不寫，跑一次會印出現在的值，看過圖再填進去。母檔改了，對不上就會停。
+- 母檔有近景（大和）時，砲座與零件自動跟著換；`steps` 切改到網格的，近景要做什麼另外寫在 `closeSteps`，不用改就寫 `[]`。
+- 砲畫在船身裡的（陽炎）：不能只寫 `remove`、`replace`、`move`，圖上的砲不會動。在 `steps` 用 `split` 切出來再換或拿掉。新加的砲不受限。
+- 不能寫 `params`（沒有骨架參數）。`hullFrom` 不能指到匯入的船。差分最多疊兩層。
+- **遠距層與殘骸仍是母檔的樣子**：砲和船身烘成一片，加減的東西遠看不會變。
+
+瑞鶴那種「有自己的原檔、只是船身和翔鶴同一副」的，照舊在 `patch.json` 用 `include` 借節點。
+
+## 程式算出來的模型（人形）
+經典版的人不是模型檔，是一支程式每次現算的。做法一樣是固定提交編號、一行指令，只是中間多一支**產生程式**：
+1. 產生程式放 `tools/models/make/<代號>.mjs`（內容包裡不可以放程式），匯出一個函式 `({ read, with }) → { doc, clips, note }`。`read('路徑')` 讀的是固定那個提交裡的檔；`doc` 是 glTF 文件，`clips` 是骨架與動作（格式見 [format.md](format.md#clipsjson)）。照抄 `crew.mjs`。
+2. `patch.json` 的 `from` 寫 `{"file": "tools/crew/p2_body.js", "commit": "…", "make": "crew"}`，後面的指令和匯入一樣：`npm run import:classic -- 代號 --from <經典版資料夾>` 寫出 `source.glb`、`clips.json`，再跑 `npm run models -- write 代號`、`node tools/check/licenses.js add`。
+3. `from.made` 是工具寫的，記產生當時的程式。之後改了產生程式卻沒重跑，檢查會擋。
+
+**同一支程式做不同的人**：另開一個模型資料夾，在 `from.with` 寫要換什麼，不要複製程式。`crew` 收兩格：
+- `colors`：`{"jacket": [0.6, 0.6, 0.55], "trousers": […]}`，部位名見 `clips.json` 的 `parts`，數字是線性的紅綠藍（0–1）。
+- `drop`：不要的東西，`["helmet", "lifevest"]` 或 `"cap"`，三角形真的拿掉。
+
+新的資料夾也要有自己的 `checks.json`（類別 `person`、最遠層側影的放行，照抄 `crew-sea`）。試過一次白色作業服、不戴鐵帽、不穿救生衣，展示頁看過。**看動作**：展示頁選了有動作的模型，會多一排「動作」，選一個、拉時間；驗收圖用 `{"clip": "run", "time": 0.6}`。
 
 ## 經典版改了，怎麼換
 再跑一次第 3 步，給新的提交編號。原檔的節點和 `expect` 差超過 5 公分或 2%，就停下來，把對不上的一次列完，**原檔與修補都不動**。看過差異、確認修補還對，跑 `npm run import:classic -- 代號 --accept`，再匯入一次。`include` 的節點在別的模型裡，沒有 `expect`，會跳過。
