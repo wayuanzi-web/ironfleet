@@ -1,0 +1,16 @@
+{
+  "id": "canvas",
+  "key": "3d487c9337110a4821d7",
+  "tex": {
+    "half": {
+      "canvas-col": {"file": "85fff245f3857cb18782.webp", "bytes": 636},
+      "canvas-nrm": {"file": "d96fe720d454fcb407af.webp", "bytes": 24718},
+      "canvas-orm": {"file": "54e01b132bb4f67d25aa.webp", "bytes": 3128}
+    },
+    "full": {
+      "canvas-col": {"file": "f7602aafc39b404a7a0a.webp", "bytes": 9926},
+      "canvas-nrm": {"file": "c6c97b6a639bb2879309.webp", "bytes": 149892},
+      "canvas-orm": {"file": "1bb9c86d3e4528bbe739.webp", "bytes": 42570}
+    }
+  }
+}
