@@ -11,15 +11,15 @@
 
 **樣本**（`docs/plans/09-samples/`）
 
-| 檔 | 是什麼 | 落地後 |
+| 檔 | 是什麼 | 現在在哪裡 |
 |---|---|---|
-| `example.ts` | 用 `engine/public.d.ts` 寫的假玩法零件、假座位包 | 刪掉，換成 1-1 的真測試 |
-| `actions.json`、`cells.json`、`labels.json`、`vocab.json` | 95 個動作、格子表、鍵上短字對動作、座位檔准填的字 | `engine/schema/`，內容歸 09 |
-| `layout-unified.json`、`layout-classic.json` | 兩種版面 | `engine/padkit/layouts/` |
-| `seats/*.json` | 20 個座位檔，含步兵與固定砲 | 各 `seats/<座位>/` |
-| `limits.view.json` | 畫質表、自動調整、放寬預算的對照、記憶體、倍率範圍 | 併進 `engine/core/limits.json` |
-| `bench-keys.mjs` | 「做法比較」第二題的小樣 | 刪掉 |
-| `check.mjs` | 核對上面全部：`node docs/plans/09-samples/check.mjs --types` | 1-6f 改寫進 `tools/check/` |
+| `example.ts` | 用 `engine/public.d.ts` 寫的假玩法零件、假座位包 | 還在這裡；之後刪掉，換成 1-1 的真測試 |
+| `actions.json`、`cells.json`、`labels.json`、`vocab.json` | 動作清單、格子表、鍵上短字對動作、座位檔准填的字 | 1-6f 搬到 `engine/schema/pad/`，內容歸 09；字搬到 `packs/common/lang/<語言>/seats.json` |
+| `layout-unified.json`、`layout-classic.json` | 兩種版面 | 1-6f 搬到 `engine/padkit/layouts/` |
+| `seats/*.json` | 座位檔，含步兵與固定砲 | 1-6f 搬到 `seats/<座位>/<預設>.json`，加一個 `air/escort-modern` |
+| `limits.view.json` | 畫質表、自動調整、放寬預算的對照、記憶體、倍率範圍 | 還在這裡；1-1 之後併進 `engine/core/limits.json` |
+| `bench-keys.mjs` | 「做法比較」第二題的小樣 | 還在這裡；之後刪掉 |
+| `check.mjs` | 核對上面全部：`node docs/plans/09-samples/check.mjs --types` | 按鍵、座位、版面的部分 1-6f 搬進 `engine/padkit/check.js`，這一支改讀正式檔 |
 
 公開接口的正本是 `engine/public.d.ts`，歸 07；這裡不再留一份。
 

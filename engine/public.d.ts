@@ -546,7 +546,7 @@ export type ActionId =
   // deck
   | "gear" | "flap.set" | "hook" | "launch" | "save.goaround" | "auto.finish" | "ship.next" | "deck.leave"
   // tmp
-  | "tmp.return" | "tmp.ident" | "tmp.ditch" | "tmp.skip" | "tmp.watch" | "tmp.retry" | "tmp.result" | "tmp.again"
+  | "tmp.return" | "tmp.ident" | "tmp.ditch" | "tmp.skip" | "tmp.watch" | "tmp.retry" | "tmp.result" | "tmp.again" | "tmp.ahead"
   // gesture
   | "look" | "aim.drag" | "target.pick" | "course.set"
   ;
@@ -580,6 +580,15 @@ export interface ActionDef {
   /** phase＝只准在階段鍵組；hint＝只准在提示條 */
   readonly only?: "phase" | "hint";
 }
+/** 格子表（`engine/schema/pad/cells.json`）的一格，全部角色共用。`cats` 只准放哪一類動作；`maxChars` 第一行最多幾個字；`narrow` 兩種版面裡最窄多寬；`always` 意思永遠不變；`hud` 只顯示、不是鍵 */
+export interface CellDef {
+  readonly mean: string; readonly cats: readonly ActionCat[]; readonly maxChars: number; readonly narrow: number; readonly key: string | null;
+  readonly common?: true; readonly always?: true; readonly hud?: true;
+}
+/** 鍵上第一行准印的一條（`engine/schema/pad/labels.json`）。字在語言檔，代號是 `key.<動作>[.<參數>][@<at>]`；不在表上的不准印。`at`：`wide`＝版面檔寫了 `label` 的寬鍵、`unlock`＝有保險先解除，其他由單位、武器或畫面決定 */
+export interface KeyLabel { readonly act: ActionRef; readonly at?: string; readonly cells: readonly (Cell | "HINT")[] }
+/** 鍵上第二行准印的一條。`max`＝帶入的數字最大到多少，量寬度用 */
+export interface KeySub { readonly id: TextId; readonly cells: readonly Cell[]; readonly max?: Readonly<Record<string, number>> }
 
 export type SeatId = "air" | "bomber" | "sub" | "ship" | "tank" | "infantry" | (string & {});
 export type ViewId = string;
@@ -619,18 +628,46 @@ export interface SeatView {
   readonly needs?: string;
 }
 export type LayoutId = "classic" | "unified";
-/** 數字，或只含加減乘除、min、max、aw ah sw sh il ir ib、別格的 .l .t .w .h 的算式 */
+/** 數字，或只含加減乘除、括號、min、max、aw ah sw sh il ir ib、別格的 .l .r .t .b .w .h 的算式。單位是像素 */
 export type Len = number | string;
+/** 一個位置。l r t b＝離安全區四邊多遠；st sb＝離螢幕上下緣（不扣安全區）；cx cy＝離螢幕正中多遠。左右對調由程式鏡射，不另寫 */
 export interface SpotRect {
   readonly l?: Len; readonly r?: Len; readonly t?: Len; readonly b?: Len; readonly st?: Len; readonly sb?: Len;
   readonly cx?: number; readonly cy?: number; readonly w: Len; readonly h: Len;
-  readonly round?: true; readonly mover?: string; readonly over?: "aim";
+  /** 只有這種移動方式才有這個位置 */
+  readonly mover?: "stick" | "helm" | "helm2";
+  /** 圓的。`reach`＝離中心多遠以內按下都算（重疊的地方以鍵優先） */
+  readonly round?: true; readonly reach?: number;
+  /** 准許蓋到準星區下緣 24 像素 */
+  readonly over?: "aim";
+  /** 這個位置比較寬，先找鍵名的這個變體 */
+  readonly label?: string;
 }
+/** 位置 → 放哪一格。`"W7:bow"`＝那一格加參數（一格連按的拆成三顆）；一串＝合成一個（油門直條）；null＝空著 */
+export type SpotMap = Readonly<Record<string, string | readonly string[] | null>>;
+/** 沒有自己位置的格改用什麼：`tap` 點那裡、`hold` 按住那裡 0.4 秒、`weapon-cam` 看武器時那個位置變成這一格、`again` 再點一次現在的目標、`release` 放開就會做。`for`＝只有這幾份對照表 */
+export interface SpotInstead { readonly cell: Cell; readonly how: "tap" | "hold" | "weapon-cam" | "again" | "release"; readonly spot: string; readonly for?: readonly string[] }
 export interface LayoutFile {
-  readonly schema: number; readonly id: LayoutId; readonly for: readonly SeatId[]; readonly spots: Readonly<Record<string, SpotRect>>;
-  /** 預設 → 鍵組 → 位置放哪一格。字串＝和那個預設相同 */
-  readonly maps: Readonly<Record<string, string | Readonly<Record<string, Readonly<Record<string, string | readonly string[] | null>>>>>>;
-  readonly [more: string]: unknown;
+  readonly schema: number; readonly id: LayoutId; readonly note?: string; readonly for: readonly SeatId[]; readonly spots: Readonly<Record<string, SpotRect>>;
+  /** 預設 → 鍵組 → 哪個位置放哪一格。沒列的位置放同名格；`main` 以外只寫不同的。字串＝和那個預設相同 */
+  readonly maps: Readonly<Record<string, string | Readonly<Record<string, SpotMap>>>>;
+  readonly instead?: readonly SpotInstead[];
+  /** 油門直條：`down` `up` 兩格合成一條；`detent` 那一格的第 n 個選項是直條上 `detents[n]` 高度（0–1）的吸附刻度 */
+  readonly slider?: { readonly spot: string; readonly down: Cell; readonly up: Cell; readonly detent: Cell; readonly detents: readonly number[] };
+  /** 左半邊拖曳是哪一種搖桿：對照表 → 直接操縱、簡易搖桿 */
+  readonly drag?: Readonly<Record<string, "direct" | "stick">>;
+}
+
+/** 成績的一格。`times`＝無雙幾倍，取星最多、再取倍數高的那一次；沒打過是 0 顆、不寫倍數 */
+export interface ScoreCell { readonly stars: 0 | 1 | 2 | 3; readonly times?: 2 | 3 }
+/** 一種兵器的兩格：`off` 無雙關、`on` 無雙開。`wip`＝還在製作中，寫「—」不畫空星。`fictional`＝這一場是假想的，左欄不寫「史」 */
+export interface ScorePair { readonly off: ScoreCell; readonly on: ScoreCell; readonly wip?: true; readonly fictional?: true }
+/** 零件 `scoreCells`（成績四格）吃的資料。左 `historic`、右 `breakthrough`；沒有的那一欄給 null，不留空格。
+ * `shape`：`grid` 兩行兩欄（首頁大卡、時間線卡、結算）、`arms` 兵器卡下緣兩行（一張卡只給自己那一欄）、`row` 一行（戰績頁）。
+ * `now`＝這次打的（或現在選的）那一格亮、其他暗；沒給就全亮。`room`＝字能用多寬（像素）：長的「史無 ★☆☆ ×2」有一格放不下，整塊一起換短的「史無 1★ ×2」 */
+export interface ScoreCellsParams {
+  readonly shape: "grid" | "arms" | "row"; readonly historic: ScorePair | null; readonly breakthrough: ScorePair | null;
+  readonly now?: { readonly arms: Arms; readonly rampage: boolean }; readonly room: number; readonly scale?: Settings["view"]["font"];
 }
 
 // ════════ 7 玩法零件（第 36 題） ════════
