@@ -1,10 +1,10 @@
 {
  "id": "yahagi-1945",
  "schema": 1,
- "level": 2,
+ "level": 3,
  "targetLevel": 5,
  "origin": "own",
  "template": "warship",
- "parts": ["jp-25mm-single", "jp-25mm-triple-s"],
- "materials": ["steel-hull", "steel-deck", "metal-bare", "glass", "paint-matte", "canvas"]
+ "parts": ["jp-15cm-twin", "jp-25mm-single-open", "jp-25mm-triple-s", "jp-61cm-quad-tubes", "jp-76mm-twin"],
+ "materials": ["steel-hull", "linoleum", "metal-bare", "glass", "paint-matte", "canvas"]
 }
