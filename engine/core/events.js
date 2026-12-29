@@ -10,6 +10,7 @@ const OUTSIDE = new Set(['rate']), OUTSIDE_FROM = 2 ** 30;
 export function eventLog(showMax) {
   /** 這一步的 @type {any[]} */ let now = [];
   /** 等外殼取走的 @type {any[]} */ let out = [];
+  /** 這一步算到一半時外面的動作（撞見敵人，快轉收回來）；不交給玩法零件，排在這一步的後面 @type {any[]} */ let aside = [];
   return {
     /** 還沒封存的，給玩法零件逐件看 */ now: () => now,
     /**
@@ -21,7 +22,7 @@ export function eventLog(showMax) {
       const e = { id: side ? OUTSIDE_FROM + ids.outside++ : ids.event++, step, tau, class: cls ?? (SHOW.has(kind) ? 'show' : 'score'), kind, ...rest, data };
       if (e.class === 'show') Object.defineProperty(e, 'keep', { value: mine || !!rest.hand, enumerable: false });
       if (e.impact) e.impact = { ...e.impact, seed: (Math.imul(e.id, 0x9e3779b1) >>> 0) % 0x7fffffff };
-      now.push(e);
+      if (!side) now.push(e); else if (now.length) aside.push(e); else out.push(e);
       return e;
     },
     /** 一步做完：超過上限的 show 丟掉，其餘排給外殼。回傳丟了幾筆 */
@@ -29,8 +30,8 @@ export function eventLog(showMax) {
       let n = 0; for (const e of now) if (e.class === 'show') n++;
       let over = n - showMax, lost = 0;
       if (over > 0) for (const keep of [false, true]) for (let i = now.length - 1; i >= 0 && over > 0; i--) if (now[i].class === 'show' && now[i].keep === keep && !keep) { now.splice(i, 1); over--; lost++; }
-      for (const e of now) out.push(e);
-      now = [];
+      for (const e of now) out.push(e); for (const e of aside) out.push(e);
+      now = []; aside = [];
       return lost;
     },
     /** @returns {readonly SimEvent[]} */

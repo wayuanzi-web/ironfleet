@@ -76,3 +76,42 @@ test('隔太久沒來當作暫停過；算不完就降倍率、最多欠幾步�
 test('敵人有動作：快轉收回 1 倍；平靜一陣子又能快', () => { const c = makeClock(limits.guard, { step: () => 0, run: () => true, changed() {}, note() {} }); c.request({ by: 'seat', want: 8 }); assert.equal(c.rate(), 8); c.contact(); assert.equal(c.rate(), 1); for (let i = 0; i < 310; i++) c.advance(1 / 60); assert.equal(c.rate(), 8); });
 test('播過場停住的前後，狀態相同', () => { const b = open(BUSY()); b.step(500); const h = b.hash(), off = b.requestRate({ by: 'cine', want: 0 }); for (let i = 0; i < 300; i++) { b.advance(1 / 60); b.snapshot(); } off(); assert.equal(b.hash(), h); });
 test('畫面內插的位置在 0 到 1 之間，暫停時停在最新', () => { const b = open(BUSY()); for (let i = 0; i < 50; i++) { b.advance(1 / 144); assert.ok(b.clock.alpha >= 0 && b.clock.alpha <= 1); } b.requestRate({ by: 'pause', want: 0 }); assert.equal(b.clock.alpha, 1); });
+
+// ── 玩法零件的狀態也要逐步相同：它讀得到單位、收得到每一件事
+/** 什麼都記的玩法零件：每收到一件就數一次，並把那個單位這一刻的樣子抄下來 */
+const NOSY = { id: 'strike', start: c => ({ n: 0, kinds: {}, saw: [], at0: c.units.size }), end: (_c, s) => s,
+  onEvent(c, s, e) { s.n++; s.kinds[e.kind] = (s.kinds[e.kind] ?? 0) + 1; if (e.kind === 'life') { const u = c.units.get(e.who ?? e.target); s.saw.push([e.step, e.data.life, u?.life ?? null, u?.rest ?? null]); } },
+  tick(c, s) { s.alive = [...c.units.values()].filter(u => u.life === 'ok').length; } };
+test('玩法零件看到的單位是這一步剛算完的：畫面有沒有拍快照、除錯模式開不開，都一樣', () => {
+  const go = (look, p) => { const b = open(BUSY(), p, NOSY), got = []; for (let i = 0; i < 6000; i++) { if (look) b.snapshot(); if (!b.step(1)) break; if (i % 600 === 599) got.push(b.hash()); } return { got, saw: b.save() && b.core.restoreBattle(b.save(), NOSY) && b }; };
+  const a = go(false), b = go(true); assert.deepEqual(b.got, a.got); assert.deepEqual(go(true, { freeze: true }).got, a.got);
+  const seen = []; const c = open(BUSY(), {}, { ...NOSY, onEvent(x, s, e) { NOSY.onEvent(x, s, e); if (e.kind === 'life' && e.data.life !== 'gone') seen.push([e.data.life, x.units.get(e.who ?? e.target)?.life]); } }); for (let i = 0; i < 6000 && c.step(1); i++) c.snapshot();
+  assert.ok(seen.length > 0); for (const [told, saw] of seen) assert.equal(saw, told, '事件說的和看到的是同一刻');
+});
+const FAST = () => { const T = setup().tables; return { ...BUSY(), tables: { ...T, units: { ...T.units, jet: { ...T.units.jet, seats: [{ ...T.units.jet.seats[0], timeScale: [1, 4] }] } } } }; };
+test('坐著快轉時碰到敵人：玩法零件一件事都不漏，1 倍、4 倍、重播三個雜湊相同', () => {
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const go = want => { const b = open({ ...FAST(), seed }, {}, NOSY); b.sit(ME); b.step(1); if (want > 1) b.requestRate({ by: 'seat', want }); while (b.clock.step < 2400) b.advance(1 / 60 + 1e-12); b.step(2412 - b.clock.step); return b; };
+    const one = go(1), four = go(4), rates = four.log().entries.filter(e => e.kind === 'rate'); assert.ok(rates.some(e => e.rate === 4) && rates.some(e => e.by === 'contact'), '真的快轉過，也真的被打斷過');
+    assert.equal(four.hash(), one.hash(), `種子 ${seed}：4 倍`); const c = open({ ...FAST(), seed }, {}, NOSY); assert.equal(replay(c, four.log(), { until: 2412 }), null); assert.equal(c.hash(), four.hash(), `種子 ${seed}：重播`);
+  }
+});
+test('倍率那一件事不交給玩法零件；外殼照樣收得到，排在同一步的事件後面', () => {
+  const b = open(FAST(), {}, NOSY); b.sit(ME); b.step(1); b.requestRate({ by: 'seat', want: 4 }); const ev = []; while (b.clock.step < 1200) { b.advance(1 / 60); ev.push(...b.drain()); }
+  assert.ok(of(ev, 'rate').length > 1); const step = ev.map(e => e.step); assert.deepEqual(step, [...step].sort((x, y) => x - y)); assert.equal(new Set(ev.map(e => e.id)).size, ev.length); const s = b.core.restoreBattle(b.save(), NOSY); assert.equal(s.hash(), b.hash());
+});
+test('同一格裡搖桿動了又動回來＝沒動過，重播相同；放手以後再按住不會被吃掉', () => {
+  const stick = (x, y = 0) => ({ as: 'stick', x, y });
+  const go = (frame, more = () => {}) => { const b = open({ groups: [] , goal: null, endWhen: null }); b.sit({ ...SIT, unit: 1 }); b.step(1); b.act('steer', stick(5)); b.step(60); b.act('auto', 'helm'); b.step(60); frame(b); b.step(600); more(b); const c = open({ groups: [], goal: null, endWhen: null }); replay(c, b.log(), { until: b.clock.step }); assert.equal(c.hash(), b.hash()); return b; };
+  const none = go(() => {}), back = go(b => { b.act('steer', stick(6)); b.act('steer', stick(5)); }); assert.equal(back.hash(), none.hash()); assert.deepEqual(back.snapshot().player.auto, ['helm'], '自動駕駛沒有被打斷');
+  const moved = go(b => { b.act('steer', stick(6)); b.act('steer', stick(7)); }); assert.deepEqual(moved.snapshot().player.auto, []); assert.equal(moved.log().entries.filter(e => e.a === 'steer').at(-1).v.x, 7);
+  const up = b => b.log().entries.filter(e => e.a === 'steer').slice(1).map(e => e.up ? 'up' : e.v.x);
+  assert.deepEqual(up(go(b => { b.act('steer', undefined, true); b.act('steer', stick(5)); })), ['up', 5]); assert.deepEqual(up(go(b => { b.act('steer', stick(6)); b.act('steer', undefined, true); })), [6, 'up']);
+  assert.deepEqual(up(go(b => { b.act('steer', stick(6)); b.act('steer', undefined, true); b.act('steer', stick(5)); })), [6, 'up', 5]);
+});
+test('方向量化一次就定了：正上、正下、正後方錄下來再放，還是同一個方向', () => {
+  for (const dir of [[0, 1, 0], [0, -1, 0], [0, 0, 1], [1e-9, 0, 1], [0.3, 0.99999, -0.2], [0.6, -0.5, 0.4]]) {
+    const b = open({ groups: [] , goal: null, endWhen: null }); b.sit({ ...SIT, unit: 1 }); b.step(1); b.act('steer', { as: 'stick', x: 1, y: 2, dir }); b.step(3); const c = open({ groups: [], goal: null, endWhen: null }); replay(c, b.log(), { until: 4 }); assert.equal(c.hash(), b.hash(), String(dir));
+    const got = b.log().entries.at(-1).v.dir, n = Math.hypot(...dir); assert.ok(Math.hypot(...got.map((v, i) => v - dir[i] / n)) < 2e-4, `${dir} → ${got}`);
+  }
+});

@@ -46,8 +46,8 @@ export function spot(x, world) {
 /**
  * 每次電腦思考前叫：看命令走到哪、把目的地寫進 `q.goal`。
  * @param {Squad} q
- * @param {{ R: import('./roster.js').Roster, step: number, world: any, center: number[], seen: (side: string, id: number) => ArrayLike<number> | null, nearest: (side: string, from: ArrayLike<number>) => number,
- *   say: (q: Squad, state: 'active' | 'done' | 'late' | 'failed', why: string) => void, vmax: (u: Unit) => number }} x `seen`＝這一方情報裡那個單位在哪，看不到是 null；`nearest`＝最近的敵人編號，沒有是 0
+ * @param {{ R: import('./roster.js').Roster, step: number, world: any, center: number[], seen: (side: string, id: number) => ArrayLike<number> | null, course: (side: string, id: number) => number, nearest: (side: string, from: ArrayLike<number>) => number,
+ *   say: (q: Squad, state: 'active' | 'done' | 'late' | 'failed', why: string) => void, vmax: (u: Unit) => number }} x `seen`＝這一方情報裡那個單位在哪，看不到是 null；`course`＝情報裡它往哪走，看不出來是 NaN；`nearest`＝最近的敵人編號，沒有是 0
  */
 export function drive(q, x) {
   const { R } = x, me = q.members.map(R.by).find(R.able), g = q.goal;
@@ -67,6 +67,10 @@ export function drive(q, x) {
     g.speed = left > 0 ? Math.min(v, Math.max(0.7 * v, d / left)) : v;
     if (q.state === 'active' && d / v > left + LATE_SEC) { q.state = 'late'; x.say(q, 'late', 'too-far'); }
   };
+  /** 別方的這一個還算不算目標 */
+  const hunted = (/** @type {Unit} */ u) => u.left === null && !u.cleared && u.body.life !== 'dying' && u.body.life !== 'gone';
+  /** 跟在旁邊的哪裡：右後方；給回東、南各幾公尺 @param {number} h 帶頭的航向 */
+  const beside = h => { const s = Math.sin(h), k = Math.cos(h); return [150 * (k - s), 150 * (s + k)]; };
   switch (c.do) {
     case 'goto': { const p = spot(c.at, x.world); if (!p) return finish('failed', 'no-place'); at(p.at[0], p.at[2], c.alt ?? p.at[1]); g.hdg = c.hdg ?? NaN; arrive(p.at); if (reach(p.at)) finish('done', 'arrived'); return; }
     case 'follow-route': case 'convoy': {
@@ -84,12 +88,15 @@ export function drive(q, x) {
       return;
     }
     case 'follow': case 'escort': {
-      const lead = R.ids(c.target).map(R.by).find(R.able); if (!lead) return gone();
-      const s = Math.sin(lead.body.hdg), k = Math.cos(lead.body.hdg), o = c.slot ?? [150, 0, 150]; at(lead.body.pos[0] + k * o[0] - s * o[2], lead.body.pos[2] + s * o[0] + k * o[2], me.cls === 'air' ? lead.body.pos[1] + o[1] : pos[1]);
-      g.hdg = lead.body.hdg; g.r = c.maxM ?? 0; return;
+      const all = R.ids(c.target).map(R.by), own = all.find(u => R.relation(q.side, u.side) === 'ally' && R.able(u)), live = all.filter(u => R.relation(q.side, u.side) !== 'ally' && hunted(u)); g.r = c.maxM ?? 0;
+      if (own) { const p = own.body.pos, o = beside(own.body.hdg); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = own.body.hdg; return; }
+      if (!live.length) return gone();
+      // 不是自己人的：在哪、往哪走只有情報知道；還沒看到就往它開場的位置去找，和 attack 一樣
+      const seen = live.find(u => x.seen(q.side, u.id)), p = seen ? x.seen(q.side, seen.id) : null; if (!seen || !p) { at(live[0].at[0], live[0].at[2]); return; }
+      const h = x.course(q.side, seen.id), o = Number.isNaN(h) ? [0, 0] : beside(h); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = h; return;
     }
     case 'attack': case 'intercept': {
-      const all = c.target === 'any' ? null : R.ids(c.target), live = all?.filter(i => { const u = R.by(i); return u.left === null && !u.cleared && u.body.life !== 'dying' && u.body.life !== 'gone'; });
+      const all = c.target === 'any' ? null : R.ids(c.target), live = all?.filter(i => hunted(R.by(i)));
       if (live && !live.length) return gone();
       let best = 0, d = Infinity; g.part = c.part ?? '';
       if (!live) best = x.nearest(q.side, pos); else for (const i of live) { const p = x.seen(q.side, i); if (p && flat(pos, p) < d) { d = flat(pos, p); best = i; } }

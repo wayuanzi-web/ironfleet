@@ -94,3 +94,14 @@ test('名額滿了：多的那一個在外面待命，空出來才進；玩家�
 });
 test('背景單位、佈景物不佔名額', () => { const x = setup().slots, b = open({ slots: { ...x, air: 1 }, groups: [group('sky', 'red', 'jet', [0, 900, -9000], { count: 9, presence: 'background', speed: 100 }), group('bb', 'red', 'hull', [0, 0, 0])] }); assert.equal(named(b, 'sky').length, 9); });
 test('每種單位都答得出五件事裡核心管得到的：有命令、有電腦、有座位或明講沒有', () => { for (const [k, s] of Object.entries(SPECS)) { const b = parts().behaviors[s.move[0].kind]; for (const f of ['create', 'think', 'control', 'step', 'hurt', 'pose']) assert.equal(typeof b[f], 'function', k + '.' + f); } assert.equal(typeof eyes, 'function'); });
+
+// ── 命令不偷看：敵人在哪只有情報知道
+const SHADOW = { groups: [group('us', 'red', 'jet', [0, 900, -19000], { speed: 160 }), group('prey', 'blue', 'jet', [0, 900, 6000], { speed: 160, order: { to: 'prey', do: 'goto', at: [30000, 900, 6000] } })], player: null, roles: [], endWhen: { t: 1500 }, goal: null };
+const gapOf = b => flat(unit(b, 1).pos, unit(b, 2).pos);
+for (const k of ['follow', 'escort']) test(`${k} 指到敵方：沒有情報就跟不到，只會去它開場的位置；看得到才跟得上`, () => {
+  const go = (sense, more = {}) => { const b = open({ ...SHADOW, ...more }, { sense }); assert.equal(b.command({ to: 'us', do: k, target: 'prey' }), ''); return b; };
+  const blind = go(undefined); run(blind, 180); assert.ok(gapOf(blind) > 15000, `沒有情報卻在 ${Math.round(gapOf(blind))} 公尺外`); assert.ok(flat(unit(blind, 1).pos, [0, 0, 6000]) < 4000, '去它開場的位置找');
+  const still = go(undefined, { groups: [SHADOW.groups[0], { ...SHADOW.groups[1], order: null }] }); run(still, 60); const other = go(undefined, { groups: [SHADOW.groups[0], { ...SHADOW.groups[1], hdg: 2, order: { to: 'prey', do: 'goto', at: [-30000, 900, 0] } }] }); run(other, 60); assert.deepEqual(unit(still, 1).pos, unit(other, 1).pos, '它往哪走，跟的人走的路都一樣');
+  const sees = go(eyes(60000)); run(sees, 240); assert.ok(gapOf(sees) < 1500, `看得到卻差 ${Math.round(gapOf(sees))} 公尺`);
+});
+test('跟自己人用真的位置：沒有感測也跟得上', () => { const b = open({ ...SHADOW, groups: [{ ...SHADOW.groups[0], side: 'blue', at: [0, 900, 9000] }, { ...SHADOW.groups[1], order: { ...SHADOW.groups[1].order, speed: 120 } }] }, { sense: undefined }); b.command({ to: 'us', do: 'follow', target: 'prey' }); run(b, 120); assert.ok(gapOf(b) < 1500); });

@@ -26,11 +26,11 @@ export const condKey = later('condKey 等好幾段的規則定案（0-5e）'), t
 export const limits = LIMITS;
 
 const Q = (/** @type {number} */ v, /** @type {number} */ m) => Math.max(-m, Math.min(m, Math.round(v))) + 0;
-/** 先量化、再進模擬：搖桿 −127–127，方向兩個 16 位元 @param {any} v */
+/** 先量化、再進模擬：搖桿 −127–127，方向兩個 16 位元。量過的再量一次要一樣（重播會再走一次）：仰角停在正上方前面一格，方位才不會翻過去 @param {any} v */
 function quantize(v) {
   if (v === null || typeof v !== 'object' || Array.isArray(v) || !('as' in v)) return typeof v === 'object' && v !== null ? structuredClone(v) : v;
   const o = /** @type {any} */ ({ as: v.as, x: Q(v.x, 127), y: Q(v.y, 127) });
-  if (v.dir) { const k = 32767 / Math.PI, az = Q(Math.atan2(v.dir[0], -v.dir[2]) * k, 32767) / k, el = Q(Math.asin(Math.max(-1, Math.min(1, v.dir[1] / (Math.hypot(...v.dir) || 1)))) * k, 32767) / k; o.dir = [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)]; }
+  if (v.dir) { const k = 32767 / Math.PI, az = Q(Math.atan2(v.dir[0], -v.dir[2]) * k, 32767) / k, el = Q(Math.asin(Math.max(-1, Math.min(1, v.dir[1] / (Math.hypot(...v.dir) || 1)))) * k, 16383) / k; o.dir = [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)]; }
   return o;
 }
 
@@ -43,9 +43,9 @@ export function makeCore(parts) {
     let pending = /** @type {any[]} */ (from?.host.pending ?? []), closed = false, denied = '', /** @type {any} */ done = null, fast = () => {};
     const note = (/** @type {string} */ text) => { entries.push({ step: sim.S.step, kind: 'note', text }); };
     const sim = openSim(parts, setup, rules, from?.S ?? null, { rate: on => { if (on) clock.contact(); else { fast(); fast = clock.request({ by: 'seat', want: MAX }); } } });
-    const clock = makeClock(guard, { step: () => sim.S.step, run: one, now: parts.now, note, changed(rate, by) { entries.push({ step: sim.S.step, kind: 'rate', rate, by }); sim.emit('rate', { rate, by }); sim.log.seal(); } });
+    const clock = makeClock(guard, { step: () => sim.S.step, run: one, now: parts.now, note, changed(rate, by) { entries.push({ step: sim.S.step, kind: 'rate', rate, by }); sim.emit('rate', { rate, by }); } });
     const seat = () => clock.seat(sim.S.me.seated ? sim.spec[sim.R.by(sim.S.me.unit).unit].seats?.find((/** @type {any} */ s) => s.seat === sim.S.me.seat)?.timeScale?.[1] ?? 1 : MAX);
-    const snap = makeSnapshot(sim, clock, !!parts.freeze); /** @type {any} */ (sim.ctx).units = lazy(() => snapNow().units);
+    const snap = makeSnapshot(sim, clock, !!parts.freeze);
     let snapAt = -1, last = /** @type {any} */ (null); const snapNow = () => { if (snapAt !== sim.S.step || parts.freeze) { last = snap(); snapAt = sim.S.step; } return last; };
     if (from) { seat(); if (sim.S.done.at >= 0 && sim.S.step > sim.S.done.at) done = battleResult(sim); }
     /** 跑一步；已經結束回 false */
@@ -67,9 +67,12 @@ export function makeCore(parts) {
       act(a, val, up) {
         alive(); const w = up ? '' : why(a); if (w) { const text = `按了但不能用 ${a} ${w}`; if (text !== denied) note(denied = text); return w; } if (!up) denied = '';
         const q = val === undefined ? undefined : quantize(val), me = sim.S.me;
-        // 有變才記：按住不動的搖桿不必每一格一筆
-        if (!up && typeof q === 'object' && !pending.some(e => e.a === a) && a in me.held && JSON.stringify(me.held[a]) === JSON.stringify(q)) return '';
-        const i = pending.findIndex(e => e.kind === 'action' && e.a === a && !e.up && !up && typeof q === 'object'); const e = { kind: 'action', a, ...(q === undefined ? {} : { v: q }), ...(up ? { up: true } : {}) }; if (i >= 0) pending[i] = e; else pending.push(e);
+        // 有變才記：同一格送好幾次的搖桿只留最後一次，和按住的一樣就不記。照紀錄重播時走同一條路，所以留下來的再送一次也不會變：和上一筆比，不跳過中間的放手
+        if (!up && typeof q === 'object') {
+          const i = pending.findLastIndex(e => e.kind === 'action' && e.a === a); if (i >= 0 && !pending[i].up && typeof pending[i].v === 'object') pending.splice(i, 1);
+          if (!pending.some(e => e.a === a) && a in me.held && JSON.stringify(me.held[a]) === JSON.stringify(q)) return '';
+        }
+        pending.push({ kind: 'action', a, ...(q === undefined ? {} : { v: q }), ...(up ? { up: true } : {}) });
         return '';
       },
       why(a) { alive(); return why(a); },
@@ -98,5 +101,3 @@ export function makeCore(parts) {
     },
   };
 }
-/** 玩法零件要看單位時才建快照 @param {() => ReadonlyMap<any, any>} get */
-function lazy(get) { return /** @type {any} */ (new Proxy(new Map(), { get(_t, k) { const m = /** @type {any} */ (get()), f = m[k]; return typeof f === 'function' ? f.bind(m) : f; } })); }

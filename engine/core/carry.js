@@ -2,7 +2,7 @@
 /** @typedef {import('../public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../public.d.ts').UnitResult} UnitResult */
 /** @typedef {import('../public.d.ts').WorldState} WorldState */
-/** 一艘帶進來的樣子；沒寫的格＝用這一段自己的開場狀態 @typedef {{ zones?: any, flood?: any, heel?: number, fires?: any, ammo?: any, fuel?: number, speed?: number, life?: string, rest?: any, left?: any, cause?: any }} Carried */
+/** 一艘帶進來的樣子；沒寫的格＝用這一段自己的開場狀態。`cap`＝`worst` 裡要看兵器表才換得出來的，最好只到這樣 @typedef {{ zones?: any, flood?: any, heel?: number, fires?: any, ammo?: any, fuel?: number, speed?: number, life?: string, rest?: any, left?: any, cause?: any, cap?: { speedFrac?: number, rudder?: string, power?: 'off', ammo?: number, all?: string } }} Carried */
 /** 段間只跑浮沉：0-5a 第 17 題的 `settle` @typedef {(ship: any, sec: number, counterFlood: 'finish' | 'none') => any} Settle */
 
 const FIELDS = ['zones', 'flood', 'heel', 'fires', 'ammo', 'fuel', 'speed', 'cause'];
@@ -28,17 +28,13 @@ function is(u, state) {
     default: throw Error('carry 不認得的 state ' + state);
   }
 }
-/** 換算表：左邊由小到大，中間內插，兩頭照最邊的 @param {readonly (readonly [number, number])[]} t @param {number} x */
-export function lookup(t, x) {
-  if (x <= t[0][0]) return t[0][1];
-  for (let i = 1; i < t.length; i++) if (x <= t[i][0]) { const [a, p] = t[i - 1], [b, q] = t[i]; return p + (q - p) * (x - a) / (b - a); }
-  return /** @type {any} */ (t.at(-1))[1];
-}
+/** 換算表：大於等於左邊的數，就用右邊的數（左邊由小到大）；比第一格還小的用第一格 @param {readonly (readonly [number, number])[]} t @param {number} x */
+const lookup = (t, x) => (t.findLast(([from]) => x >= from) ?? t[0])[1];
 
 /**
  * 算這一段要帶進來什麼。`B`＝套好補丁的戰役檔；現在這一步是 `run.path` 的最後一筆。
  * @param {ChainRun} run @param {any} B
- * @param {{ settle?: Settle, holds?: (when: any, result: any) => boolean, full?: (unit: string, ammo: Record<string, number>) => number, marksMax?: number }} [core] `settle` 沒給而 `floodSec` 大於 0 就丟例外；`full`＝彈剩幾成；`holds`＝`count.when` 在那一段的結果上成不成立
+ * @param {{ settle?: Settle, holds?: (when: any, result: any) => boolean, full?: (unit: string, ammo: Record<string, number>) => number, marksMax?: number }} [core] 用到了沒給就丟例外：`settle`＝`floodSec` 大於 0；`full`＝`count.ammo` 的彈剩幾成（0–1）；`holds`＝`count.when` 在那一段的結果上成不成立
  * @returns {{ groups: Record<string, { units: Carried[], skipped: boolean, initial: any }>, world: Partial<WorldState>, numbers: Record<string, number>, from: Record<string, string> }}
  *   `groups`：分隊 → 每一個單位帶什麼；沒走過來源的 `skipped` 是真、`initial` 是 `ifSkipped` 寫的。`numbers`：`count` 的 `as` → 數字。`from`：從哪一步拿的
  */
@@ -53,7 +49,7 @@ export function carryIn(run, B, core = {}) {
   for (const { c, hit } of list) {
     const res = hit?.s.result, from = hit && byId(B.segments, hit.s.seg);
     if (c.group) {
-      const group = names(S, c.group)[0], src = res ? res.units.filter((/** @type {UnitResult} */ u) => names(from, c.group).includes(u.group)) : [];
+      checkWorst(c.worst, c.fields, `${S.id} 帶入 ${c.group}`); const group = names(S, c.group)[0], src = res ? res.units.filter((/** @type {UnitResult} */ u) => names(from, c.group).includes(u.group)) : [];
       if (!src.length) { if (!out.groups[group]) out.groups[group] = { units: [], skipped: true, initial: skip(c.group) }; continue; }
       // 玩家換過機的，每一架一筆，最後一架才是現在這一架
       const role = S.roles?.[group], units = role ? [src.at(-1)] : src, old = out.groups[group]?.skipped === false ? out.groups[group].units : [];
@@ -65,7 +61,7 @@ export function carryIn(run, B, core = {}) {
         for (const f of c.fields) if (f === 'alive') { x.life = ship.life === 'dying' ? 'gone' : ship.life; x.rest = ship.life === 'dying' ? ship.rest ?? 'settled' : ship.rest; x.left = u.left === 'not-entered' ? null : u.left; } else if (FIELDS.includes(f)) x[f] = structuredClone(ship[f]);
         // 段間沉了的照實算，就算沒寫要帶生死
         if (sec > 0 && !dead(u) && dead(ship)) { x.life = 'gone'; x.rest = ship.rest ?? 'settled'; }
-        return c.worst ? worst(x, c.worst) : x;
+        return c.worst ? worst(x, c.worst, i) : x;
       }) };
       out.from[group] = hit.s.step;
     } else if (c.world) {
@@ -74,24 +70,44 @@ export function carryIn(run, B, core = {}) {
       out.from[c.world.join('+')] = hit.s.step;
     } else if (c.count) {
       if (!res) { if (!(c.as in out.numbers)) out.numbers[c.as] = Number(skip(c.as)); continue; }
-      const q = c.count, us = (/** @type {any} */ n) => res.units.filter((/** @type {UnitResult} */ u) => names(from, n).includes(u.group));
-      out.numbers[c.as] = q.group ? us(q.group).filter((/** @type {UnitResult} */ u) => is(u, q.state ?? 'alive')).length : q.ammo ? (u => u ? core.full ? core.full(u.unit, u.ammo) : Object.values(u.ammo).reduce((/** @type {number} */ a, /** @type {any} */ b) => a + b, 0) : 0)(us(q.ammo).at(-1)) : core.holds?.(q.when, res) ? 1 : 0;
+      const q = c.count; if (q.ammo && !core.full) throw Error(`${S.id}：帶入 ${c.as} 要知道彈剩幾成，要有 full`); if (q.when && !core.holds) throw Error(`${S.id}：帶入 ${c.as} 要判前段的條件，要有 holds（0-5e）`);
+      const us = (/** @type {any} */ n) => res.units.filter((/** @type {UnitResult} */ u) => names(from, n).includes(u.group));
+      out.numbers[c.as] = q.group ? us(q.group).filter((/** @type {UnitResult} */ u) => is(u, q.state ?? 'alive')).length : q.ammo ? (u => u ? /** @type {any} */ (core).full(u.unit, u.ammo) : 0)(us(q.ammo).at(-1)) : /** @type {any} */ (core).holds(q.when, res) ? 1 : 0;
       out.from[c.as] = hit.s.step;
     }
   }
   return out;
 }
-/** 最差只到這樣：帶進來的比它還糟就用它（人為設的下限，免得前段打太爛後段玩不下去） @param {any} x @param {any} w @returns {Carried} */
-function worst(x, w) {
-  const o = { ...x }, rank = /** @type {Record<string, number>} */ ({ ok: 0, suppressed: 1, destroyed: 2 });
-  if (typeof w.fuel === 'number' && o.fuel !== undefined) o.fuel = Math.max(o.fuel, w.fuel);
-  if (w.heelDeg !== undefined && o.heel !== undefined) { const m = Math.abs(w.heelDeg) * Math.PI / 180; o.heel = Math.max(-m, Math.min(m, o.heel)); }
-  if (o.zones && w.zones) o.zones = Object.fromEntries(Object.entries(o.zones).map(([k, z]) => [k, w.zones[k] && rank[/** @type {any} */ (z).state] > rank[w.zones[k]] ? { state: w.zones[k], hp: w.zones[k] === 'ok' ? 1 : /** @type {any} */ (z).hp } : z]));
-  if (o.ammo && w.ammo && typeof w.ammo === 'object') o.ammo = Object.fromEntries(Object.entries({ ...w.ammo, ...o.ammo }).map(([k, v]) => [k, Math.max(/** @type {number} */ (v), w.ammo[k] ?? 0)]));
-  return o;
+const RANK = /** @type {Record<string, number>} */ ({ ok: 0, suppressed: 1, destroyed: 2 });
+/** `worst` 的每一格要先帶了哪一格才壓得下去；空字串＝不用帶，核心建名冊時照著開 */
+const NEEDS = /** @type {Record<string, string>} */ ({ zones: 'zones', members: 'zones', fires: 'fires', heelDeg: 'heel', ammo: 'ammo', fuel: 'fuel', speedFrac: '', rudder: '', power: '' });
+/** 寫了也壓不了的，和為什麼 */
+const CANNOT = /** @type {Record<string, string>} */ ({ flood: '前段的進水要浮沉模組才比得出來（1-7a）', trimDeg: '縱傾是進水算出來的（1-7a）', hangar: '機庫沒有跟著帶過來（CAP-53）', parked: '甲板上停幾架沒有跟著帶過來（CAP-53）', unstable: '是給檢查工具看的，不是狀態' });
+/** 寫的每一格都要有作用，沒有的當場說 @param {any} w @param {readonly string[]} fields @param {string} at */
+function checkWorst(w, fields, at) {
+  for (const k of Object.keys(w ?? {})) {
+    if (CANNOT[k]) throw Error(`${at}：worst 不能寫 ${k}，${CANNOT[k]}`); if (NEEDS[k] === undefined) throw Error(`${at}：worst 不認得 ${k}`);
+    if (NEEDS[k] && !fields.includes(NEEDS[k])) throw Error(`${at}：worst 寫了 ${k}，fields 也要帶 ${NEEDS[k]}`);
+  }
 }
-/** 分隊的 `count` 寫換算表的，換成幾個（四捨五入） @param {any} count @param {Record<string, number>} numbers @returns {number} */
-export function howMany(count, numbers) { if (typeof count === 'number') return count; if (numbers[count.by] === undefined) throw Error('沒有帶入 ' + count.by); return Math.round(lookup(count.table, numbers[count.by])); }
+/**
+ * 最好只到這樣：帶進來的狀態比 `worst` 好就改用它的，本來就更糟的照舊。`w` 是檔案的寫法（度）。
+ * 要看兵器表才換得出來的（幾成速度、舵、電、彈的幾成）放 `cap`，核心建名冊時照著開 @param {any} x @param {any} w @param {number} i 這一隊的第幾個 @returns {Carried}
+ */
+function worst(x, w, i) {
+  if (x.life === 'dying' || x.life === 'gone') return x;
+  const o = { ...x }, cap = /** @type {Record<string, any>} */ ({ ...x.cap }), m = w.members ?? {}, all = i < (m.destroyed ?? 0) ? 'destroyed' : i < (m.destroyed ?? 0) + (m.suppressed ?? 0) ? 'suppressed' : 'ok';
+  if (w.fuel !== undefined) o.fuel = Math.min(o.fuel, w.fuel);
+  if (w.heelDeg !== undefined) { const h = w.heelDeg * Math.PI / 180; if (Math.abs(o.heel) < Math.abs(h)) o.heel = h; }
+  if (w.zones || w.members) o.zones = Object.fromEntries(Object.entries(o.zones).map(([k, z]) => { const to = RANK[w.zones?.[k]] > RANK[all] ? w.zones[k] : all; return [k, RANK[to] > RANK[z.state] ? { state: to, hp: to === 'destroyed' ? 0 : z.hp } : z]; }));
+  for (const f of w.fires ?? []) { const was = o.fires.find((/** @type {any} */ y) => y.zone === f.zone); if (!was || was.size < f.size) o.fires = [...o.fires.filter((/** @type {any} */ y) => y !== was), { ...f }]; }
+  // 帶過來沒寫幾發的是用不完的
+  if (typeof w.ammo === 'number') cap.ammo = w.ammo; else if (w.ammo) o.ammo = { ...o.ammo, ...Object.fromEntries(Object.entries(w.ammo).map(([k, n]) => [k, Math.min(o.ammo[k] ?? Infinity, n)])) };
+  if (all !== 'ok') cap.all = all; if (w.speedFrac !== undefined) cap.speedFrac = w.speedFrac; if (w.rudder && w.rudder !== 'ok') cap.rudder = w.rudder; if (w.power === 'off') cap.power = 'off';
+  return Object.keys(cap).length ? { ...o, cap } : o;
+}
+/** 分隊的 `count` 寫換算表的，換成幾個 @param {any} count @param {Record<string, number>} numbers @returns {number} */
+export function howMany(count, numbers) { if (typeof count === 'number') return count; if (numbers[count.by] === undefined) throw Error('沒有帶入 ' + count.by); return lookup(count.table, numbers[count.by]); }
 /**
  * 把帶入的寫進分隊：每一個單位帶的放 `more.carried[]`，核心建名冊時交給行為模組。前段沒了的留在名單上（已經沒了，不佔名額）
  * @template {{ id: string, more: any }} G @param {G} group @param {{ units: Carried[], skipped: boolean, initial: any } | undefined} c @returns {G}

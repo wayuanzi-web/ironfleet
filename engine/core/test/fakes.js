@@ -49,7 +49,7 @@ function mover(o) {
   return {
     actions: ['steer', 'power.full', 'fire.main', 'drop.main'],
     create(d) {
-      const p = d.spec.move[0].params, s = { spec: d.spec, pos: [...d.at], hdg: d.hdg, speed: d.speed, pitch: 0, bank: 0, vel: [0, 0, 0], life: 'ok', rest: null, hull: 1, hp: d.spec.hp ?? 100, zones: zonesOf(d.spec, d), power: d.initial.power !== 'off', light: 0, hole: 0, side: 0, flood: 0, sinkClass: null, down: 0, fuel: d.initial.fuel ?? 1, fine: 0, vmax: p.maxSpeed, landed: 0, bogged: 0, heel: 0 };
+      const p = d.spec.move[0].params, s = { spec: d.spec, pos: [...d.at], hdg: d.hdg, speed: d.speed, pitch: 0, bank: 0, vel: [0, 0, 0], life: 'ok', rest: null, hull: 1, hp: d.spec.hp ?? 100, zones: zonesOf(d.spec, d), power: d.initial.power !== 'off', light: 0, hole: 0, side: 0, flood: 0, sinkClass: null, down: 0, fuel: d.initial.fuel ?? 1, fine: 0, vmax: p.maxSpeed * (d.initial.speedFrac ?? 1), jam: { 'jam-left': -1, 'jam-right': 1, 'jam-mid': 0 }[d.initial.rudder] ?? null, landed: 0, bogged: 0, heel: 0 };
       o.start?.(s, d); return s;
     },
     think(s, q, intel, _w, skill, rng) {
@@ -68,7 +68,7 @@ function mover(o) {
     },
     guard(s, c, w) { if (!o.pass) return c; return s.pos[1] - Math.max(0, w.height(s.pos[0], s.pos[2])) < 40 ? { ...c, move: { ...c.move, climb: 1 } } : c; },
     step(s, c, w, _i, subs) {
-      const dt = 1 / 60 / subs, m = c.move, p = s.spec.move[0].params;
+      const dt = 1 / 60 / subs, m = s.jam === null ? c.move : { ...c.move, turn: s.jam }, p = s.spec.move[0].params;
       if (s.life === 'gone') { s.speed = 0; s.vel = [0, 0, 0]; return; }
       if (s.life === 'dying') { s.down += dt; o.fall(s, w, dt); return; }
       const able = s.power && !s.bogged; s.speed += clamp((able ? m.throttle * s.vmax : 0) - s.speed, -p.accel * dt, p.accel * dt); s.hdg = wrap(s.hdg + m.turn * p.turnRate * dt * (o.pass ? 1 : Math.min(1, s.speed / 3))); s.bank = m.turn * (o.pass ? 1 : 0); s.pitch = o.pass ? m.climb * 0.5 : 0;

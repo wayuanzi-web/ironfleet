@@ -2,6 +2,7 @@
 import { STEP, flat, hullGap, wrap } from './geom.js';
 import { stream } from './rng.js';
 import { eventLog } from './events.js';
+import { unitViews, frozen } from './snapshot.js';
 import { enlist, roster, roleUnit, slotOf } from './roster.js';
 import { openWorld, closeWorld, add, setArea, dropArea, drift } from './world-state.js';
 import { why as whyOrder, give, drive, spot } from './commands.js';
@@ -94,16 +95,20 @@ export function openSim(parts, setup, rules, saved, host) {
   function emit(kind, data, more, mine) { return log.emit(ids, S.step, kind, data, more, mine); }
   function contact() { if (S.me.seated) host.rate(true); }
 
+  /** 兵器表寫的最高速 @param {Unit} u */
+  function vmax(u) { const p = spec[u.unit].move?.[0]?.params ?? {}; return p.maxSpeed ?? p.vMax ?? p.speed ?? Math.max(1, u.body.speed); }
   function enlistMinds() {
     for (const q of S.squads) q.members.forEach((id, i) => {
-      const u = S.units[id - 1], sp = spec[u.unit], more = q.more ?? {}, c = more.carried?.[i] ?? null, initial = more.initial ?? {}, bad = initial.members ?? {};
+      const u = S.units[id - 1], sp = spec[u.unit], more = q.more ?? {}, c = more.carried?.[i] ?? null, cap = c?.cap ?? {}, own = more.initial ?? {}, bad = own.members ?? {};
+      // 帶入時 `worst` 壓的，和這一段自己的開場狀態取比較糟的
+      const { ammo: capAmmo = 1, ...capped } = cap, initial = { ...own, ...capped, ...(cap.speedFrac === undefined ? {} : { speedFrac: Math.min(cap.speedFrac, own.speedFrac ?? 1) }) }, speed = c?.speed ?? u.speed0;
       const ammo = /** @type {Record<string, number>} */ ({ ...more.ammo });
       if (!more.ammo) { const l = sp.loadouts?.[more.loadout ?? 'default'], stores = Array.isArray(l) ? l : l?.stores ?? []; for (const s of stores) ammo[s.store] = (ammo[s.store] ?? 0) + s.count; for (const m of sp.mounts ?? []) { const w = m.weapon ?? m.part; ammo[w] = (ammo[w] ?? 0) + (m.rounds ?? Infinity); } }
       u.carried = { ...ammo };
       const have = c?.ammo ?? (typeof initial.ammo === 'object' ? { ...ammo, ...initial.ammo } : ammo), k = typeof initial.ammo === 'number' && !c?.ammo ? initial.ammo : 1;
-      u.body.ammo = Object.fromEntries(Object.entries(ammo).map(([w, n]) => [w, k === 1 ? have[w] ?? n : Math.floor((have[w] ?? n) * k)]));
+      u.body.ammo = Object.fromEntries(Object.entries(ammo).map(([w, n]) => [w, k === 1 ? have[w] ?? n : Math.floor((have[w] ?? n) * k)]).map(([w, n]) => [w, capAmmo < 1 ? Math.min(n, Math.floor(ammo[w] * capAmmo)) : n]));
       const start = i < (bad.destroyed ?? 0) ? 'destroyed' : i < (bad.destroyed ?? 0) + (bad.suppressed ?? 0) ? 'suppressed' : null;
-      u.mind = act[id - 1].create({ spec: sp, at: u.at, hdg: u.hdg0, speed: c?.speed ?? u.speed0, initial: { ...initial, ...(start ? { all: start } : {}), ...(c?.fuel === undefined ? {} : { fuel: c.fuel }) }, carried: c, tables, rng: u.dice });
+      u.mind = act[id - 1].create({ spec: sp, at: u.at, hdg: u.hdg0, speed: initial.speedFrac === undefined ? speed : Math.min(speed, initial.speedFrac * vmax(u)), initial: { ...initial, ...(start ? { all: start } : {}), ...(c?.fuel === undefined ? {} : { fuel: c.fuel }) }, carried: c, tables, rng: u.dice });
       act[id - 1].pose(u.mind, u.body); u.body.prevPos = [...u.body.pos]; u.body.prevRot = [...u.body.rot];
       if (c?.life) u.body.life = /** @type {any} */ (c.life); if (c?.rest !== undefined) u.body.rest = c.rest; if (c?.cause) u.body.cause = c.cause; if (c?.left === 'withdrawn') u.left = 'withdrawn';
       u.histAlt.fill(u.body.pos[1]); u.histHdg.fill(u.body.hdg);
@@ -138,9 +143,11 @@ export function openSim(parts, setup, rules, saved, host) {
   function order(c) { const w = whyOrder(c, R); if (w) { for (const g of [c.to].flat()) { const q = R.squad(g); if (q) told(q, 'failed', w); } return w; } give(c, R, S.step, told); return ''; }
   /** 情報裡這個單位在哪 @param {string} side @param {number} uid */
   function seenAt(side, uid) { const I = S.intel[side]; if (!I) return null; for (const c of I.list) if (I.who[c.id]?.uid === uid) return c.pos; return null; }
+  /** 情報裡這個單位往哪走；幾乎不動的看不出來 @param {string} side @param {number} uid */
+  function course(side, uid) { const I = S.intel[side]; if (I) for (const c of I.list) if (I.who[c.id]?.uid === uid) return Math.hypot(c.vel[0], c.vel[2]) > 0.5 ? Math.atan2(c.vel[0], -c.vel[2]) : NaN; return NaN; }
   /** 情報裡最近的敵人 @param {string} side @param {ArrayLike<number>} from */
   function nearest(side, from) { const I = S.intel[side]; let b = 0, d = Infinity; if (I) for (const c of I.list) { const u = R.by(I.who[c.id]?.uid); if (!u || R.relation(side, u.side) !== 'enemy' || !R.able(u)) continue; const m = flat(from, c.pos); if (m < d) { d = m; b = u.id; } } return b; }
-  const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: seenAt, nearest, say: told, vmax: (/** @type {Unit} */ u) => { const p = spec[u.unit].move?.[0]?.params ?? {}; return p.maxSpeed ?? p.vMax ?? p.speed ?? Math.max(1, u.body.speed); } };
+  const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: seenAt, course, nearest, say: told, vmax };
   /** @param {import('./roster.js').Squad} q */
   function steerSquad(q) {
     driving.step = S.step; drive(q, driving); const g = q.goal; g.contact = 0;
@@ -415,9 +422,11 @@ export function openSim(parts, setup, rules, saved, host) {
     if (e.ask !== null && before.ask === null) emit('end-ask', { outcome: e.wonAt !== null ? 'win' : 'lose' });
     if (e.ended) { S.done.set = S.step; S.done.at = S.step + (e.ended === 'lost' ? LOST : 0); S.done.got = settleOne(goal, e.ended, seen, { wonAt: e.wonAt, cap: e.cap, can: e.can, due: e.due, since }); S.done.got.stars = S.done.got.stars.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, ...(goal.stars[i].win ? {} : measure(goal.stars[i])) })); }
   }
+  // 玩法零件看的單位：這一步剛算完的，要看才更新
+  const V = unitViews(S.units), look = { due: true, map: /** @type {any} */ (V.map) }, views = () => { if (look.due) { V.refresh(); look.due = false; if (parts.freeze) look.map = frozen(structuredClone(V.map)); } return look.map; };
   /** 給玩法零件的 */
   const ctx = {
-    setup, clock: { stepSec: STEP, get step() { return S.step; }, rate: 1, alpha: 1 }, units: /** @type {any} */ (null), get player() { return S.me.unit || null; },
+    setup, clock: { stepSec: STEP, get step() { return S.step; }, rate: 1, alpha: 1 }, units: /** @type {any} */ (new Proxy(new Map(), { get(_t, k) { const m = views(), f = m[k]; return typeof f === 'function' ? f.bind(m) : f; } })), get player() { return S.me.unit || null; },
     distance: (/** @type {number} */ a, /** @type {number} */ b) => { const x = R.by(a), y = R.by(b); return x && y && R.here(x) && R.here(y) ? hullGap(x.body, y.body) : Infinity; },
     unitsOf: (/** @type {string} */ g) => { const q = R.squad(roleUnit(/** @type {any[]} */ (setup.roles), g) ?? g); return q ? q.members.filter(i => R.here(R.by(i))) : []; },
     signal: (/** @type {string} */ id, /** @type {any} */ data) => { if (JSON.stringify(data ?? null).length <= 2048) emit('mode-signal', { id, data }); else notes.push('訊號太大，丟掉：' + id); },
@@ -443,9 +452,9 @@ export function openSim(parts, setup, rules, saved, host) {
     if ((n + 1) % RATES.judge === 0) { J.poll(RATES.judge); passes(); dry(); }                                // ⑪
     if (goal && S.done.set < 0 && ((n + 1) % RATES.judge === 0 || urgent.on)) { decide(); tellConditions(); }
     if (S.done.at === n) finish();
-    const list = log.now(); if (rules.onEvent) for (let i = 0; i < list.length; i++) rules.onEvent(ctx, S.mode, list[i]); if (rules.tick && n % RATES.rules === 0) rules.tick(ctx, S.mode);
+    look.due = true; const list = log.now(); if (rules.onEvent) for (let i = 0; i < list.length; i++) rules.onEvent(ctx, S.mode, list[i]); if (rules.tick && n % RATES.rules === 0) rules.tick(ctx, S.mode);
     if (S.done.at === n) { try { S.done.got.mode = rules.end(ctx, S.mode) ?? null; } catch (e) { S.done.got.mode = null; notes.push('玩法零件的 end 丟例外：' + /** @type {Error} */ (e).message); } }
-    log.seal(); S.step++;                                                                                   // ⑫
+    log.seal(); look.due = true; S.step++;                                                                                   // ⑫
     return true;
   }
   /** @param {string} side @param {number} index */
