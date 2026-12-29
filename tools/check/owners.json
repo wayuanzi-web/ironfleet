@@ -1,7 +1,7 @@
 {
  "說明": "編號與負責的資料夾（手冊4 第 1.3 節）。升級分級與交辦單用它判斷有沒有碰到別人的東西；shared 是動到就算第二級的共用處（手冊1 第 7.4 節）。",
  "owners": {
-  "00": ["CLAUDE.md", "README.md", "package.json", "package-lock.json", ".gitignore", ".claude/**", ".github/**", "tools/build/**", "hub/**", "docs/ENV-REPORT.md", "docs/AMENDMENTS.md", "docs/practices/**", "docs/upgrades/BACKLOG.md", "docs/from-classic/EXTRACT.md"],
+  "00": ["CLAUDE.md", "README.md", "package.json", "package-lock.json", ".gitignore", ".claude/**", ".github/**", "tools/build/**", "hub/**", "docs/ENV-REPORT.md", "docs/AMENDMENTS.md", "docs/practices/**", "docs/upgrades/README.md", "docs/upgrades/BACKLOG.md", "engine/VERSION", "docs/from-classic/EXTRACT.md"],
   "01": ["engine/air/**", "engine/weapons/gun/**", "engine/weapons/bomb/**", "engine/weapons/missile/**", "modes/strike/**", "modes/air/**", "modes/bombing/**", "seats/air/**", "seats/bomber/**"],
   "02": ["engine/sub/**", "engine/weapons/torpedo/**", "engine/weapons/depth/**", "modes/sub/**", "seats/sub/**", "test/reference/**"],
   "03": ["engine/ship/**", "engine/weapons/shell/**", "modes/gunnery/**", "seats/ship/**"],
