@@ -17,7 +17,7 @@
   {"p": "flash", "dur": 0.08, "size": 1.4},
   {"p": "ball", "dur": 0.5, "n": 22, "along": "dir", "size": 1.3},
   {"p": "puff", "t": 0.08, "dur": 15, "n": 24, "along": "dir", "color": "powder", "size": 1.6, "up": 10},
-  {"p": "ring", "t": 0.05, "dur": 1.4, "size": 0.5, "wide": 0.2, "power": 0.8},
+  {"p": "ring", "kind": "print", "t": 0.05, "dur": 1.4, "size": 0.5, "wide": 0.2, "power": 0.8},
   {"p": "heat", "t": 0.1, "dur": 0.9, "size": 1.2, "power": 0.8},
   {"p": "lit", "dur": 0.5}]
 }

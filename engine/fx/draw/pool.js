@@ -2,7 +2,7 @@
 // 這裡每一格只做一件事：算每片離鏡頭多遠，由遠到近排好「先畫誰」。資料不重寫，也不重送。純計算，不碰畫面。
 // 四格池子各有名額，滿了先讓不重要、快結束的；玩家自己打的有保留的一格，別人不能佔。
 /** 種類：團塊（煙、火球、塵、霧）、光暈、火星、硬碎片、薄殼、水、光柱、火舌 */
-export const KIND = { puff: 0, glow: 1, spark: 2, chip: 3, shell: 4, water: 5, beam: 6, flame: 7 };
+export const KIND = { puff: 0, glow: 1, spark: 2, chip: 3, shell: 4, water: 5, beam: 6, flame: 7, mist: 8 };
 /** `stick` 可以填的：落到 `floor` 就收掉、停在上面、靠近那個高度就淡掉（煙貼著海面與地面，不會切出一條直線） */
 export const FLOOR = { gone: 0, stay: 1, soft: 2 };
 /** 池子的分法（完整版 4000 片）：玩家自己的、其他的、會停很久的、水 */

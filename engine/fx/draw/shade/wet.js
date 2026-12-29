@@ -8,5 +8,9 @@ export const SHELL = /* glsl */`
 export const WATER = /* glsl */`
     vec2 p = vec2(vQ.x * 0.42, vQ.y * 0.16 / max(1.0, vLong * 0.4)) + vec2(seed * 5.7, seed * 9.1); float n = no(p) * 0.6 + no(p * 2.7 + 0.2) * 0.4; cover *= smoothstep(1.0, 0.25, r + (0.5 - n) * 1.15); if (cover < 0.006) discard;
     float ndl = dot(vec3(vQ * vec2(1.0, 0.3), sqrt(max(0.0, 1.0 - r * r))), vSun); c = vRgb.rgb * (uUp + uDn * 0.6 + uSunC * clamp(0.5 + 0.5 * ndl, 0.0, 1.0) + vGlow * 0.6) * (0.78 + 0.35 * n);`;
+/** 水霧：打碎的水懸在空中，沒有一團一團的邊，看得穿 */
+export const MIST = /* glsl */`
+    vec2 p = vQ * 0.24 + vec2(seed * 5.7, seed * 9.1 + u * 0.10); float n = no(p) * 0.6 + no(p * 2.9 + 0.3) * 0.4; cover *= soft / max(vSoft.x, 1e-3) * smoothstep(1.05, 0.05, r + (0.5 - n) * 1.3 + 0.35 * u); if (cover < 0.004) discard;
+    float ndl = dot(vec3(vQ, sqrt(max(0.0, 1.0 - r * r))), vSun); c = vRgb.rgb * (uUp + uDn * 0.5 + uSunC * clamp(0.55 + 0.45 * ndl, 0.0, 1.0) + vGlow * 0.6) * (0.72 + 0.36 * n);`;
 export const BEAM = /* glsl */`
     float a = 1.0 - (vQ.y * 0.5 + 0.5), w = 0.12 + 0.88 * (1.0 - a); cover *= smoothstep(1.0, 0.0, abs(vQ.x) / w) * a * a * step(abs(vQ.x), w); if (cover < 0.003) discard; c = vRgb.rgb * 1.4; add = 1.0;`;
