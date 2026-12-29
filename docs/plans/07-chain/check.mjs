@@ -155,6 +155,16 @@ for (const k of ['no-hit-tag', 'no-friendly-fire', 'damage-taken']) { const P = 
 { const P = two({ win: hit(1), stars: [{ win: true }, { win: true }, { win: true }] }), r = (x) => run(P, [{ live: { hit: 1 }, ...x }]).segs[0]; const end = r({}).sec;
   say(r({ shots: [end - 5, end + 40], now: end + 10 }).sec === end + 40, '中間段收場以後在等魚雷：按「現在結算」沒有用'); say(r({ foe: [end - 5, end + 40] }).sec === end, '中間段沒有要保住的：敵人還在飛的不等');
   say(r({ retry: 20 }).result.chain === 'stop' && r({ retry: 20 }).result.ended === 'failed', '中間段按「重來」：這一筆是 failed、鏈停，等外殼叫 redo'); }
+// 第 2 輪審核的建議 1、2
+{ const g = { win: hit(1) }, P = two(g), r = (x) => run(P, [{ live: { hit: 1 }, own: t => t >= 40 ? 'ask' : null, ...x }, {}]), a = r({ leave: 45 }), b = r({ leave: 45, lost: 60, how: 'end' });
+  say(a.segs[0].sec === 45 && a.segs[0].result.ended === 'over' && a.segs[0].result.chain === 'next' && b.segs[0].sec === 45 && b.end.outcome === 'win', '中間段「看結算」出來、按了 → 馬上收、往下走；之後的事不算');
+  say(r({}).segs[0].sec === 130 && r({ leave: 45, shots: [30, 70] }).segs[0].sec === 70, '中間段「看結算」：不按 90 秒後自己收；按了還是等射出去的落地'); say(run(P, [{ live: { hit: 1 }, own: t => t >= 40 ? 'ask' : null, leave: 30, lost: 60, how: 'end' }]).end?.outcome !== 'win', '「看結算」還沒出來就離開 → 照舊跑到收場，被打沉照樣算'); }
+{ const lastOf = (star, live, x = {}) => run(two({ win: hit(1), stars: [{ win: true }, star, { win: true }] }), [{ live: { hit: 1 } }, { live, ...x }]), F = { group: 'late' }, E = { group: 'foe' }, area = '@z';
+  const OTHERS = { '友艦挨打最多 0 次（damage-taken）': [{ 'damage-taken': { ...F, atMost: 0 } }, { 'damage-taken': from(50, 1) }], '友艦機身（hull）': [{ hull: { ...F, atLeastFrac: 0.5 } }, { hull: from(50, 0, 2) }], '友艦被打中最多 1 次（hit）': [{ hit: { ...F, atMost: 1 } }, { 'hit:late': from(50, 3) }], '友艦沒沉（not sink）': [{ not: { sink: { ...F, atLeast: 1 } } }, { 'sink:late': from(50, 1) }],
+    '敵機沒投彈（released 最多 0）': [{ released: { ...F, atMost: 0 } }, { released: from(50, 1) }], '敵人沒到（not reach）': [{ not: { reach: { ...F, area, atLeast: 1 } } }, { reach: from(50, 1) }], '佔住（hold）': [{ hold: { area } }, { hold: from(50, 0, 1) }], '包在 all 裡': [{ all: [{ win: true }, { not: { sink: { ...F, atLeast: 1 } } }] }, { 'sink:late': from(50, 1) }] };
+  for (const [name, [star2, broke]] of Object.entries(OTHERS)) { const fine = { ...(name.includes('hold') ? { hold: 1 } : {}) }; say(!star(lastOf(star2, broke), 1) && !star(lastOf(star2, broke, { leave: 1 }), 1) && star(lastOf(star2, fine), 1) && !star(lastOf(star2, fine, { leave: 1 }), 1), `問別人的星，換個寫法也一樣，提早走不給：${name}`); }
+  const MINE = { '自己沒挨打': { 'damage-taken': { atMost: 0 } }, '自己那一架沒挨打（點名角色）': { 'damage-taken': { group: 'me', atMost: 0 } }, '自己沒換過機': { not: { 'player-lost': true } }, '自己沒打過那一種': { not: { hit: { ...F, by: 'player', atLeast: 1 } } }, '問的隊不在這一段': { not: { sink: { ...E, atLeast: 1 } } } };
+  for (const [name, c] of Object.entries(MINE)) say(star(lastOf(c, {}, { leave: 1 }), 1), `自己的事、或這一段沒有的，走的那一刻就定了，照給：${name}`); }
 for (const n of fs.readdirSync(dir).map(f => f.slice(0, -5))) say(!checkRoutes(load(n)).length, `樣本 ${n}：路線檢查一條都沒擋`);
 
 // 通用保證：同一局、同樣的壞事，早走不比留下來好。
