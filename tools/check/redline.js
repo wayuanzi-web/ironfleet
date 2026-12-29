@@ -23,13 +23,16 @@ const RULES = [
 ];
 const NOREPLY = /^(?:noreply@(?:anthropic|github)\.com|[^@]+@users\.noreply\.github\.com)$/;
 
-function mask(s) { // 檔名本身也可能是外洩。信箱每遮一個就從它後面重新找，幾個連在一起的才會全部遮到；再重來到不再變為止
-  const t = RULES.reduce((rest, [name, re]) => {
+// 只有遮字用的寬規則，不拿來擋：「字＠字」不管是誰的都遮（含官方信箱、＠ 寫成全形或 %40）；號碼黏在字母或數字旁邊也遮
+const WIDE = [/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+(?:[@＠]|%(?:25)*40)[A-Za-z0-9.＊-]*/g, /(?:09\d{2}|\+?886[- ]?\(?0?\)?9\d{2})[- ]?\d{3}[- ]?\d{3}/g];
+function mask(s) { // 檔名本身也可能是外洩，印出來以前先遮。先照紅線規則遮（信箱每遮一個就從它後面重新找），再用寬規則掃剩下的，重來到不再變為止
+  let t = RULES.reduce((rest, [name, re]) => {
     if (name !== '個人信箱') return rest.replace(new RegExp(re.source, `${re.flags}g`), '＊＊＊');
     let done = '';
     for (let m; (m = re.exec(rest)); rest = rest.slice(m.index + m[0].length)) done += `${rest.slice(0, m.index)}＊＊＊`;
     return done + rest;
   }, s);
+  if (t === s) t = WIDE.reduce((x, re) => x.replace(re, '＊＊＊'), s);
   return t === s ? t : mask(t);
 }
 function scan(found, text, where, binary) {
