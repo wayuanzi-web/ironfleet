@@ -1,0 +1,25 @@
+{
+ "id": "ironbottom-1942",
+ "schema": 1,
+ "latLon": [-9.25,159.85],
+ "radiusM": 25000,
+ "tides": {"low":-0.35,"normal":0,"high":0.35},
+ "height": [
+  {"id":"rest","at":[-25024,-25024],"stepM":64,"nx":783,"ny":783,"offset":0,"bytes":1226178}
+ ],
+ "outer": null,
+ "groundM": 25,
+ "ground": [
+  {"id":"seabed","speed":1,"mat":"sand"},
+  {"id":"reef","speed":0.6,"mat":"coral"},
+  {"id":"coral-sand","speed":0.7,"sinkRate":0.01,"mat":"coral"},
+  {"id":"grass","speed":0.9,"mat":"grass"},
+  {"id":"soil","speed":0.85,"mat":"soil"},
+  {"id":"rock","speed":0.5,"mat":"rock"}
+ ],
+ "props": [],
+ "zones": [
+  {"id":"guadalcanal-coast","tag":"civil","poly":[[-25000,-25000],[25000,-25000],[25000,-13000],[-25000,-13000]]}
+ ],
+ "from": "sha256-a9690e9f95aa732c5da06d5123024a1b95176fd27ee1a79197a94cfc97cbc840"
+}

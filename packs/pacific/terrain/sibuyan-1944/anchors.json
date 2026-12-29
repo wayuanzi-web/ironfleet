@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "frozen": true,
+ "anchors": {
+  "spawn_strike_ne": {"at":[18000,14000],"snap":"water"},
+  "spawn_strike_east": {"at":[23000,1000],"snap":"water"},
+  "spawn_torp_ne": {"at":[14000,10000],"snap":"water"},
+  "spawn_torp_east": {"at":[16000,-3000],"snap":"water"},
+  "obs_banton": {"at":[-7892,11164]},
+  "obs_simara": {"at":[-10345,-4887]},
+  "obs_tablas": {"at":[-927,-22546]},
+  "obs_isles": {"at":[9653,-20926]}
+ },
+ "sets": {}
+}
