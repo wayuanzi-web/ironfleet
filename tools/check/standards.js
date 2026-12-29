@@ -5,7 +5,7 @@
 // 既有測試檔裡改掉或不見的句子，要說得出為什麼沒有變鬆；說不出來的一律當成改鬆。做法與限制見 docs/howto/check/README.md。
 'use strict';
 const { changes } = require('./lib.js');
-const { rows } = require('./js-rows.js');
+const { rows, show } = require('./js-rows.js');
 
 const TEST = /\.test\.m?js$|(^|\/)test\/.*\.m?js$/;
 const RUNS = /\.test\.m?js$/; // 會被當成測試跑的；搬到別種檔名等於不跑
@@ -20,7 +20,6 @@ const isFunc = (f) => FUNC.test(f) && !FLOW.test(f) && !isStd(f) && !/\.md$|\/re
 
 const UP = /tol|eps|max|limit|ceil|最多|上限|容許|門檻|budget/i; // 變大＝變鬆
 const DOWN = /min|least|floor|至少|下限/i; // 變小＝變鬆
-const EXACT = /expect|want|golden|answer|預期|正解|range|範圍/i; // 改了就算
 const NUM = /-?\d+(?:\.\d+)?(?:e-?\d+)?/gi;
 
 // 逐行對：舊檔有、新檔沒有的行
@@ -66,36 +65,32 @@ function sign(l) {
   const e = /\bexpect\b.*?\)\s*\.(.*)$/.exec(l);
   return e ? `expect|${e[1]}` : `raw|${l}`;
 }
-// 同一個骨架、只有數字不同：回傳 tight、loose、exact（預期值變了）
-function direction(a, b) {
-  const [x, y] = [a.match(NUM) || [], b.match(NUM) || []];
-  const parts = a.split(NUM);
-  let out = 'tight';
-  for (let i = 0; i < x.length; i++) {
-    if (Number(x[i]) === Number(y[i])) continue;
-    const before = parts.slice(0, i + 1).join('#');
-    const up = Number(y[i]) > Number(x[i]);
-    const op = /(<=|>=|<|>)\s*$/.exec(before)?.[1];
-    const left = op ? '' : /^\s*(<=|>=|<|>)/.exec(parts[i + 1] || '')?.[1]; // 門檻寫在左邊：0.05 > err()
-    const name = /([\w$\u4e00-\u9fff]+)["']?\s*[:=]\s*$/.exec(before)?.[1] || '';
-    let ok;
-    if (op) ok = op[0] === '<' ? !up : up;
-    else if (left) ok = left[0] === '<' ? up : !up;
-    else if (DOWN.test(name)) ok = up;
-    else if (UP.test(name)) ok = !up;
-    else return 'exact';
-    if (!ok) out = 'loose';
-  }
-  return out;
+// 是不是收緊：只認「整句就是一個正面的比較」，其他寫法一律當成改了預期值。
+// 認得：assert(a < 0.05)、assert.ok(0.05 > a)、assert.strictEqual(a < 0.05, true)、assert.ok([12, 14].includes(a))。
+// 門檻放在 filter、some、!(…)、「, false」、先存成變數裡時，數字變小可能是放寬，工具分不出來，不判。
+function positive(r) {
+  const [head, dot, how, g] = r.items[1]?.parts ? [r.items[0], null, { v: 'ok' }, r.items[1]] : r.items;
+  if (head?.v !== 'assert' || (dot && dot.v !== '.') || g?.v !== '(' || !g.parts?.length || r.items.length !== (dot ? 4 : 2)) return null;
+  const isTrue = /^(?:strictEqual|equal)$/.test(how.v) && g.parts[1] && show(g.parts[1]) === 'true';
+  if (how.v !== 'ok' && !isTrue) return null;
+  const [x, ...more] = g.parts;
+  const rest = `${how.v}|${more.map(show).join()}`;
+  if (x.length === 4 && x[0].v === '[' && x[0].parts && x[1].v === '.' && x[2].v === 'includes' && x[3].parts) return { rest: `${rest}|${show(x.slice(1))}`, list: x[0].parts.map(show) };
+  const ops = x.filter((t) => t.t === 'p' && (OPS.has(t.v) || t.v === '?' || t.v === ':' || t.v === '=>' || t.v === ','));
+  if (ops.length !== 1 || !/^[<>]=?$/.test(ops[0].v)) return null;
+  const at = x.indexOf(ops[0]);
+  const num = (p) => { const m = /^-?[\d.]+(?:e[+-]?\d+)?$/i.exec(show(p)); return m ? Number(m[0]) : null; };
+  const [l, h] = [num(x.slice(0, at)), num(x.slice(at + 1))];
+  if ((l === null) === (h === null)) return null; // 剛好一邊是數字
+  return { rest: `${rest}|${ops[0].v}|${l === null ? show(x.slice(0, at)) : ''}|${h === null ? show(x.slice(at + 1)) : ''}`, limit: l ?? h, up: (ops[0].v[0] === '<') === (h === null) };
+}
+function tighter(a, b) {
+  const [x, y] = [positive(a), positive(b)];
+  if (!x || !y || x.rest !== y.rest) return false;
+  if (x.list) return Boolean(y.list?.length) && y.list.every((v) => x.list.includes(v));
+  return x.up ? y.limit >= x.limit : y.limit <= x.limit;
 }
 const bone = (l) => l.replace(NUM, '#');
-// 接受的清單變短是收緊（分兩步改預期值的第二步）：[12, 14].includes(x) → [14].includes(x)
-function shorter(a, b) {
-  const L = /\[([^[\]]*)\]/g;
-  const [x, y] = [[...a.matchAll(L)], [...b.matchAll(L)]];
-  if (!x.length || x.length !== y.length || a.replace(L, '[]') !== b.replace(L, '[]') || !/includes|some|anyOf|accept|可接受/.test(a)) return false;
-  return x.every((m, i) => { const have = new Set(args(m[1])); const now = args(y[i][1]); return now.length && now.every((v) => have.has(v)); });
-}
 // 一句話裡「可能是答案」的東西，照順序：字面值、比較與邏輯符號；寫在陣列、物件裡的名稱也算（inData 給 'all' 就每個名稱都算）
 const OPS = new Set('=== !== == != < > <= >= ! && || ??'.split(' '));
 const VALUE = /^(?:true|false|null|undefined|NaN|Infinity)$/;
@@ -140,8 +135,7 @@ function why(r, fresh, loops) {
   if (take((n) => n.text === l)) return '';
   const head = /^(?:if|for|while|do|switch|case|else)\b/.test(l); // 要不要跑、跑幾次：名稱也要一樣，數字變小不算收緊
   if (head) return take((n) => same(facts(r.items, 'all'), facts(n.items, 'all')) || grown(r, n, loops)) ? '' : '要不要跑檢查、跑幾次的那一句改了';
-  if (take((n) => shorter(l, n.text))) return '';
-  if (take((n) => bone(n.text) === bone(l) && direction(l, n.text) === 'tight')) return '';
+  if (take((n) => tighter(r, n))) return '';
   if (hard) { if (!sign(l).startsWith('raw') && take((n) => sign(n.text) === sign(l))) return ''; } else {
     const old = unnamed(r);
     const have = facts(old.items);
@@ -270,4 +264,4 @@ function check(root, list = changes(root)) {
   if (!list) return { bad: [], notes: ['把關的標準：不是合併請求，合併前已經查過'] };
   return judge(list);
 }
-module.exports = { check, judge, sign, direction, isFunc };
+module.exports = { check, judge, isFunc };

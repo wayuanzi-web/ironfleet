@@ -15,13 +15,13 @@ const base = ["test('沉', () => {", '  assert.strictEqual(sink(6), 40);', '  as
 const pr = (from, to, ...more) => judge([FUNC, c(T, base, base.replace(from, to)), ...more]);
 
 for (const [name, from, to] of [
-  ['改預期值', 'sink(6), 40', 'sink(6), 45'], ['放寬容許值', '< 0.05', '< 0.08'], ['調高上限常數', 'maxDrift = 3', 'maxDrift = 5'],
+  ['改預期值', 'sink(6), 40', 'sink(6), 45'], ['放寬容許值', '< 0.05', '< 0.08'], ['調高上限常數', 'maxDrift = 3', 'maxDrift = 5'], ['調低上限常數（分不出方向，要另開一筆）', 'maxDrift = 3', 'maxDrift = 2'],
   ['降低下限', '>= 0.6', '>= 0.5'], ['刪掉一條檢查', '  assert.ok(err < 0.05);\n', ''], ['跳過測試', "test('沉'", "test.skip('沉'"],
   ['換成比較鬆的比法', 'assert.strictEqual(sink(6), 40)', 'assert.ok(sink(6))'], ['註解掉', '  assert.ok(err', '  // assert.ok(err'],
 ]) test(`改功能同時${name}：紅`, () => hit(pr(from, to), '同一筆改了功能'));
 
 for (const [name, from, to] of [
-  ['收緊容許值', '< 0.05', '< 0.03'], ['調低上限常數', 'maxDrift = 3', 'maxDrift = 2'], ['提高下限', '>= 0.6', '>= 0.7'],
+  ['收緊容許值', '< 0.05', '< 0.03'], ['提高下限', '>= 0.6', '>= 0.7'],
   ['加新的檢查', '});', '  assert.ok(x > 1);\n});'], ['只改呼叫方式', 'sink(6), 40', 'sinkShip({ torpedoes: 6 }), 40'],
 ]) test(`改功能同時${name}：不紅`, () => clean(pr(from, to)));
 
@@ -163,4 +163,26 @@ test('流程檔的步驟加上 if: false：紅；字表例外變多會列出來'
   const y = 'steps:\n  - run: npm run check\n';
   hit(judge([FUNC, c('.github/workflows/check.yml', y, `${y}    if: false\n`)]), '失敗也放行');
   assert.match(judge([c('tools/check/words-allow.json', '{"allow":[]}', '{"allow":[{"word":"a","why":"b"}]}')]).notes.join(), /例外多了 1 筆/);
+});
+
+// 審核第 3 輪：門檻寫在「不應該發生」的那一邊，數字變大是放寬。工具不判方向，兩個方向都要另開一筆
+for (const [name, line] of [
+  ['filter 配空清單', 'assert.deepStrictEqual(gaps().filter((g) => g > 0.05), []);'], ['length 配 0', 'assert.strictEqual(gaps().filter((g) => g > 0.05).length, 0);'],
+  ['要是 false', 'assert.strictEqual(err() > 0.05, false);'], ['=== false', 'assert.ok((err() > 0.05) === false);'], ['包在 !(…) 裡', 'assert.ok(!(err() > 0.05));'],
+  ['!some', 'assert.ok(!gaps().some((d) => d > 0.05));'], ['find 配 undefined', 'assert.strictEqual(gaps().find((d) => d > 0.05), undefined);'],
+  ['先存成變數', 'const bad = gaps().filter((d) => d > 0.05);\nassert.strictEqual(bad.length, 0);'], ['先存成函式', 'const over = (d) => d > 0.05;\nassert.ok(!gaps().some(over));'],
+  ['兩個條件', 'assert.ok(slow || err() < 0.05);'], ['三元', 'assert.ok(slow ? err() < 0.05 : ok);'],
+]) test(`門檻不是整句正面的比較，${name}：放寬、收緊都紅`, () => {
+  for (const to of ['0.08', '0.03']) hit(judge([FUNC, c(T, line, line.replace('0.05', to))]), '同一筆改了功能');
+});
+test('不可以出現的清單變短是放寬：紅；名稱有 limit 的下限改小：紅', () => {
+  hit(judge([FUNC, c(T, 'assert.ok(![40, 45].includes(sink(6)));', 'assert.ok(![45].includes(sink(6)));')]), '同一筆改了功能');
+  hit(judge([FUNC, c(T, 'const limitLow = 5;', 'const limitLow = 3;')]), '同一筆改了功能');
+});
+test('整句就是正面的比較：收緊不紅、放寬紅', () => {
+  for (const [line, tight, loose] of [['assert(err() < N);', 0.03, 0.08], ['assert.ok(err() <= N, `說明`);', 0.03, 0.08], ['assert.ok(rate() >= N);', 0.06, 0.04], ['assert.ok(N > err());', 0.03, 0.08], ['assert.ok(N <= rate());', 0.06, 0.04], ['assert.strictEqual(err() < N, true);', 0.03, 0.08], ['assert.ok(low() > -N);', 0.03, 0.08]]) {
+    const at = (v) => judge([FUNC, c(T, line.replace('N', '0.05'), line.replace('N', v))]);
+    clean(at(tight));
+    hit(at(loose), '同一筆改了功能');
+  }
 });
