@@ -1,7 +1,8 @@
-# 08 交接：1-2 內容包與檢查工具（2026-12-29，第一筆）
+# 08 交接：1-2 內容包與檢查工具（2026-12-29，第一筆＋第二筆）
 
 - 做到哪：格式表、讀內容包、語言檔、補丁展開、版本升級、草稿與完整兩級檢查、名額與用量表、鎖定清單、假內容包、四支產生器、做法頁與技能。
-- 沒做：把戰役檔組成「開一場要的資料」（第二筆，等 1-3a 的 `engine/core/README.md` 那張表定下來）；好幾段的接續等 0-5e。
+- 第二筆：把戰役檔收成一包（`openCampaign`）、組成「開一場要的資料」（`buildSetup`）、換版後的存檔接不接得上（`fitRun`）。每一格換成什麼在 `engine/schema/README.md`「開一場」。
+- 沒做：好幾段的鏈（`buildSetup` 丟例外，等 0-5e）；有 `carry` 的段，承接那一步只有接口，沒有真的跑過。
 - 入口：格式的正本 `engine/schema/tables/`；用法 `engine/schema/README.md`；訊息怎麼看 `docs/howto/check/format.md`。
 
 ## 驗收對到哪裡
@@ -14,8 +15,9 @@
 | 四層補丁改同一格，結果是最後一層 | `engine/schema/patch.test.js` |
 | 沒寫 `substitutes`、公開的場用代用當主要目標或玩家載具 | `bad/campaign.json` |
 | 設計書的九份試填、假語言 | `format-tables.test.js`、`packs/_fake/lang/en/` |
+| 組開場 | `format-setup.test.js`：假內容包每一條只有一段的路線 × 兵器 × 無雙 × 角色 |
 
-還沒辦法驗：真的開一場。還沒有引擎，也還沒有正式的戰役檔。
+在 repo 外用 1-3a（#84 的提交 `4fc1342`）的核心配它的假零件試開過 58 種。直接開只有 7 種跑得動，其餘停在核心還沒做的能力（CAP-95、06 後半、17、11、43、`ram`）；把這些格子拿掉以後 57 種跑得動，剩一種用到 CAP-43 的條件。假零件要的速度、血量是試的時候補的，所以只證明接得起來，不證明打起來對。還沒有正式的戰役檔。
 
 ## 自己決定的事
 | 決定 | 為什麼 | 怎麼退回 |
@@ -31,12 +33,24 @@
 | 鎖定清單以物件為單位記 | 同一種物件用在很多地方，照路徑記會重複 | `format/lock.js` |
 | `docs/reviews/budget.md` 過期只提醒；沒有正式戰役以前不產生 | 名額只列出不擋 | `budget.check.js` |
 | 戰役檔的格子有錯，先不查語言檔與替換表 | 一個錯字會連帶報一長串 | `format/pack.js` |
+| 自己配的掛載叫 `custom`，加量的叫 `名字+plus`，都多寫一套進兵器表 | 核心只照名字拿，不用認識「加量」 | `setup.js` 的 `loadoutOf()` |
+| 一個數的點一律換成三個數 `[東, 上, 南]` | 核心把兩個數的當 `[x, z]`，混著用會放錯 | `place.js` 的 `vec()` |
+| 存檔的最後一步不在了就整份重頭；前面少掉的丟掉並說出來 | 猜著接會接錯 | `setup.js` 的 `fitRun()` |
 
 ## 請主控轉給別條線
 - **00**：`package.json` 請加 `"draft": "node tools/check/draft.js"`、`"migrate": "node tools/check/format/migrate.js"`；鎖地基時跑 `node tools/check/format/lock.js --write`。
 - **26**：`tools/models/scene/lib/ground.js` 的地面種類改讀 `packs/common/rules/ground.json`，不要兩份。場景檢查讓 `check:content` 多約 40 秒，可以只算改過的場景。
 - **25**：`tools/check/test/hull-joints.test.js` 和這裡的 `hull.json` 檢查重複。既有的測試不和功能同一筆刪，請另開一筆拿掉。
+- **25（擋著合併）**：主線的模型檢查會擋「有 `hull.json` 卻沒有模型」的兵器，假內容包的 17 個都中。`packs/_fake/pack.json` 有 `"fake": true`，請讓 `tools/models/lib/rules.mjs` 那一條跳過這種包；它本來就不進正式版。
 - **09**：座位檔合併以後，CAP-75、76 的對錯樣本由 08 補進 `_fake`。
 - **06**：第一場戰役從 `docs/howto/add-campaign.md` 開始。設計書的四份試填（杜立德、中途島、珍珠港、塔拉瓦）中間段還沒寫 `endWhen`，寫正式檔時要補；怎麼寫照 0-5e。
 - **07**：`tools/check/test/format-tables.test.js` 有一條拿 `docs/plans/07-single/single.mjs` 的 `AFTER` 對條件表。#84 刪掉那個資料夾以後，後合併的那一邊改成讀 `engine/core/end.js`。
+- **07，組開場和 #84 對不上的**（兩邊都還沒改，等主控定）：
+  1. 命令 `zigzag`：核心讀 `deg` 再換弧度；這裡載入時已經換成 `rad`。建議核心改讀 `rad`。
+  2. 命令 `follow` 的 `slot`：核心當成座標 `[x, y, z]`；格式是整數，隊形裡第幾個位置。建議核心照隊形算。
+  3. 核心讀 `units[].zones`、`size`，它的說明沒寫。這裡從船體檔補進去了，請補說明。
+  4. 一串火點各自的航向：`GroupSetup.hdg` 只有一個數。這裡另放 `more.hdgs`，核心還沒讀。
+  5. `public.d.ts` 的 `buildSetup` 第三個參數要多選填的 `carryIn`、`applyCarry`、`howMany`、`settle`。
+  6. `buildSetup` 的 `campaign` 是 `openCampaign()` 給的那一包，比戰役檔多一格 `files`。
+  7. 武器 `rounds: null` 是「不會用完」；核心換成 `Infinity`，存成 JSON 會變回 `null`，請確認存了再讀是一樣的。
 - 新檢查誤擋：`tools/build/index.js` 認字串找 `node:test`，產生器樣板裡的字也算成測試。這裡把字串拆開繞過，建議只看 `import`、`require` 那一行。

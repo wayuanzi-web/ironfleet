@@ -143,7 +143,7 @@ export function fits(t, v) {
     case 'any': return true;
     case 'str': case 'text': case 'after': return typeof v === 'string';
     case 're': return typeof v === 'string' && t.re.test(v);
-    case 'grp': return typeof v === 'string';
+    case 'grp': return typeof v === 'string' && v[0] !== '@';
     case 'grps': return typeof v === 'string' || (Array.isArray(v) && v.every((x) => typeof x === 'string'));
     case 'bool': return typeof v === 'boolean';
     case 'nul': return v === null;

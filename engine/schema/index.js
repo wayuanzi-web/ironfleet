@@ -4,6 +4,8 @@ export { upgrade } from './migrate.js';
 export { VERSIONS } from './migrate/index.js';
 export { expand, picksOf, pickOf, combosOf, stepId } from './expand.js';
 export { ready } from './ready.js';
+export { openCampaign } from './bundle.js';
+export { buildSetup, fitRun, RUN_SCHEMA } from './setup.js';
 export { checkCampaign } from './campaign.js';
 export { checkFile, unsourced } from './checks/files.js';
 export { makeText, fakeLang, starIds, parse, checkLang, checkPair, checkUsed, unused } from './lang.js';

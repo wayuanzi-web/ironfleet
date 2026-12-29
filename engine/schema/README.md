@@ -16,6 +16,29 @@ const ship = ready('unit', lib.unit('pacific.some-ship@late'));             // �
 ```
 **補丁要先套完再 `ready`**：補丁裡的字照檔案的寫法（度），套在換過的東西上會錯。
 
+## 開一場
+```js
+const campaign = openCampaign(read, 'pacific.some-battle', ['common']); // 打包時做：戰役檔＋它指到的每一個檔，一包純 JSON
+const setup = buildSetup(run, campaign, core);                          // 開打前：run＝整場紀錄，core＝核心的純函式
+```
+`core` 要 `chainState`；段有寫 `carry` 的還要 `carryIn`、`applyCarry`、`howMany`、`settle`。只有一段的鏈才組得出來，好幾段的丟例外（0-5e）。換版後讀存檔先過 `fitRun(存著的, campaign)`。
+
+交給核心的樣子以 `engine/public.d.ts` 的 `BattleSetup` 為準；寫 `Json` 的格子是：
+
+| 格 | 內容 |
+|---|---|
+| 座標 | `[東, 上, 南]` 公尺。`up`、`alt` 已放進第二個數；接點的 `up` 是離地高，地面多高由世界加 |
+| 範圍、線 | 留名字，拿掉 `@`；內容在 `world.anchors` |
+| `env` | 〔環境〕照抄，`time` 換成 `timeSec`（當天第幾秒），`moon` 沒寫就照日期算 |
+| `world` | 〔世界〕加 `areas`（遮蔽區）、補好的 `bounds`、`origin` |
+| `tables` | `units`（多了船體的 `zones`、`size`；掛載一律是 `{stores}`）、`weapons`、`hulls`、`sinks`、`terrain`、`mode`、`ground`、`sinkKinds`。鍵和分隊寫的代號一字不差，含 `@變體`。`terrain` 裡的 `[東, 北]` 不換 |
+| `groups[].standing` | 戰役檔寫的命令；`order` 一律 `null` |
+| `groups[].more` | `formation`（間隔、`cols` 補好）、`initial`、`loadout`、`sink`（十二格套好的）、`hdgs`（一串接點時每一個的航向）、`hpScale`（無雙加強主要目標）、其他照抄 |
+| `roles[].more` | `loadout`、`sink`。加量是另一套掛載，名字多 `+plus`；自己配的叫 `custom` |
+| `run.path[].loadout` | `null`＝預設；掛載名；或 `{name, ammo: "standard"\|"plus", stores}` |
+| `scale[]` | 〔倍增〕補好的，加 `groups`（哪幾隊）、`base`、`total`（乘好的總數）；併在一起的名字也放進 `sets` |
+| `boost` | 武器代號 → 六格 |
+
 ## 有哪些
 | 檔 | 做什麼 |
 |---|---|
@@ -26,7 +49,8 @@ const ship = ready('unit', lib.unit('pacific.some-ship@late'));             // �
 | `load.js` | 從代號找到檔、變體、規則包、替換表 |
 | `patch.js`、`expand.js` | 補丁，和補丁的先後：兵器 → 無雙 → 史實無雙 → 變化 → 選項 → 題目 → 難度 → 挑戰卡 |
 | `migrate.js`、`migrate/` | 舊檔一次升一版 |
-| `ready.js` | 補預設、換角度。**整個遊戲只有這裡換角度** |
+| `ready.js`、`place.js` | 補預設、換角度、換座標。**整個遊戲只有這裡換角度** |
+| `bundle.js`、`setup.js`、`goal.js` | 收成一包；組開場；任務與無雙的換算 |
 | `lang.js` | 取字、單位、假語言、語言檔的檢查 |
 | `report.js` | 訊息：`bad` 一定擋、`full` 完整檢查才擋、`warn` 提醒、`info` 只列出 |
 
