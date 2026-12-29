@@ -6,18 +6,19 @@ import { apply, nodes, triangles } from './doc.mjs';
 await MeshoptSimplifier.ready;
 
 export const UV0 = { ship: 0.25, sub: 0.25, land: 1, air: 1, fixed: 0.25 }; // 1 公尺＝幾個單位
+// 顏色寫 sRGB（0–1），放進模型檔時換成線性
 const LOOK = { hull: [[0.42, 0.45, 0.47], 0.63, 0], deck: [[0.55, 0.48, 0.38], 0.87, 0], paint: [[0.42, 0.45, 0.47], 0.63, 0], metal: [[0.55, 0.55, 0.55], 0.4, 1],
   glass: [[0.05, 0.06, 0.07], 0.07, 0], rubber: [[0.05, 0.05, 0.05], 0.9, 0], canvas: [[0.6, 0.57, 0.48], 0.9, 0], emissive: [[1, 1, 1], 0.6, 0] };
 export function material(doc, kind, lib = null) {
   const have = doc.getRoot().listMaterials().find((m) => m.getName() === kind && (m.getExtras().lib || null) === lib && !m.getBaseColorTexture()); if (have) return have;
-  const [c, ro, me] = LOOK[kind]; const m = doc.createMaterial(kind).setBaseColorFactor([...c, 1]).setRoughnessFactor(ro).setMetallicFactor(me);
+  const [c, ro, me] = LOOK[kind]; const m = doc.createMaterial(kind).setBaseColorFactor([...c.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)), 1]).setRoughnessFactor(ro).setMetallicFactor(me);
   if (kind === 'emissive') m.setEmissiveFactor([1, 1, 1]); if (lib) m.setExtras({ lib }); return m;
 }
 const buf = (doc) => doc.getRoot().listBuffers()[0] || doc.createBuffer();
 const acc = (doc, type, arr) => doc.createAccessor().setType(type).setArray(arr).setBuffer(buf(doc));
 
-// UV0：照最貼近的軸平鋪，公尺制。UV1：整個模型一張，六面固定公式投影（左、右、上、下、前、後），同一個外框就一定同一組座標
-export const uv0At = (p, n, k) => { const [a, b, c] = n.map(Math.abs); return a >= b && a >= c ? [p[2] * k, p[1] * k] : b >= c ? [p[0] * k, p[2] * k] : [p[0] * k, p[1] * k]; };
+// UV0：照最貼近的軸平鋪，公尺制；朝上的面 U 沿著船身，木甲板才會順著鋪。UV1：整個模型一張，六面固定公式投影（左、右、上、下、前、後），同一個外框就一定同一組座標
+export const uv0At = (p, n, k) => { const [a, b, c] = n.map(Math.abs); return a >= b && a >= c ? [p[2] * k, p[1] * k] : b >= c ? [p[2] * k, p[0] * k] : [p[0] * k, p[1] * k]; };
 const CELL = { px: [0, 0, 1, 0.25], nx: [0, 0.25, 1, 0.25], py: [0, 0.5, 1, 0.25], ny: [0, 0.75, 0.6, 0.25], pz: [0.6, 0.75, 0.2, 0.25], nz: [0.8, 0.75, 0.2, 0.25] };
 export function uv1At(p, n, box) {
   const [a, b, c] = n.map(Math.abs); const f = [0, 1, 2].map((k) => (p[k] - box.lo[k]) / (box.size[k] || 1));

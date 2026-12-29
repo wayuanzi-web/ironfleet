@@ -23,7 +23,7 @@ export class Sand {
 }
 let seed; // 建好、提交好的起點只做一次
 export async function sand(t) {
-  seed ||= (async () => { fs.rmSync(SEED, { recursive: true, force: true }); fs.mkdirSync(SEED, { recursive: true }); fs.cpSync(path.join(ROOT, 'tools/check/models/fixtures/packs'), path.join(SEED, 'packs'), { recursive: true }); fs.cpSync(path.join(ROOT, 'packs/common/materials'), path.join(SEED, 'packs/common/materials'), { recursive: true }); fs.writeFileSync(path.join(SEED, '.gitignore'), 'out/\nnode_modules\n'); fs.cpSync(path.join(ROOT, 'tools/models/lib'), path.join(SEED, 'tools/models/lib'), { recursive: true }); git(SEED, 'init', '-q', '-b', 'main'); const s = new Sand(SEED); await s.write(); s.commit('起點'); await s.check(); })(); // 先跑一次檢查，材質的貼圖就在快取裡
+  seed ||= (async () => { fs.rmSync(SEED, { recursive: true, force: true }); fs.mkdirSync(SEED, { recursive: true }); fs.cpSync(path.join(ROOT, 'tools/check/models/fixtures/packs'), path.join(SEED, 'packs'), { recursive: true }); for (const d of ['packs/common/materials', 'packs/pacific/liveries']) fs.cpSync(path.join(ROOT, d), path.join(SEED, d), { recursive: true }); fs.writeFileSync(path.join(SEED, '.gitignore'), 'out/\nnode_modules\n'); fs.cpSync(path.join(ROOT, 'tools/models/lib'), path.join(SEED, 'tools/models/lib'), { recursive: true }); git(SEED, 'init', '-q', '-b', 'main'); const s = new Sand(SEED); await s.write(); s.commit('起點'); await s.check(); })(); // 先跑一次檢查，材質的貼圖就在快取裡
   await seed; const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'models-')); fs.cpSync(SEED, dir, { recursive: true }); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return new Sand(dir).branch();
 }
 process.on('exit', () => fs.rmSync(SEED, { recursive: true, force: true }));
