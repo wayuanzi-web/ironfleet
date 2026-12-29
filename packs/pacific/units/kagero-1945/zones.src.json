@@ -1,0 +1,118 @@
+{
+ "schema": 1,
+ "zones": [
+  {
+   "zone": "bow",
+   "kind": "hull",
+   "hp": 90,
+   "effects": [
+    "speed"
+   ],
+   "fire": 0.3,
+   "armorMm": 8,
+   "recoverSec": 0
+  },
+  {
+   "zone": "mid",
+   "kind": "hull",
+   "hp": 180,
+   "effects": [
+    "power"
+   ],
+   "fire": 0.3,
+   "armorMm": 8,
+   "recoverSec": 0
+  },
+  {
+   "zone": "stern",
+   "kind": "hull",
+   "hp": 90,
+   "effects": [
+    "rudder"
+   ],
+   "fire": 0.3,
+   "armorMm": 8,
+   "recoverSec": 0
+  },
+  {
+   "zone": "magazine-1",
+   "kind": "magazine",
+   "hp": 60,
+   "effects": [
+    "guns"
+   ],
+   "fire": 0.5,
+   "armorMm": 8,
+   "recoverSec": 0
+  },
+  {
+   "zone": "magazine-2",
+   "kind": "magazine",
+   "hp": 70,
+   "effects": [
+    "guns"
+   ],
+   "fire": 0.5,
+   "armorMm": 8,
+   "recoverSec": 0
+  },
+  {
+   "zone": "magazine-3",
+   "kind": "magazine",
+   "hp": 40,
+   "effects": [
+    "guns"
+   ],
+   "fire": 0.6,
+   "armorMm": 0,
+   "recoverSec": 0
+  },
+  {
+   "zone": "engine",
+   "kind": "engine",
+   "hp": 120,
+   "effects": [
+    "power"
+   ],
+   "fire": 0.3,
+   "armorMm": 8,
+   "recoverSec": 0
+  },
+  {
+   "zone": "bridge",
+   "kind": "bridge",
+   "hp": 60,
+   "effects": [
+    "firecontrol"
+   ],
+   "fire": 0.3,
+   "armorMm": 0,
+   "recoverSec": 0
+  },
+  {
+   "zone": "funnel",
+   "kind": "funnel",
+   "hp": 50,
+   "effects": [
+    "speed"
+   ],
+   "fire": 0.2,
+   "armorMm": 0,
+   "recoverSec": 0
+  },
+  {
+   "zone": "rudder",
+   "kind": "rudder",
+   "hp": 40,
+   "effects": [
+    "rudder"
+   ],
+   "fire": 0.1,
+   "armorMm": 0,
+   "recoverSec": 0
+  }
+ ],
+ "estimated": [
+  "全部"
+ ]
+}

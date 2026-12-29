@@ -1,12 +1,12 @@
 // 一眼看完的狀態：寫進 status 分支的 STATUS.md（不在公開網站上）。主控沒有 GitHub 權限也讀得到：
 //   git fetch origin status && git show origin/status:STATUS.md
-// 用法 node tools/build/status.js <main|full|preview|classic> <success|failure|…> "<版本字>" "<一句說明>"
+// 用法 node tools/build/status.js <main|full|preview|models|classic> <success|failure|…> "<版本字>" "<一句說明>"
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const { pushTo } = require('./push.js');
 
-const ROWS = { main: '主線檢查', full: '每日全套檢查', preview: '試玩頁 preview/main', classic: '經典版有沒有變' };
+const ROWS = { main: '主線檢查', full: '每日全套檢查', preview: '試玩頁 preview/main', models: '模型放上公開網站', classic: '經典版有沒有變' };
 const ICON = { success: '🟢 綠', failure: '🔴 紅', cancelled: '🟡 取消', skipped: '⚪ 略過', changed: '🟡 有變' };
 
 function render(all) {

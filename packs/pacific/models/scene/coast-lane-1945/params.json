@@ -1,0 +1,22 @@
+{
+ "schema": 1,
+ "id": "coast-lane-1945",
+ "origin": [37.05,129.45],
+ "radiusM": 12000,
+ "outerRadiusM": 18000,
+ "combat": [],
+ "gridM": {"combat":10,"rest":64,"outer":250},
+ "roundM": {"rest":0.2,"outer":0.5},
+ "groundM": 25,
+ "water": {"seaM":-170,"fall":0.02,"tides":{"low":-0.15,"normal":0,"high":0.15}},
+ "zones": [
+  {"id":"coast-villages","tag":"civil","poly":[[-9000,-12000],[-2000,-12000],[-2000,12000],[-9000,12000]]}
+ ],
+ "cover": "jungle",
+ "sources": [
+  {"id":"cop","ref":"cop","file":"dem-cop.bin","at":[-12032,-12032],"stepM":64,"nx":377,"ny":377,"pondHa":100,"roundM":0.2,"floorM":-170},
+  {"id":"far","ref":"cop","file":"dem-far.bin","at":[-18000,-18000],"stepM":250,"nx":145,"ny":145,"pondHa":100,"roundM":0.5,"floorM":-170}
+ ],
+ "paths": {"lane_convoy_inner":"ship","lane_convoy_outer":"ship"},
+ "todo": ["替身：地點是借樣子（朝鮮半島東岸），不是哪一場戰鬥的位置","現在的電廠、防波堤、港口沒有另外拿掉（64 公尺格距下幾乎看不出）","航道水深是照手冊 40–80 公尺推定，L551 海圖沒打開看"]
+}

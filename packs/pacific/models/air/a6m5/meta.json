@@ -23,12 +23,12 @@
     "5 級另缺：「會掉的零件」要 8 個以上"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.23",
-  "tris": {"LOD0": 19746, "LOD1": 2364, "LOD2": 1497, "LOD3": 274},
-  "draws": {"LOD0": 19, "LOD1": 2, "LOD2": 3, "LOD3": 2},
+  "libVersion": "0.1.25",
+  "tris": {"LOD0": 19746, "LOD1": 4485, "LOD2": 1989, "LOD3": 993},
+  "draws": {"LOD0": 19, "LOD1": 3, "LOD2": 3, "LOD3": 1},
   "nodes": 81,
-  "textures": {"count": 1, "halfMB": 10.7, "fullMB": 42.7},
-  "bytes": {"far": 95232, "near": 680688, "close": 0, "texHalf": 38306, "texFull": 123920},
+  "textures": {"count": 2, "halfMB": 10.7, "fullMB": 42.7},
+  "bytes": {"far": 246076, "near": 680688, "close": 0, "texHalf": 38918, "texFull": 124532},
   "size": {"x": 11, "y": 3.25, "z": 9.14},
   "materials": ["glass", "metal", "paint"],
   "joints": {
