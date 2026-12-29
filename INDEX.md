@@ -7,7 +7,7 @@
 | 模組 | 做什麼 | 主人 | 匯出 | 測試檔 |
 |---|---|---|---|---|
 | `engine/base/` | 把模擬的快照畫出來、放聲音、下載與釋放模型，手機切出去再回來也接得上；只有外殼叫它。 | 09 | `FAR` `lookQuat` `tallFov` `makeCamera` `fogDepth` `fogGlsl` `makeFog` `placesOf` `makeReader` `poseMovers` `NOCUT` `makeHerd` …共 96 個 | 8 |
-| `engine/core/` | 一場交戰從開到收：時鐘、單位名冊、陣營、命令、座位、會變的世界、條件、時間表、收場、存檔與重播；不碰畫面，在沒有瀏覽器的地方也能跑。 | 07 | `BLEND` `playerRole` `openSim` `carryIn` `howMany` `applyCarry` `MAX` `combine` `makeClock` `encode` `decode` `hashBytes` …共 112 個 | 12 |
+| `engine/core/` | 一場交戰從開到收：時鐘、單位名冊、陣營、命令、座位、會變的世界、條件、時間表、收場、存檔與重播；不碰畫面，在沒有瀏覽器的地方也能跑。 | 07 | `BLEND` `playerRole` `openSim` `carryIn` `howMany` `applyCarry` `MAX` `combine` `makeClock` `encode` `decode` `hashBytes` …共 116 個 | 15 |
 | `engine/padkit/` | 把「座位檔＋版面檔＋字」變成畫面上的鍵，把手指、鍵盤、體感變成動作。外殼只叫 `openPad()`（`index.js`）和 `openPanels()`（`panels/index.js`，設定、暫停、結算這些整頁的）；座位包與玩法零件不直接碰這裡，走 `api`。 | 09 | `checkPad` `unreachable` `MAX_STEPS` `lit` `checkSteps` `makeCoach` `rusty` `NOW_SEC` `dangers` `bearing` `bigMap` `DOTS` …共 127 個 | 16 |
 | `engine/save/` | 設定、戰績、進度、打到一半的存檔與備份碼；存不進去也照玩，一律不丟例外。 | 09 | `makeVault` `memoryVault` `KEEP_DAYS` `openSave` `DEFAULTS` `UP` `lift` `mend` `complete` `crc` `to64` `from64` …共 20 個 | 1 |
 | `engine/schema/` | 把內容包的檔（戰役、兵器、場景、語言檔…）查過、升到現在的版本、展開成要打的那一種，再換成引擎用的寫法。 | 08 | `segmentFinder` `checkCampaign` `selfCross` `kindOf` `reachOf` `checkAnchor` `checkAnchorFile` `frozenDiff` `newer` `isBlank` `unsourced` `checkFile` …共 136 個 | 4 |
