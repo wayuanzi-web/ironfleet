@@ -11,6 +11,11 @@ const FAR = /^_?[a-z]+\.[a-z0-9][a-z0-9-]*$/;
 // 兵器、武器可以指到其中一個變體："包.代號@變體"
 const PICK = /^_?[a-z]+\.[a-z0-9][a-z0-9-]*(@[a-z0-9-]+)?$/;
 
+/** 武器的類別。武器檔的 class、條件的 weapon 用同一份 */
+export const WEAPON_CLASS = ['gun', 'bomb', 'rocket', 'missile', 'torpedo', 'depth', 'shell', 'flak', 'store'];
+/** 點得到名的沉法。指定打法的 class、條件 sink-class 用同一份 */
+export const SINK_CLASS = ['magazine-1', 'magazine-2', 'magazine-3', 'capsize-explode', 'stern', 'bow', 'even', 'cap-left', 'cap-right', 'break', 'hangar', 'burn-out'];
+
 export const T = {
   any: { k: 'any', s: '任意' },
   str: { k: 'str', s: '字串' },

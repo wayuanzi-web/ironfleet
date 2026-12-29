@@ -22,7 +22,7 @@ export function placesOf(extras) {
  * `movers`＝會動的部位，爸爸排在前面。`rest` 從上一個會動的到自己；`flip`＝引擎順時針為正、模型繞 y 向左為正
  * @typedef {{ name: string, up: number, rest: Matrix4, axis: Vector3, slide: boolean, flip: number, base: number, z: number }} Mover
  * @typedef {{ geometry: any, material: any, mover: number, local: Matrix4, spots: { id: string, mat: Matrix4, z: number }[] | null }} Piece
- * @typedef {{ name: string, movers: Mover[], pieces: Piece[], points: Map<string, [number, number, number]>, hold: Map<string, { mover: number, at: Vector3 }>, radius: number, tris: number, z0: number | null, z1: number | null }} Level
+ * @typedef {{ name: string, movers: Mover[], pieces: Piece[], points: Map<string, [number, number, number]>, hold: Map<string, { mover: number, at: Vector3 }>, radius: number, tris: number, z0: number | null, z1: number | null, wires?: any }} Level
  */
 const ZERO = new Vector3(), ONE = new Vector3(1, 1, 1), Y = new Vector3(0, 1, 0);
 
@@ -50,7 +50,7 @@ function level(root, parts) {
   }
   // 原型節點自己帶著縮放與位移（網格壓縮寫進去的），要整個乘上，不可以拿掉
   for (const [part, spots] of by) parts.get(part)?.traverse((/** @type {any} */ o) => { if (o.isMesh) { pieces.push({ geometry: o.geometry, material: o.material, mover: -1, local: o.matrixWorld.clone(), spots }); tris += count(o.geometry) * spots.length; } });
-  return { name: root.name, movers, pieces, points, hold, radius, tris, z0: null, z1: null };
+  return { name: root.name, movers, pieces, points, hold, radius, tris, z0: null, z1: null, wires: root.userData.wires };
 }
 
 /** @param {{ take: (name: string, look: any) => Promise<any> }} shared 貼圖從哪裡拿；模型檔裡只寫名字 */

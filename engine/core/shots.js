@@ -1,0 +1,83 @@
+// 飛行中的彈：分類的池、同時在飛的名額、配對命中。彈怎麼飛、打到算多少由武器模組給；這裡只管有幾枚、這一步碰到誰、哪一刻碰到。
+import { sweep, dist, flat, clamp, wrap, bearing, toHull } from './geom.js';
+/** 武器類別 → 用哪一個池 @type {Record<string, string>} */
+export const POOL = { gun: 'bullet', flak: 'bullet', shell: 'shell', missile: 'missile', rocket: 'missile', bomb: 'bomb', torpedo: 'torpedo', depth: 'depth', store: 'bomb' };
+/** 玩家同時在飛的名額看哪一格 @type {Record<string, 'missile' | 'bomb' | 'torpedo'>} */
+export const INFLIGHT = { missile: 'missile', rocket: 'missile', bomb: 'bomb', torpedo: 'torpedo' };
+/** 重武器：機槍機砲以外的 @param {string} cls */
+export const heavy = cls => cls !== 'gun' && cls !== 'flak' && cls !== 'store';
+const FOR_PLAYER = 0.25;
+
+const blank = () => ({
+  id: 0, weapon: '', cls: '', by: 0, side: '', credit: 0, mine: false, hand: false, target: 0, part: '', store: '',
+  pos: [0, 0, 0], prev: [0, 0, 0], vel: [0, 0, 0], born: 0, dies: 0, on: false,
+  /** 離沒打中的敵人最近幾公尺，落空事件用 */ near: Infinity, passed: /** @type {number[]} */ ([]),
+  rel: { step: 0, rangeM: 0, aboveM: 0, aspectDeg: 0, pass: 0, salvo: 0, clean: true, aim: /** @type {'eye' | 'radar'} */ ('eye'), altM: 0, diveDeg: 0 },
+  /** 投射那一刻其他的事，只給條件的篩選看 */ ext: { of: /** @type {number[]} */ ([]), pincer: false, speed: 0, afloat: false },
+  /** 武器模組自己的狀態（導引頭） */ seek: /** @type {any} */ (null),
+});
+/** @typedef {ReturnType<typeof blank>} Shot */
+/** 這一步碰到的一筆 @typedef {{ shot: Shot, unit: number, tau: number, local: number[], normal: number[], at: number[], into: 'unit' | 'sea' | 'ground' | 'time' }} Touch */
+
+/** @param {{ live: Shot[] }} S @param {Record<string, number>} max @param {import('../public.d.ts').SlotCounts['inflight']} inflight */
+export function magazine(S, max, inflight) {
+  /** @type {Shot[]} */ const free = [];
+  const n = /** @type {Record<string, number>} */ ({}), mine = /** @type {Record<string, number>} */ ({}), out = { tau: 0, local: [0, 0, 0], normal: [0, 0, 0] };
+  for (const s of S.live) { n[POOL[s.cls]] = (n[POOL[s.cls]] ?? 0) + 1; if (s.mine) mine[INFLIGHT[s.cls]] = (mine[INFLIGHT[s.cls]] ?? 0) + 1; }
+  return {
+    /** 有沒有空位：`inflight-full`＝玩家自己的滿了，`pool-full`＝全場的滿了。最後四分之一只留給玩家 @param {string} cls @param {boolean} my */
+    why(cls, my) {
+      const k = INFLIGHT[cls]; if (my && k && (mine[k] ?? 0) >= inflight[k]) return 'inflight-full';
+      return (n[POOL[cls]] ?? 0) >= max[POOL[cls]] * (my ? 1 : 1 - FOR_PLAYER) ? 'pool-full' : '';
+    },
+    /** 拿一枚空的，填好編號 @param {number} id @param {string} cls @param {boolean} my @returns {Shot} */
+    take(id, cls, my) {
+      const s = free.pop() ?? blank(); s.id = id; s.cls = cls; s.mine = my; s.near = Infinity; s.passed.length = 0; s.seek = null; s.on = true;
+      n[POOL[cls]] = (n[POOL[cls]] ?? 0) + 1; if (my && INFLIGHT[cls]) mine[INFLIGHT[cls]] = (mine[INFLIGHT[cls]] ?? 0) + 1;
+      S.live.push(s); return s;
+    },
+    /** 收掉已經用完的 */
+    sweepUp() {
+      let k = 0; for (const s of S.live) { if (s.on) { S.live[k++] = s; continue; } n[POOL[s.cls]]--; if (s.mine && INFLIGHT[s.cls]) mine[INFLIGHT[s.cls]]--; free.push(s); }
+      S.live.length = k;
+    },
+    /** 玩家打出去、還沒落地的有幾枚；`cls` 沒寫＝全部 @param {string} [cls] */
+    mine(cls) { let c = 0; for (const s of S.live) if (s.on && s.mine && (!cls || s.cls === cls)) c++; return c; },
+    /**
+     * 這一枚這一步碰到誰、地面還是海面；都沒有回 null。`near`＝經過誰旁邊 50 公尺內（被開火的判定）
+     * @param {Shot} s @param {readonly import('./roster.js').Unit[]} units @param {import('../public.d.ts').World} world @param {(s: Shot, u: import('./roster.js').Unit) => void} near @param {{ hit: boolean, t: number, prop: number }} ray @returns {Touch | null}
+     */
+    touch(s, units, world, near, ray) {
+      let best = /** @type {Touch | null} */ (null); const step = dist(s.pos, s.prev);
+      for (const u of units) {
+        if (!u.entered || u.left !== null || u.id === s.by || u.body.rest === 'settled') continue;
+        const b = u.body, r = b.reach + step + 50 + dist(b.pos, b.prevPos), dx = s.pos[0] - b.pos[0], dz = s.pos[2] - b.pos[2]; if (dx > r || dx < -r || dz > r || dz < -r) continue;
+        const dy = s.pos[1] - b.pos[1]; if (dx * dx + dy * dy + dz * dz > r * r) continue;
+        const g = toHull(s.pos, b); if (g < s.near) s.near = g; if (g < 50 && u.side !== s.side && !s.passed.includes(u.id)) { s.passed.push(u.id); near(s, u); }
+        if (sweep(s.prev, s.pos, b, out) && (!best || out.tau < best.tau)) best = { shot: s, unit: u.id, tau: out.tau, local: [...out.local], normal: [...out.normal], at: [0, 1, 2].map(i => s.prev[i] + (s.pos[i] - s.prev[i]) * out.tau), into: 'unit' };
+      }
+      world.block(/** @type {any} */ (s.prev), /** @type {any} */ (s.pos), ray);
+      const wet = s.cls !== 'torpedo' && s.cls !== 'depth', y0 = s.prev[1], y1 = s.pos[1], sea = wet && y1 <= 0 && y0 > 0 && world.depth(s.pos[0], s.pos[2]) > 0 ? y0 / (y0 - y1) : Infinity, land = ray.hit ? ray.t : Infinity, t = Math.min(sea, land);
+      if (t < (best?.tau ?? Infinity)) best = { shot: s, unit: 0, tau: t, local: [0, 0, 0], normal: [0, 1, 0], at: [0, 1, 2].map(i => s.prev[i] + (s.pos[i] - s.prev[i]) * t), into: sea < land ? 'sea' : 'ground' };
+      return best;
+    },
+  };
+}
+/**
+ * 投射那一刻記在彈上的：多近、比目標高多少、從哪一面、多高、俯角。`aspectDeg`：0＝從船頭那一側、90＝右舷、±180＝船尾、負＝左舷
+ * @param {Shot} s @param {import('./roster.js').Unit} from @param {import('./roster.js').Unit | null} to
+ */
+export function stamp(s, from, to) {
+  const r = s.rel, b = from.body; let top = b.pos[1], dive = Math.atan2(-b.vel[1], Math.hypot(b.vel[0], b.vel[2])) * 180 / Math.PI;
+  for (const a of from.histAlt) if (a > top) top = a; for (let i = 0; i < 10; i++) if (from.histDive[i] > dive) dive = from.histDive[i];
+  r.altM = b.pos[1]; r.diveDeg = dive;
+  if (to) { r.rangeM = toHull(b.pos, to.body); r.aboveM = top - to.body.pos[1]; r.aspectDeg = wrap(bearing(to.body.pos[0], to.body.pos[2], b.pos[0], b.pos[2]) - to.body.hdg) * 180 / Math.PI; }
+  else { r.rangeM = Infinity; r.aboveM = top; r.aspectDeg = 0; }
+}
+/** 從上面打：仰角大於 45 度 @param {Shot['rel']} r */
+export const above = r => r.aboveM > r.rangeM;
+/** 爆炸波及：半徑內的其他單位 @param {readonly import('./roster.js').Unit[]} units @param {number[]} at @param {number} radius @param {number} skip @param {(u: import('./roster.js').Unit, d: number) => void} each */
+export function around(units, at, radius, skip, each) {
+  for (const u of units) if (u.id !== skip && u.entered && u.left === null && u.body.life !== 'gone' && flat(at, u.body.pos) < radius + u.body.reach) { const d = toHull(at, u.body); if (d < radius) each(u, d); }
+}
+export { clamp };

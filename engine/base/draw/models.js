@@ -20,7 +20,7 @@ const layerName = (/** @type {string} */ n) => (n.startsWith('close') ? 'close' 
 /**
  * @param {{ catalog: Catalog, get: (file: string, rank: number, signal?: AbortSignal) => Promise<ArrayBuffer>, textures: ReturnType<typeof import('./textures.js').makeTextures>, ledger: import('../../public.d.ts').MemoryLedger,
  *   background: ReturnType<typeof import('../load/plan.js').makeBackground>, before: (file: string) => boolean, rank: (id: string, layer: string, file: string) => number, fullTex: () => boolean,
- *   dress: (material: any, id: string) => void, finish: (levels: Level[], signal: AbortSignal) => Promise<void>, gone: (level: Level) => void, note?: (what: string, detail: unknown) => void }} p
+ *   dress: (material: any, id: string) => void, shape?: (levels: Level[], id: string, name: string) => Promise<void>, finish: (levels: Level[], signal: AbortSignal) => Promise<void>, gone: (level: Level) => void, note?: (what: string, detail: unknown) => void }} p
  */
 export function makeModels(p) {
   /** @type {Map<string, Model>} */
@@ -52,7 +52,7 @@ export function makeModels(p) {
     const mats = new Set(), geos = new Set(), users = new Set(); let unbook = () => {};
     const free = () => { for (const l of levels) p.gone(l); for (const t of users) p.textures.leave(t); for (const t of ctx.took) p.textures.drop(t); for (const g of geos) g.dispose(); for (const x of mats) x.dispose(); unbook(); };
     try {
-      levels = await read(buf, ctx);
+      levels = await read(buf, ctx); await p.shape?.(levels, m.id, name);
       for (const l of levels) for (const q of l.pieces) { geos.add(q.geometry); mats.add(q.material); }
       if (m.dead || signal.aborted) throw closed();
       const sheets = new Set();

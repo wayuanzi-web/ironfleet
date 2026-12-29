@@ -180,6 +180,7 @@ const ids = (l) => (Array.isArray(l) ? l.map((x) => x?.id).filter(Boolean) : [])
  *   has(種類, 代號)　true／false；一句話＝在，但是不能用；undefined＝這一種還沒辦法查
  *   anchors(場景)　那個場景的 anchors.json　　tides(場景)　潮位名稱表
  *   segment(代號或步驟)　同一份戰役檔裡的段
+ *   called(條件, 參數, 路徑, 段)　條件點名的選擇題、部位在不在（checks/parts.js）
  */
 export function makeChecker(report, look = {}) {
   const c = {
@@ -282,6 +283,7 @@ export function makeChecker(report, look = {}) {
           if (own(args, x)) c.check(args[x], a[x], join(q, x));
           else report.bad(join(q, x), `條件 ${k} 沒有這個參數${near(x, Object.keys(args))}`);
         }
+        look.called?.(k, a, q, c.scope?.seg);
       });
       return undefined;
     },

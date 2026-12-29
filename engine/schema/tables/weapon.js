@@ -1,12 +1,12 @@
 // 武器檔 weapon.json。
 // 一格＝[型別, 必填, 預設, 能力, 說明]。必填寫成一句話的＝有條件；條件由 ../checks/ 查。
-import { T, MUST, MAY } from './types.js';
+import { T, MUST, MAY, WEAPON_CLASS } from './types.js';
 const { str, bool, code, pid, fx, num, int, deg, en, list, map, o, or, tup, nul, any } = T;
 export default {
   武器: {
     id: [pid, MUST, '—', '', '和資料夾同名'],
     schema: [int(1), MUST, '—', ''],
-    class: [en('gun', 'bomb', 'rocket', 'missile', 'torpedo', 'depth', 'shell', 'flak', 'store'), MUST, '—', 'CAP-59', '`store`＝副油箱、任務物件'],
+    class: [en(...WEAPON_CLASS), MUST, '—', 'CAP-59', '`store`＝副油箱、任務物件'],
     damage: [or(o('傷害'), nul), '會傷人必', '`null`', 'CAP-50'],
     chargeKg: [num(0), MUST, '—', 'CAP-97'],
     massKg: [num(0), MAY, '—', 'CAP-97'],

@@ -7,7 +7,7 @@ import { gapOf } from './orders.js';
 import { checkWhole } from './checks/whole.js';
 import { checkGoals } from './checks/goals.js';
 import { checkSegment, checkAim } from './checks/segments.js';
-import { checkLoadouts, checkOrderPart } from './checks/parts.js';
+import { checkLoadouts, checkOrderPart, checkCalled } from './checks/parts.js';
 import { checkRampage, checkTimes } from './checks/rampage.js';
 import { checkRoutes } from './checks/routes.js';
 import { checkArrivals, noteSlots } from './checks/numbers.js';
@@ -30,7 +30,7 @@ export function checkCampaign(file, look = {}) {
   // 有代用的，問的是代用的那一個在不在
   const has = look.has && ((kind, id) => look.has(kind, kind === 'unit' ? swap.get(id) ?? id : id));
   const outside = { ...look, has, segment: isObj(file) ? segmentFinder(file) : undefined };
-  const c = makeChecker(report, outside);
+  const c = makeChecker(report, { ...outside, called: calledIn(file, report, outside) });
   c.object('戰役檔', file, '');
   const slots = [];
   const done = { report, slots, texts: c.texts, refs: c.refs };
@@ -53,6 +53,11 @@ export function checkCampaign(file, look = {}) {
   report.at = '';
   return done;
 }
+/** 條件裡點名的。格子還沒填好（段、分隊不成樣子）就先不查，那邊已經會講 */
+const calledIn = (file, report, look) => (name, a, p, S) => {
+  if (![file.segments, file.chains].every(Array.isArray) || !file.segments.every((s) => Array.isArray(s?.groups) && isObj(s.roles)) || !isObj(file.arms)) return;
+  checkCalled(file, S, name, a, p, report, look);
+};
 /** 選項改某一隊的命令：拿到它真的會用到的那一段去查名字、位置、打誰、打哪裡 */
 function choiceOrders(file, c) {
   const { report } = c;
@@ -103,7 +108,7 @@ function each(file, report, look, slots) {
     if (bad.length) continue;
     report.at = `展開 ${label}`;
     const ch = D.chains.find((x) => x.id === pick.chain);
-    const c = makeChecker(report, { ...look, segment: segmentFinder(D) });
+    const c = makeChecker(report, { ...look, segment: segmentFinder(D), called: calledIn(D, report, look) });
     for (const S of segsOf(D, ch)) {
       c.object('段', S, `segments.${S.id}`);
       checkSegment(D, S, report, look);

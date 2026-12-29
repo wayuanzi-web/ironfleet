@@ -1,0 +1,115 @@
+// 單位名冊、分隊、陣營、分類名額。這裡只管「有誰、是哪一方、在不在場」，怎麼動、怎麼壞由行為模組算。
+import { stream } from './rng.js';
+/** @typedef {import('../public.d.ts').BattleSetup} BattleSetup */
+/** @typedef {'ship' | 'air' | 'vehicle' | 'fixed' | 'squad'} Slot 佔哪一類名額 */
+/** 一個單位在核心裡的樣子；欄位在建立時一次配齊，之後不加不刪 @typedef {ReturnType<typeof makeUnit>} Unit */
+/** 一個分隊 @typedef {ReturnType<typeof makeSquad>} Squad */
+
+export const SLOTS = /** @type {readonly Slot[]} */ (['ship', 'air', 'vehicle', 'fixed', 'squad']);
+/** 兵器的類別 → 佔哪一類名額。潛艦算船 @param {string} cls @returns {Slot} */
+export const slotOf = cls => cls === 'sub' ? 'ship' : /** @type {Slot} */ (cls);
+const TEN_SEC = 20;
+
+/** @param {{ id: number, index: number, group: number, name: string, side: string, unit: string, spec: any, at: number[], hdg: number, speed: number, presence: string, seed: number }} d */
+function makeUnit(d) {
+  const size = d.spec.size ?? { lo: [-5, -5, -5], hi: [5, 5, 5] };
+  return {
+    id: d.id, index: d.index, group: d.group, name: d.name, side: d.side, unit: d.unit, cls: /** @type {string} */ (d.spec.class), presence: d.presence,
+    /** 開場擺哪裡；還沒進場的先記著 */ at: d.at, hdg0: d.hdg, speed0: d.speed,
+    /** 進場了沒；`wait`＝排隊等名額 */ entered: false, wait: false, since: 0,
+    left: /** @type {import('../public.d.ts').Left} */ (null), outWhy: '',
+    /** 行為模組填的，核心、世界、快照只讀這一份 */
+    body: {
+      pos: [...d.at], rot: [0, 0, 0, 1], prevPos: [...d.at], prevRot: [0, 0, 0, 1], vel: [0, 0, 0], hdg: d.hdg, speed: d.speed, heel: 0,
+      box: { lo: [...size.lo], hi: [...size.hi] }, reach: Math.hypot(...[0, 1, 2].map(i => Math.max(Math.abs(size.lo[i]), Math.abs(size.hi[i])))),
+      life: /** @type {import('../public.d.ts').Life} */ ('ok'), rest: /** @type {import('../public.d.ts').Rest} */ (null), manner: '', cause: '',
+      zones: /** @type {Record<string, { state: import('../public.d.ts').ZoneState, hp: number, hpFrac: number, fire: number }>} */ ({}),
+      /** 機體、船體剩幾成 */ hull: 1, fuel: 1, flood: /** @type {any} */ (null), ammo: /** @type {Record<string, number>} */ ({}), hangar: d.spec.hangar ?? null,
+      sinkClass: /** @type {string | null} */ (null), also: /** @type {string[]} */ ([]), power: true,
+      parts: /** @type {Record<string, number>} */ ({}), aux: /** @type {Record<string, number>} */ ({}), sink: /** @type {any} */ (null),
+    },
+    /** 行為模組自己的狀態、想法、操縱量 */ mind: /** @type {any} */ (null), plan: /** @type {any} */ (null), ctl: /** @type {any} */ (null), fine: false,
+    ai: stream(d.seed, 'ai' + d.id), dice: stream(d.seed, 'weapon' + d.id),
+    /** 開場帶多少彈 */ carried: /** @type {Record<string, number>} */ ({}), /** 哪一種武器到第幾步才能再射 */ cool: /** @type {Record<string, number>} */ ({}), salvo: 0,
+    /** 最後一次被誰打、被誰逼：功勞記給他 */ last: /** @type {any} */ (null), press: /** @type {any} */ (null),
+    /** 十秒內的高度與俯角，每 30 步一格 */ histAlt: new Float32Array(TEN_SEC).fill(d.at[1]), histDive: new Float32Array(TEN_SEC), histHdg: new Float32Array(TEN_SEC).fill(d.hdg),
+    /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, turnedAt: -1e9, fled: false, warned: 0,
+    /** 上一步的樣子，拿來比對發事件 */ was: { life: 'ok', power: /** @type {boolean | null} */ (null), rest: /** @type {string | null} */ (null), sink: /** @type {string | null} */ (null), also: 0, zones: /** @type {Record<string, string>} */ ({}), fires: /** @type {Record<string, number>} */ ({}) },
+  };
+}
+/** @param {{ id: string, index: number, side: string, unit: string, standing: any, order: any, alert: string, more: any }} d */
+function makeSquad(d) {
+  return { id: d.id, index: d.index, side: d.side, unit: d.unit, members: /** @type {number[]} */ ([]), alert: d.alert, more: d.more,
+    standing: d.standing, order: d.order,
+    /** 命令走到哪：第幾個轉折點、狀態、從第幾步開始 */ leg: 0, state: /** @type {'active' | 'done' | 'late' | 'failed'} */ ('active'), since: 0, fired: 0,
+    /** 給電腦駕駛看的：要去哪、打誰。由命令算出來 */ goal: { kind: 'none', x: 0, y: 0, z: 0, hdg: NaN, speed: NaN, target: 0, /** 目標在自己這一方情報裡的編號；看不到是 0 */ contact: 0, part: '', away: false, r: 0 } };
+}
+
+/** 名冊。`S`＝存檔裡的那一塊 `{ units, squads }`；對照表每次從它重建 @param {BattleSetup} setup @param {{ units: Unit[], squads: Squad[] }} S */
+export function roster(setup, S) {
+  const squad = new Map(S.squads.map(q => [q.id, q])), cache = /** @type {Map<string, readonly number[]>} */ (new Map());
+  const pair = new Map(setup.relations.flatMap(([a, b, r]) => [[a + '|' + b, r], [b + '|' + a, r]]));
+  /** 誰是誰的敵人。沒寫的：自己人是盟友，其他是中立 @param {string} a @param {string} b @returns {'enemy' | 'ally' | 'neutral'} */
+  const relation = (a, b) => a === b ? 'ally' : /** @type {any} */ (pair.get(a + '|' + b) ?? 'neutral');
+  const roles = /** @type {any[]} */ (setup.roles), mine = setup.player ? roleUnit(roles, setup.player.role) : null;
+  const side = mine ? squad.get(mine)?.side ?? null : null;
+  const by = (/** @type {number} */ id) => S.units[id - 1];
+  const r = {
+    units: S.units, squads: S.squads, by, relation, squad: (/** @type {string} */ id) => squad.get(id),
+    /** 玩家那一方；沒有玩家是 null */ playerSide: side, playerGroup: mine,
+    /** 對玩家那一方來說是敵人。沒有玩家的，以名單上第一方為準 @param {string} s */
+    hostile: s => relation(side ?? S.squads[0]?.side, s) === 'enemy',
+    /** 在場、還沒開始沉或墜 @param {Unit} u */
+    here: u => u.entered && u.left === null && u.body.life !== 'gone',
+    /** 還能打 @param {Unit} u */
+    able: u => u.entered && u.left === null && u.body.life !== 'dying' && u.body.life !== 'gone',
+    /**
+     * 名字 → 單位編號。收分隊、角色、合稱、`player`、`any`（全部敵人），或它們的清單；沒寫＝`none`。含還沒進場的
+     * @param {any} name @param {string} [none] @returns {readonly number[]}
+     */
+    ids(name, none = 'any') {
+      const key = typeof (name ?? none) === 'string' ? name ?? none : JSON.stringify(name), hit = cache.get(key); if (hit) return hit;
+      const out = /** @type {Set<number>} */ (new Set());
+      for (const n of [name ?? none].flat()) {
+        if (n === 'any') { for (const u of S.units) if (r.hostile(u.side) && u.presence !== 'decor') out.add(u.id); continue; }
+        if (n === 'player') { if (mine) for (const i of squad.get(mine)?.members ?? []) out.add(i); continue; }
+        const list = setup.sets[n] ?? [roleUnit(roles, n) ?? n];
+        for (const g of list) { const q = squad.get(roleUnit(roles, g) ?? g); if (!q) throw Error('沒有這一隊：' + g); for (const i of q.members) out.add(i); }
+      }
+      const l = [...out].sort((a, b) => a - b); cache.set(key, l); return l;
+    },
+    /** 每一類現在佔了幾個。佈景物不佔；開始沉、開始墜、摧毀的那一刻就讓出來 */
+    used() { const n = { ship: 0, air: 0, vehicle: 0, fixed: 0, squad: 0 }; for (const u of S.units) if (u.presence === 'full' && r.able(u)) n[slotOf(u.cls)]++; return n; },
+  };
+  return r;
+}
+/** @typedef {ReturnType<typeof roster>} Roster */
+
+/** 角色坐的是哪一隊：共用的（`shareWith`）找被共用的那一個；不是角色回 null @param {any[]} roles @param {string} id @returns {string | null} */
+export function roleUnit(roles, id) { const r = roles.find(x => x.id === id); return r ? r.shareWith ? roleUnit(roles, r.shareWith) : r.id : null; }
+
+/** 開場建好全部單位（含還沒進場的），編號從 1 開始，照名單先後 @param {BattleSetup} setup @param {any} units 兵器表 @returns {{ units: Unit[], squads: Squad[] }} */
+export function enlist(setup, units) {
+  const S = { units: /** @type {Unit[]} */ ([]), squads: /** @type {Squad[]} */ ([]) };
+  const roles = /** @type {any[]} */ (setup.roles).filter(r => !r.shareWith && (r.ifNotChosen !== 'absent' || r.id === roleUnit(/** @type {any[]} */ (setup.roles), setup.player?.role ?? '')));
+  const all = [...setup.groups, ...roles.map(r => ({ id: r.id, side: r.side, unit: r.unit, count: 1, at: r.start.at, hdg: r.start.hdg ?? 0, speed: r.start.speed ?? 0, order: r.order ?? null, standing: r.order ?? null, presence: 'full', enter: 'start', alert: 'alert', more: { initial: r.initial ?? {}, ...r.more } }))];
+  for (const g of all) {
+    const spec = units[g.unit], more = /** @type {any} */ (g.more ?? {}); if (!spec) throw Error('兵器表沒有 ' + g.unit);
+    if (S.squads.some(q => q.id === g.id)) throw Error('兩隊同名：' + g.id);
+    const q = makeSquad({ id: g.id, index: S.squads.length, side: g.side, unit: g.unit, standing: structuredClone(g.standing), order: structuredClone(g.order), alert: g.alert, more: structuredClone(more) });
+    S.squads.push(q);
+    for (let i = 0; i < g.count; i++) {
+      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: more.hdgs?.[i] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed });
+      S.units.push(u); q.members.push(u.id);
+    }
+  }
+  return S;
+}
+/** 第幾個擺哪裡：有給一串位置就照它；只給一個的，照隊形的間隔往旁邊（橫隊）或往後（縱隊）排 @param {any} g @param {number} i */
+function place(g, i) {
+  if (Array.isArray(g.at[0])) { const p = g.at[i]; if (!p) throw Error(`${g.id} 有 ${g.count} 個，位置只有 ${g.at.length} 個`); return [...p]; }
+  const [right, back] = station(g.more?.formation, i), s = Math.sin(g.hdg), c = Math.cos(g.hdg);
+  return [g.at[0] + c * right - s * back, g.at[1], g.at[2] + s * right + c * back];
+}
+/** 隊形裡第幾個位置（從 0 算），離第 0 個往右、往後各幾公尺。開場擺位置、`follow` 的 `slot` 用同一份；環形、V 字那些等 CAP-20，現在都當橫隊 @param {any} f @param {number} i @returns {[number, number]} */
+export const station = (f, i) => { const m = (f?.spacingM ?? 60) * i; return f?.type === 'column' ? [0, m] : [m, 0]; };
