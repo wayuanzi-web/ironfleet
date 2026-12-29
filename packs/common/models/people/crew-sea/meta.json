@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "generated": "自動產生，不要手改",
+  "id": "crew-sea",
+  "level": 4,
+  "targetLevel": 4,
+  "origin": "classic",
+  "flags": {"vertexPaint": true},
+  "renames": {},
+  "source": {
+    "author": "同一個專案的經典版",
+    "license": "自己做的",
+    "classic": {"file": "tools/crew/p2_body.js", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"},
+    "changes": "程式人形烘成四層模型與動作資料；著色器畫的五官、縫線改成按部位的單色"
+  },
+  "year": "1941–1945",
+  "deviations": [],
+  "practices": {"no": null, "ids": []},
+  "libVersion": "0.1.20",
+  "tris": {"LOD0": 5802, "LOD1": 2412, "LOD2": 875, "LOD3": 184},
+  "draws": {"LOD0": 1, "LOD1": 1, "LOD2": 1, "LOD3": 1},
+  "nodes": 2,
+  "textures": {"count": 0, "halfMB": 0, "fullMB": 0},
+  "bytes": {"far": 47880, "near": 58264, "close": 0, "texHalf": 0, "texFull": 0},
+  "size": {"x": 0.5, "y": 1.71, "z": 0.34},
+  "materials": ["canvas"],
+  "joints": {},
+  "uv1": "e6ac4cbddafe",
+  "fingerprint": "e78a29b49bd5",
+  "groundY": 0,
+  "sinkCheck": null,
+  "sceneCheck": null
+}
