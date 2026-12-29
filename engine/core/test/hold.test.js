@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { open, run, finish, of, unit, named } from './lab.js';
 import { SPECS, SIT, SLOTS, group, setup, parts, WIN, flatSea, BEHAVIORS, direct } from './fakes.js';
+import { zonedParts } from './zoned.js';
 
 const alone = { player: null, roles: [], goal: { ...WIN, win: { sink: { group: 'any', atLeast: 99 } } }, endWhen: { t: 1500 } }, T = setup().tables;
 const quiet = { more: { ammo: {} } };
@@ -137,4 +138,15 @@ test('停飛（停電、傾斜）滿 60 秒還沒放出來的算清掉；早一�
 test('開場機庫是空的：本來就在裡面的放不了，後來收進來的放得出去', () => {
   const b = carrier({ intervalSec: 2 }, { count: 2, cv: { order: null, speed: 0, more: { initial: { hangar: 'empty' } } }, more: [group('up', 'red', 'jet', [2000, 600, 0], { speed: 150, ...quiet })] }); b.command(LAUNCH); assert.equal(told(run(b, 5)).at(-1)[1], 'no-hold'); assert.equal(b.save() && steps(run(b, 5)).length, 0);
   const c = sunk([group('cv2', 'red', 'deck', [4000, 0, 0], { more: { initial: { hangar: 'empty' } } })]); c.command(LAUNCH); run(c, 20); c.command({ to: 'air', do: 'withdraw' }); run(c, 300); assert.deepEqual(states(c, 14), ['stowed', 'stowed', 'stowed']); c.command({ ...LAUNCH, to: 'cv2' }); assert.equal(steps(run(c, 20)).length, 3);
+});
+test('停飛的規則：修得好的滿 60 秒才算；甲板全毀、或動力全毀停了電，都修不好的當場算', () => {
+  const zone = (kind, repairSec) => ({ zone: kind, kind, z: kind === 'engine' ? 60 : 0, hp: 5, ...(repairSec ? { repairSec } : {}) });
+  const go = (kind, fix) => { const b = carrier({ intervalSec: 5 }, { count: 3, cv: { order: null, speed: 0 }, setup: { player: setup().player, roles: [{ ...setup().roles[0], start: { at: [0, 900, 9000], hdg: 0, speed: 100 } }], goal: CLEAR3, endWhen: { t: 200 }, events: [{ id: 'x', when: { t: 5 }, do: [{ zone: 'cv', set: { [kind]: 'destroyed' } }, ...(kind === 'engine' ? [{ power: 'cv', to: 'off' }] : [])] }] } }, zonedParts(), { zones: [zone('flightdeck', kind === 'flightdeck' ? fix : 0), zone('engine', kind === 'engine' ? fix : 0)] }), { r } = finish(b, 210); return [r.outcome, Math.round(r.step / 60)]; };
+  for (const k of ['flightdeck', 'engine']) { const [a, t] = go(k, 0), [c, u] = go(k, 150); assert.equal(a, 'win', k); assert.ok(t < 8, `${k} 修不好 ${t}`); assert.equal(c, 'win', k); assert.ok(Math.abs(u - 65) <= 2, `${k} 修得好 ${u}`); }
+  assert.equal(go('flightdeck', 30)[0], 'lose', '30 秒修好就放得出去');
+});
+test('左右晃的船：每次只回來幾秒，不會一直重新數；平穩滿 10 秒才算恢復', () => {
+  const S0 = BEHAVIORS.surface, go = (heel, setX = {}) => finish(carrier({ intervalSec: 5 }, { count: 3, cv: { order: null, speed: 0 }, setup: { player: setup().player, roles: [{ ...setup().roles[0], start: { at: [0, 900, 9000], hdg: 0, speed: 100 } }], goal: CLEAR3, endWhen: { t: 200 }, ...setX } }, { behaviors: { ...BEHAVIORS, surface: { ...S0, create: d => ({ ...S0.create(d), n: 0 }), step(s, c, w, i, k) { S0.step(s, c, w, i, k); s.n++; }, pose(s, b) { S0.pose(s, b); b.heel = heel(s.n / 60) * Math.PI / 180; } } } }), 210).r;
+  const sway = go(t => t < 5 ? 0 : 9 + 2 * Math.sin((t - 5) * Math.PI / 6)); assert.equal(sway.outcome, 'win'); assert.ok(Math.abs(sway.step / 60 - 65) < 9, String(sway.step));
+  assert.equal(go(t => t % 50 < 35 ? 12 : 0).outcome, 'lose', '每次平穩 15 秒，算恢復，重新數');
 });
