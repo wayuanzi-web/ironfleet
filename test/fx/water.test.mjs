@@ -36,13 +36,13 @@ test('五種深度五種樣子：高度、寬度、水面上的白、什麼時�
     await window.open_({ sea: 2 }); const S = window.S, out = {}; S.eye.at = [0, 20, 0]; S.eye.far = 170; S.eye.pitch = -0.45; S.eye.yaw = 0.5; const W = 320, h = 180;
     for (const [name, depthM] of Object.entries(DEPTH)) {
       S.fx.clear(); const clean = window.grab(S); S.fx.play('blast.torpedo', [0, 0, 0], { seed: 4, dose: { ...DOSE, depthM } }); const at = [];
-      for (const dt of [0.8, 1.2, 3]) { window.go(S, dt); const d = window.grab(S); let n = 0, x0 = W, x1 = 0, y0 = h; for (let y = 0; y < h; y++) for (let x = 40; x < 280; x++) { const i = (y * W + x) * 4; if (d[i] - clean[i] > 40) { n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); } } at.push({ n, wide: Math.max(0, x1 - x0), top: h - y0 }); }
+      for (const dt of [0.8, 1.2, 3]) { window.go(S, dt); const d = window.grab(S); let n = 0, x0 = W, x1 = 0, y0 = h, c0 = W, c1 = 0; for (let y = 0; y < h; y++) for (let x = 40; x < 280; x++) { const i = (y * W + x) * 4; if (d[i] - clean[i] > 40) { n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); if (y < h * 0.5) { c0 = Math.min(c0, x); c1 = Math.max(c1, x); } } } at.push({ n, wide: Math.max(0, x1 - x0), top: h - y0, column: Math.max(0, c1 - c0) }); }
       out[name] = at;
     }
     return out;
   }, { DEPTH, DOSE });
   const tall = n => Math.max(...got[n].map(a => a.top)), names = Object.keys(DEPTH), show = JSON.stringify(got);
-  assert.ok(tall('thin') > tall('feather') * 1.25 && tall('crown') > tall('feather') * 1.15, show); assert.ok(got.crown[1].wide > got.thin[1].wide * 1.25, show); assert.ok(got.feather[0].top < got.crown[0].top, show);   // 尾羽要等氣泡縮回來才衝
+  assert.ok(tall('thin') > tall('feather') * 1.25 && tall('crown') > tall('feather') * 1.15, show); assert.ok(got.crown[1].column > got.thin[1].column * 1.25, show); assert.ok(got.feather[0].top < got.crown[0].top, show);   // 畫面中線以上只有柱子，沒有水面的白；尾羽要等氣泡縮回來才衝
   assert.ok(got.deep.every(a => a.n < 60), show); assert.ok(got.patch[0].n > 150 && tall('patch') < tall('feather') * 0.9, show);
   for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) { const a = got[names[i]].flatMap(q => [q.n, q.wide, q.top]), b = got[names[j]].flatMap(q => [q.n, q.wide, q.top]); assert.ok(a.some((v, k) => Math.abs(v - b[k]) > 0.25 * Math.max(v, b[k], 20)), `${names[i]} 和 ${names[j]} 太像`); }
 });

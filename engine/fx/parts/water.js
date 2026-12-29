@@ -14,8 +14,8 @@ const { cos, max, min, round, sin, sqrt } = Math, DRAG = 0.12;
 const tint = (c, color) => (color ? smoke(color, c.q.mat) : c.q.mat === 'mud' ? SMOKE.mud : c.q.mat === 'sand' || c.q.mat === 'coral' ? DUST[c.q.mat].map((v, i) => v * 0.45 + SMOKE.water[i] * 0.55) : SMOKE.water);
 /** 有柱子的三種：頂端多寬、多破、分幾股、柱身噴到算式的幾倍（頂端會被啃掉一截，所以各不相同）、往外斜多少、外圍水片多大 */
 const LOOK = /** @type {Readonly<Record<string, { flare: number, ragged: number, jets: number, top: number, lean: number, drop: number, body: number }>>} */ ({
-  thin: { flare: 0.42, ragged: 0.45, jets: 5, top: 1.06, lean: 0.016, drop: 0.42, body: 1 },
-  crown: { flare: 1.25, ragged: 0.8, jets: 11, top: 0.97, lean: 0.17, drop: 0.36, body: 0.95 },
+  thin: { flare: 0.7, ragged: 0.6, jets: 6, top: 1.06, lean: 0.016, drop: 0.42, body: 1 },
+  crown: { flare: 1.7, ragged: 0.8, jets: 11, top: 0.97, lean: 0.26, drop: 0.36, body: 0.95 },
   feather: { flare: 2, ragged: 1, jets: 15, top: 0.9, lean: 0.42, drop: 0.26, body: 0.7 },
 });
 /** 一根柱子：中間有厚度的柱身，外圍一股一股的水 @param {Ctx} c @param {{ t: number, x: number, z: number, H: number, r: number, look: typeof LOOK[string], n: number, color: readonly number[] }} o */
