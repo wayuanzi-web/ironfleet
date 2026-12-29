@@ -50,6 +50,11 @@ function unescape(text) {
   for (let k = 0; k < 5; k++) { const n = once(t).replace(HIDE, ''); if (n === t) break; t = n; }
   return t;
 }
+const looks = (text) => { // 同一段字的幾種看法：原樣、還原跳脫寫法、拿掉標籤（註解裡的字留著、拿掉各看一次）
+  const plain = unescape(text);
+  const bare = (t) => t.replace(/<\/?\w[^>]*>/g, '');
+  return [...new Set([text, plain, ...(/<[\w!]/.test(text) ? [bare(plain.replace(/<!--|-->/g, ' ')), bare(plain.replace(/<!--[^]*?-->/g, ''))] : [])])];
+};
 // 沒寫是什麼的 base64（16 個字以上）：解得出文字的拿出來，包兩、三層也拆
 function inner(text, deep = 3) {
   const out = [];
@@ -85,39 +90,66 @@ function gpsAt(t) {
   for (let k = 0; k < u16(at); k++) if (u16(at + 2 + k * 12) === 0x8825) return true;
   return false;
 }
-// 模型檔（.glb）裡網格壓縮過的段落（meshopt）。只收說得清楚的：檔頭、段落的位置與開頭那個位元組都對，也沒有和別的段落疊在一起；其他一律當成沒壓縮
+// 模型檔（.glb）裡純粹是幾何的段落：[從第幾個位元組, 多長]。壓縮（meshopt）與沒壓縮的用同一套核對，有一樣對不上就照一般內容掃：
+// 只被頂點或索引用到、型別是那一種該有的、長度剛好用完；壓縮的再看解開的大小、開頭的位元組；不和別的段落重疊
 const MESHOPT = ['EXT_meshopt_compression', 'KHR_meshopt_compression'];
-const HEAD = { ATTRIBUTES: 0xa0, TRIANGLES: 0xe0, INDICES: 0xd0 };
-function packed(buf) {
+const HEAD = { ATTRIBUTES: [0xa0, 0xa1], TRIANGLES: [0xe0, 0xe1], INDICES: [0xd0, 0xd1] };
+const SHAPE = { POSITION: ['VEC3'], NORMAL: ['VEC3'], TANGENT: ['VEC4'], TEXCOORD: ['VEC2'], COLOR: ['VEC3', 'VEC4'], JOINTS: ['VEC4'], WEIGHTS: ['VEC4'], indices: ['SCALAR'] };
+const WIDE = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
+const PARTS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+const whole = (...list) => list.every((n) => Number.isSafeInteger(n) && n >= 0);
+function geometry(buf) {
   try {
     const n = buf.readUInt32LE(12);
-    const at = 20 + n + 8;
-    if (buf.readUInt32LE(4) !== 2 || buf.toString('latin1', 16, 20) !== 'JSON' || buf.toString('latin1', at - 4, at) !== 'BIN\0') return [];
-    const end = at + buf.readUInt32LE(at - 8);
-    const j = JSON.parse(buf.toString('utf8', 20, 20 + n));
-    if (end > buf.length || j.buffers[0].uri !== undefined) return [];
-    const [small, plain] = [[], []];
-    for (const v of j.bufferViews) {
-      const e = MESHOPT.map((k) => v.extensions?.[k]).find(Boolean);
-      if ((v.buffer || 0) === 0) plain.push([at + (v.byteOffset || 0), v.byteLength]);
-      if (e && (e.buffer || 0) === 0) small.push([at + (e.byteOffset || 0), e.byteLength, HEAD[e.mode], e.count * e.byteStride]);
+    const at = 28 + n; // 二進位那一塊從這裡開始
+    const mark = (o) => buf.toString('latin1', o, o + 4);
+    if (mark(0) !== 'glTF' || buf.readUInt32LE(4) !== 2 || mark(16) !== 'JSON' || mark(at - 4) !== 'BIN\0') return [];
+    const { buffers, bufferViews, accessors, meshes, images = [] } = JSON.parse(buf.toString('utf8', 20, 20 + n));
+    const room = buffers[0].byteLength;
+    if (buffers[0].uri !== undefined || room > buf.readUInt32LE(at - 8) || at + room > buf.length) return [];
+    // 哪個 accessor 當頂點或索引用：編號 → 該有的型別
+    const shape = new Map();
+    for (const p of meshes.flatMap((m) => m.primitives)) {
+      for (const [k, i] of [...[p.attributes, ...(p.targets || [])].flatMap(Object.entries), ['indices', p.indices]]) shape.set(i, SHAPE[k.replace(/_\d+$/, '')] || []);
     }
-    const all = [...small, ...plain];
-    return small.filter((s) => {
-      const [from, size, head, full] = s;
-      return Number.isInteger(from) && size > 0 && from >= at && from + size <= end && size < full && (buf[from] & 0xf0) === head
-        && !all.some((o) => o !== s && o[0] < from + size && from < o[0] + o[1]);
+    // 每一段用到第幾個位元組為止；只要有一個用法不是幾何就不算
+    const used = bufferViews.map(() => 0);
+    const no = (i) => { used[i] = NaN; };
+    for (const x of images) no(x.bufferView);
+    accessors.forEach((a, i) => {
+      const [v, one] = [bufferViews[a.bufferView], WIDE[a.componentType] * PARTS[a.type]];
+      if (a.sparse) for (const x of [a.sparse.indices, a.sparse.values]) no(x.bufferView);
+      if (!v) return;
+      if (!shape.get(i)?.includes(a.type) || !whole(a.byteOffset || 0, a.count)) no(a.bufferView);
+      used[a.bufferView] = Math.max(used[a.bufferView], (a.byteOffset || 0) + (a.count - 1) * (v.byteStride || one) + one);
     });
+    const all = [];
+    for (const [i, v] of bufferViews.entries()) {
+      const ext = MESHOPT.map((k) => v.extensions?.[k]).filter((x) => x !== undefined);
+      const fit = used[i] <= v.byteLength && used[i] > v.byteLength - 4; // 尾巴最多補 3 個位元組
+      for (const e of [v, ...ext]) {
+        const { buffer = 0, byteOffset = 0, byteLength: size } = e;
+        if (ext.length > 1 || !whole(buffer, byteOffset, size)) return [];
+        const good = e === v || (e.count * e.byteStride === v.byteLength && size < v.byteLength && HEAD[e.mode]?.includes(buf[at + byteOffset]));
+        if (buffer === 0) all.push({ from: byteOffset, to: byteOffset + size, ok: fit && good });
+      }
+    }
+    return all.filter((s) => s.ok && s.to <= room && !all.some((o) => o !== s && o.from < s.to && s.from < o.to)).map((s) => [at + s.from, s.to - s.from]);
   } catch { return []; }
 }
-// 壓縮過的網格是亂碼，偶爾湊出「幾個字＠兩個字.兩個字」。只有整段落在壓縮段落裡、又短得不像信箱的，才把 @ 換成空白；像樣的信箱照擋
-const MAIL = /([A-Za-z0-9._%+-]+)@((?:[A-Za-z0-9-]+\.)+)([A-Za-z]{2,})/g;
-const mailLike = (all, name, host, tld) => all.length >= 10 && name.replace(/[^A-Za-z0-9]/g, '').length >= 3 && /[A-Za-z0-9]{2}/.test(host) && /^(?:[a-z]{2}|[A-Z]{2}|[A-Z][a-z])/.test(tld);
+// 幾何是一堆數字，偶爾湊出「一個字＠一個字.三個字」。段落裡（連前後 200 個位元組）沒有一個像樣的信箱，才把那種亂碼的 @ 換成空白；有一個像樣的，整段照原來的規則掃
+// 像樣＝全長 10 個字以上、＠前面至少 3 個英文或數字而且有兩個連在一起。看的是還原跳脫寫法以後的字
+const READ = /[^\x00-\x08\x0e-\x1f\x7f-\x9f\ufffd]{12,}/g; // 二進位檔裡連著可讀的字
+const readable = (buf) => (buf.toString('utf8').match(READ) || []).join('\n');
+const mailLike = (text) => [...text.matchAll(/([A-Za-z0-9._%+-]+@)(?=((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}))/g)]
+  .some(([, name, host]) => name.length + host.length >= 10 && name.replace(/[^A-Za-z0-9]/g, '').length >= 3 && /[A-Za-z0-9]{2}/.test(name));
 function calm(buf) {
+  const parts = geometry(buf);
+  if (!parts.length) return buf;
   const out = Buffer.from(buf);
-  for (const [from, size] of packed(buf)) {
-    const t = buf.toString('latin1', from, from + size);
-    for (const m of t.matchAll(MAIL)) if (m.index > 0 && m.index + m[0].length < size && !mailLike(...m)) out[from + m.index + m[1].length] = 0x20;
+  for (const [from, size] of parts) {
+    if (looks(readable(buf.subarray(Math.max(0, from - 200), from + size + 200))).some(mailLike)) continue;
+    for (const m of buf.toString('latin1', from, from + size).matchAll(/[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}/g)) out[from + m.index + m[0].indexOf('@')] = 0x20;
   }
   return out;
 }
@@ -148,11 +180,6 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
     const [zone, id] = [code.split('.')[0], hidden.short(code)];
     return new RegExp(`(^|/)packs/${zone}/(campaigns|cards|lang/[\\w-]+)/${id}\\.json$`).test(rel);
   });
-  const looks = (text) => { // 同一段字的幾種看法：原樣、還原跳脫寫法、拿掉標籤（註解裡的字留著、拿掉各看一次）
-    const plain = unescape(text);
-    const bare = (t) => t.replace(/<\/?\w[^>]*>/g, '');
-    return [...new Set([text, plain, ...(/<[\w!]/.test(text) ? [bare(plain.replace(/<!--|-->/g, ' ')), bare(plain.replace(/<!--[^]*?-->/g, ''))] : [])])];
-  };
   function words(text, where, skip, deep) {
     const refs = REFS.test(where);
     for (const t of looks(refs ? withoutSourceUrls(text) : text)) for (const i of hidden.findNames(t, people)) bad.add(`真實人名：${where}${refs ? '' : ` 第 ${t.slice(0, i).split('\n').length} 行`}`);
@@ -211,7 +238,6 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
       if (hidden.findNames(t.replace(/[\x00-\x1f\ufffd]+/g, '\n'), wide).length) bad.add(`真實人名：${where}`);
     };
     const textual = (t, re) => (t.match(re) || []).join('\n');
-    const READ = /[^\x00-\x08\x0e-\x1f\x7f-\x9f\ufffd]{12,}/g;
     const long = textual(seen, READ);
     look(seen);
     look(unescape(long));
@@ -225,7 +251,8 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
       }
     }
     // 其他規則只看夠長的可讀片段，免得二進位的亂碼湊出假的信箱
-    words(kind === 'glb' ? textual(calm(buf).toString('utf8'), READ) : long, where, true, false);
+    const safe = calm(buf);
+    words(safe === buf ? long : readable(safe), where, true, false);
   }
 
   const walk = (d) => {
@@ -279,7 +306,7 @@ function selfTest(opt = {}) {
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   return missed;
 }
-module.exports = { scanFolder, selfTest, unescape, packed };
+module.exports = { scanFolder, selfTest, unescape, geometry };
 
 if (require.main === module) {
   const dir = process.argv[2];
