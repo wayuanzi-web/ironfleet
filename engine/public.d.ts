@@ -505,8 +505,10 @@ export declare function condKey(cond: Json): string;
 export declare function transit(input: Json): Json;
 /** 【core/】段與段之間只跑浮沉：一艘船過了 `sec` 秒變成怎樣。`finish`＝損管把還能注的反注水注完；`none`＝不注。【何時】`buildSetup` 裡，`carry[].between.floodSec` 有寫時 */
 export declare function settle(ship: Json, sec: number, counterFlood: "finish" | "none"): Json;
-/** 【schema/】組出最後一步的 `BattleSetup`。帶入照 `carry` 指的段，找最近走過的那一步。`core` 是核心的純函式，由外殼傳進去：`settle` 只跑段間的浮沉（`between.floodSec`）。【何時】最後一筆是 `seg`、`result` 是 null。【失敗】內容缺東西：丟例外，外殼照「失敗表」回載入頁 */
-export declare function buildSetup(run: ChainRun, campaign: Json, core: { readonly judge: typeof judge; readonly chainState: typeof chainState; readonly settle: typeof settle }): BattleSetup;
+/** 【schema/】一場戰役連同它指到的兵器、武器、場景、規則，收成一包：戰役檔多一格 `files`（路徑 → 內容）。`read`＝路徑 → 內容，沒有這個檔回 `undefined`；`others`＝還要找哪幾個包。【何時】打包內容時做一次，開打時只讀這一包。【失敗】沒有這一場：丟例外 */
+export declare function openCampaign(read: (path: string) => Json | undefined, id: string, others?: readonly string[]): Json;
+/** 【schema/】組出最後一步的 `BattleSetup`。帶入照 `carry` 指的段，找最近走過的那一步。`core` 是核心的純函式，由外殼傳進去：`settle` 只跑段間的浮沉（`between.floodSec`）；段有寫 `carry` 的才要 `carryIn`、`applyCarry`、`howMany`。`campaign` 是 `openCampaign` 給的那一包，不是單獨的戰役檔。【何時】最後一筆是 `seg`、`result` 是 null。【失敗】內容缺東西：丟例外，外殼照「失敗表」回載入頁 */
+export declare function buildSetup(run: ChainRun, campaign: Json, core: { readonly judge: typeof judge; readonly chainState: typeof chainState; readonly settle: typeof settle; readonly carryIn?: (run: ChainRun, campaign: Json, core: { readonly settle?: typeof settle }) => Json; readonly applyCarry?: (group: Json, carried: Json) => Json; readonly howMany?: (count: Json, numbers: Readonly<Record<string, number>>) => number }): BattleSetup;
 /** 【schema/】把存著的整場紀錄升到這一版，再和這一版內容對一次。【何時】每次從存檔讀出來。`dropped`＝丟掉了什麼（變化、題目、選擇、走過的步）。【失敗】升不上來，或場次、場景、鏈、最後一步、它的段或角色已經不在：`run` 是 null，回到該場開頭 */
 export declare function fitRun(saved: Json, campaign: Json): { readonly run: ChainRun | null; readonly dropped: readonly string[] };
 /** 【何時】外殼組好 `BattleSetup` 之後；同一份可以開好幾場，互不影響。【失敗】`BattleSetup` 是 `schema/` 查過的，缺東西＝程式錯，丟例外；外殼照「失敗表」回載入頁 */

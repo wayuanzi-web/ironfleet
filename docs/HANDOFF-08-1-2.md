@@ -45,12 +45,11 @@
 - **09**：座位檔合併以後，CAP-75、76 的對錯樣本由 08 補進 `_fake`。
 - **06**：第一場戰役從 `docs/howto/add-campaign.md` 開始。設計書的四份試填（杜立德、中途島、珍珠港、塔拉瓦）中間段還沒寫 `endWhen`，寫正式檔時要補；怎麼寫照 0-5e。
 - **07**：`tools/check/test/format-tables.test.js` 有一條拿 `docs/plans/07-single/single.mjs` 的 `AFTER` 對條件表。#84 刪掉那個資料夾以後，後合併的那一邊改成讀 `engine/core/end.js`。
-- **07，組開場和 #84 對不上的**（兩邊都還沒改，等主控定）：
-  1. 命令 `zigzag`：核心讀 `deg` 再換弧度；這裡載入時已經換成 `rad`。建議核心改讀 `rad`。
-  2. 命令 `follow` 的 `slot`：核心當成座標 `[x, y, z]`；格式是整數，隊形裡第幾個位置。建議核心照隊形算。
-  3. 核心讀 `units[].zones`、`size`，它的說明沒寫。這裡從船體檔補進去了，請補說明。
-  4. 一串火點各自的航向：`GroupSetup.hdg` 只有一個數。這裡另放 `more.hdgs`，核心還沒讀。
-  5. `public.d.ts` 的 `buildSetup` 第三個參數要多選填的 `carryIn`、`applyCarry`、`howMany`、`settle`。
-  6. `buildSetup` 的 `campaign` 是 `openCampaign()` 給的那一包，比戰役檔多一格 `files`。
-  7. 武器 `rounds: null` 是「不會用完」；核心換成 `Infinity`，存成 JSON 會變回 `null`，請確認存了再讀是一樣的。
+- **07，組開場和 #84 對不上的**（主控 12-29 定案：都由核心那邊改）：
+  1. 命令 `zigzag`：核心讀 `deg`；這裡載入時已經換成 `rad`。
+  2. 命令 `follow` 的 `slot`：核心當成座標；格式是整數，隊形裡第幾個位置。
+  3. 核心讀 `units[].zones`、`size`，它的說明沒寫。這裡從船體檔補進去了。
+  4. 一串火點各自的航向在 `more.hdgs`，核心還沒讀。
+  5. 武器 `rounds: null` 是「不會用完」；核心換成 `Infinity`，存成 JSON 會變回 `null`，要確認存了再讀是一樣的。
+- **00**：`engine/public.d.ts` 這一筆加了 `openCampaign`，和 `buildSetup` 第三個參數的三個選填格（`carryIn`、`applyCarry`、`howMany`），主控同意由 08 寫。#43 要是動到同一段，以 #43 為準再接上。
 - 新檢查誤擋：`tools/build/index.js` 認字串找 `node:test`，產生器樣板裡的字也算成測試。這裡把字串拆開繞過，建議只看 `import`、`require` 那一行。
