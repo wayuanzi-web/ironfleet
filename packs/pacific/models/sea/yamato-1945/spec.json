@@ -1,0 +1,13 @@
+{
+  "id": "yamato-1945",
+  "schema": 1,
+  "level": 5,
+  "origin": "classic",
+  "template": null,
+  "parts": [],
+  "materials": [],
+  "flags": {
+    "vertexPaint": true,
+    "bakedParts": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "seat": "ship",
+  "preset": "gunner-night",
+  "extends": "gunner",
+  "coach": "ship-night",
+  "keys": {
+    "W4": "call:illum",
+    "S5": "special:searchlight"
+  }
+}
