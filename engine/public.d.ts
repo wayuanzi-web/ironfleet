@@ -301,6 +301,8 @@ export interface PlayerView {
 export interface KeyState {
   /** 和 `BattlePort.why()` 同一個值 */
   readonly why: WhyCode;
+  /** 原因那一句要印的數字，名字和語言檔的 `{…}` 相同：`too-close` 是 `min`、`too-far` 是 `max`（公尺）。沒有數字就不寫，介面用短的那一句 */
+  readonly args?: Readonly<Record<string, number>>;
   /** 語言檔 `key.<動作>@<變體>` 的變體；沒寫用沒有 @ 的那一條。`ActionDef.text` 是 `at` 的動作沒有那一條，一定要填 */
   readonly at?: string;
   /** 鍵的第二行。無雙會自己補的、本來就用不完的：`inf` 是 true；打空等補彈時 `sec` 是還要幾秒、`reload` 是圓環 */
@@ -333,8 +335,11 @@ export interface Intel {
 }
 /** 位置是估計值，帶誤差、會過期。`unit` 只有玩家這一方現在親眼看得到時才有 */
 export interface Contact {
-  readonly id: number; readonly unit?: UnitId; readonly type?: string;
+  readonly id: number; readonly unit?: UnitId;
+  /** 這一方以為它是什麼。`unknown` 只有兵器的類別（`air` `ship`…），雷達、聲納看到的可能連類別都沒有；`suspect` 以上是兵器代號，`suspect` 時可能認錯。飛著的彈是武器的類別（`torpedo` `missile`） */ readonly type?: string;
   readonly level: "unknown" | "suspect" | "confirmed";
+  /** 這一方以為它是哪一邊，跟著 `level` 走：`unknown` 一律不明；`suspect` 是照種類猜的，可能猜錯，兩邊都有那一種時是不明；`confirmed` 才是真的。介面的顏色看這一格，不拿 `unit` 去查 */
+  readonly iff?: "friend" | "enemy" | "neutral" | "unknown";
   readonly pos: Vec3; readonly vel?: Vec3; readonly errM: number; readonly ageSec: number;
   readonly bearingOnly: boolean; readonly by: readonly ("eye" | "radar" | "sonar")[]; readonly count: number;
   readonly threat?: { readonly target: UnitId; readonly part?: ZoneId; readonly etaSec: number };

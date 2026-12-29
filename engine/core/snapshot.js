@@ -19,7 +19,7 @@ export function makeSnapshot(sim, clock, freeze) {
   function shots1() { shots.clear(); for (const s of S.live) { let v = views[s.id]; if (!v) v = views[s.id] = { id: s.id, weapon: s.weapon, by: s.by, pos: s.pos, vel: s.vel }; shots.set(s.id, v); } for (const id in views) if (!shots.has(Number(id))) delete views[id]; }
   function intel1() {
     contacts.length = 0; const I = R.playerSide ? S.intel[R.playerSide] : null; if (!I) return;
-    for (const c of I.list) { const w = I.who[c.id]; contacts.push(w?.eye && R.here(R.by(w.uid)) ? { ...c, unit: w.uid } : c); }
+    for (const c of I.list) { const w = I.who[c.id]; contacts.push(w?.eye && w.uid && R.here(R.by(w.uid)) ? { ...c, unit: w.uid } : c); }
   }
   function rampage1() {
     const r = sim.ctx.setup.rampage; if (!r) return null; let left = 0; const by = new Map();

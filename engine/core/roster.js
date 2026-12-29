@@ -25,6 +25,7 @@ function makeUnit(d) {
       life: /** @type {import('../public.d.ts').Life} */ ('ok'), rest: /** @type {import('../public.d.ts').Rest} */ (null), manner: '', cause: '',
       zones: /** @type {Record<string, { state: import('../public.d.ts').ZoneState, hp: number, hpFrac: number, fire: number }>} */ ({}),
       /** 機體、船體剩幾成 */ hull: 1, fuel: 1, flood: /** @type {any} */ (null), ammo: /** @type {Record<string, number>} */ ({}), hangar: /** @type {'empty' | 'planes' | 'armed' | null} */ (d.initial?.hangar ?? d.spec.hangar ?? null),
+      /** 現在的姿態（`periscope`、`surfaced`、`fast`…），配兵器表 `signature.states` */ poses: /** @type {string[]} */ ([]),
       sinkClass: /** @type {string | null} */ (null), also: /** @type {string[]} */ ([]), power: true,
       /** 行為模組要報的事（誘爆、斷裂、翻覆、墜地…），核心發成事件、補上功勞就清空 */ news: /** @type {import('./parts.js').News[]} */ ([]),
       parts: /** @type {Record<string, number>} */ ({}), aux: /** @type {Record<string, number>} */ ({}), sink: /** @type {any} */ (null),
@@ -32,7 +33,7 @@ function makeUnit(d) {
     /** 行為模組自己的狀態、想法、操縱量 */ mind: /** @type {any} */ (null), plan: /** @type {any} */ (null), ctl: /** @type {any} */ (null), fine: false,
     ai: stream(d.seed, 'ai' + d.id), dice: stream(d.seed, 'weapon' + d.id),
     /** 回到船上時的分區；再放出來時帶著 */ kept: /** @type {any} */ (null),
-    /** 開場帶多少彈 */ carried: /** @type {Record<string, number>} */ ({}), /** 哪一種武器到第幾步才能再射 */ cool: /** @type {Record<string, number>} */ ({}), salvo: 0,
+    /** 開場帶多少彈 */ carried: /** @type {Record<string, number>} */ ({}), /** 哪一種武器到第幾步才能再射 */ cool: /** @type {Record<string, number>} */ ({}), salvo: 0, /** 最後一次開火是第幾步 */ shotAt: -1e9,
     /** 功勞（`credit.js`）：最後打到它的、讓它沒救的、每一區是誰點著的、正在逼它的；`script`＝時間表哪一步改過它的分區 */
     last: /** @type {import('./credit.js').Blame | null} */ (null), doom: /** @type {import('./credit.js').Blame | null} */ (null), lit: /** @type {Record<string, import('./credit.js').Blame>} */ ({}), press: /** @type {any} */ (null), script: -1,
     /** 十秒內的高度與俯角，每 30 步一格 */ histAlt: new Float32Array(TEN_SEC).fill(d.at[1]), histDive: new Float32Array(TEN_SEC), histHdg: new Float32Array(TEN_SEC).fill(d.hdg),
@@ -42,7 +43,7 @@ function makeUnit(d) {
 }
 /** @param {{ id: string, index: number, side: string, unit: string, standing: any, order: any, alert: string, more: any }} d */
 function makeSquad(d) {
-  return { id: d.id, index: d.index, side: d.side, unit: d.unit, members: /** @type {number[]} */ ([]), alert: d.alert, more: d.more,
+  return { id: d.id, index: d.index, side: d.side, unit: d.unit, members: /** @type {number[]} */ ([]), alert: d.alert, /** 最後一次受到刺激是第幾步 */ stirred: 0, /** 警戒過：不會再退回完全沒防備 */ wary: false, more: d.more,
     standing: d.standing, order: d.order,
     /** 命令走到哪：第幾個轉折點、狀態、從第幾步開始 */ leg: 0, state: /** @type {'active' | 'done' | 'late' | 'failed'} */ ('active'), since: 0, fired: 0,
     /** 給電腦駕駛看的：要去哪、打誰。由命令算出來 */ goal: { kind: 'none', x: 0, y: 0, z: 0, hdg: NaN, speed: NaN, target: 0, /** 目標在自己這一方情報裡的編號；看不到是 0 */ contact: 0, part: '', away: false, r: 0 } };
