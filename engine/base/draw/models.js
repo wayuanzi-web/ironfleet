@@ -25,6 +25,7 @@ const layerName = (/** @type {string} */ n) => (n.startsWith('close') ? 'close' 
 export function makeModels(p) {
   /** @type {Map<string, Model>} */
   const all = new Map(), note = p.note || (() => {});
+  let era = 0; /** 中斷那一刻手上有哪幾層 @type {Map<Model, string[]>} */ const held = new Map();
   const cube = new BoxGeometry(1, 1, 1), grey = new MeshStandardMaterial({ color: 0x767c80, roughness: 0.9 });
   p.dress(grey, '');
   const read = makeReader({
@@ -45,6 +46,7 @@ export function makeModels(p) {
   /** 讀一層：下載 → 解開 → 貼圖 → 編好著色器、傳上顯示卡，全部好了才換上去 @param {Model} m @param {string} name @param {FileRow} row @param {number} rank @param {AbortSignal} signal */
   async function bring(m, name, row, rank, signal) {
     if (m.packs.has(name)) return;
+    const my = era;
     const buf = await p.get(row.file, rank, signal), ctx = { m, rank, signal, took: /** @type {any[]} */ ([]) };
     /** @type {Level[]} */ let levels = [];
     const mats = new Set(), geos = new Set(), users = new Set(); let unbook = () => {};
@@ -64,6 +66,8 @@ export function makeModels(p) {
       await p.finish(levels, signal);
       if (m.dead || signal.aborted) throw closed();
     } catch (e) { free(); throw e; }
+    // 讀到一半圖形環境斷過：傳上去的那一半已經沒了，從頭再來
+    if (my !== era) { free(); return bring(m, name, row, rank, signal); }
     m.packs.set(name, { name, file: row.file, levels, free });
     if (name.startsWith('close')) { const s = m.close[+name.slice(5)]; s.level = levels[0]; }
     else if (name === 'wreck') m.wreck = levels; else if (name === 'seat') m.seat = levels;
@@ -73,13 +77,13 @@ export function makeModels(p) {
     m.rev++;
     if (p.fullTex()) grade(m);
   }
-  /** 這一層收回去 @param {Model} m @param {string} name */
-  function lose(m, name) {
+  /** 這一層收回去 @param {Model} m @param {string} name @param {boolean} [keep] 等一下就拿回來，背景那邊的帳不動 */
+  function lose(m, name, keep = false) {
     const k = m.packs.get(name); if (!k) return 0;
     const t = p.ledger.total;
     m.packs.delete(name); m.levels = m.levels.filter(l => !k.levels.includes(l)); if (name === 'wreck') m.wreck = []; if (name === 'seat') m.seat = [];
     if (name.startsWith('close')) m.close[+name.slice(5)].level = null;
-    m.rev++; k.free(); p.background.drop(`${m.id}:${name}`);
+    m.rev++; k.free(); if (!keep) p.background.drop(`${m.id}:${name}`);
     return t - p.ledger.total;
   }
   /** 原尺寸的貼圖：平常層有人要的才抓 @param {Model} m */
@@ -129,14 +133,16 @@ export function makeModels(p) {
     all, open, lose, match, grade,
     /** 記憶體不夠用的近景放掉：沒有正在用的先 @param {(m: Model, name: string) => boolean} pick */
     shed(pick) { let n = 0; for (const m of all.values()) for (const k of [...m.packs.keys()]) if (pick(m, k)) n += lose(m, k); return n; },
+    /** 圖形環境斷了：趁還沒恢復先全部收掉（這時候收，顯示卡那邊不會出錯），記住有哪幾層 */
+    strip() { era++; for (const m of all.values()) { if (!held.has(m) && m.packs.size) held.set(m, [...m.packs.keys()]); for (const k of [...m.packs.keys()]) lose(m, k, true); } cube.dispose(); },
     /** 圖形環境回來以後：照順序把每一層重讀一次。讀的是瀏覽器快取，這裡不留第二份 @param {readonly string[]} first 先救誰 @param {() => Promise<void>} [then] 這幾個好了以後先做什麼（地面與海） */
     async restore(first, then) {
-      const place = (/** @type {Model} */ m) => (first.indexOf(m.id) + 1 || 99);
-      const list = [...all.values()].filter(m => m.row).sort((a, b) => place(a) - place(b)), was = list.map(m => [...m.packs.keys()]);
-      for (const m of list) for (const k of [...m.packs.keys()]) lose(m, k);
-      const again = async (/** @type {Model} */ m, /** @type {number} */ i) => { for (const k of was[i]) { const r = rowOf(m, k); if (r && !m.dead) await bring(m, k, r, i, m.stop).catch(e => note('restore', e)); } };
+      const place = (/** @type {Model} */ m) => (first.indexOf(m.id) + 1 || 99), list = [...held].sort((a, b) => place(a[0]) - place(b[0])); held.clear();
       let asked = false;
-      for (const [i, m] of list.entries()) { if (!asked && place(m) === 99) { asked = true; await then?.(); } await again(m, i); }
+      for (const [i, [m, was]] of list.entries()) {
+        if (!asked && place(m) === 99) { asked = true; await then?.(); }
+        for (const k of was) { const r = rowOf(m, k); if (r && !m.dead) await bring(m, k, r, i, m.stop).catch(e => { note('restore', e); if (!m.levels.length && !m.dead) throw e; }); }
+      }
       if (!asked) await then?.();
     },
     dispose() { cube.dispose(); grey.dispose(); },

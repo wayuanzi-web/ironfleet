@@ -105,6 +105,8 @@ export function makeHerd({ layer, twin, shadowOnly = false }) {
     get stat() { return { draws, tris: Math.round(tris), batches: all.size }; },
     /** 實例的緩衝區 */
     bytes() { let n = 0; for (const b of all.values()) for (const l of [...b.lanes, ...b.soft || []]) n += l.mesh.instanceMatrix.count * (l.fade ? 100 : 64); return n; },
-    dispose() { for (const k of [...all.keys()]) { const b = all.get(k); all.delete(k); for (const l of [...b?.lanes || [], ...b?.soft || []]) end(l); } root.removeFromParent(); },
+    /** 全部的網格都收掉；下一次要用再開 */
+    clear() { for (const b of [...all.values()]) for (const l of [...b.lanes, ...b.soft || []]) end(l); all.clear(); },
+    dispose() { this.clear(); root.removeFromParent(); },
   };
 }

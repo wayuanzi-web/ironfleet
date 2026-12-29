@@ -223,7 +223,7 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048 
 
   return {
     renderer, scene, cam, fog, lamps, quality: q, work, compile, finish, gone, twin, size,
-    get lost() { return lost; }, set lost(v) { lost = v; if (!v) { alone(); booked = ''; box.w = 0; } },
+    get lost() { return lost; }, set lost(v) { lost = v; if (v) { closePip(); sun.shadow.map?.dispose(); /** @type {any} */ (sun.shadow).map = null; plate.geometry.dispose(); plate.material.dispose(); for (const h of [main, own, small, dark]) h.clear(); } else { alone(); box.w = 0; } },
     /** 內容的材質：先讓 `look/` 套樣子，再接上霧 @param {any} m */
     dress(m) { /** @type {any} */ const d = {}; for (const k of ['onBeforeCompile', 'customProgramCacheKey']) if (Object.hasOwn(m, k)) d[k] = m[k]; dressed.set(m, d); fog.patch(m); },
     /** @param {WorldView['light']} l */

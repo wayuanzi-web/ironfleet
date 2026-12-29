@@ -59,13 +59,15 @@ export function makeFetcher({ fetch, retrySec, parallel = 6, sleep = wait, hash 
    */
   async function get(url, { signal, rank = 0 } = {}) {
     if (signal?.aborted) throw closed();
-    let fresh = false, tries = 0;
+    let fresh = false, again = false, tries = 0;
     for (;;) {
       await seat(rank, signal);
       try { return await once(url, signal, fresh); } catch (e) {
         if (signal?.aborted) throw closed();
         const err = e instanceof LoadError ? e : new LoadError('net', url, e);
-        if (err.why === 'hash' && !fresh) { fresh = true; continue; }
+        // 錯的回應也可能被瀏覽器記住：之後每一次都繞過快取
+        fresh = true;
+        if (err.why === 'hash' && !again) { again = true; continue; }
         if (tries >= retrySec.length) throw err;
       } finally { done(); }
       await sleep(retrySec[tries++], signal);

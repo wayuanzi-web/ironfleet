@@ -24,7 +24,7 @@ test('戰績：同一個鍵只留最好的，次數照算', () => {
   const t = rig({ shelf: s }).st; assert.equal(t.records().length, 2); assert.equal(t.records().find(r => r.key === 'a|x').score, 8); assert.equal(t.times('a|x'), 3); assert.equal(t.times('constructor'), 0);
 });
 test('兩格輪流寫：寫到一半切斷，還原上一份', () => {
-  const s = shelf(); for (let cut = 0; cut < 60; cut += 7) { const w = makeTwice(s, 'z'); w.put({ k: 1 }); w.put({ k: 2 }); const last = seal(+open([...s.m.values()].sort((a, b) => open(b).n - open(a).n)[0]).n + 1, { k: 3 }); const older = ['z.a', 'z.b'].sort((a, b) => open(s.m.get(a)).n - open(s.m.get(b)).n)[0]; s.m.set(older, last.slice(0, cut)); assert.deepEqual(makeTwice(s, 'z').first, { k: 2 }); s.m.clear(); }
+  const s = shelf(); for (let cut = 0; cut < 18; cut++) { const w = makeTwice(s, 'z'); w.put({ k: 1 }); w.put({ k: 2 }); const last = seal(+open([...s.m.values()].sort((a, b) => open(b).n - open(a).n)[0]).n + 1, { k: 3 }); assert.ok(cut < last.length); const older = ['z.a', 'z.b'].sort((a, b) => open(s.m.get(a)).n - open(s.m.get(b)).n)[0]; s.m.set(older, last.slice(0, cut)); assert.deepEqual(makeTwice(s, 'z').first, { k: 2 }); s.m.clear(); }
   assert.equal(open(seal(3, { a: 1 }).replace('"a":1', '"a":2')), null); assert.equal(makeTwice(null, 'z').put(1), false);
 });
 test('存不進去：這次照樣有效，不丟例外，說一聲', async () => {

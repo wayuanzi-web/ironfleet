@@ -120,11 +120,10 @@ export function openBase(o) {
 
   const life = makeLife({ doc: document, win: window, canvas: o.canvas, hold: () => () => {}, save: () => {}, say: () => {}, reload: () => location.reload(),
     stamp: { get: () => { try { return +(sessionStorage.getItem('ironfleet_lost_at') || 0); } catch { return 0; } }, set: v => { try { sessionStorage.setItem('ironfleet_lost_at', String(v)); } catch { /* 存不了就算了 */ } } },
-    ...o.life, quiet: on => { sound.quiet(on); o.life?.quiet?.(on); }, lost: on => { view.lost = on; o.life?.lost?.(on); },
+    ...o.life, quiet: on => { sound.quiet(on); o.life?.quiet?.(on); }, lost: on => { view.lost = on; if (on) models.strip(); o.life?.lost?.(on); },
     // 順序：自己 → 目標 → 地面與海 → 其他
     rebuild: async () => {
       const s = last?.snap, first = [ownUnit(), targetId === null ? undefined : s?.units.get(targetId)?.unit].filter(x => x !== undefined);
-      for (const m of models.all.values()) m.rev++;
       await models.restore(first, async () => { await world?.restore(); }); await o.life?.rebuild?.();
     } });
 
