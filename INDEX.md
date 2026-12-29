@@ -6,6 +6,6 @@
 
 | 模組 | 做什麼 | 主人 | 匯出 | 測試檔 |
 |---|---|---|---|---|
-| `engine/world/` | 回答「這裡地面多高、浪多高、看不看得到、多亮、風往哪吹」，再把同一份資料畫出來。 | 09 | `EDGE` `RAIN_RADAR` `dense` `veil` `N` `SOFT` `THICK` `bake` `HOLES` `punch` `makeClouds` `setClouds` …共 71 個 | 8 |
+| `engine/world/` | 回答「這裡地面多高、浪多高、看不看得到、多亮、風往哪吹」，再把同一份資料畫出來。 | 09 | `EDGE` `RAIN_RADAR` `dense` `veil` `groundCells` `N` `SOFT` `THICK` `bake` `HOLES` `punch` `makeClouds` …共 72 個 | 10 |
 
 引擎能力：做完 1 項、做了一部分 1 項、還沒做 96 項。清單在 `docs/caps.json`。
