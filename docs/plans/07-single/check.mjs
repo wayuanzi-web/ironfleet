@@ -1,7 +1,7 @@
 // 核對「只有一段的戰役怎麼判」與整場無雙那一格（0-5d 第 7 輪、0-5e 補）。用法：node docs/plans/07-single/check.mjs [08-samples 資料夾]
 // 沒有真的打：單位的狀態是照秒數寫死的，查的是任務有沒有換好、什麼時候結束、判出什麼。1-1、1-2 改成正式測試，然後刪掉。
 import fs from 'node:fs';
-import { isSingle, resolve, goalOf, orderIn, rampageOf, times, guarded, tick, begin, canRetry, canFast, hope, AFTER, STAY, settleOne, nextStep, judge, chainState, timeUp, STEP_SEC } from './single.mjs';
+import { reached, isSingle, resolve, goalOf, orderIn, rampageOf, times, guarded, tick, begin, canRetry, canFast, hope, AFTER, STAY, settleOne, nextStep, judge, chainState, timeUp, STEP_SEC } from './single.mjs';
 const dir = process.argv[2] ?? 'docs/plans/08-samples', files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort(), load = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
 const KINDS = JSON.parse(fs.readFileSync(`${dir}/../08-conditions.json`, 'utf8'));
 let bad = 0, said = 0; const say = (ok, m) => { said++; if (!ok) bad++; console.log(ok ? '對' : '✗ 不對', m); }, must = (ok, m) => { if (!ok) { bad++; console.log('✗', m); } };
@@ -35,7 +35,7 @@ console.log(`${Object.keys(KINDS).length} 種條件 × 寫法 ${forms} 個：開
 function play(g, w, { afterWin = 0, max = 4000 } = {}) {
   let st = begin(), sec = 0, x; for (; sec <= max; sec++) { x = { sec, ...w(sec, st) }; st = tick(st, g, x, afterWin); if (st.ended) break; }
   if (!st.ended) return { text: '收不了場' };
-  const r = settleOne(g, st.ended, x.seen, { wonAt: st.wonAt, cap: st.cap, can: st.can, due: st.due, since: x.since }), s = r.stars.map(v => v.ok ? 1 : 0).join('');
+  const r = settleOne(g, st.ended, x.seen, { wonAt: st.wonAt, cap: st.cap, can: st.can, due: reached(st), since: x.since }), s = r.stars.map(v => v.ok ? 1 : 0).join('');
   return { ...r, sec, wonAt: st.wonAt, stopAt: st.stopAt, text: `${st.ended} ${{ win: '贏', lose: '輸', partial: '部分' }[r.outcome]} ${r.outcome === 'partial' ? r.partialStars : s} ${sec}` };
 }
 /** 照數量看成不成立 @param {Record<string, [number, number]>} have 條件名（可加 `:player`、`:分隊`）→ [做到多少, 總共多少] */
@@ -145,7 +145,7 @@ const P = load('pearl-harbor-1941'), A = load('alpha-1944'), Mid = load('midway-
   const st = begin(), idle = { sec: 200, seen: facts({}) }; say(canRetry(g, st, idle) && !canRetry(g, st, { ...idle, inflight: true }), '還有彈在飛，先不給「重來」'); }
 { // 電腦接手
   for (const [B, id, name] of [[A, 'sea', '範例'], [Sam, 'charge', '薩馬島']]) { const g = goal(B, id, { arms: 'historic' });
-    const w = failAt => t => ({ lost: t >= 70 ? 'ai-takeover' : null, needs: false, own: t >= 480 ? 'end' : null, seen: facts({ protect: [6 - from(t, failAt, 3), 6], 'protect-failed': [from(t, failAt, 6), 6], 'forced-turn': [from(t, 60), 1] }) });
+    const w = failAt => t => ({ lost: t >= 70 ? 'ai-takeover' : null, needs: false, own: t >= 480 ? 'end' : null, seen: facts({ protect: [6 - from(t, failAt, 3), 6], 'protect-failed': [from(t, failAt, 6), 6], 'forced-turn': [from(t, 60), 1], 'time-bought': [from(t, 65, 400), 1e9] }) });
     say(play(g, w(300)).text === 'failed 輸 000 300' && play(g, w(9999)).text === 'over 贏 100 480', `${name}：60 秒逼轉向、70 秒自己沉 → 300 秒守不住是輸；守到 480 秒才判贏，最多一顆`); }
   const g = goal(A, 'air-modern', { arms: 'breakthrough' }), w = (needs, x = () => ({})) => t => ({ lost: t >= 100 ? 'ai-takeover' : null, needs, seen: facts({ doomed: [from(t, 500), 1], sink: [from(t, 500), 1], close: [1, 1] }), ...x(t) });
   say(play(g, w(false)).text === 'won 贏 100 500' && play(g, w(true, t => ({ own: t >= 400 ? 'end' : null }))).text === 'over 輸 000 400', '打得到就贏的：電腦接手，友軍 500 秒打沉 → 贏，沒做到最低貢獻最多一顆；這一段 400 秒就收場的 → 輸'); }
@@ -233,7 +233,7 @@ const P = load('pearl-harbor-1941'), A = load('alpha-1944'), Mid = load('midway-
   say(play(g, w(t => ({ lost: t >= 105 ? 'end' : null })), { afterWin: 90 }).text === 'lost 輸 000 105', '還沒成立致命傷就被擊落 → 輸');
   say(play(g, w(t => ({ key: t === 102 ? 'leave' : null, lost: t >= 105 ? 'end' : null })), { afterWin: 90 }).text === 'lost 輸 000 105' && play(g, w(t => ({ key: t === 102 ? 'leave' : null })), { afterWin: 90 }).outcome === 'win', '102 秒按「返航」：沒事 → 船沉了照樣贏；105 秒那架被打下（致命傷還沒成立）→ 輸，和沒按一樣'); }
 { // 收場帶 ask
-  const g = goal(Sam, 'charge', { arms: 'historic' }), w = key => t => ({ own: t >= 330 ? 'ask' : null, key: t === key ? 'leave' : null, seen: facts({ protect: [6, 6], 'forced-turn': [1, 1] }) });
+  const g = goal(Sam, 'charge', { arms: 'historic' }), w = key => t => ({ own: t >= 330 ? 'ask' : null, key: t === key ? 'leave' : null, seen: facts({ protect: [6, 6], 'forced-turn': [1, 1], 'time-bought': [400, 1e9] }) });
   say(play(g, w(340)).text.endsWith('340') && play(g, w(null)).text.endsWith('420') && play(g, w(null)).wonAt === 330, '「看結算」：330 秒定輸贏，按了就收；一直不按，90 秒後自己收'); }
 { // 題目
   const star = (o, extra = {}) => orderIn({ 'sink-class': { group: 'bb1', class: '@order', ...extra } }, o), sink = { 'sink-class': { group: 'bb1', class: 'cap-left' } }, when = { hit: { atLeast: 2 } }, J = JSON.stringify;

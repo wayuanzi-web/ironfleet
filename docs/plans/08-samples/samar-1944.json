@@ -260,7 +260,13 @@
           "bar": {"text": "bar.time-bought", "show": {"time-bought": {"group": "heavies", "capSec": 60, "atLeast": 600}}, "ticks": [360]},
           "goal": {
             "common": {
-              "win": {"all": [{"protect": {"group": "cve", "atLeast": 4}}, {"forced-turn": {"group": ["heavies"], "by": "player", "atLeast": 1}}]},
+              "win": {
+                "all": [
+                  {"protect": {"group": "cve", "atLeast": 4}},
+                  {"forced-turn": {"group": ["heavies"], "by": "player", "atLeast": 1}},
+                  {"time-bought": {"group": "heavies", "capSec": 60, "atLeast": 360}}
+                ]
+              },
               "lose": {"protect-failed": {"group": "cve"}}
             },
             "historic": {

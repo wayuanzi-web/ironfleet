@@ -7,7 +7,7 @@
 // 設計書的參考，不是引擎：1-3a、1-9 照它寫，把 check.mjs 改成正式測試，然後刪掉這個資料夾。核對：
 //   tsc --noEmit --allowJs --checkJs --strict --target es2023 --module nodenext docs/plans/07-chain/chain.mjs
 //
-import { resolve, goalOf, leaves, holds, settleOne, picks, STEP_SEC } from '../07-single/single.mjs';
+import { resolve, goalOf, leaves, holds, settleOne, picks, STEP_SEC, reached } from '../07-single/single.mjs';
 /** @typedef {import('../../../engine/public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../../../engine/public.d.ts').RunStep} RunStep */
 /** @typedef {import('../../../engine/public.d.ts').NextStep} NextStep */
@@ -51,7 +51,7 @@ const capOf = (/** @type {ChainRun} */ run) => /** @type {1 | 3} */ (Math.min(3,
 
 // ════════ 一、每一段拿到哪一份任務 ════════
 
-/** 還有別人在打、玩家走了結果也會變的。任務問到這些，中間段的玩家走了要由模擬跑到收場 */
+/** 「保住誰」：玩家走了，結果還會變壞的。中間段收場時連敵人已經射出去的也等；最後一段沒打到收場就走，問到這些的星不給 */
 const RUNS = ['protect', 'protect-failed', 'escort', 'usable', 'deny-arrival'];
 
 /** 整條鏈有沒有一套任務；沒有就是每一段各自的 @param {ChainRun} run @param {any} B */
@@ -74,17 +74,19 @@ export const wholeGoal = (run, P) => once(P, 'goal', run, () => { const seg = by
  * @param {ChainRun} run @param {Pack} P @returns {Goal}
  */
 export function taskOf(run, P) {
-  const cur = /** @type {SegStep} */ (run.path.at(-1)), B = resolved(run, P), ch = chainOf(run, B), before = { ...run, path: run.path.slice(0, -1) }, whole = chainGoal(run, B), extra = { base: usedSec(before), cap: capOf(before) };
-  if (whole && stepId(ch.steps.at(-1)) === cur.step) return { ...wholeGoal(run, P), ...(ch.steps.filter((/** @type {any} */ s) => s.seg).length > 1 ? { whole: true, ...extra } : {}) };
+  const cur = /** @type {SegStep} */ (run.path.at(-1)), B = resolved(run, P), ch = chainOf(run, B), before = { ...run, path: run.path.slice(0, -1) }, whole = chainGoal(run, B), extra = { base: usedSec(before), cap: capOf(before) }, guards = (/** @type {any} */ c) => RUNS.includes(nameOf(c)) && seenIn(c, cur.seg, run, P);
+  if (whole && stepId(ch.steps.at(-1)) === cur.step) return { ...wholeGoal(run, P), ...(ch.steps.filter((/** @type {any} */ s) => s.seg).length > 1 ? { whole: true, keep: wholeGoal(run, P).stars.map((/** @type {any} */ c) => leaves(c).some(guards)), ...extra } : {}) };
   if (!whole && ownGoal(byId(B.segments, cur.seg), cur.role, run)) return { ...goalOf(run, P.file, P.swap, P.kinds), cap: extra.cap };
   const asked = whole ? inGoal(wholeGoal(run, P)) : [];
-  return { mid: true, win: null, stars: [], hold: false, watch: watchList(run, P), runs: asked.some(c => RUNS.includes(nameOf(c)) && seenIn(c, cur.seg, run, P)), ...extra };
+  return { mid: true, win: null, stars: [], hold: false, watch: watchList(run, P), runs: asked.some(guards), ...extra };
 }
 /** 這個條件會不會在這一段數到：沒點名別的段，而且那一隊在這一段 @param {any} c @param {string} seg @param {ChainRun} run @param {Pack} P */
 function seenIn(c, seg, run, P) {
   const a = argsOf(c), S = byId(resolved(run, P).segments, seg); if (a.segment && a.segment !== seg) return false;
-  return !a.group || groupsOf(c, run, P).some(g => g === 'player' || S.roles[g] || byId(S.groups, g));
+  return !a.group || groupsOf(c, run, P).some(g => g === 'player' || inSeg(S, g));
 }
+/** 這一段有沒有這一隊：角色、分隊、無雙分批進場的 @param {any} S @param {string} g @returns {boolean} */
+const inSeg = (S, g) => !!S.roles[g] || !!byId(S.groups, g) || [S.rampage?.scale, S.rampage?.byArms?.historic?.scale].flat().some((/** @type {any} */ x) => x && (x.id ?? x.group) === g);
 /** 一份任務會問到的每一條 @param {any} g @returns {any[]} */
 const inGoal = g => [g.win, g.lose, g.hopeless, ...g.stars, ...(g.partial ?? []).map((/** @type {any} */ p) => p.when)].flatMap(c => leaves(c));
 /** 整條鏈會問到的條件，核心打每一段都一起數（`BattleSetup.watch`）：鏈的任務、步驟的 `when`、選項的 `showIf`、帶入的 `count.when`、這次的題目、次要戰果（徽章） @param {ChainRun} run @param {Pack} P @returns {any[]} */
@@ -110,8 +112,8 @@ const ASK = ['atLeast', 'atMost', 'atLeastFrac', 'atMostFrac'], WHERE = ['segmen
 /** 會變回去的：看最後記到的那一段 */
 export const LAST = ['heel', 'protect', 'protect-failed', 'usable', 'hull', 'survive', 'returned', 'escape', 'hold', 'fuel', 'inflight', 'coverage', 'hit-rate', 'procedure'];
 /** 從頭到尾都要守住的：取最差的一段 */
-export const EVERY = ['undetected', 'escort', 'cease-fire'];
-/** 要在同一段裡做到的：取最好的一段，不相加。連殺；和帶這幾格篩選的（一次齊射、同一趟、不同目標、夾擊） */
+export const EVERY = ['undetected', 'escort', 'cease-fire', 'deny-arrival'];
+/** 要在同一段裡做到的：取數字最大的一段，不相加。連殺；和帶這幾格篩選的（一次齊射、同一趟、不同目標、夾擊）。`maxRun`（最長一次幾秒）也是取最大，可是它是上限：最久的那一段超過就不成立 */
 export const ONE_SEG = ['sameSalvo', 'samePass', 'distinct', 'pincer'];
 const best = (/** @type {any} */ c) => nameOf(c) === 'streak' || ONE_SEG.some(k => argsOf(c)[k]) || argsOf(c).maxRun !== undefined;
 /** 一隊一隊分開數的：同一條件問好幾隊，各隊可能在不同段，要各看各的。其他的整條一起數 */
@@ -158,11 +160,17 @@ export function tallyOf(c, segs, run, P) {
   if (!list.some(x => x.t)) return undefined;
   return list.map(x => x.t ?? { have: 0, of: sizeOf(/** @type {string} */ (x.group), run, P) }).reduce((a, b) => ({ have: a.have + b.have, of: a.of + b.of }));
 }
+/** 不該發生的：沒寫 `atMost` 就是一次都不准 */
+export const NONE = ['no-hit-tag', 'no-friendly-fire', 'damage-taken'];
+/** 有上限的：超過了就回不來 @param {any} c */
+const capped = c => NONE.includes(nameOf(c)) || 'atMost' in argsOf(c) || 'maxRun' in argsOf(c);
 /** 數到的夠不夠 @param {any} c @param {Tally | undefined} t */
 export function enough(c, t) {
   const a = argsOf(c); if (!t) return false;              // 那一段沒走過、或沒有那一隊：不成立
   const frac = (/** @type {number} */ f) => t.of > 1 ? Math.ceil(f * t.of - 1e-9) : f * t.of;
   if (c['protect-failed']) return t.of - t.have < (a.atLeast === 'all' ? t.of : a.atLeast ?? (a.atLeastFrac ? frac(a.atLeastFrac) : t.of));   // 剩下的不到要保住的數量
+  if (NONE.includes(nameOf(c))) return t.have <= (a.atMost ?? 0);
+  if (typeof a.maxRun === 'number') return t.have <= a.maxRun;     // 記的是「最長一次」，和累計幾秒是兩件事，不能寫在同一條
   if (a.atLeast === 'all' && t.have < t.of) return false;
   if (typeof a.atLeast === 'number' && t.have < a.atLeast) return false;
   if (typeof a.atLeastFrac === 'number' && t.have < frac(a.atLeastFrac)) return false;
@@ -234,7 +242,7 @@ export const STOP = ['failed', 'lost', 'timeout', 'script-lose'];
  */
 export function endSegment(st, tally, run, P, since) {
   const g = taskOf(run, P), ended = /** @type {import('../07-single/single.mjs').SegEnd} */ (st.ended), cur = run.path.at(-1), last = stepId(chainOf(run, P.file).steps.at(-1)) === cur?.step;
-  const r = /** @type {any} */ (settleOne(g, ended, seenNow(run, P, tally), { wonAt: st.wonAt, cap: st.cap, can: st.can, due: st.due && !st.out, since }));
+  const r = /** @type {any} */ (settleOne(g, ended, seenNow(run, P, tally), { wonAt: st.wonAt, cap: st.cap, can: st.can, due: reached(st), since }));
   const stop = last || STOP.includes(ended) || (!g.mid && !g.whole && r.outcome === 'lose' && ended !== 'trip');
   return { outcome: r.outcome, ended, chain: stop ? 'stop' : 'next', stars: r.stars, partialStars: r.partialStars, starCap: st.cap, tally, text: r.text };
 }
@@ -277,8 +285,8 @@ export function outlook(run, P) {
     if (a.segment && !left.includes(a.segment)) return false;                                     // 點名的那一段走過了
     if (a.eachSegment && segs.some(s => (!a.segment || s.seg === a.segment) && !enough(c, tallyOf(c, [s], run, P)))) return false;
     if (EVERY.includes(name) && segs.some(s => tallyOf(c, [s], run, P))) return false;            // 有一段破了
-    if (name === 'protect') { const n = cells(c, run, P).reduce((sum, x) => sum + (pile(x.leaf, segs.map(s => s.tally[x.key]))?.have ?? sizeOf(/** @type {string} */ (x.group), run, P)), 0), of = tallyOf(c, segs, run, P)?.of ?? n; return enough(c, { have: n, of }); }   // 沉了的不會回來；還沒走到的先當成都在
-    return fixed(c) ? !('atMost' in a) : true;
+    if (name === 'protect') { const n = cells(c, run, P).reduce((sum, x) => sum + (pile(x.leaf, segs.map(s => s.tally[x.key]))?.have ?? (left.some((/** @type {string} */ id) => byId(byId(B.segments, id).groups, x.group ?? "")) ? sizeOf(/** @type {string} */ (x.group), run, P) : 0)), 0), of = tallyOf(c, segs, run, P)?.of ?? n; return enough(c, { have: n, of }); }   // 沉了的不會回來；還在後面的先當成都在；跳過沒打的段，不算你保住
+    return fixed(c) ? !capped(c) : true;
   };
   const now = (/** @type {any} */ c) => holds(c, x => ask(x, segs, run, P));
   return (g.lose && now(g.lose)) || (g.hopeless && now(g.hopeless)) || !can(g.win) ? 'lost' : 'open';
@@ -287,11 +295,11 @@ export function outlook(run, P) {
 const fixed = c => !LAST.includes(nameOf(c)) && !['chose', 'restarts'].includes(nameOf(c));
 
 /**
- * 重來：回到走過的那一段的開頭。那一段和**後面每一步**（結果、選擇、航程）都清掉，前面的不動 @param {ChainRun} run @param {string} step 步驟代號 @returns {ChainRun}
+ * 重來：回到走過的那一段的開頭。那一段和**後面每一步**（結果、選擇、航程）都清掉，前面的不動。後面那幾段重來過的次數併進這一段，總次數只增不減 @param {ChainRun} run @param {string} step 步驟代號 @returns {ChainRun}
  */
 export function redo(run, step) {
   const i = run.path.findIndex(s => s.kind === 'seg' && s.step === step); if (i < 0) throw Error('沒打過這一段：' + step);
-  const s = /** @type {SegStep} */ (run.path[i]); return { ...run, path: [...run.path.slice(0, i), { ...s, restarts: s.restarts + 1, result: null }] };
+  const s = /** @type {SegStep} */ (run.path[i]); return { ...run, path: [...run.path.slice(0, i), { ...s, restarts: run.path.slice(i).reduce((n, x) => n + (x.kind === 'seg' ? x.restarts : 0), 1), result: null }] };
 }
 
 // ════════ 四、整條鏈的輸贏與星數 ════════
@@ -312,7 +320,8 @@ export function settleChain(run, P) {
     return { outcome, because: { text: text || (outcome === 'win' ? 'end.win' : 'end.' + r.ended), args: {} }, stars: s, partialStars: p, total: /** @type {0 | 1 | 2 | 3} */ (outcome === 'win' ? s.filter(x => x.ok).length : p), at: last.step };
   };
   if (chainGoal(run, resolved(run, P)) && r.outcome === 'done') {
-    const g = wholeGoal(run, P), stopped = r.chain === 'stop', win = !stopped && !(g.lose && judge(g.lose, run, P)) && judge(g.win, run, P);
+    const g = wholeGoal(run, P), stopped = r.chain === 'stop', win = (!stopped || (r.ended === 'timeout' && !g.hold)) && !(g.lose && judge(g.lose, run, P)) && judge(g.win, run, P);
+    // 場長上限到了，可是前面的段已經達標：到上限「沒達標」才輸，所以算贏
     const v = settleOne({ ...g, base: 0 }, r.ended, c => judge(c, run, P), { wonAt: win ? usedSec(run) : null, cap, due: !stopped });   // 半路停下來的，要守的部分達成不算
     return out(/** @type {any} */ (v.outcome), /** @type {any} */ (v.stars), v.partialStars, v.text);
   }
@@ -414,12 +423,13 @@ export function checkRoutes(P) {
       if (q && !byId(B.choices, q)) { E(`${ids[i]} 要的選擇 ${q} 不存在`); stop = true; }
       for (const o of q ? byId(B.choices, q)?.options ?? [] : []) for (const e of o.effect ?? []) {
         if (e.goto && e.goto !== 'end') { const j = ids.indexOf(e.goto); if (j < 0) E(`${ids[i]} 的選項 ${o.id} 要跳到 ${e.goto}，這條鏈沒有這一步`); else if (j <= i) E(`${ids[i]} 的選項 ${o.id} 往回跳到 ${e.goto}，會繞圈`); if (j <= i) stop = true; }
-        if (i > firstSeg && (e.set ?? e.add ?? e.remove ?? '').startsWith(`chains.${ch.id}.goal`)) E(`${ids[i]} 的選項 ${o.id} 改了任務，可是前面已經打過一段：任務只能在第一段以前改`);
+        if (i > firstSeg && hitsGoal(e, ch.id)) E(`${ids[i]} 的選項 ${o.id} 改了任務，可是前面已經打過一段：任務只能在第一段以前改`);
       }
       if (s.seg && !segs[s.seg]) { E(`沒有段 ${s.seg}`); stop = true; }
       if (s.seg && !s.roles?.length) { E(`${ids[i]} 沒有角色可以選`); stop = true; }
       for (const r of s.seg && segs[s.seg] ? s.roles ?? [] : []) if (!segs[s.seg].roles[r]) { E(`${ids[i]} 沒有角色 ${r}`); stop = true; }
     });
+    for (const s of segSteps) for (const ev of segs[s.seg]?.events ?? []) for (const q of [ev.do].flat().map((/** @type {any} */ d) => d?.choice).filter(Boolean)) for (const o of byId(B.choices, q)?.options ?? []) if ((o.effect ?? []).some((/** @type {any} */ e) => hitsGoal(e, ch.id))) E(`${s.seg} 戰鬥中的選項 ${o.id} 改了任務：任務只能在第一段以前改`);
     if (stop) continue;
     // 帶入接不到：來源在這條鏈裡，可是排在後面
     ch.steps.forEach((/** @type {any} */ s, /** @type {number} */ i) => { for (const c of s.seg ? segs[s.seg].carry ?? [] : []) {
@@ -433,13 +443,15 @@ export function checkRoutes(P) {
           if ((S.roles[r].unit ?? '@arms') === '@arms' && !B.arms[arms]?.units?.[r]) E(`${ids[i]} 的角色 ${r} 在 ${arms} 沒有機種`);
           // 打不完：好幾段的鏈，每一段都要有自己的收場。例外只有「整條鏈沒有任務、這個角色在這一段有」，照單段規則收
           if (many && !S.endWhen && (whole || !ownGoal(S, r, run0))) E(`${ids[i]}（${r}、${name}）沒有 endWhen，這一段打不完`);
+          if (many && !whole && !S.endWhen && ownGoal(S, r, run0) && !(S.events ?? []).some((/** @type {any} */ e) => [e.do].flat().some((/** @type {any} */ d) => d?.end))) { const t = taskOf({ ...run0, path: [/** @type {any} */ ({ kind: 'seg', step: ids[i], seg: s.seg, role: r, restarts: 0, result: null })] }, P); if (t.hold) E(`${ids[i]}（${r}、${name}）的任務要守到收場，卻沒寫什麼時候收`); }
+          for (const [k, G] of Object.entries(S.roles[r].goal ?? {})) if (G && typeof G === 'object' && 'hopeless' in G) E(`${ids[i]} 的 ${r} 把 hopeless 寫在段的任務（${k}）：只有整條鏈的任務用得到`);
           if (many && S.endWhen && !timed(S.endWhen)) E(`${ids[i]} 的 endWhen 沒有時間保底`);
           if (leaves(S.endWhen).some(x => 'win' in x)) { const t = taskOf({ ...run0, path: [/** @type {any} */ ({ kind: 'seg', step: ids[i], seg: s.seg, role: r, restarts: 0, result: null })] }, P); if (t.mid || t.hold) E(`${ids[i]}（${r}、${name}）的 endWhen 寫了 win，可是${t.mid ? '這是中間段，沒有輸贏' : '這一段的任務要守到收場才會贏'}，永遠不會成立`); }
           if (!many && [S.roles[r].onPlayerLost].flat().some((/** @type {any} */ x) => x?.when === 'next-seg')) E(`${ids[i]} 的 ${r} 寫了 next-seg，可是只有這一段`);
         } });
       // 任務要看的段：這條鏈要有，而且不能同時寫「這一段」和「每一段」
       /** @type {[string, any][]} */ const asks = [...(g ? /** @type {[string, any][]} */ ([['win', g.win], ['lose', g.lose], ['hopeless', g.hopeless], ...g.stars.map((/** @type {any} */ c, /** @type {number} */ i) => ['stars.' + i, c]), ...(g.partial ?? []).map((/** @type {any} */ p, /** @type {number} */ i) => ['partial.' + i, p.when]), ...(rampage ? [] : (chainOf(run0, D).goal[arms]?.orders ?? []).map((/** @type {any} */ o) => ['orders.' + o.id, o.when]))]) : []), ...ch.steps.map((/** @type {any} */ s) => [stepId(s) + '.when', s.when])];
-      for (const [where, c] of asks) for (const x of leaves(c)) { const w = argsOf(x).segment; if (w && !ch.steps.some((/** @type {any} */ s) => s.seg === w)) E(`${where} 要看 ${w} 那一段，這條鏈沒有它`); if (w && argsOf(x).eachSegment) E(`${where} 同時寫了 segment 和 eachSegment`); }
+      for (const [where, c] of asks) for (const x of leaves(c)) { const w = argsOf(x).segment; const none = !w && argsOf(x).group ? groupsOf(x, run0, P).filter(q => q !== 'player' && !segSteps.some((/** @type {any} */ s) => { return inSeg(byId(D.segments, s.seg), q); })) : []; if (none.length) E(`${where} 問的隊 ${none.join('、')}，這條鏈每一段都沒有`); if (w && !ch.steps.some((/** @type {any} */ s) => s.seg === w)) E(`${where} 要看 ${w} 那一段，這條鏈沒有它`); if (w && argsOf(x).eachSegment) E(`${where} 同時寫了 segment 和 eachSegment`); }
       if (whole) for (const s of segSteps) for (const r of s.roles) if (ownGoal(byId(D.segments, s.seg), r, run0) && !B.chains.some((/** @type {any} */ c) => c !== ch && c.steps.some((/** @type {any} */ x) => x.seg === s.seg))) E(`${stepId(s)} 的 ${r} 有自己的 goal，可是整條鏈有一套任務，它永遠不會用到`);
       /** 前面走過的段也有同名的隊伍：要嘛帶過來，要嘛明寫從新的開始，不准悄悄變回全新 @param {any} s @param {string[]} trail */
       const renew = (s, trail) => {
@@ -464,6 +476,8 @@ export function checkRoutes(P) {
   }
   return [...bad];
 }
+/** 這個補丁會不會動到這條鏈的任務：改任務裡的一格，或把包著它的整塊換掉 @param {any} e @param {string} id */
+const hitsGoal = (e, id) => { const p = e.set ?? e.add ?? e.remove, g = `chains.${id}.goal`; return typeof p === 'string' && (p === g || p.startsWith(g + '.') || g.startsWith(p + '.')); };
 /** 收場有沒有時間保底：最外層是 `{"t": 秒}`，或放進 `any`。從某件事起算的不算 @param {any} c @returns {boolean} */
 const timed = c => 't' in c ? typeof c.t === 'number' || !c.t.after : Array.isArray(c.any) && c.any.some(timed);
 /** 只知道選過什麼時，條件成不成立；不知道是 null @param {any} c @param {Record<string, string>} chose @returns {boolean | null} */

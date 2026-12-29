@@ -5,7 +5,7 @@ import { taskOf, watchList, chainState, cells, tallyOf, enough, seenNow, endSegm
 export const byId = (l, id) => l?.find(x => x.id === id), nameOf = c => Object.keys(c)[0], argsOf = c => { const a = c[nameOf(c)]; return a && typeof a === 'object' ? a : {}; };
 const ofArms = (x, run) => x && (x.historic || x.breakthrough) ? x[run.arms] : x;
 /** 本來就滿的：沒人動它就是全部都在 */
-const FULL = ['protect', 'hull', 'fuel', 'usable', 'survive', 'undetected', 'escort', 'cease-fire'];
+const FULL = ['protect', 'hull', 'fuel', 'usable', 'survive', 'undetected', 'escort', 'cease-fire', 'deny-arrival'];
 /** 把腳本寫的換成一格計數。數字＝做到幾個（`escape`、`pinned` 是幾秒，和條件要的比）；`[做到, 總共]`；函式先拿時間算 */
 function count(c, group, spec, t, S, down, before) {
   const name = nameOf(c), a = argsOf(c), G = group && byId(S.groups, group); if (group && group !== 'player' && !G && !S.roles[group]) return undefined;
