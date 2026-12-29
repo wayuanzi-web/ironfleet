@@ -1,0 +1,33 @@
+{
+ "schema": 1,
+ "id": "kent-1940",
+ "origin": [51.44,0.4],
+ "radiusM": 25000,
+ "outerRadiusM": 45000,
+ "combat": [],
+ "gridM": {"combat":64,"rest":64,"outer":250},
+ "roundM": {"rest":0.2,"outer":0.5},
+ "groundM": 25,
+ "water": {"seaM":-10,"fall":0.006,"tides":{"spring-mid":0}},
+ "zones": [
+  {"id":"royal-docks","tag":"industry","poly":[[-25000,8900],[-21800,8900],[-21800,6900],[-25000,6900]]},
+  {"id":"east-london","tag":"civil","poly":[[-25000,14500],[-18500,14500],[-18500,9300],[-25000,9000]]},
+  {"id":"gravesend-town","tag":"civil","poly":[[-3600,600],[-300,500],[-300,-900],[-3600,-900]]},
+  {"id":"medway-towns","tag":"civil","poly":[[5800,-6500],[12800,-4600],[12800,-8000],[5800,-8800]]},
+  {"id":"southend","tag":"civil","poly":[[17000,14000],[25000,14000],[25000,10300],[17000,11300]]},
+  {"id":"maidstone","tag":"civil","poly":[[6500,-17000],[11000,-17000],[11000,-20500],[6500,-20500]]},
+  {"id":"gravesend-field","tag":"military","poly":[[-700,-1700],[900,-1700],[900,-3100],[-700,-3100]]},
+  {"id":"hornchurch-field","tag":"military","poly":[[-14300,11800],[-12500,11800],[-12500,10500],[-14300,10500]]}
+ ],
+ "cover": "grass",
+ "sources": [
+  {"id":"cop","ref":"cop","file":"dem-cop.bin","at":[-25088,-25088],"stepM":64,"nx":785,"ny":785,"roundM":0.2,"pondHa":300},
+  {"id":"far","ref":"cop","file":"dem-far.bin","at":[-45000,-45000],"stepM":250,"nx":361,"ny":361,"roundM":0.5,"pondHa":300}
+ ],
+ "groundRules": [
+  {"ground":"seabed","hM":[null,-3]},
+  {"ground":"mud","hM":[-3,0.4]},
+  {"ground":"grass"}
+ ],
+ "todo": ["替身：高度用 Copernicus（含樹與房子的表面高）；OS Terrain 50 的授權頁還沒確認，換成裸地資料時走改骨架單","岸線是現在的，戰時一吋地圖（GSGS 3907）還沒打開對","三條走廊只有東南、南兩條和官方戰史大致相符，東邊那條與全部出生點是遊戲設計","碼頭倉庫、工廠、機庫的位置與大小、雷達站內的排法是推定","格雷夫森 1940 年的跑道長度、霍恩徹奇的跑道方位待查證","灘地用離岸距離推的緩坡，不是實測水深"]
+}

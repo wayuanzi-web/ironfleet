@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "frozen": false,
+ "frozen": true,
  "anchors": {
   "beach_east": {"at":[-92,303],"hdg":258,"w":90,"boats":4},
   "pier_causeway": {"line":[[26,161],[89,64],[156,-38]],"w":5,"deckM":1.2},
