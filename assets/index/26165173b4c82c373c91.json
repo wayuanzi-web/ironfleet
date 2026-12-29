@@ -1,0 +1,23 @@
+{
+  "id": "zuikaku-1944-10",
+  "key": "26165173b4c82c373c91",
+  "layers": {
+    "far": {"file": "7df33a539ff25b26736a.glb", "bytes": 454936, "tris": 20396},
+    "near": {"file": "40f415f84c0e04160269.glb", "bytes": 1275240, "tris": 94012},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {
+    "half": {
+      "zuikaku-deck": {"file": "331c3a3e4c27ce6e1683.webp", "bytes": 87954},
+      "zuikaku-hull": {"file": "bba07fb65e81f45833b4.webp", "bytes": 14624},
+      "swatch-paint-0": {"file": "b68d607b96d6d125117a.webp", "bytes": 38}
+    },
+    "full": {
+      "zuikaku-deck": {"file": "b9028c5f42e0481f6551.webp", "bytes": 184712},
+      "zuikaku-hull": {"file": "166625098b8c552cb4ea.webp", "bytes": 37602},
+      "swatch-paint-0": {"file": "b68d607b96d6d125117a.webp", "bytes": 38}
+    }
+  }
+}
