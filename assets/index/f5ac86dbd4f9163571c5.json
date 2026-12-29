@@ -1,0 +1,16 @@
+{
+  "id": "metal-bare",
+  "key": "f5ac86dbd4f9163571c5",
+  "tex": {
+    "half": {
+      "metal-bare-col": {"file": "7d540009b49bb460d48f.webp", "bytes": 1098},
+      "metal-bare-nrm": {"file": "14bd5acb7c0087f8cb50.webp", "bytes": 3960},
+      "metal-bare-orm": {"file": "ea3783c290ba67c41f5e.webp", "bytes": 2592}
+    },
+    "full": {
+      "metal-bare-col": {"file": "fb9aea288abd354f3b60.webp", "bytes": 2370},
+      "metal-bare-nrm": {"file": "772a4e1865ec9d1ea022.webp", "bytes": 10818},
+      "metal-bare-orm": {"file": "3be5de389b17f23b6851.webp", "bytes": 6236}
+    }
+  }
+}
