@@ -21,19 +21,38 @@ export function body(parts) {
 }
 // ---------- 進氣道外殼：斜切的唇口往後接到機身，裡面一條通道通到風扇 ----------
 let seam = null; const near = (x, y) => { seam ||= half(DUCT).reduce((o, p, i, A) => { o.push([p, i ? o[i - 1][1] + Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]) : 0]); return o; }, []); let best = [1e9, 0]; for (const [p, s] of seam) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < best[0]) best = [d, s]; } return best[1]; };
+export const FAN = { x: 0.71, y: -0.24, r: 0.39, z: 2.74, turn: 1.72 }; // 風扇中心、半徑、前後；turn＝進氣道彎完的地方
+const lipAt = (a, off, back) => { let p = pod(-0.2, a, off); for (let i = 0; i < 3; i++) p = pod(lipZ(p[1]), a, off); return [p[0], p[1], lipZ(p[1]) + back]; };
+// 進氣道一圈一圈的內壁（右側），A＝繞一圈的角度
+const ductRings = (A) => [...[0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 1].map((k) => A.map((a) => { const l = lipAt(a, -0.045, 0.1); const e = k * k * (3 - 2 * k); return [mix(l[0], FAN.x + Math.sin(a) * FAN.r, e), mix(l[1], FAN.y + Math.cos(a) * FAN.r, e), mix(l[2], FAN.turn, k)]; })), A.map((a) => [FAN.x + Math.sin(a) * FAN.r, FAN.y + Math.cos(a) * FAN.r, FAN.z + 0.01])];
+// 機身蒙皮伸進進氣道裡的部分切掉，不然從正前方看，風扇前面橫著一片機身。要在接上進氣口以前做
+export function clearDuct(P) {
+  const A = range(0, 2 * Math.PI, 72).slice(0, 72); const R = ductRings(A); const memo = new Map();
+  const loop = (z) => { const k = Math.round(z * 100); if (!memo.has(k)) memo.set(k, A.map((_, j) => { let i = 0; while (i + 2 < R.length && R[i + 1][j][2] < k / 100) i++; const [a, b] = [R[i][j], R[i + 1][j]]; const t = Math.min(1, Math.max(0, (k / 100 - a[2]) / (b[2] - a[2]))); return [mix(a[0], b[0], t), mix(a[1], b[1], t)]; })); return memo.get(k); };
+  // 離內壁多遠：裡面是正的
+  const depth = ([x, y, z]) => { x = Math.abs(x); const cap = Math.min(z - lipZ(y) + 0.2, FAN.z + 0.01 - z); if (cap <= 0) return cap; const L = loop(z); let inn = false; let d = 9; for (let i = 0; i < L.length; i++) { const [a, b] = [L[i], L[(i + 1) % L.length]]; if (a[1] > y !== b[1] > y && a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]) > x) inn = !inn; const [ex, ey] = [b[0] - a[0], b[1] - a[1]]; const t = Math.min(1, Math.max(0, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1))); d = Math.min(d, Math.hypot(x - a[0] - ex * t, y - a[1] - ey * t)); } return Math.min((inn ? d : -d) + (z < 0.3 ? 0.03 : 0), cap); };
+  const S = P.of('skin'); const out = { p: [], uv: [] }; const put = (v) => { for (const q of v) { out.p.push(...q.slice(0, 3)); out.uv.push(...q.slice(3)); } };
+  const cut = (v, n) => { // 唇口附近看得到切口，切細一點
+    const fine = v[0][2] < 0.5 ? 0.035 : 0.12; const g = v.map(depth); const size = Math.max(...v.map((a, i) => Math.hypot(...[0, 1, 2].map((k) => a[k] - v[(i + 1) % 3][k])))); if (g.every((x) => x < 0 && -x > size)) return [v]; if (g.every((x) => x > 0 && (x > size || size < fine))) return [];
+    if (size > fine && n < 8) { const m = v.map((a, i) => mix(a, v[(i + 1) % 3], 0.5)); const kids = [[v[0], m[0], m[2]], [m[0], v[1], m[1]], [m[2], m[1], v[2]], m].flatMap((t) => cut(t, n + 1)); return area(kids) > area([v]) * 0.9999 ? [v] : kids; }
+    if (g.every((x) => x <= 0)) return [v]; const poly = []; v.forEach((a, i) => { const j = (i + 1) % 3; if (g[i] <= 0) poly.push(a); if (g[i] <= 0 !== g[j] <= 0) poly.push(mix(a, v[j], g[i] / (g[i] - g[j]))); }); return poly.slice(2).map((_, i) => [poly[0], poly[i + 1], poly[i + 2]]);
+  };
+  for (let i = 0; i < S.p.length / 9; i++) { const v = [0, 1, 2].map((k) => [...S.p.slice(i * 9 + k * 3, i * 9 + k * 3 + 3), ...S.uv.slice(i * 6 + k * 2, i * 6 + k * 2 + 2)]); if (v.every((q) => q[2] < -1.5) || v.every((q) => q[2] > FAN.z + 0.01)) { put(v); continue; } cut(v, 0).forEach(put); }
+  S.p = out.p; S.uv = out.uv; return P;
+}
+const area = (T) => T.reduce((s, [a, b, c]) => { const [u, w] = [b, c].map((q) => [0, 1, 2].map((k) => q[k] - a[k])); return s + Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2; }, 0);
 export function intake(P, side) {
   const N = 40; const out = []; const at = (z0, k, a, off) => { let p = pod(z0, a, off); const z = mix(lipZ(p[1]) + (z0 - 0), DUCT + 0.03, k); p = pod(k ? z : lipZ(p[1]), a, off); return [p[0], p[1], z]; }; const A = range(0, 2 * Math.PI, N).slice(0, N);
-  const lipAt = (a, off, back) => { let p = pod(-0.2, a, off); for (let i = 0; i < 3; i++) p = pod(lipZ(p[1]), a, off); return [p[0], p[1], lipZ(p[1]) + back]; };
   const outer = [0.02, 0.07, 0.2, 0.4, 0.62, 0.82, 1].map((k) => A.map((a) => { const l = lipAt(a, 0, 0); const z = mix(l[2], DUCT + 0.03, k); const p = pod(z, a, 0); return [p[0], p[1], z]; }));
   const lip = [A.map((a) => lipAt(a, -0.045, 0.1)), A.map((a) => lipAt(a, -0.034, 0.02)), A.map((a) => lipAt(a, -0.018, -0.012)), A.map((a) => lipAt(a, -0.005, 0.0))];
   const S = A.map((a) => { const p = pod(DUCT, a); return near(p[0], p[1]); }); S.push(S[0]); const chart = side > 0 ? 'bodyR' : 'bodyL'; const Q = new Part();
   Q.loft('skin', [lip[1], lip[2], lip[3], ...outer], { uv: (i, j) => { const R = [lip[1], lip[2], lip[3], ...outer][i][j % N]; return uv(chart, R[2], S[j % N === 0 ? (j ? N : 0) : j]); } });
-  // 通道：漸漸變圓、往內彎
-  const inn = [lip[1], lip[0], ...[0.2, 0.4, 0.6, 0.8, 1].map((k) => A.map((a) => { const l = lipAt(a, -0.045, 0.1); const e = k * k * (3 - 2 * k); const c = [0.68, -0.36, 2.75]; const t = [c[0] + Math.sin(a) * 0.43, c[1] + Math.cos(a) * 0.43, c[2]]; return [mix(l[0], t[0], e), mix(l[1], t[1], e), mix(l[2], t[2], k)]; }))]; Q.loft('duct', inn, { flip: true });
-  const F = [0.68, -0.36, 2.74]; Q.spin('soot', F, [0, 0, -1], [[-0.02, 0.44], [0, 0.43], [0.001, 0.12]], { seg: 28 }); Q.spin('steel', F, [0, 0, -1], [[0, 0.13], [0.1, 0.1], [0.2, 0.05], [0.24, 0.005]], { seg: 16 });
-  for (let k = 0; k < 24; k++) { const a = (k * Math.PI) / 12; const d = [Math.cos(a), Math.sin(a), 0]; const t = [-d[1], d[0], 0]; const p = (r, w, z) => [F[0] + d[0] * r + t[0] * w, F[1] + d[1] * r + t[1] * w, F[2] + z]; Q.quad('steel', p(0.1, -0.02, -0.07), p(0.1, 0.02, -0.02), p(0.42, 0.045, -0.02), p(0.42, -0.03, -0.09)); }
+  // 通道：漸漸變圓、往內往上彎，1.72 以前就升到主輪艙上面，再直直走到風扇（主輪的支柱收在它的外下方）
+  const inn = [lip[1], ...ductRings(A)]; Q.loft('duct', inn, { flip: true });
+  const F = [FAN.x, FAN.y, FAN.z]; Q.spin('soot', F, [0, 0, -1], [[-0.02, FAN.r + 0.01], [0, FAN.r], [0.001, 0.12]], { seg: 28 }); Q.spin('steel', F, [0, 0, -1], [[0, 0.13], [0.1, 0.1], [0.2, 0.05], [0.24, 0.005]], { seg: 16 });
+  for (let k = 0; k < 24; k++) { const a = (k * Math.PI) / 12; const d = [Math.cos(a), Math.sin(a), 0]; const t = [-d[1], d[0], 0]; const p = (r, w, z) => [F[0] + d[0] * r + t[0] * w, F[1] + d[1] * r + t[1] * w, F[2] + z]; Q.quad('steel', p(0.1, -0.02, -0.07), p(0.1, 0.02, -0.02), p(FAN.r - 0.01, 0.045, -0.02), p(FAN.r - 0.01, -0.03, -0.09)); }
   // 分隔板：機身和進氣口之間的附面層隔板與支柱
-  const plate = [[0.625, 0.16, -1.35], [0.625, 0.16, -0.6], [0.585, -0.94, 0.75], [0.585, -0.9, 0.2], [0.605, -0.4, -0.85]]; Q.plate('skin', plate, [-1, 0, 0], 0.022, () => uv('plain', 1, 0.5)); for (const [y, z] of [[0.02, -0.75], [-0.3, -0.35], [-0.62, 0.05]]) Q.box('grey', [0.58, y, z], [0.09, 0.05, 0.5]); Q.box('grey', [0.66, 0.0, -0.45], [0.09, 0.3, 0.34]); Q.box('grey', [0.62, -0.6, 0.35], [0.12, 0.3, 0.4]);
+  const plate = [[0.625, 0.16, -1.35], [0.625, 0.16, -0.6], [0.56, -0.93, 0.42], [0.56, -0.9, 0.15], [0.605, -0.4, -0.85]]; Q.plate('skin', plate, [-1, 0, 0], 0.022, () => uv('plain', 1, 0.5)); for (const [y, z] of [[0.02, -0.75], [-0.3, -0.35], [-0.62, 0.05]]) Q.box('grey', [0.562, y, z], [0.06, 0.05, 0.5]); Q.loft('grey', [[-1.0, 0.625], [-0.8, 0.655], [-0.55, 0.67], [-0.3, 0.63]].map(([z, x]) => [[0.606, 0.12, z], [0.606, -0.2, z], [x, -0.2, z], [x, 0.12, z]]), { cap0: true, cap1: true, flip: true }); 
   if (side > 0) P.take(Q); else P.mirror(Q); return out;
 }
 // ---------- 邊條翼 ----------

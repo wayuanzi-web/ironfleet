@@ -4,10 +4,11 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { visible } from '../../models/lib/far.mjs';
 import { shapes } from '../../models/patches/fa18e.mjs';
-import { EYE } from '../../models/patches/fa18e-cockpit.mjs';
-import { GROUND, JOINT, WHEEL } from '../../models/patches/fa18e-form.mjs';
+import { EYE, cockpit } from '../../models/patches/fa18e-cockpit.mjs';
+import { GROUND, JOINT, TUB, WHEEL } from '../../models/patches/fa18e-form.mjs';
 import { swing } from '../../models/patches/fa18e-gear.mjs';
-import { Part, cross, dot, len, sub } from '../../models/patches/fa18e-kit.mjs';
+import { FAN } from '../../models/patches/fa18e-hull.mjs';
+import { Part, add, cross, dot, len, sub } from '../../models/patches/fa18e-kit.mjs';
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../../packs/common/${f}`, import.meta.url)));
 const hull = read('units/fa18e/hull.json'); const steps = read('models/air/fa18e/patch.json').steps; const S = shapes();
@@ -36,6 +37,38 @@ test('起落架收到底，整組都在機腹蒙皮以內', () => {
     let worst = [9]; let n = 0; for (const t of tris(shut(s))) { if (t.mat === 'skin') continue; const [x, y, z] = t.v[0]; const y0 = floor(x, z); if (Number.isFinite(y0)) { n++; if (y - y0 < worst[0]) worst = [y - y0, x, y, z, t.mat]; } }
     assert.ok(n > 200, `${s.node} 只比到 ${n} 點`); assert.ok(worst[0] > -0.02, `${s.node} 收起來凸出蒙皮 ${(-worst[0] * 100).toFixed(1)} 公分，在 ${worst.slice(1).join('、')}`);
   }
+});
+
+// 面上每 3 公分取一點
+const spread = (T, step = 0.03) => T.flatMap(({ mat, v: [a, b, c] }) => { const n = Math.max(1, Math.min(60, Math.ceil(Math.max(len(sub(a, b)), len(sub(b, c)), len(sub(a, c))) / step))); const out = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) out.push({ mat, p: a.map((x, k) => (x * (n - i - j) + b[k] * i + c[k] * j) / n) }); return out; });
+const sweep = (node) => { const s = steps.find((q) => q.do === 'joint' && q.node === node); return Array.from({ length: 9 }, (_, i) => { const a = s.min + ((s.max - s.min) * i) / 8; return { a, P: swing(S.moving[node], ...JOINT[node], a) }; }); };
+
+test('進氣道是空的：機身、輪艙、放下到收起的主輪都沒有伸進去', () => {
+  const wall = tris(S.fixed.body).filter((t) => t.mat === 'duct'); assert.ok(wall.length > 400, '找不到進氣道內壁'); const memo = new Map();
+  const cut = (side, k) => { const id = `${side}${k}`; if (!memo.has(id)) { const z = k * 0.02 + 0.001; memo.set(id, wall.filter((t) => t.v[0][0] * side > 0).map(({ v }) => v.flatMap((a, i) => { const c = v[(i + 1) % 3]; if ((a[2] - z) * (c[2] - z) >= 0) return []; const t = (z - a[2]) / (c[2] - a[2]); return [[a[0] + t * (c[0] - a[0]), a[1] + t * (c[1] - a[1])]]; })).filter((q) => q.length === 2)); } return memo.get(id); };
+  const hit = (x, y, L) => { let n = 0; for (const [a, c] of L) if (a[1] > y !== c[1] > y && a[0] + ((y - a[1]) / (c[1] - a[1])) * (c[0] - a[0]) > x) n++; return n % 2 === 1; };
+  // 只算面向進氣道中間的：進氣口外殼的背面單面畫、從裡面看不到，它在這裡是用來封住機身和進氣口之間的縫
+  const faces = ({ mat, v: [a, b, c] }) => mat !== 'skin' || dot(cross(sub(b, a), sub(c, a)), [Math.sign(a[0]) * FAN.x - a[0], (FAN.y - a[1]) * 0.5, 0]) > 0;
+  // 四周 3 公分都還在裡面才算伸進去：貼著內壁外面的不算
+  const deep = ([x, y, z]) => { if (z < 0.1 || z > FAN.z - 0.3) return false; const L = cut(Math.sign(x) || 1, Math.round(z * 50)); return [[0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03]].every(([u, w]) => hit(x + u, y + w, L)); };
+  assert.ok(deep([FAN.x, FAN.y, 2.3]) && deep([-FAN.x, FAN.y, 2.3]) && !deep([0, FAN.y, 2.3]), '進氣道的剖面量錯了');
+  for (const [name, P] of [['機身', S.fixed.body], ...['gearMR', 'gearML', 'gearN'].flatMap((n) => sweep(n).map(({ a, P: Q }) => [`${n} 轉到 ${a.toFixed(2)}`, Q])), ...['doorMR', 'doorML'].flatMap((n) => sweep(n).map(({ a, P: Q }) => [`${n} 轉到 ${a.toFixed(2)}`, Q]))]) {
+    const bad = spread(tris(P).filter((t) => t.mat !== 'duct' && faces(t))).filter((q) => deep(q.p)); assert.equal(bad.length, 0, `${name}有 ${bad.length} 點在進氣道裡，例如 ${bad[0]?.mat} ${bad[0]?.p.map((v) => v.toFixed(2))}`);
+  }
+});
+
+test('前輪從放下到收起，從駕駛的眼睛都看不到它穿進座艙', () => {
+  const eyes = [[0, 0, 0], [0.15, 0, 0], [-0.15, 0, 0], [0, 0.05, -0.15]].map((d) => add(EYE, d)); // 頭會左右、往前移
+  const T = [cockpit(), S.fixed.body, S.fixed.nose].flatMap(tris).filter((t) => t.v.some((v) => v[2] < -2.5 && v[2] > -6.5)).map(({ v: [a, b, c] }) => ({ a, e: sub(b, a), f: sub(c, a) }));
+  const hidden = (o, p) => { const d = sub(p, o); return T.some(({ a, e, f }) => { const h = cross(d, f); const D = dot(e, h); if (Math.abs(D) < 1e-12) return false; const s = sub(o, a); const u = dot(s, h) / D; if (u < 0 || u > 1) return false; const q = cross(s, e); const w = dot(d, q) / D; if (w < 0 || u + w > 1) return false; const t = dot(f, q) / D; return t > 0.02 && t < 0.999; }); };
+  let n = 0; for (const { a, P } of sweep('gearN')) for (const { mat, p } of spread(tris(P), 0.04)) { if (p[1] < TUB.floor - 0.02) continue; n++; for (const o of eyes) assert.ok(hidden(o, p), `前輪轉到 ${a.toFixed(2)}，${mat} 在 ${p.map((v) => v.toFixed(2))} 看得到`); }
+  assert.ok(n > 0, '前輪沒有一點高過座艙地板，這條檢查就沒有比到東西');
+});
+
+test('兩片方向舵左右都能偏，同向是偏航、反向是外張', () => {
+  const [l, r] = ['rudL', 'rudR'].map((n) => steps.find((q) => q.do === 'joint' && q.node === n)); for (const s of [l, r]) assert.ok(s.min < -0.4 && s.max > 0.4, `${s.node} 只能往一邊偏`); assert.ok(Math.abs(l.min + r.max) < 1e-9 && Math.abs(l.max + r.min) < 1e-9, '左右的範圍不對稱');
+  const tail = (n, a) => { const P = points(swing(S.moving[n], ...JOINT[n], a)); const z = Math.max(...P.map((p) => p[2])); const Q = P.filter((p) => p[2] > z - 0.3); return Q.reduce((s, p) => s + p[0], 0) / Q.length; };
+  const move = (n, a) => Math.sign(tail(n, a) - tail(n, 0)); assert.equal(move('rudL', 0.4), move('rudR', 0.4), '同一個角度兩片要往同一邊'); assert.equal(move('rudL', -0.4), -move('rudL', 0.4));
 });
 
 test('第一人稱看得出去：自己的頭盔和面罩沒有朝著眼睛的面', () => {

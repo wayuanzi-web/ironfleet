@@ -15,6 +15,7 @@ export function cockpit() {
   const P = new Part(); const F = TUB.floor;
   // 腳下的隆起：前輪艙從下面頂上來的地方
   for (const [z0, z1] of [[-5.51, -4.48]]) { const [x, t] = [0.31, -0.05]; P.quad('panel', [-x, t, z1], [x, t, z1], [x, t, z0], [-x, t, z0]).quad('panel', [-x, F, z1], [x, F, z1], [x, t, z1], [-x, t, z1]).quad('panel', [x, F, z1], [x, F, z0], [x, t, z0], [x, t, z1]).quad('panel', [-x, F, z0], [-x, F, z1], [-x, t, z1], [-x, t, z0]); } P.box('dark', [0, -0.05, -4.48], [0.3, 0.03, 0.05]);
+  P.box('panel', [0, -0.2, -4.385], [0.17, 0.28, 0.2]); P.box('dark', [0, -0.058, -4.385], [0.13, 0.008, 0.16]); // 操縱桿後面的底座：蓋住收起的前輪支柱
   // 儀表板與遮光罩
   const face = (y) => mix(-4.86, -4.95, (y + 0.05) / 0.6); P.loft('panel', [[-0.05, 0.34], [0.12, 0.36], [0.3, 0.375], [0.46, 0.36], [0.555, 0.31]].map(([y, w]) => [[-w, y, face(y) - 0.1], [-w, y, face(y)], [w, y, face(y)], [w, y, face(y) - 0.1]]), { cap0: true, cap1: true, flip: false });
   const hood = [-5.46, -5.3, -5.1, -4.96, -4.86].map((z, i) => range(-1, 1, 10).map((u) => { const w = Math.min(C.sill(z) - 0.04, 0.36); return [u * w, Math.min(sillY(z) + 0.0, 0.6) + [-0.03, -0.01, 0.01, 0.02, 0.012][i] - 0.05 * Math.abs(u) ** 3, z]; })); P.loft('black', hood, { closed: false, flip: true }); P.loft('black', hood.map((r) => r.map((p) => add(p, [0, -0.012, 0]))), { closed: false }); P.tube('seal', hood.at(-1).map((p) => add(p, [0, -0.006, 0])), 0.012, { seg: 6 });
@@ -46,18 +47,19 @@ export function cockpit() {
   P.box('dark', [0, 0.32, -3.32], [0.62, 0.08, 0.56]); P.box('panel', [0.1, 0.42, -3.35], [0.3, 0.14, 0.34]); P.box('panel', [-0.16, 0.4, -3.28], [0.16, 0.1, 0.3]); P.box('dark', [0, 0.0, -3.33], [0.66, 0.6, 0.55]); P.rod('steel', [0.2, 0.36, -3.12], [0.08, 0.72, -3.05], 0.022, 10); P.tube('steel', [[-0.22, 0.38, -3.5], [-0.22, 0.38, -3.1]], 0.035, { seg: 12 });
   return P;
 }
-// 眼睛就在頭盔裡：頭盔、面罩朝著眼睛的面拿掉，第一人稱才不會被自己的頭擋住（從外面看不到這些面）
+// 眼睛就在頭盔裡：頭盔、面罩、頭盔上的裝備朝著眼睛的面拿掉，第一人稱才不會被自己的頭擋住。衣服與肩帶不拿：拿了脖子就破洞、頭盔懸空
+const HEAD = new Set(['helmet', 'visor', 'dark']);
 function fromEye(P) {
   const Q = new Part();
   for (const [mat, m] of P.m) for (let i = 0; i < m.p.length; i += 9) {
-    const [a, b, c] = [0, 3, 6].map((k) => m.p.slice(i + k, i + k + 3)); const near = [a, b, c].every((v) => v[1] > 0.6 && len(sub(v, EYE)) < 0.32);
+    const [a, b, c] = [0, 3, 6].map((k) => m.p.slice(i + k, i + k + 3)); const near = HEAD.has(mat) && [a, b, c].every((v) => v[1] > 0.6 && len(sub(v, EYE)) < 0.32);
     if (!near || dot(cross(sub(b, a), sub(c, a)), sub(EYE, a)) <= 0) Q.tri(mat, a, b, c);
   }
   return Q;
 }
 export function pilot() {
   const P = new Part(); const H = [0, 0.825, -4.1]; const S = -3.98;
-  P.loft('suit', [[-0.02, 0.17, 0.12, -4.06], [0.1, 0.165, 0.12, -4.05], [0.28, 0.16, 0.115, -4.02], [0.45, 0.185, 0.115, S], [0.57, 0.17, 0.095, S + 0.02], [0.64, 0.075, 0.07, S], [0.7, 0.062, 0.062, S - 0.03]].map(([y, w, t, z]) => range(0, 2 * Math.PI, 16).slice(0, 16).map((a) => [Math.cos(a) * w, y, z + Math.sin(a) * t])), { cap0: true });
+  P.loft('suit', [[-0.02, 0.17, 0.12, -4.06], [0.1, 0.165, 0.12, -4.05], [0.28, 0.16, 0.115, -4.02], [0.45, 0.185, 0.115, S], [0.57, 0.17, 0.095, S + 0.02], [0.64, 0.075, 0.07, S], [0.7, 0.062, 0.062, S - 0.035], [0.768, 0.06, 0.06, S - 0.075]].map(([y, w, t, z]) => range(0, 2 * Math.PI, 16).slice(0, 16).map((a) => [Math.cos(a) * w, y, z + Math.sin(a) * t])), { cap0: true });
   P.box('strap', [0, 0.34, -4.13], [0.27, 0.24, 0.05], [0.12, 0, 0], 0.1); for (const s of [1, -1]) { P.tube('strap', [[s * 0.08, 0.6, S + 0.08], [s * 0.095, 0.61, S], [s * 0.09, 0.52, S - 0.12], [s * 0.05, 0.3, -4.17]], 0.017, { seg: 6 }); P.box('dark', [s * 0.09, 0.36, -4.165], [0.07, 0.09, 0.035]); }
   for (const s of [1, -1]) {
     P.tube('suit', [[s * 0.09, 0.09, -4.04], [s * 0.12, 0.13, -4.25], [s * 0.14, 0.2, -4.52], [s * 0.14, 0.185, -4.58]], [0.085, 0.085, 0.068, 0.055], { seg: 12 }); P.tube('suit', [[s * 0.14, 0.2, -4.55], [s * 0.135, 0.1, -4.76], [s * 0.125, 0.01, -5.0]], [0.062, 0.056, 0.045], { seg: 12 }); P.tube('dark', [[s * 0.125, 0.04, -5.0], [s * 0.125, -0.01, -5.04], [s * 0.12, 0.05, -5.16]], [0.048, 0.05, 0.032], { seg: 10 }); P.box('strap', [s * 0.13, 0.165, -4.36], [0.12, 0.012, 0.13], [0.23, 0, 0]);
