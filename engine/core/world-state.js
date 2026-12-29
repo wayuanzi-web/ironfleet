@@ -33,7 +33,7 @@ export function setArea(w, a, step, max) {
 }
 /** @param {Live} w @param {string} id */
 export function dropArea(w, id) { const i = w.areas.findIndex(a => a.id === id); if (i >= 0) { w.areas.splice(i, 1); w.rev++; } return i >= 0; }
-/** 遮蔽區漂移；火、油、區到時間就熄 @param {Live} w @param {number} step @param {number} steps 這次跨幾步 */
+/** 遮蔽區漂移；火、油、區到時間就熄。`drift` 收到的已經是引擎的軸向［東, 南］公尺／秒（檔案寫的［東, 北］由 `engine/schema/` 組開場時換過），所以照加，不換正負號 @param {Live} w @param {number} step @param {number} steps 這次跨幾步 */
 export function drift(w, step, steps) {
   const sec = steps / 60;
   for (const a of w.areas) { a.at[0] += a.drift[0] * sec; a.at[2] += a.drift[1] * sec; }

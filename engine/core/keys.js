@@ -13,5 +13,5 @@ export function sayKeys(sim, keys) {
 /** 剩幾發、還要多久：彈在核心手上，所以由核心填 @param {Sim} sim @param {any} k @param {string} w */
 function rounds(sim, k, w) {
   const { S, spec } = sim, u = sim.R.by(S.me.unit), arm = spec['#' + w], wait = (u.cool[w] ?? 0) - S.step, full = Math.max(1, (arm?.reloadSec ?? 0) * 60), refill = S.me.refill[w], inf = sim.ctx.setup.rampage?.refillSec[w];
-  k.sub = { n: u.body.ammo[w] ?? 0, of: u.carried[w] ?? 0, ...(inf === undefined ? {} : { inf: true }), ...(refill === undefined ? {} : { sec: Math.max(0, (refill - S.step) / 60) }) }; k.reload = wait > 0 ? Math.max(0, 1 - wait / full) : 1;
+  k.sub = { n: u.body.ammo[w] ?? 0, of: u.carried[w] ?? 0, ...(inf === undefined && u.carried[w] !== Infinity ? {} : { inf: true }), ...(refill === undefined ? {} : { sec: Math.max(0, (refill - S.step) / 60) }) }; k.reload = wait > 0 ? Math.max(0, 1 - wait / full) : 1;
 }

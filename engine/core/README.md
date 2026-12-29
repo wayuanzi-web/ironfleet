@@ -33,9 +33,26 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 |---|---|
 | `tables.mode[玩法]` | `afterWinSec`（贏了以後的補刀秒數）、`passRule`、`highlight`、`second` |
 | `groups[].more.loadout`、`.ammo` | 掛哪一套；直接寫幾發的蓋過它 |
-| `groups[].more.initial`、`.carried[]` | 開場狀態；前段帶來的，每個單位一筆（`applyCarry()` 寫） |
+| `groups[].more.initial`、`.carried[]` | 開場狀態；前段帶來的，每個單位一筆（`applyCarry()` 寫）。`carried[].cap` 是 `worst` 裡要看兵器表才換得出來的幾格（幾成速度、舵、電、彈的幾成），核心和 `initial` 取比較糟的，合成一份交給行為模組的 `create` |
+| `groups[].more.hdgs` | 一串位置各自的航向；沒有的照 `hdg` |
+| `groups[].more.formation` | `type` 與 `spacingM`：只給一個位置時怎麼排，和 `follow` 的 `slot` 站哪裡。現在只有縱隊、橫隊，其他當橫隊（CAP-20） |
+| `tables.units[].zones` | 分區清單 `[{ zone, kind, … }]`。核心讀 `kind`：引擎、動力、砲塔、飛行甲板失去了幾個決定算不算「清掉」、條件數哪一種部位。沒有的話只看沉沒與擊落 |
+| `tables.units[].size` | 外殼的方盒 `{ lo, hi }`，單位自己的座標（右、上、後），公尺。命中、最近距離、一趟的進出都用它；沒寫當成 10 公尺見方 |
+| `tables.units[].loadouts`、`.mounts[]` | 掛載 `{ stores: [{ store, count }] }`；砲座 `weapon`（沒寫看 `part`）與 `rounds`，**`null` 或沒寫是用不完**：結果的 `ammo` 不列它，帶到下一段還是用不完 |
+| `tables.units[].move[0]` | 動法 `kind` 與 `params`；最高速讀 `maxSpeed`、`vMax`、`speed`，有哪個用哪個 |
 
 角色排在分隊後面編號，角色代號就是它的分隊名稱。
+
+**單位與方向**：收到的全部已經換好，核心不再換。角度弧度、順時針為正；位置 `[東, 上, 南]`；遮蔽區的 `drift` 是 `[東, 南]` 公尺／秒，往北漂就是第二個數為負，時間表才放的也一樣。檔案的寫法由 `engine/schema/` 組開場時換一次。只有帶入的 `worst` 例外：`carryIn()` 讀的是戰役檔原文，`heelDeg` 是度。
+
+**命令裡要注意的**
+| 格 | 意思 |
+|---|---|
+| `follow` 的 `slot` | 整數：帶頭那一隊的隊形裡第幾個位置，第一艘是 0。沒寫、或那個位置本來就是他們自己的，就接在最後一個後面 |
+| `follow`、`escort` 指到別方 | 只用這一方情報裡的位置與走向；沒看到就去它開場的位置，跟在它後面 200 公尺 |
+| `convoy` 的 `zigzag` | `{ periodSec, rad }`：每幾秒換邊、偏多少弧度；只寫 `true` 是 90 秒、30 度（預設值，4-3b 再調） |
+
+**帶到下一段**：`carryIn()` 用到前段的「彈剩幾成」（`count.ammo`）要給 `full`，用到 `count.when` 要給 `holds`，段間進水要給 `settle`，沒給就丟例外。`worst`＝最好只到這樣：`zones`、`members`、`fires`、`heelDeg`、`ammo`、`fuel` 要 `fields` 也有帶那一格；`speedFrac`、`rudder`、`power` 隨時可以寫；`flood`、`trimDeg`、`hangar`、`parked`、`unstable` 還不能寫。
 
 ## 每一支在做什麼
 | 檔 | 內容 |

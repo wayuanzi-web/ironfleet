@@ -254,8 +254,10 @@ export interface Snapshot {
   readonly bar: BarView | null;
   /** 停手等結果中（按了離開、贏了補完戰果、打到這一段自己的收場、玩家沒了）：`why`＝等完會是哪一種收場，`since`＝第幾步開始等；沒在等是 null。離開以後能不能取消、再按一次怎麼算【未定案・0-5e】，所以它可能又變回 null，外殼每一格照讀、不自己記 */
   readonly closing: { readonly why: SegEnd; readonly since: Step } | null;
-  /** 會動的遮蔽區：雲洞、雨、煙 */
+  /** 會動的遮蔽區：雲洞、雨、煙。`at` 是漂到現在的位置 */
   readonly areas: readonly { readonly id: string; readonly kind: "rain" | "cloud-hole" | "smoke" | "dust"; readonly at: Vec3; readonly radiusM: number; readonly topM: number }[];
+  /** 這一刻的環境：海況、雲、能見度、風…，格子和 `BattleSetup.env` 一樣，但時間表會在途中改它，所以畫面（天、海、雲）讀這一份，不讀開場那一份。核心一定會給；不是核心給的假快照可以不寫，沒寫就照開場的 */
+  readonly env?: Json;
   /** 會變的世界的版本號；變了畫面才重讀彈坑、建物、油火 */
   readonly worldRev: number;
 }
@@ -289,7 +291,7 @@ export interface KeyState {
   readonly why: WhyCode;
   /** 語言檔 `key.<動作>@<變體>` 的變體；沒寫用沒有 @ 的那一條 */
   readonly at?: string;
-  /** 鍵的第二行。無雙：`inf` 是 true，打空等補彈時 `sec` 是還要幾秒、`reload` 是圓環 */
+  /** 鍵的第二行。無雙會自己補的、本來就用不完的：`inf` 是 true；打空等補彈時 `sec` 是還要幾秒、`reload` 是圓環 */
   readonly sub?: { readonly n?: number; readonly of?: number; readonly inf?: boolean; readonly sec?: number; readonly text?: TextId };
   /** 裝填圓環 0–1；1＝好了 */
   readonly reload?: number;

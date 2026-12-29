@@ -94,3 +94,14 @@ test('沒有玩家：不帶畫面快跑，和一格一格拍快照，逐步相�
 test('除錯模式的快照改不動', () => { const b = open(BUSY(), { freeze: true }); b.step(10); const s = b.snapshot(); assert.throws(() => { 'use strict'; s.units.get(1).life = 'gone'; }); assert.throws(() => s.units.clear()); });
 test('核心不知道哪一方是玩家以外的事：沒有玩家、沒有任務也開得起來', () => { const b = makeCore(parts()).createBattle(setup({ player: null, roles: [], goal: null, slots: SLOTS }), RULES); assert.equal(b.step(600), 600); assert.equal(b.result(), null); });
 test('按了但不能用：不排、回傳原因、記一筆備註；一直按同一顆只記一筆，不影響重播', () => { const b = open({ groups: far }); for (let i = 0; i < 30; i++) { assert.equal(b.act('fire.main'), 'none'); b.step(1); } const c = open({ groups: far }); c.step(30); assert.equal(b.hash(), c.hash()); assert.deepEqual(b.log().entries.filter(e => e.kind === 'note').map(e => e.text), ['按了但不能用 fire.main none']); });
+
+// ── 給畫面與世界的
+test('快照有這一刻的海況、雲、能見度：時間表改了就跟著變，不是開場那一份；存了再讀一樣', () => {
+  const x = { env: { sea: 2, visibilityKm: 20, cloud: { cover: 0.2, baseM: 800, topM: 1500, holes: 0 } }, events: [{ id: 'fog', when: { t: 2 }, do: { env: { visibilityKm: 4 }, overSec: 4 } }, { id: 'over', when: { t: 3 }, do: { env: { sea: 5, cloud: null } } }] }, b = open(x);
+  assert.deepEqual(b.snapshot().env, x.env); run(b, 4); const mid = b.snapshot().env; assert.ok(mid.visibilityKm < 20 && mid.visibilityKm > 4, String(mid.visibilityKm)); assert.deepEqual([mid.sea, mid.cloud], [5, null]); run(b, 4); assert.equal(b.snapshot().env.visibilityKm, 4); assert.equal(x.env.visibilityKm, 20);
+  const c = b.core.restoreBattle(b.save(), RULES); assert.deepEqual(c.snapshot().env, b.snapshot().env); const f = open(x, { freeze: true }); assert.throws(() => { 'use strict'; f.snapshot().env.sea = 0; }); assert.throws(() => { 'use strict'; f.snapshot().env.cloud.cover = 1; });
+});
+test('遮蔽區的漂法收到的已經是引擎的軸向［東, 南］，照加：換好的「往北 5 公尺」真的往北，時間表才放的也是', () => {
+  const north = { kind: 'rain', radiusM: 500, topM: 900, drift: [2, -5] }, b = open({ player: null, roles: [], world: { radiusKm: 40, bounds: {}, anchors: {}, areas: [{ id: 'a', at: [100, 0, 1000], ...north }] }, events: [{ id: 'e', when: { t: 5 }, do: { area: { id: 'b', at: [0, 0, 0], ...north } } }], endWhen: { t: 60 } });
+  run(b, 15); const [a, l] = b.snapshot().areas; for (const [got, want] of [[a.at, [130, 0, 925]], [l.at, [20, 0, -50]]]) assert.ok(Math.hypot(got[0] - want[0], got[2] - want[2]) < 1, `${got}，要 ${want}`);
+});

@@ -99,7 +99,7 @@ export function enlist(setup, units) {
     const q = makeSquad({ id: g.id, index: S.squads.length, side: g.side, unit: g.unit, standing: structuredClone(g.standing), order: structuredClone(g.order), alert: g.alert, more: structuredClone(more) });
     S.squads.push(q);
     for (let i = 0; i < g.count; i++) {
-      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed });
+      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: more.hdgs?.[i] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed });
       S.units.push(u); q.members.push(u.id);
     }
   }
@@ -108,6 +108,8 @@ export function enlist(setup, units) {
 /** 第幾個擺哪裡：有給一串位置就照它；只給一個的，照隊形的間隔往旁邊（橫隊）或往後（縱隊）排 @param {any} g @param {number} i */
 function place(g, i) {
   if (Array.isArray(g.at[0])) { const p = g.at[i]; if (!p) throw Error(`${g.id} 有 ${g.count} 個，位置只有 ${g.at.length} 個`); return [...p]; }
-  const f = g.more?.formation ?? {}, gap = (f.spacingM ?? 60) * i, back = f.type === 'column', s = Math.sin(g.hdg), c = Math.cos(g.hdg);
-  return back ? [g.at[0] - s * gap, g.at[1], g.at[2] + c * gap] : [g.at[0] + c * gap, g.at[1], g.at[2] + s * gap];
+  const [right, back] = station(g.more?.formation, i), s = Math.sin(g.hdg), c = Math.cos(g.hdg);
+  return [g.at[0] + c * right - s * back, g.at[1], g.at[2] + s * right + c * back];
 }
+/** 隊形裡第幾個位置（從 0 算），離第 0 個往右、往後各幾公尺。開場擺位置、`follow` 的 `slot` 用同一份；環形、V 字那些等 CAP-20，現在都當橫隊 @param {any} f @param {number} i @returns {[number, number]} */
+export const station = (f, i) => { const m = (f?.spacingM ?? 60) * i; return f?.type === 'column' ? [0, m] : [m, 0]; };

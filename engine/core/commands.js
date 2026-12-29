@@ -1,6 +1,7 @@
 // 命令：只下給分隊。每隊兩份：`standing`（預設）與 `order`（現在的）；`order` 做完、做不到、目標沒了又沒寫 `ifTargetGone`，就回到 `standing`。都沒有就只自衛。
 // 這裡把命令換成 `goal`（去哪、打誰），電腦駕駛照它開；敵人在哪只讀共同情報，不看名冊。
 import { bearing, wrap, flat } from './geom.js';
+import { station } from './roster.js';
 /** @typedef {import('../public.d.ts').Command} Command */
 /** @typedef {import('./roster.js').Squad} Squad */
 /** @typedef {import('./roster.js').Unit} Unit */
@@ -12,9 +13,13 @@ export const KINDS = {
 };
 /** 代號登記了，還沒有單位會做 */
 export const LATER = ['ram', 'clear', 'lure'];
+/** 跟著別方的：在它正後方幾公尺。它自己的隊形看不到，不照它的排 */
+const TAIL = { type: 'column', spacingM: 200 };
 const GONE = ['next', 'standing', 'nearest', 'leave'];
 /** 到了算到幾公尺內 */
 const ARRIVE = /** @type {Record<string, number>} */ ({ air: 500, ship: 200, sub: 200, vehicle: 30, squad: 10, fixed: 1 });
+/** 之字只寫 `true` 的：每幾秒換邊、偏多少（弧度）；預設值，4-3b 做船隊時再調 */
+const ZIGZAG = { periodSec: 90, rad: Math.PI / 6 };
 /** 晚幾秒算趕不上 */
 const LATE_SEC = 5;
 
@@ -69,8 +74,8 @@ export function drive(q, x) {
   };
   /** 別方的這一個還算不算目標 */
   const hunted = (/** @type {Unit} */ u) => u.left === null && !u.cleared && u.body.life !== 'dying' && u.body.life !== 'gone';
-  /** 跟在旁邊的哪裡：右後方；給回東、南各幾公尺 @param {number} h 帶頭的航向 */
-  const beside = h => { const s = Math.sin(h), k = Math.cos(h); return [150 * (k - s), 150 * (s + k)]; };
+  /** 往右、往後幾公尺，換成往東、往南 @param {number} h 帶頭的航向 @param {readonly number[]} o */
+  const beside = (h, [right, back]) => { const s = Math.sin(h), k = Math.cos(h); return [k * right - s * back, s * right + k * back]; };
   switch (c.do) {
     case 'goto': { const p = spot(c.at, x.world); if (!p) return finish('failed', 'no-place'); at(p.at[0], p.at[2], c.alt ?? p.at[1]); g.hdg = c.hdg ?? NaN; arrive(p.at); if (reach(p.at)) finish('done', 'arrived'); return; }
     case 'follow-route': case 'convoy': {
@@ -78,7 +83,7 @@ export function drive(q, x) {
       const l = c.route, p = l[q.leg]; if (!p) return finish('done', 'arrived');
       const to = spot(p, x.world); if (!to) return finish('failed', 'no-place');
       at(to.at[0], to.at[2], c.alt ?? (p.length === 3 ? to.at[1] : pos[1]));
-      if (c.zigzag) { const turn = Math.floor(x.step / 60 / c.zigzag.periodSec) % 2 ? -1 : 1, b = bearing(pos[0], pos[2], g.x, g.z) + turn * (c.zigzag.deg * Math.PI / 180), d = Math.max(near * 2, flat(pos, to.at)); at(pos[0] + Math.sin(b) * d, pos[2] - Math.cos(b) * d); }
+      if (c.zigzag) { const Z = c.zigzag === true ? ZIGZAG : c.zigzag, turn = Math.floor(x.step / 60 / Z.periodSec) % 2 ? -1 : 1, b = bearing(pos[0], pos[2], g.x, g.z) + turn * Z.rad, d = Math.max(near * 2, flat(pos, to.at)); at(pos[0] + Math.sin(b) * d, pos[2] - Math.cos(b) * d); }
       if (reach(to.at)) { q.leg++; if (q.leg >= l.length) { if (c.loop) q.leg = 0; else finish('done', 'arrived'); } }
       return;
     }
@@ -89,11 +94,11 @@ export function drive(q, x) {
     }
     case 'follow': case 'escort': {
       const all = R.ids(c.target).map(R.by), own = all.find(u => R.relation(q.side, u.side) === 'ally' && R.able(u)), live = all.filter(u => R.relation(q.side, u.side) !== 'ally' && hunted(u)); g.r = c.maxM ?? 0;
-      if (own) { const p = own.body.pos, o = beside(own.body.hdg); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = own.body.hdg; return; }
+      if (own) { const p = own.body.pos, l = R.squads[own.group], n = l.members.length, i = Math.max(c.slot ?? n, n) - l.members.indexOf(own.id), o = beside(own.body.hdg, station(l.more?.formation, i)); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = own.body.hdg; return; }
       if (!live.length) return gone();
       // 不是自己人的：在哪、往哪走只有情報知道；還沒看到就往它開場的位置去找，和 attack 一樣
       const seen = live.find(u => x.seen(q.side, u.id)), p = seen ? x.seen(q.side, seen.id) : null; if (!seen || !p) { at(live[0].at[0], live[0].at[2]); return; }
-      const h = x.course(q.side, seen.id), o = Number.isNaN(h) ? [0, 0] : beside(h); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = h; return;
+      const h = x.course(q.side, seen.id), o = Number.isNaN(h) ? [0, 0] : beside(h, station(TAIL, 1)); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = h; return;
     }
     case 'attack': case 'intercept': {
       const all = c.target === 'any' ? null : R.ids(c.target), live = all?.filter(i => hunted(R.by(i)));
