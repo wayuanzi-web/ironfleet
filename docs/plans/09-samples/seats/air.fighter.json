@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "seat": "air",
+  "mover": "stick",
+  "aimModel": "separate",
+  "layouts": ["classic","unified"],
+  "defaultLayout": "classic",
+  "auto": [],
+  "phases": {"deck":{"P4":"flap.set","W2":"gear","W3":"flap.set","W4":"hook","W5":"save.goaround","W6":"launch","W7":"auto.finish","S4":"ship.next","S5":"deck.leave"}},
+  "timeScale": [1,1],
+  "bar": "campaign",
+  "preset": "fighter",
+  "reticle": ["reflector","iron"],
+  "stat": ["speed","alt","hull","ammo"],
+  "ruler": null,
+  "assists": ["aim.follow","lead.mark","pullup.auto","stall.guard","deck.assist","flak.friendly"],
+  "coach": "air-fighter",
+  "sight": ["cockpit","main"],
+  "keys": {
+    "STICK": "steer", "P1": "power.down", "P2": "power.up", "P3": "power.pace", "P4": "flap",
+    "W1": "fire.main", "W2": {"first":["drop.tank","drop.main"]}, "W3": "fire.third", "W5": "save", "W6": "aim.follow", "W7": "guns.next", "W8": "cam.weapon",
+    "V1": "view.sight", "V2": "view.home", "V3": "view.target", "V5": "view.aft",
+    "S1": "sys.pause", "S2": "sys.map", "S3": "auto:level", "S4": "target.next", "S5": "special:formation"
+  },
+  "views": [
+    {"id":"main","camera":"chase"},
+    {"id":"cockpit","camera":"cockpit"}
+  ]
+}
