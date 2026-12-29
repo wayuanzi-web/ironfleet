@@ -162,6 +162,14 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
   const people = hidden.nameRules(names);
   const wide = people.filter(({ n }) => /[^\x00-\x7f]/.test(n) || n.length > 8); // 二進位的亂碼湊得出短的西文，只比長的與中文
   let files = 0;
+  // 檔名裡的人名、鎖住場次的標題與代號，印出來以前也遮：有的那一層整段遮，跨兩層的全部遮。鎖住的場自己的檔，代號照印才找得到檔
+  function hush(rel, skip) {
+    const seen = (s) => looks(s).some((t) => hidden.findNames(t, people).length || hidden.findTitles(t, list).size || (!skip && hidden.findCodes(t, list).size));
+    const veil = (s) => s.split('/').map((x) => (seen(x) ? '＊＊＊' : x)).join('/');
+    if (!seen(rel) && redline.mask(rel) === rel) return rel;
+    const t = veil(redline.mask(veil(rel))); // 遮掉黏在旁邊的號碼以後，代號才看得出來的，再遮一次
+    return seen(t) ? '＊＊＊' : t;
+  }
 
   // 鎖住的場自己的檔（戰役檔、語言檔、小卡）照手冊要跟著上線，知道網址的人才玩得到；只有這些檔可以寫鎖住場次的標題與代號
   const own = (rel) => Object.keys(list.campaigns).some((code) => {
@@ -249,7 +257,7 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
       const f = path.join(d, e.name);
       const rel = path.relative(dir, f).split(path.sep).join('/');
       const skip = own(rel);
-      const name = redline.mask(rel); // 印出來的一律用遮過的
+      const name = hush(rel, skip); // 印出來的一律用遮過的
       words(rel, `檔名 ${name}`, skip, false);
       if (e.isDirectory()) { walk(f); continue; }
       if (!e.isFile()) { bad.add(`看不進去的檔：${name}（捷徑或特殊檔）`); continue; }

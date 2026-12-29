@@ -27,8 +27,8 @@ const NOREPLY = /^(?:noreply@(?:anthropic|github)\.com|[^@]+@users\.noreply\.git
 const IDNO = /(?<![A-Za-z0-9])[A-Z][12]\d{8}(?![A-Za-z0-9])/; // 身分證字號的樣子。這兩條這裡不掃，公開前掃描會掃，遮字也要認得
 const WORK = /(?<![\w.])\/(?:mnt|workspace|tmp|var\/folders)\/[\w.-]+|file:\/\/\/\w/;
 
-// 遮字用的寬規則，不拿來擋：「字＠字」不管是誰的都遮（含官方信箱、＠ 寫成全形或 %40、前面黏著中文字或撇號）；號碼、身分證字號黏在字母或數字旁邊也遮
-const WIDE = [/(?:09\d{2}|\+?886[- ]?\(?0?\)?9\d{2})[- ]?\d{3}[- ]?\d{3}/g, /[A-Z][12]\d{8}/g, /(?<![\p{L}\p{M}\p{N}._%+'’＊-])[\p{L}\p{M}\p{N}._%+'’＊-]+(?:[@＠]|%(?:25)*40)[A-Za-z0-9.＊-]*/gu];
+// 遮字用的寬規則，不拿來擋：「字＠字」不管是誰的都遮（含官方信箱、＠ 寫成全形或 %40、前面黏著中文字或撇號）；號碼、身分證字號、token、對話代號黏在字母或數字旁邊也遮
+const WIDE = [/gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-ant-[A-Za-z0-9_-]{10,}|(?:session|cse)_[A-Za-z0-9]{16,}/g, /(?:09\d{2}|\+?886[- ]?\(?0?\)?9\d{2})[- ]?\d{3}[- ]?\d{3}/g, /[A-Z][12]\d{8}/g, /(?<![\p{L}\p{M}\p{N}._%+'’＊-])[\p{L}\p{M}\p{N}._%+'’＊-]+(?:[@＠]|%(?:25)*40)[A-Za-z0-9.＊-]*/gu];
 const HIDE = [...RULES.map(([, re]) => re), IDNO, WORK, ...WIDE].map((re) => new RegExp(re.source, `${re.flags.replace('g', '')}g`));
 function cover(s) { // 只看原樣。每一條都對同一段字找，疊在一起的合起來遮（一條一條換的話，前一條會吃掉後一條的開頭，剩下的就留著）；重來到不再變為止
   const at = HIDE.flatMap((re) => [...s.matchAll(re)].map((m) => [m.index, m.index + m[0].length])).sort((a, b) => a[0] - b[0]);
@@ -41,13 +41,14 @@ function cover(s) { // 只看原樣。每一條都對同一段字找，疊在一
   return t === s ? t : cover(t);
 }
 // 檔名本身也可能是外洩，印出來以前先遮。公開前掃描會還原跳脫寫法、拿掉標籤再看，這裡用同一份看法（looks）：
-// 換過寫法才看得到的，那一層資料夾整段遮；跨兩層才看得到的，全部遮；其他只遮那幾個字
-const hits = (t, want) => HIDE.some((re) => (t.match(re) || []).some(want));
-const other = (t, want) => looks(t).slice(1).some((x) => hits(x, want)); // 第一種看法是原樣，不算
+// 換過寫法才看得到的，那一層資料夾整段遮；跨兩層才看得到的（中間有斜線，或標籤裡有斜線），全部遮；其他只遮那幾個字
+const hits = (t) => HIDE.flatMap((re) => t.match(re) || []);
+const other = (t) => looks(t).slice(1).flatMap(hits); // 第一種看法是原樣，不算
 function mask(s) {
-  if (other(s, (m) => m.includes('/'))) return '＊＊＊';
-  const done = cover(s.split('/').map((x) => (other(x, Boolean) ? '＊＊＊' : x)).join('/'));
-  return looks(done).some((x) => hits(x, Boolean)) ? '＊＊＊' : done;
+  const found = other(s);
+  if (found.some((m) => m.includes('/')) || (found.length && looks(s).some((t) => /<[^>]*\//.test(t)))) return '＊＊＊';
+  const done = cover(s.split('/').map((x) => (other(x).length ? '＊＊＊' : x)).join('/'));
+  return looks(done).some((x) => hits(x).length) ? '＊＊＊' : done;
 }
 function scan(found, text, where, binary) {
   for (const [name, re, only] of RULES) {
