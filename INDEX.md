@@ -11,6 +11,7 @@
 | `engine/padkit/` | 把「座位檔＋版面檔＋字」變成畫面上的鍵，把手指、鍵盤、體感變成動作。外殼只叫 `openPad()`（`index.js`）和 `openPanels()`（`panels/index.js`，設定、暫停、結算這些整頁的）；座位包與玩法零件不直接碰這裡，走 `api`。 | 09 | `checkPad` `unreachable` `MAX_STEPS` `lit` `checkSteps` `makeCoach` `rusty` `NOW_SEC` `dangers` `bearing` `bigMap` `DOTS` …共 127 個 | 15 |
 | `engine/save/` | 設定、戰績、進度、打到一半的存檔與備份碼；存不進去也照玩，一律不丟例外。 | 09 | `makeVault` `memoryVault` `KEEP_DAYS` `openSave` `DEFAULTS` `UP` `lift` `mend` `complete` `crc` `to64` `from64` …共 20 個 | 1 |
 | `engine/schema/` | （沒有說明） | 08 | — | 0 |
+| `engine/ship/` | 算一艘船中彈以後怎麼進水、傾斜、扶正、翻覆、斷裂、殉爆，直到沉或擱淺；模擬裡只有這一份。 | 03 | `run` `TUNABLE` `FULL_FIRE` `toPhys` `tune` `generic` `makeFlood` `KNOBS` `makePhysics` `recorder` `record` `sample` …共 16 個 | 9 |
 | `engine/world/` | 回答「這裡地面多高、浪多高、看不看得到、多亮、風往哪吹」，再把同一份資料畫出來。 | 09 | `EDGE` `RAIN_RADAR` `dense` `veil` `groundCells` `N` `SOFT` `THICK` `bake` `HOLES` `punch` `makeClouds` …共 72 個 | 10 |
 | `seats/air/` | （沒有說明） | 01 | — | 0 |
 | `seats/bomber/` | （沒有說明） | 01 | — | 0 |
@@ -19,4 +20,4 @@
 | `seats/sub/` | （沒有說明） | 02 | — | 0 |
 | `seats/tank/` | （沒有說明） | 04 | — | 0 |
 
-引擎能力：做完 7 項、做了一部分 2 項、還沒做 89 項。清單在 `docs/caps.json`。
+引擎能力：做完 9 項、做了一部分 3 項、還沒做 86 項。清單在 `docs/caps.json`。
