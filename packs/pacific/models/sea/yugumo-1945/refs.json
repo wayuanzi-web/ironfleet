@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "yugumo-1945",
+  "name": "夕雲型（朝霜）",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：夕雲型", "url": "https://en.wikipedia.org/wiki/Yūgumo-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enA": {"title": "英文維基：朝霜", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Asashimo", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jaC": {"title": "日文維基：夕雲型", "url": "https://ja.wikipedia.org/wiki/夕雲型駆逐艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "頁內註明引自一般計畫要領書、海軍艦艇公式圖面集"},
+    "nishi": {"title": "Materials of IJN：夕雲型", "url": "https://rikukaigun.org/Nishida/e/stc0429.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jw": {"title": "大日本帝国海軍艦艇：朝霜", "url": "https://japanese-warship.com/destroyer/asashimo/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enj4": {"title": "燕雀洞：夕雲型識別點（上部構造物後半）", "url": "https://www.enjaku.jp/2020/06/yugumo-class-4.html", "kind": "模型考證網站", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enj5": {"title": "燕雀洞：夕雲型竣工時機砲", "url": "https://www.enjaku.jp/2020/07/yugumo-class-5.html", "kind": "模型考證網站", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 119.17, "unit": "公尺", "src": ["nishi", "enC"], "conf": "打架", "alt": [{"value": 119.03, "src": "jaC"}, {"value": 119.3, "src": "jaC"}, {"value": 119.15, "src": "enA"}], "note": "日文維基：要領書 119.03，官方圖面 119.30，並推測 119.03 是抄自褪色原件的誤讀"},
+    {"item": "水線長", "value": 117.0, "unit": "公尺", "src": ["nishi", "enC"], "conf": "兩源一致"},
+    {"item": "垂線間長", "value": 111.55, "unit": "公尺", "src": ["nishi"], "conf": "打架", "alt": [{"value": 111.0, "src": "jw"}]},
+    {"item": "最大寬", "value": 10.8, "unit": "公尺", "src": ["nishi", "enC", "jw"], "conf": "多源一致"},
+    {"item": "吃水（公試）", "value": 3.76, "unit": "公尺", "src": ["nishi", "enC"], "conf": "兩源一致"},
+    {"item": "吃水（滿載平均）", "value": 4.03, "unit": "公尺", "src": ["jaC"], "conf": "單源"},
+    {"item": "標準排水量", "value": 2077, "unit": "噸", "src": ["nishi", "enC", "jw"], "conf": "多源一致"},
+    {"item": "公試排水量", "value": 2480, "unit": "噸", "src": ["nishi"], "conf": "打架", "alt": [{"value": 2520, "src": "enC"}]},
+    {"item": "滿載排水量", "value": 2773, "unit": "噸", "src": ["jaC"], "conf": "單源"},
+    {"item": "主砲", "value": "12.7 公分連裝 3 座（D 型，前 1 後 2），朝霜到沉沒都沒拆後面那一座", "unit": "", "src": ["jaC", "enC", "enA", "jw"], "conf": "多源一致"},
+    {"item": "魚雷管", "value": "61 公分四聯裝 2 座", "unit": "", "src": ["nishi", "enC", "jaC", "jw"], "conf": "多源一致"},
+    {"item": "推進器直徑", "value": 3.3, "unit": "公尺", "src": ["jaC"], "conf": "單源"},
+    {"item": "推進", "value": "2 軸", "unit": "", "src": ["enC", "jw"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942 差分（中途島）", "what": "25 公釐雙聯裝 2 座（後煙囪前）；沒有電探；第 1 到 3 艘後桅是接近陽炎型的寬三腳桅", "src": ["enC", "jaC", "enj4"], "conf": "多源一致"},
+    {"state": "1943-11 朝霜竣工", "what": "前煙囪後方平台已有三聯裝；前桅 22 號電探；後桅是窄的後期型；艦尾投放軌有防彈板（第 13 艘起）", "src": ["enj4", "enj5"], "conf": "單一網站"},
+    {"state": "1944-06 底", "what": "三聯裝 4、雙聯裝 1、單裝 7（另有 7 個單裝座）；22 號 1、13 號 1", "src": ["jw"], "conf": "單源"},
+    {"state": "1945-04（這一個模型）", "what": "三聯裝 4、雙聯裝 1 不變；單裝 7 起、最多 14（7 個空座裝滿）；22 號 1、13 號 1；爆雷 36", "src": ["jw", "enC"], "conf": "推估"},
+    {"state": "和陽炎型的差別", "what": "艦尾加長；艦橋外牆前後向外斜（陽炎型是直的）、後緣後移約 1.5 公尺；主砲 D 型；測距儀 3 公尺；前桅稍後", "src": ["jaC", "enC"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "朝霜 1945-04-07 照片 3 張（清單第 7、12、13）", "url": "https://japanese-warship.com/photo/yugumo-photo/", "by": "頁面沒寫（推估美國海軍空拍）", "year": "1945-04-07", "license": "查不到（頁面寫出處與利用條件還在確認）", "use": "後面第 2 座主砲還在；機砲與桅的位置", "conf": "只讀到清單"},
+    {"title": "朝霜 1943 照片（清單第 6）", "url": "https://japanese-warship.com/photo/yugumo-photo/", "by": "頁面沒寫", "year": "1943", "license": "查不到（同上）", "use": "側面：艦橋、煙囪、後桅", "conf": "只讀到清單"},
+    {"title": "風雲 1942-03-28", "url": "https://Www.Wikipedia.org/wiki/File:Japanese_destroyer_Kazagumo_on_28_March_1942.jpg", "by": "頁面讀不到", "year": "1942-03-28", "license": "查不到（只看到搜尋結果的標題）", "use": "1942 差分的側面", "conf": "只有標題"},
+    {"title": "日本國會圖書館 CPD-1 艦艇圖面", "url": "https://ndlsearch.ndl.go.jp/rnavi/occupation/CPD_1", "by": "日本國會圖書館（原件美國國家檔案館）", "year": "1932–1945", "license": "查不到（頁面沒寫轉載條件；標「網路公開」）", "use": "官方總圖；有沒有這一型還沒查到", "conf": "艦名清單讀不到"}
+  ],
+  "license": "沒有一張確認過授權。全部只看著核對，不描形、不存檔、不散布。",
+  "decide": [
+    {"what": "長", "pick": "全長先用 119.17，標「119.0 到 119.3」", "why": "四種說法最大差 0.27 公尺，不到 1 公尺，分區不受影響；找到官方圖面再定"},
+    {"what": "寬", "pick": "10.8", "why": "來源全部相同"},
+    {"what": "高度", "pick": "沒有數字；跟陽炎型母檔，艦橋另做", "why": "沒有側視圖"},
+    {"what": "後面第 2 座主砲", "pick": "留著", "why": "四個來源都說夕雲型沒拆；1945-04-07 的照片就是靠這個認出朝霜"},
+    {"what": "能不能從陽炎型 1945 做差分", "pick": "艦尾、艦橋、後面第 2 座主砲都要改，請 22 先數零件", "why": "手冊7：改到船殼剖面或超過三成零件就要自己一副骨架"}
+  ],
+  "conflicts": [
+    "全長：119.03、119.15、119.17、119.30。",
+    "垂線間長：111.55（Materials of IJN）對 111.00（japanese-warship）。",
+    "公試排水量：2,480 對 2,520。",
+    "朝霜竣工時機砲：japanese-warship 寫雙聯裝 2 座，燕雀洞依竣工照判斷前煙囪後已是三聯裝。採燕雀洞。",
+    "爆雷：18 或 36。1945 年採 36。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1945-04 單裝機砲確實幾挺、在哪裡",
+    "型深、桅頂高、煙囪高",
+    "官方圖面集的全長 119.30 要看到原圖",
+    "1945-04-07 照片的館藏編號與授權",
+    "隔艙壁位置（先標推定）"
+  ]
+}
