@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "akizuki-1945",
+  "name": "秋月型（冬月、涼月）",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：秋月型（1942）", "url": "https://en.wikipedia.org/wiki/Akizuki-class_destroyer_(1942)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enF": {"title": "英文維基：冬月", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Fuyutsuki", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enS": {"title": "英文維基：涼月（1942）", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Suzutsuki_(1942)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jaC": {"title": "日文維基：秋月型", "url": "https://ja.wikipedia.org/wiki/秋月型駆逐艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：秋月型", "url": "https://navypedia.org/ships/japan/jap_dd_akitsuki.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：秋月型", "url": "https://rikukaigun.org/Nishida/e/stc0431.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jwS": {"title": "大日本帝国海軍艦艇：涼月", "url": "https://japanese-warship.com/destroyer/suzutsuki/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jwF": {"title": "大日本帝国海軍艦艇：冬月", "url": "https://japanese-warship.com/destroyer/fuyutsuki/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tromS": {"title": "涼月行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/suzuts_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tromF": {"title": "冬月行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/fuyuzu_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 134.2, "unit": "公尺", "src": ["navy", "nishi", "enC"], "conf": "多源一致"},
+    {"item": "水線長", "value": 132.0, "unit": "公尺", "src": ["navy", "nishi"], "conf": "兩源一致"},
+    {"item": "垂線間長", "value": 126.0, "unit": "公尺", "src": ["navy", "nishi", "jwS"], "conf": "多源一致"},
+    {"item": "最大寬", "value": 11.6, "unit": "公尺", "src": ["navy", "nishi", "enC", "jwS"], "conf": "多源一致"},
+    {"item": "吃水（公試）", "value": 4.15, "unit": "公尺", "src": ["navy", "nishi", "enC"], "conf": "多源一致"},
+    {"item": "吃水（滿載平均）", "value": 4.51, "unit": "公尺", "src": ["jaC"], "conf": "單源"},
+    {"item": "標準排水量", "value": 2701, "unit": "噸", "src": ["navy", "nishi", "jwS"], "conf": "多源一致", "alt": [{"value": 2743, "src": "enC"}], "note": "2,743 是 2,700 長噸換算"},
+    {"item": "公試排水量", "value": 3430, "unit": "噸", "src": ["nishi"], "conf": "單源"},
+    {"item": "滿載排水量", "value": 3700, "unit": "噸", "src": ["navy", "nishi", "enF"], "conf": "多源一致"},
+    {"item": "主砲", "value": "65 倍徑 10 公分連裝高角砲 4 座（前 2 後 2）", "unit": "", "src": ["navy", "nishi", "enC", "jwS"], "conf": "多源一致"},
+    {"item": "魚雷管", "value": "61 公分四聯裝 1 座，中線", "unit": "", "src": ["navy", "nishi", "enC", "jwS"], "conf": "多源一致"},
+    {"item": "推進器直徑", "value": 3.65, "unit": "公尺", "src": ["jaC"], "conf": "單源"},
+    {"item": "推進", "value": "2 軸", "unit": "", "src": ["enC", "jwS"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942 差分（瓜島夜一用的早期兩艘）", "what": "25 公釐只有雙聯裝 2 座；早期兩艘竣工時沒有 21 號電探；爆雷 54 或 56", "src": ["navy", "enC"], "conf": "兩源一致"},
+    {"state": "1943", "what": "雙聯裝 2 座換成三聯裝，另在煙囪旁加三聯裝 2 座", "src": ["enC", "navy"], "conf": "兩源一致"},
+    {"state": "1944-06 涼月（菲律賓海差分的參考）", "what": "三聯裝 5、單裝 4；21 號、13 號電探各 1", "src": ["jwS"], "conf": "單源"},
+    {"state": "1944-08 冬月", "what": "三聯裝 5、單裝 12；21 號、13 號電探各 1", "src": ["jwF"], "conf": "單源"},
+    {"state": "1944 底至 1945-02", "what": "艦橋兩側各加三聯裝 1 座，共 7 座；前桅 21 號拆掉，換 22 號 1 座、加 13 號 1 座，後桅原有 13 號 1 座", "src": ["jaC", "jwF", "jwS", "enC"], "conf": "多源一致"},
+    {"state": "1945-04 冬月（這一個模型的本體）", "what": "三聯裝 7、單裝 20，共 41 管；22 號 1、13 號 2；爆雷 72", "src": ["enF", "jwF"], "conf": "兩源大致一致"},
+    {"state": "1945-04 涼月（變體）", "what": "三聯裝 7、單裝 20 至 26、另有 13 公釐單裝 3；電探同冬月", "src": ["enC", "enS", "jwS"], "conf": "打架"},
+    {"state": "涼月艦首與艦橋", "what": "1944-01 被魚雷炸掉艦首艦尾，修理後改成直線艦首、方角艦橋", "src": ["enS", "tromS"], "conf": "兩源一致"},
+    {"state": "冬月型的船身差異", "what": "艦首直線到艦底；後部甲板室前半省掉、後部操舵室獨立；2、3 號鍋爐碗形進氣口取消", "src": ["jaC", "enC"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "秋月型外形圖（ONI，1943-03）", "url": "https://wiki.riteme.site/wiki/File:Akizuki_class_ONI_-_outline_and_drawing,_March_1943.jpg", "by": "美國海軍情報局", "year": "1943-03", "license": "頁面標公有領域", "use": "側面與俯視的配置核對", "conf": "只看過目錄頁，圖沒打開", "size": "1000×605", "warn": "圖上魚雷管畫成三聯裝，其實是四聯裝；描述的是 1942 年的早期狀態"},
+    {"title": "冬月竣工照", "url": "https://xn--h1ajim.xn--p1ai/%D0%A4%D0%B0%D0%B9%D0%BB:Fuyuzuki.jpg", "by": "不明", "year": "1944-05-23", "license": "頁面標公有領域；作者不明，原始出處是網站，不夠穩", "use": "冬月型艦首與後部甲板室的側面", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "春月後部 4 號砲塔（舞鶴船塢）", "url": "https://wiki.riteme.site/wiki/File:Sideview_of_No4_turret_of_japanese_destroyer_Harutsuki_at_Maizuru_in_1945.jpg", "by": "不明（翻自 1999 年商業圖集）", "year": "1945", "license": "頁面標日本公有領域；同一頁提醒美國版權可能沒過期", "use": "砲塔側面形狀", "conf": "只看過目錄頁，圖沒打開", "size": "600×300"},
+    {"title": "涼月戰後停在佐世保相浦", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Suzutsuki_(1942)", "by": "頁面沒寫", "year": "1945 年戰後", "license": "查不到（只讀到圖說）", "use": "方角艦橋；戰後狀態，艦首已毀", "conf": "只有圖說"},
+    {"title": "秋月型識別圖（更新版）", "url": "https://www.historyofwar.org/Pictures/pictures_akizuki_class_destroyer_plans4.html", "by": "美國識別手冊的圖稿（戰時）", "year": "頁面沒寫", "license": "查不到（頁面沒有授權說明）；原件是美國戰時識別雜誌，推估為美國政府作品", "use": "配置核對", "conf": "只看過目錄頁，圖沒打開", "image": "https://www.historyofwar.org/Pictures/akizuki_class_destroyer_plans4.jpg"},
+    {"title": "80-G-284703：秋月爆炸", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-a/akizuki.htm", "by": "美國海軍", "year": "1944-10-25", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "魚雷與彈藥爆炸的樣子；看不出細部", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：ONI 1943-03 外形圖（公有領域）。其餘只核對，不描形、不存檔、不散布。",
+  "decide": [
+    {"what": "長、寬", "pick": "全長 134.2、水線 132.0、垂線間 126.0、寬 11.6", "why": "來源全部相同"},
+    {"what": "高度", "pick": "沒有數字；用冬月 1944-05-23 側面照解比例", "why": "ONI 圖太小而且是推的"},
+    {"what": "配置", "pick": "本體照冬月；涼月用變體換艦首、艦橋與單裝機砲數", "why": "兩艘的後部甲板室與艦首都不同，不能畫成一樣"},
+    {"what": "機砲", "pick": "冬月 41 管；涼月先用 41 管", "why": "總數兩艘都有來源寫 41；涼月 47 管只有一處寫"}
+  ],
+  "conflicts": [
+    "涼月 1945-04 單裝機砲：26（英文維基艦型頁）對 20（英文維基單艦頁，標 1944-10）。",
+    "冬月 25 公釐總數：同一頁的表格寫 33、內文寫 41。採內文。",
+    "涼月前桅電探：英文維基寫 21 號，日文兩處寫已換成 22 號加 13 號。採日文。",
+    "爆雷：54、56、72 三說；Materials of IJN 另註涼月 34。",
+    "涼月修好的日期：1944-08-03（英文維基）對 1944-10-12（行動紀錄）。不影響外形。",
+    "滿載排水量：3,700 對 3,420（英文維基冬月內文）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "單裝機砲每一挺的位置",
+    "涼月方角艦橋的尺寸與照片（要戰時的）",
+    "型深、桅頂高、煙囪高",
+    "冬月 1944 年被魚雷打中（哪一天、哪裡沒查）後修成什麼樣",
+    "後期型爆雷投射機數量（2 座或 6 座兩說）",
+    "隔艙壁位置（先標推定）"
+  ],
+  "forBattle": {
+    "damage": "1945-04-07：涼月艦橋前中彈，前面兩座砲塔失效、艦首進水，倒車回佐世保；冬月只受火箭彈與掃射輕傷",
+    "src": ["tromS", "tromF", "enS"]
+  }
+}
