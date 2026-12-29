@@ -16,5 +16,18 @@
  "ui.dir.6": "左方",
  "ui.dir.7": "左前方",
  "ui.side.port": "左舷",
- "ui.side.starboard": "右舷"
+ "ui.side.starboard": "右舷",
+ "ui.unit.yd": "{n} 碼",
+ "ui.side.near": "近側",
+ "ui.side.alternate": "輪流",
+ "ui.at.top-left": "左上",
+ "ui.at.top-mid": "上面中間",
+ "ui.at.top-right": "右上",
+ "ui.at.mid-left": "左邊",
+ "ui.at.mid-mid": "中間",
+ "ui.at.mid-right": "右邊",
+ "ui.at.bottom-left": "左下",
+ "ui.at.bottom-mid": "下面中間",
+ "ui.at.bottom-right": "右下",
+ "ui.turn": "把手機轉成橫的"
 }

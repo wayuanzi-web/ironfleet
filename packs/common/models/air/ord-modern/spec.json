@@ -1,6 +1,7 @@
 {
  "id": "ord-modern",
  "schema": 1,
- "level": 4,
+ "level": 2,
+ "targetLevel": 4,
  "origin": "classic"
 }

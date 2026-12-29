@@ -56,3 +56,7 @@ test('星星說明：「出發後」「沒被發覺」「觸發」不算幾發�
   for (const s of ['出發後 540 秒內', '沒被發覺', '沒有觸發警報', '發現以前打完']) assert.equal(bad(s), 0, s);
   for (const s of ['三發以內', '發數 3 以內', '只用一枚']) assert.equal(bad(s), 1, s);
 });
+test('位置的字：{at:…} 帶進來的那幾句本來就是位置，不擋；別的句子照擋', () => {
+  const bad = (id) => checkLang({ [id]: '按左上' }).list.filter((x) => x.level === 'bad' && /寫死了位置/.test(x.say)).length;
+  assert.deepEqual([bad('ui.at.top-left'), bad('ui.turn')], [0, 1]);
+});

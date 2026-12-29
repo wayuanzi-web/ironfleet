@@ -105,7 +105,8 @@ export function checkLang(file, { known = () => false } = {}) {
     for (const x of parts) if (x.broken) report.bad(id, `帶入看不懂：${x.broken}。寫 {n}、{t}、{side}，或 ${Object.keys(KINDS).map((k) => `{${k}:…}`).join(' ')}`);
     const plain = parts.filter((x) => typeof x === 'string').join('');
     const placed = PLACED.exec(plain);
-    if (placed && head !== 'key') report.bad(id, `「${placed[0]}」寫死了位置或按鍵，改用 {at:…}、{key:…}`);
+    // ui.at.* 就是 {at:…} 帶進來的字
+    if (placed && head !== 'key' && !id.startsWith('ui.at.')) report.bad(id, `「${placed[0]}」寫死了位置或按鍵，改用 {at:…}、{key:…}`);
     // 小卡最後一行「遊戲改了」另外算
     const lines = s.split('\n');
     const changed = head === 'card' && lines.length > 1 && lines.at(-1).startsWith(CHANGED) ? lines.pop() : null;
