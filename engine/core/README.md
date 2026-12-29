@@ -29,7 +29,7 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 - `actions` 照座位檔的寫法列，一種一筆：`zone.next`、`special:deck`、`special:stunt`、`auto:level`。快照的 `player.keys` 就是這幾筆，加收場的鍵與換目標。
 - `keys(狀態, 寫法, out)` 填那一筆：`why`（沒有或輪不到是 `none`）、`at`、`pick`、`next`、`on`。填 `out.store` 的，剩幾發、裝填、補彈還要幾秒由核心填；開關只填 `on` 就好，`next` 由核心補。填漏了用 `keys.js` 的 `lacks(player.keys, 動作清單)` 查，寫進行為模組自己的測試。
 - `why("動作:參數")`、`act(動作, 參數)` 先找那一種；清單只寫動作的就問那個動作；清單只有別的參數就是 `none`。只寫動作問的是第一個輪得到的。
-- 開始等結果（按了離開、贏了補完戰果、打到這一段自己的收場）就換電腦開：發 `seat-out`，不開火，不能再坐回去；`why("tmp.result")` 是空字串（現在結算）、`tmp.return` 是 `leaving`。
+- 開始等結果（按了離開、贏了補完戰果、打到這一段自己的收場）就換電腦開：發 `seat-out`，不開火，不能再坐回去；收場鍵還按得到：沒按過離開的先按一次是離開，再按 `tmp.result` 是現在結算。
 - 自動駕駛：`act("auto", "level")` 照值設定，再送一次還是開著；`off` 關掉；玩家碰操縱就關。`route`、`helm` 由核心換成電腦照分隊的命令開；其他的核心把名字交給 `fromActions` 的 `auto`，操縱由行為模組算。`guns`、`aa`、`formation` 是分工，也用 `act("auto", …)` 交給電腦。
 
 ## 開場資料裡，核心自己多認的幾格

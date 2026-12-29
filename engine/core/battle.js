@@ -176,7 +176,7 @@ export function openSim(parts, setup, rules, saved, host) {
   }
   /** 致命傷還沒沉，或沉法還沒定 @param {any} group */
   function sinking(group) { for (const i of R.ids(group)) { const b = R.by(i).body; if (b.life === 'doomed' || (b.life === 'dying' && (slotOf(R.by(i).cls) !== 'ship' || b.sinkClass === null))) return true; } return false; }
-  /** 在等結果（怎麼開始等的都一樣，這時玩家已經不在座位上）：按「看結算」就照現在的判。已經沒了、不會再贏的只能等落地 */
+  /** 離開以後在等結果：再按一次「看結算」就照現在的判。還沒按過離開就在等的，先按一次是離開。已經沒了、不會再贏的只能等落地 */
   const now = () => S.me.left && S.end.stopAt !== null && !S.end.out;
   const keyOut = { why: 'none', store: '' };
   const actions = () => { const u = mine(); return S.me.seated && u ? act[u.id - 1].actions ?? [] : []; };
@@ -236,13 +236,13 @@ export function openSim(parts, setup, rules, saved, host) {
     const u = R.by(r.unit); if (S.done.set >= 0) return 'ended'; if (!u || !R.able(u)) return 'gone';
     if (u.side !== R.playerSide) return 'not-ours';
     const st = (spec[u.unit].seats ?? []).find((/** @type {any} */ s) => (s.seat ?? s) === r.seat); if (!st || !act[u.id - 1].fromActions) return 'no-seat';
-    return u.name !== R.playerGroup && !st.takeover ? 'no-takeover' : S.me.left ? 'ended' : '';
+    return u.name !== R.playerGroup && !st.takeover ? 'no-takeover' : stopped() ? 'ended' : '';
   }
   /** 離開座位：電腦接手，沿用這一隊的命令 */
   function rise() { const me = S.me, u = mine(); if (!me.seated) return; me.seated = false; me.held = {}; me.hold = {}; if (u) { u.fine = false; act[u.id - 1].toCoarse?.(u.mind); u.plan = null; emit('seat-out', { seat: me.seat }, { who: u.id }); } }
   /** 按了離開、或開始等結果：停手，電腦把它開去還沒做到的地方（家、終點、甩掉敵人） */
   function goHome() {
-    const u = mine(); S.me.left = true; rise(); if (!u || !R.able(u)) return; const q = S.squads[u.group], to = (/** @type {any} */ o) => { q.order = { to: q.id, ...o }; q.state = 'active'; q.leg = 0; q.goal.kind = 'none'; };
+    const u = mine(); rise(); if (!u || !R.able(u)) return; const q = S.squads[u.group], to = (/** @type {any} */ o) => { q.order = { to: q.id, ...o }; q.state = 'active'; q.leg = 0; q.goal.kind = 'none'; };
     const todo = [goal.win, ...goal.stars].flatMap(c => leaves(c)), has = (/** @type {string} */ k) => todo.find(c => c[k] && !seen(c)), area = has('reach')?.reach.area;
     if (area && spot(area, Wd)) to({ do: 'goto', at: area }); else if (has('returned') && base?.home) { const at = spot(base.home, Wd); to(at ? { do: 'goto', at: at.at } : { do: 'follow', target: base.home }); } else if (has('escape')) to({ do: 'retreat' }); else to({ do: 'withdraw' });
   }
@@ -398,7 +398,7 @@ export function openSim(parts, setup, rules, saved, host) {
   const rim = (Wd.radiusKm ?? 40) * 1000, warnAt = (Wd.bounds?.warnKm ?? (rim < 30000 ? rim * 0.0008 : 25)) * 1000, backAt = (Wd.bounds?.returnKm ?? (rim < 30000 ? rim * 0.0009 : 30)) * 1000;
   function bounds() {
     center(); for (const u of S.units) {
-      if (!R.able(u) || u.presence !== 'full') continue; const d = flat(u.body.pos, S.bounds.at), lv = d >= rim ? 3 : d >= backAt ? 2 : d >= warnAt ? 1 : 0, me = u.id === S.me.unit && !S.me.left;
+      if (!R.able(u) || u.presence !== 'full') continue; const d = flat(u.body.pos, S.bounds.at), lv = d >= rim ? 3 : d >= backAt ? 2 : d >= warnAt ? 1 : 0, me = u.id === S.me.unit && !stopped();
       if (me && lv !== S.bounds.level) { if (lv > S.bounds.level) emit('bounds-warn', { level: lv === 3 ? 'leave' : lv === 2 ? 'return' : 'warn' }, { who: u.id }); S.bounds.level = lv; S.bounds.since = lv === 3 ? S.step : -1; }
       u.warned = lv; if (lv === 3 && (!me || S.step - S.bounds.since >= EDGE)) gone(u, S.squads[u.group].goal.away ? 'withdraw' : 'out-of-bounds');
     }
@@ -434,8 +434,8 @@ export function openSim(parts, setup, rules, saved, host) {
   function decide() {
     const before = S.end, n = nowIs(); if (S.me.lost === S.step || (S.me.kind && !before.gone)) n.needs = S.me.needs = base?.onPlayerLost?.do === 'watch' || !base?.onPlayerLost?.needs || when(base.onPlayerLost.needs);
     S.end = tick(before, goal, n, mode.afterWinSec ?? 0); const e = S.end;
-    // 按了離開，或開始等結果（贏了補完戰果、這一段自己的收場）：玩家的事做完了，換電腦開。當場就收的不必換
-    if (!S.me.left && (n.key === 'leave' || (e.stopAt !== null && !e.ended))) goHome(); if (n.key === 'retry' && !e.ended) S.me.key = null;
+    // 按了離開，或開始等結果（贏了補完戰果、這一段自己的收場）：玩家的事做完了，換電腦開。當場就收的不必換；已經換過的，再按離開只是記下來
+    if (!S.me.left && before.stopAt === null && (n.key === 'leave' || (e.stopAt !== null && !e.ended))) goHome(); if (n.key === 'leave') S.me.left = true; if (n.key === 'retry' && !e.ended) S.me.key = null;
     if (e.ask !== null && before.ask === null) emit('end-ask', { outcome: e.wonAt !== null ? 'win' : 'lose' });
     if (e.ended) { S.done.set = S.step; S.done.at = e.ended === 'lost' ? Math.max(S.step, S.me.lost + LOST) : S.step; S.done.got = settleOne(goal, e.ended, seen, { wonAt: e.wonAt, cap: e.cap, can: e.can, due: reached(e), since }); S.done.got.stars = S.done.got.stars.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, ...(goal.stars[i].win ? {} : measure(goal.stars[i])) })); }
   }
