@@ -17,7 +17,7 @@ float skEat(vec2 p,float s){return (skNoise(p/s*.55)*2.2+skNoise(p/s*2.1)*1.1-1.
 export function makeInside(fog) {
   const make = () => {
     const u = { uSkCut: { value: new Vector2(-FLAT, FLAT) }, uSkSize: { value: 1 }, uSkLamp: { value: 1 }, uSkTorn: { value: 1 } }, m = new MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: .12, side: DoubleSide });
-    m.name = 'sink-inside'; m.userData.u = u; m.onBeforeCompile = s => {
+    m.name = 'sink-inside'; m.userData.u = u; m.onBeforeCompile = (/** @type {any} */ s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkP; varying float vSkL;').replace('#include <color_vertex>', 'vColor=vec4(color.rgb*color.rgb,1.);vSkL=color.a;vSkP=position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSkP; varying float vSkL; uniform vec2 uSkCut; uniform float uSkSize,uSkLamp,uSkTorn;${NOISE}`)
@@ -29,7 +29,7 @@ export function makeInside(fog) {
 }
 /** 影子也只丟自己那一截的 */
 function cutDepth() {
-  const m = new MeshDepthMaterial({ depthPacking: RGBADepthPacking }); m.onBeforeCompile = s => {
+  const m = new MeshDepthMaterial({ depthPacking: RGBADepthPacking }); m.onBeforeCompile = (/** @type {any} */ s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRow,aCut;varying vec4 vSkCut;varying float vSkZ;').replace('#include <project_vertex>', '#include <project_vertex>\nvSkCut=aCut;vSkZ=dot(aRow,vec4(position,1.));');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSkCut;varying float vSkZ;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif((vSkZ>=vSkCut.x&&vSkZ<vSkCut.y)||(vSkZ>=vSkCut.z&&vSkZ<vSkCut.w))discard;');
   }; m.customProgramCacheKey = () => 'sink-shadow'; return m;
@@ -61,7 +61,7 @@ export function makeHulks({ base, marked, file, note = () => {} }) {
    */
   function open(s) {
     const root = new Group(), herd = makeHerd({ layer: LAYER, twin: ragged(Math.round(Math.max(.18, s.shape.size) * 20) / 20), marked }), k = s.shape.size, deep = 14 + 46 * k; root.matrixAutoUpdate = false; view.scene.add(herd.root, root);
-    /** @type {Map<string, { src: Level, level: Level, made: any[] }>} */ const picks = new Map(); /** @type {Map<number, { mats: any[], group: Group, pool: Mesh, at: number, mat: any }>} */ const guts = new Map(); /** @type {RoomMesh | null} */ let rm = null; /** @type {BufferGeometry | null} */ let shared = null; let off = () => {}, bytes = 0;
+    /** @type {Map<string, { src: Level, level: Level, made: any[] }>} */ const picks = new Map(); /** @type {Map<number, { mats: any[], group: Group, pool: Mesh, at: number, mat: any }>} */ const guts = new Map(); let rm = /** @type {RoomMesh | null} */ (null), shared = /** @type {any} */ (null), off = () => {}, bytes = 0;
     const book = () => { off(); off = base.ledger.add('mesh', bytes, '船艙'); };
     /** 一層裡只留這一段的零件：砲塔看它自己站在哪、掉了的不留 @param {string} key @param {Level} src @param {(p: any) => boolean} keep @param {(c: import('./merged.js').Chunk) => boolean} chunk 沉沒版烤好的那幾片，挑哪幾塊 */
     function pick(key, src, keep, chunk) { let p = picks.get(key); if (p && p.src === src) return p.level; if (p) toss(key, p); const made = /** @type {any[]} */ ([]), add = (/** @type {any} */ g) => made.push(g); p = { src, made, level: { ...src, pieces: src.pieces.flatMap((/** @type {any} */ q) => { if (!q.chunks) return keep(q) ? [q] : []; const c = only(q, chunk, add); return c ? [c] : []; }) } }; picks.set(key, p); return p.level; }

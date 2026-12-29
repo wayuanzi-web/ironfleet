@@ -29,7 +29,7 @@ const F16 = new Float32Array(16), ONE = new Vector3(1, 1, 1), ease = (/** @type 
 export function anchor(rec, u) {
   sample(rec, 0, 0, F16); const M0 = new Matrix4().fromArray(F16), rot = new Quaternion().fromArray(/** @type {any} */ (u.rot)), f = new Vector3(0, 0, -1).applyQuaternion(rot), yaw = Math.atan2(-f.x, -f.z), base = new Matrix4().makeRotationY(yaw), at = new Vector3().setFromMatrixPosition(M0).applyMatrix4(base); base.setPosition(u.pos[0] - at.x, 0, u.pos[2] - at.z);
   const U0 = new Matrix4().compose(new Vector3().fromArray(/** @type {any} */ (u.pos)), rot, ONE), rest = new Matrix4().multiplyMatrices(base, M0).invert().multiply(U0), rp = new Vector3(), rq = new Quaternion(), rs = new Vector3(), none = new Quaternion(), P = new Vector3(), Q = new Quaternion(), E = new Matrix4(), world = new Matrix4(); rest.decompose(rp, rq, rs);
-  return { /** 這一刻錄製的世界在哪；`now`＝模擬裡的船現在走到哪（時鐘沒停的時候跟著） @param {readonly number[]} [now] */ world(now) { world.copy(base); if (now) { world.elements[12] += now[0] - u.pos[0]; world.elements[14] += now[2] - u.pos[2]; } return world; },
+  return { /** 這一刻錄製的世界在哪；`now`＝模擬裡的船現在走到哪（時鐘沒停的時候跟著） */ world(/** @type {readonly number[] | undefined} */ now = undefined) { world.copy(base); if (now) { world.elements[12] += now[0] - u.pos[0]; world.elements[14] += now[2] - u.pos[2]; } return world; },
     /** 補差：一開始是全部，`BLEND` 秒後沒有 @param {number} sec @param {Matrix4} m */ settle(m, sec) { const k = 1 - ease(sec / BLEND); return k > 0 ? m.multiply(E.compose(P.copy(rp).multiplyScalar(k), Q.copy(none).slerp(rq, k), ONE)) : m; } };
 }
 
@@ -43,7 +43,7 @@ export function anchor(rec, u) {
 export function makeSink(o) {
   const { base = null, play } = o, note = o.note ?? (() => {}), solid = o.solid ?? { surface: () => 0, ground: () => -1e4 }, queue = makeQueue({ spawn: o.spawn, clock: o.clock, note: /** @type {any} */ (note) }), hulks = base ? makeHulks({ base, marked: !!o.look?.marked, file: o.file, note: /** @type {any} */ (note) }) : null, stepSec = o.stepSec ?? 1 / 60;
   /** @typedef {{ id: number, unit: string, sink: any, shape: import('./shape.js').Shape, view: SinkView, u0: { pos: number[], rot: number[] }, t0: number, take: import('./queue.js').Take | null, rec: any, from: '' | 'tape' | 'script', why: string, anchor: ReturnType<typeof anchor> | null, hulk: any, warm: boolean, seen: boolean, last: number, live: { cue: any, h: { stop(): void }, end: number }[], cues: { t: number, cue: any }[], parts: Record<string, number>, matrix: Matrix4, split: boolean, gone: boolean }} Ship */
-  /** @type {Map<number, Ship>} */ const ships = new Map(); /** @type {any} */ let film = null; let shift = 0, first = true, ms = 0;
+  /** @type {Map<number, Ship>} */ const ships = new Map(); let film = /** @type {any} */ (null), shift = 0, first = true, ms = 0;
   /** @type {Map<string, any>} */ const guessed = new Map();
   /** 沒做過專屬資料：照長寬高給一份通用分艙 @param {string} unit */
   function sinkOf(unit) { const own = o.sinkOf(unit); if (own) return own; let g = guessed.get(unit); if (!g) { const s = o.size?.(unit) ?? [14, 20, 110]; g = generic(rough(unit, s)); guessed.set(unit, g); note('沉沒', `「${unit}」沒有沉沒檔，用通用分艙`); } return g; }
@@ -127,12 +127,12 @@ export function makeSink(o) {
      * @param {number} id @param {{ brief?: boolean, hold?: boolean }} [x] 沒寫 `brief`：第一次完整，之後短的 @returns {'wait' | 'play' | 'no'}
      */
     show(id, x = {}) {
-      const s = ships.get(id), mode = o.mode?.() ?? 'full'; if (!s || film || mode === 'off' || (!s.rec && queue.dead)) return 'no'; queue.rank(id, 9); film = { s, ed: null, eyes: null, f: 0, r: 0, since: 0, brief: x.brief ?? (mode === 'brief' || !first), hold: false, stay: !!x.hold, view: null, shot: -1, name: '', caps: [] }; check(s); if (s.rec) roll(film); return film.ed ? 'play' : 'wait';
+      const s = ships.get(id), mode = o.mode?.() ?? 'full'; if (!s || film || mode === 'off' || (!s.rec && queue.dead)) return 'no'; queue.rank(id, -9); film = { s, ed: null, eyes: null, f: 0, r: 0, since: 0, brief: x.brief ?? (mode === 'brief' || !first), hold: false, stay: !!x.hold, view: null, shot: -1, name: '', caps: [] }; check(s); if (s.rec) roll(film); return film.ed ? 'play' : 'wait';
     },
     /** 等超過 3 秒了嗎：外殼照模擬的姿態先往下演 */ late(/** @type {number} */ id) { const t = ships.get(id)?.take; return !!t && queue.late(t); },
-    /** 這一艘決定勝負：先錄它。同一步兩艘，號碼小的先 @param {number} id */ star(id) { queue.rank(id, 5 - id * 1e-6); },
+    /** 這一艘決定勝負：先錄它。同一步兩艘，號碼小的先 @param {number} id */ star(id) { queue.rank(id, -5 + id * 1e-6); },
     skip() { if (film) { hush(film.s); film = null; shift = 0; first = false; } },
-    /** 拖到第幾秒；鏡位（null＝導演選） @param {number} f */ seek(f) { if (film?.ed) { film.f = Math.max(0, Math.min(film.ed.dur, f)); film.r = film.ed.map(film.f); film.since = f; hush(film.s); } }, /** @param {string | null} v */ eye(v) { if (film) film.view = v; }, /** @param {boolean} v */ pause(v) { if (film) film.hold = v; },
+    /** 拖到第幾秒；鏡位（null＝導演選） @param {number} f */ seek(f) { if (film?.ed) { film.f = Math.max(0, Math.min(film.ed.dur, f)); film.r = film.ed.map(film.f); film.since = f; hush(film.s); } }, eye(/** @type {string | null} */ v) { if (film) film.view = v; }, pause(/** @type {boolean} */ v) { if (film) film.hold = v; },
     /** @returns {Cine | null} */
     get cine() { if (!film) return null; let say = null; for (const c of film.caps) if (film.f >= c[0] && film.f < c[0] + c[2]) say = c[1]; return { unit: film.s.id, state: film.ed ? 'play' : 'wait', f: film.f, dur: film.ed?.dur ?? 0, brief: film.brief, from: film.s.from, shot: film.name, say }; },
     /** 時鐘要不要停：放映中而且錄好了 */ get stop() { return !!film?.ed; },

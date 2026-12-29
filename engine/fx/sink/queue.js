@@ -8,7 +8,7 @@ const spawnHere = () => new Worker(new URL('./worker.js', import.meta.url), { ty
 
 /** @param {{ spawn?: () => any, clock?: () => number, note?: (what: string, detail: unknown) => void }} [o] `clock`＝秒 */
 export function makeQueue({ spawn = spawnHere, clock = () => performance.now() / 1000, note = () => {} } = {}) {
-  /** @type {Map<number, Take>} */ const all = new Map(); /** @type {any} */ let w = null; let dead = false;
+  /** @type {Map<number, Take>} */ const all = new Map(); let w = /** @type {any} */ (null), dead = false;
   /** @param {string} why */
   function broke(why) { if (dead) return; dead = true; note('沉沒錄製', `背景執行緒壞了，這一場照模擬的姿態演：${why}`); try { w?.terminate?.(); } catch { /* 已經沒了 */ } w = null; for (const t of all.values()) if (t.state === 'wait') { t.state = 'broken'; t.why = why; } }
   function open() {

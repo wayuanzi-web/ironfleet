@@ -4,7 +4,7 @@ import { recorder } from '../../ship/flood/record.js';
 /** 錄好的一卷：每 0.1 秒一筆。`P` 位置與轉向、`K` 速度、`W` 水線、`G` 整艘（橫傾、縱傾、下沉、進水、進水時鐘、有沒有電）、`fl` 每一艙多少水、`ev` 事件 @typedef {any} Tape */
 /**
  * 一件錄製。遊戲裡給 `flood`（`makeFlood().save()` 的輸出，已經含那一場的參數）；從頭錄一個情境給 `hits`、`knobs`
- * @typedef {{ id: number, sink: any, flood?: any, hits?: any[], knobs?: Record<string, any>, depth: number | readonly [number, number, number], rank?: number, stop?: boolean }} Job `stop`＝全部停在海底就收工
+ * @typedef {{ id: number, sink: any, flood?: any, hits?: any[], knobs?: Record<string, any>, depth: number | readonly [number, number, number], rank?: number, stop?: boolean }} Job `rank` 小的先錄；`stop`＝全部停在海底就收工
  */
 /** 最多同時幾塊；最多錄幾秒；沉到看不見以後再錄幾秒 */
 export const MOST = 20, LONG = 240, AFTER = 3;
@@ -20,8 +20,8 @@ export function makeTaper() {
         for (const b of from.B) if (b.kind !== 'turret') { b.V[0] = b.V[2] = 0; }   // 船往前走由模擬管，這裡只錄怎麼沉
         o = { v0: 0, tMax: LONG, endHold: AFTER, ...job.knobs, lock3: 0, sweep: 0 };
       }
-      const boom = (from?.MG ?? []).filter((/** @type {any} */ g) => g.st).map((/** @type {any} */ g) => g.id), R = recorder(P, o, job.hits ?? [], from, MOST, job.depth), stop = job.stop ?? !!job.flood; let still = 0, seen = -1;
-      /** @type {any} */ (R.rec).before = { boom, broke: R.S.B.length > 1 || !!R.S.cr };   // 交接以前就發生的：哪幾座彈藥庫爆了、斷了沒
+      const boom = (from?.MG ?? []).filter((/** @type {any} */ g) => g.st).map((/** @type {any} */ g) => g.id), R = /** @type {any} */ (recorder(P, o, job.hits ?? [], from, MOST, job.depth)), stop = job.stop ?? !!job.flood; let still = 0, seen = -1;
+      R.rec.before = { boom, broke: R.S.B.length > 1 || !!R.S.cr };   // 交接以前就發生的：哪幾座彈藥庫爆了、斷了沒
       return {
         rec: /** @type {Tape} */ (R.rec),
         /** @param {number} steps */
