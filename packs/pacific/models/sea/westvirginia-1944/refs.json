@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "westvirginia-1944",
+  "name": "西維吉尼亞（重建後）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enW": {"title": "英文維基：西維吉尼亞", "url": "https://en.wikipedia.org/wiki/USS_West_Virginia_(BB-48)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nC": {"title": "Navypedia：科羅拉多級", "url": "https://www.navypedia.org/ships/usa/us_bb_colorado.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 190.2, "unit": "公尺", "src": ["enW"], "conf": "單源", "note": "624 呎；母檔 colorado-1941 三源一致"},
+    {"item": "最大寬", "value": 34.8, "unit": "公尺", "src": ["enW", "nC"], "conf": "兩源一致", "note": "114 呎；重建前 29.7"},
+    {"item": "滿載吃水", "value": 10.7, "unit": "公尺", "src": ["nC"], "conf": "單源"},
+    {"item": "滿載排水量", "value": "約 40,396", "unit": "噸", "src": ["nC"], "conf": "單源"},
+    {"item": "主砲", "value": "406 公釐連裝 4 座", "unit": "", "src": ["enW", "nC"], "conf": "兩源一致"},
+    {"item": "副砲兼高角砲", "value": "127 公釐 38 倍徑連裝 8 座，左右各 4", "unit": "", "src": ["enW", "nC"], "conf": "大致兩源一致", "note": "左右各 4 是推估"},
+    {"item": "40 公釐四聯裝", "value": "10 座", "unit": "", "src": ["enW", "nC"], "conf": "兩源一致"},
+    {"item": "20 公釐", "value": "單裝 43", "unit": "", "src": ["enW"], "conf": "打架", "note": "Navypedia 1946 年 58＋其他"},
+    {"item": "射控", "value": "Mark 37 指揮儀 4 座；主砲 Mark 8 雷達", "unit": "", "src": ["enW", "nC"], "conf": "兩源一致"},
+    {"item": "煙囪", "value": "1 支，和艦橋塔連在一起", "unit": "", "src": ["enW"], "conf": "單源", "note": "原本 2 支；「連在一起」是推估"},
+    {"item": "桅", "value": "塔式，頂上主砲指揮儀；沒有籠式桅", "unit": "", "src": ["enW"], "conf": "單源"},
+    {"item": "彈射器", "value": "艦艉 1 座、水上機 3 架", "unit": "", "src": ["nC"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12", "what": "見 colorado-1941；兩座籠式桅、兩支煙囪", "src": ["enW"], "conf": "單源"},
+    {"state": "1942-06 到 1944-09（這一個模型）", "what": "上層全部重做、船殼加寬", "src": ["nC", "enW"], "conf": "兩源一致"},
+    {"state": "1945", "what": "再加 20 公釐與新雷達", "src": ["nC"], "conf": "單源", "note": "沖繩登陸用 1945 版，差很少"}
+  ],
+  "images": [
+    {"title": "19-N-68374、19-N-68375：西維吉尼亞，普吉灣", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/bb48.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-07-02", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**蘇里高三個半月前**，迷彩 Measure 32 Design 7D", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-68376：同一天", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/bb48.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-07-02", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "重建後的另一個角度", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "船殼", "pick": "從 colorado-1941 加寬到 34.8，另做一副", "why": "寬差 5 公尺"},
+    {"what": "20 公釐", "pick": "43", "why": "有日期的那一個"}
+  ],
+  "conflicts": [
+    "20 公釐：43 對 1946 年的較多數，年份不同。"
+  ],
+  "deviations": [],
+  "todo": [
+    "艦橋塔與煙囪高度",
+    "40 公釐十座的位置",
+    "甲板塗色"
+  ],
+  "forBattle": {
+    "surigao": {"what": "03:51–03:52 第一個開火，集火山城，第一輪就可能命中艦橋；共射 16 輪", "src": ["enW"]}
+  }
+}

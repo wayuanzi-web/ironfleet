@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "ord-naval-modern",
+  "name": "現代艦載彈藥與無人機",
+  "year": "現代",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "sm": {"title": "美國海軍：標準飛彈", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2169011/standard-missile/", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "essm": {"title": "美國海軍：改良型海麻雀", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168978/evolved-seasparrow-missile", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ram": {"title": "美國海軍：RIM-116 滾體飛彈", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168961/rim-116-rolling-airframe-missile-ram/", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "tom": {"title": "NavWeaps：戰斧", "url": "https://navweaps.com/Weapons/WMUS_Tomahawk.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nsm": {"title": "英文維基：海軍打擊飛彈", "url": "https://en.wikipedia.org/wiki/Naval_Strike_Missile", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "har": {"title": "英文維基：魚叉", "url": "https://en.wikipedia.org/wiki/Harpoon_(missile)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "gun": {"title": "NavWeaps：5 吋 62 倍徑 Mark 45", "url": "https://navweaps.com/Weapons/WNUS_5-62_mk45.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "uav": {"title": "美國海軍：RQ-21A", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2160374/rq-21a-blackjack/", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "標準二型 Block III", "value": "長 4.72、徑 0.343、翼展 1.08、重 708", "unit": "公尺、公斤", "src": ["sm"], "conf": "單源"},
+    {"item": "標準二型 Block IV", "value": "長 6.55（含助推段）、重 1,466", "unit": "公尺、公斤", "src": ["sm"], "conf": "單源"},
+    {"item": "標準六型", "value": "長約 6.55、翼展約 1.07、重約 1,500", "unit": "公尺、公斤", "src": ["sm"], "conf": "單源", "note": "21 呎 6 吋、3 呎 6 吋、3,300 磅"},
+    {"item": "改良型海麻雀", "value": "長 3.66、彈體徑 0.203（前段）／0.254（後段）、重 282", "unit": "公尺、公斤", "src": ["essm"], "conf": "單源", "note": "一格裝 4 枚是通說，頁面沒摘到，標「推定」"},
+    {"item": "戰斧", "value": "彈長 5.56、含助推 6.25、徑 0.518、翼展 2.67", "unit": "公尺", "src": ["tom"], "conf": "單源"},
+    {"item": "海軍打擊飛彈", "value": "彈長 3.48、含助推 3.96；翼展開 1.36、收 0.70；重 350／400", "unit": "公尺、公斤", "src": ["nsm"], "conf": "單源", "note": "發射箱，不進垂直發射"},
+    {"item": "魚叉（艦射）", "value": "長 4.6、徑 0.34、翼展 0.91、重 691", "unit": "公尺、公斤", "src": ["har"], "conf": "單源"},
+    {"item": "滾體飛彈 Block 1A", "value": "長 2.83、徑 0.127、翼展 0.445、重 74", "unit": "公尺、公斤", "src": ["ram"], "conf": "單源"},
+    {"item": "滾體飛彈 Block 2", "value": "長 2.88、徑 0.159、翼展 0.322、重 88", "unit": "公尺、公斤", "src": ["ram"], "conf": "單源"},
+    {"item": "127 公釐導引砲彈", "value": "全長約 1.55（計畫已取消）；高速彈丸全長 0.66、彈體 0.61", "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "制式彈見 5 吋砲頁"},
+    {"item": "觀測無人機 RQ-21A", "value": "長 2.5、翼展 4.8、重 61", "unit": "公尺、公斤", "src": ["uav"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "反艦飛彈", "what": "Flight IIA 後期的艦沒有魚叉發射箱；海軍打擊飛彈的發射箱只在一艘上被看到", "src": ["nsm"], "conf": "推估", "note": "「沒有魚叉發射箱」頁面沒摘到，是推估；遊戲裡放在哪要自己定，標「遊戲改了」"},
+    {"state": "滾體飛彈", "what": "不是 Flight IIA 的標準裝備", "src": ["ram"], "conf": "推估", "note": "頁面列的艦型沒有逐一核對；近迫飛彈也可以改成改良型海麻雀"}
+  ],
+  "images": [
+    {"title": "美國海軍說明頁的照片", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2169011/standard-missile/", "by": "美國海軍", "year": "現代", "license": "頁面沒讀到單張授權；推估為美國政府作品", "use": "標準飛彈發射", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "官方說明頁只取數字；照片推估是美國政府作品，用前逐張確認。廠商標誌不用。",
+  "decide": [
+    {"what": "對空", "pick": "標準二型、改良型海麻雀兩種外形", "why": "長短差一倍，一眼分得出"},
+    {"what": "近迫飛彈", "pick": "用滾體飛彈，標「遊戲改了」", "why": "手冊總表列了近迫飛彈"},
+    {"what": "反艦", "pick": "海軍打擊飛彈，翼展開後 1.36", "why": "外形特別；也可從垂直發射射戰斧"},
+    {"what": "精準砲彈", "pick": "高速彈丸 0.66 公尺", "why": "取消的長彈不做"},
+    {"what": "無人機", "pick": "RQ-21A", "why": "尺寸有官方頁"}
+  ],
+  "conflicts": [
+    "戰斧重量：頁面的磅與公斤換算不合，這裡不列。"
+  ],
+  "deviations": [],
+  "todo": [
+    "助推段的外形",
+    "折疊翼的樣子",
+    "每一種尾焰顏色與煙的濃淡（給 27）"
+  ]
+}

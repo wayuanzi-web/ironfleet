@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "colorado-1943",
+  "name": "科羅拉多 BB-45",
+  "year": "1943-11；1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "np": {"title": "Navypedia：科羅拉多級", "url": "https://www.navypedia.org/ships/usa/us_bb_colorado.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：科羅拉多級", "url": "https://en.wikipedia.org/wiki/Colorado-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enO": {"title": "英文維基：科羅拉多", "url": "https://en.wikipedia.org/wiki/USS_Colorado_(BB-45)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：科羅拉多", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-c/bb45.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長×水線長", "value": "190.2×182.9", "unit": "公尺", "src": ["np"], "conf": "單源", "note": "和 `colorado-1941` 相同"},
+    {"item": "最大寬（有凸出部）", "value": 32.9, "unit": "公尺", "src": ["np", "enC"], "conf": "大致兩源一致", "note": "enC 只寫凸出部完工日：馬里蘭 1941-08-01、科羅拉多 1942-02-26"},
+    {"item": "滿載吃水", "value": "10.7 到 10.8", "unit": "公尺", "src": ["np"], "conf": "單源"},
+    {"item": "滿載排水量", "value": "39,100 到 40,396", "unit": "噸", "src": ["np"], "conf": "單源"},
+    {"item": "主砲", "value": "16 吋 45 倍徑雙聯 4 座", "unit": "", "src": ["np"], "conf": "單源"},
+    {"item": "桅", "value": "**前面是完整的籠式桅；後面的籠式桅 1942 年初已經切短**，只剩一截", "unit": "", "src": ["enC"], "conf": "單源", "note": "塔型桅 1942 年就做好，放在倉庫，1944 年才裝"},
+    {"item": "副砲（5 吋 51 倍徑）", "value": "1943-11 又拆 2 門", "unit": "", "src": ["np", "enC"], "conf": "兩源一致", "note": "剩幾門：馬里蘭、科羅拉多的起算數不同，見 todo"},
+    {"item": "高射砲", "value": "5 吋 25 倍徑 8 門", "unit": "", "src": ["np"], "conf": "大致單源"},
+    {"item": "40 公釐（1943-11）", "value": "四聯裝 6 座加雙聯裝 4 座", "unit": "", "src": ["np"], "conf": "打架", "alt": [{"value": "四聯裝 6、雙聯裝 2", "src": "enC"}]},
+    {"item": "28 公釐", "value": "1943-11 拆光；拆幾座兩說", "unit": "", "src": ["np", "enC"], "conf": "打架", "note": "np 4 座、enC 6 座"},
+    {"item": "20 公釐", "value": "1942 年底 22；1943-11 加 20，約 42", "unit": "門", "src": ["np", "enC"], "conf": "大致兩源一致", "note": "enC 另寫 1943-02 就有 48"},
+    {"item": "彈射器", "value": "1942 年初拆 1 座；1942-02 照片上有 3 架水上機", "unit": "", "src": ["np", "ib"], "conf": "大致兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1943-11-20 塔拉瓦", "what": "迷彩 Measure 32 Design 3D；前籠式桅、後桅短截", "src": ["ib", "enC"], "conf": "大致兩源一致"},
+    {"state": "1944 春大修", "what": "後面換塔型桅；40 公釐雙聯減 2、四聯加 2；20 公釐減 7、加四聯 1；雷達換 Mark 8；迷彩同一種", "src": ["np", "enC", "ib"], "conf": "大致多源一致"},
+    {"state": "1944-07-24 天寧", "what": "岸砲命中 22 發", "src": ["enO"], "conf": "單源"},
+    {"state": "1944-10 以後", "what": "再改一次，不在這一份", "src": ["np"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-56232：塔拉瓦開火，從馬里蘭拍", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-c/bb45.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943-11-20", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**當天的迷彩（Measure 32 Design 3D）與側面：第一個打開**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-13670：後主砲開火（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-c/bb45.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943-11 下旬", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "迷彩的顏色、後桅", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-455344：麥迪遜角外（在國家檔案館）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-c/bb45.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-04-26", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**1944 差分**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-46774：太平洋停泊", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-c/bb45.htm", "by": "美國國家檔案館（美國海軍）", "year": "約 1944 年中", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "漆褪掉的樣子", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-28260：普吉灣外", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-c/bb45.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-02-09", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "船身、水上機", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "從 `maryland-1943` 差分，照手冊", "why": "尺寸、凸出部、桅都一樣，只有迷彩與機砲數不同"},
+    {"what": "迷彩", "pick": "Measure 32 Design 3D，1943-11 與 1944 共用", "why": "館方圖說三張都寫這一種"}
+  ],
+  "conflicts": [
+    "28 公釐拆 4 座或 6 座；20 公釐總數 42 到 48。"
+  ],
+  "deviations": [],
+  "todo": [
+    "機砲位置",
+    "和馬里蘭艦橋的差別"
+  ],
+  "forBattle": {"hits": "1944-07-24 天寧：岸砲 22 發，43 死 198 傷", "src": ["enO"]}
+}

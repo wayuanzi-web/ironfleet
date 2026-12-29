@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "okinawa-village",
+  "name": "沖繩村落、龜甲墓、海堤",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "tomb": {"title": "埋藏文化財報告：上勢頭古墓群", "url": "https://sitereports.nabunken.go.jp/files/attach/61/61413/72093_1_%E4%B8%8A%E5%8B%A2%E9%A0%AD%E5%8F%A4%E5%A2%93%E7%BE%A4.pdf", "kind": "發掘調查報告", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "mot": {"title": "英文維基：本部御殿墓", "url": "https://en.wikipedia.org/wiki/Motobu_Udun_Tomb", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ml": {"title": "日本觀光廳多語解說：沖繩民家", "url": "https://www.mlit.go.jp/tagengo-db/common/001563505.pdf", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "hs": {"title": "本 repo 場景檔：羽具志", "url": "https://github.com/wayuanzi-web/ironfleet/blob/main/packs/pacific/models/scene/hagushi-1945/refs.json", "kind": "本專案的查證", "license": "本專案自己的數字；裡面每一筆有原始來源"},
+    "stib": {"title": "美國陸軍部特別技術情報公報 10", "url": "https://www.bulletpicker.com/pdf/Special-Technical-Intelligence-Bulletin-10.pdf", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "龜甲墓：墓庭", "value": "5.7×5.5", "unit": "公尺", "src": ["tomb"], "conf": "單源", "note": "深×寬；石牆三層，入口寬 1.8"},
+    {"item": "龜甲墓：墓室", "value": "寬 2.4、深 3.6、高 2.0 到 2.6", "unit": "公尺", "src": ["tomb"], "conf": "單源"},
+    {"item": "龜甲墓：墓口", "value": "寬 0.6、高 1.1", "unit": "公尺", "src": ["tomb"], "conf": "單源"},
+    {"item": "龜甲墓：外形", "value": "圓拱石板頂像龜殼，兩端「眉」彎下來，前面石牆抱住庭院；大的有內外兩個庭院，內院高 1 公尺", "unit": "", "src": ["mot"], "conf": "單源"},
+    {"item": "龜甲墓：整體外圍", "value": "約 10×12", "unit": "公尺", "src": [], "conf": "推估", "note": "墓庭加墓室加石牆"},
+    {"item": "民家：外牆", "value": "珊瑚石灰岩砌石，很厚；門口一道獨立照壁", "unit": "", "src": ["ml"], "conf": "單源", "note": "高度沒寫；先取 1.5，標推估"},
+    {"item": "民家：屋頂", "value": "四面坡、很低，紅瓦加白灰泥", "unit": "", "src": ["ml"], "conf": "單源", "note": "窮的人家茅草頂；比例沒查到"},
+    {"item": "防風樹", "value": "福木沿牆種", "unit": "", "src": ["ml"], "conf": "單源"},
+    {"item": "海堤高", "value": 3.0, "unit": "公尺", "src": ["hs"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1945-04", "what": "村落多被砲轟過；洞穴與墓被日軍當掩體", "src": ["stib"], "conf": "大致單源"}
+  ],
+  "images": [
+    {"title": "沖繩龜甲墓（條目照片）", "url": "https://en.wikipedia.org/wiki/Motobu_Udun_Tomb", "by": "維基使用者", "year": "現代", "license": "查不到（單張檔案頁沒打開）", "use": "外形", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "報告只取數字；官方戰時照片推估公有領域。圖不存檔、不散布。",
+  "decide": [
+    {"what": "龜甲墓", "pick": "一種標準尺寸：外圍 10×12、拱頂高 3，另做一座大的（1.5 倍）", "why": "有發掘實測；墓是當地人的家墓，遊戲裡不當可以打的目標，只當掩蔽"},
+    {"what": "屋頂", "pick": "一半紅瓦、一半茅草", "why": "比例沒查到，標推定"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "村屋長寬高",
+    "1945 年村落的茅草與瓦比例",
+    "授權清楚的 1945 年村落與墓照片"
+  ]
+}

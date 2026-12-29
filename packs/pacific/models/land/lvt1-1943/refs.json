@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "lvt1-1943",
+  "name": "履帶登陸車 LVT-1",
+  "year": "1943-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "afv": {"title": "AFV Database：LVT(1)", "url": "https://afvdatabase.com/usa/lvt1.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "hl": {"title": "ibiblio：LVT 各型表", "url": "https://ibiblio.org/hyperwar/USN/ships/LVT/LVT.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "en": {"title": "英文維基：履帶登陸車", "url": "https://en.wikipedia.org/wiki/Landing_Vehicle_Tracked", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 6.55, "unit": "公尺", "src": ["afv", "hl"], "conf": "兩源一致", "note": "21 呎 6 吋"},
+    {"item": "全寬", "value": 3.0, "unit": "公尺", "src": ["afv", "hl"], "conf": "兩源一致", "note": "9 呎 10 吋"},
+    {"item": "全高", "value": 2.48, "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "重量（空）", "value": 7.8, "unit": "公噸", "src": ["afv", "hl"], "conf": "大致兩源一致", "note": "17,300 與 16,900 磅"},
+    {"item": "履帶", "value": "寬 0.26、節距 0.083、每邊 79 節（滾子鏈，每節一片履齒）、接地長 3.6", "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "79×0.083＝6.6 公尺，繞不滿一圈（約 13 公尺），節數或節距有一個不對；做的時候照照片數履齒"},
+    {"item": "速度", "value": "陸上 19、水上 9.8 到 11", "unit": "公里／時", "src": ["afv", "en"], "conf": "大致兩源一致", "note": "官方表寫 4 節（7.4）"},
+    {"item": "載量", "value": "2.0 公噸或 18 到 20 人", "unit": "", "src": ["afv", "hl", "en"], "conf": "多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "標準", "what": "沒有裝甲；7.62 公釐 2 挺", "src": ["afv"], "conf": "單源"},
+    {"state": "塔拉瓦改裝", "what": "前面加 12.7 公釐 2 挺；部分車駕駛艙加 9 公釐鋼板", "src": ["en"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 97749：LVT(1) 往海灘開", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/guadlcnl/guad-1.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-08", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "水上的樣子", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH-95704：貝蒂歐西北端，海灘上數輛登陸車", "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1943/tarawa/tarawa-landings.html", "by": "美國海軍歷史與遺產司令部", "year": "1943-11", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "塔拉瓦當時的車", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "AFV Database 照片頁：LVT(1)", "url": "https://afvdatabase.com/usa/pics/lvt1/lvt1.html", "by": "網站作者（博物館實車照）", "year": "現代", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "實車各角度近照，只看不用", "conf": "從主頁連結知道有這一頁，沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "**不要從 LVT-2 做差分，自己一副骨架**，只共用機槍與小零件", "why": "短 1.4 公尺、窄 0.25、駕駛艙在最前面、懸吊與履帶完全不同，換掉的一定超過三成"}
+  ],
+  "conflicts": [
+    "水上速度 4 節、6.1 哩、6.9 哩三種。",
+    "履帶節數與節距不合車長（見上）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "加裝鋼板的形狀",
+    "駕駛艙窗戶早晚期"
+  ]
+}

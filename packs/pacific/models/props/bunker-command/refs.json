@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "bunker-command",
+  "name": "大型混凝土指揮所",
+  "year": "1943",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "lone": {"title": "戰時情報：貝蒂歐島的防禦（轉載）", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "附 18 張圖與全島圖"},
+    "sc": {"title": "陸戰隊史小冊：塔拉瓦", "url": "https://gutenberg.org/cache/epub/48836/pg48836-images.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "pw": {"title": "Pacific Wrecks：貝蒂歐", "url": "https://img.pacificwrecks.com/location/kiribati_betio.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "rn": {"title": "國家史蹟登錄：羅伊—那慕爾戰場", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/85001758_text", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "iwoM": {"title": "陸戰隊史專書：硫磺島 第 1 章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/USMC-M-IwoJima-1.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "貝蒂歐主指揮所", "value": "島上最大的混凝土建物；頂上覆沙，頂上兩挺 13 公釐", "unit": "", "src": ["lone"], "conf": "單源", "note": "**長寬高沒有任何來源寫數字**"},
+    {"item": "貝蒂歐主指揮所：長×寬×高", "value": "先取 18×12×7", "unit": "公尺", "src": [], "conf": "推估", "note": "只能憑照片；現場建物還在，牆上有彈痕（pw）"},
+    {"item": "營房式掩蔽部", "value": "牆頂 1.5 到 2.1 厚的椰木加珊瑚沙", "unit": "公尺", "src": ["lone"], "conf": "單源"},
+    {"item": "對照：硫磺島通信大碉堡", "value": "頂厚 3.0、牆 1.5、內部約 46×52；進出的坑道長 152、深 23", "unit": "公尺", "src": ["iwoM"], "conf": "單源"},
+    {"item": "對照：羅伊—那慕爾航空司令部", "value": "鋼筋混凝土，現為廢墟", "unit": "", "src": ["rn"], "conf": "單源", "note": "沒有尺寸"}
+  ],
+  "yearDiff": [
+    {"state": "塔拉瓦", "what": "混凝土大箱子加沙", "src": ["lone"], "conf": "單源"},
+    {"state": "馬紹爾、塞班", "what": "航空司令部、發電所等兩層混凝土建物", "src": ["rn"], "conf": "大致單源"}
+  ],
+  "images": [
+    {"title": "戰時情報的貝蒂歐圖 1–18 與全島圖", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "by": "美國陸軍部情報單位；網站轉載", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**每一種工事的照片與剖面草圖：第一個打開**", "conf": "只讀了文字，圖沒打開"},
+    {"title": "貝蒂歐指揮所現況", "url": "https://img.pacificwrecks.com/location/kiribati_betio.html", "by": "私人網站", "year": "現代", "license": "查不到", "use": "**外牆、門窗、樓梯**", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "外形", "pick": "兩層、外側樓梯、平頂、前後各一個門；18×12×7 標推估", "why": "現存照片很多，動工時照一個人高量比例"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "主指揮所長寬高、牆厚：找現場測繪或照片量",
+    "馬紹爾、塞班的指揮所尺寸"
+  ]
+}

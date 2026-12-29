@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "northcarolina-1944",
+  "name": "北卡羅來納級：北卡羅來納、華盛頓",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nN": {"title": "Navypedia：北卡羅來納級", "url": "http://www.navypedia.org/ships/usa/us_bb_ncarolina.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enN": {"title": "英文維基：北卡羅來納級", "url": "https://en.wikipedia.org/wiki/North_Carolina-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ibN": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：北卡羅來納", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/bb55.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ibW": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：華盛頓", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/bb56.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "船身尺寸", "value": "照 `northcarolina-1942`：全長 222.1 到 222.2、水線 217.5、寬 33.0、滿載吃水 10.0", "unit": "公尺", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"item": "40 公釐四聯裝", "value": 15, "unit": "座", "src": ["enN", "nN"], "conf": "兩源一致", "note": "北卡羅來納：10（1942-11）加 4（1943-06）加 1（1943-11，三號砲塔頂）；華盛頓 1943-08 就有 15"},
+    {"item": "20 公釐：北卡羅來納", "value": "單裝 53", "unit": "門", "src": ["enN"], "conf": "大致兩源一致", "note": "nN：1944-03 加 7"},
+    {"item": "20 公釐：華盛頓", "value": "單裝約 63 加四聯 1", "unit": "", "src": ["nN", "enN"], "conf": "大致兩源一致", "note": "enN 1943-04 寫 64；nN 1944-04 減 1 加四聯 1"},
+    {"item": "雷達（兩艘）", "value": "SK（前桅頂大方框）、SG 2 具、Mark 8 2 具、Mark 27、Mark 4 4 具", "unit": "", "src": ["enN", "nN"], "conf": "兩源一致", "note": "SK-2 圓盤與 Mark 12 是 1944-09 才換，**不可以用**"}
+  ],
+  "yearDiff": [
+    {"state": "1942-11 → 1944-06", "what": "28 公釐全換 40 公釐四聯裝 15 座；20 公釐多；Mark 3 換 Mark 8；加 SK", "src": ["enN", "nN"], "conf": "兩源一致"},
+    {"state": "華盛頓 1944-02-01", "what": "撞到印第安納，艦艏裂約 18 公尺；1944 年 3 到 4 月換新艦艏", "src": ["enN", "ibW"], "conf": "兩源一致"},
+    {"state": "塗裝：北卡羅來納 1944-06", "what": "有迷彩，左舷看得到圖案", "src": ["ibN"], "conf": "單源", "note": "1944-09 的照片說可能是 Measure 32 Design 18D 的變體"}
+  ],
+  "images": [
+    {"title": "80-G-K-1794：北卡羅來納在塞班外（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/bb55.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-06", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**當月、當地、彩色**：左舷迷彩", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 104850：普吉灣", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/bb55.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-09-24", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面；雷達已換，迷彩可能相同", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-63999：華盛頓修好艦艏", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/bb56.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-04-26", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**華盛頓 1944-06 前最近的側面**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-358634：華盛頓在海上", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/bb56.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-05-28", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "出戰前", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "從 `northcarolina-1942` 差分；兩艘只換迷彩與 20 公釐數", "why": "船殼、主砲、副砲沒動"},
+    {"what": "迷彩", "pick": "北卡羅來納照 80-G-K-1794；華盛頓看 19-N-63999 有沒有迷彩再定", "why": "兩艘圖說的寫法不同"}
+  ],
+  "conflicts": [
+    "20 公釐數兩邊起算不同，差 1 到 7。"
+  ],
+  "deviations": [],
+  "todo": [
+    "40 公釐 15 座各在哪裡",
+    "華盛頓 1944-06 的塗裝",
+    "迷彩圖案名稱"
+  ]
+}

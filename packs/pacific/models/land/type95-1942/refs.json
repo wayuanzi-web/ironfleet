@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "type95-1942",
+  "name": "九五式輕戰車",
+  "year": "1942–1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：九五式輕戰車", "url": "https://en.wikipedia.org/wiki/Type_95_Ha-Go_light_tank", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "pw": {"title": "Pacific Wrecks：塔拉瓦的九五式", "url": "https://img.pacificwrecks.com/tank/type95-ha-go/tarawa.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tar": {"title": "陸戰隊史專書：塔拉瓦 附錄 I", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Tarawa/USMC-M-Tarawa-I.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "mk": {"title": "研究部落格：塞班 1944", "url": "https://mikesresearch.com/2021/06/27/saipan-1944", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wt": {"title": "戰車史專欄：塔拉瓦的戰車", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-tanks-tarawa/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 4.38, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "全寬", "value": 2.06, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "全高", "value": 2.13, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "戰鬥重", "value": 7.4, "unit": "公噸", "src": ["en"], "conf": "單源"},
+    {"item": "主砲", "value": "九四式 37 公釐", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "機槍", "value": "7.7 公釐 2 挺：車頭 1、砲塔後面 1", "unit": "", "src": ["en"], "conf": "大致單源", "note": "位置照一般說法，標推定"},
+    {"item": "裝甲", "value": "12 公釐；頂與後面 6 到 9", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "最高速", "value": 45, "unit": "公里／時", "src": ["en"], "conf": "單源"},
+    {"item": "乘員", "value": 3, "unit": "人", "src": ["en"], "conf": "單源"},
+    {"item": "輪組", "value": "每邊 2 個台車、每個 2 個大路輪；托帶輪 2", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "塔拉瓦的車數", "value": 14, "unit": "輛", "src": ["tar", "pw"], "conf": "打架", "alt": [{"value": 7, "src": "en"}, {"value": 7, "src": "wt"}], "note": "佐世保第 7 特別陸戰隊"},
+    {"item": "塞班", "value": "橫須賀第 1 特別陸戰隊 9 輛，加戰車聯隊裡的", "unit": "輛", "src": ["en", "mk"], "conf": "大致兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "標準型", "what": "每邊 2 個台車", "src": ["en"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "塔拉瓦紅二灘頭內陸的九五式", "url": "https://img.pacificwrecks.com/tank/type95-ha-go/tarawa.html", "by": "私人網站（頁面標美國陸戰隊或私人攝影）", "year": "1943-11 與戰後", "license": "查不到", "use": "塔拉瓦的車、殘骸位置", "conf": "只讀了文字，照片沒打開"},
+    {"title": "80-G-211657：貝蒂歐的日軍戰車殘骸", "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1943/tarawa/tarawa-landings.html", "by": "美國國家檔案館（美國海軍）", "year": "1943-11", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "壞掉的樣子", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "官方照片推估是美國政府作品、公有領域；私人網站的照片授權查不到，只看不用。戰時手冊推估是美國政府作品，可以標出處核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "塔拉瓦車數", "pick": "14 輛", "why": "陸戰隊史專書的「估計／實際」都是 14，戰時情報與殘骸網站相同"},
+    {"what": "場上位置", "pick": "多半半埋當火點，開出來的 2 到 3 輛", "why": "殘骸在靠海與潟湖兩側都有"}
+  ],
+  "conflicts": [
+    "塔拉瓦：14 輛（專書附錄、戰時情報、Pacific Wrecks）對 7 輛（英文維基、戰車史專欄）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "車體側面凸出的戰鬥室外形線圖",
+    "特別陸戰隊的錨形標誌位置",
+    "路輪與履帶尺寸"
+  ]
+}

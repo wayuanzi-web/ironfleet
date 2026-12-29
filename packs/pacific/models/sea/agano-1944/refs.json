@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "agano-1944",
+  "name": "矢矧、能代（阿賀野型，1944-06 與 1944-10）",
+  "year": "1944-06、1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "tN": {"title": "能代行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/noshiro_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tY": {"title": "矢矧行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/yahagi_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "1-r 讀過"},
+    "enC": {"title": "英文維基：阿賀野型", "url": "https://en.wikipedia.org/wiki/Agano-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "1-r 讀過"}
+  },
+  "dims": [
+    {"item": "主尺寸", "value": "見 yahagi-1945：全長 174.5、寬 15.2、吃水 5.63", "unit": "公尺", "src": ["enC"], "conf": "見母檔"},
+    {"item": "彈射器", "value": "能代約 26、矢矧約 19", "unit": "公尺", "src": ["enC"], "conf": "單源"},
+    {"item": "25 公釐：能代 1944-06", "value": "三聯裝 8、單裝 8，共 32 管", "unit": "", "src": ["tN"], "conf": "單源"},
+    {"item": "25 公釐：能代 1944-10", "value": "三聯裝 10、單裝 18，共 48 管；另有可攜式 4", "unit": "", "src": ["tN"], "conf": "單源"},
+    {"item": "25 公釐：矢矧 1944-06", "value": "三聯裝 8、單裝 8，共 32 管", "unit": "", "src": ["tY"], "conf": "單源"},
+    {"item": "25 公釐：矢矧 1944-10", "value": "三聯裝 10、單裝 18，共 48 管", "unit": "", "src": ["tY"], "conf": "單源"},
+    {"item": "電探（1944-10）", "value": "兩艘都有 21 號、22 號、13 號", "unit": "", "src": ["tN", "tY"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1944-06（菲律賓海）", "what": "兩艘都是 32 管、只有 21 號電探", "src": ["tN", "tY"], "conf": "兩源一致", "note": "能代 21 號「竣工就有」是行動紀錄作者的註"},
+    {"state": "1944-07 以後（薩馬島）", "what": "三聯裝加 2、單裝加 10，共 48 管；加 22 號、13 號", "src": ["tN", "tY"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "NH 95489：酒匂", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-95000/NH-95489.html", "by": "美國海軍歷史與遺產司令部", "year": "戰後", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同型艦側面；機砲不同", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "雷伊泰戰鬥經驗報告照片集 78-III", "url": "https://ibiblio.org/hyperwar/USN/rep/Leyte/BatExp/Leyte-BE-78.2.html", "by": "美國海軍", "year": "1944-10-24", "license": "轉載頁沒另寫授權；推估為美國政府作品、公有領域", "use": "有沒有拍到這兩艘要先辨認", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "幾份差分", "pick": "每艘兩個年份：06 月 32 管、10 月 48 管", "why": "兩艘的行動紀錄數字正好相同，差別只在彈射器與相關平台"},
+    {"what": "能代", "pick": "彈射器另做 26 公尺", "why": "A16 已定"}
+  ],
+  "conflicts": [
+    "沒有打架的。矢矧竣工時的機砲數打架見 yahagi-1945。"
+  ],
+  "deviations": [],
+  "todo": [
+    "能代 26 公尺彈射器的位置與平台",
+    "可攜式機砲放哪裡（可以不做）",
+    "能代的照片一張都沒找到"
+  ],
+  "forBattle": {
+    "noshiro": {"what": "10-25 08:38 右舷中 5 吋 1 發；12:43 近失彈，斷一軸、剩 32 節；10-26 08:52 魚雷中三號鍋爐艙左舷、停航；10:39 魚雷中二號砲塔下右舷；11:13 艦艏先沉", "src": ["tN"]}
+  }
+}

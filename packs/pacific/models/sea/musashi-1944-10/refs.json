@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "musashi-1944-10",
+  "name": "武藏（大和型差分，專屬沉沒資料）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nishi": {"title": "Materials of IJN：大和型", "url": "https://rikukaigun.org/Nishida/e/stc0130.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機砲寫的是竣工時"},
+    "enY": {"title": "英文維基：大和型", "url": "https://en.wikipedia.org/wiki/Yamato-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "1944 年兩艘合著寫，沒有分開"},
+    "enM": {"title": "英文維基：武藏", "url": "https://en.wikipedia.org/wiki/Japanese_battleship_Musashi", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "同一頁的高角砲寫 12 門又寫 24 門"},
+    "trom": {"title": "武藏行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/musashi.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 263.0, "unit": "公尺", "src": ["nishi", "enM"], "conf": "兩源一致", "note": "主尺寸照母檔"},
+    {"item": "水線長", "value": 256.0, "unit": "公尺", "src": ["nishi"], "conf": "單源"},
+    {"item": "最大寬", "value": 38.9, "unit": "公尺", "src": ["enM"], "conf": "單源"},
+    {"item": "滿載吃水", "value": 10.86, "unit": "公尺", "src": ["enM"], "conf": "單源", "note": "公試 10.4（nishi）"},
+    {"item": "副砲", "value": "15.5 公分三聯裝 2 座，前後各一", "unit": "", "src": ["trom", "enM"], "conf": "兩源一致"},
+    {"item": "高角砲", "value": "**12.7 公分連裝 6 座，共 12 門**", "unit": "", "src": ["trom", "enM"], "conf": "打架", "alt": [{"value": "24 門", "src": "enY"}], "note": "兩側拆掉副砲的位置裝的是三聯裝 25 公釐，每側 3 座"},
+    {"item": "25 公釐", "value": "三聯裝 35、單裝 25，共 130 管", "unit": "", "src": ["trom", "enM"], "conf": "兩源一致"},
+    {"item": "電探", "value": "21 號、22 號 4 型 2 座、13 號 2 座", "unit": "", "src": ["trom", "enM"], "conf": "大致兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942-06 到 07", "what": "三聯裝到 12 座（36 管），13.2 公釐連裝 2 座", "src": ["trom", "enM"], "conf": "兩源一致"},
+    {"state": "1944-04-10 到 27", "what": "兩側副砲拆掉，換三聯裝每側 3 座；另加三聯裝與單裝，共 115 管；拆 150 公分探照燈 2 座", "src": ["trom", "enM"], "conf": "兩源一致"},
+    {"state": "1944-07-02", "what": "三聯裝加 5，共 130 管", "src": ["trom"], "conf": "單源"},
+    {"state": "塗裝", "what": "1944-10-18 上甲板局部塗黑；10-20 到 21 船身與砲塔側塗帶深色的灰", "src": ["trom"], "conf": "單源", "note": "和大和不同，要做進 liveries"},
+    {"state": "噴進砲", "what": "行動紀錄正文沒有；註腳說只有一份回憶錄提過", "src": ["trom"], "conf": "單源", "note": "**不做**"}
+  ],
+  "images": [
+    {"title": "NH 63473：離開汶萊", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h63000/h63473c.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944，可能 10-22", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**兩天後沉沒**：側面、中部機砲座；先打開這張", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 73090：汶萊，左一", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h73000/h73090c.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-10", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "和大和並排：塗色深淺、中部配置", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-281764、80-G-281766：遭攻擊", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-m/musashi.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-10-24", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "俯視：機砲座", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 63432：遭攻擊", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-63000/NH-63432.html", "by": "美國海軍歷史與遺產司令部", "year": "1944-10-24", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 63434：艦艏下沉", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-m/musashi.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-10-24", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**沉沒前的姿勢**：前甲板被水淹的樣子", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "高角砲", "pick": "6 座 12 門", "why": "行動紀錄寫清楚兩側換成 25 公釐；英文維基正文也寫 6 座。24 門是照大和寫的"},
+    {"what": "機砲", "pick": "三聯裝 35、單裝 25", "why": "總數 130 兩處相同"},
+    {"what": "沉沒的命中數", "pick": "遊戲用行動紀錄正文：魚雷 19、炸彈 17；小卡寫範圍 10–20 與 10–17", "why": "行動紀錄註腳另引海軍損傷報告：魚雷 11、炸彈 10"}
+  ],
+  "conflicts": [
+    "高角砲：12 門（行動紀錄、英文維基正文）對 24 門（英文維基 1944-04 出塢清單與大和型頁）。",
+    "1944-04 的 25 公釐：115 或 130；行動紀錄分兩次，4 月 115、7 月 130。",
+    "命中數：魚雷 19／炸彈 17 對 11／10。",
+    "舷側：正文總數寫左 10 右 9，逐波描述最後一波幾乎都在左舷。",
+    "沉沒時刻：19:36（行動紀錄）；手冊寫約 19:35。"
+  ],
+  "deviations": [],
+  "todo": [
+    "機砲座的位置",
+    "兩側平台的樣子（看 NH 63473）",
+    "逐枚魚雷的肋位",
+    "2015 年殘骸影片"
+  ],
+  "forBattle": {
+    "waves": {"what": "10:29 起魚雷 1（右中部）、炸彈 1（一號砲塔彈開）；12:04–12:06 炸彈 2、魚雷 3（左中部）；13:31–13:55 魚雷約 4；15:15 炸彈 4、魚雷 3（兩側艦艏與右中部）；15:25 以後炸彈約 10、魚雷 11（含啞彈 2），多半左舷", "src": ["trom"]},
+    "sinking": {"what": "16:21 左傾 10 度；19:15 傾 12 度、準備棄艦；19:30 傾 30 度；19:36 向左翻、艦艏先沉", "src": ["trom"]},
+    "wreck": {"what": "深約 900 公尺；艦艏段正、艦艉段倒、前部上層與煙囪在左側，水下爆炸散開", "src": ["enM"]}
+  }
+}
