@@ -41,3 +41,4 @@ test('往後預跑：分幾步跑、中途存檔都得到同一個答案，而�
   const s = hurt(F.create(bb), 'stern2', 9); go(s, 30); const a = F.ahead(s, 5000); const b = F.ahead(s, 5000); while (!F.advance(a, 20)); for (let i = 0; i < 40; i++) F.advance(b, 10); const c = F.restoreAhead(JSON.parse(JSON.stringify(F.saveAhead(b))), bb); while (!F.advance(c, 10)); assert.deepEqual(c.facts, a.facts); assert.ok(a.facts.sinksIn > 0);
   const t0 = s.t; while (s.dyingAt < 0) F.step(s, 5000); assert.ok(Math.abs(s.dyingAt - t0 - a.facts.sinksIn) < 0.06, `${s.dyingAt - t0} ${a.facts.sinksIn}`);
 });
+test('核心每 3 步輪一次，各船錯開', () => { const at = [0, 1, 2, 3].map((slot) => Array.from({ length: 9 }, (_, n) => n).filter((n) => F.due(n, slot))); assert.deepEqual(at, [[0, 3, 6], [2, 5, 8], [1, 4, 7], [0, 3, 6]]); });

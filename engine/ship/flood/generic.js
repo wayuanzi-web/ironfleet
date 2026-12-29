@@ -39,7 +39,7 @@ export function generic({ id, lengthM: L, beamM: B, draftM: T, massT, type, ammo
   let lo = 1.05, hi = 40; for (let i = 0; i < 30; i++) { const p = (lo + hi) / 2; if (2 * block(-half, half, -T, 0, p).V * RHO > massT) hi = p; else lo = p; } const p = (lo + hi) / 2;
   const stations = Array.from({ length: 25 }, (_, i) => { const u = -1 + i / 12, z = half * u, end = Math.abs(u) === 1; return { z: r2(z), deck: r2(Math.max(.3, B / 2 * fat(u, p * 1.6))), wl: r2(B / 2 * fat(u, p)), deckY: r2(fb * (u < -.6 ? 1 + (-.6 - u) * .9 : 1)), keelY: r2(end ? .3 : -T * Math.min(1, 6 * (1 - Math.abs(u)))), flat: 0, n: r2(n) }; });
   // 分艙
-  const total = K.seg.reduce((/** @type {number} */ s, /** @type {any} */ q) => s + q[1], 0), edge = [-half * .985]; for (const q of K.seg) edge.push(r2(edge.at(-1) + L * .985 * q[1] / total)); edge[0] = r2(edge[0]);
+  const total = K.seg.reduce((/** @type {number} */ s, /** @type {any} */ q) => s + q[1], 0), edge = [-half * .985]; for (const q of K.seg) edge.push(r2(edge[edge.length - 1] + L * .985 * q[1] / total)); edge[0] = r2(edge[0]);
   /** @type {any[]} */ const C = [], seg = K.seg.map((/** @type {any} */ q, /** @type {number} */ i) => ({ id: q[0], perm: q[2], z0: edge[i], z1: edge[i + 1] })), at = (/** @type {string} */ k) => seg.findIndex((/** @type {any} */ q) => q.id === k);
   const put = (/** @type {any} */ c, a = 0, b = 1) => { const q = block(c.z0, c.z1, c.y0, c.y1, p, a, b), two = c.side === 'C' ? 2 : 1, V = q.V * two; C.push({ name: c.id, ...c, volM3: r2(V), xM: c.side === 'C' ? 0 : r2(q.x * (c.side === 'P' ? -1 : 1)), capT: r2(V * c.perm * RHO * .85), to: [] }); };
   const [s0, s1] = K.side ? K.side.map(at) : [0, -1], wing = K.wing ?? 0;
@@ -69,5 +69,5 @@ export function generic({ id, lengthM: L, beamM: B, draftM: T, massT, type, ammo
     physics: { small: small ? r2(L / 263) : 0, ...(small && { sr: Math.max(.3, r2(L / 118.5)), snap: r2(Math.min(6, L * .044)) }), sinkY: r2(fb * .85), bombY: r2((low + fb * .96) / 2), hinge: r2(fb * .8), cfp: K.side ? 3 : 1, upl: small ? .25 : 1, bridge: [0, r2(fb * 2.5), r2(-L * .15)], funnel: [0, r2(fb * 2.5), 0], nsub: { UP: 4, US: 4, ...(K.side && { VFP: 2, VFS: 2, VAP: 2, VAS: 2 }) } },
     knobs: { torpY: r2(-T * .43), upA: .5, tdmg: K.tdmg, ...(small ? { torpA: 4, cfRate: 1, cutk: .12, upk: .05, leak: .0004, tcV: .5, Tf: 7, bhFail: 9, tear: 30, hinge: .05, rollZ: .05 } : { torpA: 9, cfRate: r2(massT * 2e-4) }) },
   };
-  const P = makePhysics(toPhys(out)); P.init(null, []); /** @type {any} */ (out.knobs).kappa = r2(K.bend * massT * G * L / P.M.Msw); return out;   // 強度照船的大小給，不隨載重怎麼排變來變去
+  const P = makePhysics(toPhys(out)); P.init(null, []); /** @type {any} */ (out.knobs).kappa = r2(K.bend * massT * G * L / /** @type {any} */ (P.M).Msw); return out;   // 強度照船的大小給，不隨載重怎麼排變來變去
 }

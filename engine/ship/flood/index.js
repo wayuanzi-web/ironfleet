@@ -16,8 +16,9 @@ export function makeFlood({ hz: HZ = 20 } = {}) {
   /** @param {any} sink */
   const kind = sink => { let P = kinds.get(sink); if (!P) { P = makePhysics(toPhys(sink), { hz: HZ }); kinds.set(sink, P); } return P; };
 
-  /** 開一艘。沒有沉沒資料就丟例外，不拿別艘頂。@param {any} sink `tables.sinks[兵器]` @param {any} [tuned] 分隊的 `more.sink`（十二格） @param {{ initial?: any, from?: any }} [start] `initial`＝開場狀態；`from`＝上一段的 `wounds()` @returns {Flood} */
-  function create(sink, tuned = {}, { initial, from } = {}) {
+  /** 開一艘。沒有沉沒資料就丟例外，不拿別艘頂 @param {any} sink `tables.sinks[兵器]` @param {any} [tuned] 分隊的 `more.sink`（十二格） @param {{ initial?: any, from?: any }} [start] `initial`＝開場狀態；`from`＝上一段的 `wounds()` @returns {Flood} */
+  function create(sink, tuned = {}, start = {}) {
+    const { initial, from } = start;
     if (!sink) throw Error('浮沉：這種船沒有沉沒資料（sink.json）'); kind(sink);
     const s = /** @type {Flood} */ ({ sink, tuned, set: tune(sink, tuned), S: null, t: 0, hold: 0, dyingAt: -1, rest: null, still: 0, was: 0, under: false, news: [] });
     if (from) heal(s, from); if (initial?.flood?.length || initial?.heelRad || initial?.trimRad || initial?.heelDeg || initial?.trimDeg) begin(s, initial);
@@ -48,7 +49,9 @@ export function makeFlood({ hz: HZ = 20 } = {}) {
     return g.id;
   }
 
-  /** 走一小步（1/20 秒）。坐底停穩、沉到看不見以後不再算 @param {Flood} s @param {Depth} depth */
+  /** 核心每秒 60 步，浮沉每 3 步輪一次；`slot`＝單位編號，各船錯開 @param {number} coreStep @param {number} slot @param {number} [stepSec] */
+  const due = (coreStep, slot, stepSec = 1 / 60) => (coreStep + slot) % Math.round(DT / stepSec) === 0;
+  /** 走一小步（1/20 秒），輪到（`due`）才叫。坐底停穩、沉到看不見以後不再算 @param {Flood} s @param {Depth} depth */
   function step(s, depth) {
     s.t += DT; const S = s.S; if (!S || s.rest || s.under) return;
     const P = kind(s.sink); if (typeof depth === 'number' ? !(depth >= 0) : !(depth?.length === 3)) throw Error('浮沉：水深要由世界給'); S.sea = depth; P.step(S);
@@ -171,5 +174,5 @@ export function makeFlood({ hz: HZ = 20 } = {}) {
   /** 船首、舯、船尾的水深 @param {Flood} s @param {{ depth: (x: number, z: number) => number }} world @param {readonly number[]} pos @param {number} hdg @returns {[number, number, number]} */
   const seabed = (s, world, pos, hdg) => { const h = kind(s.sink).D.half * .9, x = Math.sin(hdg) * h, z = -Math.cos(hdg) * h; return [world.depth(pos[0] + x, pos[2] + z), world.depth(pos[0], pos[2]), world.depth(pos[0] - x, pos[2] - z)]; };
 
-  return { hz: HZ, create, hole, fire, strike, step, pose, save, restore, copy, drift, wounds, settle, ahead, advance, saveAhead, restoreAhead, seabed, kind };
+  return { hz: HZ, create, hole, fire, strike, due, step, pose, save, restore, copy, drift, wounds, settle, ahead, advance, saveAhead, restoreAhead, seabed, kind };
 }

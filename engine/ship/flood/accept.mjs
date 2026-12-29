@@ -29,7 +29,7 @@ function all(sink, tuned) {
 }
 /** 這一場、這種打法，這艘船在每個分隊各用哪一組十二格；沒有特別寫的就是沉沒檔自己的 @param {any} data 戰役檔 @param {string} id @param {string} arms @param {number} rampage */
 function tunings(data, id, arms, rampage) {
-  const T = data?.sinkTuning ?? {}, names = new Set(), out = new Map(); /** @param {any} x */ const walk = x => { if (!x || typeof x !== 'object') return; if (!Array.isArray(x) && x.id && x.unit && (x.unit === id || id.endsWith('.' + x.unit))) names.add(x.id); Object.values(x).forEach(walk); }; walk(data);
+  const T = data?.sinkTuning ?? {}, names = new Set(), out = new Map(); const walk = (/** @type {any} */ x) => { if (!x || typeof x !== 'object') return; if (!Array.isArray(x) && x.id && x.unit && (x.unit === id || id.endsWith('.' + x.unit))) names.add(x.id); Object.values(x).forEach(walk); }; walk(data);
   for (const n of names) { const a = T[arms]?.[n], b = arms === 'breakthrough' && rampage ? T.rampage?.[n] : undefined, t = { ...a, ...b, ...((a?.magazine || b?.magazine) && { magazine: { ...a?.magazine, ...b?.magazine } }) }; out.set(JSON.stringify(t), t); }
   return out.size ? [...out.values()] : [{}];
 }
