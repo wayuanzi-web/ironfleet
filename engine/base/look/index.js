@@ -3,12 +3,12 @@
 import { PCFSoftShadowMap, Vector3 } from 'three';
 import { makeEnv } from './env.js';
 import { makeFleet } from './fleet.js';
-import { boxOf, makeSheet, shadeDeck } from './body.js';
+import { AO, makeSheet, shadeDeck } from './body.js';
 import { coated, dress, makeLibrary } from './dress.js';
-import { finishOf, BARREL } from './materials.js';
+import { finishOf, BARREL, TYPES } from './materials.js';
 import { makeMarks } from './marks.js';
 import { makeNoise } from './noise.js';
-import { useTone } from './tone.js';
+import { useTone } from './curve.js';
 import { linesOf, wirePiece } from './wires.js';
 /** @typedef {import('../draw/gltf.js').Level} Level */
 /** @typedef {import('./body.js').Body} Body */
@@ -18,13 +18,13 @@ export const TIER = /** @type {Record<string, number>} */ ({ low: 0, standard: 1
 /**
  * @param {{
  *   body?: (id: string) => Body | null | undefined, lib?: (id: string) => any, notes?: (id: string) => import('./body.js').LookNotes | null | undefined,
- *   wind?: () => { x: number, y: number, z: number } | null, parts?: { wake?: boolean, smoke?: boolean }, tone?: boolean
+ *   wind?: () => { x: number, y: number, z: number } | null, parts?: { wake?: boolean, smoke?: boolean }, curve?: boolean
  * }} [o] `body`＝代號 → `hull.json`；`lib`＝共用材質代號 → 配方加貼圖清單；`notes`＝這一型的外觀設定（蓋過 `hull.json` 的 `look`）；`wind`＝現在的風，公尺／秒；`parts`＝哪一樣改由別人畫
  */
 export function makeLook(o = {}) {
   const noise = makeNoise(), marks = makeMarks(), eye = new Vector3(), sun = new Vector3(), up = new Vector3(), dn = new Vector3(), dir = new Vector3(0, 1, 0);
   const shared = { tNoise: { value: noise }, tHurt: { value: marks.tex }, uQ: { value: 2 }, uTime: { value: 0 }, uWind: { value: new Vector3(-6, 0, 3.6) }, uShSpan: { value: 100 }, uBounce: { value: new Vector3() }, uNight: { value: 0 }, uPx: { value: .001 }, uLit: { value: 1 } };
-  /** @type {Map<string, import('./body.js').Sheet>} */ const sheets = new Map(); /** @type {any} */ let base = null; /** @type {ReturnType<typeof makeEnv> | null} */ let env = null; /** @type {ReturnType<typeof makeFleet> | null} */ let fleet = null; /** @type {ReturnType<typeof makeLibrary> | null} */ let library = null; let off = () => {};
+  /** @type {Map<string, import('./body.js').Sheet>} */ const sheets = new Map(); /** @type {any} */ let base = null; /** @type {ReturnType<typeof makeEnv> | null} */ let env = null; /** @type {ReturnType<typeof makeFleet> | null} */ let fleet = null; /** @type {ReturnType<typeof makeLibrary> | null} */ let library = null; let off = () => {}; const odd = /** @type {Set<string>} */ (new Set()); const booked = /** @type {Map<string, () => void>} */ (new Map());
   /** @param {string} id @param {number} [radius] */
   function sheet(id, radius = 20) {
     let s = sheets.get(id); if (s) return s; const b = o.body?.(id) || null, notes = o.notes?.(id); sheets.set(id, s = makeSheet(notes ? { ...b, look: { ...b?.look, ...notes } } : b, radius)); return s;
@@ -33,12 +33,12 @@ export function makeLook(o = {}) {
 
   /** 一片材質穿上樣子。`openBase` 每讀進一片就叫一次 @param {any} m @param {string} id */
   const look = (m, id) => { if (m.userData?.flat || !library) return; const s = sheet(id); dress(m, { sheet: s, shared, library, metre: s.ship ? .25 : 1, tier: shared.uQ.value }); };
-  return Object.assign(look, {
+  const out = {
     /** 每一台要多帶兩組資料（位置、受損），實例那邊看到這個才會開 */ marked: true, shared, marks, sheets,
     get fleet() { return fleet; }, get env() { return env; },
     /** 底座開好以後接上 @param {{ view: any, textures: any, ledger: any, tier: string, note: (what: string, detail: unknown) => void }} b */
     open(b) {
-      base = b; shared.uQ.value = TIER[b.tier] ?? 2; if (o.tone !== false) useTone(b.view.renderer); b.view.renderer.shadowMap.type = PCFSoftShadowMap;
+      base = b; shared.uQ.value = TIER[b.tier] ?? 2; if (o.curve !== false) useTone(b.view.renderer); b.view.renderer.shadowMap.type = PCFSoftShadowMap;
       library = makeLibrary({ lib: o.lib, textures: b.textures, full: () => b.view.quality.tex === 'full', note: b.note }); env = makeEnv({ renderer: b.view.renderer, scene: b.view.scene, ledger: b.ledger });
       fleet = makeFleet({ scene: b.view.scene, fog: b.view.fog, shared, ledger: b.ledger }); Object.assign(fleet.parts, o.parts); off = b.ledger.add('texture', 256 * 256 * 4 * 4 / 3 + marks.tex.image.data.byteLength, '外觀');
       // 先烘一張：環境圖從無到有會讓每一支著色器重編
@@ -50,15 +50,17 @@ export function makeLook(o = {}) {
       for (const l of levels) {
         for (const p of l.pieces) {
           const m = p.material; if (p.geometry.attributes.color) m.userData.wear = true; const f = finishOf(m.name, m.userData.from, s.ship);
+          if (!TYPES[m.name] && !odd.has(m.name)) { odd.add(m.name); base?.note('look-name', { why: `不認得的材質「${m.name}」（${id}），先當漆面` }); }
           if (f.coat && shared.uQ.value > 0 && !m.userData.flat) { if (!done.has(m)) done.set(m, coated(m, f.coat)); p.material = done.get(m); }
           else if (s.ship && m.name === 'paint' && p.mover >= 0 && BARREL.name.test(l.movers[p.mover].name)) { if (!guns.has(m)) { const g = m.clone(); g.userData.barrel = true; guns.set(m, g); } p.material = guns.get(m); }
         }
         const w = l.wires && wirePiece(linesOf(l.wires), shared); if (w) l.pieces.push(w);
       }
       if (name === 'near' && s.ship) await shadeDeck(levels[0], s, k => !['deck', 'canvas', 'wire', 'glass'].includes(levels[0].pieces[k].material.name));
+      if (s.shaded && !booked.has(id) && base) booked.set(id, base.ledger.add('texture', AO.w * AO.h * 4, '甲板陰影')); // 每一型一張，留到底座關掉
     },
     /** 這一台現在的四個數字，實例那邊照抄 @param {number} id @param {any} u @param {number} now */
-    mark(id, u, now) { const s = sheets.get(u.unit); return marks.of(id, u, s ? { body: s.body, box: s.box ||= boxOf(s.body, 20) } : null, now); },
+    mark(id, u, now) { const s = sheets.get(u.unit); return marks.of(id, u, s ? { body: s.body, box: s.box } : null, now); },
     /** 世界換了 @param {any} w */ world(w) { fleet?.sea(w?.shared); },
     /** 光變了：反射、反彈光、白沫與煙的顏色跟著 @param {any} l `world.light` */
     light(l) {
@@ -74,7 +76,9 @@ export function makeLook(o = {}) {
     },
     /** 執行時換檔：0 省、1 標準、2 精緻 @param {number} n */ level(n) { shared.uQ.value = Math.max(0, Math.min(2, n)); },
     clear() { marks.clear(); fleet?.clear(); },
-    /** @param {boolean} on */ lost(on) { if (on) { env?.lost(); marks.lost(); fleet?.lost(); noise.needsUpdate = true; for (const s of sheets.values()) { s.shaded = false; if (s.uniforms.tDk.value) s.uniforms.tDk.value.needsUpdate = true; } } },
-    close() { env?.close(); fleet?.close(); marks.close(); noise.dispose(); off(); for (const s of sheets.values()) s.dispose(); sheets.clear(); library = null; },
-  });
+    /** @param {boolean} on */ lost(on) { if (on) { env?.lost(); marks.lost(); fleet?.lost(); noise.needsUpdate = true; for (const s of sheets.values()) { s.uniforms.tAo.value.needsUpdate = true; if (s.uniforms.tDk.value) s.uniforms.tDk.value.needsUpdate = true; } } },
+    close() { env?.close(); fleet?.close(); marks.close(); noise.dispose(); off(); for (const f of booked.values()) f(); booked.clear(); for (const s of sheets.values()) s.dispose(); sheets.clear(); library = null; },
+  };
+  // `fleet`、`env` 是現拿的（開好以後才有），所以照抄屬性本身，不抄當下的值
+  return /** @type {typeof look & typeof out} */ (Object.defineProperties(look, Object.getOwnPropertyDescriptors(out)));
 }

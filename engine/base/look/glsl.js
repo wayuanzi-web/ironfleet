@@ -130,8 +130,8 @@ if(vMark.x>-.5){vec3 b=clamp((p-uBoxL)/uBoxS,0.,1.);vec2 o=vec2(mod(vMark.x,${TI
   float z=.5+b.z*${TILE.w - 1}.;vec2 k=min(texture2D(tHurt,(o+vec2(z,.5+b.y*${TILE.h / 2 - 1}.))/S).rg,texture2D(tHurt,(o+vec2(z,${TILE.h / 2}.5+b.x*${TILE.h / 2 - 1}.))/S).rg);d=max(d,k.r);f=max(f,k.g);}
 if(d>.02){vec3 q=p*uScale+seed*17.;float a=texture2D(tNoise,vec2(q.z*.021+seed,q.y*.021+q.x*.017)).r,b=texture2D(tNoise,vec2(q.z*.083,q.y*.083+q.x*.071)).r,e=texture2D(tNoise,vec2(q.z*.37,q.y*.37+q.x*.33)).g;
   float m=clamp((a*.52+b*.33+e*.15-.5)*2.6+.5,0.,1.),run=texture2D(tNoise,vec2((q.z+q.x)*.16,q.y*.012)).b;m=mix(m,m*.8+.2*run,step(abs(n.y),.6));
-  float tone=smoothstep(.62-.5*d,1.05-.5*d,m+.25*d);burn=smoothstep(.80-.55*d,.92-.55*d,m);float rust=smoothstep(.66-.5*d,.82-.5*d,m)*(1.-burn);
-  vec3 h=diffuseColor.rgb;h*=1.-.62*tone*d;h=mix(h,mix(RU,vec3(.15,.15,.145),step(2.,uScale))*(.7+.9*e),rust*.62); // 鋼的露鏽，鋁的露底漆
+  float dull=smoothstep(.62-.5*d,1.05-.5*d,m+.25*d);burn=smoothstep(.80-.55*d,.92-.55*d,m);float rust=smoothstep(.66-.5*d,.82-.5*d,m)*(1.-burn);
+  vec3 h=diffuseColor.rgb;h*=1.-.62*dull*d;h=mix(h,mix(RU,vec3(.15,.15,.145),step(2.,uScale))*(.7+.9*e),rust*.62); // 鋼的露鏽，鋁的露底漆
  h=mix(h,vec3(.016,.014,.013)*(.6+.9*e),burn*.95);h=mix(h,vec3(.10,.098,.094),burn*smoothstep(.60,.72,e)*.35);
   float hs=smoothstep(.62,1.,d),hx=m-(1.16-.40*hs)+(e-.5)*.09,hole=smoothstep(0.,.02+dPx*.05,hx)*step(.001,hs),lip=smoothstep(-.055,-.012,hx)*(1.-hole)*step(.001,hs);
   h=mix(h,vec3(.13,.115,.10)*(.5+e),lip*.6);h=mix(h,vec3(.002),hole);dG+=vec3(n2.r-.5,n1.r-.5,n2.g-.5)*burn*.7;dR+=.3*burn-.25*lip;diffuseColor.rgb=h;burn=max(burn,hole);

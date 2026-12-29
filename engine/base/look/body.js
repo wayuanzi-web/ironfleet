@@ -36,7 +36,7 @@ export function makeSheet(body, radius) {
     uEnds: { value: new Vector4(L.steelEnds?.[0] ?? -1e3, L.steelEnds?.[1] ?? 1e3, L.joint ?? -1e3, L.cable ?? 0) }, uSoot: { value: new Vector4(soot?.top ?? 1e4, soot?.half ?? 0, soot?.z[0] ?? 0, soot?.z[1] ?? 0) },
     uBoxL: { value: new Vector3(...box.lo) }, uBoxS: { value: new Vector3(box.hi[0] - box.lo[0], box.hi[1] - box.lo[1], box.hi[2] - box.lo[2]) }, uScale: { value: Math.max(1, Math.min(7, 60 / Math.max(...box.hi.map((h, i) => h - box.lo[i])))) },
   };
-  return { body, rows, ship: !!rows, half, uniforms, shaded: false, dispose() { table?.dispose(); if (uniforms.tAo.value !== WHITE) uniforms.tAo.value.dispose(); } };
+  return { body, box, rows, ship: !!rows, half, uniforms, shaded: false, dispose() { table?.dispose(); if (uniforms.tAo.value !== WHITE) uniforms.tAo.value.dispose(); } };
 }
 /** @typedef {ReturnType<typeof makeSheet>} Sheet */
 const WHITE = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); WHITE.needsUpdate = true;
