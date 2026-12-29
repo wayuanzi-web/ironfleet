@@ -1,0 +1,12 @@
+{
+  "note": "底座要用、不是自己寫的檔。打包程式照這張表抄進正式版，並在頁面放對照表（import map）；離線的清單也要列進去",
+  "three": "0.160.0",
+  "license": "MIT（three、meshoptimizer 的解壓程式）",
+  "imports": { "three": "vendor/three.module.min.js", "three/addons/": "vendor/addons/" },
+  "files": {
+    "vendor/three.module.min.js": "node_modules/three/build/three.module.min.js",
+    "vendor/addons/loaders/GLTFLoader.js": "node_modules/three/examples/jsm/loaders/GLTFLoader.js",
+    "vendor/addons/utils/BufferGeometryUtils.js": "node_modules/three/examples/jsm/utils/BufferGeometryUtils.js",
+    "vendor/addons/libs/meshopt_decoder.module.js": "node_modules/three/examples/jsm/libs/meshopt_decoder.module.js"
+  }
+}

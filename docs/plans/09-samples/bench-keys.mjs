@@ -1,9 +1,8 @@
 // 第 37 題「做法比較二」的小樣：按鍵狀態多久算一次、怎麼放，每步新配置多少記憶體、花多久。
 // 用法：node --expose-gc --min-semi-space-size=128 --max-semi-space-size=128 docs/plans/09-samples/bench-keys.mjs　只量搬資料的成本，不含「能不能射」本身的計算。
-import fs from 'node:fs';
-const dir = new URL('./seats/', import.meta.url);
+import { loadPad } from '../../../test/padkit/load.mjs';
 const flat = (v) => v === null ? [] : typeof v === 'string' ? [v] : v.do ? [v.do] : (v.first ?? v.cycle).flatMap(flat);
-const all = fs.readdirSync(dir).map((f) => JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8')));
+const all = Object.values(loadPad().seats);
 const acts = all.map((s) => [...new Set([s.keys, ...Object.values(s.phases ?? {})].flatMap((k) => Object.values(k ?? {})).flatMap(flat))]).sort((a, b) => b.length - a.length)[0];
 const N = 36000, sim = { ammo: 300, step: 0 }; // 10 分鐘，每秒 60 步
 const one = (i) => ({ why: (sim.step >> 6) % 7 === i % 7 ? 'reloading' : '', sub: { n: sim.ammo - (sim.step >> 5) % 300 }, reload: (sim.step % 240) / 240 });

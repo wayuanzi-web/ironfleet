@@ -1,6 +1,7 @@
 // 翔鶴型會動的零件：升降機三座、無線電桅六根、螺旋槳四具、方位盤與雷達。舵在 patch.json 用 split 切。
 // 停在 0 的樣子和不會動的時候一樣：升降機平甲板、桅杆往外放平。尺寸與出處見模型旁邊的 refs.json。
 import { find } from '../lib/doc.mjs';
+import { lossless } from '../lib/textures.mjs';
 import { flatten } from '../lib/cut.mjs';
 import { loft } from '../lib/geom.mjs';
 import { CLASS, COLOR, Kit, lumps, meshFrom } from './shokaku-class.mjs';
@@ -57,4 +58,23 @@ export function moving(d, director) {
   const seam = (l) => l.hi[1] < 15.12 && l.lo[1] > 15.06 && l.lo[0] > -6.52 && l.hi[0] < 6.52; const blade = (l) => l.hi[1] < -3.5 && l.lo[2] > 40 && l.hi[2] < 108.5; // 舊的槳葉、槳轂、軸與支架
   meshFrom(d, sp, lumps(flatten(sp, sup.getMatrix())).filter((l) => !blade(l)).flatMap((l) => l.list)); const old = lumps(flatten(fp, fine.getMatrix())); const seams = old.filter(seam).flatMap((l) => l.list); const well = lifts(d, paint, seams); const ring = new Kit(); ring.rod(GREY, [12.6, 24.2, -30.5], [12.6, 24.8, -30.5], 0.6, 14); /* 方位盤的座圈 */ shafts(ring); meshFrom(d, fp, [...old.filter((l) => !seam(l) && !blade(l)).flatMap((l) => l.list), ...well, ...ring.tris()]);
   radioMasts(d, paint); propellers(d, paint); joint(d, 'radar1', [12.6, 24.45, -30.5], { axis: [0, 1, 0], min: -2.6, max: 2.6, rate: 0.2 }, [[director, paint]]); // 方位盤帶著 21 號雷達一起轉
+}
+// 旗：節點 flags、材質 canvas（來自 flag），和大和同一種寫法，引擎的外觀照材質名稱讓它飄。靜止時從旗桿側往艦尾平展。
+// uv0＝圖集（左半軍艦旗、右半中將旗）；uv1＝（沿旗長 0–1，1 − 旗長公尺）。旗掛桅杆後的斜桁：來源沒有寫高度，位置是推估。
+const FLAG = { ensign: { slot: 0, at: [12.6, 29.95, -19.95], size: [4.32, 2.88] }, vadm: { slot: 1, at: [12.6, 32.95, -22.64], size: [2.7, 1.8] } };
+function sheet(n = 512, m = 4) { // 兩面旗畫在一張圖上，每格取 m×m 點平均，邊緣才平滑
+  const RED = [190, 0, 28]; const WHITE = [250, 250, 246]; const out = new Uint8Array(n * 2 * n * 4);
+  const rays = (x, y, cx, r, k) => { const q = Math.hypot(x - cx[0], y - cx[1]); if (q < r) return true; const t = ((Math.atan2(y - cx[1], x - cx[0]) / (2 * Math.PI)) * k + k + 0.25) % 1; return t < 0.5; };
+  const hue = [(x, y) => rays(x, y, [0.5, 0.5], 0.25, 16), (x, y) => y < 0.125 || rays(x, y, [0.75, 0.5625], 0.227, 8)]; // 旗高 1、旗長 1.5。軍艦旗：日章直徑半個旗高、偏旗桿側、16 條；中將旗：8 條、上緣紅帶
+  for (let s = 0; s < 2; s++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let c = 0; for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) c += hue[s](((i + (a + 0.5) / m) / n) * 1.5, (j + (b + 0.5) / m) / n) ? 1 : 0; c /= m * m; const o = (j * n * 2 + s * n + i) * 4; for (let k = 0; k < 3; k++) out[o + k] = Math.round(RED[k] * c + WHITE[k] * (1 - c)); out[o + 3] = 255; }
+  return lossless(out, n * 2, n);
+}
+export async function flags(d, names) {
+  const [NU, NV] = [18, 10]; const P = [], N = [], A = [], B = [], I = [];
+  for (const name of names) { const { slot, at: [x, y, z], size: [L, H] } = FLAG[name]; const base = P.length / 3; for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const [u, v] = [i / NU, j / NV]; P.push(x, y - H * v, z + L * u); N.push(1, 0, 0); A.push((slot + u) / 2, v); B.push(u, 1 - L); }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = base + i * (NV + 1) + j; const b = a + NV + 1; I.push(a, b, a + 1, b, b + 1, a + 1); } }
+  const b = d.getRoot().listBuffers()[0]; const acc = (t, v) => d.createAccessor().setType(t).setArray(v).setBuffer(b);
+  const tex = d.createTexture('flag_atlas').setMimeType('image/webp').setImage(await sheet()); const mat = d.createMaterial('canvas').setExtras({ from: 'flag' }).setBaseColorTexture(tex).setMetallicFactor(0).setRoughnessFactor(0.92).setDoubleSided(true);
+  const p = d.createPrimitive().setMaterial(mat).setIndices(acc('SCALAR', new Uint32Array(I))).setAttribute('POSITION', acc('VEC3', new Float32Array(P))).setAttribute('NORMAL', acc('VEC3', new Float32Array(N))).setAttribute('TEXCOORD_0', acc('VEC2', new Float32Array(A))).setAttribute('TEXCOORD_1', acc('VEC2', new Float32Array(B)));
+  find(d, 'LOD0').addChild(d.createNode('flags').setMesh(d.createMesh('flags').addPrimitive(p)));
 }
