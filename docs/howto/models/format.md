@@ -14,6 +14,7 @@
 | `params.json` | `turrets[].arc`、`mounts[].arc` | 弧度 | 射界 `[最小, 最大]`，以 `yaw` 為 0 往兩邊算 |
 | `params.json` | `joints[].min`、`max` | 弧度 | 可動零件的範圍，照自己的 `axis` 轉 |
 | `params.json` | `joints[].rate` | 弧度／秒 | 轉多快 |
+| `params.json`、`patch.json` 的 `joint`、`hull.json`、`meta.json` | 寫了 `slide: true` 的那一個的 `min`、`max`、`rate` | **公尺、公尺／秒** | 不是轉，是沿著 `axis` 滑（零戰座艙罩）；0＝模型裡的位置 |
 | 零件 `params.json` | `shapes` 或 `recipe` | — | 網格從哪來，只寫一個：`shapes` 是方塊清單；`recipe` 是 Blender 做的，`make` 寫做法的名字，其他格是那個做法要的數字，砲管也由它做。見 [ship-script.md](ship-script.md) |
 | 零件 `params.json` | `yaw.min`、`max`、`rate` | 弧度、弧度／秒 | 砲座左右轉 |
 | 零件 `params.json` | `guns[].pitch.min`、`max`、`rate` | 弧度、弧度／秒 | 砲管上下，抬高為正 |
