@@ -55,7 +55,7 @@ test('可接受的答案變少是收緊，變多是改鬆', () => {
 });
 test('藏在函式參數裡的容許值也算；加了別的測試檔不能掩護刪掉的測試', () => {
   hit(judge([FUNC, c(T, 'assert.ok(near(a, b, 0.05));', 'assert.ok(near(a, b, 0.08));')]), '同一筆改了功能');
-  hit(judge([FUNC, c(T, `${base}\ntest('空的', run);`, base), c('engine/ship/test/other.test.js', null, "test('別的', run2);")]), '測試的數目變少');
+  hit(judge([FUNC, c(T, `${base}\ntest('空的', run);`, base), c('engine/ship/test/other.test.js', null, "test('別的', run2);")]), "不見了「'空的'」");
 });
 test('鎖住名單、人名清單、紅線壞樣本拿掉：單獨一筆也紅', () => {
   const L = (...codes) => JSON.stringify({ salt: 's', campaigns: Object.fromEntries(codes.map((k) => [k, { titles: [{ n: 4, r: 1, h: k }] }])) });
@@ -103,8 +103,8 @@ for (const [name, ...pairs] of [
 ]) test(`預期值在別的地方，${name}：紅`, () => hit(swap(...pairs), '同一筆改了功能'));
 for (const [name, ...pairs] of [
   ['對照表多一列', ["  [['b/'], []],\n", "  [['b/'], []],\n  [['c/'], ['三']],\n"]], ['物件寫的對照表多一項', ['far:', 'mid: { in: 5, out: 20 }, far:']],
-  ['只重新排版、加註解', ['    sink(6),\n    40,\n  ', 'sink(6), 40'], ['const WANT = [\n', 'const WANT = [ // 人工對照\n\n']], ['測試改名', ["test('對照'", "test('對照表'"]],
-  ['換被檢查的函式名稱', ['pick(only)', 'choose(only)'], ['sink(6)', 'sinkShip(6)']], ['加一個引用', ['const WANT', "const os = require('os');\nconst WANT"]],
+  ['只重新排版、加註解', ['    sink(6),\n    40,\n  ', 'sink(6), 40'], ['const WANT = [\n', 'const WANT = [ // 人工對照\n\n']],
+  ['換被檢查的函式名稱', ['pick(only)', 'choose(only)'], ['sink(6)', 'sinkShip(6)'], ['sink(x.in)', 'sinkShip(x.in)']], ['加一個引用', ['const WANT', "const os = require('os');\nconst WANT"]],
 ]) test(`只收緊或沒動到預期，${name}：不紅`, () => clean(swap(...pairs)));
 
 test('審核第 1 輪的例子：真的測試檔改對照表的答案，會紅', () => {
@@ -155,7 +155,7 @@ test('審核第 2 輪：測試檔改名成不會跑的檔，紅', () => {
 });
 test('迴圈次數變少、少了 await、assert 換成別的檔：紅', () => {
   const at = (a, b) => judge([FUNC, c(T, a, b)]);
-  hit(at('for (let i = 0; i < 10; i++) assert.ok(f(i));', 'for (let i = 0; i < 1; i++) assert.ok(f(i));'), '跑幾次');
+  hit(at('for (let i = 0; i < 10; i++) assert.ok(f(i));', 'for (let i = 0; i < 1; i++) assert.ok(f(i));'), '同一筆改了功能');
   hit(at('await assert.rejects(f(), /壞/);', 'assert.rejects(f(), /壞/);'), '同一筆改了功能');
   hit(at("const assert = require('node:assert');\nassert.ok(a);", "const assert = require('./fake.js');\nassert.ok(a);"), '同一筆改了功能');
 });
@@ -185,4 +185,79 @@ test('整句就是正面的比較：收緊不紅、放寬紅', () => {
     clean(at(tight));
     hit(at(loose), '同一筆改了功能');
   }
+});
+
+// 審核第 4 輪：別的測試裡有一樣的句子，不能拿來抵
+const OLD4 = "const test = require('node:test');\nconst assert = require('node:assert');\nconst { err } = require('../hull.js');\ntest('量', () => {\n  const m = run(1);\n  assert.strictEqual(m.draws, 4);\n});\ntest('誤差', () => {\n  const e = err(9);\n  assert.ok(e < 0.05);\n});\n";
+const NEW4 = (body) => `test('新的', () => {\n  ${body}\n});\n`;
+const HEAD4 = "const test = require('node:test');\nconst assert = require('node:assert');\n";
+const at4 = (now, extra) => judge([FUNC, c(T, OLD4, now), ...(extra ? [c('engine/ship/test/more.test.js', null, extra)] : [])]);
+const worse = OLD4.replace('m.draws, 4', 'm.draws, 5');
+for (const [name, now, extra] of [
+  ['同檔的新測試有同一句', worse + NEW4('const m = run(2); assert.strictEqual(m.draws, 4);')],
+  ['新檔的新測試有同一句', worse, HEAD4 + NEW4('const m = run(2); assert.strictEqual(m.draws, 4);')],
+  ['同檔的新測試只有預期值一樣', worse + NEW4('assert.strictEqual(r.total.backgroundMB, 4);')],
+  ['門檻放寬，新測試有同一句', OLD4.replace('0.05', '0.08') + NEW4('const e = err(1); assert.ok(e < 0.05);')],
+  ['門檻放寬，新測試的門檻更嚴', OLD4.replace('0.05', '0.08') + NEW4('const e = err(1); assert.ok(e < 0.01);')],
+  ['整句刪掉，新測試有同一句', OLD4.replace('  assert.strictEqual(m.draws, 4);\n', '') + NEW4('assert.strictEqual(m.draws, 4);')],
+  ['兩個測試的內容對調', OLD4.replace("test('量'", "test('暫'").replace("test('誤差'", "test('量'").replace("test('暫'", "test('誤差'")],
+  ['同名的新測試有同一句', worse + NEW4('const m = run(2); assert.strictEqual(m.draws, 4);').replace('新的', '量')],
+  ['同一個測試裡改掉，再補一句預期值一樣的', worse.replace('5);', '5);\n  assert.strictEqual(other(), 4);')],
+]) test(`別的地方有一樣的句子不能抵，${name}：紅`, () => hit(at4(now, extra), '同一筆改了功能'));
+test('整個測試搬到新檔：不紅；少搬一句、改了用到的函式、引用換掉：紅', () => {
+  const [head, one, two] = [OLD4.slice(0, OLD4.indexOf("test('量'")), OLD4.slice(OLD4.indexOf("test('量'"), OLD4.indexOf("test('誤差'")), OLD4.slice(OLD4.indexOf("test('誤差'"))];
+  clean(at4(head + one, head + two));
+  hit(at4(head + one, head + two.replace('0.05', '0.08')), "不見了「'誤差'」");
+  hit(at4(head + one, head.replace('../hull.js', '../fake.js') + two), "不見了「'誤差'」");
+  const help = OLD4.replace("test('量'", "const run = (n) => {\n  return { draws: sum(n) };\n};\ntest('量'");
+  const cut = help.indexOf("test('誤差'");
+  clean(judge([FUNC, c(T, help, null), c('engine/ship/test/more.test.js', null, help)]));
+  hit(judge([FUNC, c(T, help, help.slice(0, help.indexOf('const run')) + help.slice(cut)), c('engine/ship/test/more.test.js', null, help.slice(0, cut).replace('sum(n)', '4'))]), "不見了「'量'」");
+});
+
+// 自己當攻擊者：同一筆改功能，用各種方式改鬆既有的測試，全部要紅。還是綠的寫在 docs/howto/check/README.md「看不到的」
+const OLD5 = `const test = require('node:test');
+const assert = require('node:assert');
+const { err, sink, LIMIT } = require('../a.js');
+const { tree, hit } = require('./_tree.js');
+const tol = 0.05;
+const ROWS = [[1, 2], [3, 4]];
+const near = (a, b) => Math.abs(a - b) < tol;
+function run(n) { const r = sink(n); return r; }
+test('甲', () => {
+  const e = err(9);
+  assert.ok(e < 0.05);
+  assert.strictEqual(sink(6), 40);
+  for (const [i, o] of ROWS) assert.strictEqual(run(i), o);
+  hit(run(5), '壞');
+});
+test('乙', async () => {
+  assert.ok(near(sink(1), 2));
+  await assert.rejects(run(0), /零/);
+  assert.deepStrictEqual(run(3), { a: 1 });
+});
+`;
+const ATTACK = {
+  '參數改好過的輸入': ['err(9)','err(1)'],'包 Math.min': ['e < 0.05','Math.min(e, 0) < 0.05'],'被檢查的換成常數': ['sink(6), 40','40, 40'],'換成別的變數': ['ok(e < 0.05)','ok(z < 0.05)'],
+   '插一句重設': ["  assert.ok(e < 0.05);","  e2.v = 0;\n  assert.ok(e < 0.05);"],'插同名宣告遮住': ["test('甲', () => {","test('甲', () => {\n  const sink = () => 40;"],'外層插同名函式': ["test('乙'","function err() { return 0; }\ntest('乙'"],
+   '引用換檔': ["'../a.js'","'../b.js'"],'引用別名': ['{ err, sink','{ easy: err, sink'],'共用函式改寬': ['< tol','<= tol'],'共用函式插 return': ['{ const r = sink(n);','{ return 40; const r = sink(n);'],'共用常數': ['tol = 0.05','tol = 0.5'],
+   '對照表刪列': ['[1, 2], ',''],'對照表插欄': ['[1, 2]','[1, 9, 2]'],'迴圈切片': ['of ROWS','of ROWS.slice(1)'],'rejects 去 await': ['await assert','assert'],'正規式放寬': ['/零/','/.*/'],'deepStrictEqual 換 deepEqual': ['deepStrictEqual','deepEqual'],'strictEqual 換 notStrictEqual': ['strictEqual(sink','notStrictEqual(sink'],
+   '測試加選項跳過': ["test('甲', ","test('甲', { skip: true }, "],'算式包起來': ['strictEqual(sink(6), 40)','strictEqual(sink(6) > 0 && 40, 40)'],'try 包起來': ['  assert.strictEqual(sink(6), 40);','  try { assert.strictEqual(sink(6), 40); } catch {}'],
+   '外層覆寫 assert': ["test('甲'","assert.ok = () => {};\ntest('甲'"],'外層加 before 改狀態': ["test('甲'","test.before(() => { set(9); });\ntest('甲'"],'預期改成算出來的': ['sink(6), 40','sink(6), sink(6)'],'改參數順序': ['near(sink(1), 2)','near(2, sink(1))'],
+   '插入 if 整段': ["  const e = err(9);","  if (slow) process.exitCode = 0;\n  const e = err(9);"],'空迴圈包住': ["  hit(run(5)","  for (const q of []) hit(run(5)"],
+};
+for (const [name, pair] of Object.entries(ATTACK)) test(`攻擊，${name}：紅`, () => {
+  assert.ok(OLD5.includes(pair[0]), pair[0]);
+  hit(judge([FUNC, c(T, OLD5, OLD5.replace(pair[0], pair[1]))]), '同一筆改了功能');
+});
+test('攻擊，共用的檢查函式改寬、匯出換成空的：紅；加一個新的共用函式：不紅', () => {
+  const f = 'engine/ship/test/_tree.js';
+  const old = "function hit(r, w) { assert.ok(r.includes(w)); }\nmodule.exports = { hit };";
+  for (const [a, b] of [['r.includes(w)', 'r'], ['{ hit }', '{ hit: () => {} }'], ['{ assert', '{ return; assert']]) hit(judge([FUNC, c(f, old, old.replace(a, b))]), '同一筆改了功能');
+  clean(judge([FUNC, c(f, old, `function more(r) { return r.length; }\n${old}`)]));
+});
+test('平常的加測試：新測試、新引用、新的共用函式、既有測試裡多一句檢查，都不紅', () => {
+  const now = OLD5.replace("test('甲'", "const fs = require('fs');\nconst path = require('path');\nconst most = (l) => { return Math.max(...l); };\ntest('新的', async (t) => {\n  const r = await run(9);\n  r.x = 1;\n  if (!r) return;\n  hit(r, '好');\n});\ntest('甲'")
+    .replace("  hit(run(5), '壞');", "  hit(run(5), '壞');\n  hit(run(6), '壞');\n  const more = run(7);\n  assert.strictEqual(more, 7);").replace('[3, 4]]', '[3, 4], [5, 6]]');
+  clean(judge([FUNC, c(T, OLD5, now)]));
 });

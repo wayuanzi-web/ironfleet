@@ -14,7 +14,7 @@
 | 預算數字先放 `tools/check/budget.json`；記憶體門檻 800 MB〔推估〕 | `engine/core/limits.json` 還不存在 | 1-9 量過手機後改讀那一份 |
 | 字表用手寫清單加內容包代號，只比完整的字 | 比對一部分會一直誤抓程式用字 | 改 `words.js` 的 `rule()` |
 | 方塊替身的 `.glb` 放 `out/`，只有兩個 JSON 進 repo | 產物不進主線 | 改 `new-model.js` 最後一行 |
-| 說不出為什麼沒變鬆的測試改動一律算改鬆 | 第 1 輪審核找到跨行與對照表會漏 | 改 `standards.js` 的 `why()` |
+| 說不出為什麼沒變鬆的測試改動一律算改鬆 | 第 1 輪審核找到跨行與對照表會漏 | 改 `test-diff.js` 的 `tighter`、`renamed`、`grown` |
 | 把關的標準另外比「改動前後真的跑過的測試」，少一個就紅；測試改名要單獨一筆 | 第 2 輪審核：看文字永遠有漏的寫法，主控決定換做法 | 從 `package.json` 的 `check` 拿掉 `ran.js` 那一步 |
 | 出處檔 `refs.json` 的來源網址可以含人名，其他地方照擋 | 憲法第 26 條；主控決定 | 刪 `publish.js` 的 `withoutSourceUrls()` |
 | 場景接點加上 `smoke_` | 修正 A22 | 不用退 |

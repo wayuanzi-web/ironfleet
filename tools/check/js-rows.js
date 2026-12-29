@@ -1,7 +1,7 @@
-// 把測試檔切成一句一句，不管原本分幾行寫。給 standards.js 比對用。
-// 每一句：{ ctx: 外面包了哪些 if／for／try（只留關鍵字）, text: 去掉空白與註解的整句, items: 拆開的字 }
-//   owner: 直接寫在哪一個測試的函式裡（測試名稱；不是直接寫在測試裡的是空字串）
-// ctx 裡的 fn＝包在測試以外的函式裡。函式的內容自己另外算一句一句，外面那句只留 {…}。看不懂就丟錯，由呼叫的人當成改鬆。
+// 把測試檔切成一句一句，不管原本分幾行寫。給 test-diff.js 比對用。
+// 每一句：{ scope: 屬於誰, ctx: 外面包了哪些 if／for／try／fn（只留關鍵字）, text: 去掉空白與註解的整句, items: 拆開的字 }
+// scope 像「/T:'測試名稱'#0/F:函式名稱#0」；同名的照出現順序編號。test('甲', …) 那一句自己也算在「甲」裡面。檔案最外層是空字串。
+// 函式的內容自己另外算一句一句，外面那句只留 {…}。看不懂就丟錯，由呼叫的人當成改鬆。
 'use strict';
 const PUNCT = /^(?:\.\.\.|=>|===|!==|\*\*=|<<=|>>>|\?\?=|&&=|\|\|=|==|!=|<=|>=|&&|\|\||\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|\*\*|<<|>>|[{}()[\];,<>+\-*/%&|^!~?:=.@#])/;
 const WORDS = new Set('return typeof case of in delete void throw new else do await yield instanceof'.split(' '));
@@ -65,9 +65,24 @@ function rows(src) {
   const out = [];
   let i = 0;
   const is = (v, at = i) => k[at]?.t === 'p' && k[at].v === v;
-  const emit = (ctx, items) => { if (items.length) out.push({ ctx, items, text: show(items), owner }); };
-  let owner = '';
+  const seen = new Map();
+  const nth = (name) => { const n = seen.get(name) || 0; seen.set(name, n + 1); return `${name}#${n}`; };
+  let scope = '';
   let current = []; // 正在讀的那一句，用來認出 test('名稱', () => {
+  // 這一句替誰開了新的範圍：測試，或有名字的函式。同一句只編一次號
+  const isTest = (items) => items[0]?.t === 'id' && /^(?:test|it|describe)$/.test(items[0].v) && (k[items.at + 1]?.v === '(' || (k[items.at + 1]?.v === '.' && /^(?:skip|only|todo)$/.test(k[items.at + 2]?.v)));
+  function own(items) {
+    if (items.own !== undefined) return items.own;
+    const w = items[0]?.t === 'id' ? items[0].v : '';
+    if (isTest(items)) return (items.own = nth(`${scope}/T:${k.slice(items.at, items.at + 6).find((y) => y.t === 'lit')?.v || '沒有名稱'}`));
+    const name = /^(?:const|let|var|function|class)$/.test(w) ? items[1] : w === 'async' && items[1]?.v === 'function' ? items[2] : null;
+    return (items.own = name?.t === 'id' ? nth(`${scope}/F:${name.v}`) : '');
+  }
+  const emit = (ctx, items) => {
+    if (!items.length) return;
+    const mine = isTest(items) ? own(items) : scope;
+    out.push({ scope: mine, ctx, items, text: show(items) });
+  };
   function group() {
     const v = k[i++].v;
     const end = { '(': ')', '[': ']', '{': '}' }[v];
@@ -93,14 +108,13 @@ function rows(src) {
       i++;
       const save = outer;
       if (before[0]?.t === 'id' && /^(?:if|else|for|while|do|switch|try|catch|finally|case|default)$/.test(before[0].v)) outer = [...outer, before[0].v];
-      const [own, cur] = [owner, current];
+      const [was, cur] = [scope, current];
       if (outer === save) { // 不是 if、for 這一類，就是函式或類別
-        const name = cur[0]?.t === 'id' && /^(?:test|it|describe)$/.test(cur[0].v);
-        owner = name ? k.slice(cur.at, cur.at + 6).find((y) => y.t === 'lit')?.v || '沒有名稱' : '';
-        if (!name) outer = [...outer, 'fn'];
+        const to = own(cur);
+        if (to) scope = to; else outer = [...outer, 'fn'];
       }
       block_('}');
-      outer = save; owner = own; current = cur;
+      outer = save; scope = was; current = cur;
       return [{ t: 'p', v: '{…}', block: true }];
     }
     if ([')', ']', '}'].includes(x.v)) throw new Error('括號對不起來');
