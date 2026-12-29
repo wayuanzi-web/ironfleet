@@ -4,7 +4,8 @@
 | 指令 | 做什麼 | 什麼時候跑 |
 |---|---|---|
 | `npm run check` | 合併前必過。其中 `node tools/check/run.js` 是：字表、依賴方向、鎖住與公開名單、引擎能力；`node tools/check/standards.js` 是把關的標準；`node tools/check/items.js` 是工作項的相依檢查 | 每次推送 |
-| `npm run check:content` | 內容包：名單、還沒做的能力、場景接點、單一模型的記憶體、外掛的檢查 | 動到內容包時流程自己跑 |
+| `node tools/check/draft.js <檔>` | 只看一份內容包的檔，還沒寫完也能跑。見 [format.md](format.md) | 寫戰役、兵器、語言檔時邊寫邊跑 |
+| `npm run check:content` | 內容包：每一份檔的格式、名單、還沒做的能力、場景接點、單一模型的記憶體、外掛的檢查 | 動到內容包時流程自己跑 |
 | `npm run check:affected` | 只跑這次改動碰得到的測試；拿不準就全部跑 | 邊做邊試時用。交件前還是要跑整套 |
 | `npm run check:publish -- <資料夾>` | 公開前掃描，見 [publish.md](publish.md) | 每次推 `gh-pages` 之前 |
 
@@ -18,7 +19,7 @@ GitHub 檢查的是「分支併進當下最新主線」之後的樣子，不是�
 | 開頭 | 意思 | 怎麼修 |
 |---|---|---|
 | 引擎不認識內容 | `engine/`、`modes/`、`seats/` 出現國名、年代、艦名、機型，或內容包裡的代號（註解也算） | 把那個值搬到資料檔。只是撞名：在 `tools/check/words-allow.json` 加一筆，寫字、檔案、理由 |
-| 依賴方向 | 引用了不可以引用的一層 | 執行時要用的由參數傳進來；型別寫在註解裡，只准指 `engine/public.d.ts`。見 [contract.md](contract.md) |
+| 依賴方向 | 引用了不可以引用的一層 | 執行時要用的由參數傳進來；型別寫在註解裡，只准指 `engine/public.d.ts`。見 [contract.md](contract.md)。說「不在任何一層」的，是新的引擎資料夾還沒登記：請 08 在 `tools/check/deps.js` 的 `SIM`（模擬）或 `DRAW`（畫面）加上 |
 | 公開接口、模組、做法簿 | 接口、約定頁、模組說明或做法簿對不起來 | 見 [contract.md](contract.md) |
 | 名單 | 戰役檔的 `tier` 和 `locked.json`、`public.json` 對不起來 | 照訊息改戰役檔。`locked.json` 只准加 |
 | 引擎能力 | 用到還沒做的 CAP | 先做完那個能力，把 `docs/caps.json` 那一項的 `state` 改成 `done`。只做一部分寫 `part`，並用 `ready` 列出能用的欄位 |
@@ -58,18 +59,19 @@ GitHub 檢查的是「分支併進當下最新主線」之後的樣子，不是�
 | `node tools/check/png-diff.js <基準資料夾> <新的資料夾> [並排圖放哪裡]` | 截圖差超過 2% 就紅，並排圖是舊、新、差異三張 |
 | `node tools/check/upgrade-level.js` | 判這條分支算第幾級升級。主控取人與工具判的最高那一級 |
 | `node tools/new-task.js --id 1-7 --lane 03 --title … --only "資料夾,資料夾"` | 印出交辦單的底，工作那一列從 `docs/plans/items.json` 抄，做法簿條號與全文自動帶 |
+| `node tools/new-battle.js`、`new-unit.js`、`new-mode.js`、`new-text.js` | 新戰役、新兵器或武器、新玩法、補語言檔。做法在 [add-campaign.md](../add-campaign.md)、[add-unit.md](../add-unit.md) |
 | `node tools/new-model.js --proxy --pack pacific --kind sea --id example-1944 --size 100,12,20 --target 5` | 方塊替身。尺寸是長、寬、高（公尺）。模型檔在 `out/proxy/`，不進 repo |
 
 ## 外掛點（格式定案後接上）
 | 要接的 | 接在哪裡 | 誰、什麼時候 |
 |---|---|---|
-| 戰役、兵器、語言檔的格式檢查 | `tools/check/format/*.check.js` | 08，1-2 |
+| 戰役、兵器、語言檔的格式檢查 | `tools/check/format/*.check.js`，見 [format.md](format.md) | 08，已接上 |
 | 場景檢查 | `tools/check/scene/*.check.js` | 26 |
 | 效果檢查 | `tools/check/fx/*.check.js` | 27 |
 | 模型檢查 | 指令 `check:models` | 25，1-4 |
-| 一場戰役的預算 | `budget.js` 的 `total(items)`：哪一場用到哪些檔、各擺幾份 | 08，1-2；畫面緩衝、聲音、存檔等引擎能記帳（1-9） |
+| 一場戰役的預算 | `tools/check/format/budget-table.js` 組成 `items` 交給 `budget.js` 的 `total()` | 08，已接上；場景、效果、畫面緩衝、聲音、存檔等引擎能記帳（1-9） |
 | 模型的登記檔 | `licenses.js` 的 `SOURCES` | 25，1-4 |
-| `engine/LOCKED.json` 的格式 | `upgrade-level.js` 的 `strings()`，現在是「檔裡出現的字串都算鎖住的名稱」 | 1-2 |
+| `engine/LOCKED.json` | `formats`＝檔案格式（`tools/check/format/lock.js --write`）；`public`＝公開接口（`public.js` 的 `surface()`）；其他的字串都算鎖住的名稱 | 00，鎖地基時產生 |
 | 新的產生器 | `tools/new-<種類>.js`，組出「路徑: 內容」交給 `new-lib.js` 的 `write()` | 各線 |
 
 外掛檔匯出 `check(root)`，回傳 `{ bad: [會擋的], notes: [只列出的] }`，放進資料夾就會跑。沒有外掛時，畫面會寫「還沒有這項檢查」。

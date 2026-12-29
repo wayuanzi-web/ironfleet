@@ -1,5 +1,5 @@
 // 功勞歸屬：誰打的（`by`）、算誰的功勞（`credit`）、為什麼（`cause`）。只有這裡決定；事件、條件、結算、連殺都讀同一筆。
-// 一筆歸屬＝`{ step, by, credit, mine, hand, rel, ext, weapon, cls, how }`，記在單位上：`last` 最後打到它的、`doom` 讓它沒救的、`lit` 每一區是誰點著的、`press` 正在逼它的、`ram` 最後撞到它的那一下算誰的、`shot` 每一個打中過它的人最後那一下的距離與角度。
+// 一筆歸屬＝`{ step, by, credit, mine, hand, rel, ext, weapon, cls, how }`，記在單位上：`last` 最後打到它的、`foe` 最後打傷它的敵人（自己人打的跳過）、`doom` 讓它沒救的、`lit` 每一區是誰點著的、`press` 正在逼它的、`ram` 最後撞到它的那一下算誰的、`shot` 每一個打中過它的人最後那一下的距離與角度。
 /** @typedef {import('./roster.js').Unit} Unit */
 /** @typedef {import('./shots.js').Shot} Shot */
 /** @typedef {{ step: number, by: number, credit: number, mine: boolean, hand: boolean, rel: Shot['rel'] | null, ext: Shot['ext'] | null, weapon: string, cls: string, how: string, target: number }} Blame */
@@ -25,18 +25,18 @@ export const mark = (s, step, how) => ({ step, by: s.by, credit: s.credit, mine:
 /** 已經有的一筆當來源（誘爆波及別人：算點火的那一個的） @param {Blame} b @param {string} side @returns {Source} */
 export const again = (b, side) => ({ by: b.by, side, credit: b.credit, mine: b.mine, hand: b.hand, rel: b.rel, ext: b.ext, weapon: b.weapon, cls: b.cls, target: 0, near: Infinity });
 
-/** 記下這一下：誰打中過它、最後那一下多遠、什麼角度 @param {Unit} u @param {Blame} b */
-export function wound(u, b) { u.last = b; if (b.rel && b.credit) u.shot[b.credit] = { rel: b.rel, ext: b.ext }; }
+/** 記下這一下：誰打中過它、最後那一下多遠、什麼角度。「最後打傷它的敵人」只有這裡在記 @param {Unit} u @param {Blame} b @param {boolean} foe 拿功勞的是不是它的敵人 */
+export function wound(u, b, foe) { u.last = b; if (foe) u.foe = b; if (b.rel && b.credit) u.shot[b.credit] = { rel: b.rel, ext: b.ext }; }
 /** 還在逼它的；太久了就不算 @param {Unit} u @param {number} step */
 const pressing = (u, step) => u.press && step - u.press.step <= PRESS_STEPS ? u.press : null;
 /**
- * 撞上那一刻就決定功勞，幾分鐘後才沉也認這一筆。敵我對撞算撞的那一個（回 `null`）。
- * 同一方互撞：先給正在逼它們的（被撞的先看，再看撞它的），沒有才給最後打傷被撞那一艘的敵人；都沒有就算撞的那一個。
- * @param {Unit} u 撞的 @param {Unit} to 被撞的 @param {number} step @param {(credit: number) => string | null} foe 那一個是不是敵人：是就回他的陣營 @returns {Source | null}
+ * 同一方互撞算誰的：先給正在逼它們的（被撞的先看，再看撞它的），沒有才給最後打傷被撞那一艘的敵人；都沒有回 `null`，算撞的那一個。
+ * 逼它的與打傷它的一定是敵人。同一步的撞擊要全部先問完，再扣傷害，才不會跟著單位的先後變。
+ * @param {Unit} u 撞的 @param {Unit} to 被撞的 @param {number} step @param {(id: number) => string} sideOf @returns {Source | null}
  */
-export function pushed(u, to, step, foe) {
-  const p = pressing(to, step) ?? pressing(u, step) ?? to.last, side = p && p.credit ? foe(p.credit) : null; if (!p || !side) return null;
-  return { by: u.id, side, credit: p.credit, mine: p.mine, hand: p.hand, ...farOf(to, p.credit), weapon: p.weapon, cls: p.cls, target: to.id, near: Infinity };
+export function pushed(u, to, step, sideOf) {
+  const p = pressing(to, step) ?? pressing(u, step) ?? to.foe; if (!p) return null;
+  return { by: u.id, side: sideOf(p.credit), credit: p.credit, mine: p.mine, hand: p.hand, ...farOf(to, p.credit), weapon: p.weapon, cls: p.cls, target: to.id, near: Infinity };
 }
 /** 拿功勞的那一個自己打中過它，就留著他最後那一下的距離、高度、角度；只是逼它的是 `null` @param {Unit} u @param {number} credit @returns {{ rel: Shot['rel'] | null, ext: Shot['ext'] | null }} */
 const farOf = (u, credit) => u.shot[credit] ?? { rel: null, ext: null };
@@ -52,14 +52,14 @@ export function zoneBlame(u, step, zone) {
 /**
  * 沒了、沒救了、沉法定了，算誰的：讓它沒救的那一個先，之後再補的不搶。
  * 撞沉的：撞上那一刻已經定了。寫 `ram` 的整筆照抄；寫 `collision` 的 `by` 是它自己，功勞照那一筆。
- * 自己出事的（擱淺、墜毀、失速、沒報過撞擊的 `collision`）：`by` 是它自己、原因是行為模組寫的那個，功勞先給正在逼它的，沒有才給最後打傷它的。
+ * 自己出事的（擱淺、墜毀、失速、沒報過撞擊的 `collision`）：`by` 是它自己、原因是行為模組寫的那個，功勞先給正在逼它的，沒有才給最後打傷它的敵人；只有自己人打傷過，才算那個自己人的。
  * 其他：這一步剛打到的 → 燒死的算最早點火的 → 最後打到它的 → 正在逼它的 → 它自己
  * @param {Unit} u @param {number} step @returns {Blame}
  */
 export function lifeBlame(u, step) {
   if (u.doom) return u.doom; const how = u.body.cause, p = pressing(u, step);
   if (u.script !== step && u.ram && how === 'ram') return u.ram; if (u.script !== step && u.ram && how === 'collision') return blamed(u, step, how, u.ram);
-  if (u.script !== step && slipped(u)) return blamed(u, step, how, p ?? u.last);
+  if (u.script !== step && slipped(u)) return blamed(u, step, how, p ?? u.foe ?? u.last);
   if (u.last?.step === step) return u.last; if (u.script === step) return own(u, step, 'timeline');
   if (FIRE.has(how)) { let b = /** @type {Blame | null} */ (null); for (const z in u.lit) if (!b || u.lit[z].step < b.step) b = u.lit[z]; if (b) return { ...b, how }; }
   return u.last ?? blamed(u, step, how || (p ? 'pressed' : 'self'), p);
@@ -79,5 +79,7 @@ export function press(u, s, step) {
 }
 /** 被逼的那幾種事件（轉向、丟彈、離場）的共同欄位 @param {Unit} u @param {number} step */
 export function pressTag(u, step) { const p = u.press; return p && step - p.step <= PRESS_STEPS ? { by: p.by, credit: p.credit, cause: PRESSED[p.cls] ?? 'under-fire', ...(p.weapon ? { weapon: p.weapon } : {}), ...(p.hand ? { hand: /** @type {const} */ (true) } : {}) } : null; }
-/** 魚雷照現在的方向走下去，離它最近幾公尺；正在走遠的是無限遠 @param {Shot} s @param {Unit} u */
-export function passBy(s, u) { const b = u.body, x = b.pos[0] - s.pos[0], z = b.pos[2] - s.pos[2], vx = b.vel[0] - s.vel[0], vz = b.vel[2] - s.vel[2], v = vx * vx + vz * vz, t = v ? -(x * vx + z * vz) / v : 0; return t <= 0 ? Infinity : Math.max(0, Math.hypot(x + vx * t, z + vz * t) - b.box.hi[2] * 0.5); }
+/** 魚雷照現在的方向走下去，幾秒後離它最近 @param {Shot} s @param {Unit} u */
+export function passIn(s, u) { const b = u.body, x = b.pos[0] - s.pos[0], z = b.pos[2] - s.pos[2], vx = b.vel[0] - s.vel[0], vz = b.vel[2] - s.vel[2], v = vx * vx + vz * vz; return v ? -(x * vx + z * vz) / v : 0; }
+/** 那時離它幾公尺；正在走遠的是無限遠 @param {Shot} s @param {Unit} u */
+export function passBy(s, u) { const b = u.body, x = b.pos[0] - s.pos[0], z = b.pos[2] - s.pos[2], vx = b.vel[0] - s.vel[0], vz = b.vel[2] - s.vel[2], t = passIn(s, u); return t <= 0 ? Infinity : Math.max(0, Math.hypot(x + vx * t, z + vz * t) - b.box.hi[2] * 0.5); }

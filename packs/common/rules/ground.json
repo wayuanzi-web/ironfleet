@@ -1,0 +1,13 @@
+{ "schema": 1, "ground": [
+  {"id": "seabed", "speed": 1, "mat": "sand", "color": [58,96,110]},
+  {"id": "reef", "speed": 0.6, "mat": "coral", "color": [120,160,150]},
+  {"id": "coral-sand", "speed": 0.7, "sinkRate": 0.01, "mat": "coral", "color": [222,208,170]},
+  {"id": "sand", "speed": 0.6, "sinkRate": 0.02, "mat": "sand", "color": [206,186,140]},
+  {"id": "grass", "speed": 0.9, "mat": "grass", "color": [104,128,70]},
+  {"id": "jungle", "speed": 0.5, "mat": "soil", "color": [58,88,48]},
+  {"id": "soil", "speed": 0.85, "mat": "soil", "color": [134,108,76]},
+  {"id": "mud", "speed": 0.4, "sinkRate": 0.05, "mat": "mud", "color": [96,82,62]},
+  {"id": "rock", "speed": 0.5, "mat": "rock", "color": [128,124,116]},
+  {"id": "road", "speed": 1, "mat": "soil", "color": [168,146,112]},
+  {"id": "concrete", "speed": 1, "mat": "concrete", "color": [170,170,166]}
+] }

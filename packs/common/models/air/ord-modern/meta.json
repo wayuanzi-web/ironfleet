@@ -16,7 +16,7 @@
   "year": "現代",
   "deviations": ["經典版沒有導引炸彈的外形，這一份沒有", "source.glb 不是經典版裡現成的檔：換經典版版本時跑 tools/models/patches/ord-modern-export.mjs，不要跑 import:classic", "炸彈保留經典版 fa18e.glb 的外形，沒有對原廠尺寸"],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.27",
+  "libVersion": "0.1.29",
   "tris": {"LOD0": 5820},
   "draws": {"LOD0": 2},
   "nodes": 7,

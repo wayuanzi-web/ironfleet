@@ -97,7 +97,7 @@ function tally(a, E, pick, o = {}) {
       if (r.k === 'hit' && r.mine && (!a.weapon || r.weapon === a.weapon || r.cls === a.weapon)) st.hits++;
       if (!pick(r) || !r.who || !ids.includes(r.who.id) || !ok(r)) return;
       if ((a.maxShots !== undefined && st.shots > a.maxShots) || (a.maxHits !== undefined && st.hits > a.maxHits)) return;
-      if (one) { const k = r.rel?.[one] ?? 0; if (k !== st.key) { st.key = k; st.n = 0; st.seen = []; } }
+      if (one) { const k = r.rel?.[one]; if (k === undefined) return; if (k !== st.key) { st.key = k; st.n = 0; st.seen = []; } }
       if (a.distinct || o.weigh) { if (st.seen.includes(r.who.id)) return; st.seen.push(r.who.id); }
       st.n += o.weigh ? o.weigh(r) : 1; st.best = Math.max(st.best, st.n);
     },

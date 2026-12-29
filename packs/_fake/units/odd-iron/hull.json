@@ -1,0 +1,49 @@
+{
+ "id": "odd-iron",
+ "schema": 1,
+ "from": {"zonesSrc": "fake", "params": "fake", "zoneList": "fake"},
+ "size": {"lo": [-14, -10, -100], "hi": [14, 25, 100]},
+ "zones": [
+  {"zone": "bow", "kind": "hull", "shape": "box", "at": [0, 0, -80], "size": [28, 10, 40], "hp": 1500},
+  {"zone": "mid", "kind": "hull", "shape": "box", "at": [0, 0, 0], "size": [28, 10, 100], "hp": 2500},
+  {"zone": "stern", "kind": "hull", "shape": "box", "at": [0, 0, 80], "size": [28, 10, 40], "hp": 1500},
+  {
+   "zone": "engine",
+   "kind": "engine",
+   "shape": "box",
+   "at": [0, -1, 35],
+   "size": [22.400000000000002, 5, 24],
+   "hp": 1000,
+   "effects": [{"speed": 0.5}]
+  },
+  {"zone": "rudder", "kind": "rudder", "shape": "box", "at": [0, -2, 95], "size": [2, 3, 3], "hp": 500, "effects": ["rudder"]},
+  {"zone": "bridge", "kind": "bridge", "shape": "box", "at": [0, 10, -15], "size": [11.200000000000001, 6, 8], "hp": 500, "effects": ["firecontrol"]},
+  {"zone": "turret-1", "kind": "turret", "shape": "box", "at": [0, 8, -45], "size": [4, 3, 6], "hp": 600, "effects": ["guns"]},
+  {"zone": "turret-2", "kind": "turret", "shape": "box", "at": [0, 8, 45], "size": [4, 3, 6], "hp": 600, "effects": ["guns"]},
+  {"zone": "magazine-1", "kind": "magazine", "shape": "box", "at": [0, -2, -40], "size": [14, 3, 16], "hp": 750},
+  {"zone": "aa-1", "kind": "aa", "shape": "box", "at": [-8.4, 10, -4], "size": [2, 2, 2], "hp": 20, "suppress": 8, "recoverSec": 15},
+  {"zone": "aa-2", "kind": "aa", "shape": "box", "at": [8.4, 10, 0], "size": [2, 2, 2], "hp": 20, "suppress": 8, "recoverSec": 15},
+  {
+   "zone": "dynamo",
+   "kind": "engine",
+   "shape": "box",
+   "at": [0, -1, 20],
+   "size": [8, 4, 8],
+   "hp": 200,
+   "armorMm": {"front": 50, "side": 200, "rear": 50, "top": 80},
+   "needsPower": true,
+   "suppress": 60,
+   "fire": 0.4,
+   "repairSec": 90
+  }
+ ],
+ "mounts": [
+  {"id": "T1", "part": "_fake.gun-a", "at": [0, 8, -45], "yaw": 0, "arc": [-2.4, 2.4], "zone": "turret-1", "magazine": "magazine-1"},
+  {"id": "T2", "part": "_fake.gun-a", "at": [0, 8, 45], "yaw": 3.1416, "arc": [-2.4, 2.4], "zone": "turret-2", "magazine": "magazine-1"},
+  {"id": "A1", "part": "_fake.gun-20", "at": [-8.4, 10, -4], "yaw": 1.5708, "arc": [-1.5, 1.5], "zone": "aa-1"},
+  {"id": "A2", "part": "_fake.gun-20", "at": [8.4, 10, 0], "yaw": -1.5708, "arc": [-1.5, 1.5], "zone": "aa-2"}
+ ],
+ "cuts": {"fore": {"axis": "z", "at": -33.33}, "mid": {"axis": "z", "at": 0}, "aft": {"axis": "z", "at": 33.33}},
+ "outline": {"levels": [-5, 0, 5], "rows": [[-100, 10, -1, 0.1, 0.5, 1], [0, 10, -5, 11.200000000000001, 14, 14], [100, 10, -1, 0.5, 8.4, 11.200000000000001]]},
+ "aimCells": {"bow": [-72, -60, -48], "mid": [-12, 0, 12], "stern": [48, 60, 72]}
+}

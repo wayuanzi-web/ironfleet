@@ -1,0 +1,19 @@
+{
+ "schema": 1,
+ "frozen": false,
+ "anchors": {
+  "beach_a": {"at": [0, -120], "hdg": 0, "w": 60},
+  "gun_1": {"at": [-30, -60], "hdg": 180},
+  "gun_2": {"at": [40, -55], "hdg": 180, "arcDeg": 90},
+  "gun_3": {"at": [0, 0], "hdg": 180},
+  "spawn_sea": {"at": [0, -190], "hdg": 0, "snap": "water"},
+  "spawn_boats": {"at": [10, -180], "hdg": 0, "snap": "water"},
+  "spawn_east": {"at": [150, 0], "hdg": 270},
+  "spawn_west": {"at": [-150, 0], "hdg": 90},
+  "area_top": {"at": [0, 20], "r": 40},
+  "lane_in": {"line": [[0, -9000, 1500], [0, -400, 600]]},
+  "burn_hut": {"at": [20, 30]},
+  "wall_1": {"line": [[-60, -80], [60, -80]]}
+ },
+ "sets": {"guns": ["gun_1", "gun_2", "gun_3"]}
+}
