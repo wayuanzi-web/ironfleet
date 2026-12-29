@@ -1,0 +1,16 @@
+{
+ "說明": "手寫的字表：國家、地名、艦名、機型、年代稱呼。內容包的代號會自動加進來，這裡只放還沒進內容包、或寫成別的樣子的。",
+ "words": [
+  "美國", "美軍", "日本", "日軍", "英國", "英軍", "德國", "德軍", "中國", "蘇聯", "俄國", "義大利", "法國", "澳洲", "荷蘭", "菲律賓", "太平洋", "大西洋", "歐洲", "珍珠港", "中途島",
+  "珊瑚海", "瓜達康納爾", "塔拉瓦", "塞班", "硫磺島", "沖繩", "雷伊泰", "馬紹爾", "馬里亞納", "所羅門", "東京", "廣島", "長崎", "不列顛", "夏威夷", "杜立德", "大和", "武藏", "矢矧", "翔鶴",
+  "瑞鶴", "赤城", "加賀", "飛龍", "蒼龍", "飛鷹", "妙高", "陽炎", "秋月", "零戰", "零式", "大黃蜂", "小鷹", "企業號", "列克星頓", "約克鎮", "弗萊徹", "小鯊魚", "二戰", "昭和", "usa",
+  "usn", "ijn", "raf", "luftwaffe", "wehrmacht", "us-navy", "japan", "japanese", "american", "america", "british", "britain", "germany",
+  "german", "soviet", "russian", "china", "chinese", "europe", "european", "pacific", "atlantic", "pearl-harbor", "midway", "coral-sea",
+  "guadalcanal", "tarawa", "saipan", "iwo-jima", "okinawa", "leyte", "samar", "surigao", "tokyo", "hiroshima", "nagasaki", "hawaii",
+  "philippine", "philippines", "solomon", "marshalls", "marianas", "yamato", "musashi", "yahagi", "shokaku", "zuikaku", "akagi", "kaga",
+  "hiryu", "soryu", "hiyo", "myoko", "akizuki", "kagero", "bismarck", "enterprise", "lexington", "yorktown", "hornet", "fletcher", "gato",
+  "zero-fighter", "a6m", "a6m2", "a6m5", "b5n", "d3a", "sbd", "tbf", "tbd", "f4f", "f6f", "f4u", "p40", "p51", "p-51", "b17", "b25", "b29",
+  "b-29", "spitfire", "bf109", "bf-109", "f18", "f-18", "fa18", "fa18e", "super-hornet", "su27", "su-27", "f22", "f35", "f14", "sherman",
+  "harpoon", "tomahawk", "sidewinder", "amraam", "jdam", "ww2", "wwii", "world-war"
+ ]
+}
