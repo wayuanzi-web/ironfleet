@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "tbd1",
+  "name": "TBD-1 魚雷機",
+  "year": "1942-05 至 1942-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enTBD": {"title": "英文維基：TBD", "url": "https://en.wikipedia.org/wiki/Douglas_TBD_Devastator", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ibTD": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：TBD-1", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/t-types/tbd.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "pwT": {"title": "Pacific Wrecks：TBD", "url": "https://www.pacificwrecks.com/aircraft/tbd/tech.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "pe": {"title": "Pacific Eagles：TBD", "url": "https://pacificeagles.net/douglas-tbd-devastator/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.67, "unit": "公尺", "src": ["enTBD", "ibTD", "pwT", "pe"], "conf": "多源一致", "note": "35 呎"},
+    {"item": "翼展（展開）", "value": 15.24, "unit": "公尺", "src": ["enTBD", "ibTD", "pwT", "pe"], "conf": "多源一致", "note": "50 呎"},
+    {"item": "摺翼後的寬", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "四個來源都沒寫"},
+    {"item": "高度", "value": 4.6, "unit": "公尺", "src": ["enTBD", "pwT", "pe"], "conf": "多源一致", "note": "15 呎 1 吋；姿勢沒寫"},
+    {"item": "翼面積", "value": 39.2, "unit": "平方公尺", "src": ["enTBD", "ibTD", "pe"], "conf": "多源一致"},
+    {"item": "螺旋槳", "value": "三葉可變距，直徑待查證", "unit": "", "src": ["enTBD"], "conf": "單源"},
+    {"item": "發動機", "value": "R-1830-64，900 馬力，14 汽缸星型", "unit": "", "src": ["enTBD", "ibTD", "pwT", "pe"], "conf": "多源一致", "note": "維基內文另寫 850"},
+    {"item": "最高速度", "value": 332, "unit": "公里／時", "src": ["enTBD", "pwT", "pe"], "conf": "多源一致", "note": "沒掛魚雷的數字；掛雷低飛慢得多"},
+    {"item": "巡航速度", "value": 206, "unit": "公里／時", "src": ["enTBD"], "conf": "單源"},
+    {"item": "空重", "value": 2540, "unit": "公斤", "src": ["enTBD"], "conf": "打架", "alt": [{"value": 2591, "src": "ibTD"}, {"value": 2804, "src": "pe"}]},
+    {"item": "武裝", "value": "機首右側 1 挺（7.62 或 12.7 公厘）；後座 7.62 公厘 1", "unit": "", "src": ["enTBD", "pwT"], "conf": "兩源一致", "note": "1942 年後座有沒有改雙聯：後者寫一或兩挺"},
+    {"item": "掛載", "value": "Mark 13 魚雷 1 枚，半埋在機腹；或 1,000 磅 1 枚、500 磅 3 枚、100 磅 12 枚", "unit": "", "src": ["enTBD", "ibTD"], "conf": "兩源一致", "note": "炸彈的細項只有維基寫"},
+    {"item": "主輪收起後露出", "value": 0.25, "unit": "公尺", "src": ["enTBD"], "conf": "單源", "note": "10 吋"}
+  ],
+  "yearDiff": [
+    {"state": "1942 年各架", "what": "只有一個型號，外形沒有分期；三人座", "src": ["enTBD"], "conf": "單源"},
+    {"state": "塗裝", "what": "1941 年起藍灰；1942-05 拿掉紅心", "src": [], "conf": "待查證", "note": "日期這次沒讀到；做塗裝前要先查"}
+  ],
+  "images": [
+    {"title": "80-G-17525：TBD-1 進場，企業號", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/t-types/tbd.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-05-04", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "1942-05 的塗裝、放下的起落架與尾鉤；最值得先打開", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 102550：魚雷六中隊 6-T-13", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/t-types/tbd.htm", "by": "美國海軍歷史與遺產司令部", "year": "約 1941 年底", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "側面", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 77106、NH 77104：編隊", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/t-types/tbd.htm", "by": "美國海軍歷史與遺產司令部", "year": "約 1939", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "平面形狀；戰前塗裝", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "甲板上的 TBD-1（一整頁）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/t-types/tbd-sb.htm", "by": "美國海軍歷史與遺產司令部", "year": "1937–1942", "license": "沒讀到逐張的授權；推估公有領域", "use": "摺翼、掛魚雷", "conf": "只有標題"},
+    {"title": "美國海軍標準飛機性能表：TBD-1", "url": "https://aahs-online.org/images/Navy_SAC/TBD-1.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "主尺寸", "pick": "10.67×15.24×4.60", "why": "多源一致"},
+    {"what": "翼面", "pick": "波紋蒙皮照手冊7，這次沒有再查到數字", "why": "條紋間距要看照片"},
+    {"what": "起落架", "pick": "收起後主輪露出 25 公分", "why": "不可以做成全收"}
+  ],
+  "conflicts": [
+    "空重：2,540、2,591、2,804 公斤。",
+    "機首機槍口徑：7.62 或 12.7。"
+  ],
+  "deviations": [],
+  "todo": [
+    "摺翼後的寬",
+    "螺旋槳直徑",
+    "波紋間距",
+    "1942 年後座機槍數",
+    "塗裝日期"
+  ]
+}
