@@ -11,7 +11,7 @@ export function skin(doc, names, flags = {}) {
 }
 export const MAGAZINE = { direct: true, igniteBy: ['bomb', 'missile', 'shell-ap'], directHits: 3, fuseSec: 40, fire: true, burnSec: 100, capsize: false, tiltDeg: 120 };
 export const LIMITS = { floodFrac: 0.22, capsizeDeg: 35, holdSec: 3 }; // 「沉沒中」的判定：進水超過排水量幾成、橫傾幾度、連續幾秒（推估，1-7a 重跑後定）
-export function makeSink(doc, src, { ref, flags } = {}) {
+export function makeSink(doc, src, { ref, flags, hash } = {}) {
   const bad = validate('sinkSrc', src, `${ref} sink.src.json`); if (bad.length) throw new Error(bad.join('\n'));
   const tris = skin(doc, SKIN, flags); const box = bbox(tris); const [z0, z1] = [cm(box.lo[2]), cm(box.hi[2])]; const L = z1 - z0; const eps = 0.02 * L;
   for (const c of src.compartments) if (c.z0 < z0 - eps || c.z1 > z1 + eps) throw new Error(`${ref} 的艙 ${c.id}（${c.z0}～${c.z1}）超出船身 ${z0}～${z1}`);
@@ -23,7 +23,7 @@ export function makeSink(doc, src, { ref, flags } = {}) {
   const compartments = src.compartments.map((c) => { const v = vol(c); return { id: c.id, name: c.name ?? c.id, z0: c.z0, z1: c.z1, side: c.side, y0: c.y0, y1: c.y1, volM3: v, perm: c.perm, xM: c.xM ?? (c.side === 'C' ? 0 : cm((c.side === 'S' ? 1 : -1) * wide * 0.5)), capT: c.capT ?? r(v * c.perm * 1.025, 1), to: [...c.to] }; });
   for (const m of src.magazines) if (!byId.has(m.id)) throw new Error(`${ref} 的彈藥庫 ${m.id} 要和一個艙同名`); for (const k of Object.keys(src.openings)) if (k !== '*' && !byId.has(k)) throw new Error(`${ref} 的開口寫了沒有的艙 ${k}`);
   for (const t of src.turrets || []) if (t.node && !find(doc, t.node)) throw new Error(`${ref} 的砲塔 ${t.node} 不在模型裡`);
-  return { schema: 1, generated: '自動產生，不要手改；來源是 sink.src.json 與模型', kind: src.kind || 'own', estimated: src.estimated, lengthM: cm(L), z0, z1, beamWlM: cm(2 * wide), draftM: draft, massT: src.massT, gmM: src.gmM, rollSec: src.rollSec,
+  return { id: ref, schema: 1, from: { kind: src.kind || 'own', hash }, generated: '自動產生，不要手改；來源是 sink.src.json 與模型', estimated: src.estimated, lengthM: cm(L), z0, z1, beamWlM: cm(2 * wide), draftM: draft, massT: src.massT, gmM: src.gmM, rollSec: src.rollSec,
     levels, stations: stations.map((s) => ({ z: s.z, deck: s.deck, wl: s.wl, deckY: s.deckY, keelY: s.keelY, flat: s.flat ?? 0, n: s.n ?? 2, ...(s.half && { half: s.half }) })), compartments, cuts: src.cuts, segments: src.segments || autoSegments(z0, z1, src.cuts), weights: src.weights, spotWeights: src.spotWeights || [],
     turrets: (src.turrets || []).map((t) => { const n = t.node && find(doc, t.node); const at = t.at || n.getWorldTranslation().map(cm); return { id: t.id || t.node, at, tons: t.tons, r: t.r }; }), magazines: src.magazines.map((m) => ({ turret: null, kind: 'shell', ...m })), tanks: src.tanks || [], openings: src.openings,
     floodT: src.floodT ?? Math.round(src.massT * LIMITS.floodFrac), capsizeDeg: src.capsizeDeg ?? LIMITS.capsizeDeg, holdSec: src.holdSec ?? LIMITS.holdSec, clockScale: src.clockScale, counterFloodMaxM3: src.counterFloodMaxM3, innerBreach: src.innerBreach, burnPumpSec: src.burnPumpSec ?? 0, magazine: { ...MAGAZINE, ...src.magazine }, classify: src.classify || {}, physics: src.physics || {}, knobs: src.knobs || {}, cases: src.cases || {},

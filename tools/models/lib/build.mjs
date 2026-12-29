@@ -6,17 +6,17 @@ import { finish, tidy } from './process.mjs';
 import { makeHull, isShip } from './hull.mjs';
 import { makeSink } from './sink.mjs';
 import { makeMeta } from './meta.mjs';
-import { keys, libVersion } from './key.mjs';
+import { DATA_CODE, codeHash, keys, libVersion } from './key.mjs';
 import { validate } from './format.mjs';
 import { buildMaterial } from './textures.mjs';
 import { canon, readJson, sha, writeJson } from './util.mjs';
 export async function buildDoc(repo, e, opts) { const bad = validate('spec', e.spec, `${e.ref} spec.json`); if (bad.length) throw new Error(bad.join('\n')); if (repo.json(e, 'patch.json')) { const { buildClassic } = await import('./classic.mjs'); return buildClassic(repo, e, opts); } return buildOwn(repo, e, opts); }
 const arcOf = (repo, e) => (id) => { try { const { p } = partOf(repo, id, e.pack); return p.yaw ? [p.yaw.min, p.yaw.max] : null; } catch { return null; } };
 export function unitData(repo, e, b) { // 模擬資料：一個模型可以被好幾種兵器用
-  return repo.unitsOf(e).map((u) => { const z = readJson(path.join(u.dir, 'zones.src.json'), null); if (!z) return { u, hull: null, sink: null, missing: true }; const s = readJson(path.join(u.dir, 'sink.src.json'), null); if (isShip(b.type) && !s) throw new Error(`${u.ref} 是船，要有 sink.src.json`); const flags = e.spec.flags || {}; const sink = isShip(b.type) ? makeSink(b.doc, s, { ref: u.ref, flags }) : null; return { u, sink, hull: makeHull(b.doc, z, { ref: u.ref, type: b.type, flags, sink, partArc: arcOf(repo, e) }) }; });
+  return repo.unitsOf(e).map((u) => { const z = readJson(path.join(u.dir, 'zones.src.json'), null); if (!z) return { u, hull: null, sink: null, missing: true }; const s = readJson(path.join(u.dir, 'sink.src.json'), null); if (isShip(b.type) && !s) throw new Error(`${u.ref} 是船，要有 sink.src.json`); const flags = e.spec.flags || {}; const shape = sha(canon(repo.json(e, 'patch.json') || b.params || {}), 16); const from = { zonesSrc: sha(canon(z), 16), params: shape, zoneList: sha(z.zones.map((q) => q.zone).join(), 16) }; const sink = isShip(b.type) ? makeSink(b.doc, s, { ref: u.ref, flags, hash: sha(canon([s, shape]), 16) }) : null; return { u, sink, hull: makeHull(b.doc, z, { ref: u.ref, type: b.type, flags, sink, partArc: arcOf(repo, e), from }) }; });
 }
 export async function buildModel(repo, e, { out, version = libVersion(), key, force = false } = {}) {
-  key ||= keys(repo, version)('model', e.ref); const src = repo.unitsOf(e).map((u) => ['zones.src.json', 'sink.src.json'].map((n) => readJson(path.join(u.dir, n), null))); const stamp = sha(canon([key, src, repo.json(e, 'refs.json'), e.spec]), 20); const file = out && path.join(out, 'models', `${e.ref}.json`); const old = file && readJson(file, null); const assets = out && path.join(out, 'assets');
+  key ||= keys(repo, version)('model', e.ref); const src = repo.unitsOf(e).map((u) => ['zones.src.json', 'sink.src.json'].map((n) => readJson(path.join(u.dir, n), null))); const stamp = sha(canon([key, codeHash(undefined, DATA_CODE), src, repo.json(e, 'refs.json'), e.spec]), 20); const file = out && path.join(out, 'models', `${e.ref}.json`); const old = file && readJson(file, null); const assets = out && path.join(out, 'assets');
   if (!force && old?.stamp === stamp && fs.existsSync(path.join(assets, 'index', `${key}.json`))) return { ...old, cached: true };
   // 分層檔只看鑰匙；改耐久、改出處不必重新壓檔
   const b = await buildDoc(repo, e); await tidy(b.doc); const units = unitData(repo, e, b).map(({ u, ...x }) => ({ ref: u.ref, dir: path.relative(repo.root, u.dir).split(path.sep).join('/'), ...x })); const f = await finish(b.doc, { closeDoc: b.closeDoc, wreckDoc: b.wreckDoc, closeCuts: b.params?.closeCuts || [], big: b.box.size[2] > 100 });
