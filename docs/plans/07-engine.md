@@ -39,7 +39,7 @@
 
 **決定**
 
-1. **`shell/` 每一幀叫一次 `battle.pump(realMs)`；要跑幾步、用什麼倍率、跑不跑得完，全由核心決定。** 外殼、座位包、玩法零件都不自己算時間。
+1. **`shell/` 每一幀叫一次 `battle.advance(realSec)`；要跑幾步、用什麼倍率、跑不跑得完，全由核心決定。** 外殼、座位包、玩法零件都不自己算時間。
 2. 核心一步固定 **1/60 秒**。不傳 `dt`；各模組拿到的是「這次跨幾步」。
 3. 頻率表（單位是步，寫在 `engine/core/rates.json`，只有核心讀）：
 
@@ -58,11 +58,11 @@
 | 遮蔽區漂移 6；覆蓋格 60 | | |
 
    錯開一律用 `(step + unit.index) % n === 0`。
-4. **一步之內的順序固定**：①這一步的輸入（動作、命令、坐進離開、倍率）②時間表、進場、無雙補進 ③電腦思考 ④保命 → 操縱量 → 動 ⑤船的浮沉 ⑥開火 ⑦彈移動、配對命中 ⑧傷害一次套用 ⑨世界變化 ⑩感測 ⑪條件 ⑫封存事件、寫快照、`step++`。同一類依單位編號由小到大。
+4. **一步之內的順序固定**：①這一步的輸入（動作、命令、坐進離開、倍率）②時間表、進場、無雙補進 ③電腦思考 ④保命 → 操縱量 → 動 ⑤船的浮沉 ⑥開火 ⑦彈移動、配對命中 ⑧傷害一次套用 ⑨世界變化 ⑩感測 ⑪條件，再叫玩法零件的 `rules.js`（這一步的事件一件一次 `onEvent`；每 15 步一次 `tick`）⑫封存事件、寫快照、`step++`。同一類依單位編號由小到大。
 5. **命中用「這一步之內」的相對線段**：彈與目標都從上一步走到這一步，在目標的座標系裡掃（經典版踩過的坑：高速對飛會穿過去）。得到步內時刻 `tau`（0–1）。同一步多個命中照 `tau`、再照彈編號排，第 8 步一起套用。**剛射出的那一步不判定**，從砲口現在的位置開始。
 6. **畫面在上一步與這一步之間內插**，最多慢一步（16.7 毫秒）。不替玩家往回補償，判定只看模擬。內插值不寫回。
 7. **算不完**：每一幀給模擬 12 毫秒【預設】。到點就停，欠的時間丟掉，畫面就是慢動作；1 倍時最多欠 5 步。倍率大於 1 時先把實際倍率往下掉。這兩種都不改結果（步數沒少，只是花比較久），所以只記一筆備註，不算輸入。兩幀相隔超過 250 毫秒當作暫停。
-8. **倍率**：座位、玩法零件用 `requestRate(who, rate)` 請求；實際值＝所有上限取最小（`Limits.guard.rateMax` 8、座位允許的範圍、現在的情況）。改變在步的邊界生效、寫進輸入紀錄。
+8. **倍率**：各來源用 `requestRate({ by, want })` 請求，來源、範圍、同時好幾個時怎麼取照 0-5c 第 36 題（有 0 就是 0；有小於 1 的取最小；「敵人有動作」時不准大於 1；都沒有才取最大的快轉，全體上限 8）。改變在步的邊界生效、寫進輸入紀錄。
 9. **「敵人有動作」就降回 1 倍**，和 `nextContact` 用同一份清單 `core/contacts`【預設】：敵方對我方正式單位開火；情報裡新出現一個「疑似」以上的敵方接觸；有威脅的 `etaSec ≤ 60`；我方被打中；時間表標了 `alert` 的事件。玩法零件可以加，不能減。
 
 **理由**：經典版的飛機 1/120、反艦飛彈 0.01 秒、炸彈跟畫面，步長不一致是它自己列的坑。統一 1/60、只有玩家那一架細分，手感不變又省一半。
@@ -71,9 +71,9 @@
 ```js
 const battle = createBattle(setup);          // 純資料
 function frame(realMs) {                      // shell/ 每幀叫一次
-  const { steps, alpha } = battle.pump(realMs);   // alpha：畫面在兩步之間的位置
-  base.draw(battle.snapshot(), alpha);
-  fx.play(battle.takeEvents());
+  battle.advance(realMs / 1000);
+  base.draw(battle.snapshot(), battle.clock.alpha);   // alpha：畫面在兩步之間的位置 0–1
+  fx.onEvents(battle.drain());
 }
 ```
 
@@ -105,7 +105,7 @@ function frame(realMs) {                      // shell/ 每幀叫一次
 | `areas`、`world` | | 遮蔽區；覆蓋格與彈坑的版本號（變了才重讀） |
 | `intel` | 玩家那一方 | 接觸清單，戰術圖與換目標讀這裡 |
 
-  畫面拿到的是唯讀檢視；測試版把它凍住，寫了就丟錯。
+  對外的樣子是 0-5c `public.d.ts` 的 `UnitView`、`ShotView`：物件開場建好、每步只換讀哪一份陣列，所以**不複製**。大小約 0.3 MB 一份【推估：名額兩倍、池全滿】。畫面拿到的是唯讀檢視；測試版把它凍住，寫了就丟錯。
 
 **理由**：預設名額一步 0.43 毫秒【實測，0-2】，手機慢 5 倍也只要 2.2 毫秒，主執行緒放得下；背景執行緒會多一格延遲，玩家操縱的手感先顧好。錄製與快跑要幾十到幾百毫秒，放主執行緒一定卡。
 
@@ -206,7 +206,7 @@ worker.postMessage({ job: "fast", save, stop: ["contact"], maxSteps: 36000 });
 
 **最小範例**
 ```js
-battle.sit({ unit: 12, seat: "air", preset: "fighter", assists: { pullUp: true, feel: "arcade" } });
+battle.sit({ unit: 12, seat: "air", preset: "fighter", assists: ["pullup.auto", "release.hold"], turnFeel: "arcade" });
 // 事件：{ kind:"player-lost", who:12, by:31, cause:"flak", data:{ next:"next-unit", afterSteps:180, livesLeft:2 } }
 ```
 
@@ -258,9 +258,9 @@ battle.sit({ unit: 12, seat: "air", preset: "fighter", assists: { pullUp: true, 
 
 飛機只差兩件：玩家的分兩小步、玩家的有輔助層。**不另寫一份簡化飛行**：一架一小步 1.8 微秒【實測，0-4】，60 架也只要 0.11 毫秒。遠到看不清的由背景單位處理（第 18 題）。
 
-**決定四：手感輔助放 `engine/air/assist/`**，在 `Action` 與 `Controls` 中間。每個開關獨立：`levelOnRelease`、`pullUp`、`track`、`carrier`、`turnBoost`、`feel`（`real`／`arcade`／`wild`）。坐進去時由外面傳入、記進輸入紀錄；全關時輸出只由搖桿決定。電腦駕駛不經過這一層，它的防撞地是第 6 題的「保命」。經典版滲進力學的三處（水平加速、自動後燃、滾轉率看搖桿種類）全部改讀 `push` 與 `rollRate`。
+**決定四：手感輔助放 `engine/air/assist/`**，在 `Action` 與 `Controls` 中間。每個開關獨立，代號用座位檔 `assists` 的：`release.hold`（放開保持航線）、`pullup.auto`、`aim.follow`（追蹤）、`stall.guard`、`deck.assist`；另有手感 `turnFeel`（`real`／`arcade`，決定 `push` 與滾轉率）。坐進去時由外面傳入、記進輸入紀錄；全關時輸出只由搖桿決定。電腦駕駛不經過這一層，它的防撞地是第 6 題的「保命」。經典版滲進力學的三處（水平加速、自動後燃、滾轉率看搖桿種類）全部改讀 `push` 與 `rollRate`。
 
-**決定五：動作值先過死區與曲線才進紀錄**，上下統一**抬頭為正**（經典版兩種搖桿相反）。需要的動作值：簡易搖桿 `x y`、直接搖桿 `x y`、體感 `roll pitch`、指向圈的方向。名稱由 0-5c 定。
+**決定五：動作值先過死區與曲線才進紀錄**，上下統一**抬頭為正**（經典版兩種搖桿相反）。需要的動作值：簡易搖桿 `x y`、直接搖桿 `x y`、體感 `roll pitch`、指向圈的方向。寫法照 0-5c 的 `SteerValue`（`as` 分 `stick` `direct` `tilt` `circle` `helm`）。
 
 **決定六：自動分工（CAP-75）**：`Controls` 的每一段各有主人，`auto` 清單的 `helm`、`guns`、`aa`、`formation` 四塊對到 `move`、主砲的 `aim/fire`、防空的 `aim/fire`、編隊位置。主人是電腦的那一塊，玩家一碰就換成玩家，從現在的實際值接手、不跳；**要還給電腦得按一次鍵**，不會放開就自己收回。交接寫進輸入紀錄。
 
@@ -458,7 +458,7 @@ hurt(ship, { kind: "underwater", at, local: [-18.5, 1.6, 33], holeM2: 7, power: 
 ### 9.7 細節
 
 - **沉沒中的判定**（照經典版，數字移到 `sink.json`）：連續 3 秒成立下面任一項——甲板入水而且進水超過 `floodT`（大和 15,000 噸、大型航母 9,000 噸）、橫傾超過 35 度；或船身斷裂、彈藥庫爆炸，立刻成立。完整自由度的演出不回頭改這個判定。
-- **沉法一次定案，但有一種要先看後面**：`capsize-explode` 要知道翻了以後會不會爆。做法：進入沉沒中的那一步先發 `sinking`；核心複製一份船的狀態，用鎖三自由度**預跑到底**，每核心步跑 20 小步（雲端約 0.5 毫秒【推估】）、固定跑 240 步（4 秒，等於往後看 240 秒）；到那一步發 `sink-verdict`，寫入 `sinkClass` 與 `also`。沉沒中之後不再算分區傷害，所以預跑的結果就是最後的結果。步數固定，重播相同。段在這之前結束，就當場跑完。
+- **沉法一次定案，但有一種要先看後面**：`capsize-explode` 要知道翻了以後會不會爆。做法：進入沉沒中的那一步先發 `life`（`dying`）；核心複製一份船的狀態，用鎖三自由度**預跑到底**，每核心步跑 20 小步（雲端約 0.5 毫秒【推估】）、固定跑 240 步（4 秒，等於往後看 240 秒）；到那一步發 `sink-verdict`，寫入 `sinkClass` 與 `also`。沉沒中之後不再算分區傷害，所以預跑的結果就是最後的結果。步數固定，重播相同。段在這之前結束，就當場跑完。
 - **致命傷**（`doomed`）：反注水已用完、而且橫傾或進水在 10 秒內還在增加、剩餘浮力推算 180 秒內會到沉沒中【預設】。只往上升、不退回。
 - **3.7 的 12 格怎麼進去**：`schema/` 照兵器與無雙先套好，`BattleSetup` 裡每艘船帶一份已經算好的 `sink` 參數；`ship/` 不知道現在是史實還是穿越。對應：`clockScale` → 進水時鐘；`counterFloodMaxM3` → 反注水累計到這個數就關掉泵；`innerBreach` → 內側隔壁；`magazine.*` → 三個開關；`burnPumpSec` → 反注水每秒的量減半。
 - **`burnPumpSec` 有效，但只在前半分鐘**【實測，舯部同舷 3 枚】：20 秒時注水 1,202 → 861 立方公尺、橫傾 3.6 → 5.6 度；40 秒時兩邊都灌到上限，之後沒有差別。這解釋了手冊說的「單獨幾乎沒有幫助」。想讓它更有感，要調上限而不是秒數。
@@ -478,7 +478,7 @@ hurt(ship, { kind: "underwater", at, local: [-18.5, 1.6, 33], holeM2: 7, power: 
 - **存檔**：一艘 21–41 KB（JSON），壓縮後 3.5–8 KB【實測】。還原後再跑 60 秒，10／10 逐位元相同；兩艘交錯跑和各自單獨跑相同。沒中過彈的船只存一個「完好」。
 - **過場時誰停時鐘**：只有核心，`hold("cinematic")`。條件：沉的是決定勝負那一艘，而且錄製已經好了。外殼可以**請求**開始與跳過；其他任何人都不能停。
 - **同時沉兩艘**：模擬照跑，互不影響。錄製排隊，決定勝負的先錄。一次只有一段過場；第二艘在畫面上用即時的鎖三自由度姿態演，按「看它沉」才接錄好的。同一步兩艘都決定勝負時，取單位編號小的。
-- **演不出來的備案**，依序：①錄製 3 秒內沒好 → 先演即時姿態，好了再換 ②錄好但沉法、方向不符 → 腳本版，記一筆 `sink-fallback` ③背景執行緒壞了 → 整場用即時姿態。三種都不影響勝負。
+- **演不出來的備案**，依序：①錄製 3 秒內沒好 → 先演即時姿態，好了再換 ②錄好但沉法、方向不符 → 腳本版，由 `fx/sink` 自己記一筆（不是模擬的事件）③背景執行緒壞了 → 整場用即時姿態。三種都不影響勝負。
 - 還不會做的：主動搶修（CAP-69）、停電（CAP-52），欄位先存著。
 
 **最小範例**
@@ -556,11 +556,11 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 **決定三：情報 `Intel`，每一方一份**。電腦只拿得到它，戰術圖、換目標、威脅排序也讀它。
 ```js
-{ id: 501, unit: 41, kind: "torpedo-bomber", identity: "suspect",      // unknown | suspect | confirmed
+{ id: 501, unit: 41, type: "torpedo-bomber", identity: "suspect",      // unknown | suspect | confirmed
   at: [x,y,z], vel: [x,y,z], errM: 180, bearingOnly: false, seen: 8130, by: ["radar"],
   threat: { target: 3, part: "bow", etaSec: 42 }, count: 4 }
 ```
-- `at` 是**估計值**：真的位置加一個慢慢變的誤差（每次更新才換）。`unit` 只給核心配對命中用，電腦駕駛拿到的檢視裡沒有這一格。
+- `at` 是**估計值**：真的位置加一個慢慢變的誤差（每次更新才換）。`unit` 是真的單位編號：電腦駕駛拿到的檢視裡沒有這一格；玩家那一份只在**現在親眼看得到**時才有（給畫面把框套在模型上），看不到就只有估計位置。
 - **過期**：沒再看到時，位置照最後速度外推、`errM` 每秒加 5%×速度；目視 10 秒、雷達 20 秒、聲納 60 秒後刪掉【預設】。
 - **三級**：第一次發現＝`unknown`；看得出種類（目視在 R 的 60% 內，或兩種感測器對得上）＝`suspect`；看得出是誰（目視 R 的 30% 內、識別燈、友軍回報已確認的）＝`confirmed`。過期一半就降一級。`friendlyId: "always"` 時友軍永遠 `confirmed`；`by-sensor` 時照一樣的規則。電腦對 `unknown` 不開火，除非它正朝自己來而且 `etaSec ≤ 20`——這就是夜戰、港內高射砲認錯的來源。
 - **警戒**每隊一格：`calm` → `suspicious`（有 `unknown`，或聽到爆炸 8 公里內）→ `alert`（`suspect` 以上的敵人，或第一顆彈）。反應時間 ×3、×1.5、×1。沒有新刺激 120 秒退一級，`alert` 最低退到 `suspicious`。
@@ -788,9 +788,10 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 | 欄位 | 內容 |
 |---|---|
-| `meta` | 戰役、段、鏈、角色、`arms`、`rampage`、難度名、挑戰卡、輔助、掛載。**只抄進紀錄與戰績，核心不拿來判斷** |
+| `campaign` `scene` `chain` `seg` `role` `arms` `rampage` `difficultyName` `challenges` `assists` `loadout` | 選了什麼。**只抄進紀錄與戰績，核心不拿來判斷** |
+| `play` | 用哪個玩法零件；外殼把它的 `ModeRules` 一起交給核心 |
 | `seed` | 亂數種子 |
-| `slots`、`attackers`、`inflight` | 這一場實際的名額 |
+| `slots` | 這一場實際的名額，欄位照 0-5c 的 `SlotCounts`（含 `factor`、`attackers`、`inflight`） |
 | `env`、`world` | 環境；場景代號、半徑、`bounds`、潮位、格子、網路；`worldState`（從上一段帶來的） |
 | `sides`、`relations`、`rules` | 陣營；誰是敵人；`friendlyFire`、`friendlyId` |
 | `tables` | 用到的兵器、武器、`hull`、`sink`（已套參數）、種類表：代號 → 內容，用幾個放幾個 |
@@ -807,16 +808,17 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 | 欄位 | 內容 |
 |---|---|
-| `end` | `win`／`lose`／`quit`、原因代號、第幾步 |
+| `outcome`、`because`、`step` | `win`／`lose`／`partial`；為什麼（語言檔代號＋數字）；第幾步。中途離開沒有結果 |
+| `mode` | 玩法零件 `ModeRules.end()` 交回的圖表資料 |
 | `stars` | 三個真假值、`partial`、每一條做到多少 |
-| `groups[]` | 每個單位：`state`（`ok` `doomed` `sinking` `sunk` `aground` `settled` `drifting` `shot-down` `withdrawn` `lost` `not-entered` `resting`）、`cause`、`by`、`credit`、位置航向航速、`zones`、`flood`、`heel`、`fires`、`ammo`、`fuel`、`hangar`、`sinkClass`、`also` |
+| `groups[]` | 每個單位：`life`、`rest`、`left`（三格的意思見第 28 節）、`cause`、`by`、`credit`、位置航向航速、`zones`、`flood`、`heel`、`fires`、`ammo`、`fuel`、`hangar`、`sinkClass`、`also` |
 | `world` | 整份 `WorldState` |
 | `counts` | 各隊 進場／擊沉／擊落／撤離／剩下，分玩家、友軍 |
 | `chain` | 更新後的累計 |
 | `key` | 關鍵一發、命中時間線要的事件編號 |
 
 - **接下一段**：`nextSetup(result, segment)` 是 `schema/` 的純函式，照 `carry` 挑欄位、套 `between`、`worst`、換算表。**`between.floodSec`**：核心提供 `settle(ship, sec, counterFlood)`，只跑浮沉。段間沉了的照實算，由檢查工具用四種組合各跑一次，沉的列警告。
-- 沒進場的隊伍原樣帶回（`not-entered`）。
+- 沒進場的隊伍原樣帶回（`left: "not-entered"`）。
 - **兩段登陸**：前段 `strike` 或 `gunnery`，後段 `landing`，帶 `zones`（火點三態）、`marks`、`fires` 與數量；兩邊認得同一組火點，靠的是同一個場景的接點名稱。
 - **主線**：每場結束存 `{ 戰役/場次, 組合, 結果 }`；主線只是照 `timeline.json` 讀這張表決定下一場，核心不知道有主線。
 - **邊界**：戰場中心照 `world.bounds.follow` 指定的分隊走，每步算、進狀態；座標原點不動。離中心超過 `warnKm` 發 `bounds-warn`；超過 `returnKm`，電腦自己回頭，玩家由電腦帶回、隨時搶回；到 `radiusKm`，電腦撤離，玩家再提示 10 秒後算離場（照 `onPlayerLost` 之前先判定）。跟的分隊全沒了，中心停在最後的位置。
@@ -916,19 +918,24 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 **決定二：事件**格式照手冊 3.13，再加 `id`（遞增）、`tau`、`class`：`score`（記分、結算、條件、重播比對用）或 `show`（只給表現）。
 
-| 群 | 種類 | 分類 |
+| 群 | 種類（名稱照 0-5c 的 `EventData`；★＝這裡補的） | 分類 |
 |---|---|---|
 | 武器 | `fire` | show（主砲、飛彈、魚雷、炸彈是 score） |
-| | `hit` `near-miss` `dud` `intercepted` `friendly-hit` | score |
-| | `splash`（落水）`impact-ground` | show |
-| 部位 | `zone`（三態改變）`ignite` `fire-level` `fuse-start` `fuse-cancel` `chain`（誘爆傳到） | score；`fire-level` 是 show |
-| 船 | `doomed` `sinking` `sink-verdict` `sunk` `capsize` `submerge` `break`（三段）`magazine` `settled` `aground` `sink-fallback` | score；`submerge` `sink-fallback` 是 show |
-| 飛機、車 | `shot-down` `crash` `breakup` `disabled` `bogged` `track-off` `collapse` | score；`breakup` 是 show |
-| 行為 | `order-state` `forced-turn` `jettison` `withdraw` `dodge` | score |
-| 情報 | `contact`（新接觸、升降級）`alert` `lost-contact` `report` | score |
-| 玩家 | `player-lost` `sit` `leave` `dry` `pass`（一趟結束）`highlight` `bounds-warn` | score |
-| 流程 | `spawn` `wave-called` `wave-standby` `promote` `choice` `rate` `goal`（條件成立）`end` | score |
+| | `hit` `blast` ★`friendly-hit` ★`intercepted` | score |
+| | `miss`（落水、落地） | show；玩家的是 score（`distM` 要給結算） |
+| 部位 | `zone` `ignite` `cookoff-start` `cookoff-cancel` `chain` | score |
+| | `fire-level` | show |
+| 船 | `life` ★`sink-verdict` `crack` `capsize` | score |
+| | `submerge` | show |
+| 飛機、車 | `crash` `collapse` | score |
+| 行為 | ★`order-state` ★`forced-turn` ★`jettison` `leave` | score |
+| 情報 | `contact` ★`contact-lost` `alert` `report` | score |
+| 玩家 | `player-lost` `seat-in` ★`seat-out` ★`dry` ★`pass`（一趟結束）`signature` ★`bounds-warn` | score |
+| 流程 | `spawn` ★`wave`（叫下一批、待命）★`promote` `choice` `rate` `condition` `mode-signal` `end` | score |
 
+- 近失、啞彈、打不穿都是 `hit`，看 `impact.result`；彈藥庫爆炸是 `blast`，`source: "cookoff"`；擊落、沉沒中、已沉、坐底都是 `life`。
+- **連發合併**：同一座砲同一步的合成一筆 `fire`；電腦的一串（第 10 題）本來就是一筆，`count` 寫幾發。
+- **`hand: true`**：玩家那一步親手扣的扳機射出的彈，發射時記在彈上，一路帶到 `hit`；自動分工、僚機、電腦接手射的沒有。和「由玩家親自做到」（0-5b 第 27 題）用同一格。
 - 命中、爆炸、墜毀、倒塌附 `impact`（欄位是 0-5c 第 47 題）。
 - **太多時**：`show` 每步最多 256 筆【預設】，滿了先丟離玩家最遠的、電腦打電腦的；丟掉不影響模擬。**`score` 永遠不丟**：另一個會長大的陣列，一場預設裝得下 2 萬筆，超過照加、列警告。玩家打出來的 `show` 也不丟。
 - 結算、時間線、關鍵一發只讀 `score`。
@@ -944,7 +951,7 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 ## 22. 輸入紀錄、回報鍵、記憶體配置
 
-**決定一：格式**：`{ head, rows }`。`head` 照手冊 3.13，再加引擎版本、內容雜湊、完整名額、起始狀態（`BattleSetup` 的雜湊；從段開頭接的另附那份存檔）。`rows` 每筆 `[步差, 種類, 值]`：
+**決定一：格式**：打的時候在記憶體裡是 0-5c 的 `InputEntry` 清單；**存起來時**壓成 `{ head, rows }`，兩邊一對一。`head` 照手冊 3.13，再加引擎版本、內容雜湊、完整名額、起始狀態（`BattleSetup` 的雜湊；從段開頭接的另附那份存檔）。`rows` 每筆 `[步差, 種類, 值]`：
 
 | 種類 | 值 |
 |---|---|
@@ -962,7 +969,7 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 **決定二：回報鍵**：交出 `head`＋`rows`＋最近 30 秒的事件＋最近一份存檔的雜湊＋玩家按下的那一步。**存成檔案或複製文字，不自動送到任何地方**；不含裝置識別。開發時用 `replay(file)` 直接重跑到那一步。引擎版本不同時仍可打開看，但標明「版本不同，結果可能不一樣」。
 
-**決定三：亂數**：每個單位兩條（`ai`、`weapon`），另有 `world`、`sense`、`spawn` 三條全場的；都從場的種子和編號算出，狀態進存檔。多一個單位、換一個背景單位，不會讓別人的骰子全部移位。
+**決定三：亂數**：每個單位兩條（`ai`、`weapon`），另有 `world`、`sense`、`spawn` 三條全場的（玩法零件沒有自己的亂數，照 0-5c）；都從場的種子和編號算出，狀態進存檔。多一個單位、換一個背景單位，不會讓別人的骰子全部移位。
 
 **決定四：配置的門檻**：暖機 600 步之後，跑 3,600 步：**平均每步新配置 ≤4 KB、強制回收後留下來的平均每步 ≤0.5 KB**【預設】。依據：`yphys` 現在每個船步配置約 270–650 位元組、留下 56–86【實測】；12 艘每核心步等於 4 個船步，約 2.6 KB。原樣搬得進門檻，但占了大半，1-7a 順手把每步新建的小陣列改成重用。事件與紀錄本來就會留下，另外算。
 
@@ -994,10 +1001,10 @@ interface Behavior {               // 每一種 kind 一份，沒有內部狀態
   toFine(s): void;  toCoarse(s): void;
   save(s): Json;    restore(spec, json): State;
   signature(s, kind): number;                             // 現在多容易被發現
-  whyNot(s, action): string | null;                       // 原因代號；0-5c 的 why() 來問
+  keys(s, action, out): void;                             // 填 0-5c 的 KeyState：why、數量、裝填、開關
 }
 interface Weapon {
-  canFire(spec, shooter, target, world): string | null;   // null＝可以，否則原因代號
+  canFire(spec, shooter, target, world): WhyCode;         // ""＝可以，否則原因代號
   spawn(spec, shooter, aim, rng, out): void;
   step(spec, shot, seeker, world): void;                  // 彈怎麼飛、導引
   onHit(spec, shot, contact): Damage;                     // 命中配對是核心做的
@@ -1006,13 +1013,16 @@ interface Weapon {
 「五個問題」就對到 `think`＋`control`、`guard`、`toFine`／`toCoarse`、`hurt`、`save`／`restore`。
 
 ## 24. 上限檔（`Limits` 的 `slots`、`guard` 模擬部分）
+
+倍率範圍與記憶體在 0-5c 的 `limits.view.json`，這裡不重複。
+
 ```json
 { "slots": {"ship": 12, "air": 24, "vehicle": 12, "fixed": 24, "squad": 12, "autoOpenMax": 2,
             "attackers": {"air": 6, "ship": 4, "fixed": 8, "vehicle": 4},
             "inflight": {"missile": 16, "bomb": 24, "torpedo": 8},
             "pools": {"bullet": 2048, "shell": 384, "missile": 96, "bomb": 96, "torpedo": 48, "depth": 64},
             "world": {"marks": 64, "fires": 64, "slicks": 24, "wrecks": 32, "areas": 48, "gridCells": 20000, "decor": 600}},
-  "guard": {"rateMax": 8, "stepMsAvg": 4, "frameSimMs": 12, "showEventsPerStep": 256} }
+  "guard": {"stepMs": 4, "frameSimMs": 12, "showEventsPerStep": 256} }
 ```
 
 ## 25. 要改骨架
@@ -1021,8 +1031,10 @@ interface Weapon {
 |---|---|---|---|---|
 | 1 | §5 第 5 條 | 「進水每 3 步算一次」 | 「**整艘船的浮沉**每 3 步算一次、各船錯開」 | `yphys` 裡進水本來就每 3 步一次，照字面做省不到東西；要把整艘船（進水＋姿態）降成每秒 20 次才有用，304 局沉法都沒變 |
 | 2 | §3 `Controls` | 「操縱量；含手感輔助」 | 「操縱量；手感輔助**算完之後**的結果」 | 輔助在 `Action` 與 `Controls` 中間，機體不該看到輔助 |
-| 3 | §3 `why()` | 全歸 0-5c | 函式與顯示歸 0-5c；**原因代號**由出原因的一方定（武器與座位的在本文第 12、23 題） | 原因只有模擬知道 |
+| 3 | §3 `why()` | 行為模組、武器 → 按鍵 | 同意 0-5c 的改法（先給 `core/`、由快照的 `KeyState` 帶出去）；再加一句：**原因代號**由出原因的一方定（第 12 題） | 原因只有模擬知道 |
 | 4 | §3 | 沒有 | 加一列 `WorldState`：會變的世界，誰定＝0-5a（13） | 核心存、世界讀、畫面讀，三方都要用 |
+
+0-5c 提的五處也都同意，其中 `Mode` 拆成 `rules.js`、`view.js` 見第 28 節。
 
 SCALE.md 第 4 節第 5 條的「進水每 3 步錯開」同第 1 列，字面照舊不影響，實作以本文為準。
 
@@ -1036,8 +1048,8 @@ SCALE.md 第 4 節第 5 條的「進水每 3 步錯開」同第 1 列，字面�
 - 條件清單問「近身、哪一面、第幾趟」時，讀彈上的 `release`。
 
 **給 0-5c（外殼與畫面）**
-- 動作代號要有第 5 題列的類比值，抬頭為正。
 - `player-lost` 的畫面意圖照第 4 題的表。
+- `public.d.ts` 要改的照第 28 節。
 - 背景執行緒只有一條，錄製、快跑、解壓縮共用排隊。
 
 **給 0-6**：穿越打兩枚就等，要 9 分鐘才沉；想讓玩家更快看到結果，請設計在 3 枚以上。
@@ -1054,3 +1066,132 @@ SCALE.md 第 4 節第 5 條的「進水每 3 步錯開」同第 1 列，字面�
 | 一份交戰存檔多大、12 艘同時抄要多久 | 1-7a、1-9 |
 | 三軸的航行與鎖三自由度的浮沉分開算，轉彎時的外傾只加在畫面姿態、不影響進水 | 1-7a 看起來怪不怪 |
 | 手感、聲音、手機流暢度、好不好玩 | 自動驗不到 |
+
+## 28. 和 0-5c 的 `public.d.ts` 對齊
+
+看過 0-5c 初稿（#14）。名稱以它的為準改好了；下面是型別要補、要改的地方。**這一段和它的 `public.d.ts` 放在一起，過得了 TypeScript 嚴格檢查**（把第 16 段同名的佔位拿掉之後）。
+
+**玩法零件拆成 `rules.js`、`view.js`：同意。** 勝負要能重播、要能不帶畫面快跑，提示不用；寫在一支就分不開。核心這邊的規矩：
+- 在一步的第 ⑪ 件事叫它（第 1 題），看到的是**這一步剛算完的**狀態，不是上一份快照。
+- 它的狀態 `S` 進 `SaveState`；快跑時照樣跑；`tick` 每 15 步，用步數算，不看真實時間。
+- 測試時把 `ctx` 整包凍住；存 `S` 前後各轉一次純資料比對，藏了函式或物件參照就報錯。
+- `signal()` 只准給自己的畫面，`rules.js` 不可以藉它把敵人的真實位置送出去：內容只收數字、代號、我方單位。
+
+**0-5c 要的東西**
+
+| 要什麼 | 答案 |
+|---|---|
+| 快照多大、複製多久、上一步姿態 | 第 2 題：約 0.3 MB【推估】，兩份輪流、不複製；上一步的在 `prevPos`、`prevRot` |
+| 「保持航線」由電腦接手再交還 | 第 5 題決定六：`auto` 的 `helm`；從實際舵面接手，不丟狀態 |
+| 每步交出 `KeyState` | 第 23 節 `Behavior.keys`；武器的 `why`、裝填、數量由核心補上。每 6 步算一次，按下那一刻另算 |
+| 輔助代號、難度只決定起始值 | 照用，第 5 題 |
+| 威脅秒數、會打哪裡 | 第 11 題 `threat` |
+| 同一份初始狀態另開一份跑 240 步 | `createBattle(setup, rules)` 再 `step(240)`，不讀快照；互不影響（規定 9）。量的那一份直接丟掉 |
+| 存檔多大、還原多久、記憶體 | 第 20 題：約 0.6 MB，壓縮後 0.1 MB【推估】；還原一艘船的浮沉 0.28–0.54 毫秒【實測，雲端】，整份待 1-7a 量；`memoryBytes()` 回報 |
+| 連發合併、`hand`、一格最多幾筆 | 第 21 題：每步 `show` 最多 256 筆；一格可能跨好幾步，效果自己再挑 |
+
+**單位的結局分三格**（取代 `UnitView.life` 的 `aground`）：`life` 活得如何；`rest` 停在哪種樣子；`left` 還在不在場。三格各自獨立，例如一艘擱淺的船可以還在打。手冊的八種船狀態這樣對：正常 `ok`、危險 `danger`、致命傷 `doomed`、沉沒中 `dying`、已沉 `gone`；坐底 `gone`＋`settled`、翻覆擱底 `gone`＋`capsized`、漂流 `drifting`、擱淺 `aground`。飛機開始墜毀＝`dying`，落地或落海＝`gone`。
+
+```ts
+// —— 第 16 段：換掉佔位 ——
+export interface World {
+  height(x: number, z: number): number;
+  slope(x: number, z: number, out: { deg: number; dir: number }): void;
+  depth(x: number, z: number): number;
+  ground(x: number, z: number): string;
+  cover(x: number, z: number): number;
+  props(x: number, z: number, radiusM: number, out: number[]): number;
+  block(a: Vec3, b: Vec3, out: { hit: boolean; t: number; prop: number }): void;
+  sight(a: Vec3, b: Vec3, kind: "eye" | "radar" | "lock" | "sound"): number;
+  wave(x: number, z: number): number;
+  wind(x: number, y: number, z: number, out: { x: number; y: number; z: number }): void;
+  light(x: number, y: number, z: number): number;
+  inArea(name: string, x: number, z: number): boolean;
+}
+export interface AirMove {
+  readonly mode: "bankG" | "direct" | "alpha";
+  readonly bank: number; readonly n: number; readonly roll: number; readonly pitch: number; readonly alpha: number;
+  readonly rollRate: number; readonly rollFirst: boolean; readonly nMin: number; readonly urgent: boolean; readonly push: number;
+  readonly throttle: number; readonly brake: boolean; readonly gear: boolean; readonly flaps: boolean; readonly hook: boolean;
+  readonly yaw: number; readonly steer: number;
+}
+export interface ShipMove { readonly throttle: number; readonly rudder: number }
+export interface SubMove extends ShipMove { readonly depthM?: number; readonly planes?: number; readonly blow: boolean; readonly scope: number; readonly silent: boolean }
+export interface LandMove { readonly throttle: number; readonly steer: number; readonly brake: boolean; readonly recover: boolean }
+export interface SquadMove { readonly to: Vec3; readonly posture: "move" | "fire" | "pinned" }
+export interface Controls {
+  readonly move: AirMove | ShipMove | SubMove | LandMove | SquadMove;
+  readonly aim: readonly { readonly mounts: string; readonly at: Vec3; readonly lead: boolean }[];
+  readonly fire: readonly { readonly weapon: RefId; readonly target: UnitId | null; readonly part: ZoneId | null }[];
+}
+export type CommandKind =
+  | "goto" | "follow-route" | "follow" | "patrol" | "escort" | "attack" | "attack-area" | "intercept" | "set-depth" | "convoy"
+  | "retreat" | "withdraw" | "hold" | "launch" | "unload" | (string & {});
+export interface Command {
+  readonly to: GroupId | readonly GroupId[]; readonly do: CommandKind;
+  readonly target?: GroupId; readonly part?: ZoneId; readonly side?: "left" | "right" | "any";
+  readonly with?: readonly GroupId[]; readonly arriveAt?: number | null; readonly releaseWith?: GroupId | null;
+  readonly spotter?: string | null; readonly spreadNoSpotter?: number; readonly creep?: number;
+  readonly [more: string]: Json | undefined;
+}
+export type DamageKind = "pierce" | "blast" | "frag" | "underwater" | "burn" | "ram";
+/** 投射那一刻記在彈上，條件清單的篩選都讀這裡 */
+export interface Release {
+  readonly step: Step; readonly rangeM: number; readonly aboveM: number; readonly aspectDeg: number;
+  readonly pass: number; readonly salvo: number; readonly clean: boolean; readonly aim: "eye" | "radar";
+}
+export interface Damage {
+  readonly step: Step; readonly tau: number; readonly target: UnitId;
+  readonly at: Vec3; readonly local: Vec3; readonly dir: Vec3; readonly normal: Vec3;
+  readonly kind: DamageKind; readonly power: number; readonly radiusM: number; readonly penMm: number; readonly holeM2: number; readonly igniteP: number;
+  readonly chargeKg: number; readonly massKg: number; readonly fuelKg: number;
+  readonly by: UnitId; readonly side: SideId; readonly weapon: RefId; readonly shot: ShotId;
+  readonly cause: string; readonly credit: UnitId; readonly hand?: true; readonly release: Release;
+}
+export interface DamageResult {
+  readonly result: HitResult; readonly killed: boolean; readonly cause: string;
+  readonly zones: readonly { readonly zone: ZoneId; readonly from: ZoneState; readonly to: ZoneState }[];
+}
+export type ZoneState = "ok" | "suppressed" | "destroyed";
+
+// —— 要補進前面幾段的 ——
+export type Life = "ok" | "danger" | "doomed" | "dying" | "gone";                    // UnitView.life
+export type Rest = "settled" | "capsized" | "drifting" | "aground" | null;            // UnitView.rest
+export type Left = "withdrawn" | "not-entered" | "resting" | null;                    // BattleResult 的單位
+export interface UnitViewMore { readonly prevPos: Vec3; readonly prevRot: Quat; readonly rest: Rest }
+export interface ContactMore {                                                         // Contact：unit 改成可以沒有
+  readonly id: number; readonly unit?: UnitId; readonly type?: string; readonly vel?: Vec3;
+  readonly bearingOnly: boolean; readonly by: readonly ("eye" | "radar" | "sonar")[]; readonly count: number;
+}
+export interface EventMore { readonly id: number; readonly tau: number; readonly class: "score" | "show"; readonly release?: Release }
+export interface EventDataMore {
+  "friendly-hit": { readonly damage: number };
+  intercepted: { readonly shot: ShotId };
+  "sink-verdict": { readonly sinkClass: string; readonly also: readonly string[] };
+  "order-state": { readonly state: "active" | "done" | "late" | "failed"; readonly why: string };
+  "forced-turn": { readonly deg: number; readonly attacking?: UnitId };
+  jettison: { readonly store: RefId };
+  "contact-lost": { readonly contact: number; readonly to: SideId };
+  "seat-out": { readonly seat: SeatId };
+  dry: { readonly weapon: RefId; readonly do: string };
+  pass: { readonly n: number; readonly hits: number };
+  "bounds-warn": { readonly level: "warn" | "return" | "leave" };
+  wave: { readonly group: GroupId; readonly state: "called" | "standby"; readonly sec: number };
+  promote: { readonly to: "full" | "backdrop" };
+}
+export interface BattlePortMore {
+  readonly alpha: number;                                                              // 放 BattleClock
+  /** 【何時】不帶畫面往前跑 n 步：量速度、快跑、測試。【失敗】已結束就停 */ step(n: number): number;
+  /** 【失敗】不能坐、不在同一方：回傳原因 */ sit(unit: UnitId, seat: SeatId, preset: string, assists: readonly string[]): WhyCode;
+  leave(): void;
+  command(c: Command): WhyCode;
+  /** 過場停住核心；回傳的函式叫一次＝放開 */ hold(why: "cine" | "menu"): () => void;
+  memoryBytes(): number;
+}
+export declare function createBattle(setup: BattleSetup, rules: ModeRules): BattlePort & BattlePortMore;
+/** 【失敗】引擎或內容版本不合：回傳原因，不丟例外 */
+export declare function restoreBattle(save: SaveState, rules: ModeRules): (BattlePort & BattlePortMore) | WhyCode;
+```
+
+- `Behavior`、`Weapon`（第 23 節）只在 `engine/` 裡用，**不放進 `public.d.ts`**：`modes/`、`seats/` 用不到，放進去就會被一起鎖住。佔位可以刪掉。
+- `LandMove.steer`、`ShipMove.rudder` 都是右為正；角度一律弧度，只有名字帶 `Deg` 的是度。
