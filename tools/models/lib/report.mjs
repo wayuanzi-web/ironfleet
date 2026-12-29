@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { readJson } from './util.mjs';
 export const MARK = '<!-- models -->';
 export function comment(md, shots, base) { // 每個模型一段：前後對照放最前面
-  const out = [MARK, '### 模型的改動', '', md.trim(), '']; for (const s of shots) { const first = s.files.find((f) => /-compare\./.test(f)) || s.files.find((f) => /-angles\./.test(f)); out.push(`**${s.ref}**${s.diff === null ? '' : `　和改前比，畫面最多差 ${(s.diff * 100).toFixed(1)}%（左：改前，中：改後，右：不同的地方標紅）`}`, '', `![${s.ref}](${base}/${first})`, '', s.files.filter((f) => f !== first).map((f) => `[${{ angles: '8 個角度', close: '近景', damage: '三級受損', compare: '前後對照' }[f.match(/-(\w+)\.webp$/)[1]]}](${base}/${f})`).join('　'), ''); } return out.join('\n');
+  const out = [MARK, '### 模型的改動', '', md.trim(), '']; for (const s of shots) { const first = s.files.find((f) => /-compare\./.test(f)) || s.files.find((f) => /-angles\./.test(f)); out.push(`**${s.ref}**${s.diff === null ? '' : `　和改前比，畫面最多差 ${(s.diff * 100).toFixed(1)}%（左：改前，中：改後，右：不同的地方標紅）`}`, '', `![${s.ref}](${base}/${first})`, '', s.files.filter((f) => f !== first).map((f) => `[${{ angles: '8 個角度', close: '近景', damage: '三級受損', joints: '可動件轉到底', crowd: '24 份一起擺', compare: '前後對照' }[f.match(/-(\w+)\.webp$/)[1]]}](${base}/${f})`).join('　'), ''); } return out.join('\n');
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
   const [name, number] = process.argv.slice(2); const src = 'out/shots-models'; const list = readJson(path.join(src, 'shots.json'), []); if (!list.length) { console.log('沒有要拍的模型，不貼'); process.exit(0); }
