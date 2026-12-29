@@ -1,0 +1,20 @@
+{
+ "id": "fire.area",
+ "schema": 1,
+ "family": "fire",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "radiusM"],
+ "priority": 2,
+ "cost": {"near": {"particles": 416, "draws": 0, "tris": 1217}, "mid": {"particles": 189, "draws": 0, "tris": 764}, "far": {"particles": 65, "draws": 0, "tris": 516}, "outline": {"particles": 53, "draws": 0, "tris": 493}},
+ "lightSec": 1,
+ "sound": "rumble",
+ "lenM": 400,
+ "drive": {"by": "sizeM", "def": 120, "min": 20, "max": 600, "hold": 12},
+ "parts": [
+  {"p": "flame", "rate": 26, "size": 1, "up": 0.12},
+  {"p": "embers", "rate": 30, "up": 80, "life": 5, "kind": "always", "size": 2},
+  {"p": "pillar", "rate": 3, "up": 420, "life": 34, "size": 0.5},
+  {"p": "lit", "size": 0.4}]
+}

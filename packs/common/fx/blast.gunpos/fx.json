@@ -1,0 +1,26 @@
+{
+ "id": "blast.gunpos",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 105, "draws": 0, "tris": 573}, "mid": {"particles": 44, "draws": 0, "tris": 472}, "far": {"particles": 25, "draws": 0, "tris": 424}, "outline": {"particles": 23, "draws": 0, "tris": 419}},
+ "lightSec": 0.7,
+ "sound": "blast",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 8, "min": 1, "max": 200},
+ "parts": [
+  {"p": "ball", "dur": 0.4, "n": 8, "along": "dir", "size": 0.8},
+  {"p": "flash", "dur": 0.08},
+  {"p": "soil", "t": 0.05, "n": 22},
+  {"p": "dirt", "t": 0.05, "dur": 14, "n": 14},
+  {"p": "chip", "t": 0.03, "n": 24, "kind": "wood"},
+  {"p": "puff", "t": 0.1, "dur": 30, "n": 12, "color": "mat", "size": 1.3},
+  {"p": "again", "t": 0.5, "dur": 1.6, "n": 4, "wide": 4, "size": 0.02, "kind": "blast.small"},
+  {"p": "scar"},
+  {"p": "lit", "dur": 0.7}]
+}

@@ -1,0 +1,20 @@
+{
+ "id": "break.crush",
+ "schema": 1,
+ "family": "break",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["depthM", "vel"],
+ "priority": 3,
+ "cost": {"near": {"particles": 37, "draws": 0, "tris": 847}, "mid": {"particles": 20, "draws": 0, "tris": 812}, "far": {"particles": 10, "draws": 0, "tris": 792}, "outline": {"particles": 7, "draws": 0, "tris": 787}},
+ "sound": "creak",
+ "shake": true,
+ "lenM": 150,
+ "drive": {"by": "sizeM", "def": 30, "min": 8, "max": 80},
+ "parts": [
+  {"p": "foam", "dur": 60, "kind": "point", "power": 0.7},
+  {"p": "boil", "dur": 8, "rate": 26},
+  {"p": "slick", "t": 2, "dur": 300, "size": 1},
+  {"p": "float", "t": 4, "dur": 120, "n": 8}]
+}

@@ -1,0 +1,18 @@
+{
+ "id": "smoke.knocked",
+ "schema": 1,
+ "family": "smoke",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 1,
+ "cost": {"near": {"particles": 25, "draws": 0, "tris": 49}, "mid": {"particles": 13, "draws": 0, "tris": 26}, "far": {"particles": 7, "draws": 0, "tris": 14}, "outline": {"particles": 6, "draws": 0, "tris": 12}},
+ "sound": "metal",
+ "lenM": 30,
+ "drive": {"by": "sizeM", "def": 2, "min": 0.5, "max": 8},
+ "parts": [
+  {"p": "flash", "dur": 0.05, "size": 0.7},
+  {"p": "spark", "n": 18},
+  {"p": "steam", "dur": 2, "rate": 10, "color": "he", "life": 9, "size": 1.2, "up": 14}]
+}

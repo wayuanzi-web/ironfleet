@@ -1,0 +1,16 @@
+{
+ "id": "trail.chain",
+ "schema": 1,
+ "family": "trail",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel"],
+ "priority": 2,
+ "cost": {"near": {"particles": 69, "draws": 0, "tris": 138}, "mid": {"particles": 32, "draws": 0, "tris": 63}, "far": {"particles": 14, "draws": 0, "tris": 28}, "outline": {"particles": 12, "draws": 0, "tris": 23}},
+ "sound": "crackle",
+ "lenM": 30,
+ "drive": {"by": "sizeM", "def": 3, "min": 1, "max": 10, "hold": 1},
+ "parts": [
+  {"p": "run", "dur": 0.8, "wide": 25, "rate": 60}]
+}

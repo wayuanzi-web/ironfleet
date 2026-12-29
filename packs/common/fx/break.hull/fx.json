@@ -1,0 +1,30 @@
+{
+ "id": "break.hull",
+ "schema": 1,
+ "family": "break",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["normal", "vel"],
+ "priority": 3,
+ "cost": {"near": {"particles": 164, "draws": 0, "tris": 713}, "mid": {"particles": 78, "draws": 0, "tris": 541}, "far": {"particles": 27, "draws": 0, "tris": 440}, "outline": {"particles": 21, "draws": 0, "tris": 428}},
+ "lightSec": 1,
+ "sound": "creak",
+ "shake": true,
+ "lenM": 150,
+ "drive": {"by": "sizeM", "def": 20, "min": 4, "max": 60},
+ "looks": {
+  "split": {"when": {"how": ["split"]}, "parts": [
+   {"p": "sheet", "n": 60, "up": 1, "wide": 3},
+   {"p": "sheet", "t": 0.6, "n": 40, "up": 0.6, "wide": 3},
+   {"p": "spark", "n": 60, "dur": 3, "color": "white"},
+   {"p": "foam", "t": 0.5, "dur": 40, "kind": "point"},
+   {"p": "pour", "t": 0.5, "dur": 10, "rate": 20},
+   {"p": "puff", "t": 0.3, "dur": 20, "n": 12, "color": "steam"}]}
+ },
+ "parts": [
+  {"p": "spark", "n": 70, "dur": 2.5},
+  {"p": "steam", "dur": 5, "rate": 8, "color": "he", "life": 8, "size": 0.5},
+  {"p": "chip", "t": 0.2, "n": 20},
+  {"p": "pour", "t": 0.5, "dur": 6, "rate": 12, "size": 0.6}]
+}

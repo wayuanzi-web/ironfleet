@@ -1,0 +1,17 @@
+{
+ "id": "dust.updraft",
+ "schema": 1,
+ "family": "dust",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 1,
+ "cost": {"near": {"particles": 285, "draws": 0, "tris": 569}, "mid": {"particles": 126, "draws": 0, "tris": 251}, "far": {"particles": 45, "draws": 0, "tris": 90}, "outline": {"particles": 37, "draws": 0, "tris": 74}},
+ "sound": "wind",
+ "lenM": 120,
+ "drive": {"by": "sizeM", "def": 60, "min": 10, "max": 300, "hold": 8},
+ "parts": [
+  {"p": "embers", "rate": 46, "up": 90, "life": 5, "size": 2, "kind": "always"},
+  {"p": "steam", "rate": 3, "color": "grey", "life": 7, "size": 0.4, "up": 80, "power": 0.25}]
+}

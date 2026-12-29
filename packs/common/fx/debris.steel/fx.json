@@ -1,0 +1,17 @@
+{
+ "id": "debris.steel",
+ "schema": 1,
+ "family": "debris",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel", "normal", "mat", "medium", "chargeKg"],
+ "priority": 2,
+ "cost": {"near": {"particles": 81, "draws": 0, "tris": 161}, "mid": {"particles": 21, "draws": 0, "tris": 42}, "far": {"particles": 9, "draws": 0, "tris": 17}, "outline": {"particles": 6, "draws": 0, "tris": 12}},
+ "sound": "crackle",
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 121, "min": 0.05, "max": 2000},
+ "parts": [
+  {"p": "chip", "n": 26, "fuel": 0.5, "size": 1.3},
+  {"p": "bits", "dur": 9, "n": 3, "size": 0.12, "speed": 26, "fuel": 0.6}]
+}

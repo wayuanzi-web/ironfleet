@@ -1,0 +1,37 @@
+{
+ "id": "blast.fuel",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fuelKg", "chargeKg", "medium", "vel"],
+ "priority": 2,
+ "cost": {"near": {"particles": 87, "draws": 0, "tris": 559}, "mid": {"particles": 42, "draws": 0, "tris": 470}, "far": {"particles": 14, "draws": 0, "tris": 414}, "outline": {"particles": 11, "draws": 0, "tris": 408}},
+ "lightSec": 1.5,
+ "sound": "blast",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "fuelKg", "def": 600, "min": 20, "max": 60000, "burn": "air"},
+ "looks": {
+  "drum": {"when": {"how": ["drum"]}, "parts": [
+   {"p": "flash", "dur": 0.05, "size": 0.6},
+   {"p": "ball", "dur": 1, "n": 12, "fuel": 1},
+   {"p": "bits", "dur": 5, "n": 3, "size": 0.3, "speed": 14},
+   {"p": "puff", "t": 0.4, "dur": 60, "n": 10, "color": "oil"},
+   {"p": "lit", "dur": 1}]},
+  "tank": {"when": {"medium": ["ground", "skin", "inside"]}, "parts": [
+   {"p": "jet", "dur": 0.5, "rate": 40},
+   {"p": "flash", "t": 0.1, "dur": 0.1},
+   {"p": "ball", "t": 0.1, "n": 26, "fuel": 1, "up": 1.6},
+   {"p": "puff", "t": 1, "dur": 60, "n": 20, "color": "oil", "size": 1.2, "up": 120},
+   {"p": "embers", "dur": 6, "rate": 12, "wide": 1, "kind": "always"},
+   {"p": "lit", "dur": 4}]}
+ },
+ "parts": [
+  {"p": "flash", "dur": 0.08},
+  {"p": "ball", "n": 24, "fuel": 1},
+  {"p": "chip", "n": 16, "fuel": 0.8},
+  {"p": "bits", "dur": 9, "n": 4, "size": 0.15, "speed": 14, "fuel": 1},
+  {"p": "puff", "t": 0.5, "dur": 15, "n": 14, "color": "oil"}]
+}

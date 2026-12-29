@@ -1,0 +1,19 @@
+{
+ "id": "fire.aircraft",
+ "schema": 1,
+ "family": "fire",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 3,
+ "cost": {"near": {"particles": 175, "draws": 0, "tris": 350}, "mid": {"particles": 80, "draws": 0, "tris": 159}, "far": {"particles": 29, "draws": 0, "tris": 58}, "outline": {"particles": 22, "draws": 0, "tris": 44}},
+ "lightSec": 1,
+ "sound": "fire",
+ "lenM": 30,
+ "drive": {"by": "sizeM", "def": 1.2, "min": 0.4, "max": 8, "hold": 10},
+ "parts": [
+  {"p": "lick", "rate": 46},
+  {"p": "ribbon", "rate": 26, "color": "oil", "life": 5, "wide": 6, "power": 0.75},
+  {"p": "embers", "rate": 8, "life": 1, "up": 1, "kind": "always"}]
+}

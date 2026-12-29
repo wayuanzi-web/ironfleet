@@ -1,0 +1,19 @@
+{
+ "id": "splash.surface",
+ "schema": 1,
+ "family": "splash",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "vel", "massKg", "normal"],
+ "priority": 3,
+ "cost": {"near": {"particles": 99, "draws": 0, "tris": 585}, "mid": {"particles": 48, "draws": 0, "tris": 481}, "far": {"particles": 15, "draws": 0, "tris": 417}, "outline": {"particles": 12, "draws": 0, "tris": 410}},
+ "sound": "splash",
+ "shake": true,
+ "lenM": 120,
+ "drive": {"by": "sizeM", "def": 14, "min": 4, "max": 30},
+ "parts": [
+  {"p": "sheet", "n": 60, "wide": 5, "up": 1, "dur": 0.8},
+  {"p": "pour", "t": 0.4, "dur": 3, "rate": 30},
+  {"p": "foam", "dur": 16, "kind": "point", "size": 1}]
+}

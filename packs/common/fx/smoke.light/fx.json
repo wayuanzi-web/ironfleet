@@ -1,0 +1,15 @@
+{
+ "id": "smoke.light",
+ "schema": 1,
+ "family": "smoke",
+ "level": 1,
+ "targetLevel": 4,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 1,
+ "cost": {"near": {"particles": 40, "draws": 0, "tris": 79}, "mid": {"particles": 18, "draws": 0, "tris": 35}, "far": {"particles": 7, "draws": 0, "tris": 14}, "outline": {"particles": 6, "draws": 0, "tris": 12}},
+ "lenM": 30,
+ "drive": {"by": "sizeM", "def": 3, "min": 0.5, "max": 60, "hold": 8},
+ "parts": [
+  {"p": "ribbon", "rate": 5, "color": "grey", "life": 7, "up": 10, "wide": 4, "power": 0.5}]
+}

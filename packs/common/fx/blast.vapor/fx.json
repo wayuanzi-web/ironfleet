@@ -1,0 +1,25 @@
+{
+ "id": "blast.vapor",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 3,
+ "cost": {"near": {"particles": 198, "draws": 0, "tris": 782}, "mid": {"particles": 72, "draws": 0, "tris": 529}, "far": {"particles": 32, "draws": 0, "tris": 449}, "outline": {"particles": 25, "draws": 0, "tris": 435}},
+ "lightSec": 2.5,
+ "sound": "thud",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 1500, "min": 100, "max": 8000},
+ "parts": [
+  {"p": "flash", "dur": 0.1, "wide": 0.4},
+  {"p": "wave"},
+  {"p": "ball", "dur": 2.5, "n": 24, "fuel": 0.5, "up": 0.7},
+  {"p": "bits", "t": 0.05, "dur": 9, "n": 8, "size": 0.4, "speed": 24},
+  {"p": "sheet", "t": 0.1, "n": 30, "up": 0.3},
+  {"p": "chip", "t": 0.1, "n": 40, "fuel": 0.5},
+  {"p": "puff", "t": 0.8, "dur": 120, "n": 26, "color": "he", "size": 1.6},
+  {"p": "lit", "dur": 2.5}]
+}
