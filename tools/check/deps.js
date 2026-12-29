@@ -52,6 +52,7 @@ function check(root) {
     const test = TEST.test(f);
     const part = /^(modes|seats)\//.test(f);
     if (!PLAIN.test(f) && !ENTRY.includes(f)) bad.push(`依賴方向：${f}，程式只用 .js（或 .mjs），別種檔檢查看不到`);
+    if (f.startsWith('engine/') && !SIM.test(f) && !DRAW.test(f) && !ENTRY.includes(f)) bad.push(`依賴方向：${f} 不在任何一層，查不到它引用什麼。先在 deps.js 的 SIM（模擬）或 DRAW（畫面）登記這個資料夾`);
     inside.set(f, []);
     for (const { spec, line: n, type, open } of refs(f, src)) {
       const at = `依賴方向：${f} 第 ${n} 行`;
