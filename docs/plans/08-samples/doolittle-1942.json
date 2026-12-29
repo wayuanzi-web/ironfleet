@@ -360,6 +360,7 @@
         {"from": "drop", "world": ["fires", "props"]}
       ],
       "ifSkipped": {"pilot": {"fuel": 0.5}, "flak": {}, "fighters": {}},
+      "endWhen": {"any": [{"reach": {"group": "player", "area": "@line_coast"}}, {"t": 240}]},
       "roles": {
         "pilot": {
           "side": "blue",
