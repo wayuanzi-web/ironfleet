@@ -1,7 +1,7 @@
 // 照腳本打一段、走一條鏈（0-5e）：給 check.mjs、walk.mjs 用的替身戰場。單位的狀態是寫死的，**什麼時候結束、誰贏都由真的 `tick`、`endSegment`、`settleChain` 判**。
-import { tick, begin, closes, leaves } from '../../../engine/core/end.js';
-import { STEP_SEC } from '../../../test/core/goal-of.mjs';
-import { taskOf, watchList, chainState, cells, tallyOf, enough, seenNow, endSegment, nextStep, outlook, settleChain, carryIn, resolved, unitOf, lostAs } from './chain.mjs';
+import { tick, begin, closes, leaves } from '../../engine/core/end.js';
+import { STEP_SEC } from './goal-of.mjs';
+import { taskOf, watchList, chainState, cells, tallyOf, enough, seenNow, endSegment, nextStep, outlook, settleChain, carryIn, resolved, unitOf, lostAs } from './route-kit.mjs';
 
 export const byId = (l, id) => l?.find(x => x.id === id), nameOf = c => Object.keys(c)[0], argsOf = c => { const a = c[nameOf(c)]; return a && typeof a === 'object' ? a : {}; };
 const ofArms = (x, run) => x && (x.historic || x.breakthrough) ? x[run.arms] : x;
