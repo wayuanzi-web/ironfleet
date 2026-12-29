@@ -47,7 +47,7 @@ test('用船殼樣板的船走完整條管線：規則都過，接點和簡單�
 // 零件庫裡 Blender 做的零件（recipe）
 const PARTS = [...new Repo(ROOT).parts.values()].filter((e) => readJson(path.join(e.dir, 'params.json')).recipe);
 test('零件的網格來源只准寫一種；砲位寫錯會被抓', () => {
-  assert.ok(PARTS.length >= 8); for (const e of PARTS) assert.deepEqual(validate('part', readJson(path.join(e.dir, 'params.json')), e.ref), []);
+  assert.ok(PARTS.length >= 12); for (const e of PARTS) assert.deepEqual(validate('part', readJson(path.join(e.dir, 'params.json')), e.ref), []);
   const p = readJson(path.join(PARTS.find((e) => e.id === 'jp-155mm-triple').dir, 'params.json')); assert.match(validate('part', { ...p, shapes: [] }).join(), /寫一個、只寫一個/); assert.match(validate('part', { ...p, guns: [{ ...p.guns[0], shapes: [] }] }).join(), /就不寫 shapes/);
   const made = { body: {}, guns: p.guns.map((g) => ({ at: g.at, mesh: { steel: g.muzzle } })) }; assert.deepEqual(gunErrors(p, made), []); assert.match(gunErrors({ ...p, guns: p.guns.map((g) => ({ ...g, at: [g.at[0], g.at[1] + 0.1, g.at[2]] })) }, made).join(), /樞紐/); assert.match(gunErrors({ ...p, guns: p.guns.map((g) => ({ ...g, muzzle: [0, 0, g.muzzle[2] - 1] })) }, made).join(), /砲口/);
 });
@@ -60,6 +60,17 @@ test('別艘船引用零件庫的砲塔與小砲：每根砲管各有轉軸與�
   s.edit('models/sea/fake-ship-a/spec.json', (p) => { p.parts.push(...use); }); s.edit('models/sea/fake-ship-a/params.json', (p) => { p.turrets[0].part = use[0]; p.mounts[0].part = use[1]; p.mounts[1].part = use[2]; });
   const R = s.repo(); const b = await buildAny(R, R.models.get('_fake.fake-ship-a'), { out: s.out }); assert.deepEqual(b.rules.bad, []); const { mounts } = b.units[0].hull; const gun = mounts.find((m) => m.id === 'gun-1'); assert.deepEqual(gun.elev.map((x) => +x.toFixed(2)), [-0.12, 1.57]);
   for (const i of [0, 1, 2]) for (const n of [`T1g${i}`, `muzzle_T1_${i}`]) assert.ok(node(b.doc, n), n);
+});
+test('魚雷發射管：整座會轉、沒有俯仰，管口跟著座走', { skip: NO }, async (t) => {
+  const s = await sand(t); const id = 'jp-61cm-quad-tubes'; fs.cpSync(PARTS.find((e) => e.id === id).dir, s.at(`models/parts/${id}`), { recursive: true });
+  s.edit('models/sea/fake-ship-a/spec.json', (p) => { p.parts.push(id); }); s.edit('models/sea/fake-ship-a/params.json', (p) => { p.turrets.push({ id: 'TT1', part: id, at: [0, 'deck+0.2', 0], yaw: 1.5, arc: [-1, 1] }); });
+  const R = s.repo(); const b = await buildAny(R, R.models.get('_fake.fake-ship-a'), { out: s.out }); assert.deepEqual(b.rules.bad, []); assert.equal(node(b.doc, 'TT1g0'), undefined);
+  for (const i of [0, 1, 2, 3]) { const m = node(b.doc, `muzzle_TT1_${i}`); assert.equal(m.getParentNode().getName(), 'TT1'); assert.ok(m.getWorldTranslation()[0] < -4); } assert.deepEqual([node(b.doc, 'TT1').getExtras().min, node(b.doc, 'TT1').getExtras().max], [-1, 1]);
+});
+test('桅：斜腳可以在前或在後、粗細可以改、13 號電探可以只有一組', { skip: NO }, () => {
+  const mast = { z: 5, y0: 6.4, y1: 20, zt: 5, scale: 0.6, gaff: [5, 0.2, 0.2] }; const of = (m) => all(body({ ...FAKE, hull: { camber: 0.1 }, blocks: [], super: { masts: [{ ...mast, ...m }] } }, { level: 4 }).super); const foot = (p) => { let a = 0; for (let i = 0; i < p.length; i += 3) if (p[i + 1] < 7) a = Math.abs(p[i + 2] - 5) > Math.abs(a) ? p[i + 2] - 5 : a; return a; };
+  assert.ok(foot(of({})) < -1); assert.ok(foot(of({ legZ: 3 })) > 2.9); const thin = volume(of({ r: 0.3 })); assert.ok(thin < volume(of({})) * 0.6);
+  const n = (r) => of({ radar13: r }).length - of({}).length; assert.ok(n([0]) > 0); assert.equal(n(true), 2 * n([0])); assert.match(validate('params', { ...FAKE, super: { masts: [{ ...mast, radar13: 'left' }] } }).join(), /radar13/);
 });
 test('上層構造樣板：甲板室、煙囪、桅、艦橋照參數出現在該有的高度；寫錯會講', { skip: NO }, () => {
   const house = { id: 'house-1', shape: 'deckhouse', lib: 'steel-hull', y0: 4, y1: 6.6, pts: [[1.5, -14], [3.4, -12], [3.4, 14], [2, 16]] };

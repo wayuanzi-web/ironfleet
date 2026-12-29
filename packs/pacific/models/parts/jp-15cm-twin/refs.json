@@ -1,0 +1,17 @@
+{
+ "source": {"author": "本專案（照公開的尺寸數字做的）", "license": "自己做的"},
+ "year": "1945",
+ "checked": "2026-12-29",
+ "refs": [
+  {"title": "NavWeaps：15 cm/50 41st Year Type", "url": "https://navweaps.com/Weapons/WNJAP_6-50_t41.php", "license": "查不到（頁面沒有授權說明）；只取數字"}
+ ],
+ "dims": [
+  {"item": "砲身全長", "value": 7.876, "unit": "公尺", "conf": "單源"},
+  {"item": "兩砲中心距", "value": 1.55, "unit": "公尺", "conf": "單源"},
+  {"item": "旋轉部重", "value": "73", "unit": "公噸", "conf": "單源"},
+  {"item": "砲室鋼板", "value": 19, "unit": "公釐", "conf": "單源"},
+  {"item": "砲室寬、長、高", "value": "5.6、7.1、2.4", "unit": "公尺", "conf": "推估", "note": "沒有查到數字，也沒有看過圖；照兩砲中心距與座圈大小估的"},
+  {"item": "砲口離旋轉中心", "value": 7.45, "unit": "公尺", "conf": "推估"},
+  {"item": "砲塔上沒有測距儀", "value": "是", "unit": "", "conf": "推估"}
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "source": {"author": "本專案（照公開的尺寸數字做的）", "license": "自己做的"},
+ "year": "1945",
+ "checked": "2026-12-29",
+ "refs": [
+  {"title": "NavWeaps：日本二戰魚雷", "url": "https://navweaps.com/Weapons/WTJAP_WWII.php", "license": "查不到（頁面沒有授權說明）；只取數字"}
+ ],
+ "dims": [
+  {"item": "九三式魚雷全長、直徑", "value": "9.0、0.61", "unit": "公尺", "conf": "單源"},
+  {"item": "管長", "value": 8.5, "unit": "公尺", "conf": "推估", "note": "魚雷頭尾略露出管外"},
+  {"item": "管距", "value": 0.78, "unit": "公尺", "conf": "推估"},
+  {"item": "防盾寬、長、高", "value": "3.7、3.9、2.35", "unit": "公尺", "conf": "推估", "note": "沒有查到數字，也沒有看過圖"},
+  {"item": "轉速", "value": "每秒 0.2 弧度", "unit": "", "conf": "推估"},
+  {"item": "阿賀野型這兩座有防盾", "value": "是", "unit": "", "conf": "推估"}
+ ]
+}

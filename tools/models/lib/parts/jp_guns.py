@@ -117,13 +117,15 @@ def aa25(mb, shield=None):
         for a_ in (-0.75, 0.75):
             c_ = (2.0 * math.sin(a_), 0.0, 0.15 + 2.0 * math.cos(a_)); box(mb, xf((0, 0.42, 0), c_, a_), (1.0, 0.8, 0.45), "steel2", a_); box(mb, xf((0, 0.7, -0.235), c_, a_), (0.98, 0.025, 0.02), "dark", a_)
         crew(mb, (-0.95, 0.05, 0.75), 0.0, 1); crew(mb, (0.95, 0.05, 0.75), 0.0, 1); crew(mb, (0.4, 0.05, 2.0), 0.3, 0)
-def single25(mb, c, rot):
-    """25 mm 單裝機砲＋一圈沙包。"""
+def single25(mb, c, rot, sand=True):
+    """25 mm 單裝機砲。sand：外面一圈沙包（直徑 3.5 公尺）；False＝直接裝在甲板上，只有底盤。"""
     x, y, z = c
-    revolve(mb, [(0, 1.75), (0.85, 1.55)], (x, y, z), (0, 1, 0), "sand", 14, False)
-    revolve(mb, [(0, 1.25), (0.85, 1.25)], (x, y, z), (0, 1, 0), "sand", 14, False)
-    for k in range(14):   # 沙包頂（一圈小凸塊）
-        a_ = 2 * math.pi * k / 14; box(mb, (x + 1.5 * math.cos(a_), y + 0.92, z + 1.5 * math.sin(a_)), (0.55, 0.18, 0.4), "sand", -a_)
+    if sand:
+        revolve(mb, [(0, 1.75), (0.85, 1.55)], (x, y, z), (0, 1, 0), "sand", 14, False)
+        revolve(mb, [(0, 1.25), (0.85, 1.25)], (x, y, z), (0, 1, 0), "sand", 14, False)
+        for k in range(14):   # 沙包頂（一圈小凸塊）
+            a_ = 2 * math.pi * k / 14; box(mb, (x + 1.5 * math.cos(a_), y + 0.92, z + 1.5 * math.sin(a_)), (0.55, 0.18, 0.4), "sand", -a_)
+    else: revolve(mb, [(0, 0.5), (0.06, 0.5), (0.12, 0.3), (0.5, 0.18)], (x, y, z), (0, 1, 0), "steel2", 12)
     cyl(mb, (x, y, z), (x, y + 0.9, z), 0.18, "steel2", 8)
     box(mb, xf((0, 1.1, 0.1), c, rot), (0.45, 0.4, 0.9), "steel", rot)
     cyl(mb, xf((0, 1.2, -0.3), c, rot), xf((0, 1.32, -2.6), c, rot), 0.06, "dark", 5)
@@ -191,3 +193,49 @@ def ring127(mb, c):
     revolve(mb, [(1.2, 2.85), (1.2, 3.08)], (x, y, z), (0, 1, 0), "steel", 20, False)          # 頂緣（俯視才看得到圓筒：線圖的大圓）
     cyl(mb, (x, y, z), (x, y + 0.05, z), 2.95, "steel2", 20)
     cyl(mb, (x, y - 1.0, z), (x, y - 0.02, z), 2.0, "steel", 16, False, 3.0)                 # 下方托座
+def ha76(mb, c, rot):
+    """九八式 8 公分連裝高角砲：圓底座、旋轉台、前面傾斜、後面敞開的防盾、雙管（0 度）、尾栓與裝填盤、射手座。"""
+    X, TY, TZ, G = 1.42, 1.55, -0.35, 0.42                                   # 防盾半寬、砲耳高、砲耳前後、兩管中心到中線
+    cyl(mb, xf((0, 0, 0), c, rot), xf((0, 0.32, 0), c, rot), 1.25, "steel2", 18, True, 1.15)
+    cyl(mb, xf((0, 0.32, 0), c, rot), xf((0, 0.42, 0), c, rot), 1.62, "steel2", 20)                     # 旋轉台
+    prof = [(-1.62, 0.42), (-1.36, 1.7), (-0.75, 2.42), (0.85, 2.5), (0.95, 0.42)]                      # 側面輪廓 (z, y)
+    for sg in (-1, 1):   # 兩側板：有厚度的封閉板
+        A = [mb.v(*xf((sg * X, y, z), c, rot)) for z, y in prof]; I = [mb.v(*xf((sg * (X - 0.05), y, z), c, rot)) for z, y in prof]; n = len(prof)
+        mb.f(A, "steel"); mb.f(I[::-1], "steel")
+        for i in range(n): j = (i + 1) % n; mb.f((A[i], A[j], I[j], I[i]), "steel")
+    for (z0, y0), (z1, y1) in ((prof[0], prof[1]), (prof[1], prof[2]), (prof[2], prof[3])):               # 正面下段、上斜面、頂板
+        Ln = math.hypot(z1 - z0, y1 - y0); nz, ny = (y1 - y0) / Ln * 0.05, -(z1 - z0) / Ln * 0.05
+        for x0, x1 in ((-X, -G - 0.24), (-G + 0.24, G - 0.24), (G + 0.24, X)) if (z0, y0) != prof[2] else ((-X, X),):   # 正面留兩道砲槽
+            q = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)]; o = [mb.v(*xf(p, c, rot)) for p in q]; i_ = [mb.v(*xf((x, y + ny, z + nz), c, rot)) for x, y, z in q]
+            mb.f(o, "steel"); mb.f(i_[::-1], "steel")
+            for i in range(4): j = (i + 1) % 4; mb.f((o[i], o[j], i_[j], i_[i]), "steel")
+        if (z0, y0) == prof[0]:   # 砲槽下段的擋板（砲管以下）
+            for k in (-G, G): box(mb, xf((k, 0.82, -1.5), c, rot), (0.5, 0.8, 0.05), "steel2", rot)
+    for sg in (-1, 1): prism(mb, c, [(0.42, [(sg * 0.98, -0.95), (sg * 1.1, -0.95), (sg * 1.1, 0.35), (sg * 0.98, 0.35)]), (TY + 0.18, [(sg * 0.98, TZ - 0.28), (sg * 1.1, TZ - 0.28), (sg * 1.1, TZ + 0.28), (sg * 0.98, TZ + 0.28)])], "steel2", rot)   # 砲架側板
+    cyl(mb, xf((-1.06, TY, TZ), c, rot), xf((1.06, TY, TZ), c, rot), 0.13, "steel2", 8)                  # 砲耳軸
+    for k in (-G, G):
+        box(mb, xf((k, TY, TZ + 0.15), c, rot), (0.42, 0.46, 1.5), "steel2", rot)                         # 搖架
+        cyl(mb, xf((k, TY, TZ - 0.5), c, rot), xf((k, TY, TZ - 1.5), c, rot), 0.15, "steel2", 10)         # 砲身根部
+        cyl(mb, xf((k, TY, TZ - 1.5), c, rot), xf((k, TY, TZ - 3.55), c, rot), 0.1, "steel", 10, True, 0.072)
+        cyl(mb, xf((k, TY, TZ - 3.5), c, rot), xf((k, TY, TZ - 3.6), c, rot), 0.085, "dark", 10)
+        cyl(mb, xf((k, TY + 0.26, TZ + 0.4), c, rot), xf((k, TY + 0.26, TZ - 1.0), c, rot), 0.075, "steel2", 8)   # 駐退復進機
+        box(mb, xf((k, TY, TZ + 1.05), c, rot), (0.34, 0.4, 0.42), "dark", rot)                           # 尾栓
+        box(mb, xf((k, TY - 0.17, TZ + 1.55), c, rot), (0.22, 0.05, 0.7), "steel2", rot)                  # 裝填盤
+    for sg in (-1, 1):
+        box(mb, xf((sg * 1.24, 0.85, 0.1), c, rot), (0.26, 0.08, 0.36), "dark", rot); cyl(mb, xf((sg * 1.24, 0.42, 0.1), c, rot), xf((sg * 1.24, 0.85, 0.1), c, rot), 0.05, "dark", 6)   # 射手座
+    if CINE:
+        for sg in (-1, 1):
+            cen = Vector(xf((sg * 1.2, 1.3, -0.55), c, rot)); ax_ = Vector(xf((1, 0, 0), (0, 0, 0), rot)); up_ = Vector((0, 1, 0)); fw_ = ax_.cross(up_)
+            pts_ = [cen + (up_ * math.cos(2 * math.pi * k / 12) + fw_ * math.sin(2 * math.pi * k / 12)) * 0.2 for k in range(12)]
+            for k in range(12): cyl(mb, tuple(pts_[k]), tuple(pts_[(k + 1) % 12]), 0.02, "dark", 4, False)   # 手輪
+            for k in (0, 6): cyl(mb, tuple(pts_[k]), tuple(cen), 0.016, "dark", 4, False)
+            cyl(mb, tuple(cen), tuple(cen - ax_ * sg * 0.12), 0.03, "dark", 6)
+            cyl(mb, xf((sg * 1.2, 1.95, -0.3), c, rot), xf((sg * 1.2, 1.95, -1.05), c, rot), 0.055, "dark", 8)   # 照準望遠鏡
+            box(mb, xf((sg * 1.2, 1.82, -0.6), c, rot), (0.06, 0.24, 0.12), "dark", rot)
+            for zz, yy in ((-1.1, 0.9), (0.2, 0.9), (-0.7, 1.9), (0.5, 1.9)): box(mb, xf((sg * (X + 0.01), yy, zz), c, rot), (0.04, 0.05, 0.5), "steel2", rot)   # 側板補強條
+            for i in range(4): box(mb, xf((sg * (X + 0.05), 0.65 + 0.4 * i, 0.72), c, rot), (0.09, 0.03, 0.3), "dark", rot)       # 踏階
+            crew(mb, xf((sg * 0.55, 0.42, 1.25), c, rot), rot, 0)
+        for k in (-G, G):
+            for t in (0.3, 0.62): cyl(mb, xf((k, TY, TZ - 1.5 - 2.0 * t), c, rot), xf((k, TY, TZ - 1.58 - 2.0 * t), c, rot), 0.112, "steel2", 10)
+        for a_ in range(0, 360, 20): r_ = math.radians(a_); cyl(mb, xf((1.52 * math.sin(r_), 0.42, 1.52 * math.cos(r_)), c, rot), xf((1.52 * math.sin(r_), 0.46, 1.52 * math.cos(r_)), c, rot), 0.035, "dark", 5)
+        for zz in (-0.4, 0.45): cyl(mb, xf((-X + 0.1, 2.5, zz), c, rot), xf((X - 0.1, 2.52, zz), c, rot), 0.02, "steel2", 4)      # 頂板接縫
