@@ -7,6 +7,9 @@
 ## 跑起來
 在這個資料夾開任何靜態伺服器，用瀏覽器打開 `index.html`。例如 `python3 -m http.server 8080`。
 
+## 放上公開試玩頁
+在 repo 根目錄：`node trial/01-flight/tools/pack-preview.js && node tools/build/publish.js 01-flight`。會先跑公開前掃描，沒過就不推。模型的來源與授權登記在 `licenses.json`。
+
 ## 測試（在這個資料夾裡跑；要開瀏覽器的需要 Playwright 與 Chrome）
 | 指令 | 查什麼 |
 |---|---|

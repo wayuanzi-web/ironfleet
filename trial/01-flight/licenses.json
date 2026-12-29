@@ -1,0 +1,11 @@
+{
+ "files": {
+  "d67d34fbeab9d173a3e17e833719d295297ffc80095b44a1f49520592cf72717": {
+   "file": "fa18e.glb",
+   "by": "怒海雄鷹（經典版 skyhawk）專案",
+   "license": "本專案自製",
+   "from": "經典版 assets/fa18e.glb，提交 3c6898f。依據：同一個 repo 從第一版（53e5cd6）就有建模程式 tools/build_aircraft.py 與參數檔 tools/fa18e.json，外形用程式放樣、貼圖用程式畫，沒有載入外部模型或圖檔。v0.29（79e59fa）的提交說明寫的是強化模型細節，零件名、材質名、貼圖都和前一版連得上；那一次加細節的程式沒有放進 repo",
+   "url": "https://github.com/wayuanzi-web/skyhawk/blob/3c6898f7f90b3d157f15098b6219c9a53b3dcd20/tools/build_aircraft.py"
+  }
+ }
+}
