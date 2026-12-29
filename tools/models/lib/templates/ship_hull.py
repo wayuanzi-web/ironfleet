@@ -3,14 +3,15 @@
 先算出每個高度的半寬 hb(z, y)，再沿船長放樣。可選的模組，參數裡沒寫就沒有：
   bow     艏柱外飄、圓鈍、沿船長抹平（沒寫就是單純的外飄曲線）
   bulb    球鼻：和船殼圓滑相接
+  portholes 舷窗列
   belt    舷側裝甲帶的微凹　　bulge　防雷突出部　　foredeck　艏甲板的鋼板區
 艉形由最後幾個站位決定：越縮越窄是巡洋艦艉；最後一站留寬度就是平艉，會自動封口。
 座標：x 右舷、y 上（0＝水線）、z 往艦艉（艦艏在 −z）。每一格的意思在 docs/howto/models/format.md。
 """
-import bmesh, math
+import bmesh, math, random
 from types import SimpleNamespace
 from mathutils import Vector
-from lib.geom import revolve
+from lib.geom import box, cyl, revolve
 from lib.session import B, Gm, P, srgb
 
 
@@ -262,4 +263,21 @@ def hull(close=False):
         bmesh.ops.bisect_plane(mb.bm, geom=list(mb.bm.verts) + list(mb.bm.edges) + list(mb.bm.faces), plane_co=B(0, 0, ZJ_U), plane_no=Vector((0, 1, 0)), clear_inner=True)
         if cap: bmesh.ops.holes_fill(mb.bm, edges=[e for e in mb.bm.edges if e.is_boundary])
 
-    return SimpleNamespace(ZS=ZS, FD=FD, FW=FW, FY=FY, FK=FK, hb=hb, stem_z=stem_z, camber=H["camber"], body=body, bulb=bulb if Bb else None)
+    def portholes(mb, rows, close=True):
+        """舷窗：外框、玻璃、上方眉板。rows＝[比舷側甲板低多少（負）, z 起, z 止, 間距]，隨舷弧走；固定亂數空掉約一成二。close＝False：只做一片玻璃。"""
+        rr = random.Random(5)
+        for dy_, z0, z1, stp in rows:
+            z = z0
+            while z < z1:
+                row_y = FY(z) + dy_
+                if rr.random() > 0.12:
+                    for sg in (-1, 1):
+                        x = hb(z, row_y)
+                        if x < 0.3: continue   # 太靠近艏柱，沒有地方放
+                        if not close: cyl(mb, (sg * (x - 0.1), row_y, z), (sg * (x + 0.03), row_y, z), 0.2, "glass", 6); continue
+                        cyl(mb, (sg * (x - 0.04), row_y, z), (sg * (x + 0.045), row_y, z), 0.21, "steel2", 8)
+                        cyl(mb, (sg * (x + 0.045), row_y, z), (sg * (x + 0.05), row_y, z), 0.16, "glass", 8)
+                        box(mb, (sg * (x + 0.07), row_y + 0.3, z), (0.12, 0.04, 0.6), "steel")
+                        box(mb, (sg * (x + 0.06), row_y + 0.25, z - 0.32), (0.1, 0.12, 0.04), "steel"); box(mb, (sg * (x + 0.06), row_y + 0.25, z + 0.32), (0.1, 0.12, 0.04), "steel")
+                z += stp
+    return SimpleNamespace(portholes=portholes, ZS=ZS, FD=FD, FW=FW, FY=FY, FK=FK, hb=hb, stem_z=stem_z, camber=H["camber"], body=body, bulb=bulb if Bb else None)

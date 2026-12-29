@@ -1,0 +1,58 @@
+{
+ "id": "linoleum",
+ "schema": 1,
+ "name": "油氈甲板",
+ "kind": "deck",
+ "tileM": 3.6,
+ "px": 512,
+ "normalScale": 0.8,
+ "color": [
+  0.6,
+  0.52,
+  0.45
+ ],
+ "rough": [
+  0.55,
+  0.8
+ ],
+ "metal": 0,
+ "env": 0.3,
+ "layers": [
+  {
+   "do": "strips",
+   "grid": [
+    2
+   ],
+   "width": 0.006,
+   "height": 0.8,
+   "color": 0.45,
+   "rough": -0.2
+  },
+  {
+   "do": "noise",
+   "cells": [
+    4,
+    8
+   ],
+   "octaves": 4,
+   "seed": 7,
+   "height": 0.1,
+   "color": 0.1,
+   "rough": 0.1
+  },
+  {
+   "do": "noise",
+   "cells": [
+    2,
+    2
+   ],
+   "octaves": 2,
+   "seed": 13,
+   "height": 0,
+   "color": 0.06,
+   "rough": 0.04
+  }
+ ],
+ "license": "自己做的，用程式產生",
+ "source": "tools/models/lib/tiles.mjs"
+}

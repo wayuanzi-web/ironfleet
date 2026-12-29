@@ -576,20 +576,7 @@ if CINE:
             else:
                 blk(mb, (x, y, z), 1.0, 0.7, 1.6, "steel2", 0.08); box(mb, (x + sg * 0.51, y + 0.45, z), (0.04, 0.08, 0.3), "dark")
             cyl(mb, (sg * (halfDeck(z) - 3.4), y, z + 1.8), (sg * (halfDeck(z) - 3.4), y + 0.7, z + 1.8), 0.08, "red" if z < 0 else "steel2", 6)
-    # 舷窗（實體：外框＋玻璃＋上方眉板），位置同 2D 貼圖的舷窗列
-    rr = random.Random(5)
-    for dy_, z0, z1, stp in PROWS:
-        z = z0
-        while z < z1:
-            row_y = deckY(z) + dy_
-            if rr.random() > 0.12:
-                for sg in (-1, 1):
-                    x = hb(z, row_y)
-                    cyl(mb, (sg * (x - 0.04), row_y, z), (sg * (x + 0.045), row_y, z), 0.21, "steel2", 8)
-                    cyl(mb, (sg * (x + 0.045), row_y, z), (sg * (x + 0.05), row_y, z), 0.16, "glass", 8)
-                    box(mb, (sg * (x + 0.07), row_y + 0.3, z), (0.12, 0.04, 0.6), "steel")
-                    box(mb, (sg * (x + 0.06), row_y + 0.25, z - 0.32), (0.1, 0.12, 0.04), "steel"); box(mb, (sg * (x + 0.06), row_y + 0.25, z + 0.32), (0.1, 0.12, 0.04), "steel")
-            z += stp
+    hull_.portholes(mb, PROWS)   # 位置同舷側貼圖的舷窗列
     # 3：繫纜樁（雙柱）加底座板與帽緣、另補 6 處；菇形通風口補 10 具；艙口蓋扣件（艦首的絞盤、揚錨機改在 bow_parts）
     for sg in (-1, 1):
         for z in (-40.0, -2.0, 34.5, 70.0, 92.0, 116.0, -28.0, 52.0, 80.0):   # 艦首段的繫纜樁改在 bow_parts
