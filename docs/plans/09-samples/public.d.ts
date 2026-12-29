@@ -280,7 +280,9 @@ export type ActionId =
   | "look" | "aim.drag" | "target.pick" | "course.set"
   ;
 /** 記進輸入紀錄的值：選到哪一個、連續值、或世界裡的一個方向或位置。不含螢幕座標 */
-export type ActionValue = number | string | readonly number[] | { readonly unit: UnitId; readonly zone?: ZoneId } | { readonly shot: ShotId; readonly dir?: Vec3; readonly as?: WeaponCamStyle };
+export type ActionValue = number | string | readonly number[] | SteerValue | { readonly unit: UnitId; readonly zone?: ZoneId } | { readonly shot: ShotId; readonly dir?: Vec3; readonly as?: WeaponCamStyle };
+/** 轉向的值：已經過死區、曲線、靈敏度與反轉。x 右為正、y 抬頭為正；`circle` 用 dir（世界方向） */
+export interface SteerValue { readonly as: "stick" | "direct" | "tilt" | "circle" | "helm"; readonly x: number; readonly y: number; readonly dir?: Vec3 }
 /** 座位檔裡的寫法：`"動作"` 或 `"動作:參數"` */
 export type ActionRef = ActionId | `${ActionId}:${string}`;
 /** 按下去做什麼。goto＝第一下只切到那個畫面，已經在那個畫面才真的做 */
