@@ -68,6 +68,17 @@ function hull(j, c, by) {
     if (x.min > x.max) report.bad(`joints.${n}`, `min 比 max 大：${x.min} → ${x.max}`);
   }
   for (const [n, x] of Object.entries(j.muzzles ?? {})) joint(x.joint, `muzzles.${n}.joint`);
+  const drops = Object.keys(j.drops ?? {});
+  for (const [n, x] of Object.entries(j.breaches ?? {})) {
+    known(x.zone, `breaches.${n}.zone`);
+    joint(x.joint, `breaches.${n}.joint`);
+    if (x.drop !== undefined && !drops.includes(x.drop)) report.bad(`breaches.${n}.drop`, `沒有會掉的零件 ${x.drop}${c.near(x.drop, drops)}`);
+  }
+  for (const [n, x] of Object.entries(j.drops ?? {})) {
+    known(x.zone, `drops.${n}.zone`);
+    for (const m of list(x.mounts)) if (!list(j.mounts).some((y) => y.id === m)) report.bad(`drops.${n}.mounts`, `沒有砲座 ${m}${c.near(m, list(j.mounts).map((y) => y.id))}`);
+    if (!list(x.nodes).length && !list(x.mounts).length) report.bad(`drops.${n}`, 'nodes、mounts 至少要寫一種，不然沒有東西可以掉');
+  }
   for (const m of list(j.mounts)) {
     known(m.zone, `mounts.${m.id}.zone`);
     known(m.magazine, `mounts.${m.id}.magazine`);

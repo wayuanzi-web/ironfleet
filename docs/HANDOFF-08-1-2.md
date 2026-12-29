@@ -39,6 +39,7 @@
 | 兩種兵器各走各的鏈時，照第幾段對第幾段比；開無雙的段數要相同 | 不然「史實的敵人沒有變少」沒有東西可以比 | `checks/rampage.js` 的 `pairs()` |
 | 條件的 `weapon` 可以寫武器代號，也可以寫類別；`hit`、`destroy`、`sink` 的 `part` 和命令一樣，可以寫一整類 | 設計書的樣本兩種都寫；打錯字原本沒有訊息 | `tables/conditions.js`、`checks/parts.js` 的 `checkCalled()` |
 | 語言檔代號的第一段多了引擎自己的畫面那幾個（`hud` `set` `keymap` `pause` `leave` `lost` `play` `load` `ask`）；`set.` 後面可以有大寫；`ui.at.*` 不查「寫死位置」 | 主線的 `packs/common/lang/zh-TW/ui.json` 在用 | `tables/lang.js` 的 `HEADS`、`lang.js` 的 `checkLang()` |
+| 船體加三格只給畫面用的 `breaches`、`drops`、`look`；沉沒時的合併版 `sinking[]` 不在 `hull.json`，寫在管線的產物清單 `layers` 裡，這裡只記進設計書二第 11 節 | 照管線真正寫出來的格子（`wear.mjs`、`sinking.mjs`） | `tables/hull.js` 刪那幾格 |
 | 名字不可以是 `constructor` 這類程式語言自己的字 | 查表會查到別的東西 | `tables/types.js`、`shape.js` |
 | 假場景的高度檔與地面圖用算式產生 | 真檔要用建模程式，假包不進模型線 | `format/fake-terrain.js` |
 
