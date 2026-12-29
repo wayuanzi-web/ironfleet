@@ -1,7 +1,8 @@
 // 核對「一條路線怎麼收尾」（0-5e）：點名的情形、三份提案的題目、故意寫壞的路線。用法：node docs/plans/07-chain/check.mjs [08-samples 資料夾]
 // 段裡發生什麼是腳本寫死的，什麼時候結束、誰贏由真的判定程式算（play.mjs）。每一條路線都走過一遍的在 walk.mjs。1-3a、1-9 改成正式測試，然後刪掉。
 import fs from 'node:fs';
-import { nextStep as next1, canFast, hope, begin } from '../07-single/single.mjs';
+import { canFast, hope, begin } from '../../../engine/core/end.js';
+import { nextStep as next1 } from '../../../engine/core/route.js';
 import { nextStep, settleChain, carryIn, chainState, checkRoutes, condKey, stepId, fresh, redo, outlook, judge, taskOf, tallyOf, cells, pile, wholeGoal, resolved, LAST, EVERY, BY_GROUP, combosOf } from './chain.mjs';
 import { play, fight, open, byId } from './play.mjs';
 const dir = process.argv[2] ?? 'docs/plans/08-samples', KINDS = JSON.parse(fs.readFileSync(`${dir}/../08-conditions.json`, 'utf8'));
