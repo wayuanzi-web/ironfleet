@@ -17,7 +17,7 @@ test('三態：打到零是摧毀，單次吃到 suppress 以上是壓制，不�
 });
 test('恢復：時間到了壓制變回好的，耐久不回來；recoverSec 是 0 不會自己恢復；suppress 是 null 打不啞', () => {
   const l = [Z('a', { suppress: 1, recoverSec: 10 }), Z('b', { suppress: 1, recoverSec: 0 }), Z('c', { suppress: null })], s = openZones(l); for (const z of l) spread([z], s, hitOn({ power: 20 })); assert.deepEqual(['a', 'b', 'c'].map(k => s[k].state), ['suppressed', 'suppressed', 'ok']);
-  assert.equal(dueNow(s, 699), false); mend(l, s, 699); assert.equal(s.a.state, 'suppressed'); assert.equal(dueNow(s, 700), true); mend(l, s, 700); assert.deepEqual([s.a.state, s.a.hp, s.a.until, s.b.state], ['ok', 80, 0, 'suppressed']); mend(l, s, 1e6); assert.equal(s.b.state, 'suppressed');
+  assert.equal(dueNow(l, s, 699), false); mend(l, s, 699); assert.equal(s.a.state, 'suppressed'); assert.equal(dueNow(l, s, 700), true); mend(l, s, 700); assert.deepEqual([s.a.state, s.a.hp, s.a.until, s.b.state], ['ok', 80, 0, 'suppressed']); mend(l, s, 1e6); assert.equal(s.b.state, 'suppressed');
 });
 test('搶修：repairSec 寫了幾秒，壞掉以後那麼久補好；null 永遠壞著', () => { const l = [Z('a', { repairSec: 5 }), Z('b', { repairSec: null })], s = openZones(l); for (const z of l) spread([z], s, hitOn({ power: 999 })); mend(l, s, 399); assert.equal(s.a.state, 'destroyed'); mend(l, s, 400); assert.deepEqual([s.a.state, s.a.hp, s.b.state], ['ok', 100, 'destroyed']); });
 test('要電的分區：沒有電就不能用，狀態還是好的', () => { const s = openZones([Z('a')]).a; assert.deepEqual([works(Z('a', { needsPower: true }), s, true), works(Z('a', { needsPower: true }), s, false), works(Z('a'), s, false)], [true, false, true]); });

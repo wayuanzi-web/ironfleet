@@ -1,0 +1,68 @@
+# 挨打、功勞、搭載怎麼接（給寫船、飛機、車、火點的人）
+
+一句話：核心把「打在哪、多大威力、哪一類」交給 `hurt`，你用 `spread()` 扣分區、自己決定要不要沉、要不要墜；歸屬、事件、恢復、搭載都由核心做。
+
+## 最小例子
+```js
+import { openZones, spread } from '../core/damage.js';
+import { next } from '../core/rng.js';
+
+export const boat = {
+  create(d) { return { spec: d.spec, zones: openZones(d.spec.zones, d.initial, d.carried), dice: [...d.rng], life: 'ok', cause: '', news: [] /* … */ }; },
+  hurt(s, d) {
+    if (d.kind === 'underwater') { s.hole += d.holeM2; return { result: 'burst', killed: false, cause: d.cause, zones: [] }; }   // 水下的只給破口，自己收
+    const r = spread(s.spec.zones, s.zones, d, { half: s.spec.size.hi[0], roll: () => next(s.dice) });
+    if (s.zones.magazine.state === 'destroyed' && s.life === 'ok') { s.life = 'doomed'; return { ...r, killed: true }; }                // 怎麼壞由你決定
+    return r;
+  },
+  pose(s, body) { body.zones = s.zones; body.life = s.life; body.cause = s.cause; body.news.push(...s.news.splice(0)); /* … */ },
+  /* think、control、step … */
+};
+```
+會跑的完整版：`test/zoned.js`（船、飛機、車、火點、跑道段都接上了），用法在 `test/damage.test.js`。
+
+## 一筆傷害（`Damage`，型別在 `public.d.ts`）
+- 三格位置是目標自己的座標（右、上、後）：`local` 打在哪、`localDir` 彈往哪走、`localNormal` 打到哪一面。`at`、`dir`、`normal` 是世界座標，給畫面用。
+- `spread()` 怎麼分：
+
+| 情形 | 扣哪裡 |
+|---|---|
+| `radiusM` 大於 0 的爆炸、破片 | 最近的 6 區，各扣 `power × (1 − (距離 ÷ radiusM)²)` |
+| 沒有穿深的直擊 | 沿著彈道第一個碰到的那一區 |
+| 有穿深（`penMm`）的 | 一路往裡穿，裝甲照斜度變厚，穿不過就停；12 公尺內走到的最裡面那一區挨那一下。結果是 `pen`、`no-pen`、`ricochet`（斜到 75 度以上） |
+| `underwater` | 不扣分區 |
+
+- 分區只有三態：`ok` 完好、`suppressed` 壓制、`destroyed` 摧毀。一下打到 `suppress` 點就壓制 `recoverSec` 秒；`hp` 扣光就摧毀，有 `repairSec` 的過那麼久搶修好。**時間到了由核心改回來**，你不用數。能不能用問 `works(分區, 樣子, 有沒有電)`。
+- 分區的格子就是 `hull.json` 的格子，由 `engine/schema/` 放進 `tables.units[].zones`，不讀模型檔。船、潛艦、固定目標的分區有寫 `shape` 時，命中先用外框、再用分區的形狀，彈會從桅杆旁邊飛過去；飛機、車、班只用外框。
+
+## 功勞
+- 事件的 `by`、`cause` 一定有；`credit` 是算誰的功勞。沒有人打的（自己撞的、時間表安排的）`by` 寫它自己、沒有 `credit`。你不用填。
+- 比對不出來的事推進 `body.news`，核心當步發出去、補上歸屬：`cookoff-start`、`cookoff-cancel`、`chain`、`crack`、`capsize`、`submerge`、`crash`、`collapse`、`blast`。`blast` 寫了 `hurt` 就波及旁邊的，功勞算點火的人。
+- 自己沒了的原因寫在 `body.cause`：`fire`、`cook-off` 算最早點火的人；其他算最後打到它的；都沒有而正被逼著，算逼它的人。
+- 讓它沒救的那一個拿走功勞，之後補刀的不搶。沒爆、打不穿、彈開的不算打到。
+- 水裡的魚雷會經過 150 公尺以內（3,000 公尺內開始算），就記成「正在逼它」：之後的轉向、丟彈、離場都算射的人。
+- 事件的 `hand` ＝玩家親手扣的。連殺只數 `hand`，打掉砲塔、飛行甲板那種分區也算一個；自動防空、友軍打掉的不加也不斷。
+
+## 搭載
+兵器表（`unit.json`）寫一次，航母、登陸艦、機場、母機同一套：
+```json
+"carries": [{ "what": "jet", "count": 12, "order": "fifo", "parallel": 1, "intervalSec": 25, "prepSec": 0, "clearSec": 40, "exit": "deck", "blocking": false }]
+```
+| 格 | 意思 |
+|---|---|
+| `exit` | `deck`、`catapult`、`ramp`、`drop`。`layout` 有寫位置就用（`launch`、`catapult`、`ramp`＝［右，後］，`fdY` 甲板高），沒寫照外框推 |
+| `intervalSec`、`parallel` | 隔幾秒放一個、同時可以有幾個正在出去 |
+| `prepSec` | 放出去以前整備多久；`hangar` 是 `armed` 的第一批不用等 |
+| `clearSec` | 壞在門口的多久推開〔預設 40〕；`null`＝等它自己離開（跳板的預設） |
+| `blocking` | 前面那一個卡住，後面能不能走；跳板預設擋住 |
+
+- 分隊寫 `more.aboard: "船的分隊"`、`enter: "event"`，開場就在船上，裝不下當場丟例外。沒寫的，下 `launch` 時才上船。
+- 命令：`{ to, do: "launch", group, count?, then? }` 一邊走一邊放，不佔用船現在的命令；`{ to, do: "unload", at, then? }` 開到那裡停船（或擱淺）再放。`then` 是放出來以後做什麼。放不了說 `no-hold`。
+- `withdraw` 沒寫 `via` 的，有家就飛回家收起來（`leave`，`why: "aboard"`），可以再放；分區帶著上次的樣子，彈和油補滿。原來那一艘收不了就找同一方有空位的，都沒有才離場。玩家正坐著的不自動收。
+- 停放的條件：母艦沉了、停電、橫傾超過 8 度、飛行甲板毀了（跳板、空投不看後三項）；名額滿了就留在上面排隊。
+- 母艦沉了，還沒放出來的跟著沒（`cause: "lost-with-carrier"`，功勞算打沉它的人，不加連殺）；母艦離場，它們跟著離場。
+- 放出來那一刻，`create` 會再叫一次，`initial.exit` 是從哪裡出去的；陷住寫 `body.aux.bogged`。機庫的樣子變了叫你的 `set(s, 'hangar', 'empty' | 'planes' | 'armed')`。
+- 看現在的狀況：`battle.hold(單位編號)`（除錯用）。
+
+## 換座位
+兵器表 `seats: [{ seat, preset, takeover }]`。`takeover: false`＝以後才開放，`sit()` 回 `no-takeover`；接口都測過，開放只要改資料。自己那一隊不看這一格。

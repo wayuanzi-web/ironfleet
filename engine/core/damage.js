@@ -37,8 +37,8 @@ function wound(z, s, amount, step) {
   const next = s.hp <= 0 ? 'destroyed' : typeof z.suppress === 'number' && amount >= z.suppress ? 'suppressed' : null;
   if (next) { s.state = next; s.until = due(z, next, step); }
 }
-/** 有沒有時間到了要恢復的 @param {Record<string, any>} zones @param {number} step */
-export function dueNow(zones, step) { for (const k in zones) { const u = zones[k].until; if (u > 0 && step >= u) return true; } return false; }
+/** 有沒有時間到了要恢復的。每一步每個單位都問，照清單走，不產生新東西 @param {readonly ZoneSpec[]} list @param {Record<string, any>} zones @param {number} step */
+export function dueNow(list, zones, step) { for (let i = 0; i < list.length; i++) { const z = zones[list[i].zone]; if (z?.until > 0 && step >= z.until) return true; } return false; }
 /** 時間到了：壓制的恢復、搶修好的補滿 @param {readonly ZoneSpec[]} list @param {Record<string, any>} zones @param {number} step */
 export function mend(list, zones, step) {
   for (const z of list) { const s = zones[z.zone]; if (!s || !(s.until > 0) || step < s.until) continue; if (s.state === 'destroyed') { s.hp = z.hp; s.hpFrac = 1; } s.state = 'ok'; s.until = 0; }

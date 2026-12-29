@@ -505,6 +505,9 @@ export function openSim(parts, setup, rules, saved, host) {
   };
   const notes = /** @type {string[]} */ ([]);
 
+  /** 壓制的時間到了、搶修好了 @param {Unit} u @param {number} n */
+  function recover(u, n) { const l = spec[u.unit].zones; if (l && u.entered && u.left === null && dueNow(l, u.body.zones, n)) { act[u.id - 1].pose(u.mind, u.body); mend(l, u.body.zones, n); } }
+
   // ════════ 一步 ════════
   /** @param {readonly any[]} inputs 這一步的輸入 @returns {boolean} 有沒有真的跑 */
   function step(inputs) {
@@ -515,7 +518,7 @@ export function openSim(parts, setup, rules, saved, host) {
     for (const q of S.squads) if ((n + q.index) % RATES.judge === 0) steerSquad(q);                           // ③
     for (const u of S.units) if (u.entered && u.left === null && u.presence !== 'decor' && u.body.life !== 'gone') { drivePilot(u); act[u.id - 1].pose(u.mind, u.body); }   // ③④
     for (const u of S.units) { const F = act[u.id - 1].float; if (F && u.entered && u.left === null && (n + u.index) % RATES.float === 0) { F(u.mind, RATES.float, world); act[u.id - 1].pose(u.mind, u.body); } }   // ⑤
-    for (const u of S.units) if (u.entered && u.left === null && dueNow(u.body.zones, n)) { act[u.id - 1].pose(u.mind, u.body); mend(spec[u.unit].zones ?? [], u.body.zones, n); }   // 壓制的時間到了
+    for (let i = 0; i < S.units.length; i++) recover(S.units[i], n);
     for (const u of S.units) if (R.able(u) && u.presence !== 'decor' && u.ctl) shoot(u);                       // ⑥
     flyShots();                                                                                             // ⑦⑧
     for (const u of S.units) if (u.entered && u.left === null) compare(u);
