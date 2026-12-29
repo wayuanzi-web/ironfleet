@@ -1,7 +1,7 @@
 // 時鐘：真實時間 → 這一格要跑幾步。倍率屬於整場，只有這裡改；快轉是每一格多跑幾步，不放大步長，所以倍率與張數不影響結果。
+import { STEP } from './geom.js';
 /** @typedef {import('../public.d.ts').RateSource} RateSource */
 /** @typedef {import('../public.d.ts').RateRequest} RateRequest */
-import { STEP } from './geom.js';
 /** 全體的倍率上限、1 倍時最多欠幾步、隔多久沒來當作暫停過（秒）、敵人有動作以後幾秒內不准快轉 */
 export const MAX = 8, OWE = 5, GAP = 0.25, CALM = 5;
 

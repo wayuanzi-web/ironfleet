@@ -30,11 +30,12 @@ const DOWN = new Set(['dying', 'gone']);
 
 /** 開場的狀態 @param {BattleSetup} setup @param {Parts} parts */
 function fresh(setup, parts) {
+  /** @typedef {{ list: any[], who: Record<number, { uid: number, eye: boolean, told: string }>, next: number }} Intel */
   const tables = /** @type {any} */ (setup.tables), N = enlist(setup, tables.units), env = structuredClone(/** @type {any} */ (setup.env)) ?? {};
   const role = playerRole(setup), mine = role ? N.squads.find(q => q.id === role)?.members[0] ?? 0 : 0;
   return {
     step: 0, ids: { event: 1, shot: 1, salvo: 1 }, units: N.units, squads: N.squads, live: /** @type {Shot[]} */ ([]), wait: /** @type {number[]} */ ([]),
-    intel: Object.fromEntries(setup.sides.map((/** @type {any} */ s) => [s.id ?? s, { list: /** @type {any[]} */ ([]), who: /** @type {any} */ ({}), next: 1 }])),
+    intel: /** @type {Record<string, Intel>} */ (Object.fromEntries(setup.sides.map((/** @type {any} */ s) => [s.id ?? s, { list: [], who: {}, next: 1 }]))),
     world: openWorld(setup.worldState), env, rng: { world: stream(setup.seed, 'world'), sense: stream(setup.seed, 'sense'), spawn: stream(setup.seed, 'spawn') },
     judge: { marks: /** @type {Record<string, number>} */ ({}), leaves: /** @type {any[]} */ ([]) }, told: /** @type {Record<string, boolean>} */ ({}), time: beginTime(), end: begin(),
     /** 收場定案的那一步與結果；`at`＝第幾步發 `end` */ done: { at: -1, set: -1, got: /** @type {any} */ (null) },
@@ -102,9 +103,9 @@ export function openSim(parts, setup, rules, saved, host) {
       const have = c?.ammo ?? (typeof initial.ammo === 'object' ? { ...ammo, ...initial.ammo } : ammo), k = typeof initial.ammo === 'number' && !c?.ammo ? initial.ammo : 1;
       u.body.ammo = Object.fromEntries(Object.entries(ammo).map(([w, n]) => [w, k === 1 ? have[w] ?? n : Math.floor((have[w] ?? n) * k)]));
       const start = i < (bad.destroyed ?? 0) ? 'destroyed' : i < (bad.destroyed ?? 0) + (bad.suppressed ?? 0) ? 'suppressed' : null;
-      u.mind = act[id - 1].create({ spec: sp, at: u.at, hdg: u.hdg0, speed: c?.speed ?? u.speed0, initial: start ? { ...initial, all: start } : initial, carried: c, tables, rng: u.dice });
+      u.mind = act[id - 1].create({ spec: sp, at: u.at, hdg: u.hdg0, speed: c?.speed ?? u.speed0, initial: { ...initial, ...(start ? { all: start } : {}), ...(c?.fuel === undefined ? {} : { fuel: c.fuel }) }, carried: c, tables, rng: u.dice });
       act[id - 1].pose(u.mind, u.body); u.body.prevPos = [...u.body.pos]; u.body.prevRot = [...u.body.rot];
-      if (c?.fuel !== undefined) u.body.fuel = c.fuel; if (c?.life) u.body.life = /** @type {any} */ (c.life); if (c?.rest !== undefined) u.body.rest = c.rest; if (c?.cause) u.body.cause = c.cause; if (c?.left === 'withdrawn') u.left = 'withdrawn';
+      if (c?.life) u.body.life = /** @type {any} */ (c.life); if (c?.rest !== undefined) u.body.rest = c.rest; if (c?.cause) u.body.cause = c.cause; if (c?.left === 'withdrawn') u.left = 'withdrawn';
       u.histAlt.fill(u.body.pos[1]); u.histHdg.fill(u.body.hdg);
       u.was.life = u.body.life; u.was.rest = u.body.rest; u.was.sink = u.body.sinkClass; u.was.also = u.body.also.length; for (const z in u.body.zones) { u.was.zones[z] = u.body.zones[z].state; u.was.fires[z] = u.body.zones[z].fire; }
       u.cleared = DOWN.has(u.body.life);
@@ -194,8 +195,8 @@ export function openSim(parts, setup, rules, saved, host) {
       n.fine = true; act[n.id - 1].toFine?.(n.mind); emit('seat-in', { seat: me.seat, preset: me.preset }, { who: n.id });
     } else if (e.kind === 'action') {
       const { a, v } = e;
-      if (LEAVE.includes(a)) { if (!me.key) { me.key = 'leave'; } return; }
-      if (a === 'tmp.retry') { me.key = 'retry'; return; }
+      if (LEAVE.includes(a)) { me.key ??= 'leave'; urgent.on = true; return; }
+      if (a === 'tmp.retry') { me.key = 'retry'; urgent.on = true; return; }
       if (a === 'tmp.skip') { me.fast = true; rise(); host.rate(false); return; }
       if (!me.seated || !u) return;
       if (a === 'auto') { const p = typeof v === 'string' ? v : 'guns'; me.auto[p] = !me.auto[p]; delete me.hold[p]; return; }
@@ -330,8 +331,15 @@ export function openSim(parts, setup, rules, saved, host) {
   }
 
   // ════════ 前後比對：狀態變了才發事件 ════════
+  /** 有沒有東西變了；大多數的步沒有，先擋掉，下面就不必每步新建物件 @param {Unit} u */
+  function moved(u) {
+    const b = u.body, w = u.was; if (w.life !== b.life || w.rest !== b.rest || w.sink !== b.sinkClass || w.also !== b.also.length || w.power !== b.power) { w.power = b.power; return true; }
+    for (const z in b.zones) if (w.zones[z] !== b.zones[z].state || (w.fires[z] ?? 0) !== b.zones[z].fire) return true;
+    return u.cls === 'squad' && !u.cleared && b.hull < 0.3;
+  }
   /** @param {Unit} u */
   function compare(u) {
+    if (!moved(u)) return;
     const b = u.body, w = u.was, l = u.last, who = l ? { by: l.by, credit: l.credit, cause: l.how, mine: l.mine, hand: l.hand, rel: l.rel, ext: l.ext, weapon: l.weapon, cls: l.cls, how: l.how } : {}, tag = l ? { target: u.id, who: u.id, by: l.by, credit: l.credit, weapon: l.weapon, cause: l.how, ...(l.hand ? { hand: true } : {}) } : { who: u.id, target: u.id, ...(b.cause ? { cause: b.cause } : {}) };
     for (const z in b.zones) { const s = b.zones[z].state, f = b.zones[z].fire; if (w.zones[z] !== s) { w.zones[z] = s; emit('zone', { zone: z, state: s }, tag); if (s !== 'ok') J.feed(rec('zone', u, { ...who, part: z, kind: kindOf(u, z), state: s })); urgent.on = true; } const g = w.fires[z] ?? 0; if (g !== f) { if (g === 0 && f > 0) emit('ignite', { zone: z, fire: f, from: null }, tag); else if (Math.abs(f - g) < 0.1 && f > 0) continue; else emit('fire-level', { zone: z, fire: f }, { who: u.id }); w.fires[z] = f; } }
     if (w.life !== b.life || w.rest !== b.rest) {

@@ -1,12 +1,12 @@
 // 什麼時候收場、怎麼判輸贏與星數（只有一段的戰役，0-5a 第 17 題）。好幾段的（中間段不分輸贏、整條鏈只判一次）等 0-5e 定案後接在這裡。
+import limits from './limits.json' with { type: 'json' };
+import { STEP } from './geom.js';
 /** @typedef {import('../public.d.ts').RampageSetup} RampageSetup */
 /** @typedef {import('../public.d.ts').SegEnd} SegEnd */
 /** @typedef {import('../public.d.ts').StarResult} StarResult */
 /** 換好的任務：核心在戰鬥中、收場時都只看這一份。`hold`＝贏的條件裡有要守到收場的；`partial` 每一條也有自己的 `hold` @typedef {{ win: any, lose?: any, stars: any[], partial?: any[], hold: boolean }} Goal */
 /** 條件表：每一種條件要不要守到收場 @typedef {Record<string, 'yes' | 'atMost' | 'no'>} Kinds */
 /** 核心對一個條件的判定 @typedef {(leaf: any) => boolean} Seen */
-import limits from './limits.json' with { type: 'json' };
-import { STEP } from './geom.js';
 
 const isObj = (/** @type {any} */ v) => v && typeof v === 'object' && !Array.isArray(v);
 const nameOf = (/** @type {any} */ c) => Object.keys(c)[0];

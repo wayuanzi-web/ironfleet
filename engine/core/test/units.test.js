@@ -83,7 +83,7 @@ test('打光：重武器全空、沒有彈在飛才說，照順序選第一條�
   assert.deepEqual(go({ do: 'return' }), [['return', true]]); assert.deepEqual(go([{ when: { hit: { atLeast: 1 } }, do: 'return' }, { do: 'finish' }]), [['finish', true]]); assert.deepEqual(go(undefined), [['other-weapon', true]]);
 });
 test('開無雙：射光了自己補滿，不說打光；機槍不會少', () => {
-  const rampage = { failAfterSec: 1200, usedSec: 0, refillSec: { egg: 2, gun: 0 }, respawnSec: 3, comboSec: 10, showCombo: true }; const b = open({ groups: [group('bb', 'red', 'hull', [0, 0, -9000])], rampage }); b.sit(SIT); b.step(1); b.act('drop.main', 4); b.act('fire.main'); const ev = run(b, 1); assert.equal(unit(b, 2).ammo?.egg ?? b.snapshot().player.ammo?.egg, 0); ev.push(...run(b, 3)); assert.equal(of(ev, 'dry').length, 0); assert.deepEqual([key('drop.main').sub.n, key('fire.main').sub.n, key('drop.main').why], [4, 400, '']);
+  const rampage = { failAfterSec: 1200, usedSec: 0, refillSec: { egg: 2, gun: 0 }, respawnSec: 3, comboSec: 10, showCombo: true }; const b = open({ groups: [group('bb', 'red', 'hull', [0, 0, -9000])], rampage }); b.sit(SIT); b.step(1); b.act('drop.main', 4); b.act('fire.main'); const key = a => b.snapshot().player.keys[a], ev = run(b, 1); assert.deepEqual([key('drop.main').sub.n, key('drop.main').sub.inf, key('drop.main').why, key('drop.main').sub.sec > 0], [0, true, 'empty', true]); ev.push(...run(b, 3)); assert.equal(of(ev, 'dry').length, 0); assert.deepEqual([key('drop.main').sub.n, key('fire.main').sub.n, key('drop.main').why], [4, 400, '']);
 });
 
 // ── 進場與名額

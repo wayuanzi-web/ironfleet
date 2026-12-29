@@ -1,8 +1,8 @@
 // 快照：給畫面看的唯讀樣子。每個單位、每枚彈的物件只建一次，之後換裡面的值；位置直接指向模擬那一份，不複製。只在收到的那一次呼叫裡有效。
-/** @typedef {import('../public.d.ts').Snapshot} Snapshot */
-/** @typedef {import('./battle.js').Sim} Sim */
 import { STEP, wrap } from './geom.js';
 import { sayKeys } from './keys.js';
+/** @typedef {import('../public.d.ts').Snapshot} Snapshot */
+/** @typedef {import('./battle.js').Sim} Sim */
 
 /** @param {Sim} sim @param {{ rate: () => number, pausedBy: () => any }} clock @param {boolean} freeze */
 export function makeSnapshot(sim, clock, freeze) {

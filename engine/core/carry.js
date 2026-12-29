@@ -10,7 +10,7 @@ const byId = (/** @type {any[]} */ l, /** @type {string} */ id) => l?.find(x => 
 
 /** 這個名字是哪幾隊：分隊、角色（`shareWith` 找被共用的那一個）、合稱 @param {any} seg @param {any} name @returns {string[]} */
 function names(seg, name) {
-  const role = (/** @type {string} */ r) => seg?.roles?.[r]?.shareWith ? role(seg.roles[r].shareWith) : r;
+  const role = /** @returns {string} */ (/** @type {string} */ r) => seg?.roles?.[r]?.shareWith ? role(seg.roles[r].shareWith) : r;
   return [name].flat().flatMap(n => seg?.sets?.[n] ?? [role(n)]);
 }
 const dead = (/** @type {UnitResult} */ u) => u.life === 'dying' || u.life === 'gone';
@@ -62,9 +62,9 @@ export function carryIn(run, B, core = {}) {
       out.groups[group] = { skipped: false, initial: null, units: units.map((/** @type {any} */ u, /** @type {number} */ i) => {
         const x = /** @type {any} */ ({ ...old[i] }), between = c.between ?? {}, sec = between.floodSec ?? 0; let ship = u;
         if (sec > 0 && !dead(u)) { if (!core.settle) throw Error('段間進水要有 settle（1-7a）'); ship = { ...u, ...core.settle(structuredClone(u), sec, between.counterFlood ?? 'none') }; }
-        for (const f of c.fields) if (f === 'alive') { x.life = ship.life; x.rest = ship.rest; x.left = u.left === 'not-entered' ? null : u.left; } else if (FIELDS.includes(f)) x[f] = structuredClone(ship[f]);
+        for (const f of c.fields) if (f === 'alive') { x.life = ship.life === 'dying' ? 'gone' : ship.life; x.rest = ship.life === 'dying' ? ship.rest ?? 'settled' : ship.rest; x.left = u.left === 'not-entered' ? null : u.left; } else if (FIELDS.includes(f)) x[f] = structuredClone(ship[f]);
         // 段間沉了的照實算，就算沒寫要帶生死
-        if (sec > 0 && !dead(u) && dead(ship)) { x.life = ship.life; x.rest = ship.rest; }
+        if (sec > 0 && !dead(u) && dead(ship)) { x.life = 'gone'; x.rest = ship.rest ?? 'settled'; }
         return c.worst ? worst(x, c.worst) : x;
       }) };
       out.from[group] = hit.s.step;

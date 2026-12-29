@@ -1,4 +1,7 @@
 // 核心要別人交來的零件（行為、武器、感測、世界）長什麼樣子，和開場前「這一場用到的有沒有都做好」。核心不自己去找，組裝的人（外殼）交進 `makeCore`；同一頁兩場各用各的。
+import { LATER } from './commands.js';
+import { NOT_YET, READY } from './conditions.js';
+import { ACTS } from './timeline.js';
 /** @typedef {import('../public.d.ts').BattleSetup} BattleSetup */
 /** @typedef {import('../public.d.ts').World} World */
 /** @typedef {import('../public.d.ts').Damage} Damage */
@@ -42,9 +45,6 @@
  * @property {import('../public.d.ts').Limits} [limits]
  * @property {() => number} [now] 真實毫秒，只拿來看一格算了多久 @property {boolean} [freeze] 快照凍起來，測試用
  */
-import { LATER } from './commands.js';
-import { NOT_YET, READY } from './conditions.js';
-import { ACTS } from './timeline.js';
 
 /** @param {Parts} parts @param {any} spec @returns {Behavior} */
 export const behaviorOf = (parts, spec) => parts.behaviors[spec.move?.[0]?.kind] ?? parts.behaviors[spec.class];

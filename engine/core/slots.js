@@ -26,6 +26,6 @@ export const stepCost = (ms, guard, phone = 1) => ({ ok: ms * phone <= guard.ste
  */
 export function openSlots(ms, limits, phone = 1) {
   const s = limits.slots, room = limits.guard.stepMs / 2 / Math.max(1e-6, ms * phone), f = Math.max(1, Math.min(s.autoOpenMax, Math.floor(room * 4) / 4)), up = (/** @type {number} */ v) => Math.floor(v * f);
-  const all = (/** @type {any} */ o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, up(/** @type {number} */ (v))]));
+  const all = (/** @type {any} */ o) => /** @type {any} */ (Object.fromEntries(Object.entries(o).map(([k, v]) => [k, up(/** @type {number} */ (v))])));
   return { factor: f, ship: up(s.ship), air: up(s.air), vehicle: up(s.vehicle), fixed: up(s.fixed), squad: up(s.squad), attackers: all(s.attackers), inflight: all(s.inflight) };
 }

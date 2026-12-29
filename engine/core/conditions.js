@@ -322,7 +322,7 @@ export function judge(E, S) {
     if (!READY.includes(name)) throw Error('不認得的條件 ' + name);
     if ((a.segment !== undefined && a.segment !== E.chain.seg)) throw Error('好幾段的還沒定案（0-5e）：條件問的是別的段 ' + a.segment);
     const T = keep({ from: 0, ok: false });
-    if (name === 't') { const need = isObj(raw) ? raw.sec : raw; return { read: () => { const s = since(a.after, T.from), t = s === null ? 0 : (E.step() - s) / SEC; return { ok: s !== null && t >= need, have: t, need }; }, reset: s => { T.from = s; } }; }
+    if (name === 't') { const need = isObj(raw) ? raw.sec : raw; return { read: () => { const s = since(a.after, T.from), t = s === null ? 0 : (E.step() - s) / SEC; return { ok: s !== null && t >= need, have: t, need }; }, reset: (/** @type {number} */ s) => { T.from = s; } }; }
     if (name === 'sequence') {
       const Q = keep({ i: 0 }), xs = a.steps.map((/** @type {any} */ s, /** @type {number} */ i) => build(s, () => gate() && Q.i === i));
       all.poll.push(() => { while (gate() && Q.i < xs.length && xs[Q.i].read().ok) { Q.i++; xs[Q.i]?.reset(E.step()); } });

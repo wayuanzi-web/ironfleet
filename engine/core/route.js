@@ -1,10 +1,10 @@
 // 走一條鏈：接下來走哪一步、出擊前的條件、累計、最後的輸贏。全是純函式。**只有一段的才走得動**；好幾段的規則還沒定案（0-5e），一律丟例外，不猜。
+import { holds } from './end.js';
 /** @typedef {import('../public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../public.d.ts').NextStep} NextStep */
 /** @typedef {import('../public.d.ts').ChainState} ChainState */
 /** @typedef {import('../public.d.ts').ChainResult} ChainResult */
 /** 打包好的戰役檔；檢查工具查過才走到這裡 @typedef {any} Campaign */
-import { holds } from './end.js';
 
 const byId = (/** @type {any[]} */ l, /** @type {string} */ id) => l?.find(x => x.id === id);
 const nameOf = (/** @type {any} */ c) => Object.keys(c)[0];

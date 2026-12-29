@@ -8,6 +8,10 @@ import { encode, hash } from './codec.js';
 import { STEP } from './geom.js';
 import LIMITS from './limits.json' with { type: 'json' };
 import RATES from './rates.json' with { type: 'json' };
+export { nextStep, judge, chainState, settleChain } from './route.js';
+export { carryIn, applyCarry, howMany } from './carry.js';
+export { overSlots, sayOver, stepCost, openSlots } from './slots.js';
+export { replay } from './replay.js';
 /** @typedef {import('../public.d.ts').BattlePort} BattlePort */
 /** @typedef {import('../public.d.ts').BattleSetup} BattleSetup */
 /** @typedef {import('../public.d.ts').ModeRules} ModeRules */
@@ -15,10 +19,6 @@ import RATES from './rates.json' with { type: 'json' };
 /** @typedef {import('./parts.js').Parts} Parts */
 /** 核心多給的兩支，除錯與測試用：這一步的雜湊、每 600 步記的雜湊 @typedef {BattlePort & { hash: () => string, hashes: () => readonly (readonly [number, string])[] }} CoreBattle */
 
-export { nextStep, judge, chainState, settleChain } from './route.js';
-export { carryIn, applyCarry, howMany } from './carry.js';
-export { overSlots, sayOver, stepCost, openSlots } from './slots.js';
-export { replay } from './replay.js';
 const later = (/** @type {string} */ what) => () => { throw Error(what); };
 /** 還沒做的三支：叫到就丟例外，不給假的答案 */
 export const condKey = later('condKey 等好幾段的規則定案（0-5e）'), transit = later('航程結算還沒做（CAP-08）'), settle = later('段間浮沉還沒做（1-7a 搬船的浮沉時一起）');
@@ -39,7 +39,7 @@ export function makeCore(parts) {
   const v = { engine: parts.engine, content: parts.content };
   /** @param {BattleSetup} setup @param {ModeRules} rules @param {{ S: any, host: any } | null} from @returns {CoreBattle} */
   function open(setup, rules, from) {
-    const guard = (parts.limits ?? LIMITS).guard, entries = /** @type {any[]} */ (from?.host.entries ?? []), marks = /** @type {[number, string][]} */ (from?.host.hashes ?? []);
+    const guard = /** @type {import('../public.d.ts').Limits['guard']} */ ((parts.limits ?? LIMITS).guard), entries = /** @type {any[]} */ (from?.host.entries ?? []), marks = /** @type {[number, string][]} */ (from?.host.hashes ?? []);
     let pending = /** @type {any[]} */ (from?.host.pending ?? []), closed = false, /** @type {any} */ done = null, fast = () => {};
     const note = (/** @type {string} */ text) => { entries.push({ step: sim.S.step, kind: 'note', text }); };
     const sim = openSim(parts, setup, rules, from?.S ?? null, { rate: on => { if (on) clock.contact(); else { fast(); fast = clock.request({ by: 'seat', want: MAX }); } } });
