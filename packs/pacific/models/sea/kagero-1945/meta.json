@@ -11,7 +11,7 @@
   "year": "1945",
   "deviations": ["外形沿用經典版，年份狀態待查證", "切出前後主砲塔，其餘砲與魚雷管仍和船身同一片"],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.20",
+  "libVersion": "0.1.21",
   "tris": {"LOD0": 21204, "LOD1": 4928, "LOD2": 1339},
   "draws": {"LOD0": 3, "LOD1": 1, "LOD2": 1},
   "nodes": 41,
