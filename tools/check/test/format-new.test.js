@@ -80,3 +80,9 @@ test('新戰役：不准連殺的場次自己關掉；純海面空襲半徑 40 �
   assert.equal(of('strike').segments[0].world.radiusKm, 40);
   assert.equal(of('air').segments[0].world.radiusKm, 25);
 });
+test('骨架與假內容包坐的座位，座位檔都在', () => {
+  const lost = (r) => r.report.list.filter((x) => /還沒有這個座位檔/.test(x.say)).map((x) => `${x.path} ${x.say}`);
+  for (const play of Object.keys(WHO)) { const files = battle.make(args(play)); const f = Object.keys(files)[0]; assert.deepEqual(lost(checkOne(open(ROOT, { over: files }), f)), [], play); }
+  const w = open(ROOT);
+  for (const f of w.files.filter((x) => /^packs\/_fake\/(campaigns|units)\//.test(x) && /(unit|campaigns\/[^/]+)\.json$/.test(x))) assert.deepEqual(lost(checkOne(w, f)), [], f);
+});

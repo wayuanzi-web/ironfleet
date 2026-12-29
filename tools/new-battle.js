@@ -20,7 +20,7 @@ const PLAYS = {
   gunnery: { seat: 'ship', preset: ['captain', 'captain'], from: 'sea', role: 'captain', km: 25 },
   landing: { seat: 'infantry', preset: ['rifle', 'rifle'], from: 'ground', role: 'rifleman', km: 5, land: true },
   bombing: { seat: 'bomber', preset: ['high', 'high'], from: 'air', role: 'bombardier', alt: 4000, speed: 90, km: 25, land: true },
-  armor: { seat: 'tank', preset: ['commander', 'commander'], from: 'ground', role: 'commander', km: 5, land: true },
+  armor: { seat: 'tank', preset: ['medium', 'medium'], from: 'ground', role: 'commander', km: 5, land: true },
 };
 const RISE = 1500; // 敵人是飛機時的高度
 

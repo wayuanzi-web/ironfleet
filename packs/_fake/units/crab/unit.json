@@ -13,5 +13,5 @@
  "traction": {"type": "tracked", "climbM": 0.6, "gradeDeg": 30},
  "fordM": 1,
  "mounts": [{"part": "_fake.gun-a", "zone": "turret", "crew": "player", "rounds": 60}],
- "seats": [{"seat": "tank", "preset": "commander", "takeover": true}]
+ "seats": [{"seat": "tank", "preset": "medium", "takeover": true}]
 }
