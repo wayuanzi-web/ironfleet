@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "betio-pier",
+  "name": "長碼頭、跑道與擱淺船殘骸",
+  "year": "1943",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "bs": {"title": "本 repo 場景檔：貝蒂歐", "url": "https://github.com/wayuanzi-web/ironfleet/blob/main/packs/pacific/models/scene/betio-1943/refs.json", "kind": "本專案的查證", "license": "本專案自己的數字；裡面每一筆有原始來源"},
+    "pwb": {"title": "Pacific Wrecks：貝蒂歐", "url": "https://img.pacificwrecks.com/location/kiribati_betio.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "sa": {"title": "Pacific Wrecks：擱淺的貨輪", "url": "https://img.pacificwrecks.com/ship/maru/saidu.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ni": {"title": "Pacific Wrecks：Nimanoa 號", "url": "https://img.pacificwrecks.com/ship/ss/nimanoa.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "gov": {"title": "陸戰隊史專書：塔拉瓦（政府出版品）", "url": "https://www.govinfo.gov/content/pkg/GOVPUB-M-PURL-gpo86578/pdf/GOVPUB-M-PURL-gpo86578.pdf", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "reef": {"title": "陸戰隊史小冊：塔拉瓦", "url": "https://gutenberg.org/cache/epub/48836/pg48836-images.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "長碼頭：長", "value": "460", "unit": "公尺", "src": ["bs", "gov", "pwb"], "conf": "打架", "alt": [{"value": 914, "src": "reef"}], "note": "約 500 碼；pwb 的戰前石碼頭 500 到 600 碼"},
+    {"item": "長碼頭：頭端", "value": "叉開兩臂，各約 27，木板面", "unit": "公尺", "src": ["pwb"], "conf": "單源", "note": "30 碼"},
+    {"item": "長碼頭：身", "value": "石塊邊牆、裡面填珊瑚石", "unit": "", "src": ["pwb"], "conf": "單源", "note": "寬沒查到；先取 6，標推估"},
+    {"item": "長碼頭：燒斷的缺口", "value": "9 到 15", "unit": "公尺", "src": ["gov"], "conf": "單源", "note": "噴火器燒到水線"},
+    {"item": "擱淺貨輪", "value": "不到 500 總噸的小船；半沉、船身露出水面", "unit": "", "src": ["sa"], "conf": "單源", "note": "名字拼法不一；沒有尺寸"},
+    {"item": "擱淺貨輪：長", "value": "約 45", "unit": "公尺", "src": [], "conf": "推估", "note": "照 500 總噸以下的船"},
+    {"item": "擱淺貨輪：位置", "value": "長碼頭西邊、北岸外", "unit": "", "src": ["sa"], "conf": "單源"},
+    {"item": "Nimanoa 號", "value": "殖民政府的帆船，1941-12-09 自己人弄沉在礁上；離貨輪約 366 公尺（400 碼），西或東兩說", "unit": "", "src": ["ni"], "conf": "打架"}
+  ],
+  "yearDiff": [
+    {"state": "1943-11-20", "what": "日軍在貨輪上架機槍打涉水的人；後來被艦載機與艦砲打掉", "src": ["sa", "reef"], "conf": "大致兩源一致"},
+    {"state": "Nimanoa", "what": "沒有參戰（ni）；小冊卻把它寫成有機槍的那一艘", "src": ["ni", "reef"], "conf": "打架"}
+  ],
+  "images": [
+    {"title": "USMC-67707：長碼頭端", "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1943/tarawa/tarawa-landings.html", "by": "美國國家檔案館（美國海軍）", "year": "1943-11", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**碼頭端的木板與結構**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-401620：航照", "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1943/tarawa/tarawa-landings.html", "by": "美國國家檔案館（美國海軍）", "year": "1943-11", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "碼頭與擱淺船位置（圖說兩種說法）", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "戰時情報的貝蒂歐圖 1–18 與全島圖", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "by": "美國陸軍部情報單位；網站轉載", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**每一種工事的照片與剖面草圖：第一個打開**", "conf": "只讀了文字，圖沒打開"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "有機槍的那一艘", "pick": "貨輪（紅二灘頭西側）", "why": "殘骸網站兩頁互相對得上；小冊可能寫錯船名"},
+    {"what": "跑道", "pick": "尺寸照場景檔與戰時全島圖", "why": "這次沒讀到長寬"}
+  ],
+  "conflicts": [
+    "長碼頭 460 與 914 公尺。",
+    "擱淺船：貨輪或 Nimanoa 號。"
+  ],
+  "deviations": [],
+  "todo": [
+    "跑道長寬（手冊沒寫；戰時全島圖上有比例尺）",
+    "碼頭寬與面高",
+    "貨輪尺寸與朝向"
+  ],
+  "forBattle": {"hits": "碼頭被噴火器燒出一段缺口", "src": ["gov"]}
+}

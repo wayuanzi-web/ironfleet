@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cave-mouth",
+  "name": "洞口與坑道口",
+  "year": "1944–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "iwoM": {"title": "陸戰隊史專書：硫磺島 第 1 章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/USMC-M-IwoJima-1.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "com": {"title": "美國艦隊總司令部報告：硫磺島 第 4 章", "url": "https://ibiblio.org/hyperwar/USN/rep/Iwo/Cominch/Iwo-4.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "iht": {"title": "公報 136-45 照片頁：47 公釐砲掩體", "url": "https://iwojimahistory.com/photo_albums/pages/pict84-2.htm", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "stib": {"title": "美國陸軍部特別技術情報公報 10：日軍洞穴防禦（1945-06）", "url": "https://www.bulletpicker.com/pdf/Special-Technical-Intelligence-Bulletin-10.pdf", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "洞深（人挖的）", "value": "9 到 12", "unit": "公尺", "src": ["iwoM"], "conf": "單源", "note": "30–40 呎"},
+    {"item": "坑道", "value": "長 730，出口 9 或 14 個", "unit": "公尺", "src": ["com", "iht"], "conf": "打架", "note": "同一條或不同條不確定"},
+    {"item": "坑道總長", "value": "計畫 38 公里，完成 5", "unit": "公里", "src": ["iwoM"], "conf": "單源"},
+    {"item": "洞口離地（沖繩）", "value": "常在周圍地面上方 7.6 到 15", "unit": "公尺", "src": ["stib"], "conf": "單源", "note": "25–50 呎"},
+    {"item": "洞口：寬×高", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "先取人用 1.0×1.5、砲用 2.5×2.0，標推估"}
+  ],
+  "yearDiff": [
+    {"state": "硫磺島", "what": "灰黑色軟岩，方形木框或混凝土框", "src": [], "conf": "待查證"},
+    {"state": "沖繩、塞班", "what": "珊瑚石灰岩，天然洞口不規則", "src": [], "conf": "待查證"}
+  ],
+  "images": [
+    {"title": "公報 136-45：47 公釐砲掩體", "url": "https://iwojimahistory.com/photo_albums/pages/pict84-2.htm", "by": "美軍太平洋艦隊情報單位；網站轉載", "year": "1945-06-10", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "掩體開口、後面通坑道", "conf": "只讀了圖說，圖沒打開"},
+    {"title": "技術情報公報 10（掃描檔，有照片）", "url": "https://www.bulletpicker.com/pdf/Special-Technical-Intelligence-Bulletin-10.pdf", "by": "美國陸軍部", "year": "1945-06", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**各島洞口照片**", "conf": "只讀了文字，圖沒打開"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "做三種", "pick": "木框小洞口、珊瑚岩不規則洞口、砲用洞口", "why": "文字描述的三種；尺寸標推估"}
+  ],
+  "conflicts": [
+    "出口 9 個與 14 個。"
+  ],
+  "deviations": [],
+  "todo": [
+    "洞口實際寬高",
+    "岩石顏色近照"
+  ]
+}

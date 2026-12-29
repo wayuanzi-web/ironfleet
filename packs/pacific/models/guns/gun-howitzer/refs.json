@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "gun-howitzer",
+  "name": "榴彈砲（105、150 公釐）",
+  "year": "1944–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "cin": {"title": "美軍太平洋艦隊情報公報 152-45：日軍火砲", "url": "https://www.bulletpicker.com/pdf/CINCPAC-Bulletin-152-45-Japanese-Artillery-Weapons.pdf", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "每一門砲都有外形尺寸與照片；讀到的是文字摘錄"},
+    "hb": {"title": "美國陸軍部日軍手冊（轉載）：野戰砲", "url": "https://lonesentry.com/manuals/handbook-japanese-military/field-artillery.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "en96": {"title": "英文維基：九六式 15 公分榴彈砲", "url": "https://en.wikipedia.org/wiki/Type_96_15_cm_howitzer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "en91": {"title": "英文維基：九一式 10 公分榴彈砲", "url": "https://en.wikipedia.org/wiki/Type_91_10_cm_howitzer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "九六式 150：放列長", "value": "6.71 到 6.77", "unit": "公尺", "src": ["en96", "cin"], "conf": "兩源一致", "note": "22 呎"},
+    {"item": "九六式 150：行軍長", "value": 9.25, "unit": "公尺", "src": ["en96"], "conf": "單源"},
+    {"item": "九六式 150：寬", "value": "1.65；公報 2.01", "unit": "公尺", "src": ["en96", "cin"], "conf": "打架", "note": "推估一個是輪距、一個是全寬；外形用 2.01"},
+    {"item": "九六式 150：高", "value": "1.91 到 2.01", "unit": "公尺", "src": ["cin", "en96"], "conf": "大致兩源一致"},
+    {"item": "九六式 150：砲管長", "value": 3.52, "unit": "公尺", "src": ["en96", "hb"], "conf": "兩源一致", "note": "公報砲膛 9.4 呎（2.87）"},
+    {"item": "九六式 150：放列重", "value": 4140, "unit": "公斤", "src": ["en96", "cin"], "conf": "兩源一致"},
+    {"item": "九六式 150：俯仰", "value": "-5 到 +65（手冊寫 -7 到 +75）；左右 30", "unit": "度", "src": ["en96", "cin", "hb"], "conf": "大致多源一致"},
+    {"item": "四年式 150：放列長×寬×高", "value": "6.37×1.91×2.11；重 2,770 公斤", "unit": "公尺", "src": ["cin", "hb"], "conf": "大致兩源一致"},
+    {"item": "四年式 150：俯仰", "value": "-5 到 +65；左右 6", "unit": "度", "src": ["cin", "hb"], "conf": "兩源一致"},
+    {"item": "九一式 105：放列長", "value": 5.18, "unit": "公尺", "src": ["cin"], "conf": "單源", "note": "17 呎；行軍長 8.94（en91）"},
+    {"item": "九一式 105：重", "value": 1979, "unit": "公斤", "src": ["en91", "cin"], "conf": "兩源一致"},
+    {"item": "九一式 105：砲管", "value": 2.54, "unit": "公尺", "src": ["hb", "cin"], "conf": "兩源一致", "note": "8 呎 4 吋；約 24 到 25 倍徑"},
+    {"item": "九一式 105：寬或高", "value": 1.84, "unit": "公尺", "src": ["en91"], "conf": "單源", "note": "頁面標示不清楚是哪一個"},
+    {"item": "九一式 105：俯仰", "value": "-5 或 -7 到 +45；左右 45", "unit": "度", "src": ["cin", "hb"], "conf": "大致兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "塞班", "what": "105 公釐與 150 公釐都有", "src": [], "conf": "待查證", "note": "哪一型沒讀到原文"},
+    {"state": "沖繩", "what": "150 公釐在反斜面坑道口，打完拉進去", "src": [], "conf": "待查證", "note": "照手冊的玩法；來源沒讀到"}
+  ],
+  "images": [
+    {"title": "戰時手冊 Fig. 216–226：野戰砲", "url": "https://lonesentry.com/manuals/handbook-japanese-military/field-artillery.html", "by": "美國陸軍部（戰時手冊），網站轉載", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "九一式、四年式、九六式外形", "conf": "只讀了圖說，圖沒打開"},
+    {"title": "公報 152-45：日軍火砲（掃描檔）", "url": "https://www.bulletpicker.com/pdf/CINCPAC-Bulletin-152-45-Japanese-Artillery-Weapons.pdf", "by": "美軍太平洋艦隊情報單位", "year": "1945", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "三型的外形尺寸", "conf": "只讀了文字，圖沒打開"}
+  ],
+  "license": "官方照片推估是美國政府作品、公有領域；私人網站的照片授權查不到，只看不用。戰時手冊推估是美國政府作品，可以標出處核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "做哪幾型", "pick": "九一式 105、九六式 150；四年式 150 只換砲身與砲架腳（單腳箱形）", "why": "兩型開腳砲架可以共用零件"},
+    {"what": "寬", "pick": "九六式外形寬 2.01", "why": "從側上方看，寬了才像"}
+  ],
+  "conflicts": [
+    "九六式寬 1.65 與 2.01；俯仰上限 65 與 75。"
+  ],
+  "deviations": [],
+  "todo": [
+    "塞班、沖繩當時的型號與門數",
+    "九一式的寬與高各是多少",
+    "砲盾外形"
+  ]
+}

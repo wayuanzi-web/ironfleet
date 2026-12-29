@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "sugar-mill",
+  "name": "糖廠、煙囪、小鐵路（查蘭卡諾）",
+  "year": "1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "rail": {"title": "英文維基：馬里亞納群島的鐵路", "url": "https://en.wikipedia.org/wiki/Rail_transport_on_the_Mariana_Islands", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "rota": {"title": "國家史蹟登錄：羅塔島糖廠", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/81000665_text", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "**同一家公司在羅塔島的廠，不是塞班的**"},
+    "gar": {"title": "加拉潘史蹟步道：糖業小火車", "url": "https://garapanheritagetrail.com/english_garapan/e-map-text-16.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "sc": {"title": "本 repo 場景檔：塞班西南", "url": "https://github.com/wayuanzi-web/ironfleet/blob/main/packs/pacific/models/scene/saipan-sw-1944/refs.json", "kind": "本專案的查證", "license": "本專案自己的數字；裡面每一筆有原始來源"}
+  },
+  "dims": [
+    {"item": "鐵路軌距", "value": 0.76, "unit": "公尺", "src": ["rail"], "conf": "單源"},
+    {"item": "鐵路長", "value": "幾乎繞島一圈；80 或約 160", "unit": "公里", "src": ["gar", "rail"], "conf": "打架", "note": "50 哩對近 100 哩（後者可能算軌道總長）"},
+    {"item": "火車頭", "value": "9 輛，多半是燒柴或煤的小蒸汽機車；另有平車 100 輛", "unit": "", "src": ["rail", "gar"], "conf": "大致兩源一致", "note": "尺寸沒查到；先取長 5、寬 1.8、高 2.8，標推估"},
+    {"item": "對照：羅塔島糖廠的煙道", "value": "磚與混凝土拱形隧道，長 42.5，通到煙囪", "unit": "公尺", "src": ["rota"], "conf": "單源"},
+    {"item": "對照：煙囪底座", "value": "圓筒，直徑 6.3，上面接鋼煙囪", "unit": "公尺", "src": ["rota"], "conf": "單源"},
+    {"item": "對照：磚房", "value": "3 棟，各 12.0×4.3", "unit": "公尺", "src": ["rota"], "conf": "單源"},
+    {"item": "塞班糖廠：煙囪高", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "先取 35，標推估"},
+    {"item": "鐵路堤", "value": "黃灘頭往內 457 到 640", "unit": "公尺", "src": ["sc"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1944-06", "what": "廠房被砲轟成鋼架，煙囪還站著", "src": [], "conf": "待查證", "note": "手冊的說法；照片標題只寫「毀掉的糖廠」"},
+    {"state": "1944-07", "what": "美軍接手，軌道與車輛沒有被破壞", "src": ["rail"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "毀掉的糖廠，塞班", "url": "https://digitalcollections.museumofflight.org/items/show/46040", "by": "飛行博物館數位典藏", "year": "約 1944–1945", "license": "查不到（權利欄空白）", "use": "**鋼架殘骸**", "conf": "只讀了頁面文字，圖沒打開"},
+    {"title": "毀掉的糖廠，塞班，1944", "url": "https://www.ww2online.org/node/118685", "by": "美國國家二戰博物館", "year": "1944", "license": "查不到（頁面沒打開）", "use": "廠房與煙囪", "conf": "只在搜尋結果看到標題"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "煙囪", "pick": "鋼管煙囪立在圓形磚石底座上，底座直徑 6.3", "why": "照羅塔島同公司的廠；標推定"},
+    {"what": "火車", "pick": "軌距 0.76 的小蒸汽機車一種加平車", "why": "背景"}
+  ],
+  "conflicts": [
+    "鐵路長 80 與 160 公里。"
+  ],
+  "deviations": [],
+  "todo": [
+    "塞班糖廠的長寬高、煙囪高",
+    "火車頭型號與尺寸（現存一輛在加拉潘糖王公園）"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "type97kai-1944",
+  "name": "九七式改（47 公釐砲塔）",
+  "year": "1944–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：九七式改中戰車", "url": "https://en.wikipedia.org/wiki/Type_97_ShinH%C5%8Dt%C5%8D_Chi-Ha_medium_tank", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "pw": {"title": "Pacific Wrecks：九七式改 技術頁", "url": "https://img.pacificwrecks.com/tank/type97-shinhoto/tech.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "mk": {"title": "研究部落格：塞班 1944", "url": "https://mikesresearch.com/2021/06/27/saipan-1944", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wm": {"title": "戰車史專欄：馬里亞納的戰車", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-tanks-marianas/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": "5.50（另一說 5.52）", "unit": "公尺", "src": ["en", "pw"], "conf": "大致兩源一致"},
+    {"item": "全寬", "value": 2.33, "unit": "公尺", "src": ["en", "pw"], "conf": "兩源一致"},
+    {"item": "全高", "value": 2.38, "unit": "公尺", "src": ["en"], "conf": "打架", "alt": [{"value": 2.23, "src": "pw"}]},
+    {"item": "戰鬥重", "value": "15 到 16", "unit": "公噸", "src": ["en", "pw"], "conf": "大致兩源一致"},
+    {"item": "主砲", "value": "一式 47 公釐，彈約 120 發", "unit": "", "src": ["en", "pw"], "conf": "大致兩源一致", "note": "彈數只有 pw"},
+    {"item": "機槍", "value": "7.7 公釐 2 挺", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "裝甲：砲塔", "value": "前 33、側 26", "unit": "公釐", "src": ["en"], "conf": "單源"},
+    {"item": "裝甲：車體", "value": "前 25、側 26、後 20", "unit": "公釐", "src": ["en"], "conf": "打架", "note": "pw 寫側面 15"},
+    {"item": "最高速", "value": "38 到 40", "unit": "公里／時", "src": ["en", "pw"], "conf": "大致兩源一致"},
+    {"item": "乘員", "value": 5, "unit": "人", "src": ["en"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "和九七式的差別", "what": "砲塔全新：比較大、前面平、後面長出去；砲管細長；沒有環形天線", "src": ["en"], "conf": "大致單源", "note": "砲塔外形的說法待看圖核對"},
+    {"state": "塞班夜戰", "what": "第 3、4、5 中隊在塞班；九七改只佔一部分", "src": ["mk", "wm"], "conf": "兩源一致"},
+    {"state": "硫磺島", "what": "多半埋在地裡只露砲塔", "src": ["en"], "conf": "單源"},
+    {"state": "沖繩", "what": "第 27 聯隊：九七改 14 輛、九五式 13 輛", "src": ["en"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "阿伯丁的九七式改", "url": "https://img.pacificwrecks.com/tank/type97-shinhoto/aberdeen.html", "by": "私人網站（頁面標美國陸戰隊或私人攝影）", "year": "戰後", "license": "查不到", "use": "**實車各角度；美軍擄獲**", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "官方照片推估是美國政府作品、公有領域；私人網站的照片授權查不到，只看不用。戰時手冊推估是美國政府作品，可以標出處核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "全高", "pick": "2.38", "why": "車體 2.21 那一型砲塔矮；47 公釐砲塔比較高，2.23 看起來太低"},
+    {"what": "塞班夜戰的比例", "pick": "九七改做主角、九七式當多數背景：例如九七改 1、九七式 2", "why": "手冊把九七改當主要目標；資料只說「部分」，比例沒查到，標推定"}
+  ],
+  "conflicts": [
+    "全高 2.38 與 2.23。",
+    "側面裝甲 26 與 15。",
+    "塞班出擊 44 輛或 37 輛、生還 12 輛（九五 6、九七 6）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "砲塔的長寬高與艙蓋位置",
+    "塞班九七改的確實輛數",
+    "塗裝"
+  ],
+  "forBattle": {"hits": "裝甲太薄，穿甲彈前進後出；高爆彈才打得壞。生還 12 輛", "src": ["wm", "mk"]}
+}

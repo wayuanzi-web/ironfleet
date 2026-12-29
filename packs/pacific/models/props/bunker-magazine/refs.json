@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "bunker-magazine",
+  "name": "彈藥掩體（那慕爾）",
+  "year": "1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "rn": {"title": "國家史蹟登錄：羅伊—那慕爾戰場", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/85001758_text", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "mar5": {"title": "陸戰隊史專書：馬紹爾 第 5 章", "url": "https://www.ibiblio.org/hyperwar/USMC/USMC-M-Marshalls/USMC-M-Marshalls-5.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "photo": {"title": "國家公園署檔案：羅伊—那慕爾照片說明", "url": "https://npgallery.nps.gov/GetAsset/1a8db079-c8b4-46cc-abb6-c8f3c4609baf", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "12.7 公分砲的防爆彈藥庫：長×寬", "value": "13.3×6.9", "unit": "公尺", "src": ["rn"], "conf": "單源", "note": "43.5×22.5 呎；離砲 137 公尺，現存 1 座"},
+    {"item": "彈藥庫：高、牆厚", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "先取高 4、牆 1.2（同一處的碉堡），標推估"},
+    {"item": "門", "value": "鋼門（現在沒有了）", "unit": "", "src": ["photo"], "conf": "單源"},
+    {"item": "大爆炸那一座", "value": "很大的混凝土碉堡，高出島上的天際線，裡面塞滿魚雷彈頭", "unit": "", "src": ["mar5"], "conf": "單源", "note": "沒有尺寸；先取 20×12×6，標推估"},
+    {"item": "爆炸的坑", "value": "積水，和一座中型游泳池一樣大", "unit": "", "src": ["mar5"], "conf": "單源", "note": "推估約 25×10"},
+    {"item": "煙柱", "value": "超過 305（1,000 呎），蓋住大半個島", "unit": "公尺", "src": ["mar5"], "conf": "單源"},
+    {"item": "碎片", "value": "混凝土塊有貨箱那麼大，整根椰子樹幹飛起來", "unit": "", "src": ["mar5"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1944-02-01 13:05", "what": "陸戰隊用炸藥包打它，整座炸掉", "src": ["mar5"], "conf": "單源"},
+    {"state": "現在", "what": "東那慕爾還有 2 座防爆彈藥庫、2 座防爆油庫", "src": ["rn"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "從羅伊島看那慕爾的爆炸", "url": "https://it.wikipedia.com/wiki/File:Explosion_of_torpedo_magazine_on_Namur-Kwajalein_as_seen_from_Roi_1944.jpg", "by": "美國陸戰隊或海軍（推估）", "year": "1944-02-01", "license": "查不到（檔案頁沒打開）", "use": "**煙柱形狀與高度**", "conf": "只在搜尋結果看到標題"},
+    {"title": "羅伊—那慕爾照片說明", "url": "https://npgallery.nps.gov/GetAsset/1a8db079-c8b4-46cc-abb6-c8f3c4609baf", "by": "美國國家公園署檔案", "year": "1983 與 1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "彈藥庫、碉堡現況", "conf": "只讀了圖說，圖沒打開"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "做兩種", "pick": "標準 13.3×6.9 與「大的那一座」20×12", "why": "前者有數字；後者只有形容"},
+    {"what": "威力演出", "pick": "煙柱 300 公尺、貨箱大的混凝土塊", "why": "專書寫得很清楚；給特效線"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "大彈藥庫的尺寸",
+    "標準彈藥庫的高與牆厚"
+  ],
+  "forBattle": {"hits": "爆炸讓陸戰隊 20 人死亡、約 100 人受傷；後來又有兩次小的", "src": ["mar5"]}
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "m4a2-1943",
+  "name": "M4A2（陸戰隊，塔拉瓦）",
+  "year": "1943-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "afv": {"title": "AFV Database：M4 系列", "url": "https://afvdatabase.com/usa/m4sherman.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "wot": {"title": "戰車史專欄：塔拉瓦的戰車", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-tanks-tarawa/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ts": {"title": "The Sherman Tank Site：塔拉瓦", "url": "https://www.theshermantank.com/?p=200", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tb": {"title": "陸戰隊史期刊 2023 夏：第 4 戰車營在太平洋", "url": "https://www.usmcu.edu/Outreach/Marine-Corps-University-Press/MCH/Marine-Corps-History-Summer-2023/The-4th-Tank-Battalion-in-the-Pacific/", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "車長（不含砲、不含側裙）", "value": 5.93, "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "車寬（不含側裙）", "value": 2.62, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "103 吋"},
+    {"item": "車高", "value": 2.74, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "107.75 吋，到砲塔艙蓋"},
+    {"item": "戰鬥重", "value": 29.7, "unit": "公噸", "src": ["afv"], "conf": "單源"},
+    {"item": "離地高", "value": 0.46, "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "履帶", "value": "寬 0.4206、節距 0.152、每邊 79 節、接地長 3.73", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "輪組", "value": "每邊 3 個台車、每個 2 輪，直立渦形彈簧；每個台車後面 1 個托帶輪；前驅動輪 13 齒", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "主砲", "value": "75 公釐，彈 97 發（待發 20）", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "裝甲：車體", "value": "前上 51 公釐（離垂直 56 度）、前下 51（0–45 度）、側後 38、頂 19、底 25 到 13", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "裝甲：砲塔", "value": "防盾 76 加 51、前 76（30 度）、側 51（5 度）、後 51、頂 25", "unit": "公釐", "src": ["afv"], "conf": "單源"},
+    {"item": "最高速", "value": "持續 40、短時間 48", "unit": "公里／時", "src": ["afv"], "conf": "單源"},
+    {"item": "塔拉瓦的車數", "value": 14, "unit": "輛", "src": ["wot", "ts"], "conf": "兩源一致", "note": "全部用 C 開頭的名字；船塢登陸艦載來"},
+    {"item": "涉水深", "value": 1.02, "unit": "公尺", "src": ["wot", "ts"], "conf": "兩源一致", "note": "40 吋；出發前量到水深 36 吋"}
+  ],
+  "yearDiff": [
+    {"state": "塔拉瓦 1943-11", "what": "**沒有高通氣管、沒有防水套件**；小艙蓋、前面 56 度", "src": ["wot", "ts"], "conf": "兩源一致"},
+    {"state": "馬紹爾 1944-01-31", "what": "同樣是 M4A2，有高通氣管；車側加 51 公釐厚的冷杉木板防磁性雷；後面掛電話", "src": ["tb"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-57405：貝蒂歐海灘上壞掉的 M4", "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1943/tarawa/tarawa-landings.html", "by": "美國國家檔案館（美國海軍）", "year": "1943-11", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "塔拉瓦當時的 M4A2。照片裡有陣亡者，只看車", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "AFV Database：M4A2（主頁，裡面連到實車照片）", "url": "https://afvdatabase.com/usa/m4sherman.html", "by": "網站作者（博物館實車照）", "year": "現代", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "實車各角度近照，只看不用", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "通氣管", "pick": "不裝，手冊的「待查證」可以結案", "why": "兩個來源都明說沒有"},
+    {"what": "馬紹爾", "pick": "用同一份加兩個可開關的零件：通氣管、側面木板", "why": "同一個車型，差別只在外掛"},
+    {"what": "標誌", "pick": "象的圖案，用在一輛叫科羅拉多的車上；其餘只做名字", "why": "只有這一輛有文字紀錄"}
+  ],
+  "conflicts": [
+    "損失數與每一輛怎麼停的，兩個來源不同；當天結束能打的車 2 到 3 輛。",
+    "戰車名 Cecilia 拼法兩種。"
+  ],
+  "deviations": [],
+  "todo": [
+    "駕駛前方是直接觀察縫還是潛望鏡",
+    "台車是早期還是晚期（托帶輪位置）",
+    "塗裝顏色"
+  ],
+  "forBattle": {"hits": "多半掉進水下彈坑、電路泡水；被 37 公釐或 75 公釐近打、磁性雷、自己的飛機各一。一輛主砲被打壞", "src": ["wot", "ts"]}
+}

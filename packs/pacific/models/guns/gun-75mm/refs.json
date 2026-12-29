@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "gun-75mm",
+  "name": "75 公釐反艇砲與野砲",
+  "year": "1943–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "cin": {"title": "美軍太平洋艦隊情報公報 152-45：日軍火砲", "url": "https://www.bulletpicker.com/pdf/CINCPAC-Bulletin-152-45-Japanese-Artillery-Weapons.pdf", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "每一門砲都有外形尺寸與照片；讀到的是文字摘錄"},
+    "hbA": {"title": "美國陸軍部日軍手冊（轉載）：反戰車砲與步兵砲", "url": "https://lonesentry.com/manuals/handbook-japanese-military/antitank-and-infantry-guns.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "hbF": {"title": "美國陸軍部日軍手冊（轉載）：野戰砲", "url": "https://lonesentry.com/manuals/handbook-japanese-military/field-artillery.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "en41": {"title": "英文維基：四一式山砲", "url": "https://en.wikipedia.org/wiki/Type_41_75_mm_mountain_gun", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "en88": {"title": "英文維基：八八式高射砲", "url": "https://en.wikipedia.org/wiki/Type_88_75_mm_AA_gun", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "en92": {"title": "英文維基：九二式步兵砲", "url": "https://en.wikipedia.org/wiki/Type_92_battalion_gun", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "lone": {"title": "戰時情報：貝蒂歐島的防禦（轉載）", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "附 18 張圖與全島圖"},
+    "tar": {"title": "陸戰隊史專書：塔拉瓦 附錄 I", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Tarawa/USMC-M-Tarawa-I.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "四一式山砲（聯隊砲）：放列長×寬", "value": "4.31×1.22", "unit": "公尺", "src": ["en41", "cin", "hbA"], "conf": "多源一致", "note": "170 吋、48 吋；公報 14 呎"},
+    {"item": "四一式：重", "value": 544, "unit": "公斤", "src": ["en41", "hbA", "cin"], "conf": "多源一致"},
+    {"item": "四一式：砲膛長", "value": 1.38, "unit": "公尺", "src": ["cin"], "conf": "單源", "note": "54.4 吋；維基 1.1（19.2 倍徑）"},
+    {"item": "四一式：俯仰", "value": "-18 到 +40", "unit": "度", "src": ["en41", "hbA", "cin"], "conf": "多源一致"},
+    {"item": "四一式：左右轉", "value": 6, "unit": "度", "src": ["en41", "hbA"], "conf": "兩源一致", "note": "公報 5"},
+    {"item": "九五式野砲：放列長×寬", "value": "4.52×1.78", "unit": "公尺", "src": ["cin"], "conf": "單源"},
+    {"item": "九五式：重", "value": 1106, "unit": "公斤", "src": ["cin", "hbF"], "conf": "兩源一致"},
+    {"item": "九五式：砲膛長", "value": 2.28, "unit": "公尺", "src": ["cin"], "conf": "單源"},
+    {"item": "九五式：俯仰", "value": "-8 到 +43；左右 50", "unit": "度", "src": ["cin", "hbF"], "conf": "大致兩源一致", "note": "公報左右寫 25"},
+    {"item": "九○式野砲：全長", "value": 5.61, "unit": "公尺", "src": ["cin"], "conf": "單源", "note": "18 呎 5 吋"},
+    {"item": "九○式：重", "value": "1,400 到 1,500", "unit": "公斤", "src": ["cin", "hbF"], "conf": "兩源一致"},
+    {"item": "九○式：砲管", "value": 2.67, "unit": "公尺", "src": ["cin"], "conf": "單源"},
+    {"item": "九○式：俯仰", "value": "-8 到 +43 或 45；左右 43 或 50", "unit": "度", "src": ["cin", "hbF"], "conf": "大致兩源一致"},
+    {"item": "八八式高射砲：放列長×高", "value": "5.03×2.01", "unit": "公尺", "src": ["en88", "cin"], "conf": "兩源一致", "note": "16 呎 7 吋、79.5 吋"},
+    {"item": "八八式：砲管", "value": 3.21, "unit": "公尺", "src": ["en88"], "conf": "單源", "note": "44 倍徑"},
+    {"item": "八八式：重", "value": "放列 2,739；行軍 2,445", "unit": "公斤", "src": ["en88", "cin"], "conf": "大致兩源一致", "note": "公報只寫一個全重 6,050 磅（2,744）"},
+    {"item": "八八式：俯仰與左右", "value": "0 到 +85；360", "unit": "度", "src": ["en88", "cin"], "conf": "兩源一致"},
+    {"item": "九二式 70 公釐步兵砲：長×寬×高", "value": "2.01×0.91×0.78；重 212 到 216 公斤", "unit": "公尺", "src": ["en92", "hbA"], "conf": "大致兩源一致"},
+    {"item": "塔拉瓦", "value": "四一式 10、九二式 6、八八式 8", "unit": "門", "src": ["tar"], "conf": "單源", "note": "實際數"}
+  ],
+  "yearDiff": [
+    {"state": "塔拉瓦", "what": "八八式放在五面的坑裡，挖深約 1.5；四一式在單層圓木牆的工事裡", "src": ["lone"], "conf": "單源"},
+    {"state": "硫磺島、沖繩", "what": "八八式平射打戰車", "src": ["en88"], "conf": "單源"},
+    {"state": "馬紹爾、塞班", "what": "哪幾門是哪一型沒查到，用四一式與九五式", "src": [], "conf": "待查證"}
+  ],
+  "images": [
+    {"title": "戰時手冊 Fig. 215：四一式側面", "url": "https://lonesentry.com/manuals/handbook-japanese-military/antitank-and-infantry-guns.html", "by": "美國陸軍部（戰時手冊），網站轉載", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "側面、特別的砲架", "conf": "只讀了圖說，圖沒打開"},
+    {"title": "戰時手冊 Fig. 216–226：野戰砲", "url": "https://lonesentry.com/manuals/handbook-japanese-military/field-artillery.html", "by": "美國陸軍部（戰時手冊），網站轉載", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "各型野砲外形", "conf": "只讀了圖說，圖沒打開"},
+    {"title": "公報 152-45：日軍火砲（掃描檔）", "url": "https://www.bulletpicker.com/pdf/CINCPAC-Bulletin-152-45-Japanese-Artillery-Weapons.pdf", "by": "美軍太平洋艦隊情報單位", "year": "1945", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "四一式、九五式、九○式、八八式外形尺寸", "conf": "只讀了文字，圖沒打開"}
+  ],
+  "license": "官方照片推估是美國政府作品、公有領域；私人網站的照片授權查不到，只看不用。戰時手冊推估是美國政府作品，可以標出處核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "這一份做哪幾型", "pick": "四一式（反艇主力）、八八式（高平兩用）、九五式（內陸野砲）三個砲身加兩種砲架", "why": "三種外形差別大，玩家數得出來；九○式留到有需要"},
+    {"what": "砲盾", "pick": "四一式可折", "why": "維基寫砲盾可以折"}
+  ],
+  "conflicts": [
+    "四一式砲膛長 1.38 與 1.1。",
+    "九五式左右轉 50 與 25；九○式 43 與 50。"
+  ],
+  "deviations": [],
+  "todo": [
+    "各型的高與輪徑",
+    "硫磺島、塞班各型的門數"
+  ]
+}

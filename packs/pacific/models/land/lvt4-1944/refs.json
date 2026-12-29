@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "lvt4-1944",
+  "name": "履帶登陸車 LVT-4",
+  "year": "1944–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "afv": {"title": "AFV Database：LVT(4)", "url": "https://afvdatabase.com/usa/lvt4.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "hl": {"title": "ibiblio：LVT 各型表", "url": "https://ibiblio.org/hyperwar/USN/ships/LVT/LVT.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "en": {"title": "英文維基：履帶登陸車", "url": "https://en.wikipedia.org/wiki/Landing_Vehicle_Tracked", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "gat": {"title": "陸戰隊史專書：登陸車 第 6 章", "url": "https://ibiblio.org/hyperwar/USMC/ref/Gators/Gators-6.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 7.95, "unit": "公尺", "src": ["afv", "hl", "en"], "conf": "多源一致"},
+    {"item": "全寬", "value": 3.25, "unit": "公尺", "src": ["afv", "hl", "en"], "conf": "多源一致"},
+    {"item": "全高", "value": 2.5, "unit": "公尺", "src": ["afv", "en"], "conf": "兩源一致"},
+    {"item": "重量", "value": "空車 12.4、滿載 16.5", "unit": "公噸", "src": ["afv", "gat", "en"], "conf": "多源一致"},
+    {"item": "履帶", "value": "寬 0.362、節距 0.203、每邊 73 節、接地長 3.21", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "輪組", "value": "每邊 10 個彈簧路輪加 1 個固定輪、托帶輪 2", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "貨艙長", "value": 3.81, "unit": "公尺", "src": ["gat"], "conf": "單源", "note": "150 吋；放得下吉普車或 105 公釐榴彈砲"},
+    {"item": "武裝", "value": "12.7 公釐 2 挺（貨艙前）、7.62 公釐 2 挺（兩側）", "unit": "挺", "src": ["afv", "en"], "conf": "兩源一致"},
+    {"item": "速度", "value": "陸上 24 到 32、水上 10 到 12", "unit": "公里／時", "src": ["afv", "en", "gat"], "conf": "打架"}
+  ],
+  "yearDiff": [
+    {"state": "和 LVT-2 的差別", "what": "引擎移到駕駛後面，後面整個是往下放的跳板", "src": ["afv", "gat"], "conf": "兩源一致"},
+    {"state": "加裝甲", "what": "前 13、側 6.4 公釐，可以拆", "src": ["afv", "en"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "NH 104311-KN：硫磺島外的登陸車（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/iwojima/iwo-4w1.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02-19", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**浮在水上的樣子、水線**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 104307-KN：硫磺島，登陸車與 M4 戰車往內陸走（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/i04000/i04307kc.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02 下旬", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "車身顏色、黑沙、兩種車並排的大小", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "AFV Database：LVT(4)（主頁，裡面連到實車照片）", "url": "https://afvdatabase.com/usa/lvt4.html", "by": "網站作者（博物館實車照）", "year": "現代", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "實車各角度近照，只看不用", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "差分", "pick": "車體外側、履帶照 LVT-2；引擎艙、貨艙、車尾另做", "why": "三處不同，外殼相同"}
+  ],
+  "conflicts": [
+    "維基另一處寫載量 4 公噸，官方表寫 2.9。"
+  ],
+  "deviations": [],
+  "todo": [
+    "跳板長寬",
+    "水線"
+  ],
+  "forBattle": {"hits": "跳板絞盤裝得高又太弱，常壞", "src": ["gat"]}
+}
