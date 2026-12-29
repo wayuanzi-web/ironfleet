@@ -70,6 +70,6 @@ export function dropsOf(doc, { zones, ref, err, protoBox }) {
     for (const n of [...ns, ...ms.map((m) => `mount:${m}`)]) { if (used.has(n)) stop(`和 ${used.get(n)} 都寫了 ${n}`); used.set(n, id); }
     for (const n of ns) { const q = mine.has(n) && find(doc, n); if (!q) { stop(`的節點 ${n} 不存在`); continue; } if (BODY.has(n)) { stop(`寫了主體 ${n}：用 pick 圈出要掉的那幾塊`); continue; } if (q.getExtras().piece) { stop(`寫了斷開用的塊 ${n}：那是整架斷開時用的，不寫在這裡`); continue; } const t = triangles(q); if (!t.length) stop(`的節點 ${n} 沒有網格`); for (const v of t) p.push(v); }
     for (const m of ms) { const q = mounts.get(m); if (!q) { stop(`的砲座 ${m} 不存在`); continue; } const b = protoBox(q); if (!b) { stop(`的砲座 ${m} 畫在船身裡，拿不下來：先用 split 切出來，再寫 nodes`); continue; } for (const v of b) p.push(v); } if (!ok) continue; const b = bbox(p);
-    out[id] = clean({ zone: x.zone, ...(ns.length && { nodes: ns }), ...(ms.length && { mounts: ms }), at: b.lo.map((v, k) => r((v + b.hi[k]) / 2, 2)), lo: b.lo.map((v) => r(v, 2)), hi: b.hi.map((v) => r(v, 2)), when: x.when ?? WHEN.drop, pivot: x.pivot?.map((v) => r(v, 2)), fall: x.fall, floats: x.floats || undefined, kg: x.kg });
+    out[id] = clean({ zone: x.zone, ...(ns.length && { nodes: ns }), ...(ms.length && { mounts: ms }), at: b.lo.map((v, k) => r((v + b.hi[k]) / 2, 2)), lo: b.lo.map((v) => r(v, 2)), hi: b.hi.map((v) => r(v, 2)), when: x.when ?? WHEN.drop, pivot: x.pivot?.map((v) => r(v, 2)), fall: x.fall && unit(x.fall).map((v) => r(v, 2)), floats: x.floats || undefined, kg: x.kg });
   } return out;
 }
