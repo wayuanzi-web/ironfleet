@@ -79,7 +79,7 @@ core ─SaveState→ save 收存                          core ─BattleResult�
 | 上限檔 | 檔案主人 07。`slots`、`guard` 的模擬耗時與倍率 0-5a；`guard.rate` 另放每一種來源的範圍（0-5c 第 36 題）；`view`（含自動調整與下載）與 `guard` 的記憶體 0-5c（42）；`view.sceneRings` 0-5b（46） |
 | 共用規則 `packs/common/rules/` | `score.json`、`ammo.json`、`ground.json`、`sink.json`（共用沉法表）。檔案歸 08，數字由用的線提、改 |
 | 兵器參數 | 要哪些參數、單位、意思：0-5a（5、11、12）。放哪一格、必填、預設、變體、檢查：0-5b（24） |
-| 角度與正負 | 人填的內容檔用度，方位 0＝北、順時針為正；模型資料夾（`params.json`、`hull.json`、`sink.json`）用弧度、向左為正；引擎裡用弧度、順時針為正。**換算只在 `schema/` 載入時做一次**，其他人都不換 |
+| 角度與正負 | 人填的內容檔用度，方位 0＝北、順時針為正；模型檔（`params.json`、`zones.src.json`、`sink.src.json`，與產物 `hull.json`、`sink.json`）用弧度、向左為正；引擎裡用弧度、順時針為正。**換算只在 `schema/` 載入時做一次**，其他人都不換 |
 | 條件清單與時間表動作 | 有哪些、怎麼判定：0-5b（23、27）。執行的程式在 `core/`。玩法零件只能在 `mode.json` 列出要用的，或把已有的組合起來取名字；真的沒有的由 `core/` 新增（只增不改） |
 | 無雙 | 開打前的展開（倍數、補丁）在 `schema/`；開打後的分批進場、補彈、換機在 `core/`。進場表的格式與數字 0-5b（26），預設名額 0-5a（`Limits.slots`） |
 | 名額放寬 | `base/` 量手機速度、算出這一場的名額，寫進 `BattleSetup`；`core/` 只照用並記進 `InputLog` 開頭，不知道手機是什麼 |

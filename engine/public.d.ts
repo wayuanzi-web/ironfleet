@@ -10,7 +10,7 @@
 //   2. 帶 readonly 的都是唯讀；快照只在收到的那一次呼叫裡有效，要留就自己抄。
 //   3. 不能用時回傳原因代號（字串），不丟例外；丟例外＝程式錯，由外殼接住，照「失敗表」處理（09-shell-look.md 第 36 題）。
 //   4. 單位一律公尺、秒、公斤、弧度；名字帶 Deg（或就叫 deg）的才是度。方位 0＝北、順時針為正。
-//      檔案不同：人填的內容檔一律用度、度／秒；模型資料夾（params.json、hull.json、sink.json）用弧度、向左為正。只在 schema/ 載入時換一次，這裡看到的都換好了，檔案裡叫 coneDeg 的換完叫 coneRad。
+//      檔案不同：人填的內容檔一律用度、度／秒；模型檔（params.json、zones.src.json、sink.src.json、hull.json、sink.json）用弧度、向左為正。只在 schema/ 載入時換一次，這裡看到的都換好了，檔案裡叫 coneDeg 的換完叫 coneRad。
 
 // ════════ 0 基本 ════════
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [k: string]: Json };
