@@ -14,7 +14,7 @@ import { makeWorld } from './engine/world/index.js';
 import { makeWorldView } from './engine/world/draw/index.js';
 
 // 1. 一場配一份。純海面就不給 terrain
-const kit = makeWorld({ terrain: { info: terrainJson, height: heightBin, png: groundPng, anchors: anchorsJson } });
+const kit = makeWorld({ terrain: { info: terrainJson, height: heightBin, png: groundPng } });
 // 2. 交給核心當 parts.world；核心每一場自己叫 create({ setup, live, env, step })
 const core = makeCore({ ...別的零件, world: kit });
 // 3. 畫面
@@ -24,6 +24,7 @@ view.frame(秒數, 主鏡頭, { env, areas: snapshot.areas }); // 每一格、�
 ```
 - `height` 是 `ArrayBuffer`；`png` 是 `ground.png` 的原檔（`ArrayBuffer` 或 `Uint8Array`），這裡自己解成每一格的號碼。只收場景工具產生的原檔，再轉檔或壓縮過的會說出來不收。手上已經有號碼的（測試、產生的場景）改給 `ground`：`Uint8Array`，第一列在最北。
 - `World.ground(x, z)` 回種類的代號，就是 `terrain.json` 的 `ground[].id`；水面下一律回 `water`。
+- `setup` 是組開場（`buildSetup`）換好的，**這裡不再換單位和方向**：`env.date`、`env.timeSec`（當天第幾秒）、`world.latLon`（弧度）、`world.anchors`（點是 `[東, 上, 南]`，場景的接點也在裡面）。時刻、日期、經緯度沒給或寫法不對，開場就丟例外，不猜。`terrain` 那幾個檔給原檔，裡面的［東, 北］由這裡自己讀；`anchors.json` 不用給，`setup` 裡已經有。
 - `kit.create()` 回傳公開接口的 `World` 十二支。座標：x 東、y 上、z 南；角度弧度，0 是北、順時針。
 - 最小範例：`test/island.js` 的 `battle()` 與 `island()`，或 `world.test.js`。
 
