@@ -5,12 +5,15 @@
     "node": ">=22"
   },
   "scripts": {
-    "check": "node tools/check/redline.js && node tools/build/pr-body.js && node tools/check/run.js && node --test \"tools/**/*.test.js\"",
+    "check": "node tools/check/redline.js && node tools/build/pr-body.js && node tools/check/run.js && node tools/check/public.js && node tools/build/index.js --check && node tools/build/practices.js && node --test \"tools/**/*.test.js\" && node --test \"engine/**/*.test.js\" \"modes/**/*.test.js\" \"seats/**/*.test.js\" \"test/**/*.test.js\"",
     "check:full": "npm run check && node tools/check/redline.js --history && node tools/build/pack.js --full && node tools/build/open.js",
     "check:content": "node tools/check/content.js",
     "check:affected": "node tools/check/affected.js",
     "check:publish": "node tools/check/publish.js",
-    "build": "node tools/build/pack.js --full"
+    "build": "node tools/build/pack.js --full",
+    "index": "node tools/build/index.js",
+    "balance": "node tools/build/balance.js",
+    "release": "node tools/build/release.js"
   },
   "devDependencies": {
     "playwright": "1.63.0",

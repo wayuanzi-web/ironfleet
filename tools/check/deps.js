@@ -9,8 +9,8 @@ const PACK_CODE = /\.(js|mjs|cjs|ts|jsx|tsx|wasm|html?|py|sh)$/i;
 const SIM = /^engine\/(core|sense|air|ship|sub|land|weapons|schema)\//;
 const DRAW = /^engine\/(base|fx|padkit|shell|save)\//;
 const WEB = /(?<![\w$.])(?:document|window|localStorage|indexedDB|navigator)\s*[.[]/;
-// 玩法零件與座位包可以引用的引擎檔。公開接口落地（1-1）後由 07 在這裡列出；在那之前一律由參數傳進來
-const ENTRY = [];
+// 玩法零件與座位包可以指到的引擎檔，只有公開接口這一份宣告，而且只能當型別用（寫在註解的 import('…')）。執行時要用的一律由參數傳進來
+const ENTRY = ['engine/public.d.ts'];
 
 const bare = (t) => t.replace(/\/\*[^]*?\*\/|(?<![:'"`\\])\/\/[^\n]*/g, (m) => m.replace(/[^\n]/g, ' '));
 function imports(src) {
@@ -22,6 +22,9 @@ function imports(src) {
   for (const m of t.matchAll(/\b(?:import|require)\s*\(\s*(?!['"`][^'"`$]*['"`]\s*\))/g)) out.push([null, line(t, m.index)]);
   return out;
 }
+// 註解裡的型別引用：@type {import('…').X}
+const typed = (src, t = bare(src)) => [...src.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)].filter((m) => t[m.index] === ' ').map((m) => [m[1], line(src, m.index)]);
+const resolve = (f, spec) => (spec.startsWith('/') ? spec.slice(1) : path.normalize(path.join(path.dirname(f), spec.replace(/[?#].*/, '')))).replace(/^engine\/public(\.d)?(\.ts|\.js)?$/, 'engine/public.d.ts');
 function why(from, to) {
   const top = (f) => f.split('/')[0];
   const part = (f) => f.split('/').slice(0, 2).join('/');
@@ -49,9 +52,13 @@ function check(root) {
         if (!test && (SIM.test(f) || /^(modes|seats)\//.test(f)) && !spec.startsWith('data:')) bad.push(`依賴方向：${at} 不可以直接引用套件「${spec}」`);
         continue;
       }
-      const to = spec.startsWith('/') ? spec.slice(1) : path.normalize(path.join(path.dirname(f), spec.replace(/[?#].*/, '')));
-      const w = to.startsWith('..') ? '引用到 repo 外面' : why(f, to);
+      const to = resolve(f, spec);
+      const w = to.startsWith('..') ? '引用到 repo 外面' : why(f, to) || (ENTRY.includes(to) && !/\.ts$/.test(f) ? `${to} 只有型別，寫在註解裡：@type {import('…').型別}；要用的東西由參數傳進來` : '');
       if (w) bad.push(`依賴方向：${at}，${w}`);
+    }
+    if (/^(modes|seats)\//.test(f)) for (const [spec, n] of typed(src)) {
+      const w = /^[./]/.test(spec) ? why(f, resolve(f, spec)) : `不可以引用套件「${spec}」的型別`;
+      if (w) bad.push(`依賴方向：${f} 第 ${n} 行，${w}`);
     }
     const web = !test && SIM.test(f) && WEB.exec(bare(src));
     if (web) bad.push(`依賴方向：${f} 第 ${line(src, web.index)} 行，模擬不可以讀網頁（${web[0].replace(/\W+$/, '')}）`);

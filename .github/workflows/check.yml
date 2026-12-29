@@ -109,3 +109,5 @@ jobs:
       - env:
           RESULT: ${{ needs.check.result }}
         run: node tools/build/status.js main "$RESULT" "$(node tools/build/version.js)" "流程第 $GITHUB_RUN_NUMBER 次"
+      - name: 引擎模組目錄（不進主線，放 status 分支）
+        run: node tools/build/index.js --status

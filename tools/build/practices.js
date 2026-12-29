@@ -1,12 +1,13 @@
 // 做法簿 docs/practices/ 的核對與目錄。一條一個檔 BP-類別-三碼.md；VERSION 是第幾號，MIN 是合併請求最低要照第幾號。
 // 用法：node tools/build/practices.js　　　　核對（npm run check 會跑）：格式、目錄、號碼，再把生效那幾條的「自動檢查」各跑一次
 //       node tools/build/practices.js --write　重新產生 INDEX.md
+//       node tools/build/practices.js --for 01　這個編號的資料夾要照哪幾條
 // 合併請求內文那一行（照了、沒照）由 pr-body.js 用這裡的 due()、line() 查。怎麼改做法簿：docs/upgrades/README.md
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { practices } = require('../new-task.js');
-const { changes, read } = require('../check/lib.js');
+const { practices, match } = require('../new-task.js');
+const { changes, read, json } = require('../check/lib.js');
 const { inside } = require('../check/upgrade-level.js');
 
 const DIR = 'docs/practices';
@@ -115,5 +116,10 @@ function check(root, list = changes(root)) {
 module.exports = { check, book, index, due, line };
 
 if (require.main === module) {
-  if (process.argv.includes('--write')) { const b = book(process.cwd()); fs.writeFileSync(path.join(DIR, 'INDEX.md'), index(b)); console.log(`目錄寫好了：第 ${b.no} 號，${b.list.length} 條`); } else require('../check/run.js').finish('做法簿', check(process.cwd()));
+  const lane = process.argv[process.argv.indexOf('--for') + 1];
+  if (process.argv.includes('--for')) {
+    const dirs = json(process.cwd(), 'tools/check/owners.json').owners[lane];
+    if (!dirs) { console.error('--for 後面寫編號，例如 01'); process.exit(1); }
+    for (const p of match(book(process.cwd()).list, dirs)) console.log(`${p.id}　${p.must ? '必照' : '建議'}　${p.say}`);
+  } else if (process.argv.includes('--write')) { const b = book(process.cwd()); fs.writeFileSync(path.join(DIR, 'INDEX.md'), index(b)); console.log(`目錄寫好了：第 ${b.no} 號，${b.list.length} 條`); } else require('../check/run.js').finish('做法簿', check(process.cwd()));
 }
