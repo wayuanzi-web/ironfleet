@@ -27,11 +27,19 @@ test('同一顆炸彈：打在海裡是白的水，打在地上是棕的土', as
   assert.ok(Math.min(...sea.now) > 150, `水柱不夠白 ${sea.now}`); assert.ok(Math.max(...sea.now) - Math.min(...sea.now) < 25, `水柱有顏色 ${sea.now}`); assert.ok(sea.now[0] > sea.before[0] + 60);
   assert.ok(soil.now[0] > soil.now[1] * 1.1 && soil.now[1] > soil.now[2] * 1.05, `土不是棕的 ${soil.now}`); assert.ok(soil.now[2] < 150, `土太亮 ${soil.now}`);
 });
-test('同時演 60 個：最多多畫三次，圖形與貼圖的數量不再增加；收掉以後回到原來', async () => {
+test('同時演 60 個：多畫幾次在那一檔的預算裡，圖形與貼圖的數量不再增加；收掉以後回到原來', async () => {
   const r = await page(async () => {
     await window.open_({}); const S = window.S; S.eye.far = 600; const look = () => { const { draws, geometries, textures } = S.base.stat; return { draws, geometries, textures }; }; S.step(1 / 60); const none = look(), ids = ['blast.he', 'fire.ship', 'blast.torpedo', 'trail.rocket', 'splash.shell', 'blast.flak'];
-    S.fx.play('blast.he', [0, 0, 0], { dose: { medium: 'skin', mat: 'steel' } }); window.go(S, 0.2); const one = look(); for (let i = 0; i < 60; i++) S.fx.play(ids[i % 6], [(i % 10) * 60 - 300, 5, -Math.floor(i / 10) * 80], { seed: i }); window.go(S, 0.5); const many = look(), stat = S.fx.stat; S.fx.clear(); S.step(1 / 60); return { none, one, many, off: look(), stat };
+    S.fx.play('blast.he', [0, 0, 0], { dose: { medium: 'skin', mat: 'steel' } }); window.go(S, 0.2); const one = look(); for (let i = 0; i < 60; i++) S.fx.play(ids[i % 6], [(i % 10) * 60 - 300, 5, -Math.floor(i / 10) * 80], { seed: i }); window.go(S, 0.5); const many = look(), stat = S.fx.stat; S.fx.clear(); S.step(1 / 60); return { none, one, many, off: look(), stat, budget: S.tier.draws };
   });
-  assert.ok(r.many.draws <= r.none.draws + 3, JSON.stringify(r)); assert.deepEqual([r.many.geometries, r.many.textures], [r.one.geometries, r.one.textures], JSON.stringify(r)); assert.equal(r.off.draws, r.none.draws, JSON.stringify(r)); assert.ok(r.stat.live >= 25, JSON.stringify(r.stat));
+  assert.ok(r.many.draws <= r.none.draws + r.budget, JSON.stringify(r)); assert.deepEqual([r.many.geometries, r.many.textures], [r.one.geometries, r.one.textures], JSON.stringify(r)); assert.equal(r.off.draws, r.none.draws, JSON.stringify(r)); assert.ok(r.stat.live >= 25, JSON.stringify(r.stat));
 });
 test('關掉再開三次，顯示卡記憶體不會越來越多', async () => { const n = await page(async () => { const out = []; for (let i = 0; i < 3; i++) { await window.open_({}); window.S.fx.play('blast.he', [0, 0, 0]); window.go(window.S, 0.2); out.push([window.S.base.stat.geometries, window.S.base.stat.textures, window.S.base.stat.memory]); } return out; }); assert.deepEqual(n[1], n[0]); assert.deepEqual(n[2], n[0]); });
+for (const [tier, budget] of [['unlimited', 26], ['fine', 22], ['standard', 18], ['low', 9]]) test(`${tier} 檔：最多多畫 ${budget} 次；60 個和 240 個畫的次數相同`, async () => {
+  const r = await page(async tier => {
+    await window.open_({ tier }); const S = window.S; S.eye.far = 600; S.step(1 / 60); const none = S.base.stat.draws, ids = ['blast.he', 'fire.ship', 'blast.torpedo', 'trail.rocket', 'splash.shell', 'blast.flak', 'debris.steel', 'smoke.column'], out = { none, budget: S.tier.draws };
+    for (const n of [60, 240]) { S.fx.clear(); for (let i = 0; i < n; i++) S.fx.play(ids[i % ids.length], [(i % 20) * 30 - 300, 5, -Math.floor(i / 20) * 40], { seed: i }); window.go(S, 0.5); out[n] = S.base.stat.draws; out[`live${n}`] = S.fx.stat.live; }
+    return out;
+  }, tier);
+  assert.equal(r.budget, budget); assert.ok(r[60] > r.none && r[60] <= r.none + budget, JSON.stringify(r)); assert.equal(r[240], r[60], JSON.stringify(r)); assert.ok(r.live240 > r.live60 * 2, JSON.stringify(r));
+});
