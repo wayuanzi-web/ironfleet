@@ -59,7 +59,7 @@ const WHEEL = both([[[1.22, 1.75, 0.1], [0.2, 0.06, 0.06]], [[1.3, 1.75, 0.1], [
 const BREECH = both([[[0.55, 1.75, -0.65], [0.24, 0.24, 2.7]]]);
 // 外側螺旋槳：原檔放在船尾前面 99.3 公尺處，槳葉有一半埋在船底裡，轉起來會穿過船殼。往後移 9 公尺到剛好離開船底的地方，補槳軸與支架
 const AFT = 9; const SHAFT = [1, -1].flatMap((x) => [[[x * 10.8, -7.6, 96], [x * 10.8, -7.6, 107.6], 0.34], [[x * 10.8, -7.6, 105.6], [x * 10.8, -3.6, 105.6], 0.2], [[x * 10.8, -7.6, 105.6], [x * 7.6, -5.4, 105.6], 0.2]]);
-const outer = (d, rest) => { for (const [n, x] of [['prop1', 10.8], ['prop2', -10.8]]) { const p = find(d, `${n}_m`) || find(d, n) || rest; const box = [[x - 3, -10.2, 98.3], [x + 3, -4.9, 100.9]]; const l = lumps(p, box).length; if (!l) throw new Error(`${n} 找不到槳葉`); shift(p, box, l, [0, 0, AFT]); } };
+const outer = (d) => { for (const [n, x] of [['prop1', 10.8], ['prop2', -10.8]]) { const p = find(d, `${n}_m`) || find(d, n); const box = [[x - 3, -10.2, 98.3], [x + 3, -4.9, 100.9]]; const l = lumps(p, box).length; if (!l) throw new Error(`${n} 找不到槳葉`); shift(p, box, l, [0, 0, AFT]); } };
 const around = (c, r) => [c.map((v, i) => v - r[i]), c.map((v, i) => v + r[i])];
 const doors = (d) => { for (const [n, c, by] of DOORS) shift(find(d, n), around(c, [0.7, 1, 0.12]), 2, by); shift(find(d, 'S2_m'), around([0, 14.88, 43.38], [0.45, 0.65, 0.12]), 2, [0, 0, 0.13]); };
 const prop = (d, count) => shift(find(d, 'planes'), [[8.4, 12.3, 117.05], [11, 14.8, 117.6]], count, [0, 0, -0.22]); // 螺旋槳貼回機鼻
@@ -87,7 +87,7 @@ export default async function (d, { find }) {
   const sup = find(d, 'super');
   doors(d); shift(find(d, 'S1_m'), around([0, 15.49, -7.08], [0.45, 0.65, 0.12]), 2, [0, 0, -0.08]); prop(d, 4);
   boxes(sup, 'vc', TROLLEY, STEEL); add(sup, 'vc', SHAFT.flatMap((q) => rodQuads(...q)), RED);
-  outer(d, sup);
+  outer(d);
   shift(sup, around([0, 26.33, 18.12], [1.6, 0.85, 0.9]), 3, [0, 0, 0.36]); // 煙囪前面的汽笛平台，靠回煙囪
   shift(sup, around([0, 25.3, 40], [5.5, 0.65, 0.7]), 5, [0, -0.22, 0]); // 後艦橋的測距儀，坐回塔頂
   shift(sup, around([0, 8.68, 87.15], [1.4, 0.1, 1.4]), 1, [0, 0.34, 0]); for (const x of [11.12, -11.12]) shift(sup, around([x, 8.68, 100], [1.4, 0.1, 1.4]), 1, [0, 0.16, 0]); // 後甲板的艙蓋，原本埋在甲板下面
@@ -155,7 +155,7 @@ export function close(d, { find }) {
   const hull = find(d, 'hull'); rigging(d, find); wells(find(d, 'fine'), 36);
   for (const x of [1, -1]) drop(hull, around([x * 5.07, 9.5, 63.25], [1.9, 1, 4.1]), 9); // 三號砲塔底下的通風筒與艙蓋：平常藏在砲塔裡，留著會浮在砲塔井上
   doors(d); shift(find(d, 'S1_m'), around([0, 15.49, -7.08], [0.45, 0.65, 0.12]), 2, [0, 0, -0.08]); prop(d, 4);
-  boxes(hull, 'vc', [...TROLLEY, ...CHOCKS], STEEL); outer(d, hull); add(hull, 'vc', SHAFT.flatMap((q) => rodQuads(...q)), RED);
+  boxes(hull, 'vc', [...TROLLEY, ...CHOCKS], STEEL); add(hull, 'vc', SHAFT.flatMap((q) => rodQuads(...q)), RED);
   boxes(find(d, 'part_ha127o'), 'vc', WHEEL, STEEL); boxes(find(d, 'part_ha127'), 'vc', BREECH, STEEL);
   // 砲塔側面飄在半空的鉚釘（每顆 3 個三角形），拿掉；留下的都貼在牆上
   for (const [n, y, zs] of [['T1_m', 9.95, [-55.71, -55.29, -42.52]], ['T2_m', 12.9, [-33.11, -32.69, -19.92]], ['T3_m', 12, [68.91, 68.49, 55.72]]]) for (const x of [6.24, -6.24]) for (const z of zs) drop(find(d, n), around([x, y, z], [0.05, 0.06, 0.06]), 1, 3);
