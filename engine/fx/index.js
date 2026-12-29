@@ -24,6 +24,8 @@ export { RECIPES } from './audio/recipes.js';
 /** @typedef {import('../public.d.ts').FxHost} FxHost */
 /** 一格最多開幾個新的；一個效果最多接著叫幾層；一直響的最多幾個 */
 const NEW = 64, DEEP = 2, LOOPS = 6;
+/** 爆在多深的水裡，水面上就看不到火；到不了水面的零件 */
+const SUNK = new Set(['feather', 'patch', 'deep']), DRY = new Set(['flash', 'ball', 'puff', 'spark', 'chip', 'bits', 'wave', 'embers', 'lit', 'steam', 'pillar', 'column']), sunk = (/** @type {boolean} */ wet, /** @type {{ depthM?: number }} */ q, /** @type {{ band: string }} */ z) => wet && (q.depthM ?? 0) > 0 && SUNK.has(z.band);
 
 /**
  * @typedef {{
@@ -85,9 +87,11 @@ export function makeFx(o) {
     const f = find(table, c.id, D.builtin); if (f.why && !said.has(c.id)) { said.add(c.id); note('效果', f.why + (f.id ? `，先用 ${f.id}` : '')); } const spec = f.spec; if (!spec) return null;
     const q = { ...c.dose }, land = book.land(c.at[0], c.at[2]); if (!q.medium) q.medium = /^(splash|leak\.slick|debris\.float|trail\.torpedo)/.test(spec.id) ? 'surface' : c.at[1] > Math.max(surface(c.at[0], c.at[2]), ground(c.at[0], c.at[2])) + 30 ? 'air' : land ? 'ground' : 'surface';
     if (!q.mat) q.mat = land ? 'soil' : 'water';
-    const { parts, then } = look(spec, q), z = measure(spec, q, K), hold = spec.drive?.hold !== undefined, sec = c.sec === null || c.key ? c.sec ?? Infinity : c.sec ?? spec.drive?.hold ?? 0;
+    const { parts: all, then } = look(spec, q), z = measure(spec, q, K), hold = spec.drive?.hold !== undefined, sec = c.sec === null || c.key ? c.sec ?? Infinity : c.sec ?? spec.drive?.hold ?? 0;
     const wet = q.medium === 'surface' || q.medium === 'under' || (q.medium !== 'ground' && !land), floor = wet ? surface(c.at[0], c.at[2]) : Math.max(ground(c.at[0], c.at[2]), surface(c.at[0], c.at[2])), nrm = q.normal && Math.hypot(q.normal[0], q.normal[1], q.normal[2]) > 0.5 ? [...q.normal] : [0, 1, 0];
     let dir = wet && q.medium !== 'skin' && q.medium !== 'inside' && !hold && spec.family === 'blast' ? [0, 1, 0] : nrm; if (q.medium === 'ground' && spec.family !== 'muzzle') dir = [nrm[0] * 0.5, 0.5 + nrm[1] * 0.5, nrm[2] * 0.5]; const l = Math.hypot(dir[0], dir[1], dir[2]) || 1; dir = dir.map(v => v / l);
+    // 爆在夠深的水裡：火、煙、震波、飛出來的碎片都到不了水面，只剩水的零件
+    const parts = sunk(wet, q, z) ? all.filter(p => !DRY.has(p.p)) : all;
     const unit = c.unit !== undefined && (c.local || hold || spec.family === 'muzzle') ? c.unit : null, u = unit !== null ? snap?.units.get(unit) : null, long = Math.max(0, ...parts.map(p => (p.t ?? 0) + (PARTS[p.p]?.run === 'once' ? 0 : p.dur ?? 0)), spec.lightSec && !hold ? spec.lightSec : 0);
     // 移動中的：打在船上的跟著船走；空中的跟著彈走一小段；其他釘在原地
     const vel = u ? [...u.vel] : spec.family === 'break' && q.medium === 'air' && q.vel ? [...q.vel] : [0, 0, 0], local = c.local ?? (u ? unlocal(u, c.at) : null);
@@ -130,7 +134,7 @@ export function makeFx(o) {
       // 太久沒畫（切到背景、跳過一段）：看不到的那一截不補
       if (now - from - last > 60) last = now - from - 60; let n = 0; for (; from + last <= Math.min(now, to) && n < 400; n++, last += 1 / rate) { const t = from + last; k.make({ ...context(L, stream(blend(L.seed, Math.round(last * 1000) * 31 + i))), gap }, p, t, last, n); } L.fed.set(p, last);
     });
-    const sec = L.spec.lightSec ?? 0; if (!sec || now < L.t0) return; const age = now - L.t0;
+    const sec = L.spec.lightSec ?? 0; if (!sec || now < L.t0 || sunk(L.wet, L.q, L.z)) return; const age = now - L.t0;
     if (!L.hold && age < sec) { const soft = calmOn() ? Math.min(1, age / 0.3) : 1, k = (1 - age / sec) ** 1.5 * soft; lamps.push({ p: [here[0], here[1] + L.z.ballM * 0.4, here[2]], color: [1, 0.62, 0.3], power: 60 * Math.max(L.z.ballM, 0.5) ** 2 * k, radiusM: Math.min(3000, 60 * L.z.S), far: dist(here) / (L.hand ? 4 : 1) }); }
     else if (L.hold && L.spec.family === 'fire' && (L.q.fire ?? 0.7) > 0.35) { const k = calmOn() ? 0.85 : 0.75 + 0.25 * Math.sin(now * 13 + L.seed % 7) * Math.sin(now * 7.7), r = L.q.sizeM ?? L.z.ballM * 2; lamps.push({ p: [here[0], here[1] + r, here[2]], color: [1, 0.5, 0.18], power: 26 * r * r * k * (L.q.fire ?? 0.7), radiusM: Math.min(1500, r * 40), far: dist(here) }); }
   }

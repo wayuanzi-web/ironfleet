@@ -59,7 +59,7 @@ void main() {
   float g = position.x * 6.2831853, s = position.y, seed = iRgb.w, top = iAt.w, H = iGo.w; vec2 d = vec2(cos(g), sin(g));
   // 每一股噴的高度不同：繞一圈看雜訊，柱頂才會一根一根
   float jet = texture2D(tNoise, vec2(position.x * 0.5 + seed * 3.7, seed * 5.1)).r, reach = top * mix(1.0, 0.42 + 0.9 * jet, iBody.w), y = s * reach;
-  float r = iBody.x * mix(1.0, iBody.y, pow(s, 0.8)) * (1.0 + 0.25 * exp(-y * 0.5)) * (0.82 + 0.4 * jet);
+  float r = iBody.x * mix(1.0, iBody.y, pow(s, 0.8)) * (1.0 + 0.25 * exp(-y * 0.5)) * (0.70 + 0.62 * jet);
   vec3 w = vec3(iAt.x + d.x * r + iGo.y * y, iAt.y + y, iAt.z + d.y * r + iGo.z * y); vec4 at = modelMatrix * vec4(w, 1.0);
   vRay = at.xyz - cameraPosition; vN = normalize(vec3(d.x, 0.25 - 0.3 * (iBody.y - 1.0) * iBody.x / max(H, 1.0), d.y)); vRgb = iRgb.rgb; vS = vec4(position.x, y, iBody.z, iBody.w); vUp = vec2(s, iGo.x); vSeed = seed;
   gl_Position = projectionMatrix * viewMatrix * at;
@@ -71,7 +71,7 @@ void main() {
   float climb = vS.y * 0.022 - age * 0.20 / (1.0 + age * 0.5), a = no(vec2(vS.x * 2.0 + vSeed * 7.0, climb + vSeed)), b = no(vec2(vS.x * 6.0 + vSeed * 3.0, climb * 2.6 + vSeed * 9.0)), e = no(vec2(vS.x * 14.0 + vSeed * 5.0, climb * 7.0 + vSeed * 2.0)), k = a * 0.42 + b * 0.34 + e * 0.24;
   float thick = pow(side, 0.6) * mix(1.0, 0.30, smoothstep(0.45, 1.0, s) * vS.w) * smoothstep(1.0, 0.9, s) * (0.35 + 0.65 * vS.z), vCover = smoothstep(0.40, 0.72, thick * 0.95 + (k - 0.5) * 1.15) * min(1.0, vS.z * 1.3);
   if (vCover < 0.006) discard;
-  float lit = clamp(0.5 + 0.5 * dot(n, uSunD), 0.0, 1.0); vec3 c = vRgb * (uUp + uDn * 0.6 + uSunC * lit) * (0.55 + 0.72 * k) * mix(0.88, 1.0, s); c = mix(c, uFogColor, fogAmount(vRay));
+  float lit = clamp(0.5 + 0.5 * dot(n, uSunD), 0.0, 1.0); vec3 c = vRgb * (uUp + uDn * 0.6 + uSunC * lit) * (0.34 + 0.92 * k) * mix(0.9, 1.0, s); c = mix(c, uFogColor, fogAmount(vRay));
   gl_FragColor = vec4(c, 1.0);${OUT}
 }` });
   const shellMat = new ShaderMaterial({ ...BLEND, uniforms, vertexShader: /* glsl */`

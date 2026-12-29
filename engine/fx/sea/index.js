@@ -62,10 +62,10 @@ void main() {
   vec4 big = texture2D(tRip, vec2(3.0 * w.x - 2.0 * w.y, 2.0 * w.x + 3.0 * w.y) / 2048.0 + uT * vec2(0.0028, 0.0011)); vec2 wp = (big.xy - 0.5) * 0.9;
   float lace = texture2D(tRip, vec2(37.0 * w.x - 11.0 * w.y, 11.0 * w.x + 37.0 * w.y) / 2048.0 + wp * 0.4 + g * 0.05).a, fine = texture2D(tRip, vec2(-90.0 * w.x + 141.0 * w.y, -141.0 * w.x - 90.0 * w.y) / 2048.0 - uT * 0.004).a;
   float net = mix(lace * 0.62 + fine * 0.38, 0.5, smoothstep(0.8, 3.0, fp)), rough = net + (texture2D(tNoise, w / (cell * 11.0)).r - 0.5) * 0.7, foam = smoothstep(0.86 - s.z * 0.74, 1.12 - s.z * 0.62, rough) * smoothstep(0.0, 0.10, s.z);
-  float body = smoothstep(0.025, 0.14, bend) , glow = s.w * 0.75, a = edge * (1.0 - (1.0 - body) * (1.0 - foam) * (1.0 - glow)); if (a < 0.012) discard;
+  float body = smoothstep(0.012, 0.075, bend) , glow = s.w * 0.6, a = edge * (1.0 - (1.0 - body) * (1.0 - foam) * (1.0 - glow)); if (a < 0.012) discard;
   // 水的樣子和旁邊的海同一條算式，只是換成被推過的斜面
   vec3 sw = waves(vP.xz, clamp(1.7 - fp * vec4(0.0844, 0.1328, 0.1998, 0.3268), 0.0, 1.0)) * sh.x; vec2 r1 = texture2D(tRip, vec2(19.0 * w.x + 9.0 * w.y, -9.0 * w.x + 19.0 * w.y) / 2048.0 + wp * 0.45 + uT * vec2(-0.010, 0.017)).xy * 2.0 - 1.0, r2 = texture2D(tRip, vec2(77.0 * w.x - 45.0 * w.y, 45.0 * w.x + 77.0 * w.y) / 2048.0 + wp + uT * vec2(0.050, -0.031)).xy * 2.0 - 1.0;
-  vec3 n = normalize(vec3(-sw.y - g.x * 1.15 + (r1.x * 0.5 + r2.x * 0.4) * uSea.y * (1.0 - foam * 0.6), 1.0, -sw.z - g.y * 1.15 + (r1.y * 0.5 + r2.y * 0.4) * uSea.y * (1.0 - foam * 0.6)));
+  vec3 n = normalize(vec3(-sw.y - g.x * 1.7 + (r1.x * 0.5 + r2.x * 0.4) * uSea.y * (1.0 - foam * 0.6), 1.0, -sw.z - g.y * 1.7 + (r1.y * 0.5 + r2.y * 0.4) * uSea.y * (1.0 - foam * 0.6)));
   vec3 sun = uSunC * shade(vP), deep = mix(uDeep * (0.8 + 0.4 * big.a), vec3(0.10, 0.26, 0.27) * (uUp + sun * 0.5), glow * 0.7);
   // 浪薄的地方太陽透過去：背光看是綠的
   deep += vec3(0.03, 0.12, 0.10) * (sun * 0.6 + uUp * 0.4) * clamp(s.x * 0.35, 0.0, 1.0) * body;
