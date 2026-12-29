@@ -2,7 +2,7 @@
 
 **做完的**：好幾段的鏈、打完還有航程或選擇的鏈，誰輸誰贏、什麼時候往下走、累計怎麼疊，全部定案。規則在 `docs/plans/07-engine.md` 第 17 題「好幾段的路線怎麼判」；可以跑的在 `docs/plans/07-chain/`；理由與退回法在 `docs/plans/07-crosscheck.md` 第 88–97 條、1.3、1.4。順便收了艦砲提案的兩處（夜間亮度、爭到的時間，`docs/plans/07-surface/`）與 `06-pacific-strike.md` 版面那一句（A205）。
 
-**做法簿**：不適用。**引擎能力**：不適用。
+**做法簿**：第 1 號，照 BP-FLOW-001。**引擎能力**：不適用。
 
 ## 一句話
 
@@ -11,7 +11,7 @@
 ## 怎麼跑
 
 ```
-node docs/plans/07-single/check.mjs docs/plans/08-samples   # 只有一段的，約 10 秒
+node --test test/core/single.test.js                         # 只有一段的（1-3a 從 07-single/ 搬過去的），幾秒
 node docs/plans/07-chain/check.mjs                          # 點名 180 項、寫壞 24 份、按離開 15,162 次，約 30 秒
 node docs/plans/07-chain/walk.mjs docs/plans/08-samples hard  # 每一條路線；easy、normal、hard，約 40 秒
 node docs/plans/07-surface/check.mjs                        # 夜間亮度、爭到的時間、艦砲與防空每一場怎麼收，59 項
@@ -19,26 +19,43 @@ node docs/plans/07-surface/check.mjs                        # 夜間亮度、爭
 
 ## 誰要做什麼
 
-**1-1（#43）改 `engine/public.d.ts`**。這一筆沒有動它，因為 #43 正在改同一個檔。都是註解與加格，沒有改名、沒有刪格：
+**接口：已改**（`engine/public.d.ts`、`engine/CONTRACT.md`，另一筆合併請求；#43 沒有做這件）。沒有改名、沒有刪格、沒有改型別；`engine/` 裡已經沒有【未定案・0-5e】。
 
-| 哪裡 | 改成 |
-|---|---|
-| 開頭說明、`goal`、`watch`、`ChainState`、`SegEnd`、`chain`、`tally`、`ChainResult`、`nextStep`、`judge`、`settleChain`、`chainState`、`condKey` 的【未定案・0-5e】 | 全部拿掉，指到 0-5a 第 17 題「好幾段的路線怎麼判」 |
-| `goal` 的說明 | 多幾格：`whole`（整條鏈的任務，在最後一段）、`mid`（中間段，沒有輸贏）、`runs`（這一段有要保住的：收場時連敵人已經射出去的也等落地）、`keep`（一顆星一格，`true`＝問到「別人的事」（保住誰、友艦沒沉、敵人沒到……）：最後一段沒打到自己的收場就走，這一顆不給；只在 `whole`）、`base`（前面用掉幾秒）、`cap`（前面留下來的最多幾顆星）、選填 `hopeless`。只有一段的都不寫 |
-| `tally` 的說明 | 補：收場那一刻記的，中間段受了致命傷還沒沉的算沉；`protect-failed` 記沒保住幾個；`maxRun` 記最長一次幾秒 |
-| `ChainState.counts` 的註解（第 126 行） | 改成四種疊法：相加／看最後記到的一段（`LAST`）／取最差的一段（`EVERY`，含 `deny-arrival`）／要在同一段裡做到的取最好的一段、不相加；`maxRun` 取最久的一段 |
-| 第 490 行「碰到好幾段一律丟例外」 | 改成「1-3a 做好以前丟例外」 |
-| `watch`、`tally` | 只有一段的不再固定是 `[]`、`{}`：照列次要戰果與題目問的 |
-| `Outcome` 的 `done` | ＝中間段，不判 |
-| `SegEnd` 的 `trip` | ＝這一趟結束：中間段按離開、被擊落而還有命，**都由模擬跑到這一段自己的收場才結束**，中間被打沉就不是 `trip` 而是 `lost`；最後一段被擊落、後面沒有段了也是，照條件判 |
-| `SegEnd` 的 `over` | 「還沒贏玩家就按離開」只限最後一段；中間段按離開是 `trip` |
-| `restarts` | 說明補：重來更早的一段時，被清掉的那幾段的次數併進來，總次數只增不減 |
-| `partialStars` | 說明補：`partial` 寫 0 顆＝還是輸，只換結算那一句 |
-| `condKey` | 說明補：條件點名好幾隊時一隊一個鍵 |
-| 新函式 | `outlook(run, campaign): "open" \| "lost"`；`redo(run, step): ChainRun` |
-| `tmp.result` | 說明補：離開以後在等結果時＝「現在結算」 |
-| `RateSource` 的 `contact` | 說明補：玩家不在座位上（等結果、沒了、敵人清光）不請求 |
-| `World.light` | 說明補：夜間＝0.08 × 最大的倍率 |
+新增兩支：`outlook(run, campaign): "open" | "lost"`、`redo(run, step): ChainRun`。
+
+原本標「未定案」、現在填上的（不是改意思）：開頭說明、`ChainState`、`SegEnd`、`chain`、`ChainResult`、`nextStep`、`judge`、`settleChain`、`chainState`、`condKey`，與 `CONTRACT.md` 第 4 節第 4 點、第 7 節兩條。`goal` 多說明 `whole` `mid` `runs` `keep` `base` `cap` `hopeless` 幾格。
+
+已經寫定的字被改到的，逐格列：
+
+| 格 | 改前 | 改後 | 誰要跟 |
+|---|---|---|---|
+| `BattleSetup.watch` | 只有一段的是 `[]` | 只有一段的列次要戰果與題目問的，都沒有才是 `[]` | `buildSetup()`（1-2）要填；給 `[]` 不會壞，只是結算後問不到次要戰果 |
+| `BattleResult.tally` | 只有一段的是 `{}` | `watch` 有幾條就記幾條，沒有才是 `{}` | 核心（1-3a）要記；#84 現在一律給 `{}` |
+| `ChainState.counts` | 只有一段的是 `{}`；兩種疊法 | 只有一段的，**開打前**是 `{}`；四種疊法加 `maxRun` | 核心 |
+| `RunStep.restarts`、`ChainState.restarts` | 這一步重來過幾次 | 同左，再加：被清掉的後面幾段，次數併進來 | 核心的 `redo()` |
+| `Outcome` 的 `done` | 這個角色在這一段沒有自己的任務 | 中間段（`goal.mid`）。鏈有任務時，只有**最後一步**那一段拿到整條鏈的任務、不會是 `done`；最後一段後面還有航程或選擇的，也是中間段 | 核心；`buildSetup()`（1-2）照這個填 `goal` |
+| `SegEnd` 的 `over`、`trip` | 還沒贏就按離開都是 `over`；`trip` 是接下一段 | 中間段提早離開是 `trip`，「看結算」出來以後才按是 `over`；`trip` 後面不一定還有段 | 核心、外殼。只有一段的不變 |
+| `Snapshot.closing` | 可能又變回 `null` | 離開不能取消，不會變回 `null`；再按一次 `tmp.result`＝「現在結算」；寫明每一種情形兩顆鍵的 `why()` | 外殼照讀，寫法不變 |
+| `starCap` | 沒做到 `needs` 是 1，其他是 3 | 補一句：前面有一段是 1，後面每一段都是 1 | 核心 |
+| `partialStars` | 沒有是 0 | 補一句：條件寫 0 顆的還是輸，只換結算那一句 | 結算頁 |
+| `RateSource` 的 `contact` | 只有核心用 | 補一句：玩家不在座位上、敵人清光時不請求 | 核心 |
+| `World.light` | 0–1，含火光與探照燈 | 補一句：夜間＝0.08 × 最大的倍率 | 1-6a |
+| `KeyState.next`（1-6f 審核建議 1） | 開關是 `on` 或 `off` | 一定是 `ActionDef.values` 裡的；開關填另一個，`auto:level` 這種開著填 `off`、沒開不用填 | 核心照填；說明頁那一列與測試是 09 的，還沒做 |
+| `BattlePort.why()`（1-6f 審核建議 2） | 問「動作:參數」是那一種參數的答案 | 補一句：座位檔沒有單獨寫那一種的，等於問動作那一筆 | 核心 |
+| `CONTRACT.md` 第 7 節 | 碰到好幾段的丟例外「好幾段的還沒定案」 | 丟例外「還沒做」，多 `outlook()`、`redo()` 兩支 | 核心只改那一句字，不急 |
+
+**1-3a 還要補的**（#111 第 1 輪審核在 #84 上試出來的，好幾段的那一筆一起做）：
+- `outlook()`、`redo()` 只有一段的也要匯出：外殼每一條鏈都叫這兩支，**1-9 接上以前要好**。
+- `tally` 照 `watch` 記、`chainState().counts` 照疊、`condKey()`、`chain`、`trip`。
+- 中間段兩顆鍵的 `why()`：離開以後都是 `leaving`；後來才出現「看結算」，`tmp.result` 要按得動。
+- 停手等結果、玩家沒按過離開（贏了，補戰果的時間用完）：現在還能駕駛，要改成電腦駕駛。這一條和設計書相反，不用等好幾段的。
+
+**下一次動到 `public.d.ts` 時補**（#111 第 2 輪審核的建議，都只是說明，鎖地基以前要完成；核心先照這裡做）：
+- `Snapshot.closing`：中間段被擊落而還有命、沒按過離開的，兩顆鍵一樣是 `leaving`。「還沒贏自己就先沒了、只在等落地的」指不會再贏的（`lost`）；最後一段的 `trip` 還可能贏，不是這一種。
+- `SegEnd`：中間段先按離開、後來再按「看結算」，`ended` 是 `trip`（先按的那一次算數）。
+- `BattlePort.why()`：座位檔寫的是這個動作的別種參數時也一樣退回動作那一筆。只寫 `auto:level`，問 `auto:off` 不可以回 `none`，不然關不掉。
+- `goal`、`Outcome`、`settleChain` 的「鏈只有一段」改成「只有一段的（而且是最後一步）」；一段加航程不算只有一段。
+- 09：`engine/padkit/README.md` 還寫開關的 `next` 是 `on` 或 `off`，照 `KeyState.next` 改，補 `auto:level` 一列與開關值的測試。
 
 **1-2**：0-5a 第 17 題第 8 點那張清單（寫好的在 `chain.mjs` 的 `checkRoutes`）；格式新增 `goal.hopeless`、`released.countKills`、`inflight.from`、`tonnage.countDoomed`、`time-bought.capSec`、`partial.stars` 准 0、〔建物〕`sizeM`、`endWhen` 准寫 `{"win": true}`；`maxRun` 不能和 `atLeast`、`atMost` 同一條（擋）；`time-bought` 沒寫 `group`＝敵方所有戰艦與重巡。要守的任務，`onDry` 寫 `return`、`finish`，或換機會用完的，列出提醒。
 

@@ -28,6 +28,7 @@ export function check(v, shape, where, bad = []) {
 }
 const must = (s) => ({ must: s });
 const FLAGS = { bakedMarks: 'bool', bakedParts: 'bool', bakedMounts: 'bool', vertexPaint: 'bool', noHull: 'bool', proxy: 'bool' };
+const LOOKS = { grime: 'nn', seams: 'nn', deck: 'wood|steel|linoleum|own', deckTint: ['num'], windows: [['num']], windowPitch: ['num'], ports: [{ z: '!n2', y: '!num', every: '!pos', r: '!pos', at: 'num', open: 'bool' }], steelEnds: 'n2', joint: 'num', cable: 'nn', soot: { top: '!num', half: '!nn', z: '!n2' } };
 const LIMIT = { min: 'num', max: 'num', rate: 'nn' }; const SHAPES = [{ shape: '!box|cylinder|deckhouse|prism|wall', y0: 'num', y1: 'num', pts: ['arr'], top: ['arr'], tops: ['num'], shift: ['num'], round: 'pos', topRound: 'pos', t: 'pos', closed: 'bool', yaw: 'num', pitch: 'num', roll: 'num', mat: 'mat', lib: 'id', at: 'v3', size: 'v3', taper: 'num', from: 'v3', to: 'v3', r: 'pos', r1: 'nn', seg: 'int', lod: 'int', id: 'id' }];
 // 上層構造（軍艦樣板）：每一格的意思在 docs/howto/models/format.md
 const LIST = ['arr']; const SUPER = {
@@ -50,8 +51,8 @@ const DETAIL = { id: '!id', part: '!pid', at: '!at', yaw: 'num', scale: 'pos', w
 const ADD = { detail: { to: 'str', ...DETAIL }, mounts: { to: 'str', ...MOUNT }, turrets: { to: 'str', ...MOUNT, id: '!node' } };
 // 經典版修補清單的每一步有哪些格
 const STEP = { rename: { node: '!node', to: '!node' }, drop: { node: '!node' }, extras: { node: '!node', set: 'obj', remove: ['str'] }, material: { from: '!text', to: '!mat', lib: 'id', node: 'node' }, joint: { node: '!node', to: 'node', at: 'v3', axis: 'v3', min: '!num', max: '!num', rate: 'nn', slide: 'bool' }, merge: { nodes: must(['node']), to: '!node' }, split: { node: '!node', by: 'material|plane|lump', into: '!obj', keep: 'node', cap: 'mat', maxOpen: 'int' },
-  part: { part: '!pid', nodes: ['node'], closeNodes: ['node'], swap: 'str', mounts: [{ id: '!id', at: 'v3', yaw: 'num', arc: 'n2', zone: 'node', magazine: 'str?null', muzzles: ['v3'] }] }, anchors: { on: ['node'], ...ANCHORS }, include: { model: '!pid', nodes: must(['node']), under: 'node' }, unmount: { ids: must(['id']) }, far: { lods: must(['int']), one: 'bool' } };
-const STEPS = { do: '!rename|merge|split|part|anchors|material|joint|drop|include|extras|unmount|far', why: '!text', _open: true };
+  part: { part: '!pid', nodes: ['node'], closeNodes: ['node'], swap: 'str', mounts: [{ id: '!id', at: 'v3', yaw: 'num', arc: 'n2', zone: 'node', magazine: 'str?null', muzzles: ['v3'] }] }, anchors: { on: ['node'], ...ANCHORS }, include: { model: '!pid', nodes: must(['node']), under: 'node' }, unmount: { ids: must(['id']) }, far: { lods: must(['int']), one: 'bool' }, move: { node: '!node', by: '!v3' } };
+const STEPS = { do: '!rename|merge|split|part|anchors|material|joint|drop|include|extras|unmount|far|move', why: '!text', _open: true };
 // 船殼的可選模組（樣板 warship 用；位置是公尺，z 往艦艉為正）。沒寫的格子照船長補預設值，見 templates/ship_hull.py 的 defaults
 const SPACING = { bow: must([['num']]), mid: '!pos', stern: must([['num']]) };
 const PAIRS = [['num']]; const ENDS = 'arr';
@@ -69,8 +70,8 @@ export const F = {
   clips: { schema: '!int', note: 'str', bones: must([{ id: '!id', parent: '!int', rest: '!v3' }]), parts: must([{ id: '!id', color: '!v3' }]), optional: ['id'], clips: must([{ id: '!id', frames: must([{ o: '!v3', b: must({ '*': 'v3' }) }]) }]) },
   detail: [DETAIL],
   variant: { add: [{ to: 'detail|mounts|turrets', _open: true }], remove: ['str'], replace: { '*': 'str' }, move: { '*': 'v3' }, params: 'obj', steps: [STEPS], closeSteps: [STEPS] },
-  patch: { schema: '!int', from: must({ file: '!text', commit: '!text', close: 'str', wreck: 'str', make: 'id', with: 'obj', made: 'str' }), type: '!ship|sub|air|land|fixed', groundY: 'num', steps: must([STEPS]) },
-  zonesSrc: { schema: '!int', zones: must([{ zone: '!node', kind: '!zkind', hp: '!pos', effects: ['fxword'], recoverSec: 'nn', suppress: 'nn?null', armorMm: 'armor', needsPower: 'bool', fire: 'frac', repairSec: 'nn?null', fuel: 'nn', whenState: [{ if: '!obj', fuel: 'nn', chain: ['node'], delaySec: 'n2' }], mat: 'zmat', parent: 'node?null', fx: 'obj', manual: 'bool', shape: 'any' }]), aimCells: { bow: must(['num']), mid: must(['num']), stern: must(['num']) }, aimScatterM: 'pos', arcs: { '*': 'n2' }, manualFingerprint: 'str', estimated: ['str'] },
+  patch: { schema: '!int', from: must({ file: '!text', commit: '!text', close: 'str', wreck: 'str', make: 'id', with: 'obj', made: 'str' }), type: '!ship|sub|air|land|fixed', groundY: 'num', steps: must([STEPS]), closeSteps: [STEPS] },
+  zonesSrc: { schema: '!int', zones: must([{ zone: '!node', kind: '!zkind', hp: '!pos', effects: ['fxword'], recoverSec: 'nn', suppress: 'nn?null', armorMm: 'armor', needsPower: 'bool', fire: 'frac', repairSec: 'nn?null', fuel: 'nn', whenState: [{ if: '!obj', fuel: 'nn', chain: ['node'], delaySec: 'n2' }], mat: 'zmat', parent: 'node?null', fx: 'obj', manual: 'bool', shape: 'any' }]), aimCells: { bow: must(['num']), mid: must(['num']), stern: must(['num']) }, aimScatterM: 'pos', arcs: { '*': 'n2' }, manualFingerprint: 'str', estimated: ['str'], look: LOOKS },
   sinkSrc: { schema: '!int', kind: 'own|generic', estimated: must(['str']), massT: '!pos', gmM: '!pos', rollSec: '!pos', draftM: 'pos', levels: ['num'], sections: 'any', sectionsAt: ['num'],
     compartments: must([{ id: '!node', name: 'str', z0: '!num', z1: '!num', side: '!C|P|S', y0: '!num', y1: '!num', volM3: 'pos', perm: '!frac', xM: 'num', capT: 'pos', to: must(['node']) }]), cuts: must(['num']), segments: 'arr', turrets: 'arr', weights: must([{ z0: '!num', z1: '!num', tons: '!pos' }]), spotWeights: [{ z: '!num', tons: '!pos' }],
     magazines: must([{ id: '!node', z0: '!num', z1: '!num', turret: 'str?null', tons: '!pos', kind: 'str' }]), tanks: [{ id: '!node', z0: '!num', z1: '!num', side: 'C|P|S', tons: '!pos', kind: 'str' }], openings: must({ '*': 'arr' }),
@@ -90,6 +91,15 @@ function shapeErrors(list, where) {
     if (b.shape === 'wall' && !(high && b.t && flat(b.pts) && b.pts.length > (b.closed ? 2 : 1))) say('要寫 y0、y1（或 tops：每一點的頂高）、t（板厚）與 pts（[x, z]，至少兩點，圍一圈至少三點）');
     if (b.round && b.tops) say('倒圓（round）以後點數會變，不能同時寫 tops'); if (b.shift && b.shift.length !== 2) say('的 shift 要是 [x, z]'); if (b.shape !== 'box' && (b.yaw || b.pitch || b.roll)) say('不能寫 yaw、pitch、roll，只有方塊可以轉');
   } return bad;
+}
+// 材質微調（hull.json 的 look）：欄位和 engine/base/look/body.js 的 LookNotes 一樣。畫面一次只畫得下 4 段窗、3 排舷窗，多寫的會不見，所以擋下來
+function lookErrors(k, where) {
+  const bad = []; const say = (t) => bad.push(`${where} 的 look ${t}`); const list = (v, n) => Array.isArray(v) && v.length === n && v.every(isN); const rise = ([a, b]) => a < b;
+  if (k.grime > 1.5) say('的 grime 要在 0 到 1.5 之間'); if (k.deckTint && !(k.deckTint.length === 3 && k.deckTint.every((x) => x >= 0))) say('的 deckTint 要是三個 0 以上的數（紅、綠、藍各乘多少）');
+  if (k.windows?.length > 4) say(`的 windows 最多 4 段，現在 ${k.windows.length} 段`); (k.windows || []).forEach((w, i) => { if (!(list(w, 4) && rise(w) && rise(w.slice(2)))) say(`的 windows 第 ${i + 1} 段要是 [低, 高, 前, 後]，低比高小、前比後小（艦艏是負的）`); });
+  if (k.windowPitch && !(list(k.windowPitch, 2) && k.windowPitch[1] >= 0 && k.windowPitch[1] * 2 < k.windowPitch[0])) say('的 windowPitch 要是 [一格多寬, 窗框半寬]，兩邊的框加起來要比一格窄');
+  if (k.ports?.length > 3) say(`的 ports 最多 3 排，現在 ${k.ports.length} 排`); (k.ports || []).forEach((q, i) => { if (!rise(q.z)) say(`的 ports 第 ${i + 1} 排的 z 前後不可以一樣`); if (q.r * 2 >= q.every) say(`的 ports 第 ${i + 1} 排的窗比間隔還大`); });
+  return bad;
 }
 // 破口與會掉的零件：代號、要寫齊的格。imported＝經典版匯入的，細節零件沒有代號可以指
 function wearErrors(A, where) {
@@ -113,11 +123,11 @@ export function validate(kind, v, where = kind) {
   if (kind === 'part') { const g = v.guns || []; if (!v.shapes === !v.recipe) bad.push(`${where} 的 shapes（方塊清單）和 recipe（Blender 做的）要寫一個、只寫一個`); else if (v.recipe ? g.some((x) => x.shapes) : g.some((x) => !x.shapes)) bad.push(`${where} 的 guns：${v.recipe ? '用 recipe 就不寫 shapes，砲管由程式做' : '少了 shapes'}`); }
   if (kind === 'detail') dup(v, 'id', '零件');
   if (kind === 'variant') { for (const [i, a] of (v.add || []).entries()) check(a, ADD[a.to || 'detail'], `${where}.add[${a.id ?? i}]`, bad); dup(v.add, 'id', '新增零件'); }
-  for (const k of { patch: ['steps'], variant: ['steps', 'closeSteps'] }[kind] || []) for (const [i, { do: what, why, expect, ...s }] of (v[k] || []).entries()) check(s, STEP[what], `${where}${k === 'closeSteps' ? ' 的 closeSteps' : ''} 第 ${i + 1} 步（${what}）`, bad);
+  for (const k of { patch: ['steps', 'closeSteps'], variant: ['steps', 'closeSteps'] }[kind] || []) for (const [i, { do: what, why, expect, ...s }] of (v[k] || []).entries()) check(s, STEP[what], `${where}${k === 'closeSteps' ? ' 的 closeSteps' : ''} 第 ${i + 1} 步（${what}）`, bad);
   if (kind === 'params') bad.push(...wearErrors(v, where)); for (const [i, s] of [...(kind === 'patch' || kind === 'variant' ? v.steps || [] : [])].entries()) if (s.do === 'anchors') bad.push(...wearErrors(s, `${where} 第 ${i + 1} 步`));
   if (kind === 'params') { dup(v.zones, 'zone', '分區'); dup([...(v.turrets || []), ...(v.mounts || [])], 'id', '砲座'); (v.stations || []).forEach((s, i, a) => { if (i && s.z <= a[i - 1].z) bad.push(`${where} 的站位要由艦艏往艦艉排：${s.z}`); });
     for (const n of Object.keys(v.points || {})) if (!/^(fire|smoke|blast|leak)_/.test(n)) bad.push(`${where} 的點 ${n} 要用 fire_、smoke_、blast_、leak_ 開頭`); for (const n of Object.keys(v.chunks || {})) if (!/^[a-z0-9_]+$/.test(n)) bad.push(`${where} 的分塊 ${n} 名稱不合`); }
-  if (kind === 'zonesSrc') { dup(v.zones, 'zone', '分區'); const go = new Map(v.zones.map((z) => [z.zone, (z.whenState || []).flatMap((w) => w.chain || [])]));
+  if (kind === 'zonesSrc') { if (v.look) bad.push(...lookErrors(v.look, where)); dup(v.zones, 'zone', '分區'); const go = new Map(v.zones.map((z) => [z.zone, (z.whenState || []).flatMap((w) => w.chain || [])]));
     for (const z of v.zones) for (const w of z.whenState || []) for (const k of Object.keys(w.if)) if (!STATES.has(k)) bad.push(`${where} 的分區 ${z.zone} 的 if 寫了 ${k}，只准 ${[...STATES].join('、')}`);
     for (const [a, l] of go) for (const b of l) if (!go.has(b)) bad.push(`${where} 的分區 ${a} 會引爆 ${b}，沒有這一區`); for (const a of go.keys()) { const seen = new Set(); const walk = (x) => (go.get(x) || []).some((y) => y === a || (!seen.has(y) && seen.add(y) && walk(y))); if (walk(a)) bad.push(`${where} 的分區 ${a} 引爆繞一圈又回到自己`); } }
   if (kind === 'sinkSrc') {

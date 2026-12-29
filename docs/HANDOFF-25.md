@@ -134,3 +134,9 @@
 
 - 用新工具重建分支上還沒合併的大和、翔鶴、瑞鶴、F/A-18E、零戰、水偵、現代彈藥：產物、`hull.json`、`sink.json` 逐位元組相同，只有 `meta.json` 的 `libVersion` 不同。併到這一版以後要重跑一次 `npm run models -- write` 再提交。
 - **要別人補的**：`slide` 是 `hull.json` 的 `joints` 多一格選填，設計書二附錄 A〔關節〕與 `engine/schema/` 要跟著收（07、08）；引擎演可動零件時，有 `slide` 的要平移、不要轉（09 或做飛機畫面的人）。
+
+## 材質微調 `look`（2026-12-29）
+- 每一型自己的外觀設定寫在 `zones.src.json` 的 `look`，照抄進 `hull.json`。寫在這裡是因為匯入的、自己做的、差分的船都有這個檔，也只有它是人填、而且會進 `hull.json` 的。格子的意思在 [format.md](howto/models/format.md)「材質微調」。
+- 陽炎照 [HANDOFF-09-1-6d.md](HANDOFF-09-1-6d.md) 的值填好；大和、翔鶴由各自的 5 級線填。瑞鶴沒有人調過，要填的話自己看圖。
+- 欄位以引擎 `body.js` 的 `LookNotes` 為準，測試會比對：那邊加一格、這邊沒跟，就會紅。
+- **要 08 補的**：設計書二附錄 A〔船體〕加選填 `look`，和 `breaches`、`drops` 一起。
