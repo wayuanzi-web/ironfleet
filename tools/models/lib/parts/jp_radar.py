@@ -33,9 +33,14 @@ def radar22(mb, r):
         box(mb, (0, y, 0.52), (0.4, 0.3, 0.2), "steel2")   # 機箱接立柱
 
 
-def radar13(mb, c):
-    """13 號：上窄下寬的梯形格子天線，高 4.8 公尺。原點＝天線底邊中點。"""
+def radar13(mb, c, extra=False):
+    """13 號：上窄下寬的梯形格子天線，高 4.8 公尺。原點＝天線底邊中點。extra：近景加斜撐與饋線接頭（大和的檔照舊沒有）。"""
     x, y, z = c
     for dx in (-0.4, 0.4): box(mb, (x + dx, y + 2.4, z), (0.07, 4.8, 0.07), "dark")
     for i in range(10): box(mb, (x, y + 0.2 + i * 0.48, z), (0.86 - i * 0.03, 0.05, 0.05), "dark")
     box(mb, (x, y + 2.4, z), (0.04, 4.6, 0.04), "dark")
+    if extra and CINE:
+        for i in range(9):   # 反射網的交叉細桿
+            y0, y1 = y + 0.2 + i * 0.48, y + 0.2 + (i + 1) * 0.48
+            for sg in (-1, 1): cyl(mb, (x + sg * 0.38, y0, z + 0.03), (x - sg * 0.38, y1, z + 0.03), 0.012, "dark", 4, False)
+            box(mb, (x, y0, z - 0.05), (0.09, 0.09, 0.08), "dark")

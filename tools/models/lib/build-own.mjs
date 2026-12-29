@@ -32,6 +32,7 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   const L0 = doc.createNode(root); scene.addChild(L0); const tpl = e.spec.template || P.type; const mod = await import(`./templates/${tpl}.mjs`).catch((x) => { throw new Error(`${e.ref} 的樣板 ${tpl} 載不進來：${x.message}`); });
   const body = mod.body(P, { level }); // { 節點名: 湯清單 }
   if (P.dims.deckColor) material(doc, 'deck', P.dims.deckLib || 'wood-deck').setBaseColorFactor([...linear(repo.paint(P.dims.deckColor, e.pack).srgb.map((x) => x / 255)), 1]); // 甲板的底色：漆色表的代號
+  const tinted = [...repo.materials.values()].filter((m) => m.base).map((m) => material(doc, m.kind, m.id).setBaseColorFactor([...linear(repo.paint(m.base, m.pack).srgb.map((x) => x / 255)), 1])); // 材質自己指定底色（漆色表的代號）
   const node = (name, parent, soups) => { const n = doc.createNode(name); if (soups?.some((s) => s.p.length)) n.setMesh(meshOf(doc, name, soups)); parent.addChild(n); return n; };
   for (const [name, soups] of Object.entries(body)) node(name, L0, soups);
   const far = Object.entries(body).filter(([n]) => n !== 'fine').flatMap(([, l]) => l).map((s) => ({ ...s })); const push = (soups, at, yaw) => soups.forEach((s) => far.push(moved(s, at, yaw))); const deck = deckOf(P); const close = root === 'CLOSE';
@@ -55,6 +56,7 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   // 遠距層：近景那一份不用
   const len = P.dims.length; box ||= bbox(triangles(L0)); let prev = far; const lods = root === 'LOD0' ? P.lods || [800, 300] : [];
   for (const [i, t] of lods.entries()) { const r = lod(prev, t, { weldM: Math.min(0.02, len / 5000), dropM: Math.min(2.5, len * (i ? 0.02 : 0.008)), error: i ? 0.05 : 0.02 }); const N = doc.createNode(`LOD${i + 1}`).setMesh(meshOf(doc, `LOD${i + 1}`, r.soups)); scene.addChild(N); prev = r.soups; if (i === lods.length - 1) oneMaterial(doc, N); }
+  for (const m of tinted) if (m.listParents().length < 2) m.dispose(); // 沒用到的不留
   fillUv(doc, box, UV0[P.type]); for (const n of [L0, ...protoNodes, ...scene.listChildren().filter((x) => /^LOD[1-9]/.test(x.getName()))]) bakeColor(doc, n, { reach: Math.max(1, len * 0.03) });
   return { doc, box };
 }
