@@ -1,6 +1,6 @@
 # 交接：07 戰場核心・0-5d 設計書交叉核對
 
-**做完的**：`docs/plans/07-crosscheck.md`（61 條定案、22 條格式增補、七種類型時間表、五個最可能錯的地方、要補進修正的清單）；`docs/plans/07-skeleton.md` 改好；`engine/public.d.ts` 初稿（只有宣告，TypeScript 嚴格檢查過）。
+**做完的**：`docs/plans/07-crosscheck.md`（68 條定案、22 條格式增補、七種類型時間表、五個最可能錯的地方、要補進修正的清單）；`docs/plans/07-skeleton.md` 改好；`engine/public.d.ts` 初稿（只有宣告，TypeScript 嚴格檢查過）。
 
 **做法簿**：第 0 號，不適用。**引擎能力**：不適用。
 
@@ -8,6 +8,8 @@
 
 - 公開接口的正本是 `engine/public.d.ts`，1-1 照它寫；改它就是改接口。檔案格式的正本是 `08-content-format.md` 附錄 A，1-2 做成 `engine/schema/tables/`。
 - 條件只由 `core/` 判；`rules.js` 只記結算圖的數字。
+- 角度：人填的檔用度、模型資料夾用弧度且向左為正、引擎裡用弧度且順時針為正；換算只在 `schema/` 載入時做一次（62）。
+- 開打以前決定的都進 `InputHead`；它也單獨存一份叫開場單，換版後用它重開這一段（61、66）。
 - 要補進 `AMENDMENTS.md` 的在核對表第 6 節，由固定工作 Q 寫。
 - 核對用的臨時檢查程式在檔案區 `0-5b-臨時檢查/`，不進 repo；0-9 的檢查工具合併後要補驗一次。
 

@@ -2,13 +2,15 @@
 //
 // 怎麼看：
 //   【07】＝由 0-5a（docs/plans/07-engine.md）定案的段落；其餘由 0-5c（09-shell-look.md）定案。
-//   【何時】＝什麼時候可以叫；【失敗】＝叫錯或做不到時會怎樣。沒寫【失敗】＝不會失敗。
+//   【何時】＝什麼時候可以叫；【失敗】＝叫錯或做不到時會怎樣。【何時】寫在那一段介面的開頭是通則，某個函式不一樣才在它上面另外寫。沒寫【失敗】＝照【何時】叫就不會失敗，沒有的東西回傳空的或什麼都不做。
+//   不在【何時】說的時候叫，是程式錯：開發版直接停並印出來；正式版不做、記一筆。
 // 不在這裡的：戰役檔、兵器表等檔案格式（正本是 engine/schema/tables/，0-5b）；只在引擎裡用的 Behavior、Weapon（0-5a 第 23 節）。
 // 通則：
 //   1. modes/、seats/ 只准引用這個檔，彼此不引用。
 //   2. 帶 readonly 的都是唯讀；快照只在收到的那一次呼叫裡有效，要留就自己抄。
 //   3. 不能用時回傳原因代號（字串），不丟例外；丟例外＝程式錯，由外殼接住，照「失敗表」處理（09-shell-look.md 第 36 題）。
-//   4. 單位一律公尺、秒、公斤、弧度；檔案裡的角度是度（欄位名有 Deg）。
+//   4. 單位一律公尺、秒、公斤、弧度；名字帶 Deg（或就叫 deg）的才是度。方位 0＝北、順時針為正。
+//      檔案不同：人填的內容檔一律用度、度／秒；模型資料夾（params.json、hull.json、sink.json）用弧度、向左為正。只在 schema/ 載入時換一次，這裡看到的都換好了。
 
 // ════════ 0 基本 ════════
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [k: string]: Json };
@@ -97,6 +99,8 @@ export interface GroupSetup {
 /** 整條鏈到目前為止的累計。單位狀態不在這裡，在 `groups` */
 export interface ChainState {
   readonly restarts: number;
+  /** 玩家還剩幾條，跨段用（`onPlayerLost` 的 `next-seg`）；null＝不限 */
+  readonly livesLeft: number | null;
   readonly chose: Readonly<Record<string, string>>;
   /** 星星用得到的計數：條件代號 → 做到多少 */
   readonly counts: Readonly<Record<string, number>>;
@@ -341,16 +345,24 @@ export interface RateRequest {
 export interface SaveState { readonly engine: string; readonly schema: number; /** 這一場內容檔的雜湊 */ readonly content: string; readonly step: Step; readonly setup: BattleSetup; readonly bytes: Uint8Array }
 /** 輸入紀錄 【07 第 22 題】 */
 export interface InputLog { readonly head: InputHead; readonly entries: readonly InputEntry[] }
+/** 開場單。這一份＋同一版內容＝同一份 `BattleSetup`（`schema/` 的純函式組，`setupHash` 核對）。開打以前決定的都在這裡，`entries` 只記開打以後的。
+ *  也單獨存一份（`SaveStore.putHead`）：換版以後用它重開這一段 */
 export interface InputHead {
-  // —— 選了什麼：光靠這些加同一版內容，就組得回同一份 `BattleSetup`；`setupHash` 只拿來核對
-  readonly campaign: RefId; readonly scene: RefId; readonly chain: RefId; readonly seg: RefId; readonly role: RefId;
-  readonly arms: Arms; readonly rampage: RampageLevel; readonly difficulty: Difficulty["level"];
-  readonly loadout: Json; readonly challenges: readonly RefId[];
-  /** 從中間段開始的紀錄要附上一段的結果；第一段是 null */
-  readonly from: BattleResult | null;
   readonly engine: string; readonly content: string; readonly setupHash: string; readonly seed: number; readonly slots: SlotCounts;
+  readonly campaign: RefId; readonly scene: RefId; readonly chain: RefId; readonly seg: RefId; readonly role: RefId;
+  readonly arms: Arms; readonly rampage: RampageLevel; readonly difficulty: DifficultyLevel;
+  /** 掛載與武器量（標準、加量） */
+  readonly loadout: Json; readonly challenges: readonly RefId[]; readonly assists: readonly string[];
   /** 外殼挑到的變化與題目；重播照這裡，不看戰績 */
   readonly variants: readonly RefId[]; readonly pickedOrder: RefId | null;
+  /** 上一段的結果；第一段是 null */
+  readonly from: BattleResult | null;
+  /** `from` 之後、這一段開打之前選過的：目標卡、段間卡。選擇 → 選項；更早的在 `from.chainState.chose` */
+  readonly chose: Readonly<Record<string, string>>;
+  /** `from` 之後的航程結算，照順序。重播用 `out`，不重算 */
+  readonly transits: readonly { readonly id: RefId; readonly in: Json; readonly out: Json }[];
+  /** 整條鏈重來過幾次（含這一段） */
+  readonly restarts: number;
 }
 export type InputEntry =
   | { readonly step: Step; readonly kind: "action"; readonly a: ActionId; readonly v?: ActionValue; readonly up?: true }
@@ -359,10 +371,9 @@ export type InputEntry =
   | { readonly step: Step; readonly kind: "seat"; readonly who?: SitRequest; readonly auto?: Readonly<Partial<Record<AutoPart, "player" | "ai">>> }
   | { readonly step: Step; readonly kind: "leave" }
   | { readonly step: Step; readonly kind: "rate"; readonly rate: number; readonly by: RateSource }
+  /** 戰鬥中的選擇（時間表的 `choice`）；開打前的在開場單 */
   | { readonly step: Step; readonly kind: "choice"; readonly id: string; readonly picked: string }
   | { readonly step: Step; readonly kind: "skip"; readonly to: Step }
-  /** 航程結算：輸入與輸出都記，重播用輸出 */
-  | { readonly step: Step; readonly kind: "transit"; readonly in: Json; readonly out: Json }
   /** 背景單位互換、運算保護 */
   | { readonly step: Step; readonly kind: "promote"; readonly unit: UnitId; readonly to: "full" | "backdrop" }
   /** 備註，不影響結果 */
@@ -370,10 +381,10 @@ export type InputEntry =
 
 // ════════ 5 外殼看到的戰場核心 【07】 ════════
 export interface SitRequest { readonly unit: UnitId; readonly seat: SeatId; readonly preset: string; readonly assists: readonly string[]; readonly turnFeel: "arcade" | "real" }
-/** 外殼開一場之後拿到的東西。座位包與玩法零件拿不到它，只拿得到各自的 api */
+/** 外殼開一場之後拿到的東西。座位包與玩法零件拿不到它，只拿得到各自的 api。【何時】`createBattle` 或 `restoreBattle` 之後、`close` 之前，都在主迴圈裡叫，不准在事件處理裡回頭叫 */
 export interface BattlePort {
   readonly clock: BattleClock;
-  /** 【何時】外殼的主迴圈。真實過了幾秒 → 跑幾步。【失敗】模擬丟例外：外殼存下輸入紀錄、停這一段、給「重來這一段」 */
+  /** 【何時】外殼的主迴圈，每一格一次；背景分頁不叫。真實過了幾秒 → 跑幾步。【失敗】模擬丟例外：外殼存下輸入紀錄、停這一段、給「重來這一段」 */
   advance(realSec: number): void;
   /** 【何時】每一格畫面一次，`advance` 之後 */
   snapshot(): Snapshot;
@@ -381,29 +392,34 @@ export interface BattlePort {
   drain(): readonly SimEvent[];
   /** 動作排進下一步。【失敗】不能用：不排、回傳原因；仍記一筆「按了但不能用」給教學與測試，不進重播 */
   act(a: ActionId, v?: ActionValue, up?: true): WhyCode;
+  /** 現在能不能用這個動作。【失敗】沒有坐在座位上、座位沒有這個動作：回傳 "none" */
   why(a: ActionId): WhyCode;
   /** 【失敗】超出那一種來源的範圍：夾到範圍內。回傳的函式叫一次＝收回；重複叫沒事 */
   requestRate(r: RateRequest): () => void;
+  /** 【何時】收到 `choice` 事件、玩家選好之後。【失敗】那一題已經過期或沒有這個選項：不理，照預設選項走 */
   answer(choiceId: string, picked: string): void;
   /** 下一步的邊界生效。【失敗】不能坐、不在同一方：回傳原因 */
   sit(r: SitRequest): WhyCode;
-  /** 電腦接手，沿用這一隊的命令 */
+  /** 電腦接手，沿用這一隊的命令。下一步生效；沒有坐著時叫沒事 */
   leave(): void;
   /** 【失敗】不認得的命令、分隊不在：回傳原因 */
   command(c: Command): WhyCode;
   /** 【何時】不帶畫面往前跑 n 步：量速度、快跑、測試。回傳真的跑了幾步；已經結束就停 */
   step(n: number): number;
+  /** 【何時】兩次 `advance` 之間；`end` 之後也可以。回傳自己的一份，之後不會變 */
   save(): SaveState;
+  /** 【何時】任何時候。從這一段第 0 步到現在；還原的從存檔裡接下去 */
   log(): InputLog;
   /** 【何時】收到 `end` 事件之後。【失敗】還沒結束：回傳 null */
   result(): BattleResult | null;
   /** 核心自己報的記憶體（位元組），給記帳用 */
   memoryBytes(): number;
+  /** 【何時】換段、離開。之後其他函式都不准再叫；重複叫沒事 */
   close(): void;
 }
-/** 【何時】外殼組好 `BattleSetup` 之後；同一份可以開好幾場，互不影響 */
+/** 【何時】外殼組好 `BattleSetup` 之後；同一份可以開好幾場，互不影響。【失敗】`BattleSetup` 是 `schema/` 查過的，缺東西＝程式錯，丟例外；外殼照「失敗表」回載入頁 */
 export declare function createBattle(setup: BattleSetup, rules: ModeRules): BattlePort;
-/** 【失敗】引擎、格式或內容版本不合：回傳原因，不丟例外 */
+/** 【何時】接著打、背景快跑、測試。【失敗】引擎、格式或內容版本不合，或存檔壞掉：回傳原因，不丟例外 */
 export declare function restoreBattle(save: SaveState, rules: ModeRules): BattlePort | WhyCode;
 
 // ════════ 6 動作、格子、座位檔、版面檔（第 37 題） ════════
@@ -538,16 +554,17 @@ export interface ModeRules<S extends Json = Json> {
   /** 【何時】勝負定案後一次。回傳給結算頁畫圖的資料。【失敗】丟例外：結算少那張圖，輸贏不變 */
   end(ctx: RuleCtx, state: S): Json;
 }
-/** 規則那一半能叫的。看得到真實狀態，所以只准拿來記數字，不准拿來下命令或給提示 */
+/** 規則那一半能叫的。看得到真實狀態，所以只准拿來記數字，不准拿來下命令或給提示。【何時】只在 `ModeRules` 四個函式裡面叫，不准留著以後叫 */
 export interface RuleCtx {
   readonly setup: BattleSetup; readonly clock: BattleClock; readonly units: Snapshot["units"]; readonly player: UnitId | null;
-  /** 兩個單位最近的外殼距離 */
+  /** 兩個單位最近的外殼距離。【失敗】有一個不在場：回傳 Infinity */
   distance(a: UnitId, b: UnitId): number;
+  /** 還在場的。【失敗】沒有這一隊：回傳空的 */
   unitsOf(group: GroupId): readonly UnitId[];
-  /** 給自己的畫面那一半一個訊號，會變成 `mode-signal` 事件。內容不准有敵人的真實位置 */
+  /** 給自己的畫面那一半一個訊號，會變成 `mode-signal` 事件。內容不准有敵人的真實位置。【失敗】超過 2 KB：丟掉、記一筆 */
   signal(id: string, data: Json): void;
 }
-/** `modes/<類型>/view.js` 的輸出。畫面那一半：可以沒有 */
+/** `modes/<類型>/view.js` 的輸出。畫面那一半：可以沒有。`create`【何時】這一段的載入頁一次。【失敗】丟例外：當作 `load` 被拒絕 */
 export interface ModeViewModule { readonly id: ModeId; create(api: PartApi): ViewPart }
 
 // ════════ 8 生命週期與兩種零件共用的 api（第 36、37、41 題） ════════
@@ -559,7 +576,9 @@ export interface ViewPart {
   start(snap: Snapshot): void;
   /** 【何時】每一格畫面，在 frame 之前，事件照發生順序 */
   onEvent(ev: SimEvent): void;
+  /** 【何時】每一格畫面一次。【失敗】丟例外：照「失敗表」停用這個零件，戰鬥繼續 */
   frame(f: FrameInfo): void;
+  /** 【何時】收到 `end` 事件、結算頁出來之前一次；中途離開不叫 */
   end(result: BattleResult): void;
   /** 【何時】換段、離開、失敗後都會叫。只准清自己的狀態；用 api 要來的東西由 `scope` 自動收 */
   dispose(): void;
@@ -571,6 +590,7 @@ export interface FrameInfo {
   /** 畫面內插 0–1 */
   readonly alpha: number;
 }
+/** 兩種零件都拿得到的。【何時】`create` 之後、`dispose` 之前；`prompt`、`widget`、`project`、`requestRate` 要等 `start` */
 export interface PartApi {
   readonly setup: BattleSetup;
   readonly settings: Settings;
@@ -578,9 +598,11 @@ export interface PartApi {
   readonly scope: Scope;
   /** 語言檔取字。【失敗】沒有這一條：回傳代號本身並記一筆，不丟例外 */
   text(id: TextId, args?: TextArgs): string;
+  /** 排進提示佇列，照優先序顯示。同一句還在畫面上就不重複 */
   prompt(p: Prompt): void;
-  /** 做一個操控零件。種類與參數照手冊6「共用零件」 */
+  /** 做一個操控零件。種類與參數照手冊6「共用零件」。【失敗】不認得的種類、參數不合：丟例外（程式錯） */
   widget(kind: WidgetKind, params: Json): Widget;
+  /** 【失敗】還沒載到、載不到、聲道滿：不響、不擋、記一筆 */
   sound(id: string, o?: SoundOpts): void;
   /** 請求時間倍率。座位包算 `"seat"`，範圍再夾到座位檔的 `timeScale`；玩法零件算 `"mode"`。回傳的函式＝收回；dispose 時自動收回 */
   requestRate(want: number, forSec?: number): () => void;
@@ -593,10 +615,11 @@ export type WidgetKind =
   | "layout" | "key" | "segment" | "stick" | "slider" | "helm" | "look" | "aimDrag" | "reticle" | "lead" | "odds" | "path" | "weaponCam" | "scope" | "tape"
   | "map" | "stat" | "prompt" | "danger" | "choice" | "phase" | "coach" | "sheet" | "result" | "factCard" | "cards" | "choiceRow" | "keymap" | "loading" | "cineBar"
   | "input" | "haptic" | "report" | "bar" | "ruler" | "tag" | "retry" | "passBar" | "rangeArc" | "marks" | "waveBar" | "combo" | "scoreCells";
+/** 【何時】`remove` 之前；`dispose` 時自動收 */
 export interface Widget { set(params: Json): void; remove(): void }
 
 // ════════ 9 座位包（第 37 題） ════════
-/** `seats/<座位>/index.js` 的輸出。一個座位包一份程式，多個預設只差座位檔 */
+/** `seats/<座位>/index.js` 的輸出。一個座位包一份程式，多個預設只差座位檔。`create`【何時】這一段的載入頁一次。【失敗】丟例外：當作 `load` 被拒絕 */
 export interface SeatModule { readonly seat: SeatId; create(spec: SeatSpec, api: SeatApi): Seat }
 export interface Seat extends ViewPart {
   /** 【何時】每一格，frame 之後。回傳想看哪裡，不直接動鏡頭 */
@@ -608,9 +631,11 @@ export interface Seat extends ViewPart {
 }
 export interface SeatApi extends PartApi {
   readonly view: ViewId;
+  /** 【何時】`start` 之後。【失敗】座位檔沒有這個畫面、單位沒有那樣裝備：不換、記一筆 */
   goto(view: ViewId): void;
+  /** 和 `BattlePort.why()` 同一個值。【何時】`start` 之後 */
   why(a: ActionId): WhyCode;
-  /** 換鍵組。換完 1 秒內 W2、W3 不收。【失敗】座位檔沒有這一組：不換、記一筆 */
+  /** 換鍵組；null＝回到預設那一組。【何時】`start` 之後。換完 1 秒內 W2、W3 不收。【失敗】座位檔沒有這一組：不換、記一筆 */
   phase(id: string | null): void;
 }
 
@@ -652,12 +677,17 @@ export interface SoundOpts {
 
 // ════════ 12 資產、釋放、記憶體（第 40–42 題） ════════
 export type ScopeLevel = "app" | "chain" | "seg";
-/** 一包「誰要的東西」。關掉時裡面全部減一次引用，減到 0 才可能真的放掉 */
+/** 一包「誰要的東西」。關掉時裡面全部減一次引用，減到 0 才可能真的放掉。【何時】`close` 之前；多半在 `load()` 裡叫，打到一半也可以 */
 export interface Scope {
   readonly level: ScopeLevel;
+  // 三個都先重試 3 次（隔 1、2、4 秒）、雜湊不對繞過快取再抓一次，都做完才算失敗。`close` 之後才叫、或抓到一半被關：拒絕，原因 "closed"，是正常收場、不記錯（第 41 題）
+  /** 【失敗】連最粗的那一層都拿不到：拒絕，載入頁給「重試」。有粗的就先給，細的抓不到不拒絕，把手的 `tier` 停在現在這一層，背景再試 */
   model(id: RefId, want: ModelTier): Promise<ModelHandle>;
+  /** 【失敗】抓不到、讀不懂：拒絕。在 `load()` 裡讓它往外丟，載入頁給「重試」 */
   json(id: string): Promise<Json>;
+  /** 【失敗】不拒絕：改用合成的聲音，沒有合成的就不出聲，記一筆 */
   audio(id: string): Promise<void>;
+  /** 關掉時叫一次，後登記的先叫。【失敗】`fn` 丟例外：記一筆，其他的照叫 */
   onClose(fn: () => void): void;
   /** 【失敗】重複叫沒事；叫了之後再要東西會被拒絕 */
   close(): void;
@@ -670,7 +700,9 @@ export interface ModelHandle {
   readonly points: ReadonlyMap<string, Vec3>;
 }
 export type MemoryKind = "texture" | "mesh" | "target" | "audio" | "sim" | "save" | "code";
+/** 【何時】外殼開起來之後都可以叫 */
 export interface MemoryLedger {
+  /** 記一筆；回傳的函式＝放掉那一筆，重複叫沒事 */
   add(kind: MemoryKind, bytes: number, label: string): () => void;
   readonly total: number; readonly limit: number;
   /** 由外殼照順序登記一次：到八成時由上往下叫，每一個回傳放掉幾位元組 */
@@ -682,7 +714,7 @@ export type QualityTier = "auto" | "low" | "standard" | "fine" | "unlimited";
 export type QualityPrefer = "quality" | "smooth";
 /** 「誰先讓」的八步，順序只有一份（手冊4 規定 22） */
 export type GiveStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
-/** 每一個能讓的東西登記一個旋鈕；底座照順序轉，不知道它是什麼 */
+/** 每一個能讓的東西登記一個旋鈕；底座照順序轉，不知道它是什麼。【何時】登記之後、`dispose` 之前，由底座叫，一秒最多幾次 */
 export interface QualityKnob {
   readonly id: string; readonly step: GiveStep;
   /** 還能讓幾小步 */ left(): number;
@@ -698,15 +730,18 @@ export interface Limits {
 }
 
 // ════════ 14 爆炸與特效（第 47 題） ════════
+/** 【何時】外殼的主迴圈，換段之間不叫 */
 export interface FxHost {
   /** 【何時】每一格、畫面更新前。只收有畫面的事件，其他不理 */
   onEvents(evs: readonly SimEvent[], snap: Snapshot): void;
+  /** 【何時】每一格一次，`onEvents` 之後、畫之前 */
   frame(f: FrameInfo, cam: CameraView): void;
   /** 時間表的 `fx` 動作與場景接點用。【失敗】找不到編號：draft 用同一族的替身、完整檢查擋下、正式版用內建閃光，都記一筆 */
   play(id: FxId, at: Vec3, o?: { readonly sec?: number | null; readonly unit?: UnitId; readonly point?: string; readonly chargeKg?: number; readonly seed?: number }): FxHandle;
   readonly knob: QualityKnob;
   readonly cost: { readonly particles: number; readonly tris: number; readonly draws: number };
 }
+/** 停止再生新的，已經出來的自己淡掉。【何時】任何時候，重複叫、關掉以後再叫都沒事 */
 export interface FxHandle { stop(): void }
 
 // ════════ 15 設定與紀錄（第 43 題） ════════
@@ -736,37 +771,66 @@ export interface RecordEntry {
   readonly ammo: null | "standard" | "plus" | "infinite"; readonly assists: readonly string[]; readonly challenges: readonly string[]; readonly fictional: boolean; readonly engine: string;
   readonly comboMax?: number; readonly at: string;
 }
-/** 自動存檔兩格輪流寫，加這一段開頭一格 */
+/** 自動存檔兩格輪流寫，加這一段開頭一格。開場單另外一格，不在這裡 */
 export type BattleSlot = "auto-a" | "auto-b" | "seg-start";
+/** 【何時】外殼開起來、讀完存檔之後都可以叫；只有外殼拿得到。試玩頁和正式版的名字開頭不同，互不影響（第 43 題） */
 export interface SaveStore {
+  /** 補齊預設值的一整份 */
   settings(): Settings;
   /** 改了立刻生效並存。【失敗】存不進去：這次開著的仍有效，設定頁寫「這支手機沒有存下來」 */
   setSettings(patch: Json): Settings;
+  /** 每個戰績鍵一筆；沒有就是空的 */
   records(): readonly RecordEntry[];
+  /** 【何時】整條鏈打完一次。比原來那一格差就不蓋。【失敗】存不進去：這次開著的仍有效、提示一句 */
   addRecord(r: RecordEntry): void;
   /** 進度：學過哪些動作、每一場上次選了什麼、圖鑑 */
-  progress(): Json; setProgress(patch: Json): void;
+  progress(): Json;
+  /** 【失敗】同 `setSettings` */
+  setProgress(patch: Json): void;
+  /** 【失敗】空間不夠、瀏覽器不給存：回傳 false，不丟例外；戰鬥繼續，提示一句 */
   putBattle(slot: BattleSlot, s: SaveState): Promise<boolean>;
   /** 【失敗】沒有、壞掉、版本不合：回傳 null 與原因 */
   getBattle(slot: BattleSlot): Promise<{ readonly save: SaveState | null; readonly why: WhyCode }>;
+  /** 開場單：這一段的 `InputHead`。【何時】每一段開打之前、重來時。蓋掉上一段的，同一筆交易裡清掉上一段的三格存檔。【失敗】同 `putBattle` */
+  putHead(h: InputHead): Promise<boolean>;
+  /** 【何時】三格存檔都不能用時，拿它重開這一段。舊格式先升版。【失敗】沒有、壞掉、升不上來、內容裡已經沒有那一段：回傳 null 與原因，回到該場的開頭 */
+  getHead(): Promise<{ readonly head: InputHead | null; readonly why: WhyCode }>;
+  /** 清掉三格存檔與開場單。【何時】鏈打完、玩家放棄 */
+  clearBattle(): Promise<void>;
+  /** 備份碼：設定、戰績、進度；不含打到一半的 */
   exportCode(): Promise<string>;
+  /** 【失敗】不是備份碼、壞掉、比這一版新：回傳原因，原來的一格都不動 */
   importCode(code: string): Promise<WhyCode>;
 }
 
 // ════════ 16 世界、操縱量、命令、傷害 【07】 ════════
 // 引擎各資料夾之間的約定，玩法零件與座位包只用得到 Command 與 Release。
+/** 【何時】模擬的固定步裡，`BattleSetup` 組好之後任何一步；只讀、不改任何東西，同一步問幾次都一樣。
+ *  【失敗】超出場景範圍：當成同一種地的延伸（純海面＝開闊海；有場景＝最近的邊緣），不丟例外。有 `out` 的寫進去、不新建物件 */
 export interface World {
+  /** 地面高（公尺），含彈坑；海底是負值 */
   height(x: number, z: number): number;
+  /** 坡度（度）與坡向（弧度，往下的方向） */
   slope(x: number, z: number, out: { deg: number; dir: number }): void;
+  /** 含潮位的水深；陸地是 0 */
   depth(x: number, z: number): number;
+  /** 地面種類的代號；水面是 "water" */
   ground(x: number, z: number): string;
+  /** 掩體 0–1 */
   cover(x: number, z: number): number;
+  /** 半徑內的建物編號寫進 `out`，回傳幾個；放不下的不寫，`out` 不加長 */
   props(x: number, z: number, radiusM: number, out: number[]): number;
+  /** 直線打不打得到地形、建物、殘骸。沒擋到：`hit` 是 false、`t` 是 1、`prop` 是 −1 */
   block(a: Vec3, b: Vec3, out: { hit: boolean; t: number; prop: number }): void;
+  /** 視線：0（擋住）–1 */
   sight(a: Vec3, b: Vec3, kind: "eye" | "radar" | "lock" | "sound"): number;
+  /** 這一步的浪高（公尺，對平均水面）；陸地是 0 */
   wave(x: number, z: number): number;
+  /** 公尺／秒 */
   wind(x: number, y: number, z: number, out: { x: number; y: number; z: number }): void;
+  /** 多亮 0–1，含火光與探照燈 */
   light(x: number, y: number, z: number): number;
+  /** 【失敗】沒有這個區域：回傳 false；名字在 `schema/` 就查過了 */
   inArea(name: string, x: number, z: number): boolean;
 }
 export interface AirMove {
