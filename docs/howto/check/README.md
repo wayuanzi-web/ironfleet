@@ -3,7 +3,7 @@
 ## 指令
 | 指令 | 做什麼 | 什麼時候跑 |
 |---|---|---|
-| `npm run check` | 合併前必過。其中 `node tools/check/run.js` 是：字表、依賴方向、鎖住與公開名單、引擎能力；`node tools/check/standards.js` 是把關的標準 | 每次推送 |
+| `npm run check` | 合併前必過。其中 `node tools/check/run.js` 是：字表、依賴方向、鎖住與公開名單、引擎能力；`node tools/check/standards.js` 是把關的標準；`node tools/check/items.js` 是工作項的相依檢查 | 每次推送 |
 | `npm run check:content` | 內容包：名單、還沒做的能力、場景接點、單一模型的記憶體、外掛的檢查 | 動到內容包時流程自己跑 |
 | `npm run check:affected` | 只跑這次改動碰得到的測試；拿不準就全部跑 | 邊做邊試時用。交件前還是要跑整套 |
 | `npm run check:publish -- <資料夾>` | 公開前掃描，見 [publish.md](publish.md) | 每次推 `gh-pages` 之前 |
@@ -21,6 +21,7 @@ GitHub 檢查的是分支自己那一筆，不是合併後的樣子。別人剛�
 | 名單 | 戰役檔的 `tier` 和 `locked.json`、`public.json` 對不起來 | 照訊息改戰役檔。`locked.json` 只准加 |
 | 引擎能力 | 用到還沒做的 CAP | 先做完那個能力，把 `docs/caps.json` 那一項的 `state` 改成 `done`。只做一部分寫 `part`，並用 `ready` 列出能用的欄位 |
 | 把關的標準 | 同一筆改了功能，又動了既有的測試、測試資料或檢查項目 | 見下一節。把動到既有標準的部分另開一筆先合併 |
+| 工作項 | 工作清單的條件、能力、模型、場景或審核對不起來 | 見 [items.md](items.md) |
 | 硬保護 | 記憶體估算超過 `tools/check/budget.json` 的 `guard` | 貼圖改小或改壓縮格式。`guard` 不可以和功能同一筆調高 |
 | 接點命名 | 名稱開頭不在手冊4 第 3.15、3.16 節的清單 | 改名。真的要新的開頭，先提修正（`docs/AMENDMENTS.md`），再改 `tools/check/joints.js` |
 
@@ -54,7 +55,7 @@ GitHub 檢查的是分支自己那一筆，不是合併後的樣子。別人剛�
 | `node tools/check/budget.js <資料夾或 .glb …>` | 面數、繪製次數、貼圖、下載、記憶體估算 |
 | `node tools/check/png-diff.js <基準資料夾> <新的資料夾> [並排圖放哪裡]` | 截圖差超過 2% 就紅，並排圖是舊、新、差異三張 |
 | `node tools/check/upgrade-level.js` | 判這條分支算第幾級升級。主控取人與工具判的最高那一級 |
-| `node tools/new-task.js --id 1-7 --lane 03 --title … --only "資料夾,資料夾" [--manual <手冊2 的檔案>]` | 印出交辦單的底，做法簿條號與全文自動帶 |
+| `node tools/new-task.js --id 1-7 --lane 03 --title … --only "資料夾,資料夾"` | 印出交辦單的底，工作那一列從 `docs/plans/items.json` 抄，做法簿條號與全文自動帶 |
 | `node tools/new-model.js --proxy --pack pacific --kind sea --id example-1944 --size 100,12,20 --target 5` | 方塊替身。尺寸是長、寬、高（公尺）。模型檔在 `out/proxy/`，不進 repo |
 
 ## 外掛點（格式定案後接上）
@@ -70,9 +71,6 @@ GitHub 檢查的是分支自己那一筆，不是合併後的樣子。別人剛�
 | 新的產生器 | `tools/new-<種類>.js`，組出「路徑: 內容」交給 `new-lib.js` 的 `write()` | 各線 |
 
 外掛檔匯出 `check(root)`，回傳 `{ bad: [會擋的], notes: [只列出的] }`，放進資料夾就會跑。沒有外掛時，畫面會寫「還沒有這項檢查」。
-
-## 還沒有的檢查
-- **工作項的相依檢查**（手冊2 第 9.1 節最後一段，工作清單 `docs/plans/items.json`）：另開 0-9b 補。
 
 ## 加一種檢查
 1. 寫一個匯出 `check(root)` 的檔，最後一行照 `standards.js` 寫，在 `package.json` 的 `check` 加一步。`run-list.json` 那四項有測試固定，不再往裡面加。
