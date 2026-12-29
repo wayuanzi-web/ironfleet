@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "hiryu-1942",
+  "name": "飛龍（1942 年 6 月）",
+  "year": "1942-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enH": {"title": "英文維基：飛龍", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Hiryū", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jaH": {"title": "日文維基：飛龍（空母）", "url": "https://ja.wikipedia.org/wiki/飛龍_(空母)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目表沒標籤的數字沒有抄"},
+    "navy": {"title": "Navypedia：飛龍", "url": "http://www.navypedia.org/ships/japan/jap_cv_hiryu.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：飛龍", "url": "https://rikukaigun.org/Nishida/e/stc0206.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "cf": {"title": "combinedfleet：蒼龍、飛龍要目", "url": "https://combinedfleet.com/ships/soryu", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "trom": {"title": "飛龍行動紀錄（combinedfleet）", "url": "https://www.combinedfleet.com/hiryu.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "koj": {"title": "光人社《日本の軍艦》第 6 冊英譯", "url": "https://combinedfleet.com/kojinshavolume6.pdf", "kind": "二手整理", "license": "商業書的譯本，有版權；只取數字與事實"},
+    "cat": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：中途島 6 月 4 日水平轟炸", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/midway/mid-4d.htm", "kind": "館藏目錄", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」"},
+    "faq2": {"title": "j-aircraft 航母問答第 2 頁", "url": "https://j-aircraft.com/faq/aircraft_carrier_pt2.htm", "kind": "研究者討論", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "沒有尺寸；最後一小段沒讀到"},
+    "faq3": {"title": "j-aircraft 航母問答第 3 頁", "url": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm", "kind": "研究者討論", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "沒有尺寸"},
+    "intr": {"title": "美國戰略轟炸調查團訪談（中途島四位日方軍官）", "url": "https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/b/battle-of-midway-interrogation-of-japanese-officials.html", "kind": "戰後官方訪談", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "1945 年憑記憶回答，數字是大約值"},
+    "ijo": {"title": "美國戰略轟炸調查團訪談第 1 號（附隊形表）", "url": "https://ibiblio.org/hyperwar/AAF/USSBS/IJO/IJO-1.html", "kind": "戰後官方訪談（轉載）", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "隊形圖被轉成表格，沒標前進方向"},
+    "usni17": {"title": "美國海軍學會 2017-06：四艘航母怎麼沉的", "url": "https://www.usni.org/magazines/naval-history/2017/june/sinking-carriers", "kind": "期刊", "license": "有著作權；只取數字與事實，不抄文句"},
+    "stow": {"title": "航母作業的論文（core.ac.uk）", "url": "https://core.ac.uk/download/236324144.pdf", "kind": "論文", "license": "有著作權；只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 227.4, "unit": "公尺", "src": ["enH", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "水線長", "value": 222.9, "unit": "公尺", "src": ["navy", "nishi"], "conf": "兩源一致"},
+    {"item": "垂線間長", "value": 210, "unit": "公尺", "src": ["navy", "nishi"], "conf": "兩源一致"},
+    {"item": "水線寬", "value": 22.3, "unit": "公尺", "src": ["enH", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "飛行甲板", "value": "216.9×27.0", "unit": "公尺", "src": ["enH", "navy"], "conf": "兩源一致", "note": "日文條目寫比蒼龍寬 1 公尺，相符"},
+    {"item": "飛行甲板離水高度", "value": 12.8, "unit": "公尺", "src": ["enH"], "conf": "單源", "note": "日文條目的 20.50 是從船底量，減吃水 7.84 得 12.7，相符"},
+    {"item": "吃水（公試）", "value": 7.84, "unit": "公尺", "src": ["enH", "navy", "nishi"], "conf": "多源一致", "note": "英文維基寫 7.8；滿載平均 8.21（日文條目）"},
+    {"item": "標準排水量", "value": 17300, "unit": "噸", "src": ["navy", "nishi"], "conf": "兩源一致", "note": "英文維基的 17,600 公噸是同一個值換單位；公試 19,930、滿載 21,900（nishi）"},
+    {"item": "升降機", "value": "前 16×13、中 12×13、後 11.8×13", "unit": "公尺", "src": ["enH", "navy"], "conf": "兩源一致", "alt": [{"value": "16×12、12×11.5、10×11.8", "src": "jaH"}], "note": "長、寬哪個是前後方向，來源沒寫清楚；日文條目是 16×12、12×11.5、10×11.8，和蒼龍幾乎一樣，推估抄到蒼龍"},
+    {"item": "機庫", "value": "上層 171.3×18、高 4.6；下層 142.4×18、高 4.3", "unit": "公尺", "src": ["enH", "navy"], "conf": "兩源一致", "note": "寬 18.0 對 18.3"},
+    {"item": "艦橋", "value": "左舷中央", "unit": "", "src": ["enH", "jaH", "koj"], "conf": "多源一致", "note": "甲板上的確切位置待查證"},
+    {"item": "煙囪", "value": "右舷中部 2 支，往下彎", "unit": "", "src": ["enH"], "conf": "單源"},
+    {"item": "高角砲", "value": "12.7 公分連裝 6 座，左右各 3", "unit": "", "src": ["enH", "navy", "nishi"], "conf": "多源一致"},
+    {"item": "機砲", "value": "25 公釐三聯裝 7 座、連裝 5 座，共 31 管", "unit": "", "src": ["enH", "navy", "nishi", "cf"], "conf": "多源一致", "note": "其中 2 座三聯裝在飛行甲板前端下面的平台（enH）；後兩個來源只寫 31"},
+    {"item": "攔阻索", "value": "後 6 條、前 3 條，共 9 條", "unit": "", "src": ["enH", "koj"], "conf": "兩源一致", "note": "前面 3 條沒用過"}
+  ],
+  "yearDiff": [
+    {"state": "1939-07 竣工到 1942-06", "what": "沒有查到機砲加裝；外形照竣工時做", "src": ["navy"], "conf": "單源", "note": "行動紀錄只有 1941-08 到 09 在佐世保入塢，沒寫做了什麼"},
+    {"state": "和蒼龍的差別", "what": "艦橋在左舷（蒼龍右舷）；船寬 22.3 對 21.3；甲板寬 27 對 26；機砲 31 管對 28 管；前、中、後升降機都較寬", "src": ["enH", "navy", "koj"], "conf": "多源一致"},
+    {"state": "甲板標誌：後端的片假名「ヒ」", "what": "有。1942-06-04 空拍看得到，在飛行甲板後段", "src": ["cat", "jaH", "faq2"], "conf": "多源一致", "note": "四艘裡唯一有照片的字"},
+    {"state": "甲板標誌：前段的圓", "what": "空拍看得到白色圓圈，兩條白線穿過去。裡面有沒有塗紅，說法不一", "src": ["faq2", "faq3"], "conf": "打架", "note": "塗紅：乘員 1942 年畫的圖、一位生還者的說法。沒塗：下午攻擊的飛行員沒有人提到紅圓"},
+    {"state": "甲板標誌做法", "what": "乘員的說法：紅色標誌畫在大帆布上，要用才鋪", "src": ["faq3"], "conf": "單源", "note": "四艘都可能；所以各時刻有沒有，本來就會不同"}
+  ],
+  "images": [
+    {"title": "USAF 3725 AC：飛龍閃避三串炸彈", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/midway/mid-4d.htm", "by": "美國陸軍航空隊（美國空軍照片）", "year": "1942-06-04 08 時多", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "**這艘最重要的一張**：甲板標誌、升降機、甲板輪廓，用甲板寬 27.0 當尺", "conf": "只看過目錄頁，圖沒打開", "size": "線上 740×625"},
+    {"title": "USAF 75712 AC：上一張的放大", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/midway/mid-4d.htm", "by": "美國陸軍航空隊（美國空軍照片）", "year": "1942-06-04 08 時多", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "後段的「ヒ」與白線", "conf": "只看過目錄頁，圖沒打開", "size": "線上 595×765"},
+    {"title": "NH 73063：飛龍公試", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-h/hiryu.htm", "by": "美國海軍歷史與遺產司令部", "year": "1939-04-28", "license": "轉載頁總說明寫「就所知為公有領域，可自由下載使用」", "use": "側面：左舷艦橋、煙囪、砲座", "conf": "只看過目錄頁，圖沒打開", "size": "線上 740×440"},
+    {"title": "飛龍燃燒漂流、棄艦的一組照片", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/midway/mid-4n.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-06-05", "license": "這一頁沒打開；同站其他頁寫就所知為公有領域", "use": "前甲板掀起、前升降機板的位置", "conf": "只有標題"},
+    {"title": "飛龍側面線圖（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0206a.gif", "by": "網站作者的後製圖", "year": "頁面沒寫", "license": "查不到（頁面沒有授權說明）", "use": "只核對配置，不描形", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：轉載頁寫就所知為公有領域的那幾張（美國陸軍航空隊 1942-06-04 的空拍、美國海軍館藏）。二手網站的線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "主尺寸", "pick": "全長 227.4、水線 222.9、寬 22.3、甲板 216.9×27.0", "why": "來源全部相同"},
+    {"what": "甲板標誌（定案，可換）", "pick": "後段「ヒ」：開。前段：紅圓加白邊，兩條白線穿過去：開", "why": "「ヒ」有照片。白圈與白線有照片；塗紅採乘員的圖與生還者說法，標「推定」。做成兩個 `mark_*` 小平面，紅圓可以單獨關掉只留白圈"},
+    {"what": "升降機", "pick": "前 16×13、中 12×13、後 11.8×13", "why": "兩個來源相同；日文條目那組和蒼龍撞在一起"},
+    {"what": "艦隊間距（四艘共用，定案）", "pick": "4,000 公尺的正方形", "why": "當年參戰的軍官這樣回答，是唯一直接的依據"}
+  ],
+  "conflicts": [
+    "紅圓有沒有塗紅：塗紅（乘員的圖、生還者）對只有白圈（飛行員都沒提到）。",
+    "升降機：16×13、12×13、11.8×13 對 16×12、12×11.5、10×11.8。",
+    "中彈位置：前段 4 枚（英文維基：前甲板 3、前升降機 1；美國海軍學會也寫都在前段）對 前甲板 3、艦橋旁 1（行動紀錄）對 前升降機 1、後升降機前方 2（戰後訪談）。",
+    "當天艦上飛機：18 零戰、18 艦爆、18 艦攻另加 3 架（英文維基）對各 21 架（Navypedia）。",
+    "機庫寬：18.0 對 18.3。"
+  ],
+  "deviations": [],
+  "todo": [
+    "每座機砲的確切位置（看公試照與空拍）",
+    "日之丸的直徑與前後位置：打開空拍，用飛行甲板寬當尺量",
+    "「ヒ」的大小與朝向",
+    "甲板兩條白線的寬與間隔",
+    "桅桿高、起倒式天線桿的位置",
+    "甲板停機的實際間隔（只找到隔法的推算）",
+    "日本國會圖書館 CPD-1 有沒有飛龍圖面（清單仍讀不到）"
+  ],
+  "forBattle": {
+    "formation": {"what": "「約 4,000 公尺的正方形」；需要高速與強風時拉大，風浪大時縮小。白天圓陣，夜裡縱隊。隊形表：最前（表的上方）霧島；飛龍在左、赤城在右；下一排蒼龍在左、加賀在右；最後榛名。前進方向是推估（表沒標）", "src": ["intr", "ijo"]},
+    "planeGuard": {"what": "收放飛機時，一到兩艘驅逐艦從圈外過來，停在艦尾後面約 700 公尺（另一位說 500 到 600）", "src": ["intr", "ijo"]},
+    "deckSpot": {"what": "甲板停機的間隔沒查到原文。推估的預設值：摺翼的艦攻一排 3 架（3×7.5＝22.5，小於甲板寬 26 到 27）、排距 12 公尺（機長 10.3 加 1.7）；艦爆一排 2 架、前後錯開。18 架艦攻加 3 架零戰約佔 85 到 100 公尺，前面留 115 公尺以上起飛", "src": []},
+    "hangar": {"what": "機庫放法：戰鬥機在前、艦爆在中、艦攻在後；排好 21 架要約 40 分鐘，放飛每架 15 到 30 秒", "src": ["stow"]},
+    "hits": {"what": "約 17:03 中 4 枚，至少 3 枚在前甲板；前升降機板被掀去撞艦橋。21:23 停船，隔天 05:10 友艦一枚魚雷打右舷，約 09:12 艦艏先沉", "src": ["trom", "enH", "usni17"]}
+  }
+}

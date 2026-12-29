@@ -93,6 +93,25 @@
 
 美軍艦載機的三面圖以標準飛機性能表機會最大：檔案在，但整頁是影像，網頁讀取讀不出字，網址寫在各檔的 `images`。
 
+## 批 7 與機場空戰（工作 7-r，查證日 2026-12-29）：中途島的艦隊、隆加機場
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海38 | 飛龍 1942-06 | `packs/pacific/models/sea/hiryu-1942/refs.json` | 一致 | 飛行甲板離水 12.8（單源）；1942-06-04 空拍 | 日之丸的直徑與位置，要量空拍 |
+| 海39 | 蒼龍 1942-06 | `packs/pacific/models/sea/soryu-1942/refs.json` | 一致 | 同上 | 艦橋平台伸出多少 |
+| 海40 | 赤城 1942-06 | `packs/pacific/models/sea/akagi-1942/refs.json` | 一致；前升降機打架 | 同一天空拍 | 飛行甲板離水高度 |
+| 海41 | 加賀 1942-06 | `packs/pacific/models/sea/kaga-1942/refs.json` | 一致；機砲數打架 | 飛行甲板離水 21.7（單源） | 1942 年的甲板照片 |
+| 海42 | 霧島 1942 | `packs/pacific/models/sea/kirishima-1942/refs.json` | 長一致；寬、吃水打架 | NH 50904 等 1938-10-21 三張 | 移動後的機砲座位置 |
+| 海43 | 榛名 1942 | `packs/pacific/models/sea/haruna-1942/refs.json` | 同霧島 | NH 73073 | 前煙囪矮多少 |
+| 海44 | 利根型 | `packs/pacific/models/sea/tone-1942/refs.json` | 全長一致；寬打架 | NH 111736（大檔，先打開這張） | 砲塔站位 |
+| 海45 | 長良 1942 | `packs/pacific/models/sea/nagara-1942/refs.json` | 一致 | 由良 1937 兩張、NH 111740 | 1942 年的輕武器、深水炸彈設備 |
+| 海46 | 獨角鯨級（鸚鵡螺號）1942-06 | `packs/pacific/models/sea/narwhal-1942/refs.json` | 長寬一致；吃水打架 | 19-N-29177、19-N-29179（1942-04-15） | 總圖冊沒找到 |
+| 空42 | P-400 | `packs/pacific/models/air/p400/refs.json` | 多半只有一個來源 | BW167 照片 | 三面圖、排氣管、顏色 |
+| 空43 | 零戰三二型 | `packs/pacific/models/air/a6m3/refs.json` | 翼展一致；全長差 6 公分 | 布里斯本修復機照片 | 整流罩外形 |
+| 設06 | 隆加機場設施 | `packs/pacific/models/props/airfield-lunga/refs.json` | 跑道一致（數字以場景 `lunga-1942` 為準） | 80-G-12216、寶塔照片 | 「寶塔」的長寬高 |
+
+四艘航母的甲板標誌寫在各檔的 `decide`；**艦隊間距只寫在 `hiryu-1942` 的 `forBattle.formation`**，四艘共用，不要另外抄一份。
+
 ## 查到什麼程度（每一批都一樣）
 
 - 讀的是網頁摘錄，不是原書、原圖。**一張圖都沒有打開，沒有量過比例。** 動工的對話線要自己打開圖核對。
