@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "seat": "ship",
+  "preset": "coast",
+  "reserve": true,
+  "mover": "none",
+  "aimModel": "view",
+  "layouts": ["unified"],
+  "defaultLayout": "unified",
+  "auto": [],
+  "phases": {},
+  "timeScale": [1,1],
+  "bar": "campaign",
+  "reticle": ["director","binocular"],
+  "stat": ["turrets","hull","ammo","crew"],
+  "ruler": "range",
+  "assists": ["correct.auto","lead.mark","fire.friendly"],
+  "coach": "ship-coast",
+  "sight": ["binocular","main"],
+  "keys": {
+    "W1": "fire.main", "W2": "fire.second", "W4": "fire.mode", "W5": "save", "W6": "aim.correct", "W7": "ammo.next", "W8": "cam.weapon",
+    "V1": "view.sight", "V2": "view.home", "V3": "view.target", "V4": "view.port", "V5": "view.starboard",
+    "S1": "sys.pause", "S2": "sys.map", "S4": "target.next", "S5": "special:repair"
+  },
+  "views": [
+    {"id":"main","camera":"orbit"},
+    {"id":"binocular","camera":"scope","reticle":"binocular"}
+  ]
+}

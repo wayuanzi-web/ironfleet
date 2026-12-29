@@ -1,6 +1,6 @@
 // 沉沒資料：sink.src.json（人填：分艙、重量、彈藥庫、開口、時鐘）＋模型的船形 → sink.json。升級外觀不影響它（只量骨架節點）。
-import { find, triangles, bbox, roots } from './doc.mjs';
-import { deckMap, sections, stationsAt } from './section.mjs';
+import { extra, find, triangles, bbox, roots } from './doc.mjs';
+import { deckLine, deckMap, sections, stationsAt } from './section.mjs';
 import { validate } from './format.mjs';
 import { cm, r } from './util.mjs';
 // 船形只看骨架節點，細節零件長在別的節點上，所以 4 級升 5 級量出來一字不差
@@ -9,6 +9,9 @@ export function skin(doc, names, flags = {}) {
   const L0 = roots(doc).find((n) => n.getName() === 'LOD0'); const out = []; const use = flags.noHull ? [L0] : names.map((n) => find(doc, n)).filter(Boolean); if (!flags.noHull && !find(doc, 'hull')) throw new Error('船沒有獨立的 hull 節點；切不開就在 spec.json 的 flags 寫 noHull');
   for (const n of use) { const t = triangles(n, { deep: Boolean(flags.noHull) }); for (let i = 0; i < t.length; i++) out.push(t[i]); } return out;
 }
+// 甲板線與船身最高點：有獨立船殼的照船殼量，沒有的照原檔的甲板表
+export const lineOf = (doc, flags = {}, ref = '這艘') => (flags.noHull ? deckLine(extra(roots(doc).find((n) => n.getName() === 'LOD0'), 'layout'), ref) : null);
+export const topOf = (box, line) => (line ? Math.max(...Array.from({ length: 49 }, (_, i) => line(box.lo[2] + (box.size[2] * i) / 48))) : box.hi[1]);
 export const MAGAZINE = { direct: true, igniteBy: ['bomb', 'missile', 'shell-ap'], directHits: 3, fuseSec: 40, fire: true, burnSec: 100, capsize: false, tiltDeg: 120 };
 export const LIMITS = { floodFrac: 0.22, capsizeDeg: 35, holdSec: 3 }; // 「沉沒中」的判定：進水超過排水量幾成、橫傾幾度、連續幾秒（推估，1-7a 重跑後定）
 export function makeSink(doc, src, { ref, flags, hash } = {}) {
@@ -16,8 +19,8 @@ export function makeSink(doc, src, { ref, flags, hash } = {}) {
   const tris = skin(doc, SKIN, flags); const box = bbox(tris); const [z0, z1] = [cm(box.lo[2]), cm(box.hi[2])]; const L = z1 - z0; const eps = 0.02 * L;
   for (const c of src.compartments) if (c.z0 < z0 - eps || c.z1 > z1 + eps) throw new Error(`${ref} 的艙 ${c.id}（${c.z0}～${c.z1}）超出船身 ${z0}～${z1}`);
   for (const c of src.cuts) if (c <= z0 || c >= z1) throw new Error(`${ref} 的切面 ${c} 不在船身裡`); if (src.cuts.length < 3) throw new Error(`${ref} 可切斷的位置至少 3 個`);
-  const levels = src.levels || autoLevels(box); const must = [...src.cuts, ...src.compartments.flatMap((c) => [c.z0, c.z1])]; let stations = src.sections;
-  if (!stations) stations = sections(tris, src.sectionsAt || stationsAt(z0, z1, must), levels).map((s) => ({ ...s, flat: 0, n: 2 }));
+  const line = src.sections ? null : lineOf(doc, flags, ref); const levels = src.levels || autoLevels(box.lo[1], topOf(box, line)); const must = [...src.cuts, ...src.compartments.flatMap((c) => [c.z0, c.z1])]; let stations = src.sections;
+  if (!stations) stations = sections(tris, src.sectionsAt || stationsAt(z0, z1, must), levels, line).map((s) => ({ ...s, flat: 0, n: 2 }));
   const wide = Math.max(...stations.map((s) => s.wl)); const draft = src.draftM ?? cm(-Math.min(...stations.map((s) => s.keelY))); const byId = new Map(src.compartments.map((c) => [c.id, c]));
   const vol = (c) => c.volM3 ?? cm(boxVolume(stations, levels, c));
   const compartments = src.compartments.map((c) => { const v = vol(c); return { id: c.id, name: c.name ?? c.id, z0: c.z0, z1: c.z1, side: c.side, y0: c.y0, y1: c.y1, volM3: v, perm: c.perm, xM: c.xM ?? (c.side === 'C' ? 0 : cm((c.side === 'S' ? 1 : -1) * wide * 0.5)), capT: c.capT ?? r(v * c.perm * 1.025, 1), to: [...c.to] }; });
@@ -30,7 +33,7 @@ export function makeSink(doc, src, { ref, flags, hash } = {}) {
     deckMap: deckMap(skin(doc, TOP, flags), src.deckCellM || deckCell(L)) };
 }
 const deckCell = (L) => [0.5, 1, 1.5, 2, 3].find((c) => L / c <= 130) || 3;
-const autoLevels = (b) => { const k = b.lo[1]; const d = b.hi[1]; return [k, k * 0.85, k * 0.6, k * 0.35, k * 0.15, 0, d * 0.35, d * 0.7, d].map(cm).filter((v, i, a) => i === 0 || v > a[i - 1]); };
+const autoLevels = (k, d) => { return [k, k * 0.85, k * 0.6, k * 0.35, k * 0.15, 0, d * 0.35, d * 0.7, d].map(cm).filter((v, i, a) => i === 0 || v > a[i - 1]); };
 const autoSegments = (z0, z1, cuts) => { const e = [z0, ...cuts, z1]; return e.slice(1).map((z, i) => ({ id: String.fromCharCode(65 + i), z0: e[i], z1: z })); };
 // 艙的容積：站位半寬在前後、上下積分。左右艙各算一半
 function boxVolume(st, levels, c) {

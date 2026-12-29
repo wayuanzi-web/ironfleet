@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "seat": "air",
+  "preset": "escort",
+  "extends": "fighter",
+  "targetOrder": "attacking-escorted",
+  "coach": "air-escort",
+  "keys": {
+    "S5": "special:escort-post"
+  }
+}
