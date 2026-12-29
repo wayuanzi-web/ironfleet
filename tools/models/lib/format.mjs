@@ -34,7 +34,7 @@ const LIST = ['arr']; const SUPER = {
   plats: [{ y: '!num', pts: must(['arr']) }], searchlights: { x: '!pos', z: '!arr', y: 'num' }, ladders: LIST, directors: ['v3'],
   bridge: { make: '!id', z: 'num', body: must(LIST), walkways: '!arr', bridgeY: '!num', wingY: 'num', cmdY: '!num', cmd: '!v3', dir: '!arr', hood: '!arr', rf: '!pos', rfY: '!num', rfZ: '!num', wing: '!pos', yard: 'pos', zflagX: 'num', rearPlat: { y: '!num', extra: '!num' }, bands: LIST, glaze: LIST, glassAlpha: 'frac', glazeShade: 'frac', radar22: 'arr', tubs: LIST, trunks: LIST, ladderZ: 'arr', doors: LIST, cables: LIST, portY: 'arr', portZ: 'arr', post: 'arr' },
   funnels: [{ z: '!num', y0: '!num', y1: '!num', rake: '!num', w0: '!pos', l0: '!pos', w1: '!pos', l1: '!pos', flare: 'nn', capSlope: 'num', whistleT: 'frac', pipes: 'arr', rearHood: 'bool' }],
-  masts: [{ z: '!num', y0: '!num', y1: '!num', zt: '!num', scale: 'pos', gaff: 'v3', blackFrom: 'num', radar13: 'bool', struts: LIST, strutYard: 'pos', strutTies: LIST, boom: LIST }],
+  masts: [{ z: '!num', y0: '!num', y1: '!num', zt: '!num', scale: 'pos', gaff: 'v3', blackFrom: 'num', radar13: 'any', r: 'pos', legX: 'pos', legZ: 'num', legY: 'num', struts: LIST, strutYard: 'pos', strutTies: LIST, boom: LIST }],
   aft: { z: '!num', y0: '!num', y1: '!num', rf: '!pos' },
 };
 const ZONE = { zone: '!node', shape: '!box|sphere|capsule|section', at: 'at', size: 'v3', r: 'pos', to: 'v3', z0: 'num', z1: 'num', y0: 'num', y1: 'num', frac: 'bool', parent: 'node?null' };
@@ -56,7 +56,7 @@ const SOURCE = { author: '!text', license: '!text', licenseUrl: 'str?null', chan
 export const F = {
   spec: { id: '!id', schema: '!int', kind: 'model|scene', level: '!level', targetLevel: 'level', origin: 'own|classic', template: 'id?null', parts: ['pid'], materials: ['id'], extends: 'pid?null', hullFrom: 'pid?null', libPin: 'str?null', flags: FLAGS, renames: { '*': 'node' } },
   params: { schema: '!int', type: '!ship|sub|air|land|fixed', dims: must({ _open: true, length: '!pos', deckLib: 'id', deckColor: 'id' }), stations: [{ z: '!num', deck: '!nn', wl: '!nn', deckY: '!num', keelY: '!num', flat: 'nn', n: 'pos' }], hull: HULL, super: SUPER, blocks: SHAPES, joints: [{ id: '!node', at: '!at', axis: '!v3', ...LIMIT, shapes: SHAPES, parent: 'node' }], turrets: [{ ...MOUNT, id: '!node' }], mounts: [MOUNT], ...ANCHORS, lods: ['int'], groundY: 'num' },
-  part: { schema: '!int', type: 'ship|air|sub|land|fixed', shapes: SHAPES, recipe: { _open: true, make: '!id' }, yaw: LIMIT, guns: [{ at: '!v3', shapes: SHAPES, muzzle: '!v3', pitch: LIMIT }], note: 'str' },
+  part: { schema: '!int', type: 'ship|air|sub|land|fixed', shapes: SHAPES, recipe: { _open: true, make: '!id' }, yaw: LIMIT, guns: [{ at: '!v3', shapes: SHAPES, muzzle: '!v3', pitch: LIMIT, fixed: 'bool' }], note: 'str' },
   detail: [DETAIL],
   variant: { add: [{ to: 'detail|mounts|turrets', _open: true }], remove: ['str'], replace: { '*': 'str' }, move: { '*': 'v3' }, params: 'obj' },
   patch: { schema: '!int', from: must({ file: '!text', commit: '!text', close: 'str', wreck: 'str' }), type: '!ship|sub|air|land|fixed', steps: must([{ do: '!rename|merge|split|part|anchors|material|joint|drop|include|extras', why: '!text', _open: true }]) },
@@ -90,6 +90,7 @@ export function validate(kind, v, where = kind) {
     for (const k of ['origin', 'flags']) if (k === 'flags' && Object.values(v.flags || {}).includes(false)) bad.push(`${where} 的 flags 只寫成立的`);
   }
   if (kind === 'params') for (const [w, list] of [['blocks', v.blocks], ...(v.joints || []).map((j) => [j.id, j.shapes]), ...Object.entries(v.chunks || {}).map(([k, c]) => [k, c.shapes])]) bad.push(...shapeErrors(list, `${where} 的 ${w}`));
+  if (kind === 'params') for (const m of v.super?.masts || []) if (m.radar13 !== undefined && typeof m.radar13 !== 'boolean' && !(Array.isArray(m.radar13) && m.radar13.every(isN))) bad.push(`${where} 的桅 radar13 要是真假值，或一串離中線的公尺數`);
   if (kind === 'part') for (const [w, list] of [['shapes', v.shapes], ...(v.guns || []).map((g, i) => [`guns[${i}]`, g.shapes])]) bad.push(...shapeErrors(list, `${where} 的 ${w}`));
   if (kind === 'part') { const g = v.guns || []; if (!v.shapes === !v.recipe) bad.push(`${where} 的 shapes（方塊清單）和 recipe（Blender 做的）要寫一個、只寫一個`); else if (v.recipe ? g.some((x) => x.shapes) : g.some((x) => !x.shapes)) bad.push(`${where} 的 guns：${v.recipe ? '用 recipe 就不寫 shapes，砲管由程式做' : '少了 shapes'}`); }
   if (kind === 'detail') dup(v, 'id', '零件');
