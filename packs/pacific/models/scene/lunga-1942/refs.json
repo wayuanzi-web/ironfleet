@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "lunga-1942",
+  "kind": "scene",
+  "name": "景04 隆加平原與機場",
+  "year": "1942-08 到 1942-11",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：S10_00_E159_00、S10_00_E160_00。雲端機器讀得到"},
+    "etopo": {"title": "ETOPO1 海底地形（AWS Terrain Tiles 的 terrarium 格式）", "url": "https://registry.opendata.aws/terrain-tiles", "kind": "水深資料", "license": "公有領域，標美國海洋暨大氣總署（https://github.com/tilezen/joerd/blob/master/docs/attribution.md ）", "note": "海底格距約 1.8 公里，只夠看外海深不深；岸邊、礁盤、港內不能用。雲端機器讀得到"},
+    "usni": {"title": "美國海軍學會 2017-08：仙人掌航空隊的簡陋基地", "url": "https://www.usni.org/magazines/naval-history/2017/august/cactus-air-forces-humble-home", "kind": "期刊", "license": "有著作權；只取數字與事實，不抄文句"},
+    "mono": {"title": "陸戰隊專書 The Guadalcanal Campaign 第四章", "url": "https://ibiblio.org/hyperwar/USMC/Guadalcanal/USMC-M-Guadalcanal-4.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "army": {"title": "陸軍官方戰史 Guadalcanal: The First Offensive 第四章", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Guadalcanal/USA-P-Guadalcanal-4.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "tide": {"title": "Tide-forecast：荷尼阿拉潮汐推算", "url": "https://www.tide-forecast.com/tide/Honiara-Solomon-Islands/tide-times", "kind": "商業推算", "license": "有著作權；只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [-9.428, 160.053], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "機場正中間，現在的荷尼阿拉機場就在同一處，高約 5 公尺"},
+    {"item": "北岸的岸線（東座標對北座標）", "value": [[-6000, -174], [-5000, 593], [-4000, 1514], [-3000, 2344], [-2000, 2543], [-1000, 1760], [0, 1361], [1000, 992], [2000, 531], [3000, 40], [4000, -297], [5000, -451], [6000, -482]], "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "隆加角約 [-1976, 2543]；當年的岸線要對照航照"},
+    {"item": "庫庫姆", "value": [-3623, 1106], "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "推估"},
+    {"item": "血腥嶺", "value": [-768, -1658], "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "推估", "note": "照地形判斷"},
+    {"item": "南邊與西南的山", "value": [[347, -6985, -6220], [203, -6985, -4715], [179, -5520, -6988], [149, -3141, -6927]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到", "note": "含樹"},
+    {"item": "跑道長", "value": 1152, "unit": "公尺", "src": ["usni", "army"], "conf": "兩源一致", "note": "3,778 呎：日軍做好 2,600 呎，美軍再加 1,178"},
+    {"item": "跑道寬", "value": 46, "unit": "公尺", "src": ["usni"], "conf": "打架", "alt": [{"value": 49, "src": "mono"}], "note": "150 呎；陸戰隊專書寫 160 呎（49）"},
+    {"item": "跑道面", "value": "1942-08 是泥土與碎石，只有約 1,000 呎鋪鋼板；起初沒有鋼板", "unit": "", "src": ["usni", "army"], "conf": "兩源一致", "note": "分段受損照這個做：鋼板段、泥土段"},
+    {"item": "岸邊", "value": "椰子園沿海岸；伊魯到庫庫姆的岸線 9,600 碼（8.8 公里）", "unit": "", "src": ["army"], "conf": "單源"},
+    {"item": "運輸艦錨位水深", "value": -30, "unit": "公尺", "src": [], "conf": "依戰史推定", "note": "離岸 700–1,000 公尺；真實數字要看海圖"},
+    {"item": "隆加角外海水深", "value": "離岸幾公里就 600 公尺以上", "unit": "", "src": ["etopo"], "conf": "量到", "note": "格子 1.8 公里，只能當參考"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -0.35, "normal": 0, "high": 0.35}, "unit": "公尺", "src": ["tide"], "conf": "推估", "note": "同景09"},
+    {"item": "1942-08-21 中午的太陽", "value": "高約 67 度、方位約 15 度（北偏東）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1942-07-31", "what": "日軍的跑道還差中間一段；有整區垂直拼接航照", "src": ["army"], "conf": "單源"},
+    {"state": "1942-08-20 起", "what": "跑道全長可用，第一批飛機進場", "src": ["army", "usni"], "conf": "兩源一致"},
+    {"state": "1943 年以後到現在", "what": "跑道鋪面、加長、加寬，四周有新的機場與市區", "src": [], "conf": "常識，沒查來源"}
+  ],
+  "images": [
+    {"title": "NH 97762：隆加平原垂直拼接航照", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97762c.htm", "by": "美國海軍歷史中心", "year": "1942-07-31", "license": "轉載頁只寫館藏；出處是商業出版的戰史插圖，用前再確認", "use": "**最重要的一張**：跑道、河、椰子園、岸線", "conf": "只讀到說明"},
+    {"title": "NH 97763：同一張加標註", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97763c.htm", "by": "美國海軍歷史中心", "year": "1942-07-31", "license": "同上", "use": "設施位置", "conf": "只讀到說明"},
+    {"title": "隆加防線圖", "url": "https://ibiblio.org/hyperwar/USMC/Guadalcanal/maps/USMC-M-Guadalcanal-6.gif", "by": "美國陸戰隊", "year": "1949 出版", "license": "美國政府作品，公有領域", "use": "跑道、防線、血腥嶺", "conf": "只讀到標題"},
+    {"title": "機場照片（第 19a 圖）", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Guadalcanal/img/USA-P-Guadalcanal-19a.jpg", "by": "美國陸軍", "year": "1942", "license": "美國政府作品，公有領域", "use": "跑道面、停機的樣子", "conf": "只讀到說明"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "跑道長", "pick": "1,152 公尺", "why": "8 月下旬以後的樣子；兩份來源相同"},
+    {"what": "跑道寬", "pick": "46 公尺", "why": "差 3 公尺，看不出來"}
+  ],
+  "conflicts": [
+    "跑道寬 150 對 160 呎。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開 NH 97762：跑道方向、河道、岸線",
+    "運輸艦錨位的水深",
+    "來襲走廊的真實航向"
+  ],
+  "forBattle": [
+    "景06 的北岸和這裡是同一段海岸，兩個場景的岸線不要各描各的。"
+  ]
+}

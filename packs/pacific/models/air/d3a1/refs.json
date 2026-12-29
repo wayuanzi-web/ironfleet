@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "d3a1",
+  "name": "九九式艦爆 D3A1（一一型）",
+  "year": "1941-12 至 1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：D3A", "url": "https://en.wikipedia.org/wiki/Aichi_D3A", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ja": {"title": "日文維基：九九式艦上爆擊機", "url": "https://ja.wikipedia.org/wiki/九九式艦上爆撃機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ac": {"title": "armedconflicts：D3A1", "url": "https://www.armedconflicts.com/Aichi-D3A1-t1252", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "av": {"title": "Aviastar：D3A", "url": "https://www.aviastar.org/air/japan/aichi_d3a.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jf": {"title": "j-aircraft：珍珠港機的塗裝與標誌問答", "url": "https://j-aircraft.com/faq/pearl_harbor.htm", "kind": "論壇整理", "license": "有著作權；只取事實", "note": "不同人的意見互相矛盾"},
+    "vf": {"title": "j-aircraft：九九艦爆問答", "url": "https://j-aircraft.com/faq/val_faqs.htm", "kind": "論壇整理", "license": "有著作權；只取事實"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.19, "unit": "公尺", "src": ["ja", "ac"], "conf": "大致多源一致", "alt": [{"value": 10.195, "src": "en"}, {"value": 10.2, "src": "av"}], "note": "10.185；二二型是 10.231"},
+    {"item": "翼展", "value": 14.36, "unit": "公尺", "src": ["en", "ja", "ac", "av"], "conf": "多源一致", "note": "14.360 到 14.365"},
+    {"item": "高度", "value": 3.35, "unit": "公尺", "src": ["ja", "ac"], "conf": "打架", "alt": [{"value": 3.847, "src": "en"}, {"value": 3.85, "src": "av"}], "note": "差 0.5 公尺，和零戰二一型同一種情形，推估是姿勢或有沒有算螺旋槳"},
+    {"item": "翼面積", "value": 34.9, "unit": "平方公尺", "src": ["en", "ac", "av"], "conf": "多源一致", "note": "日文條目 34.97"},
+    {"item": "翼尖折起後的寬", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "只有翼尖往上折；數字沒查到"},
+    {"item": "螺旋槳直徑", "value": 3.05, "unit": "公尺", "src": ["ac"], "conf": "單源", "note": "三葉定速金屬"},
+    {"item": "最高速度", "value": 387, "unit": "公里／時", "src": ["ac"], "conf": "大致兩源一致", "alt": [{"value": 385, "src": "av"}], "note": "3,000 公尺高度"},
+    {"item": "巡航速度", "value": 296, "unit": "公里／時", "src": ["ac", "av"], "conf": "大致兩源一致", "note": "3,000 公尺高度；Aviastar 寫 295。0-8 列的「巡航查不到」可以補這一個。維基的 296 寫在二二型那一欄"},
+    {"item": "武裝", "value": "機首 7.7 公釐 2 挺、後座 7.7 公釐 1 挺", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "掛載", "value": "機腹 250 公斤一枚（擺架甩出螺旋槳圈外），翼下 60 公斤兩枚", "unit": "", "src": ["en"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "一一型（這一個模型）", "what": "金星四三或四四型引擎；多數沒有螺旋槳罩；後座艙罩較短", "src": ["en", "ja"], "conf": "兩源一致", "note": "條目說少數後期一一型有螺旋槳罩"},
+    {"state": "二二型", "what": "金星五四型、機首罩改形、有螺旋槳罩、後座艙罩加長、水平尾翼結構改", "src": ["ja", "en"], "conf": "兩源一致", "note": "1942 年底以後，不可以用在珍珠港"},
+    {"state": "珍珠港當天", "what": "翼下掛架拆掉，只帶機腹一枚", "src": ["vf"], "conf": "單源", "note": "問答裡的多數意見；手冊寫的 250＋60 公斤是 B5N2 的"},
+    {"state": "塗裝 1941-12", "what": "全機一種淺色（淺橄欖灰）；有一架殘骸上面加噴了深綠", "src": ["jf", "vf"], "conf": "大致兩源一致"},
+    {"state": "尾碼與機身帶", "what": "赤城 AI 紅一條、加賀 AII 紅兩條、蒼龍 BI 藍一條、飛龍 BII 藍兩條、翔鶴 EI 白一條、瑞鶴 EII 白兩條", "src": ["jf"], "conf": "單源", "note": "那一頁講的是零戰；紅黃火焰塗裝沒有照片，不採"}
+  ],
+  "images": [
+    {"title": "80-G-182259：甲板上待命，後面是蒼龍", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-ja1.htm", "by": "日本海軍原攝，美軍擄獲；美國國家檔案館", "year": "1941-12-07", "license": "頁面寫官方照片，沒寫授權；原攝是日方，授權待查證", "use": "正面、固定腳整流罩；常被左右印反", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-32908、80-G-32460：攻擊中、投下炸彈", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-ja3.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12-07", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "俯衝姿態、減速板、投彈擺架", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-32441：打撈起來的加賀機", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-ja3.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "塗裝與減速板的實物", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "D3A1 三面圖（向量圖）", "url": "https://commons.wikimedia.org/wiki/File:Aichi_D3A1_Val_-_3_vistas.svg", "by": "頁面讀不到", "year": "現代", "license": "查不到（檔案頁讀不到）", "use": "三面比例；先查授權再用", "conf": "只有標題"}
+  ],
+  "license": "照片可以標出處核對；日方原攝的授權待查證，只看不散布。三面圖的檔案頁讀不到，沒查到授權以前不描。",
+  "decide": [
+    {"what": "長、翼展", "pick": "10.19×14.36", "why": "差 1 公分，不影響"},
+    {"what": "高度", "pick": "先建模型，用螺旋槳直徑 3.05 和固定腳比例算兩種姿勢，再看 3.35、3.85 各對到哪一種", "why": "和零戰二一型同一種做法；硬選會錯半公尺"},
+    {"what": "螺旋槳罩", "pick": "不裝", "why": "一一型多數沒有"},
+    {"what": "珍珠港的翼下掛架", "pick": "拆掉；60 公斤炸彈留給別場的掛載", "why": "問答的多數意見"}
+  ],
+  "conflicts": [
+    "高度：3.348（日文維基、armedconflicts）對 3.847（英文維基、Aviastar）。",
+    "最高速度：387 對 385；英文維基的 430 是二二型。"
+  ],
+  "deviations": [],
+  "todo": [
+    "翼尖折起後的寬、折線位置",
+    "減速板的長寬與開啟角度",
+    "兩種高度各是什麼姿勢",
+    "各艦的機身帶與長機識別帶顏色",
+    "三面圖的授權頁"
+  ]
+}

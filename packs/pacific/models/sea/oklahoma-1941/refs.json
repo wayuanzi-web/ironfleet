@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "oklahoma-1941",
+  "name": "奧克拉荷馬（BB-37）",
+  "year": "1941-12",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "np": {"title": "Navypedia：內華達級", "url": "https://www.navypedia.org/ships/usa/us_bb_nevada.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：內華達級", "url": "https://en.wikipedia.org/wiki/Nevada-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：內華達級", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb36cl.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "gun": {"title": "NavWeaps：14 吋 45 倍徑砲", "url": "https://www.navweaps.com/Weapons/WNUS_14-45_mk1.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "rep": {"title": "艦長戰報：奧克拉荷馬（1941-12）", "url": "https://history.navy.mil/research/archives/digital-exhibits-highlights/action-reports/wwii-pearl-harbor-attack/ships-m-r/uss-oklahoma-bb-37-action-report.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "wd": {"title": "海軍戰損總表 1941-10 至 1942-12", "url": "https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/w/war-damage-reports/summary-of-war-damage-17-oct-1941-to-7-dec-1942.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "camo": {"title": "戰艦塗裝研究：1941 年美國海軍塗裝規定", "url": "https://cdn.shopify.com/s/files/1/0730/0927/files/USN_Camo_and_Color_Doctrine_1941_1.pdf", "kind": "研究文章（引用當年公文）", "license": "查不到（模型塗料商的檔案，推估有著作權）；只取事實", "note": "作者自己註明部分照片不可靠"},
+    "mm": {"title": "1941-02-13 總圖冊的轉售頁", "url": "https://www.model-monkey.com/product-page/us-navy-booklet-of-general-plans-uss-oklahoma-bb-37-sheets-1-2-4", "kind": "模型店（說明圖的日期與出處）", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 177.7, "unit": "公尺", "src": ["np", "enC", "ib"], "conf": "多源一致", "note": "583 呎"},
+    {"item": "水線長", "value": 175.6, "unit": "公尺", "src": ["np"], "conf": "單源", "note": "改裝後；完工時 175.3（575 呎）"},
+    {"item": "最大寬（1930 年改裝後，加了防雷凸出部）", "value": 32.9, "unit": "公尺", "src": ["np", "enC"], "conf": "兩源一致", "alt": [{"value": "29.0（完工時，95 呎 3 吋）", "src": "enC"}], "note": "107 呎 11 吋＝32.89。1941 年用這一個"},
+    {"item": "吃水", "value": 9.04, "unit": "公尺", "src": ["np"], "conf": "單源", "note": "改裝後滿載；完工時 8.7"},
+    {"item": "排水量（改裝後）", "value": "標準 29,067，滿載 31,706", "unit": "公噸", "src": ["np"], "conf": "打架", "alt": [{"value": "標準 31,000，滿載 34,445", "src": "enC"}], "note": "差到 2,700 公噸；只影響沉沒的浮力，不影響外形"},
+    {"item": "主砲", "value": "14 吋 45 倍徑 10 門：前後最低一座三聯、上面一座雙聯（3-2-2-3）", "unit": "", "src": ["np", "enC"], "conf": "多源一致"},
+    {"item": "主砲管全長", "value": 16.32, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "642.5 吋；看得到的長度要再扣砲塔內的部分"},
+    {"item": "三聯砲塔砲管間距", "value": 1.5, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "約 59 吋；雙聯的間距頁面沒寫"},
+    {"item": "主砲仰角（改裝後）", "value": 30, "unit": "度", "src": ["np", "enC"], "conf": "兩源一致", "note": "NavWeaps 的 15 度是改裝前"},
+    {"item": "彈射器", "value": "2 座：艦尾一座、後面高的那座砲塔頂一座；水上機 3 架", "unit": "", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"item": "副砲、高射砲", "value": "5 吋 51 倍徑 12 門；5 吋 25 倍徑 8 門", "unit": "", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"item": "3 吋 50 倍徑高射砲", "value": 4, "unit": "門", "src": ["np"], "conf": "單源", "note": "1941 年加的；戰報也提到有 3 吋高射砲，沒寫幾門。內華達沒有這四門"},
+    {"item": "桅", "value": "兩座三腳桅", "unit": "", "src": ["enC"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1927-09 至 1929-07 改裝", "what": "和內華達同一套：三腳桅、凸出部、副砲上移", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"state": "1941 年", "what": "加 3 吋 50 倍徑 4 門；總圖冊日期 1941-02-13，可能早於這次加裝", "src": ["np", "mm"], "conf": "單源"},
+    {"state": "和內華達的差別", "what": "多 4 門 3 吋砲；動力是往復式蒸汽機（外面看不到）；煙囪、艦橋、桅樓的細部差別沒查到，要逐張比照片", "src": ["np", "enC"], "conf": "單源"},
+    {"state": "1941-12 塗裝", "what": "推估全艦深灰 5-D、戰鬥桅樓淺灰 5-L；同一篇也列出船身 5-D、上層 5-O 的分層說法，沒有定論", "src": ["camo"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "官方總圖冊：封面與縱剖（NAID 6919514）", "url": "https://catalog.archives.gov/id/6919514", "by": "美國國家檔案館", "year": "1941-02", "license": "頁面沒寫授權；推估為美國政府作品", "use": "縱剖、尺寸表；最重要的一份", "conf": "只看過檔案館的清單頁，圖沒打開"},
+    {"title": "官方總圖冊：側視、艦橋與上層甲板（NAID 6919516）", "url": "https://catalog.archives.gov/id/6919516", "by": "美國國家檔案館", "year": "1941-02", "license": "頁面沒寫授權；推估為美國政府作品", "use": "側面、桅、煙囪、艦橋的比例", "conf": "只看過檔案館的清單頁，圖沒打開"},
+    {"title": "官方總圖冊：上甲板、主甲板、二甲板（NAID 6919517）", "url": "https://catalog.archives.gov/id/6919517", "by": "美國國家檔案館", "year": "1941-02", "license": "頁面沒寫授權；推估為美國政府作品", "use": "俯視、砲位", "conf": "只看過檔案館的清單頁，圖沒打開"},
+    {"title": "官方總圖冊：三甲板以下（NAID 6919519、6919520）", "url": "https://catalog.archives.gov/id/6919519", "by": "美國國家檔案館", "year": "1941-02", "license": "頁面沒寫授權；推估為美國政府作品", "use": "隔艙、船底：翻覆與沉沒資料", "conf": "只看過檔案館的清單頁，圖沒打開"},
+    {"title": "80-G-19941、80-G-32453：翻覆後露出的船底", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-okm.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12-07、08", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "船底、舭龍骨、螺旋槳軸", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "可以標出處核對：官方總圖冊與美國海軍官方照片（推估公有領域，逐張授權頁面沒寫）。照規定圖檔不進 repo。模型店轉售的掃描檔只當線索，不下載、不描。",
+  "decide": [
+    {"what": "骨架", "pick": "差分自內華達，加 3 吋砲 4 門", "why": "船殼與改裝內容相同，查到的差別只有這一項"},
+    {"what": "船底", "pick": "一定要照總圖冊做，含凸出部與舭龍骨", "why": "翻覆後船底就是這一艘的主畫面"},
+    {"what": "塗裝", "pick": "全艦深灰", "why": "研究文章自己的結論傾向這一個，也和當時多數艦相同"}
+  ],
+  "conflicts": [
+    "魚雷數：戰損總表 5 枚；艦長戰報最少 3 枚、最佳估計 5；另一位軍官寫 5 到 7。遊戲照 docs/history 的約 5。",
+    "傾覆角：艦長戰報約 135 度，戰艦司令報告約 150 度。",
+    "塗裝：全深灰，或船身深灰加上層中灰。",
+    "排水量：同內華達那一份。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開五張總圖量比例（檔案館目錄機器連不到，要用瀏覽器）",
+    "3 吋砲四門的位置",
+    "和內華達煙囪、艦橋的差別",
+    "檔案館那一頁的授權欄",
+    "肋位編號換算成公尺（肋距與零號肋位在哪裡），要從總圖冊第 2 張讀"
+  ],
+  "forBattle": {"hits": "魚雷約 5 枚，左舷第 25 到 120 肋位之間；前幾枚間隔約 10、10、20、30 秒。第三枚後約傾 45 度；約 8 到 10 分鐘翻過去，轉了約 135 到 150 度，上層頂到海底才停", "src": ["rep", "wd"]}
+}

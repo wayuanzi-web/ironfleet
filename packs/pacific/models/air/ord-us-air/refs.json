@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "ord-us-air",
+  "name": "美軍航空彈藥（Mark 13 魚雷、炸彈、火箭、副油箱）",
+  "year": "1942 至 1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nwT": {"title": "NavWeaps：美國二戰魚雷", "url": "https://www.navweaps.com/Weapons/WTUS_WWII.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enM13": {"title": "英文維基：Mark 13 魚雷", "url": "https://en.wikipedia.org/wiki/Mark_13_torpedo", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nog": {"title": "美國海軍《艦砲與兵器》教科書 12-H 節", "url": "https://eugeneleeslover.com/USNAVY/CHAPTER-12-H.html", "kind": "官方教材（轉載）", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "usn": {"title": "《美國炸彈與引信》1945（掃描檔）", "url": "https://cdn.shopify.com/s/files/1/1343/9895/files/USNBD_-_US_Bombs_and_Fuzes.pdf", "kind": "官方手冊（轉載）", "license": "查不到；推估為美國政府作品", "note": "掃描辨識的字有缺漏"},
+    "wd": {"title": "WW2 Data：美軍炸彈（二）", "url": "https://ww2data.blogspot.com/2018/08/american-projectiles-and-explosives.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "轉抄美軍手冊"},
+    "bp33": {"title": "Bulletpicker：AN-Mk 33", "url": "https://bulletpicker.com/bomb_-1000-lb-ap_-an-mk-33.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "列出原始手冊名稱"},
+    "bp64": {"title": "Bulletpicker：AN-M64", "url": "https://www.bulletpicker.com/bomb_-500-lb-gp_-an-m64a1.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ds5": {"title": "Designation Systems：5 吋空用火箭", "url": "https://www.designation-systems.net/dusrm/app4/5in-rockets.html", "kind": "二手整理", "license": "有著作權；只取數字與事實", "note": "頁面自己註明各來源數字略有出入"},
+    "ds3": {"title": "Designation Systems：3.5 吋空用火箭", "url": "https://designation-systems.net/dusrm/app4/35in-rockets.html", "kind": "二手整理", "license": "有著作權；只取數字與事實"},
+    "dt": {"title": "副油箱清單", "url": "https://warbirdphilosophy.com/wiki/Drop_Tank_List", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "愛好者整理"},
+    "thB": {"title": "F6F 機腹副油箱說明", "url": "https://tailhooktopics.blogspot.com/2019/09/grumman-f6f-hellcat-belly-tank.html", "kind": "二手整理", "license": "有著作權；只取數字與事實"},
+    "h044": {"title": "美國海軍歷史與遺產司令部 H-044-3：大和的最後一戰", "url": "https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-044/h-044-3.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "Mark 13 魚雷：全長", "value": 4.09, "unit": "公尺", "src": ["nwT", "enM13", "nog"], "conf": "多源一致", "note": "13 呎 5 吋；第 10 改 4.19（只有 NavWeaps 寫）"},
+    {"item": "Mark 13 魚雷：直徑", "value": 0.569, "unit": "公尺", "src": ["nwT", "nog", "enM13"], "conf": "多源一致", "note": "22.4 吋；教科書 22.42，維基 22.5"},
+    {"item": "Mark 13 魚雷：重量", "value": "早期 884，第 10 改 1,005", "unit": "公斤", "src": ["nwT"], "conf": "單源", "note": "維基的 1,005 同第 10 改"},
+    {"item": "Mark 13 魚雷：裝藥", "value": "早期 TNT 178–183，後期 Torpex 約 272–275", "unit": "公斤", "src": ["nwT", "enM13"], "conf": "兩源一致"},
+    {"item": "Mark 13 魚雷：航速與航程", "value": "早期 30 節 5,210；第 10 改 33.5 節 3,660", "unit": "公尺", "src": ["nwT"], "conf": "單源"},
+    {"item": "1,000 磅穿甲彈 AN-Mk 33：全長×彈身直徑", "value": "1.854×0.305", "unit": "公尺", "src": ["usn"], "conf": "單源", "note": "73.0×12.0 吋；彈身長 1.473；尾翼寬約 0.41（掃描難辨）"},
+    {"item": "1,000 磅穿甲彈 AN-Mk 33：重量與裝藥", "value": "465，裝藥 63.5", "unit": "公斤", "src": ["usn", "bp33"], "conf": "兩源一致", "note": "1,025 磅與 140 磅；總重只有前者寫"},
+    {"item": "1,000 磅半穿甲彈 AN-M59：全長×直徑", "value": "1.760×0.384", "unit": "公尺", "src": ["usn", "wd"], "conf": "兩源一致", "note": "尾翼寬 0.526；451 公斤，裝藥 145"},
+    {"item": "1,000 磅通用彈 AN-M65：全長×直徑", "value": "1.704×0.478", "unit": "公尺", "src": ["usn", "wd"], "conf": "兩源一致", "note": "尾翼寬 0.645；438–472 公斤"},
+    {"item": "500 磅通用彈 AN-M64：全長×直徑", "value": "1.443×0.361", "unit": "公尺", "src": ["wd"], "conf": "單源", "note": "尾翼寬 0.480；238–243 公斤，裝藥約一半"},
+    {"item": "500 磅半穿甲彈 AN-M58：全長×直徑", "value": "1.468×0.300", "unit": "公尺", "src": ["usn", "wd"], "conf": "兩源一致", "note": "尾翼寬 0.411"},
+    {"item": "100 磅通用彈 AN-M30：全長×直徑", "value": "0.914×0.208", "unit": "公尺", "src": ["usn"], "conf": "單源", "note": "尾翼寬 0.279；50–52 公斤"},
+    {"item": "1,600 磅穿甲彈 AN-Mk 1：全長×直徑", "value": "2.121×0.356", "unit": "公尺", "src": ["usn"], "conf": "單源", "note": "清單沒有，備用"},
+    {"item": "5 吋火箭（早期 AR）：全長", "value": "1.65，彈頭徑 0.127、發動機徑 0.089", "unit": "公尺", "src": ["ds5"], "conf": "單源", "note": "36 公斤；頭大身細"},
+    {"item": "5 吋高速火箭 HVAR：全長×直徑", "value": "1.83×0.127", "unit": "公尺", "src": ["ds5"], "conf": "單源", "note": "64 公斤，頭尾一樣粗"},
+    {"item": "3.5 吋火箭：全長×直徑", "value": "1.38×0.089", "unit": "公尺", "src": ["ds3"], "conf": "單源", "note": "24.5 公斤，實心彈頭，反潛用"},
+    {"item": "58 加侖副油箱（220 公升）", "value": "長約 1.5、寬高約 0.6", "unit": "公尺", "src": ["dt"], "conf": "推估", "note": "清單寫約 5×2×2 呎；F4F-4、SBD-5、TBF、SB2C"},
+    {"item": "150 加侖副油箱（568 公升）", "value": "尺寸待查證", "unit": "", "src": ["thB", "dt"], "conf": "待查證", "note": "F6F、F4U-1D"}
+  ],
+  "yearDiff": [
+    {"state": "Mark 13：1942 年（珊瑚海、中途島）", "what": "沒有鼻環、沒有尾環；要低而慢地投：約 15 公尺高、110 節", "src": ["nwT"], "conf": "單源", "note": "那時有沒有木製尾框，待查證"},
+    {"state": "Mark 13：1944 年秋以後", "what": "頭部套木製鼻環，尾端加鋼圈（尾環），外面再套箱形夾板尾框；可以從 240 公尺以上投", "src": ["nwT", "enM13", "nog"], "conf": "多源一致", "note": "NavWeaps 寫可以到 730 公尺、410 節"},
+    {"state": "Mark 13：入水", "what": "木尾框入水就被剝掉；鼻環吸收撞擊", "src": ["enM13", "nwT", "nog"], "conf": "多源一致", "note": "鼻環碎在什麼時候沒寫"},
+    {"state": "Mark 13：菲律賓海（1944-06）", "what": "尾環到 1944 年夏中才推出，秋天才普及", "src": ["enM13", "nwT"], "conf": "兩源一致", "note": "所以 6 月 20 日用沒有尾環的"},
+    {"state": "炸彈：1942 年", "what": "海軍自己的 Mk 12（500 磅）、Mk 13（1,000 磅）：全灰，兩個掛耳之間一個黃色圓點", "src": ["usn"], "conf": "單源", "note": "尺寸欄掃描錯位，不抄；1942 年實際掛哪一種，待查證"},
+    {"state": "炸彈：AN 系列", "what": "橄欖綠，頭尾各一圈黃帶", "src": ["usn", "bp64"], "conf": "兩源一致", "note": "這種塗法 1942-03-11 起"},
+    {"state": "火箭", "what": "3.5 吋 1943 年底、5 吋 AR 1943-12、HVAR 1944-07 才投入作戰", "src": ["ds5", "ds3"], "conf": "兩源一致", "note": "各寫各的型號；1944-06 以前的場不可以出現 HVAR"},
+    {"state": "大和（1945-04-07）", "what": "1,000 磅穿甲彈、1,000 磅通用彈；約克鎮的魚雷機把定深改成 20 呎", "src": ["h044"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-K-6658、80-G-K-6659、80-G-58547：Mark 13 魚雷", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nara-series/80-g/80-G-50000/80-G-58547.html", "by": "美國國家檔案館（美國海軍）", "year": "沒讀", "license": "查不到（只看到搜尋結果的標題）", "use": "鼻環與木尾框的形狀；最值得先打開的一組", "conf": "只有標題（80-G-K-6659 這次讀取失敗）"},
+    {"title": "Mark 13 裝上列克星頓 CV-16 的 TBF", "url": "https://commons.wikimedia.org/wiki/File:Mk_13_torpedo_is_loaded_on_TBF_aboard_USS_Lexington_(CV-16)_in_1943.jpg", "by": "頁面沒讀", "year": "1943", "license": "查不到（只看到搜尋結果的標題）", "use": "彈艙裡的位置", "conf": "只有標題"},
+    {"title": "80-G-419959：約克鎮 CV-10 機庫裡的炸彈與 F6F-3", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-xz/cv10.htm", "by": "美國國家檔案館（美國海軍）", "year": "約 1943-10 至 12", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "炸彈的顏色、尾翼", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "《美國炸彈與引信》1945 的外形圖", "url": "https://cdn.shopify.com/s/files/1/1343/9895/files/USNBD_-_US_Bombs_and_Fuzes.pdf", "by": "美國海軍", "year": "1945", "license": "查不到；推估為美國政府作品", "use": "每一型的外形圖", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "官方手冊與 80-G 照片推估是公有領域，標出處。Bulletpicker、Designation Systems 只取數字。只做外形與尾翼，不做內部。",
+  "decide": [
+    {"what": "Mark 13 做兩個變體", "pick": "1942 與 1944-06 用光身的；1944-10 以後用鼻環＋尾環＋木尾框", "why": "兩個年代看得出來不一樣，投放高度也差很多"},
+    {"what": "1,000 磅穿甲彈", "pick": "AN-Mk 33，直徑 0.305", "why": "比通用彈（0.478）細很多，不可以共用外形"},
+    {"what": "1942 年的炸彈塗色", "pick": "灰色加黃點，先標「推定」", "why": "海軍自己的彈是這個塗法；換成 AN 系列的時間沒查到"},
+    {"what": "火箭", "pick": "1944-07 以前用頭大身細的 AR，之後用 HVAR", "why": "首次使用的日期"}
+  ],
+  "conflicts": [
+    "Mark 13 直徑：22.4、22.42、22.5 吋，差 3 公厘以內。",
+    "Mark 13 開始服役：1936（維基）對 1938（NavWeaps）。",
+    "Mark 13 投放高度上限：約 240 公尺（維基，1944 年秋）對 730 公尺（NavWeaps，最後的建議值）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "鼻環、尾環、木尾框的尺寸",
+    "1942 年 Mark 13 有沒有木尾框",
+    "1942-05、1942-06 俯衝轟炸機掛的是 Mk 13 還是 AN-M44／M65 或 AN-M59",
+    "150 加侖副油箱的長與直徑",
+    "火箭尾翼的寬"
+  ]
+}

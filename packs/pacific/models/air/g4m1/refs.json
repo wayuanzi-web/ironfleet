@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "g4m1",
+  "name": "一式陸攻一一型 G4M1（雙發機樣板的母檔）",
+  "year": "1942–1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：G4M", "url": "https://en.wikipedia.org/wiki/Mitsubishi_G4M", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ja": {"title": "日文維基：一式陸上攻擊機", "url": "https://ja.wikipedia.org/wiki/一式陸上攻撃機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目表錯欄"},
+    "bl": {"title": "部落格：Mitsubishi G4M Part I", "url": "https://japaneseaircraftofwwii.blogspot.com/2015/02/mitsubishi-g4m-part-i.html", "kind": "部落格", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "把螺旋槳寫成四葉，那是二二型以後"},
+    "ap": {"title": "Aviation of World War II：G4M", "url": "https://airpages.ru/eng/jp/g4m.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "尺寸欄是後期型"}
+  },
+  "dims": [
+    {"item": "全長", "value": 19.97, "unit": "公尺", "src": ["en", "ja", "bl"], "conf": "多源一致", "note": "19.63 是二二、二四型"},
+    {"item": "翼展", "value": 24.89, "unit": "公尺", "src": ["en", "ja", "bl", "ap"], "conf": "多源一致", "note": "日文維基 24.88"},
+    {"item": "高度", "value": 4.9, "unit": "公尺", "src": ["en", "bl"], "conf": "兩源一致", "note": "機身放水平時量的，不是停在地上的高度；日文維基 4.506 是錯欄，不採"},
+    {"item": "翼面積", "value": 78.125, "unit": "平方公尺", "src": ["en", "ja", "bl"], "conf": "多源一致"},
+    {"item": "螺旋槳直徑", "value": 3.4, "unit": "公尺", "src": ["ap"], "conf": "單源", "note": "三葉；二二型起四葉"},
+    {"item": "最高速度", "value": 428, "unit": "公里／時", "src": ["en"], "conf": "單源", "alt": [{"value": 453.7, "src": "ja"}], "note": "火星一一型引擎；日文維基 453.7 是火星一五型"},
+    {"item": "巡航速度", "value": 315, "unit": "公里／時", "src": ["en"], "conf": "單源", "note": "3,000 公尺高度"},
+    {"item": "武裝", "value": "尾部 20 公厘 1、機首 7.7 公厘 1、背部水泡窗 1、兩側水泡窗各 1", "unit": "", "src": ["en", "ap"], "conf": "兩源一致", "note": "尾砲彈鼓 45 發 8 個"},
+    {"item": "掛載", "value": "航空魚雷 1 枚，或炸彈 800–1,000 公斤", "unit": "", "src": ["ja", "ap"], "conf": "大致兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942-03 起", "what": "引擎換火星一五型（第 241 架起），1942-08 第 406 架起全面採用", "src": ["en"], "conf": "單源"},
+    {"state": "1942 年夏起", "what": "加螺旋槳罩", "src": ["en"], "conf": "單源", "note": "瓜島 1942-08 到 10 月兩種都可能有"},
+    {"state": "1943-03 起（第 663 架）", "what": "外翼下面貼 30 公厘橡膠板；尾砲手加裝甲", "src": ["en", "ja"], "conf": "大致兩源一致", "note": "日文維基把這一項寫在二二型那一段"},
+    {"state": "1943 年春與 8 月", "what": "尾錐先切掉外半，後來改成大 V 形缺口、框架減少", "src": ["en"], "conf": "單源"},
+    {"state": "1943-09 起（第 954 架）", "what": "排氣管改單獨短管", "src": ["en"], "conf": "單源"},
+    {"state": "二二型以後（不是這一個模型）", "what": "側面改平的窗、背部動力砲塔、四葉螺旋槳", "src": ["en", "ja"], "conf": "兩源一致", "note": "G4M2e 是另一列（空40）"}
+  ],
+  "images": [
+    {"title": "一一型飛行照（第四航空隊，裝偵察用的彈艙蓋）", "url": "https://ja.wikipedia.org/wiki/一式陸上攻撃機", "by": "頁面只有圖說", "year": "頁面沒寫", "license": "查不到（檔案頁沒讀）", "use": "側影、彈艙蓋的樣子", "conf": "只有圖說"},
+    {"title": "美國海軍辨識模型 1／72（1943）", "url": "https://airandspace.si.edu/collection-objects/model-recognition-mitsubishi-g4m1-betty-22/nasm_A19470037000", "by": "史密森尼航太博物館", "year": "約 1943", "license": "頁面寫適用使用條件，沒寫開放授權；只看不描", "use": "整體比例；當年美軍的認知，不是實機", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "G4M 平面圖", "url": "https://www.historyofwar.org/Pictures/pictures_mitsubishi_G4M_plan.html", "by": "頁面沒讀", "year": "頁面沒讀", "license": "查不到；只看不描", "use": "三面比例", "conf": "只有標題"}
+  ],
+  "license": "沒有一張確認過授權，全部只看著核對。",
+  "decide": [
+    {"what": "長、翼展", "pick": "19.97×24.89", "why": "三個來源一致"},
+    {"what": "高度", "pick": "模型用機身水平時 4.9 校正；停在地上的高度由起落架算出來", "why": "4.9 是水平姿勢，直接拿來當停機高度會讓機身太低"},
+    {"what": "瓜島 1942 與商船隊 1944 用同一個模型", "pick": "預設做 1942：完整尾錐、集合排氣管；螺旋槳罩做成可換零件", "why": "1943 年以後的尾錐、排氣管不同；1944 年的差分只換這幾件"},
+    {"what": "側面與背部機槍", "pick": "做成水泡窗裡的手持機槍，不是會轉的砲塔", "why": "動力砲塔是二二型才有；手冊8中 寫「機尾與側面槍塔會轉」"}
+  ],
+  "conflicts": [
+    "最高速度：428 對 453.7，引擎不同，不是打架。",
+    "高度：4.9（水平姿勢）對 4.506（錯欄）。",
+    "全長 19.63 是後期型。"
+  ],
+  "deviations": [],
+  "todo": [
+    "停在地上的高度、主輪距",
+    "彈艙平常有沒有門",
+    "1942 年瓜島各隊的塗裝與尾碼",
+    "授權清楚的三面圖",
+    "翼根油箱的範圍"
+  ]
+}
