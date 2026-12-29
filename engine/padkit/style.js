@@ -2,7 +2,7 @@
 /** 自己、目標、危險、友軍四種顏色各有固定的形狀（MARK），色盲配色只換顏色 */
 export const COLORS = {
   ink: '#f3ecd2', dim: '#c4baa0', line: 'rgba(214,200,150,.6)', edge: 'rgba(0,0,0,.85)', face: 'rgba(24,30,26,.56)', panel: 'rgba(12,20,24,.94)', soft: 'rgba(255,255,255,.06)',
-  amber: '#e8a23a', gold: '#ffcf7a', olive: '#6f8236', lime: '#c9de86', weapon: '#ffb36b', look: '#9ad0ff', dark: '#1a1306',
+  amber: '#e8a23a', gold: '#ffcf7a', olive: '#6f8236', lime: '#c9de86', weapon: '#ffb36b', look: '#9ad0ff', dark: '#1a1306', shade: 'rgba(12,20,24,.42)', deep: 'rgba(12,20,24,.7)', mask: '#000000', fog: '#c8d2d7',
   own: '#8dff9c', target: '#ffc861', danger: '#ff5a46', ally: '#79bdff', unknown: '#b9c0c4',
 };
 const BLIND = { own: '#59b2ff', danger: '#ff9a1f', ally: '#e6f1ff', target: '#ffe27a' };
@@ -52,6 +52,8 @@ export function css(type, { blind = false, calm = false } = {}) {
 .pk-sl s{position:absolute;left:0;right:0;top:0;height:12%;background:rgba(232,120,40,.42);border-bottom:2px solid ${c.amber}}
 .pk-sl em{position:absolute;left:0;right:0;height:0;border-top:2px dashed ${c.ink};font:700 12px/1 ${font};text-align:center;padding-top:2px;${out}}.pk-sl em.on{border-top-style:solid;color:${c.lime}}
 .pk-sl b{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 12px/1 ${font};${out}}
+.pk-h{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;border-radius:${RADIUS}px;background:${c.deep};border-left:4px solid ${c.gold};padding:2px 6px;text-align:center;font-weight:700;line-height:1.2;visibility:hidden}
+.pk-h.on{visibility:visible}.pk-h.p1{border-color:${c.danger};color:${c.danger};background:${c.panel}}.pk-h.p2{border-color:${c.amber}}.pk-h.p3{border-color:${c.lime}}.pk-h.p4{border-color:${c.line}}
 .pk-turn{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b1620;font-size:20px;font-weight:700}.pk.tall .pk-turn{display:flex}.pk-turn svg{transform:rotate(90deg)}
 `;
 }
