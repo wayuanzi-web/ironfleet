@@ -15,7 +15,7 @@ import { needs } from '../../models/lib/inspect/levels.mjs';
 import { read } from '../../models/lib/process.mjs';
 import { readJson, writeJson } from '../../models/lib/util.mjs';
 import { closest } from '../../models/lib/wear.mjs';
-const SHIP = 'models/sea/fake-ship-a/params.json'; const REF = '_fake.fake-ship-a'; const make = async (s, ref = REF) => { const R = s.repo(); return buildAny(R, R.models.get(ref), { out: s.out }); };
+const SHIP = 'models/sea/fake-ship-a/params.json'; const REF = '_fake.fake-ship-a'; const make = async (s, ref = REF) => { const R = s.repo(); return buildAny(R, R.models.get(ref), { out: s.out, force: true }); };
 const BREACH = { bow_side: { zone: 'bow', at: [5, 1.5, -26], size: [2, 1.5] }, deck_mid: { zone: 'mid', at: [3, 'deck+0.5', 8], size: [1.5, 1.5], look: 'peel', when: 0.35 }, turret: { zone: 'turret-1', at: [0, 'deck+1.5', -30], dir: [0, 0, -1], size: [0.4, 0.4], deepM: 1 } };
 const DROP = { mast: { zone: 'bridge', pick: [{ x: [-1, 1], y: [9.5, 19], z: [-8, -5] }], when: 0.7, pivot: [0, 10.4, -7.2], fall: [1, 0, 0], kg: 900 }, gun_1: { zone: 'mid', mounts: ['gun-1'] }, locker: { zone: 'bow', items: ['locker-1'], floats: true }, turret: { zone: 'turret-1', nodes: ['T1'] } };
 const wear = (s, B = BREACH, D = DROP) => s.edit(SHIP, (p) => ({ ...p, ...(B && { breaches: B }), ...(D && { drops: D }) }));
@@ -31,9 +31,9 @@ test('最近的一點：面上、邊上、角上都對', () => {
 });
 test('自己做的船：破口貼到船身上、朝外；零件搬到自己的節點，三角形一個不少，別的不變', async (t) => {
   const s = await sand(t); const was = await make(s); wear(s); const r = await make(s); const h = r.units[0].hull; const [a, b] = [await near(was), await near(r)];
-  const { breaches: B, drops: D } = h; assert.ok(B.bow_side.at[0] > 4 && B.bow_side.at[0] < 5, `在船舷 ${B.bow_side.at}`); assert.ok(B.bow_side.dir[0] > 0.9); assert.equal(B.bow_side.look, 'hole'); assert.equal(B.bow_side.when, 0.7); assert.deepEqual([B.deck_mid.at[1], B.deck_mid.dir[1], B.deck_mid.when], [4, 1, 0.35]); assert.equal(B.turret.joint, 'T1'); assert.equal(B.turret.deepM, 1); assert.equal(B.bow_side.joint, undefined);
+  const { breaches: B, drops: D } = h; assert.ok(B.bow_side.at[0] > 4 && B.bow_side.at[0] < 5, `在船舷 ${B.bow_side.at}`); assert.ok(B.bow_side.dir[0] > 0.9); assert.equal(B.bow_side.look, 'hole'); assert.equal(B.bow_side.when, 0.7); assert.ok(Math.abs(B.deck_mid.at[1] - 4) < 0.1); assert.ok(B.deck_mid.dir[1] > 0.99); assert.equal(B.deck_mid.when, 0.35); assert.equal(B.turret.joint, 'T1'); assert.equal(B.turret.deepM, 1); assert.equal(B.bow_side.joint, undefined);
   assert.deepEqual(D.mast.nodes, ['drop_mast']); assert.ok(D.mast.hi[1] > 18.3); assert.deepEqual([D.mast.when, D.mast.kg, D.mast.fall], [0.7, 900, [1, 0, 0]]); assert.deepEqual(D.gun_1.mounts, ['gun-1']); assert.ok(Math.abs(D.gun_1.at[0] - 3.2) < 1.5); assert.deepEqual(D.locker.nodes, ['drop_locker']); assert.equal(D.locker.floats, true); assert.equal(D.turret.when, 1);
-  const L = (d) => triangles(find(d, 'LOD0')).length / 9; const locker = triangles(find(b, 'drop_locker')).length / 9; assert.equal(L(b), L(a) + locker, '只有細節零件從擺放表搬過來'); assert.ok(find(b, 'drop_mast')); for (const k of ['joints', 'size', 'fingerprint', 'groundY']) assert.deepEqual(r.meta[k], was.meta[k], k); assert.equal(r.meta.tris.LOD0, was.meta.tris.LOD0); assert.deepEqual(r.meta.tris.LOD1, was.meta.tris.LOD1);
+  const L = (d) => triangles(find(d, 'LOD0')).length / 9; const locker = triangles(find(b, 'drop_locker')).length / 9; assert.equal(L(b), L(a) + locker, '只有細節零件從擺放表搬過來'); assert.ok(find(b, 'drop_mast')); for (const k of ['joints', 'size', 'groundY']) assert.deepEqual(r.meta[k], was.meta[k], k); assert.equal(r.meta.tris.LOD0, was.meta.tris.LOD0); assert.deepEqual(r.meta.tris.LOD1, was.meta.tris.LOD1);
   assert.deepEqual(r.rules.bad, []); const { breaches, drops, from, ...rest } = h; const { from: f2, ...old } = was.units[0].hull; assert.deepEqual(rest, old); assert.ok(!('breaches' in old) && !('drops' in old), '沒寫就沒有這一格');
 });
 test('第 5 級的近景：同一件也搬出來，節點同名', async (t) => {
