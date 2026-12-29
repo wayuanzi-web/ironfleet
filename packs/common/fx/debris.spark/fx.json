@@ -1,0 +1,19 @@
+{
+ "id": "debris.spark",
+ "schema": 1,
+ "family": "debris",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel", "normal", "mat"],
+ "priority": 1,
+ "cost": {"near": {"particles": 30, "draws": 0, "tris": 60}, "mid": {"particles": 15, "draws": 0, "tris": 30}, "far": {"particles": 10, "draws": 0, "tris": 19}, "outline": {"particles": 10, "draws": 0, "tris": 19}},
+ "lightSec": 0.08,
+ "sound": "metal",
+ "lenM": 8,
+ "drive": {"by": "calMm", "def": 20, "min": 12, "max": 60},
+ "parts": [
+  {"p": "flash", "dur": 0.04, "size": 1.2},
+  {"p": "spark", "n": 16, "wide": 0.8, "speed": 16, "life": 0.5},
+  {"p": "puff", "t": 0.02, "dur": 0.8, "n": 3, "color": "grey", "size": 1.2, "up": 0.5, "power": 0.4}]
+}

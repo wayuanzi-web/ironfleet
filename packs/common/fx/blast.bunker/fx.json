@@ -1,0 +1,28 @@
+{
+ "id": "blast.bunker",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 3,
+ "cost": {"near": {"particles": 436, "draws": 0, "tris": 1645}, "mid": {"particles": 436, "draws": 0, "tris": 1645}, "far": {"particles": 436, "draws": 0, "tris": 1645}, "outline": {"particles": 436, "draws": 0, "tris": 1645}},
+ "lightSec": 2,
+ "sound": "blast",
+ "shake": true,
+ "lenM": 500,
+ "drive": {"by": "chargeKg", "def": 40000, "min": 500, "max": 120000},
+ "parts": [
+  {"p": "flash", "dur": 0.3, "wide": 0.6},
+  {"p": "wave"},
+  {"p": "ring", "dur": 1},
+  {"p": "ball", "dur": 1.2, "n": 14, "size": 0.6},
+  {"p": "soil", "n": 120, "size": 1.6},
+  {"p": "dirt", "t": 0.1, "dur": 60, "n": 40, "color": "mat", "size": 1},
+  {"p": "chip", "t": 0.05, "n": 90, "kind": "stone", "size": 1.6},
+  {"p": "bits", "t": 0.1, "dur": 15, "n": 8, "size": 0.1, "speed": 55, "kind": "stone", "life": 0.05},
+  {"p": "puff", "t": 0.5, "dur": 180, "n": 40, "color": "mat", "size": 1.6, "up": 330},
+  {"p": "scar"},
+  {"p": "lit", "dur": 2}]
+}

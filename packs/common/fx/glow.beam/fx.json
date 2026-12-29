@@ -1,0 +1,16 @@
+{
+ "id": "glow.beam",
+ "schema": 1,
+ "family": "glow",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["normal"],
+ "priority": 3,
+ "cost": {"near": {"particles": 3, "draws": 0, "tris": 5}, "mid": {"particles": 3, "draws": 0, "tris": 5}, "far": {"particles": 3, "draws": 0, "tris": 5}, "outline": {"particles": 3, "draws": 0, "tris": 5}},
+ "lightSec": 1,
+ "lenM": 1500,
+ "drive": {"by": "sizeM", "def": 1.5, "min": 0.6, "max": 3, "hold": 10},
+ "parts": [
+  {"p": "beam"}]
+}

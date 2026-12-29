@@ -1,0 +1,16 @@
+{
+ "id": "smoke.screen",
+ "schema": 1,
+ "family": "smoke",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["radiusM", "vel"],
+ "priority": 3,
+ "cost": {"near": {"particles": 163, "draws": 0, "tris": 325}, "mid": {"particles": 74, "draws": 0, "tris": 148}, "far": {"particles": 26, "draws": 0, "tris": 51}, "outline": {"particles": 20, "draws": 0, "tris": 40}},
+ "sound": "hiss",
+ "lenM": 200,
+ "drive": {"by": "sizeM", "def": 40, "min": 4, "max": 400, "hold": 20},
+ "parts": [
+  {"p": "steam", "rate": 7, "color": "screen", "life": 45, "size": 0.8, "up": 8, "power": 0.8, "wide": 0.8}]
+}

@@ -1,0 +1,19 @@
+{
+ "id": "debris.through",
+ "schema": 1,
+ "family": "debris",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel", "normal", "mat"],
+ "priority": 2,
+ "cost": {"near": {"particles": 38, "draws": 0, "tris": 76}, "mid": {"particles": 20, "draws": 0, "tris": 40}, "far": {"particles": 13, "draws": 0, "tris": 26}, "outline": {"particles": 13, "draws": 0, "tris": 26}},
+ "sound": "metal",
+ "lenM": 8,
+ "drive": {"by": "calMm", "def": 76, "min": 20, "max": 460},
+ "parts": [
+  {"p": "flash", "dur": 0.04, "size": 0.4},
+  {"p": "spark", "n": 14, "wide": 0.4, "speed": 20, "life": 0.4},
+  {"p": "chip", "t": 0.02, "n": 9, "wide": 0.4},
+  {"p": "puff", "t": 0.02, "dur": 1, "n": 3, "color": "grey", "size": 0.6, "up": 0.5}]
+}

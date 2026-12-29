@@ -1,0 +1,20 @@
+{
+ "id": "splash.capsize",
+ "schema": 1,
+ "family": "splash",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "vel", "massKg", "normal"],
+ "priority": 3,
+ "cost": {"near": {"particles": 152, "draws": 0, "tris": 690}, "mid": {"particles": 71, "draws": 0, "tris": 527}, "far": {"particles": 23, "draws": 0, "tris": 433}, "outline": {"particles": 13, "draws": 0, "tris": 412}},
+ "sound": "splash",
+ "shake": true,
+ "lenM": 120,
+ "drive": {"by": "sizeM", "def": 30, "min": 5, "max": 60},
+ "parts": [
+  {"p": "sheet", "n": 90, "dur": 4, "wide": 9, "up": 0.9},
+  {"p": "pour", "t": 1, "dur": 14, "rate": 26, "size": 1.4},
+  {"p": "foam", "t": 1, "dur": 45, "kind": "point", "size": 1.2},
+  {"p": "boil", "t": 3, "dur": 12, "rate": 16}]
+}

@@ -1,0 +1,21 @@
+{
+ "id": "fire.building",
+ "schema": 1,
+ "family": "fire",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 2,
+ "cost": {"near": {"particles": 174, "draws": 0, "tris": 734}, "mid": {"particles": 81, "draws": 0, "tris": 548}, "far": {"particles": 27, "draws": 0, "tris": 440}, "outline": {"particles": 22, "draws": 0, "tris": 431}},
+ "lightSec": 1,
+ "sound": "fire",
+ "lenM": 60,
+ "drive": {"by": "sizeM", "def": 8, "min": 2, "max": 40, "hold": 10},
+ "parts": [
+  {"p": "flame", "rate": 16},
+  {"p": "pillar", "rate": 3, "life": 22, "up": 260, "color": "he"},
+  {"p": "embers", "rate": 10, "up": 40},
+  {"p": "heat"},
+  {"p": "lit"}]
+}

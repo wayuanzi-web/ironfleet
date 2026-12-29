@@ -1,0 +1,21 @@
+{
+ "id": "fire.ship",
+ "schema": 1,
+ "family": "fire",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 3,
+ "cost": {"near": {"particles": 142, "draws": 0, "tris": 670}, "mid": {"particles": 73, "draws": 0, "tris": 532}, "far": {"particles": 25, "draws": 0, "tris": 435}, "outline": {"particles": 21, "draws": 0, "tris": 428}},
+ "lightSec": 1,
+ "sound": "fire",
+ "lenM": 60,
+ "drive": {"by": "sizeM", "def": 6, "min": 0.5, "max": 60, "hold": 10},
+ "parts": [
+  {"p": "flame", "rate": 16},
+  {"p": "pillar", "rate": 3, "life": 20},
+  {"p": "embers", "rate": 5, "up": 30},
+  {"p": "heat"},
+  {"p": "lit"}]
+}

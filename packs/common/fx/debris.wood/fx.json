@@ -1,0 +1,17 @@
+{
+ "id": "debris.wood",
+ "schema": 1,
+ "family": "debris",
+ "level": 1,
+ "targetLevel": 4,
+ "flags": {"proxy": true},
+ "reads": ["vel", "normal", "mat"],
+ "priority": 1,
+ "cost": {"near": {"particles": 23, "draws": 0, "tris": 46}, "mid": {"particles": 11, "draws": 0, "tris": 21}, "far": {"particles": 6, "draws": 0, "tris": 12}, "outline": {"particles": 6, "draws": 0, "tris": 12}},
+ "sound": "wood",
+ "lenM": 8,
+ "drive": {"by": "calMm", "def": 20, "min": 12, "max": 200},
+ "parts": [
+  {"p": "chip", "n": 14, "kind": "wood", "size": 1.6, "speed": 1.4},
+  {"p": "puff", "dur": 0.6, "n": 4, "color": "wood", "size": 1.6, "up": 0.4}]
+}
