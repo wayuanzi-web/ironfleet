@@ -22,6 +22,7 @@
     "blast_": "爆點", "leak_": "漏油漏汽", "eye_": "座位眼睛", "mark_": "標誌", "cut_": "切面", "kit_": "現代化套件"
   },
   "chunks": "chunk_[a-z0-9_]+",
+  "drops": "drop_[a-z0-9_]+",
   "classicMaterials": {
     "skin": "paint", "vc": "paint", "dd": "paint", "store": "paint", "agm": "paint", "bomb": "paint", "dark": "paint", "white": "paint",
     "helmet": "paint", "spinner": "paint", "yellow": "paint", "hull": "hull", "deck": "deck", "deckS": "deck", "gold": "metal", "strut": "metal",

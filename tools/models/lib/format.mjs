@@ -9,10 +9,10 @@ const T = {
   str: (v) => typeof v === 'string', text: (v) => typeof v === 'string' && v.trim() !== '', int: Number.isInteger, num: isN, bool: (v) => typeof v === 'boolean', any: () => true,
   fxword: (v) => (typeof v === 'string' ? EFFECTS.has(v) : v !== null && typeof v === 'object' && Object.keys(v).length === 1 && EFFECTS.has(Object.keys(v)[0]) && isN(Object.values(v)[0])), zkind: (v) => ZONE_KINDS.has(v), zmat: (v) => ZONE_MATS.has(v), armor: (v) => (isN(v) && v >= 0) || (v !== null && typeof v === 'object' && Object.keys(v).sort().join() === 'front,rear,side,top' && Object.values(v).every((x) => isN(x) && x >= 0)),
   obj: (v) => v !== null && typeof v === 'object' && !Array.isArray(v), arr: Array.isArray, id: (v) => typeof v === 'string' && ID.test(v), pid: (v) => typeof v === 'string' && PID.test(v),
-  v3: (v) => Array.isArray(v) && v.length === 3 && v.every(isN), n2: (v) => Array.isArray(v) && v.length === 2 && v.every(isN) && v[0] <= v[1], frac: (v) => isN(v) && v >= 0 && v <= 1, pos: (v) => isN(v) && v > 0, nn: (v) => isN(v) && v >= 0,
+  v3: (v) => Array.isArray(v) && v.length === 3 && v.every(isN), n2: (v) => Array.isArray(v) && v.length === 2 && v.every(isN) && v[0] <= v[1], frac: (v) => isN(v) && v >= 0 && v <= 1, pos: (v) => isN(v) && v > 0, wh: (v) => Array.isArray(v) && v.length === 2 && v.every((x) => isN(x) && x > 0), nn: (v) => isN(v) && v >= 0,
   at: (v) => Array.isArray(v) && v.length === 3 && isN(v[0]) && isN(v[2]) && (isN(v[1]) || /^deck([+-]\d+(\.\d+)?)?$/.test(v[1])), node: (v) => typeof v === 'string' && /^[A-Za-z][A-Za-z0-9_-]*$/.test(v), mat: (v) => MATERIALS.has(v), level: (v) => Number.isInteger(v) && v >= 1 && v <= 5,
 };
-const NAME = { str: '字串', text: '不是空白的字串', int: '整數', num: '數字', bool: '真假值', obj: '物件', arr: '清單', id: '小寫代號', pid: '代號（可帶包名）', v3: '三個數字', n2: '[最小, 最大]', frac: '0–1', pos: '大於 0 的數字', nn: '0 以上的數字', at: '[x, y 或 "deck+1.5", z]', node: '節點名稱', mat: `材質（${[...MATERIALS].join('、')}）`, level: '1–5 的整數', fxword: `後果（${[...EFFECTS].join('、')}，或 {"speed": 0.5}）`, zkind: `分區種類（${[...ZONE_KINDS].join('、')}）`, zmat: `${[...ZONE_MATS].join('、')} 其中一個`, armor: '毫米數字，或 {front, side, rear, top}' };
+const NAME = { str: '字串', text: '不是空白的字串', int: '整數', num: '數字', bool: '真假值', obj: '物件', arr: '清單', id: '小寫代號', pid: '代號（可帶包名）', v3: '三個數字', n2: '[最小, 最大]', frac: '0–1', wh: '[寬, 高]，公尺，都大於 0', pos: '大於 0 的數字', nn: '0 以上的數字', at: '[x, y 或 "deck+1.5", z]', node: '節點名稱', mat: `材質（${[...MATERIALS].join('、')}）`, level: '1–5 的整數', fxword: `後果（${[...EFFECTS].join('、')}，或 {"speed": 0.5}）`, zkind: `分區種類（${[...ZONE_KINDS].join('、')}）`, zmat: `${[...ZONE_MATS].join('、')} 其中一個`, armor: '毫米數字，或 {front, side, rear, top}' };
 export function check(v, shape, where, bad = []) {
   if (typeof shape === 'string') {
     const nul = shape.endsWith('?null'); const t = shape.replace('?null', '').replace(/^!/, ''); if (nul && v === null) return bad;
@@ -40,7 +40,10 @@ const LIST = ['arr']; const SUPER = {
 const ZONE = { zone: '!node', shape: '!box|sphere|capsule|section', at: 'at', size: 'v3', r: 'pos', to: 'v3', z0: 'num', z1: 'num', y0: 'num', y1: 'num', frac: 'bool', parent: 'node?null' };
 const POINT = { at: '!at', dir: 'v3', sizeM: 'pos', zone: 'node' };
 export const ANCHORS = { zones: [ZONE], points: { '*': POINT }, chunks: { '*': { zone: '!node', nodes: must(['node']), pivot: 'v3', fall: 'v3', shapes: SHAPES } }, eyes: { '*': { at: '!at', dir: 'v3' } }, marks: { '*': { at: '!at', dir: '!v3', up: 'v3', size: must(['pos']) } }, kits: { '*': { at: '!at', dir: 'v3' } },
-  hardpoints: { '*': { at: '!at', dir: 'v3', kinds: must(['id']), maxKg: 'pos' } }, muzzles: { '*': { at: '!at', dir: 'v3', joint: 'node' } }, cuts: 'arr', closeCuts: ['num'], layout: 'obj' };
+  hardpoints: { '*': { at: '!at', dir: 'v3', kinds: must(['id']), maxKg: 'pos' } }, muzzles: { '*': { at: '!at', dir: 'v3', joint: 'node' } }, cuts: 'arr', closeCuts: ['num'], layout: 'obj',
+  // 破口樣板與會掉的零件：意思與寫法在 docs/howto/models/format.md
+  breaches: { '*': { zone: '!node', at: '!at', size: '!wh', dir: 'v3', look: 'hole|tear|peel|bullets', when: 'frac', deepM: 'pos' } },
+  drops: { '*': { zone: '!node', nodes: ['node'], mounts: ['str'], items: ['id'], pick: [{ x: 'n2', y: 'n2', z: 'n2' }], on: ['node'], when: 'frac', pivot: 'at', fall: 'v3', floats: 'bool', kg: 'pos' } } };
 const MOUNT = { id: '!id', part: '!pid', at: '!at', yaw: 'num', arc: 'n2', zone: 'node', magazine: 'str?null' };
 const DETAIL = { id: '!id', part: '!pid', at: '!at', yaw: 'num', scale: 'pos', why: '!text', src: '!text', conf: '!text', size: 'num' };
 // 差分的 add：to 說加到哪裡，欄位就照那一種驗。沒寫 to 是細節零件
@@ -88,6 +91,14 @@ function shapeErrors(list, where) {
     if (b.round && b.tops) say('倒圓（round）以後點數會變，不能同時寫 tops'); if (b.shift && b.shift.length !== 2) say('的 shift 要是 [x, z]'); if (b.shape !== 'box' && (b.yaw || b.pitch || b.roll)) say('不能寫 yaw、pitch、roll，只有方塊可以轉');
   } return bad;
 }
+// 破口與會掉的零件：代號、要寫齊的格。imported＝經典版匯入的，細節零件沒有代號可以指
+function wearErrors(A, where, imported) {
+  const bad = []; const name = (id, what) => { if (!/^[a-z0-9_]+$/.test(id)) bad.push(`${where} 的${what} ${id} 名稱只准小寫英文、數字、底線`); }; const len = (v) => Math.hypot(...(v || [1]));
+  for (const [id, x] of Object.entries(A.breaches || {})) { name(id, '破口'); const say = (t) => bad.push(`${where} 的破口 ${id} ${t}`); if (x.when === 0) say('的 when 要大於 0'); if (!len(x.dir)) say('的 dir 不可以全是 0'); }
+  for (const [id, x] of Object.entries(A.drops || {})) {
+    name(id, '會掉的零件'); const say = (t) => bad.push(`${where} 會掉的零件 ${id} ${t}`); if (!['nodes', 'mounts', 'items', 'pick'].some((k) => x[k]?.length)) say('要寫是哪些東西：nodes（自己會動或已經切開的節點）、mounts（砲座代號）、items（細節零件代號）、pick（用方塊圈出整塊），至少一種'); if (x.on && !x.pick) say('寫了 on 沒寫 pick：on 是說從哪個節點挑'); if ((x.pick || []).some((b) => !Object.keys(b).length || Object.values(b).some(([a, c]) => a === c))) say('的 pick 每個方塊至少要寫一個方向，而且要有厚度'); if (!x.pivot !== !x.fall) say('的 pivot（倒的支點）和 fall（往哪邊倒）要一起寫；直接掉下來的兩個都不寫'); if (!len(x.fall)) say('的 fall 不可以全是 0'); if (x.when === 0) say('的 when 要大於 0'); if (imported && x.items) say('寫了 items：匯入的模型沒有細節零件的代號，用 pick 或 mounts');
+  } return bad;
+}
 export function validate(kind, v, where = kind) {
   const bad = check(v, F[kind], where); if (bad.length) return bad;
   const dup = (list, key, what) => { const s = new Set(); for (const x of list || []) { if (s.has(x[key])) bad.push(`${where} 的${what} ${x[key]} 重複`); s.add(x[key]); } };
@@ -103,6 +114,7 @@ export function validate(kind, v, where = kind) {
   if (kind === 'detail') dup(v, 'id', '零件');
   if (kind === 'variant') { for (const [i, a] of (v.add || []).entries()) check(a, ADD[a.to || 'detail'], `${where}.add[${a.id ?? i}]`, bad); dup(v.add, 'id', '新增零件'); }
   for (const k of { patch: ['steps'], variant: ['steps', 'closeSteps'] }[kind] || []) for (const [i, { do: what, why, expect, ...s }] of (v[k] || []).entries()) check(s, STEP[what], `${where}${k === 'closeSteps' ? ' 的 closeSteps' : ''} 第 ${i + 1} 步（${what}）`, bad);
+  if (kind === 'params') bad.push(...wearErrors(v, where, false)); for (const [i, s] of [...(kind === 'patch' || kind === 'variant' ? v.steps || [] : [])].entries()) if (s.do === 'anchors') bad.push(...wearErrors(s, `${where} 第 ${i + 1} 步`, true));
   if (kind === 'params') { dup(v.zones, 'zone', '分區'); dup([...(v.turrets || []), ...(v.mounts || [])], 'id', '砲座'); (v.stations || []).forEach((s, i, a) => { if (i && s.z <= a[i - 1].z) bad.push(`${where} 的站位要由艦艏往艦艉排：${s.z}`); });
     for (const n of Object.keys(v.points || {})) if (!/^(fire|smoke|blast|leak)_/.test(n)) bad.push(`${where} 的點 ${n} 要用 fire_、smoke_、blast_、leak_ 開頭`); for (const n of Object.keys(v.chunks || {})) if (!/^[a-z0-9_]+$/.test(n)) bad.push(`${where} 的分塊 ${n} 名稱不合`); }
   if (kind === 'zonesSrc') { dup(v.zones, 'zone', '分區'); const go = new Map(v.zones.map((z) => [z.zone, (z.whenState || []).flatMap((w) => w.chain || [])]));

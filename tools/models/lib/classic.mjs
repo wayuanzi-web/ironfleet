@@ -18,6 +18,7 @@ import { deckLine, sections } from './section.mjs';
 import { lumpsOf, pickLumps, subset } from './lumps.mjs';
 import { cm, r } from './util.mjs';
 import { remake } from './far.mjs';
+import { takeOff } from './wear.mjs';
 export const MOVE = 0.05; export const COUNT = 0.02;
 export async function open(file) { const d = await io().readBinary(new Uint8Array(fs.readFileSync(file))); await d.transform(dequantize({ pattern: /.*/ })); bake(d); named(d); lower(d); return d; }
 // 壓縮工具會把網格拆到沒有名字的子節點（大和近景的砲管）：還給上一層；還不了的補一個名字
@@ -103,7 +104,7 @@ function vary(d, root, L, deck, lib) {
   const place = (key) => { const id = key.replace(/^(mount|turret|part):/, ''); if (mountsOf(R.getExtras()).some((q) => q.id === id)) return { id, mount: true }; const x = lib.items.get(id); if (x && !(near && x.gone)) return { id, item: x }; const n = find(d, id); return n && ['turret', 'axis'].some((q) => n.getExtras()[q]) ? { id, node: n } : null; };
   const table = (id, fn) => { if (lib.baked && !find(d, `part_${mountsOf(R.getExtras()).find((q) => q.id === id).part}`)) throw new Error(`砲座 ${id} 畫在船身裡（bakedMounts），只改擺放表的話，圖上的砲不會動：在 steps 用 split 切出來、drop 拿掉，再 unmount`); const list = mountsOf(R.getExtras()); fn(list.find((q) => q.id === id), list); R.setExtras({ ...R.getExtras(), mounts: list }); };
   for (const key of v.remove || []) {
-    const [k, id] = key.includes(':') ? key.split(':') : ['part', key]; if (k === 'zone' || k === 'point') { if (!near) continue; const n = find(d, k === 'zone' ? `zone_${id}` : id); if (!n) miss('拿掉', key); n.dispose(); continue; }
+    const [k, id] = key.includes(':') ? key.split(':') : ['part', key]; if (k === 'breach' || k === 'drop') { if (!near) continue; const at = k === 'drop' ? 'drops' : 'breaches'; const { [id]: old, ...rest } = extra(R, at) || {}; if (!old) miss('拿掉', key); const { [at]: _, ...x } = R.getExtras(); R.setExtras({ ...x, ...(Object.keys(rest).length && { [at]: rest }) }); continue; } if (k === 'zone' || k === 'point') { if (!near) continue; const n = find(d, k === 'zone' ? `zone_${id}` : id); if (!n) miss('拿掉', key); n.dispose(); continue; }
     const at = place(key); if (!at) miss('拿掉', key); if (at.mount) table(id, (q, list) => list.splice(list.indexOf(q), 1)); else if (at.node) DO.drop(d, { node: id }); else if (near) at.item.gone = true;
   }
   for (const [a, b] of Object.entries(v.replace || {})) { const at = place(a); const part = b.replace(/^part:/, ''); if (!at) miss('換掉', a); if (at.mount) { table(at.id, () => {}); usePart(d, root, { part, mounts: [{ id: at.id }] }, null, { ...lib, baked: false }); } else if (at.node) { const n = at.node; const x = n.getExtras(); const t = { id: at.id, part, at: n.getTranslation(), yaw: x.base || 0, zone: x.zone, magazine: x.magazine, ...(x.min !== undefined && x.max !== undefined && { arc: [x.min, x.max] }) }; DO.drop(d, { node: at.id }); lib.turret(d, root, t); } else if (near) at.item.part = part; }
@@ -164,7 +165,7 @@ export async function buildClassic(repo, e, opt = {}) {
     const prog = path.join(repo?.root || '.', 'tools/models/patches', `${L.e.id}.mjs`); if (!opt.partial && fs.existsSync(prog)) await (await import(pathToFileURL(prog))).default(d, { state, find, expect }); // 只套前幾步時不跑：它要的節點可能還沒改好
   }
   if (chain.length > 1) putItems(d, 'LOD0', lib);
-  turrets(d); hang(d); const odd = [...new Set([...nodes(d)].map((n) => n.name).filter((n) => !kindOf(n)))]; if (odd.length && !opt.partial) throw new Error(`${e.ref} 還有 ${odd.length} 個不認得的節點，在 patch.json 改名、合併或拿掉：${odd.join('、')}`); const box = bbox(triangles(L0)); fillUv(d, box, UV0[patch.type]); finishParts(d, 'LOD0', box, e, lib); if (!opt.quick) for (const n of roots(d)) if (!has(n)) bakeColor(d, n, { reach: Math.max(1, box.size[2] * 0.03), rays: 16 }); if (!opt.quick) fillColor(d, e.spec.flags?.vertexPaint);
+  turrets(d); hang(d); if (!opt.partial) log.push(...takeOff(d, 'LOD0')); const odd = [...new Set([...nodes(d)].map((n) => n.name).filter((n) => !kindOf(n)))]; if (odd.length && !opt.partial) throw new Error(`${e.ref} 還有 ${odd.length} 個不認得的節點，在 patch.json 改名、合併或拿掉：${odd.join('、')}`); const box = bbox(triangles(L0)); fillUv(d, box, UV0[patch.type]); finishParts(d, 'LOD0', box, e, lib); if (!opt.quick) for (const n of roots(d)) if (!has(n)) bakeColor(d, n, { reach: Math.max(1, box.size[2] * 0.03), rays: 16 }); if (!opt.quick) fillColor(d, e.spec.flags?.vertexPaint);
   if (lib.far && !opt.noFar) { for (const l of await remake(d, lib.far.lods, { one: lib.far.one })) log.push(`${e.ref} ${l.name} 重做：${l.tris} 個三角形${l.bars ? `，${l.bars} 根細長的換成柱子` : ''}${l.moved ? `，${l.moved} 塊貼回去` : ''}${l.floating ? `，拿掉 ${l.floating} 個飄著的三角形` : ''}`); fillUv(d, box, UV0[patch.type]); }
   const again = async (x) => { // 近景跟著換：母檔的 part；差分的動作、part、unmount，切改網格的另外寫 closeSteps
     if (!find(x, 'CLOSE')) throw new Error(`${e.ref} 的近景沒有 CLOSE`); for (const L of chain) {
@@ -172,7 +173,7 @@ export async function buildClassic(repo, e, opt = {}) {
       for (const s of (L.patch || L.v).steps || []) { if (s.do === 'part') try { usePart(x, 'CLOSE', s, s.closeNodes || s.nodes, lib); } catch (y) { throw new Error(`${L.e.ref} 的近景換零件（${s.part}）：${y.message}`); } if (s.do === 'unmount' && L.v) DO.unmount(x, s); }
     } if (chain.length > 1) putItems(x, 'CLOSE', lib);
   };
-  const other = async (n) => { if (!fs.existsSync(file(n))) return null; const x = await open(file(n)); standard(x, patch.type); if (n === 'source-close' && (chain.length > 1 || patch.steps.some((s) => s.do === 'part'))) await again(x); fillUv(x, box, UV0[patch.type]); finishParts(x, 'CLOSE', box, e, lib); fillColor(x, e.spec.flags?.vertexPaint); flat(x); return x; }; // 近景與殘骸：名稱、材質、座標照同一套整理
+  const other = async (n) => { if (!fs.existsSync(file(n))) return null; const x = await open(file(n)); standard(x, patch.type); if (n === 'source-close' && (chain.length > 1 || patch.steps.some((s) => s.do === 'part'))) await again(x); if (n === 'source-close' && !opt.partial) log.push(...takeOff(x, 'CLOSE', extra(L0, 'drops') || {}).map((t) => `近景 ${t}`)); fillUv(x, box, UV0[patch.type]); finishParts(x, 'CLOSE', box, e, lib); fillColor(x, e.spec.flags?.vertexPaint); flat(x); return x; }; // 近景與殘骸：名稱、材質、座標照同一套整理
   const closeDoc = await other('source-close'); const top = [...lib.items.values()].filter((x) => !x.gone && x.level >= CLOSE_LEVEL); if (top.length && !closeDoc) throw new Error(`${e.ref} 有第 5 級的細節（${top.map((x) => x.id).join('、')}），母檔沒有近景可以放：先寫在第 4 級`);
   return { doc: d, closeDoc, wreckDoc: await other('source-wreck'), type: patch.type, params: { dims: { length: box.size[2] }, groundY: patch.groundY, closeCuts: [] }, box, log };
 }

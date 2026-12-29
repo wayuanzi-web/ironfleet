@@ -8,6 +8,7 @@ import { shrink } from './far.mjs';
 import { pick, resolve } from './source.mjs';
 import { validate } from './format.mjs';
 import { addAnchors, deckOf, resolveAt } from './anchors.mjs';
+import { dropNode, takeOff } from './wear.mjs';
 
 const list = (map) => [...map.values()]; const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }; const keep = (shapes_, l) => shapes_.filter((s) => (s.lod ?? 2) >= l);
 export function partOf(repo, id, pack) {
@@ -54,11 +55,13 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   // 小砲與細節零件：原型一份、擺放表一份
   const mounts = []; const placed = {}; const protos = new Map(); const proto = (id, pack) => { const { e: pe, p } = partOf(repo, id, pack); if (!protos.has(pe.ref)) protos.set(pe.ref, { p, id: pe.id }); return protos.get(pe.ref); };
   for (const m of P.mounts || []) { const q = proto(m.part, m.pack); const at = resolveAt(m.at, deck); mounts.push({ id: m.id, part: q.id, at, yaw: m.yaw || 0, ...(m.zone && { zone: m.zone }), ...(m.magazine && { magazine: m.magazine }), arc: m.arc || (q.p.yaw ? [q.p.yaw.min, q.p.yaw.max] : null), ...(elevOf(q.p) && { elev: elevOf(q.p) }), muzzles: (q.p.guns || []).map((g) => g.at.map((x, i) => x + g.muzzle[i])) }); push(partSoups(q.p, 1), at, m.yaw || 0); }
-  for (const d of details) { const q = proto(d.part, d.pack); if (d.scale && Math.abs(d.scale - 1) > 0.03) throw new Error(`${e.ref} 的零件 ${d.id} 縮放 ${d.scale}，只准 ±3%`); const at = resolveAt(d.at, deck); (placed[q.id] ||= []).push([...at, d.yaw || 0, d.scale || 1]); }
+  const falls = new Map(); for (const [id, x] of Object.entries(P.drops || {})) for (const n of x.items || []) { if (falls.has(n)) throw new Error(`${e.ref} 會掉的零件 ${falls.get(n)} 和 ${id} 都寫了 ${n}`); if (!details.some((d) => d.id === n)) throw new Error(`${e.ref} 會掉的零件 ${id} 的細節零件 ${n} 不存在（第 5 級的只在近景，不能寫）`); falls.set(n, id); } const off = new Map(); // 會掉的細節零件不進擺放表，各自一個節點
+  for (const d of details) { if (falls.has(d.id)) { const { p } = partOf(repo, d.part, d.pack); const at = resolveAt(d.at, deck); for (const s of partSoups(p, 0, close)) (off.get(falls.get(d.id)) || off.set(falls.get(d.id), []).get(falls.get(d.id))).push(moved(s, at, d.yaw || 0)); continue; } const q = proto(d.part, d.pack); if (d.scale && Math.abs(d.scale - 1) > 0.03) throw new Error(`${e.ref} 的零件 ${d.id} 縮放 ${d.scale}，只准 ±3%`); const at = resolveAt(d.at, deck); (placed[q.id] ||= []).push([...at, d.yaw || 0, d.scale || 1]); }
   for (const d of farDetails) push(partSoups(partOf(repo, d.part, d.pack).p, 1), resolveAt(d.at, deck), d.yaw || 0); // 遠距層只放第 3 級的細節
   const protoNodes = [...protos.values()].map(({ id, p }) => { const n = doc.createNode(`part_${id}`).setMesh(meshOf(doc, `part_${id}`, partSoups(p, 0, close))).setExtras({ part: id }); scene.addChild(n); return n; });
   const chunks = addAnchors(doc, L0, P, { deck, dims: P.dims });
-  L0.setExtras({ ...(mounts.length && { mounts }), ...(body.wires?.length && { wires: body.wires }), ...(Object.keys(placed).length && { placed }), ...(P.layout && { layout: P.layout }), ...(Object.keys(chunks).length && { chunks }) });
+  for (const [id, soups] of off) if (P.drops[id].pick) throw new Error(`${e.ref} 會掉的零件 ${id} 不能同時寫 items 和 pick：分成兩件`); else node(dropNode(id), L0, soups); takeOff(doc, root);
+  L0.setExtras({ ...L0.getExtras(), ...(mounts.length && { mounts }), ...(body.wires?.length && { wires: body.wires }), ...(Object.keys(placed).length && { placed }), ...(P.layout && { layout: P.layout }), ...(Object.keys(chunks).length && { chunks }) });
   // 遠距層：近景那一份不用
   const len = P.dims.length; box ||= bbox(triangles(L0)); const lods = root === 'LOD0' ? P.lods || [800, 300] : [];
   for (const [i, r] of (lods.length ? await shrink(far, lods, len) : []).entries()) { const N = doc.createNode(`LOD${i + 1}`).setMesh(meshOf(doc, `LOD${i + 1}`, r.soups)); scene.addChild(N); if (i === lods.length - 1) oneMaterial(doc, N); }
