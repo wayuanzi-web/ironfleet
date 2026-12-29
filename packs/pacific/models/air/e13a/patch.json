@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "from": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"},
+  "type": "air",
+  "groundY": 2.9,
+  "steps": [
+    {
+      "do": "anchors",
+      "why": "分區、眼睛、起火冒煙爆點漏油、切面。座標是拆出來、轉正之後的",
+      "zones": [
+        {"zone": "nose", "shape": "sphere", "at": [0,0,-3.7], "r": 0.8},
+        {"zone": "cockpit", "shape": "box", "at": [0,0.65,-0.6], "size": [0.8,0.6,4.6]},
+        {"zone": "body", "shape": "capsule", "at": [0,0,-3], "to": [0,0,2], "r": 0.65},
+        {"zone": "rear", "shape": "capsule", "at": [0,0,2], "to": [0,0,5], "r": 0.35},
+        {"zone": "wingL", "shape": "box", "at": [-4.1,-0.38,-1.2], "size": [6.3,0.3,2]},
+        {"zone": "wingR", "shape": "box", "at": [4.1,-0.38,-1.2], "size": [6.3,0.3,2]},
+        {"zone": "floatL", "shape": "capsule", "at": [-1.7,-2.45,-3.4], "to": [-1.7,-2.45,1.8], "r": 0.45},
+        {"zone": "floatR", "shape": "capsule", "at": [1.7,-2.45,-3.4], "to": [1.7,-2.45,1.8], "r": 0.45},
+        {"zone": "tail", "shape": "box", "at": [0,0.5,4.7], "size": [4.4,1.9,1.6]}
+      ],
+      "points": {
+        "fire_nose": {"at": [0,0,-3.7], "sizeM": 1.2, "zone": "nose"},
+        "smoke_nose": {"at": [0,0,-3.7], "sizeM": 1.2, "zone": "nose"},
+        "smoke_cockpit": {"at": [0,0.8,-0.6], "sizeM": 0.8, "zone": "cockpit"},
+        "fire_body": {"at": [0,0.1,-1], "sizeM": 1.2, "zone": "body"},
+        "smoke_body": {"at": [0,0.1,-1], "sizeM": 1.2, "zone": "body"},
+        "blast_body": {"at": [0,0.1,-1], "sizeM": 1.2, "zone": "body"},
+        "leak_body": {"at": [0,0.1,-1], "sizeM": 1.2, "zone": "body"},
+        "smoke_rear": {"at": [0,0,3.5], "sizeM": 0.6, "zone": "rear"},
+        "fire_wingL": {"at": [-3,-0.3,-1.2], "sizeM": 1.4, "zone": "wingL"},
+        "smoke_wingL": {"at": [-3,-0.3,-1.2], "sizeM": 1.4, "zone": "wingL"},
+        "blast_wingL": {"at": [-3,-0.3,-1.2], "sizeM": 1.4, "zone": "wingL"},
+        "leak_wingL": {"at": [-3,-0.3,-1.2], "sizeM": 1.4, "zone": "wingL"},
+        "fire_wingR": {"at": [3,-0.3,-1.2], "sizeM": 1.4, "zone": "wingR"},
+        "smoke_wingR": {"at": [3,-0.3,-1.2], "sizeM": 1.4, "zone": "wingR"},
+        "blast_wingR": {"at": [3,-0.3,-1.2], "sizeM": 1.4, "zone": "wingR"},
+        "leak_wingR": {"at": [3,-0.3,-1.2], "sizeM": 1.4, "zone": "wingR"},
+        "smoke_floatL": {"at": [-1.7,-2.45,-1], "sizeM": 0.8, "zone": "floatL"},
+        "leak_floatL": {"at": [-1.7,-2.45,-1], "sizeM": 0.8, "zone": "floatL"},
+        "smoke_floatR": {"at": [1.7,-2.45,-1], "sizeM": 0.8, "zone": "floatR"},
+        "leak_floatR": {"at": [1.7,-2.45,-1], "sizeM": 0.8, "zone": "floatR"},
+        "smoke_tail": {"at": [0,0.6,4.7], "sizeM": 0.8, "zone": "tail"}
+      },
+      "eyes": {"pilot": {"at": [0,0.75,-1.8]}},
+      "cuts": [{"id": "wingL", "axis": "x", "at": -2},{"id": "wingR", "axis": "x", "at": 2},{"id": "nose", "axis": "z", "at": -4},{"id": "tail", "axis": "z", "at": 1.8}],
+      "expect": {"tris": 452, "box": [[2.6,10.88,107.15],[17.1,15.52,117.45]], "at": [0,0,0]}
+    }
+  ]
+}

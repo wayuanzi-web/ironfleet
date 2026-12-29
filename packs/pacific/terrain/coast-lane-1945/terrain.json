@@ -1,0 +1,25 @@
+{
+ "id": "coast-lane-1945",
+ "schema": 1,
+ "latLon": [37.05,129.45],
+ "radiusM": 12000,
+ "tides": {"low":-0.15,"normal":0,"high":0.15},
+ "height": [
+  {"id":"rest","at":[-12032,-12032],"stepM":64,"nx":377,"ny":377,"offset":0,"bytes":284258}
+ ],
+ "outer": {"radiusM":18000,"height":{"id":"outer","at":[-18000,-18000],"stepM":250,"nx":145,"ny":145,"offset":284258,"bytes":42050},"cover":"jungle"},
+ "groundM": 25,
+ "ground": [
+  {"id":"seabed","speed":1,"mat":"sand"},
+  {"id":"reef","speed":0.6,"mat":"coral"},
+  {"id":"coral-sand","speed":0.7,"sinkRate":0.01,"mat":"coral"},
+  {"id":"grass","speed":0.9,"mat":"grass"},
+  {"id":"soil","speed":0.85,"mat":"soil"},
+  {"id":"rock","speed":0.5,"mat":"rock"}
+ ],
+ "props": [],
+ "zones": [
+  {"id":"coast-villages","tag":"civil","poly":[[-9000,-12000],[-2000,-12000],[-2000,12000],[-9000,12000]]}
+ ],
+ "from": "sha256-7bd9e3742ce7ad1cb7d24dddee9707f72f48ad7250c66e62d2ed3db4f85b481d"
+}
