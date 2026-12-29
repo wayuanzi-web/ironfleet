@@ -3,8 +3,8 @@
 const NULL = 0, FALSE = 1, TRUE = 2, INT = 3, F64 = 4, STR = 5, REF = 6, ARR = 7, OBJ = 8, TYPED = 9, UNDEF = 10;
 const TYPES = [Float64Array, Float32Array, Int32Array, Uint32Array, Int16Array, Uint16Array, Int8Array, Uint8Array];
 
-/** 一邊走一邊寫。`sort` 開著時鍵照順序寫，和放進去的先後無關 @param {boolean} sort */
-function writer(sort) {
+/** `sort` 開著時鍵照順序寫，和放進去的先後無關 @param {unknown} value @param {boolean} sort @returns {Uint8Array} */
+function write(value, sort) {
   let buf = new Uint8Array(262144), dv = new DataView(buf.buffer), at = 0;
   const refs = /** @type {Map<string, number>} */ (new Map()), text = new TextEncoder();
   const room = (/** @type {number} */ n) => {
@@ -35,7 +35,8 @@ function writer(sort) {
     const t = TYPES.findIndex(T => v instanceof T); if (t < 0) throw Error('存檔只收純資料，不收 ' + (v?.constructor?.name ?? typeof v));
     room(7 + v.byteLength); buf[at++] = TYPED; buf[at++] = t; uint(v.length); buf.set(new Uint8Array(v.buffer, v.byteOffset, v.byteLength), at); at += v.byteLength;
   };
-  return { put, head, str, keys, size: () => at, done: () => buf.slice(0, at) };
+  put(value);
+  return buf.slice(0, at);
 }
 /** 像陣列索引的鍵：物件自己就把它們排在最前面、由小到大 */
 const INDEX = /^(0|[1-9]\d{0,8})$/;
@@ -43,10 +44,10 @@ const INDEX = /^(0|[1-9]\d{0,8})$/;
 const plain = v => { if (typeof v !== 'object') return false; const p = Object.getPrototypeOf(v); return p === Object.prototype || p === null; };
 
 /** @param {unknown} value @returns {Uint8Array} */
-export function encode(value) { const w = writer(false); w.put(value); return w.done(); }
+export const encode = value => write(value, false);
 
-/** 照順序一個一個讀 @param {Uint8Array} buf */
-function reader(buf) {
+/** 壞掉的位元組會丟例外 @param {Uint8Array} buf @returns {any} */
+export function decode(buf) {
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), refs = /** @type {string[]} */ ([]), text = new TextDecoder(); let at = 0;
   const uint = () => { let v = 0, s = 0, b; do { if (at >= buf.length) throw Error('存檔不完整'); b = buf[at++]; v += (b & 127) * 2 ** s; s += 7; } while (b & 128); return v; };
   /** @returns {any} */
@@ -64,10 +65,9 @@ function reader(buf) {
     if (tag === OBJ) { const n = uint(), o = /** @type {any} */ ({}); for (let i = 0; i < n; i++) { const k = get(); o[k] = get(); } return o; }
     throw Error('存檔不認得的記號');
   };
-  return { get, uint, tag: () => buf[at], skip: () => { at++; }, at: () => at, end() { if (at !== buf.length) throw Error('存檔後面多了東西'); } };
+  const v = get(); if (at !== buf.length) throw Error('存檔後面多了東西');
+  return v;
 }
-/** 壞掉的位元組會丟例外 @param {Uint8Array} buf @returns {any} */
-export function decode(buf) { const r = reader(buf), v = r.get(); r.end(); return v; }
 
 /** 位元組的雜湊，16 個十六進位字 @param {Uint8Array} b */
 export function hashBytes(b) {
@@ -77,32 +77,4 @@ export function hashBytes(b) {
   return (g >>> 0).toString(16).padStart(8, '0') + (h >>> 0).toString(16).padStart(8, '0');
 }
 /** 內容的雜湊；和鍵的先後無關 @param {unknown} v */
-export const hash = v => { const w = writer(true); w.put(v); return hashBytes(w.done()); };
-
-/** 切到第幾層；再裡面的一口氣做 */
-const DEEP = 4;
-/**
- * `hash(decode(bytes))` 分很多次算：每做完約 `chunk` 個位元組就停一下，最後給回雜湊。值和一口氣算的相同。
- * @param {Uint8Array} bytes `encode()` 給的 @param {number} chunk @returns {Generator<void, string, void>}
- */
-export function* hashSlowly(bytes, chunk) {
-  const r = reader(bytes), w = writer(true); let next = chunk;
-  /** @param {number} deep @returns {Generator<void, any, void>} */
-  function* read(deep) {
-    const tag = r.tag(); let v;
-    if (deep && tag === ARR) { r.skip(); v = []; for (let i = 0, n = r.uint(); i < n; i++) v.push(yield* read(deep - 1)); }
-    else if (deep && tag === OBJ) { r.skip(); v = /** @type {any} */ ({}); for (let i = 0, n = r.uint(); i < n; i++) { const k = r.get(); v[k] = yield* read(deep - 1); } }
-    else v = r.get();
-    if (r.at() >= next) { next = r.at() + chunk; yield; }
-    return v;
-  }
-  /** @param {any} v @param {number} deep @returns {Generator<void, void, void>} */
-  function* write(v, deep) {
-    if (deep && Array.isArray(v)) { w.head(ARR, v.length); for (const x of v) yield* write(x, deep - 1); }
-    else if (deep && v && plain(v)) { const ks = w.keys(v); w.head(OBJ, ks.length); for (const k of ks) { w.str(k); yield* write(v[k], deep - 1); } }
-    else w.put(v);
-    if (w.size() >= next) { next = w.size() + chunk; yield; }
-  }
-  const v = yield* read(DEEP); r.end(); next = chunk; yield; yield* write(v, DEEP); yield;
-  return hashBytes(w.done());
-}
+export const hash = v => hashBytes(write(v, true));

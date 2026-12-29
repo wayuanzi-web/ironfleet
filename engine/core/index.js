@@ -17,7 +17,7 @@ export { replay } from './replay.js';
 /** @typedef {import('../public.d.ts').ModeRules} ModeRules */
 /** @typedef {import('../public.d.ts').SaveState} SaveState */
 /** @typedef {import('./parts.js').Parts} Parts */
-/** 核心多給的兩支，除錯與測試用：這一步的雜湊、每 600 步記的雜湊 @typedef {BattlePort & { hash: () => string, hashes: () => readonly (readonly [number, string])[] }} CoreBattle */
+/** 核心多給的兩支，除錯與測試用：這一步的雜湊、每 600 步記的雜湊（`marks: false` 時是空的） @typedef {BattlePort & { hash: () => string, hashes: () => readonly (readonly [number, string])[] }} CoreBattle */
 
 const later = (/** @type {string} */ what) => () => { throw Error(what); };
 /** 還沒做的三支：叫到就丟例外，不給假的答案 */
@@ -51,7 +51,7 @@ export function makeCore(parts) {
     /** 跑一步；已經結束回 false */
     function one() {
       const n = sim.S.step; if (done || (sim.S.done.at >= 0 && n > sim.S.done.at)) return false;
-      if (n % RATES.hash === 0 && marks.at(-1)?.[0] !== n) marks.push([n, fingerprint(sim)]);
+      if (parts.marks !== false && n % RATES.hash === 0 && marks.at(-1)?.[0] !== n) marks.push([n, fingerprint(sim)]);
       const l = pending; if (l.length) { pending = []; for (const e of l) entries.push({ step: n, ...e }); }
       sim.step(l); while (sim.notes.length) note(/** @type {string} */ (sim.notes.shift())); if (l.some(e => e.kind === 'seat' || e.kind === 'leave') || (l.length && !sim.S.me.seated)) seat();
       if (sim.S.done.at === n) done = battleResult(sim);
