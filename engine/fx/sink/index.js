@@ -35,10 +35,10 @@ export function anchor(rec, u) {
 
 /**
  * @param {{
- *   base?: any, sinkOf: (unit: string) => any, size?: (unit: string) => readonly number[] | undefined,
+ *   base?: any, sinkOf: (unit: string) => any, size?: (unit: string) => readonly number[] | undefined, body?: (unit: string) => any,
  *   play?: (id: string, at: any, o?: any) => { stop(): void }, look?: any, solid?: { surface(x: number, z: number): number, ground(x: number, z: number): number }, mode?: () => 'full' | 'brief' | 'off',
  *   note?: (what: string, why: string) => void, spawn?: () => any, clock?: () => number, stepSec?: number }} o
- * `base`＝`openBase()`；`sinkOf`＝那一型的沉沒檔，沒有回 null；`size`＝[寬, 高, 長]，沒有沉沒檔的船用；`play`＝`fx.play`；`look`＝`makeLook()`，船上的彈痕焦痕照帶；`mode`＝設定的 `sinkCine`
+ * `base`＝`openBase()`；`sinkOf`＝那一型的沉沒檔，沒有回 null；`size`＝[寬, 高, 長]，沒有沉沒檔的船用；`body`＝那一型的 hull.json，用來知道哪一區沉到水下、火該熄；`play`＝`fx.play`；`look`＝`makeLook()`，船上的彈痕焦痕照帶；`mode`＝設定的 `sinkCine`
  */
 export function makeSink(o) {
   const { base = null, play } = o, note = o.note ?? (() => {}), solid = o.solid ?? { surface: () => 0, ground: () => -1e4 }, queue = makeQueue({ spawn: o.spawn, clock: o.clock, note: /** @type {any} */ (note) }), hulks = base ? makeHulks({ base, marked: !!o.look?.marked }) : null, stepSec = o.stepSec ?? 1 / 60;
@@ -82,10 +82,12 @@ export function makeSink(o) {
   /** 錄製的第 r 秒，這一艘在哪；回傳照快照的樣子、換掉姿態的那一份 @param {Ship} s @param {UnitView} u @param {number} r @param {number} since 接手幾秒了 @param {boolean} follow */
   function stand(s, u, r, since, follow) {
     const id = largest(s.rec, r), W = /** @type {any} */ (s.anchor).world(follow ? u.pos : undefined); sample(s.rec, id, r, F16); MW.fromArray(F16).premultiply(W); if (since < BLEND) /** @type {any} */ (s.anchor).settle(MW, since); s.matrix.copy(MW); MW.decompose(QP, QQ, QS); let n = 0; for (let i = 0; i < s.rec.nb; i++) if (alive(s.rec, i, r)) n++; s.split = n > 1 || s.rec.bodies[id].kind !== 'hull'; s.gone = n === 0;
-    const pos = [QP.x, QP.y, QP.z], rot = [QQ.x, QQ.y, QQ.z, QQ.w]; return { ...u, pos, rot, prevPos: pos, prevRot: rot, vel: [0, 0, 0], life: 'dying', ...(s.split ? { zones: calm(u.zones) } : {}) };
+    const pos = [QP.x, QP.y, QP.z], rot = [QQ.x, QQ.y, QQ.z, QQ.w]; return { ...u, pos, rot, prevPos: pos, prevRot: rot, vel: [0, 0, 0], life: 'dying', zones: calm(s, u.zones) };
   }
-  /** 斷了以後各區的火不再照整艘的位置畫 @param {any} z */
-  const calm = z => Object.fromEntries(Object.entries(z ?? {}).map(([k, v]) => [k, { .../** @type {any} */ (v), fire: 0 }]));
+  /** 沉到水下的那一區，火就熄；斷了以後不再照整艘的位置畫 @param {Ship} s @param {any} zones */
+  function calm(s, zones) {
+    const book = o.body?.(s.unit)?.zones, e = s.matrix.elements, out = /** @type {any} */ ({}); for (const k in zones ?? {}) { const v = zones[k], z = book?.find((/** @type {any} */ q) => q.zone === k), x = z?.at?.[0] ?? 0, y = z ? z.y1 ?? (z.at ? z.at[1] + (z.r ?? 1) : 0) : 0, d = z ? z.at?.[2] ?? ((z.z0 ?? 0) + (z.z1 ?? 0)) / 2 : 0; out[k] = v.fire > 0 && (s.split || (z && e[1] * x + e[5] * y + e[9] * d + e[13] < .4)) ? { ...v, fire: 0 } : v; } return out;
+  }
 
   return {
     queue, ships, /** 先把背景執行緒開好（載入頁叫） */ warm() { queue.warm(); },

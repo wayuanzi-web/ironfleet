@@ -21,11 +21,11 @@ export function plan(rec, ed, brief) {
   for (const e of rec.ev) {
     const f = ed.inv(e.t);
     if (e.type === 'mag') { keys.push([f - 1, boom ? 'wide' : 'blast', !boom]); if (!boom) keys.push([f + 4.5, 'low', false]); boom = true; } else if (e.type === 'crackStart') keys.push([f - .4, 'cut', true]);
-    else if (e.type === 'split' && !broke) { broke = true; keys.push([f + (boom ? 7 : -.3), 'cut', true]); } else if (e.type === 'breakDone') keys.push([f + 1, 'stern', false], [f + 6, 'cut', true]);
+    else if (e.type === 'split' && !broke) { broke = true; keys.push([f + (boom ? 7 : -.3), 'cut', true]); } else if (e.type === 'breakDone') keys.push([f + 1, 'stern', false], [f + 4.5, 'cut', true]);
     else if (e.type === 'capsize' && big(e)) keys.push([f - 3.5, 'keel', false], [f + .6, 'deck', false]); else if (e.type === 'vertical' && big(e)) keys.push([f + .3, 'stern', false]); else if (e.type === 'keelBlast') keys.push([f - .3, 'low', true]);
   }
   for (let i = 0; i < rec.n; i++) if (Math.abs(rec.G[i * 6]) > 45) { keys.push([ed.inv(i * rec.dt), 'keel', false]); break; }
-  const under = rec.ev.filter((/** @type {any} */ e) => e.type === 'submerged' && big(e)).map((/** @type {any} */ e) => ed.inv(e.t)); if (under.length && !brief) keys.push([Math.max(...under) + 1.5, 'slick', false]);
+  const under = rec.ev.filter((/** @type {any} */ e) => e.type === 'submerged' && big(e)).map((/** @type {any} */ e) => ed.inv(e.t)); if (under.length && !brief && Math.max(...under) > len - 14) keys.push([Math.max(...under) + 1.5, 'slick', false]);
   keys.sort((a, b) => a[0] - b[0]); add(0, brief && keys[0]?.[0] < 3 ? keys[0][1] : 'wide', false); let alt = 0; const fill = /** @type {View[]} */ (['low', 'wide']), pad = (/** @type {number} */ to) => { while (to - list[list.length - 1][0] > 12) add(list[list.length - 1][0] + 8, fill[alt++ % 2], false); };
   for (const [t, v, m] of keys) { pad(t); add(t, v, m); } pad(len); return list;
 }
@@ -37,7 +37,10 @@ export function makeEyes(rec, ed, S, shots) {
   const mid = (/** @type {number} */ r) => { const id = largest(rec, r); return where(rec, id, r, rec.bodies[id].gc); };
   /** 斷開以後對準還露在水面上的那個斷口，往艙裡看 @param {number} r @returns {Eye | null} */
   const face = r => { if (zc === null) return null; let best = -1, high = -1e9; for (let i = 0; i < rec.nb; i++) { const b = rec.bodies[i]; if (!b || b.kind !== 'seg' || !alive(rec, i, r) || Math.min(Math.abs(b.z0 - zc), Math.abs(b.z1 - zc)) > .2 || b.z1 - b.z0 < S.lengthM * .07) continue; const y = where(rec, i, r, [0, S.topM * .5, zc])[1] + (b.z1 - b.z0) * .02; if (y > high) { high = y; best = i; } } if (best < 0 || high < .5) return null;
-    const b = rec.bodies[best], out = Math.abs(b.z0 - zc) < .2 ? -1 : 1, u = clip((r - b.t0) / 30), B = S.beamM, look = where(rec, best, r, [0, S.topM * .35, zc - out * B * .25]), pos = where(rec, best, r, [side * mix(1.05, .55, u) * B, S.topM * .7, zc + out * mix(2.1, 1.35, u) * B]); pos[1] = Math.max(2.4, look[1] + mix(.22, .1, u) * B, Math.min(pos[1], look[1] + B)); look[1] = Math.max(look[1], 1); return { pos, look, fovDeg: mix(50, 44, u) }; };
+    const b = rec.bodies[best], out = Math.abs(b.z0 - zc) < .2 ? -1 : 1, B = S.beamM, mine = where(rec, best, r, [0, 0, zc]); let gap = 9 * B; for (let i = 0; i < rec.nb; i++) { const o = rec.bodies[i]; if (i === best || o?.kind !== 'seg' || !alive(rec, i, r) || Math.min(Math.abs(o.z0 - zc), Math.abs(o.z1 - zc)) > S.lengthM * .03) continue; const c = where(rec, i, r, [0, S.topM, zc]); if (c[1] > -2) gap = Math.min(gap, Math.hypot(c[0] - mine[0], c[2] - mine[2])); }
+    // 另一截還靠在旁邊：退到舷側，從張開的縫斜著看進去；漂遠了才繞到斷口正面
+    const u = clip((gap / B - 1.6) / 1.6); if (u < 1) { const w = where(rec, best, r, [0, S.topM * .45, zc]), a = { pos: [w[0] + side * 2.3 * B, Math.max(w[1] + .85 * B, S.topM + .3 * B), w[2] + out * 1.15 * B], look: [w[0], Math.max(1, w[1] - .1 * B), w[2] - out * .1 * B], fovDeg: 46 }; return /** @type {Eye} */ (a); }
+    const look = where(rec, best, r, [0, S.topM * .35, zc - out * B * .25]), pos = where(rec, best, r, [side * .6 * B, S.topM * .7, zc + out * 1.45 * B]); pos[1] = Math.max(2.4, look[1] + .12 * B, Math.min(pos[1], look[1] + B)); look[1] = Math.max(look[1], 1); return { pos, look, fovDeg: 45 }; };
   /** @type {Record<View, (r: number, f: number) => Eye>} */
   const V = {
     wide: r => { const c = mid(r); return { pos: [c[0] + side * 330 * k, 62 * k + 8, c[2] - 250 * k], look: [c[0], Math.max(2, c[1] * .4 + 6 * k), c[2]], fovDeg: 40 }; },

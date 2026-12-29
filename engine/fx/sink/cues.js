@@ -27,7 +27,7 @@ export function script(rec, S) {
       case 'drain': case 'bulkhead': if (e.lp && p[1] > 0) add(t, 'leak.flood', p, { sizeM: (3 + R() * 3) * k + 1, medium: 'skin' }, { sec: 5, body: typeof e.b === 'number' ? e.b : largest(rec, t), lp: e.lp }); break;
       case 'crackStart': case 'crackArrest': on(t, 'debris.spark', [0, S.topM, e.z ?? e.lp?.[2] ?? 0], { calMm: 50 }, 0); if (!deep) add(t, 'break.hull', p ?? wet, { sizeM: Math.min(60, S.beamM * .6), medium: 'skin' }); break;
       case 'split': add(t, 'break.hull', p ? [p[0], Math.max(0, p[1]), p[2]] : wet, { sizeM: Math.min(60, S.beamM * 1.3), how: 'split', medium: 'surface' }); for (const d of [-1, 1]) on(t + .4, 'fire.ship', [(R() - .5) * S.beamM * .5, S.topM * .4, (e.z ?? 0) + d * S.lengthM * .025], { sizeM: 7 * k + 1.5, fire: .8 }, 30); break;
-      case 'breakDone': add(t, 'break.hull', wet, { sizeM: Math.min(60, S.beamM), how: 'split', medium: 'surface' }); break;
+      case 'breakDone': add(t, 'break.hull', wet, { sizeM: Math.min(60, S.beamM * .5), how: 'split', medium: 'surface' }); break;
       case 'turretOff': if (!deep) add(t, 'debris.steel', p, { chargeKg: 300 * k + 20, medium: 'skin' }); break;
       case 'bridgeOff': case 'funnelOff': if (big) add(t, 'splash.slam', wet, { massKg: 400000 * k ** 2 + 4000, medium: 'surface' }); break;
       case 'splash': case 'impact': if (p[1] > -12) add(t, 'splash.slam', wet, { massKg: Math.max(2000, Math.min(3e6, (e.m ?? 100) * 1000 * (e.type === 'impact' ? .12 : 1))), medium: 'surface', vel: [0, -(e.v ?? 8), 0] }); break;
@@ -39,7 +39,8 @@ export function script(rec, S) {
     }
   }
   // 水線上翻得最兇的地方：每 0.7 秒挑一站冒一次白水
-  const W = new Float32Array(rec.NS * 8); for (let t = .7; t < rec.dur; t += .7) { surf(rec, t, W); let at = -1, most = 6 * k * k + .4; for (let i = 0; i < rec.NS; i++) { const d = Math.abs(W[i * 8 + 7]); if (W[i * 8] === W[i * 8] && d > most) { most = d; at = i; } } if (at < 0) continue; const s = R() < .5 ? 0 : 3; add(t, 'splash.surface', [W[at * 8 + s], 0, W[at * 8 + s + 2]], { sizeM: Math.max(4, Math.min(30, (6 + Math.sqrt(most)) * Math.max(.4, k))), medium: 'surface' }); }
+  const torn = rec.ev.find((/** @type {any} */ e) => e.type === 'split'); const W = new Float32Array(rec.NS * 8); for (let t = .7; t < rec.dur; t += .7) { surf(rec, t, W); let at = -1, most = 6 * k * k + .4; for (let i = 0; i < rec.NS; i++) { const d = Math.abs(W[i * 8 + 7]); if (W[i * 8] === W[i * 8] && d > most) { most = d; at = i; } } if (at < 0) continue; const s = R() < .5 ? 0 : 3, near = torn && t > torn.t && Math.abs(rec.stZ[at] - torn.z) < S.beamM ? .45 : 1;   // 斷口旁邊的小一點，不擋艙裡
+     add(t, 'splash.surface', [W[at * 8 + s], 0, W[at * 8 + s + 2]], { sizeM: Math.max(1.2, Math.min(30, (6 + Math.sqrt(most)) * Math.max(.25, k)) * near), medium: 'surface' }); }
   return out.sort((a, b) => a.t - b.t);
 }
 /** 這一塊還在、那一點還在水面上嗎：火沉下去就熄 @param {any} rec @param {Cue} c @param {number} t */

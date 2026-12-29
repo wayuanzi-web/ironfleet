@@ -31,9 +31,9 @@ export function edit(rec, { lo = 45, hi = 60, brief = false } = {}) {
   } else {
     // 太長：把最長的快轉段中間剪掉，頭尾各留 0.8 秒
     for (let g = 0; g < 60 && long() > hi - 3; g++) { let k = -1, most = 4; segs.forEach((s, i) => { if (s.sp >= FAST && !s.done && s.r1 - s.r0 > most && !holds(s, dark)) { most = s.r1 - s.r0; k = i; } }); if (k < 0) break; const s = segs[k]; segs.splice(k, 1, { ...s, r1: s.r0 + .8, done: true }, { ...make(s.r1 - .8, s.r1, s.sp, true), done: true }); }
-    // 還是太長：要緊的前 3 秒、後 6 秒留著，其他的先剪短、再整段拿掉
+    // 還是太長：要緊的前 3 秒、後 5～11 秒留著（分開以後多留，斷口要張開才看得到艙裡），其他的先剪短、再整段拿掉
     if (long() > hi) {
-      const wide = (/** @type {any} */ e) => { const b = rec.bodies[e.b]; return !b || b.z1 - b.z0 > (rec.bodies[0].z1 - rec.bodies[0].z0) * .3; }, main = evs.filter((/** @type {any} */ e) => KEY.has(e.type) || ((e.type === 'capsize' || e.type === 'submerged') && wide(e))), safe = main.map((/** @type {any} */ e) => [e.t - 3, e.t + (e.type === 'mag' || e.type === 'split' ? 8 : 5)]); safe.push([0, 2.5]); if (r90 >= 0 && r120 > r90) safe.push([r90 * dt - 1, r120 * dt]);
+      const wide = (/** @type {any} */ e) => { const b = rec.bodies[e.b]; return !b || b.z1 - b.z0 > (rec.bodies[0].z1 - rec.bodies[0].z0) * .3; }, main = evs.filter((/** @type {any} */ e) => KEY.has(e.type) || ((e.type === 'capsize' || e.type === 'submerged') && wide(e))), safe = main.map((/** @type {any} */ e) => [e.t - 3, e.t + (e.type === 'breakDone' ? 11 : e.type === 'mag' || e.type === 'split' ? 8 : 5)]); safe.push([0, 2.5]); if (r90 >= 0 && r120 > r90) safe.push([r90 * dt - 1, r120 * dt]);
       const edges = [...new Set(safe.flat())]; for (const e of edges) { const i = segs.findIndex(s => e > s.r0 + .05 && e < s.r1 - .05); if (i >= 0) { const s = segs[i]; segs.splice(i, 1, { ...s, r1: e }, make(e, s.r1, s.sp)); } }
       const free = (/** @type {Seg} */ s) => !safe.some((/** @type {number[]} */ w) => (s.r0 + s.r1) / 2 > w[0] && (s.r0 + s.r1) / 2 < w[1]) && !holds(s, dark), size = (/** @type {Seg} */ s) => (s.r1 - s.r0) / s.sp;
       const longest = (/** @type {number} */ over) => { let k = -1, most = over; segs.forEach((s, i) => { if (free(s) && size(s) > most) { most = size(s); k = i; } }); return k; };

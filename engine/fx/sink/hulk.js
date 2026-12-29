@@ -6,7 +6,7 @@ import { pools, tears } from './rooms.js';
 /** @typedef {import('../../base/draw/gltf.js').Level} Level */
 /** @typedef {import('./rooms.js').Mesh} RoomMesh */
 /** 主畫面的模型那一層 */ const LAYER = 3;
-/** 切口兩邊的「外面」：−1e9、1e9 是平的切，兩倍的是要咬成鋸齒的船身斷口 */ const FLAT = 1e9, TORN = 2e9;
+/** 切口兩邊的「外面」：−1e9、1e9 是平的切，兩倍的是要咬成鋸齒的船身斷口 */ const FLAT = 1e9, TORN = 2e9, /** 比 FLAT 再外面一點：第一段不可以是空的，不然那一堆畫法當成沒挖 */ EDGE = 1.2e9;
 const NOISE = /* glsl */`
 float skHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float skNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(skHash(i),skHash(i+vec2(1,0)),f.x),mix(skHash(i+vec2(0,1)),skHash(i+vec2(1,1)),f.x),f.y);}
@@ -21,7 +21,7 @@ export function makeInside(fog) {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkP; varying float vSkL;').replace('#include <color_vertex>', 'vColor=vec4(color.rgb*color.rgb,1.);vSkL=color.a;vSkP=position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSkP; varying float vSkL; uniform vec2 uSkCut; uniform float uSkSize,uSkLamp,uSkTorn;${NOISE}`)
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat skD=min(vSkP.z-uSkCut.x,uSkCut.y-vSkP.z);if(uSkTorn>.5&&skD<max(-.2,skEat(vec2(vSkP.x*.9,floor(vSkP.y*.6)*3.1),uSkSize)*.7))discard;')
-        .replace('#include <opaque_fragment>', 'float skIn=max(skD,0.);outgoingLight*=mix(1.,mix(.10,1.,exp(-skIn/(8.*uSkSize+1.5)))*mix(.35,1.,smoothstep(0.,2.5*uSkSize,skIn)),uSkTorn);outgoingLight+=vec3(1.,.74,.4)*(vSkL*uSkLamp*2.2+uSkLamp*uSkTorn*.05*diffuseColor.rgb);\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', 'float skIn=max(skD,0.);outgoingLight*=mix(1.,.72*mix(.10,1.,exp(-skIn/(8.*uSkSize+1.5)))*mix(.35,1.,smoothstep(0.,2.5*uSkSize,skIn)),uSkTorn);outgoingLight+=vec3(1.,.74,.4)*(vSkL*uSkLamp*2.2+uSkLamp*uSkTorn*.05*diffuseColor.rgb);\n#include <opaque_fragment>');
     }; m.customProgramCacheKey = () => 'sink-inside'; return fog.patch(m);
   };
   const water = fog.patch(new MeshStandardMaterial({ color: 0x0d1c20, roughness: .1, transparent: true, opacity: .84, side: DoubleSide, depthWrite: false })); water.name = 'sink-pool'; return { make, water };
@@ -94,7 +94,7 @@ export function makeHulks({ base, marked }) {
           const b = rec.bodies[id]; if (!b || !alive(rec, id, t)) continue; sample(rec, id, t, F16); M.fromArray(F16).premultiply(world); REL.copy(M); const e = REL.elements; e[12] -= EYE.x; e[13] -= EYE.y; e[14] -= EYE.z;
           if (b.kind === 'turret') { const k0 = near.movers.findIndex((/** @type {any} */ q) => q.name === b.name); if (k0 >= 0) herd.put(pick(`t${b.name}`, near, p => p.mover >= 0 && under(near, p.mover, k0)), REL, parts, 1, NOCUT, mark); continue; }
           const z0 = b.z0 > s.shape.z0 + .1 ? b.z0 : -FLAT, z1 = b.z1 < s.shape.z1 - .1 ? b.z1 : FLAT, keep = (/** @type {Level} */ l) => (/** @type {any} */ p) => { if (p.mover < 0) return true; const r = l.movers[rootOf(l, p.mover)]; if (gone.some(n => { const q = l.movers.findIndex(v => v.name === n); return q >= 0 && under(l, p.mover, q); })) return false; return r.z >= z0 && r.z < z1; };
-          const slab = (/** @type {string} */ key, /** @type {Level} */ l, /** @type {number} */ a, /** @type {number} */ c) => herd.put(pick(`${id}|${key}|${goneKey}`, l, keep(l)), REL, parts, 1, a <= -FLAT && c >= FLAT ? NOCUT : [a === z0 && a > -FLAT ? -TORN : -FLAT, a, c, c === z1 && c < FLAT ? TORN : FLAT], mark);
+          const slab = (/** @type {string} */ key, /** @type {Level} */ l, /** @type {number} */ a, /** @type {number} */ c) => herd.put(pick(`${id}|${key}|${goneKey}`, l, keep(l)), REL, parts, 1, a <= -FLAT && c >= FLAT ? NOCUT : [a === z0 && a > -FLAT ? -TORN : -EDGE, a, c, c === z1 && c < FLAT ? TORN : EDGE], mark);
           // 有近景的那幾截用近景，剩下的用平常層
           let left = /** @type {[number, number][]} */ ([[z0, z1]]); for (const [i, c] of close.entries()) { const a = Math.max(z0, c.z0), d = Math.min(z1, c.z1); if (d - a < .1) continue; slab(`c${i}`, c.level, a === -Infinity ? -FLAT : a, d === Infinity ? FLAT : d); left = left.flatMap(([p, q]) => /** @type {[number, number][]} */ ([[p, Math.min(q, a)], [Math.max(p, d), q]]).filter(([x, y]) => y - x > .1)); }
           left.forEach(([a, c], i) => slab(`n${i}`, near, a, c));
