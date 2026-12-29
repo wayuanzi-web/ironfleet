@@ -14,12 +14,29 @@ function visit(node, fn, inDoc = false, seen = new Set()) {
   lib().forEachChild(node, (c) => visit(c, fn, inDoc, seen));
 }
 
-// 這個檔引用了誰：[{ spec, line, type }]。spec 是 null＝用算出來的字，看不出是哪個檔；type＝只在註解裡當型別
+const HOLE = '${…}'; // 變數的位置
+// 路徑那一格的字，變數換成 HOLE：固定的那幾段照樣看得出往哪個資料夾。整個就是一個變數是 null
+function words(e) {
+  const ts = lib();
+  const go = (x) => {
+    if (ts.isStringLiteralLike(x)) return x.text;
+    if (ts.isTemplateExpression(x)) return x.head.text + x.templateSpans.map((s) => go(s.expression) + s.literal.text).join('');
+    if (ts.isParenthesizedExpression(x)) return go(x.expression);
+    if (ts.isBinaryExpression(x) && x.operatorToken.kind === ts.SyntaxKind.PlusToken) return go(x.left) + go(x.right);
+    return HOLE;
+  };
+  const s = e ? go(e) : HOLE;
+  return s === HOLE && !(e && ts.isTemplateExpression(e)) ? null : s;
+}
+// 這個檔引用了誰：[{ spec, line, type, open }]。spec 是 null＝整個用算的，看不出是哪個檔；open＝載入的檔名是算出來的；type＝只在註解裡當型別
 function refs(f, src) {
   const ts = lib();
   const tree = parse(f, src);
   const out = [];
-  const add = (n, e, type) => out.push({ spec: e && ts.isStringLiteralLike(e) ? e.text : null, line: line(src, n.getStart(tree)), type });
+  const add = (n, e, type, load = true) => {
+    const spec = words(e);
+    if (spec !== null || load) out.push({ spec, line: line(src, n.getStart(tree)), type, open: load && !(e && ts.isStringLiteralLike(e)) });
+  };
   visit(tree, (n, doc) => {
     if (ts.isImportDeclaration(n) || ts.isJSDocImportTag(n)) add(n, n.moduleSpecifier, doc);
     else if (ts.isExportDeclaration(n) && n.moduleSpecifier) add(n, n.moduleSpecifier, false);
@@ -30,8 +47,8 @@ function refs(f, src) {
       if (c.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(c) && ['require', 'importScripts'].includes(c.text)) || /^(?:import\.meta|require)\s*\.\s*resolve$/.test(c.getText(tree))) add(n, n.arguments[0], false);
     } else if (ts.isNewExpression(n) && ts.isIdentifier(n.expression)) {
       const [a, b] = n.arguments || [];
-      if (n.expression.text === 'URL' && b && /^import\s*\.\s*meta/.test(b.getText(tree)) && a && ts.isStringLiteralLike(a)) add(n, a, false);
-      if (/^(Shared)?Worker$/.test(n.expression.text) && a && ts.isStringLiteralLike(a)) add(n, a, false);
+      if (n.expression.text === 'URL' && b && /^import\s*\.\s*meta/.test(b.getText(tree)) && a) add(n, a, false, false); // 圖與聲音的檔名可以有變數，往哪個資料夾照樣判
+      if (/^(Shared)?Worker$/.test(n.expression.text) && a) add(n, a, false, false);
     }
   });
   for (const r of [...tree.referencedFiles, ...tree.typeReferenceDirectives]) out.push({ spec: r.fileName, line: line(src, r.pos), type: true });

@@ -12,8 +12,9 @@ import { validate } from './format.mjs';
 import { modelRules } from './rules.mjs';
 import { buildMaterial } from './textures.mjs';
 import { canon, readJson, sha, writeJson } from './util.mjs';
-import { noClassicBase } from './source.mjs';
-export async function buildDoc(repo, e, opts) { const bad = validate('spec', e.spec, `${e.ref} spec.json`); if (bad.length) throw new Error(bad.join('\n')); noClassicBase(repo, e); if (repo.json(e, 'patch.json')) { const { buildClassic } = await import('./classic.mjs'); return buildClassic(repo, e, opts); } return buildOwn(repo, e, opts); }
+import { rigErrors } from './rig.mjs';
+import { classicChain, isClassic, noClassicBase } from './source.mjs';
+export async function buildDoc(repo, e, opts) { const bad = validate('spec', e.spec, `${e.ref} spec.json`); if (bad.length) throw new Error(bad.join('\n')); noClassicBase(repo, e); if (isClassic(repo, e)) { const { buildClassic } = await import('./classic.mjs'); return buildClassic(repo, e, opts); } return buildOwn(repo, e, opts); }
 const partInfo = (repo, e) => (id) => { try { const { p } = partOf(repo, id, e.pack); return { arc: p.yaw ? [p.yaw.min, p.yaw.max] : null, elev: elevOf(p) }; } catch { return {}; } };
 // 沉沒資料的來源。差分船沒寫自己的，就往母檔找（手冊7）；有寫就整份用自己的
 export function sinkSrc(repo, u, e) {
@@ -21,20 +22,27 @@ export function sinkSrc(repo, u, e) {
   const pick = from.find(([x]) => x.id === m.id) || (from.length === 1 ? from[0] : null); if (!pick && from.length) throw new Error(`${u.ref} 沒有 sink.src.json，母檔 ${m.ref} 有好幾份（${from.map(([x]) => x.ref).join('、')}），看不出要用哪一份：自己寫一份`); return pick ? pick[1] : null;
 }
 export function unitData(repo, e, b) { // 模擬資料：一個模型可以被好幾種兵器用
-  return repo.unitsOf(e).map((u) => { const z = readJson(path.join(u.dir, 'zones.src.json'), null); if (!z) { if (isShip(b.type)) throw new Error(`${u.ref} 是船，要有 zones.src.json（分區的耐久與後果），才產得出 hull.json`); return { u, hull: null, sink: null, missing: true }; } const s = isShip(b.type) ? sinkSrc(repo, u, e) : null; if (isShip(b.type) && !s) throw new Error(`${u.ref} 是船，要有 sink.src.json${e.spec.extends ? '（自己和母檔都沒有）' : ''}`); const flags = e.spec.flags || {}; const shape = sha(canon(repo.json(e, 'patch.json') || b.params || {}), 16); const from = { zonesSrc: sha(canon(z), 16), params: shape, zoneList: sha(z.zones.map((q) => q.zone).join(), 16) }; const sink = isShip(b.type) ? makeSink(b.doc, s, { ref: u.ref, flags, hash: sha(canon([s, shape]), 16) }) : null; return { u, sink, hull: makeHull(b.doc, z, { ref: u.ref, type: b.type, flags, sink, partInfo: partInfo(repo, e), from }) }; });
+  return repo.unitsOf(e).map((u) => { const z = readJson(path.join(u.dir, 'zones.src.json'), null); if (!z) { if (isShip(b.type)) throw new Error(`${u.ref} 是船，要有 zones.src.json（分區的耐久與後果），才產得出 hull.json`); return { u, hull: null, sink: null, missing: true }; } const s = isShip(b.type) ? sinkSrc(repo, u, e) : null; if (isShip(b.type) && !s) throw new Error(`${u.ref} 是船，要有 sink.src.json${e.spec.extends ? '（自己和母檔都沒有）' : ''}`); const flags = e.spec.flags || {}; const shape = sha(canon(repo.json(e, 'patch.json') || (isClassic(repo, e) ? classicChain(repo, e).map(({ e: x, ...q }) => [x.ref, q]) : b.params || {})), 16); const from = { zonesSrc: sha(canon(z), 16), params: shape, zoneList: sha(z.zones.map((q) => q.zone).join(), 16) }; const sink = isShip(b.type) ? makeSink(b.doc, s, { ref: u.ref, flags, hash: sha(canon([s, shape]), 16) }) : null; return { u, sink, hull: makeHull(b.doc, z, { ref: u.ref, type: b.type, flags, sink, partInfo: partInfo(repo, e), from }) }; });
+}
+// 人形的 clips.json：格式對、和網格對得上才放行
+function rigOf(repo, e, doc) {
+  const rig = repo.json(e, 'clips.json'); const bad = rig ? validate('clips', rig, `${e.ref} clips.json`) : []; if (bad.length) throw new Error(bad.join('\n')); let mesh = null; const top = (a) => a.getArray().reduce((x, y) => Math.max(x, y), 0);
+  for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) { const [B, W, P] = ['_BONE', '_WEIGHT', '_PART'].map((n) => p.getAttribute(n)); if (!B) { if (mesh || rig) throw new Error(`${e.ref} 的網格 ${m.getName()} 沒有 _BONE：人形的每一片都要有骨架`); continue; } if (!W || !P) throw new Error(`${e.ref} 的網格 ${m.getName()} 有 _BONE，少了 _WEIGHT 或 _PART`); mesh ||= { bones: 0, parts: 0, weight: [1, 0] }; mesh.bones = Math.max(mesh.bones, top(B)); mesh.parts = Math.max(mesh.parts, top(P)); for (let i = 0; i < W.getCount(); i++) { const w = W.getScalar(i); mesh.weight = [Math.min(mesh.weight[0], w), Math.max(mesh.weight[1], w)]; } }
+  const odd = rigErrors(rig, mesh, e.ref); if (odd.length) throw new Error(odd.join('\n')); return rig;
 }
 // 建出來的結果會受什麼影響，全部算進去；少算一樣，就會拿到舊的。來源與零件在 key 裡，其餘都在這裡
 function stampOf(repo, e, key) {
   const units = repo.unitsOf(e).map((u) => { let sink; try { sink = sinkSrc(repo, u, e); } catch (x) { sink = x.message; } return [u.ref, path.relative(repo.root, u.dir), readJson(path.join(u.dir, 'zones.src.json'), null), sink]; }); const info = partInfo(repo, e);
-  return sha(canon([key, codeHash(), codeHash(undefined, DATA_CODE), e.ref, path.relative(repo.root, e.dir), e.spec, repo.json(e, 'refs.json'), units, repo.json(e, 'patch.json') ? CLASSIC_PARTS.map(info) : null]), 20);
+  return sha(canon([key, codeHash(), codeHash(undefined, DATA_CODE), e.ref, path.relative(repo.root, e.dir), e.spec, repo.json(e, 'refs.json'), units, isClassic(repo, e) ? CLASSIC_PARTS.map(info) : null]), 20);
 }
 export async function buildModel(repo, e, { out, version = libVersion(), key, force = false } = {}) {
   key ||= keys(repo, version)('model', e.ref); const stamp = stampOf(repo, e, key); const mine = repo.json(e, 'meta.json'); const kept = { sinkCheck: mine?.sinkCheck || null, practices: mine?.practices }; const file = out && path.join(out, 'models', `${e.ref}.json`); const old = file && readJson(file, null); const assets = out && path.join(out, 'assets');
   if (!force && old?.stamp === stamp && fs.existsSync(path.join(assets, 'index', `${key}.json`))) return { ...old, meta: { ...old.meta, sinkCheck: isShip(old.type) ? kept.sinkCheck : null, practices: kept.practices || { no: null, ids: [] } }, cached: true };
   // 分層檔只看鑰匙；改耐久、改出處不必重新壓檔
-  const b = await buildDoc(repo, e); await tidy(b.doc); const own = !repo.json(e, 'patch.json'); if (own && b.closeDoc) await tidy(b.closeDoc); const units = unitData(repo, e, b).map(({ u, ...x }) => ({ ref: u.ref, dir: path.relative(repo.root, u.dir).split(path.sep).join('/'), ...x })); const f = await finish(b.doc, { closeDoc: b.closeDoc, wreckDoc: b.wreckDoc, closeCuts: b.params?.closeCuts || [], big: b.box.size[2] > 100 });
+  const b = await buildDoc(repo, e); await tidy(b.doc); const own = !isClassic(repo, e); if (own && b.closeDoc) await tidy(b.closeDoc); const units = unitData(repo, e, b).map(({ u, ...x }) => ({ ref: u.ref, dir: path.relative(repo.root, u.dir).split(path.sep).join('/'), ...x })); const f = await finish(b.doc, { closeDoc: b.closeDoc, wreckDoc: b.wreckDoc, closeCuts: b.params?.closeCuts || [], big: b.box.size[2] > 100 });
+  const rig = rigOf(repo, e, b.doc); if (rig) { const d = Buffer.from(JSON.stringify(rig)); const n = `${sha(d, 20)}.json`; f.files.set(n, d); f.index.clips = { file: n, bytes: d.length }; } // 骨架與動作跟著模型一起出貨
   const shipped = (l) => read(f.files.get(l.file)); const near = await shipped(f.index.layers.near);
-  const meta = makeMeta(repo, e, b, near, { version, ...kept, tex: f.tex, stats: f.stats, index: f.index }); const rules = modelRules(repo, e, b, units[0]?.hull);
+  const meta = makeMeta(repo, e, b, near, { version, ...kept, tex: f.tex, stats: f.stats, index: f.index, rig }); const rules = modelRules(repo, e, b, units[0]?.hull);
   if (own && b.closeDoc) { const [x, y] = [meta.joints, joints(await shipped(f.index.layers.close[0]), 'CLOSE')]; for (const n of new Set([...Object.keys(x), ...Object.keys(y)])) if (canon(x[n]) !== canon(y[n])) rules.bad.push(`${e.ref} 的接點 ${n} 在近景和平常版不同`); } // 升級只加細節，接點一個字都不能差
   const index = { id: e.id, key, ...f.index }; const res = { stamp, key, ref: e.ref, libVersion: meta.libVersion, index, meta, units, type: b.type, log: b.log || [], rules };
   if (out) { for (const [n, d] of f.files) { const p = path.join(assets, n); if (!fs.existsSync(p)) { fs.mkdirSync(assets, { recursive: true }); fs.writeFileSync(p, d); } } writeJson(path.join(assets, 'index', `${key}.json`), index); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(res)); }

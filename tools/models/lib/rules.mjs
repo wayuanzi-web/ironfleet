@@ -11,6 +11,8 @@ import { bakedSizes } from './meta.mjs';
 import { slab, cap } from './cut.mjs';
 import { NAMES } from './names.mjs';
 import { canon, r, sha } from './util.mjs';
+// 產生程式的雜湊：原檔是用哪一版程式做的
+export const programHash = (root, id) => { const f = path.join(root, 'tools/models/make', `${id}.mjs`); return fs.existsSync(f) ? sha(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), 16) : null; };
 // 網格形狀的雜湊：不管放在哪裡、三角形順序、材質，只看形狀（取到公釐）
 export function meshHash(p) { if (!p.length) return null; const b = bbox(p); const q = []; for (let i = 0; i < p.length; i += 9) { const v = [0, 3, 6].map((o) => [0, 1, 2].map((k) => Math.round((p[i + o + k] - b.lo[k]) * 1000)).join()); const m = [...v].sort()[0]; const s = v.indexOf(m); q.push([v[s], v[(s + 1) % 3], v[(s + 2) % 3]].join(' ')); } return { hash: sha(q.sort().join('|'), 16), tris: p.length / 9, size: b.size.map((x) => r(x, 3)) }; }
 export function duplicates(list) { // list：[{ ref, hash, tris, size }]
@@ -22,6 +24,7 @@ export function repoRules(repo) {
   for (const [map, what] of [[repo.parts, 'part'], [repo.models, 'model']]) for (const e of map.values()) {
     bad.push(...validate('spec', e.spec, `${e.ref} spec.json`)); const refs = repo.json(e, 'refs.json'); if (!refs) bad.push(`${e.ref} 沒有 refs.json`); else bad.push(...validate('source', refs.source ?? {}, `${e.ref} refs.json 的 source`));
     run(() => { const u = repo.uses(e); for (const p of u.parts) repo.part(p, e.pack); for (const m of u.materials) repo.material(m); for (const m of u.models) repo.model(m, e.pack); const said = new Set((e.spec.parts || []).map((p) => repo.full(p, e.pack, repo.parts))); const miss = u.parts.filter((p) => !said.has(p)); if (what === 'model' && miss.length) warn.push(`${e.ref} 用到 ${miss.join('、')}，spec.json 的 parts 沒寫`); });
+    if (what === 'model') run(() => { const from = repo.json(e, 'patch.json')?.from; if (!from?.make) return; const now = programHash(repo.root, from.make); if (!now) bad.push(`${e.ref} 的 patch.json 寫 make: ${from.make}，沒有 tools/models/make/${from.make}.mjs`); else if (from.made !== now) bad.push(`${e.ref} 的原檔是 tools/models/make/${from.make}.mjs 產生的，程式後來改過：跑 npm run import:classic -- ${e.id} --from <經典版資料夾> 重新產生`); });
     if (what === 'part') run(() => { const { p } = partOf(repo, e.ref, e.pack); if (p.recipe) { shapes.push({ ref: e.ref, hash: sha(canon(p.recipe), 16), tris: NaN, size: [] }); return; } const h = meshHash(partSoups(p, 0).flatMap((s) => s.p)); if (h) shapes.push({ ref: e.ref, ...h }); });
   }
   const taken = new Set([...repo.models.values()].flatMap((e) => repo.unitsOf(e).map((u) => u.ref)));
