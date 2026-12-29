@@ -1,0 +1,44 @@
+// 一方的共同情報怎麼讀：最近的敵人、命令說的是哪一筆、交給電腦與武器的樣子。電腦那一側要知道別人在哪、是誰，全部走這裡，拿到的東西裡沒有真的單位。
+import { flat } from './geom.js';
+/** @typedef {import('./roster.js').Unit} Unit */
+/** @typedef {import('./roster.js').Squad} Squad */
+/** 武器看得到的目標：情報估計的位置與速度。`id`＝情報編號，不是單位編號 @typedef {{ id: number, type: string, body: { pos: number[], vel: number[] } }} Mark */
+
+/** @param {{ S: { step: number, intel: Record<string, any>, squads: Squad[] }, R: import('./roster.js').Roster, spec: Record<string, any>, always: boolean }} x `always`＝自己這一方不用看就知道 */
+export function openIntel({ S, R, spec, always }) {
+  const lists = /** @type {{ step: number, list: any[] }[]} */ ([]);
+  /** 情報的這一筆真的是哪一個單位；彈是 null。只有核心能問 @param {Squad} q @param {any} c @returns {Unit | null} */
+  const unitOf = (q, c) => { const w = S.intel[q.side].who[c.id]; return w?.uid ? R.by(w.uid) : null; };
+  /** 這一隊以為它是哪一邊：自己這一隊的一直認得；感測沒有填的（不分辨的替身）照真的 @param {Squad} q @param {any} c */
+  function iff(q, c) {
+    const u = unitOf(q, c); if (u && u.group === q.index) return 'friend'; if (c.iff) return c.iff; if (!u) return 'unknown';
+    const r = R.relation(q.side, u.side); return r === 'ally' ? 'friend' : r;
+  }
+  /** 可以當目標的：以為是敵人，或不知道是誰；彈不算 @param {Squad} q @param {any} c */
+  const foe = (q, c) => { const i = iff(q, c); return (i === 'enemy' || i === 'unknown') && !!unitOf(q, c); };
+  /** 正看著它，而且看得出來已經沒救、沒人了。沒看到就不會知道 @param {Squad} q @param {any} c */
+  const spent = (q, c) => { const u = /** @type {Unit} */ (unitOf(q, c)); return c.ageSec === 0 && (!R.able(u) || u.cleared); };
+  /** 最近的敵人 @param {Squad} q @param {ArrayLike<number>} from @returns {any} */
+  function nearest(q, from) { let b = null, d = Infinity; for (const c of S.intel[q.side]?.list ?? []) { if (!foe(q, c) || spent(q, c)) continue; const m = flat(from, c.pos); if (m < d) { d = m; b = c; } } return b; }
+  /** 這一筆像不像那幾個單位：0 認清楚就是、1 種類對得上、2 只知道類別或什麼都不知道、−1 不是。兩筆看起來一樣的，答案一定一樣 @param {Squad} q @param {any} c @param {readonly number[]} ids */
+  function like(q, c, ids) {
+    const u = unitOf(q, c); if (!u || u.group === q.index) return -1; if (!c.iff || c.level === 'confirmed') return ids.includes(u.id) ? 0 : -1;
+    if (c.level === 'unknown') return !c.type || ids.some(i => R.by(i).cls === c.type) ? 2 : -1; return ids.some(i => { const n = R.by(i).unit; return n === c.type || spec[n].mistakenFor === c.type; }) ? 1 : -1;
+  }
+  /** 命令說的那幾個單位，在情報裡最像的是哪一筆；一樣像的挑近的 @param {Squad} q @param {readonly number[]} ids @param {ArrayLike<number>} from @returns {any} */
+  function find(q, ids, from) {
+    let b = null, best = 9, d = Infinity; for (const c of S.intel[q.side]?.list ?? []) { const k = like(q, c, ids); if (k < 0 || k > best || spent(q, c)) continue; const m = flat(from, c.pos); if (k < best || m < d) { best = k; d = m; b = c; } } return b;
+  }
+  /** 交給這一隊的清單。`by-sensor` 時自己這一隊的另外放：位置準、一定認得，編號是單位編號的負數 @param {Squad} q @returns {any[]} */
+  function list(q) {
+    const l = S.intel[q.side]?.list ?? []; if (always) return l; const k = lists[q.index] ??= { step: -1, list: [] }; if (k.step === S.step) return k.list; k.step = S.step; k.list = l.filter((/** @type {any} */ c) => unitOf(q, c)?.group !== q.index);
+    for (const i of q.members) { const u = R.by(i); if (R.here(u)) k.list.push({ id: -i, type: u.unit, level: 'confirmed', iff: 'friend', pos: [...u.body.pos], vel: [...u.body.vel], errM: 0, ageSec: 0, bearingOnly: false, by: ['eye'], count: 1 }); }
+    return k.list;
+  }
+  /** 這個單位在這一方的情報裡是哪一筆 @param {string} side @param {number} uid */
+  const about = (side, uid) => { const I = S.intel[side]; if (I) for (const c of I.list) if (I.who[c.id]?.uid === uid) return c; return null; };
+  /** 交給武器的樣子 @param {any} c @returns {Mark} */
+  const markOf = c => ({ id: c.id, type: c.type ?? '', body: { pos: [...c.pos], vel: [...c.vel] } });
+  return { iff, foe, spent, nearest, find, list, about, markOf };
+}
+/** @typedef {ReturnType<typeof openIntel>} IntelView */

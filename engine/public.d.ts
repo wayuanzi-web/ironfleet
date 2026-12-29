@@ -228,6 +228,7 @@ export interface UnitResult {
   readonly flood: Json; readonly heel: number; readonly fires: Json; readonly ammo: Readonly<Record<RefId, number>>; readonly fuel: number;
   readonly hangar: "empty" | "planes" | "armed" | null;
   readonly sinkClass: string | null; readonly also: readonly string[];
+  /** 這一刻算不算「清掉」（沒了、打停、逼退、離場、回到船上、停飛沒放出來）；沒寫＝看 `life` 與 `left` */ readonly cleared?: boolean;
 }
 /** 整條鏈的輸贏與星數；戰績、結算頁、主線只認這一份。只有一段的，每一格照抄那一段的 `BattleResult`；好幾段的怎麼來看 `settleChain()` */
 export interface ChainResult {
@@ -294,7 +295,8 @@ export interface PlayerView {
   readonly auto: readonly AutoPart[];
   /** 座位檔用到的每一種寫法，加上長按的那幾個（`ActionDef.hold`）與收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）現在的樣子。**名字照座位檔原本的寫法**：寫 `"special:stunt"` 就有 `"special:stunt"` 這一筆，寫 `"zone.next"` 就是 `"zone.next"`；同一個動作的兩個參數各一筆，各有各的 `why`。由行為模組與武器算，按鍵零件照畫，不自己猜。每 6 步更新一次，按下那一刻另算 */
   readonly keys: Readonly<Partial<Record<ActionRef, KeyState>>>;
-  readonly target: { readonly unit: UnitId; readonly zone?: ZoneId } | null;
+  /** `contact`＝它在情報裡是哪一筆，光點照這個對；情報裡沒有就不寫 */
+  readonly target: { readonly unit: UnitId; readonly zone?: ZoneId; readonly contact?: number } | null;
   readonly stat: Readonly<Record<string, number>>;
 }
 /** 一顆鍵現在的樣子。按下去送出 `act(動作, 值)`，值照這個順序拿第一個有的：這一種寫法自己那一筆的 `next` → 寫法裡的參數 → 動作那一筆的 `next` → `pick`。都沒有就不帶值，或由座位的 `resolve` 補（方向、目標） */
@@ -390,7 +392,7 @@ export interface EventData {
   intercepted: { readonly shot: ShotId };
   /** `from`＝從哪一艘放出來的 */
   spawn: { readonly batch?: number; readonly from?: UnitId };
-  /** `aboard`＝回到母艦上，不算離場，之後還可能再放出來 */
+  /** `aboard`＝回到母艦上：和離場一樣算清掉，但之後還可能再放出來 */
   leave: { readonly why: "withdraw" | "backdrop" | "out-of-bounds" | "aboard" };
   contact: { readonly level: Contact["level"]; readonly to: SideId };
   "contact-lost": { readonly contact: number; readonly to: SideId };

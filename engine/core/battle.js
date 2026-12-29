@@ -1,5 +1,5 @@
 // 一場交戰：每一步照固定的順序把各塊接起來。狀態全部在 `S`（純資料，照抄就是存檔）；這裡沒有檔案層級的變數，同一頁兩場互不影響。
-import { STEP, dist, flat, hullGap, wrap, turn, unturn } from './geom.js';
+import { STEP, dist, flat, hullGap, toHull, wrap, turn, unturn } from './geom.js';
 import { stream, next as roll } from './rng.js';
 import { eventLog } from './events.js';
 import { unitViews, frozen } from './snapshot.js';
@@ -9,9 +9,10 @@ import { why as whyOrder, give, drive, spot } from './commands.js';
 import { magazine, stamp, around, heavy } from './shots.js';
 import { shaped, dueNow, mend } from './damage.js';
 import { stir, calm, HEAR_M } from './alert.js';
+import { openIntel } from './intel.js';
 import { beginHold, openHold } from './hold.js';
 import { mark, again, zoneBlame, lifeBlame, newsBlame, tagOf, press as pressed, pressTag, passBy } from './credit.js';
-import { judge, out as outOf, PASS } from './conditions.js';
+import { judge, out as outOf, isMount, PASS } from './conditions.js';
 import { timeline, beginTime } from './timeline.js';
 import { begin, tick, settleOne, closes, reached, holds, timeUp, canRetry, canFast, leaves } from './end.js';
 import { behaviorOf, conditionsOf, eachLeaf, highs, notYet } from './parts.js';
@@ -36,6 +37,8 @@ const DOWN = new Set(['dying', 'gone']);
 const STRAIGHT = new Set(['gun', 'flak', 'shell', 'rocket', 'torpedo']), FRIEND_TAN = Math.tan(3 * Math.PI / 180);
 /** 還不知道是什麼的，幾秒內就會到才先打 */
 const RUSH_SEC = 20;
+/** 會追的彈幾步更新一次目標在哪 */
+const TRACK = 6;
 /** 打到了等於沒打到 */
 const NOTHING = new Set(['dud', 'no-pen', 'ricochet']);
 /** 魚雷離船多近才算衝著它來；幾公尺內開始算 */
@@ -87,12 +90,13 @@ export function openSim(parts, setup, rules, saved, host) {
   for (const e of setup.events) J.event(/** @type {any} */ (e).id);
   for (const s of goal?.stars ?? []) for (const l of leaves(s)) if (l.win?.after) J.need(l.win.after);
   for (const c of asked) J.add(c); J.done();
-  const H = openHold(S.hold, { R, spec, world: Wd, slots: setup.slots, step: () => S.step, order: c => order(c), say: (q, state, w) => told(q, state, w), deckOut: u => outOf(u, ['flightdeck'], spec), manned: u => u.id === S.me.unit && (S.me.seated || S.me.left),
-    release(u, d) { const q = S.squads[u.group]; born(u, q.members.indexOf(u.id), q, d); u.entered = true; u.since = S.step; emit('spawn', { from: d.by }, { who: u.id }); },
-    stow(u) { u.kept = { zones: structuredClone(Object.fromEntries(Object.entries(u.body.zones).map(([k, z]) => [k, { state: z.state, hp: z.hp }]))) }; u.entered = false; emit('leave', { why: 'aboard' }, { who: u.id }); const q = S.squads[u.group]; if (q.order?.do === 'withdraw' && !q.members.some(i => R.able(R.by(i)) && R.by(i).entered)) { q.order = null; told(q, 'done', 'aboard'); } },
-    sink(u, by) { const l = { ...lifeBlame(by, S.step), how: 'lost-with-carrier' }; u.last = u.doom = l; u.body.life = u.was.life = 'gone'; u.body.cause = l.how; emit('life', { life: 'gone', rest: null }, tagOf(u, l)); if (!u.cleared) { u.cleared = true; J.feed(rec('clear', u, { ...l, step: S.step })); } },
-    away(u, by) { u.left = 'withdrawn'; u.outWhy = by.outWhy; emit('leave', { why: /** @type {any} */ (by.outWhy) }, { who: u.id }); fled(u); },
-    hangar(u, v) { u.body.hangar = /** @type {any} */ (v); act[u.id - 1].set?.(u.mind, 'hangar', v); } });
+  const H = openHold(S.hold, { R, spec, world: Wd, slots: setup.slots, step: () => S.step, order: c => order(c), say: (q, state, w) => told(q, state, w), deckOut: u => outOf(u, ['flightdeck'], spec), deckDead: u => { const l = (spec[u.unit].zones ?? []).filter((/** @type {any} */ z) => z.kind === 'flightdeck').map((/** @type {any} */ z) => /** @type {any} */ (u.body.zones[z.zone])); return l.length > 0 && l.every((/** @type {any} */ z) => z?.state === 'destroyed' && !(z.until > 0)); }, manned: u => u.id === S.me.unit && (S.me.seated || S.me.left),
+    release(u, d) { const q = S.squads[u.group]; born(u, q.members.indexOf(u.id), q, d); u.entered = u.came = true; u.since = S.step; emit('spawn', { from: d.by }, { who: u.id }); },
+    stow(u) { keep(u); u.entered = false; emit('leave', { why: 'aboard' }, { who: u.id, ...pressTag(u, S.step) }); fled(u); const q = S.squads[u.group]; if (q.order?.do === 'withdraw' && !q.members.some(i => R.able(R.by(i)) && R.by(i).entered)) { q.order = null; told(q, 'done', 'aboard'); } },
+    sink(u, by) { const l = { ...lifeBlame(by, S.step), how: 'lost-with-carrier' }; u.last = u.doom = l; u.body.life = u.was.life = 'gone'; u.body.cause = l.how; emit('life', { life: 'gone', rest: null }, tagOf(u, l)); swept(u, l); },
+    grounded(u, by) { swept(u, { ...(by.deckBy ?? lifeBlame(by, S.step)), how: 'grounded' }); },
+    away(u, by) { u.left = 'withdrawn'; u.outWhy = by.outWhy; emit('leave', { why: /** @type {any} */ (by.outWhy) }, { who: u.id }); fled(u, by.press && { ...by.press, hand: false }); },
+    hangar(u, v) { u.body.hangar = /** @type {any} */ (v); act[u.id - 1].set?.(u.mind, 'hangar', v, S.step); } });
   const seen = (/** @type {any} */ c) => J.seen(c), when = (/** @type {any} */ c) => holds(c, seen), passRule = { ...PASS, ...mode.passRule, ...base?.passRule };
   /** 這一段自己寫的時間保底，最晚的那一個 */
   const segSec = (() => { let m = -1; for (const c of [setup.endWhen, ...setup.events.filter((/** @type {any} */ e) => [e.do].flat().some((/** @type {any} */ a) => a.end)).map((/** @type {any} */ e) => e.when)]) for (const x of leaves(c)) if (x.t !== undefined && x.t?.after === undefined) m = Math.max(m, typeof x.t === 'number' ? x.t : x.t.sec); return m < 0 ? undefined : m; })();
@@ -100,14 +104,13 @@ export function openSim(parts, setup, rules, saved, host) {
 
   const T = timeline(/** @type {any[]} */ (setup.events), /** @type {any[]} */ (setup.choices), S.time, {
     seen: when, fired: J.fired, env: S.env, enter: g => enter(g), order: c => order(c), area: a => setArea(S.world, a, S.step, L.slots.world.areas), areaOff: id => dropArea(S.world, id),
-    set: (g, what, v) => { for (const i of R.ids(g)) { R.by(i).script = S.step; act[i - 1].set?.(R.by(i).mind, what, v); act[i - 1].pose(R.by(i).mind, R.by(i).body); } },
+    set: (g, what, v) => { for (const i of R.ids(g)) { const u = R.by(i); u.script = S.step; act[i - 1].set?.(u.mind, what, v, u.entered ? S.step : 0); act[i - 1].pose(u.mind, u.body); if (u.kept) keep(u); } },
     report: a => { emit('report', { text: a.report, args: a.args ?? {}, priority: a.priority ?? 'report' }, a.about ? { target: R.ids(a.about)[0] } : {}); if (a.alert) contact(); },
     blast: a => boom(a), ask: () => {}, emit: (k, d) => emit(k, d),
   });
   // 這幾個在步進裡重複用，不每步新建
-  const edges = /** @type {{ a: string, v?: any, up?: true }[]} */ ([]), touches = /** @type {import('./shots.js').Touch[]} */ ([]), ray = { hit: false, t: 1, prop: -1 }, orders = S.squads.map(q => ({ id: q.id, index: 0, of: q.members.length, alert: q.alert, goal: q.goal, more: q.more }));
+  const edges = /** @type {{ a: string, v?: any, up?: true }[]} */ ([]), touches = /** @type {import('./shots.js').Touch[]} */ ([]), ray = { hit: false, t: 1, prop: -1 }, orders = S.squads.map(q => ({ id: q.id, index: 0, of: q.members.length, alert: q.alert, goal: { ...q.goal }, more: q.more })), always = setup.rules.friendlyId !== 'by-sensor', I = openIntel({ S, R, spec, always });
   const none = Object.freeze({ move: null, aim: Object.freeze([]), fire: Object.freeze([]) }), urgent = { on: false };
-  const intelOf = { list: /** @type {any[]} */ ([]) };
   if (!saved) for (const g of S.squads) { const to = g.more?.aboard; if (!to) continue; const q = R.squad(to); if (!q) throw Error(`${g.id}：aboard 寫的 ${to} 這一場沒有`); const over = H.board(q, g); if (over) throw Error(`${g.id}：${to} 載不下 ${g.unit}，多了 ${over} 個`); }
   if (!saved) { for (const u of S.units) { const g = setup.groups.find(x => x.id === u.name); if ((!g || g.enter === 'start') && u.body.life !== 'gone' && !H.aboard(u.id)) queue(u); } for (const a of Wd.areas ?? []) setArea(S.world, a, 0, L.slots.world.areas); admit(true); center(); }
 
@@ -118,6 +121,8 @@ export function openSim(parts, setup, rules, saved, host) {
 
   /** 兵器表寫的最高速 @param {Unit} u */
   function vmax(u) { const p = spec[u.unit].move?.[0]?.params ?? {}; return p.maxSpeed ?? p.vMax ?? p.speed ?? Math.max(1, u.body.speed); }
+  /** 記住分區現在的樣子，再放出來時帶著 @param {Unit} u */
+  function keep(u) { u.kept = { zones: structuredClone(Object.fromEntries(Object.entries(u.body.zones).map(([k, z]) => [k, { state: z.state, hp: z.hp }]))) }; }
   function enlistMinds() {
     for (const q of S.squads) q.members.forEach((id, i) => born(S.units[id - 1], i, q));
   }
@@ -132,12 +137,12 @@ export function openSim(parts, setup, rules, saved, host) {
       const have = c?.ammo ?? (typeof initial.ammo === 'object' ? { ...ammo, ...initial.ammo } : ammo), k = typeof initial.ammo === 'number' && !c?.ammo ? initial.ammo : 1;
       u.body.ammo = Object.fromEntries(Object.entries(ammo).map(([w, n]) => [w, k === 1 ? have[w] ?? n : Math.floor((have[w] ?? n) * k)]).map(([w, n]) => [w, capAmmo < 1 ? Math.min(n, Math.floor(ammo[w] * capAmmo)) : n]));
       const start = i < (bad.destroyed ?? 0) ? 'destroyed' : i < (bad.destroyed ?? 0) + (bad.suppressed ?? 0) ? 'suppressed' : null;
-      u.mind = act[id - 1].create({ spec: sp, at, hdg, speed: initial.speedFrac === undefined ? speed : Math.min(speed, initial.speedFrac * vmax(u)), initial: { ...initial, ...(from ? { exit: from.exit } : {}), ...(start ? { all: start } : {}), ...(c?.fuel === undefined ? {} : { fuel: c.fuel }) }, carried: c, tables, rng: u.dice });
+      u.mind = act[id - 1].create({ spec: sp, at, hdg, speed: initial.speedFrac === undefined ? speed : Math.min(speed, initial.speedFrac * vmax(u)), initial: { ...initial, ...(from ? { exit: from.exit } : {}), ...(start ? { all: start } : {}), ...(c?.fuel === undefined ? {} : { fuel: c.fuel }) }, carried: c, tables, rng: u.dice, step: S.step });
       act[id - 1].pose(u.mind, u.body); u.body.prevPos = [...u.body.pos]; u.body.prevRot = [...u.body.rot];
       if (c?.life) u.body.life = /** @type {any} */ (c.life); if (c?.rest !== undefined) u.body.rest = c.rest; if (c?.cause) u.body.cause = c.cause; if (c?.left === 'withdrawn') u.left = 'withdrawn';
       u.histAlt.fill(u.body.pos[1]); u.histHdg.fill(u.body.hdg); u.histDive.fill(0); u.plan = null; u.ctl = null; u.cool = {}; u.body.news.length = 0;
       u.was.life = u.body.life; u.was.rest = u.body.rest; u.was.sink = u.body.sinkClass; u.was.also = u.body.also.length; for (const z in u.body.zones) { u.was.zones[z] = u.body.zones[z].state; u.was.fires[z] = u.body.zones[z].fire; }
-      if (!from) u.cleared = DOWN.has(u.body.life);
+      u.cleared = DOWN.has(u.body.life);                                          // 再放出來的又是一個要對付的
   }
 
   // ════════ ② 進場 ════════
@@ -154,7 +159,7 @@ export function openSim(parts, setup, rules, saved, host) {
     for (const i of S.wait) {
       const u = R.by(i), slot = slotOf(u.cls);
       if (u.presence === 'full' && n[slot] >= max[slot] && i !== S.me.unit) { S.wait[k++] = i; const q = S.squads[u.group]; if (!S.told['wait ' + q.id]) { S.told['wait ' + q.id] = true; emit('wave', { group: q.id, state: 'standby', sec: 0 }); } continue; }
-      if (u.presence === 'full') n[slot]++; u.wait = false; u.entered = true; u.since = S.step; if (!first) emit('spawn', {}, { who: i });
+      if (u.presence === 'full') n[slot]++; u.wait = false; u.entered = u.came = true; u.since = S.step; for (const z in u.body.zones) { const s = /** @type {any} */ (u.body.zones[z]); if (s.until > 0) s.until += S.step; } if (!first) emit('spawn', {}, { who: i });
     }
     S.wait.length = k;
   }
@@ -169,19 +174,14 @@ export function openSim(parts, setup, rules, saved, host) {
     if (!w && c.do === 'launch') { for (const g of [c.to].flat()) { const q = /** @type {import('./roster.js').Squad} */ (R.squad(g)); told(q, 'active', 'given'); const no = H.launch(q, c); if (no) told(q, 'failed', no); } return ''; }
     if (w) { for (const g of [c.to].flat()) { const q = R.squad(g); if (q) told(q, 'failed', w); } return w; } give(c, R, S.step, told); return '';
   }
-  /** 情報裡這個單位在哪 @param {string} side @param {number} uid */
-  function seenAt(side, uid) { const I = S.intel[side]; if (!I) return null; for (const c of I.list) if (I.who[c.id]?.uid === uid) return c.pos; return null; }
-  /** 情報裡這個單位往哪走；幾乎不動的看不出來 @param {string} side @param {number} uid */
-  function course(side, uid) { const I = S.intel[side]; if (I) for (const c of I.list) if (I.who[c.id]?.uid === uid) return Math.hypot(c.vel[0], c.vel[2]) > 0.5 ? Math.atan2(c.vel[0], -c.vel[2]) : NaN; return NaN; }
-  /** 照這一方自己的認定，這一筆算不算該打的：不知道是誰的也算，認成自己人、中立的不算 @param {string} side @param {any} c */
-  const foe = (side, c) => { const u = R.by(S.intel[side].who[c.id]?.uid ?? 0); return !!u && (c.iff ? c.iff === 'enemy' || c.iff === 'unknown' : R.relation(side, u.side) === 'enemy'); };
-  /** 情報裡最近的敵人 @param {string} side @param {ArrayLike<number>} from */
-  function nearest(side, from) { const I = S.intel[side]; let b = 0, d = Infinity; if (I) for (const c of I.list) { if (!foe(side, c)) continue; const u = R.by(I.who[c.id].uid); if (!R.able(u)) continue; const m = flat(from, c.pos); if (m < d) { d = m; b = u.id; } } return b; }
-  const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: seenAt, course, nearest, say: told, vmax, launch: H.launch, unload: H.unload, home: H.home, near: H.near, loading: H.loading };
+  /** 這一隊這一次把命令裡的單位當成情報的哪一筆 */
+  const chosen = Object.assign(/** @type {Map<number, any>} */ (new Map()), { q: S.squads[0] });
+  /** 命令說的那一個單位，在這一隊的情報裡最像的是哪一筆：認不出來的只挑近的，不會準準地找到真的那一個 @param {number} id */
+  function pickFor(id) { if (!chosen.has(id)) { const me = chosen.q.members.map(R.by).find(R.able); chosen.set(id, me ? I.find(chosen.q, [id], me.body.pos) : null); } return chosen.get(id); }
+  const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: (/** @type {string} */ _side, /** @type {number} */ id) => pickFor(id)?.pos ?? null, course: (/** @type {string} */ _side, /** @type {number} */ id) => { const v = pickFor(id)?.vel; return v && Math.hypot(v[0], v[2]) > 0.5 ? Math.atan2(v[0], -v[2]) : NaN; }, nearest: (/** @type {string} */ _side, /** @type {ArrayLike<number>} */ from) => { const c = I.nearest(chosen.q, from); if (!c) return 0; const id = S.intel[chosen.q.side].who[c.id].uid; chosen.set(id, c); return id; }, say: told, vmax, launch: H.launch, unload: H.unload, home: H.home, near: H.near, loading: H.loading };
   /** @param {import('./roster.js').Squad} q */
   function steerSquad(q) {
-    driving.step = S.step; drive(q, driving); const g = q.goal; g.contact = 0;
-    if (g.target) { const I = S.intel[q.side]; for (const c of I.list) if (I.who[c.id]?.uid === g.target) { g.contact = c.id; break; } }
+    driving.step = S.step; chosen.clear(); chosen.q = q; drive(q, driving); const g = q.goal; g.contact = g.target ? chosen.get(g.target)?.id ?? 0 : 0;
     const c = q.order ?? q.standing; if (c?.speedFrac !== undefined && c.speed === undefined && q.members.length) g.speed = c.speedFrac * driving.vmax(R.by(q.members[0]));
     // 出了邊界的電腦自己回頭；要離場的照走
     if (!g.away && R.by(q.members[0]).warned >= 2) { g.x = S.bounds.at[0]; g.z = S.bounds.at[2]; }
@@ -213,14 +213,16 @@ export function openSim(parts, setup, rules, saved, host) {
     if (a === 'tmp.retry') return goal && canRetry(goal, S.end, nowIs()) ? '' : 'none';
     if (a === 'tmp.skip') return canFast(S.end, nowIs()) ? '' : 'none';
     const u = mine(); if (!S.me.seated || !u) return 'none';
-    if (a === 'target.next' || a === 'target.main' || a === 'target.pick') return S.intel[u.side].list.some(c => foe(u.side, c)) ? '' : 'no-target';
+    if (a === 'target.main') return mainContact(u) ? '' : 'no-target'; if (a === 'target.next' || a === 'target.pick') return S.intel[u.side].list.some(c => I.foe(S.squads[u.group], c)) ? '' : 'no-target';
     if (a === 'auto') return '';
     if (stopped() && /^(fire|drop)\./.test(a)) return 'ended';
     keyOut.why = 'none'; keyOut.store = ''; act[u.id - 1].keys?.(u.mind, a, keyOut); return keyOut.why || (keyOut.store && !(u.body.ammo[keyOut.store] > 0) ? 'empty' : '');
   }
+  /** 主要目標在情報裡最像的那一筆：認不出來的只挑近的，不會準準地跳到真的那一個 @param {Unit} u */
+  function mainContact(u) { const q = S.squads[u.group]; return mainName === 'any' ? I.nearest(q, u.body.pos) : I.find(q, R.ids(mainName), u.body.pos); }
   /** 換目標：照情報裡的距離一個一個輪 */
   function nextTarget() {
-    const u = /** @type {Unit} */ (mine()), I = S.intel[u.side], l = I.list.filter(c => foe(u.side, c)).map(c => ({ c, id: I.who[c.id].uid })).filter(x => R.able(R.by(x.id))).sort((a, b) => (a.c.threat?.etaSec ?? Infinity) - (b.c.threat?.etaSec ?? Infinity) || flat(u.body.pos, a.c.pos) - flat(u.body.pos, b.c.pos) || a.id - b.id);
+    const u = /** @type {Unit} */ (mine()), q = S.squads[u.group], { who, list } = S.intel[u.side], l = list.filter(c => I.foe(q, c) && !I.spent(q, c)).map(c => ({ c, id: who[c.id].uid })).sort((a, b) => (a.c.threat?.etaSec ?? Infinity) - (b.c.threat?.etaSec ?? Infinity) || flat(u.body.pos, a.c.pos) - flat(u.body.pos, b.c.pos) || a.c.id - b.c.id);
     if (l.length) S.me.target = { unit: l[(l.findIndex(x => x.id === S.me.target?.unit) + 1) % l.length].id };
   }
   /** 把一筆輸入放進這一步 @param {any} e */
@@ -241,7 +243,7 @@ export function openSim(parts, setup, rules, saved, host) {
       if (!me.seated || !u) return;
       if (a === 'auto') { const p = typeof v === 'string' ? v : 'guns'; me.auto[p] = !me.auto[p]; delete me.hold[p]; return; }
       if (a === 'target.next') return nextTarget();
-      if (a === 'target.main') { const i = R.ids(mainName).find(k => R.able(R.by(k)) && seenAt(u.side, k)); if (i) me.target = { unit: i }; return; }
+      if (a === 'target.main') { const c = mainContact(u); if (c) me.target = { unit: S.intel[u.side].who[c.id].uid }; return; }
       if (a === 'target.pick') { if (v?.unit && R.by(v.unit)) me.target = { unit: v.unit, ...(v.zone ? { zone: v.zone } : {}) }; return; }
       for (const [p, is] of PART) if (me.auto[p] && !e.up && is.test(a)) { if (p === 'helm') me.auto.helm = false; else me.hold[p] = S.step + HANDBACK; }
       if (e.up) delete me.held[a]; else me.held[a] = v ?? true;
@@ -276,7 +278,7 @@ export function openSim(parts, setup, rules, saved, host) {
   /** @param {Unit} u */
   function drivePilot(u) {
     const n = S.step, B = act[u.id - 1], q = S.squads[u.group], think = /** @type {any} */ (RATES.think)[u.cls], on = S.me.seated && u.id === S.me.unit;
-    if (u.plan === null || (n + u.index) % think === 0) { const o = orders[u.group]; o.index = q.members.indexOf(u.id); o.alert = q.alert; intelOf.list = S.intel[u.side].list; u.plan = B.think(u.mind, /** @type {any} */ (o), intelOf.list, world, skill(u.side), u.ai, n); }
+    if (u.plan === null || (n + u.index) % think === 0) { const o = /** @type {any} */ (orders[u.group]); Object.assign(o.goal, q.goal); delete o.goal.target; o.index = q.members.indexOf(u.id); o.alert = q.alert; u.plan = B.think(u.mind, /** @type {any} */ (o), I.list(q), world, skill(u.side), u.ai, n); }
     let c = /** @type {any} */ (B.control(u.mind, u.plan, world)); if (on) c = mixed(u, c);
     if (B.guard) { const hand = c.hand; c = B.guard(u.mind, c, world, (n + u.index) % /** @type {any} */ (RATES.guard)[slotOf(u.cls)] === 0); if (hand !== undefined) c.hand = hand; }
     u.ctl = c; const subs = on && u.cls === 'air' ? RATES.sub : 1; if (u.cls !== 'squad' || (n + u.index) % RATES.squadMove === 0) for (let i = 0; i < subs; i++) B.step(u.mind, c, world, i, subs);
@@ -291,13 +293,14 @@ export function openSim(parts, setup, rules, saved, host) {
     for (const f of c.fire) {
       const w = spec['#' + f.weapon], W = w && parts.weapons[w.class]; if (!W || !(u.body.ammo[f.weapon] > 0) || (u.cool[f.weapon] ?? 0) > S.step || !u.body.power && w.needsPower) continue;
       const hand = on && !!c.hand && !f.auto;                                   // 玩家親手扣的；自動分工射的不算
-      const uid = f.contact ? S.intel[u.side].who[f.contact]?.uid : f.target ?? (hand ? S.me.target?.unit : 0), to = uid ? R.by(uid) ?? null : null;
-      if (f.contact && !hand && !sure(u.side, f.contact)) continue;
-      if (W.canFire?.(w, u, to, world) || mag.why(w.class, on) || (!hand && to && STRAIGHT.has(w.class) && friendAhead(u, to))) continue;
-      const count = Math.min(f.count ?? 1, u.body.ammo[f.weapon], mag.why(w.class, on) ? 0 : 64), part = f.part ?? S.me.target?.zone ?? ''; let made = 0;
+      // 電腦只認情報的編號：不在情報裡的、還不能打的都不開；拿到的是情報估計的位置。`to` 是真的單位，只給核心記帳用
+      const q = S.squads[u.group], c1 = hand ? null : f.contact ? I.list(q).find(k => k.id === f.contact) ?? null : null; if (!hand && (f.contact || f.target) && !(c1 && sure(q, c1))) continue;
+      const to = hand ? R.by(f.target ?? S.me.target?.unit ?? 0) ?? null : c1 ? R.by(S.intel[u.side].who[c1.id].uid) : null, mark = c1 ? I.markOf(c1) : to ? handMark(u, to) : null;
+      if (W.canFire?.(w, u, mark, world) || mag.why(w.class, on) || (!hand && STRAIGHT.has(w.class) && friendAhead(u, mark))) continue;
+      const count = Math.min(f.count ?? 1, u.body.ammo[f.weapon], mag.why(w.class, on) ? 0 : 64), part = f.part ?? (hand ? S.me.target?.zone : null) ?? ''; let made = 0;
       for (let i = 0; i < count && !mag.why(w.class, on); i++) {
         const s = mag.take(S.ids.shot++, w.class, on); s.weapon = f.weapon; s.by = u.id; s.side = u.side; s.credit = u.id; s.hand = hand; s.target = to?.id ?? 0; s.part = part; s.store = ''; s.born = S.step; s.dies = 3600;
-        W.spawn(w, u, to, c.aim ?? [], u.dice, s); s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2]; s.dies = S.step + Math.round(s.dies);
+        s.mark = mark && guided(w) ? { id: mark.id, type: mark.type, body: { pos: [...mark.body.pos], vel: [...mark.body.vel] } } : null; W.spawn(w, u, mark, c.aim ?? [], u.dice, s); s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2]; s.dies = S.step + Math.round(s.dies);
         stamp(s, u, to); s.rel.step = S.step; s.rel.pass = S.pass.n; s.rel.salvo = salvo; s.rel.clean = f.clean ?? true; s.rel.aim = f.aim ?? 'eye';
         const x = s.ext; x.speed = u.body.speed; x.afloat = u.cls !== 'sub' || u.body.pos[1] > -3; x.pincer = false; if (roles.length) x.of = roles.map(n => gap(u, n)); if (to && heavy(w.class)) pinch(s);
         if (on && heavy(w.class) && to && !S.pass.shot.includes(to.id)) S.pass.shot.push(to.id);
@@ -309,21 +312,38 @@ export function openSim(parts, setup, rules, saved, host) {
       emit('fire', { calMm: w.calMm ?? 0, count: made, muzzle: /** @type {any} */ (f).muzzle ?? '' }, { who: u.id, ...(to ? { target: to.id } : {}), weapon: f.weapon, class: heavy(w.class) ? 'score' : 'show', ...(hand ? { hand: true } : {}) }, on);
       J.feed(rec('shot', to, { by: u.id, credit: u.id, mine: on, hand, weapon: f.weapon, cls: w.class }));
       if (R.hostile(u.side)) contact(); if (u.press) u.press.drawn = !!to && to.name === R.playerGroup;
-      const q = S.squads[u.group]; q.fired += made;
+      q.fired += made;
     }
     if (used) S.ids.salvo++;
   }
-  /** 電腦開火前：認成自己人、中立的不打；還不知道是什麼的也不打，除非正衝著我方來、20 秒內就到 @param {string} side @param {number} id */
-  function sure(side, id) { const c = S.intel[side].list.find(k => k.id === id); return !c || (c.iff !== 'friend' && c.iff !== 'neutral' && (c.level !== 'unknown' || (c.threat?.etaSec ?? Infinity) <= RUSH_SEC)); }
-  /** 電腦開火前：射線上 3 度內、比目標近的地方有自己人就不開 @param {Unit} u @param {Unit} to */
+  /** 電腦開火前：要以為它是敵人才打；不知道是哪一邊、或還看不出是什麼的不打，除非正衝著我方來、20 秒內就到 @param {import('./roster.js').Squad} q @param {any} c */
+  function sure(q, c) { const i = I.iff(q, c); return (i === 'enemy' && c.level !== 'unknown') || ((i === 'enemy' || i === 'unknown') && (c.threat?.etaSec ?? Infinity) <= RUSH_SEC); }
+  /** 玩家親手瞄的：正看得到就照看到的位置（畫面上就在那裡），看不到就照情報最後的估計，情報裡沒有就沒有 @param {Unit} u @param {Unit} to @returns {import('./intel.js').Mark | null} */
+  function handMark(u, to) { const c = I.about(u.side, to.id); if (!c) return null; const m = I.markOf(c); if (c.ageSec === 0) for (let i = 0; i < 3; i++) { m.body.pos[i] = to.body.pos[i]; m.body.vel[i] = to.body.vel[i]; } return m; }
+  /** 飛出去以後還會追的 @param {any} w */
+  const guided = w => w.class === 'missile' || (!!w.guidance && w.guidance !== 'none');
+  /** 會追的彈知道目標在哪：自己的導引頭沒被擋住就看得到；被擋住就靠射的那一方的情報；都沒有就照最後看到的往前推 @param {Shot} s @param {any} w */
+  function track(s, w) {
+    const m = s.mark; if (!m) return null; const p = m.body.pos, v = m.body.vel; for (let i = 0; i < 3; i++) p[i] += v[i] * STEP;
+    if ((S.step + s.id) % TRACK) return m; const u = R.by(s.target), g = w.guidance?.type ?? w.guidance ?? '', now = u && R.here(u) && g !== 'coord' && g !== 'semi' && g !== 'wire' && world.sight(/** @type {any} */ (s.pos), /** @type {any} */ (u.body.pos), g === 'ir' ? 'eye' : 'radar') > 0 ? u.body : null, c = now || g === 'coord' ? null : I.about(s.side, s.target);
+    if (now) for (let i = 0; i < 3; i++) { p[i] = now.pos[i]; v[i] = now.vel[i]; } else if (c) for (let i = 0; i < 3; i++) { p[i] = c.pos[i]; v[i] = c.vel[i]; } return m;
+  }
+  const LINE = { a: [0, 0, 0], d: [0, 0, 0], p: [0, 0, 0] };
+  /** 電腦開火前：射線上 3 度內、比目標近的地方有自己人的外殼就不開。打一塊地方的（沒有目標）照那一塊的中心看。`by-sensor` 時別隊的自己人要認得出來才算，位置照情報 @param {Unit} u @param {import('./intel.js').Mark | null} to */
   function friendAhead(u, to) {
-    const a = u.body.pos, b = to.body.pos, x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], d = Math.hypot(x, y, z) || 1;
+    const g = S.squads[u.group].goal; if (!to && g.kind !== 'attack-area') return false;
+    const { a, d } = LINE, b = u.body.pos, q = S.squads[u.group]; for (let i = 0; i < 3; i++) d[i] = (to ? to.body.pos[i] : i === 0 ? g.x : i === 2 ? g.z : g.y || 0) - b[i]; const far = Math.hypot(d[0], d[1], d[2]) || 1; for (let i = 0; i < 3; i++) d[i] /= far;
     for (const f of S.units) {
-      if (f === u || f === to || !R.here(f) || R.relation(u.side, f.side) !== 'ally') continue; const p = f.body.pos, fx = p[0] - a[0], fy = p[1] - a[1], fz = p[2] - a[2], m = (fx * x + fy * y + fz * z) / d; if (m <= 0 || m >= d) continue;
-      if (Math.sqrt(Math.max(0, fx * fx + fy * fy + fz * fz - m * m)) < m * FRIEND_TAN) return true;
+      if (f === u || !R.here(f) || R.relation(u.side, f.side) !== 'ally') continue; const c = always || f.group === u.group ? null : I.about(u.side, f.id); if (!always && f.group !== u.group && (!c || I.iff(q, c) !== 'friend')) continue;
+      for (let i = 0; i < 3; i++) a[i] = b[i] - (c ? c.pos[i] - f.body.pos[i] : 0); const x = f.body.pos[0] - a[0], y = f.body.pos[1] - a[1], z = f.body.pos[2] - a[2], m = x * d[0] + y * d[1] + z * d[2], r = f.body.reach;
+      if (m <= -r || m >= far + r || Math.sqrt(Math.max(0, x * x + y * y + z * z - m * m)) > r + far * FRIEND_TAN || toHull(a, f.body) === 0) continue;
+      // 離外殼多遠減掉那裡的寬度：沿著射線是凸的，三分法找最小
+      let lo = 0, hi = far; for (let i = 0; i < 24; i++) { const p = lo + (hi - lo) / 3, q = hi - (hi - lo) / 3, v = clear3(f, p), w = clear3(f, q); if (v < 0 || w < 0) return true; if (v < w) hi = q; else lo = p; }
     }
     return false;
   }
+  /** 射線走 t 公尺的那一點，離它的外殼比 3 度的寬度多幾公尺 @param {Unit} f @param {number} t */
+  function clear3(f, t) { const { a, d, p } = LINE; for (let i = 0; i < 3; i++) p[i] = a[i] + d[i] * t; return toHull(p, f.body) - t * FRIEND_TAN; }
   /** @param {Unit} u @param {string} n */
   function gap(u, n) { let d = Infinity; for (const i of R.ids(n)) if (R.by(i).entered) d = Math.min(d, hullGap(u.body, R.by(i).body)); return d; }
   /** 夾擊：同一種重武器，兩側都有自己人的彈正往同一個目標去 @param {Shot} s */
@@ -343,8 +363,8 @@ export function openSim(parts, setup, rules, saved, host) {
     touches.length = 0; const n = S.step;
     for (const s of S.live) {
       if (s.born === n) continue;                                               // 剛射出的那一步不判
-      const w = spec['#' + s.weapon], to = s.target ? R.by(s.target) ?? null : null; s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2];
-      parts.weapons[s.cls].step(w, s, to, world); s.run += dist(s.prev, s.pos); const t = mag.touch(s, S.units, world, near, ray, bodyOf); if (t) { touches.push(t); s.on = false; } else if (n >= s.dies) { touches.push({ shot: s, unit: 0, tau: 1, local: [0, 0, 0], normal: [0, 1, 0], at: [...s.pos], into: 'time' }); s.on = false; }
+      const w = spec['#' + s.weapon]; s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2];
+      parts.weapons[s.cls].step(w, s, track(s, w), world); s.run += dist(s.prev, s.pos); const t = mag.touch(s, S.units, world, near, ray, bodyOf); if (t) { touches.push(t); s.on = false; } else if (n >= s.dies) { touches.push({ shot: s, unit: 0, tau: 1, local: [0, 0, 0], normal: [0, 1, 0], at: [...s.pos], into: 'time' }); s.on = false; }
       // 水裡的魚雷逼的是它正往哪一艘去的那一艘，不只是瞄準的那一艘
       if (s.on && s.cls === 'torpedo' && (n + s.id) % 30 === 0) for (const u of S.units) if (slotOf(u.cls) === 'ship' && R.able(u) && flat(s.pos, u.body.pos) < TORPEDO.fromM && passBy(s, u) < TORPEDO.passM) press(u, s);
     }
@@ -360,7 +380,7 @@ export function openSim(parts, setup, rules, saved, host) {
     const ids2 = { who: s.by, by: s.by, weapon: s.weapon, shot: s.id, credit: s.credit, cause: dmg.cause, tau: t.tau, ...(s.hand ? { hand: true } : {}), release: dmg.release };
     const impact = (/** @type {string} */ result, /** @type {any} */ m = medium) => ({ at: t.at, vel: [...s.vel], normal, chargeKg: result === 'dud' ? 0 : dmg.chargeKg, weapon: s.cls === 'store' ? 'bomb' : s.cls, result, medium: m, mat, depthM: Math.max(0, -t.at[1]), radiusM: dmg.radiusM, massKg: dmg.massKg });
     if (dmg.chargeKg > 0 && !d.dud) bang(t.at); if (u) strike(u, s, dmg, d.dud ? 'dud' : null, ids2, impact);
-    if (dmg.radiusM > 0 && !d.dud) around(S.units, t.at, dmg.radiusM, t.unit, x => { if (x.id !== s.by) strike(x, s, { ...dmg, ...facing(x, t.at), target: x.id }, 'near-miss', ids2, impact); });
+    if (dmg.radiusM > 0 && !d.dud) around(S.units, t.at, dmg.radiusM, t.unit, x => { if (x.id !== s.by) strike(x, s, { ...dmg, ...(dmg.kind === 'pierce' ? { kind: 'blast', penMm: null } : {}), ...facing(x, t.at), target: x.id }, 'near-miss', ids2, impact); });   // 沒打中的只挨爆炸，不算打穿
     if (!u) {
       const missM = s.near; if (t.into === 'ground' && dmg.chargeKg > 0) add(S.world, 'marks', { kind: 'crater', at: [...t.at], radiusM: Math.cbrt(dmg.chargeKg) * 0.8, depthM: Math.cbrt(dmg.chargeKg) * 0.25 }, Wd.marksMax ?? L.slots.world.marks, mine()?.body.pos ?? null);
       emit('miss', { distM: Number.isFinite(missM) ? missM : -1, why: d.dud ? 'dud' : t.into === 'time' ? 'out-of-range' : 'wide' }, { ...ids2, ...(s.target ? { target: s.target } : {}), class: s.mine ? 'score' : 'show', impact: impact(d.dud ? 'dud' : 'burst') }, s.mine);
@@ -397,12 +417,21 @@ export function openSim(parts, setup, rules, saved, host) {
   function wave(skip, src, at, x) {
     bang(at); around(S.units, at, x.radiusM, skip, u => {
       const s = src.by ? src : { ...src, by: u.id, side: u.side }, dmg = { step: S.step, tau: 0, target: u.id, at, ...facing(u, at), kind: 'blast', power: x.power, radiusM: x.radiusM, penMm: null, holeM2: x.holeM2 ?? 0, igniteP: x.igniteP ?? 0, chargeKg: x.chargeKg ?? 0, massKg: 0, fuelKg: 0, by: s.by, side: s.side, weapon: s.weapon, shot: 0, cause: x.cause, credit: s.credit, release: s.rel };
+      if (skip && dmg.igniteP > 0) { u.lick.step = S.step; u.lick.from = skip; }
       strike(u, s, dmg, 'near-miss', { who: s.by, by: s.by, cause: x.cause, ...(s.weapon ? { weapon: s.weapon } : {}), ...(s.credit ? { credit: s.credit } : {}), ...(s.hand ? { hand: true } : {}), ...(s.rel ? { release: s.rel } : {}) },
         (result, m = u.body.pos[1] < -0.5 ? 'under' : 'skin') => ({ at, vel: [0, 0, 0], normal: dmg.normal, chargeKg: 0, weapon: 'cook-off', result, medium: m, mat: 'steel', depthM: Math.max(0, -at[1]), radiusM: 0 }));
     });
   }
+  /** 撞上去：和彈走同一條路，算撞的那一個 @param {Unit} u @param {import('./parts.js').News} e */
+  function bump(u, e) {
+    const to = R.by(e.data?.target); if (!to || to === u || !R.here(to) || !e.hurt) return; const on = S.me.seated && u.id === S.me.unit, at = [...(e.at ?? u.body.pos)], f = facing(to, at);
+    const s = { by: u.id, side: u.side, credit: u.id, mine: on, hand: on && !S.me.auto.helm, rel: null, ext: null, weapon: '', cls: 'ram', target: to.id, near: Infinity };
+    const dmg = { step: S.step, tau: 0, target: to.id, at, ...f, kind: 'ram', power: e.hurt.power, radiusM: 0, penMm: null, holeM2: e.hurt.holeM2 ?? 0, igniteP: e.hurt.igniteP ?? 0, chargeKg: 0, massKg: e.massKg ?? 0, fuelKg: 0, by: u.id, side: u.side, weapon: '', shot: 0, cause: 'ram', credit: u.id, ...(s.hand ? { hand: true } : {}), release: null };
+    strike(to, s, dmg, null, { who: u.id, by: u.id, credit: u.id, ...(s.hand ? { hand: true } : {}) }, (result, m = at[1] < -0.5 ? 'under' : 'skin') => ({ at, vel: [...u.body.vel], normal: f.normal, chargeKg: 0, weapon: 'ram', result, medium: m, mat: 'steel', depthM: Math.max(0, -at[1]), radiusM: 0, massKg: dmg.massKg }));
+  }
   /** 行為模組報的事 → 事件，補上功勞 @param {Unit} u @param {import('./parts.js').News} e */
   function report(u, e) {
+    if (e.kind === 'ram') return bump(u, e);
     const l = newsBlame(u, S.step, e.kind, e.zone), at = [...(e.at ?? u.body.pos)], seen = ['blast', 'crash', 'collapse'].includes(e.kind);
     if (e.kind === 'chain') u.lit[e.data.to] ??= l;
     emit(e.kind, e.kind === 'blast' ? { source: 'cookoff', ...e.data } : e.data ?? {}, { ...tagOf(u, l), ...(seen ? { impact: { at, vel: [...u.body.vel], normal: [0, 1, 0], chargeKg: e.chargeKg ?? 0, massKg: e.massKg ?? 0, weapon: e.kind === 'blast' ? 'cook-off' : 'ram', result: 'burst', medium: e.medium ?? (e.kind === 'blast' ? 'inside' : e.data?.into === 'sea' ? 'surface' : 'ground'), mat: e.kind === 'crash' && e.data?.into === 'sea' ? 'water' : 'steel', depthM: Math.max(0, -at[1]), radiusM: e.hurt?.radiusM ?? 0 } } : {}) }, l.mine);
@@ -423,11 +452,11 @@ export function openSim(parts, setup, rules, saved, host) {
     for (const e of b.news.splice(0)) report(u, e);
     for (const z in b.zones) {
       const s = b.zones[z].state, f = b.zones[z].fire;
-      if (w.zones[z] !== s) { const better = s === 'ok' || (s === 'suppressed' && w.zones[z] === 'destroyed'), l = better ? { ...mark({ by: u.id, side: u.side, credit: 0, mine: false, hand: false, rel: null, ext: null, weapon: '', cls: '', target: 0, near: 0 }, n, u.script === n ? 'timeline' : 'recovered') } : zoneBlame(u, n, z), kind = kindOf(u, z); w.zones[z] = s; emit('zone', { zone: z, state: s }, tagOf(u, l)); if (!better) { J.feed(rec('zone', u, { ...l, step: n, part: z, kind, state: s })); if (s === 'destroyed' && kind === 'turret') combo(u, l); } urgent.on = true; }
-      const g = w.fires[z] ?? 0; if (g !== f) { if (g === 0 && f > 0) { u.lit[z] ??= zoneBlame(u, n, z); emit('ignite', { zone: z, fire: f, from: null }, tagOf(u, u.lit[z])); } else if (Math.abs(f - g) < 0.1 && f > 0) continue; else emit('fire-level', { zone: z, fire: f }, { who: u.id }); if (f === 0) delete u.lit[z]; w.fires[z] = f; }
+      if (w.zones[z] !== s) { const better = s === 'ok' || (s === 'suppressed' && w.zones[z] === 'destroyed'), l = better ? { ...mark({ by: u.id, side: u.side, credit: 0, mine: false, hand: false, rel: null, ext: null, weapon: '', cls: '', target: 0, near: 0 }, n, u.script === n ? 'timeline' : 'recovered') } : zoneBlame(u, n, z), kind = kindOf(u, z); w.zones[z] = s; emit('zone', { zone: z, state: s }, tagOf(u, l)); if (!better) { J.feed(rec('zone', u, { ...l, step: n, part: z, kind, state: s })); if (s === 'destroyed') { if (isMount(u, kind)) combo(u, l); if (kind === 'flightdeck') u.deckBy = l; } } urgent.on = true; }
+      const g = w.fires[z] ?? 0; if (g !== f) { if (g === 0 && f > 0) { u.lit[z] ??= zoneBlame(u, n, z); emit('ignite', { zone: z, fire: f, from: u.lick.from && n - u.lick.step <= 1 ? u.lick.from : null }, tagOf(u, u.lit[z])); } else if (Math.abs(f - g) < 0.1 && f > 0) continue; else emit('fire-level', { zone: z, fire: f }, { who: u.id }); if (f === 0) delete u.lit[z]; w.fires[z] = f; }
     }
     if (w.life !== b.life || w.rest !== b.rest) {
-      const was = w.life, l = lifeBlame(u, n), tag = tagOf(u, l), who = { ...l, step: n }; if (b.life === 'doomed' || DOWN.has(b.life)) u.doom ??= l; else if (was === 'doomed') u.doom = null; w.life = b.life; const rest = w.rest; w.rest = b.rest; emit('life', { life: b.life, rest: b.rest, ...(b.manner ? { manner: b.manner } : {}) }, tag); urgent.on = true;
+      const was = w.life, l = lifeBlame(u, n), tag = tagOf(u, l), who = { ...l, step: n }; if (b.life === 'doomed' || DOWN.has(b.life)) u.doom ??= l; else if (was === 'doomed') u.doom = null; w.life = b.life; const rest = w.rest; w.rest = b.rest; emit('life', { life: b.life, rest: b.rest, ...(b.manner ? { manner: b.manner } : {}), ...(b.life === 'doomed' && b.why ? { why: { ...b.why } } : {}) }, tag); urgent.on = true;
       if (b.life === 'doomed' || (was !== 'doomed' && DOWN.has(b.life) && !DOWN.has(was))) J.feed(rec('doomed', u, who));
       if (DOWN.has(b.life) && !DOWN.has(was)) { if (l.mine) S.key.push(S.ids.event - 1); J.feed(rec('kill', u, { ...who, at: b.pos })); clear(u, who); lose(u); }
       if (b.rest && b.rest !== rest && b.rest !== 'drifting') { if (slotOf(u.cls) === 'ship') add(S.world, 'wrecks', { unit: u.id, name: u.name, at: [...b.pos], hdg: b.hdg, box: { lo: [...b.box.lo], hi: [...b.box.hi] }, rest: b.rest }, L.slots.world.wrecks); }
@@ -435,7 +464,7 @@ export function openSim(parts, setup, rules, saved, host) {
     if (w.sink !== b.sinkClass || w.also !== b.also.length) { w.sink = b.sinkClass; w.also = b.also.length; if (b.sinkClass) { const l = lifeBlame(u, n); emit('sink-verdict', { sinkClass: b.sinkClass, also: [...b.also] }, tagOf(u, l)); J.feed(rec('verdict', u, { ...l, step: n })); urgent.on = true; } }
     if (!u.cleared && !DOWN.has(b.life)) {
       const who = { ...lifeBlame(u, n), step: n };
-      if (!u.deckOut && outOf(u, ['flightdeck'], spec)) { u.deckOut = true; J.feed(rec('deck', u, who)); urgent.on = true; }
+      if (!u.deckOut && outOf(u, ['flightdeck'], spec)) { u.deckOut = true; u.deckBy ??= who; J.feed(rec('deck', u, who)); urgent.on = true; }
       if (slotOf(u.cls) === 'ship' && (!b.power || outOf(u, ['engine', 'power'], spec)) && (u.deckOut || outOf(u, ['turret', 'gun'], spec) || !(spec[u.unit].zones ?? []).some((/** @type {any} */ z) => ['turret', 'gun', 'flightdeck'].includes(z.kind)))) clear(u, who);
       else if (u.cls === 'squad' && b.hull < 0.3) clear(u, who);
     }
@@ -444,10 +473,12 @@ export function openSim(parts, setup, rules, saved, host) {
   function kindOf(u, z) { return (spec[u.unit].zones ?? []).find((/** @type {any} */ x) => x.zone === z)?.kind ?? ''; }
   /** 清掉：全遊戲只有這裡算 @param {Unit} u @param {any} who */
   function clear(u, who) { if (u.cleared) return; u.cleared = true; J.feed(rec('clear', u, who)); urgent.on = true; combo(u, who); }
-  /** 連殺：玩家親手扣的扳機打掉的才算；一座主砲塔也算一個。友軍、自動砲手打掉的不算，也不會中斷 @param {Unit} u @param {any} who */
+  /** 還在船上就清掉的：跟著沉的、放不出來的。不加連殺 @param {Unit} u @param {any} l */
+  function swept(u, l) { if (u.cleared) return; u.cleared = true; J.feed(rec('clear', u, { ...l, step: S.step, hand: false })); urgent.on = true; }
+  /** 連殺：玩家親手扣的扳機打掉的才算；船上的一座砲塔、一處機砲也算一個。友軍、自動砲手打掉的不算，也不會中斷 @param {Unit} u @param {any} who */
   function combo(u, who) { if (!who.hand || !R.hostile(u.side)) return; const c = S.combo, win = (setup.rampage?.comboSec ?? 10) * SEC; c.n = c.at >= 0 && S.step - c.at <= win ? c.n + 1 : 1; c.at = S.step; }
-  /** 掉頭逃了 @param {Unit} u */
-  function fled(u) { const p = u.press, who = p ? { by: p.by, credit: p.credit, mine: p.mine, hand: p.hand, weapon: p.weapon, cls: p.cls } : {}; J.feed(rec('flee', u, who)); clear(u, who); }
+  /** 掉頭逃了：飛出邊界、丟彈、回到船上都是 @param {Unit} u @param {any} [p] 誰逼的 */
+  function fled(u, p = u.press) { const who = p ? { by: p.by, credit: p.credit, mine: p.mine, hand: p.hand, weapon: p.weapon, cls: p.cls } : {}; J.feed(rec('flee', u, who)); clear(u, who); }
   /** 離場 @param {Unit} u @param {'withdraw' | 'out-of-bounds'} why2 */
   function gone(u, why2) { u.left = 'withdrawn'; u.outWhy = why2; emit('leave', { why: why2 }, { who: u.id, ...pressTag(u, S.step) }); fled(u); lose(u); }
   /** 玩家那一架沒了（離開座位以後也算） @param {Unit} u */
@@ -545,12 +576,12 @@ export function openSim(parts, setup, rules, saved, host) {
   const looks = sides.map((side, index) => ({ side, index, intel: S.intel[side], units: S.units, hostile: R.relation, spec, world, env: S.env, step: 0, rng: S.rng.sense, dice: () => roll(S.rng.sense), friendlyId: setup.rules.friendlyId, shots: S.live, unit: R.by, skill: skill(side), alertOf: (/** @type {Unit} */ u) => S.squads[u.group].alert }));
   /** @param {string} side @param {number} index */
   function scan(side, index) {
-    const I = S.intel[side], n = I.next, x = looks[index]; x.intel = I; x.env = S.env; x.step = S.step; /** @type {any} */ (parts.sense).step(x);
-    if (n === I.next && (S.step + index) % RATES.sense) return;
-    for (const c of I.list) { const w = I.who[c.id]; if (w.told === c.level) continue; const up = w.told === ''; w.told = c.level; if (!w.uid) continue; emit('contact', { level: c.level, to: side }, { target: w.uid }); if (side === R.playerSide && c.level !== 'unknown' && (up || c.level === 'suspect') && R.hostile(R.by(w.uid).side)) contact(); }
-    for (const id in I.who) if (!I.list.some(c => c.id === Number(id))) { if (I.who[id].uid) emit('contact-lost', { contact: Number(id), to: side }); delete I.who[id]; }
-    if (side === R.playerSide) for (const c of I.list) if (c.threat && c.threat.etaSec <= 60) { contact(); break; }
-    let to = 0; for (const c of I.list) if (I.who[c.id].uid ? foe(side, c) : c.iff === 'enemy') to = Math.max(to, c.level !== 'unknown' && c.iff !== 'unknown' ? 2 : 1); if (to) for (const q of S.squads) if (q.side === side) rouse(q, to === 2 ? 'alert' : 'suspicious');
+    const Q = S.intel[side], n = Q.next, x = looks[index], me = mine(), mineQ = me ? S.squads[me.group] : null; x.intel = Q; x.env = S.env; x.step = S.step; /** @type {any} */ (parts.sense).step(x);
+    if (n === Q.next && (S.step + index) % RATES.sense) return;
+    for (const c of Q.list) { const w = Q.who[c.id]; if (w.told === c.level) continue; const up = w.told === ''; w.told = c.level; if (!w.uid) continue; emit('contact', { level: c.level, to: side }, { target: w.uid }); if (side === R.playerSide && c.level !== 'unknown' && (up || c.level === 'suspect') && mineQ && I.foe(mineQ, c)) contact(); }
+    for (const id in Q.who) if (!Q.list.some(c => c.id === Number(id))) { if (Q.who[id].uid) emit('contact-lost', { contact: Number(id), to: side }); delete Q.who[id]; }
+    if (side === R.playerSide) for (const c of Q.list) if (c.threat && c.threat.etaSec <= 60) { contact(); break; }
+    for (const q of S.squads) { if (q.side !== side) continue; let to = 0; for (const c of Q.list) if (Q.who[c.id].uid ? I.foe(q, c) : c.iff === 'enemy') to = Math.max(to, c.level !== 'unknown' && c.iff !== 'unknown' ? 2 : 1); if (to) rouse(q, to === 2 ? 'alert' : 'suspicious'); }
   }
   /** @param {import('./roster.js').Squad} q @param {'suspicious' | 'alert'} to */
   function rouse(q, to) { if (stir(q, to, S.step)) woke(q); }
@@ -561,6 +592,6 @@ export function openSim(parts, setup, rules, saved, host) {
   function finish() { emit('end', { outcome: S.done.got.outcome }); }
   if (!saved) S.mode = /** @type {any} */ (rules.start(ctx));
 
-  return { S, R, H, act, spec, base, mode, world, J, T, log, notes, ctx, mag, seen, when, since, whySit, why, nowIs, measure, closeWorld: () => closeWorld(S.world), step, emit, whyOrder: (/** @type {any} */ c) => whyOrder(c, R), stopped };
+  return { S, R, H, I, act, spec, base, mode, world, J, T, log, notes, ctx, mag, seen, when, since, whySit, why, nowIs, measure, closeWorld: () => closeWorld(S.world), step, emit, whyOrder: (/** @type {any} */ c) => whyOrder(c, R), stopped };
 }
 /** @typedef {ReturnType<typeof openSim>} Sim */

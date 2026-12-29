@@ -13,6 +13,8 @@ import { spot } from './commands.js';
 const SEC = 60;
 /** 離開外殼幾公尺算出去了；停著不動幾步算陷住；多近算回到家（飛機、其他） */
 const OUT_M = 2, STUCK = 5 * SEC, HOME = { air: 400, other: 60 };
+/** 停飛多久，還沒放出來的就算清掉〔預設值〕；甲板全毀又修不好的當場算 */
+const SHUT = 60 * SEC;
 /** 甲板斜幾度以上不能放 */
 const HEEL = 8 * Math.PI / 180;
 /** 跳板要離卸載點多近 */
@@ -23,15 +25,15 @@ const AGROUND_M = 500, STILL = 1;
 const AHEAD_M = 60;
 /** 每幾步看一次機庫的樣子、叫的放完了沒 */
 const TELL = 6;
-const LEFT = new Set(['prep', 'queued', 'leaving']), ABOARD = new Set(['stowed', 'prep', 'queued', 'returning']);
+const FLY = new Set(['deck', 'catapult']), LEFT = new Set(['prep', 'queued', 'leaving']), ABOARD = new Set(['stowed', 'prep', 'queued', 'returning']);
 
-export const beginHold = () => ({ /** 每一艘一筆 */ list: /** @type {{ by: number, bays: { items: Item[], next: number }[], lost: boolean, hangar: string }[]} */ ([]), asks: /** @type {{ id: number, squad: number, then: any, told: string[], done: boolean, quiet: boolean }[]} */ ([]), next: 1 });
+export const beginHold = () => ({ /** 每一艘一筆 */ list: /** @type {{ by: number, bays: { items: Item[], next: number }[], lost: boolean, hangar: string, shut: number }[]} */ ([]), asks: /** @type {{ id: number, squad: number, then: any, told: string[], done: boolean, quiet: boolean }[]} */ ([]), next: 1 });
 
 /**
  * @param {HoldState} H 要存的那一塊
  * @param {object} x 核心給的
  * @param {import('./roster.js').Roster} x.R @param {Record<string, any>} x.spec @param {any} x.world 這一段的地點 @param {any} x.slots 分類名額 @param {() => number} x.step
- * @param {(u: Unit, at: { pos: number[], hdg: number, speed: number, exit: string, by: number }) => void} x.release 把它放在那裡、進場 @param {(u: Unit) => void} x.stow 收起來、離開戰場 @param {(u: Unit, by: Unit) => void} x.sink 還在上面，跟著一起沒了 @param {(u: Unit, by: Unit) => void} x.away 還在上面，跟著一起離場
+ * @param {(u: Unit, at: { pos: number[], hdg: number, speed: number, exit: string, by: number }) => void} x.release 把它放在那裡、進場 @param {(u: Unit) => void} x.stow 收起來、離開戰場 @param {(u: Unit, by: Unit) => void} x.sink 還在上面，跟著一起沒了 @param {(u: Unit, by: Unit) => void} x.grounded 停飛了，放不出來 @param {(u: Unit) => boolean} x.deckDead 飛行甲板全毀、修不好 @param {(u: Unit, by: Unit) => void} x.away 還在上面，跟著一起離場
  * @param {(u: Unit) => boolean} x.manned 玩家正坐在上面：不自動收 @param {(u: Unit) => boolean} x.deckOut 飛行甲板不能用 @param {(u: Unit, v: string) => void} x.hangar @param {(c: any) => void} x.order @param {(q: Squad, state: string, why: string) => void} x.say
  */
 export function openHold(H, x) {
@@ -48,7 +50,7 @@ export function openHold(H, x) {
     for (const i of g.members) {
       const v = R.by(i); if (v.entered || v.wait || v.left !== null || v.body.life === 'gone' || where.has(i)) continue;
       const u = q.members.map(R.by).find(m => m.left === null && m.body.life !== 'gone' && m.body.life !== 'dying' && room(m, v.unit) >= 0); if (!u) { over++; continue; }
-      let h = of.get(u.id); if (!h) { h = { by: u.id, bays: carries(u).map(() => ({ items: [], next: 0 })), lost: false, hangar: u.body.hangar ?? '' }; H.list.push(h); of.set(u.id, h); }
+      let h = of.get(u.id); if (!h) { h = { by: u.id, bays: carries(u).map(() => ({ items: [], next: 0 })), lost: false, hangar: u.body.hangar ?? '', shut: -1 }; H.list.push(h); of.set(u.id, h); }
       put(h, room(u, v.unit), i, 'stowed'); v.at = [...u.at];
     }
     return over;
@@ -57,9 +59,11 @@ export function openHold(H, x) {
   function put(h, k, unit, state) { const it = /** @type {Item} */ ({ unit, state, at: 0, jam: -1, moved: 0, ask: 0 }); h.bays[k].items.push(it); where.set(unit, { h, it, k }); }
   /** 整備好就排隊；開場就掛好彈的（`armed`）第一次不必再整備 @param {HoldState['list'][number]} h @param {Carry} c @param {Item} it @param {number} ask */
   function ready(h, c, it, ask) { it.state = 'prep'; it.ask = ask; it.at = x.step() + (h.hangar === 'armed' && it.at === 0 ? 0 : Math.round((c.prepSec ?? 0) * SEC)); }
+  /** 開場機庫是空的：本來就在裡面的放不了，後來收進來的可以 @param {HoldState['list'][number]} h @param {Item} it */
+  const usable = (h, it) => h.hangar !== 'empty' || it.at > 0;
   /** @param {Squad} q @param {any} c @param {(u: Unit) => boolean} [only] @returns {number} 叫了幾個 */
   function call(q, c, only) {
-    const lists = q.members.map(i => { const h = of.get(i), u = R.by(i); return !h || h.lost || h.hangar === 'empty' || (only && !only(u)) ? [] : h.bays.flatMap((b, k) => { const l = b.items.filter(it => it.state === 'stowed' && (!c.group || R.by(it.unit).name === c.group)).map(it => ({ h, c: carries(u)[k], it })); return carries(u)[k].order === 'lifo' ? l.reverse() : l; }); });
+    const lists = q.members.map(i => { const h = of.get(i), u = R.by(i); return !h || h.lost || (only && !only(u)) ? [] : h.bays.flatMap((b, k) => { const l = b.items.filter(it => it.state === 'stowed' && usable(h, it) && (!c.group || R.by(it.unit).name === c.group)).map(it => ({ h, c: carries(u)[k], it })); return carries(u)[k].order === 'lifo' ? l.reverse() : l; }); });
     const max = c.count ?? Infinity; let n = 0; const id = H.next; for (let k = 0; n < max && lists.some(l => l.length > k); k++) for (const l of lists) if (l[k] && n < max) { ready(l[k].h, l[k].c, l[k].it, id); n++; }
     if (n) { H.next++; H.asks.push({ id, squad: q.index, then: c.then ? structuredClone(c.then) : null, told: [], done: false, quiet: !!c.quiet }); } return n;
   }
@@ -80,7 +84,7 @@ export function openHold(H, x) {
   /** 換到那一艘名下 @param {Unit} v @param {Unit} u */
   function move(v, u) {
     const w = /** @type {NonNullable<ReturnType<typeof where.get>>} */ (where.get(v.id)); if (w.h.by === u.id) return w; w.h.bays[w.k].items = w.h.bays[w.k].items.filter(i => i !== w.it);
-    let h = of.get(u.id); if (!h) { h = { by: u.id, bays: carries(u).map(() => ({ items: [], next: 0 })), lost: false, hangar: u.body.hangar ?? '' }; H.list.push(h); of.set(u.id, h); } const k = room(u, v.unit); h.bays[k].items.push(w.it); const now = { h, it: w.it, k }; where.set(v.id, now); return now;
+    let h = of.get(u.id); if (!h) { h = { by: u.id, bays: carries(u).map(() => ({ items: [], next: 0 })), lost: false, hangar: u.body.hangar ?? '', shut: -1 }; H.list.push(h); of.set(u.id, h); } const k = room(u, v.unit); h.bays[k].items.push(w.it); const now = { h, it: w.it, k }; where.set(v.id, now); return now;
   }
   /** 一格走一步 @param {HoldState['list'][number]} h @param {Unit} u @param {Carry} c @param {{ items: Item[], next: number }} b @param {number} n */
   function run(h, u, c, b, n) {
@@ -137,7 +141,7 @@ export function openHold(H, x) {
     /** 撤退要回哪一艘；沒有家是 null @param {Unit} v */
     home: v => home(v),
     /** 還有要出來的：不算敵人清光了 @param {(side: string) => boolean} hostile */
-    coming(hostile) { for (const h of H.list) if (!h.lost && hostile(R.by(h.by).side)) for (const b of h.bays) for (const it of b.items) if (it.state === 'prep' || it.state === 'queued') return true; return false; },
+    coming(hostile) { for (const h of H.list) if (!h.lost && hostile(R.by(h.by).side)) for (const b of h.bays) for (const it of b.items) if ((it.state === 'prep' || it.state === 'queued') && !(h.shut >= 0 && R.by(it.unit).cleared)) return true; return false; },
     /** 每一步 @param {number} n */
     each(n) {
       for (const h of H.list) {
@@ -145,8 +149,10 @@ export function openHold(H, x) {
         const u = R.by(h.by); if (!u.entered) continue; if (!R.able(u)) { over(h, u); continue; }
         const c = carries(u); h.bays.forEach((b, k) => run(h, u, c[k], b, n));
         if (n % TELL) continue;
+        // 停飛了：放得出去就重新數
+        if (c.some(k => FLY.has(k.exit)) && !c.some(k => FLY.has(k.exit) && open(u, k))) { if (h.shut < 0) h.shut = n; if (n - h.shut >= SHUT || x.deckDead(u)) h.bays.forEach((b, k) => { if (FLY.has(c[k].exit)) for (const it of b.items) if (ABOARD.has(it.state)) x.grounded(R.by(it.unit), u); }); } else h.shut = -1;
         // 機庫的樣子：有整備中、排隊的就是掛著彈；只有收著的照舊；都放完是空的。沒有「機庫」這一格的不管
-        if (h.hangar && u.body.hangar !== null) { const l = h.bays.flatMap(b => b.items), v = l.some(i => i.state === 'prep' || i.state === 'queued') ? 'armed' : l.some(i => i.state === 'stowed') ? h.hangar === 'empty' ? 'planes' : h.hangar : 'empty'; if (v !== u.body.hangar) x.hangar(u, v); }
+        if (h.hangar && u.body.hangar !== null) { const l = h.bays.flatMap(b => b.items), v = l.some(i => i.state === 'prep' || i.state === 'queued') ? 'armed' : l.some(i => i.state === 'stowed' && usable(h, i)) ? h.hangar === 'empty' ? 'planes' : h.hangar : 'empty'; if (v !== u.body.hangar) x.hangar(u, v); }
       }
       if (n % TELL) return; for (const a of H.asks) if (!a.done) { let left = false, alive = false; for (const h of H.list) for (const b of h.bays) for (const it of b.items) if (it.ask === a.id) { if (LEFT.has(it.state)) left = true; if (it.state !== 'lost') alive = true; } if (!left) { a.done = true; if (!a.quiet) x.say(R.squads[a.squad], alive ? 'done' : 'failed', alive ? 'launched' : 'carrier-lost'); } }
       if (H.asks.length && H.asks.every(a => a.done)) H.asks.length = 0;

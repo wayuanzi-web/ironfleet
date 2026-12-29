@@ -11,8 +11,8 @@ import { threatOf } from './threat.js';
  */
 /**
  * 一方對一個東西看到哪了。`got`＝看出來幾成（滿 1 就發現）；`at`＝第幾步報上來，還沒是 −1；`q`＝這一輪三種感測器各看得多清楚（看得到的距離 ÷ 距離，大於 1 才算看到）；
- * `best`＝這一輪看得最清楚的是誰、用第幾個感測器；`seen`＝上一次看到是第幾步；`e`＝慢慢變的誤差（沿視線、橫的），−1 到 1；`fresh`＝上一次更新位置是第幾步
- * @typedef {{ got: number, at: number, eye: number, radar: number, sonar: number, best: number, sensor: number, react: number, seen: number, fresh: number, e: [number, number], level: number, faded: number, contact: number }} Track
+ * `best`＝這一輪看得最清楚的是誰、用第幾個感測器；`seen`＝上一次看到是第幾步；`e`＝慢慢變的誤差（沿視線、橫的），−1 到 1；`sure`＝認清楚過，忘到一半也不會改口；`fresh`＝上一次更新位置是第幾步
+ * @typedef {{ got: number, at: number, eye: number, radar: number, sonar: number, best: number, sensor: number, react: number, seen: number, fresh: number, e: [number, number], level: number, sure: boolean, faded: number, contact: number }} Track
  */
 /** @typedef {Parameters<import('../core/parts.js').Sense['step']>[0]} Look */
 
@@ -31,10 +31,12 @@ const EYE = { along: 0.05, across: 0.005 };
 export const SLOW = /** @type {Record<string, number>} */ ({ unaware: 3, suspicious: 1.5, alert: 1 });
 /** 誤差每次最多變多少；沒再看到時每秒多大（最後速度的幾成） */
 const DRIFT = 0.4, GROW = 0.05;
+/** 最多差幾公尺。只從估出來的距離算，不從真的算，不然看 `errM` 就推得回真的多遠 @param {number} r 估出來的距離 @param {number} part 距離差幾成 @param {number} along 固定差幾公尺 @param {number} wide 左右差幾弧度 */
+const wrong = (r, part, along, wide) => { const far = part ? r / Math.max(0.2, 1 - part) : r + along; return Math.hypot(part ? far * part : along, far * wide); };
 const LEVELS = /** @type {const} */ (['unknown', 'suspect', 'confirmed']), KINDS = /** @type {const} */ (['eye', 'radar', 'sonar']);
 
 /** @returns {Track} */
-const track = () => ({ got: 0, at: -1, eye: 0, radar: 0, sonar: 0, best: 0, sensor: -1, react: 1, seen: -1, fresh: -1e9, e: [0, 0], level: 0, faded: 0, contact: 0 });
+const track = () => ({ got: 0, at: -1, eye: 0, radar: 0, sonar: 0, best: 0, sensor: -1, react: 1, seen: -1, fresh: -1e9, e: [0, 0], level: 0, sure: false, faded: 0, contact: 0 });
 /** 在場、看得到東西的 @param {Unit} u */
 const here = u => u.entered && u.left === null && u.presence !== 'decor' && u.body.life !== 'gone';
 
@@ -65,13 +67,13 @@ export function makeSense() {
   /** 一輪看完：看出來幾成、報上來、更新、過期 @param {Look} x */
   function settle(x) {
     const T = x.intel.tracks, n = x.step;
-    for (const key in T) {
-      const t = T[key], id = Number(key); if (id > 0 && known(x, x.unit(id).side)) continue; const u = id > 0 ? x.unit(id) : null, s = id < 0 ? x.shots.find(k => k.id === -id && k.on) ?? null : null, q = Math.max(t.eye, t.radar, t.sonar);
+    for (const key of inOrder(x)) {
+      const t = T[key], id = key; if (id > 0 && known(x, x.unit(id).side)) continue; const u = id > 0 ? x.unit(id) : null, s = id < 0 ? x.shots.find(k => k.id === -id && k.on) ?? null : null, q = Math.max(t.eye, t.radar, t.sonar);
       const on = q > 1 && (u ? here(u) : !!s);
       if (on) { t.got = Math.min(1, t.got + (q - 1) * TURN * GAIN); if (t.got >= 1 && t.at < 0) t.at = n + Math.round((s ? 0 : x.skill.reactSec) * t.react * SEC); } else { t.got = Math.max(0, t.got - LOSE * TURN); if (!t.contact) t.at = -1; }
       let c = t.contact ? x.intel.list.find(k => k.id === t.contact) ?? null : null;
       if (on && !c && t.at >= 0 && n >= t.at) { c = { id: x.intel.next++, type: '', level: 'unknown', iff: 'unknown', pos: [0, 0, 0], vel: [0, 0, 0], errM: 0, ageSec: 0, bearingOnly: false, by: [], count: 1 }; t.contact = c.id; t.level = 0; t.fresh = -1e9; x.intel.list.push(c); x.intel.who[c.id] = { uid: u?.id ?? 0, shot: s?.id ?? 0, eye: false, told: '' }; }
-      if (c) { if (on) { t.seen = n; t.faded = 0; refresh(x, t, c, u, s); } else if (!fade(x, t, c, !u && !s, u?.body.life === 'gone')) c = null; if (c) x.intel.who[c.id].eye = on && t.eye > 1; }
+      if (c) { if (on) { t.seen = n; t.faded = 0; refresh(x, t, c, u, s); } else if (!fade(x, t, c, !u && !s, !!u && !here(u))) c = null; if (c) x.intel.who[c.id].eye = on && t.eye > 1; }
       if (!c && t.got <= 0 && !on) delete T[key]; else { t.eye = t.radar = t.sonar = 0; t.sensor = -1; t.react = 0; }
     }
   }
@@ -83,23 +85,24 @@ export function makeSense() {
     for (const i of /** @type {const} */ ([0, 1])) t.e[i] = Math.max(-1, Math.min(1, t.e[i] + (x.dice() - 0.5) * DRIFT));
     const p = u ? u.body.pos : /** @type {Shot} */ (s).pos, vel = u ? u.body.vel : /** @type {Shot} */ (s).vel, a = v.body.pos, dx = p[0] - a[0], dz = p[2] - a[2], d = Math.hypot(dx, dz) || 1, blind = k.kind === 'sonar' && k.mode !== 'active', err = x.skill.intelErr;
     // 被動聲納只有方位：距離一律猜在聽得到的一半，不會洩漏真的多遠
-    const guess = blind ? k.rangeM / 2 : d, along = blind ? 0 : (k.kind === 'eye' ? d * EYE.along : k.errM ?? 0) * err, across = guess * (k.kind === 'eye' ? EYE.across : k.errRad ?? 0) * err, r = guess + t.e[0] * along, w = t.e[1] * across;
-    c.pos = [a[0] + (dx * r - dz * w) / d, blind ? 0 : p[1], a[2] + (dz * r + dx * w) / d]; c.vel = blind ? [0, 0, 0] : [...vel]; c.errM = blind ? k.rangeM / 2 : Math.hypot(along, across); c.bearingOnly = blind;
+    const guess = blind ? k.rangeM / 2 : d, rough = k.kind === 'eye' && k.errM === undefined, wide = (k.errRad ?? (k.kind === 'eye' ? EYE.across : 0)) * err, along = blind ? 0 : rough ? d * EYE.along * err : (k.errM ?? 0) * err, across = guess * wide, r = guess + t.e[0] * along, w = t.e[1] * across;
+    c.pos = [a[0] + (dx * r - dz * w) / d, blind ? 0 : p[1], a[2] + (dz * r + dx * w) / d]; c.vel = blind ? [0, 0, 0] : [...vel]; c.errM = blind ? k.rangeM / 2 : wrong(r, rough ? EYE.along * err : 0, along, wide); c.bearingOnly = blind;
     const th = threatOf(x, c, s); if (th) c.threat = th; else delete c.threat;
   }
   /** 這一方以為它是什麼、是哪一邊：只看認到哪一級，沒認清楚以前不會照真的填 @param {Look} x @param {Track} t @param {any} c @param {Unit | null} u @param {Shot | null} s */
   function name(x, t, c, u, s) {
     c.level = LEVELS[t.level]; if (s) { c.type = s.cls; c.iff = IFF[x.hostile(x.side, s.side)]; return; } if (!u) return;
+    if (t.level === 2) t.sure = true; else if (t.sure) return;                     // 認清楚過的不改口
     if (t.level === 0) { c.type = c.by.includes('eye') || c.type ? u.cls : ''; c.iff = 'unknown'; return; }
     const looks = t.level === 2 ? u.unit : x.spec[u.unit].mistakenFor ?? u.unit; c.type = looks;
     c.iff = t.level === 2 ? IFF[x.hostile(x.side, u.side)] : guessed(x, looks);
   }
-  /** 沒再看到：照最後的速度往前推，越來越不準；過一半降一級，到了就刪掉。彈炸了、或剛剛還看著它沉下去的，當場就刪 @param {Look} x @param {Track} t @param {any} c @param {boolean} burst @param {boolean} sunk @returns {boolean} 還留著嗎 */
+  /** 沒再看到：照最後的速度往前推，越來越不準；過一半降一級，到了就刪掉。剛剛還看著它炸了、沉下去、回到船上的，當場就刪 @param {Look} x @param {Track} t @param {any} c @param {boolean} burst @param {boolean} sunk @returns {boolean} 還留著嗎 */
   function fade(x, t, c, burst, sunk) {
     const age = (x.step - t.seen) / SEC; let keep = 0; for (const k of c.by) keep = Math.max(keep, KEEP[/** @type {Kind} */ (k)]); c.ageSec = age;
-    if (age > keep || burst || (sunk && age <= 1)) { x.intel.list.splice(x.intel.list.indexOf(c), 1); t.contact = 0; t.at = -1; t.level = 0; t.got = 0; return false; }
+    if (age > keep || ((burst || sunk) && age <= 1)) { x.intel.list.splice(x.intel.list.indexOf(c), 1); t.contact = 0; t.at = -1; t.level = 0; t.sure = false; t.got = 0; return false; }
     for (let i = 0; i < 3; i++) c.pos[i] += c.vel[i] * TURN; c.errM += GROW * Math.hypot(c.vel[0], c.vel[1], c.vel[2]) * TURN; if (c.threat) c.threat = { ...c.threat, etaSec: Math.max(0, c.threat.etaSec - TURN) };
-    if (!t.faded && age > keep / 2) { t.faded = 1; const w = x.intel.who[c.id]; if (w.uid && t.level > 0) { t.level--; name(x, t, c, x.unit(w.uid), null); } }
+    if (!t.faded && age > keep / 2) { t.faded = 1; if (x.intel.who[c.id].uid && t.level > 0) { t.level--; c.level = LEVELS[t.level]; if (!t.level) { t.sure = false; c.iff = 'unknown'; c.type = ''; } } }
     return true;
   }
   /** 自己這一方（與盟友）不用看就知道 @param {Look} x */
@@ -122,9 +125,14 @@ export function makeSense() {
 const A = /** @type {[number, number, number]} */ ([0, 0, 0]), B = /** @type {[number, number, number]} */ ([0, 0, 0]), IFF = /** @type {const} */ ({ ally: 'friend', enemy: 'enemy', neutral: 'neutral' });
 /** @param {Look} x @param {Track} t @returns {Kind} */
 const kindOf = (x, t) => x.spec[/** @type {Unit} */ (x.unit(t.best)).unit].sensors[t.sensor].kind;
+/** 先後只看情報裡的先後與在哪裡，不看單位編號：不然新光點的編號、誤差會洩漏誰是誰 @param {Look} x @returns {number[]} */
+function inOrder(x) {
+  const T = x.intel.tracks, at = /** @type {Map<number, number>} */ (new Map(x.intel.list.map((c, i) => [c.id, i]))), pos = (/** @type {number} */ k) => (k > 0 ? x.unit(k).body.pos : x.shots.find(s => s.id === -k)?.pos ?? A), l = Object.keys(T).map(Number);
+  return l.sort((a, b) => { const i = at.get(T[a].contact) ?? Infinity, j = at.get(T[b].contact) ?? Infinity; if (i !== j) return i < j ? -1 : 1; const p = pos(a), q = pos(b); return p[0] - q[0] || p[2] - q[2] || p[1] - q[1] || a - b; });
+}
 /** 不用感測就知道的那幾方 @param {Look} x @param {string} side */
 const known = (x, side) => x.friendlyId === 'always' && x.hostile(x.side, side) === 'ally';
-/** 只看種類猜哪一邊：這一場用這種兵器的都是同一邊，就當它是那一邊；兩邊都有的說不出來 @param {Look} x @param {string} looks */
+/** 只看種類猜哪一邊：這一場用這種兵器的都是同一邊，就當它是那一邊；兩邊都有的說不出來。還沒進場的也數，等於開打前的簡報，答案一場裡不會變 @param {Look} x @param {string} looks */
 function guessed(x, looks) {
   let out = ''; for (const u of x.units) if (u.unit === looks) { const i = IFF[x.hostile(x.side, u.side)]; if (out && out !== i) return 'unknown'; out = i; } return out || 'unknown';
 }

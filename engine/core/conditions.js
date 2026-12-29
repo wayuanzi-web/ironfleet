@@ -123,6 +123,8 @@ export function out(u, kinds, spec, left = 0) {
   let n = 0, ok = 0; for (const z of spec[u.unit].zones ?? []) if (kinds.includes(z.kind)) { n++; if (u.body.zones[z.zone]?.state === 'ok' && !(z.needsPower && !u.body.power)) ok++; }
   return n > 0 && ok <= n * left + 1e-9;
 }
+/** 船上的砲座：打掉一座，連殺也算一個 @param {import('./roster.js').Unit} u @param {string} kind */
+export const isMount = (u, kind) => slotOf(u.cls) === 'ship' && (kind === 'turret' || kind === 'gun' || kind === 'aa');
 const WHAT = /** @type {Record<string, string[]>} */ ({ power: ['engine', 'power'], rudder: ['rudder'], guns: ['turret', 'gun'], aa: ['aa'] });
 
 /** 每一種條件怎麼做。沒列在這裡的＝還沒做 @type {Record<string, (a: any, E: Env, from: () => number) => Leaf>} */
@@ -132,7 +134,8 @@ export const LEAVES = {
   destroy: (a, E) => tally(a, E, r => a.part !== undefined ? r.k === 'zone' && (r.state === 'destroyed' || (a.state === 'suppressed' && r.state === 'suppressed')) : r.k === 'kill'),
   'shoot-down': (a, E) => tally(a, E, r => r.k === 'kill' && r.who?.cls === 'air' && r.credit > 0),
   hit: (a, E) => tally(a, E, r => r.k === 'hit' && r.result !== 'near-miss' && (a.exploded === false || r.result !== 'dud')),
-  cleared: (a, E) => tally(a, E, r => r.k === 'clear'),
+  // 收回船上又再放出來的，同一個只算一次
+  cleared: (a, E) => tally(a, E, r => r.k === 'clear', { weigh: () => 1 }),
   doomed: (a, E) => tally(a, E, r => r.k === 'doomed'),
   'flightdeck-out': (a, E) => tally(a, E, r => r.k === 'deck'),
   'sink-class': (a, E) => tally(a, E, r => r.k === 'verdict' && !!r.who && (r.who.body.sinkClass === a.class || r.who.body.also.includes(a.class))),
@@ -183,7 +186,7 @@ export const LEAVES = {
   },
   streak: (a, E) => {
     const ids = E.R.ids(a.group), st = { n: 0, best: 0, at: -1 }, win = (a.windowSec ?? E.role.combo) * SEC;
-    return { st, on(r) { if ((r.k === 'clear' || (r.k === 'zone' && r.kind === 'turret' && r.state === 'destroyed')) && r.hand && r.who && ids.includes(r.who.id)) { st.n = st.at >= 0 && r.step - st.at <= win ? st.n + 1 : 1; st.at = r.step; st.best = Math.max(st.best, st.n); } }, read: () => count(st.best, { min: a.count ?? 2, max: null }) };
+    return { st, on(r) { if ((r.k === 'clear' || (r.k === 'zone' && r.state === 'destroyed' && r.who && isMount(r.who, r.kind))) && r.hand && r.who && ids.includes(r.who.id)) { st.n = st.at >= 0 && r.step - st.at <= win ? st.n + 1 : 1; st.at = r.step; st.best = Math.max(st.best, st.n); } }, read: () => count(st.best, { min: a.count ?? 2, max: null }) };
   },
   // —— 做到就鎖住
   disabled: (a, E) => latch(a, E, u => u.entered && (DEAD.has(u.body.life) || out(u, WHAT[a.what] ?? [a.what], E.spec, a.leftAtMost ?? 0))),

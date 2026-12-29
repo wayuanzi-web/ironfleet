@@ -15,7 +15,7 @@ const blank = () => ({
   /** 離沒打中的敵人最近幾公尺，落空事件用 */ near: Infinity, passed: /** @type {number[]} */ ([]),
   rel: { step: 0, rangeM: 0, aboveM: 0, aspectDeg: 0, pass: 0, salvo: 0, clean: true, aim: /** @type {'eye' | 'radar'} */ ('eye'), altM: 0, diveDeg: 0 },
   /** 投射那一刻其他的事，只給條件的篩選看 */ ext: { of: /** @type {number[]} */ ([]), pincer: false, speed: 0, afloat: false },
-  /** 武器模組自己的狀態（導引頭） */ seek: /** @type {any} */ (null),
+  /** 武器模組自己的狀態（導引頭） */ seek: /** @type {any} */ (null), /** 會追的彈以為目標在哪；不會追的是 null */ mark: /** @type {import('./intel.js').Mark | null} */ (null),
 });
 /** @typedef {ReturnType<typeof blank>} Shot */
 /** 這一步碰到的一筆 @typedef {{ shot: Shot, unit: number, tau: number, local: number[], normal: number[], at: number[], into: 'unit' | 'sea' | 'ground' | 'time' }} Touch */
@@ -38,7 +38,7 @@ export function magazine(S, max, inflight) {
     },
     /** 拿一枚空的，填好編號 @param {number} id @param {string} cls @param {boolean} my @returns {Shot} */
     take(id, cls, my) {
-      const s = free.pop() ?? blank(); s.id = id; s.cls = cls; s.mine = my; s.near = Infinity; s.run = 0; s.passed.length = 0; s.seek = null; s.on = true;
+      const s = free.pop() ?? blank(); s.id = id; s.cls = cls; s.mine = my; s.near = Infinity; s.run = 0; s.passed.length = 0; s.seek = null; s.mark = null; s.on = true;
       n[POOL[cls]] = (n[POOL[cls]] ?? 0) + 1; if (my && INFLIGHT[cls]) mine[INFLIGHT[cls]] = (mine[INFLIGHT[cls]] ?? 0) + 1;
       S.live.push(s); return s;
     },

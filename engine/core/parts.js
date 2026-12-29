@@ -8,17 +8,18 @@ import { ACTS } from './timeline.js';
 /** @typedef {import('../public.d.ts').DamageResult} DamageResult */
 /** @typedef {import('./roster.js').Unit} Unit */
 /** @typedef {import('./shots.js').Shot} Shot */
-/** 操縱量。`fire` 多一格 `contact`：電腦只認得情報的編號，核心換成單位。`jettison`＝提早丟掉的武器 @typedef {{ move: any, aim: readonly any[], fire: readonly { weapon: string, target?: number | null, contact?: number, part?: string | null, count?: number, clean?: boolean, aim?: 'eye' | 'radar' }[], jettison?: string }} Ctl */
-/** 電腦看得到的分隊：命令換好的目的地與目標，沒有真實位置 @typedef {{ id: string, index: number, of: number, alert: string, goal: import('./roster.js').Squad['goal'] & { contact: number }, more: any }} Orders */
+/** 操縱量。`fire` 多一格 `contact`＝情報的編號：電腦只能用它，寫 `target` 的不會開火；`target` 只給玩家親手的。`jettison`＝提早丟掉的武器 @typedef {{ move: any, aim: readonly any[], fire: readonly { weapon: string, target?: number | null, contact?: number, part?: string | null, count?: number, clean?: boolean, aim?: 'eye' | 'radar' }[], jettison?: string }} Ctl */
+/** 電腦看得到的分隊：命令換好的目的地與目標（情報編號 `contact`），沒有真實位置，也沒有單位編號 @typedef {{ id: string, index: number, of: number, alert: string, goal: import('./roster.js').Squad['goal'], more: any }} Orders */
 /**
  * 行為模組自己算出來、核心比對不出來的事：推進 `body.news`，核心當步發成同名的事件，`by`、`credit`、`cause` 由核心補（誘爆算點火的人）。
- * `zone`＝從哪一區來的；`at`、`chargeKg`、`massKg`、`medium` 給有畫面的那幾種（`blast` `crash` `collapse`）；`hurt`＝這一炸波及別人（`blast` 用），自己那一份自己扣
- * @typedef {{ kind: 'cookoff-start' | 'cookoff-cancel' | 'chain' | 'crack' | 'capsize' | 'submerge' | 'crash' | 'collapse' | 'blast', data?: any, zone?: string, at?: readonly number[], chargeKg?: number, massKg?: number, medium?: import('../public.d.ts').Medium, hurt?: { power: number, radiusM: number, igniteP?: number, holeM2?: number } }} News
+ * `zone`＝從哪一區來的；`at`、`chargeKg`、`massKg`、`medium` 給有畫面的那幾種（`blast` `crash` `collapse`）；`hurt`＝這一炸波及別人（`blast` 用），自己那一份自己扣。
+ * `ram`＝撞上了：`data: { target }` 是撞到誰、`hurt` 是給它的那一下；走傷害接口，不另外發事件。兩邊都受傷的，兩邊各報一筆
+ * @typedef {{ kind: 'cookoff-start' | 'cookoff-cancel' | 'chain' | 'crack' | 'capsize' | 'submerge' | 'crash' | 'collapse' | 'blast' | 'ram', data?: any, zone?: string, at?: readonly number[], chargeKg?: number, massKg?: number, medium?: import('../public.d.ts').Medium, hurt?: { power: number, radiusM: number, igniteP?: number, holeM2?: number } }} News
  */
 /**
  * 一種動法的行為。沒有內部狀態：全部在 `create` 給的那一包純資料裡。`body`＝單位給大家看的那一份，只在 `pose` 裡填
  * @typedef {object} Behavior
- * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[] }) => any} create 一次配齊全部欄位
+ * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[], step: number }) => any} create 一次配齊全部欄位；`step`＝現在第幾步，交給 `openZones()`
  * @property {(s: any, squad: Orders, intel: readonly any[], world: World, skill: import('../public.d.ts').AiSkill, rng: number[], step: number) => any} think
  * @property {(s: any, plan: any, world: World) => Ctl} control
  * @property {(s: any, actions: { held: Record<string, any>, edges: readonly { a: string, v?: any, up?: true }[], target: any }, assists: readonly string[], world: World) => Ctl} [fromActions] 沒有座位的不用交
@@ -30,13 +31,14 @@ import { ACTS } from './timeline.js';
  * @property {(s: any) => void} [toFine] @property {(s: any) => void} [toCoarse]
  * @property {(s: any) => any} [save] @property {(json: any) => any} [restore] 沒給就照抄
  * @property {readonly string[]} [actions] 這種座位用到的動作 @property {(s: any, action: string, out: any) => void} [keys] `out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填
- * @property {(s: any, what: 'power' | 'light' | 'zone' | 'hangar', value: any) => void} [set] 時間表叫的；`hangar`＝搭載的那一格變了（`empty` `planes` `armed`）
+ * @property {(s: any, what: 'power' | 'light' | 'zone' | 'hangar', value: any, step: number) => void} [set] 時間表叫的；`step`＝恢復從第幾步開始數，分區用 `damage.js` 的 `setZone()` 改；`hangar`＝搭載的那一格變了（`empty` `planes` `armed`）
  */
+/** 武器拿到的目標：只有位置與速度，不是真的單位（電腦射的是情報估計的，玩家親手的看得到時才準） @typedef {import('./intel.js').Mark} Mark */
 /** 一種武器 @typedef {object} Weapon
- * @property {(spec: any, from: Unit, to: Unit | null, world: World) => string} [canFire] `""`＝可以
- * @property {(spec: any, from: Unit, to: Unit | null, aim: any, rng: number[], shot: Shot) => void} spawn 填 `pos` `vel` 與還能飛幾步 `dies`（步數）
- * @property {(spec: any, shot: Shot, to: Unit | null, world: World) => void} step 改 `pos` `vel`
- * @property {(spec: any, shot: Shot, touch: import('./shots.js').Touch, to: Unit | null, rng: number[]) => Partial<Damage> & { dud?: boolean }} onHit
+ * @property {(spec: any, from: Unit, to: Mark | null, world: World) => string} [canFire] `""`＝可以
+ * @property {(spec: any, from: Unit, to: Mark | null, aim: any, rng: number[], shot: Shot) => void} spawn 填 `pos` `vel` 與還能飛幾步 `dies`（步數）
+ * @property {(spec: any, shot: Shot, to: Mark | null, world: World) => void} step 改 `pos` `vel`。`to`＝會追的（`guidance`、飛彈）才有：導引頭看得到就準，被擋住照射的那一方的情報，都沒有就照最後的往前推
+ * @property {(spec: any, shot: Shot, touch: import('./shots.js').Touch, to: Unit | null, rng: number[]) => Partial<Damage> & { dud?: boolean }} onHit `to`＝真的碰到的那一個
  */
 /** 感測：填 `intel.list`（情報，沒有單位編號）與 `intel.who`（情報編號 → 真的是誰，只有核心看；`uid` 是 0、`shot` 有值的是飛著的彈）；`tracks` 是感測自己記的 @typedef {{ list: any[], who: Record<string, { uid: number, shot?: number, eye: boolean, told: string }>, next: number, tracks: Record<string, any> }} Side */
 /** @typedef {{ step: (x: { side: string, index: number, intel: Side, units: readonly Unit[], hostile: (a: string, b: string) => 'enemy' | 'ally' | 'neutral', spec: any, world: World, env: any, step: number, rng: number[], dice: () => number, friendlyId: string, shots: readonly Shot[], unit: (id: number) => Unit, skill: import('../public.d.ts').AiSkill, alertOf: (u: Unit) => string }) => void }} Sense */

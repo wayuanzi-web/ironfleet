@@ -20,15 +20,20 @@ const RANK = /** @type {Record<string, number>} */ ({ ok: 0, suppressed: 1, dest
 /** 一區進入那個狀態以後，第幾步恢復 @param {ZoneSpec} z @param {string} state @param {number} step */
 const due = (z, state, step) => state === 'suppressed' && (z.recoverSec ?? 0) > 0 ? step + Math.round(/** @type {number} */ (z.recoverSec) * SEC) : state === 'destroyed' && z.repairSec !== null && z.repairSec !== undefined ? step + Math.max(1, Math.round(z.repairSec * SEC)) : 0;
 /**
- * 開場配好每一區。`initial`、`carried` 是行為模組 `create` 收到的那兩份：前段帶來的優先，沒帶的照這一段的開場狀態
- * @param {readonly ZoneSpec[]} list @param {any} [initial] @param {any} [carried] @returns {Record<string, Zone>}
+ * 開場配好每一區。`initial`、`carried`、`step` 是行為模組 `create` 收到的那三份：前段帶來的優先，沒帶的照這一段的開場狀態；壓制與搶修從 `step` 開始數
+ * @param {readonly ZoneSpec[]} list @param {any} [initial] @param {any} [carried] @param {number} [step] @returns {Record<string, Zone>}
  */
-export function openZones(list, initial, carried) {
+export function openZones(list, initial, carried, step = 0) {
   return Object.fromEntries(list.map(z => {
     const c = carried?.zones?.[z.zone], own = initial?.zones?.[z.zone] ?? 'ok', all = initial?.all ?? 'ok', state = c?.state ?? (RANK[own] > RANK[all] ? own : all);
     const hp = state === 'destroyed' ? 0 : c?.hp ?? z.hp, fire = [...(carried?.fires ?? initial?.fires ?? [])].find((/** @type {any} */ f) => f.zone === z.zone)?.size ?? 0;
-    return [z.zone, { state, hp, hpFrac: hp / z.hp, fire, until: due(z, state, 0) }];
+    return [z.zone, { state, hp, hpFrac: hp / z.hp, fire, until: due(z, state, step) }];
   }));
+}
+/** 直接改成某個樣子（時間表叫的）。`step`＝行為模組 `set` 收到的那一份 @param {readonly ZoneSpec[]} list @param {Record<string, any>} zones @param {string} zone @param {import('../public.d.ts').ZoneState} state @param {number} step */
+export function setZone(list, zones, zone, state, step) {
+  const z = list.find(x => x.zone === zone), s = zones[zone]; if (!z || !s) return;
+  if (state === 'destroyed') s.hp = 0; else if (s.state === 'destroyed') s.hp = z.hp; s.hpFrac = s.hp / z.hp; s.state = state; s.until = due(z, state, step);
 }
 /** 扣一區。同一步好幾筆，先算哪一筆結果都一樣 @param {ZoneSpec} z @param {Zone} s @param {number} amount @param {number} step */
 function wound(z, s, amount, step) {
@@ -93,6 +98,7 @@ export function armorAt(a, normal) { if (a === undefined || typeof a === 'number
  * 一筆傷害分到各區，直接改 `zones`，回傳核心要的結果（`killed` 由行為模組自己填）。
  * - 爆炸、破片（`radiusM` 大於 0）：最近的 6 區各扣 `power × (1 − (d/radiusM)²)`，d 量到那一區最近的一點。
  * - 其他：打中的那一區扣全部。有穿深的一路往裡穿，穿不過就停；穿進去 12 公尺內走到的最裡面那一區挨那一下。
+ * - 撞擊（`ram`）：和沒有穿深的直擊一樣，撞到的那一區扣全部。
  * - 水下（`underwater`）不扣分區：破口 `holeM2` 由船、潛艦自己收。
  * @param {readonly ZoneSpec[]} list @param {Record<string, Zone>} zones @param {Damage} d @param {{ half?: number, roll?: () => number }} [o] `half`＝船身半寬（`size.hi[0]`）；`roll`＝自己的亂數 0–1，給了才會著火
  * @returns {DamageResult}
@@ -101,11 +107,11 @@ export function spread(list, zones, d, o = {}) {
   const half = o.half ?? 1e9, out = /** @type {{ zone: string, from: import('../public.d.ts').ZoneState, to: import('../public.d.ts').ZoneState }[]} */ ([]);
   const say = (/** @type {import('../public.d.ts').HitResult} */ result) => ({ result, killed: false, cause: d.cause, zones: out });
   if (d.kind === 'underwater' || !list.length || !(d.power > 0)) return say('burst');
-  /** @param {number} i @param {number} amount */
-  const hit = (i, amount) => { const z = list[i], s = zones[z.zone], from = s.state; wound(z, s, amount, d.step); if (o.roll && d.igniteP > 0 && s.fire === 0 && o.roll() < d.igniteP * (z.fire ?? 0)) s.fire = FIRST_FIRE; out.push({ zone: z.zone, from, to: s.state }); };
+  /** @param {number} i @param {number} amount @param {number} [k] 離爆點遠，著火的機會也跟著少 */
+  const hit = (i, amount, k = 1) => { const z = list[i], s = zones[z.zone], from = s.state; wound(z, s, amount, d.step); if (o.roll && d.igniteP > 0 && s.fire === 0 && o.roll() < d.igniteP * k * (z.fire ?? 0)) s.fire = FIRST_FIRE; out.push({ zone: z.zone, from, to: s.state }); };
   if (d.radiusM > 0 && d.kind !== 'pierce') {
     const l = list.map((z, i) => ({ i, m: z.shape ? gapTo(z, d.local, half) : 0 })).filter(x => x.m < d.radiusM).sort((a, b) => a.m - b.m || a.i - b.i).slice(0, BLAST_ZONES);
-    for (const { i, m } of l) hit(i, d.power * (1 - (m / d.radiusM) ** 2)); return say('burst');
+    for (const { i, m } of l) { const k = 1 - (m / d.radiusM) ** 2; hit(i, d.power * k, k); } return say('burst');
   }
   const dir = d.localDir ?? [0, -1, 0], ray = { t: 0, normal: [0, 0, 0] };
   if (d.kind !== 'pierce' || d.penMm === null) { let i = firstZone(list, d.local, dir, Infinity, half, ray); if (i < 0) i = nearest(list, d.local, half); hit(i, d.power); return say(d.kind === 'pierce' ? 'pen' : 'burst'); }
