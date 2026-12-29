@@ -15,11 +15,11 @@ const need = () => ({
     { do: 'paint', id: 'strip-top', line: [[-60, 110], [90, 110]], w: 20, ground: 'concrete', why: '跑道', src: '測試' },
   ],
   zones: [{ id: 'base', tag: 'military', poly: [[-200, -200], [200, -200], [200, 200], [-200, 200]] }],
-  buildings: [{ id: 'hut', at: [60, 20], size: [8, 14, 4] }, { id: 'depot', at: [40, -110], size: [10, 10, 5] }],
+  buildings: [{ id: 'hut', at: [60, 20], size: [8, 14, 4] }, { id: 'depot', at: [40, -110], size: [10, 10, 5] }, { id: 'jetty', at: [0, 215], size: [5, 40, 2.1] }],
   scatter: [{ id: 'palm', part: 'p', shape: 'palm', per10k: 40, sizeM: [7, 12], ground: ['grass'], collide: 'line', why: '樹' }],
   anchors: {
     beach_east: { at: [199, 0], hdg: 270, w: 60 }, area_mid: { at: [0, 0], r: 15 }, gun_flat: { at: [0, 40], hdg: 90 }, gun_south: { at: [0, -150], hdg: 180 }, rwy_main: { line: [[-60, 110], [90, 110]], w: 20 }, wall_sea: { line: [[102, 40], [138, 40]] },
-    tgt_depot: { at: [40, -110], prop: 'depot' }, depth_reef: { at: [230, 0], m: -0.9 }, spawn_boat: { at: [330, 0], snap: 'water' }, spawn_ship: { at: [900, 100], snap: 'water' }, lane_in: { line: [[330, 0], [280, 0]] }, lane_land: { line: [[180, 0], [100, 0], [20, 0]] },
+    pier_north: { line: [[0, 196], [0, 234]], w: 5, deckM: 1.2 }, tgt_depot: { at: [40, -110], prop: 'depot' }, depth_reef: { at: [230, 0], m: -0.9 }, spawn_boat: { at: [330, 0], snap: 'water' }, spawn_ship: { at: [900, 100], snap: 'water' }, lane_in: { line: [[330, 0], [280, 0]] }, lane_land: { line: [[180, 0], [100, 0], [20, 0]] },
   },
   sets: { guns_all: ['gun_flat', 'gun_south'] }, paths: { lane_in: 'boat', lane_land: 'tank' },
 });

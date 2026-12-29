@@ -23,6 +23,7 @@ test('3 接點和地面：每一條規則各一個錯的', () => {
   caught(g((a) => { a.anchors.beach_east.at = [170, 0]; }), /beach_east 離岸線/); caught(g((a) => { a.anchors.beach_east.hdg = 90; }), /beach_east 離岸線/);
   caught(g((a) => { a.anchors.gun_flat.at = [230, 0]; }), /gun_flat 在水裡/); caught(g((a) => { a.anchors.gun_flat.at = [-80, 32]; }), /gun_flat 站在/); caught(g((a) => { a.anchors.gun_flat = { at: [40, 20], hdg: 90 }; }), /gun_flat 前方 50 公尺被擋住/);
   caught(g((a) => { a.anchors.rwy_main.line = [[60, -60], [120, -60]]; }), /rwy_main 起伏/); caught(g((a) => { a.anchors.rwy_main.line = [[0, -110], [80, -110]]; }), /rwy_main 上面有東西：depot/);
+  caught(g((a) => { a.anchors.pier_north.line = [[0, 196], [0, 250]]; }), /pier_north 的面要到 1\.2/); caught(V.ground(island((n) => { n.buildings.find((x) => x.id === 'jetty').size[2] = 1.2; }).world), /pier_north 的面要到/);
   caught(g((a) => { a.anchors.tgt_depot.prop = 'ghost'; }), /沒有的 ghost/); caught(g((a) => { a.anchors.depth_reef.m = -2; }), /depth_reef 寫 -2/); caught(g((a) => { a.anchors.wall_sea.line = [[102, 40], [170, 40]]; }), /wall_sea 斷了/);
 });
 test('4 高度前後：交戰區差 0.3、岸線移 10 公尺、外圈差 6 都抓得到；差 0.2 可以', () => {

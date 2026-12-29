@@ -104,6 +104,15 @@ function ground(w) {
   }
   for (const [name, a] of named(w, 'tgt')) if (a.prop && !w.props.some((p) => p.id === a.prop)) bad.push(`目標 ${name} 指到擺放表沒有的 ${a.prop}`);
   for (const [name, a] of named(w, 'depth', 'moor')) { const h = w.h(a.at[0], a.at[1]); const tol = a.tol ?? (kindOf(name) === 'moor' ? 0.5 : 0.2); if (Math.abs(h - a.m) > tol + 1e-9) bad.push(`水深點 ${name} 寫 ${a.m}，地形是 ${h.toFixed(2)}，容許 ${tol}`); }
+  // 碼頭、堤道：沿線要有東西撐到面高（建物從地面量起，水裡的碼頭高度要加上水深），兩頭各讓 3 公尺
+  for (const [name, a] of named(w, 'pier')) {
+    const line = a.line.map((p) => p.slice(0, 2)); const [p0, p1] = [line[0], line[line.length - 1]]; let low = Infinity;
+    for (const [e, n] of G.along(line, 2)) {
+      if (Math.min(Math.hypot(e - p0[0], n - p0[1]), Math.hypot(e - p1[0], n - p1[1])) < 3) continue;
+      low = Math.min(low, Math.max(w.h(e, n), ...w.props.filter((p) => p.sizeM && hits(p, e, n)).map((p) => w.h(p.at[0], p.at[1]) + (p.heightM ?? 0))));
+    }
+    if (low < (a.deckM ?? 1) - 0.3) bad.push(`碼頭 ${name} 的面要到 ${a.deckM ?? 1} 公尺，最低的地方只到 ${low.toFixed(1)}`);
+  }
   for (const [name, a] of named(w, 'wall')) {
     const segM = a.segM ?? 12; let gap = 0; let worst = 0;
     for (const [e, n] of G.along(a.line.map((p) => p.slice(0, 2)), 1)) {

@@ -36,8 +36,8 @@
   {"id":"ratings-quarters","part":"pacific.tanambogo-base","at":[-189,249],"hdg":35,"heightM":4,"sizeM":[11,10],"mat":"wood","tag":"military"},
   {"id":"engine-house","part":"pacific.tanambogo-base","at":[-7,189],"hdg":25,"heightM":4,"sizeM":[11,9],"mat":"wood","tag":"military"},
   {"id":"power-house","part":"pacific.tanambogo-base","at":[5,204],"hdg":30,"heightM":4,"sizeM":[9,8],"mat":"wood","tag":"military"},
-  {"id":"wharf-ne","part":"pacific.tanambogo-base","at":[-116,369],"hdg":8,"heightM":1.2,"sizeM":[5,46],"collide":"none","mat":"wood","tag":"military"},
-  {"id":"wood-jetty","part":"pacific.tanambogo-base","at":[-42,243],"hdg":92,"heightM":1.2,"sizeM":[4,58],"collide":"none","mat":"wood","tag":"military"},
+  {"id":"wharf-ne","part":"pacific.tanambogo-base","at":[-116,369],"hdg":8,"heightM":6.4,"sizeM":[5,46],"collide":"none","mat":"wood","tag":"military"},
+  {"id":"wood-jetty","part":"pacific.tanambogo-base","at":[-42,243],"hdg":92,"heightM":2.4,"sizeM":[4,58],"collide":"none","mat":"wood","tag":"military"},
   {"id":"causeway-bridge","part":"pacific.tanambogo-base","at":[136,-6],"hdg":328,"heightM":1.4,"sizeM":[4.5,6],"collide":"none","mat":"wood","tag":"military"},
   {"id":"gav-store-1","part":"pacific.tanambogo-base","at":[210,-132],"hdg":60,"heightM":4,"sizeM":[12,9],"mat":"wood","tag":"military"},
   {"id":"gav-store-2","part":"pacific.tanambogo-base","at":[238,-171],"hdg":330,"heightM":4,"sizeM":[8,20],"mat":"wood","tag":"military"},
@@ -558,5 +558,5 @@
   {"id":"tanambogo","tag":"military","poly":[[-370,130],[60,130],[60,400],[-370,400]]},
   {"id":"gavutu","tag":"military","poly":[[60,-580],[375,-580],[375,50],[130,50],[60,-280]]}
  ],
- "from": "sha256-2ea25ded364f8f0ddca6d180abf5c2b121e12f408a497f867c5c3fe5bf36116d"
+ "from": "sha256-0406d326aeb04a1afd04cbd722f71f1c63071e343813324fd96e5288f874aca5"
 }
