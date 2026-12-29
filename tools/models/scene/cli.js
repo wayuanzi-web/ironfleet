@@ -23,12 +23,21 @@ const COMMANDS = {
   },
   build(root, o) {
     for (const s of all(root, o._)) {
-      const { out } = B.dirs(root, s.pack, s.id);
-      const b = B.build(B.load(root, s.pack, s.id));
+      const { src, out } = B.dirs(root, s.pack, s.id);
+      const from = B.load(root, s.pack, s.id);
+      const b = B.build(from);
       fs.mkdirSync(out, { recursive: true });
       for (const [f, v] of Object.entries(b.files)) fs.writeFileSync(path.join(out, f), v);
+      fs.writeFileSync(path.join(src, 'licenses.json'), `${JSON.stringify(B.rights(from, b.files), null, 1)}\n`);
       console.log(`${s.id}：寫好 ${Object.entries(b.files).map(([f, v]) => `${f} ${Math.round(v.length / 1024)} KB`).join('、')}；植被 ${b.plants.length} 件`);
     }
+  },
+  // 交件前的全部檢查，和 npm run check:content 跑的是同一份
+  check(root, o) {
+    const { bad, notes } = require('./lib/audit.js').audit(root, { ids: all(root, o._).map((s) => s.id) });
+    for (const n of notes) console.log(`・${n}`);
+    if (bad.length) throw new Error(bad.map((x) => `✗ ${x}`).join('\n'));
+    console.log('✓ 場景檢查全過');
   },
   // 展示頁放 out/26-scenes/；--shots 另外拍圖到 out/shots-scenes/；--measure 用瀏覽器量，和算的比
   async gallery(root, o) {

@@ -118,7 +118,14 @@ function build(s) {
   const image = ground.image();
   return { terrain, files: { 'terrain.json': Buffer.from(text(terrain)), 'height.bin': bin, 'ground.png': image }, buffer, blocks, h, gap, ground, plants, anchors: s.anchors, params: p };
 }
+// 授權登記（licenses.json）：每一個二進位產物與高度檔各一筆，用內容的雜湊認
+function rights(s, files) {
+  const used = (s.params.sources || []).map((d) => ({ d, r: s.refs.sources[d.ref] }));
+  const base = used.length ? { by: `怒海雄鷹計畫；高度改作自 ${used.map(({ r }) => r.title).join('、')}`, license: used.map(({ r }) => r.license).join('；'), url: used[0].r.licenseUrl } : { by: '怒海雄鷹計畫', license: '本專案自製' };
+  const list = [...['height.bin', 'ground.png'].map((f) => [f, files[f], { ...base, from: `用 ${s.id} 的 params.json、shape.json 等來源產生` }]), ...used.map(({ d, r }) => [d.file, s.dem[d.id], { by: r.by || r.title, license: r.license, from: r.url, url: r.licenseUrl, changed: `只裁這一塊，重取樣成 ${d.stepM} 公尺一格` }])];
+  return { files: Object.fromEntries(list.map(([f, buf, e]) => [crypto.createHash('sha256').update(buf).digest('hex'), { file: f, ...e }])) };
+}
 // 展示頁與預算用的：把散佈表換成有大小的東西
 const things = (b) => b.plants.map((x) => ({ shape: x.shape, at: x.at, hdg: x.hdg, size: [x.wideM, x.wideM, x.heightM], id: x.id }));
 const sceneOf = (b) => S.scene({ terrain: b.terrain, anchors: b.anchors, buffer: b.buffer, scatter: things(b) });
-module.exports = { TOOL, SCALE, dirs, list, load, check, build, blocksOf, things, sceneOf, text };
+module.exports = { TOOL, SCALE, dirs, list, load, check, build, blocksOf, things, sceneOf, text, rights };
