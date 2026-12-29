@@ -74,7 +74,7 @@
   "CAP-71": {"name": "節點網路", "when": "留欄位", "by": "9-7", "state": "todo", "fields": [["campaign", "networks", []]]},
   "CAP-72": {"name": "飛機斷裂塊數", "when": "必做", "by": "3-3c", "state": "todo"},
   "CAP-73": {"name": "貨物決定沉法與海面油火", "when": "必做", "by": "4-3b", "state": "todo"},
-  "CAP-74": {"name": "動作、格子、版面分開", "when": "必做", "by": "1-6g", "first": "1-6f：格式、檢查、位置與字寬的計算；畫在螢幕上、收手指由 1-6g 做", "state": "part", "ready": ["動作清單", "格子表", "座位檔", "版面檔", "鍵名", "scoreCells"]},
+  "CAP-74": {"name": "動作、格子、版面分開", "when": "必做", "by": "1-6g", "state": "done"},
   "CAP-75": {"name": "座位的自動分工", "when": "留欄位", "by": "8-4", "state": "todo", "fields": [["seat", "auto", []]]},
   "CAP-76": {"name": "同座位的第二個畫面", "when": "留欄位", "by": "8-4", "state": "todo", "fields": [["seat", "views", ">1"]]},
   "CAP-77": {"name": "投彈瞄準的三種做法", "when": "之後", "by": "10-2", "state": "todo"},
