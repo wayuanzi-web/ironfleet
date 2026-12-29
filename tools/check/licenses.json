@@ -1,0 +1,18 @@
+{
+ "files": {
+  "c90cff659645a312a28804965f3dbc34061338f7234ff5d6ddb2c57e9eadec15": {
+   "file": "three-GLTFLoader-1",
+   "by": "three.js authors",
+   "license": "MIT",
+   "from": "three.js r160 GLTFLoader.js 內嵌的瀏覽器能力測試圖",
+   "url": "https://github.com/mrdoob/three.js/blob/r160/LICENSE"
+  },
+  "44a885f39964f2a7a1af67d8a5862ed1381b37aaec22062d30e914626e0f78c6": {
+   "file": "three-GLTFLoader-2",
+   "by": "three.js authors",
+   "license": "MIT",
+   "from": "three.js r160 GLTFLoader.js 內嵌的瀏覽器能力測試圖",
+   "url": "https://github.com/mrdoob/three.js/blob/r160/LICENSE"
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "說明": "鎖住、不公開列出的場次。標題只放雜湊，做法見 docs/howto/check/publish.md。只准加，不准拿掉；拿掉要使用者親口說。",
+ "salt": "cb3bcde63fa083c2c3982e8941e74b62",
+ "campaigns": {
+  "pacific.homeland-day-1944": {
+   "titles": [
+    {"n": 12, "r": 945451747, "h": "de4d6d8875f85e0a7a5fd5ee76bf5b85f33e369588be3c801ee21ef56abe7692"},
+    {"n": 12, "r": 3250962115, "h": "fe98cc079fe799bde6ea8fce9dd67812a6c62900e1e908745fa8426fb58fe827"},
+    {"n": 8, "r": 2139062620, "h": "b74059fabe46586409c614d81a180327a89288ed29761de8856e648f370a148d"},
+    {"n": 8, "r": 2862321461, "h": "95fb5565ee6c27f767c03f3428238df087ec606ee63666cccdc7c0150781cd8f"}
+   ]
+  },
+  "pacific.tokyo-1945": {
+   "titles": [
+    {"n": 11, "r": 4069277127, "h": "28f7e5aafefc7fb15b3c8be212088081407e85e59cd9882f7812255961e96ac6"},
+    {"n": 6, "r": 2879724926, "h": "b38ae9b84199ee0898ef5398b0503d28ac270444a59c94c02bebbe2c11a312c3"},
+    {"n": 9, "r": 3108787978, "h": "4dbbba2edab8898484ebc7243048d7fd7549b112f057c9084cbac1cc5f087c91"},
+    {"n": 8, "r": 2321035212, "h": "e7b0a8c938da610430b742341adc238e133ab3c7e0ec53fa2f91e6e1a476b62e"}
+   ]
+  },
+  "pacific.homeland-escort-1945": {
+   "titles": [
+    {"n": 5, "r": 3614716559, "h": "f6ab9b906b5ab13c79fd1b18643907bbaeca8753d27c4b2eff8153e4b0c0f2a0"}
+   ]
+  },
+  "pacific.range-1945": {
+   "titles": [
+    {"n": 4, "r": 2546766709, "h": "4abc097cb0e5e2a2829185d42a5265988a672bfec77e578c2c1d467d31f9a344"},
+    {"n": 6, "r": 739328876, "h": "4b34ed716cb06838c4ac94e7226f4111f3b4dc2df07930c1816041be33e1f939"}
+   ]
+  },
+  "pacific.special-1945-a": {
+   "titles": [
+    {"n": 5, "r": 1700621185, "h": "02987099512d5c06d3c1836038ed580f045f33aedfcd0dff0d8b03ed5d599d12"}
+   ]
+  },
+  "pacific.special-1945-b": {
+   "titles": [
+    {"n": 5, "r": 1700621185, "h": "02987099512d5c06d3c1836038ed580f045f33aedfcd0dff0d8b03ed5d599d12"}
+   ]
+  }
+ }
+}
