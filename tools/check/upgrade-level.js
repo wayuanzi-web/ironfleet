@@ -14,7 +14,8 @@ function owner(file, owners = OWN.owners) {
   for (const [no, globs] of Object.entries(owners)) for (const g of globs) if (inside(g, file) && g.replace(/\*+/g, '').length > best[0]) best = [g.replace(/\*+/g, '').length, no];
   return best[1];
 }
-// LOCKED.json 的格式由 0-5b、1-2 定。在那之前只認「裡面任何一個字串」：是檔案路徑就比檔名，是名稱就看它有沒有從改過的檔裡消失
+// LOCKED.json 的 formats（檔案格式）、public（公開接口）各有自己的比對：format/lock.js、public.js，少了改了會說是哪一格。
+// 其他的認「裡面任何一個字串」：是檔案路徑就比檔名，是名稱就看它有沒有從改過的檔裡消失
 function strings(v, out = new Set()) {
   if (typeof v === 'string') out.add(v);
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (!Array.isArray(v)) out.add(k); strings(x, out); }
@@ -22,7 +23,8 @@ function strings(v, out = new Set()) {
 }
 const word = (w, t) => new RegExp(`(?<![\\w$])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`).test(t);
 function lockedHits(list, locked) {
-  const names = strings(locked);
+  const { formats, public: api, ...rest } = locked;
+  const names = strings(rest);
   const hit = [];
   for (const { file, old, now } of list) {
     if (names.has(file) && (old === undefined || (old && String(now ?? '') !== String(old)))) hit.push(`${file} 列在 LOCKED.json`);
@@ -43,6 +45,12 @@ function level(root, list) {
   const files = list.map((c) => c.file);
   const lock = path.join(root, 'engine/LOCKED.json');
   const three = fs.existsSync(lock) ? lockedHits(list.filter((c) => c.file !== 'engine/LOCKED.json'), JSON.parse(fs.readFileSync(lock, 'utf8'))) : [];
+  if (fs.existsSync(lock) && files.some((f) => f.startsWith('engine/schema/'))) three.push(...require('./format/lock.js').check(root).bad);
+  if (fs.existsSync(lock) && files.includes('engine/public.d.ts')) {
+    const { surface, lost } = require('./public.js');
+    const was = JSON.parse(fs.readFileSync(lock, 'utf8')).public;
+    if (was) three.push(...lost(was, surface(fs.readFileSync(path.join(root, 'engine/public.d.ts'), 'utf8')).out));
+  }
   if (three.length) return { level: 3, why: three };
   const two = [];
   for (const f of files) {

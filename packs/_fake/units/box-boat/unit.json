@@ -1,0 +1,20 @@
+{
+ "id": "_fake.box-boat",
+ "schema": 1,
+ "class": "vehicle",
+ "kind": "landing-craft",
+ "move": [
+  {"kind": "surface", "when": "water", "params": {"maxSpeed": 5, "accel": 0.5, "turnRate": 12, "beachable": true}},
+  {"kind": "tracked", "when": "land", "params": {"maxSpeed": 4, "accel": 0.5, "turnRate": 20}}
+ ],
+ "sensors": [{"kind": "eye", "rangeM": 3000}],
+ "model": "box-boat",
+ "sound": "engine-t",
+ "sources": [],
+ "assumed": ["move", "engines", "traction", "fordM", "sensors", "mounts", "squad", "carries", "draft"],
+ "engines": [{"id": "e1", "power": 1}],
+ "traction": {"type": "tracked", "climbM": 0.4, "gradeDeg": 20},
+ "fordM": 2,
+ "draft": 1,
+ "carries": [{"what": "_fake.crab", "count": 1, "intervalSec": 6, "exit": "ramp", "clearSec": 20}]
+}

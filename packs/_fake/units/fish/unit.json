@@ -1,0 +1,22 @@
+{
+ "id": "_fake.fish",
+ "schema": 1,
+ "class": "sub",
+ "kind": "submarine",
+ "move": [{"kind": "sub", "params": {"maxSpeed": 10, "accel": 0.1, "turnRate": 2, "submergedSpeed": 4.5, "maxDepthM": 120}}],
+ "engines": [{"id": "e1", "power": 1, "zone": "engine"}],
+ "draft": 5,
+ "tons": 2000,
+ "sensors": [{"kind": "sonar", "mode": "passive", "rangeM": 12000, "blind": [[150, 210]]}, {"kind": "eye", "rangeM": 8000}],
+ "mounts": [],
+ "seats": [{"seat": "sub", "preset": "submerged"}],
+ "model": "fish",
+ "sound": "engine-ship",
+ "sources": [],
+ "assumed": ["move", "engines", "draft", "tons", "sensors", "loadouts", "variants"],
+ "loadouts": {
+  "default": [{"station": "bow", "store": "_fake.eel", "count": 6}],
+  "two-ends": {"stores": [{"station": "bow", "store": "_fake.eel", "count": 6}, {"station": "stern", "store": "_fake.eel", "count": 4}], "recommended": true}
+ },
+ "variants": {"1945": {"move": [{"kind": "sub", "params": {"maxSpeed": 12, "accel": 0.12, "turnRate": 2.5, "submergedSpeed": 8, "maxDepthM": 200}}]}}
+}

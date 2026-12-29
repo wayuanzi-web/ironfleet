@@ -1,0 +1,118 @@
+{
+ "id": "_fake.full-fields",
+ "schema": 1,
+ "version": "0.1.0",
+ "tier": "preview",
+ "date": "1945-03-01",
+ "status": {"97甲": {"historic": "design", "breakthrough": "design"}},
+ "sides": [{"id": "blue", "playable": true}, {"id": "red", "playable": true}],
+ "relations": [["blue", "red", "enemy"]],
+ "arms": {"historic": {"units": {"pilot": "_fake.odd-swan"}}, "breakthrough": {"units": {"pilot": "_fake.dash"}}},
+ "rampage": {"ammo": "infinite", "failAfterSec": {"x2": 600, "x3": 900}},
+ "chains": [{"id": "one", "scene": "97甲", "arms": ["historic", "breakthrough"], "side": "red", "steps": [{"seg": "all", "roles": ["pilot"]}]}],
+ "segments": [
+  {
+   "id": "all",
+   "play": "strike",
+   "env": {"time": "17:40", "clock": 20, "sea": 1, "visibilityKm": 15},
+   "world": {
+    "terrain": "odd-dot",
+    "radiusKm": 12,
+    "marksMax": 128,
+    "grids": [{"id": "burn", "at": "@area_top", "sizeM": 120, "cellM": 10, "states": ["whole", "burning", "gone"]}],
+    "networks": [
+     {
+      "id": "caves",
+      "nodes": [{"id": "a", "target": "@cave_a", "hub": true}, {"id": "b", "target": "@cave_b"}],
+      "links": [["a", "b"]],
+      "reviveSec": 30
+     }
+    ]
+   },
+   "groups": [
+    {
+     "id": "main",
+     "side": "blue",
+     "unit": "_fake.odd-iron",
+     "at": "@spawn_far",
+     "hdg": 180,
+     "order": {"do": "attack-area", "at": "@area_top", "creep": 50, "spotter": "eyes", "spreadNoSpotter": 2}
+    },
+    {"id": "eyes", "side": "blue", "unit": "_fake.five-hats", "at": "@obs_a", "hdg": 0, "concealed": true, "discipline": {"holdUntilM": 200}},
+    {"id": "dummy", "side": "blue", "unit": "_fake.odd-stump", "at": "@spawn_east", "hdg": 270, "decoy": true},
+    {"id": "boats", "side": "blue", "unit": "_fake.box-boat", "count": 2, "at": "@spawn_sea", "hdg": 0, "order": {"do": "unload", "at": "@area_top"}},
+    {
+     "id": "far",
+     "side": "blue",
+     "unit": "_fake.dart",
+     "count": 6,
+     "at": "@spawn_far",
+     "hdg": 180,
+     "presence": "backdrop",
+     "promote": {"withinM": 3000},
+     "attrition": 0.1
+    },
+    {
+     "id": "needles",
+     "side": "red",
+     "unit": "_fake.needle",
+     "count": 2,
+     "at": "@spawn_far",
+     "hdg": 180,
+     "alt": 2000,
+     "order": {"do": "ram", "target": "main", "with": ["swans"], "arriveAt": 90}
+    },
+    {
+     "id": "swans",
+     "side": "red",
+     "unit": "_fake.odd-swan",
+     "count": 3,
+     "at": "@spawn_far",
+     "hdg": 180,
+     "alt": 3000,
+     "order": {"do": "attack", "target": "main"}
+    }
+   ],
+   "events": [{"id": "dump", "when": {"t": 60}, "do": {"blast": {"at": "@blast_dump", "radiusM": 300, "power": 5000}}}],
+   "ceaseFire": {"group": "eyes", "table": [[100, 0], [300, 1]]},
+   "endWhen": {"t": 900},
+   "roles": {
+    "pilot": {
+     "side": "red",
+     "seat": "air",
+     "preset": {"historic": "dive", "breakthrough": "modern"},
+     "start": {"from": "runway", "at": "@rwy_a"},
+     "finish": "land",
+     "support": [{"id": "flare", "kind": "illum", "uses": 2}],
+     "onPlayerLost": {"do": "end"},
+     "onDry": {"do": "finish"},
+     "goal": {
+      "common": {"win": {"sink": {"group": "main", "atLeast": 1}}, "lose": {"t": 900}},
+      "historic": {"stars": [{"win": true}, {"win": {"within": 300}}, {"breach": {"area": "@wall_1", "atLeast": 1}}]},
+      "breakthrough": {"stars": [{"win": true}, {"win": {"within": 200}}, {"not": {"player-lost": true}}]},
+      "rampage": {
+       "win": {
+        "all": [
+         {"sink": {"group": "main", "atLeast": 1}},
+         {"cleared": {"group": "boats", "atLeastFrac": 0.8}},
+         {"cleared": {"group": "boats", "by": "player", "atLeastFrac": 0.34}}
+        ]
+       },
+       "stars": [{"win": true}, {"win": {"within": 300}}, {"not": {"player-lost": true}}]
+      }
+     }
+    }
+   },
+   "rampage": {
+    "scale": [{"group": "boats", "batch": 2, "liveMax": 6, "nextAt": 1, "maxWaitSec": 30, "from": [{"at": "@spawn_sea", "hdg": 0}]}],
+    "attackersScale": 1.5,
+    "byArms": {"historic": {"playerBoost": {"damage": 2}, "timeScale": 1.5}}
+   }
+  }
+ ],
+ "substitutes": [],
+ "gameAdded": [],
+ "scaleNote": [{"kind": "none", "text": "fields.scale.none"}],
+ "text": "full-fields",
+ "card": "full-fields"
+}
