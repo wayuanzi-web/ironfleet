@@ -1,7 +1,7 @@
 {
   "id": "common.fa18e",
   "schema": 1,
-  "from": {"zonesSrc": "32ac3e4e7136f164", "params": "47bad8486daaca0c", "zoneList": "92ab7862f4dc7415"},
+  "from": {"zonesSrc": "32ac3e4e7136f164", "params": "0e78cd2c359ddc2d", "zoneList": "92ab7862f4dc7415"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-6.38,-2.1,-9.19], "hi": [6.38,2.79,9.18]},
   "zones": [
@@ -404,8 +404,8 @@
     "lexSpR": {"at": [1.21,0.35,-0.42], "axis": [-1,0,0], "min": 0, "max": 0.83, "rate": 2},
     "nozPetL": {"at": [-0.53,-0.22,7.44], "axis": [0,0,1], "min": -0.14, "max": 0, "rate": 0.3, "slide": true},
     "nozPetR": {"at": [0.53,-0.22,7.44], "axis": [0,0,1], "min": -0.14, "max": 0, "rate": 0.3, "slide": true},
-    "rudL": {"at": [-1.03,0.42,5.68], "axis": [-0.31,0.87,0.37], "min": -0.55, "max": 0, "rate": 1},
-    "rudR": {"at": [1.03,0.42,5.68], "axis": [0.31,0.87,0.37], "min": 0, "max": 0.55, "rate": 1},
+    "rudL": {"at": [-1.03,0.42,5.68], "axis": [-0.31,0.87,0.37], "min": -0.55, "max": 0.55, "rate": 1},
+    "rudR": {"at": [1.03,0.42,5.68], "axis": [0.31,0.87,0.37], "min": -0.55, "max": 0.55, "rate": 1},
     "stabL": {"at": [-1.08,-0.12,7.25], "axis": [1,0.03,0], "min": -0.42, "max": 0.42, "rate": 2},
     "stabR": {"at": [1.08,-0.12,7.25], "axis": [1,-0.03,0], "min": -0.42, "max": 0.42, "rate": 2}
   },
