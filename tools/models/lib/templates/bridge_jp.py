@@ -3,7 +3,8 @@
 import math
 from types import SimpleNamespace
 from lib import glass
-from lib.geom import binoc, blk, box, compass, cyl, horn, mattress, oct_ring, prism, revolve, slab, vladder, wdoor
+from lib.geom import binoc, blk, box, compass, cyl, mattress, oct_ring, prism, revolve, slab, vladder, wdoor
+from lib.parts import jp_radar
 from lib.session import CINE
 from lib.templates.ship_super import rail_loop
 
@@ -102,12 +103,7 @@ def tower(mb, T):
         box(mb, (sg * (T["rf"] / 2 - 0.35), ry, rz), (0.9, 1.6, 1.7), "steel2"); box(mb, (sg * (T["rf"] / 2 + 0.12), ry, rz), (0.05, 0.6, 0.6), "lens")
         box(mb, (sg * (T["rf"] / 2 * 0.55), ry - 0.75, rz), (0.3, 0.9, 0.3), "steel2")                 # 測距儀支架
     yR = h1
-    box(mb, (0, yR + 0.15, rz - 0.2), (4.2, 0.12, 0.3), "dark"); box(mb, (0, yR + 1.35, rz - 0.2), (4.2, 0.12, 0.3), "dark")
-    for i in range(7): box(mb, (-2.0 + i * 4.0 / 6, yR + 0.75, rz - 0.2), (0.08, 1.2, 0.25), "dark")
-    if CINE:
-        for i in range(13): box(mb, (-2.0 + i * 4.0 / 12, yR + 0.75, rz - 0.28), (0.025, 1.2, 0.025), "dark")
-        for j in range(7): box(mb, (0, yR + 0.2 + j * 1.1 / 6, rz - 0.28), (4.2, 0.025, 0.025), "dark")
-    box(mb, (0, yR + 0.75, rz - 0.2), (4.2, 0.08, 0.25), "dark")
+    jp_radar.radar21(mb, (0, yR, rz - 0.2))   # 21 號電探
     cyl(mb, (0, yR - 0.1, rz + 0.3), (0, yR + 3.0, rz + 0.3), 0.1, "dark", 6)                                 # 頂桿
     box(mb, (0, yR + 2.2, rz + 0.3), (6.4, 0.1, 0.1), "dark")                                         # 3：頂桿橫桁（天線與揚索的起點）
     if CINE:   # 3：15 m 測距儀（補強環、兩端裝甲罩＋前向鏡窗與遮板、頂部扶手）、射擊指揮所（側面觀測縫、頂部潛望鏡罩、頂緣扶手、後門）
@@ -140,12 +136,7 @@ def tower(mb, T):
     for sg in (-1, 1) if "radar22" in T else ():   # radar22：[下面一組的高, 上下差]
         for dy in (0.0, T["radar22"][1]):
             y = T["radar22"][0] + dy; w, zf, za = tbody(y); x = sg * (w / 2 + 0.35)
-            box(mb, (x, y, zf + 2.4), (0.9, 0.9, 0.9), "steel2")
-            # 3：22 號電探是角錐形電磁喇叭（矩形口），原本的圓錐改成矩形截面；近景加波導管與托架
-            horn(mb, (x + sg * 0.3, y, zf + 2.0), (sg * 0.5, 0, -1), (0.26, 0.2), (1.05, 0.78), 1.7)
-            if CINE:
-                cyl(mb, (x, y - 0.3, zf + 2.4), (x, y - 0.3, zf + 3.6), 0.07, "steel2", 6); box(mb, (x, y - 0.55, zf + 2.0), (0.1, 0.5, 0.1), "steel")
-                box(mb, (x + sg * 0.47, y, zf + 2.4), (0.04, 0.6, 0.5), "steel")   # 機箱檢修蓋
+            jp_radar.horn22(mb, (x, y, zf + 2.4), sg)
     # 塔側的機砲台（圓筒防彈圍）、塔前斜梯、側面通風筒（線圖：塔正面與兩側有多層半圓突出台）
     def tub(c, r, h=1.0):
         x, y, z = c

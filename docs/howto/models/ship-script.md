@@ -31,6 +31,7 @@ node tools/models/ship-compare.mjs packs/pacific/models/sea/yamato-1945 out/ship
 | `templates/bridge_jp.py` | 日本戰艦的塔型艦橋、後部艦橋、高射裝置 |
 | `warship.py`、`templates/warship.mjs` | 讓管線（`npm run models -- build`）用同一份船殼與上層構造 |
 | `parts/jp_guns.py`、`parts/jp_turret.py` | 零件庫：日軍 25 mm 機砲、12.7 cm 高角砲；三聯裝砲塔。名字登記在 `parts/__init__.py` |
+| `parts/jp_deck.py`、`jp_boats.py`、`jp_radar.py`、`jp_plane.py` | 零件庫：彈射器與起重機與轉車台、小艇、電探天線、停放的水上機 |
 | `part.py`、`recipe.mjs` | 讓管線用同一份零件程式。做過的記在暫存區，做法沒變就不重跑 |
 | `session.py` | 這一次在做哪艘船、哪一種檔。一個程序只做一艘，所以大家直接讀它 |
 | `materials.py` | 材質與每公尺鋪幾格 |
@@ -66,6 +67,19 @@ node tools/models/ship-compare.mjs packs/pacific/models/sea/yamato-1945 out/ship
 | `jp-25mm-triple`、`-s`、`-t` | 25 mm 三聯裝：圓形防彈圍、箱形防盾、背較高的箱形防盾 | `mounts` |
 | `jp-25mm-single` | 25 mm 單裝，一圈沙包 | `mounts` |
 
+放在甲板上、不是砲的零件：
+
+| 代號 | 是什麼 | 寫在 |
+|---|---|---|
+| `jp-catapult`、`jp-catapult-19m` | 彈射器：大和的高台座、巡洋艦的低台座。射出端朝 +z | 會轉的寫 `turrets`，代號 `cat1`；不轉的寫細節 |
+| `jp-stern-crane`、`jp-crane-12m` | 揚收起重機，吊臂朝 −z | 會轉的寫 `turrets`，代號 `crane1`；不轉的寫細節 |
+| `jp-turntable`、`jp-e13a` | 轉車台、停放的零式水偵（機首朝 −z，原點是浮筒底） | 細節 |
+| `jp-launch-11m`、`jp-launch-9m`、`jp-cutter-9m`、`jp-cutter-9m-covered` | 內火艇、カッター，連艇架 | 細節 |
+| `jp-radar-21`、`jp-radar-22`、`jp-radar-13` | 電探天線。掛在桅上的 13 號直接用桅的 `radar13` | 細節 |
+
+「細節」＝船的 `detail/3.json` 到 `5.json`，一列一個，格式在 [format.md](format.md)。艇的長寬深、有沒有艙罩、帆布、艇架都是數字，要別的尺寸就複製資料夾改 `recipe`。
+
+- 零件要用自己的顏色（例如飛機不是船的灰）：在 `packs/<包>/materials/` 加一個材質，`base` 寫漆色表的代號，再在零件的 `recipe.look` 寫「程式裡的顏色 → 材質」。漆色表那一色改了，用到的會自己重建。
 - 砲塔的原點在旋轉部底面，往下帶 0.6 公尺砲座。背負式的高砲座，在 `blocks` 加一個圓柱接到甲板；要改零件自己的長度，寫 `recipe.barbH`。
 - 做法相同、只差尺寸的砲塔（例如別的三聯裝）：複製一個零件資料夾，改 `recipe.shape` 的數字與 `guns`，不必寫程式。砲位和做出來的對不上，建置會停下來講是哪一根、差多少。
 - 形狀真的不同（例如連裝砲塔）：在 `lib/parts/` 加一個函式、登記名字。新顏色要同時加進 `part.py` 的 `COLORS` 與 `recipe.mjs` 的 `LOOK`。

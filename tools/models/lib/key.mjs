@@ -20,8 +20,8 @@ function programFiles(file, seen = new Set()) {
   for (const m of fs.readFileSync(file, 'utf8').matchAll(/(?:from\s*|import\s*\(\s*|import\s+)['"](\.\/[^'"]+)['"]/g)) programFiles(path.join(path.dirname(file), m[1]), seen);
   return seen;
 }
-// 甲板底色引用漆色表：那一色改了，用它的船要重建
-const deckPaint = (repo, e) => { const id = [repo.json(e, 'params.json'), repo.json(e, 'variant.json')?.params].map((p) => p?.dims?.deckColor).find(Boolean); return id ? [repo.paint(id, e.pack).srgb] : []; };
+// 甲板底色、材質的底色引用漆色表：那一色改了，用它的要重建
+const deckPaint = (repo, e) => { const id = [repo.json(e, 'params.json'), repo.json(e, 'variant.json')?.params].map((p) => p?.dims?.deckColor).find(Boolean); return [...(id ? [repo.paint(id, e.pack).srgb] : []), ...repo.uses(e).materials.map((m) => repo.materials.get(m)).filter((m) => m?.base).map((m) => [m.id, repo.paint(m.base, m.pack).srgb])]; };
 export function keys(repo, version = libVersion()) {
   const memo = new Map(); const busy = new Set();
   const of = (kind, ref) => {
