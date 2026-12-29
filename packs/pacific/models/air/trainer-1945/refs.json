@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "trainer-1945",
+  "name": "教練機（特攻用）：白菊 K11W",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：白菊", "url": "https://en.wikipedia.org/wiki/Ky%C5%ABsh%C5%AB_K11W_Shiragiku", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ki": {"title": "Kamikaze Images：白菊隊", "url": "https://www.kamikazeimages.net/stories/shiragiku/index.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "頁面有真實人名，只取機型事實"},
+    "k5": {"title": "英文維基：K5Y", "url": "https://en.wikipedia.org/wiki/Yokosuka_K5Y", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.24, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "翼展", "value": 14.98, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "高度", "value": 3.93, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "翼面積", "value": 30.5, "unit": "平方公尺", "src": ["en"], "conf": "單源"},
+    {"item": "空重", "value": "1,677", "unit": "公斤", "src": ["en"], "conf": "單源"},
+    {"item": "全備重", "value": "2,640", "unit": "公斤", "src": ["en"], "conf": "單源"},
+    {"item": "引擎", "value": "天風二一星型九缸，515 匹馬力", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "螺旋槳", "value": "兩葉金屬", "unit": "", "src": ["en"], "conf": "單源", "note": "直徑查不到"},
+    {"item": "最高速度", "value": 230, "unit": "公里／時", "src": ["en"], "conf": "單源", "note": "掛彈後約 150（攔截電報）"},
+    {"item": "掛載（特攻）", "value": "500 公斤：250 公斤 2 枚", "unit": "", "src": ["ki"], "conf": "打架", "alt": [{"value": "250 公斤 1 枚", "src": "en"}], "note": "枚數是推估"},
+    {"item": "起落架", "value": "固定", "unit": "", "src": ["ki"], "conf": "單源"},
+    {"item": "備案：九三式中間練習機", "value": "長 8.78、翼展 11.0、高 3.68；雙翼、木製兩葉槳；200 公里／時", "unit": "", "src": ["k5"], "conf": "單源", "note": "訓練機橘色"}
+  ],
+  "yearDiff": [
+    {"state": "教練機", "what": "後座機槍、30 公斤炸彈 2 枚", "src": ["en"], "conf": "單源"},
+    {"state": "1945-05-24 起", "what": "從鹿屋、串良出擊約一個月，掛 500 公斤炸彈；外形改了什麼，頁面沒寫", "src": ["ki"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "1945 年投降標誌的白菊", "url": "https://en.wikipedia.org/wiki/Ky%C5%ABsh%C5%AB_K11W_Shiragiku", "by": "不明", "year": "1945", "license": "查不到；只能看", "use": "外形、起落架", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "沒有授權清楚的線圖；動工前先開 TAIC 手冊。",
+  "decide": [
+    {"what": "型號", "pick": "白菊", "why": "有從志布志灣旁邊的串良、鹿屋出擊的紀錄，日期也對；九三式的紀錄在別處"},
+    {"what": "塗色", "pick": "上面深綠、下面灰或原來的橘色，標「推定」", "why": "讀到的頁面沒寫"}
+  ],
+  "conflicts": [
+    "特攻掛彈：500 對 250 公斤。"
+  ],
+  "deviations": [],
+  "todo": [
+    "塗裝",
+    "掛彈位置照片",
+    "螺旋槳直徑"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "ki44",
+  "name": "二式單座戰鬥機 Ki-44 二型",
+  "year": "1944-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：Ki-44", "url": "https://en.wikipedia.org/wiki/Nakajima_Ki-44", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ja": {"title": "日文維基：二式單座戰鬥機", "url": "https://ja.wikipedia.org/wiki/二式単座戦闘機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ap": {"title": "Airpages：Ki-44", "url": "https://airpages.ru/eng/jp/ki44.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 8.84, "unit": "公尺", "src": ["en", "ja"], "conf": "打架", "alt": [{"value": 8.78, "src": "ap"}], "note": "日文維基表格三個值對不到型別"},
+    {"item": "翼展", "value": 9.45, "unit": "公尺", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "高度", "value": 3.25, "unit": "公尺", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "翼面積", "value": 15, "unit": "平方公尺", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "空重", "value": "2,106", "unit": "公斤", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "全備重", "value": "2,764", "unit": "公斤", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "引擎", "value": "Ha-109 星型，約 1,519 匹馬力", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "螺旋槳", "value": "三葉定速", "unit": "", "src": ["en"], "conf": "單源", "note": "直徑查不到"},
+    {"item": "最高速度", "value": 605, "unit": "公里／時", "src": ["en", "ap"], "conf": "兩源一致", "note": "5,200 公尺"},
+    {"item": "武裝（二型丙）", "value": "12.7 公釐 4 挺", "unit": "", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "武裝（二型乙）", "value": "機首 12.7 公釐 2 挺，少數翼內 40 公釐 2 門", "unit": "", "src": ["en", "ja"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "二型乙", "what": "筒形瞄準鏡", "src": ["en"], "conf": "單源"},
+    {"state": "二型丙", "what": "光像式瞄準具、翼內 12.7 公釐", "src": ["en", "ja"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "TAIC 第 1 號手冊：日軍機性能與特徵", "url": "https://aviationarchives.blogspot.com/2025/11/japanese-aircraft-performance-and.html", "by": "美國海軍技術航空情報中心", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "**動工第一步先開這本**：三面圖、剪影、弱點", "conf": "掃描檔，字讀不出來，只確認有這本"},
+    {"title": "美國陸軍日軍手冊：飛機剪影圖", "url": "https://collection.lonesentry.com/manuals/handbook-japanese-military/japanese-airplanes.html", "by": "美國陸軍", "year": "1944", "license": "查不到；推估為美國政府作品（公有領域）", "use": "剪影", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以標出處核對的是美國政府手冊。其他只取數字，照片只能看。",
+  "decide": [
+    {"what": "型號", "pick": "二型丙；撞擊機用二型乙、拆武裝", "why": "丙型數量多，外形最單純"}
+  ],
+  "conflicts": [
+    "全長：8.84 對 8.78（Airpages 的二型乙）。",
+    "瞄準具在乙型是筒形，日文維基沒寫。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "1944-11 東京部隊的塗裝",
+    "沒有完整實機留存，只剩一段中翼，外形要靠手冊"
+  ]
+}

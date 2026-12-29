@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "ord-special",
+  "name": "大型特殊炸彈外形兩種與儀器筒（只做外形）",
+  "year": "1945-08",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "pk": {"title": "英文維基：大型練習彈", "url": "https://en.wikipedia.org/wiki/Pumpkin_bomb", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "hm": {"title": "館方頁面：兩型彈體", "url": "https://ahf.nuclearmuseum.org/ahf/history/little-boy-and-fat-man/", "kind": "館方頁面", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "圓胖型：長", "value": 3.25, "unit": "公尺", "src": ["pk", "hm"], "conf": "兩源一致", "note": "10 呎 8 吋"},
+    {"item": "圓胖型：直徑", "value": 1.52, "unit": "公尺", "src": ["pk", "hm"], "conf": "兩源一致", "note": "60 吋"},
+    {"item": "圓胖型：總重", "value": "4,900", "unit": "公斤", "src": ["hm"], "conf": "打架", "alt": [{"value": "5,340", "src": "pk"}], "note": "10,800 磅；練習彈 5,340"},
+    {"item": "圓胖型：尾翼", "value": "方形盒尾，邊長 1.32", "unit": "公尺", "src": ["pk"], "conf": "單源", "note": "52 吋；同頁換算寫 1.30"},
+    {"item": "細長型：長", "value": 3.05, "unit": "公尺", "src": ["hm"], "conf": "單源", "note": "10 呎"},
+    {"item": "細長型：直徑", "value": 0.71, "unit": "公尺", "src": ["hm"], "conf": "單源", "note": "28 吋"},
+    {"item": "細長型：總重", "value": "4,400", "unit": "公斤", "src": ["hm"], "conf": "單源", "note": "9,700 磅"},
+    {"item": "儀器筒", "value": "約 1.2 長、0.4 直徑，掛降落傘", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；照美軍 500 磅級彈殼大小取的"}
+  ],
+  "yearDiff": [
+    {"state": "練習彈", "what": "外形和圓胖型相同；橄欖綠、卡其，或黃色底漆", "src": ["pk"], "conf": "單源"},
+    {"state": "實戰的兩型", "what": "顏色讀到的頁面沒寫", "src": ["hm"], "conf": "待查證"}
+  ],
+  "images": [
+    {"title": "練習彈照片", "url": "https://en.wikipedia.org/wiki/Pumpkin_bomb", "by": "美國政府（推估）", "year": "1945", "license": "查不到；推估為美國政府作品", "use": "外形、尾翼、顏色", "conf": "只看過標題"}
+  ],
+  "license": "只做外形、尾翼、掛點位置。不做、不寫內部。",
+  "decide": [
+    {"what": "範圍", "pick": "外形兩種加儀器筒，內部一律不做", "why": "手冊規定"},
+    {"what": "顏色", "pick": "圓胖型黃色底漆，細長型深綠灰，標「推定」", "why": "練習彈照片是黃色底漆"}
+  ],
+  "conflicts": [
+    "圓胖型重量兩種，因為一個是練習彈。"
+  ],
+  "deviations": [],
+  "todo": [
+    "細長型的尾翼尺寸與顏色",
+    "儀器筒尺寸"
+  ]
+}
