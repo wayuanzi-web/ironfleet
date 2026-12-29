@@ -1,0 +1,5 @@
+{
+  "說明": "每日全套檢查要用哪些瀏覽器引擎開一遍。webkit 和 iPhone 的 Safari 同一類，試水 v 的流程已證實裝得起來",
+  "chromium": true,
+  "webkit": true
+}
