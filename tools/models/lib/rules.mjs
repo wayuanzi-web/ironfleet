@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { validate } from './format.mjs';
 import { kindOf } from './names.mjs';
-import { bbox, find, nodes, roots, triangles } from './doc.mjs';
+import { bbox, extra, find, nodes, roots, triangles } from './doc.mjs';
 import { partOf, partSoups } from './build-own.mjs';
 import { openEdges, volume } from './geom.mjs';
 import { CLASSIC_PARTS, mountsOf } from './mounts.mjs';
@@ -11,6 +11,7 @@ import { bakedSizes } from './meta.mjs';
 import { slab, cap } from './cut.mjs';
 import { NAMES } from './names.mjs';
 import { canon, r, sha } from './util.mjs';
+import { dropParts } from './wear.mjs';
 // 產生程式的雜湊：原檔是用哪一版程式做的
 export const programHash = (root, id) => { const f = path.join(root, 'tools/models/make', `${id}.mjs`); return fs.existsSync(f) ? sha(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), 16) : null; };
 // 網格形狀的雜湊：不管放在哪裡、三角形順序、材質，只看形狀（取到公釐）
@@ -44,9 +45,11 @@ export function modelRules(repo, e, b, hull) {
   else for (const m of bare) bad.push(`${e.ref} 的砲座 ${m.id} 沒有原型 part_${m.part}${CLASSIC_PARTS.includes(m.part) ? '。先看圖：砲已經畫在船身裡，就在 spec.json 的 flags 寫 bakedMounts' : ''}`);
   if (b.type === 'ship' && !flags.noHull && e.spec.origin !== 'classic') bad.push(...closed(triangles(find(b.doc, 'hull'), { deep: false }), (b.params?.cuts || []).filter((c) => typeof c === 'number'), e.ref));
   if (hull && e.spec.level >= CHECK_LEVEL) { const by = new Set(Object.entries(hull.points).filter(([n]) => /^(fire|smoke)_/.test(n)).map(([, p]) => p.zone)); const miss = hull.zones.filter((z) => z.effects.length && !by.has(z.zone) && !by.has(z.parent)).map((z) => z.zone); if (miss.length) warn.push(`${e.ref} 的分區 ${miss.join('、')} 壞了沒有起火或冒煙的點`); if (hull.zones.some((z) => /^magazine/.test(z.zone)) && !Object.keys(hull.points).some((n) => n.startsWith('blast_'))) bad.push(`${e.ref} 有彈藥庫，沒有 blast_ 點`); }
+  // 近景也要有同一個節點、同一座砲：掉的時候兩邊一起拿掉
+  if (b.closeDoc) { const C = roots(b.closeDoc).find((n) => n.getName() === 'CLOSE'); if (C) { const ids = new Set(mountsOf(C.getExtras()).map((m) => m.id)); for (const [id, x] of Object.entries(extra(L0, 'drops') || {})) { const q = dropParts(id, x); const miss = [...q.nodes.filter((n) => !find(b.closeDoc, n)), ...q.mounts.filter((m) => !ids.has(m))]; if (miss.length) bad.push(`${e.ref} 會掉的零件 ${id} 在近景沒有 ${miss.join('、')}：平常版掉了，近景還留著`); } } }
   // 等級和細節層對不對得上：做少了只列出，不擋
   if (b.src) for (const l of [3, 4, 5]) { const n = b.src.details.filter((d) => d.level === l).length; if (n && l > e.spec.level) warn.push(`${e.ref} 有第 ${l} 級的細節 ${n} 個，但等級寫 ${e.spec.level}，不會畫出來`); if (l === 5 && !n && e.spec.level === 5) warn.push(`${e.ref} 是 5 級，沒有 detail/5.json，所以沒有近景`); }
-  if (b.closeDoc && b.params?.closeCuts?.length) warn.push(`${e.ref} 寫了 closeCuts：近景還沒分段（1-11e 做），現在整艘一份`);
+  if (!b.closeDoc && b.params?.closeCuts?.length) warn.push(`${e.ref} 寫了 closeCuts，還沒有近景可以分段`);
   return { bad: [...new Set(bad)], warn: [...new Set(warn)] };
 }
 // 船殼封閉，而且切三刀之後每一段仍封閉、體積加起來相同

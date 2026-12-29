@@ -1,0 +1,49 @@
+# 船：浮沉
+算一艘船中彈以後怎麼進水、傾斜、扶正、翻覆、斷裂、殉爆，直到沉或擱淺；模擬裡只有這一份。
+
+現在只有 `flood/`（1-7a）。船怎麼開、防空、艦船電腦駕駛是 1-7；命中變成破口、沉法叫什麼名字是 1-7b。
+
+## 怎麼叫
+```js
+import { makeFlood } from './engine/ship/flood/index.js';
+
+const flood = makeFlood();                                  // 一場一份，每秒 20 小步
+const s = flood.create(tables.sinks[兵器], group.more.sink); // 沉沒檔、依打法換的十二格；沒有沉沒檔就丟例外
+flood.hole(s, { local: [-18, -3, 20], kind: 'underwater' }); // ［右、上（離設計水線）、後］公尺；areaM2 沒給照沉沒檔
+flood.fire(s, { local: [0, 10, -20], by: 'bomb' });
+flood.strike(s, { by: 'bomb', magazine: hull.mounts[砲塔].magazine });
+if (flood.due(clock.step, 單位編號)) flood.step(s, flood.seabed(s, world, pos, hdg)); // 核心每 3 步輪一次，各船錯開；水深由世界給
+const p = flood.pose(s, 重複用的物件);                         // heel 右舷向下為正、trim 船頭向上為正（弧度）、sink 公尺
+for (const n of s.news.splice(0)) 發事件(n);                  // 讀走就清掉
+```
+
+| 函式 | 做什麼 |
+|---|---|
+| `create(sink, tuned, { initial, from })` | `initial`＝開場狀態（`flood`、`heelRad`、`trimRad`；也收 `…Deg`）；`from`＝上一段的 `wounds()` |
+| `hole` | `kind`：`underwater`（魚雷，同一處再中會打穿內側隔壁）、`near`、`side`（照寫的高度）、`deck` |
+| `fire` | 旁邊的火有多旺決定多久燒到彈藥庫，最快就是 `burnSec` 秒；`burnPumpSec` 秒內反注水減半 |
+| `strike` | 打在砲塔上算一次；夠 `directHits` 次開始倒數。回傳打到哪一座彈藥庫 |
+| `pose().state` | `ok` 完好、`afloat`、`dying` 沉沒中、`under` 看不見了、`aground` 擱淺（還能打）、`settled` 坐底、`capsized` 翻在淺水裡 |
+| `save`、`restore(json, sink)`、`copy` | 純資料；還原要再給一次同一種船的沉沒檔 |
+| `ahead`、`advance(a, 步數)`、`saveAhead`、`restoreAhead` | 複製一份往後跑 240 秒，看會不會沉、怎麼沉；分幾步跑答案都一樣 |
+| `wounds`、`settle(單位 → { sink, tuned })` | 帶到下一段；`settle(…)` 做出核心 `carryIn` 要的那一支 |
+| `drift(s)` | 開場的樣子靜止 60 秒漂幾度；3 度以上要在資料寫 `unstable` |
+
+`s.news` 的種類：`cookoff-start`（`sec` 秒後爆，`why`：`direct`／`fire`）、`cookoff-cancel`、`cookoff`、`capsize`、`crack`、`break`、`submerge`、`power-off`、`bottom`。都不寫是誰打的，由叫的人補。
+
+## 沒有專屬沉沒檔的次要船
+```js
+import { generic } from './engine/ship/flood/generic.js';
+const sink = generic({ id: 'freighter', type: 'cargo', lengthM: 128, beamM: 17.8, draftM: 8.3, massT: 13500 }, { mainTarget: false, sinkWays: [] });
+```
+船種：`capital`、`carrier`、`destroyer`、`cargo`（`ammoT` 噸彈藥）、`tanker`。主要目標、有指定沉法的船會丟例外。
+
+## 改沉沒資料以後
+`npm run models -- sinkcheck 代號` 會叫 `flood/accept.mjs` 的 `run()`：固定的幾種打法各打一局，新舊並排。
+
+## 要守的
+- 畫面只讀 `pose()` 和 `news`，不寫回。`flood/record.js` 給錄沉沒演出的工具用（每秒 60 次、六個自由度），遊戲裡不叫。
+- `flood/phys.js` 照經典版一行一行的排法，方便並排對；改它要先跑 `node --test test/ship/classic.test.mjs`，一個位元都不能差。
+- 數字從資料來。要多一格能依打法換的，改 `flood/data.js` 的白名單，同時改格式表。
+
+量到的耗時、和經典版不同的地方：`docs/HANDOFF-03.md`。測試在 `test/ship/`。

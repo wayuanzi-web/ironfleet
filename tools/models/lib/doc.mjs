@@ -21,17 +21,18 @@ export function triangles(node, { deep = true, skip = () => false } = {}) {
   const out = [];
   const go = (n) => {
     if (skip(n)) return;
-    const mesh = n.getMesh(); const m = n.getWorldMatrix();
+    const mesh = n.getMesh(); const m = n.getWorldMatrix(); const bones = n.getSkin() && bonesOf(n.getSkin()); // 蒙皮的（沉沒時的合併版）：每個頂點只跟一根
     if (mesh) for (const prim of mesh.listPrimitives()) {
       const pos = prim.getAttribute('POSITION'); const ix = prim.getIndices(); const cnt = ix ? ix.getCount() : pos.getCount(); const flip = det3(m) < 0; const v = [0, 0, 0];
-      const kind = prim.getMaterial()?.getName() || ''; const at = out.length;
-      for (let i = 0; i + 2 < cnt; i += 3) for (const k of flip ? [0, 2, 1] : [0, 1, 2]) { pos.getElement(ix ? ix.getScalar(i + k) : i + k, v); const w = apply(m, v); out.push(w[0], w[1], w[2]); }
+      const kind = prim.getMaterial()?.getName() || ''; const at = out.length; const bone = bones && prim.getAttribute('JOINTS_0');
+      for (let i = 0; i + 2 < cnt; i += 3) for (const k of flip ? [0, 2, 1] : [0, 1, 2]) { pos.getElement(ix ? ix.getScalar(i + k) : i + k, v); const q = ix ? ix.getScalar(i + k) : i + k; const w = apply(bone ? bones[bone.getElement(q, [])[0]] : m, v); out.push(w[0], w[1], w[2]); }
       (out.parts ||= []).push({ kind, from: at, to: out.length, node: n.getName() });
     }
     if (deep) for (const c of n.listChildren()) go(c);
   };
   go(node); out.parts ||= []; return out;
 }
+const bonesOf = (s) => { const I = s.getInverseBindMatrices(); return s.listJoints().map((j, i) => { const [p, q] = [j.getWorldMatrix(), I.getElement(i, [])]; return Array.from({ length: 16 }, (_, k) => [0, 1, 2, 3].reduce((t, c) => t + p[(k % 4) + 4 * c] * q[4 * Math.floor(k / 4) + c], 0)); }); };
 const det3 = (m) => m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]);
 export function bbox(p) {
   const lo = [Infinity, Infinity, Infinity]; const hi = [-Infinity, -Infinity, -Infinity];

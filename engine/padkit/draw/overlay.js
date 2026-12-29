@@ -130,7 +130,7 @@ export function rimOf(w, h, keep) {
     if (b.y < cy + 36 && b.y + b.h > cy - 36) { if (b.x + b.w < cx) gap.left = Math.min(gap.left, cx - b.x - b.w); else if (b.x > cx) gap.right = Math.min(gap.right, b.x - cx); }
   }
   const r = (/** @type {number} */ g, /** @type {number} */ min, /** @type {number} */ max) => Math.max(min, Math.min(max, (g - 9) * 0.875));
-  return { up: r(gap.up, 36, 84), down: r(gap.down, 36, 84), left: r(gap.left, 52, 97), right: r(gap.right, 52, 97) };
+  return { up: r(gap.up, 20, 84), down: r(gap.down, 36, 84), left: r(gap.left, 52, 97), right: r(gap.right, 52, 97) };
 }
 /** 圈上的點 @param {Stage} s @param {number} deg @param {number} [k] 0–1 越大越外面，負的在圈內 */
 function rim(s, deg, k = 0) {
@@ -148,8 +148,10 @@ export function danger(s, list) {
     pen.line(cx.pal.danger, i === 0 ? 7 : 4);
     const [x, y] = rim(s, d.deg, 0.3); pen.arrow(x, y, i === 0 ? 9 : 7, d.deg); pen.fill(cx.pal.danger);
     g.globalAlpha = 1;
-    const mid = Math.abs(d.deg) < 20 || Math.abs(d.deg) > 160, side = d.deg > 0 ? s.rim.right : s.rim.left, inside = mid || side < 90, [tx, ty] = rim(s, d.deg, inside ? -0.65 : 0.85), text = [i === 0 || d.now ? cx.say('hud.sec', { t: d.sec }) : '', d.count > 1 ? cx.say('hud.times', { n: d.count }) : ''].filter(Boolean).join(' ');
-    if (text) pen.text(text, tx, ty - px / 2, px, cx.pal.danger, inside ? 'center' : d.deg > 0 ? 'left' : 'right');
+    // 上面很擠的時候（很矮的手機），字放圈內會疊到準星、放外面會被鍵蓋住，改放準星斜下方同一側
+    const tight = s.rim.up < 36 && Math.abs(d.deg) < 120, sign = d.deg < 0 ? -1 : 1;
+    const mid = Math.abs(d.deg) < 20 || Math.abs(d.deg) > 160, side = d.deg > 0 ? s.rim.right : s.rim.left, inside = !tight && (mid || side < 90), [tx, ty] = tight ? [s.w / 2 + sign * side * 0.78, s.h / 2 + 6 + px / 2 + i * (px + 2)] : rim(s, d.deg, inside ? -0.65 : 0.85), text = [i === 0 || d.now ? cx.say('hud.sec', { t: d.sec }) : '', d.count > 1 ? cx.say('hud.times', { n: d.count }) : ''].filter(Boolean).join(' ');
+    if (text) pen.text(text, tx, ty - px / 2, px, cx.pal.danger, inside || tight ? 'center' : d.deg > 0 ? 'left' : 'right');
   });
 }
 /** 羅盤帶：中間是現在的航向，記號是目標、歸航、來襲 @param {Stage} s @param {number} heading 度 @param {readonly {deg: number, kind: string, text?: string, blink?: boolean}[]} list deg＝世界方位 */

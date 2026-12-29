@@ -12,7 +12,7 @@ const rig = (o = {}) => { const s = o.shelf || shelf(), v = o.vault || memoryVau
 
 test('全新的手機：自動、畫質優先、經典版面', () => { const { st } = rig(); const v = st.settings(); assert.deepEqual(v, DEFAULTS); assert.equal(v.view.quality, 'auto'); assert.equal(v.view.prefer, 'quality'); assert.equal(v.control.airLayout, 'classic'); });
 test('設定：改了立刻生效、重開還在、不認得的欄位留著、壞掉的那一格用預設', () => {
-  const { s, st } = rig(); st.setSettings({ view: { quality: 'low' }, volume: { sfx: 1 } }); let v = rig({ shelf: s }).st.settings(); assert.equal(v.view.quality, 'low'); assert.equal(v.view.font, 'l'); assert.equal(v.volume.sfx, 1);
+  const { s, st } = rig(); st.setSettings({ view: { quality: 'low' }, volume: { sfx: 1 } }); let v = rig({ shelf: s }).st.settings(); assert.equal(v.view.quality, 'low'); assert.equal(v.view.font, DEFAULTS.view.font); assert.equal(v.volume.sfx, 1);
   const raw = JSON.parse(s.m.get('ironfleet_set_main')); raw.view.fromFuture = 7; raw.volume = 'x'; raw.access.lessFlash = true; s.m.set('ironfleet_set_main', JSON.stringify(raw)); v = rig({ shelf: s }).st.setSettings({ hints: 'full' });
   assert.equal(v.view.fromFuture, 7); assert.deepEqual(v.volume, DEFAULTS.volume); assert.equal(v.access.lessFlash, true); s.m.set('ironfleet_set_main', '{壞'); assert.deepEqual(rig({ shelf: s }).st.settings(), DEFAULTS);
 });

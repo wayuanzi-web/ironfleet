@@ -48,12 +48,13 @@ export function resolve(repo, e, { depth = 0 } = {}) {
 }
 // 拿掉攤平時加上的包名，才能照格式再驗一次
 const bare = (p) => ({ ...p, ...Object.fromEntries(['turrets', 'mounts'].filter((k) => p[k]).map((k) => [k, p[k].map(({ pack, ...m }) => m)])) });
+const OWN = { point: 'points', breach: 'breaches', drop: 'drops' };
 // 差分的五個動作。指名找不到就報錯，不會悄悄壞掉。同代號的細節零件每一層都一起動
 export function variant(base, v, ref) {
   const out = clone(base); const p = out.params; const miss = (what, id) => { throw new Error(`${ref} 的差分對不上母檔：${what} ${id}`); };
   const place = (key) => { const id = key.replace(/^(mount|turret|part):/, ''); for (const list of [p.mounts, p.turrets, out.details]) { const hit = (list || []).filter((x) => x.id === id); if (hit.length) return { list, hit }; } return null; };
   for (const key of v.remove || []) { const [k, id] = key.includes(':') ? key.split(':') : ['part', key];
-    if (k === 'zone') { const i = (p.zones || []).findIndex((z) => z.zone === id); if (i < 0) miss('拿掉', key); p.zones.splice(i, 1); } else if (k === 'point') { if (!p.points?.[id]) miss('拿掉', key); delete p.points[id]; } else { const at = place(key); if (!at) miss('拿掉', key); for (const x of at.hit) at.list.splice(at.list.indexOf(x), 1); } }
+    if (k === 'zone') { const i = (p.zones || []).findIndex((z) => z.zone === id); if (i < 0) miss('拿掉', key); p.zones.splice(i, 1); } else if (OWN[k]) { if (!p[OWN[k]]?.[id]) miss('拿掉', key); delete p[OWN[k]][id]; } else { const at = place(key); if (!at) miss('拿掉', key); for (const x of at.hit) at.list.splice(at.list.indexOf(x), 1); } }
   for (const [a, b] of Object.entries(v.replace || {})) { const at = place(a); if (!at) miss('換掉', a); for (const x of at.hit) Object.assign(x, { part: b.replace(/^part:/, ''), pack: ref.split('.')[0] }); }
   for (const [id, d] of Object.entries(v.move || {})) { const at = place(id); if (!at) miss('移動', id); for (const o of at.hit) o.at = o.at.map((x, i) => (typeof x === 'number' ? x + d[i] : d[i] ? deckPlus(x, d[i]) : x)); }
   for (const [k, val] of Object.entries(v.params || {})) { const path = k.split('.'); let o = p; for (const s of path.slice(0, -1)) { if (o[s] === undefined) miss('參數', k); o = o[s]; } if (o[path.at(-1)] === undefined) miss('參數', k); o[path.at(-1)] = clone(val); }

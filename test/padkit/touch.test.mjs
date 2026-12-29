@@ -66,13 +66,21 @@ test('滑出鍵還算按著；系統取消、按著時停收、切背景，都�
   await g.close();
 });
 test('按下到動作送出 ≤0.1 秒；按住油門會一直加', async () => {
-  const g = await open({ settings: { control: { airLayout: 'unified' } } }), [x, y] = await g.at('W2');
-  await g.p.evaluate(() => { const b = window.g.battle.port, old = b.act; window.at = []; b.act = (...a) => { window.at.push(performance.now()); return old(...a); }; document.querySelector('.pk-in').addEventListener('pointerdown', (e) => { window.t0 = e.timeStamp; }, true); });
-  await g.down(0, x, y); await g.up(0);
-  assert.ok(await g.p.evaluate(() => window.at[0] - window.t0) <= 100);
+  const g = await open({ settings: { control: { airLayout: 'unified' } } }), [x, y] = await g.at('W1');
+  // 數「按下」到「送出」隔了幾格畫面，不量毫秒：機器忙的時候每一格都變長，格數不變。現在是同一格就送出（0 格）；上限 1 格，每秒 60 格時是 0.017 秒
+  await g.p.evaluate(() => {
+    const b = window.g.battle.port, old = b.act; let from = null; window.gaps = []; window.n = 0;
+    requestAnimationFrame(function count() { window.n++; requestAnimationFrame(count); });
+    b.act = (a, v, up) => { if (a === 'fire.main' && !up && from !== null) { window.gaps.push(window.n - from); from = null; } return old(a, v, up); };
+    document.querySelector('.pk-in').addEventListener('pointerdown', () => { from = window.n; }, true);
+  });
+  for (let i = 1; i <= 5; i++) { await g.down(0, x, y); await g.p.waitForFunction((k) => window.gaps.length >= k, i); await g.up(0); await g.wait(30); }
+  const gaps = await g.p.evaluate(() => window.gaps);
+  assert.ok(Math.max(...gaps) <= 1, `五次各隔 ${gaps} 格`);
   const [px, py] = await g.at('P1');
   const was = await g.p.evaluate(() => window.g.battle.me.power);
-  await g.down(0, px, py); await g.wait(500); await g.up(0);
+  // 按住 30 格（每秒 60 格時是半秒），也不看毫秒
+  await g.down(0, px, py); await g.p.evaluate(() => { window.n = 0; }); await g.p.waitForFunction(() => window.n >= 30); await g.up(0);
   assert.ok(await g.p.evaluate(() => window.g.battle.me.power) < was - 0.15);
   await g.close();
 });

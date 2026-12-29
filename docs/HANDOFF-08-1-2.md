@@ -11,7 +11,7 @@
 ## 驗收對到哪裡
 | 要驗的 | 在哪裡驗 |
 |---|---|
-| 規定 31 每一項有對的樣本與錯的樣本 | `packs/_fake/campaigns/full-fields.json`、`packs/_fake/bad/rule-31.json`；`format-samples.test.js` 核對每一項都有。座位的兩項（CAP-75、76）等 1-6f |
+| 規定 31 每一項有對的樣本與錯的樣本 | `packs/_fake/campaigns/full-fields.json`、`packs/_fake/bad/rule-31.json`；`format-samples.test.js` 核對每一項都有。座位的兩項（CAP-75、76）在 `bad/seats.json`，用 `engine/padkit/check.js` 查 |
 | 每種錯誤都抓得到，說得出哪一格 | `packs/_fake/bad/*.json`，每筆寫了訊息要指到的格和要有的字。規定點名的三種（來襲秒數、`scaleNote` 是空的、寫死座標）都在 `bad/campaign.json` |
 | 鎖住的場改成 `public` 過不了 | `format-samples.test.js` 用 `tools/check/locked.js` 測；標題放錯檔由 `format/pack.js` 的 `hiddenText()` 擋 |
 | 換年份不改戰役檔 | `format-load.test.js`：只換規則包 |
@@ -53,6 +53,7 @@
 | 兩種兵器各走各的鏈時，照第幾段對第幾段比；開無雙的段數要相同 | 不然「史實的敵人沒有變少」沒有東西可以比 | `checks/rampage.js` 的 `pairs()` |
 | 條件的 `weapon` 可以寫武器代號，也可以寫類別；`hit`、`destroy`、`sink` 的 `part` 和命令一樣，可以寫一整類 | 設計書的樣本兩種都寫；打錯字原本沒有訊息 | `tables/conditions.js`、`checks/parts.js` 的 `checkCalled()` |
 | 語言檔代號的第一段多了引擎自己的畫面那幾個（`hud` `set` `keymap` `pause` `leave` `lost` `play` `load` `ask`）；`set.` 後面可以有大寫；`ui.at.*` 不查「寫死位置」 | 主線的 `packs/common/lang/zh-TW/ui.json` 在用 | `tables/lang.js` 的 `HEADS`、`lang.js` 的 `checkLang()` |
+| 船體加三格只給畫面用的 `breaches`、`drops`、`look`；沉沒時的合併版 `sinking[]` 不在 `hull.json`，寫在管線的產物清單 `layers` 裡，這裡只記進設計書二第 11 節 | 照管線真正寫出來的格子（`wear.mjs`、`sinking.mjs`） | `tables/hull.js` 刪那幾格 |
 | 名字不可以是 `constructor` 這類程式語言自己的字 | 查表會查到別的東西 | `tables/types.js`、`shape.js` |
 | 假場景的高度檔與地面圖用算式產生 | 真檔要用建模程式，假包不進模型線 | `format/fake-terrain.js` |
 
@@ -70,7 +71,6 @@
 - **00**：`package.json` 請加 `"draft": "node tools/check/draft.js"`、`"migrate": "node tools/check/format/migrate.js"`；鎖地基時跑 `node tools/check/format/lock.js --write`。
 - **26**：`tools/models/scene/lib/ground.js` 的地面種類改讀 `packs/common/rules/ground.json`，不要兩份。場景檢查讓 `check:content` 多約 40 秒，可以只算改過的場景。
 - **25**：`tools/check/test/hull-joints.test.js` 和這裡的 `hull.json` 檢查重複。既有的測試不和功能同一筆刪，請另開一筆拿掉。
-- **09**：座位檔合併以後，CAP-75、76 的對錯樣本由 08 補進 `_fake`。
 - **06**：第一場戰役從 `docs/howto/add-campaign.md` 開始。設計書的九份試填現在都沒有會擋的，可以照著寫。
 - **07，組開場和 #84 對不上的**（主控 12-29 定案：都由核心那邊改）：
   1. 命令 `zigzag`：核心讀 `deg`；這裡載入時已經換成 `rad`。
