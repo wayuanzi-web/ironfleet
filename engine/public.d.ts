@@ -660,14 +660,14 @@ export interface LayoutFile {
 
 /** 成績的一格。`times`＝無雙幾倍，取星最多、再取倍數高的那一次；沒打過是 0 顆、不寫倍數 */
 export interface ScoreCell { readonly stars: 0 | 1 | 2 | 3; readonly times?: 2 | 3 }
-/** 一種兵器的兩格：`off` 無雙關、`on` 無雙開。`wip`＝還在製作中，寫「—」不畫空星。`fictional`＝這一場是假想的，左欄不寫「史」 */
-export interface ScorePair { readonly off: ScoreCell; readonly on: ScoreCell; readonly wip?: true; readonly fictional?: true }
+/** 一種兵器的兩格：`off` 無雙關、`on` 無雙開。`wip`＝還在製作中，寫「—」不畫空星 */
+export interface ScorePair { readonly off: ScoreCell; readonly on: ScoreCell; readonly wip?: true }
 /** 零件 `scoreCells`（成績四格）吃的資料。左 `historic`、右 `breakthrough`；沒有的那一欄給 null，不留空格。
  * `shape`：`grid` 兩行兩欄（首頁大卡、時間線卡、結算）、`arms` 兵器卡下緣兩行（一張卡只給自己那一欄）、`row` 一行（戰績頁）。
- * `now`＝這次打的（或現在選的）那一格亮、其他暗；沒給就全亮。`room`＝字能用多寬（像素）：長的「史無 ★☆☆ ×2」有一格放不下，整塊一起換短的「史無 1★ ×2」 */
+ * `fictional`＝這一場是假想的，左欄不寫「史」。`now`＝這次打的（或現在選的）那一格亮、其他暗；沒給就全亮。`room`＝字能用多寬（像素）：長的「史無 ★☆☆ ×2」有一格放不下，整塊一起換短的「史無 1★ ×2」 */
 export interface ScoreCellsParams {
   readonly shape: "grid" | "arms" | "row"; readonly historic: ScorePair | null; readonly breakthrough: ScorePair | null;
-  readonly now?: { readonly arms: Arms; readonly rampage: boolean }; readonly room: number; readonly scale?: Settings["view"]["font"];
+  readonly fictional?: true; readonly now?: { readonly arms: Arms; readonly rampage: boolean }; readonly room: number; readonly scale?: Settings["view"]["font"];
 }
 
 // ════════ 7 玩法零件（第 36 題） ════════

@@ -101,7 +101,7 @@ export function checkPad(pad) {
     for (const [set, keys] of sets) for (const [c, bind] of Object.entries(keys)) {
       const cell = cellOf(c);
       if (!need(cells[cell] && !cells[cell].hud, `${who}：沒有 ${c} 這一格`)) continue;
-      const list = bind && (typeof bind === 'string' || bind.do || bind.first || bind.cycle) ? binds(bind) : [];
+      const list = bind ? binds(bind) : [];
       need(list.length && list.every((k) => typeof k.do === 'string'), `${who}：${c} 沒有寫動作代號`);
       for (const k of list.filter((x) => typeof x.do === 'string')) {
         const a = known(k.do, `${who} 的 ${c}`);
@@ -205,7 +205,7 @@ function narrowest(lay, need) {
   const out = {};
   for (const mover of movers(lay)) for (const screen of SCREENS) {
     let all;
-    try { all = place(lay, screen, { mover }); } catch (e) { need(false, e.message); return out; }
+    try { all = place(lay, screen, { mover }); } catch (e) { need(false, /** @type {Error} */ (e).message); return out; }
     for (const [n, b] of Object.entries(all)) if (!out[n] || b.w < out[n].w) out[n] = b;
   }
   return out;

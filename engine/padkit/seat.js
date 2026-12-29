@@ -35,7 +35,8 @@ export function keysFor(spec, phase = 'main', view = 'main') {
 export function binds(bind) {
   if (typeof bind === 'string') return [{ do: bind }];
   if ('do' in bind) return [bind];
-  return ('first' in bind ? bind.first : bind.cycle).flatMap((b) => binds(b));
+  const list = 'first' in bind ? bind.first : 'cycle' in bind ? bind.cycle : []; // 寫壞的回傳空的，由檢查報
+  return list.flatMap((b) => binds(b));
 }
 /** "動作:參數" 拆開 @param {string} ref @returns {{id: string, param?: string}} */
 export function splitRef(ref) {

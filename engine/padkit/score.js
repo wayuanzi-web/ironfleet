@@ -26,7 +26,7 @@ export function scoreCells(p, type, lang) {
     const pair = /** @type {import('../public.d.ts').ScorePair} */ (p[side]);
     const c = ramp ? pair.on : pair.off;
     const arms = p.shape === 'arms';
-    const name = arms ? (ramp ? lang['label.score.rampage'] : '') : lang[`label.score.${side}${ramp ? '.rampage' : ''}${pair.fictional ? '@fictional' : ''}`];
+    const name = arms ? (ramp ? lang['label.score.rampage'] : '') : lang[`label.score.${side}${ramp ? '.rampage' : ''}${p.fictional && side === 'historic' ? '@fictional' : ''}`];
     if (pair.wip) return arms ? (ramp ? '' : lang['label.score.wip@arms']) : `${name} ${lang['label.score.wip']}`;
     const key = `label.score.cell${c.times ? '.times' : ''}`;
     return fill(lang[short ? `${key}@s` : key], { name, stars: '★'.repeat(c.stars) + '☆'.repeat(3 - c.stars), n: c.stars, times: c.times ?? '' }).trim();
