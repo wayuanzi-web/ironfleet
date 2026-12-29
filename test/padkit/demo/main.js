@@ -4,7 +4,7 @@ import { openPanels } from '../../../engine/padkit/panels/index.js';
 import { report } from '../../../engine/padkit/report.js';
 import { DEFAULTS, mend } from '../../../engine/save/settings.js';
 const BASE = new URL('../../../', import.meta.url), root = document.getElementById('r'), sky = document.getElementById('sky');
-const KEY = 'ironfleet_preview_padkit';
+const KEY = 'ironfleet_pv_padkit';
 const all = await loadAll(BASE), lesson = await fetch(new URL('test/padkit/demo/lesson.json', BASE)).then((r) => r.json()), words = await fetch(new URL('test/padkit/demo/page.json', BASE)).then((r) => r.json());
 Object.assign(all.data.lang, lesson.words, words);
 let settings = DEFAULTS;

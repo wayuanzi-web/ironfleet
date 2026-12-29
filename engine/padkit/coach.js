@@ -60,7 +60,7 @@ export function makeCoach({ steps, learned = [], setup = () => {}, rate = () => 
     if (c.all) return c.all.map((x) => met(x, now, t)).every(Boolean); // 每一條都要算到，秒數才會累積
     if (c.any) return c.any.map((x) => met(x, now, t)).some(Boolean);
     if (c.act) { const { act, v } = c; return log.acts.filter((e) => (e.a === act || (typeof e.v === 'string' && `${e.a}:${e.v}` === act)) && (v === undefined || e.v === v)).length >= (c.n ?? 1); }
-    if (c.event) return log.events.filter((e) => e.type === c.event && Object.entries(c.where ?? {}).every(([k, v]) => e[k] === v)).length >= (c.n ?? 1);
+    if (c.event) return log.events.filter((e) => e.kind === c.event && Object.entries(c.where ?? {}).every(([k, v]) => (e[k] ?? /** @type {any} */ (e.data)?.[k]) === v)).length >= (c.n ?? 1);
     if (c.hold) return lasts(c, log.held.has(c.hold), t);
     if (c.steer !== undefined) return lasts(c, log.steer >= c.steer, t);
     if (c.look !== undefined) return log.look >= c.look;

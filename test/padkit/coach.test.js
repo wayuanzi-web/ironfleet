@@ -50,7 +50,9 @@ test('每一種條件：按住幾秒、看了多少、開關、狀態維持幾�
   assert.equal(run({ hold: 'fire.main', sec: 1 }, (c, t) => { if (t === 0.5) c.act('fire.main'); if (t === 1) c.act('fire.main', undefined, true); }), null);
   assert.equal(run({ view: 'cockpit' }, Object.assign(() => {}, { now: (t) => ({ view: t < 1 ? 'chase' : 'cockpit' }) })), 1);
   assert.equal(run({ look: 1 }, (c) => c.look(0.3, 0)), 0.75);
-  assert.equal(run({ event: 'hit', where: { by: 1 }, n: 2 }, (c, t) => { c.event({ type: 'hit', by: t % 1 ? 1 : 2 }); }), 0.5);
+  assert.equal(run({ event: 'hit', where: { by: 1 }, n: 2 }, (c, t) => { c.event({ kind: 'hit', by: t % 1 ? 1 : 2, data: { zone: 'a' } }); }), 0.5);
+  assert.equal(run({ event: 'hit', where: { zone: 'a' } }, (c) => { c.event({ kind: 'hit', data: { zone: 'a' } }); }), 0);
+  assert.equal(run({ event: 'hit', where: { zone: 'b' } }, (c) => { c.event({ kind: 'hit', data: { zone: 'a' } }); }), null);
   assert.equal(run({ key: 'gear', on: true }, Object.assign(() => {}, { now: (t) => ({ keys: { gear: { why: '', on: t >= 1 } } }) })), 1);
   assert.equal(run({ stat: 'alt', min: 500, max: 600, sec: 0.5 }, Object.assign(() => {}, { now: (t) => ({ stat: { alt: t < 1 ? 900 : 550 } }) })), 1.5);
   const both = [{ act: 'a' }, { act: 'b' }], feed = (c, t) => { if (t === 0.5) c.act('a'); if (t === 1) c.act('b'); };
