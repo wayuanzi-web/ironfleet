@@ -154,7 +154,7 @@
       "id": "am-strike",
       "play": "strike",
       "env": {"time": "10:20", "sea": 2, "visibilityKm": 30, "cloud": {"cover": 0.5, "baseM": 700, "topM": 1500, "holes": 6}},
-      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "radiusKm": 25, "bounds": {"follow": "carriers", "warnKm": 18, "returnKm": 22}},
+      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "bounds": {"follow": "carriers"}},
       "groups": [
         {
           "id": "akagi",
@@ -305,7 +305,7 @@
         "pilot": {
           "side": "blue",
           "seat": "air",
-          "preset": "dive-bomber",
+          "preset": "dive",
           "start": {"from": "air", "at": [-6400, 0], "hdg": 90, "alt": 5800, "speed": 100},
           "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 2, "from": "@same"},
           "onDry": {"do": "return", "text": "dry.bomb"},
@@ -328,13 +328,7 @@
       "id": "pm-strike",
       "play": "strike",
       "env": {"time": "17:00", "sea": 2, "visibilityKm": 30, "cloud": {"cover": 0.5, "baseM": 900, "topM": 1500, "holes": 6}},
-      "world": {
-        "terrain": "open-sea",
-        "latLon": [30.5, -178.6],
-        "radiusKm": 25,
-        "bounds": {"follow": "hiryu", "warnKm": 18, "returnKm": 22},
-        "anchors": {"area_cap": {"at": [0, 0], "r": 4000}}
-      },
+      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "bounds": {"follow": "hiryu"}, "anchors": {"area_cap": {"at": [0, 0], "r": 4000}}},
       "groups": [
         {
           "id": "akagi",
@@ -472,7 +466,7 @@
         "pilot": {
           "side": "blue",
           "seat": "air",
-          "preset": "dive-bomber",
+          "preset": "dive",
           "start": {"from": "air", "at": [-4400, 0], "hdg": 90, "alt": 5800, "speed": 100},
           "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 2, "from": "@same"},
           "onDry": {"do": "return", "text": "dry.bomb"},
@@ -490,7 +484,7 @@
       "id": "four-decks",
       "play": "strike",
       "env": {"time": "10:20", "sea": 2, "visibilityKm": 30, "cloud": {"cover": 0.5, "baseM": 700, "topM": 1500, "holes": 6}},
-      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "radiusKm": 25, "bounds": {"follow": "carriers", "warnKm": 18, "returnKm": 22}},
+      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "bounds": {"follow": "carriers"}},
       "groups": [
         {
           "id": "akagi",
@@ -645,7 +639,7 @@
         "pilot": {
           "side": "blue",
           "seat": "air",
-          "preset": "jet",
+          "preset": {"historic": "dive", "breakthrough": "modern"},
           "start": {"from": "air", "at": [-14500, 0], "hdg": 90, "alt": 1600, "speed": 250},
           "onPlayerLost": {"do": "end"},
           "onDry": {"do": "other-weapon", "weapon": "common.gun-20mm", "text": "dry.guns"},
@@ -864,7 +858,7 @@
         "skipper": {
           "side": "blue",
           "seat": "sub",
-          "preset": "fleet-sub",
+          "preset": "submerged",
           "onPlayerLost": {"do": "end"},
           "start": {"from": "sea", "at": [0, -7000], "hdg": 270, "speed": 1.5, "depth": 18},
           "onDry": {"do": "return", "text": "dry.torpedo"},
@@ -902,7 +896,7 @@
         "skipper": {
           "side": "blue",
           "seat": "sub",
-          "preset": "fleet-sub",
+          "preset": "submerged",
           "onPlayerLost": {"do": "end"},
           "start": {"from": "sea", "at": [0, 0], "hdg": 180, "speed": 2, "depth": 45},
           "onDry": {"do": "return", "text": "dry.torpedo"},
@@ -965,7 +959,7 @@
         "skipper": {
           "side": "blue",
           "seat": "sub",
-          "preset": "fleet-sub",
+          "preset": "submerged",
           "onPlayerLost": {"do": "end"},
           "start": {"from": "sea", "at": [0, 0], "hdg": 0, "speed": 1.5, "depth": 18},
           "onDry": {"do": "finish", "text": "dry.torpedo"},
@@ -1145,7 +1139,7 @@
         "skipper": {
           "side": "blue",
           "seat": "sub",
-          "preset": "modern-sub",
+          "preset": "submerged",
           "onPlayerLost": {"do": "end"},
           "start": {"from": "sea", "at": [0, 0], "hdg": 0, "speed": 4, "depth": 18},
           "onDry": {"do": "finish", "text": "dry.torpedo"},
@@ -1343,7 +1337,7 @@
         "captain": {
           "side": "blue",
           "seat": "ship",
-          "preset": "captain",
+          "preset": "captain-night",
           "start": {"from": "sea", "at": [0, 0], "hdg": 270, "speed": 14},
           "onPlayerLost": {"do": "end"},
           "order": {"do": "attack", "target": "kirishima"},
@@ -1409,11 +1403,11 @@
             }
           }
         },
-        "gunner": {"side": "blue", "seat": "ship", "preset": "gunner", "shareWith": "captain", "goal": "@captain"},
+        "gunner": {"side": "blue", "seat": "ship", "preset": "gunner-night", "shareWith": "captain", "goal": "@captain"},
         "captain-dd": {
           "side": "blue",
           "seat": "ship",
-          "preset": "captain",
+          "preset": "captain-night",
           "ifNotChosen": "absent",
           "start": {"from": "sea", "at": [0, 0], "hdg": 270, "speed": 15},
           "onPlayerLost": {"do": "end"},

@@ -361,7 +361,7 @@
     "normal": {"ai": {"attackers": {"ship": 3}}},
     "hard": {"ai": {"aimErr": 0.7, "attackers": {"ship": 4}}}
   },
-  "challenges": [{"id": "no-rain", "scoreMul": 1.1, "patch": [{"remove": "segments.charge.areas.rain-1"}]}],
+  "challenges": [{"id": "no-rain", "patch": [{"remove": "segments.charge.areas.rain-1"}]}],
   "badges": [
     {"id": "came-back", "text": "badge.came-back", "rampage": [0], "when": {"not": {"player-lost": true}}, "score": 200},
     {"id": "none-lost", "text": "badge.none-lost", "rampage": [2, 3], "when": {"protect": {"group": "cve", "atLeast": "all"}}, "score": 300}

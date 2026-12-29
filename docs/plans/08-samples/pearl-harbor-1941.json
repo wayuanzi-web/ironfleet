@@ -392,7 +392,7 @@
         "fighter": {
           "side": "blue",
           "seat": "air",
-          "preset": "jet",
+          "preset": {"historic": "fighter", "breakthrough": "modern"},
           "start": {"from": "air", "at": "@spawn_player_north", "hdg": 180, "alt": 1500, "speed": 250},
           "onPlayerLost": {"do": "end"},
           "bar": {"text": "bar.wards", "show": {"protect": {"group": "wards", "atLeast": 8}}, "ticks": [6]},
@@ -702,7 +702,7 @@
         "fighter": {
           "side": "blue",
           "seat": "air",
-          "preset": "prop",
+          "preset": "fighter",
           "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
           "onDry": {"do": "return", "text": "dry.guns"},
           "start": {"from": "air", "at": "@spawn_player_high", "hdg": 180, "alt": 3300, "speed": 120},
@@ -891,7 +891,7 @@
         "fighter": {
           "side": "blue",
           "seat": "air",
-          "preset": "prop",
+          "preset": "fighter",
           "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
           "onDry": {"do": "return", "text": "dry.guns"},
           "start": {"from": "air", "at": "@spawn_player_ewa", "hdg": 200, "alt": 1500, "speed": 130},
@@ -941,7 +941,7 @@
         "fighter": {
           "side": "blue",
           "seat": "air",
-          "preset": "prop",
+          "preset": "fighter",
           "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
           "onDry": {"do": "return", "text": "dry.guns"},
           "start": {"from": "runway", "at": "@rwy_wheeler", "speed": 0},
@@ -1163,7 +1163,7 @@
         "fighter": {
           "side": "blue",
           "seat": "air",
-          "preset": "prop",
+          "preset": "fighter",
           "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
           "onDry": {"do": "finish", "text": "dry.guns"},
           "start": {"from": "air", "at": "@spawn_player_high", "hdg": 180, "alt": 2500, "speed": 120},

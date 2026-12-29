@@ -176,7 +176,7 @@
         "pilot": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "medium-bomber",
+          "preset": "low",
           "start": {"from": "deck", "on": "hornet", "hdg": 300, "speed": 0},
           "finish": "none",
           "onPlayerLost": {"do": "next-unit", "when": "now", "lives": null, "from": "@same"},
@@ -206,7 +206,7 @@
         "pilot": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "medium-bomber",
+          "preset": "low",
           "onPlayerLost": {"do": "end"},
           "onDry": {"do": "return", "text": "dry.bomb"},
           "fuelRule": "on",
@@ -303,7 +303,7 @@
         "pilot": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "medium-bomber",
+          "preset": "low",
           "onPlayerLost": {"do": "end"},
           "onDry": {"do": "return", "text": "dry.bomb"},
           "fuelRule": "on",
@@ -346,7 +346,7 @@
         "pilot": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "medium-bomber",
+          "preset": "low",
           "onPlayerLost": {"do": "end"},
           "onDry": {"do": "finish", "text": "dry.guns"},
           "fuelRule": "on",
@@ -440,7 +440,7 @@
         "pilot": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "medium-bomber",
+          "preset": "low",
           "onPlayerLost": {"do": "end"},
           "onDry": {"do": "return", "text": "dry.bomb"},
           "fuelRule": "off",
@@ -519,7 +519,7 @@
         "escort": {
           "side": "blue",
           "seat": "air",
-          "preset": "jet",
+          "preset": "modern",
           "start": {"from": "catapult", "on": "carrier"},
           "finish": "none",
           "onPlayerLost": {"do": "next-unit", "when": "now", "lives": null, "from": "@same"},
@@ -578,7 +578,7 @@
         "escort": {
           "side": "blue",
           "seat": "air",
-          "preset": "jet",
+          "preset": "modern",
           "start": {"from": "air", "at": "@spawn_behind_formation", "alt": 900, "speed": 200},
           "onPlayerLost": {"do": "end"},
           "bar": {"text": "bar.formation", "show": {"protect": {"group": "b25s", "atLeast": 16}}, "ticks": [12]},
@@ -638,8 +638,8 @@
     }
   ],
   "transits": [
-    {"id": "leg-out", "distanceKm": 1200, "altM": 60, "speed": "@cruise", "wind": true, "roll": ["engine"]},
-    {"id": "leg-china", "distanceKm": 2200, "altM": 900, "speed": "@econ", "wind": true, "roll": ["engine"]}
+    {"id": "leg-out", "distanceKm": 1200, "altM": 60, "speed": "@cruise", "wind": true, "hdg": 275, "roll": ["engine"]},
+    {"id": "leg-china", "distanceKm": 2200, "altM": 900, "speed": "@econ", "wind": true, "hdg": 250, "roll": ["engine"]}
   ],
   "choices": [
     {

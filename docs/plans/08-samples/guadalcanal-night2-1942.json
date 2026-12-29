@@ -182,7 +182,7 @@
         "captain": {
           "side": "blue",
           "seat": "ship",
-          "preset": "captain",
+          "preset": "captain-night",
           "start": {"from": "sea", "at": "@spawn_player", "speed": 12},
           "onPlayerLost": {"do": "end"},
           "onDry": {"do": "finish", "text": "dry.shell"},
@@ -227,7 +227,7 @@
             }
           }
         },
-        "gunner": {"side": "blue", "seat": "ship", "preset": "gunner", "shareWith": "captain", "goal": "@captain"}
+        "gunner": {"side": "blue", "seat": "ship", "preset": "gunner-night", "shareWith": "captain", "goal": "@captain"}
       },
       "budget": [{"item": "slots.ship", "to": 24, "why": "兩邊的船全部在場，雷達上才會是一整片光點"}]
     },
@@ -407,7 +407,7 @@
         "captain": {
           "side": "blue",
           "seat": "ship",
-          "preset": "captain",
+          "preset": "captain-night",
           "start": {"from": "sea", "at": "@spawn_player", "speed": 12},
           "onPlayerLost": {"do": "end"},
           "onDry": {"do": "finish", "text": "dry.shell"},
@@ -442,7 +442,7 @@
             }
           }
         },
-        "gunner": {"side": "blue", "seat": "ship", "preset": "gunner", "shareWith": "captain", "goal": "@captain"}
+        "gunner": {"side": "blue", "seat": "ship", "preset": "gunner-night", "shareWith": "captain", "goal": "@captain"}
       },
       "budget": [{"item": "slots.ship", "to": 24, "why": "四艘戰艦同場，兩邊的船全部在場"}],
       "rampage": {

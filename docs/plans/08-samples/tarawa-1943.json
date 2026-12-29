@@ -254,7 +254,7 @@
         {"id": "first-shot", "when": {"t": 3}, "do": {"report": "tarawa.report.flash", "about": "guns-8in"}},
         {"id": "close-in", "when": {"t": 120}, "do": {"report": "tarawa.report.lvt-close"}}
       ],
-      "endWhen": {"reach": {"group": "lvts", "area": "@line_beach"}},
+      "endWhen": {"any": [{"reach": {"group": "lvts", "area": "@line_beach"}}, {"t": 240}]},
       "roles": {
         "gunner": {
           "side": "blue",
@@ -278,7 +278,7 @@
         "pilot": {
           "side": "blue",
           "seat": "air",
-          "preset": "attack",
+          "preset": {"historic": "fighter", "breakthrough": "modern"},
           "play": "strike",
           "start": {"from": "air", "at": "@spawn_air", "alt": 900, "speed": 120},
           "onPlayerLost": {"do": "next-unit", "when": "now", "lives": 3, "from": "@same"},
@@ -403,7 +403,7 @@
         "tank": {
           "side": "blue",
           "seat": "tank",
-          "preset": "commander",
+          "preset": "medium",
           "start": {"from": "ground", "at": "@beach_tank"},
           "onPlayerLost": {"do": "next-unit", "when": "now", "lives": 3, "from": "@same"},
           "onDry": {"do": "other-weapon", "weapon": "pacific.mg-50", "text": "dry.shell"},
@@ -418,7 +418,7 @@
         "squad": {
           "side": "blue",
           "seat": "infantry",
-          "preset": "squad-leader",
+          "preset": "rifle",
           "ifNotChosen": "absent",
           "start": {"from": "ground", "at": "@beach_red_1"},
           "onPlayerLost": {"do": "next-unit", "when": "now", "lives": 3, "from": "squads"},
@@ -516,7 +516,7 @@
     "normal": {"ai": {"attackers": {"fixed": 5}, "intelErr": 1}},
     "hard": {"ai": {"reactSec": 0.8, "attackers": {"fixed": 7}, "intelErr": 2}}
   },
-  "challenges": [{"id": "low-tide", "scoreMul": 1.1, "patch": [{"set": "segments.ashore.world.tideM", "to": "@tide_low"}]}],
+  "challenges": [{"id": "low-tide", "patch": [{"set": "segments.ashore.world.tideM", "to": "@tide_low"}]}],
   "badges": [
     {"id": "whole-row", "text": "badge.whole-row", "rampage": [2, 3], "when": {"streak": {"group": ["bunkers", "tanks"], "count": 6}}, "score": 200},
     {"id": "runway-usable", "text": "badge.runway-usable", "when": {"usable": {"target": "@rwy_betio", "atLeastFrac": 0.8}}, "score": 100}

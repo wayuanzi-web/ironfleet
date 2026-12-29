@@ -113,7 +113,7 @@
         "pilot": {
           "side": "blue",
           "seat": "air",
-          "preset": "dive-bomber",
+          "preset": "dive",
           "start": {"from": "air", "at": [0, -9000], "hdg": 0, "alt": 3000, "speed": 110},
           "goal": {
             "historic": {
@@ -192,7 +192,7 @@
         "pilot": {
           "side": "blue",
           "seat": "air",
-          "preset": "dive-bomber",
+          "preset": "dive",
           "start": {"from": "air", "at": [0, -9000], "hdg": 0, "alt": 3000, "speed": 110},
           "goal": {
             "historic": {
@@ -281,14 +281,34 @@
         "pilot": {
           "side": "blue",
           "seat": "air",
-          "preset": "jet",
+          "preset": {"historic": "dive", "breakthrough": "modern"},
           "start": {"from": "air", "at": [0, -12000], "hdg": 0, "alt": 2500, "speed": 230},
           "onPlayerLost": {"do": "end"},
           "onDry": {"do": "other-weapon", "weapon": "common.gun-20mm", "text": "dry.guns"},
           "bar": {"text": "bar.bb", "show": {"hit": {"group": "bb1", "by": "player", "atLeast": 3}}},
           "goal": {
             "common": {"win": {"doomed": {"group": "bb1", "atLeast": 1}}},
-            "breakthrough": {"stars": [{"win": true}, {"close": {"rule": "@passRule"}}, {"sink": {"group": "bb1", "atLeast": 1, "within": 150, "after": "last-hit"}}]},
+            "breakthrough": {
+              "stars": [{"win": true}, {"close": {"rule": "@passRule"}}, {"sink": {"group": "bb1", "atLeast": 1, "within": 150, "after": "last-hit"}}],
+              "orders": [
+                {
+                  "id": "defang",
+                  "text": "order.defang",
+                  "kind": "defang",
+                  "target": "bb1",
+                  "need": {"where": "turret", "hits": 6},
+                  "when": {
+                    "sequence": {
+                      "steps": [
+                        {"all": [{"disabled": {"group": "bb1", "what": "guns"}}, {"disabled": {"group": "bb1", "what": "aa", "leftAtMost": 0.33}}]},
+                        {"sink": {"group": "bb1"}}
+                      ]
+                    }
+                  },
+                  "tips": [{"text": "tip.next-turret"}]
+                }
+              ]
+            },
             "rampage": {
               "win": {
                 "all": [

@@ -139,7 +139,7 @@
         "fighter": {
           "side": "blue",
           "seat": "air",
-          "preset": "prop",
+          "preset": "fighter",
           "start": {"from": "air", "at": "@spawn_player", "alt": 5500, "speed": 110},
           "onPlayerLost": {"do": "end"},
           "onDry": {"do": "next-unit", "lives": 2, "from": "@same", "text": "dry.guns"},
@@ -277,7 +277,7 @@
         "fighter": {
           "side": "blue",
           "seat": "air",
-          "preset": "jet",
+          "preset": {"historic": "fighter", "breakthrough": "modern"},
           "start": {"from": "air", "at": "@spawn_player_far", "alt": 6000, "speed": 240},
           "onPlayerLost": {"do": "end"},
           "bar": {"text": "bar.bomb-line", "show": {"released": {"group": "bombers", "atLeastFrac": 1}}},

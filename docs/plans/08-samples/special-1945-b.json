@@ -173,7 +173,7 @@
         "captain": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "heavy-bomber",
+          "preset": "high",
           "fuelRule": "on",
           "home": "@area_exit",
           "onPlayerLost": {"do": "next-unit", "when": "now", "lives": null, "from": "@same"},
@@ -216,7 +216,7 @@
         "captain": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "heavy-bomber",
+          "preset": "high",
           "fuelRule": "on",
           "home": null,
           "onPlayerLost": {"do": "end"},
@@ -269,7 +269,7 @@
         "captain": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "heavy-bomber",
+          "preset": "high",
           "fuelRule": "on",
           "home": null,
           "onPlayerLost": {"do": "end"},
@@ -328,7 +328,7 @@
         "captain": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "heavy-bomber",
+          "preset": "high",
           "fuelRule": "on",
           "home": "@area_exit",
           "onPlayerLost": {"do": "end"},
@@ -340,7 +340,7 @@
         "escort": {
           "side": "blue",
           "seat": "air",
-          "preset": "jet",
+          "preset": "modern",
           "onPlayerLost": {"do": "end"},
           "start": {"from": "air", "at": "@spawn_ahead", "alt": 9000, "speed": 250},
           "bar": {"text": "bar.formation", "show": {"protect": {"group": "main-force", "atLeast": "all"}}},
@@ -381,12 +381,12 @@
       ],
       "sets": {},
       "areas": [{"id": "smoke-1", "kind": "smoke", "at": "@smoke_a", "radiusM": 900, "topM": 2500, "drift": [3, 1], "lifeSec": null, "blocks": ["eye"]}],
-      "endWhen": {"any": [{"released": {"atLeast": 1, "group": "captain"}}, {"reach": {"group": "player", "area": "@line_past"}}]},
+      "endWhen": {"any": [{"released": {"atLeast": 1, "group": "captain"}}, {"reach": {"group": "player", "area": "@line_past"}}, {"t": 240}]},
       "roles": {
         "captain": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "heavy-bomber",
+          "preset": "high",
           "fuelRule": "on",
           "home": "@area_exit",
           "onPlayerLost": {"do": "end"},
@@ -398,7 +398,7 @@
         "escort": {
           "side": "blue",
           "seat": "air",
-          "preset": "jet",
+          "preset": "modern",
           "onPlayerLost": {"do": "end"},
           "start": {"from": "air", "at": "@spawn_ahead", "alt": 9000, "speed": 250},
           "onDry": {"do": "finish", "text": "dry.guns"},
@@ -444,7 +444,7 @@
         "captain": {
           "side": "blue",
           "seat": "bomber",
-          "preset": "heavy-bomber",
+          "preset": "high",
           "fuelRule": "off",
           "home": null,
           "onPlayerLost": {"do": "next-unit", "when": "now", "lives": null, "from": "@same"},
@@ -462,7 +462,7 @@
         "escort": {
           "side": "blue",
           "seat": "air",
-          "preset": "jet",
+          "preset": "modern",
           "onPlayerLost": {"do": "end"},
           "fuelRule": "off",
           "start": {"from": "air", "at": "@spawn_ahead", "alt": 9000, "speed": 250},
@@ -502,7 +502,7 @@
       }
     }
   ],
-  "transits": [{"id": "leg-second", "distanceKm": 150, "altM": 9000, "speed": "@cruise", "wind": true, "roll": ["engine"]}],
+  "transits": [{"id": "leg-second", "distanceKm": 150, "altM": 9000, "speed": "@cruise", "wind": true, "hdg": 0, "roll": ["engine"]}],
   "choices": [
     {
       "id": "again-1",
