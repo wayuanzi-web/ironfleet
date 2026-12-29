@@ -1,0 +1,5 @@
+{
+ "說明": "預設預算（手冊4 規定 22，標準檔）。guard 是硬保護，超過就擋；view 只列出。數字都是推估，1-9 在手機量過再改；engine/core/limits.json 落地後改讀那一份。",
+ "view": {"tris": 400000, "draws": 200, "textureMB": 260, "firstMB": 8, "backgroundMB": 32},
+ "guard": {"memoryMB": 800}
+}

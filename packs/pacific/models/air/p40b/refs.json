@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "p40b",
+  "name": "P-40B",
+  "year": "1941-12（夏威夷）",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "man": {"title": "Tomahawk I 飛行員手冊（掃描）", "url": "https://www.manualslib.com/manual/2211758/Curtiss-P-40-Tomahawk.html", "kind": "當年手冊", "license": "查不到（轉載網站）；只取數字", "note": "出口型，機體和 P-40B 同一系列"},
+    "soy": {"title": "P-36、P-40 原廠圖比對（日本模型研究者的網頁）", "url": "http://soyuyo.main.jp/p40b/p40be-1.html", "kind": "研究網頁（依原廠圖推算）", "license": "查不到（頁面沒寫）；只取數字", "note": "作者註明總長是由分段圖相加推算"},
+    "en": {"title": "英文維基：P-40", "url": "https://en.wikipedia.org/wiki/Curtiss_P-40_Warhawk", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nnam": {"title": "美國國家海軍航空博物館：P-40B", "url": "https://history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/p/p-40b-tomahawk.html", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "aero": {"title": "Aero-Web：P-40B", "url": "https://aero-web.org/specs/curtiss/p-40b.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ff": {"title": "P-40B 依原廠圖重建的討論", "url": "https://forum.finescale.com/t/p-40b-based-on-the-original-curtiss-blueprints/250716", "kind": "論壇（依原廠圖）", "license": "有著作權；只取數字", "note": "只讀到前 10 萬字"},
+    "ahm": {"title": "美國遺產博物館：P-40B 41-13297", "url": "https://www.americanheritagemuseum.org/aircrafts/curtiss-p-40b-tomahawk", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "fsc": {"title": "模型論壇：P-40 塗裝討論（引用專書）", "url": "https://forum.finescale.com/t/p-40-color-scheme-question/250403", "kind": "論壇", "license": "有著作權；只取事實"},
+    "wp": {"title": "戰機論壇：珍珠港時的 P-40 標誌", "url": "https://www.warbird-photos.com/gpxd/viewtopic.php?p=40874", "kind": "論壇", "license": "有著作權；只取事實", "note": "作者自己說各書互相矛盾"}
+  },
+  "dims": [
+    {"item": "全長", "value": 9.67, "unit": "公尺", "src": ["man", "en"], "conf": "兩源一致", "alt": [{"value": 9.69, "src": "soy"}, {"value": 9.65, "src": "nnam"}, {"value": 9.68, "src": "aero"}], "note": "31 呎 8 又 1/2 到 9/16 吋"},
+    {"item": "翼展", "value": 11.37, "unit": "公尺", "src": ["man", "en", "soy"], "conf": "多源一致", "note": "37 呎 3.5 吋；原廠圖 447.5 吋"},
+    {"item": "高度（尾輪著地）", "value": 2.92, "unit": "公尺", "src": ["man"], "conf": "打架", "alt": [{"value": 3.25, "src": "en"}], "note": "手冊寫明是尾輪著地；維基沒寫姿勢，推估是水平或含螺旋槳"},
+    {"item": "翼面積", "value": 21.9, "unit": "平方公尺", "src": ["en"], "conf": "單源", "note": "236 平方呎"},
+    {"item": "翼弦", "value": "翼根 2.74、翼尖 1.18", "unit": "公尺", "src": ["soy"], "conf": "單源", "note": "108、46.6 吋"},
+    {"item": "上反角、安裝角", "value": "6、1", "unit": "度", "src": ["soy"], "conf": "單源"},
+    {"item": "水平尾翼展", "value": 3.9, "unit": "公尺", "src": ["soy"], "conf": "單源", "note": "153.6 吋"},
+    {"item": "主輪距", "value": 2.49, "unit": "公尺", "src": ["soy"], "conf": "單源", "note": "98.1 吋"},
+    {"item": "防火牆到螺旋槳罩尖", "value": 3.0, "unit": "公尺", "src": ["ff"], "conf": "單源", "note": "118.2 吋；機首長是這一型的辨認重點"},
+    {"item": "防火牆最大寬", "value": 1.0, "unit": "公尺", "src": ["soy"], "conf": "單源", "note": "39.4 吋"},
+    {"item": "螺旋槳直徑", "value": "約 3.35", "unit": "公尺", "src": ["soy"], "conf": "推估", "note": "三葉；作者說 P-40B 沒查到，用後期型的 132 吋代替"},
+    {"item": "武裝", "value": "機首 12.7 公釐 2 挺、每翼 7.62 公釐 2 挺", "unit": "", "src": ["nnam", "ahm"], "conf": "兩源一致"},
+    {"item": "最高速度", "value": 566, "unit": "公里／時", "src": ["nnam", "aero"], "conf": "兩源一致", "note": "352 哩／時"},
+    {"item": "空重", "value": 2536, "unit": "公斤", "src": ["nnam"], "conf": "單源", "note": "5,590 磅"}
+  ],
+  "yearDiff": [
+    {"state": "P-40（最早）", "what": "機翼只有兩挺槍、沒有裝甲與自封油箱", "src": ["en", "ahm"], "conf": "大致兩源一致", "note": "條目寫 B 型才加機翼槍，兩頁說法不完全相同"},
+    {"state": "P-40B（這一個模型）", "what": "每翼兩挺槍", "src": ["nnam", "ahm", "en"], "conf": "多源一致"},
+    {"state": "P-40C", "what": "機腹加副油箱與掛架", "src": ["en"], "conf": "單源", "note": "歐胡島當天也有 12 架"},
+    {"state": "塗裝 1941-12 夏威夷", "what": "上面橄欖綠、下面中灰，分界在機身下緣拉直；翼下黑字 US ARMY；圓標中間有紅點；方向舵紅白條已改漆", "src": ["fsc", "wp"], "conf": "大致兩源一致", "note": "都是論壇轉引專書"},
+    {"state": "機號", "what": "垂直尾翼寫大隊代號（例：18P）、機身大號碼；當天哪一架是幾號說法不一", "src": ["wp"], "conf": "待查證"}
+  ],
+  "images": [
+    {"title": "80-G-32906：韋勒四號機庫旁燒毀的 P-40", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-air.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12-07", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "機翼與塗裝，1941-12 的真實狀態", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "SC 127000：貝洛斯機場受損的 P-40", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-air.htm", "by": "美國陸軍通信兵；原件國家檔案館", "year": "1941-12-09", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "塗裝、標誌、機號", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "博物館實機 41-13297（當天在韋勒機庫裡沒受損的那一架）", "url": "https://www.americanheritagemuseum.org/aircrafts/curtiss-p-40b-tomahawk", "by": "美國遺產博物館", "year": "現代", "license": "查不到（頁面沒寫）", "use": "實機近景：機首、起落架、座艙；塗裝是修復後的", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "P-40B、P-40C 大修手冊 T.O. 01-25CE-3", "url": "https://aircorpslibrary.com/overhaul-instructions-for-p-40b-and-p-40c-pursuit-airplanes/", "by": "美國陸軍航空隊；AirCorps Library 轉售", "year": "1941-09-25", "license": "原件推估為美國政府作品；掃描檔付費，頁面沒寫條款", "use": "官方手冊 96 頁，結構與座艙；要花錢買，先不買", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "P-36、P-40 比對圖", "url": "http://soyuyo.main.jp/p40b/p40be-1.html", "by": "日本模型研究者", "year": "現代", "license": "查不到（頁面沒寫）", "use": "只看數字與差別，不描", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片可以標出處核對（推估公有領域）。授權清楚的三面圖沒找到；研究網頁的圖只看，不描、不存。",
+  "decide": [
+    {"what": "長、翼展", "pick": "9.67×11.37", "why": "手冊與條目相同，其他說法差 3 公分以內"},
+    {"what": "高度", "pick": "用 2.92 當尾輪著地的高", "why": "唯一寫明姿勢的是當年手冊；做好後用輪距與螺旋槳驗算"},
+    {"what": "螺旋槳", "pick": "先用 3.35", "why": "只是代替值，座艙前方看得到，打開照片量比例再改"}
+  ],
+  "conflicts": [
+    "高度：2.92（手冊，尾輪著地）對 3.25（維基，沒寫姿勢）。",
+    "全長：9.65 到 9.69，差 4 公分。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑與槳葉外形（鋼空心或鋁實心）",
+    "座艙儀表板的官方照片",
+    "當天升空那幾架的機號",
+    "授權清楚的三面圖"
+  ]
+}

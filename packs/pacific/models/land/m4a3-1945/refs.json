@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "m4a3-1945",
+  "name": "M4A3（硫磺島、沖繩）",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "afv": {"title": "AFV Database：M4 系列", "url": "https://afvdatabase.com/usa/m4sherman.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "tb": {"title": "陸戰隊史期刊 2023 夏：第 4 戰車營在太平洋", "url": "https://www.usmcu.edu/Outreach/Marine-Corps-University-Press/MCH/Marine-Corps-History-Summer-2023/The-4th-Tank-Battalion-in-the-Pacific/", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "車長（含側裙、不含砲）", "value": 6.27, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "247 吋；不含側裙的 M4A3 是 5.91"},
+    {"item": "車寬", "value": "不含側裙 2.62、含側裙 2.67", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "車高（到車長塔）", "value": 2.94, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "115.7 吋"},
+    {"item": "戰鬥重", "value": 31.6, "unit": "公噸", "src": ["afv"], "conf": "單源"},
+    {"item": "離地高", "value": 0.43, "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "履帶", "value": "寬 0.4206、節距 0.152、每邊 79 節、接地長 3.73", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "輪組", "value": "每邊 3 個台車、每個 2 輪，直立渦形彈簧；每個台車後面 1 個托帶輪；前驅動輪 13 齒", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "主砲", "value": "75 公釐，彈 104 發（待發 4，其餘在車底水套箱）", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "裝甲：車體", "value": "前上 64 公釐（離垂直 47 度）、前下 108 到 51、側後 38、頂 19、底 25 到 13", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "裝甲：砲塔", "value": "防盾 89 加 51、前 76、側後 51、頂 25", "unit": "公釐", "src": ["afv"], "conf": "單源"},
+    {"item": "最高速", "value": 42, "unit": "公里／時", "src": ["afv"], "conf": "單源"},
+    {"item": "能力", "value": "爬坡 60%、過 0.61 公尺垂直牆、2.29 公尺壕、涉水 0.91", "unit": "", "src": ["afv"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "濕式彈藥架型（47 度車體）", "what": "大艙蓋、裝填手橢圓艙蓋、砲塔後面底部抬高；早期缺車長塔，用兩片艙蓋", "src": ["afv"], "conf": "單源"},
+    {"state": "硫磺島第 4 戰車營", "what": "艙蓋上焊 1.5 吋網目的「鳥籠」54 輛、前斜面與砲塔焊備用履帶、後面電話、加裝水箱 21 輛", "src": ["tb"], "conf": "單源"},
+    {"state": "和 M4A2 的差別", "what": "引擎室格柵門橫跨整個車尾，後板角度 10–22 度（M4A2 是 0–10）", "src": ["afv"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 104307-KN：硫磺島，登陸車與 M4 戰車往內陸走（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/i04000/i04307kc.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02 下旬", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "車身顏色、黑沙、兩種車並排的大小", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "硫磺島：車側釘木板的 M4A3，第 5 戰車營", "url": "https://www.worldwarphotos.info/gallery/usa/tanks/m4_sherman/marine-m4a3-sherman-of-the-5th-tank-battalion-in-ditch-iwo-jima", "by": "轉載網站", "year": "1945-02", "license": "查不到", "use": "**車側木板、標誌**", "conf": "只在搜尋結果看到標題"},
+    {"title": "AFV Database：M4A3(75)W（主頁，裡面連到實車照片）", "url": "https://afvdatabase.com/usa/m4sherman.html", "by": "網站作者（博物館實車照）", "year": "現代", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "實車各角度近照，只看不用", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔車型", "pick": "47 度車體、濕式彈藥架、直立渦形彈簧", "why": "1945 年可用；陸戰隊那一批是不是全部這一型沒讀到原文，標「推定」"},
+    {"what": "外掛", "pick": "木板、鳥籠、備用履帶、沙包各做成可以開關的零件；硫磺島全開，沖繩陸軍車只開備用履帶與沙包", "why": "兩地的車外觀不同"}
+  ],
+  "conflicts": [
+    "戰車史期刊的改裝數字只屬於第 4 戰車營，第 5 戰車營的做法不同（木板）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "第 4、第 5 戰車營的 M4A3 是乾式還是濕式",
+    "沖繩陸軍各營的車型（資料常寫 M4、M4A3 混用）",
+    "通氣管在硫磺島有沒有用"
+  ]
+}

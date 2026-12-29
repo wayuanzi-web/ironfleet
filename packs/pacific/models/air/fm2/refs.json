@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "fm2",
+  "name": "FM-2（f4f4 的差分）",
+  "year": "1944-10 至 1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enF4F": {"title": "英文維基：F4F", "url": "https://en.wikipedia.org/wiki/Grumman_F4F_Wildcat", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "how4": {"title": "History of War：F4F 各型", "url": "https://www.historyofwar.org/articles/weapons_F4F_wildcat_stats.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ibF4": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：F4F", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/f4f.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "只有 F4F-4 的要目"},
+    "avF4": {"title": "Air Vectors：F4F", "url": "https://airvectors.net/avwcat.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "mF4": {"title": "二戰飛機性能與重量整理：F4F、FM", "url": "https://www.mnvdet.com/PAOWWIIACWTS/Grumman_F4F_FM.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "siFM": {"title": "史密森尼：FM-1（和 F4F-4 同外形）", "url": "https://www.si.edu/object/nasm_A19610122000", "kind": "博物館", "license": "頁面寫使用條件另訂；只取數字"},
+    "ibFM": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：FM-2", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/fm2.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 8.81, "unit": "公尺", "src": ["how4", "ibFM"], "conf": "兩源一致", "note": "28 呎 11 吋，比 F4F-4 長 5 公分"},
+    {"item": "翼展（展開）", "value": 11.58, "unit": "公尺", "src": ["enF4F", "how4", "ibF4", "avF4"], "conf": "多源一致", "note": "38 呎"},
+    {"item": "翼面積", "value": 24.15, "unit": "平方公尺", "src": ["avF4", "ibF4", "mF4"], "conf": "多源一致", "note": "260 平方呎"},
+    {"item": "高度", "value": 3.61, "unit": "公尺", "src": ["enF4F", "siFM"], "conf": "打架", "alt": [{"value": 2.81, "src": "avF4"}, {"value": 4.5, "src": "siFM"}], "note": "11 呎 10 吋；2.81 是 9 呎 2 吋，推估是別的姿勢或量到別處"},
+    {"item": "垂尾加高", "value": 0.22, "unit": "公尺", "src": ["avF4"], "conf": "單源", "note": "8.5 吋；維基也寫比較高，沒寫多少"},
+    {"item": "螺旋槳", "value": "三葉 Curtiss Electric，葉根沒有套，直徑 3.05 公尺", "unit": "", "src": ["avF4", "mF4"], "conf": "兩源一致", "note": "直徑只有後者寫，10 呎"},
+    {"item": "發動機", "value": "R-1820-56 或 -56W，1,350 馬力，9 汽缸單排", "unit": "", "src": ["how4", "ibFM", "avF4"], "conf": "多源一致"},
+    {"item": "最高速度", "value": 534, "unit": "公里／時", "src": ["ibFM", "avF4"], "conf": "兩源一致", "note": "332 哩／時"},
+    {"item": "武裝", "value": "12.7 公厘 4 挺", "unit": "", "src": ["how4", "ibFM", "avF4"], "conf": "多源一致", "note": "每挺幾發沒查到"},
+    {"item": "外掛", "value": "250 磅炸彈 2 枚，或 5 吋火箭 6 枚", "unit": "", "src": ["ibFM", "avF4"], "conf": "兩源一致", "note": "火箭架是最後 1,400 架才有"}
+  ],
+  "yearDiff": [
+    {"state": "和 F4F-4 的差別", "what": "引擎罩換短粗的 R-1820 用；排氣口下面兩個、兩側各一個；垂尾加高；機腹沒有窗；直立無線電桅；4 挺", "src": ["avF4", "enF4F", "how4"], "conf": "多源一致", "note": "細節多半只有前者寫"},
+    {"state": "摺翼", "what": "和 F4F-4 相同", "src": ["mF4"], "conf": "單源"},
+    {"state": "最後 1,400 架", "what": "翼下每邊三個火箭短架", "src": ["avF4"], "conf": "單源", "note": "薩馬島（1944-10）有沒有，待查證"}
+  ],
+  "images": [
+    {"title": "80-G-287497：薩馬島海戰當天，基昆灣號的 FM-2", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/fm2.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-10-25", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "就是那一場：塗裝、標誌、掛載", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-287594：桑提號的 FM-2，雷伊泰", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/fm2.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-10-20", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "側面", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-224669：試飛", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/fm2.htm", "by": "美國國家檔案館（美國海軍）", "year": "約 1943 年底", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "垂尾與引擎罩的形狀", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-K-1601（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/ac-usn22/f-types/fm2.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-05-08", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "顏色", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "美國海軍標準飛機性能表：FM-2", "url": "https://aahs-online.org/images/Navy_SAC/FM-2.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "差分怎麼做", "pick": "換引擎罩、螺旋槳、垂尾，每邊拿掉一挺", "why": "機身中段與機翼沿用；零件改超過三成就自己一副骨架"},
+    {"what": "火箭短架", "pick": "做成可以關掉的零件", "why": "1945-04 裝，1944-10 先不裝"}
+  ],
+  "conflicts": [
+    "高度同 f4f4；FM-2 垂尾較高，不可以照抄母檔的高度。"
+  ],
+  "deviations": [],
+  "todo": [
+    "FM-2 自己的高度",
+    "每挺備彈",
+    "1944-10-25 有沒有火箭"
+  ]
+}

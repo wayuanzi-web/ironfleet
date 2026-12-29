@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "gato-1942",
+  "name": "小鯊魚級潛艦（1942，高艦橋；gato-1944 的差分）",
+  "year": "1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：小鯊魚級", "url": "https://en.wikipedia.org/wiki/Gato-class_submarine", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nav": {"title": "NavSource：小鯊魚號 SS-212 照片頁", "url": "https://www.navsource.org/archives/08/08212.htm", "kind": "照片目錄", "license": "各張分開；多數寫美國海軍或國家檔案館照片"},
+    "vg": {"title": "艦隊潛艦外形指南 第 4 篇：小鯊魚級（2024）", "url": "https://pigboats.com/images/3/3b/A_VISUAL_GUIDE_TO_THE_FLEET_SUBMARINES_PART_4_GATO_CLASS_2024.pdf", "kind": "研究文章", "license": "有著作權（2024）；只取事實", "note": "艦橋 1 到 4A 的分法是作者自己取的名字，不是海軍用語"},
+    "vg1": {"title": "艦隊潛艦外形指南（2010 修訂版）", "url": "https://www.submarinemuseums.org/docs/fleetboats1r.pdf", "kind": "研究文章", "license": "查不到（頁面沒有授權說明）；只取事實", "note": "和 vg 同一位作者，不算獨立來源"},
+    "nhl": {"title": "國家史蹟提名表：鱈魚號 SS-224", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/86000088_text", "kind": "官方史蹟紀錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 95.0, "unit": "公尺", "src": ["en", "nav"], "conf": "兩源一致", "note": "船殼和 gato-1944 同一份，不另外做"},
+    {"item": "最大寬", "value": 8.31, "unit": "公尺", "src": ["en", "nav", "nhl"], "conf": "多源一致", "note": "27 呎 3 吋"},
+    {"item": "吃水", "value": 4.65, "unit": "公尺", "src": ["nav", "nhl"], "conf": "兩源一致", "alt": [{"value": 5.2, "src": "en"}], "note": "15 呎 3 吋；鱈魚號 15 呎。5.2 是最大吃水，水線要用 4.65 這一組"},
+    {"item": "甲板砲", "value": "3 吋 50 倍徑 1 門，在艦橋後面", "unit": "", "src": ["vg", "vg1"], "conf": "大致兩源一致", "note": "兩份是同一位作者；艦橋三型起多半移到前面"},
+    {"item": "對空", "value": "12.7 公厘機槍起步，之後換 20 公厘", "unit": "", "src": ["vg", "nav"], "conf": "大致兩源一致", "note": "NavSource 另外列 7.62 公厘 2 挺"}
+  ],
+  "yearDiff": [
+    {"state": "艦橋一型：竣工時", "what": "包住的航海艦橋、長而彎的後擋板、潛望鏡座外面包板", "src": ["en", "vg"], "conf": "兩源一致", "note": "1942 年中以前"},
+    {"state": "艦橋二型", "what": "後面機槍平台的擋板拆掉，換成欄杆和鋼索", "src": ["en", "vg"], "conf": "兩源一致", "note": "1942-03-09 批准；約 4 月起出現"},
+    {"state": "艦橋二 A 型", "what": "潛望鏡座的包板也拆掉，看起來像骨架", "src": ["vg"], "conf": "單源", "note": "1942-09-26 批准"},
+    {"state": "艦橋三型", "what": "前面的包覆航海艦橋切掉，前後各一個機砲平台", "src": ["en", "vg"], "conf": "兩源一致", "note": "1942 年底到 1943 年初起"},
+    {"state": "雷達", "what": "SD 對空雷達桅在潛望鏡座上；SJ 對海雷達 1942 年起陸續加裝，刺鮁號 1942-08 已經有", "src": ["vg"], "conf": "單源", "note": "刺鮁號的雷達見照片目錄 19-N-33840 的圖說"},
+    {"state": "造船廠差別：電船公司", "what": "後擋板是彎的；艏水平舵後面一排半圓形流水孔", "src": ["vg"], "conf": "單源"},
+    {"state": "造船廠差別：海軍船廠", "what": "後擋板約 45 度斜；兩排較小的橢圓形流水孔", "src": ["vg"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "19-N-33836、33837、33839、33840：刺鮁號（海軍船廠造）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/ss238.htm", "by": "美國海軍船舶局；美國國家檔案館", "year": "1942-08-10", "license": "頁面寫國家檔案館館藏，沒寫授權；推估公有領域", "use": "1942 年艦橋；圈起來的是剛改的地方", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-395026、80-G-395028：刺鮁號全艇、艏部與甲板砲", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/ss238.htm", "by": "美國國家檔案館", "year": "1942-08-02", "license": "頁面沒寫；推估公有領域", "use": "1942 年全艇側影、甲板砲位置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 74515：咆哮者號", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-74000/NH-74515.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面空白", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "電船公司造的外形", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。外形指南有著作權，只取事實。",
+  "decide": [
+    {"what": "1942 年用哪一型艦橋", "pick": "二型：前面的包覆艦橋還在，後擋板已經拆掉", "why": "1942 年春到年底最常見，和 1944 的低艦橋對比清楚；中途島（1942-06）也說得通"},
+    {"what": "換哪些零件", "pick": "艦橋圍殼、潛望鏡座包板、甲板砲與砲位、機槍、雷達桅", "why": "船殼、舵、槳、魚雷管外門不變"},
+    {"what": "中途島代用", "pick": "只能當代用並註明", "why": "當天那一艘是獨角鯨級，另一副骨架（手冊7 已寫）"}
+  ],
+  "conflicts": [
+    "一型和二型的分界：維基寫一型到 1942 年中，兩份指南寫二型 1942-03 批准；同一時間兩種都看得到。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開 80-G-395026，核對 1942-08 的側影",
+    "二型艦橋的高度",
+    "中途島當時各艇的雷達"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "pennsylvania-1944",
+  "name": "賓夕法尼亞（重建後）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enP": {"title": "英文維基：賓夕法尼亞號", "url": "https://en.wikipedia.org/wiki/USS_Pennsylvania_(BB-38)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "改裝日期寫 1942-04 到 08"},
+    "nP": {"title": "Navypedia：賓夕法尼亞級", "url": "http://www.navypedia.org/ships/usa/us_bb_pennsylvania.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "改裝日期寫 1943-01"}
+  },
+  "dims": [
+    {"item": "全長", "value": 185.4, "unit": "公尺", "src": ["nP", "enP"], "conf": "大致兩源一致"},
+    {"item": "水線長", "value": 182.9, "unit": "公尺", "src": ["nP"], "conf": "單源"},
+    {"item": "最大寬", "value": 32.4, "unit": "公尺", "src": ["nP"], "conf": "單源", "note": "和 arizona-1941 同一副船殼；**沒有像田納西加寬**"},
+    {"item": "滿載吃水", "value": 9.19, "unit": "公尺", "src": ["nP"], "conf": "單源", "note": "改裝後可能更深"},
+    {"item": "主砲", "value": "356 公釐 45 倍徑三聯裝 4 座", "unit": "", "src": ["nP", "enP"], "conf": "大致兩源一致"},
+    {"item": "副砲兼高角砲", "value": "127 公釐 38 倍徑連裝 8 座", "unit": "", "src": ["enP", "nP"], "conf": "兩源一致"},
+    {"item": "40 公釐四聯裝", "value": "10 座", "unit": "", "src": ["enP", "nP"], "conf": "兩源一致"},
+    {"item": "20 公釐", "value": "單裝 34 或 51", "unit": "", "src": ["nP", "enP"], "conf": "打架"},
+    {"item": "後桅", "value": "三腳後桅拆掉，換成甲板室與後指揮儀", "unit": "", "src": ["enP"], "conf": "單源", "note": "前三腳桅留著是推估"},
+    {"item": "彈射器", "value": "1 座", "unit": "", "src": ["nP"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12", "what": "見 pennsylvania-1941；兩座三腳桅", "src": ["enP"], "conf": "單源"},
+    {"state": "1942 或 1943-01（這一個模型）", "what": "上層改做、127 公釐連裝 8 座", "src": ["enP", "nP"], "conf": "兩源一致", "note": "兩邊差半年到一年；以 1943-08 照片已改好為準，1944 年不受影響"},
+    {"state": "1945-03", "what": "20 公釐 71 門", "src": ["enP"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-K-2106：在浮塢裡（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-p/bb38.htm", "by": "美國國家檔案館（美國海軍）", "year": "約 1944", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**防雷凸出部的形狀**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 67584：砲擊關島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-p/bb38.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-07-21", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "三個月前的外形", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-156820-A：右舷與上層圖", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-p/bb38.htm", "by": "美國國家檔案館（美國海軍）", "year": "約 1943", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**側面與甲板線圖**，船廠畫迷彩用", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "SC 245169：阿留申", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-p/bb38.htm", "by": "美國海軍歷史與遺產司令部", "year": "1943-08-12", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "船殼", "pick": "用 arizona-1941 的", "why": "寬度沒變，手冊寫法成立"},
+    {"what": "蘇里高的角色", "pick": "在隊形裡但不開火", "why": "頁面寫找不到目標，沒有射擊"},
+    {"what": "迷彩", "pick": "不用 80-G-156820 的 Design 3D", "why": "館方寫那個設計從來沒有塗上去"}
+  ],
+  "conflicts": [
+    "改裝完成：1942-08 對 1943-01。",
+    "20 公釐：51 對 34。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1944-10 的實際塗裝",
+    "40 公釐位置",
+    "前桅高度"
+  ],
+  "forBattle": {
+    "surigao": {"what": "雷達找不到目標，整場沒有開火", "src": ["enP"]}
+  }
+}

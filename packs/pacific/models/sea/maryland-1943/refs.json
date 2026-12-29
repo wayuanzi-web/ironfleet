@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "maryland-1943",
+  "name": "馬里蘭 BB-46",
+  "year": "1943-11；1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "np": {"title": "Navypedia：科羅拉多級", "url": "https://www.navypedia.org/ships/usa/us_bb_colorado.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：科羅拉多級", "url": "https://en.wikipedia.org/wiki/Colorado-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enM": {"title": "英文維基：馬里蘭", "url": "https://en.wikipedia.org/wiki/USS_Maryland_(BB-46)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：馬里蘭", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-m/bb46.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長×水線長", "value": "190.2×182.9", "unit": "公尺", "src": ["np"], "conf": "單源", "note": "和 `colorado-1941` 相同"},
+    {"item": "最大寬（有凸出部）", "value": 32.9, "unit": "公尺", "src": ["np", "enC"], "conf": "大致兩源一致", "note": "enC 只寫凸出部完工日：馬里蘭 1941-08-01、科羅拉多 1942-02-26"},
+    {"item": "滿載吃水", "value": "10.7 到 10.8", "unit": "公尺", "src": ["np"], "conf": "單源"},
+    {"item": "滿載排水量", "value": "39,100 到 40,396", "unit": "噸", "src": ["np"], "conf": "單源"},
+    {"item": "主砲", "value": "16 吋 45 倍徑雙聯 4 座", "unit": "", "src": ["np"], "conf": "單源"},
+    {"item": "桅", "value": "**前面是完整的籠式桅；後面的籠式桅 1942 年初已經切短**，只剩一截", "unit": "", "src": ["enC"], "conf": "單源", "note": "塔型桅 1942 年就做好，放在倉庫，1944 年才裝"},
+    {"item": "副砲（5 吋 51 倍徑）", "value": "1943-11 又拆 2 門", "unit": "", "src": ["np", "enC"], "conf": "兩源一致", "note": "剩幾門：馬里蘭、科羅拉多的起算數不同，見 todo"},
+    {"item": "高射砲", "value": "5 吋 25 倍徑 8 門", "unit": "", "src": ["np"], "conf": "大致單源"},
+    {"item": "40 公釐（1943-11）", "value": "四聯裝 6 座加雙聯裝 4 座", "unit": "", "src": ["np"], "conf": "打架", "alt": [{"value": "四聯裝 6、雙聯裝 2，共 28 管", "src": "enC"}], "note": "改裝在塔拉瓦之前還是之後，兩個來源都只寫「11 月」"},
+    {"item": "28 公釐", "value": "1943-11 拆 6 座四聯裝", "unit": "", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"item": "20 公釐", "value": "1943-02 有 48 門；1943-11 減 8，約 40", "unit": "門", "src": ["np", "enC"], "conf": "大致兩源一致"},
+    {"item": "彈射器", "value": "1942 年初拆 1 座，剩艦尾 1 座", "unit": "", "src": ["np"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1943-11-20 塔拉瓦", "what": "前籠式桅、後桅短截；28 公釐與 40 公釐的交接就在這個月", "src": ["np", "enC"], "conf": "兩源一致", "note": "enM 說 1943 年在珍珠港五週大修時加 40 公釐，支持塔拉瓦前已換"},
+    {"state": "1944 年 2 到 4 月：布雷默頓大修", "what": "後面換成塔型桅；40 公釐雙聯減 2、四聯加 2；20 公釐減 4、加四聯 1；雷達換 Mark 8", "src": ["np", "enC"], "conf": "大致兩源一致"},
+    {"state": "1944-06 塞班", "what": "上面那個狀態；06-22 右舷艦艏中 1 枚空投魚雷", "src": ["enM"], "conf": "單源"},
+    {"state": "1944-10 蘇里高", "what": "同 1944-06，艦艏修好", "src": ["enM"], "conf": "大致單源"},
+    {"state": "1945 年夏", "what": "副砲全換 5 吋 38 倍徑雙聯 8 座：**不可以用在前面任何一場**", "src": ["np", "enM"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "80-G-54398：馬里蘭後主砲開火，塔拉瓦前", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-m/bb46.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943-11-20", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**當天**：艦橋、機砲、後桅", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-63820：普吉灣，看迷彩", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-m/bb46.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-04-25", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**1944-06 差分的迷彩與桅**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-65057：大修後試航", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-m/bb46.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-04-26", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上，另一個角度", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-28341：普吉灣外", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-m/bb46.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-02-09", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "後桅切短後的樣子", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "桅", "pick": "1943-11 做前籠式桅加後桅短截；1944-06 後面換塔型桅", "why": "級別條目寫得很清楚；手冊只寫「仍有籠式桅」，要分前後"},
+    {"what": "40 公釐", "pick": "1943-11 用四聯 6、雙聯 2（28 管）", "why": "兩個來源都有四聯 6；雙聯的數目 2 或 4，先做少的，打開 80-G-54398 再定"}
+  ],
+  "conflicts": [
+    "40 公釐雙聯 4 座或 2 座。",
+    "enM 說 1942 年初 5 吋 25 倍徑換成 38 倍徑：和 Navypedia、級別條目（1945 年才換）不合，不採用。"
+  ],
+  "deviations": [],
+  "todo": [
+    "5 吋 51 倍徑剩幾門、在哪一層",
+    "1943-11 的塗裝（1944-04 才有迷彩照片）",
+    "塔型桅高"
+  ],
+  "forBattle": {"hits": "1944-06-22 塞班外，一式陸攻的魚雷打在右舷艦艏，2 人死亡，倒退著開回珍珠港。1944-02 夸賈林：一號砲塔砲管襯套裂開", "src": ["enM"]}
+}

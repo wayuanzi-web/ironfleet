@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "casablanca-1944",
+  "name": "卡薩布蘭加級護航航母",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nC": {"title": "Navypedia：卡薩布蘭加級", "url": "https://navypedia.org/ships/usa/us_cv_casablanca.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：卡薩布蘭加級", "url": "https://en.wikipedia.org/wiki/Casablanca-class_escort_carrier", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enG": {"title": "英文維基：甘比爾灣 CVE-73", "url": "https://en.wikipedia.org/wiki/USS_Gambier_Bay", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ns": {"title": "NavSource：甘比爾灣 CVE-73", "url": "https://www.navsource.org/archives/03/073.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 156.1, "unit": "公尺", "src": ["nC", "enC", "enG"], "conf": "多源一致", "note": "512 呎 3 吋"},
+    {"item": "水線長", "value": 149.4, "unit": "公尺", "src": ["nC", "enC", "enG"], "conf": "多源一致", "note": "490 呎"},
+    {"item": "水線寬", "value": 19.9, "unit": "公尺", "src": ["nC", "enC", "enG"], "conf": "多源一致", "note": "65 呎 2 吋"},
+    {"item": "最大寬（含舷側平台）", "value": 32.9, "unit": "公尺", "src": ["nC", "enC", "enG"], "conf": "多源一致", "note": "108 呎"},
+    {"item": "吃水", "value": 6.32, "unit": "公尺", "src": ["nC", "enC", "enG"], "conf": "多源一致", "note": "滿載；甘比爾灣條目的要目欄另寫 22 呎 6 吋（6.86）"},
+    {"item": "排水量", "value": "標準 8,188／滿載 10,902", "unit": "長噸", "src": ["nC", "enC", "enG"], "conf": "多源一致"},
+    {"item": "飛行甲板", "value": "144.5×24.4", "unit": "公尺", "src": ["nC", "enC", "enG"], "conf": "多源一致", "note": "474×80 呎；甘比爾灣條目只寫長"},
+    {"item": "機庫", "value": "78.0×17.1×5.3", "unit": "公尺", "src": ["nC", "enC"], "conf": "大致兩源一致", "note": "256–257×56 呎；高只有 nC 寫"},
+    {"item": "升降機", "value": "2 座，前後各一：12.6×10.1、12.7×11.5", "unit": "公尺", "src": ["nC", "enC"], "conf": "打架", "note": "維基寫兩座都是 12.8×10.4（42×34 呎）"},
+    {"item": "彈射器", "value": "1 具 H-2，艦艏", "unit": "", "src": ["nC", "enC"], "conf": "兩源一致"},
+    {"item": "127 公釐 38 倍徑", "value": "單裝 1 門，艦艉", "unit": "", "src": ["nC", "enC", "enG"], "conf": "多源一致", "note": "開放式，在艦艉平台"},
+    {"item": "40 公釐", "value": "連裝 8 座，共 16 管", "unit": "", "src": ["enC", "enG"], "conf": "打架", "alt": [{"value": "連裝 4 座", "src": "nC"}], "note": "竣工設計是連裝 4 座"},
+    {"item": "20 公釐", "value": "單裝 20", "unit": "門", "src": ["enC", "enG"], "conf": "打架", "alt": [{"value": 12, "src": "nC"}], "note": "竣工設計 12 門"},
+    {"item": "雷達", "value": "SG、SK", "unit": "", "src": ["nC"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "設計與竣工", "what": "40 公釐連裝 4 座、20 公釐 12 門", "src": ["nC", "enC"], "conf": "兩源一致"},
+    {"state": "最後標準", "what": "40 公釐連裝 8 座、20 公釐 20 門", "src": ["enC", "nC", "enG"], "conf": "大致多源一致", "note": "維基寫「到 1945 年」，Navypedia 寫 1946-01；**1944-10 是哪一種沒有查到**"},
+    {"state": "甘比爾灣的迷彩", "what": "Measure 32，Design 15A，1944-04", "src": ["ns"], "conf": "單源"},
+    {"state": "各艦", "what": "六艘的迷彩樣式不同", "src": [], "conf": "待查證", "note": "每艘各找一張 1944 照片"}
+  ],
+  "images": [
+    {"title": "NH 79408：甘比爾灣在港，迷彩", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國海軍歷史與遺產司令部", "year": "1944-04", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面、迷彩；最該先打開", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 79409：甘比爾灣艦艏", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-79000/NH-79409.html", "by": "美國海軍歷史與遺產司令部", "year": "1944-04", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "艦艏形狀、迷彩", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 106571：加里寧灣修理返航", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國海軍歷史與遺產司令部", "year": "1944-11-25", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "薩馬島中彈以後的樣子、迷彩", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-302258：懷特普萊恩斯", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國國家檔案館（美國海軍）", "year": "約 1944-04", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-47028：聖洛（原名中途島）", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國國家檔案館（美國海軍）", "year": "1944-04-07", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "塞提斯灣號 CVE-90 總圖冊", "url": "https://legacy.maritime.org/doc/plans/cve90.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1945", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "同型艦官方圖：艦島、舷側平台、四個煙口的位置；尺寸第一優先", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "雷伊泰戰鬥經驗報告照片集 78-VI", "url": "https://ibiblio.org/hyperwar/USN/rep/Leyte/BatExp/Leyte-BE-78.2.html", "by": "美國海軍", "year": "1944-10-25", "license": "轉載頁沒另寫授權；推估為美國政府作品、公有領域", "use": "當天水柱、煙幕、甘比爾灣中彈的樣子", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "機砲", "pick": "40 公釐連裝 8 座、20 公釐 20 門，標「推定」", "why": "兩個來源說是最後標準；數甘比爾灣 1944 年照片可以改"},
+    {"what": "升降機", "pick": "照塞提斯灣總圖冊", "why": "兩個來源差 1 公尺"}
+  ],
+  "conflicts": [
+    "升降機尺寸：12.6×10.1 與 12.7×11.5，對兩座都是 12.8×10.4。",
+    "40 公釐：甘比爾灣條目內文寫單裝 8 門、要目欄寫連裝 8 座。",
+    "吃水：6.32 對 6.86。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1944-10 的機砲數（數照片）",
+    "六艘各自的迷彩",
+    "煙囪口的位置與形狀",
+    "飛行甲板離水線的高度",
+    "甲板停機的樣子"
+  ],
+  "forBattle": {
+    "gambierBay": {"what": "約 08:10 起被多艦射擊；約 08:20 前機艙進水，減到約 10 節；08:45 停下；08:50 棄艦；09:07 翻覆；09:11 沉沒。中彈多半穿過薄船殼", "src": ["enG"]}
+  }
+}

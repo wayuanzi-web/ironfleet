@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "yahagi-1945",
+  "name": "矢矧（阿賀野型輕巡）",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "tromY": {"title": "矢矧行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/yahagi_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enY": {"title": "英文維基：矢矧（1942）", "url": "https://en.wikipedia.org/wiki/Japanese_cruiser_Yahagi_(1942)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enC": {"title": "英文維基：阿賀野型", "url": "https://en.wikipedia.org/wiki/Agano-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "頁內註明引自 Japanese Cruisers of the Pacific War（1997）等書"},
+    "jaC": {"title": "日文維基：阿賀野型", "url": "https://ja.wikipedia.org/wiki/阿賀野型軽巡洋艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目表讀出來欄位錯亂，只取有標籤的值"},
+    "jaY": {"title": "日文維基：矢矧", "url": "https://ja.wikipedia.org/wiki/矢矧_(軽巡洋艦)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "wikid": {"title": "日文維基鏡像：阿賀野型要目（計画值）", "url": "https://ja.wikid.org/%E9%98%BF%E8%B3%80%E9%87%8E%E5%9E%8B%E8%BB%BD%E5%B7%A1%E6%B4%8B%E8%89%A6", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：阿賀野型", "url": "https://navypedia.org/ships/japan/jap_cr_agano.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：阿賀野型", "url": "https://rikukaigun.org/Nishida/e/stc0336.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jw": {"title": "大日本帝国海軍艦艇：矢矧", "url": "https://japanese-warship.com/light/yahagi/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ne": {"title": "Naval Encyclopedia：阿賀野型", "url": "https://naval-encyclopedia.com/ww2/japan/agano-class-cruisers.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 174.5, "unit": "公尺", "src": ["navy", "enY", "jw", "wikid"], "conf": "多源一致", "alt": [{"value": 174.1, "src": "nishi"}, {"value": 174.1, "src": "enC"}]},
+    {"item": "水線長", "value": 172.0, "unit": "公尺", "src": ["navy", "nishi", "wikid"], "conf": "多源一致"},
+    {"item": "垂線間長", "value": 162.0, "unit": "公尺", "src": ["navy", "nishi", "wikid"], "conf": "多源一致"},
+    {"item": "最大寬", "value": 15.2, "unit": "公尺", "src": ["navy", "nishi", "enY", "jw"], "conf": "多源一致"},
+    {"item": "吃水（公試平均）", "value": 5.63, "unit": "公尺", "src": ["navy", "nishi", "enY", "wikid"], "conf": "多源一致", "note": "滿載吃水沒查到；做水線要用當天的載重"},
+    {"item": "標準排水量", "value": 6652, "unit": "噸", "src": ["navy", "nishi", "enY"], "conf": "多源一致"},
+    {"item": "滿載排水量", "value": 8534, "unit": "噸", "src": ["navy", "nishi", "enC"], "conf": "多源一致", "alt": [{"value": 8338.4, "src": "wikid"}]},
+    {"item": "公試排水量", "value": 7710, "unit": "噸", "src": ["wikid"], "conf": "打架", "alt": [{"value": 7590, "src": "nishi"}, {"value": 7590, "src": "enY"}, {"value": 7934, "src": "jw"}]},
+    {"item": "主砲", "value": "15.2 公分連裝 3 座（前 2 後 1）", "unit": "", "src": ["jaC", "jw", "navy"], "conf": "多源一致"},
+    {"item": "高角砲", "value": "8 公分級（實際口徑 7.6 公分）連裝 2 座，左右各一", "unit": "", "src": ["jaC", "jw", "navy"], "conf": "多源一致"},
+    {"item": "魚雷管", "value": "61 公分四聯裝 2 座，中線上", "unit": "", "src": ["jaC", "jw", "navy", "enC"], "conf": "多源一致"},
+    {"item": "彈射器", "value": "1 座，長約 19 公尺；水上機 2 架", "unit": "", "src": ["enC"], "conf": "單源", "note": "矢矧、酒匂 19 公尺；阿賀野、能代 26 公尺"},
+    {"item": "推進", "value": "4 軸", "unit": "", "src": ["jaC", "enC"], "conf": "多源一致"},
+    {"item": "裝甲（機艙舷側／甲板）", "value": "60／20", "unit": "公釐", "src": ["jaC", "enC"], "conf": "多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1943-12 竣工", "what": "25 公釐機砲：說法三種（三聯裝 2＋雙聯裝 4；三聯裝 6＋雙聯裝 4；三聯裝 6）", "src": ["jw", "navy", "jaC"], "conf": "打架"},
+    {"state": "1944-01", "what": "試驗並裝上 21 號電探", "src": ["tromY", "enY"], "conf": "兩源一致"},
+    {"state": "1944-02 初，吳", "what": "25 公釐共 32 管：三聯裝 8、單裝 8", "src": ["tromY"], "conf": "單源"},
+    {"state": "1944-07 初，吳（1944-10 也用這個）", "what": "船中部加三聯裝 2 座，共 48 管：三聯裝 10、單裝 18；加裝 13 號、22 號電探", "src": ["tromY", "jw"], "conf": "兩源一致"},
+    {"state": "1944-11 至 12，佐世保", "what": "單裝再加 10 挺；部分機砲改遙控", "src": ["navy", "jaY", "tromY"], "conf": "多源一致"},
+    {"state": "1945-04（這一個模型）", "what": "25 公釐共 58 管：三聯裝 10、單裝 28（由上兩列相加）；電探 21 號 1、22 號 2、13 號 1；機砲加防盾", "src": ["tromY", "navy", "jw", "jaC"], "conf": "推估"},
+    {"state": "1944 差分 agano-1944", "what": "矢矧拿掉 10 挺單裝與防盾。能代另做：彈射器 26 公尺、機砲數不同", "src": ["tromY", "enC"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "NH 62575：矢矧遭攻擊、嚴重傾斜", "url": "https://worddisk.com/wiki/File:Japanese_light_cruiser_Yahagi_under_attack_and_listing_heavily,_7_April_1945_(NH_62575).jpg", "by": "美國海軍", "year": "1945-04-07", "license": "頁面標公有領域", "use": "1945-04 的機砲座、電探、桅的位置（俯視）", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "size": "最大 4520×4404"},
+    {"title": "NH 62416：矢矧漏油", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-62000/NH-62416.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒寫（依標題推估 1945-04-07）", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上；漏油的樣子", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "6110×4998 TIFF"},
+    {"title": "80-G-316084：矢矧遭攻擊", "url": "https://wikipedia.com/wiki/File:Japanese_light_cruiser_Yahagi_under_attack_by_U.S._planes_on_7_April_1945_(80-G-316084).jpg", "by": "美國海軍（依編號推估）", "year": "1945-04-07", "license": "查不到（頁面讀不到，只看到搜尋結果的標題）", "use": "同上", "conf": "只有標題"},
+    {"title": "矢矧出佐世保做公試", "url": "https://ja.wikipedia.org/wiki/矢矧_(軽巡洋艦)", "by": "頁面沒寫", "year": "1943-12-19", "license": "查不到（只讀到圖說）", "use": "側面：煙囪、艦橋、桅的高度", "conf": "只有圖說"},
+    {"title": "阿賀野型識別圖", "url": "https://www.historyofwar.org/Pictures/pictures_agano_plans.html", "by": "美國 Recognition 雜誌（戰時）", "year": "頁面沒寫", "license": "查不到（頁面沒有授權說明）；原件是美國戰時識別雜誌，推估為美國政府作品", "use": "配置核對；依戰時照片畫的，不能當尺寸依據", "conf": "只看過目錄頁，圖沒打開", "image": "https://www.historyofwar.org/Pictures/agano_plans.jpg"},
+    {"title": "NH 95489：酒匂", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-95000/NH-95489.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒寫", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同型艦；戰後狀態，機砲與電探不同", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "日本國會圖書館 CPD-1 艦艇圖面", "url": "https://ndlsearch.ndl.go.jp/rnavi/occupation/CPD_1", "by": "日本國會圖書館（原件美國國家檔案館）", "year": "1932–1945", "license": "查不到（頁面沒寫轉載條件；標「網路公開」）", "use": "官方總圖；有沒有這一型還沒查到", "conf": "艦名清單讀不到"}
+  ],
+  "license": "可以看著核對並標出處：NH 62575（公有領域）。其他沒逐張確認，只核對、不描形、不存檔、不散布。沒有用到要標作者的 CC BY-SA 線圖。",
+  "decide": [
+    {"what": "長、寬", "pick": "全長 174.5、水線 172.0、垂線間 162.0、寬 15.2", "why": "四個來源相同；174.1 差 0.4 公尺，不到 1 公尺，分區不受影響"},
+    {"what": "高度", "pick": "沒有數字；用 1943-12-19 公試側面照解比例", "why": "沒找到有標尺寸的側視圖"},
+    {"what": "配置", "pick": "1945-04 的照片最優先，識別圖只核對", "why": "識別圖是戰時依照片推的"},
+    {"what": "機砲", "pick": "三聯裝 10、單裝 28，共 58 管", "why": "行動紀錄 1944-07 的 48 管，加兩個來源都寫的 11 月 10 挺"}
+  ],
+  "conflicts": [
+    "全長：174.5（Navypedia、英文維基單艦、japanese-warship、日文鏡像）對 174.1（英文維基艦型、Materials of IJN）。",
+    "公試排水量：7,710、7,590、7,934 三種。",
+    "竣工時 25 公釐機砲：三聯裝 2 座、6 座兩說，加不加雙聯裝 4 座也不同。",
+    "1944-12 機砲：日文維基寫三聯裝 8＋單裝 28；行動紀錄與 japanese-warship 寫 7 月起三聯裝 10。採 10。",
+    "1945-04 機砲總數：58（相加）對 61（Naval Encyclopedia，自己註明是推測）。採 58。",
+    "1944-07 加裝：行動紀錄寫三聯裝 2，Navypedia 寫三聯裝 4。Navypedia 各次相加得不到 48，採行動紀錄。"
+  ],
+  "deviations": [],
+  "todo": [
+    "每座機砲的位置（要看俯視照片）",
+    "滿載吃水、型深、桅頂高、煙囪高",
+    "防盾的形狀與裝在哪幾座",
+    "22 號電探是 1 座還是 2 座（行動紀錄沒寫數量）",
+    "隔艙壁位置（沉沒資料先標推定）",
+    "CPD-1 有沒有阿賀野型的總圖",
+    "爆雷數（16、18、36 三說）"
+  ],
+  "forBattle": {
+    "hits": "魚雷約 7 枚、炸彈約 12 枚；第一枚 12:46 中機艙、當場失去動力，14:05 向右翻覆沉沒",
+    "src": ["tromY", "enY", "enC"]
+  }
+}

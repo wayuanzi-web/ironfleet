@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "betio-1943",
+  "kind": "scene",
+  "name": "景10 貝蒂歐島（塔拉瓦）",
+  "year": "1943-11-20",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N01_00_E172_00。雲端機器讀得到"},
+    "reef": {"title": "陸戰隊小冊 Across the Reef", "url": "https://gutenberg.org/cache/epub/48836/pg48836-images.html", "kind": "官方小冊（轉載）", "license": "美國政府作品，公有領域"},
+    "army": {"title": "陸軍官方戰史 Seizure of the Gilberts and Marshalls 第九章", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Gilberts/USA-P-Gilberts-9.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "mono": {"title": "陸戰隊專書 The Battle for Tarawa 第一章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Tarawa/USMC-M-Tarawa-1.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "lone": {"title": "戰時情報：貝蒂歐島的防禦", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "kind": "戰時報告（轉載）", "license": "美國政府作品，公有領域"},
+    "usni": {"title": "美國海軍學會 2008-12：越過礁盤", "url": "https://www.usni.org/magazines/naval-history/2008/december/across-reef-assault-betio", "kind": "期刊", "license": "有著作權；只取數字與事實，不抄文句"},
+    "wiki": {"title": "英文維基：貝蒂歐", "url": "https://en.wikipedia.org/wiki/Betio", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "tide": {"title": "Tide-forecast：塔拉瓦潮汐推算", "url": "https://www.tide-forecast.com/tide/Tarawa/tide-times", "kind": "商業推算", "license": "有著作權；只取數字與事實，不抄文句", "note": "基準是最低低潮面，小潮約 0.27–1.62、大潮約 -0.09–2.17"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [1.3575, 172.93], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "島的中段，跑道附近"},
+    {"item": "島的面積", "value": 1.54, "unit": "平方公里", "src": ["wiki"], "conf": "兩源一致", "note": "現在量到 1.64，含戰後的港區與填土"},
+    {"item": "現在的陸地範圍", "value": {"x": [-1260, 2980], "y": [-1630, 770]}, "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "量到", "note": "北座標 400 以上那一條往北伸的是現在的港口堤，1943 年沒有"},
+    {"item": "島長", "value": "不到 3 哩（4.8 公里）；量到約 4.3", "unit": "", "src": ["reef", "cop"], "conf": "兩源一致"},
+    {"item": "島最寬", "value": "800 碼（730 公尺）", "unit": "", "src": ["reef"], "conf": "單源", "note": "西端最寬，往東收成尖尾"},
+    {"item": "島最高", "value": 3.0, "unit": "公尺", "src": ["reef", "mono"], "conf": "兩源一致", "note": "10 呎；**高度檔上的 10–16 公尺是樹和房子，不能用**，陸地高度用 shape.json 手刻 1.5–3.0"},
+    {"item": "礁盤寬", "value": "手冊 500–550 公尺；戰史寫涉水 500–1,000 碼（457–914）", "unit": "公尺", "src": ["reef", "army"], "conf": "兩源一致", "note": "三段灘頭不一樣寬，西邊（紅一）最寬"},
+    {"item": "礁盤面高", "value": -0.6, "unit": "公尺，離平均海平面", "src": ["mono", "usni"], "conf": "依戰史推定", "note": "預期滿潮時礁上有 5 呎（1.5 公尺）水，實際只約 3 呎（0.9）"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -0.8, "normal": 0, "high": 0.8}, "unit": "公尺", "src": ["tide"], "conf": "推估", "note": "low 讓登陸車才過得去；high 登陸艇也過得去"},
+    {"item": "這一場用的潮位", "value": 0.3, "unit": "公尺", "src": ["usni", "mono"], "conf": "依戰史推定", "note": "小潮滿潮：推算上比平均海平面高約 0.3–0.6，礁上水深約 0.9。水位「30 小時幾乎沒漲」，11-22 才恢復"},
+    {"item": "三段灘頭寬", "value": "各 600 碼（549 公尺）", "unit": "", "src": ["army"], "conf": "單源", "note": "紅一在西、紅二在中、紅三在長碼頭東邊，都朝北（潟湖側）"},
+    {"item": "海堤", "value": "紅一約 1.5 公尺高；紅二是約 1.2 公尺的椰木堤，離水約 20 碼（18 公尺）", "unit": "", "src": ["army"], "conf": "單源"},
+    {"item": "長碼頭長", "value": 460, "unit": "公尺", "src": [], "conf": "打架", "alt": [{"value": 914, "src": "reef"}], "note": "手冊與多數說法約 500 碼，伸到礁邊；小冊寫約 1,000 碼（914）。採 500 碼：要和礁盤寬相符"},
+    {"item": "岸砲", "value": "8 吋 4 門（西南角 2、東南岸 2）；14 公分 4 門（西北角 2、東端 2）；8 公分 6 門兩個砲台", "unit": "", "src": ["lone"], "conf": "單源"},
+    {"item": "高射砲", "value": "12.7 公分雙聯 4；75 公釐 8", "unit": "", "src": ["lone"], "conf": "單源"},
+    {"item": "碉堡與火點", "value": "約 500 座；輕戰車 14 輛", "unit": "", "src": ["reef", "lone"], "conf": "兩源一致"},
+    {"item": "障礙", "value": "南岸 V 形木柵高約 3 公尺，兩翼長 700、300 碼；水泥角錐 1.2 公尺；反戰車壕深 1.5–2.1、寬 3.7–4.3 公尺", "unit": "", "src": ["lone"], "conf": "單源"},
+    {"item": "外海水深", "value": -30, "unit": "公尺", "src": [], "conf": "依戰史推定", "note": "礁邊外 200 公尺；運輸艦與火力艦要的數字看海圖"},
+    {"item": "09:00 的太陽", "value": "高約 38 度、方位約 116 度（東南東）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1943-11-20", "what": "全島椰子林，砲轟後大半折斷；跑道在中間；岸邊整圈椰木海堤與火點", "src": ["reef", "army", "lone"], "conf": "多源一致"},
+    {"state": "戰後到現在", "what": "建了港口與防波堤、堤道、住宅；岸線往外填", "src": ["cop"], "conf": "量到"}
+  ],
+  "images": [
+    {"title": "80-G-401620：貝蒂歐垂直航照", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-401000/80-G-401620.html", "by": "美國海軍；原件國家檔案館", "year": "1943", "license": "美國政府作品，推估公有領域；轉載頁沒有另寫授權", "use": "**最重要的一張**：5,938×4,938，岸線、跑道、碼頭、礁", "conf": "只讀到說明"},
+    {"title": "戰前情報圖", "url": "https://img.pacificwrecks.com/location/kiribati/betio/maps/map-tarawa-intel-1943.html", "by": "美國軍方", "year": "1943", "license": "戰時政府圖，推估公有領域；網站轉載", "use": "火點、砲、障礙的編號位置", "conf": "只讀到說明"},
+    {"title": "陸軍附圖五", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Gilberts/maps/USA-P-Gilberts-V.jpg", "by": "美國陸軍", "year": "1955 出版", "license": "美國政府作品，公有領域", "use": "灘頭分界、進展線", "conf": "只讀到標題"},
+    {"title": "1943-11-24 空照", "url": "https://en.wikipedia.org/wiki/File:Tarawa_aerial_view_24_Nov_1943.jpg", "by": "美國海軍", "year": "1943-11-24", "license": "美國政府作品，推估公有領域；轉載頁沒有另寫授權", "use": "戰後第一天的樣子：彈坑、斷樹、碼頭", "conf": "只讀到說明"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "陸地高度", "pick": "手刻 1.5–3.0 公尺", "why": "高度檔量到的是樹"},
+    {"what": "長碼頭", "pick": "460 公尺", "why": "礁盤 500 公尺左右，碼頭的用途就是伸到礁邊"},
+    {"what": "三種潮位", "pick": "-0.8、0、0.8，史實用 0.3", "why": "礁面 -0.6 時，三種潮位剛好分出：登陸車才行、登陸艇擱淺、登陸艇過得去"}
+  ],
+  "conflicts": [
+    "長碼頭 500 碼對 1,000 碼。",
+    "礁上水深：預期 5 呎，實際約 3 呎。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開 80-G-401620：岸線、跑道長、礁邊",
+    "打開情報圖：火點編號",
+    "當年的海圖：外海水深"
+  ],
+  "forBattle": [
+    "戰車涉水 500 碼以上，水下彈坑是主要損失來源；`dig_` 的位置要在路線上但看得出來（水色）。"
+  ]
+}

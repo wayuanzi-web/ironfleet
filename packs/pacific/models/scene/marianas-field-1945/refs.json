@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "marianas-field-1945",
+  "kind": "scene",
+  "name": "景21",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cudem": {"title": "NOAA NCEI CUDEM 1/9 角秒 陸地加水深（北馬里亞納）", "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_CNMI_9560/index.html", "data": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_CNMI_9560/NCEI_ninth_Topobathy_CNMI_EPSG-4269.vrt", "kind": "高度與水深資料", "license": "同系列的夏威夷頁面寫在美國境內不受著作權保護、不可用於航海；這一份的頁面沒讀到，用前再確認", "note": "格距約 3.4 公尺，陸地和海底同一份；另有 1 公尺版 CNMI_Topobathy_DEM_2019_9474。雲端機器讀得到"},
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N15_00_E145_00、N14_00_E145_00。雲端機器讀得到。只當備用"},
+    "tide": {"title": "NOAA 驗潮站 1633227 塔納帕格港", "url": "https://tidesandcurrents.noaa.gov/benchmarks/1633227.html", "kind": "潮位", "license": "美國政府作品，公有領域"},
+    "nps": {"title": "國家史蹟檔案", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/85003268_text", "kind": "官方文件", "license": "美國政府作品，公有領域"},
+    "wiki": {"title": "英文維基：北場", "url": "https://en.wikipedia.org/wiki/North_Field_(Tinian)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [15.07, 145.635], "unit": "緯度、經度", "src": ["cudem"], "conf": "量到", "note": "四條跑道的中間；機場的座標落在 [365, 243]"},
+    {"item": "跑道數", "value": "4 條平行，接近東西向", "unit": "", "src": ["nps", "wiki", "cudem"], "conf": "多源一致"},
+    {"item": "四條跑道中線的北座標", "value": [870, 470, 10, -480], "unit": "公尺", "src": ["cudem"], "conf": "量到", "note": "**跑道在 3.4 公尺的高度檔上還看得出來**，誤差約 ±20；由北到南"},
+    {"item": "跑道的東座標範圍", "value": [-800, 1680], "unit": "公尺", "src": ["cudem"], "conf": "量到", "note": "看得出來的長約 2,480，誤差約 ±50"},
+    {"item": "跑道長", "value": 2591, "unit": "公尺", "src": ["nps"], "conf": "打架", "alt": [{"value": 2438, "src": "wiki"}], "note": "8,500 呎；維基 8,000 呎（2,438）；量到約 2,480"},
+    {"item": "跑道間距", "value": "約 400–490", "unit": "公尺", "src": ["cudem"], "conf": "量到"},
+    {"item": "跑道寬", "value": "約 60", "unit": "公尺", "src": [], "conf": "待查證", "note": "史蹟檔案沒寫；高度檔上的平帶約 30–60"},
+    {"item": "跑道兩端高", "value": [17, 33], "unit": "公尺：西端、東端", "src": ["cudem"], "conf": "量到", "note": "往東慢慢升高 16 公尺"},
+    {"item": "完工", "value": "1945-01-01、01 月中、02-27、05-05", "unit": "", "src": ["nps"], "conf": "單源"},
+    {"item": "滑行道與停機位", "value": "滑行道約 11 哩（17.7 公里）；硬地停機位 265；維修坪 2；一號跑道北邊有兩個裝彈坑", "unit": "", "src": ["nps"], "conf": "單源"},
+    {"item": "海岸", "value": "西北岸離跑道西端約 200–600 公尺；東岸約 300 公尺外就是陡坎下海", "unit": "", "src": ["cudem"], "conf": "量到", "note": "手冊說的「斷崖外就是海」成立"},
+    {"item": "南邊的丘", "value": [[165, -555, -3315], [138, -1535, -1925]], "unit": "公尺：高、東、北", "src": ["cudem"], "conf": "量到"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -0.21, "normal": 0, "high": 0.24}, "unit": "公尺", "src": ["tide"], "conf": "單源", "note": "塔納帕格驗潮站"},
+    {"item": "北岸灘頭", "value": "兩處，寬約 60 與 120 碼，礁約 100 碼", "unit": "", "src": ["nps"], "conf": "單源", "note": "只當背景"}
+  ],
+  "yearDiff": [
+    {"state": "1945-01 到 05", "what": "跑道一條一條完工；戰役日期決定做幾條", "src": ["nps"], "conf": "單源"},
+    {"state": "1945-08", "what": "四條全開", "src": ["nps"], "conf": "單源"},
+    {"state": "現在", "what": "跑道與滑行道還在，樹長滿兩旁", "src": ["cudem", "nps"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "80-G-306715：1945 年的北場", "url": "https://www.history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/tinian-invasion/80-g-306715-tinian-island--marianas.html", "by": "美國海軍；原件國家檔案館", "year": "1945", "license": "頁面把著作權欄寫成海軍歷史司令部；推估為美國政府作品", "use": "**最重要的一張**：停機位排法、滑行道", "conf": "只讀到說明"},
+    {"title": "空照", "url": "https://ww2online.org/node/90220", "by": "二戰博物館", "year": "1945", "license": "館方授權沒讀到", "use": "只核對", "conf": "只讀到說明"},
+    {"title": "天寧島 1:25,000", "url": "https://maps.lib.utexas.edu/maps/topo/pacific_islands/", "by": "美國地質調查局", "year": "1999", "license": "美國政府作品，公有領域", "use": "岸線、道路", "conf": "只讀到清單"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "NOAA National Centers for Environmental Information（CUDEM，公有領域，標出處即可）",
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "跑道長", "pick": "2,591 公尺，兩端以量到的平帶為中心往外補", "why": "官方史蹟檔案的數字；差約 110 公尺，要看航照"}
+  ],
+  "conflicts": [
+    "跑道長：8,500 呎對 8,000 呎，量到約 2,480 公尺。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開 80-G-306715：停機位、跑道寬",
+    "CUDEM 這一份的授權頁"
+  ],
+  "forBattle": [
+    "從別座島起飛的那一場先用它代替，寫進 `substitutes`（手冊已寫）。"
+  ]
+}

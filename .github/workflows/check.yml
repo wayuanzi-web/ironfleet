@@ -1,21 +1,106 @@
+# 每次推送的快檢查。主線保護只認「check」這個工作名稱，不要改名。
+# models、content 是前置工作：沒動到就略過，失敗或取消時 check 跟著紅。工具由 25、08 之後接上 npm run check:models、check:content。
 name: check
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: 故意失敗的樣本，用來證明前置工作失敗時 check 會跟著紅
+        type: choice
+        options: [none, models, content]
+        default: none
 permissions:
   contents: read
+env:
+  HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 jobs:
-  check:
-    name: check
+  changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      models: ${{ steps.kinds.outputs.models }}
+      content: ${{ steps.kinds.outputs.content }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ env.HEAD_SHA }}
+      - id: kinds
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node tools/build/changes.js "$BASE_SHA" "$HEAD_SHA"
+
+  models:
+    needs: changes
+    if: needs.changes.outputs.models == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.HEAD_SHA }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - if: inputs.sample == 'models'
+        run: echo "故意失敗的樣本"; exit 1
+      - run: |
+          npm pkg get scripts.check:models | grep -q '^{}$' && echo "::notice::還沒有模型檢查（1-4 才接上），這次沒查" || true
+          npm run check:models --if-present
+
+  content:
+    needs: changes
+    if: needs.changes.outputs.content == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.HEAD_SHA }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - if: inputs.sample == 'content'
+        run: echo "故意失敗的樣本"; exit 1
+      - run: |
+          npm pkg get scripts.check:content | grep -q '^{}$' && echo "::notice::還沒有內容檢查（0-9、1-2 才接上），這次沒查" || true
+          npm run check:content --if-present
+
+  check:
+    name: check
+    needs: [changes, models, content]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ env.HEAD_SHA }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm run check
+      - name: 前置工作有沒有失敗
+        if: always()
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node tools/build/gate.js
+
+  record:
+    name: 記下主線顏色
+    needs: check
+    if: always() && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          RESULT: ${{ needs.check.result }}
+        run: node tools/build/status.js main "$RESULT" "$(node tools/build/version.js)" "流程第 $GITHUB_RUN_NUMBER 次"

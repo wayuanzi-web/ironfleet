@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "b5n2",
+  "name": "九七式艦攻 B5N2（三號，一二型）",
+  "year": "1941-12 至 1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：B5N", "url": "https://en.wikipedia.org/wiki/Nakajima_B5N", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ja": {"title": "日文維基：九七式艦上攻擊機", "url": "https://ja.wikipedia.org/wiki/九七式艦上攻撃機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jac": {"title": "j-aircraft：B5N2 說明", "url": "https://j-aircraft.com/main/newkits/b5n2desc.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "pham": {"title": "珍珠港航空博物館：B5N2", "url": "https://www.pearlharboraviationmuseum.org/blog/nakajima-b5n2/", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jf": {"title": "j-aircraft：珍珠港機的塗裝與標誌問答", "url": "https://j-aircraft.com/faq/pearl_harbor.htm", "kind": "論壇整理", "license": "有著作權；只取事實", "note": "不同人的意見互相矛盾"},
+    "mus": {"title": "日本飛機模型館：九七式一號艦攻", "url": "https://www.ne.jp/asahi/airplane/museum/cl-pln6/97KANKOU.html", "kind": "二手整理", "license": "查不到（頁面沒寫）；只取數字"},
+    "ib5": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：珍珠港：日軍的圖與照片", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-ja5.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.3, "unit": "公尺", "src": ["en", "ja", "jac", "pham"], "conf": "多源一致"},
+    {"item": "翼展", "value": 15.52, "unit": "公尺", "src": ["en", "ja", "jac", "pham"], "conf": "多源一致", "note": "15.518"},
+    {"item": "高度", "value": 3.7, "unit": "公尺", "src": ["en", "ja", "jac"], "conf": "多源一致", "note": "姿勢沒寫"},
+    {"item": "翼面積", "value": 37.7, "unit": "平方公尺", "src": ["en", "ja", "jac", "pham"], "conf": "多源一致"},
+    {"item": "折翼後的寬", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "當年要求不超過 7.5 公尺，那是規格不是實測；左右翼往上折、翼尖在座艙上方交疊，右翼有一部分在左翼下面"},
+    {"item": "螺旋槳", "value": "三葉定速金屬", "unit": "", "src": ["en"], "conf": "單源", "note": "直徑待查證"},
+    {"item": "重量", "value": "空重 2,279，全備 3,800，最大 4,100", "unit": "公斤", "src": ["en", "pham"], "conf": "兩源一致", "note": "日文條目空重 2,200"},
+    {"item": "最高速度", "value": 378, "unit": "公里／時", "src": ["en", "jac"], "conf": "兩源一致", "note": "3,600 公尺高度"},
+    {"item": "巡航速度", "value": 259, "unit": "公里／時", "src": ["en"], "conf": "單源", "note": "140 節"},
+    {"item": "發動機", "value": "榮一一型，14 汽缸星型", "unit": "", "src": ["en", "ja"], "conf": "兩源一致", "note": "j-aircraft 寫榮二一型、1,115 馬力，是別的型，不採"},
+    {"item": "武裝", "value": "後座 7.7 公釐 1 挺；沒有前射機槍", "unit": "", "src": ["pham", "en"], "conf": "兩源一致", "alt": [{"value": "前射 7.7 公釐 2 挺", "src": "jac"}], "note": "頁面說法不同"},
+    {"item": "掛載", "value": "800 公斤魚雷或穿甲彈一枚，或小炸彈", "unit": "", "src": ["en", "pham"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "一號（B5N1）", "what": "光三型引擎，機首罩又大又圓；常被誤用的 80-G-182245 就是這一型", "src": ["mus", "en", "ib5"], "conf": "多源一致", "note": "電影拍攝的畫面，不是珍珠港"},
+    {"state": "三號（這一個模型）", "what": "榮一一型引擎，機首罩小", "src": ["en", "ja", "mus"], "conf": "多源一致"},
+    {"state": "尾碼與機身帶（六艘航母）", "what": "赤城 AI 紅一條、加賀 AII 紅兩條、蒼龍 BI 藍一條、飛龍 BII 藍兩條、翔鶴 EI 白一條、瑞鶴 EII 白兩條", "src": ["jf"], "conf": "單源", "note": "那一頁講的是零戰；B5N2 只逐一提到幾架，用同一套代號"},
+    {"state": "塗裝 1941-12", "what": "多數上面綠、下面灰綠；綠底下有沒有灰棕色、是不是現地噴的，沒有定論；一架指揮機可能是原色金屬", "src": ["jf"], "conf": "打架", "note": "加賀機的實物機翼有照片"}
+  ],
+  "images": [
+    {"title": "80-G-182249、NH 50603：從翔鶴或瑞鶴起飛", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-ja1.htm", "by": "日本海軍原攝，美軍擄獲；美國國家檔案館", "year": "1941-12-07", "license": "頁面寫官方照片，沒寫授權；原攝是日方，授權待查證", "use": "側面、塗裝、起落架", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 50940：加賀機的機翼殘骸", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-ja3.htm", "by": "美國海軍；海軍歷史與遺產司令部", "year": "1941-12", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "翼面塗裝與標誌的實物", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-21218：飛過希卡姆上空", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-air.htm", "by": "日本海軍原攝，美軍擄獲；美國國家檔案館", "year": "1941-12-07", "license": "頁面寫官方照片，沒寫授權；原攝是日方，授權待查證", "use": "飛行姿態、下面的顏色", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "B5N 識別圖（美軍技術航空情報中心）", "url": "https://commons.wikimedia.org/wiki/File:B5N_TAIC.jpg", "by": "頁面讀不到；檔名標 TAIC", "year": "約 1944", "license": "查不到（檔案頁讀不到；原件推估為美國政府作品）", "use": "三面圖；最值得先試著打開的一張", "conf": "只有標題"}
+  ],
+  "license": "照片可以標出處核對；日方原攝的幾張授權待查證，只看不散布。三面圖的檔案頁讀不到。",
+  "decide": [
+    {"what": "尺寸", "pick": "10.3×15.52×3.7", "why": "四個來源一致，但很可能抄同一份要目表"},
+    {"what": "前射機槍", "pick": "不裝", "why": "館方寫明沒有；維基只列後座一挺"},
+    {"what": "折翼寬", "pick": "先照 7.5 做折起來的樣子，標「推定」", "why": "當年要求的上限；甲板上不可以比這個寬"}
+  ],
+  "conflicts": [
+    "前射機槍：沒有（珍珠港航空博物館）對 2 挺（j-aircraft）；維基說一號有一部分在機翼裝 2 挺。",
+    "綠色塗裝：現地噴或出廠；底下是灰綠、灰棕或金屬色。"
+  ],
+  "deviations": [],
+  "todo": [
+    "折翼後的寬與高",
+    "螺旋槳直徑",
+    "魚雷掛架的位置與投下時的角度",
+    "各艦綠色的差別",
+    "三面圖的授權頁"
+  ]
+}

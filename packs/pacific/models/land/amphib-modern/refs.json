@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "amphib-modern",
+  "name": "現代兩棲突擊車（通用外形）",
+  "year": "現代",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "efv": {"title": "英文維基：遠征戰鬥車", "url": "https://en.wikipedia.org/wiki/Expeditionary_Fighting_Vehicle", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "aav": {"title": "英文維基：兩棲突擊車 AAV7", "url": "https://en.wikipedia.org/wiki/Assault_Amphibious_Vehicle", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "acv": {"title": "英文維基：兩棲戰鬥車 ACV", "url": "https://en.wikipedia.org/wiki/Amphibious_Combat_Vehicle", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "參考一 履帶型 EFV：長×寬×高", "value": "10.67×3.66×3.28（水上高 2.9）", "unit": "公尺", "src": ["efv"], "conf": "單源"},
+    {"item": "EFV 重量", "value": "空 30.5、滿載 36.0", "unit": "公噸", "src": ["efv"], "conf": "單源"},
+    {"item": "EFV 主砲", "value": "30 公釐機砲加同軸機槍", "unit": "", "src": ["efv"], "conf": "單源"},
+    {"item": "EFV 速度", "value": "陸上 72、水上 46", "unit": "公里／時", "src": ["efv"], "conf": "單源"},
+    {"item": "參考二 AAV7：長×寬×高", "value": "7.94×3.27×3.26", "unit": "公尺", "src": ["aav"], "conf": "單源"},
+    {"item": "AAV7 重量", "value": 29.1, "unit": "公噸", "src": ["aav"], "conf": "單源"},
+    {"item": "AAV7 速度", "value": "陸上 72、水上 13.2", "unit": "公里／時", "src": ["aav"], "conf": "單源"},
+    {"item": "參考三 ACV（八輪）：長×寬×高", "value": "9.2×3.1×2.9（車體）", "unit": "公尺", "src": ["acv"], "conf": "單源", "note": "輪式，不符合手冊要的履帶"},
+    {"item": "ACV 速度", "value": "陸上 105、水上 11", "unit": "公里／時", "src": ["acv"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "EFV", "what": "2011 年取消，沒有服役", "src": ["efv"], "conf": "單源"},
+    {"state": "AAV7", "what": "現役多年，最新型是輪式的 ACV 接手", "src": ["aav", "acv"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "美國國防影像庫（DVIDS）：ACV 在碎浪裡", "url": "https://www.dvidshub.net/image/9327125/2nd-aa-bn-acv-surf-ops", "by": "美國國防部", "year": "現代", "license": "查不到（單張頁面沒打開；推估為美國政府作品）", "use": "水上姿態、碎浪、噴水；**車是輪式的 ACV**", "conf": "只在搜尋結果看到標題"}
+  ],
+  "license": "官方照片推估為美國政府作品，用之前看單張頁面。圖不存檔、不散布。",
+  "decide": [
+    {"what": "尺寸", "pick": "通用外形：長 9.0、寬 3.4、高 3.2，履帶，30 公釐砲塔，車頭防浪板可以放下", "why": "手冊寫不指定型號；取 EFV 與 AAV7 中間，履帶與砲塔照手冊，小卡不寫型號"},
+    {"what": "水上速度", "pick": "遊戲用 EFV 的 46 公里／時當「穿越」的上限", "why": "那是真的做出來過的數字；AAV7 的 13 太慢，和當年的車沒有差別"}
+  ],
+  "conflicts": [
+    "現役的 ACV 是八輪，不是履帶；手冊寫履帶。照手冊做。"
+  ],
+  "deviations": [],
+  "todo": [
+    "防浪板、噴水口的位置與大小"
+  ]
+}
