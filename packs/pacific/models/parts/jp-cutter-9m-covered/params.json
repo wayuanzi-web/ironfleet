@@ -1,0 +1,6 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "recipe": {"make": "jp-boat", "kind": "cutter", "L": 9.0, "B": 2.45, "D": 0.85, "cover": true},
+ "note": "9 公尺カッター，整艘蓋帆布，連艇架。原點＝甲板，艏朝 −z"
+}
