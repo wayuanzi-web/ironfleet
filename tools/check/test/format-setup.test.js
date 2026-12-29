@@ -163,3 +163,25 @@ test('交給世界的：潮位是數字、風向是弧度、漂的方向換成�
   assert.deepEqual(put.area, { ...first, id: 'late' });
   assert.deepEqual(change.env.wind, [[0, Math.PI, 8]]);
 });
+test('方向只換一次：檔案的［東, 北］與度，在這裡換成引擎的軸向與弧度，核心照收到的用；同一包組第二次也一樣', () => {
+  // 每個值換零次、一次、兩次都不一樣，換錯次數看得出來
+  const at = [30, 70];
+  const B = open('small-island', (j) => {
+    const w = j.segments[0];
+    w.groups.push({ id: 'walker', side: 'red', unit: '_fake.box-boat', count: 1, at, hdg: 40, order: { do: 'goto', at, hdg: 40 } });
+    w.env.wind = [[0, 40, 5]];
+    const area = (id) => ({ id, kind: 'rain', at, radiusM: 500, topM: 900, drift: [3, 7] });
+    w.areas = [area('first')];
+    w.events = [{ id: 'later', when: { time: 5 }, do: [{ area: area('late') }, { order: 'walker', to: { do: 'goto', at, hdg: 40 } }, { env: { wind: [[0, 40, 5]] } }] }];
+  });
+  const before = JSON.stringify(B);
+  const s = build(B, 'walk', 'breakthrough', 0);
+  const once = { at: [30, 0, -70], hdg: (40 * Math.PI) / 180 };
+  const g = s.groups.find((x) => x.id === 'walker');
+  const [put, order, change] = s.events[0].do;
+  for (const x of [g, g.standing, order.to]) assert.deepEqual({ at: x.at, hdg: x.hdg }, once);
+  for (const a of [s.world.areas[0], put.area]) assert.deepEqual([a.at, a.drift], [once.at, [3, -7]]);
+  for (const e of [s.env, change.env]) assert.deepEqual(e.wind, [[0, once.hdg, 5]]);
+  assert.equal(JSON.stringify(B), before);
+  assert.deepEqual(build(B, 'walk', 'breakthrough', 0), s);
+});
