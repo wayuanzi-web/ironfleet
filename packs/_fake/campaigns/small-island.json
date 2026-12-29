@@ -1,0 +1,175 @@
+{
+ "id": "_fake.small-island",
+ "schema": 1,
+ "version": "0.1.0",
+ "tier": "preview",
+ "date": "1943-06-02",
+ "fictional": false,
+ "status": {
+  "98甲": {"historic": "design", "breakthrough": "design"},
+  "98乙": {"historic": "design", "breakthrough": "design"},
+  "98丙": {"historic": "design", "breakthrough": "design"},
+  "98丁": {"historic": "design", "breakthrough": "design"}
+ },
+ "sides": [{"id": "red", "playable": true}, {"id": "blue"}],
+ "relations": [["blue", "red", "enemy"]],
+ "arms": {
+  "historic": {"units": {"scout": "_fake.five-hats", "driver": "_fake.crab", "pilot": "_fake.needle", "bomber": "_fake.fat-goose"}},
+  "breakthrough": {"units": {"scout": "_fake.five-hats", "driver": "_fake.crab", "pilot": "_fake.dash", "bomber": "_fake.dash"}}
+ },
+ "rampage": {"ammo": "infinite", "failAfterSec": {"x2": 600, "x3": 900}},
+ "chains": [
+  {"id": "walk", "scene": "98甲", "arms": ["historic", "breakthrough"], "steps": [{"seg": "ashore", "roles": ["scout"]}]},
+  {"id": "drive", "scene": "98乙", "arms": ["historic", "breakthrough"], "steps": [{"seg": "road", "roles": ["driver"]}]},
+  {"id": "fly", "scene": "98丙", "arms": ["historic", "breakthrough"], "steps": [{"seg": "sky", "roles": ["pilot"]}]},
+  {"id": "bomb", "scene": "98丁", "arms": ["historic", "breakthrough"], "steps": [{"seg": "field", "roles": ["bomber"]}]}
+ ],
+ "segments": [
+  {
+   "id": "ashore",
+   "play": "landing",
+   "env": {"time": "08:00", "sea": 1, "visibilityKm": 15},
+   "world": {"terrain": "dot", "radiusKm": 10},
+   "groups": [
+    {"id": "posts", "side": "blue", "unit": "_fake.stump", "count": 3, "at": ["@gun_1", "@gun_2", "@gun_3"], "hdg": 180, "order": {"do": "hold"}},
+    {"id": "boats", "side": "red", "unit": "_fake.box-boat", "count": 2, "at": "@spawn_boats", "hdg": 0, "order": {"do": "unload", "at": "@beach_a"}}
+   ],
+   "roles": {
+    "scout": {
+     "side": "red",
+     "seat": "infantry",
+     "preset": "rifle",
+     "start": {"from": "ground", "at": "@beach_a", "hdg": 0},
+     "onPlayerLost": {"do": "next-unit", "when": "now", "lives": 3, "from": "@same"},
+     "onDry": {"do": "finish"},
+     "goal": {
+      "common": {"win": {"cleared": {"group": "posts", "atLeast": "all"}}, "lose": {"t": 600}},
+      "historic": {"stars": [{"win": true}, {"win": {"within": 300}}, {"cleared": {"group": "posts", "by": "player", "atLeast": 2}}]},
+      "breakthrough": {"stars": [{"win": true}, {"win": {"within": 200}}, {"not": {"player-lost": true}}]},
+      "rampage": {
+       "win": {"all": [{"cleared": {"group": "posts", "atLeastFrac": 0.8}}, {"cleared": {"group": "posts", "by": "player", "atLeastFrac": 0.34}}]},
+       "stars": [{"win": true}, {"win": {"within": 300}}, {"not": {"player-lost": true}}]
+      }
+     }
+    }
+   },
+   "rampage": {
+    "scale": [
+     {
+      "group": "posts",
+      "batch": 2,
+      "liveMax": 6,
+      "nextAt": 1,
+      "maxWaitSec": 30,
+      "from": [{"at": "@spawn_east", "hdg": 270}, {"at": "@spawn_west", "hdg": 90}],
+      "base": 3
+     }
+    ],
+    "attackersScale": 1.5,
+    "byArms": {"historic": {"playerBoost": {"damage": 2}, "timeScale": 1.5}}
+   }
+  },
+  {
+   "id": "road",
+   "play": "armor",
+   "env": {"time": "08:00", "sea": 1, "visibilityKm": 15},
+   "world": {"terrain": "dot", "radiusKm": 10},
+   "groups": [{"id": "cars", "side": "blue", "unit": "_fake.crab", "count": 3, "at": "@spawn_east", "hdg": 270, "order": {"do": "goto", "at": "@area_top"}}],
+   "roles": {
+    "driver": {
+     "side": "red",
+     "seat": "tank",
+     "preset": "medium",
+     "start": {"from": "ground", "at": "@spawn_west", "hdg": 90},
+     "onPlayerLost": {"do": "end"},
+     "onDry": {"do": "finish"},
+     "goal": {
+      "common": {"win": {"cleared": {"group": "cars", "atLeast": "all"}}, "lose": {"t": 600}},
+      "historic": {"stars": [{"win": true}, {"win": {"within": 300}}, {"cleared": {"group": "cars", "by": "player", "atLeast": 2}}]},
+      "breakthrough": {"stars": [{"win": true}, {"win": {"within": 200}}, {"not": {"player-lost": true}}]},
+      "rampage": {
+       "win": {"all": [{"cleared": {"group": "cars", "atLeastFrac": 0.8}}, {"cleared": {"group": "cars", "by": "player", "atLeastFrac": 0.34}}]},
+       "stars": [{"win": true}, {"win": {"within": 300}}, {"not": {"player-lost": true}}]
+      }
+     }
+    }
+   },
+   "rampage": {
+    "scale": [{"group": "cars", "batch": 2, "liveMax": 6, "nextAt": 1, "maxWaitSec": 30, "from": [{"at": "@spawn_east", "hdg": 270}]}],
+    "attackersScale": 1.5,
+    "byArms": {"historic": {"playerBoost": {"damage": 2}, "timeScale": 1.5}}
+   }
+  },
+  {
+   "id": "sky",
+   "play": "air",
+   "env": {"time": "08:00", "sea": 1, "visibilityKm": 15},
+   "world": {"terrain": "dot", "radiusKm": 10},
+   "groups": [
+    {"id": "raiders", "side": "blue", "unit": "_fake.fat-goose", "count": 4, "order": {"do": "attack", "target": "hut"}},
+    {"id": "hut", "side": "red", "unit": "_fake.stump", "at": "@gun_3", "hdg": 0}
+   ],
+   "lanes": [{"id": "in", "path": "@lane_in", "waves": [{"group": "raiders", "arriveAt": 108, "targets": ["hut"]}]}],
+   "roles": {
+    "pilot": {
+     "side": "red",
+     "seat": "air",
+     "preset": {"historic": "fighter", "breakthrough": "modern"},
+     "start": {"from": "air", "at": "@spawn_sea", "hdg": 180, "alt": 1500, "speed": 110},
+     "onPlayerLost": {"do": "end"},
+     "onDry": {"do": "finish"},
+     "goal": {
+      "common": {"win": {"cleared": {"group": "raiders", "atLeast": "all"}}, "lose": {"t": 600}},
+      "historic": {"stars": [{"win": true}, {"win": {"within": 300}}, {"cleared": {"group": "raiders", "by": "player", "atLeast": 2}}]},
+      "breakthrough": {"stars": [{"win": true}, {"win": {"within": 200}}, {"not": {"player-lost": true}}]},
+      "rampage": {
+       "win": {"all": [{"cleared": {"group": "raiders", "atLeastFrac": 0.8}}, {"cleared": {"group": "raiders", "by": "player", "atLeastFrac": 0.34}}]},
+       "stars": [{"win": true}, {"win": {"within": 300}}, {"not": {"player-lost": true}}]
+      }
+     }
+    }
+   },
+   "rampage": {
+    "scale": [{"group": "raiders", "batch": 2, "liveMax": 6, "nextAt": 1, "maxWaitSec": 30, "from": [{"at": "@spawn_sea", "hdg": 0, "alt": 1500}]}],
+    "attackersScale": 1.5,
+    "byArms": {"historic": {"playerBoost": {"damage": 2}, "timeScale": 1.5}}
+   }
+  },
+  {
+   "id": "field",
+   "play": "bombing",
+   "env": {"time": "08:00", "sea": 1, "visibilityKm": 15},
+   "world": {"terrain": "dot", "radiusKm": 10},
+   "groups": [{"id": "posts", "side": "blue", "unit": "_fake.stump", "count": 3, "at": ["@gun_1", "@gun_2", "@gun_3"], "hdg": 180, "order": {"do": "hold"}}],
+   "roles": {
+    "bomber": {
+     "side": "red",
+     "seat": "bomber",
+     "preset": "high",
+     "start": {"from": "air", "at": "@spawn_sea", "hdg": 0, "alt": 3000, "speed": 80},
+     "onPlayerLost": {"do": "end"},
+     "onDry": {"do": "finish"},
+     "goal": {
+      "common": {"win": {"cleared": {"group": "posts", "atLeast": "all"}}, "lose": {"t": 600}},
+      "historic": {"stars": [{"win": true}, {"win": {"within": 300}}, {"cleared": {"group": "posts", "by": "player", "atLeast": 2}}]},
+      "breakthrough": {"stars": [{"win": true}, {"win": {"within": 200}}, {"not": {"player-lost": true}}]},
+      "rampage": {
+       "win": {"all": [{"cleared": {"group": "posts", "atLeastFrac": 0.8}}, {"cleared": {"group": "posts", "by": "player", "atLeastFrac": 0.34}}]},
+       "stars": [{"win": true}, {"win": {"within": 300}}, {"not": {"player-lost": true}}]
+      }
+     }
+    }
+   },
+   "rampage": {
+    "scale": [{"group": "posts", "batch": 2, "liveMax": 6, "nextAt": 1, "maxWaitSec": 30, "from": [{"at": "@spawn_east", "hdg": 270}], "base": 3}],
+    "attackersScale": 1.5,
+    "byArms": {"historic": {"playerBoost": {"damage": 2}, "timeScale": 1.5}}
+   }
+  }
+ ],
+ "substitutes": [],
+ "gameAdded": [],
+ "scaleNote": [{"kind": "none", "text": "island.scale.none"}],
+ "text": "small-island",
+ "card": "small-island"
+}

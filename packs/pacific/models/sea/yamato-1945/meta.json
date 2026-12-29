@@ -2,7 +2,7 @@
   "schema": 1,
   "generated": "自動產生，不要手改",
   "id": "yamato-1945",
-  "level": 3,
+  "level": 5,
   "targetLevel": 5,
   "origin": "classic",
   "flags": {"vertexPaint": true, "bakedParts": true},
@@ -17,12 +17,12 @@
     "4 月 7 日出擊時水上機可能已經送上岸；模型保留右舷彈射器上的 1 架，和經典版一樣"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.26",
-  "tris": {"LOD0": 102044, "LOD0-own": 67232, "LOD1": 21995, "LOD2": 4398, "CLOSE": 450910, "CLOSE-own": 313150},
-  "draws": {"LOD0": 40, "LOD1": 6, "LOD2": 5, "CLOSE": 52},
-  "nodes": 159,
+  "libVersion": "0.1.30",
+  "tris": {"LOD0": 105292, "LOD0-own": 70480, "LOD1": 21992, "LOD2": 12499, "CLOSE": 455849, "CLOSE-own": 318089},
+  "draws": {"LOD0": 50, "LOD1": 7, "LOD2": 6, "CLOSE": 92},
+  "nodes": 167,
   "textures": {"count": 20, "halfMB": 41.5, "fullMB": 166},
-  "bytes": {"far": 808536, "near": 1277144, "close": 5579472, "wreck": 8755952, "texHalf": 461084, "texFull": 1260346},
+  "bytes": {"far": 1054724, "near": 1621612, "close": 6332540, "wreck": 8755952, "sinking": 7422064, "texHalf": 461084, "texFull": 1260346},
   "size": {"x": 38.91, "y": 54.36, "z": 263.19},
   "materials": ["canvas", "deck", "emissive", "glass", "hull", "metal", "paint"],
   "joints": {
@@ -215,7 +215,7 @@
     "mount:ha12": {"kind": "mount", "at": [-7.8,15.8,11.8], "parent": null, "lenM": 9.76, "size": [5.2,3.2,9.76]}
   },
   "uv1": "974351ab3c25",
-  "fingerprint": "21baf2634238",
+  "fingerprint": "b70f9cd3acb6",
   "groundY": 0,
   "sinkCheck": null,
   "sceneCheck": null

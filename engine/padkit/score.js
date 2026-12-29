@@ -22,7 +22,7 @@ export function scoreCells(p, type, lang) {
   const px = sizeOf(type, 'score', p.scale);
   const gap = type.roles.score.gap ?? 0;
   const sides = SIDES.filter((s) => p[s]);
-  const text = (side, ramp, short) => {
+  const text = (/** @type {typeof SIDES[number]} */ side, /** @type {boolean} */ ramp, /** @type {boolean} */ short) => {
     const pair = /** @type {import('../public.d.ts').ScorePair} */ (p[side]);
     const c = ramp ? pair.on : pair.off;
     const arms = p.shape === 'arms';
@@ -31,7 +31,7 @@ export function scoreCells(p, type, lang) {
     const key = `label.score.cell${c.times ? '.times' : ''}`;
     return fill(lang[short ? `${key}@s` : key], { name, stars: '★'.repeat(c.stars) + '☆'.repeat(3 - c.stars), n: c.stars, times: c.times ?? '' }).trim();
   };
-  const make = (short) => {
+  const make = (/** @type {boolean} */ short) => {
     const cells = sides.flatMap((side) => [false, true].map((rampage) => ({ side, rampage, text: text(side, rampage, short), on: !p.now || (p.now.arms === side && p.now.rampage === rampage) })));
     const w = cells.map((c) => widthOf(type, c.text, px));
     const cols = p.shape === 'row' ? w : sides.map((s) => Math.max(...cells.flatMap((c, i) => (c.side === s ? [w[i]] : []))));
