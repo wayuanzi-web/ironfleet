@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "nevada-1945",
+  "name": "內華達 BB-36",
+  "year": "1945-02",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "np": {"title": "Navypedia：內華達級", "url": "https://navypedia.org/ships/usa/us_bb_nevada.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enV": {"title": "英文維基：內華達", "url": "https://en.wikipedia.org/wiki/USS_Nevada_(BB-36)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：內華達的塗裝", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/bb36-c.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ah": {"title": "American Heritage：內華達", "url": "https://americanheritage.com/revenge-nevada", "kind": "期刊文章", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖"},
+    "dn": {"title": "美國海軍艦艇史：內華達", "url": "https://history.navy.mil/research/histories/ship-histories/danfs/n/nevada-ii.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長×水線長", "value": "177.7×175.6", "unit": "公尺", "src": ["np"], "conf": "單源", "note": "和 `nevada-1941` 相同"},
+    {"item": "最大寬", "value": 32.9, "unit": "公尺", "src": ["np"], "conf": "單源"},
+    {"item": "吃水", "value": 9.04, "unit": "公尺", "src": ["np"], "conf": "單源"},
+    {"item": "滿載排水量", "value": "35,400 公噸；另一說 30,500 噸", "unit": "", "src": ["np", "enV"], "conf": "打架"},
+    {"item": "主砲", "value": "14 吋 45 倍徑 10 門（3-2-2-3）", "unit": "", "src": ["np", "enV"], "conf": "兩源一致", "note": "1944 年底一號砲塔三管換成原亞利桑那的砲管"},
+    {"item": "副砲", "value": "5 吋 38 倍徑雙聯 8 座，左右各 4", "unit": "", "src": ["np", "enV", "ah"], "conf": "多源一致"},
+    {"item": "40 公釐四聯裝", "value": 10, "unit": "座", "src": ["np"], "conf": "單源", "note": "1942 年 8 座，1944 夏加 1、1944-11 加 1"},
+    {"item": "20 公釐", "value": "雙聯 20 座加單裝 5", "unit": "", "src": ["np"], "conf": "單源", "note": "1944-11 改；enV 的 40 單裝是 1942 年"},
+    {"item": "桅", "value": "兩座三腳桅都拆掉，只剩一座前桅，頂上是大的對空雷達", "unit": "", "src": ["ah"], "conf": "單源", "note": "後面有沒有短桅要看照片；ah 說是 SK-2"},
+    {"item": "煙囪", "value": "1 支，往後斜", "unit": "", "src": ["ah"], "conf": "單源", "note": "煙囪帽外形沒讀到文字"},
+    {"item": "彈射器", "value": "1942 年拆 1；1946 年清單寫 2", "unit": "座", "src": ["np"], "conf": "打架", "note": "先做艦尾 1 座"},
+    {"item": "水上機", "value": 3, "unit": "架", "src": ["np"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12 → 1942 重建", "what": "上層全新：副砲與高射砲全換 5 吋 38 雙聯、40 公釐 8 座、桅換掉", "src": ["np", "enV", "ah"], "conf": "多源一致"},
+    {"state": "1944-11 → 1945-02", "what": "40 公釐 10 座、20 公釐改雙聯；一號砲塔換砲管", "src": ["np", "enV"], "conf": "大致兩源一致"},
+    {"state": "塗裝 1944 年底到 1945 年前幾個月", "what": "Measure 31a Design 6B；圖面日期 1944-10-14", "src": ["ib"], "conf": "單源"},
+    {"state": "1945-03-27 以後", "what": "三號砲塔旁被特攻機撞過", "src": ["enV"], "conf": "單源", "note": "沖繩登陸（04-01）用修補後的樣子"}
+  ],
+  "images": [
+    {"title": "19-N-73630、73631：迷彩設計圖，左舷、右舷與水平面", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/bb36-c.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-10-14", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**塗裝直接照這兩張；側面輪廓也看得到**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-3510：硫磺島岸轟（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/bb36-c.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-02-19", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**當天**：顏色、桅、煙囪", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 104834：沖繩外", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/bb36-c.htm", "by": "美國海軍歷史與遺產司令部", "year": "約 1945 年 3 到 5 月", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "迷彩、機砲", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "骨架", "pick": "獨立一副，只借 `nevada-1941` 的船殼與主砲塔", "why": "手冊這樣寫，來源支持：上層全換"},
+    {"what": "砲管", "pick": "外形不分新舊", "why": "亞利桑那的砲管重襯過，口徑一樣；只寫在小卡"}
+  ],
+  "conflicts": [
+    "滿載排水量兩說。",
+    "換砲管在諾福克或紐約。",
+    "20 公釐：1942 年 40 單裝，1945-02 是雙聯 20 加單裝 5。"
+  ],
+  "deviations": [],
+  "todo": [
+    "煙囪帽與煙囪高",
+    "艦橋各層高",
+    "40 公釐 10 座的位置（看迷彩圖）"
+  ],
+  "forBattle": {"hits": "硫磺島：02-19 靠到離岸約 550 公尺（600 碼）。沖繩：1945-03-27 特攻機撞在三號砲塔旁，11 死 49 傷，三號砲塔與 20 公釐 3 座停用；04-05 岸砲命中 5 發", "src": ["enV"]}
+}

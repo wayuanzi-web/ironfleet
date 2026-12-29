@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "gun-coast-mid",
+  "name": "中口徑海岸砲（14 公分、12.7 公分、6 吋，附 12 公分）",
+  "year": "1943–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nw": {"title": "NavWeaps：14 公分 50 倍徑砲", "url": "https://www.navweaps.com/Weapons/WNJAP_55-50_3ns.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "cin": {"title": "美軍太平洋艦隊情報公報 152-45：日軍火砲", "url": "https://www.bulletpicker.com/pdf/CINCPAC-Bulletin-152-45-Japanese-Artillery-Weapons.pdf", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "每一門砲都有外形尺寸與照片；讀到的是文字摘錄"},
+    "hb": {"title": "美國陸軍部日軍手冊（轉載）：海軍砲", "url": "https://lonesentry.com/manuals/handbook-japanese-military/naval-artillery.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "uk6": {"title": "查爾斯特大學密克羅尼西亞研究：英國造 6 吋岸砲", "url": "https://marshall.csu.edu.au/Marshalls/html/UKNaval/UKNaval3.html", "kind": "研究文章", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖"},
+    "lone": {"title": "戰時情報：貝蒂歐島的防禦（轉載）", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "附 18 張圖與全島圖"},
+    "tar": {"title": "陸戰隊史專書：塔拉瓦 附錄 I", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Tarawa/USMC-M-Tarawa-I.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "pw": {"title": "Pacific Wrecks：14 公分砲 技術頁", "url": "https://img.pacificwrecks.com/gun/140mm-type3/tech/index.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "en127": {"title": "英文維基：12.7 公分 40 倍徑", "url": "https://en.wikipedia.org/wiki/12.7_cm/40_Type_89_naval_gun", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "iwoM": {"title": "陸戰隊史專書：硫磺島 第 1 章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/USMC-M-IwoJima-1.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "sai": {"title": "國家史蹟登錄：塞班登陸灘頭", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/85001789_text", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "14 公分：砲全長", "value": "7.24（砲膛 7.00）", "unit": "公尺", "src": ["nw", "cin", "hb"], "conf": "多源一致", "note": "公報 23 呎 8 吋（7.21）"},
+    {"item": "14 公分：砲重", "value": 5.65, "unit": "公噸", "src": ["nw"], "conf": "單源"},
+    {"item": "14 公分：單裝砲座全重", "value": "約 21", "unit": "公噸", "src": ["nw"], "conf": "單源", "note": "艦上型；岸上可能輕"},
+    {"item": "14 公分：俯仰", "value": "-7 到 +30", "unit": "度", "src": ["cin", "hb"], "conf": "兩源一致"},
+    {"item": "14 公分：左右轉", "value": 360, "unit": "度", "src": ["cin", "hb"], "conf": "兩源一致"},
+    {"item": "14 公分：射程", "value": "15.8 到 19.1", "unit": "公里", "src": ["nw", "hb"], "conf": "大致兩源一致"},
+    {"item": "14 公分：砲盾", "value": "有的有前砲盾，有的在手搖的砲室裡，有的在洞穴砲台", "unit": "", "src": ["hb", "pw"], "conf": "兩源一致"},
+    {"item": "12.7 公分聯裝：砲管長", "value": 5.08, "unit": "公尺", "src": ["en127"], "conf": "單源"},
+    {"item": "12.7 公分聯裝：俯仰", "value": "-8 到 +90", "unit": "度", "src": ["en127"], "conf": "單源"},
+    {"item": "12.7 公分聯裝：砲台", "value": "兩座中心距 40 碼（37 公尺）、混凝土座、待發箱 10 個各 12 發、射控房 9.1 見方、高 4.6", "unit": "公尺", "src": ["lone"], "conf": "單源"},
+    {"item": "6 吋（英國造或日本仿）：砲管", "value": "40、45、50 倍徑三種；45 倍徑約 6.9", "unit": "公尺", "src": ["uk6", "cin"], "conf": "大致兩源一致", "note": "公報 40 倍徑全長 6.4、重 6.7 公噸"},
+    {"item": "6 吋：砲盾", "value": "四塊鋼板栓起來：前 102、側 38、頂 64", "unit": "公釐", "src": ["uk6"], "conf": "單源", "note": "量的是基斯卡島那一門；也有沒砲盾的"},
+    {"item": "6 吋：砲座", "value": "12 根輻條的鋼底座，直徑約 6.4，栓在土裡沒有混凝土", "unit": "公尺", "src": ["uk6"], "conf": "單源"},
+    {"item": "6 吋：仰角", "value": "10 到 20，情報寫到 30", "unit": "度", "src": ["uk6", "cin"], "conf": "打架"},
+    {"item": "12 公分（三年式，45 倍徑）", "value": "全長 5.59、寬 1.96；俯仰 -6 到 +33；左右 360", "unit": "公尺、度", "src": ["cin", "hb"], "conf": "大致兩源一致", "note": "手冊寫 +55 是高角型"},
+    {"item": "塔拉瓦的門數", "value": "14 公分 4、8 公分 6、12.7 公分聯裝 4 座", "unit": "", "src": ["tar", "lone"], "conf": "兩源一致"},
+    {"item": "14 公分在塔拉瓦的砲座", "value": "與地面齊平的圓形混凝土坑，每對相距約 55，觀測塔 24", "unit": "公尺", "src": ["lone"], "conf": "單源", "note": "60 碼、80 呎"},
+    {"item": "硫磺島", "value": "12 公分以上岸砲 14 門；海軍砲（80 公釐以上）33 門", "unit": "", "src": ["iwoM"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "塔拉瓦 1943", "what": "14 公分露天坑", "src": ["lone"], "conf": "單源"},
+    {"state": "塞班 1944", "what": "阿金岸角 6 吋砲台（計畫中的位置）", "src": ["sai"], "conf": "單源", "note": "當天有沒有裝好沒查到"},
+    {"state": "硫磺島 1945", "what": "14 公分在折缽山腳的洞穴砲台裡，混凝土厚約 1.2 公尺；見 `cave-battery`", "src": ["iwoM"], "conf": "大致單源"}
+  ],
+  "images": [
+    {"title": "公報 136-45：折缽山腳的 14 公分砲台（正面）", "url": "https://iwojimahistory.com/photo_albums/pages/pict30-2.htm", "by": "美軍太平洋艦隊情報單位；網站轉載", "year": "1945-06-10", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**砲台正面、砲管伸出的樣子**", "conf": "只讀了圖說，圖沒打開"},
+    {"title": "戰時手冊 Fig. 238：14 公分砲", "url": "https://lonesentry.com/manuals/handbook-japanese-military/naval-artillery.html", "by": "美國陸軍部（戰時手冊），網站轉載", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "14 公分砲外形", "conf": "只讀了圖說，圖沒打開"},
+    {"title": "公報 152-45：日軍火砲（掃描檔）", "url": "https://www.bulletpicker.com/pdf/CINCPAC-Bulletin-152-45-Japanese-Artillery-Weapons.pdf", "by": "美軍太平洋艦隊情報單位", "year": "1945", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "8、12、14、15 公分岸砲的外形尺寸", "conf": "只讀了文字，圖沒打開"}
+  ],
+  "license": "官方照片推估是美國政府作品、公有領域；私人網站的照片授權查不到，只看不用。戰時手冊推估是美國政府作品，可以標出處核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "14 公分單裝加前砲盾當母檔；12 公分、6 吋換砲身與砲盾", "why": "三場都有 14 公分；NavWeaps 說它是二戰日軍最多的岸砲"},
+    {"what": "砲座", "pick": "做三種：露天圓坑（塔拉瓦）、洞穴或混凝土砲台（硫磺島）、鋼底座（塞班）", "why": "來源各寫一種"},
+    {"what": "塞班 6 吋砲", "pick": "有砲盾，砲管 45 倍徑", "why": "其他島的同型砲兩種都有；標推定"}
+  ],
+  "conflicts": [
+    "14 公分全長 7.24 與 7.21，差在量法。",
+    "6 吋仰角：10、14、20、30 都有來源。",
+    "12 公分的仰角 33 與 55 是兩種砲架。"
+  ],
+  "deviations": [],
+  "todo": [
+    "12.7 公分聯裝砲座的外形尺寸與砲盾（陸上型）",
+    "塞班當天 6 吋砲的位置與數量",
+    "14 公分單裝砲盾的長寬高"
+  ]
+}

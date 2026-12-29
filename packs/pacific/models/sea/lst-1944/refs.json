@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "lst-1944",
+  "name": "戰車登陸艦 LST",
+  "year": "1944–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "tr": {"title": "海軍登陸運輸手冊 第 2 章（轉載）", "url": "https://ibiblio.org/hyperwar/USN/ref/Transport/transport-2.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ls": {"title": "ibiblio：登陸艦表", "url": "https://ibiblio.org/hyperwar/USN/ships/ships-ls.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ib": {"title": "美國海軍歷史中心圖片（ibiblio 轉載）：80-G-303099", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g300000/g303099c.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": "99.7 到 100", "unit": "公尺", "src": ["tr", "ls"], "conf": "兩源一致", "note": "327 與 328 呎"},
+    {"item": "寬", "value": 15.24, "unit": "公尺", "src": ["tr", "ls"], "conf": "兩源一致", "note": "50 呎"},
+    {"item": "吃水：搶灘", "value": "前 0.94、後 2.90", "unit": "公尺", "src": ["tr"], "conf": "單源"},
+    {"item": "吃水：滿載", "value": "前 2.44、後 4.37", "unit": "公尺", "src": ["ls"], "conf": "單源"},
+    {"item": "排水量（搶灘）", "value": "2,160", "unit": "噸", "src": ["tr"], "conf": "單源"},
+    {"item": "速度", "value": 9, "unit": "節", "src": ["tr"], "conf": "單源"},
+    {"item": "武裝", "value": "40 公釐雙聯 2、單裝 4；20 公釐 12", "unit": "", "src": ["tr"], "conf": "打架", "note": "早期：3 吋 1、40 公釐 1、20 公釐 6（ls）"},
+    {"item": "載量", "value": "中戰車 15 輛或登陸車 17 輛", "unit": "", "src": ["tr"], "conf": "單源"},
+    {"item": "小艇", "value": "LCVP 2 或 6 艘，掛在兩舷吊架", "unit": "", "src": ["tr"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "早期", "what": "3 吋 1、40 公釐 1、20 公釐 6", "src": ["ls"], "conf": "單源"},
+    {"state": "1944 到 1945", "what": "40 公釐雙聯 2、單裝 4；20 公釐 12", "src": ["tr"], "conf": "單源", "note": "哪一年開始沒寫"}
+  ],
+  "images": [
+    {"title": "80-G-303099：LST-787、789 在硫磺島", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g300000/g303099c.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-02", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**艦艏門打開、甲板上的東西**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "ONI 226：盟軍登陸艇與登陸艦（掃描檔）", "url": "https://ibiblio.org/hyperwar/USN/ref/ONI/ONI-226/ONI-226.pdf", "by": "美國海軍情報局", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**側面與平面線圖：第一個打開**", "conf": "只在目錄看到，沒打開"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "武裝", "pick": "40 公釐雙聯 2、單裝 4、20 公釐 12", "why": "塞班以後的艦"}
+  ],
+  "conflicts": [
+    "武裝兩種是早晚期不同。"
+  ],
+  "deviations": [],
+  "todo": [
+    "甲板到車艙用升降機還是斜板",
+    "艦艏門與跳板的寬與長",
+    "甲板室高、煙囪管",
+    "迷彩"
+  ]
+}
