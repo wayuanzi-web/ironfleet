@@ -107,8 +107,9 @@ function ground(w) {
   for (const [name, a] of named(w, 'wall')) {
     const segM = a.segM ?? 12; let gap = 0; let worst = 0;
     for (const [e, n] of G.along(a.line.map((p) => p.slice(0, 2)), 1)) {
-      const top = Math.max(...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => w.h(e + x, n + y))); const low = Math.min(...[[6, 0], [-6, 0], [0, 6], [0, -6]].map(([x, y]) => w.h(e + x, n + y)));
-      gap = top - low >= 0.4 || w.props.some((p) => hits(p, e, n, 1)) ? 0 : gap + 1; worst = Math.max(worst, gap);
+      // 牆或堤是「突然高起來」：自己比兩側的平均高 0.2 公尺以上（一側的落差 0.4 以上）。只是整片斜坡不算
+      const bump = Math.max(...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([x, y]) => [[4, 0], [0, 4], [3, 3], [3, -3]].map(([p, q]) => w.h(e + x, n + y) - (w.h(e + x + p, n + y + q) + w.h(e + x - p, n + y - q)) / 2)));
+      gap = bump >= 0.2 || w.props.some((p) => hits(p, e, n, 1)) ? 0 : gap + 1; worst = Math.max(worst, gap);
     }
     if (worst >= segM) bad.push(`海堤 ${name} 斷了約 ${worst} 公尺，地形與擺放表都沒有東西`);
   }

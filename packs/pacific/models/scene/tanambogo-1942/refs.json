@@ -5,7 +5,7 @@
   "name": "景09 塔南博戈與加武圖",
   "year": "1942-08-08",
   "checked": "2026-12-29",
-  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖只打開兩張（NH 97748 與戰鬥記述第 9 圖，26 線 2026-12-29 用瀏覽器看），照片都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
   "source": null,
   "sources": {
     "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到一塊：S10_00_E160_00。雲端機器讀得到"},
@@ -52,14 +52,14 @@
     {"state": "1943 年以後", "what": "加武圖丘裡挖了兩座航空油槽；旁邊的島（塔南博戈或棕櫚島）加了一座柴油槽；碼頭與船台擴建", "src": ["bases"], "conf": "單源", "note": "現在的高度資料是這之後的樣子"}
   ],
   "images": [
-    {"title": "NH 97748：登陸用圖「塔南博戈、加武圖、加奧米」（46 個編號）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97748.jpg", "by": "美國海軍歷史中心", "year": "1942-07-21", "license": "轉載頁只寫館藏；推估為美國政府作品", "use": "**這個場景最重要的一張**：岸線、堤道、橋、碼頭（15 呎）、砲坑、營舍、防波堤的位置", "conf": "只讀到編號說明"},
+    {"title": "NH 97748：登陸用圖「塔南博戈、加武圖、加奧米」（46 個編號）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97748.jpg", "by": "美國海軍歷史中心", "year": "1942-07-21", "license": "轉載頁只寫館藏；推估為美國政府作品", "use": "**這個場景最重要的一張**：岸線、堤道、橋、碼頭（15 呎）、砲坑、營舍、防波堤的位置", "conf": "打開看過，和衛星高度檔用 4 個點對齊，差 14 公尺以內；岸線、丘、房舍、碼頭照這張描"},
     {"title": "NH 97765：兩島垂直航照，有標註", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97765c.htm", "by": "美國海軍歷史中心", "year": "應為 1942-04-17", "license": "轉載頁只寫館藏；出處是一本商業出版的戰史插圖，用前再確認", "use": "描岸線與礁邊；網上版 520×765", "conf": "只讀到說明"},
     {"title": "80-G-11899：塔南博戈起火，朝東南東", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g10000/g11899.jpg", "by": "美國海軍；原件國家檔案館", "year": "1942-08-07", "license": "美國海軍官方照片，推估公有領域", "use": "三座島與堤道的相對位置", "conf": "只讀到說明"},
     {"title": "NH 97747：塔南博戈被轟，朝西北", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97747c.htm", "by": "美國海軍歷史中心", "year": "1942-08-07", "license": "同 NH 97748", "use": "丘的輪廓、堤道接頭", "conf": "只讀到說明"},
     {"title": "NH 97746：塔南博戈被轟，朝西，前面是加奧米", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97746c.htm", "by": "美國海軍歷史中心", "year": "1942-08-07", "license": "同 NH 97748", "use": "東岸灘頭，也就是戰車上岸那一面", "conf": "只讀到說明"},
     {"title": "80-G-19223：塔南博戈起火，朝南南西", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g10000/g19223.jpg", "by": "美國海軍；原件國家檔案館", "year": "1942-08-07", "license": "美國海軍官方照片，推估公有領域", "use": "北岸、堤道", "conf": "只讀到說明"},
     {"title": "80-G-16311：水上機基地殘骸，朝西", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g10000/g16311.jpg", "by": "美國海軍；原件國家檔案館", "year": "1942-08-08", "license": "美國海軍官方照片，推估公有領域", "use": "燒毀的碼頭、油桶、水上機殘骸、斷樹：近景細節", "conf": "只讀到說明"},
-    {"title": "戰車登陸艇往塔南博戈的路線圖（第 9 圖）", "url": "https://ibiblio.org/hyperwar/USN/USN-CN-Solomons/maps/USN-CN-Solomons-9.jpg", "by": "美國海軍", "year": "1943 出版", "license": "美國政府作品，公有領域", "use": "登陸艇路線、灘頭、礁", "conf": "只讀到標題"},
+    {"title": "戰車登陸艇往塔南博戈的路線圖（第 9 圖）", "url": "https://ibiblio.org/hyperwar/USN/USN-CN-Solomons/maps/USN-CN-Solomons-9.jpg", "by": "美國海軍", "year": "1943 出版", "license": "美國政府作品，公有領域", "use": "登陸艇路線、灘頭、礁", "conf": "打開看過，對齊 NH 97748，差 23 公尺以內；三噚線、礁盤、登陸艇路線照這張描"},
     {"title": "圖拉吉地區登陸圖（第 15 圖）", "url": "https://www.ibiblio.org/hyperwar/USMC/I/maps/USMC-I-15.gif", "by": "美國陸戰隊", "year": "1958 前後出版", "license": "美國政府作品，公有領域", "use": "兩島登陸方向", "conf": "只讀到標題"}
   ],
   "license": "高度資料可以改作後放進公開 repo（Copernicus 要標示；SRTM 公有領域）。登陸圖與航照多半是美國政府作品，可以照著描岸線並標出處；NH 97765 來自商業出版的書，描之前先確認。圖檔不進 repo。",
@@ -70,7 +70,7 @@
   "decide": [
     {"what": "丘有多高", "pick": "塔南博戈 36.9 公尺，用 shape.json 照 1942 年的圖重新堆；加武圖照高度資料", "why": "兩份官方戰史都寫 121 呎，高地的名字就是高度；維基的 42 是兩座取平均的說法。直接用現在的高度檔，勝利目標的丘會矮一半"},
     {"what": "島的尺寸", "pick": "先照量到的 420×270 與 520×280，打開 NH 97748 再修", "why": "唯一有數字的來源；1943 年以後的填土可能讓島變大一點"},
-    {"what": "堤道", "pick": "接點長 460，兩頭各伸進淺灘約 80 公尺", "why": "手冊與戰史都是約 460；現在岸到岸約 300"},
+    {"what": "堤道", "pick": "替身先照 NH 97748 做，岸到岸約 240 公尺", "why": "1942 年的圖量到約 240，衛星約 300；戰史與手冊寫約 460，差別的原因沒查到。要不要照 460 由主控決定"},
     {"what": "戰車上岸的灘頭", "pick": "塔南博戈東岸", "why": "海軍記述寫繞過加奧米到東岸；戰史沒有給確切位置，標依戰史推定"},
     {"what": "細的高度", "pick": "交戰區 2 公尺格距靠 shape.json 手刻，不靠高度檔", "why": "公開的高度檔最細 30 公尺，整座島只有 72 格"}
   ],
@@ -83,8 +83,9 @@
   ],
   "deviations": [],
   "todo": [
-    "打開 NH 97748：比例尺、46 個編號的位置、砲坑在哪一座島、堤道寬、丘頂位置",
-    "打開 NH 97746 與第 9 圖：東岸灘頭的位置與寬",
+    "四棟大屋哪一棟是機庫（現在推定最靠西那一棟）、火點的真實位置：兩張圖都沒有標，要找空照判讀圖",
+    "打開 NH 97746、NH 97747、NH 97765 三張照片：東岸灘頭的寬、丘的輪廓、礁邊",
+    "圖拉吉地區登陸圖（第 15 圖）沒打開，兩島的登陸方向還沒和它對過",
     "找 1942 年前後的加武圖港海圖：礁盤與外海水深",
     "塔南博戈的丘為什麼現在只剩 17–21 公尺",
     "當天下午的潮位"

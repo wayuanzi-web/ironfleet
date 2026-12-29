@@ -48,7 +48,7 @@ const COMMANDS = {
     const { over } = require('./lib/budget.js');
     console.log([`展示頁：${path.relative(root, dir)}/`, ...scenes.flatMap((s) => over(s.id, s.budget).map((x) => `超過預算（只列出）　${x}`))].join('\n'));
     if (o.measure) {
-      const { rows, errors } = await G.measure(dir, scenes);
+      const { real, errors } = await G.measure(dir, scenes); const rows = G.compare(scenes, real);
       for (const r of rows) console.log(`${r.off > 0.1 ? '✗' : '✓'} ${r.what}：算 ${r.plan}，量 ${r.real}，差 ${(r.off * 100).toFixed(1)}%`);
       if (errors.length || rows.some((r) => r.off > 0.1)) throw new Error(`沒過：${errors.join('；') || '算的和量的差超過 10%'}`);
     }

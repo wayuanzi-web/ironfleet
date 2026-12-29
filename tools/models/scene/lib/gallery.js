@@ -47,26 +47,32 @@ async function open(dir, size = { width: 844, height: 390 }, scale = 1) {
   await page.goto(site.url); await page.waitForFunction(() => window.scenes || document.querySelector('#name').textContent.startsWith('這台'), null, { timeout: 60000 }).catch((e) => { throw new Error(`展示頁沒開起來：${errors.join('；') || e.message}`); });
   return { page, errors, close: async () => { await browser.close(); site.close(); } };
 }
-// 算的和真的畫的比：每一種看法、每一檔的最大三角形與繪製次數、檔案、貼圖。回傳 [{ what, plan, real, off }]
+// 用瀏覽器量：每一種看法、每一檔沿固定路線的最大三角形與繪製次數、下載的檔案、貼圖。回傳 { real: { 場景: … }, errors }
 async function measure(dir, scenes) {
   const v = await open(dir);
   try {
-    const rows = [];
-    const add = (what, plan, real) => rows.push({ what, plan, real, off: Math.abs(real - plan) / plan });
-    let tex = 0;
+    const real = {}; let tex = 0;
     for (const s of scenes) {
+      const looks = {};
       for (const look of Object.keys(S.RINGS.looks)) for (const q of Object.keys(S.QUALITY)) {
         const got = await v.page.evaluate(([id, l, k]) => window.scenes.measure(id, l, k), [s.id, look, q]);
-        const p = s.budget.looks[look][q];
-        for (const [k, t] of [['tris', '三角形'], ['draws', '繪製']]) add(`${s.id} ${S.RINGS.looks[look].name} ${S.QUALITY[q].name} ${t}`, p[k], Math.max(...got.map((x) => x[k])));
+        (looks[look] ||= {})[q] = { tris: Math.max(...got.map((x) => x.tris)), draws: Math.max(...got.map((x) => x.draws)) };
       }
-      const files = await v.page.evaluate((id) => window.scenes.files(id), s.id);
-      add(`${s.id} 檔案（下載）`, s.budget.files.gz, files.reduce((a, f) => a + f[1], 0));
-      const all = await v.page.evaluate(() => window.scenes.textures());
-      add(`${s.id} 貼圖`, s.budget.textures, all - tex); tex = all;
+      const files = await v.page.evaluate((id) => window.scenes.files(id), s.id); const all = await v.page.evaluate(() => window.scenes.textures());
+      real[s.id] = { looks, gz: files.reduce((a, f) => a + f[1], 0), textures: all - tex }; tex = all;
     }
     const gl = await v.page.evaluate(() => window.scenes.error());
-    return { rows, errors: [...v.errors, ...(gl ? [`WebGL 錯誤 ${gl}`] : [])] };
+    return { real, errors: [...v.errors, ...(gl ? [`WebGL 錯誤 ${gl}`] : [])] };
   } finally { await v.close(); }
 }
-module.exports = { write, infoOf, serve, open, measure };
+// 算的和量的比，一行一件 [{ what, plan, real, off }]
+function compare(scenes, real) {
+  const rows = []; const add = (what, plan, got) => rows.push({ what, plan, real: got, off: Math.abs(got - plan) / plan });
+  for (const s of scenes) {
+    const r = real[s.id];
+    for (const [look, qs] of Object.entries(r.looks)) for (const [q, got] of Object.entries(qs)) for (const [k, t] of [['tris', '三角形'], ['draws', '繪製']]) add(`${s.id} ${S.RINGS.looks[look].name} ${S.QUALITY[q].name} ${t}`, s.budget.looks[look][q][k], got[k]);
+    add(`${s.id} 檔案（下載）`, s.budget.files.gz, r.gz); add(`${s.id} 貼圖`, s.budget.textures, r.textures);
+  }
+  return rows;
+}
+module.exports = { write, infoOf, serve, open, measure, compare };

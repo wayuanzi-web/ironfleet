@@ -30,12 +30,12 @@ function sources(need, { id, target, refs, dem }) {
     ...(need.strokes || []),
   ];
   const items = (need.buildings || []).map((b) => ({ id: b.id, part: b.part || 'proxy', at: b.at, hdg: b.hdg || 0, size: b.size, ...(b.tag && { tag: b.tag }), ...(b.mat && { mat: b.mat }), why: b.why || '建物', src: b.src || src }));
-  return { id, refs, spec: { id, schema: 1, kind: 'scene', level: 1, targetLevel: target, flags: { proxy: true } }, params, shape: { schema: 1, strokes }, layout: { schema: 1, items }, scatter: { schema: 1, seed: G.seed(id) % 100000000, rules: need.scatter || [] }, anchors: { schema: 1, frozen: false, anchors: {}, sets: need.sets || {} } };
+  return { id, refs, spec: { id, schema: 1, kind: 'scene', level: 1, targetLevel: target, flags: { proxy: true } }, params, shape: { schema: 1, strokes }, layout: { schema: 1, items }, scatter: { schema: 1, seed: G.seed(id) % 100000000, rules: need.scatter || [] }, anchors: { schema: 1, frozen: false, anchors: {}, sets: {} } };
 }
 // 從 near 往外，照向日葵的排法找合用的點，每次結果都一樣
 function* spots(near, within) { for (let i = 0; i < 4000; i++) { const r = within * Math.sqrt((i + 0.5) / 4000); const a = i * 2.399963229728653; yield [round(near[0] + r * Math.sin(a)), round(near[1] + r * Math.cos(a))]; } }
 function settle(s, need, h) {
-  const out = {}; const sets = { ...s.anchors.sets }; const pads = []; const guess = []; const bad = [];
+  const out = {}; const sets = {}; const pads = []; const guess = []; const bad = [];
   const houses = s.layout.items.map((x) => ({ at: x.at, r: Math.hypot(x.size[0], x.size[1]) / 2 })); const taken = [];
   const steep = (e, n) => { const x = h(e + 2, n) - h(e - 2, n); const y = h(e, n + 2) - h(e, n - 2); return Math.sqrt(x * x + y * y) / 4; };
   for (const a of Object.values(need.anchors)) if (a.at) taken.push(a.at);
@@ -75,7 +75,7 @@ function settle(s, need, h) {
     guess.push(...names);
   }
   if (bad.length) throw new Error(bad.join('\n'));
-  s.anchors = { schema: 1, frozen: false, anchors: out, sets };
+  s.anchors = { schema: 1, frozen: false, anchors: out, sets: { ...sets, ...need.sets } };
   s.shape.strokes.push(...pads.map(([name, at]) => ({ do: 'level', id: `pad-${name.replace(/_/g, '-')}`, at, r: 3, h: 'here', blendM: 4, why: `${name} 要站得平`, src: '推定' })));
   if (guess.length) s.params.todo.push(`自動挑的位置，待校正：${guess.join('、')}`);
   return guess;
