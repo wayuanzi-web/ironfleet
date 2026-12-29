@@ -4,7 +4,7 @@ import { makeClock, MAX } from './clock.js';
 import { makeSnapshot } from './snapshot.js';
 import { battleResult } from './result.js';
 import { toSave, fromSave, fingerprint } from './save.js';
-import { encode, hash } from './codec.js';
+import { encode, hash, plusZero } from './codec.js';
 import { STEP } from './geom.js';
 import LIMITS from './limits.json' with { type: 'json' };
 import RATES from './rates.json' with { type: 'json' };
@@ -28,7 +28,7 @@ export const limits = LIMITS;
 const Q = (/** @type {number} */ v, /** @type {number} */ m) => Math.max(-m, Math.min(m, Math.round(v))) + 0;
 /** 先量化、再進模擬：搖桿 −127–127，方向兩個 16 位元。量過的再量一次要一樣（重播會再走一次）：仰角停在正上方前面一格，方位才不會翻過去 @param {any} v */
 function quantize(v) {
-  if (v === null || typeof v !== 'object' || Array.isArray(v) || !('as' in v)) return typeof v === 'object' && v !== null ? structuredClone(v) : v;
+  if (v === null || typeof v !== 'object' || Array.isArray(v) || !('as' in v)) return plusZero(typeof v === 'object' && v !== null ? structuredClone(v) : v);
   const o = /** @type {any} */ ({ as: v.as, x: Q(v.x, 127), y: Q(v.y, 127) });
   if (v.dir) { const k = 32767 / Math.PI, az = Q(Math.atan2(v.dir[0], -v.dir[2]) * k, 32767) / k, el = Q(Math.asin(Math.max(-1, Math.min(1, v.dir[1] / (Math.hypot(...v.dir) || 1)))) * k, 16383) / k; o.dir = [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)]; }
   return o;
@@ -47,14 +47,14 @@ export function makeCore(parts) {
     const seat = () => clock.seat(sim.S.me.seated ? sim.spec[sim.R.by(sim.S.me.unit).unit].seats?.find((/** @type {any} */ s) => s.seat === sim.S.me.seat)?.timeScale?.[1] ?? 1 : null);
     const snap = makeSnapshot(sim, clock, !!parts.freeze);
     let snapAt = -1, last = /** @type {any} */ (null); const snapNow = () => { if (snapAt !== sim.S.step || parts.freeze) { last = snap(); snapAt = sim.S.step; } return last; };
-    if (from) { seat(); if (sim.S.done.at >= 0 && sim.S.step > sim.S.done.at) done = battleResult(sim); }
+    if (from) { seat(); if (sim.S.done.at >= 0 && sim.S.step > sim.S.done.at) done = plusZero(structuredClone(battleResult(sim))); }
     /** 跑一步；已經結束回 false */
     function one() {
       const n = sim.S.step; if (done || (sim.S.done.at >= 0 && n > sim.S.done.at)) return false;
       if (parts.marks !== false && n % RATES.hash === 0 && marks.at(-1)?.[0] !== n) marks.push([n, fingerprint(sim)]);
       const l = pending, sat = sim.S.me.seated; if (l.length) { pending = []; for (const e of l) entries.push({ step: n, ...e }); }
       sim.step(l); while (sim.notes.length) note(/** @type {string} */ (sim.notes.shift())); if (l.some(e => e.kind === 'seat') || sat !== sim.S.me.seated) seat();   // 被擊落、開始等結果也會離開座位，不只看輸入
-      if (sim.S.done.at === n) done = battleResult(sim);
+      if (sim.S.done.at === n) done = plusZero(structuredClone(battleResult(sim)));
       return true;
     }
     const alive = () => { if (closed) throw Error('這一場已經關了'); };
@@ -81,7 +81,7 @@ export function makeCore(parts) {
       answer(id, picked) { alive(); if (sim.S.time.open.some(o => o.id === id)) pending.push({ kind: 'choice', id, picked }); },
       sit(r) { alive(); const w = sim.whySit(r); if (!w) pending.push({ kind: 'seat', who: { ...r, assists: [...r.assists] } }); return w; },
       leave() { alive(); if (sim.S.me.seated || pending.some(e => e.kind === 'seat')) pending.push({ kind: 'leave' }); },
-      command(c) { alive(); const w = sim.whyOrder(c); if (!w) pending.push({ kind: 'command', c: structuredClone(c) }); return w; },
+      command(c) { alive(); const w = sim.whyOrder(c); if (!w) pending.push({ kind: 'command', c: plusZero(structuredClone(c)) }); return w; },
       step(n) { alive(); let i = 0; while (i < n && one()) i++; return i; },
       save() { alive(); return toSave(sim, { entries, hashes: marks, pending }, v); },
       log: () => ({ head: { engine: v.engine, content: v.content, setupHash: hash(setup), run: setup.run }, entries: structuredClone(entries) }),
@@ -93,7 +93,7 @@ export function makeCore(parts) {
   }
   return {
     /** @param {BattleSetup} setup @param {ModeRules} rules @returns {CoreBattle} */
-    createBattle: (setup, rules) => open(setup, rules, null),
+    createBattle: (setup, rules) => open(plusZero(structuredClone(setup)), rules, null),
     /** @param {SaveState} save @param {ModeRules} rules @returns {CoreBattle | string} */
     restoreBattle(save, rules) {
       const x = fromSave(save, v); if (typeof x === 'string') return x; const units = /** @type {any} */ (save.setup.tables).units;

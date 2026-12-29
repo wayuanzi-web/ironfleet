@@ -285,7 +285,8 @@ export interface WorldView {
   /** 海面上的油；`burning` 是正在燒 */
   readonly slicks: readonly { readonly id: number; readonly at: Vec3; readonly radiusM: number; readonly burning: boolean; readonly until?: Step | null }[];
   /** 坐底、擱淺、翻覆擱底的船。`type` 兵器代號，`name` 分隊，`rot` 姿態，`hdg` 航向（弧度），`box` 外形盒。
-   *  `unit` 是這一段的單位編號：那一艘還在 `units` 裡的，畫 `units` 那一艘，不要再畫一次；同一艘有兩筆的，看後面那一筆。前一段帶來的是 null，照這裡畫 */
+   *  `unit` 是這一段的單位編號：那一艘還在 `units` 裡的，畫 `units` 那一艘，不要再畫一次；同一艘只有一筆。前一段帶來的是 null，照這裡畫。
+   *  這裡連沒被發現的敵艦也有，只給畫面畫船骸：地圖、標記、提示不准拿它來標敵艦，標敵艦只讀 `intel` */
   readonly wrecks: readonly { readonly id: number; readonly unit: UnitId | null; readonly type: RefId; readonly name: GroupId; readonly at: Vec3; readonly rot: Quat; readonly hdg: number; readonly box: { readonly lo: Vec3; readonly hi: Vec3 }; readonly rest: Exclude<Rest, "drifting" | null> }[];
 }
 export interface UnitView {
