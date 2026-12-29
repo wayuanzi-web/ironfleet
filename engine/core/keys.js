@@ -8,5 +8,10 @@ export function sayKeys(sim, keys) {
   keys.step = S.step; keys.seat = me.seated ? me.unit : 0;
   const mine = me.seated ? act[me.unit - 1] : null, list = [...CLOSING, ...(mine ? [...TARGET, ...(mine.actions ?? [])] : [])];
   for (const a of Object.keys(keys)) if (!list.includes(a)) delete keys[a];
-  for (const a of list) { const k = keys[a] ??= { why: '' }; for (const f of Object.keys(k)) delete k[f]; if (mine && !CLOSING.includes(a) && !TARGET.includes(a)) mine.keys?.(sim.R.by(me.unit).mind, a, k); k.why = sim.why(a); }
+  for (const a of list) { const k = keys[a] ??= { why: '' }; for (const f of Object.keys(k)) delete k[f]; if (mine && !CLOSING.includes(a) && !TARGET.includes(a)) mine.keys?.(sim.R.by(me.unit).mind, a, k); if (k.store) { rounds(sim, k, k.store); delete k.store; } k.why = sim.why(a); }
+}
+/** 剩幾發、還要多久：彈在核心手上，所以由核心填 @param {Sim} sim @param {any} k @param {string} w */
+function rounds(sim, k, w) {
+  const { S, spec } = sim, u = sim.R.by(S.me.unit), arm = spec['#' + w], wait = (u.cool[w] ?? 0) - S.step, full = Math.max(1, (arm?.reloadSec ?? 0) * 60), refill = S.me.refill[w], inf = sim.ctx.setup.rampage?.refillSec[w];
+  k.sub = { n: u.body.ammo[w] ?? 0, of: u.carried[w] ?? 0, ...(inf === undefined ? {} : { inf: true }), ...(refill === undefined ? {} : { sec: Math.max(0, (refill - S.step) / 60) }) }; k.reload = wait > 0 ? Math.max(0, 1 - wait / full) : 1;
 }

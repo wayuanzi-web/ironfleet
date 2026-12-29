@@ -21,7 +21,7 @@
  * @property {(s: any, body: Unit['body']) => void} pose
  * @property {(s: any) => void} [toFine] @property {(s: any) => void} [toCoarse]
  * @property {(s: any) => any} [save] @property {(json: any) => any} [restore] 沒給就照抄
- * @property {readonly string[]} [actions] 這種座位用到的動作 @property {(s: any, action: string, out: any) => void} [keys]
+ * @property {readonly string[]} [actions] 這種座位用到的動作 @property {(s: any, action: string, out: any) => void} [keys] `out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填
  * @property {(s: any, what: 'power' | 'light' | 'zone', value: any) => void} [set] 時間表叫的
  */
 /** 一種武器 @typedef {object} Weapon

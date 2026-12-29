@@ -86,7 +86,7 @@ function mover(o) {
     },
     toFine(s) { s.fine = 1; }, toCoarse(s) { s.fine = 0; },
     set(s, what, v) { if (what === 'power') s.power = v === 'on'; else if (what === 'light') s.light = v.to === 'on' ? 1 : 0; else for (const [k, st] of Object.entries(v)) if (s.zones[k]) s.zones[k].state = st; },
-    keys(s, a, out) { out.why = a === 'drop.main' && !(s.spec.weapons ?? [])[1] ? 'none' : ''; },
+    keys(s, a, out) { const w = (s.spec.weapons ?? [])[a === 'drop.main' ? 1 : 0]; out.why = w ? '' : 'none'; if (w && /main$/.test(a)) out.store = w.weapon; },
     ...o.more,
   };
 }
@@ -125,7 +125,7 @@ export const torpedo = { canFire: within, spawn(w, a, b, aim, rng, s) { aimed(w,
 // ════════ 兵器表 ════════
 const Z = (zone, kind, z, hp = 50, x = {}) => ({ zone, kind, z, hp, ...x });
 export const SPECS = {
-  jet: { class: 'air', move: [{ kind: 'fixed-wing', params: { maxSpeed: 200, accel: 30, turnRate: 0.35, burn: 0.0002 } }], hp: 60, size: { lo: [-6, -2, -8], hi: [6, 2, 8] }, zones: [Z('wing', 'wing', 0, 60)], seats: [{ seat: 'air', preset: 'fighter', takeover: true }], weapons: [{ weapon: 'gun', range: 900 }, { weapon: 'egg', range: 300 }, { weapon: 'fish', range: 2500, ai: false }, { weapon: 'dart', range: 8000, ai: false }], loadouts: { default: [{ store: 'gun', count: 400 }, { store: 'egg', count: 4 }], fish: [{ store: 'gun', count: 400 }, { store: 'fish', count: 2 }], dart: [{ store: 'gun', count: 400 }, { store: 'dart', count: 8 }] } },
+  jet: { class: 'air', move: [{ kind: 'fixed-wing', params: { maxSpeed: 200, accel: 30, turnRate: 0.35, burn: 0.0002 } }], hp: 60, size: { lo: [-6, -2, -8], hi: [6, 2, 8] }, zones: [Z('wing', 'wing', 0, 60)], seats: [{ seat: 'air', preset: 'fighter', takeover: true }], weapons: [{ weapon: 'gun', range: 900 }, { weapon: 'egg', range: 300 }, { weapon: 'fish', range: 2500 }, { weapon: 'dart', range: 8000 }], loadouts: { default: [{ store: 'gun', count: 400 }, { store: 'egg', count: 4 }], fish: [{ store: 'gun', count: 400 }, { store: 'fish', count: 2 }], dart: [{ store: 'gun', count: 400 }, { store: 'dart', count: 8 }] } },
   hull: { class: 'ship', tons: 2000, draft: 6, cargo: 'oil', move: [{ kind: 'surface', params: { maxSpeed: 15, accel: 0.4, turnRate: 0.05 } }], size: { lo: [-12, -8, -100], hi: [12, 20, 100] }, zones: [Z('turret-a', 'turret', -60), Z('turret-b', 'turret', 60), Z('aa-1', 'aa', -20, 10, { suppress: 5 }), Z('aa-2', 'aa', 20, 10, { suppress: 5 }), Z('engine', 'engine', 40), Z('rudder', 'rudder', 95), Z('bridge', 'bridge', 0), Z('magazine', 'magazine', -80)], seats: [{ seat: 'ship', preset: 'captain', takeover: false }], weapons: [{ weapon: 'shell', range: 9000 }], loadouts: { default: [{ store: 'shell', count: 200 }] } },
   deck: { class: 'ship', tons: 1600, draft: 6, hangar: 'planes', move: [{ kind: 'surface', params: { maxSpeed: 16, accel: 0.4, turnRate: 0.05 } }], size: { lo: [-14, -8, -110], hi: [14, 20, 110] }, zones: [Z('deck', 'flightdeck', 0, 40), Z('engine', 'engine', 60), Z('aa-1', 'aa', -50, 10)], weapons: [], loadouts: {} },
   post: { class: 'fixed', move: [{ kind: 'static', params: { maxSpeed: 1, accel: 0, turnRate: 0 } }], hp: 40, size: { lo: [-5, 0, -5], hi: [5, 8, 5] }, zones: [Z('gun', 'gun', 0, 40, { suppress: 8 })], weapons: [{ weapon: 'gun', range: 2000 }], loadouts: { default: [{ store: 'gun', count: 900 }] } },

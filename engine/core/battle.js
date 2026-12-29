@@ -164,7 +164,7 @@ export function openSim(parts, setup, rules, saved, host) {
   }
   /** 致命傷還沒沉，或沉法還沒定 @param {any} group */
   function sinking(group) { for (const i of R.ids(group)) { const b = R.by(i).body; if (b.life === 'doomed' || (b.life === 'dying' && (slotOf(R.by(i).cls) !== 'ship' || b.sinkClass === null))) return true; } return false; }
-  const keyOut = { why: 'none' };
+  const keyOut = { why: 'none', store: '' };
   /** 這個動作現在能不能用 @param {string} a */
   function why(a) {
     if (S.done.set >= 0) return CLOSING.includes(a) ? 'ended' : 'none';
@@ -175,7 +175,7 @@ export function openSim(parts, setup, rules, saved, host) {
     if (a === 'target.next' || a === 'target.main' || a === 'target.pick') return S.intel[u.side].list.some(c => R.relation(u.side, R.by(S.intel[u.side].who[c.id].uid).side) === 'enemy') ? '' : 'no-target';
     if (a === 'auto') return '';
     if (stopped() && /^(fire|drop)\./.test(a)) return 'ended';
-    keyOut.why = 'none'; act[u.id - 1].keys?.(u.mind, a, keyOut); return keyOut.why;
+    keyOut.why = 'none'; keyOut.store = ''; act[u.id - 1].keys?.(u.mind, a, keyOut); return keyOut.why || (keyOut.store && !(u.body.ammo[keyOut.store] > 0) ? 'empty' : '');
   }
   /** 換目標：照情報裡的距離一個一個輪 */
   function nextTarget() {
