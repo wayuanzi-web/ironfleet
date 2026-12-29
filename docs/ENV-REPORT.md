@@ -1,0 +1,188 @@
+# 環境試水報告（0-1）：本機能試的大多通過；WebKit 沒測成、專案指示差一行括號
+
+量測日期 2026-12-29（UTC）。這裡的結果是一台雲端機器上的實測；沒量的寫「還沒有結果」。
+經典版與試作檔都放在 repo 以外的暫存資料夾，沒有進版控。
+
+## 總表
+
+| 代號 | 結果 | 備案 |
+|---|---|---|
+| a0 讀檔案區 | 通過 | — |
+| a 模型 | 看得到：Sonnet 5.6（指定 Sonnet） | Usage 由主控看 |
+| a2 思考程度 | 看得到 `CLAUDE_EFFORT=medium`（指定「中」） | 是否和預設不同，要和 0-2 比 |
+| a3 機器 | 列得出來 | — |
+| u 專案指示 | 不是逐字相同：第 5 行兩個括號不同 | 見下 |
+| b 讀經典版 | 通過：整個下載行得通，4 秒 | — |
+| c 經典版推送權限 | 被代理拒絕（403），沒有推上任何東西 | 不影響 |
+| d 測試 | 通過，兩支都跑完、有截圖 | — |
+| e Blender 重建大和 | 通過，和現有檔完全相同 | — |
+| e2 不用 Blender | 通過 | — |
+| e3 重新壓縮 | 通過：0.96 MB、0.97 MB，節點沒少 | — |
+| f 骨架與自動檢查 | 推得上去；本機壞樣本會紅。`check` 是否變綠看合併請求 | — |
+| g 推不上流程檔 | 流程檔推上去了就不需要（看合併請求） | — |
+| h2 搬經典版小檔 | 推得上去（`test/lib.js`） | — |
+| i 推 gh-pages | 通過 | — |
+| v WebKit（本機一半） | 沒測成：下載站被網路政策擋下 | 等 j3 在 GitHub 流程試 |
+| r 時間 | 見下 | — |
+
+## 甲、讀得到什麼
+
+### a0
+指令：讀 `/mnt/project-files/手冊2-階段與工作項.md` 第 388 行。原文：
+
+```
+| 0-1 | **環境與讀取測試**。試水：讀檔、讀經典版、建模工具、交件與審核的派法、自動檢查、合併、發佈、通知、一個工作階段用多少時間與額度（全文見「試水內容」） | 00 | — | 使用者說可以開始 | 要審（4） | Sonnet 中 | 「試水內容」甲到戊每一項都有結果，做不到的寫明用哪個備案；專案指示和《手冊3-審核與專案指示》逐字相同；這一筆過得了「第一筆合併怎麼過清單」 | 2／3／4 | 4 |
+```
+
+### a、a2
+- 對話線自己看得到的模型：`claude-sonnet-5-6`（Sonnet 5.6）。
+- 思考程度：環境變數 `CLAUDE_EFFORT=medium`。和交辦的「中」一致。
+- Usage 畫面：對話線看不到。
+
+### a3
+`check-tools`（節錄）與另查：
+
+```
+python3: Python 3.13.18（另有 /usr/bin/python3.11、python3.12）
+node: v22.24.0   npm: 10.9.9   git 2.43.0   gh 2.89.0
+Google Chrome for Testing 159.0.8154.112（/usr/bin/google-chrome）
+Playwright 1.63.0（全域）；/opt/pw-browsers 有 chromium-1243
+CPU 4、記憶體 15 GiB、可寫磁碟約剩 61 G、有 DejaVu 字型
+Blender、gltf-transform 沒有預裝
+```
+
+### u
+做法：對話線把收到的指示（轉來時外面多了縮排與 HTML 跳脫，已還原）打成暫存檔，和《手冊3-審核與專案指示》「專案指示全文」那一塊 `diff -Z`。手冊那一塊用程式數是 6,921 字元。原文輸出：
+
+```
+5c5
+< 【專案憲法（精簡版；全文與判斷方法見〈專案憲法〉）】
+---
+> 【專案憲法（精簡版；全文與判斷方法見<專案憲法>）】
+diff exit=1
+```
+
+- 只有這一行：`〈 〉` 變成 `< >`。文字與條文沒有差。
+- 限制：暫存檔是模型照著看到的內容打出來的，不是系統匯出的原檔；機器上找不到可以直接取出原文的檔。
+- 推估（未查證）：是平台轉送時把括號換掉（使用者訊息裡的 `〈 〉` 看起來也是 `< >`）。重貼一次多半不會改變，建議不請使用者重貼；要不要照備案做由主控決定。
+
+### b
+固定版本 `3c6898f7f90b3d157f15098b6219c9a53b3dcd20`。
+
+```
+git clone https://github.com/wayuanzi-web/skyhawk.git
+clone exit=0 seconds=4
+225M（含 .git）、版控 501 個檔
+git ls-remote … main → 3c6898f7f90b3d157f15098b6219c9a53b3dcd20（主線仍是固定版本）
+```
+
+下載後先 `git remote set-url --push origin DISABLED`（`origin DISABLED (push)`）。逐檔抓的備案沒有需要試。
+
+### c
+只做一次。因為 origin 的推送網址已經是 `DISABLED`，這次改用明寫網址，沒有把推送網址改回來：
+
+```
+GIT_TERMINAL_PROMPT=0 git push --dry-run https://github.com/wayuanzi-web/skyhawk.git HEAD:refs/heads/zz-permission-test
+remote: access denied by the git proxy: wayuanzi-web/skyhawk is not in this session's authorized repository set, so the proxy will not inject a credential for it. To fix, add the repository to the session's sources.
+fatal: unable to access 'https://github.com/wayuanzi-web/skyhawk.git/': The requested URL returned error: 403
+exit=128
+```
+
+之後 `ls-remote` 查 `zz-permission-test`：不存在。
+
+## 乙、測試與建模工具
+
+### d
+在下載的那一份上，`npm install --no-save --ignore-scripts three@0.160.0` 後：
+
+```
+node test/ctl_rules.js   → 14 項「通過」、「全部通過」，exit=0，7 秒
+node test/golden.js      → exit=0，9 秒
+通過  海平面（300 m）後燃最大速度，馬赫：1.04（範圍 0.95–1.15）
+通過  12,000 m 後燃最大速度：1.79（範圍 1.6–2）
+通過  海平面最大爬升率 m/s：241.78（範圍 190–270）
+通過  3,000 m 持續轉彎率 度/秒：16.06（範圍 13–21）
+通過  最大過載 G：7.52（範圍 7.1–7.9）
+通過  進場速度 節：143.21（範圍 128–145）
+no errors
+```
+
+截圖：用 `test/lib.js` 的 `open()` 開自由飛行，844×390，`webgl2 true no errors`。畫面有戰機、儀表與按鍵（截圖是經典版畫面，沒有放進 repo）。
+
+### e
+```
+python3.11 -m venv；pip install bpy==4.2.23 numpy pillow scipy  → exit=0，16 秒，約 1.1 GB
+（bpy 4.2.23、numpy 2.4.6、pillow 13.0.0、scipy 1.17.1）
+npm install @gltf-transform/cli@4.5.1   （版本取自現有 yamato.glb 的 generator 欄）
+python -I tools/build_ship.py tools/yamato.json assets/yamato.glb → 13 秒，最後 Segmentation fault（exit 139，手冊說的正常現象）
+REPORT bytes 1232480 … LOD0 99584 / LOD1 21992 / LOD2 4200 三角形；CHECK dims ok
+sha256 兩邊都是 450ef3dfe4834829f997de4528136a7e1d38d39657b4d721c47eff6df439e170
+```
+
+只複製 `tools/build_ship.py`、`tools/yamato.json`、`tools/cine/work_glass/tower_glaze.py` 三個檔就能重建。重要：`gltf-transform` 要鎖 4.5.1（沒試過別版是否也相同）。
+
+### e2
+無畫面 Chrome ＋ Three.js 0.160.0 的 `GLTFExporter` 做三個方塊的船，再 `gltf-transform meshopt`：5,416 → 3,688 位元組；節點 4 → 4、名稱相同；`validate` 沒有錯誤與警告。
+
+### e3
+`gltf-transform webp --quality 80` 再 `meshopt`：
+
+```
+shokaku.glb  3,129,336 → 957,900    節點 7 → 7，名稱相同；貼圖 2 → 2
+fa18e.glb    1,922,880 → 966,472    節點 43 → 43，名稱相同；貼圖 1 → 1
+```
+
+只比了大小與節點，沒有比畫面。
+
+## 丙、repo 與自動檢查
+
+### f
+- 分支 `line/00-env`。最小檢查是 `npm run check`（`tools/check/redline.js`）：掃版控文字檔、提交訊息與作者信箱、合併請求標題內文（讀事件檔）。流程 `.github/workflows/check.yml`，工作名稱 `check`。
+- 本機假樣本（在暫存複本做，沒有推）：
+
+```
+[檔案裡的對話網址] exit=1
+[提交訊息的對話連結] exit=1
+[token] exit=1
+[工作區路徑] exit=1
+[個人信箱] exit=1
+[作者信箱] exit=1
+[合併請求內文] exit=1
+乾淨的分支：紅線掃描通過
+```
+
+- 公開 repo 的自動檢查要不要錢：不用。repo 查到 `visibility: public`。GitHub 文件寫「Standard GitHub-hosted runners in public repositories」免費，不扣額度（[GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，查到的是 2026-12-28 的存檔）。用較大的機器型號才會收費。
+- `.claude/settings.json` 只有關掉對話連結的設定；專案的對話線可能不讀，推送前仍要人工檢查。
+
+### h2
+`test/lib.js` 原樣搬入，來源記在 `docs/from-classic/sources/00-env.md`。沒有被安全檢查擋下。
+
+### i
+遠端原本沒有 `gh-pages`。建只有 `.nojekyll` 和 `preview/00-probe/index.html`（一行「發佈測試 0-1 v1」）的獨立分支推上去：`* [new branch] gh-pages -> gh-pages`，exit=0。推的過程有一行 `warning: push negotiation failed; proceeding anyway with push`，不影響結果。
+
+repo 目前 `has_pages: false`，網站要等關口 1。另外：對話線經代理呼叫 `repos/wayuanzi-web/ironfleet/pages` 得到 403（`Access to this GitHub API path is not permitted through this proxy`），所以 p 的備案 ① 只能在 GitHub 流程裡試。
+
+## 戊、v（本機一半）
+
+裝 Playwright 的 WebKit 要從 `cdn.playwright.dev` 下載；先探一下：
+
+```
+HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)
+```
+
+所以沒有安裝、沒有截圖（這台的環境規定也要求不要跑 `playwright install`）。沒有試其他下載站。結果寫「本機裝不了」，等 j3 在 GitHub 流程試；兩邊都不行才用手冊的備案（只用 Chrome，寫明 Safari 沒自動測過）。
+
+## r　時間（UTC，2026-12-29）
+
+| 時刻 | 事件 |
+|---|---|
+| 08:40:29 | 開工 |
+| 08:40:46 → 08:41:14 | 收到主控的測試通知、回「收到」（試水 l 的這一半） |
+| 08:45:54 | 本機試水做完、寫報告 |
+
+交件（請審）時刻寫在對話線的最後一則訊息。額度用掉多少：對話線看不到。
+
+## 還沒有結果（由主控告訴 0-1 或由 0-3 補）
+
+h（含審核線與 0-2 免審那一條）、h1、i2、i3、j、j2、j3、k、k2、l（另一半由主控記）、m、n、o、p、q、r 的額度、s、t（0-1b）、v 的 GitHub 那一半、w。
+e 的「GitHub 機器裝不裝得了」併在 j3。
