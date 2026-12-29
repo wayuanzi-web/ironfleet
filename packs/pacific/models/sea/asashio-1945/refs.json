@@ -10,7 +10,6 @@
     "enC": {"title": "英文維基：朝潮型", "url": "https://en.wikipedia.org/wiki/Asashio-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "enK": {"title": "英文維基：霞（1937）", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Kasumi_(1937)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "jaC": {"title": "日文維基：朝潮型", "url": "https://ja.wikipedia.org/wiki/朝潮型駆逐艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "排水量與吃水註明引自一般計畫要領書第 4 頁"},
-    "jaK": {"title": "日文維基：霞", "url": "https://ja.wikipedia.org/wiki/霞_(朝潮型駆逐艦)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "navy": {"title": "Navypedia：朝潮型", "url": "https://navypedia.org/ships/japan/jap_dd_asashio.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
     "nishi": {"title": "Materials of IJN：朝潮型", "url": "https://rikukaigun.org/Nishida/e/stc0427.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
     "jw": {"title": "大日本帝国海軍艦艇：霞", "url": "https://japanese-warship.com/destroyer/kasumi/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
@@ -32,8 +31,8 @@
   ],
   "yearDiff": [
     {"state": "竣工（1939）", "what": "主砲 3 座；25 公釐雙聯裝 2 座；霞的艦尾與舵是改正後的型", "src": ["jw", "jaC"], "conf": "兩源一致"},
-    {"state": "1943-12-22 至 1944-01-18，舞鶴", "what": "拆後面第 2 座主砲，換三聯裝 2 座（行動紀錄寫「大概」）", "src": ["trom", "enK", "jw"], "conf": "多源一致但原文有保留"},
-    {"state": "1944 差分（蘇里高）與 1944-09-02", "what": "三聯裝 4、雙聯裝 1、單裝 8、13 公釐單裝 4；22 號 1（前桅）、13 號 1（後桅，時期推估）", "src": ["jw", "jaC", "enC"], "conf": "多源大致一致"},
+    {"state": "1943-12-22 至 1944-01-18，舞鶴", "what": "拆後面第 2 座主砲，換三聯裝 2 座（行動紀錄寫「大概」）", "src": ["trom", "enK", "jw"], "conf": "大致多源一致", "note": "行動紀錄原文寫「大概」"},
+    {"state": "1944 差分（蘇里高）與 1944-09-02", "what": "三聯裝 4、雙聯裝 1、單裝 8、13 公釐單裝 4；22 號 1（前桅）、13 號 1（後桅，時期推估）", "src": ["jw", "jaC", "enC"], "conf": "大致多源一致"},
     {"state": "1945-04（這一個模型）", "what": "沒查到 1944-09 以後的加裝；先照上一列", "src": ["jw"], "conf": "推估"}
   ],
   "images": [

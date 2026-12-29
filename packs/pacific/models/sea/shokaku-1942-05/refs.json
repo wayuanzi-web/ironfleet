@@ -26,7 +26,7 @@
     {"item": "飛行甲板", "value": "242.2×29.0", "unit": "公尺", "src": ["navy", "enC", "jaC", "nk"], "conf": "多源一致"},
     {"item": "吃水（公試）", "value": 8.87, "unit": "公尺", "src": ["navy", "nishi"], "conf": "兩源一致"},
     {"item": "吃水（滿載平均）", "value": 9.32, "unit": "公尺", "src": ["jaC", "enC"], "conf": "兩源一致"},
-    {"item": "型深（到飛行甲板下的主結構，頁面只寫 moulded depth）", "value": 23.0, "unit": "公尺", "src": ["enC"], "conf": "單源"},
+    {"item": "型深", "value": 23.0, "unit": "公尺", "src": ["enC"], "conf": "單源"},
     {"item": "標準排水量", "value": 25675, "unit": "噸", "src": ["navy", "nishi", "nk"], "conf": "多源一致"},
     {"item": "公試排水量", "value": 29800, "unit": "噸", "src": ["nk"], "conf": "打架", "alt": [{"value": 29330, "src": "nishi"}]},
     {"item": "滿載排水量", "value": 32105, "unit": "噸", "src": ["navy", "nishi", "enC"], "conf": "多源一致"},
@@ -38,10 +38,10 @@
   "yearDiff": [
     {"state": "1942-05（這一個模型）", "what": "25 公釐三聯裝 12 座 36 管；沒有電探；沒有單裝", "src": ["navy", "enC", "koj", "nk"], "conf": "多源一致"},
     {"state": "和母檔 1944-06 的差別", "what": "拿掉後加的三聯裝 8 座、單裝 10 挺；拿掉 21 號電探 2 座、13 號電探與它的三腳桅；拿掉艦首尾加裝的機砲台", "src": ["koj", "nk", "enC"], "conf": "多源一致"},
-    {"state": "1942-06 至 08（珊瑚海之後）", "what": "翔鶴裝 21 號電探；艦首尾與艦橋前後加三聯裝 4 到 6 座", "src": ["tromS", "enC", "koj"], "conf": "時間打架，但都在 1942-05 之後"},
+    {"state": "1942-06 至 08（珊瑚海之後）", "what": "翔鶴裝 21 號電探；艦首尾與艦橋前後加三聯裝 4 到 6 座", "src": ["tromS", "enC", "koj"], "conf": "打架", "note": "時間說法不同，但都在 1942-05 之後"},
     {"state": "1942-10 以後", "what": "三聯裝到 20 座", "src": ["koj", "nk"], "conf": "兩源一致"},
     {"state": "瑞鶴 1942-05", "what": "同一個外形；飛行甲板字母不同；電探更晚（1942-10 還沒有，1943-05 確定有）", "src": ["koj", "tromZ", "jaC"], "conf": "多源一致"},
-    {"state": "飛行甲板記號", "what": "前端左邊有白色片假名：翔鶴「シ」、瑞鶴「ス」，位置略有不同；著艦區 12 白 11 紅條紋。1942-05 當時有沒有，待查證", "src": ["koj", "jaC", "jaS"], "conf": "兩源一致，日期待查證"}
+    {"state": "飛行甲板記號", "what": "前端左邊有白色片假名：翔鶴「シ」、瑞鶴「ス」，位置略有不同；著艦區 12 白 11 紅條紋。1942-05 當時有沒有，待查證", "src": ["koj", "jaC", "jaS"], "conf": "兩源一致", "note": "日期待查證"}
   ],
   "images": [
     {"title": "NH 73066：翔鶴在橫須賀，1941-08-23", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-s/shokaku.htm", "by": "美國海軍歷史與遺產司令部", "year": "1941-08-23", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "剛竣工的側面：機砲台、艦橋、煙囪，最接近 1942-05", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},

@@ -9,7 +9,6 @@
   "sources": {
     "enC": {"title": "英文維基：妙高型", "url": "https://en.wikipedia.org/wiki/Myōkō-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "enM": {"title": "英文維基：妙高", "url": "https://en.wikipedia.org/wiki/Japanese_cruiser_Myōkō", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
-    "jaC": {"title": "日文維基：妙高型", "url": "https://ja.wikipedia.org/wiki/妙高型重巡洋艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "navy": {"title": "Navypedia：妙高型", "url": "https://navypedia.org/ships/japan/jap_cr_nachi.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
     "nishi": {"title": "Materials of IJN：妙高型", "url": "https://rikukaigun.org/Nishida/e/stc0331.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "竣工、1936、1941 三個狀態分開列"},
     "jwM": {"title": "大日本帝国海軍艦艇：妙高", "url": "https://japanese-warship.com/heavy/myoko/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
@@ -30,7 +29,7 @@
     {"item": "主砲", "value": "20.3 公分連裝 5 座", "unit": "", "src": ["nishi", "jwM", "navy", "tromH"], "conf": "多源一致", "note": "前後怎麼分（一般說前 3 後 2），讀到的摘錄沒寫，看圖核對"},
     {"item": "高角砲", "value": "12.7 公分連裝 4 座", "unit": "", "src": ["nishi", "jwM", "navy"], "conf": "多源一致"},
     {"item": "魚雷管", "value": "61 公分四聯裝 4 座", "unit": "", "src": ["nishi", "jwM", "navy"], "conf": "多源一致"},
-    {"item": "彈射器／水上機", "value": "2 座；水上機 3 架", "unit": "", "src": ["enC", "nishi", "jwH"], "conf": "多源大致一致", "alt": [{"value": "2 架", "src": "jwM"}]},
+    {"item": "彈射器／水上機", "value": "2 座；水上機 3 架", "unit": "", "src": ["enC", "nishi", "jwH"], "conf": "大致多源一致", "alt": [{"value": "2 架", "src": "jwM"}]},
     {"item": "裝甲（舷側／甲板／砲塔）", "value": "102／35／25", "unit": "公釐", "src": ["enC"], "conf": "單源"},
     {"item": "推進", "value": "4 軸", "unit": "", "src": ["jwM"], "conf": "單源"}
   ],
