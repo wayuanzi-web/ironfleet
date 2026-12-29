@@ -1,6 +1,6 @@
 # 21 交接：零戰五二型升到 5 級（1-5i，2026-12-29）
 
-整架照公有領域的三視圖重做：外形、座艙、引擎、起落架、舵面、斷面、塗裝全部由 `tools/models/patches/a6m5.mjs` 和同名資料夾算出來。經典版的原檔只留接點代號。
+整架照公有領域的三視圖重做：外形、座艙、引擎、起落架、舵面、斷面、塗裝全部由 `tools/models/patches/a6m5.mjs`、同名資料夾的參數與螺旋槳機樣板 `patches/plane/` 算出來。經典版的原檔只留接點代號。
 
 ## 做到哪
 | 5 級清單 | 現在 |
@@ -44,17 +44,15 @@
 - 座艙有兩份：外面看用 `fine`（簡化座艙加飛行員，`extras.view` 是 `outside`），坐進去換 `cockpit`（`extras.view` 是 `cockpit`）。**不要同時畫**；展示頁現在兩份都畫。
 - `LOD1` 底下是 `intact_m` 和五塊 `body_m`、`wingL_m`…（`extras.piece`）。名字有 `_m` 是因為全檔的節點名稱不能重複。
 
-## 給二一型（2-m4）和螺旋槳機樣板（1-4b）
-尺寸全在 `a6m5/plan.mjs` 的 `PLAN`，拿自己的一份參數叫 `make(文件, 參數)` 就會重做一架。二一型要改的：
+## 給二一型（2-m4）
+外形的做法已抽成樣板 `tools/models/patches/plane/`（1-4b），這架只剩參數 `a6m5/plan.mjs`；每一格的意思看 [howto/models/plane-kit.md](howto/models/plane-kit.md)。二一型要改的：
 | 哪裡 | 參數 |
 |---|---|
-| 翼尖（二一型翼展 12 公尺、翼尖較方、可以折） | `wing.span`、`tipFrom`、`tipMid`、`tipPow`；折翼關節要另加；貼圖那一格展向 5.52 公尺要加大（`ATLAS`） |
+| 翼尖（翼展 12 公尺、翼尖較方、可以折） | `wing.span`、`tipFrom`、`tipMid`、`tipPow`、`wing.fold`；`atlas`、`wing.spans` 不要抄，讓樣板重排 |
 | 機首罩、進氣口 | `cowl`、`scoop` |
 | 排氣管 | `stubs`，一列一根 |
 | 螺旋槳、槳帽 | `prop`、`spinner` |
 | 襟翼、副翼長度 | `wing.flap`、`wing.ail` |
-
-可以直接拿去用的：`kit.mjs`（切、封口、加厚、管、旋轉體）、`paint.mjs` 的 `seam`、`rivets`、`hatch`、`seat.mjs` 的儀表與座椅、`parts.mjs` 的星型引擎與起落架、`breaks.mjs` 的斷面。只試過五二型這一組參數；別的型號還沒試。
 
 ## 有根據、推估
 - 有根據：外形與主要尺寸（TAIC Manual No. 1 第 102D-4 頁，公有領域），出處逐項在 `refs.json`。
