@@ -1473,6 +1473,104 @@
             0.4,
             4.2
           ]
+        },
+        {
+          "zone": "lexR",
+          "shape": "box",
+          "at": [
+            1.3,
+            0.3,
+            -2
+          ],
+          "size": [
+            1.4,
+            0.36,
+            5.8
+          ]
+        },
+        {
+          "zone": "lexL",
+          "shape": "box",
+          "at": [
+            -1.3,
+            0.3,
+            -2
+          ],
+          "size": [
+            1.4,
+            0.36,
+            5.8
+          ]
+        },
+        {
+          "zone": "flapR",
+          "shape": "box",
+          "at": [
+            3.95,
+            0.12,
+            3.87
+          ],
+          "size": [
+            4.8,
+            0.5,
+            1.65
+          ]
+        },
+        {
+          "zone": "flapL",
+          "shape": "box",
+          "at": [
+            -3.95,
+            0.12,
+            3.87
+          ],
+          "size": [
+            4.8,
+            0.5,
+            1.65
+          ]
+        },
+        {
+          "zone": "spine",
+          "shape": "box",
+          "at": [
+            0,
+            0.35,
+            5
+          ],
+          "size": [
+            1.6,
+            0.8,
+            3.6
+          ]
+        },
+        {
+          "zone": "avionics",
+          "shape": "box",
+          "at": [
+            0,
+            -0.5,
+            -4.15
+          ],
+          "size": [
+            1.2,
+            0.5,
+            3.1
+          ]
+        },
+        {
+          "zone": "tank",
+          "shape": "box",
+          "at": [
+            0,
+            -1.28,
+            -0.2
+          ],
+          "size": [
+            0.8,
+            0.8,
+            5.8
+          ]
         }
       ],
       "points": {
@@ -1763,6 +1861,195 @@
           ],
           "sizeM": 0.6,
           "zone": "radome"
+        },
+        "smoke_lexL": {
+          "at": [
+            -1.4,
+            0.4,
+            -1.5
+          ],
+          "sizeM": 0.8,
+          "zone": "lexL"
+        },
+        "fire_flapL": {
+          "at": [
+            -3.2,
+            0.25,
+            3.6
+          ],
+          "sizeM": 0.8,
+          "zone": "flapL"
+        },
+        "smoke_flapL": {
+          "at": [
+            -3.2,
+            0.25,
+            3.6
+          ],
+          "sizeM": 0.8,
+          "zone": "flapL"
+        },
+        "leak_flapL": {
+          "at": [
+            -3.2,
+            0.25,
+            3.3
+          ],
+          "sizeM": 0.6,
+          "zone": "flapL"
+        },
+        "leak_engineL": {
+          "at": [
+            -0.6,
+            -0.95,
+            4.6
+          ],
+          "sizeM": 0.8,
+          "zone": "engineL"
+        },
+        "fire_intakeL": {
+          "at": [
+            -1.1,
+            0.3,
+            0.8
+          ],
+          "sizeM": 1,
+          "zone": "intakeL"
+        },
+        "smoke_lexR": {
+          "at": [
+            1.4,
+            0.4,
+            -1.5
+          ],
+          "sizeM": 0.8,
+          "zone": "lexR"
+        },
+        "fire_flapR": {
+          "at": [
+            3.2,
+            0.25,
+            3.6
+          ],
+          "sizeM": 0.8,
+          "zone": "flapR"
+        },
+        "smoke_flapR": {
+          "at": [
+            3.2,
+            0.25,
+            3.6
+          ],
+          "sizeM": 0.8,
+          "zone": "flapR"
+        },
+        "leak_flapR": {
+          "at": [
+            3.2,
+            0.25,
+            3.3
+          ],
+          "sizeM": 0.6,
+          "zone": "flapR"
+        },
+        "leak_engineR": {
+          "at": [
+            0.6,
+            -0.95,
+            4.6
+          ],
+          "sizeM": 0.8,
+          "zone": "engineR"
+        },
+        "fire_intakeR": {
+          "at": [
+            1.1,
+            0.3,
+            0.8
+          ],
+          "sizeM": 1,
+          "zone": "intakeR"
+        },
+        "fire_spine": {
+          "at": [
+            0,
+            0.5,
+            5
+          ],
+          "sizeM": 1,
+          "zone": "spine"
+        },
+        "smoke_spine": {
+          "at": [
+            0,
+            0.5,
+            5
+          ],
+          "sizeM": 1,
+          "zone": "spine"
+        },
+        "leak_spine": {
+          "at": [
+            0,
+            0.5,
+            5
+          ],
+          "sizeM": 0.6,
+          "zone": "spine"
+        },
+        "fire_avionics": {
+          "at": [
+            0,
+            -0.7,
+            -4.3
+          ],
+          "sizeM": 0.7,
+          "zone": "avionics"
+        },
+        "smoke_avionics": {
+          "at": [
+            0,
+            -0.7,
+            -4.3
+          ],
+          "sizeM": 0.7,
+          "zone": "avionics"
+        },
+        "fire_tank": {
+          "at": [
+            0,
+            -0.95,
+            -0.3
+          ],
+          "sizeM": 1.2,
+          "zone": "tank"
+        },
+        "smoke_tank": {
+          "at": [
+            0,
+            -0.95,
+            -0.3
+          ],
+          "sizeM": 1.2,
+          "zone": "tank"
+        },
+        "blast_tank": {
+          "at": [
+            0,
+            -1.3,
+            -0.3
+          ],
+          "sizeM": 1.6,
+          "zone": "tank"
+        },
+        "leak_tank": {
+          "at": [
+            0,
+            -1.68,
+            -0.3
+          ],
+          "sizeM": 0.8,
+          "zone": "tank"
         }
       },
       "muzzles": {
