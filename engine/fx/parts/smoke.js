@@ -17,7 +17,9 @@ export const SMOKES = {
   // 煙柱：底下細而濃、一團頂一團，越高越寬越淡，跟著風歪過去
   pillar: { run: 'flow', make(c, a, t, _age, i) {
     const f = c.q.fire, [, tall, thick] = f === undefined ? [0, a.up ?? 120, 0.9] : blaze(f), w = (c.q.sizeM ?? c.z.ballM * 2) * (a.size ?? 1), life = a.life ?? 14, { p, v } = c.src(t), hi = min(tall, a.up ?? 1e9), col = f !== undefined && f <= 0.2 ? SMOKE.grey : smoke(a.color ?? 'oil', c.q.mat); if (thick <= 0) return;
-    for (let j = 0, m = c.near ? 2 : 1; j < m; j++) { const big = j === 0, g = c.rnd() * TAU, r = w * (big ? 0.2 : 0.42) * c.rnd(), size = big ? 1 : 0.62; puff(c, { t: t + 0.12 * j, life: life * (0.65 + 0.6 * c.rnd()), x: p[0] + cos(g) * r, y: p[1] + w * (0.35 + 0.3 * c.rnd()), z: p[2] + sin(g) * r, vx: v[0] * 0.7 + cos(g) * w * 0.25, vy: v[1] * 0.5 + 2 + hi * 0.03, vz: v[2] * 0.7 + sin(g) * w * 0.25, k: 0.9, rise: hi * (0.5 + 0.6 * c.rnd()), q: 1.7 / life, s0: w * 0.55 * size, s1: (w * 0.9 + hi * (0.09 + 0.07 * c.rnd())) * size, spin: (i % 2 ? 1 : -1) * (0.1 + 0.25 * c.rnd()), ...rgb(col, 0.75 + 0.5 * c.rnd()), a: min(0.97, (a.power ?? 0.75) * 1.2) * thick, in: 0.025, fade: 0.95 }, 'hold'); }
+    // 升得快、冒得慢就會斷成一球一球：中間補幾團，底下那一團也放大到接得起來
+    const every = c.every ?? 0.3, climb = (2 + hi * 0.03 + hi * 1.7 / life) * every, m = max(c.near ? 2 : 1, min(3, Math.ceil(climb / (w * 0.7)))), s = max(w * 0.55, climb / m * 0.75);
+    for (let j = 0; j < m; j++) { const big = j === 0, g = c.rnd() * TAU, r = w * (big ? 0.2 : 0.42) * c.rnd(), size = big ? 1 : 0.62; puff(c, { t: t + every * j / m, life: life * (0.65 + 0.6 * c.rnd()), x: p[0] + cos(g) * r, y: p[1] + w * (0.35 + 0.3 * c.rnd()), z: p[2] + sin(g) * r, vx: v[0] * 0.7 + cos(g) * w * 0.25, vy: v[1] * 0.5 + 2 + hi * 0.03, vz: v[2] * 0.7 + sin(g) * w * 0.25, k: 0.9, rise: hi * (0.5 + 0.6 * c.rnd()), q: 1.7 / life, s0: s * (big ? 1 : 0.8), s1: (s + w * 0.35 + hi * (0.09 + 0.07 * c.rnd())) * size, spin: (i % 2 ? 1 : -1) * (0.1 + 0.25 * c.rnd()), ...rgb(col, 0.75 + 0.5 * c.rnd()), a: min(0.97, (a.power ?? 0.75) * 1.2) * thick, in: 0.025, fade: 0.95 }, 'hold'); }
   } },
   // 一條帶子：飛機的煙、火箭的煙、漏的冷卻液。釘在世界裡，自己開走
   ribbon: { run: 'flow', make(c, a, t) {

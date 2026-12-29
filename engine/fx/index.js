@@ -119,7 +119,7 @@ export function makeFx(o) {
       // 拖在後面的一條：飛得快就噴得密一點，還是接不起來的由每一團放大補滿
       if (p.p === 'ribbon' || p.p === 'streakfoam') { const v = source(L, now).v, sp = Math.hypot(v[0], v[1], v[2]); rate = Math.min(rate * 4, Math.max(rate, sp / 2)); gap = sp / rate; } let last = L.fed.get(p) ?? 0; if (last > Math.min(now, to) - from) return;
       // 太久沒畫（切到背景、跳過一段）：看不到的那一截不補
-      if (now - from - last > 60) last = now - from - 60; let n = 0; for (; from + last <= Math.min(now, to) && n < 400; n++, last += 1 / rate) { const t = from + last; k.make({ ...context(L, stream(blend(L.seed, Math.round(last * 1000) * 31 + i))), gap }, p, t, last, n); } L.fed.set(p, last);
+      if (now - from - last > 60) last = now - from - 60; let n = 0; for (; from + last <= Math.min(now, to) && n < 400; n++, last += 1 / rate) { const t = from + last; k.make({ ...context(L, stream(blend(L.seed, Math.round(last * 1000) * 31 + i))), gap, every: 1 / rate }, p, t, last, n); } L.fed.set(p, last);
     });
     const sec = L.spec.lightSec ?? 0; if (!sec || now < L.t0) return; const age = now - L.t0;
     if (!L.hold && age < sec) { const soft = calmOn() ? Math.min(1, age / 0.3) : 1, k = (1 - age / sec) ** 1.5 * soft; lamps.push({ p: [here[0], here[1] + L.z.ballM * 0.4, here[2]], color: [1, 0.62, 0.3], power: 60 * Math.max(L.z.ballM, 0.5) ** 2 * k, radiusM: Math.min(3000, 60 * L.z.S), sizeM: L.z.ballM * 1.2, far: dist(here) / (L.hand ? 4 : 1) }); }
