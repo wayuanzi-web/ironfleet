@@ -1,0 +1,16 @@
+{
+  "id": "yahagi-1945",
+  "key": "f4d0fe8cf35123adcd6b",
+  "layers": {
+    "far": {"file": "423e271e5c18927ec89a.glb", "bytes": 363672, "tris": 11845},
+    "near": {"file": "5b712f8ed26e89ed2843.glb", "bytes": 840584, "tris": 49438},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {
+    "half": {"swatch-paint-0": {"file": "54d26924803714b62b93.webp", "bytes": 100}},
+    "full": {"swatch-paint-0": {"file": "54d26924803714b62b93.webp", "bytes": 100}}
+  },
+  "note": "近景還沒分段（1-11e 做）"
+}

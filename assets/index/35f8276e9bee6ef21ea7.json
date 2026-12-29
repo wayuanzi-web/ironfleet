@@ -1,0 +1,12 @@
+{
+  "id": "a6m5",
+  "key": "35f8276e9bee6ef21ea7",
+  "layers": {
+    "far": {"file": "0d8e4405cd06aad0af03.glb", "bytes": 95232, "tris": 4135},
+    "near": {"file": "2f2833aca9b410e99090.glb", "bytes": 680688, "tris": 19746},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {"half": {"a6m5-skin": {"file": "a01eba09aaddf2159b5f.webp", "bytes": 38306}}, "full": {"a6m5-skin": {"file": "03e0582a21683f253165.webp", "bytes": 123920}}}
+}

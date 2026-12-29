@@ -1,0 +1,25 @@
+{
+  "id": "crew-sea",
+  "key": "c272c8f9647017832152",
+  "layers": {
+    "far": {"file": "734e6ca9613eeac20dcb.glb", "bytes": 71692, "tris": 3471},
+    "near": {"file": "1a868d1766bc5f64282d.glb", "bytes": 99612, "tris": 5802},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {
+    "half": {
+      "crew-lod0-col": {"file": "8624175be2002c7c85db.webp", "bytes": 28698},
+      "crew-lod0-nrm": {"file": "57628caa41db26256628.webp", "bytes": 25236},
+      "crew-lod0-orm": {"file": "24e26707ea67c601ce5e.webp", "bytes": 5270},
+      "crew-lod1-col": {"file": "2281421fa6d1d2dc86ea.webp", "bytes": 11400}
+    },
+    "full": {
+      "crew-lod0-col": {"file": "78645ea3edd06bc692de.webp", "bytes": 65744},
+      "crew-lod0-nrm": {"file": "1f632891107498147cb8.webp", "bytes": 62166},
+      "crew-lod0-orm": {"file": "c01ebc689bc9fe574635.webp", "bytes": 11014},
+      "crew-lod1-col": {"file": "7ec9080a4682d14aa478.webp", "bytes": 25834}
+    }
+  }
+}
