@@ -6,7 +6,7 @@ O = (0, 0, 0)
 SMALL = {
     "jp-25mm-triple": lambda mb, r: jp_guns.aa25(mb, r.get("shield")),
     "jp-25mm-single": lambda mb, r: jp_guns.single25(mb, O, 0.0, r.get("sand", True)),
-    "jp-127mm-twin": lambda mb, r: (jp_guns.ha127o if r.get("open") else jp_guns.ha127)(mb, O, 0.0),
+    "jp-127mm-twin": lambda mb, r: jp_guns.ha127o(mb, O, 0.0) if r.get("open") else jp_guns.ha127(mb, O, 0.0, joined=True),
     "jp-76mm-twin": lambda mb, r: jp_guns.ha76(mb, O, 0.0),
     "jp-61cm-tubes": jp_tubes.tubes,
     "jp-catapult": lambda mb, r: jp_deck.catapult(mb, O, 0.0, r),

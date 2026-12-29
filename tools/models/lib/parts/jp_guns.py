@@ -136,8 +136,8 @@ def single25(mb, c, rot, sand=True):
     cyl(mb, xf((0, 1.2, -0.3), c, rot), xf((0, 1.32, -2.6), c, rot), 0.06, "dark", 5)
     box(mb, xf((0, 1.25, -0.5), c, rot), (0.9, 0.7, 0.05), "steel2", rot)
     box(mb, xf((0, 1.42, 0.2), c, rot), (0.18, 0.3, 0.4), "dark", rot)
-def ha127(mb, c, rot):
-    """八九式 12.7 cm 連裝高角砲（A1 型防盾）：圓頂防盾、雙管、旋轉座。"""
+def ha127(mb, c, rot, joined=False):
+    """八九式 12.7 cm 連裝高角砲（A1 型防盾）：圓頂防盾、雙管、旋轉座。joined：近景把尾栓接回砲管（零件庫用；大和的建模腳本照舊，才和基準相同）。"""
     cyl(mb, xf((0, 0, 0), c, rot), xf((0, 0.6, 0), c, rot), 1.5, "steel2", 12)
     prism(mb, c, [(0.6, oct_ring(3.6, 4.6, 1.2)), (2.5, oct_ring(3.3, 4.0, 1.2)), (3.0, oct_ring(2.4, 2.8, 0.9))], "steel", rot)
     for k in (-0.55, 0.55):
@@ -159,7 +159,7 @@ def ha127(mb, c, rot):
             for k in range(3): box(mb, xf((sg * 1.75, 1.2 + k * 0.28, -0.6), c, rot), (0.06, 0.12, 0.8), "dark", rot)
             cyl(mb, xf((sg * 0.9, 3.05, 0.0), c, rot), xf((sg * 0.9, 3.05, -0.9), c, rot), 0.08, "dark", 6)
             box(mb, xf((sg * 0.55, 1.75, 0.9), c, rot), (0.45, 0.45, 0.6), "dark", rot)
-            cyl(mb, xf((sg * 0.55, 1.7, -1.9), c, rot), xf((sg * 0.55, 1.75, 0.65), c, rot), 0.2, "steel2", 8)   # 砲身後段：接住尾栓（原本尾栓離砲管 2.5 公尺，懸在防盾裡）
+            if joined: cyl(mb, xf((sg * 0.55, 1.7, -1.9), c, rot), xf((sg * 0.55, 1.75, 0.65), c, rot), 0.2, "steel2", 8)   # 砲身後段：接住尾栓（原本尾栓離砲管 2.5 公尺，懸在防盾裡）
             cyl(mb, xf((sg * 1.85, 1.0, 1.3), c, rot), xf((sg * 1.85, 2.3, 1.3), c, rot), 0.03, "dark", 4)
         for k in (-0.55, 0.55):
             for t in (0.35, 0.7): cyl(mb, xf((k, 1.7 + 0.25 * t, -1.9 - 4.7 * t), c, rot), xf((k, 1.71 + 0.25 * t, -2.0 - 4.7 * t), c, rot), 0.18, "steel2", 8)

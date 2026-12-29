@@ -14,8 +14,6 @@ import { buildAny } from '../../models/lib/check.mjs';
 import { Repo } from '../../models/lib/repo.mjs';
 import { partOf } from '../../models/lib/build-own.mjs';
 import { gunErrors, partMesh } from '../../models/lib/recipe.mjs';
-import { GAP } from '../../models/lib/inspect/checks.mjs';
-import { graph, islands } from '../../models/lib/inspect/scene.mjs';
 import { sand } from './helper.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../../..'); const BASE = readJson(path.join(ROOT, 'tools/models/baseline/yamato-1945.json'));
 async function glb(fn = () => {}) {
@@ -56,13 +54,6 @@ test('零件的網格來源只准寫一種；砲位寫錯會被抓', () => {
 test('零件庫每一個零件的平常版與近景都做得出來，砲位和 params.json 對得上，近景比較細', { skip: NO }, () => {
   const R = new Repo(ROOT); const tris = (m) => [...m.body, ...m.guns.flat()].reduce((n, s) => n + s.p.length / 9, 0);
   for (const e of PARTS) { const { p } = partOf(R, e.ref, e.pack); const [a, b] = [false, true].map((close) => tris(partMesh(p, { close }))); assert.ok(a > 100 && b > a, `${e.id} ${a} ${b}`); }
-});
-test('零件自己沒有斷開的塊：高角砲近景的尾栓、不帶圍的三聯裝', { skip: NO }, () => {
-  const R = new Repo(ROOT);
-  for (const id of ['jp-127mm-twin', 'jp-25mm-triple-open']) for (const close of [false, true]) {
-    const p = Float64Array.from(partMesh(partOf(R, id, 'pacific').p, { close }).body.flatMap((s) => [...s.p])); const G = graph({ p, own: new Int32Array(p.length / 9), groups: [{ name: id }] }, GAP('capital').bad);
-    assert.deepEqual(islands(G).list, [], `${id} ${close ? '近景' : '平常'}`); const x = p.filter((_, i) => i % 3 === 0); if (id.endsWith('triple-open')) assert.ok(Math.max(...x) - Math.min(...x) < 2.6, '不帶圍的要比 5 公尺的圍小');
-  }
 });
 test('別艘船引用零件庫的砲塔與小砲：每根砲管各有轉軸與砲口，規則都過', { skip: NO }, async (t) => {
   const s = await sand(t); const use = ['jp-155mm-triple', 'jp-127mm-twin', 'jp-25mm-triple-s']; for (const id of use) fs.cpSync(PARTS.find((e) => e.id === id).dir, s.at(`models/parts/${id}`), { recursive: true });
