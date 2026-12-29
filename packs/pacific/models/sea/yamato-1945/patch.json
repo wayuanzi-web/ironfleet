@@ -209,7 +209,7 @@
         "smoke_boiler": {"at": [0, 31.6, 26.5], "sizeM": 6, "zone": "boiler"},
         "fire_engine": {"at": [-16.8, "deck+0.5", 36], "sizeM": 5, "zone": "engine"},
         "smoke_engine": {"at": [16.8, "deck+0.5", 42], "sizeM": 5, "zone": "engine"},
-        "smoke_funnel": {"at": [0, 31.6, 20.5], "sizeM": 6, "zone": "funnel"},
+        "smoke_funnel": {"at": [0, 31.2, 25.5], "sizeM": 6, "zone": "funnel"},
         "smoke_bridge": {"at": [0, 37, 2], "sizeM": 4, "zone": "bridge"},
         "smoke_director": {"at": [0, 43.2, 4.5], "sizeM": 2, "zone": "director"},
         "smoke_aft_bridge": {"at": [0, 29, 40.5], "sizeM": 3, "zone": "aft-bridge"},

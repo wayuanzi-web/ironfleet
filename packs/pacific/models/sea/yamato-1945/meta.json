@@ -116,7 +116,7 @@
     "smoke_boiler": {"kind": "smoke", "at": [0,31.6,26.5], "parent": null, "lenM": 6},
     "fire_engine": {"kind": "fire", "at": [-16.8,9.17,36], "parent": null, "lenM": 5},
     "smoke_engine": {"kind": "smoke", "at": [16.8,9.17,42], "parent": null, "lenM": 5},
-    "smoke_funnel": {"kind": "smoke", "at": [0,31.6,20.5], "parent": null, "lenM": 6},
+    "smoke_funnel": {"kind": "smoke", "at": [0,31.2,25.5], "parent": null, "lenM": 6},
     "smoke_bridge": {"kind": "smoke", "at": [0,37,2], "parent": null, "lenM": 4},
     "smoke_director": {"kind": "smoke", "at": [0,43.2,4.5], "parent": null, "lenM": 2},
     "smoke_aft_bridge": {"kind": "smoke", "at": [0,29,40.5], "parent": null, "lenM": 3},
