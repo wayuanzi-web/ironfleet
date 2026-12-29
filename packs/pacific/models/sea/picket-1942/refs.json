@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "picket-1942",
+  "name": "監視艇（漁船改，第二十三日東丸一型）",
+  "year": "1942-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：日東丸（1935）", "url": "https://en.wikipedia.org/wiki/Nitto_Maru_(1935)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enR": {"title": "英文維基：1942-04-18 本土空襲", "url": "https://en.wikipedia.org/wiki/Doolittle_Raid", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "tn": {"title": "乘りものニュース：監視艇", "url": "https://trafficnews.jp/post/126244", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 30, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "總噸", "value": 90, "unit": "總噸", "src": ["en", "tn"], "conf": "打架", "alt": [{"value": "70 噸", "src": "enR"}]},
+    {"item": "船寬", "value": "約 5.7", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；同長度的鰹鮪漁船長寬比約 5.3，照比例給的"},
+    {"item": "桅高", "value": "約 12", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；先取這個數做"},
+    {"item": "船殼", "value": "鐵殼", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "武裝", "value": "13.2 公釐機槍 1 挺", "unit": "", "src": ["en"], "conf": "打架", "alt": [{"value": "幾乎沒有武裝", "src": "tn"}]},
+    {"item": "乘員", "value": 8, "unit": "人", "src": ["en"], "conf": "打架", "alt": [{"value": 11, "src": "enR"}, {"value": 14, "src": "tn"}]}
+  ],
+  "yearDiff": [
+    {"state": "漁船時（1935 至 1941）", "what": "鰹鮪漁船：高艏、前後兩桅、機艙在後", "src": ["en"], "conf": "待查證"},
+    {"state": "1941-12 徵用後", "what": "加無線電天線與機槍；其他外形不變（推估）", "src": ["en"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "NH 97500：納許維爾號砲擊監視艇", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/misc-42/dooltl.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942-04-18", "license": "查不到；推估為美國政府作品（公有領域）", "use": "遠景，水柱與船的比例", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "只有一張遠景照片。船身照同級漁船的通用外形做，標「推定」。",
+  "decide": [
+    {"what": "大小", "pick": "長 30 公尺、90 總噸", "why": "有船名的來源兩個都寫 90"},
+    {"what": "材質", "pick": "鐵殼", "why": "只有一個來源；遠看分不出來"}
+  ],
+  "conflicts": [
+    "總噸：90 對 70。",
+    "乘員：8、11、14。",
+    "武裝：機槍 1 挺對幾乎沒有。"
+  ],
+  "deviations": [],
+  "todo": [
+    "寬、深、桅高：找日本漁船協會的 90 噸型線圖",
+    "美國海軍 ONI 208-J 補編的小型船剪影（掃描檔，沒打開）"
+  ],
+  "forBattle": {
+    "date": "約 08:23 被納許維爾號擊沉，用了 900 多發 6 吋砲彈"
+  }
+}
