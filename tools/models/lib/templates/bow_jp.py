@@ -10,7 +10,25 @@ from lib.geom import blk, box, cyl, loft, oct_ring, revolve
 from lib.session import B, Gm
 
 
+RATIO = ("fluke", "roll", "yaw", "swing", "pin", "pose", "bell", "base")   # 不是長度的格
+
+
 def build(h, BW, anchor_color="chain"):
+    """scale：整組的大小，大和＝1。錨、鏈、絞盤的大小是照大和寫的，別艘船照錨重或船長給倍數；參數一律寫實際的公尺。
+    做法是把船殼與參數一起除以 scale、照大和的大小做完，再整組乘回來。"""
+    k = BW.get("scale", 1)
+    if k == 1: return _build(h, BW, anchor_color)
+    small = lambda v, key="": v if key in RATIO or isinstance(v, str) else {n: small(x, n) for n, x in v.items()} if isinstance(v, dict) else [small(x) for x in v] if isinstance(v, list) else v / k
+    s = SimpleNamespace(FY=lambda z: h.FY(z * k) / k, FD=lambda z: h.FD(z * k) / k, hb=lambda z, y: h.hb(z * k, y * k) / k, stem_z=lambda y: h.stem_z(y * k) / k, ZS=[z / k for z in h.ZS], camber=h.camber / k)
+    b = _build(s, {n: small(v, n) for n, v in BW.items() if n != "scale"}, anchor_color)
+    def parts(mb, cine):
+        have = set(mb.bm.verts); b.parts(mb, cine)
+        for v in mb.bm.verts:
+            if v not in have: v.co *= k
+    return SimpleNamespace(parts=parts, hawse=(b.hawse[0] * k, b.hawse[1] * k), jack=tuple(c * k for c in b.jack), end=b.end * k, deckH=lambda x, z: b.deckH(x / k, z / k) * k)
+
+
+def _build(h, BW, anchor_color):
     deckY, halfDeck, hb, stem_z, ZS = h.FY, h.FD, h.hb, h.stem_z, h.ZS
     BWK = BW["bulwark"]; HW = BW["hawse"]
     ZA = HW["z"]; YA = deckY(ZA) + HW["dy"]   # 舷側錨鏈孔中心（Alexpl 側面：z −124.6、甲板下約 2.0 m；v0.40 為 z −123.5、甲板下 2.4 m）
