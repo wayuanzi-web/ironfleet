@@ -1,0 +1,5 @@
+{
+ "source": {"author": "同一個專案的經典版", "license": "自己做的", "changes": "拆成零件，拿掉防彈圍、彈藥櫃與吊床，砲本身沒改", "classic": {"file": "tools/build_ship.py", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
+ "year": "1945",
+ "refs": [{"title": "NavWeaps：25 mm/60 Type 96", "url": "https://navweaps.com/Weapons/WNJAP_25mm-60_mg.htm"}]
+}
