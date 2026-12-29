@@ -1,0 +1,16 @@
+{
+  "id": "sand",
+  "key": "947e9ef99c01a0a31810",
+  "tex": {
+    "half": {
+      "sand-col": {"file": "18cffdb1e5653b003410.webp", "bytes": 3212},
+      "sand-nrm": {"file": "21704504a7ce32e0578d.webp", "bytes": 25350},
+      "sand-orm": {"file": "343a44862b8074f353ec.webp", "bytes": 5436}
+    },
+    "full": {
+      "sand-col": {"file": "38995f7ad32eb6b3fe2a.webp", "bytes": 8252},
+      "sand-nrm": {"file": "d97949d7ef4a7f6b6bb8.webp", "bytes": 61656},
+      "sand-orm": {"file": "90823c036855d4540901.webp", "bytes": 13110}
+    }
+  }
+}

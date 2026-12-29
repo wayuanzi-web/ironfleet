@@ -1,0 +1,15 @@
+{
+  "id": "shokaku-1944-06",
+  "key": "b8649853c85e95c8a899",
+  "layers": {
+    "far": {"file": "c34b4759871e1b948090.glb", "bytes": 546548, "tris": 20155},
+    "near": {"file": "22d720692f71f072cb15.glb", "bytes": 1287988, "tris": 78908},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {
+    "half": {"shokaku-hull": {"file": "bba07fb65e81f45833b4.webp", "bytes": 14624}, "shokaku-deck": {"file": "409c5f96ef09939fa6c5.webp", "bytes": 146258}},
+    "full": {"shokaku-hull": {"file": "166625098b8c552cb4ea.webp", "bytes": 37602}, "shokaku-deck": {"file": "0dfcbf64b89dce578f47.webp", "bytes": 328546}}
+  }
+}

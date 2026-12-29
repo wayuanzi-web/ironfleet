@@ -1,0 +1,16 @@
+{
+  "id": "bark",
+  "key": "3e9c548a370f4987e86c",
+  "tex": {
+    "half": {
+      "bark-col": {"file": "af568c38b16a2f134037.webp", "bytes": 3344},
+      "bark-nrm": {"file": "ed3a9f410136f6c26118.webp", "bytes": 17338},
+      "bark-orm": {"file": "fd220e322896fa6aabf6.webp", "bytes": 8236}
+    },
+    "full": {
+      "bark-col": {"file": "d0b8599f226d7f7317bb.webp", "bytes": 7160},
+      "bark-nrm": {"file": "37868f4912c183fd894e.webp", "bytes": 40856},
+      "bark-orm": {"file": "f1cdfb4fe7975da9c6fb.webp", "bytes": 18068}
+    }
+  }
+}

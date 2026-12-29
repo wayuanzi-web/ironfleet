@@ -1,0 +1,25 @@
+{
+  "id": "fa18e",
+  "key": "a105a8dbc26e6ac88cf1",
+  "layers": {
+    "far": {"file": "b3a34327ba15a08b5264.glb", "bytes": 455000, "tris": 15433},
+    "near": {"file": "fc58bc8f888baec7c9df.glb", "bytes": 1887876, "tris": 79348},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {
+    "half": {
+      "fa18e-skin": {"file": "d981dc1b16f29d15eeed.webp", "bytes": 35314},
+      "swatch-paint-0": {"file": "f855571ff88a2a003e4f.webp", "bytes": 92},
+      "swatch-canvas-1": {"file": "288feccb436d1fe83255.webp", "bytes": 42},
+      "swatch-paint-2": {"file": "779f3bf09cdf141b39fd.webp", "bytes": 368}
+    },
+    "full": {
+      "fa18e-skin": {"file": "21231649894acb1dd016.webp", "bytes": 117268},
+      "swatch-paint-0": {"file": "f855571ff88a2a003e4f.webp", "bytes": 92},
+      "swatch-canvas-1": {"file": "288feccb436d1fe83255.webp", "bytes": 42},
+      "swatch-paint-2": {"file": "779f3bf09cdf141b39fd.webp", "bytes": 368}
+    }
+  }
+}
