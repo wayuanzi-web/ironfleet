@@ -1,0 +1,16 @@
+{
+  "id": "grass",
+  "key": "0e0ac14b09ce90611f64",
+  "tex": {
+    "half": {
+      "grass-col": {"file": "2b7e76cc622eea2bd373.webp", "bytes": 5432},
+      "grass-nrm": {"file": "205d914f20ee37fa42d8.webp", "bytes": 26368},
+      "grass-orm": {"file": "6605d413bfcbbeafe929.webp", "bytes": 14430}
+    },
+    "full": {
+      "grass-col": {"file": "40970dfd54b47f2fe6e6.webp", "bytes": 12098},
+      "grass-nrm": {"file": "15b39a9bb09c9e27ca63.webp", "bytes": 67364},
+      "grass-orm": {"file": "6b7776bd3591c080615b.webp", "bytes": 31684}
+    }
+  }
+}
