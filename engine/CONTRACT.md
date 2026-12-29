@@ -89,7 +89,7 @@ export const seat = {
 
 ## 4. 外殼怎麼開一場
 1. 整場紀錄 `ChainRun` 加一筆 `result: null` 的這一段，存起來。
-2. `buildSetup()` 組出 `BattleSetup`；`createBattle(setup, rules)` 拿到 `BattlePort`。
+2. `buildSetup()` 組出 `BattleSetup`；`createBattle(setup, rules)` 拿到 `BattlePort`。這兩支 `createBattle()`、`restoreBattle()` 由 `engine/core/index.js` 的 `makeCore` 收下零件後給：行為、武器、感測、世界由外殼（`engine/shell/`）交進去，核心自己不引用它們。`engine/shell/` 怎麼收成公開入口、引擎版本從哪拿，由 1-9 寫。
 3. 每一格：`BattlePort.advance(realSec)` → `BattlePort.snapshot()` → `BattlePort.drain()` → 零件的 `onEvent`、`frame` → 畫。
 4. 收到 `end` 事件：`BattlePort.result()` 填回整場紀錄 → `nextStep()` 問下一步；回 `end` 就叫 `settleChain()`。舊零件一定會先 `end` 再 `dispose`，但是在問下一步之前還是之後收【未定案・0-5e】：現在以 `docs/plans/09-shell-look.md`「換段」那一節為準（先問，選擇時畫面停在最後一格，再收）。
 
@@ -118,7 +118,7 @@ export const seat = {
 
 ## 7. 輸贏
 - **條件只由 `engine/core/` 判**，一份任務：`BattleSetup.goal`。戰鬥中、任務條、收場都只看它，不回頭讀戰役檔。
-- **只有一段的**（整條鏈只有一段，而且是最後一步）：`BattleResult.outcome` 就是最後的輸贏，不會是 `done`；`settleChain()` 照抄，不重判。什麼時候收場、什麼時候要等結果，照 `docs/plans/07-engine.md` 第 17 題，這裡不抄；可以跑的對照在 `docs/plans/07-single/`，已經接進 `npm run check`。
+- **只有一段的**（整條鏈只有一段，而且是最後一步）：`BattleResult.outcome` 就是最後的輸贏，不會是 `done`；`settleChain()` 照抄，不重判。什麼時候收場、什麼時候要等結果，照 `docs/plans/07-engine.md` 第 17 題，這裡不抄；程式在 `engine/core/end.js`，每一種情形手寫的答案在 `test/core/single.test.js`。
 - **玩家自己走**：「返航」「結算」「重來」都走 `BattlePort.act()`，能不能按問 `BattlePort.why()`，和有沒有坐在座位上無關。在等結果時 `Snapshot.closing` 有值。離開以後能不能取消、要等多久、等的時候快轉會不會被打斷，規則由 0-5e 定；外殼每一格照讀，不自己記「已經按過了」，定了以後就不用改接口。
 - **好幾段的、或打完還有航程與選擇的**：【未定案・0-5e】。在那以前，`nextStep()`、`judge()`、`settleChain()`、`chainState()` 碰到這種鏈一律丟例外「好幾段的還沒定案」，不自己猜一種走法。
 

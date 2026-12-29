@@ -489,7 +489,7 @@ export interface BattlePort {
   /** 【何時】換段、離開。之後其他函式都不准再叫；重複叫沒事 */
   close(): void;
 }
-// —— 走一條鏈：**只有一段的（鏈只有一個 `seg`，而且是最後一步）全部定案**，可以跑的在 `docs/plans/07-single/`。好幾段的【未定案・0-5e】，1-9 動工前定好；在那以前碰到好幾段的鏈，這幾支一律丟例外，不自己猜一種走法。已知錯在哪五處看〈07-crosscheck〉1.3。
+// —— 走一條鏈：**只有一段的（鏈只有一個 `seg`，而且是最後一步）全部定案**，可以跑的在 `engine/core/end.js` 與 `test/core/single.test.js`。好幾段的【未定案・0-5e】，1-9 動工前定好；在那以前碰到好幾段的鏈，這幾支一律丟例外，不自己猜一種走法。已知錯在哪五處看〈07-crosscheck〉1.3。
 // 外殼照這個順序叫，全是純函式，同樣的輸入得到同樣的輸出。`campaign`＝打包好的戰役檔與它用到的資料檔
 /** 【core/】【何時】一場剛開始（`path` 是空的），或最後一步已經做完。只有一段的：照順序問出擊前的選擇（`when` 不成立的跳過，選項有 `goto` 就跳到那一步）→ 那一段 → 有結果了就是 `end`。好幾段的【未定案・0-5e】：從最後一步往後找第一個 `when` 成立的；選了帶 `goto` 的就從那一步找起。最後一段的結果寫 `chain: "stop"` 就是 `end`。回 `end` 就叫 `settleChain`。【失敗】最後一段還沒有結果：程式錯，丟例外 */
 export declare function nextStep(run: ChainRun, campaign: Json): NextStep;

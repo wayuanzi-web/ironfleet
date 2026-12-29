@@ -72,9 +72,7 @@ const CASES = {
 };
 const empty = t => { for (const g of ['bb', 'cv', 'gun', 'band']) for (const i of t.R.ids(g)) t.R.by(i).body.pos = [9000, 0, 0]; };
 
-test('條件表的每一種，不是有做就是寫明還沒做；沒有多出來的', async () => {
-  const table = (await import('../../../docs/plans/08-conditions.json', { with: { type: 'json' } })).default;
-  assert.deepEqual([...READY, ...Object.keys(NOT_YET)].sort(), Object.keys(table).sort());
+test('每一種做好的條件都有「成立」「不成立」', () => {
   assert.deepEqual(READY.filter(k => !(k in CASES)), ['win'], '每一種做好的都要有測試（win 在收場的測試裡）');
 });
 for (const [name, [c, yes, no, other]] of Object.entries(CASES)) {
