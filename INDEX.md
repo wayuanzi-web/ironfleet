@@ -6,6 +6,8 @@
 
 | 模組 | 做什麼 | 主人 | 匯出 | 測試檔 |
 |---|---|---|---|---|
+| `engine/base/` | 把模擬的快照畫出來、放聲音、下載與釋放模型，手機切出去再回來也接得上；只有外殼叫它。 | 09 | `FAR` `lookQuat` `tallFov` `makeCamera` `fogDepth` `fogGlsl` `makeFog` `placesOf` `makeReader` `poseMovers` `NOCUT` `makeHerd` …共 55 個 | 6 |
+| `engine/save/` | 設定、戰績、進度、打到一半的存檔與備份碼；存不進去也照玩，一律不丟例外。 | 09 | `makeVault` `memoryVault` `KEEP_DAYS` `openSave` `DEFAULTS` `UP` `lift` `mend` `complete` `crc` `to64` `from64` …共 20 個 | 1 |
 | `engine/world/` | 回答「這裡地面多高、浪多高、看不看得到、多亮、風往哪吹」，再把同一份資料畫出來。 | 09 | `EDGE` `RAIN_RADAR` `dense` `veil` `groundCells` `N` `SOFT` `THICK` `bake` `HOLES` `punch` `makeClouds` …共 72 個 | 10 |
 
-引擎能力：做完 1 項、做了一部分 1 項、還沒做 96 項。清單在 `docs/caps.json`。
+引擎能力：做完 2 項、做了一部分 1 項、還沒做 95 項。清單在 `docs/caps.json`。
