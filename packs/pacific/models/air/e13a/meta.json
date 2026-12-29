@@ -25,7 +25,7 @@
   "draws": {"LOD0": 3},
   "nodes": 44,
   "textures": {"count": 0, "halfMB": 0, "fullMB": 0},
-  "bytes": {"near": 66328, "close": 0, "texHalf": 0, "texFull": 0},
+  "bytes": {"near": 66276, "close": 0, "texHalf": 0, "texFull": 0},
   "size": {"x": 14.5, "y": 4.65, "z": 10.3},
   "materials": ["glass", "metal", "paint"],
   "joints": {
@@ -67,8 +67,8 @@
     "prop": {"kind": "joint", "at": [0,0,-4.5], "parent": null, "axis": [0,0,1], "min": -1000000, "max": 1000000, "lenM": 2.43, "size": [2.43,2.38,0.35]}
   },
   "uv1": "c09581c0d468",
-  "fingerprint": "9726e2f13105",
-  "groundY": 0,
+  "fingerprint": "bac4630a0d0f",
+  "groundY": 2.9,
   "sinkCheck": null,
   "sceneCheck": null
 }

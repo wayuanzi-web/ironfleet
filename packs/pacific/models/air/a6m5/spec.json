@@ -1,9 +1,10 @@
 {
  "id": "a6m5",
  "schema": 1,
- "level": 4,
+ "level": 3,
  "origin": "classic",
  "flags": {
   "bakedMarks": true
- }
+ },
+ "targetLevel": 5
 }
