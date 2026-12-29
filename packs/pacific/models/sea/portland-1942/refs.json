@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "portland-1942",
+  "name": "其他美軍重巡：波特蘭級、北安普頓級",
+  "year": "1942；1944 差分",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enP": {"title": "英文維基：波特蘭級", "url": "https://en.wikipedia.org/wiki/Portland-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nP": {"title": "Navypedia：波特蘭級", "url": "http://www.navypedia.org/ships/usa/us_cr_portland.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enH": {"title": "英文維基：北安普頓級", "url": "https://en.wikipedia.org/wiki/Northampton-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nH": {"title": "Navypedia：北安普頓級", "url": "https://navypedia.org/ships/usa/us_cr_northampton.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "波特蘭：全長", "value": 186.0, "unit": "公尺", "src": ["enP", "nP"], "conf": "兩源一致"},
+    {"item": "波特蘭：水線長", "value": 180.4, "unit": "公尺", "src": ["enP", "nP"], "conf": "兩源一致"},
+    {"item": "波特蘭：寬", "value": 20.1, "unit": "公尺", "src": ["enP", "nP"], "conf": "兩源一致"},
+    {"item": "波特蘭：吃水", "value": 6.4, "unit": "公尺", "src": ["enP", "nP"], "conf": "兩源一致"},
+    {"item": "北安普頓：全長", "value": 183.0, "unit": "公尺", "src": ["nH", "enH"], "conf": "兩源一致", "note": "600 呎"},
+    {"item": "北安普頓：水線長", "value": 177.4, "unit": "公尺", "src": ["nH", "enH"], "conf": "兩源一致"},
+    {"item": "北安普頓：寬", "value": 20.14, "unit": "公尺", "src": ["nH", "enH"], "conf": "兩源一致"},
+    {"item": "北安普頓：吃水", "value": 5.92, "unit": "公尺", "src": ["nH"], "conf": "單源", "note": "標準狀態 4.98"},
+    {"item": "主砲（兩級）", "value": "203 公釐三聯裝 3 座：前 2 後 1", "unit": "", "src": ["enP", "nP", "enH", "nH"], "conf": "多源一致"},
+    {"item": "高角砲（兩級）", "value": "127 公釐 25 倍徑單裝 8 門", "unit": "", "src": ["nP", "enP", "nH"], "conf": "多源一致", "note": "北安普頓級原本 4 門，1938–39 加到 8"},
+    {"item": "28 公釐四聯裝（1942）", "value": "4 座", "unit": "", "src": ["enP", "nP", "nH"], "conf": "多源一致"},
+    {"item": "20 公釐（1942）", "value": "波特蘭 12、北安普頓級 14，都是單裝", "unit": "", "src": ["nP", "nH"], "conf": "兩級各單源"},
+    {"item": "彈射器", "value": "2 座", "unit": "", "src": ["enP", "nP", "enH", "nH"], "conf": "多源一致", "note": "水上機 4 架"}
+  ],
+  "yearDiff": [
+    {"state": "1942（兩級）", "what": "28 公釐 4 座、20 公釐 12–14；加雷達", "src": ["nP", "nH"], "conf": "兩級各單源"},
+    {"state": "切斯特 1942", "what": "拆 28 公釐、只有 20 公釐 13", "src": ["nH"], "conf": "單源"},
+    {"state": "1943 起", "what": "28 公釐換成 40 公釐四聯裝；彈射器減成 1", "src": ["nP", "nH"], "conf": "兩級各單源"},
+    {"state": "1944-10（波特蘭，蘇里高）", "what": "40 公釐四聯裝 4，連裝可能還沒加；20 公釐 12–17；Mark 8 雷達", "src": ["nP", "enP"], "conf": "大致兩源一致"},
+    {"state": "1944-10（路易維爾，蘇里高）", "what": "40 公釐四聯裝；20 公釐連裝，數目在改", "src": ["nH", "enH"], "conf": "待查證"},
+    {"state": "艦艏甲板", "what": "北安普頓級後三艘（芝加哥、休士頓、奧古斯塔）高甲板比較長", "src": ["enH"], "conf": "推估", "note": "頁面只寫後三艘"}
+  ],
+  "images": [
+    {"title": "NH 97833：波特蘭，珍珠港", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-p/ca33.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-06-14", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**1942 年波特蘭側面**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-70345、19-N-70346：波特蘭，馬雷島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-p/ca33.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-07-30", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "蘇里高前三個月；迷彩 Measure 32 Design 7d", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 81992：波特蘭在乾塢", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-p/ca33.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942 年底", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "瓜島夜戰的魚雷損傷", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97808：北安普頓，加油", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/ca26.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-04-18", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**1942 年 4 月空襲東京那一趟當時**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-33897：北安普頓拖帶大黃蜂", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/ca26.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-10-26", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "1942 年底側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "骨架", "pick": "兩級各一副船殼、各一座艦橋，砲塔與高角砲共用", "why": "長差 3 公尺、煙囪與艦橋不同，手冊也這樣寫"},
+    {"what": "1944", "pick": "另一份機砲與雷達差分", "why": "28 公釐全換"}
+  ],
+  "conflicts": [
+    "波特蘭寬：20.19（要目欄）對 19.66（內文）。",
+    "彈射器：要目欄 2、內文 1。"
+  ],
+  "deviations": [],
+  "todo": [
+    "兩級煙囪與桅的高度",
+    "路易維爾 1944-10 的機砲數",
+    "各艦迷彩"
+  ]
+}

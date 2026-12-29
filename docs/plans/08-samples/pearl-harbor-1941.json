@@ -1,0 +1,1339 @@
+{
+  "id": "pacific.pearl-harbor-1941",
+  "schema": 1,
+  "version": "0.1.0",
+  "tier": "preview",
+  "status": {"1甲": {"historic": "design", "breakthrough": "design"}},
+  "date": "1941-12-07",
+  "allowSwap": false,
+  "fictional": false,
+  "defaults": {"chain": "air-modern", "role": "fighter", "arms": "breakthrough", "rampage": 0},
+  "sides": [{"id": "blue", "playable": true}, {"id": "red", "playable": false}],
+  "relations": [["blue", "red", "enemy"]],
+  "friendlyFire": "warn",
+  "intel": {"friendlyId": "always"},
+  "rules": ["pacific.era-1941"],
+  "arms": {
+    "historic": {"units": {"fighter": "pacific.p40b"}},
+    "breakthrough": {"units": {"fighter": "common.fa18e"}, "ammo": ["standard", "plus"], "ammoDefault": "plus"}
+  },
+  "rampage": {
+    "ammo": "infinite",
+    "choices": [2, 3],
+    "refillSec": 2,
+    "exempt": [],
+    "combo": true,
+    "comboSec": 10,
+    "respawn": {"limit": null, "delaySec": 3},
+    "x3TimeScale": 1.5,
+    "byArms": {"historic": {"timeScale": 1.5}},
+    "timeCapSec": 600,
+    "failAfterSec": {"x2": 600, "x3": 780}
+  },
+  "chains": [
+    {
+      "id": "air",
+      "scene": "1甲",
+      "arms": ["historic"],
+      "rampageArms": [],
+      "steps": [
+        {"choices": "takeoff-time"},
+        {"id": "harbor-now", "seg": "high-or-low", "roles": ["fighter"], "when": {"chose": {"choice": "takeoff-time", "option": "early"}}},
+        {"id": "harbor-late", "seg": "ewa", "roles": ["fighter"], "when": {"not": {"chose": {"choice": "takeoff-time", "option": "early"}}}},
+        {"choices": "reload"},
+        {"seg": "wheeler", "roles": ["fighter"]},
+        {"seg": "nevada-run", "roles": ["fighter"]}
+      ],
+      "goal": {
+        "historic": {
+          "win": {
+            "all": [
+              {"protect": {"group": ["arizona", "oklahoma", "west-virginia", "nevada"], "atLeast": 2, "segment": "nevada-run"}},
+              {"shoot-down": {"by": "player", "atLeast": 3}}
+            ]
+          },
+          "stars": [
+            {"win": true},
+            {"all": [{"hull": {"atLeastFrac": 0.5}}, {"not": {"player-lost": true}}]},
+            {
+              "all": [
+                {"forced-turn": {"group": "tail-zero", "by": "player", "attacking": "wing", "atLeast": 1, "segment": "wheeler"}},
+                {"state-time": {"state": "turn-fight", "atMost": 10}}
+              ]
+            }
+          ],
+          "orders": [
+            {
+              "id": "arizona-first",
+              "text": "order.arizona-first",
+              "kind": "ships",
+              "when": {"protect": {"group": "arizona", "atLeast": 1, "segment": "high-or-low"}}
+            },
+            {
+              "id": "both-lines",
+              "text": "order.both-lines",
+              "kind": "skill",
+              "when": {
+                "all": [
+                  {"shoot-down": {"group": "t-okla", "by": "player", "atLeast": 2, "segment": "high-or-low"}},
+                  {"shoot-down": {"group": "t-wv", "by": "player", "atLeast": 2, "segment": "high-or-low"}}
+                ]
+              }
+            },
+            {
+              "id": "wing-clean",
+              "text": "order.wing-clean",
+              "kind": "escort",
+              "when": {"damage-taken": {"group": "wing", "kind": "any", "atMost": 0, "segment": "wheeler"}}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "air-modern",
+      "scene": "1甲",
+      "arms": ["breakthrough"],
+      "rampageArms": ["historic", "breakthrough"],
+      "steps": [{"seg": "four-waves", "roles": ["fighter"]}]
+    }
+  ],
+  "segments": [
+    {
+      "id": "four-waves",
+      "play": "air",
+      "env": {"time": "07:50", "sea": 1, "visibilityKm": 20, "cloud": {"cover": 0.4, "baseM": 1500, "topM": 2200, "holes": 5}, "wind": [[0, 60, 4]]},
+      "world": {"terrain": "pearl-harbor-1941", "origin": "@area_harbor", "radiusKm": 14},
+      "groups": [
+        {
+          "id": "nevada",
+          "side": "blue",
+          "unit": "pacific.nevada-1941",
+          "at": "@moor_nevada",
+          "name": "ship.nevada",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "arizona",
+          "side": "blue",
+          "unit": "pacific.arizona-1941",
+          "at": "@moor_arizona",
+          "name": "ship.arizona",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "west-virginia",
+          "side": "blue",
+          "unit": "pacific.colorado-1941",
+          "at": "@moor_west_virginia",
+          "name": "ship.west-virginia",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "tennessee",
+          "side": "blue",
+          "unit": "pacific.tennessee-1941",
+          "at": "@moor_tennessee",
+          "name": "ship.tennessee",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "oklahoma",
+          "side": "blue",
+          "unit": "pacific.oklahoma-1941",
+          "at": "@moor_oklahoma",
+          "name": "ship.oklahoma",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "maryland",
+          "side": "blue",
+          "unit": "pacific.colorado-1941",
+          "at": "@moor_maryland",
+          "name": "ship.maryland",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "california",
+          "side": "blue",
+          "unit": "pacific.tennessee-1941",
+          "at": "@moor_california",
+          "name": "ship.california",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "helena",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_helena",
+          "name": "ship.helena",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "pennsylvania",
+          "side": "blue",
+          "unit": "pacific.pennsylvania-1941",
+          "at": "@moor_pennsylvania",
+          "name": "ship.pennsylvania",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "honolulu",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_honolulu",
+          "name": "ship.honolulu",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "st-louis",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_st_louis",
+          "name": "ship.st-louis",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "new-orleans",
+          "side": "blue",
+          "unit": "pacific.neworleans-1942",
+          "at": "@moor_new_orleans",
+          "name": "ship.new-orleans",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "san-francisco",
+          "side": "blue",
+          "unit": "pacific.neworleans-1942",
+          "at": "@moor_san_francisco",
+          "name": "ship.san-francisco",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "phoenix",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_phoenix",
+          "name": "ship.phoenix",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "auxiliaries",
+          "side": "blue",
+          "unit": "pacific.transport-1942",
+          "count": 10,
+          "at": "@area_west_ford",
+          "hdg": 0,
+          "order": {"do": "hold"}
+        },
+        {
+          "id": "far-fleet",
+          "side": "blue",
+          "unit": "pacific.fletcher-1944",
+          "count": 40,
+          "at": "@area_east_loch",
+          "hdg": 0,
+          "presence": "backdrop",
+          "promote": {"withinM": 1500, "max": 4}
+        },
+        {"id": "t-okla", "side": "red", "unit": "pacific.b5n2", "count": 4, "alt": 60, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "t-wv", "side": "red", "unit": "pacific.b5n2", "count": 4, "alt": 60, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "t-helena", "side": "red", "unit": "pacific.b5n2", "count": 4, "alt": 60, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "level-arizona", "side": "red", "unit": "pacific.b5n2", "count": 5, "alt": 3000, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "d-hangar", "side": "red", "unit": "pacific.d3a1", "count": 3, "alt": 2400, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "d-california", "side": "red", "unit": "pacific.d3a1", "count": 4, "alt": 2400, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "d-pair", "side": "red", "unit": "pacific.d3a1", "count": 4, "alt": 2400, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "d-nevada", "side": "red", "unit": "pacific.d3a1", "count": 6, "alt": 2400, "formation": {"type": "column", "spacingM": 200}},
+        {
+          "id": "zeros",
+          "side": "red",
+          "unit": "pacific.a6m2",
+          "count": 2,
+          "at": "@spawn_zero_north",
+          "hdg": 180,
+          "alt": 2500,
+          "enter": "event",
+          "order": {"do": "intercept", "target": "player"}
+        },
+        {"id": "c-torpedo", "side": "red", "unit": "pacific.b5n2", "count": 4, "alt": 60, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "c-level", "side": "red", "unit": "pacific.b5n2", "count": 5, "alt": 3000, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "c-dive-dock", "side": "red", "unit": "pacific.d3a1", "count": 4, "alt": 2400, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "c-dive-shaw", "side": "red", "unit": "pacific.d3a1", "count": 4, "alt": 2400, "formation": {"type": "column", "spacingM": 200}},
+        {
+          "id": "c-zero-1",
+          "side": "red",
+          "unit": "pacific.a6m2",
+          "count": 6,
+          "at": "@spawn_zero_west",
+          "hdg": 90,
+          "alt": 400,
+          "order": {"do": "attack-area", "area": "@area_ford"}
+        },
+        {
+          "id": "c-zero-2",
+          "side": "red",
+          "unit": "pacific.a6m2",
+          "count": 4,
+          "at": "@spawn_zero_south",
+          "hdg": 0,
+          "alt": 400,
+          "enter": "event",
+          "order": {"do": "attack-area", "area": "@area_hickam"}
+        },
+        {"id": "ford-hangar", "side": "blue", "unit": "pacific.hangar-1941", "at": "@tgt_ford_hangar"},
+        {
+          "id": "p40s",
+          "side": "blue",
+          "unit": "pacific.p40b",
+          "count": 2,
+          "at": "@spawn_friend_north",
+          "hdg": 180,
+          "alt": 1500,
+          "enter": "event",
+          "order": {"do": "intercept", "target": "zeros"}
+        },
+        {
+          "id": "p36s",
+          "side": "blue",
+          "unit": "pacific.p36a",
+          "count": 2,
+          "at": "@spawn_friend_north",
+          "hdg": 180,
+          "alt": 1800,
+          "enter": "event",
+          "order": {"do": "intercept", "target": "zeros"}
+        },
+        {"id": "aa", "side": "blue", "unit": "pacific.aa-battery-1941", "count": 4, "at": "@gun_aa", "alert": "suspicious"}
+      ],
+      "sets": {
+        "wards": ["nevada", "arizona", "west-virginia", "tennessee", "oklahoma", "maryland", "california", "helena"],
+        "torpedo": ["t-okla", "t-wv", "t-helena"],
+        "dive": ["d-hangar", "d-california", "d-pair", "d-nevada"],
+        "others": ["c-torpedo", "c-level", "c-dive-dock", "c-dive-shaw", "c-zero-1", "c-zero-2"]
+      },
+      "lanes": [
+        {
+          "id": "east",
+          "path": "@lane_east",
+          "altM": [150, 60, 20],
+          "waves": [
+            {"group": "t-okla", "arriveAt": 80, "spacingM": 200, "targets": ["oklahoma", "west-virginia"]},
+            {"group": "t-wv", "arriveAt": 90, "spacingM": 200, "targets": ["west-virginia", "california"]}
+          ]
+        },
+        {
+          "id": "west",
+          "path": "@lane_west",
+          "altM": [150, 60, 20],
+          "waves": [
+            {"group": "c-torpedo", "arriveAt": 85, "spacingM": 200, "targets": ["auxiliaries"]},
+            {"group": "t-helena", "arriveAt": 150, "spacingM": 200, "targets": ["helena"]}
+          ]
+        },
+        {
+          "id": "high",
+          "path": "@lane_high",
+          "altM": [3000, 3000],
+          "waves": [
+            {"group": "level-arizona", "arriveAt": 145, "spacingM": 200, "targets": ["arizona", "tennessee"], "ifTargetGone": "nearest"},
+            {"group": "c-level", "arriveAt": 150, "spacingM": 200, "targets": ["auxiliaries"]}
+          ]
+        },
+        {
+          "id": "north-west",
+          "path": "@lane_cloud_nw",
+          "altM": [2400, 1200, 400],
+          "waves": [
+            {"group": "d-hangar", "arriveAt": 95, "spacingM": 200, "targets": ["ford-hangar"]},
+            {"group": "d-pair", "arriveAt": 222, "spacingM": 200, "targets": ["maryland", "california"]}
+          ]
+        },
+        {
+          "id": "south",
+          "path": "@lane_cloud_s",
+          "altM": [2400, 1200, 400],
+          "waves": [
+            {"group": "d-california", "arriveAt": 215, "spacingM": 200, "targets": ["california"]},
+            {"group": "d-nevada", "arriveAt": 285, "spacingM": 200, "targets": ["nevada"]},
+            {"group": "c-dive-dock", "arriveAt": 218, "spacingM": 200, "targets": ["pennsylvania"]},
+            {"group": "c-dive-shaw", "arriveAt": 290, "spacingM": 200, "targets": ["auxiliaries"]}
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "nevada-sails",
+          "when": {"t": 150},
+          "do": [
+            {"order": "nevada", "to": {"do": "follow-route", "route": "@lane_channel"}},
+            {"report": "pearl.report.nevada"},
+            {"bar": {"text": "bar.nevada-distance", "show": {"reach": {"group": "nevada", "area": "@area_channel_out"}}}}
+          ]
+        },
+        {"id": "zeros-in", "when": {"t": 200}, "do": {"spawn": ["zeros", "c-zero-2"]}},
+        {"id": "p36-up", "when": {"t": 180}, "do": {"spawn": "p36s"}},
+        {"id": "p40-up", "when": {"all": [{"t": 180}, {"protect": {"group": "ford-hangar", "atLeast": 1}}]}, "do": {"spawn": "p40s"}}
+      ],
+      "endWhen": {"any": [{"cleared": {"group": ["torpedo", "dive", "level-arizona", "others"], "atLeast": "all"}}, {"t": 780}]},
+      "roles": {
+        "fighter": {
+          "side": "blue",
+          "seat": "air",
+          "preset": {"historic": "fighter", "breakthrough": "modern"},
+          "start": {"from": "air", "at": "@spawn_player_north", "hdg": 180, "alt": 1500, "speed": 250},
+          "onPlayerLost": {"do": "end"},
+          "bar": {"text": "bar.wards", "show": {"protect": {"group": "wards", "atLeast": 8}}, "ticks": [6]},
+          "second": {"min": 1},
+          "goal": {
+            "breakthrough": {
+              "win": {"all": [{"protect": {"group": "wards", "atLeast": 6}}, {"shoot-down": {"by": "player", "atLeast": 1}}]},
+              "lose": {"protect-failed": {"group": "wards"}},
+              "stars": [
+                {"win": true},
+                {"strafe-chain": {"by": "player", "count": 2, "times": 3}},
+                {
+                  "all": [
+                    {"damage-taken": {"group": "wards", "kind": "magazine", "atMost": 0}},
+                    {"protect": {"group": "nevada", "atLeast": 1, "notIn": "@area_channel"}}
+                  ]
+                }
+              ],
+              "orders": [
+                {
+                  "id": "none-capsized",
+                  "text": "order.none-capsized",
+                  "kind": "ships",
+                  "when": {
+                    "not": {"any": [{"sink-class": {"group": "wards", "class": "cap-left"}}, {"sink-class": {"group": "wards", "class": "cap-right"}}]}
+                  }
+                },
+                {
+                  "id": "nevada-out",
+                  "text": "order.nevada-out",
+                  "kind": "escort",
+                  "when": {"reach": {"group": "nevada", "area": "@area_channel_out"}}
+                },
+                {
+                  "id": "close-only",
+                  "text": "order.close-only",
+                  "kind": "skill",
+                  "when": {
+                    "all": [
+                      {"shoot-down": {"by": "player", "atLeast": 8, "withinM": 800}},
+                      {"not": {"shoot-down": {"by": "player", "atLeast": 1, "beyondM": 800}}}
+                    ]
+                  }
+                },
+                {"id": "fields-first", "text": "order.fields-first", "kind": "place", "when": {"protect": {"group": "ford-hangar", "atLeast": 1}}}
+              ]
+            },
+            "rampage": {
+              "win": {
+                "all": [
+                  {"protect": {"group": "wards", "atLeast": 5}},
+                  {"cleared": {"group": ["torpedo", "dive", "level-arizona", "zeros"], "atLeastFrac": 0.8}},
+                  {"cleared": {"group": ["torpedo", "dive", "level-arizona", "zeros"], "by": "player", "atLeastFrac": 0.34}}
+                ]
+              },
+              "lose": {"protect-failed": {"group": "wards"}},
+              "stars": [{"win": true}, {"win": {"within": 330}}, {"not": {"player-lost": true}}]
+            }
+          }
+        }
+      },
+      "budget": [
+        {"item": "slots.ship", "to": 24, "why": "當天被打中的船與巡洋艦都在場，都會中彈、起火、開高射砲"},
+        {"item": "slots.air", "to": 40, "why": "第一波要鋪滿天；第 1、2 波重疊時敵機 35 架，加友機與玩家"},
+        {"item": "close", "to": "unlimited", "when": "near-main", "why": "戰艦列一艘挨一艘，掠過時兩三艘都在眼前"}
+      ],
+      "rampage": {
+        "scale": [
+          {
+            "group": "torpedo",
+            "id": "torpedo",
+            "batch": 8,
+            "liveMax": 8,
+            "nextAt": 0,
+            "lastTogether": 1,
+            "from": [{"at": "@spawn_torp_east"}, {"at": "@spawn_torp_west"}]
+          },
+          {
+            "group": "dive",
+            "id": "dive",
+            "batch": 3,
+            "liveMax": 9,
+            "nextAt": 6,
+            "from": [{"at": "@spawn_dive_nw", "alt": 2400}, {"at": "@spawn_dive_s", "alt": 2400}]
+          },
+          {"group": "level-arizona", "batch": 5, "liveMax": 5, "nextAt": 0, "from": [{"at": "@spawn_level", "alt": 3000}]},
+          {"group": "zeros", "batch": 1, "liveMax": 2, "nextAt": 1, "from": [{"at": "@spawn_zero_north", "alt": 2500}]}
+        ],
+        "attackersScale": 1.5,
+        "mainTough": {"group": "wards", "hpScale": 2},
+        "patch": [
+          {
+            "set": "endWhen",
+            "to": {
+              "any": [
+                {
+                  "all": [
+                    {"cleared": {"group": ["torpedo", "dive", "level-arizona", "zeros"], "atLeastFrac": 0.8}},
+                    {"cleared": {"group": ["torpedo", "dive", "level-arizona", "zeros"], "by": "player", "atLeastFrac": 0.34}}
+                  ]
+                },
+                {"t": 780}
+              ]
+            }
+          }
+        ],
+        "failAfterSec": {"x2": 600, "x3": 780},
+        "timeCapSec": 600,
+        "byArms": {
+          "historic": {
+            "playerBoost": {"damage": 3, "shellSpeed": 1.5, "aimAssist": 1.5},
+            "timeScale": 1.18,
+            "patch": [{"set": "roles.fighter.start", "to": {"from": "air", "at": "@spawn_player_near", "hdg": 180, "alt": 2000, "speed": 130}}],
+            "scale": {
+              "dive": {"from": [{"at": "@spawn_dive_near_e", "alt": 1200}, {"at": "@spawn_dive_near_w", "alt": 1200}]},
+              "level-arizona": {"from": [{"at": "@spawn_level_low", "alt": 1000}]}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "high-or-low",
+      "play": "air",
+      "budget": [{"item": "slots.ship", "to": 24, "why": "港裡的船是這一場的舞台，每一艘都會中彈、起火"}, {"item": "slots.air", "to": 25, "why": "水平、魚雷、零戰同時到，才有高低二選一"}],
+      "env": {"time": "07:50", "sea": 1, "visibilityKm": 20, "cloud": {"cover": 0.4, "baseM": 1500, "topM": 2200, "holes": 5}, "wind": [[0, 60, 4]]},
+      "world": {"terrain": "pearl-harbor-1941", "origin": "@area_harbor", "radiusKm": 14},
+      "groups": [
+        {
+          "id": "nevada",
+          "side": "blue",
+          "unit": "pacific.nevada-1941",
+          "at": "@moor_nevada",
+          "name": "ship.nevada",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "arizona",
+          "side": "blue",
+          "unit": "pacific.arizona-1941",
+          "at": "@moor_arizona",
+          "name": "ship.arizona",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "west-virginia",
+          "side": "blue",
+          "unit": "pacific.colorado-1941",
+          "at": "@moor_west_virginia",
+          "name": "ship.west-virginia",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "tennessee",
+          "side": "blue",
+          "unit": "pacific.tennessee-1941",
+          "at": "@moor_tennessee",
+          "name": "ship.tennessee",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "oklahoma",
+          "side": "blue",
+          "unit": "pacific.oklahoma-1941",
+          "at": "@moor_oklahoma",
+          "name": "ship.oklahoma",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "maryland",
+          "side": "blue",
+          "unit": "pacific.colorado-1941",
+          "at": "@moor_maryland",
+          "name": "ship.maryland",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "california",
+          "side": "blue",
+          "unit": "pacific.tennessee-1941",
+          "at": "@moor_california",
+          "name": "ship.california",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "helena",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_helena",
+          "name": "ship.helena",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "pennsylvania",
+          "side": "blue",
+          "unit": "pacific.pennsylvania-1941",
+          "at": "@moor_pennsylvania",
+          "name": "ship.pennsylvania",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "honolulu",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_honolulu",
+          "name": "ship.honolulu",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "st-louis",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_st_louis",
+          "name": "ship.st-louis",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "new-orleans",
+          "side": "blue",
+          "unit": "pacific.neworleans-1942",
+          "at": "@moor_new_orleans",
+          "name": "ship.new-orleans",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "san-francisco",
+          "side": "blue",
+          "unit": "pacific.neworleans-1942",
+          "at": "@moor_san_francisco",
+          "name": "ship.san-francisco",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "phoenix",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_phoenix",
+          "name": "ship.phoenix",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "auxiliaries",
+          "side": "blue",
+          "unit": "pacific.transport-1942",
+          "count": 10,
+          "at": "@area_west_ford",
+          "hdg": 0,
+          "order": {"do": "hold"}
+        },
+        {
+          "id": "far-fleet",
+          "side": "blue",
+          "unit": "pacific.fletcher-1944",
+          "count": 40,
+          "at": "@area_east_loch",
+          "hdg": 0,
+          "presence": "backdrop",
+          "promote": {"withinM": 1500, "max": 4}
+        },
+        {
+          "id": "wing",
+          "side": "blue",
+          "unit": "pacific.p40b",
+          "at": "@spawn_wing_harbor",
+          "hdg": 180,
+          "alt": 3300,
+          "order": {"do": "follow", "target": "player"}
+        },
+        {"id": "level", "side": "red", "unit": "pacific.b5n2", "count": 5, "alt": 3000, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "t-okla", "side": "red", "unit": "pacific.b5n2", "count": 4, "alt": 60, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "t-wv", "side": "red", "unit": "pacific.b5n2", "count": 4, "alt": 60, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "c-torpedo", "side": "red", "unit": "pacific.b5n2", "count": 4, "alt": 60, "formation": {"type": "column", "spacingM": 200}},
+        {
+          "id": "c-zero-1",
+          "side": "red",
+          "unit": "pacific.a6m2",
+          "count": 6,
+          "at": "@spawn_zero_west",
+          "hdg": 90,
+          "alt": 400,
+          "order": {"do": "attack-area", "area": "@area_ford"}
+        }
+      ],
+      "lanes": [
+        {
+          "id": "high",
+          "path": "@lane_high",
+          "altM": [3000, 3000],
+          "waves": [{"group": "level", "arriveAt": 75, "spacingM": 200, "targets": ["arizona"]}]
+        },
+        {
+          "id": "east",
+          "path": "@lane_east",
+          "altM": [150, 60, 20],
+          "waves": [
+            {"group": "t-okla", "arriveAt": 130, "spacingM": 200, "targets": ["oklahoma"]},
+            {"group": "t-wv", "arriveAt": 138, "spacingM": 200, "targets": ["west-virginia"]}
+          ]
+        },
+        {
+          "id": "west",
+          "path": "@lane_west",
+          "altM": [150, 60, 20],
+          "waves": [{"group": "c-torpedo", "arriveAt": 90, "spacingM": 200, "targets": ["auxiliaries"]}]
+        }
+      ],
+      "endWhen": {"any": [{"released": {"group": "level", "atLeastFrac": 1}}, {"t": 150}]},
+      "roles": {
+        "fighter": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "fighter",
+          "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
+          "onDry": {"do": "return", "text": "dry.guns"},
+          "start": {"from": "air", "at": "@spawn_player_high", "hdg": 180, "alt": 3300, "speed": 120},
+          "bar": {"text": "bar.drop-in", "show": {"released": {"group": "level", "atLeastFrac": 1}}}
+        }
+      }
+    },
+    {
+      "id": "ewa",
+      "play": "air",
+      "budget": [{"item": "slots.ship", "to": 24, "why": "港裡的船是這一場的舞台，每一艘都會中彈、起火"}],
+      "env": {"time": "08:30", "sea": 1, "visibilityKm": 20, "cloud": {"cover": 0.4, "baseM": 1500, "topM": 2200, "holes": 5}, "wind": [[0, 60, 4]]},
+      "world": {"terrain": "pearl-harbor-1941", "origin": "@area_harbor", "radiusKm": 14},
+      "groups": [
+        {
+          "id": "nevada",
+          "side": "blue",
+          "unit": "pacific.nevada-1941",
+          "at": "@moor_nevada",
+          "name": "ship.nevada",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "arizona",
+          "side": "blue",
+          "unit": "pacific.arizona-1941",
+          "at": "@moor_arizona",
+          "name": "ship.arizona",
+          "order": {"do": "hold"},
+          "alert": "suspicious",
+          "initial": {"zones": {"magazine": "destroyed"}, "fires": [{"zone": "magazine", "size": 1}], "speedFrac": 0}
+        },
+        {
+          "id": "west-virginia",
+          "side": "blue",
+          "unit": "pacific.colorado-1941",
+          "at": "@moor_west_virginia",
+          "name": "ship.west-virginia",
+          "order": {"do": "hold"},
+          "alert": "suspicious",
+          "initial": {"zones": {"magazine": "destroyed"}, "fires": [{"zone": "magazine", "size": 1}], "speedFrac": 0}
+        },
+        {
+          "id": "tennessee",
+          "side": "blue",
+          "unit": "pacific.tennessee-1941",
+          "at": "@moor_tennessee",
+          "name": "ship.tennessee",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "oklahoma",
+          "side": "blue",
+          "unit": "pacific.oklahoma-1941",
+          "at": "@moor_oklahoma",
+          "name": "ship.oklahoma",
+          "order": {"do": "hold"},
+          "alert": "suspicious",
+          "initial": {"zones": {"magazine": "destroyed"}, "fires": [{"zone": "magazine", "size": 1}], "speedFrac": 0}
+        },
+        {
+          "id": "maryland",
+          "side": "blue",
+          "unit": "pacific.colorado-1941",
+          "at": "@moor_maryland",
+          "name": "ship.maryland",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "california",
+          "side": "blue",
+          "unit": "pacific.tennessee-1941",
+          "at": "@moor_california",
+          "name": "ship.california",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "helena",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_helena",
+          "name": "ship.helena",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "pennsylvania",
+          "side": "blue",
+          "unit": "pacific.pennsylvania-1941",
+          "at": "@moor_pennsylvania",
+          "name": "ship.pennsylvania",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "honolulu",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_honolulu",
+          "name": "ship.honolulu",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "st-louis",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_st_louis",
+          "name": "ship.st-louis",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "new-orleans",
+          "side": "blue",
+          "unit": "pacific.neworleans-1942",
+          "at": "@moor_new_orleans",
+          "name": "ship.new-orleans",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "san-francisco",
+          "side": "blue",
+          "unit": "pacific.neworleans-1942",
+          "at": "@moor_san_francisco",
+          "name": "ship.san-francisco",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "phoenix",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_phoenix",
+          "name": "ship.phoenix",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "auxiliaries",
+          "side": "blue",
+          "unit": "pacific.transport-1942",
+          "count": 10,
+          "at": "@area_west_ford",
+          "hdg": 0,
+          "order": {"do": "hold"}
+        },
+        {
+          "id": "far-fleet",
+          "side": "blue",
+          "unit": "pacific.fletcher-1944",
+          "count": 40,
+          "at": "@area_east_loch",
+          "hdg": 0,
+          "presence": "backdrop",
+          "promote": {"withinM": 1500, "max": 4}
+        },
+        {
+          "id": "wing",
+          "side": "blue",
+          "unit": "pacific.p40b",
+          "at": "@spawn_wing_ewa",
+          "hdg": 200,
+          "alt": 1500,
+          "order": {"do": "follow", "target": "player"}
+        },
+        {
+          "id": "strafers",
+          "side": "red",
+          "unit": "pacific.d3a1",
+          "count": 8,
+          "at": "@spawn_ewa_line",
+          "hdg": 200,
+          "alt": 200,
+          "formation": {"type": "column", "spacingM": 200},
+          "order": {"do": "attack-area", "area": "@area_ewa"}
+        }
+      ],
+      "endWhen": {"any": [{"shoot-down": {"by": "player", "atLeast": 4}}, {"t": 120}]},
+      "roles": {
+        "fighter": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "fighter",
+          "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
+          "onDry": {"do": "return", "text": "dry.guns"},
+          "start": {"from": "air", "at": "@spawn_player_ewa", "hdg": 200, "alt": 1500, "speed": 130},
+          "bar": {"text": "bar.shot-down", "show": {"shoot-down": {"by": "player", "atLeast": 4}}}
+        }
+      }
+    },
+    {
+      "id": "wheeler",
+      "play": "air",
+      "fresh": ["wing", "strafers", "fighter"],
+      "env": {"time": "08:30", "sea": 1, "visibilityKm": 20, "cloud": {"cover": 0.4, "baseM": 1500, "topM": 2200, "holes": 5}, "wind": [[0, 60, 4]]},
+      "world": {"terrain": "pearl-harbor-1941", "origin": "@area_wheeler", "radiusKm": 9},
+      "groups": [
+        {
+          "id": "wing",
+          "side": "blue",
+          "unit": "pacific.p40b",
+          "at": "@rwy_wheeler",
+          "alt": 0,
+          "order": {"do": "goto", "at": "@area_wheeler_loop"},
+          "initial": {}
+        },
+        {
+          "id": "tail-zero",
+          "side": "red",
+          "unit": "pacific.a6m2",
+          "at": "@spawn_tail_zero",
+          "hdg": 60,
+          "alt": 300,
+          "order": {"do": "attack", "target": "wing"}
+        },
+        {
+          "id": "strafers",
+          "side": "red",
+          "unit": "pacific.d3a1",
+          "count": 3,
+          "at": "@spawn_strafers",
+          "hdg": 90,
+          "alt": 200,
+          "order": {"do": "attack-area", "area": "@rwy_wheeler"}
+        },
+        {"id": "parked", "side": "blue", "unit": "pacific.p40-parked", "count": 8, "at": "@area_wheeler_line"}
+      ],
+      "events": [{"id": "wing-hit", "when": {"t": 50}, "do": {"zone": "wing", "set": {"engine": "suppressed"}}}],
+      "endWhen": {"any": [{"cleared": {"group": ["tail-zero", "strafers"], "atLeast": "all"}}, {"t": 120}]},
+      "roles": {
+        "fighter": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "fighter",
+          "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
+          "onDry": {"do": "return", "text": "dry.guns"},
+          "start": {"from": "runway", "at": "@rwy_wheeler", "speed": 0},
+          "bar": {"text": "bar.wing-holds", "show": {"protect": {"group": "wing", "atLeast": 1}}}
+        }
+      }
+    },
+    {
+      "id": "nevada-run",
+      "play": "air",
+      "budget": [{"item": "slots.ship", "to": 24, "why": "港裡的船是這一場的舞台，每一艘都會中彈、起火"}],
+      "env": {"time": "08:55", "sea": 1, "visibilityKm": 20, "cloud": {"cover": 0.6, "baseM": 1200, "topM": 2200, "holes": 6}, "wind": [[0, 60, 4]]},
+      "world": {"terrain": "pearl-harbor-1941", "origin": "@area_harbor", "radiusKm": 14},
+      "groups": [
+        {
+          "id": "nevada",
+          "side": "blue",
+          "unit": "pacific.nevada-1941",
+          "at": "@spawn_nevada_run",
+          "name": "ship.nevada",
+          "order": {"do": "follow-route", "route": "@lane_channel"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "arizona",
+          "side": "blue",
+          "unit": "pacific.arizona-1941",
+          "at": "@moor_arizona",
+          "name": "ship.arizona",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "west-virginia",
+          "side": "blue",
+          "unit": "pacific.colorado-1941",
+          "at": "@moor_west_virginia",
+          "name": "ship.west-virginia",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "tennessee",
+          "side": "blue",
+          "unit": "pacific.tennessee-1941",
+          "at": "@moor_tennessee",
+          "name": "ship.tennessee",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "oklahoma",
+          "side": "blue",
+          "unit": "pacific.oklahoma-1941",
+          "at": "@moor_oklahoma",
+          "name": "ship.oklahoma",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "maryland",
+          "side": "blue",
+          "unit": "pacific.colorado-1941",
+          "at": "@moor_maryland",
+          "name": "ship.maryland",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "california",
+          "side": "blue",
+          "unit": "pacific.tennessee-1941",
+          "at": "@moor_california",
+          "name": "ship.california",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "helena",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_helena",
+          "name": "ship.helena",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "pennsylvania",
+          "side": "blue",
+          "unit": "pacific.pennsylvania-1941",
+          "at": "@moor_pennsylvania",
+          "name": "ship.pennsylvania",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "honolulu",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_honolulu",
+          "name": "ship.honolulu",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "st-louis",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_st_louis",
+          "name": "ship.st-louis",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "new-orleans",
+          "side": "blue",
+          "unit": "pacific.neworleans-1942",
+          "at": "@moor_new_orleans",
+          "name": "ship.new-orleans",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "san-francisco",
+          "side": "blue",
+          "unit": "pacific.neworleans-1942",
+          "at": "@moor_san_francisco",
+          "name": "ship.san-francisco",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "phoenix",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": "@moor_phoenix",
+          "name": "ship.phoenix",
+          "order": {"do": "hold"},
+          "alert": "suspicious"
+        },
+        {
+          "id": "auxiliaries",
+          "side": "blue",
+          "unit": "pacific.transport-1942",
+          "count": 10,
+          "at": "@area_west_ford",
+          "hdg": 0,
+          "order": {"do": "hold"}
+        },
+        {
+          "id": "far-fleet",
+          "side": "blue",
+          "unit": "pacific.fletcher-1944",
+          "count": 40,
+          "at": "@area_east_loch",
+          "hdg": 0,
+          "presence": "backdrop",
+          "promote": {"withinM": 1500, "max": 4}
+        },
+        {
+          "id": "wing",
+          "side": "blue",
+          "unit": "pacific.p40b",
+          "at": "@spawn_wing_harbor",
+          "hdg": 180,
+          "alt": 2500,
+          "order": {"do": "follow", "target": "player"}
+        },
+        {"id": "d-first", "side": "red", "unit": "pacific.d3a1", "count": 4, "alt": 2400, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "d-second", "side": "red", "unit": "pacific.d3a1", "count": 4, "alt": 2400, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "c-dock", "side": "red", "unit": "pacific.d3a1", "count": 4, "alt": 2400, "formation": {"type": "column", "spacingM": 200}},
+        {"id": "c-shaw", "side": "red", "unit": "pacific.d3a1", "count": 4, "alt": 2400, "formation": {"type": "column", "spacingM": 200}},
+        {
+          "id": "zeros",
+          "side": "red",
+          "unit": "pacific.a6m2",
+          "count": 2,
+          "at": "@spawn_zero_north",
+          "hdg": 180,
+          "alt": 2600,
+          "order": {"do": "attack", "target": "wing"}
+        }
+      ],
+      "lanes": [
+        {
+          "id": "south",
+          "path": "@lane_cloud_s",
+          "altM": [2400, 1200, 400],
+          "waves": [
+            {"group": "d-first", "arriveAt": 45, "spacingM": 200, "targets": ["nevada"]},
+            {"group": "d-second", "arriveAt": 65, "spacingM": 200, "targets": ["nevada"]},
+            {"group": "c-dock", "arriveAt": 50, "spacingM": 200, "targets": ["pennsylvania"]},
+            {"group": "c-shaw", "arriveAt": 60, "spacingM": 200, "targets": ["auxiliaries"]}
+          ]
+        }
+      ],
+      "carry": [
+        {"from": "harbor-now", "group": "nevada", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "arizona", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "oklahoma", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "west-virginia", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "tennessee", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "tennessee", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "maryland", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "maryland", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "california", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "california", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "helena", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "helena", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "pennsylvania", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "pennsylvania", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "honolulu", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "honolulu", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "st-louis", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "st-louis", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "new-orleans", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "new-orleans", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "san-francisco", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "san-francisco", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "phoenix", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "phoenix", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "auxiliaries", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "auxiliaries", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-now", "group": "far-fleet", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "harbor-late", "group": "far-fleet", "fields": ["zones", "flood", "heel", "fires", "alive"]},
+        {"from": "wheeler", "group": "wing", "fields": ["alive", "zones"]}
+      ],
+      "fresh": ["fighter"],
+      "ifSkipped": {
+        "tennessee": {},
+        "maryland": {},
+        "california": {},
+        "helena": {},
+        "pennsylvania": {},
+        "honolulu": {},
+        "st-louis": {},
+        "new-orleans": {},
+        "san-francisco": {},
+        "phoenix": {},
+        "auxiliaries": {},
+        "far-fleet": {},
+        "arizona": {"zones": {"magazine": "destroyed"}},
+        "oklahoma": {"heelDeg": -60},
+        "west-virginia": {"heelDeg": -12},
+        "nevada": {"flood": [{"zone": "bow", "frac": 0.3}]},
+        "wing": {}
+      },
+      "events": [
+        {
+          "id": "zeros-to-player",
+          "when": {"protect-failed": {"group": "wing", "atLeast": 1}},
+          "do": {"order": "zeros", "to": {"do": "attack", "target": "player"}}
+        }
+      ],
+      "roles": {
+        "fighter": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "fighter",
+          "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
+          "onDry": {"do": "finish", "text": "dry.guns"},
+          "start": {"from": "air", "at": "@spawn_player_high", "hdg": 180, "alt": 2500, "speed": 120},
+          "bar": {"text": "bar.nevada-distance", "show": {"reach": {"group": "nevada", "area": "@area_channel_out"}}}
+        }
+      }
+    }
+  ],
+  "transits": [],
+  "choices": [
+    {
+      "id": "takeoff-time",
+      "title": "choice.takeoff.title",
+      "seconds": null,
+      "default": "early",
+      "options": [
+        {"id": "early", "text": "choice.takeoff.early", "cost": "choice.takeoff.early-cost"},
+        {
+          "id": "late",
+          "text": "choice.takeoff.late",
+          "cost": "choice.takeoff.late-cost",
+          "effect": [
+            {
+              "set": "chains.air.goal.historic.win",
+              "to": {"all": [{"shoot-down": {"by": "player", "atLeast": 4}}, {"protect": {"group": "nevada", "atLeast": 1, "segment": "nevada-run"}}]}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reload",
+      "title": "choice.reload.title",
+      "seconds": 10,
+      "default": "go",
+      "options": [
+        {
+          "id": "go",
+          "text": "choice.reload.go",
+          "cost": "choice.reload.go-cost",
+          "effect": [{"set": "segments.wheeler.roles.fighter.initial", "to": {"ammo": 0.6}}, {"set": "segments.wheeler.events.wing-hit.when", "to": {"t": 60}}]
+        },
+        {
+          "id": "full",
+          "text": "choice.reload.full",
+          "cost": "choice.reload.full-cost",
+          "effect": [{"set": "segments.wheeler.groups.wing.initial", "to": {"zones": {"engine": "suppressed"}}}]
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "maryland",
+      "set": "pair",
+      "first": 1,
+      "patch": [{"set": "segments.four-waves.lanes.north-west.waves.1.targets", "to": ["maryland", "california"]}]
+    },
+    {"id": "tennessee", "set": "pair", "patch": [{"set": "segments.four-waves.lanes.north-west.waves.1.targets", "to": ["tennessee", "california"]}]},
+    {"id": "nevada-early", "set": "nevada", "patch": [{"set": "segments.four-waves.events.nevada-sails.when", "to": {"t": 120}}]},
+    {"id": "low-cloud", "set": "cloud", "patch": [{"set": "segments.four-waves.env.cloud.baseM", "to": 900}]}
+  ],
+  "byDifficulty": {
+    "easy": {
+      "ai": {"reactSec": 1.8, "aimErr": 1.5, "arriveGapSec": 25},
+      "patch": [
+        {"set": "segments.four-waves.roles.fighter.goal.breakthrough.win.all.0.protect.atLeast", "to": 5},
+        {"set": "chains.air.goal.historic.win.all.0.protect.atLeast", "to": 1},
+        {"set": "chains.air.goal.historic.win.all.1.shoot-down.atLeast", "to": 2}
+      ]
+    },
+    "normal": {"ai": {"arriveGapSec": 12}},
+    "hard": {
+      "ai": {"reactSec": 0.8, "aimErr": 0.7, "arriveGapSec": 0},
+      "patch": [{"set": "segments.four-waves.roles.fighter.goal.rampage.win.all.0.protect.atLeast", "to": 6}]
+    }
+  },
+  "challenges": [{"id": "low-cloud", "scoreMul": 1.15, "patch": [{"set": "segments.four-waves.env.cloud.baseM", "to": 900}]}],
+  "badges": [
+    {
+      "id": "whole-line",
+      "text": "badge.whole-line",
+      "rampage": [2, 3],
+      "when": {"strafe-chain": {"by": "player", "count": 8, "times": 1}},
+      "score": 200
+    },
+    {
+      "id": "none-sunk",
+      "text": "badge.none-sunk",
+      "when": {
+        "protect": {
+          "group": ["nevada", "arizona", "west-virginia", "tennessee", "oklahoma", "maryland", "california", "helena"],
+          "atLeast": "all",
+          "segment": "four-waves"
+        }
+      },
+      "score": 300
+    },
+    {
+      "id": "also-saved",
+      "text": "badge.also-saved",
+      "arms": ["breakthrough"],
+      "when": {"protect": {"group": "pennsylvania", "atLeast": 1, "segment": "four-waves"}},
+      "score": 100
+    }
+  ],
+  "sinkTuning": {},
+  "scaleNote": [
+    {"kind": "time", "text": "pearl.scale.time"},
+    {"kind": "count", "text": "pearl.scale.count", "real": 350, "game": 63},
+    {"kind": "outcome", "text": "pearl.scale.early-takeoff"}
+  ],
+  "substitutes": [{"unit": "pacific.tennessee-1941", "use": "pacific.pennsylvania-1941", "text": "sub.tennessee"}],
+  "gameAdded": [{"id": "p40s", "arms": ["breakthrough"], "rampageArms": ["historic", "breakthrough"], "show": "once"}],
+  "result": {"win": "last", "stars": "whole"},
+  "text": "pearl-harbor-1941",
+  "card": "pearl-harbor-1941"
+}

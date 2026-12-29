@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "type-home-1945",
+  "name": "日軍本土中戰車：三式中戰車",
+  "year": "1945（假想）",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "ja": {"title": "日文維基：三式中戰車", "url": "https://ja.wikipedia.org/wiki/三式中戦車", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "en": {"title": "英文維基：三式中戰車", "url": "https://en.wikipedia.org/wiki/Type_3_Chi-Nu", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "e1": {"title": "英文維基：一式中戰車", "url": "https://en.wikipedia.org/wiki/Type_1_Chi-He", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "a57": {"title": "日文維基：第 57 軍", "url": "https://ja.wikipedia.org/wiki/第57軍_(日本軍)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 5.73, "unit": "公尺", "src": ["ja"], "conf": "打架", "alt": [{"value": 5.64, "src": "en"}]},
+    {"item": "全寬", "value": 2.33, "unit": "公尺", "src": ["ja"], "conf": "打架", "alt": [{"value": 2.41, "src": "en"}]},
+    {"item": "全高", "value": 2.61, "unit": "公尺", "src": ["ja"], "conf": "打架", "alt": [{"value": 2.68, "src": "en"}]},
+    {"item": "重量", "value": "18,800", "unit": "公斤", "src": ["ja", "en"], "conf": "兩源一致"},
+    {"item": "履帶寬", "value": 0.33, "unit": "公尺", "src": ["ja"], "conf": "單源"},
+    {"item": "路輪", "value": "每邊 6 個、托帶輪 3 個；主動輪在前", "unit": "", "src": ["ja"], "conf": "單源", "note": "沿用九七式與一式"},
+    {"item": "主砲", "value": "75 公釐 38 倍徑，70 發", "unit": "", "src": ["ja", "en"], "conf": "兩源一致"},
+    {"item": "裝甲", "value": "前 50、側 25、頂 10 至 12", "unit": "公釐", "src": ["ja", "en"], "conf": "兩源一致"},
+    {"item": "速度", "value": 38.8, "unit": "公里／時", "src": ["ja", "en"], "conf": "兩源一致"},
+    {"item": "產量", "value": "166 輛", "unit": "", "src": ["ja", "en"], "conf": "打架", "note": "說法很多：60、144、166"},
+    {"item": "一式中戰車（備案）", "value": "5.5 × 2.2 × 2.38；17.2 噸；47 公釐", "unit": "公尺", "src": ["e1"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1945 九州", "what": "獨立戰車第 5 旅團：戰車第 18 連隊約 20 輛、第 43 連隊約 10 輛；第 6 旅團：第 37、40 連隊各約 20 輛", "src": ["ja"], "conf": "單源"},
+    {"state": "南九州的軍", "what": "編制裡有獨立戰車第 5 旅團與第 37 連隊", "src": ["a57"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "土浦的實車", "url": "https://ja.wikipedia.org/wiki/三式中戦車", "by": "不明", "year": "現存 1 輛", "license": "查不到；只能看", "use": "砲塔、車長塔", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "沒有授權清楚的線圖。照片只能看。",
+  "decide": [
+    {"what": "型號", "pick": "三式中戰車", "why": "兩個旅團的數字都是這一種，守大隅與宮崎海岸的軍也有這個旅團"},
+    {"what": "尺寸", "pick": "用日文維基那一組", "why": "和九七式的懸吊寬度比較合"},
+    {"what": "混編", "pick": "三式一、九七式改二", "why": "每連隊只有 10 到 20 輛三式；比例推估"}
+  ],
+  "conflicts": [
+    "全長 5.73 對 5.64；寬 2.33 對 2.41；高 2.61 對 2.68。"
+  ],
+  "deviations": [],
+  "todo": [
+    "砲塔平面與高度",
+    "塗裝",
+    "志布志灣內陸實際停放地點"
+  ]
+}

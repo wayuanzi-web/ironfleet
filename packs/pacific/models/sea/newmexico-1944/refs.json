@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "newmexico-1944",
+  "name": "新墨西哥級：密西西比 1944-10、愛達荷 1945-02",
+  "year": "1944-10；1945-02 差分",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enM": {"title": "英文維基：新墨西哥級", "url": "https://en.wikipedia.org/wiki/New_Mexico-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nM": {"title": "Navypedia：新墨西哥級", "url": "https://www.navypedia.org/ships/usa/us_bb_new_mexico.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機砲逐次加總對不起來，只取每次的項目"},
+    "plan": {"title": "愛達荷總圖冊（舊金山海事公園協會）", "url": "https://legacy.maritime.org/doc/plans/bb42.pdf", "kind": "官方或官方轉載", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "note": "沒有日期，沒打開"}
+  },
+  "dims": [
+    {"item": "全長", "value": 190.2, "unit": "公尺", "src": ["nM", "enM"], "conf": "兩源一致"},
+    {"item": "水線長", "value": 182.9, "unit": "公尺", "src": ["nM"], "conf": "單源"},
+    {"item": "最大寬", "value": 32.4, "unit": "公尺", "src": ["nM"], "conf": "單源", "note": "1930 年代改裝後"},
+    {"item": "滿載吃水", "value": 9.44, "unit": "公尺", "src": ["nM"], "conf": "單源"},
+    {"item": "排水量", "value": "標準 33,420／滿載 36,157", "unit": "長噸", "src": ["enM", "nM"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "356 公釐 50 倍徑三聯裝 4 座", "unit": "", "src": ["enM", "nM"], "conf": "大致兩源一致"},
+    {"item": "副砲：密西西比 1944-10", "value": "127 公釐 51 倍徑 6 門（砲廓）、25 倍徑單裝 8 門", "unit": "", "src": ["nM"], "conf": "推估", "note": "1942-11 拆 4 門剩 6；1945 年 4 月才拆完"},
+    {"item": "副砲：愛達荷 1945-02", "value": "**127 公釐 38 倍徑單裝 10 座**，沒有舊砲", "unit": "", "src": ["enM", "nM"], "conf": "兩源一致", "note": "1945-01 完成"},
+    {"item": "40 公釐：愛達荷", "value": "四聯裝 10 座", "unit": "", "src": ["enM", "nM"], "conf": "兩源一致"},
+    {"item": "20 公釐：愛達荷", "value": "單裝 35 或 43", "unit": "", "src": ["enM", "nM"], "conf": "打架"},
+    {"item": "40 公釐：密西西比 1944-10", "value": "四聯裝 4 座以上，沒有定數", "unit": "", "src": ["nM"], "conf": "待查證"},
+    {"item": "艦橋", "value": "塔式，1930 年代改的", "unit": "", "src": ["enM"], "conf": "推估", "note": "手冊也寫塔式；這次摘錄沒有外形文字"},
+    {"item": "彈射器", "value": "1 座", "unit": "", "src": ["nM"], "conf": "單源", "note": "1942 年底拆掉一座"}
+  ],
+  "yearDiff": [
+    {"state": "密西西比 1944-10（蘇里高）", "what": "舊副砲 6 門還在", "src": ["nM"], "conf": "推估"},
+    {"state": "愛達荷 1944-10 到 1945-01", "what": "換 38 倍徑單裝 10 座", "src": ["enM", "nM"], "conf": "兩源一致"},
+    {"state": "愛達荷 1945-02（硫磺島）", "what": "新副砲、40 公釐四聯裝 10", "src": ["enM", "nM"], "conf": "兩源一致"},
+    {"state": "密西西比 1945 年初或 04", "what": "副砲換 25 倍徑 16 門、40 公釐增加", "src": ["enM", "nM"], "conf": "大致兩源一致"}
+  ],
+  "images": [
+    {"title": "NH 104835：密西西比，普吉灣", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-m/bb41.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-07-13", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**蘇里高三個月前**；迷彩 Measure 32 Design 6D", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-2516：密西西比，仁牙因灣（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-m/bb41.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-01-09", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "迷彩；底片只剩紅色調", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-275940：三艘在珍珠港", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-m/bb41.htm", "by": "美國國家檔案館（美國海軍）", "year": "1943-12-17", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "從空中看甲板", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 92509：愛達荷砲擊硫磺島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-i/bb42.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**正是那一場**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-3829：愛達荷砲擊沖繩（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-i/bb42.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-04-01", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面，新副砲", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "愛達荷總圖冊", "url": "https://legacy.maritime.org/doc/plans/bb42.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "沒有日期", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "先確認年份", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "愛達荷 1945", "why": "機砲與副砲都有定數，圖最多"},
+    {"what": "密西西比", "pick": "拿掉 38 倍徑，放回砲廓砲與 25 倍徑", "why": "手冊「副砲與桅的差異待查證」：副砲這裡定了，桅還沒"}
+  ],
+  "conflicts": [
+    "密西西比換副砲：1945 年初（英文維基）對 1945-04（Navypedia）。",
+    "愛達荷 20 公釐：43 對 35。"
+  ],
+  "deviations": [],
+  "todo": [
+    "兩艘的桅",
+    "密西西比 1944-10 的 40 公釐數（量 NH 104835）",
+    "艦橋高度"
+  ]
+}

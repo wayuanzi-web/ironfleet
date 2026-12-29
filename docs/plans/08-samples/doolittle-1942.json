@@ -1,0 +1,763 @@
+{
+  "id": "pacific.doolittle-1942",
+  "schema": 1,
+  "version": "0.1.0",
+  "tier": "preview",
+  "status": {"2甲": {"historic": "design", "breakthrough": "design"}},
+  "date": "1942-04-18",
+  "allowSwap": false,
+  "fictional": false,
+  "defaults": {"chain": "raid-modern", "role": "pilot", "arms": "breakthrough", "rampage": 0},
+  "sides": [{"id": "blue", "playable": true}, {"id": "red", "playable": false}],
+  "relations": [["blue", "red", "enemy"]],
+  "friendlyFire": "warn",
+  "intel": {"friendlyId": "always"},
+  "rules": ["pacific.era-1942"],
+  "arms": {
+    "historic": {"units": {"pilot": "pacific.b25b"}, "loadouts": {"pilot": ["four-500", "three-500-one-cluster"]}},
+    "breakthrough": {"units": {"pilot": "pacific.b25b-guided", "escort": "common.fa18e"}, "ammo": ["standard", "plus"], "ammoDefault": "plus", "wip": ["escort"]}
+  },
+  "rampage": {
+    "ammo": "infinite",
+    "choices": [2, 3],
+    "refillSec": 2,
+    "exempt": [],
+    "combo": true,
+    "comboSec": 10,
+    "respawn": {"limit": null, "delaySec": 3},
+    "x3TimeScale": 1.5,
+    "byArms": {"historic": {"timeScale": 1.1}}
+  },
+  "chains": [
+    {
+      "id": "raid",
+      "scene": "2甲",
+      "arms": ["historic"],
+      "rampageArms": [],
+      "steps": [
+        {"choices": "spare-fuel"},
+        {"seg": "takeoff", "roles": ["pilot"]},
+        {"transit": "leg-out"},
+        {"choices": "way-in"},
+        {"seg": "approach", "roles": ["pilot"]},
+        {"id": "drop-1", "seg": "drop", "roles": ["pilot"]},
+        {"choices": "again", "when": {"not": {"released": {"atLeastFrac": 1}}}},
+        {"id": "drop-2", "seg": "drop", "roles": ["pilot"], "when": {"chose": {"choice": "again", "option": "yes"}}},
+        {"seg": "escape", "roles": ["pilot"]},
+        {"transit": "leg-china"},
+        {"choices": "china-coast"}
+      ],
+      "goal": {
+        "historic": {
+          "win": {
+            "all": [
+              {"hit": {"group": "dock", "by": "player", "atLeast": 1, "segment": "drop"}},
+              {"reach": {"group": "player", "area": "@line_coast", "segment": "escape"}}
+            ]
+          },
+          "stars": [
+            {"win": true},
+            {"all": [{"hull": {"atLeastFrac": 0.4}}, {"fuel": {"atLeast": 0.08}}]},
+            {
+              "all": [
+                {"destroy": {"group": "targets", "by": "player", "atLeast": 3, "missMaxM": 60, "segment": "drop"}},
+                {"no-hit-tag": {"tag": "civil", "atMost": 0}}
+              ]
+            }
+          ],
+          "orders": [
+            {
+              "id": "four-targets",
+              "text": "order.four-targets",
+              "kind": "aim",
+              "when": {"destroy": {"group": "targets", "by": "player", "atLeast": 4, "maxShots": 4, "segment": "drop"}}
+            },
+            {"id": "below-1500", "text": "order.below-1500", "kind": "low", "when": {"state-time": {"state": "above-alt", "altM": 457, "atMost": 0}}},
+            {"id": "unseen", "text": "order.unseen", "kind": "quiet", "when": {"undetected": {"until": {"released": {"atLeast": 1}}}}},
+            {
+              "id": "sea-route",
+              "text": "order.sea-route",
+              "kind": "route",
+              "when": {"all": [{"chose": {"choice": "way-in", "option": "sea"}}, {"fuel": {"atLeast": 0.15}}]}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "raid-modern",
+      "scene": "2甲",
+      "arms": ["breakthrough"],
+      "rampageArms": ["historic", "breakthrough"],
+      "steps": [{"seg": "coast-run", "roles": ["pilot"]}]
+    },
+    {
+      "id": "escort",
+      "scene": "2甲",
+      "arms": ["breakthrough"],
+      "steps": [{"seg": "catapult", "roles": ["escort"]}, {"seg": "escort", "roles": ["escort"]}]
+    }
+  ],
+  "segments": [
+    {
+      "id": "takeoff",
+      "play": "bombing",
+      "env": {"time": "08:18", "sea": 6, "visibilityKm": 12, "cloud": {"cover": 0.9, "baseM": 400, "topM": 1500, "holes": 2}, "wind": [[0, 300, 20]]},
+      "world": {"terrain": "open-sea", "latLon": [35.7, 153.4], "radiusKm": 5},
+      "groups": [
+        {
+          "id": "hornet",
+          "side": "blue",
+          "unit": "pacific.hornet-1942",
+          "at": [0, 0],
+          "hdg": 300,
+          "name": "ship.hornet",
+          "order": {"do": "goto", "at": [0, 9000]}
+        },
+        {
+          "id": "enterprise",
+          "side": "blue",
+          "unit": "pacific.enterprise-1942",
+          "at": [1500, -300],
+          "hdg": 300,
+          "name": "ship.enterprise",
+          "order": {"do": "goto", "at": [0, 9000]}
+        },
+        {
+          "id": "salt-lake-city",
+          "side": "blue",
+          "unit": "pacific.northampton-1942",
+          "at": [2200, 900],
+          "hdg": 300,
+          "name": "ship.salt-lake-city",
+          "order": {"do": "goto", "at": [0, 9000]}
+        },
+        {
+          "id": "northampton",
+          "side": "blue",
+          "unit": "pacific.northampton-1942",
+          "at": [-1400, 900],
+          "hdg": 300,
+          "name": "ship.northampton",
+          "order": {"do": "goto", "at": [0, 9000]}
+        },
+        {
+          "id": "vincennes",
+          "side": "blue",
+          "unit": "pacific.neworleans-1942",
+          "at": [-1600, -900],
+          "hdg": 300,
+          "name": "ship.vincennes",
+          "order": {"do": "goto", "at": [0, 9000]}
+        },
+        {
+          "id": "nashville",
+          "side": "blue",
+          "unit": "pacific.honolulu-1941",
+          "at": [600, 1800],
+          "hdg": 300,
+          "name": "ship.nashville",
+          "order": {"do": "goto", "at": [0, 9000]}
+        },
+        {
+          "id": "others",
+          "side": "blue",
+          "unit": "pacific.b25b",
+          "count": 15,
+          "at": [0, -60],
+          "hdg": 300,
+          "alt": 0,
+          "order": {"do": "follow", "target": "pilot"},
+          "presence": "backdrop"
+        }
+      ],
+      "endWhen": {"t": 40},
+      "roles": {
+        "pilot": {
+          "side": "blue",
+          "seat": "bomber",
+          "preset": "low",
+          "start": {"from": "deck", "on": "hornet", "hdg": 300, "speed": 0},
+          "finish": "none",
+          "onPlayerLost": {"do": "next-unit", "when": "now", "lives": null, "from": "@same"},
+          "onDry": {"do": "finish", "text": "dry.bomb"},
+          "fuelRule": "on",
+          "highlight": {"min": 1}
+        }
+      }
+    },
+    {
+      "id": "approach",
+      "play": "bombing",
+      "env": {
+        "time": "12:35",
+        "sea": 3,
+        "visibilityKm": 9,
+        "cloud": {"cover": 0.3, "baseM": 1500, "topM": 2000, "holes": 4},
+        "wind": [[0, 300, 8], [500, 300, 11]]
+      },
+      "world": {"terrain": "yokosuka-1942", "origin": "@area_port", "radiusKm": 14},
+      "carry": [{"from": "takeoff", "group": "pilot", "fields": ["zones", "fuel", "ammo"]}],
+      "ifSkipped": {"pilot": {}},
+      "groups": [
+        {"id": "flak", "side": "red", "unit": "pacific.aa-battery-1941", "count": 3, "at": "@gun_flak", "order": {"do": "hold"}, "alert": "unaware"},
+        {"id": "balloons", "side": "red", "unit": "pacific.balloon", "count": 6, "at": "@obs_balloon", "alt": 300, "order": {"do": "hold"}}
+      ],
+      "endWhen": {"any": [{"reach": {"group": "player", "area": "@line_run_in"}}, {"t": 150}]},
+      "roles": {
+        "pilot": {
+          "side": "blue",
+          "seat": "bomber",
+          "preset": "low",
+          "onPlayerLost": {"do": "end"},
+          "onDry": {"do": "return", "text": "dry.bomb"},
+          "fuelRule": "on",
+          "home": "@area_exit",
+          "start": {"from": "air", "at": "@spawn_sea_far", "alt": 30, "speed": 95},
+          "bar": {"text": "bar.seen", "show": {"undetected": {"until": "end"}}},
+          "highlight": {"min": 0}
+        }
+      }
+    },
+    {
+      "id": "drop",
+      "play": "bombing",
+      "env": {
+        "time": "12:37",
+        "sea": 3,
+        "visibilityKm": 9,
+        "cloud": {"cover": 0.3, "baseM": 1500, "topM": 2000, "holes": 4},
+        "wind": [[0, 300, 8], [500, 300, 11]]
+      },
+      "world": {"terrain": "yokosuka-1942", "origin": "@area_port", "radiusKm": 14},
+      "groups": [
+        {"id": "dock", "side": "red", "unit": "pacific.ryuho-1942", "at": "@tgt_dock", "order": {"do": "hold"}},
+        {"id": "yard", "side": "red", "unit": "pacific.factory-yard", "at": "@tgt_yard", "order": {"do": "hold"}},
+        {"id": "tanks", "side": "red", "unit": "pacific.oil-tank-yard", "count": 2, "at": "@tgt_tanks", "order": {"do": "hold"}},
+        {"id": "flak", "side": "red", "unit": "pacific.aa-battery-1941", "count": 3, "at": "@gun_flak", "order": {"do": "hold"}, "alert": "unaware"},
+        {
+          "id": "fighters",
+          "side": "red",
+          "unit": "pacific.ki27",
+          "count": 4,
+          "at": "@spawn_fighters",
+          "hdg": 0,
+          "alt": 1200,
+          "enter": "event",
+          "alert": "suspicious",
+          "order": {"do": "attack", "target": "player"}
+        },
+        {
+          "id": "friends",
+          "side": "blue",
+          "unit": "pacific.b25b",
+          "count": 3,
+          "at": "@spawn_friends",
+          "hdg": 0,
+          "alt": 150,
+          "order": {"do": "follow-route", "route": "@lane_far_target"}
+        }
+      ],
+      "sets": {"targets": ["dock", "yard", "tanks"]},
+      "events": [
+        {
+          "id": "first-bomb",
+          "when": {"any": [{"released": {"atLeast": 1}}, {"not": {"undetected": {"until": "end"}}}]},
+          "do": [{"spawn": "fighters"}, {"report": "doolittle.report.alarm"}]
+        },
+        {
+          "id": "tank-smoke",
+          "when": {"destroy": {"group": "tanks", "atLeast": 1}},
+          "do": {
+            "area": {
+              "id": "smoke-tanks",
+              "kind": "smoke",
+              "at": "@smoke_tanks",
+              "radiusM": 200,
+              "topM": 400,
+              "drift": [4, 2],
+              "lifeSec": null,
+              "blocks": ["eye", "lock"]
+            }
+          }
+        },
+        {
+          "id": "dock-smoke",
+          "when": {"hit": {"group": "dock", "atLeast": 2}},
+          "do": {
+            "area": {
+              "id": "smoke-dock",
+              "kind": "smoke",
+              "at": "@smoke_dock",
+              "radiusM": 150,
+              "topM": 300,
+              "drift": [4, 2],
+              "lifeSec": null,
+              "blocks": ["eye", "lock"]
+            }
+          }
+        }
+      ],
+      "carry": [
+        {"from": "approach", "group": "pilot", "fields": ["zones", "fuel", "ammo"]},
+        {"from": "approach", "group": "flak", "fields": ["zones", "alive"]},
+        {"from": "drop", "group": "pilot", "fields": ["zones", "fuel", "ammo"]},
+        {"from": "drop", "group": "flak", "fields": ["zones", "alive"]},
+        {"from": "drop", "group": "fighters", "fields": ["zones", "alive"]},
+        {"from": "drop", "group": "friends", "fields": ["zones", "alive"]},
+        {"from": "drop", "group": "dock", "fields": ["zones", "fires", "alive"]},
+        {"from": "drop", "group": "yard", "fields": ["zones", "fires", "alive"]},
+        {"from": "drop", "group": "tanks", "fields": ["zones", "fires", "alive"]},
+        {"from": "drop", "world": ["fires", "props"]}
+      ],
+      "ifSkipped": {"pilot": {"fuel": 0.55}, "flak": {}, "fighters": {}, "friends": {}, "dock": {}, "yard": {}, "tanks": {}},
+      "endWhen": {"any": [{"reach": {"group": "player", "area": "@line_run_out"}}, {"t": 180}]},
+      "roles": {
+        "pilot": {
+          "side": "blue",
+          "seat": "bomber",
+          "preset": "low",
+          "onPlayerLost": {"do": "end"},
+          "onDry": {"do": "return", "text": "dry.bomb"},
+          "fuelRule": "on",
+          "home": "@area_exit",
+          "start": {"from": "air", "at": "@spawn_coast", "alt": 60, "speed": 95},
+          "bar": {"text": "bar.drop-in", "show": {"destroy": {"group": "targets", "by": "player", "atLeast": 4}}},
+          "highlight": {"min": 3}
+        }
+      }
+    },
+    {
+      "id": "escape",
+      "play": "bombing",
+      "env": {
+        "time": "12:40",
+        "sea": 3,
+        "visibilityKm": 9,
+        "cloud": {"cover": 0.3, "baseM": 1500, "topM": 2000, "holes": 4},
+        "wind": [[0, 300, 8], [500, 300, 11]]
+      },
+      "world": {"terrain": "yokosuka-1942", "origin": "@area_port", "radiusKm": 14},
+      "groups": [
+        {"id": "flak", "side": "red", "unit": "pacific.aa-battery-1941", "count": 3, "at": "@gun_flak", "order": {"do": "hold"}, "alert": "alert"},
+        {
+          "id": "fighters",
+          "side": "red",
+          "unit": "pacific.ki27",
+          "count": 4,
+          "at": "@spawn_fighters",
+          "hdg": 0,
+          "alt": 1200,
+          "enter": "start",
+          "alert": "alert",
+          "order": {"do": "attack", "target": "player"}
+        }
+      ],
+      "carry": [
+        {"from": "drop", "group": "pilot", "fields": ["zones", "fuel", "ammo"]},
+        {"from": "drop", "group": "flak", "fields": ["zones", "alive"]},
+        {"from": "drop", "group": "fighters", "fields": ["zones", "alive"]},
+        {"from": "drop", "world": ["fires", "props"]}
+      ],
+      "ifSkipped": {"pilot": {"fuel": 0.5}, "flak": {}, "fighters": {}},
+      "roles": {
+        "pilot": {
+          "side": "blue",
+          "seat": "bomber",
+          "preset": "low",
+          "onPlayerLost": {"do": "end"},
+          "onDry": {"do": "finish", "text": "dry.guns"},
+          "fuelRule": "on",
+          "home": "@area_exit",
+          "start": {"from": "air", "at": "@spawn_after_drop", "alt": 250, "speed": 95},
+          "bar": {"text": "bar.to-coast", "show": {"reach": {"group": "player", "area": "@line_coast"}}},
+          "highlight": {"min": 0}
+        }
+      }
+    },
+    {
+      "id": "coast-run",
+      "play": "bombing",
+      "env": {
+        "time": "12:35",
+        "sea": 3,
+        "visibilityKm": 9,
+        "cloud": {"cover": 0.3, "baseM": 1500, "topM": 2000, "holes": 4},
+        "wind": [[0, 300, 8], [500, 300, 11]]
+      },
+      "world": {"terrain": "yokosuka-1942", "origin": "@area_port", "radiusKm": 14},
+      "groups": [
+        {"id": "dock", "side": "red", "unit": "pacific.ryuho-1942", "at": "@tgt_dock", "order": {"do": "hold"}},
+        {"id": "yard", "side": "red", "unit": "pacific.factory-yard", "count": 4, "at": "@tgt_yard", "order": {"do": "hold"}},
+        {"id": "tanks", "side": "red", "unit": "pacific.oil-tank-yard", "count": 4, "at": "@tgt_tanks", "order": {"do": "hold"}},
+        {"id": "flak", "side": "red", "unit": "pacific.aa-battery-1941", "count": 3, "at": "@gun_flak", "order": {"do": "hold"}, "alert": "unaware"},
+        {
+          "id": "fighters",
+          "side": "red",
+          "unit": "pacific.ki27",
+          "count": 4,
+          "at": "@spawn_fighters",
+          "hdg": 0,
+          "alt": 1200,
+          "enter": "event",
+          "alert": "suspicious",
+          "order": {"do": "attack", "target": "player"}
+        },
+        {
+          "id": "friends",
+          "side": "blue",
+          "unit": "pacific.b25b",
+          "count": 3,
+          "at": "@spawn_friends",
+          "hdg": 0,
+          "alt": 150,
+          "order": {"do": "follow-route", "route": "@lane_far_target"}
+        }
+      ],
+      "sets": {"targets": ["yard", "tanks"]},
+      "events": [
+        {
+          "id": "first-bomb",
+          "when": {"any": [{"released": {"atLeast": 1}}, {"not": {"undetected": {"until": "end"}}}]},
+          "do": [{"spawn": "fighters"}, {"report": "doolittle.report.alarm"}]
+        },
+        {
+          "id": "tank-smoke",
+          "when": {"destroy": {"group": "tanks", "atLeast": 1}},
+          "do": {
+            "area": {
+              "id": "smoke-tanks",
+              "kind": "smoke",
+              "at": "@smoke_tanks",
+              "radiusM": 200,
+              "topM": 400,
+              "drift": [4, 2],
+              "lifeSec": null,
+              "blocks": ["eye", "lock"]
+            }
+          }
+        },
+        {
+          "id": "dock-smoke",
+          "when": {"hit": {"group": "dock", "atLeast": 2}},
+          "do": {
+            "area": {
+              "id": "smoke-dock",
+              "kind": "smoke",
+              "at": "@smoke_dock",
+              "radiusM": 150,
+              "topM": 300,
+              "drift": [4, 2],
+              "lifeSec": null,
+              "blocks": ["eye", "lock"]
+            }
+          }
+        }
+      ],
+      "roles": {
+        "pilot": {
+          "side": "blue",
+          "seat": "bomber",
+          "preset": "low",
+          "onPlayerLost": {"do": "end"},
+          "onDry": {"do": "return", "text": "dry.bomb"},
+          "fuelRule": "off",
+          "home": null,
+          "start": {"from": "air", "at": "@spawn_sea_near", "alt": 30, "speed": 95},
+          "bar": {"text": "bar.drop-in", "show": {"destroy": {"group": "targets", "by": "player", "atLeast": 8}}},
+          "highlight": {"min": 3},
+          "goal": {
+            "breakthrough": {
+              "win": {"all": [{"hit": {"group": "dock", "by": "player", "atLeast": 1}}, {"reach": {"group": "player", "area": "@line_coast"}}]},
+              "stars": [
+                {"win": true},
+                {"destroy": {"group": "targets", "by": "player", "atLeast": 6, "samePass": true}},
+                {"no-hit-tag": {"tag": "civil", "atMost": 0}}
+              ],
+              "orders": [
+                {
+                  "id": "four-for-four",
+                  "text": "order.four-for-four",
+                  "kind": "aim",
+                  "when": {"destroy": {"group": "targets", "by": "player", "atLeast": 4, "samePass": true}}
+                },
+                {
+                  "id": "below-1500",
+                  "text": "order.below-1500",
+                  "kind": "low",
+                  "when": {"state-time": {"state": "above-alt", "altM": 457, "atMost": 0}}
+                }
+              ]
+            },
+            "rampage": {
+              "win": {
+                "all": [
+                  {"hit": {"group": "dock", "by": "player", "atLeast": 1}},
+                  {"cleared": {"group": "targets", "by": "player", "atLeastFrac": 0.8}},
+                  {"reach": {"group": "player", "area": "@line_coast"}}
+                ]
+              },
+              "stars": [
+                {"win": true},
+                {"win": {"within": 150, "after": "first-hit"}},
+                {"all": [{"not": {"player-lost": true}}, {"no-hit-tag": {"tag": "civil", "atMost": 0}}]}
+              ]
+            }
+          }
+        }
+      },
+      "rampage": {
+        "scale": [
+          {"group": "targets", "id": "targets", "batch": 8, "liveMax": 16, "nextAt": 8, "spots": "@targets_spare"},
+          {"group": "flak", "batch": 3, "liveMax": 6, "nextAt": 3, "spots": "@flak_spare"},
+          {"group": "fighters", "batch": 2, "liveMax": 4, "nextAt": 1, "from": [{"at": "@spawn_fighters", "alt": 1200}]}
+        ],
+        "attackersScale": 1.5,
+        "mainTough": null,
+        "failAfterSec": 600,
+        "byArms": {
+          "historic": {"playerBoost": {"damage": 1.5, "blast": 2}, "timeScale": 1.1, "patch": [{"set": "roles.pilot.start.at", "to": "@spawn_sea_nearest"}]}
+        }
+      }
+    },
+    {
+      "id": "catapult",
+      "play": "air",
+      "env": {
+        "time": "11:30",
+        "sea": 3,
+        "visibilityKm": 9,
+        "cloud": {"cover": 0.3, "baseM": 1500, "topM": 2000, "holes": 4},
+        "wind": [[0, 300, 8], [500, 300, 11]]
+      },
+      "world": {"terrain": "open-sea", "latLon": [34.5, 151], "radiusKm": 5},
+      "groups": [{"id": "carrier", "side": "blue", "unit": "common.cvn-modern", "at": [0, 0], "hdg": 300, "order": {"do": "goto", "at": [0, 9000]}}],
+      "endWhen": {"t": 20},
+      "roles": {
+        "escort": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "modern",
+          "start": {"from": "catapult", "on": "carrier"},
+          "finish": "none",
+          "onPlayerLost": {"do": "next-unit", "when": "now", "lives": null, "from": "@same"},
+          "highlight": {"min": 0}
+        }
+      },
+      "rampage": {"scale": []}
+    },
+    {
+      "id": "escort",
+      "play": "air",
+      "env": {
+        "time": "12:30",
+        "sea": 3,
+        "visibilityKm": 9,
+        "cloud": {"cover": 0.3, "baseM": 1500, "topM": 2000, "holes": 4},
+        "wind": [[0, 300, 8], [500, 300, 11]]
+      },
+      "world": {"terrain": "yokosuka-1942", "origin": "@area_port", "radiusKm": 14},
+      "carry": [{"from": "catapult", "group": "escort", "fields": ["zones", "fuel", "ammo"]}],
+      "ifSkipped": {"escort": {}},
+      "groups": [
+        {
+          "id": "b25s",
+          "side": "blue",
+          "unit": "pacific.b25b",
+          "count": 16,
+          "at": "@spawn_formation",
+          "alt": 150,
+          "formation": {"type": "vee", "spacingM": 80},
+          "order": {"do": "follow-route", "route": "@lane_bombers"}
+        },
+        {
+          "id": "fighters-a",
+          "side": "red",
+          "unit": "pacific.ki27",
+          "count": 6,
+          "at": "@spawn_fighters",
+          "alt": 1500,
+          "order": {"do": "attack", "target": "b25s"}
+        },
+        {
+          "id": "fighters-b",
+          "side": "red",
+          "unit": "pacific.ki45",
+          "count": 6,
+          "at": "@spawn_fighters_b",
+          "alt": 1800,
+          "enter": "event",
+          "order": {"do": "attack", "target": "b25s"}
+        },
+        {"id": "flak", "side": "red", "unit": "pacific.aa-battery-1941", "count": 3, "at": "@gun_flak", "order": {"do": "hold"}, "alert": "unaware"},
+        {"id": "balloons", "side": "red", "unit": "pacific.balloon", "count": 2, "at": "@obs_balloon", "alt": 300, "order": {"do": "hold"}}
+      ],
+      "sets": {"fighters": ["fighters-a", "fighters-b"]},
+      "events": [{"id": "second-group", "when": {"t": 40}, "do": {"spawn": "fighters-b"}}],
+      "roles": {
+        "escort": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "modern",
+          "start": {"from": "air", "at": "@spawn_behind_formation", "alt": 900, "speed": 200},
+          "onPlayerLost": {"do": "end"},
+          "bar": {"text": "bar.formation", "show": {"protect": {"group": "b25s", "atLeast": 16}}, "ticks": [12]},
+          "second": {"min": 1},
+          "goal": {
+            "common": {"lose": {"protect-failed": {"group": "b25s", "atLeast": 12}}},
+            "breakthrough": {
+              "win": {
+                "all": [
+                  {"reach": {"group": "b25s", "area": "@line_coast", "atLeast": 12}},
+                  {"cleared": {"group": ["fighters", "flak"], "by": "player", "atLeast": 1}}
+                ]
+              },
+              "stars": [
+                {"win": true},
+                {"strafe-chain": {"by": "player", "count": 2, "times": 2}},
+                {"all": [{"protect": {"group": "b25s", "atLeast": "all"}}, {"no-hit-tag": {"tag": "civil", "atMost": 0}}]}
+              ]
+            },
+            "rampage": {
+              "win": {
+                "all": [
+                  {"reach": {"group": "b25s", "area": "@line_coast", "atLeast": 12}},
+                  {"cleared": {"group": ["fighters", "flak"], "atLeastFrac": 0.8}},
+                  {"cleared": {"group": ["fighters", "flak"], "by": "player", "atLeastFrac": 0.34}}
+                ]
+              },
+              "stars": [{"win": true}, {"win": {"within": 160}}, {"all": [{"protect": {"group": "b25s", "atLeast": "all"}}, {"not": {"player-lost": true}}]}]
+            }
+          }
+        }
+      },
+      "budget": [{"item": "slots.air", "to": 34, "why": "十六架全部在場才是這場空襲"}],
+      "rampage": {
+        "scale": [
+          {
+            "group": "fighters",
+            "id": "fighters",
+            "batch": 6,
+            "liveMax": 16,
+            "nextAt": 10,
+            "from": [
+              {"at": "@spawn_fighters", "alt": 1500},
+              {"at": "@spawn_fighters_b", "alt": 1500},
+              {"at": "@spawn_fighters_c", "alt": 1500},
+              {"at": "@spawn_fighters_d", "alt": 1500}
+            ]
+          },
+          {"group": "flak", "batch": 3, "liveMax": 6, "nextAt": 3, "spots": "@flak_spare"},
+          {"group": "balloons", "batch": 1, "liveMax": 4, "nextAt": 2, "spots": "@balloon_spare"}
+        ],
+        "attackersScale": 1.5,
+        "mainTough": null,
+        "failAfterSec": 600,
+        "patch": [{"set": "groups.b25s.at", "to": "@spawn_formation_far"}]
+      }
+    }
+  ],
+  "transits": [
+    {"id": "leg-out", "distanceKm": 1200, "altM": 60, "speed": "@cruise", "wind": true, "hdg": 275, "roll": ["engine"]},
+    {"id": "leg-china", "distanceKm": 2200, "altM": 900, "speed": "@econ", "wind": true, "hdg": 250, "roll": ["engine"]}
+  ],
+  "choices": [
+    {
+      "id": "spare-fuel",
+      "title": "choice.spare-fuel.title",
+      "seconds": null,
+      "default": "fuel",
+      "options": [
+        {
+          "id": "fuel",
+          "text": "choice.spare-fuel.fuel",
+          "cost": "choice.spare-fuel.fuel-cost",
+          "effect": [{"set": "segments.takeoff.roles.pilot.initial", "to": {"fuel": 1, "ammo": {"pacific.mg-30": 300}}}]
+        },
+        {
+          "id": "ammo",
+          "text": "choice.spare-fuel.ammo",
+          "cost": "choice.spare-fuel.ammo-cost",
+          "effect": [{"set": "segments.takeoff.roles.pilot.initial", "to": {"fuel": 0.94}}]
+        }
+      ]
+    },
+    {
+      "id": "way-in",
+      "title": "choice.way-in.title",
+      "seconds": 15,
+      "default": "river",
+      "options": [
+        {"id": "river", "text": "choice.way-in.river", "cost": "choice.way-in.river-cost"},
+        {
+          "id": "plant",
+          "text": "choice.way-in.plant",
+          "cost": "choice.way-in.plant-cost",
+          "effect": [{"set": "segments.approach.roles.pilot.start.at", "to": "@spawn_plant"}]
+        },
+        {
+          "id": "sea",
+          "text": "choice.way-in.sea",
+          "cost": "choice.way-in.sea-cost",
+          "effect": [{"set": "segments.approach.roles.pilot.start.at", "to": "@spawn_sea_round"}]
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "title": "choice.again.title",
+      "seconds": 8,
+      "default": "no",
+      "options": [
+        {
+          "id": "yes",
+          "text": "choice.again.yes",
+          "cost": "choice.again.yes-cost",
+          "effect": [{"set": "segments.drop.groups.flak.alert", "to": "alert"}, {"goto": "drop-2"}]
+        },
+        {"id": "no", "text": "choice.again.no", "cost": "choice.again.no-cost"}
+      ]
+    },
+    {
+      "id": "china-coast",
+      "title": "choice.china.title",
+      "seconds": 15,
+      "default": "ditch",
+      "options": [
+        {"id": "ditch", "text": "choice.china.ditch", "cost": "choice.china.ditch-cost"},
+        {"id": "inland", "text": "choice.china.inland", "cost": "choice.china.inland-cost", "showIf": {"fuel": {"atLeast": 0.08}}},
+        {"id": "north", "text": "choice.china.north", "cost": "choice.china.north-cost", "showIf": {"fuel": {"atLeast": 0.3}}}
+      ]
+    }
+  ],
+  "variants": [
+    {"id": "thick-haze", "set": "haze", "patch": [{"set": "segments.drop.env.visibilityKm", "to": 7}]},
+    {"id": "balloons-moved", "set": "balloons", "patch": [{"set": "segments.approach.groups.balloons.at", "to": "@obs_balloon_b"}]}
+  ],
+  "byDifficulty": {
+    "easy": {"ai": {"reactSec": 1.9}, "patch": [{"set": "chains.raid.goal.historic.stars.2.all.0.destroy.missMaxM", "to": 80}]},
+    "hard": {"ai": {"reactSec": 0.8}, "patch": [{"set": "chains.raid.goal.historic.stars.2.all.0.destroy.missMaxM", "to": 45}]}
+  },
+  "challenges": [],
+  "badges": [
+    {
+      "id": "all-home",
+      "text": "badge.all-home",
+      "arms": ["breakthrough"],
+      "rampage": [0],
+      "when": {"protect": {"group": "b25s", "atLeast": "all", "segment": "escort"}},
+      "score": 300
+    }
+  ],
+  "sinkTuning": {},
+  "scaleNote": [
+    {"kind": "time", "text": "doolittle.scale.time"},
+    {"kind": "distance", "text": "doolittle.scale.distance"},
+    {"kind": "count", "text": "doolittle.scale.one-target", "real": 16, "game": 4}
+  ],
+  "substitutes": [{"unit": "pacific.ki45", "use": "pacific.ki27", "text": "sub.ki45"}],
+  "gameAdded": [{"id": "b25s", "arms": ["breakthrough"], "show": "always"}],
+  "result": {"win": "last", "stars": "whole"},
+  "text": "doolittle-1942",
+  "card": "doolittle-1942"
+}

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "benham-1942",
+  "name": "班漢",
+  "year": "1942-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enB": {"title": "英文維基：班漢級", "url": "https://en.wikipedia.org/wiki/Benham-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nB": {"title": "Navypedia：班漢級", "url": "http://www.navypedia.org/ships/usa/us_dd_benham.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 103.9, "unit": "公尺", "src": ["enB", "nB"], "conf": "兩源一致"},
+    {"item": "水線長", "value": 101.8, "unit": "公尺", "src": ["nB"], "conf": "單源"},
+    {"item": "寬", "value": 10.8, "unit": "公尺", "src": ["enB", "nB"], "conf": "兩源一致"},
+    {"item": "滿載吃水", "value": 3.91, "unit": "公尺", "src": ["nB"], "conf": "打架", "alt": [{"value": 4.04, "src": "enB"}]},
+    {"item": "排水量", "value": "標準 1,657／滿載 2,250", "unit": "長噸", "src": ["enB", "nB"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "127 公釐單裝 4 座：前 2 後 2", "unit": "", "src": ["enB", "nB"], "conf": "兩源一致"},
+    {"item": "魚雷管（1942）", "value": "533 公釐四聯裝 2 座", "unit": "", "src": ["nB"], "conf": "單源", "note": "原本 4 座，1941 年減成 2"},
+    {"item": "20 公釐（1942）", "value": "單裝 6", "unit": "", "src": ["nB", "enB"], "conf": "兩源一致"},
+    {"item": "深水炸彈投射器", "value": "4", "unit": "", "src": ["nB", "enB"], "conf": "兩源一致"},
+    {"item": "煙囪", "value": "**1 支**", "unit": "", "src": ["enB"], "conf": "單源", "note": "班森級 2 支"}
+  ],
+  "yearDiff": [
+    {"state": "1939", "what": "四聯裝 4 座、12.7 公釐 4", "src": ["enB", "nB"], "conf": "兩源一致"},
+    {"state": "1941 到 1942 年初（這一個模型）", "what": "拆後面 2 座魚雷管；20 公釐 6、投射器 4", "src": ["nB", "enB"], "conf": "兩源一致", "note": "哪兩座拆掉，英文維基寫「後面的」"},
+    {"state": "史特瑞特（瓜島夜一）", "what": "同級；12.7 與 20 公釐混裝", "src": ["nB"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 90936：班漢，馬雷島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-b/dd397.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-02-06", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**改裝後的樣子**，九個月後沉沒", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97822：班漢", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-b/dd397.htm", "by": "美國海軍歷史與遺產司令部", "year": "1939-01-04", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "竣工側面，魚雷管不同", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 95574：中途島，班漢靠近波特蘭", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-b/dd397.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-06-04", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "俯視", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "從哪裡差分", "pick": "船殼用西姆斯級（同樣單煙囪）比班森級近", "why": "長 103.9 對 106.2；總表寫從班森級差分起頭"}
+  ],
+  "conflicts": [
+    "滿載吃水：3.91 對 4.04。"
+  ],
+  "deviations": [],
+  "todo": [
+    "剩下兩座魚雷管的位置（看 NH 90936）",
+    "艦橋形狀"
+  ]
+}

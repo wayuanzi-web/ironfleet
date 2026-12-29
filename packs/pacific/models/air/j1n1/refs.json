@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "j1n1",
+  "name": "月光一一型 J1N1-S",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：J1N", "url": "https://en.wikipedia.org/wiki/Nakajima_J1N", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "空重 4,480 和 Airpages 的 4,850 不合"},
+    "ja": {"title": "日文維基：月光（航空機）", "url": "https://ja.wikipedia.org/wiki/月光_(航空機)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ap": {"title": "Airpages：J1N", "url": "https://airpages.ru/eng/jp/j1n.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "si": {"title": "史密森尼：月光 7334 號", "url": "https://si.edu/es/object/nakajima-j1n1-s-gekko-moonlight-irving%3Anasm_A19600338000", "kind": "館藏頁", "license": "頁面標 CC0，另註「有使用條件」"}
+  },
+  "dims": [
+    {"item": "全長", "value": 12.77, "unit": "公尺", "src": ["en", "si", "ap"], "conf": "打架", "alt": [{"value": 12.13, "src": "ja"}], "note": "實機館藏量到 12.8"},
+    {"item": "翼展", "value": 16.98, "unit": "公尺", "src": ["en", "ja"], "conf": "兩源一致", "note": "日文維基 S 型 17.0"},
+    {"item": "高度", "value": 4.56, "unit": "公尺", "src": ["en", "ja", "si"], "conf": "多源一致"},
+    {"item": "翼面積", "value": 40, "unit": "平方公尺", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "空重", "value": "4,562", "unit": "公斤", "src": ["ja"], "conf": "打架", "alt": [{"value": "4,480", "src": "en"}, {"value": "4,850", "src": "ap"}]},
+    {"item": "全備重", "value": "7,010", "unit": "公斤", "src": ["en"], "conf": "單源", "note": "最大 8,184（英文維基、Airpages）；日文維基過荷 7,527"},
+    {"item": "引擎", "value": "榮二一，各 1,130 匹馬力，2 具", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "螺旋槳", "value": "三葉定速", "unit": "", "src": ["en"], "conf": "單源", "note": "直徑查不到；轉向是否相反兩說"},
+    {"item": "最高速度", "value": 507, "unit": "公里／時", "src": ["en"], "conf": "單源", "note": "5,840 公尺"},
+    {"item": "武裝", "value": "斜銃 20 公釐：前期上下各 2；一一甲型上 3、沒有下方", "unit": "", "src": ["en", "ja"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "前期", "what": "機背有一段高低差（段有り）", "src": ["ja"], "conf": "單源"},
+    {"state": "後期", "what": "機背平順；上方斜銃", "src": ["ja"], "conf": "單源"},
+    {"state": "部分機", "what": "機首雷達或探照燈；推力式單排氣管", "src": ["en", "ja"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "史密森尼 7334 號", "url": "https://si.edu/es/object/nakajima-j1n1-s-gekko-moonlight-irving%3Anasm_A19600338000", "by": "史密森尼學會", "year": "現存唯一 1 架", "license": "頁面標 CC0，另註「有使用條件」", "use": "斜銃、機背、機首", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "TAIC 第 1 號手冊：日軍機性能與特徵", "url": "https://aviationarchives.blogspot.com/2025/11/japanese-aircraft-performance-and.html", "by": "美國海軍技術航空情報中心", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "**動工第一步先開這本**：三面圖、剪影、弱點", "conf": "掃描檔，字讀不出來，只確認有這本"},
+    {"title": "美國陸軍日軍手冊：飛機剪影圖", "url": "https://collection.lonesentry.com/manuals/handbook-japanese-military/japanese-airplanes.html", "by": "美國陸軍", "year": "1944", "license": "查不到；推估為美國政府作品（公有領域）", "use": "剪影", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "史密森尼的照片標 CC0 但另註使用條件，用前逐張看。",
+  "decide": [
+    {"what": "全長", "pick": "12.77 公尺", "why": "館藏實機也是 12.8；12.13 只有一個來源"},
+    {"what": "型號", "pick": "後期機身、上方斜銃 2 門；雷達做成可換機首", "why": "1945 年最常見（推估）"}
+  ],
+  "conflicts": [
+    "全長：12.77 對 12.13。",
+    "空重：4,480、4,562、4,850。",
+    "螺旋槳是否反轉。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "雷達天線的外形",
+    "1945-03 夜間塗裝"
+  ]
+}

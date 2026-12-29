@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "bunker-set",
+  "name": "機槍掩體與碉堡（沙包、椰木、混凝土）",
+  "year": "1942–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "lone": {"title": "戰時情報：貝蒂歐島的防禦（轉載）", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "附 18 張圖與全島圖"},
+    "rn": {"title": "國家史蹟登錄：羅伊—那慕爾戰場", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/85001758_text", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "sag": {"title": "國家史蹟登錄：塞班阿金岸角的碉堡", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/95001048_text", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "iwoM": {"title": "陸戰隊史專書：硫磺島 第 1 章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/USMC-M-IwoJima-1.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ihd": {"title": "iwojimahistory.com：日軍防禦（引公報 136-45）", "url": "https://iwojimahistory.com/photo_albums/pages/DEFENSE.htm", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "mst": {"title": "密蘇里科技大學講義：1943–45 日軍島嶼防禦", "url": "https://web.mst.edu/rogersda/umrcourses/ge342/Japanese%20Island%20Defenses%201943-45.pdf", "kind": "研究文章", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "椰木野砲工事（箭形或蛋形）", "value": "單層圓木牆外堆沙，沙底寬 1.2 到 1.5；頂沙 0.6 到 0.8；入口道寬 1.5 到 1.8、長 1.5 到 3.0；射口兩翼 1.5 到 2.4，開約 100 度", "unit": "公尺", "src": ["lone"], "conf": "單源"},
+    {"item": "重機槍掩體", "value": "單射口外徑 5.5 到 6.1；雙射口約 7.3", "unit": "公尺", "src": ["lone"], "conf": "單源", "note": "18–20 呎、24 呎"},
+    {"item": "13 公釐單裝坑", "value": "六邊形，寬 3.0、深約 1.2", "unit": "公尺", "src": ["lone"], "conf": "單源"},
+    {"item": "輕機槍混凝土碉堡（貝蒂歐）", "value": "三個射口；牆與頂平均厚 0.36；鋼筋 13 公釐", "unit": "公尺", "src": ["lone"], "conf": "單源", "note": "14 吋、1/2 吋"},
+    {"item": "鋼製指揮碉堡（貝蒂歐）", "value": "六邊形截頂錐，兩層 6 公釐鋼板夾沙；每隔約 270 公尺一座", "unit": "", "src": ["lone"], "conf": "單源", "note": "300 碼"},
+    {"item": "灘頭混凝土掩蔽部", "value": "牆 0.30 到 0.41", "unit": "公尺", "src": ["lone"], "conf": "單源", "note": "12–16 吋"},
+    {"item": "8 公分砲坑", "value": "六邊形，雙層圓木牆每層高 0.9、中間夾沙約 0.9，敞頂", "unit": "公尺", "src": ["lone"], "conf": "單源"},
+    {"item": "圓形碉堡（羅伊—那慕爾）", "value": "直徑 12.2；朝海牆厚 1.2；4 個階梯狀射口各 60 度，有鋼板；中間圓形彈藥間直徑 2.4；鋼觀測塔高出頂 0.6", "unit": "公尺", "src": ["rn"], "conf": "單源", "note": "現場 3 座"},
+    {"item": "半圓碉堡（塞班阿金岸角）", "value": "半徑 6.12、外高 3.0、牆 1.22、頂 1.10；4 個射口寬 1.79×高 0.80，最窄 0.84×0.80", "unit": "公尺", "src": ["sag"], "conf": "單源", "note": "**現場量的，最可靠**"},
+    {"item": "硫磺島掩體", "value": "鋼筋混凝土牆最厚 1.2；前面堆沙有的到 15 公尺厚", "unit": "公尺", "src": ["iwoM", "ihd"], "conf": "兩源一致"},
+    {"item": "射口射界", "value": 30, "unit": "度", "src": ["ihd"], "conf": "單源", "note": "硫磺島；貝蒂歐與羅伊的比較寬"},
+    {"item": "珊瑚石碉堡", "value": "牆厚 0.9 到 1.5", "unit": "公尺", "src": ["mst"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1942 塔南博戈", "what": "洞穴、沙包與圓木；沒有尺寸", "src": [], "conf": "待查證"},
+    {"state": "1943 塔拉瓦", "what": "椰木加沙為主，少數混凝土與鋼製", "src": ["lone"], "conf": "單源"},
+    {"state": "1944 馬紹爾、塞班", "what": "標準圓形或半圓混凝土碉堡", "src": ["rn", "sag"], "conf": "兩源一致"},
+    {"state": "1945 硫磺島", "what": "混凝土加厚，前面堆沙，後面通坑道", "src": ["iwoM", "ihd"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "戰時情報的貝蒂歐圖 1–18 與全島圖", "url": "https://lonesentry.com/articles/jp-betio-island/index.html", "by": "美國陸軍部情報單位；網站轉載", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**每一種工事的照片與剖面草圖：第一個打開**", "conf": "只讀了文字，圖沒打開"},
+    {"title": "國家史蹟登錄：阿金岸角碉堡（附平面圖與照片）", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/95001048_text", "by": "美國國家公園署檔案", "year": "約 1995", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "平面圖、射口", "conf": "只讀了文字，圖沒打開"},
+    {"title": "NH 65310：硫磺島被打壞的掩體", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/iwojima/iwo-3g.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02 下旬", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "打壞的樣子", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "USMC-67707：長碼頭端", "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1943/tarawa/tarawa-landings.html", "by": "美國國家檔案館（美國海軍）", "year": "1943-11", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "碼頭與岸邊工事", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "零件組", "pick": "四種母體：椰木箭形、混凝土三射口小碉堡、圓形大碉堡、半圓碉堡；鋼製指揮錐單獨一個", "why": "每一種都有完整數字"},
+    {"what": "塔南博戈的山頂掩體", "pick": "用椰木箭形，內徑約 6", "why": "1942 年沒有尺寸；標推定"}
+  ],
+  "conflicts": [
+    "牆厚：貝蒂歐的混凝土只有 0.36，馬紹爾與塞班 1.2，差很多：**不可以全用同一種壞法**。"
+  ],
+  "deviations": [],
+  "todo": [
+    "塔南博戈與本土的掩體尺寸",
+    "椰木直徑（用 palm-set 的 0.25 到 0.3）"
+  ],
+  "forBattle": {"hits": "貝蒂歐：頂沙厚，直瞄砲打不穿，靠炸藥、噴火與通氣口", "src": ["lone"]}
+}

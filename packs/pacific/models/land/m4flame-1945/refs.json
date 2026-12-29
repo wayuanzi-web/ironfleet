@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "m4flame-1945",
+  "name": "M4 火焰戰車",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "fl": {"title": "英文維基：海軍工兵的噴火戰車", "url": "https://en.wikipedia.org/wiki/United_States_Naval_Construction_Battalion_flame_thrower_tanks", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "mil": {"title": "Military.com：硫磺島的噴火戰車", "url": "https://military.com/history/marine-corps-flamethrower-tank-won-iwo-jima.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖"},
+    "tb": {"title": "陸戰隊史期刊 2023 夏：第 4 戰車營在太平洋", "url": "https://www.usmcu.edu/Outreach/Marine-Corps-University-Press/MCH/Marine-Corps-History-Summer-2023/The-4th-Tank-Battalion-in-the-Pacific/", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "afv": {"title": "AFV Database：M4 系列", "url": "https://afvdatabase.com/usa/m4sherman.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "osrd": {"title": "科學研究發展局報告：M5-4 噴火戰車（1945-10）", "url": "https://apps.dtic.mil/sti/pdfs/ADB279984.pdf", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "講的是另一型，只用來知道「假砲管」的做法"}
+  },
+  "dims": [
+    {"item": "車體尺寸", "value": "照 `m4a3-1945`", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "噴火管外形", "value": "裝在 75 公釐砲管裡（或粗細相同的假砲管），外形幾乎看不出來", "unit": "", "src": ["mil", "osrd"], "conf": "大致兩源一致"},
+    {"item": "射程：硫磺島型", "value": "約 120 到 137", "unit": "公尺", "src": ["fl", "mil"], "conf": "大致兩源一致", "note": "400 呎與 150 碼"},
+    {"item": "砲塔左右轉：硫磺島型", "value": 270, "unit": "度", "src": ["fl"], "conf": "單源"},
+    {"item": "油料：硫磺島型", "value": 290, "unit": "加侖（1,098 公升）", "src": ["tb"], "conf": "單源"},
+    {"item": "輛數", "value": "硫磺島 8（第 4、第 5 戰車營各 4）；沖繩第 713 戰車營 54", "unit": "輛", "src": ["fl", "mil"], "conf": "大致兩源一致", "note": "一篇寫成第 4 戰車營就有 8 輛"}
+  ],
+  "yearDiff": [
+    {"state": "陸戰隊型（硫磺島）", "what": "車體 M4A3；海軍 Mark 1 噴火器；陸戰隊叫 M4A3R5", "src": ["fl", "mil"], "conf": "大致兩源一致"},
+    {"state": "陸軍型（沖繩）", "what": "朗森噴火器裝進砲管，射程比較短；車體型號沒讀到", "src": ["fl"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "維基：硫磺島的噴火戰車", "url": "https://www.wikipedia.com/wiki/File:Ronson_flame_tank_Iwo_Jima.jpg", "by": "美國陸戰隊（推估）", "year": "1945", "license": "查不到（檔案頁沒讀到）", "use": "噴火時的樣子、車側外掛", "conf": "只在搜尋結果看到標題"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "外形", "pick": "兩地共用一份：M4A3 車體，75 公釐砲管，前端加一圈噴嘴，砲塔左右轉限 270 度", "why": "外形差別小到看不出來；手冊問的「陸軍與陸戰隊不同」是噴火器與射程，不是輪廓"}
+  ],
+  "conflicts": [
+    "陸戰隊型的編號：M4A3R3、M4A3R5 兩種寫法。遊戲只寫「M4 火焰戰車」。",
+    "硫磺島 8 輛是兩個營合計，還是第 4 營自己 8 輛。採合計。"
+  ],
+  "deviations": [],
+  "todo": [
+    "沖繩第 713 營的車體是 M4 還是 M4A3",
+    "噴嘴外形",
+    "能不能同時留著同軸機槍"
+  ]
+}

@@ -30,7 +30,7 @@
 | 景15 渡具知 | [`hagushi-1945`](hagushi-1945.md) | Copernicus | 官方戰史圖；L791 | 外海量到；潮位推估；礁盤面**依戰史推定** | 能用 |
 | 景16 嘉數 | [`kakazu-1945`](kakazu-1945.md) | Copernicus，要減掉房子 | 272 大隊火網圖 | 不需要 | 能用 |
 | 景17 橫須賀 | [`yokosuka-1942`](yokosuka-1942.md) | Copernicus | 城市圖第 20、21 張 | 潮位推估；港內水深**依戰史推定** | 能用 |
-| 景18 | [`rota-range-1945`](rota-range-1945.md) | CUDEM＋Copernicus | 1:25,000 1945 三張 | 外海量到；潮位推估；靶區**依戰史推定** | 能用 |
+| 景18 | [`rota-offshore-1945`](rota-offshore-1945.md) | CUDEM＋Copernicus | 1:25,000 1945 三張 | 外海量到；潮位推估；靶區**依戰史推定** | 能用 |
 | 景19 | [`tokyo-west-1944`](tokyo-west-1944.md) | Copernicus，只取台地起伏 | 城市圖 5、6、7、10 | 灣內量到；潮位推估 | 能用；廠區配置圖只看不描 |
 | 景20 | [`tokyo-lowland-1945`](tokyo-lowland-1945.md) | 低地手刻 | 城市圖 8、9、12、13 | 灣內推估；河寬**待查證** | 能用 |
 | 景21 | [`marianas-field-1945`](marianas-field-1945.md) | CUDEM，**四條跑道量得到** | 80-G-306715 | 潮位單源 | 能用 |

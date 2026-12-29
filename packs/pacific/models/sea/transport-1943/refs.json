@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "transport-1943",
+  "name": "攻擊運輸艦 APA",
+  "year": "1943–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enB": {"title": "英文維基：貝菲爾德級", "url": "https://en.wikipedia.org/wiki/Bayfield-class_attack_transport", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "hwB": {"title": "ibiblio：APA-33 貝菲爾德", "url": "https://ibiblio.org/hyperwar/USN/ships/APA/APA-33_Bayfield.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "enH": {"title": "英文維基：海斯克爾級", "url": "https://en.wikipedia.org/wiki/Haskell-class_attack_transport", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "tar": {"title": "陸戰隊史專書：塔拉瓦 附錄 E", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Tarawa/USMC-M-Tarawa-E.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "apa": {"title": "ibiblio：攻擊運輸艦表", "url": "https://ibiblio.org/hyperwar/USN/ships/ships-apa.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "貝菲爾德級：全長", "value": 150.1, "unit": "公尺", "src": ["enB", "hwB"], "conf": "兩源一致", "note": "492 呎 6 吋"},
+    {"item": "貝菲爾德級：寬", "value": 21.2, "unit": "公尺", "src": ["enB"], "conf": "打架", "alt": [{"value": 22.7, "src": "hwB"}]},
+    {"item": "貝菲爾德級：吃水", "value": 8.08, "unit": "公尺", "src": ["enB", "hwB"], "conf": "兩源一致"},
+    {"item": "貝菲爾德級：滿載", "value": "16,100", "unit": "噸", "src": ["enB", "hwB"], "conf": "兩源一致"},
+    {"item": "貝菲爾德級：速度", "value": 18, "unit": "節", "src": ["enB", "hwB"], "conf": "兩源一致"},
+    {"item": "貝菲爾德級：武裝", "value": "5 吋 2（前後各 1）、40 公釐雙聯 2 到 4、20 公釐 18 左右", "unit": "", "src": ["enB", "hwB"], "conf": "大致兩源一致"},
+    {"item": "貝菲爾德級：小艇", "value": "LCVP 12、LCM 4、LCP(L) 3；另一說 LCVP 24 到 26、LCM 2", "unit": "艘", "src": ["enB", "hwB"], "conf": "打架"},
+    {"item": "海斯克爾級（1945）：長×寬×吃水", "value": "138.7×18.9×7.3；滿載 14,837 噸；5 吋 1、40 公釐雙聯 4", "unit": "公尺", "src": ["enH"], "conf": "單源"},
+    {"item": "塔拉瓦的運輸艦", "value": "13 艘攻擊運輸艦、3 艘貨物運輸艦、1 艘船塢登陸艦；大小很雜（排水 4,351 到 13,529 噸）", "unit": "", "src": ["tar", "apa"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "塔拉瓦 1943-11", "what": "多半是客輪、貨輪改的，每艘不一樣", "src": ["tar", "apa"], "conf": "兩源一致"},
+    {"state": "塞班 1944 以後", "what": "貝菲爾德級", "src": [], "conf": "推估", "note": "沒核對編隊表"},
+    {"state": "硫磺島、沖繩 1945", "what": "海斯克爾級（勝利輪改）", "src": [], "conf": "推估", "note": "沒核對編隊表"}
+  ],
+  "images": [
+    {"title": "NavSource：貝菲爾德（照片頁）", "url": "https://www.navsource.net/archives/10/03/03033.htm", "by": "轉載網站", "year": "1943–1945", "license": "查不到", "use": "側面、小艇吊架", "conf": "只在搜尋結果看到標題"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "貝菲爾德級一種外形：150×21.2 公尺；海斯克爾級不另做", "why": "背景艦；塔拉瓦那幾艘每艘不同，做不完，用一種代表並註明"},
+    {"what": "小艇", "pick": "兩舷各掛一排 LCVP，每排 6 艘，甲板放 LCM 4 艘", "why": "維基的 12 加 4；看得到就好"}
+  ],
+  "conflicts": [
+    "寬 21.2 與 22.7。",
+    "小艇 12 或 24 到 26。"
+  ],
+  "deviations": [],
+  "todo": [
+    "吊架型式（單層或三層）",
+    "桅與吊桿高度、側面線圖",
+    "塞班編隊表"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "lcm3",
+  "name": "登陸艇 LCM(3)",
+  "year": "1942–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "hw": {"title": "ibiblio：LCM(3)", "url": "https://ibiblio.org/hyperwar/USN/ships/ships-lcm3.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "tr": {"title": "海軍登陸運輸手冊 第 2 章（轉載）", "url": "https://ibiblio.org/hyperwar/USN/ref/Transport/transport-2.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "en": {"title": "英文維基：機械化登陸艇", "url": "https://en.wikipedia.org/wiki/Landing_craft_mechanized", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "cn": {"title": "海軍戰鬥記述 第 17 章", "url": "https://ibiblio.org/hyperwar/USN/USN-CN-Solomons/USN-CN-Solomons-17.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 15.24, "unit": "公尺", "src": ["hw", "tr", "en"], "conf": "多源一致", "note": "50 呎"},
+    {"item": "全寬", "value": 4.29, "unit": "公尺", "src": ["hw", "en"], "conf": "兩源一致", "note": "14 呎 1 吋"},
+    {"item": "吃水", "value": "前 0.91、後 1.22；tr 寫滿載前 1.07", "unit": "公尺", "src": ["hw", "tr"], "conf": "大致兩源一致"},
+    {"item": "重量", "value": "空 23 到 26、滿載 52", "unit": "公噸", "src": ["hw", "en", "tr"], "conf": "多源一致"},
+    {"item": "最高速", "value": "滿載 8、空 10 到 11", "unit": "節", "src": ["hw", "en", "tr"], "conf": "多源一致"},
+    {"item": "載量", "value": "30 噸戰車 1 輛，或 60 人", "unit": "", "src": ["hw", "en"], "conf": "兩源一致"},
+    {"item": "車艙寬", "value": 3.05, "unit": "公尺", "src": ["en"], "conf": "單源", "note": "M4 寬 2.62，剛好開得進去"},
+    {"item": "機槍", "value": "12.7 公釐 2 挺", "unit": "", "src": ["hw"], "conf": "單源"},
+    {"item": "駕駛台", "value": "6.4 公釐鋼板", "unit": "", "src": ["tr"], "conf": "單源"},
+    {"item": "LCM(2)：長×寬×吃水", "value": "13.7×4.29×0.91；29 噸；8.5 節；只能載 13.5 噸戰車", "unit": "", "src": ["tr"], "conf": "大致單源", "note": "1942-08 照片上的是這一型"}
+  ],
+  "yearDiff": [
+    {"state": "1942-08（塔南博戈）", "what": "載 M3 戰車的叫「戰車駁船」；同一天的照片是 LCM(2)", "src": ["cn", "tr"], "conf": "大致兩源一致"},
+    {"state": "1943 以後", "what": "LCM(3)，載 M4", "src": ["hw"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "ONI 226：盟軍登陸艇與登陸艦（掃描檔）", "url": "https://ibiblio.org/hyperwar/USN/ref/ONI/ONI-226/ONI-226.pdf", "by": "美國海軍情報局", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**側面與平面線圖：第一個打開**", "conf": "只在目錄看到，沒打開"},
+    {"title": "80-G-10973：陸戰隊的 M2A4 輕戰車吊進登陸艇 LCM(2)", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/guadlcnl/guad-1.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-07", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**1942-08 當天用的是 LCM(2)**；吊掛的樣子", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "塔南博戈", "pick": "照用 LCM(3)，戰役檔寫替代說明；要準就把艇身縮短 1.5 公尺做 LCM(2) 變體", "why": "全寬相同，差在長度與艇尾"}
+  ],
+  "conflicts": [
+    "手冊把 LCM(3) 列在塔南博戈；照片上是 LCM(2)。"
+  ],
+  "deviations": [],
+  "todo": [
+    "跳板長與厚",
+    "側面、平面線圖",
+    "駕駛台在哪一側"
+  ],
+  "forBattle": {"hits": "塔南博戈：一艘載戰車的艇擱在離岸幾碼的珊瑚上，跳板沒有馬達", "src": ["cn"]}
+}

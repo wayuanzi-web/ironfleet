@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "butler-1944",
+  "name": "巴特勒級護航驅逐艦",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：巴特勒級", "url": "https://en.wikipedia.org/wiki/John_C._Butler-class_destroyer_escort", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enR": {"title": "英文維基：DE-413", "url": "https://en.wikipedia.org/wiki/USS_Samuel_B._Roberts_(DE-413)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ne": {"title": "Naval Encyclopedia：巴特勒級", "url": "https://naval-encyclopedia.com/ww2/us/wgt-john-c-butler-class.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "同一頁的機砲數自己打架"}
+  },
+  "dims": [
+    {"item": "全長", "value": 93.3, "unit": "公尺", "src": ["enC", "enR", "ne"], "conf": "多源一致", "note": "306 呎"},
+    {"item": "水線長", "value": "沒查到", "unit": "", "src": [], "conf": "待查證"},
+    {"item": "寬", "value": 11.3, "unit": "公尺", "src": ["enC", "ne"], "conf": "打架", "alt": [{"value": 11.18, "src": "enR"}], "note": "37 呎"},
+    {"item": "吃水", "value": "輕載 2.8／滿載 4.1", "unit": "公尺", "src": ["enC", "ne"], "conf": "兩源一致"},
+    {"item": "排水量", "value": "標準 1,350／滿載 1,745", "unit": "長噸", "src": ["enC", "enR", "ne"], "conf": "多源一致", "note": "DE-413 條目只寫 1,350"},
+    {"item": "主砲", "value": "127 公釐 38 倍徑單裝 2 座，全封閉砲塔，前後各一", "unit": "", "src": ["enC", "enR", "ne"], "conf": "多源一致", "note": "Mk 30；前砲塔後角削掉，讓開刺蝟砲（ne）"},
+    {"item": "魚雷管", "value": "533 公釐三聯裝 1 座", "unit": "", "src": ["enC", "enR", "ne"], "conf": "多源一致"},
+    {"item": "40 公釐", "value": "連裝 2 座", "unit": "", "src": ["enC", "enR", "ne"], "conf": "多源一致", "note": "後來有的艦改到 10 管並拆魚雷管"},
+    {"item": "20 公釐", "value": "單裝 10", "unit": "門", "src": ["enC", "enR", "ne"], "conf": "多源一致"},
+    {"item": "反潛", "value": "刺蝟砲 1、K 砲 8、投放軌 2", "unit": "", "src": ["enC", "enR"], "conf": "兩源一致"},
+    {"item": "航速", "value": 24, "unit": "節", "src": ["enC", "enR"], "conf": "兩源一致", "note": "DE-413 當天衝到 28.7（enR）"}
+  ],
+  "yearDiff": [
+    {"state": "1944-10（薩馬島四艘）", "what": "竣工狀態：40 公釐連裝 2 座、三聯裝魚雷管還在", "src": ["enC", "enR"], "conf": "兩源一致"},
+    {"state": "1945", "what": "有的艦拆魚雷管、40 公釐加到 10 管", "src": ["enC", "ne"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "NH 96011：DE-413，從 DE-412 拍", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國海軍歷史與遺產司令部", "year": "1944-10", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**沉沒前幾週**：側面、迷彩；最該先打開", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "L45-144.04.01：DE-339", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國海軍歷史與遺產司令部", "year": "1944-05-29", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "首艦側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "L45-74.08.01：丹尼斯號 DE-405", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國海軍歷史與遺產司令部", "year": "1944-05-20", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "L45-240.01.02：雷蒙德號 DE-341", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國海軍歷史與遺產司令部", "year": "約 1944", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "機砲", "pick": "40 公釐連裝 2 座、20 公釐 10 門", "why": "三個來源一致"},
+    {"what": "寬", "pick": "11.3", "why": "兩個來源換算自 37 呎，差 12 公分看不出來"}
+  ],
+  "conflicts": [
+    "寬：11.3 對 11.18。",
+    "艦橋有沒有開放式指揮台：同一頁前後兩種說法（ne）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "水線長",
+    "艦橋形狀（看 NH 96011）",
+    "迷彩樣式",
+    "煙囪與桅的高度",
+    "官方總圖冊沒有找到這一級（舊金山海事公園協會只有另一級的 DE-701，1958 年）"
+  ],
+  "forBattle": {
+    "de413": {"what": "08:00 桅被打斷、卡住魚雷管；約 3.7 公里放 3 枚魚雷；08:51 鍋爐中彈，剩 17 節；09:00 大口徑彈擊毀最後一部主機。殘骸完整但艦艉分開約 5 公尺", "src": ["enR"], "note": "魚雷枚數頁面沒寫；3 枚是照管數推的。曾被認為打中鳥海，後來否定"}
+  }
+}

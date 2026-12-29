@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "gun-antitank",
+  "name": "反戰車砲（37、47 公釐）",
+  "year": "1943–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en94": {"title": "英文維基：九四式 37 公釐砲", "url": "https://en.wikipedia.org/wiki/Type_94_37_mm_anti-tank_gun", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "en47": {"title": "英文維基：一式 47 公釐砲", "url": "https://en.wikipedia.org/wiki/Type_1_47_mm_anti-tank_gun", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "hb": {"title": "美國陸軍部日軍手冊（轉載）：反戰車砲與步兵砲", "url": "https://lonesentry.com/manuals/handbook-japanese-military/antitank-and-infantry-guns.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ttt": {"title": "戰時戰訊（轉載）：日軍 47 公釐反戰車砲", "url": "https://collection.lonesentry.com/articles/ttt09/japanese-47mm-antitank-gun.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "iwoM": {"title": "陸戰隊史專書：硫磺島 第 1 章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/USMC-M-IwoJima-1.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "tar": {"title": "陸戰隊史專書：塔拉瓦 附錄 I", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Tarawa/USMC-M-Tarawa-I.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "47 公釐：砲管長", "value": 2.53, "unit": "公尺", "src": ["en47", "ttt"], "conf": "兩源一致", "note": "99.48 吋"},
+    {"item": "47 公釐：重", "value": 753, "unit": "公斤", "src": ["en47", "ttt"], "conf": "兩源一致", "note": "1,600 到 1,660 磅"},
+    {"item": "47 公釐：俯仰", "value": "-11 到 +18 或 19", "unit": "度", "src": ["en47", "hb", "ttt"], "conf": "多源一致"},
+    {"item": "47 公釐：左右轉", "value": 60, "unit": "度", "src": ["en47", "hb", "ttt"], "conf": "多源一致"},
+    {"item": "47 公釐：砲盾厚", "value": 4, "unit": "公釐", "src": ["ttt"], "conf": "單源"},
+    {"item": "47 公釐：砲架", "value": "開腳式、腳長、輪距寬、整體很矮；鋼盤輪配海綿膠胎；兩輪各有彈簧，放列時鎖住", "unit": "", "src": ["hb", "en47"], "conf": "兩源一致"},
+    {"item": "47 公釐：全長、寬、高", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "四個來源都沒寫；先用砲管 2.53 加腳長推估全長約 4.5、砲盾高約 1.1，標推估"},
+    {"item": "37 公釐（九四式）：全長×寬", "value": "2.90×1.19", "unit": "公尺", "src": ["en94", "hb"], "conf": "兩源一致", "note": "行軍狀態；114 吋、47 吋"},
+    {"item": "37 公釐：重", "value": 324, "unit": "公斤", "src": ["en94", "hb"], "conf": "兩源一致", "note": "714 磅"},
+    {"item": "37 公釐：砲管長", "value": 1.765, "unit": "公尺", "src": ["en94"], "conf": "單源"},
+    {"item": "37 公釐：俯仰", "value": "-10 到 +25 或 27", "unit": "度", "src": ["en94", "hb"], "conf": "大致兩源一致"},
+    {"item": "37 公釐：左右轉", "value": 60, "unit": "度", "src": ["en94", "hb"], "conf": "兩源一致"},
+    {"item": "37 公釐：輪", "value": "木輻輪或沖孔鋼盤輪", "unit": "", "src": ["en94", "hb"], "conf": "兩源一致"},
+    {"item": "塔拉瓦 37 公釐門數", "value": 9, "unit": "門", "src": ["tar"], "conf": "單源", "note": "實際數；估計 6"},
+    {"item": "硫磺島 37 與 47 公釐合計", "value": 69, "unit": "門", "src": ["iwoM"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "塔拉瓦 1943", "what": "只有 37 公釐", "src": ["tar"], "conf": "單源"},
+    {"state": "硫磺島、沖繩 1945", "what": "以 47 公釐為主，放在通到坑道的掩體裡", "src": ["iwoM"], "conf": "大致單源"}
+  ],
+  "images": [
+    {"title": "戰時手冊 Fig. 212、213：九四式與一式", "url": "https://lonesentry.com/manuals/handbook-japanese-military/antitank-and-infantry-guns.html", "by": "美國陸軍部（戰時手冊），網站轉載", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "兩型外形", "conf": "只讀了圖說，圖沒打開"},
+    {"title": "公報 136-45：典型 47 公釐砲掩體", "url": "https://iwojimahistory.com/photo_albums/pages/pict84-2.htm", "by": "美軍太平洋艦隊情報單位；網站轉載", "year": "1945-06-10", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**47 公釐砲在掩體裡的樣子**，後面通到坑道", "conf": "只讀了圖說，圖沒打開"}
+  ],
+  "license": "官方照片推估是美國政府作品、公有領域；私人網站的照片授權查不到，只看不用。戰時手冊推估是美國政府作品，可以標出處核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "輪子", "pick": "37 公釐用木輻輪、47 公釐用鋼盤輪", "why": "兩型一眼分得出來"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "47 公釐的全長、寬、高、砲盾外形",
+    "硫磺島 47 公釐單獨的門數"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "g4m2e",
+  "name": "一式陸攻二四型丁 G4M2e（掛櫻花）",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enG": {"title": "英文維基：一式陸攻", "url": "https://en.wikipedia.org/wiki/Mitsubishi_G4M", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目是一一型"},
+    "ap": {"title": "airpages：一式陸攻", "url": "https://airpages.ru/eng/jp/g4m.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "aa": {"title": "All-Aero：一式陸攻", "url": "https://all-aero.com/2025/02/19/mitsubishi-g4m-g6m", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 19.63, "unit": "公尺", "src": ["ap", "aa"], "conf": "兩源一致", "note": "一一型 19.97"},
+    {"item": "翼展", "value": 24.89, "unit": "公尺", "src": ["ap", "aa", "enG"], "conf": "多源一致"},
+    {"item": "高度", "value": 4.9, "unit": "公尺", "src": ["ap"], "conf": "打架", "alt": [{"value": 6.0, "src": "aa"}], "note": "4.90 和一一型相同，推估也是機身放水平的量法"},
+    {"item": "空重", "value": "7,420–8,370", "unit": "公斤", "src": ["ap", "aa"], "conf": "打架"},
+    {"item": "最大起飛重", "value": "15,000–15,170", "unit": "公斤", "src": ["ap", "aa"], "conf": "大致兩源一致", "note": "掛櫻花的重量沒查到"},
+    {"item": "引擎", "value": "火星二五型 1,825 匹 2 具", "unit": "", "src": ["ap"], "conf": "單源"},
+    {"item": "螺旋槳", "value": "**四葉**", "unit": "", "src": ["enG"], "conf": "單源", "note": "一一型三葉"},
+    {"item": "武裝", "value": "20 公釐 4：背部砲塔、尾部、左右側窗；機首 7.7 公釐 1", "unit": "", "src": ["ap", "aa"], "conf": "大致兩源一致", "note": "位置分配是推估"},
+    {"item": "背部", "value": "電動砲塔，20 公釐", "unit": "", "src": ["enG"], "conf": "單源", "note": "一一型是水泡窗"}
+  ],
+  "yearDiff": [
+    {"state": "和 g4m1 的差別", "what": "四葉螺旋槳、背部砲塔、機首玻璃加大、側窗齊平、翼尖與尾翼變圓、尾部 V 形開口", "src": ["enG"], "conf": "單源", "note": "差很多，不只是換零件"},
+    {"state": "二四型丁", "what": "**拆掉炸彈艙門**，櫻花半埋掛在機腹；駕駛座與油箱加裝甲", "src": ["aa", "enG"], "conf": "兩源一致", "note": "「半埋」是推估"},
+    {"state": "一般二四型", "what": "炸彈艙門鼓起", "src": ["enG"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "G4M2 掛櫻花（History of War）", "url": "https://www.historyofwar.org/Pictures/pictures_mitsubishi_G4M2_carries_MXY7_Ohka.html", "by": "網站轉載", "year": "頁面沒寫日期", "license": "查不到（頁面沒有授權說明）", "use": "**機腹與櫻花的相對位置**", "conf": "頁面讀過，圖沒打開"},
+    {"title": "NH 74777：一式陸攻", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-74000/NH-74777.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒讀", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "先認是一一型還是二二型以後", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-1831：一式陸攻（彩色）", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-K-01000/80-G-K-1831.html", "by": "美國國家檔案館（美國海軍）", "year": "頁面沒讀", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "顏色", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "差分幅度", "pick": "機首、背部、尾翼、翼尖、螺旋槳都換", "why": "很可能超過三成，要照規定改列新做"},
+    {"what": "掛櫻花", "pick": "機腹挖槽，櫻花中心線對齊機身", "why": "從照片量深度"}
+  ],
+  "conflicts": [
+    "空重：7,420 對 8,370。",
+    "高度：4.90 對 6.0；兩個都不是停機高度的可能很大。"
+  ],
+  "deviations": [],
+  "todo": [
+    "櫻花掛著時離地多少",
+    "授權清楚的二四型照片",
+    "巡航速度（掛櫻花）"
+  ]
+}

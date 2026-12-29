@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "taigei-1942",
+  "name": "大鯨號（船塢內改裝成龍鳳號）",
+  "year": "1942-04-18",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "jw": {"title": "japanese-warship.com：大鯨", "url": "https://japanese-warship.com/other/taigei/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ks": {"title": "kasado.net：大鯨 1934", "url": "https://www.kasado.net/Auxiliary_Ships/Japan/Taigei_1934.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ja": {"title": "日文維基：龍鳳（空母）", "url": "https://ja.wikipedia.org/wiki/龍鳳_(空母)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "大鯨的要目標 1938 年時點"},
+    "nr": {"title": "Navypedia：龍鳳", "url": "https://navypedia.org/ships/japan/jap_cv_ryuho.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "en": {"title": "英文維基：龍鳳", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Ryuho", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "把 16,700 噸寫成標準排水量，和 Navypedia 的滿載不合"}
+  },
+  "dims": [
+    {"item": "全長（改裝前）", "value": 215.65, "unit": "公尺", "src": ["ja", "nr"], "conf": "兩源一致", "note": "1934 完工時 215.0"},
+    {"item": "水線長（改裝前）", "value": 211.0, "unit": "公尺", "src": ["ja", "jw", "ks"], "conf": "多源一致"},
+    {"item": "垂線間長", "value": 197.3, "unit": "公尺", "src": ["jw", "ks", "nr"], "conf": "多源一致"},
+    {"item": "寬（完工時）", "value": 18.07, "unit": "公尺", "src": ["jw", "ks"], "conf": "兩源一致", "note": "沒有凸出部"},
+    {"item": "水線寬（加凸出部後）", "value": 19.58, "unit": "公尺", "src": ["ja", "nr"], "conf": "兩源一致", "note": "1936–37 加凸出部、補強；最大寬約 20.0"},
+    {"item": "船深", "value": 19.5, "unit": "公尺", "src": ["ja"], "conf": "單源", "note": "從龍骨到主甲板，改裝前"},
+    {"item": "吃水", "value": 6.53, "unit": "公尺", "src": ["ja"], "conf": "單源", "note": "塢內沒有水，只給水線漆"},
+    {"item": "改裝後全長", "value": 215.6, "unit": "公尺", "src": ["nr", "en"], "conf": "兩源一致"},
+    {"item": "改裝後水線寬、甲板寬", "value": "19.6、23.0", "unit": "公尺", "src": ["nr"], "conf": "單源"},
+    {"item": "改裝後飛行甲板", "value": "185.0 × 23.0", "unit": "公尺", "src": ["nr", "en"], "conf": "兩源一致", "note": "1944 年加長到 198.1"},
+    {"item": "改裝後機庫", "value": "124 × 18.6", "unit": "公尺", "src": ["nr"], "conf": "單源", "note": "高查不到"},
+    {"item": "改裝後升降機", "value": "2 座，13.6 × 12.0", "unit": "公尺", "src": ["nr"], "conf": "單源"},
+    {"item": "改裝後高角砲", "value": "12.7 公分連裝 4 座；25 公釐三聯裝 10 座", "unit": "", "src": ["nr"], "conf": "單源"},
+    {"item": "被打的破孔", "value": "8（縦）× 15（橫），右舷", "unit": "公尺", "src": ["ja"], "conf": "打架", "alt": [{"value": "艦艏", "src": "en"}], "note": "英文維基寫艦艏一枚"}
+  ],
+  "yearDiff": [
+    {"state": "1934 完工", "what": "潛水母艦：高上層建築、12.7 公分連裝高角砲 2 座；細長船身", "src": ["jw", "ks"], "conf": "兩源一致"},
+    {"state": "1936–37", "what": "船身補強、加凸出部", "src": ["nr"], "conf": "單源"},
+    {"state": "1941-12-20 至 1942-11-28 改裝", "what": "在橫須賀的船塢內：上層拆掉、換主機、加機庫與飛行甲板。1942-04 做到哪裡查不到", "src": ["ja", "en", "nr"], "conf": "多源一致"},
+    {"state": "1942-11 之後", "what": "龍鳳號：平甲板、沒有艦島、煙囪在右舷往下彎", "src": ["nr", "en"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "大鯨完工時的說明與照片", "url": "https://japanese-warship.com/other/taigei/", "by": "不明", "year": "1934 至 1938", "license": "查不到；只能看", "use": "改裝前的船身輪廓", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "終戰後的影片：龍鳳號", "url": "https://catalog.archives.gov/id/64490", "by": "美國國家檔案館", "year": "1946", "license": "查不到；推估為美國政府作品（公有領域）", "use": "改裝後的船身（已受損）", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "沒有授權清楚的當時照片。船身照數字與推估做，標「推定」。",
+  "decide": [
+    {"what": "改裝進度", "pick": "船身完整、上層拆光、機庫骨架做到一半，飛行甲板還沒鋪", "why": "改裝四個月、之後還有七個月，照比例推估；沒有出處"},
+    {"what": "破孔位置", "pick": "右舷靠前，8×15 公尺", "why": "兩種說法可以同時成立；有尺寸的是右舷那一種"},
+    {"what": "船塢", "pick": "不指名；不放 6 號", "why": "6 號船塢當時在造別的大船"}
+  ],
+  "conflicts": [
+    "被打的位置：右舷（日文維基，有尺寸）對艦艏（英文維基）。",
+    "完工年：1934-03-31 對 1935-03-31（Navypedia）。",
+    "完工時高角砲：12.7 公分對 12 公分（kasado）。",
+    "標準排水量：13,360（Navypedia）對 16,700（英文維基）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1942-04 的改裝進度（圖或照片）",
+    "船渠號碼：讀到的頁面都沒寫",
+    "機庫高、兩層或一層",
+    "船殼和海109 龍鳳共用（hullFrom 指回 ryuho-1944，尺寸見那一份的 refs.json）"
+  ],
+  "forBattle": {
+    "hit": "1942-04-18，500 磅炸彈一枚加燃燒彈；修了約四個月，傷 7 人",
+    "fall": "「從塢墩倒下」沒有史料，是遊戲加的"
+  }
+}

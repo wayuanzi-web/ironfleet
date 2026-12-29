@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "sbd5",
+  "name": "SBD-5（sbd3 的差分）",
+  "year": "1943-11 至 1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enSBD": {"title": "英文維基：SBD", "url": "https://en.wikipedia.org/wiki/Douglas_SBD_Dauntless", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "規格表沒寫型號，發動機對得上 SBD-5"},
+    "avS": {"title": "Air Vectors：SBD 與 SB2C", "url": "https://airvectors.net/avsbd.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "siSBD": {"title": "史密森尼：SBD-6", "url": "https://www.si.edu/object/douglas-sbd-6-dauntless:nasm_A19610109000", "kind": "博物館", "license": "頁面標 CC0", "note": "兩欄尺寸不一樣：有一欄寫翼展 16.51、長 12.42，和 SBD 對不上，不採"},
+    "fsS": {"title": "FineScale 論壇：SBD 各型外形差別", "url": "https://forum.finescale.com/t/sbd-3-vs-sbd-4-visual-differences/216668", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "模型愛好者整理"},
+    "dt": {"title": "副油箱清單", "url": "https://warbirdphilosophy.com/wiki/Drop_Tank_List", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "愛好者整理"},
+    "oob": {"title": "NavWeaps：菲律賓海海戰戰鬥序列", "url": "https://navweaps.com/index_oob/OOB_WWII_Pacific/OOB_WWII_Phillipine_Sea.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機種只寫 F6F、SB2C、SBD、TBF，沒寫型號"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.09, "unit": "公尺", "src": ["enSBD", "avS"], "conf": "兩源一致", "alt": [{"value": 10.06, "src": "siSBD"}], "note": "33 呎 1¼ 吋。和 sbd3 同一副機身"},
+    {"item": "翼展", "value": 12.66, "unit": "公尺", "src": ["enSBD", "avS"], "conf": "兩源一致", "note": "41 呎 6⅜ 吋；機翼不能摺，停機間距照全翼展算"},
+    {"item": "高度", "value": 4.14, "unit": "公尺", "src": ["enSBD", "avS"], "conf": "打架", "alt": [{"value": 3.94, "src": "siSBD"}], "note": "13 呎 7 吋；姿勢沒寫"},
+    {"item": "翼面積", "value": 30.2, "unit": "平方公尺", "src": ["enSBD", "avS"], "conf": "兩源一致"},
+    {"item": "螺旋槳", "value": "三葉 Hamilton Standard 定速，直徑待查證", "unit": "", "src": ["enSBD"], "conf": "單源"},
+    {"item": "發動機", "value": "R-1820-60，1,200 馬力", "unit": "", "src": ["enSBD", "avS"], "conf": "兩源一致"},
+    {"item": "空重", "value": 2905, "unit": "公斤", "src": ["enSBD"], "conf": "打架", "alt": [{"value": 2963, "src": "avS"}]},
+    {"item": "最大重量", "value": 4853, "unit": "公斤", "src": ["enSBD", "avS"], "conf": "兩源一致"},
+    {"item": "武裝", "value": "機首 12.7 公厘 2 挺；後座 7.62 公厘雙聯", "unit": "", "src": ["enSBD"], "conf": "單源"},
+    {"item": "翼下副油箱", "value": 220, "unit": "公升", "src": ["avS", "dt"], "conf": "兩源一致", "note": "58 加侖"}
+  ],
+  "yearDiff": [
+    {"state": "和 SBD-3 的差別", "what": "拿掉引擎罩上面的進氣口；螺旋槳葉尖較寬較圓；反射式瞄準具；翼下掛架可以掛副油箱", "src": ["avS", "fsS"], "conf": "兩源一致"},
+    {"state": "槳轂整流罩", "what": "一個來源說 SBD-4 起沒有整流罩，論壇說 SBD-4、-5 換了不同的整流罩", "src": ["avS", "fsS"], "conf": "打架", "note": "先做露出槳轂，看照片再改"},
+    {"state": "SBD-6", "what": "發動機 1,350 馬力，外形和 SBD-5 看不出差別", "src": ["avS", "fsS"], "conf": "兩源一致", "note": "史密森尼那一架是 -6，可以當 -5 的外形參考"},
+    {"state": "1944-06 誰還在用", "what": "菲律賓海時列克星頓、企業有 SBD，約克鎮也有少數", "src": ["oob"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "史密森尼 SBD-6 實機照", "url": "https://www.si.edu/object/douglas-sbd-6-dauntless:nasm_A19610109000", "by": "史密森尼國家航空太空博物館", "year": "1944 年造，1975 年修復", "license": "頁面標 CC0（公有領域，可以複製、修改、散布）", "use": "近景、座艙、減速板；這一批授權最清楚的一組", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-30335：SBD", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-30000/80-G-30335.html", "by": "美國國家檔案館（美國海軍）", "year": "沒讀", "license": "查不到（只看到搜尋結果的標題）", "use": "側面", "conf": "只有標題"},
+    {"title": "美國海軍標準飛機性能表：SBD-5", "url": "https://aahs-online.org/images/Navy_SAC/SBD-5.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "史密森尼的 SBD-6 頁標 CC0，可以用來描形（動工時再核對那一張圖自己的標示）。其他照片標出處核對。",
+  "decide": [
+    {"what": "主尺寸", "pick": "和 sbd3 相同", "why": "來源沒有寫機身改過"},
+    {"what": "整流罩", "pick": "不裝", "why": "比較具體的那個來源寫沒有；CC0 照片可以直接確認"}
+  ],
+  "conflicts": [
+    "空重：2,905 對 2,963 公斤。",
+    "槳轂整流罩有沒有：兩個來源相反。",
+    "高度同 sbd3：4.14 對 3.94。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "整流罩（看史密森尼照片）",
+    "1944-06 三色迷彩的分界",
+    "翼下雷達天線當時裝的比例"
+  ]
+}
