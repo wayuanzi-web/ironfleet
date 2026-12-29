@@ -20,8 +20,8 @@ export function expandSeat(files, name, depth = 0) {
   return drop(out);
 }
 // null＝拿掉那一格
-function drop(s) {
-  const clean = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== null));
+function drop(/** @type {any} */ s) {
+  const clean = (/** @type {any} */ o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== null));
   return { ...s, keys: clean(s.keys), phases: Object.fromEntries(Object.entries(s.phases || {}).map(([p, k]) => [p, clean(k)])) };
 }
 
