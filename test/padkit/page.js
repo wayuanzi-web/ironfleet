@@ -15,6 +15,14 @@ export function start(all, { root, seat, settings, fake = {}, fakeLang = false, 
   const spec = expandSeat(all.files, seat), battle = openFake({ spec, actions: all.data.actions, labels: all.labels, ...fake });
   const data = fakeLang ? { ...all.data, lang: pseudo(all.data.lang, all.data.type) } : all.data;
   const missed = [], hints = [];
-  const pad = openPad({ root, data, spec, settings, port: battle.port, gate: () => (spec.preset.includes('modern') ? 0.85 : null), attitude: () => ({ yaw: battle.me.yaw, pitch: battle.me.pitch }), onMiss: (w) => missed.push(w), onHint: (code, a) => hints.push(`${a}:${code}`), ...rest });
-  return { pad, battle, spec, missed, hints, frame(dt = 1 / 60, t = performance.now() / 1000) { battle.advance(dt); pad.frame({ snap: battle.snapshot(), dt, alpha: 1 }, t); } };
+  /** 最簡單的鏡頭：跟在後上方，只跟航向與俯仰 */
+  const project = (p) => {
+    const m = battle.me, c = [Math.sin(m.yaw), Math.cos(m.yaw)], dx = p[0] - m.x + c[0] * 60, dy = p[1] - m.y - 14, dz = p[2] - m.z - c[1] * 60;
+    const side = dx * c[0 + 1] + dz * c[0], ahead = dx * c[0] - dz * c[1], q = m.pitch * 0.5, f = ahead * Math.cos(q) + dy * Math.sin(q), up = dy * Math.cos(q) - ahead * Math.sin(q);
+    if (f < 1) return null;
+    const w = root.clientWidth, h = root.clientHeight, k = w / 1.5;
+    return [w / 2 + (side / f) * k, h / 2 - (up / f) * k];
+  };
+  const pad = openPad({ root, data, spec, settings, port: battle.port, gate: () => (spec.preset.includes('modern') ? 0.85 : null), attitude: () => ({ yaw: battle.me.yaw, pitch: battle.me.pitch }), project, nameOf: (type) => data.lang[`demo.${type}`], mains: () => [100], level: () => 'easy', onMiss: (w) => missed.push(w), onHint: (code, a) => hints.push(`${a}:${code}`), ...rest });
+  return { pad, battle, spec, project, missed, hints, frame(dt = 1 / 60, t = performance.now() / 1000) { battle.advance(dt); pad.frame({ snap: battle.snapshot(), dt, alpha: 1 }, t); } };
 }
