@@ -5,3 +5,8 @@
 | 新檔 | 經典版的哪個檔 | 方式 |
 |---|---|---|
 | `tools/models/baseline/yamato-1945.json` | 用沒有改過的 `tools/build_ship.py`、`wreck_build.py`、`yamato.json` 重建三個檔，再量出來的清單 | C：只有數字與雜湊 |
+| `packs/pacific/models/sea/yamato-1945/ship.json`、`zones.json`、`wreck.json` | `tools/yamato.json`、`zones.json`、`wreck.json` | A：數值沒動，只改註解裡的檔名 |
+| `tools/models/lib/ship.py` | `tools/build_ship.py` | B：改成明確引用下面各檔；內容與順序沒動 |
+| `tools/models/lib/geom.py`、`lod.py`、`export.py`、`materials.py`、`session.py` | `tools/build_ship.py` 的幾何工具、合併減面、輸出、材質 | B |
+| `tools/models/lib/audit.py` | `tools/cine/audit_parts.py` | B |
+| `tools/models/lib/wreck.py`、`glass.py` | `tools/wreck_build.py`、`tools/cine/work_glass/tower_glaze.py` | B：原本靠共用的全域變數，改成明確引用 |
