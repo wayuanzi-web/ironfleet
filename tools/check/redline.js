@@ -7,6 +7,7 @@
 'use strict';
 const fs = require('fs');
 const { execFileSync } = require('child_process');
+const { looks } = require('./plain.js');
 
 // 信箱開頭的 (?<!…)：只從一串字的最前面開始比。抓到的一樣，少了它，很長的重複字母會慢到幾分鐘
 // 第三欄 text＝只掃文字檔（二進位檔的亂碼容易湊出假的信箱與號碼）
@@ -23,17 +24,30 @@ const RULES = [
 ];
 const NOREPLY = /^(?:noreply@(?:anthropic|github)\.com|[^@]+@users\.noreply\.github\.com)$/;
 
-// 只有遮字用的寬規則，不拿來擋：「字＠字」不管是誰的都遮（含官方信箱、＠ 寫成全形或 %40）；號碼黏在字母或數字旁邊也遮
-const WIDE = [/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+(?:[@＠]|%(?:25)*40)[A-Za-z0-9.＊-]*/g, /(?:09\d{2}|\+?886[- ]?\(?0?\)?9\d{2})[- ]?\d{3}[- ]?\d{3}/g];
-function mask(s) { // 檔名本身也可能是外洩，印出來以前先遮。先照紅線規則遮（信箱每遮一個就從它後面重新找），再用寬規則掃剩下的，重來到不再變為止
-  let t = RULES.reduce((rest, [name, re]) => {
-    if (name !== '個人信箱') return rest.replace(new RegExp(re.source, `${re.flags}g`), '＊＊＊');
-    let done = '';
-    for (let m; (m = re.exec(rest)); rest = rest.slice(m.index + m[0].length)) done += `${rest.slice(0, m.index)}＊＊＊`;
-    return done + rest;
-  }, s);
-  if (t === s) t = WIDE.reduce((x, re) => x.replace(re, '＊＊＊'), s);
-  return t === s ? t : mask(t);
+const IDNO = /(?<![A-Za-z0-9])[A-Z][12]\d{8}(?![A-Za-z0-9])/; // 身分證字號的樣子。這兩條這裡不掃，公開前掃描會掃，遮字也要認得
+const WORK = /(?<![\w.])\/(?:mnt|workspace|tmp|var\/folders)\/[\w.-]+|file:\/\/\/\w/;
+
+// 遮字用的寬規則，不拿來擋：「字＠字」不管是誰的都遮（含官方信箱、＠ 寫成全形或 %40、前面黏著中文字或撇號）；號碼、身分證字號黏在字母或數字旁邊也遮
+const WIDE = [/(?:09\d{2}|\+?886[- ]?\(?0?\)?9\d{2})[- ]?\d{3}[- ]?\d{3}/g, /[A-Z][12]\d{8}/g, /(?<![\p{L}\p{M}\p{N}._%+'’＊-])[\p{L}\p{M}\p{N}._%+'’＊-]+(?:[@＠]|%(?:25)*40)[A-Za-z0-9.＊-]*/gu];
+const HIDE = [...RULES.map(([, re]) => re), IDNO, WORK, ...WIDE].map((re) => new RegExp(re.source, `${re.flags.replace('g', '')}g`));
+function cover(s) { // 只看原樣。每一條都對同一段字找，疊在一起的合起來遮（一條一條換的話，前一條會吃掉後一條的開頭，剩下的就留著）；重來到不再變為止
+  const at = HIDE.flatMap((re) => [...s.matchAll(re)].map((m) => [m.index, m.index + m[0].length])).sort((a, b) => a[0] - b[0]);
+  let [t, end] = ['', 0];
+  for (const [from, to] of at) {
+    if (from >= end) t += `${s.slice(end, from)}＊＊＊`;
+    end = Math.max(end, to);
+  }
+  t += s.slice(end);
+  return t === s ? t : cover(t);
+}
+// 檔名本身也可能是外洩，印出來以前先遮。公開前掃描會還原跳脫寫法、拿掉標籤再看，這裡用同一份看法（looks）：
+// 換過寫法才看得到的，那一層資料夾整段遮；跨兩層才看得到的，全部遮；其他只遮那幾個字
+const hits = (t, want) => HIDE.some((re) => (t.match(re) || []).some(want));
+const other = (t, want) => looks(t).slice(1).some((x) => hits(x, want)); // 第一種看法是原樣，不算
+function mask(s) {
+  if (other(s, (m) => m.includes('/'))) return '＊＊＊';
+  const done = cover(s.split('/').map((x) => (other(x, Boolean) ? '＊＊＊' : x)).join('/'));
+  return looks(done).some((x) => hits(x, Boolean)) ? '＊＊＊' : done;
 }
 function scan(found, text, where, binary) {
   for (const [name, re, only] of RULES) {
@@ -50,7 +64,7 @@ function scanBytes(found, buf, where) {
   scan(found, raw, `${where}（二進位）`, true);
   scan(found, raw.replace(/\0/g, ''), `${where}（二進位）`, true); // UTF-16 寫的字，拿掉 0 就讀得到
 }
-module.exports = { scan, scanBytes, mask };
+module.exports = { scan, scanBytes, mask, IDNO, WORK };
 if (require.main === module) main();
 
 function main() {
