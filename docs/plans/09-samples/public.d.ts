@@ -138,12 +138,14 @@ export interface EventBase {
   readonly weapon?: RefId; readonly shot?: ShotId;
   /** 為什麼 */ readonly cause?: string;
   /** 算誰的功勞 */ readonly credit?: UnitId;
+  /** 玩家自己按出來的（不是電腦管的砲、不是僚機）；效果照它演最完整的 */ readonly hand?: true;
   /** 有畫面的才有 */ readonly impact?: Impact;
 }
 /** 每一種事件的 `data`。`EventData[K]` 沒有內容寫成空物件 */
 export interface EventData {
   // —— 有畫面的
-  fire: { readonly calMm: number; readonly count: number };
+  /** 砲口位置＝那個單位的 `muzzle` 節點；連發的合併成一筆，`count` 是這一筆幾發 */
+  fire: { readonly calMm: number; readonly count: number; readonly muzzle: string };
   hit: { readonly zone?: ZoneId; readonly damage: number };
   blast: { readonly source: "shot" | "timeline" | "cookoff" };
   miss: { readonly distM: number; readonly why: WhyCode };
@@ -200,7 +202,7 @@ export interface Impact {
 // ════════ 4 時間、存檔、紀錄 ════════
 export interface BattleClock { readonly stepSec: number; readonly step: Step; readonly rate: number }
 /** 誰在要求改倍率。每一種各有自己的範圍，放 `Limits.guard.rate`，不是全部看座位 */
-export type RateSource = "pause" | "seat" | "coach" | "choice" | "kill-cam" | "cine" | "contact";
+export type RateSource = "pause" | "seat" | "mode" | "coach" | "choice" | "kill-cam" | "cine" | "contact";
 export interface RateRequest {
   readonly by: RateSource; readonly want: number;
   /** 最多維持幾秒（真實時間）；沒寫＝到收回為止 */
@@ -426,6 +428,8 @@ export interface PartApi {
   /** 做一個操控零件。種類與參數照手冊6「共用零件」 */
   widget(kind: WidgetKind, params: Json): Widget;
   sound(id: string, o?: SoundOpts): void;
+  /** 請求時間倍率。座位包算 `"seat"`，範圍再夾到座位檔的 `timeScale`；玩法零件算 `"mode"`。回傳的函式＝收回；dispose 時自動收回 */
+  requestRate(want: number, forSec?: number): () => void;
   /** 世界座標 → 螢幕；在背後回傳 null */
   project(p: Vec3): readonly [x: number, y: number] | null;
 }
@@ -454,8 +458,6 @@ export interface SeatApi extends PartApi {
   why(a: ActionId): WhyCode;
   /** 換鍵組。換完 1 秒內 W2、W3 不收。【失敗】座位檔沒有這一組：不換、記一筆 */
   phase(id: string | null): void;
-  /** 只能用 `"seat"` 這個來源，範圍是座位檔的 `timeScale` */
-  requestRate(want: number, forSec?: number): () => void;
 }
 
 // ════════ 10 鏡頭（第 38 題） ════════

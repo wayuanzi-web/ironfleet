@@ -39,10 +39,11 @@ for (const l of labels) {
 
 // 3 座位檔
 const raw = Object.fromEntries(fs.readdirSync(new URL('seats/', dir)).map((f) => [f.replace('.json', ''), read('seats/' + f)]));
-const expand = (name) => { // extends：同一個座位包；物件逐格蓋、清單整個換；null＝拿掉那一格
+const expand = (name, depth = 0) => { // extends：同一個座位包；物件逐格蓋、清單整個換；null＝拿掉那一格
   const s = raw[name];
   if (!s.extends) return s;
-  const p = expand(`${s.seat}.${s.extends}`), out = { ...p, ...s, keys: { ...p.keys, ...s.keys } };
+  need(depth < 2 && raw[`${s.seat}.${s.extends}`], `${name}：extends 超過兩層或找不到`);
+  const p = expand(`${s.seat}.${s.extends}`, depth + 1), out = { ...p, ...s, keys: { ...p.keys, ...s.keys } };
   for (const k in out.keys) if (out.keys[k] === null) delete out.keys[k];
   return out;
 };
@@ -150,18 +151,25 @@ for (const [id, lay] of Object.entries(layouts)) for (const [sw, sh, il, ir, ib]
   }
 }
 
-// 6 型別：接口初稿自己過、範例過、每個樣本檔都符合宣告
+// 6 上限檔：畫質四檔只增不減、八步齊全、倍率來源和型別同一份
+const lim = read('limits.view.json'), T = ['low', 'standard', 'fine', 'unlimited'].map((t) => lim.view.tiers[t]);
+const up = (a, b) => b === null || (a !== null && (Array.isArray(a) ? a.every((x, i) => x <= b[i]) : typeof a === 'number' ? a <= b : true));
+for (let i = 1; i < 4; i++) for (const k in T[0]) need(k === 'fx' ? Object.keys(T[0].fx).every((f) => up(T[i - 1].fx[f], T[i].fx[f])) : up(T[i - 1][k], T[i][k]), `畫質檔 ${i}：${k} 比上一檔少`);
+need(lim.view.steps.map((s) => s.step).join() === '1,2,3,4,5,6,7,8', '八步不齊');
+
+// 7 型別：接口初稿自己過、範例過、每個樣本檔都符合宣告
 if (process.argv.includes('--types')) {
   const { execFileSync } = await import('node:child_process');
   const { fileURLToPath } = await import('node:url');
   const tmp = new URL('_types.tmp.ts', dir), j = JSON.stringify;
-  const rows = [`import type { ActionDef, ActionId, LayoutFile, SeatFile, SeatSpec } from './public';`,
+  const rows = [`import type { ActionDef, ActionId, LayoutFile, Limits, SeatFile, SeatSpec } from './public';`,
     `const ids = ${j(actions.map((a) => a.id))} as const;`,
     `type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;`,
     `export const same: Same<ActionId, (typeof ids)[number]> = true;`,
     `export const defs: ActionDef[] = ${j(actions)};`,
     ...Object.entries(raw).map(([, s], i) => `export const f${i}: SeatFile = ${j(s)};`),
     ...seats.map(([, { extends: _, ...s }], i) => `export const s${i}: SeatSpec = ${j(s)};`),
+    `export const lim: Pick<Limits['guard'], 'memoryMB' | 'rate'> = ${j({ memoryMB: lim.guard.memoryMB, rate: lim.guard.rate })};`,
     `export const lu: LayoutFile = ${j(layouts.unified)};`, `export const lc: LayoutFile = ${j(layouts.classic)};`];
   fs.writeFileSync(tmp, rows.join('\n'));
   try {
