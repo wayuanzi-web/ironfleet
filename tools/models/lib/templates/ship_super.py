@@ -168,17 +168,18 @@ def searchlights(mb, yP, zs, x0=7.6, glazed=False):
                     cyl(mb, (xa_, yP + 1.02, za_), (xb_, yP + 1.02, zb_), 0.03, "steel", 4, False)
                 for dz in (-0.9, 0.9): slab(mb, [(sg * (x0 - 2.0), yP - 0.25, z + dz), (sg * (x0 + 1.2), yP - 0.25, z + dz), (sg * (x0 + 0.9), yP - 0.55, z + dz), (sg * (x0 - 2.0), yP - 2.0, z + dz)], 0.06, "steel2")
 def mast(mb, Mt):
-    """主桅：往後上傾的主柱＋兩支前腳、兩層平台、信號桁、斜桁；選用：13 號電探、後方斜桿、吊桿。回傳接纜索要用的點。"""
-    q_k = Mt.get("scale", 1.0); mz = Mt["z"]; MY0, MY1, MZT = Mt["y0"], Mt["y1"], Mt["zt"]
+    """主桅：往後上傾的主柱＋兩支斜腳（legZ 負＝在前、正＝在後）、兩層平台、信號桁、斜桁；選用：13 號電探、後方斜桿、吊桿。回傳接纜索要用的點。"""
+    q_k = Mt.get("scale", 1.0); mz = Mt["z"]; MY0, MY1, MZT = Mt["y0"], Mt["y1"], Mt["zt"]; rk = Mt.get("r", 0.55) / 0.55   # 主柱半徑；斜腳、頂桅照比例
+    RX = Mt.get("radar13") or []; RX = [-2.0, 2.0] if RX is True else RX   # 13 號電探的橫向位置
     mpt = lambda y: (0, y, mz + (y - MY0) / (MY1 - MY0) * (MZT - mz))
     if "blackFrom" in Mt:   # u1（1/10 模型由艦艉望主桅）：主桅上段（煙囪頂 y 31.3 以上）與頂桅黑色
         yB_ = Mt["blackFrom"]; fB_ = (yB_ - MY0) / (MY1 - 5 * q_k - MY0)
-        cyl(mb, mpt(MY0), mpt(yB_), 0.55, "steel", 10, True, 0.55 - 0.15 * fB_); cyl(mb, mpt(yB_), mpt(MY1 - 5 * q_k * q_k), 0.55 - 0.15 * fB_, "mastB", 10, True, 0.4)
-        cyl(mb, mpt(MY1 - 5 * q_k * q_k), mpt(MY1), 0.22, "mastB", 8)                                                # 頂桅
+        cyl(mb, mpt(MY0), mpt(yB_), 0.55 * rk, "steel", 10, True, (0.55 - 0.15 * fB_) * rk); cyl(mb, mpt(yB_), mpt(MY1 - 5 * q_k * q_k), (0.55 - 0.15 * fB_) * rk, "mastB", 10, True, 0.4 * rk)
+        cyl(mb, mpt(MY1 - 5 * q_k * q_k), mpt(MY1), 0.22 * rk, "mastB", 8)                                                # 頂桅
     else:
-        cyl(mb, mpt(MY0), mpt(MY1 - 5 * q_k * q_k), 0.55, "steel", 10, True, 0.4)
-        cyl(mb, mpt(MY1 - 5 * q_k * q_k), mpt(MY1), 0.22, "steel", 8)                                               # 頂桅
-    for sg in (-1, 1): q = mpt(MY1 - 11 * q_k); cyl(mb, (sg * 3.4 * q_k, MY0, mz - 2.4 * q_k), (sg * 0.35, q[1], q[2]), 0.3, "steel", 8)
+        cyl(mb, mpt(MY0), mpt(MY1 - 5 * q_k * q_k), 0.55 * rk, "steel", 10, True, 0.4 * rk)
+        cyl(mb, mpt(MY1 - 5 * q_k * q_k), mpt(MY1), 0.22 * rk, "steel", 8)                                               # 頂桅
+    for sg in (-1, 1): q = mpt(MY1 - 11 * q_k); cyl(mb, (sg * Mt.get("legX", 3.4 * q_k), Mt.get("legY", MY0), mz + Mt.get("legZ", -2.4 * q_k)), (sg * 0.35 * rk, q[1], q[2]), 0.3 * rk, "steel", 8)
     q = mpt(MY1 - 11.2 * q_k); blk(mb, (0, q[1], q[2] + 0.3), 4.4 * q_k, 0.25, 3.6 * q_k, "steel2", 0.8 * q_k)                  # 中段平台
     q = mpt(MY1 - 8.0 * q_k); blk(mb, (0, q[1], q[2] + 0.2), 2.8 * q_k, 0.22, 2.4 * q_k, "steel2", 0.6 * q_k)                   # 雷達平台
     qy = mpt(MY1 - 4.8 * q_k); box(mb, (0, qy[1], qy[2]), (10.0 * q_k, 0.22, 0.22), "dark")                         # 信號桁
@@ -187,8 +188,8 @@ def mast(mb, Mt):
         for i in range(4): box(mb, (sg * (1.2 + i * 1.1) * q_k, qy[1] + 0.15 - 0.25 * (i % 2), qy[2]), (0.1, 0.25, 0.1), "dark")
     ga_ = Mt.get("gaff", [7.2, 3.4, 6.0]); q = mpt(MY1 - ga_[0]); cyl(mb, q, (0, q[1] + ga_[1], q[2] + ga_[2]), 0.13, "dark", 6)   # 斜桁（往後上）
     GAFF = (0, q[1] + ga_[1], q[2] + ga_[2])
-    for sg in (-1, 1) if Mt.get("radar13") else ():                                                    # 13 號雷達（兩舷，梯形格子天線）
-        x = sg * 2.0; q = mpt(MY1 - 7.8 * q_k)
+    for x in RX:                                                                                       # 13 號雷達（梯形格子天線）
+        q = mpt(MY1 - 7.8 * q_k)
         for dx in (-0.4, 0.4): box(mb, (x + dx, q[1] + 2.4, q[2] + 0.9), (0.07, 4.8, 0.07), "dark")
         for i in range(10): box(mb, (x, q[1] + 0.2 + i * 0.48, q[2] + 0.9), (0.86 - i * 0.03, 0.05, 0.05), "dark")
         box(mb, (x, q[1] + 2.4, q[2] + 0.9), (0.04, 4.6, 0.04), "dark")
@@ -211,17 +212,17 @@ def mast(mb, Mt):
             a_ = [B0_[i] + (B1_[i] - B0_[i]) * t for i in range(3)]; q = mpt(a_[1] + 3.5); cyl(mb, a_, q, 0.1, "dark", 5)
         cyl(mb, B1_, mpt(MY1 - 1.5 * q_k), 0.05, "dark", 4)                                                         # 頂索
     if CINE:   # 3：主桅前面直梯、兩層平台欄杆、13 號電探饋線與偶極子端、桁端燈、吊桿滑車
-        vladder(mb, Vector(mpt(MY0 + 1.0)) + Vector((0, 0, -0.5)), Vector(mpt(MY1 - 11.4 * q_k)) + Vector((0, 0, -0.42)), (0, 0, -1), 0.4)
+        vladder(mb, Vector(mpt(MY0 + 1.0)) + Vector((0, 0, -0.5 * rk)), Vector(mpt(MY1 - 11.4 * q_k)) + Vector((0, 0, -0.42 * rk)), (0, 0, -1), 0.4)
         for dy_, ww, dd, dz in ((11.2, 4.4, 3.6, 0.3), (8.0, 2.8, 2.4, 0.2)):
             q = mpt(MY1 - dy_ * q_k); y_p = q[1] + 0.12; rp_ = [(x_, z_ + q[2] + dz) for x_, z_ in oct_ring(ww * q_k - 0.15, dd * q_k - 0.15, 0.5 * q_k)]
             rail_loop(mb, rp_, y_p, True)
         for sg in (-1, 1):
-            if not Mt.get("radar13"): box(mb, (sg * 5.0 * q_k, qy[1] - 0.12, qy[2]), (0.16, 0.2, 0.16), "white"); continue
-            x = sg * 2.0; q = mpt(MY1 - 7.8 * q_k)
+            q = mpt(MY1 - 7.8 * q_k)
             # 稽核：原本天線後方 0.15 m 一支細桿（上下兩端都沒接東西、看不出用途）——刪除
-            for i in range(10):
-                yy_ = q[1] + 0.2 + i * 0.48; hw_ = (0.86 - i * 0.03) / 2
-                for s2 in (-1, 1): box(mb, (x + s2 * hw_, yy_, q[2] + 0.9), (0.05, 0.09, 0.09), "white")
+            for x in [x for x in RX if (x < 0) == (sg < 0)]:
+                for i in range(10):
+                    yy_ = q[1] + 0.2 + i * 0.48; hw_ = (0.86 - i * 0.03) / 2
+                    for s2 in (-1, 1): box(mb, (x + s2 * hw_, yy_, q[2] + 0.9), (0.05, 0.09, 0.09), "white")
             box(mb, (sg * 5.0 * q_k, qy[1] - 0.12, qy[2]), (0.16, 0.2, 0.16), "white")
         if "struts" in Mt:   # 斜桿直梯（朝艦艉面）、桁端燈、斜撐節點板
             for sg in (-1, 1):

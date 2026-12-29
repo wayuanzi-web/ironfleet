@@ -25,6 +25,44 @@ export function loft(s, rings, { capStart = true, capEnd = true } = {}) {
   if (capStart) fan(rings[0], true);
   if (capEnd) fan(rings[rings.length - 1], false);
 }
+// 任意平面外形 [x, z] 切成三角形（可以凹進去）：回傳頂點編號，三點照 (z, x) 平面的右手方向，朝下
+const area2 = (R) => R.reduce((t, [x, z], i) => { const [u, w] = R[(i + 1) % R.length]; return t + x * w - u * z; }, 0);
+export function earclip(R) {
+  const turn = (a, b, c) => (R[b][0] - R[a][0]) * (R[c][1] - R[a][1]) - (R[b][1] - R[a][1]) * (R[c][0] - R[a][0]); const left = R.map((_, i) => i); const sg = Math.sign(area2(R)) || 1; const out = [];
+  while (left.length > 3) {
+    const n = left.length; const at = left.findIndex((b, i) => { const a = left[(i + n - 1) % n]; const c = left[(i + 1) % n]; return turn(a, b, c) * sg > 1e-12 && !left.some((p) => p !== a && p !== b && p !== c && turn(a, b, p) * sg >= -1e-12 && turn(b, c, p) * sg >= -1e-12 && turn(c, a, p) * sg >= -1e-12); });
+    const i = at < 0 ? left.findIndex((b, k) => Math.abs(turn(left[(k + n - 1) % n], b, left[(k + 1) % n])) <= 1e-12) : at; if (i < 0) throw new Error('外形自己交叉了，切不成三角形'); out.push([left[(i + n - 1) % n], left[i], left[(i + 1) % n]]); left.splice(i, 1);
+  }
+  out.push(left); return sg > 0 ? out : out.map(([a, b, c]) => [c, b, a]);
+}
+// 外形的角倒成圓弧：半徑 r，每個角 seg 段；邊不夠長就縮小半徑。open＝折線，兩端不倒
+export function rounded(pts, r, seg = 6, open = false) {
+  const n = pts.length; const cut = (i) => { const [a, b, c] = [pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n]]; const u = [a[0] - b[0], a[1] - b[1]]; const v = [c[0] - b[0], c[1] - b[1]]; const lu = Math.hypot(...u); const lv = Math.hypot(...v); const half = Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / (lu * lv)))) / 2; return { b, u: u.map((x) => x / lu), v: v.map((x) => x / lv), lu, lv, half }; };
+  return pts.flatMap((p, i) => {
+    if (open && (i === 0 || i === n - 1)) return [p]; const { b, u, v, lu, lv, half } = cut(i); if (half > Math.PI / 2 - 1e-3 || half < 1e-3) return [p]; const d = Math.min(r / Math.tan(half), lu / 2, lv / 2); const R = d * Math.tan(half);
+    const m = [u[0] + v[0], u[1] + v[1]]; const lm = Math.hypot(...m); const c = [0, 1].map((k) => b[k] + (m[k] / lm) * (R / Math.sin(half))); const a0 = Math.atan2(b[1] + u[1] * d - c[1], b[0] + u[0] * d - c[0]); let da = Math.atan2(b[1] + v[1] * d - c[1], b[0] + v[0] * d - c[0]) - a0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+    return Array.from({ length: seg + 1 }, (_, k) => [c[0] + Math.cos(a0 + (da * k) / seg) * R, c[1] + Math.sin(a0 + (da * k) / seg) * R]);
+  }).filter(([x, z], i, a) => { const [u, w] = a[(i + a.length - 1) % a.length]; return (open && i === 0) || Math.hypot(x - u, z - w) > 1e-6; });
+}
+// 柱：外形往上拉。top 頂面另一個外形、shift 頂面平移 [x, z]、tops 每一點各自的頂高（斜頂）
+const prismRing = (f) => { const R = f.round ? rounded(f.pts, f.round, f.seg) : f.pts; const T = (f.top ? (f.round ? rounded(f.top, f.topRound ?? f.round, f.seg) : f.top) : R).map(([x, z]) => [x + (f.shift?.[0] || 0), z + (f.shift?.[1] || 0)]); if (T.length !== R.length) throw new Error(`${f.id || '柱'} 倒圓以後上下兩個外形的點數不同（${R.length}、${T.length}）：改用一樣形狀的外形，或自己把圓弧的點寫出來`); return [R, T]; };
+export function prism(s, f) {
+  let [R, T] = prismRing(f); let H = R.map((_, i) => f.tops?.[i] ?? f.y1); if (area2(R) > 0) [R, T, H] = [R, T, H].map((x) => x.slice().reverse()); const n = R.length;
+  const lo = R.map(([x, z]) => [x, f.y0, z]); const hi = T.map(([x, z], i) => [x, H[i], z]); for (let i = 0; i < n; i++) { const j = (i + 1) % n; quad(s, lo[i], lo[j], hi[j], hi[i]); }
+  for (const [a, b, c] of earclip(R)) tri(s, lo[a], lo[b], lo[c]); for (const [a, b, c] of earclip(T)) tri(s, hi[c], hi[b], hi[a]);
+}
+// 板牆：沿折線立一道厚 t 的板（防波板、擋板、圍欄）。closed 圍成一圈；厚度往兩側各一半
+export function wall(s, f) {
+  const R = f.round ? rounded(f.pts, f.round, f.seg, !f.closed) : f.pts; const n = R.length; const h = f.t / 2; const dir = (a, b) => { const d = [b[0] - a[0], b[1] - a[1]]; const l = Math.hypot(...d); return [d[0] / l, d[1] / l]; };
+  const off = R.map((p, i) => { const a = f.closed || i > 0 ? dir(R[(i + n - 1) % n], p) : null; const b = f.closed || i < n - 1 ? dir(p, R[(i + 1) % n]) : null; const u = a || b; const v = b || a; const m = [-(u[1] + v[1]), u[0] + v[0]]; const l = Math.hypot(...m); const k = Math.max(0.35, l / 2); return l < 1e-6 ? [-u[1] * h, u[0] * h] : [(m[0] / l) * (h / k), (m[1] / l) * (h / k)]; });
+  const [dx, dz] = f.shift || [0, 0]; const ring = R.map(([x, z], i) => { const [ox, oz] = off[i]; const y1 = f.tops?.[i] ?? f.y1; return [[x + ox, f.y0, z + oz], [x - ox, f.y0, z - oz], [x - ox + dx, y1, z - oz + dz], [x + ox + dx, y1, z + oz + dz]]; });
+  if (f.closed) ring.push(ring[0]); loft(s, ring, { capStart: !f.closed, capEnd: !f.closed });
+}
+// 方塊擺斜：繞自己的 at 先側傾（roll，正＝右舷往上）、再仰俯（pitch，正＝艦艏端往上）、再轉向（yaw，正＝往左）
+function tilt(s, from, at, { yaw = 0, pitch = 0, roll = 0 }) {
+  if (!yaw && !pitch && !roll) return; const [cy, sy, cp, sp, cr, sr] = [yaw, pitch, roll].flatMap((a) => [Math.cos(a), Math.sin(a)]);
+  for (let i = from; i < s.p.length; i += 3) { let [x, y, z] = [0, 1, 2].map((k) => s.p[i + k] - at[k]); [x, y] = [x * cr - y * sr, x * sr + y * cr]; [y, z] = [y * cp - z * sp, y * sp + z * cp]; [x, z] = [x * cy + z * sy, -x * sy + z * cy]; s.p[i] = x + at[0]; s.p[i + 1] = y + at[1]; s.p[i + 2] = z + at[2]; }
+}
 // 方塊：底部中心 at、尺寸 [寬, 高, 長]，taper 頂面縮多少
 export function box(s, at, size, { taper = 0 } = {}) {
   const [x, y, z] = at; const [w, h, d] = size.map((v, i) => (i === 1 ? v : v / 2)); const k = 1 - taper;
@@ -45,7 +83,9 @@ export function shapes(list, out = new Map()) {
     const key = `${f.mat || 'paint'}|${f.lib || ''}`;
     if (!out.has(key)) out.set(key, soup(f.mat || 'paint', f.lib || null));
     const s = out.get(key);
-    if (f.shape === 'box') box(s, f.at, f.size, f);
+    if (f.shape === 'box') { const from = s.p.length; box(s, f.at, f.size, f); tilt(s, from, f.at, f); }
+    else if (f.shape === 'prism') prism(s, f);
+    else if (f.shape === 'wall') wall(s, f);
     else if (f.shape === 'cylinder') cylinder(s, f.from, f.to, f.r, { r1: f.r1 ?? f.r, seg: f.seg || 12 });
     else if (f.shape === 'deckhouse') { const R = [...f.pts, ...f.pts.map(([x, z]) => [-x, z]).reverse()].reverse(); loft(s, [f.y0, f.y1].map((y) => R.map(([x, z]) => [x, y, z]))); } // 右舷外形鏡射成一圈；軍艦樣板另外做有欄杆、舷窗的
     else throw new Error(`不認得的形狀 ${f.shape}`);
