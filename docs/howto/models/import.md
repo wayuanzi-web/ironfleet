@@ -60,8 +60,31 @@
 
 檢查報「沒有原型 part_…」時，先打開圖看砲在不在，再決定是上面這一種，還是真的少了。**匯入的每一艘都要打開展示頁，和原檔並排看過**；0 項錯誤不代表畫面對。
 
-## 匯入的船不能當母檔
-`spec.json` 的 `extends`、`hullFrom` 都要指到自己做的骨架。指到匯入的船會停下來（由 1-4a 補）。瑞鶴那種「大半和翔鶴一樣」的，現在用 `include` 借節點，不要用 `extends`。
+## 匯入的船當母檔：做年代版本
+同一艘船的另一個年份，不複製原檔。新資料夾放三個檔：
+1. `spec.json`：`"extends": "shokaku-1944-06"`、`"origin": "classic"`，`flags` 要有母檔的每一個（用同一個原檔），`parts` 寫這次用到的零件。
+2. `refs.json`：這個年份自己的依據；`source.classic` 照母檔的抄。
+3. `variant.json`：和母檔差在哪。
+
+```json
+{
+  "remove": ["aa19", "zone:hangar"],
+  "replace": { "aa3": "part:jp-25mm-triple" },
+  "move": { "aa7": [0, 0, -3] },
+  "add": [{ "to": "mounts", "id": "aa30", "part": "jp-25mm-triple", "at": [0, "deck", -112] }],
+  "steps": [{ "do": "drop", "node": "…", "why": "…", "expect": {} }]
+}
+```
+- 順序：母檔的 `patch.json` → `remove`、`replace`、`move`、`add` → `steps` → `tools/models/patches/<代號>.mjs`（有寫才跑）。
+- 可以指名的：砲座（`aa1`、`ha1`…）、會轉的砲塔（`T1`…）、這次或上一層差分加的零件；`remove` 還可以寫 `zone:…`、`point:…`。代號寫錯會列出現有的砲座。
+- `add` 的 `to`：`mounts` 砲座、`turrets` 會轉的砲塔，不寫就是細節零件。`detail/3.json`～`5.json` 也能用；第 5 級的只放近景，母檔沒有近景就寫在第 4 級。
+- `steps` 和 `patch.json` 的步驟一樣，拿來改船身。`expect` 先不寫，跑一次會印出現在的值，看過圖再填進去。母檔改了，對不上就會停。
+- 母檔有近景（大和）時，砲座與零件自動跟著換；`steps` 切改到網格的，近景要做什麼另外寫在 `closeSteps`，不用改就寫 `[]`。
+- 砲畫在船身裡的（陽炎）：不能只寫 `remove`、`replace`、`move`，圖上的砲不會動。在 `steps` 用 `split` 切出來再換或拿掉。新加的砲不受限。
+- 不能寫 `params`（沒有骨架參數）。`hullFrom` 不能指到匯入的船。差分最多疊兩層。
+- **遠距層與殘骸仍是母檔的樣子**：砲和船身烘成一片，加減的東西遠看不會變。
+
+瑞鶴那種「有自己的原檔、只是船身和翔鶴同一副」的，照舊在 `patch.json` 用 `include` 借節點。
 
 ## 經典版改了，怎麼換
 再跑一次第 3 步，給新的提交編號。原檔的節點和 `expect` 差超過 5 公分或 2%，就停下來，把對不上的一次列完，**原檔與修補都不動**。看過差異、確認修補還對，跑 `npm run import:classic -- 代號 --accept`，再匯入一次。`include` 的節點在別的模型裡，沒有 `expect`，會跳過。
