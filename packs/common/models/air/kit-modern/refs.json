@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "kit-modern",
+  "name": "現代化外掛套件（掛在當年載具上的小件）",
+  "year": "現代",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "lit": {"title": "美國空軍：LITENING 莢艙", "url": "https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104571/litening-advance-targeting/", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "atf": {"title": "英文維基：ATFLIR 莢艙", "url": "https://en.wikipedia.org/wiki/AN/ASQ-228_ATFLIR", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ale": {"title": "英文維基：ALE-47 干擾彈發射器", "url": "https://en.wikipedia.org/wiki/AN/ALE-47", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "spy": {"title": "英文維基：SPY-1 雷達", "url": "https://en.wikipedia.org/wiki/AN/SPY-1", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ssn": {"title": "美國海軍：攻擊潛艦", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/article/2169558/attack-submarines-ssn/", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"}
+  },
+  "dims": [
+    {"item": "導引莢艙（LITENING）：長、徑、重", "value": "2.20、0.406、200", "unit": "公尺、公斤", "src": ["lit"], "conf": "單源", "note": "前端是可轉的球形窗"},
+    {"item": "導引莢艙（ATFLIR）：長、重", "value": "1.83、191", "unit": "公尺、公斤", "src": ["atf"], "conf": "單源"},
+    {"item": "干擾彈發射器（ALE-47）", "value": "每具最多 30 發；固定翼機最多 32 具", "unit": "", "src": ["ale"], "conf": "單源"},
+    {"item": "干擾彈發射器：一具外形", "value": "約 0.25 × 0.20 × 0.20", "unit": "公尺", "src": [], "conf": "推估", "note": "來源沒寫尺寸，先取的值"},
+    {"item": "平板雷達：大型（SPY-1D）", "value": "每面 3.7，八角形", "unit": "公尺", "src": ["spy"], "conf": "單源"},
+    {"item": "平板雷達：小型（SPY-1F、SPY-1K）", "value": "每面 2.4、1.5", "unit": "公尺", "src": ["spy"], "conf": "單源"},
+    {"item": "光電桅頂", "value": "徑約 0.4、高約 1.0", "unit": "公尺", "src": [], "conf": "推估", "note": "來源沒寫，先取的值"},
+    {"item": "潛艦艏部聲納罩", "value": "徑約 2、長約 3，流線形", "unit": "公尺", "src": [], "conf": "推估", "note": "遊戲加的零件，沒有實物"},
+    {"item": "魚雷導線口", "value": "每具發射管旁一個小孔", "unit": "", "src": [], "conf": "推估", "note": "遊戲加的"},
+    {"item": "戰車熱像鏡盒", "value": "約 0.4 × 0.4 × 0.4", "unit": "公尺", "src": [], "conf": "推估", "note": "先取的值"},
+    {"item": "附加裝甲塊", "value": "每塊約 0.45 × 0.30 × 0.10", "unit": "公尺", "src": [], "conf": "推估", "note": "先取的值"}
+  ],
+  "yearDiff": [
+    {"state": "現代", "what": "只有一種；掛在 1942 到 1945 年的載具上，不改本體", "src": ["ssn"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "美國空軍 LITENING 資料頁照片", "url": "https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104571/litening-advance-targeting/", "by": "美國空軍", "year": "現代", "license": "查不到；推估為美國政府作品（公有領域）", "use": "莢艙外形", "conf": "頁面看過，圖沒打開"}
+  ],
+  "license": "美國空軍官方照片推估是公有領域；廠商照片不用。",
+  "decide": [
+    {"what": "平板雷達用哪個大小", "pick": "戰艦用 2.4 公尺那一種，四面裝在前桅頂或艦橋頂的小方塔上", "why": "3.7 公尺的比老戰艦的桅頂還大"},
+    {"what": "導引莢艙", "pick": "LITENING 外形，掛在轟炸機機腹前段或機鼻側面", "why": "有官方尺寸"},
+    {"what": "顏色", "pick": "外掛件一律用現代淺灰，和老載具的塗裝分開", "why": "手冊7：讓人一眼看出被改裝過"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "ALE-47 一具的外形尺寸",
+    "光電桅頂、熱像鏡盒、附加裝甲塊的實際尺寸",
+    "各載具 kit_* 掛點的位置，由那一型自己定"
+  ]
+}

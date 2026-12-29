@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "zuikaku-1944-06",
+  "name": "瑞鶴號（1944-06）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "navy": {"title": "Navypedia：翔鶴型", "url": "https://www.navypedia.org/ships/japan/jap_cv_shokaku.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：翔鶴型", "url": "https://en.wikipedia.org/wiki/Shōkaku-class_aircraft_carrier", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "trom": {"title": "瑞鶴行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/Zuikak.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nk": {"title": "日本海軍：翔鶴、瑞鶴", "url": "https://nihonkaigun.ikaduchi.com/kuubo/shoukaku.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 257.5, "unit": "公尺", "src": ["navy", "enC"], "conf": "兩源一致", "note": "船殼與飛行甲板照 shokaku-1942-05 那一份，不重抄"},
+    {"item": "水線寬", "value": 26.0, "unit": "公尺", "src": ["navy"], "conf": "單源"},
+    {"item": "飛行甲板", "value": "242.2 × 29.0", "unit": "公尺", "src": ["navy", "enC", "nk"], "conf": "多源一致"},
+    {"item": "12.7 公分高角砲", "value": "連裝 8 座", "unit": "", "src": ["navy", "enC", "trom"], "conf": "多源一致"},
+    {"item": "25 公釐三聯裝（1944-06）", "value": 20, "unit": "座", "src": ["enC", "nk"], "conf": "打架", "alt": [{"value": 18, "src": "navy"}], "note": "日本海軍網站寫的是這一戰之後的總數，三聯裝也是 20"},
+    {"item": "25 公釐單裝（1944-06）", "value": 10, "unit": "挺", "src": ["enC"], "conf": "打架", "alt": [{"value": 16, "src": "navy"}]},
+    {"item": "21 號雷達（1944-06）", "value": "2 部：艦橋頂、飛行甲板旁可升降", "unit": "", "src": ["enC", "trom"], "conf": "兩源一致", "note": "艦橋頂那一部 1943-05 確定已有"},
+    {"item": "13 號雷達（1944-06）", "value": "不裝", "unit": "", "src": ["navy"], "conf": "打架", "alt": [{"value": "後桅，1944-06 之前（沒寫是哪一艘）", "src": "enC"}], "note": "Navypedia 寫 1944-08 才裝"}
+  ],
+  "yearDiff": [
+    {"state": "1942-05", "what": "三聯裝 12；沒有雷達；見 shokaku-1942-05", "src": ["navy", "enC"], "conf": "兩源一致"},
+    {"state": "1944-06（這一個模型）", "what": "三聯裝 20、單裝 10；沒有噴進砲", "src": ["enC", "nk"], "conf": "打架"},
+    {"state": "1944-10", "what": "機砲共 96 管（三聯裝 20、單裝 36）；28 連裝噴進砲 8 座，右舷前與左舷後各 4；13 號雷達", "src": ["nk", "navy", "trom"], "conf": "多源一致"}
+  ],
+  "images": [
+    {"title": "NH 73067：竣工日", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-xz/zuikaku.htm", "by": "美國海軍歷史與遺產司令部", "year": "1941-09-25", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "船殼與艦橋外形", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "NH 73067 可以看著核對。1944-06 當時的近照沒找到。",
+  "decide": [
+    {"what": "起頭的檔", "pick": "從瑞鶴 1944-10 拿掉東西", "why": "拿掉噴進砲 8 座、單裝 26 挺、13 號雷達、綠色迷彩"},
+    {"what": "單裝", "pick": "10 挺", "why": "和翔鶴 1944-06 同一種狀態，兩艘好共用"},
+    {"what": "塗裝", "pick": "灰色船身、木色甲板", "why": "迷彩是 1944-10 那一場的；1944-06 有沒有，沒來源寫，待查證"}
+  ],
+  "conflicts": [
+    "三聯裝 20 對 18；單裝 10 對 16。",
+    "噴進砲：6 座（行動紀錄）對 8 座（Navypedia、英文維基、日本海軍）。只影響 1944-10。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1944-06 有沒有迷彩",
+    "13 號雷達是不是這時就有",
+    "單裝機砲放哪裡"
+  ],
+  "forBattle": {
+    "hits": "1944-06-20 傍晚：艦橋後方中一枚 250 公斤級炸彈，機庫與甲板起火，撲滅",
+    "src": ["trom"]
+  }
+}
