@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "a6m2",
+  "name": "零戰二一型 A6M2",
+  "year": "1941-12 至 1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nnam": {"title": "美國國家海軍航空博物館：A6M2", "url": "https://history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/a/a6m2-zero0.html", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "pham": {"title": "珍珠港航空博物館：A6M2 二一型", "url": "https://jp.pearlharboraviationmuseum.org/?p=11", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "kahaku": {"title": "日本國立科學博物館：二一型改造複座機（基礎機諸元）", "url": "https://www.kahaku.go.jp/exhibitions/vm/past_parmanent/rikou/transport/zerosen.html", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jaZ": {"title": "日文維基：零式艦上戰鬥機", "url": "https://ja.wikipedia.org/wiki/零式艦上戦闘機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jaV": {"title": "日文維基：零式艦上戰鬥機的衍生型", "url": "https://ja.wikipedia.org/wiki/%E9%9B%B6%E5%BC%8F%E8%89%A6%E4%B8%8A%E6%88%A6%E9%97%98%E6%A9%9F%E3%81%AE%E6%B4%BE%E7%94%9F%E5%9E%8B", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enZ": {"title": "英文維基：A6M", "url": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ttt": {"title": "美國陸軍部 Tactical and Technical Trends 第 5 期，1942-08-13", "url": "https://collection.lonesentry.com/articles/ttt08/zero-fighter.html", "kind": "戰時情報（轉載）", "license": "查不到（轉載網站標自己的版權）；原件推估為美國政府作品", "note": "原件自己註明數字可能不完整、不準"},
+    "nasm": {"title": "美國國家航空太空博物館：A6M5 五二型", "url": "https://si.edu/object/mitsubishi-a6m5-reisen-zero-fighter-model-52-zeke%3Anasm_A19600335000", "kind": "博物館", "license": "照片標公有領域"}
+  },
+  "dims": [
+    {"item": "全長", "value": 9.06, "unit": "公尺", "src": ["nnam", "pham", "enZ"], "conf": "多源一致", "alt": [{"value": 9.05, "src": "jaZ"}, {"value": 8.79, "src": "kahaku"}], "note": "兩間美國博物館寫 29 呎 8 又 11/16 吋＝9.06；8.79 在日文衍生型表裡是另一欄，推估是早期試製機的長度"},
+    {"item": "翼展", "value": 12.0, "unit": "公尺", "src": ["nnam", "pham", "jaZ", "kahaku"], "conf": "多源一致"},
+    {"item": "翼尖摺起後翼展", "value": 11.0, "unit": "公尺", "src": ["jaV"], "conf": "推估", "note": "左右各摺 0.5 公尺，相減得到；美方 1942 情報寫每邊約 24 吋（0.61 公尺）"},
+    {"item": "高度（甲）", "value": 3.05, "unit": "公尺", "src": ["nnam", "pham", "enZ"], "conf": "打架", "alt": [{"value": 3.53, "src": "jaZ"}, {"value": 3.509, "src": "kahaku"}], "note": "差 0.48 公尺，推估是機身姿勢不同；來源都沒寫是哪一種"},
+    {"item": "翼面積", "value": 22.44, "unit": "平方公尺", "src": ["jaZ", "enZ", "jaV"], "conf": "多源一致"},
+    {"item": "螺旋槳", "value": "三葉定速，直徑 2.9", "unit": "公尺", "src": ["kahaku"], "conf": "單源"},
+    {"item": "空重", "value": 1680, "unit": "公斤", "src": ["nnam", "kahaku", "enZ"], "conf": "多源一致"},
+    {"item": "全備重量", "value": 2336, "unit": "公斤", "src": ["kahaku"], "conf": "打架", "alt": [{"value": 2410, "src": "pham"}], "note": "2,410 是 5,313 磅換算；最大 2,796"},
+    {"item": "最高速度", "value": 533, "unit": "公里／時", "src": ["kahaku", "nnam", "pham"], "conf": "多源一致", "note": "331 哩／時＝533"},
+    {"item": "武裝", "value": "機首 7.7 公釐 2 挺、機翼 20 公釐 2 門（每門 60 發）", "unit": "", "src": ["nnam", "jaZ", "enZ", "ttt"], "conf": "多源一致"},
+    {"item": "副翼長", "value": 3.3, "unit": "公尺", "src": ["ttt"], "conf": "單源", "note": "130 吋"},
+    {"item": "主輪胎", "value": "600×175", "unit": "公釐", "src": ["ttt"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "一一型", "what": "沒有翼尖摺疊、沒有著艦鉤與無線電歸航儀；不上艦", "src": ["jaV"], "conf": "單源"},
+    {"state": "二一型（這一個模型）", "what": "翼尖可摺；翼尖圓；集合排氣管", "src": ["jaV", "enZ"], "conf": "多源大致一致"},
+    {"state": "三二型差分 a6m3", "what": "翼展 11.0，翼尖切成方的，沒有摺疊；換榮二一型引擎", "src": ["jaV", "enZ"], "conf": "兩源一致"},
+    {"state": "五二型（另一個模型 a6m5）", "what": "翼展 11.0、翼尖圓；全長 9.121；推力式單排氣管；翼面積 21.30", "src": ["jaZ", "jaV"], "conf": "兩源一致"},
+    {"state": "塗裝 1941-12 至 1942 上半年", "what": "全機灰色系（灰綠到灰）、黑色機首罩", "src": ["jaZ"], "conf": "單源"},
+    {"state": "塗裝 1942-10 以後", "what": "機翼前緣內側黃或橙色識別帶；1943 起上面深綠", "src": ["jaZ"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-176150：零戰二一型準備起飛，推估在翔鶴上", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-s/shokaku.htm", "by": "日本海軍省原攝；美國國家檔案館", "year": "1942（推估 10-26）", "license": "頁面寫官方照片，沒寫授權；原攝是日方，授權待查證", "use": "集合排氣管、機首、停放姿勢", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-13040：珍珠港墜毀的零戰", "url": "https://history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/pearl-harbor-raid/japanese-forces-in-the-pearl-harbor-attack/japanese-aircraft-during-and-after-the-raid/80-G-13040.html", "by": "美國海軍（依編號推估）", "year": "1941-12-07", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "1941-12 的塗裝與標誌", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-22158、80-G-22162：珍珠港墜毀的零戰", "url": "https://history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/pearl-harbor-raid/japanese-forces-in-the-pearl-harbor-attack/japanese-aircraft-during-and-after-the-raid/80-G-22158.html", "by": "美國海軍（依編號推估）", "year": "1941-12", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 82483：榮一二型引擎近照（阿留申擄獲機）", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-82000/NH-82483.html", "by": "美國海軍歷史與遺產司令部", "year": "1942-07 擄獲", "license": "版權欄寫 Naval History and Heritage Command；館方總說明寫館藏照片多為公有領域", "use": "機首罩裡面、排氣管走法", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "6136×4988 TIFF"},
+    {"title": "A6M2 在 NACA 蘭利，1943", "url": "https://en.Wikipedia.com/wiki/File:A6M2_Zero_at_NACA_Langley_1943.jpeg", "by": "頁面讀不到（推估 NACA）", "year": "1943", "license": "查不到（只看到搜尋結果的標題）", "use": "全機側面；美軍塗裝，只看外形", "conf": "只有標題"},
+    {"title": "美國空軍博物館 A6M2（中島製，瑞鳳機塗裝）", "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196313", "by": "美國空軍國家博物館", "year": "現代", "license": "查不到（頁面沒寫）", "use": "實機近景；塗裝是 1943-03 的樣子", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：NH 82483（館方版權欄寫館方自己，總說明寫多為公有領域）。三面圖沒找到授權清楚的。其餘只核對，不描形、不存檔、不散布。",
+  "decide": [
+    {"what": "長、翼展", "pick": "全長 9.06、翼展 12.0", "why": "兩間博物館同一個數字，和日文資料差 1 公分"},
+    {"what": "高度", "pick": "先建模型，用螺旋槳直徑 2.9 和起落架比例算兩種姿勢的高，再看 3.05、3.51、3.53 各對到哪一種", "why": "來源沒寫姿勢，硬選一個會錯半公尺"},
+    {"what": "配置", "pick": "機首、排氣管、翼尖照 1941–42 的照片", "why": "手冊寫明不是五二型換漆"}
+  ],
+  "conflicts": [
+    "高度：3.05（美國兩館、英文維基）對 3.53（日文維基）、3.509（科學博物館）。",
+    "全長：9.05／9.06 對 8.79（科學博物館寫在二一型）。採 9.06。",
+    "全備重量：2,336 對 2,410。",
+    "機首槍彈數：每挺 500 發（英文維基、1942 情報）對 700 發（日文維基）。",
+    "美方 1942 情報的翼展 40 呎、機身約 23 呎，明顯是粗估，不採用。"
+  ],
+  "deviations": [],
+  "todo": [
+    "3.05 和 3.51–3.53 各是什麼姿勢",
+    "授權清楚的三面圖",
+    "三菱製與中島製的塗裝與標誌差別",
+    "翼尖摺疊線的位置與鉸鏈外形",
+    "落下油箱的長與直徑",
+    "各場（珍珠港、珊瑚海、中途島）所屬航母的識別帶與尾碼"
+  ]
+}
