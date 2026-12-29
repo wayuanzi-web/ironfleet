@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Document } from '@gltf-transform/core';
 import sharp from 'sharp';
-import { ship } from './helper.mjs';
+import { sand, ship } from './helper.mjs';
+import { buildGallery } from '../../models/lib/gallery/build.mjs';
+import { differ, shoot } from '../../models/lib/gallery/shots.mjs';
 import { bbox, find, primTris, triangles } from '../../models/lib/doc.mjs';
 import { bar, remake, settle, shrink, thin, visible } from '../../models/lib/far.mjs';
 import { validate } from '../../models/lib/format.mjs';
@@ -57,3 +59,4 @@ test('修補清單的 far：真的大和做得出來；寫兩次、順序寫反�
   const far = (lods) => ({ do: 'far', lods, why: '測試' }); const { d, build } = await ship(t, [far([12000, 3000])]); const r = await build(); assert.ok(r.meta.tris.LOD1 <= 12012 && r.meta.tris.LOD1 > 9000, `${r.meta.tris.LOD1}`); assert.ok(r.meta.tris.LOD2 <= 3012 && r.meta.tris.LOD2 > 2000); assert.ok(r.log.some((l) => /LOD2 重做/.test(l)));
   const { readJson, writeJson } = await import('../../models/lib/util.mjs'); const p = readJson(`${d}/patch.json`); const put = (steps) => writeJson(`${d}/patch.json`, { ...p, steps }); put([far([3000, 12000])]); await assert.rejects(build(), /由多到少/); put([far([900]), far([800])]); await assert.rejects(build(), /只能寫一次/); assert.ok(validate('patch', { ...p, steps: [{ do: 'far', why: 'x' }] }, 'x').some((x) => /lods/.test(x)));
 });
+test('截圖：每一層並排的那一張拍得出來，層和層不一樣', async (t) => { const s = await sand(t); const only = new Set(['_fake.fake-ship-a']); const g = await buildGallery(s.repo(), { out: s.out, only }); const [r] = await shoot(g.dir, `${s.dir}/shots`, { only, scale: 1, w: 240, h: 150 }); assert.equal(r.layers.length, 1); const m = await sharp(r.layers[0]).metadata(); assert.equal(m.width, 3 * 240 + 12); assert.ok(m.height >= 2 * 150 + 6); const row = (top) => sharp(r.layers[0]).extract({ left: 0, top, width: 732, height: 150 }).png().toBuffer(); assert.ok((await differ(await row(0), await row(m.height - 150))).frac > 0.0005, '每一層拍起來一樣，層沒有換到'); });
