@@ -501,8 +501,13 @@ hurt(ship, { kind: "underwater", at, local: [-18.5, 1.6, 33], holeM2: 7, power: 
 ### 9.7 細節
 
 - **沉沒中的判定**（照經典版，數字移到 `sink.json`）：連續 3 秒成立下面任一項——甲板入水而且進水超過 `floodT`（大和 15,000 噸、大型航母 9,000 噸）、橫傾超過 35 度；或船身斷裂、彈藥庫爆炸，立刻成立。完整自由度的演出不回頭改這個判定。
-- **沉法一次定案，但有一種要先看後面**：`capsize-explode` 要知道翻了以後會不會爆。做法：進入沉沒中的那一步先發 `life`（`dying`）；核心複製一份船的狀態，用鎖三自由度**預跑到底**，每核心步跑 20 小步（雲端每小步 27–53 微秒，等於每步 0.5–1.1 毫秒【實測】）、固定跑 240 步（4 秒，等於往後看 240 秒）；到那一步發 `sink-verdict`，寫入 `sinkClass` 與 `also`。`also` 收進入沉沒中那一刻同時符合的其他沉法代號，含 `cap-left`、`cap-right`（傾斜 5 度以上才判左右）；預跑裡後來才側翻的加一個 `capsized-late`。`sink-class` 條件比 `sinkClass` 或 `also` 都算，所以左翻變成史實的「翻覆後才爆」照樣給左翻的星。沉沒中之後不再算分區傷害，所以預跑的結果就是最後的結果。步數固定，重播相同。段在這之前結束，就當場跑完。
-- **致命傷**（`doomed`）：反注水用完之後，複製一份船的狀態、照上面同一套辦法**往後預跑 240 秒**（4 秒算完）；預跑裡會到沉沒中，就是致命傷。預跑途中又中水下傷就從頭再跑；沒判成的每 30 秒再跑一次。好幾艘同時要跑就排隊，一次一艘。只往上升、不退回。
+- **沉法一次定案，但有一種要先看後面**：`capsize-explode` 要知道翻了以後會不會爆。做法：進入沉沒中的那一步先發 `life`（`dying`）；核心複製一份船的狀態，用鎖三自由度**預跑到底**，每核心步跑 20 小步（雲端每小步 27–53 微秒，等於每步 0.5–1.1 毫秒【實測】）、固定跑 240 步（4 秒，等於往後看 240 秒）；到那一步發 `sink-verdict`（要排隊就晚一點發），寫入 `sinkClass` 與 `also`。`also` 收進入沉沒中那一刻同時符合的其他沉法代號，含 `cap-left`、`cap-right`（傾斜 5 度以上才判左右）；預跑裡後來才側翻的加一個 `capsized-late`。`sink-class` 條件比 `sinkClass` 或 `also` 都算，所以左翻變成史實的「翻覆後才爆」照樣給左翻的星。沉沒中之後不再算分區傷害，所以預跑的結果就是最後的結果。步數固定，重播相同。段在這之前結束，就當場跑完。
+- **致命傷**（`doomed`）：反注水用完之後，複製一份船的狀態、照上面同一套辦法**往後預跑 240 秒**（4 秒算完）；預跑裡會到沉沒中，就是致命傷。預跑途中又中水下傷就從頭再跑；沒判成的每 30 秒再跑一次。只往上升、不退回。
+  - **預跑的成本與排隊**（定沉法與致命傷共用一條佇列，一次只跑一艘）：
+    - 雲端每核心步 0.5–1.1 毫秒【實測】，手機慢 5 倍就是 2.5–5.5 毫秒【推估】，光這一項就碰到「平均每步 4 毫秒」的上限。3 倍無雙好幾艘一起中彈時，會一直有船在排隊，不是偶爾一下。
+    - 所以**每步跑幾小步是資料** `guard.aheadPerStep`，預設 20。1-9 量了手機，放不下就改成 10：每步減半（手機約 1.3–2.7 毫秒【推估】），一次 8 秒算完，`doomed` 與定沉法都晚 4 秒，前面每排一艘再晚 8 秒；**判定的結果不變，只是比較晚知道**。還不夠就搬到背景執行緒，固定在第幾步收結果，重播一樣相同。所有手機用同一個數字、算進內容雜湊，不看裝置快慢自己調，否則重播會對不上。
+    - 先後固定：①主要目標、勝負與星星條件點名的船、`pickedOrder` 點名的船 ②其他。同一級的，定沉法先於致命傷，再比單位編號小的。輪到重要的船時，正在跑的那艘先停住，之後接著跑，不重來。
+    - **進度與佇列放進 `SaveState`**：跑到第幾小步、那份複製的浮沉、連續成立幾秒的計數、排隊的名單、下次重跑的步號。
   - 進入的那一步，`life` 事件帶 `why: { counterFloodLeftM3, side, etaSec }`：反注水還剩多少（這時是 0）、往哪一舷倒、還有幾秒到沉沒中。
   - **為什麼不用初稿的「看 10 秒的變化率推算」**：兩種都量了。推算法會**誤判**——同舷 2 枚、上限 2,500 的 6 局全部判成致命傷，結果 10 分鐘都沒沉；3、4 枚的幾秒會沉也差到 114 秒。預跑法誤判 0，之後沒再中彈的話，秒數和實際完全相同。
   - **最後一枚後幾秒成立**【實測，大和，船身同舷、每枚隔 6 秒、散布 ±6 公尺、每秒 20 次】：
@@ -546,7 +551,7 @@ if ((step + unit.index) % 3 === 0) flood.step(s, world.depthAt(unit));   // 1/20
 flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 ```
 
-**怎麼驗**（1-7a、1-7b）：①**照原樣搬、每秒 60 次**，先對上 8 組基準雜湊 ②再切成每秒 20 次，重跑 9.4 的 304 局：沉不沉 0 不同、沉法 ≤5%、時間 ≤15 秒 ③十種 × 20 組 ≥80% ④水深 13 公尺停得住、存得起來 ⑤關掉 `fx/sink` 雜湊相同 ⑥同一組落點換成魚雷、反艦飛彈、近失，沉法相同 ⑦大型航母、驅逐艦各做一次 ② ⑧致命傷：9.7 那張表各重跑 20 局，判了沒沉的 0 局，最後一枚後的秒數和表差 ≤3 秒，`etaSec` 和實際差 ≤1 秒。
+**怎麼驗**（1-7a、1-7b）：①**照原樣搬、每秒 60 次**，先對上 8 組基準雜湊 ②再切成每秒 20 次，重跑 9.4 的 304 局：沉不沉 0 不同、沉法 ≤5%、時間 ≤15 秒 ③十種 × 20 組 ≥80% ④水深 13 公尺停得住、存得起來 ⑤關掉 `fx/sink` 雜湊相同 ⑥同一組落點換成魚雷、反艦飛彈、近失，沉法相同 ⑦大型航母、驅逐艦各做一次 ② ⑧致命傷：9.7 那張表各重跑 20 局，判了沒沉的 0 局，最後一枚後的秒數和表差 ≤3 秒，`etaSec` 和實際差 ≤1 秒 ⑨預跑跑到一半、還有兩艘在排隊時存檔，還原後跑到底，雜湊逐位元相同、`doomed` 與 `sink-verdict` 落在同一步 ⑩`aheadPerStep` 設 20 與 10，判定結果相同，只差時刻。
 
 ---
 
@@ -948,7 +953,7 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 **決定**
 
-- `SaveState`＝純資料：`{ header, tick, rng, units, projectiles, intel, commands, timeline, world, conditions, chainState, inputLogTail }`。接點已經換成座標，另記名稱。
+- `SaveState`＝純資料：`{ header, tick, rng, units, projectiles, intel, commands, timeline, world, conditions, chainState, ahead, inputLogTail }`；`ahead` 是沉沒預跑的進度與佇列（9.7）。接點已經換成座標，另記名稱。
 - **存成兩段**：狀態用欄位固定的定型陣列（小、快），不規則的用 JSON；一起壓縮。
 - **大小**【推估，船的部分實測】：
 
@@ -1018,19 +1023,20 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
 ## 22. 輸入紀錄、回報鍵、記憶體配置
 
-**決定一：格式**：打的時候在記憶體裡是 0-5c 的 `InputEntry` 清單；**存起來時**壓成 `{ head, rows }`，兩邊一對一。`head` 照手冊 3.13，再加引擎版本、內容雜湊、完整名額、起始狀態（`BattleSetup` 的雜湊；從段開頭接的另附那份存檔）、外殼挑到的 `variants` 與 `pickedOrder`。`rows` 每筆 `[步差, 種類, 值]`：
+**決定一：格式**：打的時候在記憶體裡是 0-5c 的 `InputEntry` 清單；**存起來時**壓成 `{ head, rows }`，兩邊一對一。`head` 照手冊 3.13，再加引擎版本、內容雜湊、完整名額、起始狀態（`BattleSetup` 的雜湊；從中間段開始的，`from` 附上一段的 `BattleResult`；不附存檔，因為存檔換版就作廢）、外殼挑到的 `variants` 與 `pickedOrder`。`rows` 每筆 `[步差, 種類, 值]`：
 
 | 種類 | 值 |
 |---|---|
 | `a` 動作（類比） | 動作代號、**量化成 −127–127 的整數**；指向圈存方位、俯仰兩個 16 位元整數，一格約 0.005 度（−127–127 會粗到 1.4 度） |
 | `b` 動作（按下／放開） | 代號、0／1 |
 | `c` 命令；`s` 坐進；`l` 離開 | 內容 |
+| `h` 自動分工換手 | 哪一塊換給誰，例如 `{ guns: "ai" }` |
 | `r` 倍率；`o` 選項；`k` 跳過 | 值；跳過另記起訖步 |
 | `t` 航程結算 | 輸入與輸出 |
 | `p` 背景單位互換、運算保護 | 單位、方向 |
 | `n` 備註（不影響結果） | 例如「算不完，掉到 0.8 倍」 |
 
-  對到 `InputEntry` 的 `kind`：`a` `b`＝`action`、`c`＝`command`、`s`＝`seat`、`l`＝`leave`、`r`＝`rate`、`o`＝`choice`、`k`＝`skip`、`t`＝`transit`、`p`＝`promote`、`n`＝`note`。自動分工的交接記在 `s`。
+  對到 `InputEntry` 的 `kind`：`a` `b`＝`action`、`c`＝`command`、`s`＝`sit`、`h`＝`seat` 的 `auto` 格、`l`＝`leave`、`r`＝`rate`、`o`＝`choice`、`k`＝`skip`、`t`＝`transit`、`p`＝`promote`、`n`＝`note`。
 
 - **先量化、再進模擬**：玩家的搖桿值先變成整數，模擬用的就是那個整數，紀錄和實際才會一模一樣。有變才記。
 - **大小**【推估】：兩軸一直動 60 次/秒、每筆約 3 位元組，5 分鐘約 110 KB，壓縮後約 40 KB；一般按鍵可以忽略。
@@ -1091,7 +1097,7 @@ interface Weapon {
             "inflight": {"missile": 16, "bomb": 24, "torpedo": 8},
             "pools": {"bullet": 2048, "shell": 384, "missile": 96, "bomb": 96, "torpedo": 48, "depth": 64},
             "world": {"marks": 64, "fires": 64, "slicks": 24, "wrecks": 32, "areas": 48, "gridCells": 20000, "decor": 600}},
-  "guard": {"stepMs": 4, "frameSimMs": 12, "showEventsPerStep": 256} }
+  "guard": {"stepMs": 4, "frameSimMs": 12, "showEventsPerStep": 256, "aheadPerStep": 20} }
 ```
 
 ## 25. 要改骨架
@@ -1130,6 +1136,7 @@ SCALE.md 第 4 節第 5 條的「進水每 3 步錯開」同第 1 列，字面�
 | 所有毫秒都是雲端量的，手機慢幾倍不知道 | 1-9 壓力測試頁 |
 | 玩家 1/120、其他 1/60 的飛行差多少；飛彈一步一算的命中率 | 1-8a、1-8b |
 | 沉法實測只有大和、大型航母、驅逐艦三種船；商船、油船沒有資料。致命傷的秒數只量了大和、散布 ±6 公尺 | 1-7b、各船交件時 |
+| 沉沒預跑在手機上放不放得下：推估每步 2.5–5.5 毫秒，可能超過 4 毫秒的上限；3 倍無雙時佇列會排多長 | 1-7a（佇列）、1-9（手機），放不下照 9.7 改成 10 小步 |
 | 「做法比較」的小樣是假的算式、在 Node 跑，不是真的力學，也不是瀏覽器 | 1-3a、1-9 |
 | 每秒 20 次的浮沉在畫面上內插會不會看得出一格一格 | 1-7a 灰模 |
 | 破口面積、受壓、感測倍率、難度的六項 | 都是【預設】，灰模與對局再調 |
@@ -1288,10 +1295,18 @@ export interface EventDataMore {
 }
 export type InputEntryMore =
   | { readonly step: Step; readonly kind: "leave" }
-  | { readonly step: Step; readonly kind: "skip"; readonly toStep: Step }
+  | { readonly step: Step; readonly kind: "skip"; readonly to: Step }
+  | { readonly step: Step; readonly kind: "seat"; readonly auto: Readonly<Partial<Record<AutoPart, "ai" | "player">>> }
   | { readonly step: Step; readonly kind: "promote"; readonly unit: UnitId; readonly to: "full" | "backdrop" }
   | { readonly step: Step; readonly kind: "note"; readonly text: string };
-export interface InputHead { readonly variants: readonly string[]; readonly pickedOrder: Json; readonly [more: string]: Json }
+export interface InputHead {
+  readonly engine: string; readonly content: string; readonly setupHash: string; readonly seed: number; readonly slots: SlotCounts;
+  readonly campaign: RefId; readonly scene: RefId; readonly chain: RefId; readonly seg: RefId; readonly role: RefId;
+  readonly arms: Arms; readonly rampage: RampageLevel; readonly difficulty: "easy" | "normal" | "hard";
+  readonly loadout: Json; readonly challenges: readonly RefId[];
+  readonly variants: readonly RefId[]; readonly pickedOrder: RefId | null;
+  /** 從中間段開始時才有：上一段的結果 */ readonly from?: BattleResult;
+}
 export type SaveSlot = "auto-a" | "auto-b" | "seg-start";
 export interface SitRequest {
   readonly unit: UnitId; readonly seat: SeatId; readonly preset: string;
