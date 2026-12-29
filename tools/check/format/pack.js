@@ -158,7 +158,8 @@ function lang(w, file, k, j, used) {
     const o = f < file && kindOf(f);
     if (o && o.format === 'lang' && o.pack === k.pack && o.name === k.name) for (const id of Object.keys(w.read(f) ?? {})) if (Object.hasOwn(j, id)) report.bad(id, `${f} 也寫了這一句`);
   }
-  if (k.pack === 'common' && Object.keys(j).some((id) => id.startsWith('why.'))) report.put(checkUsed(new Map(), [j], { why: true }).list);
+  // 共用句可以分在好幾個檔；別的語言由上面的 checkPair 對
+  if (k.pack === 'common' && k.name === 'zh-TW' && Object.keys(j).some((id) => id.startsWith('why.'))) report.put(checkUsed(new Map(), [j, ...files], { why: true }).list);
   if (used && k.pack !== 'common') { const l = unused(j, used); if (l.length) report.info('', `沒有人用到：${l.slice(0, 12).join('、')}${l.length > 12 ? `…共 ${l.length} 句` : ''}`); }
   return { report, texts: new Map(), refs: new Map(), firm: true };
 }
