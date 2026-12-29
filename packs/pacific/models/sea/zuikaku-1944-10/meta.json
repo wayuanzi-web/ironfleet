@@ -12,11 +12,11 @@
   "deviations": ["外形沿用經典版，年份狀態待查證", "船身、中遠距層與砲的原型和翔鶴同一份", "經典版載入時另外長出的小零件還沒搬", "飛行甲板前端是圓角，實艦是平的；甲板已凍結沒有改"],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.25",
-  "tris": {"LOD0": 96880, "LOD0-own": 79536, "LOD1": 15995, "LOD2": 4393},
+  "tris": {"LOD0": 96880, "LOD0-own": 79536, "LOD1": 15997, "LOD2": 4391},
   "draws": {"LOD0": 25, "LOD1": 8, "LOD2": 8},
   "nodes": 84,
   "textures": {"count": 3, "halfMB": 10.7, "fullMB": 42.7},
-  "bytes": {"far": 477536, "near": 1499508, "close": 0, "texHalf": 102616, "texFull": 222352},
+  "bytes": {"far": 477332, "near": 1498492, "close": 0, "texHalf": 102616, "texFull": 222352},
   "size": {"x": 48.94, "y": 42.61, "z": 258.61},
   "materials": ["deck", "hull", "paint"],
   "joints": {

@@ -2,4 +2,4 @@
 import { mounts, rebuild } from './shokaku-class.mjs';
 import { moving } from './shokaku-moving.mjs';
 export default function (d) { const { director } = rebuild(d); moving(d, director); mounts(d); }
-// 共用檔 4ef282ba97ba
+// 共用檔 e96161803529

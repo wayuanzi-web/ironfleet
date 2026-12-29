@@ -21,7 +21,7 @@ export const CLASS = {
   // 單裝機砲：兩艘都有的 8 挺（加上艦首原有 2 挺，翔鶴 10 挺）；瑞鶴再多 26 挺。舷側的寫想要的位置，被佔了就移到最近的空位
   singles: { side: { right: [-46, -5, 51, 88], left: [-44, -8, 28, 59] }, bow: [], stern: [] },
   more: { side: { right: [-86, -58, -38, -24, -2, 25, 32, 57, 91, 96, 101], left: [-98, -92, -87, -78, -58, -39, -23, 0, 49, 77] }, bow: [[-7, 12.06, -109.5], [7, 12.06, -109.5]], stern: [[7.6, 6.68, 118.5], [-7.6, 6.68, 118.5], [2.6, 6.83, 113]] },
-  rockets: { right: [-101.5, -97.5, -93.5, -89.5], left: [89, 93, 97, 101] }, // 瑞鶴 12 公分 28 連裝噴進砲
+  rockets: { right: [-101.5, -97.5, -93.5, -89.5], left: [90.6, 94.6, 98.6, 102.6] }, // 瑞鶴 12 公分 28 連裝噴進砲
 };
 const DARK = [0.012, 0.013, 0.014]; const GREY = [0.1, 0.116, 0.13]; const PALE = [0.15, 0.17, 0.19]; const LAMP = [0.52, 0.57, 0.6]; const BUFF = [0.42, 0.34, 0.2]; export const COLOR = { DARK, GREY, PALE, LAMP, BUFF, BRONZE: [0.5, 0.33, 0.09] };
 
@@ -180,7 +180,7 @@ export function rebuild(d) {
 export function refit(d, from, to) {
   const C = CLASS; const src = find(d, from); const host = find(d, to); const [p] = host.getMesh().listPrimitives(); const keep = lumps(src.getMesh().listPrimitives().flatMap((q) => flatten(q, src.getMatrix()))).filter((l) => l.lo[1] > 16).flatMap((l) => l.list); for (const t of keep) for (const v of t) v.POSITION = [v.POSITION[0], v.POSITION[1], v.POSITION[2] + C.island.shift];
   const K = new Kit(); const X = skin(d); const used = { right: taken(1), left: taken(-1) }; for (const side of ['right', 'left']) for (const z of C.singles.side[side]) slot(used[side], z, 1.15); // 翔鶴那幾挺已經在船身裡
-  for (const side of ['right', 'left']) { const s = side === 'right' ? 1 : -1; for (const z of C.rockets[side]) { const x = X(11, z) + 2.1; sponson(K, X, { s, x, y: 11.4, z, r: 1.7, lip: 0.35, foot: 7.4 }); rockets(K, [s * x, 11.4, z], -s * 1.2); used[side].push([z - 1.95, z + 1.95]); } }
+  for (const side of ['right', 'left']) { const s = side === 'right' ? 1 : -1; for (const z of C.rockets[side]) { const x = Math.max(X(11, z) + 2.1, z > 0 ? 15.9 : 0); /* 後段船殼收窄，砲口不能在飛行甲板底下 */ sponson(K, X, { s, x, y: 11.4, z, r: 1.7, lip: 0.35, foot: 7.4 }); rockets(K, [s * x, 11.4, z], -s * 1.2); used[side].push([z - 1.95, z + 1.95]); } }
   arm(d, K, C.more, used); meshFrom(d, p, [...flatten(p, host.getMatrix()), ...keep, ...K.tris()]); src.getMesh().dispose(); src.dispose();
 }
 const HA = (i) => CLASS.ha.z[i];
