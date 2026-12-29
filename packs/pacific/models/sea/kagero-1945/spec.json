@@ -1,0 +1,15 @@
+{
+ "id": "kagero-1945",
+ "schema": 1,
+ "level": 4,
+ "origin": "classic",
+ "template": null,
+ "parts": [],
+ "materials": [],
+ "flags": {
+  "bakedMounts": true,
+  "noHull": true,
+  "vertexPaint": true,
+  "bakedParts": true
+ }
+}
