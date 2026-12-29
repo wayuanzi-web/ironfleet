@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { nextStep, outlook, redo, settleChain, chainState } from '../../engine/core/index.js';
-import * as chain from '../../engine/core/chain.js';
+import * as chain from '../../docs/plans/07-chain/chain.mjs';
 const dir = new URL('../../docs/plans/08-samples/', import.meta.url), camps = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8')));
 const RESULT = { outcome: 'lose', because: { text: 'x', args: {} }, stars: [{ ok: false }, { ok: false }, { ok: false }], partialStars: 0 };
 const start = (B, ch) => ({ schema: 1, campaign: B.id, scene: ch.scene, chain: ch.id, arms: 'breakthrough', rampage: 0, difficulty: 'normal', challenges: [], variants: [], pickedOrder: null, path: [] });
@@ -15,7 +15,7 @@ test('只有一段的：開場、打到一半、打完都答得出來，一律 o
 test('重來：那一段的結果清掉、次數加一，前面的選擇不動；給新的一份，原本的沒被改；再打一次結算得了', () => {
   for (const { B, ch } of all.filter(one)) {
     const r = walk(B, ch); r.path.at(-1).result = RESULT; const was = structuredClone(r), id = r.path.at(-1).step, a = redo(r, id), b = redo({ ...a, path: [...a.path.slice(0, -1), { ...a.path.at(-1), result: RESULT }] }, id);
-    assert.deepEqual(r, was); assert.deepEqual(a, { ...was, path: [...was.path.slice(0, -1), { ...was.path.at(-1), restarts: 1, result: null }] }); assert.equal(b.path.at(-1).restarts, 2); assert.deepEqual(a, chain.redo(r, id), '和好幾段用的那一支一樣');
+    assert.deepEqual(r, was); assert.deepEqual(a, { ...was, path: [...was.path.slice(0, -1), { ...was.path.at(-1), restarts: 1, result: null }] }); assert.equal(b.path.at(-1).restarts, 2); assert.deepEqual(a, chain.redo(r, id), '和設計書的參考程式一樣');
     assert.throws(() => nextStep(a, B), /還沒有結果/); assert.equal(chainState(b, B).restarts[r.path.at(-1).seg], 2); b.path.at(-1).result = { ...RESULT, outcome: 'win', stars: [{ ok: true }, { ok: false }, { ok: false }] }; assert.equal(settleChain(b, B).total, 1);
   }
 });

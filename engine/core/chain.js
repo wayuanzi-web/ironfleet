@@ -111,7 +111,7 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
   /** 一個名字是哪幾隊。寫了 `segment` 的照那一段；沒寫的，各段要是同一群，不同就丟例外、不挑 @param {string} name @param {string | undefined} segment @param {ChainRun} run @param {Campaign} B @returns {string[]} */
   function whoIs(name, segment, run, B) {
     const l = meanings(name, run, B); if (segment) return l.find(x => x.segs.includes(segment))?.groups ?? [name];
-    if (l.length > 1) throw Error(`整條路線的條件點名 ${name}，可是${l.map(x => `在 ${x.segs.join('、')} 是 ${x.groups.join('、')}`).join('，')}：要寫 segment 說是哪一段`);
+    if (l.length > 1) throw Error(`整條路線的條件點名 ${name}，可是${l.map(x => `在 ${x.segs.join('、')} 是 ${x.groups.join('、')}`).join('，')}：要寫 segment 說是哪一段；每一段都要的，拆成 all，一段寫一條`);
     return l[0]?.groups ?? [name];
   }
   /** 判的時候要知道的：合稱是哪幾隊、還沒走到的那一隊有幾個（第一段就要知道後面還有一艘）、選過什麼、重來幾次 @param {ChainRun} run @param {Campaign} B @returns {Known} */

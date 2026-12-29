@@ -22,7 +22,7 @@ export function across({ setup, J, R, picked }) {
   /** 合稱是哪幾隊。別段的合稱這裡查不到，組開場時已經寫在 `goal.names` @param {string} n @param {string} [segment] @returns {readonly string[]} */
   const groups = (n, segment) => goal?.names?.sets[segment ? segment + ':' + n : n] ?? setup.sets[n] ?? [n];
   /** 這一段有沒有這一隊 @param {string} n @returns {boolean} */
-  const here = n => n === 'any' || n === 'player' || (setup.sets[n] ? setup.sets[n].every(here) : !!R.squad(roleUnit(roles, n) ?? n));
+  const here = n => n === 'any' || n === 'player' || (setup.sets[n] ? setup.sets[n].every(x => x === n ? !!R.squad(n) : here(x)) : !!R.squad(roleUnit(roles, n) ?? n));
   /** 這一段數得到的那一條：不在這一段的隊拿掉；整條都不在，或等的那件事這一段沒有，是 null @param {any} leaf */
   function local(leaf) {
     const c = bare(leaf), k = nameOf(c), a = argsOf(c), x = { ...a };

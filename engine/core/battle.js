@@ -175,7 +175,7 @@ export function openSim(parts, setup, rules, saved, host) {
   function nowIs() {
     const m = J.marks['last-hit'], u = S.me;
     return { sec: S.step * STEP, seen, since, own: S.time.end ?? (closes(setup.endWhen, S.end, S.step * STEP, seen, mode.afterWinSec ?? 0) || (u.lost >= 0 && base?.onPlayerLost?.until && base.onPlayerLost.until !== 'end' && when(base.onPlayerLost.until)) ? /** @type {const} */ ('end') : null), key: u.key, lost: u.kind, needs: u.needs,
-      timeUp: timeUp(setup.rampage, S.step), segSec, enemies: foes(), inflight: mag.mine() > 0, away: !!mine()?.left, seg: here, foe: !!goal?.runs && S.end.stopAt !== null && S.live.some(s => s.on && R.hostile(s.side) && heavy(s.cls) && s.born * STEP <= /** @type {number} */ (S.end.stopAt)), hitAgo: m === undefined ? undefined : (S.step - m) * STEP, sinking };
+      timeUp: timeUp(setup.rampage, S.step), segSec, enemies: foes(), inflight: mag.mine() > 0, away: !!mine()?.left, seg: here, foe: !!goal?.runs && S.live.some(s => s.on && R.hostile(s.side) && heavy(s.cls) && s.born * STEP <= (S.end.stopAt ?? S.step * STEP)), hitAgo: m === undefined ? undefined : (S.step - m) * STEP, sinking };
   }
   /** 還有能動、能開火的敵人，或還會再來 */
   function foes() {
@@ -402,12 +402,12 @@ export function openSim(parts, setup, rules, saved, host) {
   /** 掉頭逃了 @param {Unit} u */
   function fled(u) { const p = u.press, who = p ? { by: p.credit, credit: p.credit, mine: p.mine, hand: p.hand, weapon: p.weapon } : {}; J.feed(rec('flee', u, who)); clear(u, who); }
   /**
-   * 離場：飛（開）出戰場，人和飛機都還在。玩家那架：已經是電腦在開的（按了離開、在等結果）不算玩家沒了；還坐著的，後面還有段要打就和按「離開」一樣，沒有的（最後一段、只有一段）算玩家沒了
+   * 離場：飛（開）出戰場，人和飛機都還在。玩家那架：已經是電腦在開的（按了離開、在等結果）不算玩家沒了；還坐著的，這條鏈後面還有步（段、航程、選擇）就和按「離開」一樣；這一段就是最後一步的（含只有一段的）算玩家沒了
    * @param {Unit} u @param {'withdraw' | 'out-of-bounds'} why2
    */
   function gone(u, why2) {
     u.left = 'withdrawn'; u.outWhy = why2; emit('leave', { why: why2 }, { who: u.id }); fled(u); if (u.id === S.me.unit && stopped()) return;
-    if (u.id === S.me.unit && goal && (goal.mid || goal.ahead === 'segs')) { if (S.me.lost < 0) { S.me.key ??= 'leave'; urgent.on = true; } } else lose(u);
+    if (u.id === S.me.unit && goal?.ahead && goal.ahead !== 'none') { if (S.me.lost < 0) { S.me.key ??= 'leave'; urgent.on = true; } } else lose(u);
   }
   /** 玩家那一架沒了（離開座位以後也算）。中間段已經到了自己的收場、只在等東西落地的，不算 @param {Unit} u @param {boolean} [sure] */
   function lose(u, sure) {

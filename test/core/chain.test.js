@@ -206,3 +206,4 @@ say([...LAST, ...EVERY, ...BY_GROUP].every(k => k in KINDS), '疊法表裡的條
   say(!checkRoutes(P(stars(S()), { sets: { ships: ['cv'] } })).length, '兩段的合稱一樣：不擋'); const only = checkRoutes(P(stars({ protect: { group: 'late2', segment: 'a' } }), { sets: { late2: ['late'] } })); say(only.length > 0 && only.some(m => /要看 a 那一段的 late2，可是只有 b 有它/.test(m)), '點名的那一段沒有這個合稱：擋下');
 }
 { const P = two({ win: { all: [hit(1), { not: { sink: { group: 'late', atMost: 0 } } }] } }), r = run(P, [{ live: { hit: 1 } }, { live: { sink: { late: 1 } } }]); say(r.outs[0] === 'open', '「不可以最多 0 艘」後面還做得到：不會說不可能贏'); }
+{ const P = two({ win: { all: [hit(1), { not: { sink: { group: 'cv', atMost: 0 } } }] } }), r = run(P, [{ live: { hit: 1, sink: 0 } }, { live: { sink: 1 } }]); say(r.outs[0] === 'open' && r.end.outcome === 'win', '「不可以最多 0 艘」，第一段就數過、還是 0：後面還做得到，不會說不可能贏'); }
