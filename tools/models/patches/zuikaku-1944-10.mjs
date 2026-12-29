@@ -13,7 +13,6 @@ export default function (d, { find }) {
   // 換下來的翔鶴貼圖沒人用了，拿掉，不然會跟著出貨
   for (const t of d.getRoot().listTextures()) if (t.listParents().every((x) => x.propertyType === 'Root')) t.dispose();
   for (const k of own.keys()) if (!done.has(k)) throw new Error(`借來的船身沒有材質 ${k}，貼圖換不上`);
-  const old = (g) => g.tris.length < 200 && g.lo[1] < 13.1 && g.hi[1] < 14; // 四座機砲台與艦尾的腳座，跟著 aa25 到 aa29 拿掉
-  refit(d, 'extra', 'fine', old); mounts(d, ['aa25', 'aa26', 'aa27', 'aa28', 'aa29']);
+  refit(d, 'extra', 'fine'); mounts(d, ['aa25', 'aa26', 'aa27', 'aa28', 'aa29']);
 }
-// 共用檔 a4aec223deff
+// 共用檔 ac47b93dcebe

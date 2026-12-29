@@ -1,9 +1,9 @@
 {
   "id": "pacific.shokaku-1944-06",
   "schema": 1,
-  "from": {"zonesSrc": "461f77f8298fd7f5", "params": "9244f32f7d09e68b", "zoneList": "a2f4d5d9c48eaad1"},
+  "from": {"zonesSrc": "461f77f8298fd7f5", "params": "3f1bdc8247e901bf", "zoneList": "a2f4d5d9c48eaad1"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
-  "size": {"lo": [-22.6,-8.9,-128.9], "hi": [22.6,33,129.71]},
+  "size": {"lo": [-24.47,-8.9,-128.9], "hi": [24.47,33,129.71]},
   "zones": [
     {
       "zone": "bow",
@@ -171,7 +171,7 @@
       "zone": "bridge",
       "kind": "bridge",
       "shape": "box",
-      "at": [12.6,21,-32],
+      "at": [12.6,21,-32.9],
       "size": [5,11,14],
       "hp": 100,
       "effects": ["firecontrol"],
@@ -219,7 +219,24 @@
       "parent": null
     }
   ],
-  "joints": {},
+  "joints": {
+    "rud1": {"at": [0,-4.5,120.8], "axis": [0,1,0], "min": -0.61, "max": 0.61, "rate": 0.04},
+    "rud2": {"at": [0,-7,107.5], "axis": [0,1,0], "min": -0.61, "max": 0.61, "rate": 0.04},
+    "elev1": {"at": [0,15.08,-66], "axis": [0,1,0], "min": -9.4, "max": 0, "rate": 0.6, "slide": true},
+    "elev2": {"at": [0,15.08,-16], "axis": [0,1,0], "min": -9.4, "max": 0, "rate": 0.6, "slide": true},
+    "elev3": {"at": [0,15.08,40], "axis": [0,1,0], "min": -9.4, "max": 0, "rate": 0.6, "slide": true},
+    "mast1": {"at": [15.45,13.28,-42], "axis": [0,0,1], "min": 0, "max": 1.5, "rate": 0.15},
+    "mast2": {"at": [15.45,13.28,59.5], "axis": [0,0,1], "min": 0, "max": 1.5, "rate": 0.15},
+    "mast3": {"at": [15.45,13.28,71.5], "axis": [0,0,1], "min": 0, "max": 1.5, "rate": 0.15},
+    "mast4": {"at": [-15.45,13.28,-4.5], "axis": [0,0,1], "min": -1.5, "max": 0, "rate": 0.15},
+    "mast5": {"at": [-15.45,13.28,48.4], "axis": [0,0,1], "min": -1.5, "max": 0, "rate": 0.15},
+    "mast6": {"at": [-15.45,13.28,71.5], "axis": [0,0,1], "min": -1.5, "max": 0, "rate": 0.15},
+    "prop1": {"at": [7.2,-6,99.75], "axis": [0,0,1], "min": -1000000, "max": 1000000, "rate": 31},
+    "prop2": {"at": [-7.2,-6,99.75], "axis": [0,0,1], "min": -1000000, "max": 1000000, "rate": 31},
+    "prop3": {"at": [3,-6.4,107.75], "axis": [0,0,1], "min": -1000000, "max": 1000000, "rate": 31},
+    "prop4": {"at": [-3,-6.4,107.75], "axis": [0,0,1], "min": -1000000, "max": 1000000, "rate": 31},
+    "radar1": {"at": [12.6,24.45,-30.25], "axis": [0,1,0], "min": -2.6, "max": 2.6, "rate": 0.2}
+  },
   "muzzles": {},
   "stations": {},
   "mounts": [
@@ -235,13 +252,13 @@
     {"id": "aa10", "part": "aa25", "at": [-16,12.9,36], "yaw": 1.771, "arc": null, "zone": null, "muzzles": []},
     {"id": "aa11", "part": "aa25", "at": [16,12.9,42.5], "yaw": -1.771, "arc": null, "zone": null, "muzzles": []},
     {"id": "aa12", "part": "aa25", "at": [-16,12.9,43.5], "yaw": 1.771, "arc": null, "zone": null, "muzzles": []},
-    {"id": "aa17", "part": "aa25", "at": [4.9,6.85,116.4], "yaw": -2.5, "arc": null, "zone": null, "muzzles": []},
-    {"id": "aa18", "part": "aa25", "at": [-4.9,6.85,116.4], "yaw": 2.5, "arc": null, "zone": null, "muzzles": []},
+    {"id": "aa17", "part": "aa25", "at": [4.9,6.77,116.4], "yaw": -2.5, "arc": null, "zone": null, "muzzles": []},
+    {"id": "aa18", "part": "aa25", "at": [-4.9,6.77,116.4], "yaw": 2.5, "arc": null, "zone": null, "muzzles": []},
     {"id": "aa19", "part": "aa25", "at": [0,12.05,-118], "yaw": 0, "arc": null, "zone": null, "muzzles": []},
     {"id": "aa20", "part": "aa25", "at": [-4.6,12.15,-114.6], "yaw": 0.45, "arc": null, "zone": null, "muzzles": []},
     {"id": "aa21", "part": "aa25", "at": [4.6,12.15,-114.6], "yaw": -0.45, "arc": null, "zone": null, "muzzles": []},
     {"id": "aa22", "part": "aa25", "at": [0,6.85,121], "yaw": 3.14, "arc": null, "zone": null, "muzzles": []},
-    {"id": "aa23", "part": "aa25", "at": [12.6,15.45,-43.5], "yaw": -1.4, "arc": null, "zone": null, "muzzles": []},
+    {"id": "aa23", "part": "aa25", "at": [12.6,15.45,-39.7], "yaw": -1.4, "arc": null, "zone": null, "muzzles": []},
     {"id": "aa24", "part": "aa25", "at": [12.6,15.45,-20.5], "yaw": -1.7, "arc": null, "zone": null, "muzzles": []},
     {"id": "ha1", "part": "ha127", "at": [16,11.3,-31], "yaw": -1.571, "arc": null, "zone": null, "muzzles": []},
     {"id": "ha2", "part": "ha127", "at": [-16,11.3,-31], "yaw": 1.571, "arc": null, "zone": null, "muzzles": []},
@@ -253,7 +270,7 @@
     {"id": "ha8", "part": "ha127", "at": [-16,11.3,66], "yaw": 1.571, "arc": null, "zone": null, "muzzles": []}
   ],
   "layout": {
-    "island": [12.6,20,-32],
+    "island": [12.6,20,-32.9],
     "funnel": [15.3,10,7.8],
     "fdY": 15.4,
     "fdeck": [
@@ -389,7 +406,7 @@
     "elev": [[-66,13,16],[-16,13,12],[40,13,12]],
     "planes": [[-8,62,0.15],[0,60,0],[8,62,-0.15],[-8.5,74,0.15],[0,72,0],[8.5,74,-0.15],[-8.5,86,0.15],[0,84,0],[8.5,86,-0.15],[-4.5,97,0.1],[4.5,97,-0.1]],
     "launch": [0,44],
-    "boxes": [[2.9,15,26.4,-37.5,-26.5,12.6]],
+    "boxes": [[2.9,15,26.4,-38.4,-27.4,12.6]],
     "kana": "シ"
   },
   "points": {
@@ -398,17 +415,25 @@
     "fire_stern": {"at": [0,16,85], "dir": [0,1,0], "sizeM": 6, "zone": "stern"},
     "fire_hangar": {"at": [0,12,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
     "fire_flightdeck": {"at": [0,16,30], "dir": [0,1,0], "sizeM": 8, "zone": "flightdeck"},
-    "fire_bridge": {"at": [12.6,24,-32], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
+    "fire_bridge": {"at": [12.6,24,-32.9], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
     "smoke_funnel": {"at": [17,10,0.7], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
     "smoke_funnel_2": {"at": [17,10,14.9], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
     "smoke_rudder": {"at": [0,1,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
     "blast_magazine_1": {"at": [0,-4,-53], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-1"},
     "blast_magazine_2": {"at": [0,-4,54], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-2"},
     "blast_fuel_1": {"at": [0,-3,-74], "dir": [0,1,0], "sizeM": 18, "zone": "fuel-1"},
-    "blast_fuel_2": {"at": [0,-3,71], "dir": [0,1,0], "sizeM": 18, "zone": "fuel-2"}
+    "blast_fuel_2": {"at": [0,-3,71], "dir": [0,1,0], "sizeM": 18, "zone": "fuel-2"},
+    "leak_oil_bow_s": {"at": [11.21,-0.3,-74], "dir": [1,0,0], "sizeM": 4, "zone": "fuel-1"},
+    "leak_oil_bow_p": {"at": [-11.21,-0.3,-74], "dir": [-1,0,0], "sizeM": 4, "zone": "fuel-1"},
+    "leak_oil_mid_s": {"at": [12.96,-0.3,30], "dir": [1,0,0], "sizeM": 4, "zone": "mid"},
+    "leak_oil_mid_p": {"at": [-12.96,-0.3,30], "dir": [-1,0,0], "sizeM": 4, "zone": "mid"},
+    "leak_oil_stern_s": {"at": [11.44,-0.3,71], "dir": [1,0,0], "sizeM": 4, "zone": "fuel-2"},
+    "leak_oil_stern_p": {"at": [-11.44,-0.3,71], "dir": [-1,0,0], "sizeM": 4, "zone": "fuel-2"},
+    "leak_steam_s": {"at": [13.18,6,8], "dir": [1,0,0], "sizeM": 2, "zone": "mid"},
+    "leak_steam_p": {"at": [-13.18,6,8], "dir": [-1,0,0], "sizeM": 2, "zone": "mid"}
   },
   "chunks": {},
-  "eyes": {},
+  "eyes": {"bridge": {"at": [12.6,21.7,-36.2], "dir": [0,0,-1]}, "lookout": {"at": [12.6,24,-37.4], "dir": [0,0,-1]}, "gunner": {"at": [12.6,26.9,-30.3], "dir": [0,0,-1]}},
   "marks": {},
   "kits": {},
   "cuts": {

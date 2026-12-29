@@ -13,6 +13,24 @@
       "expect": {"tris": 22660, "box": [[-21.1,-8.9,-128.9],[21.1,31.1,129.71]], "at": [0,0,0]}
     },
     {
+      "do": "split",
+      "node": "hull",
+      "by": "lump",
+      "into": {"rud1": [{"x": [-0.45,0.45], "y": [-6.9,-2.2], "z": [119.4,123.6]}], "rud2": [{"x": [-0.45,0.45], "y": [-8.4,-5.8], "z": [106.3,109.7]}]},
+      "why": "中心線前後兩片舵從船殼切出來，才會轉。整塊挑，形狀沒有動",
+      "expect": {"tris": 6140, "box": [[-13.24,-8.9,-128.74],[13.24,14.79,128.75]], "at": [0,0,0]}
+    },
+    {
+      "do": "joint", "node": "rud1", "at": [0,-4.5,120.8], "axis": [0,1,0], "min": -0.61, "max": 0.61, "rate": 0.04,
+      "why": "主舵。兩片舵都在中心線上（英文維基）；舵頭位置取前緣往後三分之一、左右 35 度是推估",
+      "expect": {"tris": 28, "box": [[-0.35,-6.74,119.5],[0.35,-2.33,123.49]], "at": [0,0,0]}
+    },
+    {
+      "do": "joint", "node": "rud2", "at": [0,-7,107.5], "axis": [0,1,0], "min": -0.61, "max": 0.61, "rate": 0.04,
+      "why": "副舵，在主舵前面約 13 公尺。舵頭位置與角度同上，推估",
+      "expect": {"tris": 28, "box": [[-0.35,-8.28,106.4],[0.35,-5.89,109.6]], "at": [0,0,0]}
+    },
+    {
       "do": "anchors",
       "why": "命中分區、起火冒煙點、切面：經典版模型沒有；位置照經典版艦型檔的彈藥庫、艦島、飛行甲板",
       "zones": [
@@ -25,7 +43,7 @@
         {"zone": "fuel-2", "shape": "box", "at": [0,-5,71], "size": [12,6,14]},
         {"zone": "hangar", "shape": "box", "at": [0,9.5,0], "size": [20,8,180]},
         {"zone": "flightdeck", "shape": "box", "at": [0,15.4,0], "size": [29,1,230]},
-        {"zone": "bridge", "shape": "box", "at": [12.6,21,-32], "size": [5,11,14]},
+        {"zone": "bridge", "shape": "box", "at": [12.6,21,-32.9], "size": [5,11,14]},
         {"zone": "funnel", "shape": "box", "at": [15.3,10,7.8], "size": [6,7,22]},
         {"zone": "rudder", "shape": "box", "at": [0,-6,118], "size": [4,6,8]}
       ],
@@ -35,15 +53,24 @@
         "fire_stern": {"at": [0,16,85], "sizeM": 6, "zone": "stern"},
         "fire_hangar": {"at": [0,12,-20], "sizeM": 8, "zone": "hangar"},
         "fire_flightdeck": {"at": [0,16,30], "sizeM": 8, "zone": "flightdeck"},
-        "fire_bridge": {"at": [12.6,24,-32], "sizeM": 4, "zone": "bridge"},
+        "fire_bridge": {"at": [12.6,24,-32.9], "sizeM": 4, "zone": "bridge"},
         "smoke_funnel": {"at": [17,10,0.7], "sizeM": 5, "zone": "funnel"},
         "smoke_funnel_2": {"at": [17,10,14.9], "sizeM": 5, "zone": "funnel"},
         "smoke_rudder": {"at": [0,1,118], "sizeM": 4, "zone": "rudder"},
         "blast_magazine_1": {"at": [0,-4,-53], "sizeM": 20, "zone": "magazine-1"},
         "blast_magazine_2": {"at": [0,-4,54], "sizeM": 20, "zone": "magazine-2"},
         "blast_fuel_1": {"at": [0,-3,-74], "sizeM": 18, "zone": "fuel-1"},
-        "blast_fuel_2": {"at": [0,-3,71], "sizeM": 18, "zone": "fuel-2"}
+        "blast_fuel_2": {"at": [0,-3,71], "sizeM": 18, "zone": "fuel-2"},
+        "leak_oil_bow_s": {"at": [11.21,-0.3,-74], "dir": [1,0,0], "sizeM": 4, "zone": "fuel-1"},
+        "leak_oil_bow_p": {"at": [-11.21,-0.3,-74], "dir": [-1,0,0], "sizeM": 4, "zone": "fuel-1"},
+        "leak_oil_mid_s": {"at": [12.96,-0.3,30], "dir": [1,0,0], "sizeM": 4, "zone": "mid"},
+        "leak_oil_mid_p": {"at": [-12.96,-0.3,30], "dir": [-1,0,0], "sizeM": 4, "zone": "mid"},
+        "leak_oil_stern_s": {"at": [11.44,-0.3,71], "dir": [1,0,0], "sizeM": 4, "zone": "fuel-2"},
+        "leak_oil_stern_p": {"at": [-11.44,-0.3,71], "dir": [-1,0,0], "sizeM": 4, "zone": "fuel-2"},
+        "leak_steam_s": {"at": [13.18,6,8], "dir": [1,0,0], "sizeM": 2, "zone": "mid"},
+        "leak_steam_p": {"at": [-13.18,6,8], "dir": [-1,0,0], "sizeM": 2, "zone": "mid"}
       },
+      "eyes": {"bridge": {"at": [12.6,21.7,-36.2]}, "lookout": {"at": [12.6,24,-37.4]}, "gunner": {"at": [12.6,26.9,-30.3]}},
       "cuts": [-82,-66,-40,-16,8,26,44,64,78],
       "expect": {"tris": 59132, "box": [[-21.1,-8.9,-128.9],[21.1,33,129.71]], "at": [0,0,0]}
     },
