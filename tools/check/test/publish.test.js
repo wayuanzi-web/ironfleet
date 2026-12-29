@@ -162,3 +162,66 @@ test('發佈流程真的會跑它：現在這份 repo 打包出來過得了，�
     assert.throws(() => execFileSync('npm', ['run', '-s', 'check:publish', '--', dst], { cwd: ROOT, stdio: 'pipe' }));
   } finally { fs.rmSync(dst, { recursive: true, force: true }); }
 });
+
+// 同一個標題的各種跳脫寫法，乘上各種裝法，全部要抓到
+const chars = [...TITLE];
+const hex = (ch, n) => ch.codePointAt(0).toString(16).padStart(n, '0');
+const u8 = [...Buffer.from(TITLE)];
+const WAYS = {
+  'JSON 的 \\u': chars.map((x) => `\\u${hex(x, 4)}`).join(''),
+  '大寫十六進位的 \\u': chars.map((x) => `\\u${hex(x, 4).toUpperCase()}`).join(''),
+  '疊兩層的 \\\\u': chars.map((x) => `\\\\u${hex(x, 4)}`).join(''),
+  '大括號的 \\u{}': chars.map((x) => `\\u{${hex(x, 1)}}`).join(''),
+  '八位的 \\U': chars.map((x) => `\\U${hex(x, 8)}`).join(''),
+  '一個位元組一段的 \\x': u8.map((b) => `\\x${b.toString(16)}`).join(''),
+  '八進位': u8.map((b) => `\\${b.toString(8)}`).join(''),
+  'CSS 的寫法': chars.map((x) => `\\${hex(x, 1)} `).join(''),
+  'HTML 十進位': chars.map((x) => `&#${x.codePointAt(0)};`).join(''),
+  'HTML 十六進位，大寫、沒有分號': chars.map((x) => `&#X${hex(x, 4).toUpperCase()}`).join(''),
+  'HTML 疊兩層': chars.map((x) => `&amp;#${x.codePointAt(0)};`).join(''),
+  百分比: encodeURIComponent(TITLE),
+  '小寫百分比': encodeURIComponent(TITLE).toLowerCase(),
+  '百分比疊兩層': encodeURIComponent(encodeURIComponent(TITLE)),
+  '百分比加 u': chars.map((x) => `%u${hex(x, 4)}`).join(''),
+  '一半直接寫、一半跳脫': chars.map((x, i) => (i % 2 ? `\\u${hex(x, 4)}` : x)).join(''),
+  '夾著看不見的字': chars.join('\u200b'),
+};
+const rawGlb = (text) => { let j = Buffer.from(`{"asset":{"version":"2.0"},"nodes":[{"name":"${text}"}]}`); j = Buffer.concat([j, Buffer.alloc((4 - (j.length % 4)) % 4, 32)]); const h = Buffer.alloc(20); h.write('glTF'); h.writeUInt32LE(2, 4); h.writeUInt32LE(20 + j.length, 8); h.writeUInt32LE(j.length, 12); h.write('JSON', 16); return Buffer.concat([h, j]); };
+const CARRY = {
+  'a.glb': rawGlb, 'a.wasm': (t) => Buffer.concat([Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]), Buffer.from(t), Buffer.from([0, 1])]),
+  'a.png': (t) => png(chunk('iTXt', Buffer.concat([Buffer.from('Title\0\x01\0\0\0', 'latin1'), zlib.deflateSync(Buffer.from(t))]))),
+  'b.png': (t) => png(chunk('tEXt', Buffer.concat([Buffer.from('Title\0'), Buffer.from(t)]))),
+  'a.gltf': (t) => `{"asset":{"version":"2.0"},"nodes":[{"name":"${t}"}]}`, 'a.js': (t) => `x("${t}")`, 'a.css': (t) => `a::before{content:"${t}"}`,
+};
+for (const [way, t] of Object.entries(WAYS)) {
+  test(`鎖住場次的標題，${way}：每一種檔都抓得到`, () => {
+    for (const [f, make] of Object.entries(CARRY)) {
+      const body = make(t);
+      const bad = scan({ [f]: body }, { book: book(Buffer.from(body)) });
+      assert.deepStrictEqual(bad.map((x) => x.split('：')[0]), ['鎖住場次的標題或代號'], `${f}：${JSON.stringify(bad)}`);
+    }
+  });
+}
+test('審核第 1 輪的例子：Python 匯出的 .glb 把人名寫成 \\u，也抓得到', () => {
+  const g = rawGlb([...'甲乙丙'].map((x) => `\\u${hex(x, 4)}`).join(''));
+  caught({ 'a.glb': g }, '真實人名', { book: book(g) });
+});
+test('兩個位元組一個字的文字，高低位元組反過來也抓得到', () => {
+  const le = Buffer.from(`xx${TITLE}`, 'utf16le');
+  for (const b of [le, Buffer.from(le).swap16(), Buffer.concat([Buffer.from([1]), le]), Buffer.concat([Buffer.from([1]), Buffer.from(le).swap16()])]) {
+    const f = Buffer.concat([Buffer.from('ID3\0'), b]);
+    caught({ 'a.mp3': f }, '鎖住場次的標題', { book: book(f) });
+  }
+});
+test('代號把橫線寫成底線、沒寫是什麼的 base64、影片的拍攝位置、沒引號的外部素材、不是 UTF-8 的文字檔', () => {
+  caught({ 'a.js': 'x_fake_1900.y; z(fake_1900)' }, '鎖住場次的標題');
+  caught({ 'a.js': `x("${Buffer.from(TITLE).toString('base64')}")` }, '鎖住場次的標題');
+  const v = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(12), Buffer.from([0xa9, 0x78, 0x79, 0x7a]), Buffer.from('+25.0+121.0/')]);
+  caught({ 'a.mp4': v }, '個人資料', { book: book(v) });
+  caught({ 'a.html': '<img src=https://example.org/a.png>' }, '沒登記授權的素材');
+  caught({ 'a.html': '<img src="//example.org/a.png">' }, '沒登記授權的素材');
+  caught({ 'a.txt': Buffer.from([0x41, 0xa4, 0xa4, 0x41]) }, '看不進去的檔');
+});
+test('還原跳脫寫法不會把一般程式弄成誤抓', () => {
+  clean({ 'a.js': 'const re = /\\d+\\.\\w{2,}/; const p = "100%"; const c = a && b; const u = "\\u00a9 2026"; f("https://example.org/x?a=1&b=2")', 'a.css': 'a::before{content:"\\201C"}' });
+});

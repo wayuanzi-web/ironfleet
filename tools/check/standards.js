@@ -1,18 +1,21 @@
 // 把關的標準（手冊1 第 5.3 節）：同一筆合併既改功能、又改鬆既有的標準，就變紅。只收緊、只加新測試的不會紅。
 // 單獨一筆改鬆會過，但會列出來：要附改前改後兩組結果，由主控決定並記一行。
 // 紅線的壞樣本、鎖住名單、人名清單只准加：拿掉的話，單獨一筆也紅。
-// 看得懂的：測試檔裡的 assert／expect、門檻常數、跳過測試；測試資料與基準圖；上限檔的硬保護；check 跑哪些項目。
-// 分不出是鬆是緊的一律當成改鬆。做法與限制見 docs/howto/check/README.md。
+// 看得懂的：測試檔（一句一句比，跨行、對照表都算）、跳過測試；測試資料與基準圖；上限檔的硬保護；check 跑哪些項目。
+// 既有測試檔裡改掉或不見的句子，要說得出為什麼沒有變鬆；說不出來的一律當成改鬆。做法與限制見 docs/howto/check/README.md。
 'use strict';
 const { changes } = require('./lib.js');
+const { rows } = require('./js-rows.js');
 
 const TEST = /\.test\.m?js$|(^|\/)test\/.*\.m?js$/;
 const DATA = /(^|\/)test\/.*\.json$|(^|\/)(baseline|golden)\/|\.golden\.\w+$/;
+const LIST = 'tools/check/run-list.json';
 const LIMITS = /^engine\/core\/limits\.json$|^tools\/check\/budget\.json$/;
 const FULL = /^tools\/build\/full\.json$/;
 const FUNC = /^(engine|modes|seats|packs|hub|tools|\.github)\//;
 const isStd = (f) => TEST.test(f) || DATA.test(f) || LIMITS.test(f) || FULL.test(f);
-const isFunc = (f) => FUNC.test(f) && !isStd(f) && !/\.md$|\/refs\.json$|^tools\/check\/(words|words-allow|names|locked|public|licenses|owners)\.json$/.test(f);
+const FLOW = /^\.github\/workflows\/check(-full)?\.yml$/;
+const isFunc = (f) => FUNC.test(f) && !FLOW.test(f) && !isStd(f) && !/\.md$|\/refs\.json$|^tools\/check\/(words|words-allow|names|locked|public|licenses|owners|run-list)\.json$/.test(f);
 
 const UP = /tol|eps|max|limit|ceil|最多|上限|容許|門檻|budget/i; // 變大＝變鬆
 const DOWN = /min|least|floor|至少|下限/i; // 變小＝變鬆
@@ -25,8 +28,7 @@ function lost(a, b) {
   for (const l of b) pool.set(l, (pool.get(l) || 0) + 1);
   return a.filter((l) => { const n = pool.get(l) || 0; if (n) pool.set(l, n - 1); return !n; });
 }
-const rows = (t) => t.split('\n').map((l) => l.replace(/(^|\s)\/\/.*$/, '').trim()).filter(Boolean);
-// 一行 assert 的「預期」那一半：方法、比較符號、最後一個參數、裡面的門檻。只改呼叫方式、沒改預期的，簽名相同
+// 一句 assert 的「預期」那一半：方法、比較符號、最後一個參數、裡面的門檻。只改呼叫方式、沒改預期的，簽名相同
 function args(s) {
   const out = [''];
   let depth = 0;
@@ -42,14 +44,17 @@ function args(s) {
   return out.map((x) => x.trim()).filter(Boolean);
 }
 const CALL = /\b(?:assert|expect)\b/;
+const cmp = (t) => [...t.matchAll(/(===|!==|==|!=|<=|>=|<|(?<!=)>)\s*(-?[\w.'"]+)/g)].map((x) => x[1] + x[2]).join(' ');
 function sign(l) {
-  const m = /\bassert(?:\.(\w+))?\s*\(/.exec(l);
-  const cmp = (t) => [...t.matchAll(/(===|!==|==|!=|<=|>=|<|>)\s*(-?[\w.'"]+)/g)].map((x) => x[1] + x[2]).join(' ');
-  if (m) {
-    const a = args(l.slice(m.index + m[0].length));
-    const one = !m[1] || ['ok', 'throws', 'doesNotThrow', 'rejects', 'fail'].includes(m[1]);
-    // 只有一個參數的：有比較符號就看比較的那一半，沒有的整句都是預期
-    return `${m[1] || 'ok'}|${one ? `${/^\s*!/.test(a[0] || '') ? '!' : ''}${cmp(a[0] || '') || (m[1] === 'throws' ? '' : a[0])}|${m[1] === 'throws' ? a[1] || '' : ''}` : a.slice(1, 2).join()}`;
+  const all = [...l.matchAll(/\bassert(?:\.(\w+))?\s*\(/g)];
+  if (all.length) {
+    const head = l.slice(0, all[0].index);
+    return (/&&|\|\||\?/.test(head) ? head : '') + all.map((m) => { // 前面多了條件，不算同一句
+      const a = args(l.slice(m.index + m[0].length));
+      const one = !m[1] || ['ok', 'throws', 'doesNotThrow', 'rejects', 'fail'].includes(m[1]);
+      // 只有一個參數的：有比較符號就看比較的那一半，沒有的整句都是預期
+      return `${m[1] || 'ok'}|${one ? `${/^\s*!/.test(a[0] || '') ? '!' : ''}${cmp(a[0] || '') || (m[1] === 'throws' ? '' : a[0])}|${(a[0] || '').match(/&&|\|\||\?\?/g) || ''}|${m[1] === 'throws' ? a[1] || '' : ''}` : a.slice(1, 2).join()}`;
+    }).join('；');
   }
   const e = /\bexpect\b.*?\)\s*\.(.*)$/.exec(l);
   return e ? `expect|${e[1]}` : `raw|${l}`;
@@ -82,30 +87,84 @@ function shorter(a, b) {
   if (!x.length || x.length !== y.length || a.replace(L, '[]') !== b.replace(L, '[]') || !/includes|some|anyOf|accept|可接受/.test(a)) return false;
   return x.every((m, i) => { const have = new Set(args(m[1])); const now = args(y[i][1]); return now.length && now.every((v) => have.has(v)); });
 }
-function testFile(file, old, now, moved) {
-  const out = [];
-  const [a, b] = [rows(old), rows(now)];
-  const gone = lost(a, b);
-  const fresh = lost(b, a);
-  const signs = [...fresh, ...moved].map(sign);
-  const tests = /\b(?:test|it)\s*\(/g;
-  let gave = 0; // 搬到新檔的測試有幾個
-  for (const l of gone) {
-    if (moved.includes(l)) { gave += (l.match(tests) || []).length; moved.splice(moved.indexOf(l), 1); continue; }
-    const named = /(?:const|let|var|,|\{)?\s*["']?([\w$\u4e00-\u9fff]+)["']?\s*[:=]\s*[-\d[]/.exec(l)?.[1] || '';
-    const hard = CALL.test(l);
-    if (!hard && !(UP.test(named) || DOWN.test(named) || EXACT.test(named))) continue;
-    if (fresh.some((n) => shorter(l, n))) continue;
-    if (hard && signs.includes(sign(l)) && !sign(l).startsWith('raw')) { signs.splice(signs.indexOf(sign(l)), 1); continue; }
-    const twin = fresh.filter((n) => bone(n) === bone(l)).map((n) => direction(l, n));
-    if (twin.includes('tight')) continue;
-    const at = l.length > 70 ? `${l.slice(0, 70)}…` : l;
-    out.push(`${file}：${twin.length ? '改了預期值或放寬了容許值' : '既有的檢查不見了，或改了預期值'}「${at}」`);
+// 一句話裡「可能是答案」的東西，照順序：字面值、比較與邏輯符號；寫在陣列、物件裡的名稱也算
+const OPS = new Set('=== !== == != < > <= >= ! && || ??'.split(' '));
+const VALUE = /^(?:true|false|null|undefined|NaN|Infinity)$/;
+function facts(items, inData = false) {
+  return items.flatMap((x) => (x.parts ? [...(x.v === '(' ? [] : [x.v]), ...x.parts.flatMap((p) => facts(p, x.v !== '('))]
+    : x.t === 'lit' || (x.t === 'p' && OPS.has(x.v)) || (x.t === 'id' && (inData || VALUE.test(x.v))) ? [x.v] : []));
+}
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// 拿來一列一列跑的對照表（for … of 後面的）多一列是加測試；既有的列要原封不動、順序一樣。別處的清單多了東西，分不出是不是預期值，不放行
+function grown(r, n, loops) {
+  const loop = r.items[0].v === 'for';
+  const name = /^(?:const|let|var) ([\w$]+)=/.exec(n.text)?.[1];
+  if (loop ? n.items[0].v !== 'for' : !name || !loops.has(name)) return false;
+  const [a, b] = [r, n].map((x) => (loop ? x.items.find((y) => y.parts)?.parts[0] || [] : x.items));
+  if (a.length !== b.length || !a.length) return false;
+  const last = a.length - 1;
+  const [x, y] = [a[last], b[last]];
+  if (!x.parts || !y.parts || x.v !== y.v || x.v === '(' || !same(facts(a.slice(0, last)), facts(b.slice(0, last)))) return false;
+  let k = 0;
+  for (const p of y.parts) if (k < x.parts.length && same(facts(x.parts[k], true), facts(p, true))) k++;
+  return k === x.parts.length;
+}
+const covers = (a, b, loops) => same(facts(a.items), facts(b.items)) || grown(a, b, loops);
+const TESTS = /^(?:test|it|describe)$/;
+// 測試的名稱不是預期：test('甲', …) 改名不算
+function unnamed(r) {
+  const [head, ...rest] = r.items;
+  const at = rest.findIndex((x) => x.v === '(' && x.parts);
+  if (!TESTS.test(head.v) || at < 0 || rest[at].parts[0]?.[0]?.t !== 'lit') return r;
+  const items = [head, ...rest.slice(0, at), { ...rest[at], parts: [[], ...rest[at].parts.slice(1)] }, ...rest.slice(at + 1)];
+  return { ...r, items };
+}
+const isLoad = (r) => !/\.json['"]/.test(r.text) && /^(?:import\b|export\b.*\bfrom\b|(?:const|let|var)[^=]*=(?:await import|require)\((?:'[^']*'|"[^"]*")\)[\w.]*$)/.test(r.text) || r.text === "'use strict'";
+// 包在外面的條件只准變少：多包一層 if、try，檢查就可能不會跑
+const inside = (a, b) => !lost(b.ctx, a.ctx).length;
+// 舊的一句在新檔裡找不到一樣的：說得出沒有變鬆就回傳空字串
+function why(r, fresh, loops) {
+  if (isLoad(r)) return '';
+  const l = r.text;
+  const hard = CALL.test(l);
+  const take = (ok) => { const i = fresh.findIndex((n) => inside(r, n) && ok(n)); if (i >= 0) fresh.splice(i, 1); return i >= 0; };
+  if (take((n) => n.text === l) || take((n) => shorter(l, n.text))) return '';
+  if (take((n) => bone(n.text) === bone(l) && direction(l, n.text) === 'tight')) return '';
+  if (hard) { if (!sign(l).startsWith('raw') && take((n) => sign(n.text) === sign(l))) return ''; } else {
+    const old = unnamed(r);
+    const have = facts(old.items);
+    const call = !/^(?:const|let|var|return|function|async function|class)\b|^[\w$.]+=/.test(l);
+    if (!have.length && !call) return ''; // 沒有任何值的宣告：只是準備工作
+    const list = /accept|anyOf|allow|可接受|\.(?:includes|some)\(/i.test(l);
+    const who = (x) => /^(?:await )?[\w$.]*/.exec(x.text)[0]; // 直接呼叫的要叫同一個函式：hit(r) 換成 skip(r) 不算同一句
+    if (take((n) => (!call || who(n) === who(r)) && !CALL.test(n.text) && (list ? same(have, facts(unnamed(n).items)) : covers(old, unnamed(n), loops)))) return '';
   }
-  const count = (t, re) => (t.match(re) || []).length;
-  const off = /\b(?:test|it|describe)\.(?:skip|todo|only)\b|\bskip\s*:\s*(?!false)|\btodo\s*:\s*(?!false)/g;
-  if (count(now, off) > count(old, off)) out.push(`${file}：多了跳過的測試`);
-  if (count(now, tests) + gave < count(old, tests)) out.push(`${file}：測試的數目變少`);
+  if (fresh.some((n) => n.text === l)) return '被包進新的條件裡，可能不會跑';
+  return fresh.some((n) => bone(n.text) === bone(l)) ? '改了預期值或放寬了容許值' : '既有的檢查不見了，或改了預期值';
+}
+const key = (r) => `${r.ctx.join()}\n${r.text}`;
+function testFile(file, old, now, moved) {
+  let a;
+  let b;
+  try { [a, b] = [rows(old), rows(now)]; } catch (e) { return [`${file}：看不懂這個檔（${e.message}），當成改鬆`]; }
+  const out = [];
+  const minus = (x, y) => { const pool = lost(x.map(key), y.map(key)); return x.filter((r) => { const i = pool.indexOf(key(r)); if (i >= 0) pool.splice(i, 1); return i >= 0; }); };
+  const fresh = minus(b, a);
+  const loops = new Set(b.flatMap((r) => (r.items[0].v === 'for' ? [...r.text.matchAll(/ ?of(?: |\b)(?:Object\.\w+\()?([\w$]+)/g)].map((m) => m[1]) : [])));
+  const isTest = (r) => TESTS.test(r.items[0].v);
+  let gave = 0; // 搬到新檔的測試有幾個
+  for (const r of minus(a, b)) {
+    const m = moved.findIndex((n) => n.text === r.text && inside(r, n));
+    if (m >= 0) { moved.splice(m, 1); if (isTest(r)) gave++; continue; }
+    const w = why(r, fresh, loops);
+    if (w) out.push(`${file}：${w}「${r.text.length > 70 ? `${r.text.slice(0, 70)}…` : r.text}」`);
+  }
+  const count = (list, re) => list.reduce((n, r) => n + (r.text.match(re) || []).length, 0);
+  const off = /\b(?:test|it|describe)\.(?:skip|todo|only)\b|\bskip:(?!false)|\btodo:(?!false)/g;
+  if (count(b, off) > count(a, off)) out.push(`${file}：多了跳過的測試`);
+  const stop = (list) => list.filter((r) => /^return$|^(?:t|this)\.skip\(|^process\.exit\(/.test(r.text)).length;
+  if (stop(b) > stop(a)) out.push(`${file}：多了提早離開，後面的檢查可能不會跑`);
+  if (b.filter(isTest).length + gave < a.filter(isTest).length) out.push(`${file}：測試的數目變少`);
   return out;
 }
 function leaves(v, trail = '', out = new Map()) {
@@ -144,7 +203,7 @@ function judge(list) {
   const loose = [];
   const never = [];
   const func = list.filter((c) => isFunc(c.file)).map((c) => c.file);
-  const added = list.filter((c) => TEST.test(c.file) && c.old === null && c.now).flatMap((c) => rows(str(c.now)));
+  const added = list.filter((c) => TEST.test(c.file) && c.old === null && c.now).flatMap((c) => { try { return rows(str(c.now)); } catch { return []; } });
   for (const c of list) {
     const [old, now] = [str(c.old), str(c.now)];
     if (old === null) continue;
@@ -155,6 +214,16 @@ function judge(list) {
     else if (c.file === 'package.json') {
       const [a, b] = [JSON.parse(old).scripts || {}, JSON.parse(now || '{}').scripts || {}];
       for (const k of Object.keys(a).filter((x) => /^check/.test(x))) for (const s of steps(a[k])) if (!steps(b[k]).includes(s)) loose.push(`package.json：${k} 少跑了「${s}」`);
+    }
+    if (c.file === LIST) {
+      const [a, b] = [JSON.parse(old).run, JSON.parse(now || '{"run":{}}').run];
+      for (const k of Object.keys(a)) if (a[k] !== b[k]) (/^(?:鎖住與公開名單|把關的標準)$/.test(k) ? never : loose).push(`npm run check 少跑了「${k}」`);
+    }
+    if (FLOW.test(c.file)) {
+      const steps = (t) => (t || '').split('\n').map((l) => l.replace(/(^|\s)#.*$/, '').trim().replace(/^- /, '')).filter((l) => /npm run|node tools\/|^needs:|^if:|^types:|^pull_request:/.test(l));
+      for (const l of lost(steps(old), steps(now))) loose.push(`${c.file}：少了「${l}」`);
+      const soft = (t) => ((t || '').match(/continue-on-error|(?:npm run|node tools\/)[^\n|]*\|\|/g) || []).length;
+      if (soft(now) > soft(old)) loose.push(`${c.file}：失敗也放行的地方變多`);
     }
     if (c.file === 'tools/check/locked.json') {
       const [a, b] = [JSON.parse(old), JSON.parse(now || '{"campaigns":{}}')];

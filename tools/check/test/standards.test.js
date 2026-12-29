@@ -3,7 +3,10 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { hit, clean } = require('./_tree.js');
+const fs = require('fs');
+const path = require('path');
 const { judge } = require('../standards.js');
+const { rows } = require('../js-rows.js');
 
 const c = (file, old, now) => ({ file, old: old === null ? null : Buffer.from(old), now: now === null ? null : Buffer.from(now) });
 const FUNC = c('engine/ship/hull.js', 'a', 'b');
@@ -62,4 +65,77 @@ test('鎖住名單、人名清單、紅線壞樣本拿掉：單獨一筆也紅',
   hit(judge([c('tools/check/names.json', '{"names":["甲","乙"]}', '{"names":["甲"]}')]), '人名');
   hit(judge([c('tools/check/test/_repo.js', 'const BAD = {\n  甲: 1,\n  乙: 2,\n};', 'const BAD = {\n  甲: 1,\n};')]), '「乙」');
   clean(judge([c('tools/check/locked.json', L('z.a'), L('z.a', 'z.b')), c('tools/check/names.json', '{"names":["甲"]}', '{"names":["甲","乙"]}')]));
+});
+
+// 預期值不一定和 assert 寫在同一行：跨行、對照表、迴圈、自己包的檢查函式
+const TABLE = `const WANT = [
+  [['a/'], ['一', '二']],
+  [['b/'], []],
+];
+const CASES = { near: { in: 3, out: 40 }, far: { in: 9, out: 12 } };
+test('對照', () => {
+  for (const [only, want] of WANT) assert.deepStrictEqual(pick(only), want);
+  for (const [, x] of Object.entries(CASES)) assert.strictEqual(sink(x.in), x.out);
+  assert.strictEqual(
+    sink(6),
+    40,
+  );
+  assert.deepStrictEqual(all(), {
+    first: 1,
+    second: 'x',
+  });
+  hit(scan('壞的'), '抓到了');
+  verify(all());
+});
+`;
+const swap = (...pairs) => { let t = TABLE; for (const [a, b] of pairs) { assert.ok(t.includes(a), a); t = t.replace(a, b); } return judge([FUNC, c(T, TABLE, t)]); };
+for (const [name, ...pairs] of [
+  ['跨行的 strictEqual', ['    40,', '    45,']], ['跨行的 deepStrictEqual 改數字', ['first: 1', 'first: 2']], ['跨行的 deepStrictEqual 改字', ["second: 'x'", "second: 'y'"]],
+  ['對照表改一列', ["['一', '二']", "['一']"]], ['對照表刪一列', ["  [['b/'], []],\n", '']], ['對照表兩列的答案對調', ["['一', '二']", '[]'], ["['b/'], []", "['b/'], ['一', '二']"]],
+  ['物件寫的對照表改答案', ['out: 12', 'out: 15']], ['物件寫的對照表少一項', [", far: { in: 9, out: 12 }", '']], ['一列裡多收一個答案', ["['一', '二']", "['一', '二', '三']"]],
+  ['自己包的檢查函式改預期', ["'抓到了'", "'抓'"]], ['自己包的檢查函式不叫了', ['  verify(all());\n', '']], ['換成叫別的函式', ['verify(all())', 'noop(all())']],
+  ['迴圈改成跑空的', ['of WANT)', 'of [])'], ['const WANT', 'const OLD']], ['用 if (false) 包起來', ["  hit(scan('壞的'), '抓到了');", "  if (false) { hit(scan('壞的'), '抓到了'); }"]],
+  ['用 if (false) 包起來，不加大括號', ['  assert.strictEqual(', '  if (false) assert.strictEqual(']], ['用 try 吞掉', ["  hit(scan('壞的'), '抓到了');", "  try { hit(scan('壞的'), '抓到了'); } catch {}"]],
+  ['前面加上不成立的條件', ['  assert.strictEqual(', '  no && assert.strictEqual(']], ['提早離開', ["  hit(scan('壞的'), '抓到了');", "  return;\n  hit(scan('壞的'), '抓到了');"]],
+  ['不是拿來跑的清單多了東西', ["hit(scan('壞的'), '抓到了')", "hit(scan('壞的'), '抓到了', 0.5)"]],
+]) test(`預期值在別的地方，${name}：紅`, () => hit(swap(...pairs), '同一筆改了功能'));
+for (const [name, ...pairs] of [
+  ['對照表多一列', ["  [['b/'], []],\n", "  [['b/'], []],\n  [['c/'], ['三']],\n"]], ['物件寫的對照表多一項', ['far:', 'mid: { in: 5, out: 20 }, far:']],
+  ['只重新排版、加註解', ['    sink(6),\n    40,\n  ', 'sink(6), 40'], ['const WANT = [\n', 'const WANT = [ // 人工對照\n\n']], ['測試改名', ["test('對照'", "test('對照表'"]],
+  ['換被檢查的函式名稱', ['pick(only)', 'choose(only)'], ['sink(6)', 'sinkShip(6)']], ['加一個引用', ['const WANT', "const os = require('os');\nconst WANT"]],
+]) test(`只收緊或沒動到預期，${name}：不紅`, () => clean(swap(...pairs)));
+
+test('審核第 1 輪的例子：真的測試檔改對照表的答案，會紅', () => {
+  const f = 'tools/test/new.test.js';
+  const old = fs.readFileSync(path.join(__dirname, '../../..', f), 'utf8');
+  const now = old.replace("[['engine/ship/'], ['BP-SEA-002']]", "[['engine/ship/'], []]");
+  assert.notStrictEqual(old, now);
+  hit(judge([c('tools/new-task.js', 'a', 'b'), c(f, old, now)]), '同一筆改了功能');
+});
+test('預期值改成讀另一份資料檔：紅', () => hit(judge([FUNC, c(T, "const W = require('./a.json');", "const W = require('./b.json');")]), '同一筆改了功能'));
+test('既有的測試檔看不懂時當成改鬆', () => hit(judge([FUNC, c(T, base, 'test(')]), '看不懂這個檔'));
+test('切句子：看得懂 repo 裡每一個測試檔，字串、正規式、樣板裡的括號不會弄亂', () => {
+  assert.deepStrictEqual(rows("a(/[)/]{/g, `x${b({ c: '}' })}`);\nif (d) e(1); else f(2)\ng()").map((r) => [r.ctx.join(), r.text]), [['', "a(/[)/]{/g,`x${b({ c: '}' })}`)"], ['', 'if(d)'], ['if', 'e(1)'], ['', 'else'], ['else', 'f(2)'], ['', 'g()']]);
+  const { walk } = require('../lib.js');
+  const root = path.join(__dirname, '../../..');
+  const files = walk(root).filter((x) => /\.test\.m?js$|\/test\/.*\.m?js$/.test(x));
+  assert.ok(files.length >= 8);
+  for (const x of files) assert.ok(rows(fs.readFileSync(path.join(root, x), 'utf8')).length, x);
+});
+test('檢查清單少一項：紅；鎖住名單與把關的標準拿掉，單獨一筆也紅；多一項不紅', () => {
+  const f = 'tools/check/run-list.json';
+  const run = JSON.parse(fs.readFileSync(path.join(__dirname, '../run-list.json'), 'utf8')).run;
+  const without = (k) => JSON.stringify({ run: Object.fromEntries(Object.entries(run).filter(([x]) => x !== k)) });
+  const old = JSON.stringify({ run });
+  for (const k of Object.keys(run)) hit(judge([FUNC, c(f, old, without(k))]), `少跑了「${k}」`);
+  for (const k of ['鎖住與公開名單', '把關的標準']) hit(judge([c(f, old, without(k))]), k);
+  hit(judge([FUNC, c(f, old, null)]), '少跑了「字表」');
+  clean(judge([FUNC, c(f, old, JSON.stringify({ run: { ...run, 新的: './x.js' } }))]));
+});
+test('流程檔拿掉 npm run check 或改成失敗也放行：紅；加步驟不紅', () => {
+  const f = '.github/workflows/check.yml';
+  const y = 'jobs:\n  check:\n    needs: [a]\n    steps:\n      - run: npm run check\n      - run: node tools/build/gate.js\n';
+  hit(judge([FUNC, c(f, y, y.replace('      - run: npm run check\n', ''))]), '少了「run: npm run check」');
+  hit(judge([FUNC, c(f, y, y.replace('npm run check', 'npm run check || true'))]), '失敗也放行');
+  clean(judge([FUNC, c(f, y, `${y}      - run: npm run check:content\n`)]));
 });

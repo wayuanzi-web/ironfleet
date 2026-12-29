@@ -58,7 +58,7 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function findCodes(text, list) {
   const hit = new Set();
   for (const code of Object.keys(list.campaigns)) {
-    if (new RegExp(`(?<![a-z0-9])${esc(short(code))}(?![a-z0-9])`, 'i').test(text)) hit.add(code);
+    if (new RegExp(`(?<![a-z0-9])${esc(short(code)).replace(/-/g, '[-_]')}(?![a-z0-9])`, 'i').test(text)) hit.add(code);
   }
   return hit;
 }

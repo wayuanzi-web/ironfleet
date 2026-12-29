@@ -153,6 +153,13 @@ test('內容檢查：接點名稱寫錯會紅，還沒有的檢查會說，外�
     assert.match(r.stderr, /anchors 要是/);
   });
 });
+test('npm run check 那一段：五項都在，而且真的都有跑', () => {
+  const { run } = require('../run-list.json');
+  assert.deepStrictEqual(Object.keys(run), ['字表', '依賴方向', '鎖住與公開名單', '引擎能力', '把關的標準']);
+  const files = { 'docs/caps.json': { caps: { 'CAP-1': { name: 'x', by: 'y', when: '必做', state: 'todo' } } }, 'engine/a.js': "import a from '../packs/a.json';\nconst y = 1944;", ...C('day-1900', { tier: 'open' }) };
+  const r = tree(files, (d) => require('../run.js').all(d)); // 不是 git 的資料夾，把關的標準一定會出聲
+  hit(r, '引擎不認識內容', '依賴方向', '名單：', '引擎能力', '把關的標準');
+});
 test('npm run check 那一段：有違規結束碼是 1，檢查自己壞掉也算沒過', () => {
   const env = { ...process.env };
   delete env.GITHUB_EVENT_PATH;

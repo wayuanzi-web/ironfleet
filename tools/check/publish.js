@@ -24,15 +24,37 @@ const extOf = (f) => path.extname(f).slice(1).toLowerCase();
 const IDNO = /(?<![A-Za-z0-9])[A-Z][12]\d{8}(?![A-Za-z0-9])/; // 身分證字號的樣子
 const WORK = /(?<![\w.])\/(?:mnt|workspace|tmp|var\/folders)\/[\w.-]+|file:\/\/\/\w/;
 
-// 跳脫寫法還原：\u4e00、\x41、&#19968;、&nbsp;、%E4%B8%80
-function unescape(t) {
-  const cp = (h, base) => { const n = parseInt(h, base); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ' '; };
-  return t.replace(/\\u\{([0-9a-f]+)\}|\\u([0-9a-f]{4})|\\x([0-9a-f]{2})|&#x([0-9a-f]+);/gi, (_, a, b, c, d) => cp(a || b || c || d, 16))
-    .replace(/\\[nrt]/g, '\n').replace(/&#(\d+);/g, (_, d) => cp(d, 10)).replace(/&[a-z]{2,8};/gi, ' ')
-    .replace(/(?:%[0-9a-f]{2})+/gi, (m) => Buffer.from(m.replace(/%/g, ''), 'hex').toString('utf8'));
+// 跳脫寫法還原成看得到的字。同一段字可以疊好幾層（JSON 裡再包 JSON、%25E4），所以做到不再變為止，最多 5 層。
+// 認得：\u4e00、\u{4e00}、\U00004e00、\xe4\xb8\x80、\344\270\200、CSS 的 \4e00、&#19968;、&#x4E00;、%E4%B8%80、%u4e00；十六進位大小寫都可以，前面幾條反斜線都可以
+const cp = (h, base) => { const n = parseInt(h, base); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ' '; };
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", bsol: '\\', sol: '/', colon: ':', period: '.', commat: '@', num: '#', percnt: '%', lowbar: '_', hyphen: '-', dash: '-' };
+function bytes(list) { // 一串位元組：是 UTF-8 就照 UTF-8，不是就一個一個當字元
+  const b = Buffer.from(list);
+  const t = b.toString('utf8');
+  return t.includes('\ufffd') ? b.toString('latin1') : t;
 }
+function once(t) {
+  return t.replace(/\\+U(000[0-9a-fA-F]{5}|0010[0-9a-fA-F]{4})/g, (_, h) => cp(h, 16))
+    .replace(/(?:\\+u\{0*([0-9a-f]{1,6})\})|(?:\\+|%)u([0-9a-f]{4})/gi, (_, a, b) => (a ? cp(a, 16) : String.fromCharCode(parseInt(b, 16))))
+    .replace(/(?:\\+x[0-9a-f]{2})+/gi, (m) => bytes(m.match(/[0-9a-f]{2}(?=\\|$)/gi).map((h) => parseInt(h, 16))))
+    .replace(/(?:\\+[0-3][0-7]{2}){2,}|\\+[0-3][0-7]{2}(?![0-9a-f])/gi, (m) => bytes(m.match(/[0-7]{3}/g).map((h) => parseInt(h, 8))))
+    .replace(/\\+0{0,2}([0-9a-f]{4})(?:\r\n|[ \t\r\n\f])?/gi, (_, h) => cp(h, 16))
+    .replace(/\\[nrt]/g, '\n')
+    .replace(/&#x0*([0-9a-f]{1,6});?/gi, (_, h) => cp(h, 16)).replace(/&#0*(\d{1,7});?/g, (_, d) => cp(d, 10))
+    .replace(/&([a-z]{2,31});/gi, (_, n) => NAMED[n.toLowerCase()] || ' ')
+    .replace(/(?:%[0-9a-f]{2})+/gi, (m) => bytes(m.match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16))));
+}
+const HIDE = /[\u00ad\u200b-\u200f\u2060-\u2064\ufeff]/g; // 看不見的字，夾在中間會騙過比對
+function unescape(text) {
+  let t = text.replace(HIDE, '');
+  for (let k = 0; k < 5; k++) { const n = once(t).replace(HIDE, ''); if (n === t) break; t = n; }
+  return t;
+}
+const utf8 = (buf) => { try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return null; } };
 // 照片裡的拍攝位置：EXIF 的 GPS 欄位
-function hasGps(buf) {
+function hasGps(buf, kind) {
+  if (kind === 'mp4' && [Buffer.from([0xa9, 0x78, 0x79, 0x7a]), 'loci', 'location.ISO6709'].some((x) => buf.includes(x))) return true; // 影片
+
   for (let i = buf.indexOf('Exif\0\0'); i >= 0; i = buf.indexOf('Exif\0\0', i + 6)) if (gpsAt(buf.subarray(i + 6))) return true;
   for (const tag of ['eXIf', 'EXIF']) { const i = buf.indexOf(tag); if (i >= 0 && gpsAt(buf.subarray(i + (tag === 'EXIF' ? 8 : 4)))) return true; }
   return buf.includes('GPSLatitude');
@@ -89,14 +111,16 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
     }
     if (deep === false) return;
     let n = 0; // 文字檔裡塞的圖、聲音、模型，拆出來照一般檔案掃
-    for (const m of text.matchAll(/(data:([\w.+/-]*)[^,"'()\s]{0,60};base64,)?([A-Za-z0-9+/_-]{24,}={0,2})/g)) {
+    for (const m of text.matchAll(/(data:([\w.+/-]*)[^,"'()\s]{0,60};base64,)?([A-Za-z0-9+/_-]{16,}={0,2})/g)) {
       const buf = Buffer.from(m[3], 'base64');
       const kind = kindOf(buf);
+      const plain = !m[1] && !kind && utf8(buf); // 沒寫是什麼的 base64，解得出文字就照文字掃
+      if (plain && !/[\x00-\x08\x0e-\x1f\x7f]/.test(plain)) words(plain, `${where} 裡的 base64 文字`, skip, false);
       if (!m[1] && (m[3].length < 200 || !kind)) continue;
       one(buf, `${where} 裡的第 ${++n} 個內嵌檔`, kind || /svg/.exec(m[2])?.[0] || (/^(?:image|audio|video|font|model)\//.test(m[2] || '') ? 'bin' : 'txt'), skip);
     }
     for (const m of text.matchAll(/data:image\/svg\+xml(?!;base64)[^,]*,/g)) asset(Buffer.from(text.slice(m.index, m.index + 200)), `${where} 裡的內嵌圖（svg）`);
-    for (const m of text.matchAll(/https?:\/\/[^\s"'`<>()\\]+\.(\w+)(?=["'`)\s?#])/g)) {
+    for (const m of text.matchAll(/(?:https?:)?\/\/[^\s"'`<>()\\]+\.(\w+)(?=["'`)\s?#>])/g)) {
       if (ASSET.has(m[1].toLowerCase()) && linked(text, m.index)) asset(Buffer.from(m[0]), `${where} 引用的外部素材（${line0(text, m.index)}）`);
     }
   }
@@ -114,14 +138,23 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
     const kind = kindOf(buf);
     if (kind === '壓縮檔' || kind === 'pdf') { bad.add(`看不進去的檔：${where}（${kind}）`); return; }
     if (ASSET.has(ext) || ASSET.has(kind)) asset(buf, where);
-    if (TEXT.has(ext) && !buf.includes(0)) { words(buf.toString('utf8'), where, skip); return; }
-    if (hasGps(buf)) bad.add(`個人資料：${where} 帶著拍攝位置`);
+    if (TEXT.has(ext) && !buf.includes(0)) {
+      if (utf8(buf) === null) bad.add(`看不進去的檔：${where}（文字檔要存成 UTF-8）`);
+      words(buf.toString('utf8'), where, skip);
+      return;
+    }
+    if (hasGps(buf, kind)) bad.add(`個人資料：${where} 帶著拍攝位置`);
     const more = kind === 'png' ? pngText(buf) : '';
     redline.scanBytes(bad, buf, where);
     const seen = buf.toString('utf8') + more;
-    for (const t of [seen, buf.toString('utf16le'), buf.subarray(1).toString('utf16le')]) {
-      titles(t, where);
-      if (hidden.findNames(t.replace(/[\x00-\x1f\ufffd]+/g, '\n'), wide).length) bad.add(`真實人名：${where}`);
+    // 文字在二進位檔裡可能是 UTF-8 或兩個位元組一個字（高低位元組各兩種、從單數或雙數開始），每一種都再還原跳脫寫法
+    const swap = (b) => Buffer.from(b.subarray(0, b.length & ~1)).swap16();
+    for (const raw of [seen, ...[buf, buf.subarray(1)].flatMap((b) => [b.toString('utf16le'), swap(b).toString('utf16le')])]) {
+      const plain = unescape(raw);
+      for (const t of plain === raw ? [raw] : [raw, plain]) {
+        titles(t, where);
+        if (hidden.findNames(t.replace(/[\x00-\x1f\ufffd]+/g, '\n'), wide).length) bad.add(`真實人名：${where}`);
+      }
     }
     // 其他規則只看夠長的可讀片段，免得二進位的亂碼湊出假的信箱
     words((seen.match(/[^\x00-\x08\x0e-\x1f\x7f-\x9f\ufffd]{12,}/g) || []).join('\n'), where, true, false);
