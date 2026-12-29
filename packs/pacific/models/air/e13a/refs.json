@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "e13a",
+  "name": "零式水上偵察機 E13A1",
+  "year": "1941 至 1945",
+  "checked": "2026-12-29",
+  "source": {
+    "author": "怒海雄鷹（經典版 skyhawk）專案",
+    "license": "本專案自製",
+    "changes": "從大和模型的 planes 節點拆出、轉正、原點移到機身、拆出螺旋槳、切成五塊、加接點",
+    "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
+  },
+  "dims": {"lengthM": 11.3, "spanM": 14.5, "heightM": 4.7, "from": "en.wikipedia.org/wiki/Aichi_E13A"},
+  "basis": "經典版 tools/build_ship.py 的 e13a() 用程式畫出來（和大和同一支程式），沒有載入外部模型或圖檔",
+  "deviations": ["機身長 10.3 公尺，比資料的 11.3 公尺短約 1 公尺（9%）；翼展 14.5 公尺相符。照經典版原樣沒有拉長，升到 4 級時重做", "沒有用經典版近景版（1108 個三角形，有汽缸頭與槳轂）：匯入器一次只能讀平常版"]
+}

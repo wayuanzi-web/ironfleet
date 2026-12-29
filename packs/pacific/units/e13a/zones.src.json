@@ -1,0 +1,94 @@
+{
+ "schema": 1,
+ "zones": [
+  {
+   "zone": "nose",
+   "kind": "engine",
+   "hp": 25,
+   "effects": [
+    "power",
+    "speed"
+   ],
+   "mat": "steel",
+   "fire": 0.6
+  },
+  {
+   "zone": "cockpit",
+   "kind": "cockpit",
+   "hp": 20,
+   "effects": [
+    "crew"
+   ],
+   "mat": "steel"
+  },
+  {
+   "zone": "body",
+   "kind": "fuel",
+   "hp": 30,
+   "effects": [
+    "power"
+   ],
+   "mat": "steel",
+   "fire": 0.8
+  },
+  {
+   "zone": "rear",
+   "kind": "hull",
+   "hp": 20,
+   "effects": [
+    "rudder"
+   ],
+   "mat": "steel"
+  },
+  {
+   "zone": "wingL",
+   "kind": "wing",
+   "hp": 35,
+   "effects": [
+    "speed"
+   ],
+   "mat": "steel",
+   "fire": 0.7
+  },
+  {
+   "zone": "wingR",
+   "kind": "wing",
+   "hp": 35,
+   "effects": [
+    "speed"
+   ],
+   "mat": "steel",
+   "fire": 0.7
+  },
+  {
+   "zone": "floatL",
+   "kind": "hull",
+   "hp": 25,
+   "effects": [
+    "speed"
+   ],
+   "mat": "steel"
+  },
+  {
+   "zone": "floatR",
+   "kind": "hull",
+   "hp": 25,
+   "effects": [
+    "speed"
+   ],
+   "mat": "steel"
+  },
+  {
+   "zone": "tail",
+   "kind": "tail",
+   "hp": 20,
+   "effects": [
+    "rudder"
+   ],
+   "mat": "steel"
+  }
+ ],
+ "estimated": [
+  "全部耐久、起火機率都是預設值"
+ ]
+}

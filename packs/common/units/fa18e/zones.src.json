@@ -1,0 +1,154 @@
+{
+ "schema": 1,
+ "zones": [
+  {
+   "zone": "radome",
+   "kind": "hull",
+   "hp": 20,
+   "effects": [
+    "firecontrol"
+   ],
+   "mat": "steel"
+  },
+  {
+   "zone": "cockpit",
+   "kind": "cockpit",
+   "hp": 25,
+   "effects": [
+    "crew"
+   ],
+   "mat": "steel"
+  },
+  {
+   "zone": "nosebay",
+   "kind": "hull",
+   "hp": 30,
+   "effects": [
+    "guns"
+   ],
+   "mat": "steel",
+   "fire": 0.3
+  },
+  {
+   "zone": "fuelFwd",
+   "kind": "fuel",
+   "hp": 45,
+   "effects": [
+    "power"
+   ],
+   "mat": "steel",
+   "fire": 0.7
+  },
+  {
+   "zone": "fuelAft",
+   "kind": "fuel",
+   "hp": 45,
+   "effects": [
+    "power"
+   ],
+   "mat": "steel",
+   "fire": 0.7
+  },
+  {
+   "zone": "intakeL",
+   "kind": "engine",
+   "hp": 30,
+   "effects": [
+    "power"
+   ],
+   "mat": "steel",
+   "fire": 0.3
+  },
+  {
+   "zone": "intakeR",
+   "kind": "engine",
+   "hp": 30,
+   "effects": [
+    "power"
+   ],
+   "mat": "steel",
+   "fire": 0.3
+  },
+  {
+   "zone": "engineL",
+   "kind": "engine",
+   "hp": 40,
+   "effects": [
+    "speed",
+    "power"
+   ],
+   "mat": "steel",
+   "fire": 0.6
+  },
+  {
+   "zone": "engineR",
+   "kind": "engine",
+   "hp": 40,
+   "effects": [
+    "speed",
+    "power"
+   ],
+   "mat": "steel",
+   "fire": 0.6
+  },
+  {
+   "zone": "wingL",
+   "kind": "wing",
+   "hp": 55,
+   "effects": [
+    "speed"
+   ],
+   "mat": "steel",
+   "fire": 0.4
+  },
+  {
+   "zone": "wingR",
+   "kind": "wing",
+   "hp": 55,
+   "effects": [
+    "speed"
+   ],
+   "mat": "steel",
+   "fire": 0.4
+  },
+  {
+   "zone": "finL",
+   "kind": "tail",
+   "hp": 25,
+   "effects": [
+    "rudder"
+   ],
+   "mat": "steel"
+  },
+  {
+   "zone": "finR",
+   "kind": "tail",
+   "hp": 25,
+   "effects": [
+    "rudder"
+   ],
+   "mat": "steel"
+  },
+  {
+   "zone": "stabL",
+   "kind": "tail",
+   "hp": 25,
+   "effects": [
+    "rudder"
+   ],
+   "mat": "steel"
+  },
+  {
+   "zone": "stabR",
+   "kind": "tail",
+   "hp": 25,
+   "effects": [
+    "rudder"
+   ],
+   "mat": "steel"
+  }
+ ],
+ "estimated": [
+  "全部耐久、起火機率都是預設值，等 03／07 的傷害接口定了再調"
+ ]
+}
