@@ -33,13 +33,13 @@ function bytes(list) { // 一串位元組：是 UTF-8 就照 UTF-8，不是就�
   const t = b.toString('utf8');
   return t.includes('\ufffd') ? b.toString('latin1') : t;
 }
-function once(t) {
-  return t.replace(/\\+U(000[0-9a-fA-F]{5}|0010[0-9a-fA-F]{4})/g, (_, h) => cp(h, 16))
-    .replace(/(?:\\+[ux]\{0*([0-9a-f]{1,6})\})|(?:\\+|%)u([0-9a-f]{4})/gi, (_, a, b) => (a ? cp(a, 16) : String.fromCharCode(parseInt(b, 16))))
-    .replace(/(?:\\+x[0-9a-f]{2})+/gi, (m) => bytes(m.match(/[0-9a-f]{2}(?=\\|$)/gi).map((h) => parseInt(h, 16))))
-    .replace(/(?:\\+[0-3][0-7]{2}){2,}|\\+[0-3][0-7]{2}(?![0-9a-f])/gi, (m) => bytes(m.match(/[0-7]{3}/g).map((h) => parseInt(h, 8))))
-    .replace(/\\+0{0,2}([0-9a-f]{4})(?:\r\n|[ \t\r\n\f])?/gi, (_, h) => cp(h, 16))
-    .replace(/\\[nrt]/g, '\n').replace(/\\+\//g, '/')
+function once(t) { // (?<!\\)：只從一串反斜線的最前面開始比，抓到的一樣，不會因為一長串反斜線變慢
+  return t.replace(/(?<!\\)\\+U(000[0-9a-fA-F]{5}|0010[0-9a-fA-F]{4})/g, (_, h) => cp(h, 16))
+    .replace(/(?:(?<!\\)\\+[ux]\{0*([0-9a-f]{1,6})\})|(?:(?<!\\)\\+|%)u([0-9a-f]{4})/gi, (_, a, b) => (a ? cp(a, 16) : String.fromCharCode(parseInt(b, 16))))
+    .replace(/(?:(?<!\\)\\+x[0-9a-f]{2})+/gi, (m) => bytes(m.match(/[0-9a-f]{2}(?=\\|$)/gi).map((h) => parseInt(h, 16))))
+    .replace(/(?:(?<!\\)\\+[0-3][0-7]{2}){2,}|(?<!\\)\\+[0-3][0-7]{2}(?![0-9a-f])/gi, (m) => bytes(m.match(/[0-7]{3}/g).map((h) => parseInt(h, 8))))
+    .replace(/(?<!\\)\\+0{0,2}([0-9a-f]{4})(?:\r\n|[ \t\r\n\f])?/gi, (_, h) => cp(h, 16))
+    .replace(/\\[nrt]/g, '\n').replace(/(?<!\\)\\+\//g, '/')
     .replace(/&#x0*([0-9a-f]{1,6});?/gi, (_, h) => cp(h, 16)).replace(/&#0*(\d{1,7});?/g, (_, d) => cp(d, 10))
     .replace(/&([a-z]{2,31});/gi, (_, n) => NAMED[n.toLowerCase()] || ' ')
     .replace(/(?:%[0-9a-f]{2})+/gi, (m) => bytes(m.match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16))));
@@ -52,8 +52,9 @@ function unescape(text) {
 }
 const looks = (text) => { // 同一段字的幾種看法：原樣、還原跳脫寫法、拿掉標籤（註解裡的字留著、拿掉各看一次）
   const plain = unescape(text);
-  const bare = (t) => t.replace(/<\/?\w[^>]*>/g, '');
-  return [...new Set([text, plain, ...(/<[\w!]/.test(text) ? [bare(plain.replace(/<!--|-->/g, ' ')), bare(plain.replace(/<!--[^]*?-->/g, ''))] : [])])];
+  const upTo = (t, end, re) => { const k = t.lastIndexOf(end) + end.length; return k < end.length ? t : t.slice(0, k).replace(re, '') + t.slice(k); }; // 後面沒有結尾就不用找，免得一大串 < 會很慢
+  const bare = (t) => upTo(t, '>', /<\/?\w[^>]*>/g);
+  return [...new Set([text, plain, ...(/<[\w!]/.test(text) ? [bare(plain.replace(/<!--|-->/g, ' ')), bare(upTo(plain, '-->', /<!--[^]*?-->/g))] : [])])];
 };
 // 沒寫是什麼的 base64（16 個字以上）：解得出文字的拿出來，包兩、三層也拆
 function inner(text, deep = 3) {
@@ -91,7 +92,7 @@ function gpsAt(t) {
   return false;
 }
 // 模型檔（.glb）裡純粹是幾何的段落：[從第幾個位元組, 多長]。壓縮（meshopt）與沒壓縮的用同一套核對，有一樣對不上就照一般內容掃：
-// 只被頂點或索引用到、型別是那一種該有的、長度剛好用完；壓縮的再看解開的大小、開頭的位元組；不和別的段落重疊
+// 頂點或索引有用到、型別是那一種該有的、用到段落結尾；壓縮的再看解開的大小、開頭的位元組；不和別的段落重疊
 const MESHOPT = ['EXT_meshopt_compression', 'KHR_meshopt_compression'];
 const HEAD = { ATTRIBUTES: [0xa0, 0xa1], TRIANGLES: [0xe0, 0xe1], INDICES: [0xd0, 0xd1] };
 const SHAPE = { POSITION: ['VEC3'], NORMAL: ['VEC3'], TANGENT: ['VEC4'], TEXCOORD: ['VEC2'], COLOR: ['VEC3', 'VEC4'], JOINTS: ['VEC4'], WEIGHTS: ['VEC4'], indices: ['SCALAR'] };
@@ -141,15 +142,17 @@ function geometry(buf) {
 // 像樣＝全長 10 個字以上、＠前面至少 3 個英文或數字而且有兩個連在一起。看的是還原跳脫寫法以後的字
 const READ = /[^\x00-\x08\x0e-\x1f\x7f-\x9f\ufffd]{12,}/g; // 二進位檔裡連著可讀的字
 const readable = (buf) => (buf.toString('utf8').match(READ) || []).join('\n');
-const mailLike = (text) => [...text.matchAll(/([A-Za-z0-9._%+-]+@)(?=((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}))/g)]
+const mailLike = (text) => [...text.matchAll(/(?<![A-Za-z0-9._%+-])([A-Za-z0-9._%+-]+@)(?=((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}))/g)]
   .some(([, name, host]) => name.length + host.length >= 10 && name.replace(/[^A-Za-z0-9]/g, '').length >= 3 && /[A-Za-z0-9]{2}/.test(name));
+const MAIL = /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}/;
 function calm(buf) {
   const parts = geometry(buf);
   if (!parts.length) return buf;
   const out = Buffer.from(buf);
   for (const [from, size] of parts) {
     if (looks(readable(buf.subarray(Math.max(0, from - 200), from + size + 200))).some(mailLike)) continue;
-    for (const m of buf.toString('latin1', from, from + size).matchAll(/[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}/g)) out[from + m.index + m[0].indexOf('@')] = 0x20;
+    // 找到一個就從它後面重新開始，緊接著的下一個才看得到
+    for (let at = from, m; (m = MAIL.exec(buf.toString('latin1', at, from + size))); at += m.index + m[0].length) out[at + m.index + m[0].indexOf('@')] = 0x20;
   }
   return out;
 }

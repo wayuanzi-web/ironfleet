@@ -8,6 +8,7 @@
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 
+// 信箱開頭的 (?<!…)：只從一串字的最前面開始比。抓到的一樣，少了它，很長的重複字母會慢到幾分鐘
 // 第三欄 text＝只掃文字檔（二進位檔的亂碼容易湊出假的信箱與號碼）
 const RULES = [
   ['對話網址', /claude\.ai\/(?:code|chat|share|project|cowork)\/[A-Za-z0-9_\-/?=&%.]{6,}/i],
@@ -16,13 +17,16 @@ const RULES = [
   ['token', /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-ant-[A-Za-z0-9_-]{10,})/],
   ['工作區路徑', /\/home\/(?:claude|user|runner)\b|\/Users\/[^/\s]+\/|[A-Z]:[\\/]+Users[\\/]+[^\\/\s]+/i],
   ['工作區路徑', /(?<![\w.~-])\/(?:home|Users)\/[A-Za-z_][\w.-]*|(?<![\w.-])\/root\/[\w.-]+/],
-  ['個人信箱', /[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com)(?!(?:anthropic|github)\.com)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/, 'text'],
-  ['個人信箱', /\b(?!noreply@)[A-Za-z0-9._%+-]+@(?:anthropic|github)\.com/, 'text'],
+  ['個人信箱', /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com)(?!(?:anthropic|github)\.com)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/, 'text'],
+  ['個人信箱', /(?<![A-Za-z0-9._%+-])[.%+-]*\b(?!noreply@)[A-Za-z0-9._%+-]+@(?:anthropic|github)\.com/, 'text'],
   ['手機號碼', /(?<![\w.+-])(?:09\d{2}|\+?886[- ]?\(?0?\)?9\d{2})[- ]?\d{3}[- ]?\d{3}(?![\w.-]*\d)/, 'text'],
 ];
 const NOREPLY = /^(?:noreply@(?:anthropic|github)\.com|[^@]+@users\.noreply\.github\.com)$/;
 
-const mask = (s) => RULES.reduce((t, [, re]) => t.replace(new RegExp(re.source, `${re.flags}g`), '＊＊＊'), s); // 檔名本身也可能是外洩
+function mask(s) { // 檔名本身也可能是外洩。遮到不再變為止：兩個連在一起的，遮掉前一個才看得到後一個
+  const t = RULES.reduce((x, [, re]) => x.replace(new RegExp(re.source, `${re.flags}g`), '＊＊＊'), s);
+  return t === s ? t : mask(t);
+}
 function scan(found, text, where, binary) {
   for (const [name, re, only] of RULES) {
     if (binary && only === 'text') continue;

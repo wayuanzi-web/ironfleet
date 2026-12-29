@@ -124,3 +124,9 @@ test('幾何段落只放行信箱這一條；範圍剛好是那幾段', () => {
   assert.deepStrictEqual(geometry(g), [0, 1].map((k) => [at + k * seg('沒事').length, seg('沒事').length]));
   assert.deepStrictEqual(geometry(Buffer.from('glTF 壞掉的檔')), []);
 });
+test('幾何裡有三十萬個重複的字，也在 20 秒內掃完，後面的信箱照擋', () => {
+  const start = Date.now();
+  const [ok, bad] = [NOISE, REAL].map((t) => hits(glb([[seg(`${'a'.repeat(300000)} ${t}`), GEO]])));
+  assert.deepStrictEqual([ok.length, bad.length], [0, 1]);
+  assert.ok(Date.now() - start < 20000, `掃了 ${Date.now() - start} 毫秒`);
+});
