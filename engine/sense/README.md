@@ -37,21 +37,24 @@ const core = makeCore({ behaviors, weapons, world, sense: makeSense(), engine, c
 |---|---|
 | `level` | `unknown` → `suspect`（肉眼近到六成、或兩種感測器都看到）→ `confirmed`（肉眼近到三成） |
 | `type` | `unknown` 只有類別（`air`、`ship`…，雷達、聲納是空字串）；`suspect` 以上是兵器代號，可能認錯；彈是武器類別 |
-| `iff` | 這一方**以為**它是哪一邊。`unknown` 一律不明；`suspect` 照種類猜：這一場用那一種的都同一邊就當它是，兩邊都有就不明；`confirmed` 才是真的 |
-| `pos`、`errM` | 估計的位置與最大誤差。誤差慢慢變，不會跳 |
+| `iff` | 這一方**以為**它是哪一邊。`unknown` 一律不明；`suspect` 照種類猜：這一場用那一種的（還沒進場的也數，等於開打前的簡報）都同一邊就當它是，兩邊都有就不明；`confirmed` 才是真的。認清楚過的，忘到一半不改口，全忘了才重來 |
+| `pos`、`errM` | 估計的位置與最大誤差。誤差慢慢變，不會跳；`errM` 從估計的距離算，推不回真的。**高度沒有誤差**。肉眼預設差 5%，有測距儀的給 `errM`、`errRad` |
+| `vel` | 真的速度，沒有誤差 |
 | `ageSec` | 多久沒再看到。照最後的速度往前推，越來越不準；過一半降一級；肉眼 10、雷達 20、聲納 60 秒後刪掉 |
-| `bearingOnly` | 被動聲納只有方位；距離一律寫聽得到的一半，不是真的 |
+| `bearingOnly` | 被動聲納只有方位；距離一律寫聽得到的一半，不是真的。是哪一艘聽到的還沒寫（5-1e） |
 | `threat` | 正往我方哪一個去、幾秒到（180 秒內；彈 150 公尺、單位 500 公尺以內經過才算） |
 
-`friendlyId: "always"`：自己人與盟友一直是 `confirmed`、`friend`。`by-sensor`：照上面的規則看，沒認清楚以前是不明。
+`friendlyId: "always"`：自己人與盟友一直是 `confirmed`、`friend`。`by-sensor`：照上面的規則看，沒認清楚以前是不明；自己和自己這一隊的例外，一直認得、位置準，在電腦拿到的清單裡編號是負的。
 
 ## 給寫行為模組的人
 - 躲魚雷：在情報裡找 `type === 'torpedo'` 而且 `threat.target` 是自己的。
-- 打誰：寫 `fire: [{ weapon, contact: c.id }]`。`iff` 是 `friend`、`neutral` 的，和不明的，核心會擋（衝過來的除外），自己先不選比較好。
+- 打誰：寫 `fire: [{ weapon, contact: c.id }]`。只有以為是敵人、`suspect` 以上的射得出去（衝過來的除外），其他核心會擋，自己先不選比較好。看不到以後的那幾秒，彈朝情報裡推估的位置去。
 - 位置只有估計的；要更準就靠近，或裝更好的感測器。
 
 ## 還沒做（接口都留好了）
+飛著的彈看到的第一眼就是 `confirmed`。雷達寫 `updateSec` 時，兩次更新之間目標會跑掉，`errM`、`ageSec` 還沒算進去（5-1e）。夜裡的砲口閃光歸亮度，不要寫在 `states.firing.eye`，不然會和亮度乘兩次。
+
 太陽方向 `sunCone`、剪影、砲口閃光照亮別人、識別燈、管制回報（5-1e）；雷達的雜訊 `clutter`；幾架算一群的 `count`；假陣地；反輻射與導引頭（1-6）。
 
 ## 測試、量測
-`node --test engine/sense/test/sense.test.js`；最小的一場在 `test/kit.js`。滿名額、接真的世界每步多久：`node --max-semi-space-size=256 engine/sense/test/cost.mjs`。
+`node --test engine/sense/test/sense.test.js`；最小的一場在 `test/kit.js`。**電腦有沒有偷看**看 `test/peek.test.js`：把真實位置、身分調換，電腦與武器收到的每一格要一樣。滿名額、接真的世界每步多久：`node --max-semi-space-size=256 engine/sense/test/cost.mjs`。

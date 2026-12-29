@@ -113,8 +113,8 @@ test('電腦寫 target（真的單位編號）、寫情報裡沒有的編號，�
 });
 
 // ── 必改 5：誤差不洩漏距離
-test('看 `errM` 推不回真的距離，而且還是真的最大誤差：肉眼、雷達、不同難度', () => {
-  for (const [name, s, k] of [['肉眼', eye(), (e, err) => e / (Math.hypot(0.05, 0.005) * err)], ['雷達', radar({ errM: 5, errRad: 0.05 }), (e, err) => Math.sqrt(Math.max(0, (e / err) ** 2 - 25)) / 0.05]]) for (const intelErr of [0.5, 1, 2]) {
+test('看 `errM` 推不回真的距離，而且還是真的最大誤差：肉眼、雷達、測距儀，不同難度', () => {
+  for (const [name, s, k] of [['肉眼', eye(), (e, err) => e / (Math.hypot(0.05, 0.005) * err)], ['雷達', radar({ errM: 5, errRad: 0.05 }), (e, err) => Math.sqrt(Math.max(0, (e / err) ** 2 - 25)) / 0.05], ['測距儀', eye({ errM: 40, errRad: 0.002 }), (e, err) => Math.sqrt(Math.max(0, (e / err) ** 2 - 1600)) / 0.002]]) for (const intelErr of [0.5, 1, 2]) {
     const b = open({ skill: { intelErr }, units: { post: { ...UNITS.post, sensors: [s] } }, groups: [group('me', 'blue', 'post', [0, 0, 0], quiet), group('it', 'red', 'blind', [0, 0, -5600], quiet)] }); run(b, 10); let by = 0, guess = 0, n = 0; for (let i = 0; i < 300; i++) { b.step(15); const c = about(b, 'blue', 2), r = Math.hypot(c.pos[0], c.pos[2]); assert.ok(Math.hypot(c.pos[0], c.pos[2] + 5600) <= c.errM + 1e-6, name); by += Math.abs(k(c.errM, intelErr) - 5600); guess += Math.abs(r - 5600); n++; }
     assert.ok(by / n >= guess / n * 0.9, `${name} ${intelErr}：推回來差 ${by / n}，本來就差 ${guess / n}`);
   }

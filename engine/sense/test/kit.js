@@ -20,8 +20,8 @@ export function open(x = {}, p = {}) {
 }
 /** 接真的世界（`engine/world/`）：時刻、月亮、雲、海、地形都是真的算法。`x.time` 是 "12:00" */
 const seaKit = makeWorld({}), landKit = makeWorld({ terrain: /** @type {any} */ (island()) });
-export function real(x = {}, land = false) {
-  const { time = '12:00', env = {}, ...rest } = x, [h, m] = time.split(':').map(Number); return open({ world: { radiusKm: 40, bounds: {}, anchors: {}, tideM: 0, latLon: [10, 165].map(v => v * Math.PI / 180) }, env: { date: '2001-03-20', time, timeSec: h * 3600 + m * 60, light: undefined, ...env }, ...rest }, { world: land ? landKit : seaKit });
+export function real(x = {}, land = false, p = {}) {
+  const { time = '12:00', env = {}, ...rest } = x, [h, m] = time.split(':').map(Number); return open({ world: { radiusKm: 40, bounds: {}, anchors: {}, tideM: 0, latLon: [10, 165].map(v => v * Math.PI / 180) }, env: { date: '2001-03-20', time, timeSec: h * 3600 + m * 60, light: undefined, ...env }, ...rest }, { world: land ? landKit : seaKit, ...p });
 }
 /** 這一方情報裡的清單：存檔裡那一份，不是單位的真實位置 */
 export const intel = (b, side) => b.intel(side);

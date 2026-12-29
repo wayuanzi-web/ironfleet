@@ -340,7 +340,7 @@ export interface Contact {
   readonly id: number; readonly unit?: UnitId;
   /** 這一方以為它是什麼。`unknown` 只有兵器的類別（`air` `ship`…），雷達、聲納看到的可能連類別都沒有；`suspect` 以上是兵器代號，`suspect` 時可能認錯。飛著的彈是武器的類別（`torpedo` `missile`） */ readonly type?: string;
   readonly level: "unknown" | "suspect" | "confirmed";
-  /** 這一方以為它是哪一邊，跟著 `level` 走：`unknown` 一律不明；`suspect` 是照種類猜的，可能猜錯，兩邊都有那一種時是不明；`confirmed` 才是真的。介面的顏色看這一格，不拿 `unit` 去查 */
+  /** 這一方以為它是哪一邊，跟著 `level` 走：`unknown` 一律不明；`suspect` 是照種類猜的，可能猜錯，兩邊都有那一種時是不明；`confirmed` 才是真的，認清楚過的忘到一半也不改口。介面的顏色看這一格，不拿 `unit` 去查 */
   readonly iff?: "friend" | "enemy" | "neutral" | "unknown";
   readonly pos: Vec3; readonly vel?: Vec3; readonly errM: number; readonly ageSec: number;
   readonly bearingOnly: boolean; readonly by: readonly ("eye" | "radar" | "sonar")[]; readonly count: number;
@@ -1008,7 +1008,8 @@ export interface SquadMove { readonly to: Vec3; readonly posture: "move" | "fire
 export interface Controls {
   readonly move: AirMove | ShipMove | SubMove | LandMove | SquadMove;
   readonly aim: readonly { readonly mounts: string; readonly at: Vec3; readonly lead: boolean }[];
-  readonly fire: readonly { readonly weapon: RefId; readonly target: UnitId | null; readonly part: ZoneId | null }[];
+  /** 電腦駕駛寫 `contact`（情報的編號），寫 `target` 的不會開火；`target` 只給玩家親手的 */
+  readonly fire: readonly { readonly weapon: RefId; readonly target: UnitId | null; readonly contact?: number; readonly part: ZoneId | null }[];
 }
 export type CommandKind =
   | "goto" | "follow-route" | "follow" | "patrol" | "escort" | "attack" | "attack-area" | "intercept" | "set-depth" | "convoy"

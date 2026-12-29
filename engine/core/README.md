@@ -5,7 +5,7 @@
 ## 怎麼叫
 ```js
 import { makeCore, limits } from './engine/core/index.js';
-const core = makeCore({ behaviors, weapons, world, sense, engine: '0.1.0', content: '內容包的雜湊' });
+const core = makeCore({ behaviors, weapons, world, sense, engine: '0.1.0', content: '內容包的雜湊', marks: false });   // 正式遊玩 marks 一律 false：不然每 600 步會頓一下
 const battle = core.createBattle(setup, rules);          // setup＝BattleSetup，rules＝玩法零件
 battle.sit({ unit: 2, seat: 'air', preset: 'fighter', assists: [], turnFeel: 'arcade' });
 battle.advance(1 / 60);                                  // 畫面每一格；要快跑用 battle.step(600)
@@ -24,7 +24,9 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 | `sense` | `step()` 更新一方的共同情報。正式的是 [engine/sense/](../sense/README.md) 的 `makeSense()`；沒給就誰都看不到誰 | 1-3b |
 | `world` | `create()` 給世界接口十二支 | 1-6a |
 
-- `think` 只拿到情報，沒有名冊、不知道哪一方是玩家。情報的編號不是單位編號，開火時寫 `contact`，由核心換成單位。寫了 `contact` 的，核心會擋：認成自己人、中立的不射；`unknown` 的不射，除非衝著我方來、20 秒內就到。
+- `think` 只拿到情報，沒有名冊、不知道哪一方是玩家。情報的編號不是單位編號，開火時寫 `contact`，由核心換成單位。核心會擋：不是敵人的、不知道是哪一邊的、還是 `unknown` 的不射，除非衝著我方來、20 秒內就到；寫 `target`（真的單位編號）的一律不射，那一格只給玩家親手的。
+- 武器的 `canFire`、`spawn`、`step` 拿到的 `to` 是 `Mark`：`{ id, type, body: { pos, vel } }`，照情報估計的，不是真的單位；玩家親手瞄的、正看得到時才是準的。會追的彈（`missile` 或有 `guidance`）飛的時候每 6 步更新：導引頭沒被擋住就看得到目標，擋住了照射的那一方的情報，都沒有就照最後的速度往前推。只有 `onHit` 的 `to` 是真的碰到的那一個。
+- 讀情報的全部在 `intel.js`：最近的敵人、命令說的那一隊是哪一筆、`by-sensor` 時自己這一隊的樣子。要新加「電腦看得到什麼」，加在這裡，並加進 `engine/sense/test/peek.test.js` 的總測試。
 - 警戒（`squad.alert`）由核心管：看到不明的、8 公里內有爆炸升到 `suspicious`，看到敵人、挨打升到 `alert`；120 秒沒事退一級，警戒過的最低退到 `suspicious`。
 - 不能用的原因要帶數字，`keys` 填 `out.args`；`too-close`、`too-far` 沒填的，核心拿武器表的最短、最遠補上。
 - 「沒了」由行為模組把 `life` 改成 `dying` 或 `gone`；分區三態、傾斜、進水、沉法也是它填在 `pose` 的 `body`。核心只比對前後、發事件、記歸屬。
