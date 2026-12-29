@@ -4,7 +4,6 @@
  "level": 3,
  "origin": "classic",
  "flags": {
-  "bakedParts": true,
   "bakedMarks": true
  },
  "targetLevel": 5

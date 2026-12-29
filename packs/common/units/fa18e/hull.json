@@ -3,7 +3,7 @@
   "schema": 1,
   "from": {"zonesSrc": "32ac3e4e7136f164", "params": "c16d0074905b173c", "zoneList": "92ab7862f4dc7415"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
-  "size": {"lo": [-6.73,-2.1,-9.15], "hi": [6.73,2.8,9.15]},
+  "size": {"lo": [-6.38,-2.1,-9.19], "hi": [6.38,2.79,9.18]},
   "zones": [
     {
       "zone": "radome",

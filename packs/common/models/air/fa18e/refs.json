@@ -1,26 +1,103 @@
 {
-  "schema": 1,
-  "id": "fa18e",
-  "name": "F/A-18E",
-  "year": "現代",
-  "checked": "2026-12-29",
-  "source": {
-    "author": "怒海雄鷹（經典版 skyhawk）專案",
-    "license": "本專案自製",
-    "changes": "拿掉烤在機體上的彈藥、切成五塊、加接點",
-    "classic": {"file": "assets/fa18e.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
+ "schema": 1,
+ "id": "fa18e",
+ "name": "F/A-18E",
+ "year": "現代",
+ "checked": "2026-12-29",
+ "source": {
+  "author": "怒海雄鷹計畫；骨架與原檔來自經典版 skyhawk 專案",
+  "license": "本專案自製",
+  "changes": "外形、貼圖、座艙、起落架全部由程式重做（tools/models/patches/fa18e*.mjs），只留經典版的節點名稱與動作範圍；切成五塊、加接點",
+  "classic": {
+   "file": "assets/fa18e.glb",
+   "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"
+  }
+ },
+ "dims": {
+  "lengthM": 18.38,
+  "spanM": 13.62,
+  "heightM": 4.88,
+  "wheelBaseM": 6.05,
+  "trackM": 3.15,
+  "foldedM": 9.32,
+  "from": "波音標註尺寸比較圖（refs.boeing）；長度是機鼻到平尾尖，翼展含翼尖飛彈，摺翼寬照 refs.asw"
+ },
+ "refs": {
+  "boeing": {
+   "title": "F/A-18C/D 與 E/F 標註尺寸比較圖",
+   "url": "https://aerospaceweb.org/aircraft/fighter/f18ef/f18_schem_01.gif",
+   "kind": "線圖",
+   "license": "授權不明，只量數字，圖不進 repo"
   },
-  "dims": {"lengthM": 18.31, "spanM": 13.62, "from": "aerospaceweb.org/aircraft/fighter/f18ef"},
-  "basis": "經典版同一個 repo 從第一版（53e5cd6）就有建模程式 tools/build_aircraft.py 與參數檔 tools/fa18e.json，外形用程式放樣、貼圖用程式畫，沒有載入外部模型或圖檔。v0.29（79e59fa）的提交說明寫的是強化模型細節，零件名、材質名、貼圖和前一版連得上；那一次加細節的程式沒有放進 repo",
-  "deviations": [
- "遠距層（LOD1–LOD3）是和機身烘成一片的，仍帶著彈藥",
- "掛點 aim120L 和 aim120R 左右不對稱，照經典版原樣",
- "機腹中線的副油箱與掛架留在機身上（不是彈藥）",
- "高度、外形細節沒有對原廠三視圖量過",
- "登記 3 級、目標 5 級。4 級還缺：沒有主要分區的破口樣板；沒有「會掉的零件」（4 級要 4 件以上）；離機身的細片（垂尾燈條約 26 公分、機尾白燈約 20 公分，原檔就有）；LOD2 側影不到 0.92。5 級另缺：座艙罩沒有轉軸",
- "5 級還缺：離機身的細片要清乾淨（放電刷已併到舵面，翼尖的兩支仍在原處）",
- "5 級還缺：「會掉的零件」要 8 個以上",
- "5 級還缺：LOD2、LOD3 是分開的碎片，側影和平常版差很多，原檔就這樣",
- "國徽、機號、隊徽烤在貼圖裡（flags.bakedMarks）"
-]
+  "asw": {
+   "title": "aerospaceweb：F/A-18E/F 規格",
+   "url": "https://aerospaceweb.org/aircraft/fighter/f18ef/",
+   "kind": "二手整理",
+   "license": "只取數字"
+  },
+  "fas": {
+   "title": "FAS：F/A-18 規格",
+   "url": "https://man.fas.org/dod-101/sys/ac/f-18.htm",
+   "kind": "二手整理",
+   "license": "只取數字；用 C/D 的輪距 5.42 核對 boeing 那張圖可信"
+  },
+  "side": {
+   "title": "File:F18Efamilyweb.jpg（作者 Newresid）",
+   "url": "https://commons.wikimedia.org/wiki/File:F18Efamilyweb.jpg",
+   "kind": "側面圖",
+   "license": "CC BY-SA 3.0，只量數字，圖不進 repo"
+  },
+  "iwakuni": {
+   "title": "FA-18E Super Hornet of VFA-115 at MCAS Iwakuni on 28 November 2017 (171128-M-NE059-0122)",
+   "url": "https://commons.wikimedia.org/wiki/File:FA-18E_Super_Hornet_of_VFA-115_at_MCAS_Iwakuni_on_28_November_2017_(171128-M-NE059-0122).JPG",
+   "kind": "美軍照片",
+   "license": "公有領域"
+  },
+  "top": {
+   "title": "File:Northrop YF-17 McDonnell Douglas FA-18 Boeing FA-18EF Super Hornet.png（俯視剪影，出處 airvectors.net）",
+   "url": "https://commons.wikimedia.org/wiki/File:Northrop_YF-17_McDonnell_Douglas_FA-18_Boeing_FA-18EF_Super_Hornet.png",
+   "kind": "俯視剪影，一格 6.4 公分",
+   "license": "公有領域"
+  },
+  "vinson": {
+   "title": "FA-18F of VFA-22 landing on USS Carl Vinson (CVN-70) 2013",
+   "url": "https://commons.wikimedia.org/wiki/File:FA-18F_of_VFA-22_landing_on_USS_Carl_Vinson_(CVN-70)_2013.jpg",
+   "kind": "美軍照片",
+   "license": "公有領域"
+  }
+ },
+ "decide": [
+  {
+   "what": "前後位置（起落架、座艙、垂尾、噴口）",
+   "use": "boeing",
+   "why": "有標註尺寸；iwakuni、vinson 兩張照片換算後和它差 0.25 公尺以內，side 的尾段比它偏後約 0.35 公尺，所以輪廓取 side、位置取 boeing"
+  },
+  {
+   "what": "俯視外形（前緣延伸板、機翼、平尾）",
+   "use": "top",
+   "why": "照全長 18.38 換算後翼展含彈 13.5 公尺，和標註的 13.62 只差兩格；改完各段半寬多半差 3 公分左右，都在一格以內。鋸齒缺口與機翼後緣的小零件除外"
+  },
+  {
+   "what": "全高",
+   "use": "4.88 公尺",
+   "why": "boeing 與 fas 相同；side 的高度比例大 4%，量的時候乘 0.9595"
+  },
+  {
+   "what": "長度",
+   "use": "18.38 公尺",
+   "why": "boeing 標註；asw 寫 18.31，差 7 公分"
+  }
+ ],
+ "basis": "經典版同一個 repo 從第一版（53e5cd6）就有建模程式 tools/build_aircraft.py 與參數檔 tools/fa18e.json，沒有載入外部模型或圖檔。這一版的外形、貼圖、標誌也全部由本 repo 的程式產生，沒有用到上面任何一張圖的像素",
+ "deviations": [
+  "正面只對標註尺寸（翼展、輪距、摺翼寬），沒有拿到授權清楚的線圖可以疊；側面疊在 outline.json，俯視是逐列量半寬比的，沒有放進自動檢查",
+  "尾鉤的長度與轉軸、主輪支柱的斜度、輪艙裡的管線是照照片推定，沒有尺寸出處",
+  "彈射桿照收著的樣子做、長約 0.6 公尺（真機約 0.9），因為沒有自己的關節，再長會在前輪收起時頂進座艙；放下來掛彈射器的樣子還沒有",
+  "前輪後面的斜撐沒有做；前輪收起時鑽進座艙地板下的隆起",
+  "機尾噴口會動的是整圈花瓣前後滑 14 公分，不是一片一片收口",
+  "掛點 aim120 原本左右不對稱，改成對稱",
+  "機腹中線的副油箱與掛架留在機身上（不是彈藥，但是會掉）",
+  "眼睛在頭盔裡：頭盔和面罩朝著眼睛的面拿掉了，第一人稱才看得出去；從外面看不出來",
+  "機號 201、尾碼 SK 是自編的，沒有照哪一個真實中隊畫；國徽、機號畫在貼圖裡（flags.bakedMarks）"
+ ]
 }
