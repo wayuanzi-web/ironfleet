@@ -1,0 +1,10 @@
+{
+ "id": "e13a",
+ "schema": 1,
+ "level": 2,
+ "targetLevel": 4,
+ "origin": "classic",
+ "flags": {
+  "vertexPaint": true
+ }
+}
