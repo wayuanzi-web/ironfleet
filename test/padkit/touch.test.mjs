@@ -5,7 +5,7 @@ import { launch, serve } from '../base/serve.mjs';
 import { DEFAULTS } from '../../engine/save/settings.js';
 let web, browser;
 const HTML = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover"><style>html,body{margin:0;height:100%;overflow:hidden;background:#2a4a5c}#r{position:absolute;inset:0}</style><div id="r"></div>';
-before(async () => { web = await serve((p) => (p === '/pad' ? { body: HTML, type: 'text/html; charset=utf-8' } : p === '/favicon.ico' ? { body: '', type: 'image/x-icon' } : null)); // 有的瀏覽器會自己來要圖示 browser = await launch(); });
+before(async () => { web = await serve((p) => (p === '/pad' ? { body: HTML, type: 'text/html; charset=utf-8' } : p === '/favicon.ico' ? { body: '', type: 'image/x-icon' } : null)); browser = await launch(); }); // 有的瀏覽器會自己來要圖示
 after(async () => { await browser?.close(); await web?.close(); });
 const settings = (o = {}) => ({ ...DEFAULTS, control: { ...DEFAULTS.control, stickAt: 'fixed', ...o.control }, view: { ...DEFAULTS.view, font: 's', ...o.view }, access: { ...DEFAULTS.access, ...o.access } });
 
