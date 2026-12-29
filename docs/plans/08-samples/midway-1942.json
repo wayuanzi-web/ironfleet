@@ -93,7 +93,12 @@
       "scene": "4乙",
       "arms": ["historic"],
       "rampageArms": [],
-      "steps": [{"seg": "inside", "roles": ["skipper"]}, {"seg": "pinned", "roles": ["skipper"]}, {"seg": "kaga", "roles": ["skipper"]}],
+      "steps": [
+        {"seg": "inside", "roles": ["skipper"]},
+        {"seg": "pinned", "roles": ["skipper"]},
+        {"choices": "empty-tubes", "when": {"released": {"atLeastFrac": 1}}},
+        {"seg": "kaga", "roles": ["skipper"]}
+      ],
       "goal": {
         "historic": {
           "win": {"all": [{"doomed": {"group": ["kaga", "kirishima", "nagara"], "by": "player", "atLeast": 1}}, {"escape": {"sec": 60}}]},
@@ -300,7 +305,7 @@
           "do": {"order": "zeros", "to": {"do": "intercept", "target": "player"}}
         }
       ],
-      "endWhen": {"any": [{"all": [{"released": {"atLeastFrac": 1}}, {"escape": {"sec": 15}}]}, {"t": 240}]},
+      "endWhen": {"any": [{"all": [{"released": {"atLeastFrac": 1}}, {"inflight": {"by": "player", "atMost": 0}}, {"escape": {"sec": 15}}]}, {"t": 210}]},
       "roles": {
         "pilot": {
           "side": "blue",
@@ -473,6 +478,7 @@
       },
       "fresh": ["zeros", "pilot"],
       "events": [{"id": "akagi-by-ally", "when": {"t": 90}, "do": {"zone": "akagi", "set": {"deck-mid": "destroyed"}}}],
+      "endWhen": {"any": [{"all": [{"released": {"atLeastFrac": 1}}, {"inflight": {"by": "player", "atMost": 0}}, {"escape": {"sec": 15}}]}, {"t": 210}]},
       "roles": {
         "pilot": {
           "side": "blue",
@@ -864,7 +870,7 @@
       ],
       "sets": {"carriers": ["akagi", "kaga", "soryu", "hiryu"]},
       "events": [{"id": "tube-stuck", "when": {"all": [{"t": 20}, {"released": {"atLeast": 1}}]}, "do": {"choice": "stuck-tube"}}],
-      "endWhen": {"any": [{"all": [{"released": {"atLeast": 1}}, {"escape": {"sec": 20}}]}, {"t": 360}]},
+      "endWhen": {"any": [{"all": [{"released": {"atLeast": 1}}, {"inflight": {"by": "player", "atMost": 0}}, {"escape": {"sec": 20}}]}, {"t": 360}]},
       "roles": {
         "skipper": {
           "side": "blue",
@@ -967,6 +973,18 @@
         {"from": "pinned", "count": {"when": {"pinned": {"group": "arashi", "sec": 120, "segment": "pinned"}}}, "as": "heldArashi"}
       ],
       "ifSkipped": {"skipper": {"ammo": 0.6}, "kaga": {}, "heldArashi": 0},
+      "endWhen": {
+        "any": [
+          {
+            "all": [
+              {"any": [{"hit": {"group": "kaga", "by": "player", "atLeast": 1}}, {"released": {"atLeastFrac": 1}}]},
+              {"inflight": {"by": "player", "atMost": 0}},
+              {"escape": {"sec": 60}}
+            ]
+          },
+          {"t": 300}
+        ]
+      },
       "roles": {
         "skipper": {
           "side": "blue",
@@ -1529,6 +1547,16 @@
         {"id": "eject", "text": "choice.stuck-tube.eject", "cost": "choice.stuck-tube.eject-cost"},
         {"id": "deeper", "text": "choice.stuck-tube.deeper", "cost": "choice.stuck-tube.deeper-cost"}
       ]
+    },
+    {
+      "id": "empty-tubes",
+      "title": "choice.empty-tubes.title",
+      "seconds": 15,
+      "default": "settle",
+      "options": [
+        {"id": "settle", "text": "choice.empty-tubes.settle", "cost": "choice.empty-tubes.settle-cost", "effect": [{"goto": "end"}]},
+        {"id": "go-on", "text": "choice.empty-tubes.go-on", "cost": "choice.empty-tubes.go-on-cost"}
+      ]
     }
   ],
   "variants": [
@@ -1545,7 +1573,18 @@
     "easy": {"ai": {"reactSec": 1.8, "aimErr": 1.4, "attackers": {"air": 1, "ship": 2}}},
     "hard": {
       "ai": {"reactSec": 0.8, "aimErr": 0.8, "attackers": {"air": 3, "ship": 6}},
-      "patch": [{"set": "chains.air.goal.historic.win.doomed.atLeast", "to": 2}]
+      "patch": [
+        {"set": "chains.air.goal.historic.win.doomed.atLeast", "to": 2},
+        {
+          "set": "chains.air.goal.historic.hopeless",
+          "to": {
+            "all": [
+              {"released": {"store": "pacific.bomb-1000lb", "atLeast": 1, "segment": "am-strike"}},
+              {"not": {"doomed": {"group": "carriers", "by": "player", "atLeast": 1, "segment": "am-strike"}}}
+            ]
+          }
+        }
+      ]
     }
   },
   "challenges": [

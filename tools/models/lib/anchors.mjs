@@ -3,6 +3,7 @@ import { r } from './util.mjs';
 import { find } from './doc.mjs';
 import { meshOf } from './mesh.mjs';
 import { shapes } from './geom.mjs';
+import { addWear } from './wear.mjs';
 
 export const lerp = (rows, z, k) => { if (!rows?.length) return 0; if (z <= rows[0].z) return rows[0][k]; for (let i = 1; i < rows.length; i++) if (z <= rows[i].z) { const a = rows[i - 1]; const b = rows[i]; return a[k] + ((b[k] - a[k]) * (z - a.z)) / (b.z - a.z); } return rows.at(-1)[k]; };
 export const deckOf = (P) => (z) => lerp(P.stations, z, 'deckY');
@@ -27,6 +28,7 @@ export function addAnchors(doc, root, A, ctx) {
   for (const [n, p] of Object.entries(A.hardpoints || {})) put(`station_${n}`, resolveAt(p.at, ctx.deck), { dir: p.dir || [0, 0, -1], kinds: p.kinds, maxKg: p.maxKg });
   for (const [n, p] of Object.entries(A.muzzles || {})) { const par = p.joint ? find(doc, p.joint) : root; if (!par) throw new Error(`砲口 ${n} 找不到轉軸 ${p.joint}`); put(`muzzle_${n}`, resolveAt(p.at, ctx.deck), { dir: p.dir || [0, 0, -1] }, par); }
   (A.cuts || []).forEach((c, i) => (typeof c === 'number' ? put(`cut_${i + 1}`, [0, 0, c], { axis: 'z', at: c }) : put(`cut_${c.id}`, [c.axis === 'x' ? c.at : 0, c.axis === 'y' ? c.at : 0, c.axis === 'z' ? c.at : 0], { axis: c.axis, at: c.at })));
+  addWear(root, A, (at) => resolveAt(at, ctx.deck).map((x) => r(x, 4)));
   const chunks = {};
   for (const [n, c] of Object.entries(A.chunks || {})) { chunks[n] = clean({ zone: c.zone, nodes: c.nodes, pivot: c.pivot, fall: c.fall }); for (const x of c.nodes) if (!find(doc, x)) { if (!c.shapes) throw new Error(`分塊 ${n} 的節點 ${x} 不存在`); const node = doc.createNode(x).setMesh(meshOf(doc, x, [...shapes(c.shapes).values()])); root.addChild(node); } }
   return chunks;

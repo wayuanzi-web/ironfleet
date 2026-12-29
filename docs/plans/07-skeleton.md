@@ -89,7 +89,7 @@ core ─SaveState→ save 收存                          core ─BattleResult�
 | 沉沒 | 沉不沉、哪一種沉法：`ship/` 一次定案，欄位 0-5a（9）。`fx/sink/` 拿快照去演，不寫回 |
 | 誰先讓 | 順序只有手冊4 規定 22 那一份；0-5c（42）寫怎麼執行，0-5b（46）只引用 |
 | 下載 | 一場要哪些檔、各多大：0-5b（35）。怎麼抓、何時放掉：0-5c（40、41） |
-| 開打以前決定的、一條鏈走到哪 | 只有一份**整場紀錄** `ChainRun`（內容 0-5a（17）），一步一筆。下一步是什麼：`core/` 的 `nextStep`、`judge`；**整條鏈的輸贏與星數只由 `core/` 的 `settleChain` 出**（只有一段的照抄那一段，已定案；好幾段的怎麼判【未定案，由 0-5e 定】）；累計只由 `core/` 的 `chainState` 疊；組成 `BattleSetup`、換版比對：`schema/` 的 `buildSetup`、`fitRun`；放哪、何時存與清 0-5c（43） |
+| 開打以前決定的、一條鏈走到哪 | 只有一份**整場紀錄** `ChainRun`（內容 0-5a（17）），一步一筆。下一步是什麼：`core/` 的 `nextStep`、`judge`；**整條鏈的輸贏與星數只由 `core/` 的 `settleChain` 出**（只有一段的照抄那一段；好幾段的在 0-5a 第 17 題）；還贏不贏得了 `outlook`、重來 `redo` 也在 `core/`；累計只由 `core/` 的 `chainState` 疊；組成 `BattleSetup`、換版比對：`schema/` 的 `buildSetup`、`fitRun`；放哪、何時存與清 0-5c（43） |
 | 三種存檔 | 交戰存檔的內容 0-5a（20）；戰績、設定、進度 0-5c（43）；戰役與兵器檔的升級 0-5b（33） |
 
 ## 5. 尺度試算已定、要進接口的（`docs/SCALE.md` 第 4 節）
@@ -115,3 +115,4 @@ core ─SaveState→ save 收存                          core ─BattleResult�
 - 0-5d 第 2 輪：加「角度與正負」「開打以前決定的」兩列。理由見 `07-crosscheck.md` 第 61、62、66 條。
 - 0-5d 第 3 輪：加 `ChainRun`，「開打以前決定的」改成一條鏈一份整場紀錄。理由見 `07-crosscheck.md` 第 69–73 條與 1.2。
 - 0-5d 第 5 輪：無雙那一列補上連殺、場長上限；好幾段的收尾標成未定案。理由見 `07-crosscheck.md` 第 81–84 條與 1.3。
+- 0-5e：好幾段的收尾定案，「一條鏈走到哪」那一列加 `outlook`、`redo`。理由見 `07-crosscheck.md` 第 88–97 條與 1.3。
