@@ -1,0 +1,1582 @@
+{
+  "id": "pacific.midway-1942",
+  "schema": 1,
+  "version": "0.1.0",
+  "tier": "preview",
+  "status": {"4甲": {"historic": "design", "breakthrough": "design"}, "4乙": {"historic": "design", "breakthrough": "design"}, "4丙": {"breakthrough": "design"}},
+  "date": "1942-06-04",
+  "allowSwap": false,
+  "fictional": false,
+  "defaults": {"chain": "air-modern", "role": "pilot", "arms": "breakthrough", "rampage": 0},
+  "sides": [{"id": "blue", "playable": true}, {"id": "red", "playable": false}],
+  "relations": [["blue", "red", "enemy"]],
+  "friendlyFire": "warn",
+  "intel": {"friendlyId": "always"},
+  "rules": ["pacific.era-1942"],
+  "arms": {
+    "historic": {"units": {"pilot": "pacific.sbd3", "skipper": "pacific.narwhal-1942"}, "loadouts": {"pilot": ["one-heavy", "one-medium-two-light"]}},
+    "breakthrough": {
+      "units": {
+        "pilot": "common.fa18e",
+        "skipper": "common.ssn-modern",
+        "captain": "pacific.northcarolina-1942",
+        "gunner": "pacific.northcarolina-1942",
+        "captain-dd": "common.ddg-modern"
+      },
+      "ammo": ["standard", "plus"],
+      "ammoDefault": "plus",
+      "recommend": {"pilot": ["balanced", "anti-ship", "dive"]},
+      "wip": ["captain-dd"]
+    }
+  },
+  "rampage": {
+    "ammo": "infinite",
+    "choices": [2, 3],
+    "refillSec": 2,
+    "exempt": [],
+    "combo": true,
+    "comboSec": 10,
+    "respawn": {"limit": null, "delaySec": 3},
+    "x3TimeScale": 1.5,
+    "byArms": {"historic": {"timeScale": 1.5}},
+    "timeCapSec": 765,
+    "failAfterSec": {"x2": 720, "x3": 960}
+  },
+  "chains": [
+    {
+      "id": "air",
+      "scene": "4甲",
+      "arms": ["historic"],
+      "rampageArms": [],
+      "steps": [{"seg": "am-strike", "roles": ["pilot"]}, {"seg": "pm-strike", "roles": ["pilot"]}],
+      "goal": {
+        "historic": {
+          "win": {"doomed": {"group": "carriers", "atLeast": 1, "by": "player"}},
+          "stars": [
+            {"win": true},
+            {"all": [{"survive": {"eachSegment": true}}, {"fuel": {"atLeast": 0.1, "eachSegment": true}}]},
+            {"dive": {"rule": "@weapon", "by": "player", "atLeast": 1, "eachSegment": true}}
+          ],
+          "orders": [
+            {
+              "id": "akagi",
+              "text": "order.akagi",
+              "kind": "pick",
+              "when": {"doomed": {"group": "akagi", "by": "player", "atLeast": 1, "segment": "am-strike"}}
+            },
+            {
+              "id": "light-bombs",
+              "text": "order.light-bombs",
+              "kind": "loadout",
+              "when": {"hit": {"by": "player", "store": "pacific.bomb-500lb", "atLeast": 1, "eachSegment": true}},
+              "loadout": "one-medium-two-light"
+            },
+            {
+              "id": "out-of-sun",
+              "text": "order.out-of-sun",
+              "kind": "approach",
+              "when": {"undetected": {"until": {"hit": {"group": "hiryu", "by": "player", "atLeast": 1}}, "segment": "pm-strike"}}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "air-modern",
+      "scene": "4甲",
+      "arms": ["breakthrough"],
+      "rampageArms": ["historic", "breakthrough"],
+      "steps": [{"seg": "four-decks", "roles": ["pilot"]}]
+    },
+    {
+      "id": "sub",
+      "scene": "4乙",
+      "arms": ["historic"],
+      "rampageArms": [],
+      "steps": [{"seg": "inside", "roles": ["skipper"]}, {"seg": "pinned", "roles": ["skipper"]}, {"seg": "kaga", "roles": ["skipper"]}],
+      "goal": {
+        "historic": {
+          "win": {"all": [{"doomed": {"group": ["kaga", "kirishima", "nagara"], "by": "player", "atLeast": 1}}, {"escape": {"sec": 60}}]},
+          "stars": [{"win": true}, {"hull": {"atLeastFrac": 0.5}}, {"pinned": {"group": "arashi", "sec": 120, "segment": "pinned"}}],
+          "partial": [
+            {
+              "when": {"all": [{"pinned": {"group": "arashi", "sec": 120, "segment": "pinned"}}, {"escape": {"sec": 60}}]},
+              "stars": 1,
+              "text": "result.led-the-way"
+            },
+            {
+              "when": {"all": [{"doomed": {"group": ["kaga", "kirishima", "nagara"], "by": "player", "atLeast": 1}}, {"player-lost": true}]},
+              "stars": 1,
+              "text": "result.sunk-no-return"
+            }
+          ],
+          "orders": [
+            {
+              "id": "hold-three-min",
+              "text": "order.hold-three-min",
+              "kind": "hold",
+              "when": {"pinned": {"group": "arashi", "sec": 180, "segment": "pinned"}}
+            },
+            {
+              "id": "hit-kirishima",
+              "text": "order.hit-kirishima",
+              "kind": "aim",
+              "when": {"hit": {"group": "kirishima", "by": "player", "atLeast": 1, "segment": "inside"}}
+            },
+            {"id": "untouched", "text": "order.untouched", "kind": "safe", "when": {"damage-taken": {"kind": "any", "atMost": 0}}},
+            {
+              "id": "angled-pair",
+              "text": "order.angled-pair",
+              "kind": "skill",
+              "when": {"hit": {"by": "player", "atLeast": 2, "sameSalvo": true, "angleDeg": [0, 60]}}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sub-modern",
+      "scene": "4乙",
+      "arms": ["breakthrough"],
+      "rampageArms": ["historic", "breakthrough"],
+      "steps": [{"seg": "wire-guided", "roles": ["skipper"]}]
+    },
+    {
+      "id": "guns",
+      "scene": "4丙",
+      "arms": ["breakthrough"],
+      "fictional": true,
+      "steps": [{"seg": "night", "roles": ["captain", "gunner", "captain-dd"]}]
+    }
+  ],
+  "segments": [
+    {
+      "id": "am-strike",
+      "play": "strike",
+      "env": {"time": "10:20", "sea": 2, "visibilityKm": 30, "cloud": {"cover": 0.5, "baseM": 700, "topM": 1500, "holes": 6}},
+      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "radiusKm": 25, "bounds": {"follow": "carriers", "warnKm": 18, "returnKm": 22}},
+      "groups": [
+        {
+          "id": "akagi",
+          "side": "red",
+          "unit": "pacific.akagi-1942",
+          "at": [-2500, 2500],
+          "hdg": 90,
+          "name": "ship.akagi",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "kaga",
+          "side": "red",
+          "unit": "pacific.kaga-1942",
+          "at": [-2500, -2500],
+          "hdg": 90,
+          "name": "ship.kaga",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "soryu",
+          "side": "red",
+          "unit": "pacific.soryu-1942",
+          "at": [2500, 2500],
+          "hdg": 90,
+          "name": "ship.soryu",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "hiryu",
+          "side": "red",
+          "unit": "pacific.hiryu-1942",
+          "at": [2500, -2500],
+          "hdg": 90,
+          "name": "ship.hiryu",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "kirishima",
+          "side": "red",
+          "unit": "pacific.kirishima-1942",
+          "at": [-6500, 0],
+          "hdg": 90,
+          "name": "ship.kirishima",
+          "order": {"do": "follow", "target": "akagi"}
+        },
+        {
+          "id": "haruna",
+          "side": "red",
+          "unit": "pacific.haruna-1942",
+          "at": [6500, 0],
+          "hdg": 90,
+          "name": "ship.haruna",
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "tones",
+          "side": "red",
+          "unit": "pacific.tone-1942",
+          "count": 2,
+          "at": [[0, 7000], [0, -7000]],
+          "hdg": 90,
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "nagara",
+          "side": "red",
+          "unit": "pacific.nagara-1942",
+          "at": [8000, 0],
+          "hdg": 90,
+          "name": "ship.nagara",
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "destroyers",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 11,
+          "at": [0, 0],
+          "hdg": 90,
+          "formation": {"type": "ring", "spacingM": 2600, "around": "carriers"},
+          "order": {"do": "escort", "target": "carriers"}
+        },
+        {
+          "id": "zeros",
+          "side": "red",
+          "unit": "pacific.a6m2",
+          "count": 24,
+          "at": [-3000, 0],
+          "hdg": 0,
+          "alt": 200,
+          "formation": {"type": "vee", "spacingM": 60},
+          "order": {"do": "intercept", "target": "tbd"}
+        },
+        {
+          "id": "sbd-kaga",
+          "side": "blue",
+          "unit": "pacific.sbd3",
+          "count": 31,
+          "at": [-6400, 0],
+          "hdg": 90,
+          "alt": 5800,
+          "formation": {"type": "stair", "spacingM": 80},
+          "order": {"do": "attack", "target": "kaga", "releaseWith": "leader"}
+        },
+        {
+          "id": "sbd-soryu",
+          "side": "blue",
+          "unit": "pacific.sbd3",
+          "count": 16,
+          "at": [9000, 7000],
+          "hdg": 240,
+          "alt": 5200,
+          "formation": {"type": "stair", "spacingM": 80},
+          "order": {"do": "attack", "target": "soryu"}
+        },
+        {"id": "tbd", "side": "blue", "unit": "pacific.tbd1", "count": 6, "at": [-1000, -1500], "hdg": 90, "alt": 60, "order": {"do": "withdraw"}}
+      ],
+      "sets": {"carriers": ["akagi", "kaga", "soryu", "hiryu"]},
+      "events": [
+        {"id": "order-attack", "when": {"t": 4}, "do": {"report": "midway.radio.attack", "from": "sbd-kaga"}},
+        {"id": "akagi-free", "when": {"t": 9}, "do": {"report": "midway.hint.akagi-free", "about": "akagi"}},
+        {
+          "id": "soryu-hit",
+          "when": {"t": 55},
+          "do": [
+            {"zone": "soryu", "set": {"hangar-fwd": "destroyed", "hangar-mid": "destroyed", "hangar-aft": "destroyed"}},
+            {"fx": "fire.ship", "at": [2500, 2500]}
+          ]
+        },
+        {
+          "id": "kaga-hit",
+          "when": {"t": 75},
+          "do": {"zone": "kaga", "set": {"hangar-mid": "destroyed", "hangar-fwd": "destroyed", "bridge": "destroyed"}}
+        },
+        {
+          "id": "zeros-down",
+          "when": {"any": [{"t": 80}, {"hit": {"by": "player", "atLeast": 1}}]},
+          "do": {"order": "zeros", "to": {"do": "intercept", "target": "player"}}
+        }
+      ],
+      "endWhen": {"any": [{"all": [{"released": {"atLeastFrac": 1}}, {"escape": {"sec": 15}}]}, {"t": 240}]},
+      "roles": {
+        "pilot": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "dive-bomber",
+          "start": {"from": "air", "at": [-6400, 0], "hdg": 90, "alt": 5800, "speed": 100},
+          "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 2, "from": "@same"},
+          "onDry": {"do": "return", "text": "dry.bomb"},
+          "fuelRule": "on",
+          "home": [60000, 30000],
+          "bar": {"text": "bar.decks-ready", "show": {"flightdeck-out": {"group": "carriers", "atLeast": 4}}},
+          "highlight": {"min": 2},
+          "second": {"min": 2},
+          "order": {"do": "attack", "target": "kaga"}
+        }
+      },
+      "budget": [
+        {"item": "slots.ship", "to": 20, "why": "機動部隊二十艘全部在場"},
+        {"item": "slots.air", "to": 78, "why": "三個中隊依序推下是這一段的畫面"},
+        {"item": "close", "to": "unlimited", "when": "near-main", "why": "加賀與赤城並排，俯衝時兩艘都看得到近景"},
+        {"item": "particles", "to": "unlimited", "when": "signature", "minFps": 30, "why": "機庫一節一節誘爆是招牌瞬間"}
+      ]
+    },
+    {
+      "id": "pm-strike",
+      "play": "strike",
+      "env": {"time": "17:00", "sea": 2, "visibilityKm": 30, "cloud": {"cover": 0.5, "baseM": 900, "topM": 1500, "holes": 6}},
+      "world": {
+        "terrain": "open-sea",
+        "latLon": [30.5, -178.6],
+        "radiusKm": 25,
+        "bounds": {"follow": "hiryu", "warnKm": 18, "returnKm": 22},
+        "anchors": {"area_cap": {"at": [0, 0], "r": 4000}}
+      },
+      "groups": [
+        {
+          "id": "akagi",
+          "side": "red",
+          "unit": "pacific.akagi-1942",
+          "at": [-9000, 6000],
+          "hdg": 90,
+          "name": "ship.akagi",
+          "order": {"do": "hold"},
+          "initial": {}
+        },
+        {
+          "id": "kaga",
+          "side": "red",
+          "unit": "pacific.kaga-1942",
+          "at": [-11000, 3000],
+          "hdg": 90,
+          "name": "ship.kaga",
+          "order": {"do": "hold"},
+          "initial": {}
+        },
+        {
+          "id": "soryu",
+          "side": "red",
+          "unit": "pacific.soryu-1942",
+          "at": [-10000, 9000],
+          "hdg": 90,
+          "name": "ship.soryu",
+          "order": {"do": "hold"},
+          "initial": {}
+        },
+        {
+          "id": "hiryu",
+          "side": "red",
+          "unit": "pacific.hiryu-1942",
+          "at": [0, 0],
+          "hdg": 90,
+          "name": "ship.hiryu",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "kirishima",
+          "side": "red",
+          "unit": "pacific.kirishima-1942",
+          "at": [-6500, 0],
+          "hdg": 90,
+          "name": "ship.kirishima",
+          "order": {"do": "escort", "target": "hiryu"}
+        },
+        {
+          "id": "haruna",
+          "side": "red",
+          "unit": "pacific.haruna-1942",
+          "at": [6500, 0],
+          "hdg": 90,
+          "name": "ship.haruna",
+          "order": {"do": "escort", "target": "hiryu"}
+        },
+        {
+          "id": "tones",
+          "side": "red",
+          "unit": "pacific.tone-1942",
+          "count": 2,
+          "at": [[0, 7000], [0, -7000]],
+          "hdg": 90,
+          "order": {"do": "escort", "target": "hiryu"}
+        },
+        {
+          "id": "nagara",
+          "side": "red",
+          "unit": "pacific.nagara-1942",
+          "at": [8000, 0],
+          "hdg": 90,
+          "name": "ship.nagara",
+          "order": {"do": "escort", "target": "hiryu"}
+        },
+        {
+          "id": "dd-hiryu",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 5,
+          "at": [0, 0],
+          "hdg": 90,
+          "formation": {"type": "ring", "spacingM": 2000, "around": "hiryu"},
+          "order": {"do": "escort", "target": "hiryu"}
+        },
+        {
+          "id": "dd-far",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 6,
+          "at": [-10000, 6000],
+          "hdg": 90,
+          "formation": {"type": "ring", "spacingM": 2500},
+          "order": {"do": "hold"}
+        },
+        {
+          "id": "zeros",
+          "side": "red",
+          "unit": "pacific.a6m2",
+          "count": {"by": "freeDecks", "table": [[0, 12], [1, 18]]},
+          "at": [1500, 0],
+          "hdg": 270,
+          "alt": 5600,
+          "order": {"do": "patrol", "area": "@area_cap"}
+        },
+        {
+          "id": "sbd",
+          "side": "blue",
+          "unit": "pacific.sbd3",
+          "count": 23,
+          "at": [-4500, 300],
+          "hdg": 90,
+          "alt": 5800,
+          "formation": {"type": "stair", "spacingM": 80},
+          "order": {"do": "attack", "target": "hiryu"}
+        }
+      ],
+      "sets": {"carriers": ["akagi", "kaga", "soryu", "hiryu"]},
+      "carry": [
+        {"from": "am-strike", "group": "akagi", "fields": ["zones", "fires", "flood", "heel", "alive"]},
+        {"from": "am-strike", "group": "kaga", "fields": ["zones", "fires", "flood", "heel", "alive"]},
+        {"from": "am-strike", "group": "soryu", "fields": ["zones", "fires", "flood", "heel", "alive"]},
+        {"from": "am-strike", "count": {"group": "akagi", "state": "ok"}, "as": "freeDecks"}
+      ],
+      "ifSkipped": {
+        "akagi": {"zones": {"hangar-mid": "destroyed"}},
+        "kaga": {"zones": {"hangar-mid": "destroyed"}},
+        "soryu": {"zones": {"hangar-mid": "destroyed"}},
+        "freeDecks": 0
+      },
+      "events": [{"id": "akagi-by-ally", "when": {"t": 90}, "do": {"zone": "akagi", "set": {"deck-mid": "destroyed"}}}],
+      "roles": {
+        "pilot": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "dive-bomber",
+          "start": {"from": "air", "at": [-4400, 0], "hdg": 90, "alt": 5800, "speed": 100},
+          "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 2, "from": "@same"},
+          "onDry": {"do": "return", "text": "dry.bomb"},
+          "fuelRule": "on",
+          "home": [70000, 20000],
+          "bar": {"text": "bar.decks-ready", "show": {"flightdeck-out": {"group": "carriers", "atLeast": 4}}},
+          "highlight": {"min": 2},
+          "second": {"min": 2},
+          "order": {"do": "attack", "target": "hiryu"}
+        }
+      },
+      "budget": [{"item": "slots.ship", "to": 20, "why": "上午留下的也在，遠方三根煙柱要是真的船"}, {"item": "slots.air", "to": 42, "why": "當天來的二十四架全部出場，零戰最多十八架"}]
+    },
+    {
+      "id": "four-decks",
+      "play": "strike",
+      "env": {"time": "10:20", "sea": 2, "visibilityKm": 30, "cloud": {"cover": 0.5, "baseM": 700, "topM": 1500, "holes": 6}},
+      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "radiusKm": 25, "bounds": {"follow": "carriers", "warnKm": 18, "returnKm": 22}},
+      "groups": [
+        {
+          "id": "akagi",
+          "side": "red",
+          "unit": "pacific.akagi-1942",
+          "at": [-2500, 2500],
+          "hdg": 90,
+          "name": "ship.akagi",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "kaga",
+          "side": "red",
+          "unit": "pacific.kaga-1942",
+          "at": [-2500, -2500],
+          "hdg": 90,
+          "name": "ship.kaga",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "soryu",
+          "side": "red",
+          "unit": "pacific.soryu-1942",
+          "at": [2500, 2500],
+          "hdg": 90,
+          "name": "ship.soryu",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "hiryu",
+          "side": "red",
+          "unit": "pacific.hiryu-1942",
+          "at": [2500, -2500],
+          "hdg": 90,
+          "name": "ship.hiryu",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "kirishima",
+          "side": "red",
+          "unit": "pacific.kirishima-1942",
+          "at": [-6500, 0],
+          "hdg": 90,
+          "name": "ship.kirishima",
+          "order": {"do": "follow", "target": "akagi"}
+        },
+        {
+          "id": "haruna",
+          "side": "red",
+          "unit": "pacific.haruna-1942",
+          "at": [6500, 0],
+          "hdg": 90,
+          "name": "ship.haruna",
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "tones",
+          "side": "red",
+          "unit": "pacific.tone-1942",
+          "count": 2,
+          "at": [[0, 7000], [0, -7000]],
+          "hdg": 90,
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "nagara",
+          "side": "red",
+          "unit": "pacific.nagara-1942",
+          "at": [8000, 0],
+          "hdg": 90,
+          "name": "ship.nagara",
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "destroyers",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 11,
+          "at": [0, 0],
+          "hdg": 90,
+          "formation": {"type": "ring", "spacingM": 2600, "around": "carriers"},
+          "order": {"do": "escort", "target": "carriers"}
+        },
+        {
+          "id": "zeros",
+          "side": "red",
+          "unit": "pacific.a6m2",
+          "count": 12,
+          "at": [0, 0],
+          "hdg": 180,
+          "alt": 3500,
+          "formation": {"type": "vee", "spacingM": 60},
+          "order": {"do": "intercept", "target": "player"}
+        },
+        {
+          "id": "strike-akagi",
+          "side": "red",
+          "unit": "pacific.d3a1",
+          "count": 3,
+          "at": [-2500, 2500],
+          "hdg": 90,
+          "alt": 0,
+          "enter": "event",
+          "order": {"do": "goto", "at": [60000, 20000]}
+        },
+        {
+          "id": "strike-kaga",
+          "side": "red",
+          "unit": "pacific.d3a1",
+          "count": 3,
+          "at": [-2500, -2500],
+          "hdg": 90,
+          "alt": 0,
+          "enter": "event",
+          "order": {"do": "goto", "at": [60000, 20000]}
+        },
+        {
+          "id": "strike-soryu",
+          "side": "red",
+          "unit": "pacific.d3a1",
+          "count": 3,
+          "at": [2500, 2500],
+          "hdg": 90,
+          "alt": 0,
+          "enter": "event",
+          "order": {"do": "goto", "at": [60000, 20000]}
+        },
+        {
+          "id": "strike-hiryu",
+          "side": "red",
+          "unit": "pacific.d3a1",
+          "count": 3,
+          "at": [2500, -2500],
+          "hdg": 90,
+          "alt": 0,
+          "enter": "event",
+          "order": {"do": "goto", "at": [60000, 20000]}
+        }
+      ],
+      "sets": {"carriers": ["akagi", "kaga", "soryu", "hiryu"], "launched": ["strike-akagi", "strike-kaga", "strike-soryu", "strike-hiryu"]},
+      "events": [
+        {"id": "akagi-launch", "when": {"t": 80}, "do": {"spawn": "strike-akagi"}},
+        {"id": "kaga-launch", "when": {"t": 110}, "do": {"spawn": "strike-kaga"}},
+        {"id": "soryu-launch", "when": {"t": 140}, "do": {"spawn": "strike-soryu"}},
+        {"id": "hiryu-launch", "when": {"t": 180}, "do": {"spawn": "strike-hiryu"}}
+      ],
+      "roles": {
+        "pilot": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "jet",
+          "start": {"from": "air", "at": [-14500, 0], "hdg": 90, "alt": 1600, "speed": 250},
+          "onPlayerLost": {"do": "end"},
+          "onDry": {"do": "other-weapon", "weapon": "common.gun-20mm", "text": "dry.guns"},
+          "bar": {"text": "bar.pass", "show": {"close": {"rule": "@passRule"}}},
+          "goal": {
+            "breakthrough": {
+              "win": {"sink": {"group": "carriers", "atLeast": 2}},
+              "stars": [
+                {"win": true},
+                {"all": [{"close": {"rule": "@passRule", "group": "carriers"}}, {"not": {"player-lost": true}}]},
+                {"sink-class": {"group": "carriers", "class": "@order"}}
+              ],
+              "orders": [
+                {
+                  "id": "deck-first",
+                  "text": "order.deck-first",
+                  "kind": "decks",
+                  "when": {
+                    "sequence": {
+                      "steps": [
+                        {"flightdeck-out": {"group": "carriers", "by": "player", "atLeast": 1}},
+                        {"sink": {"group": "carriers", "by": "player", "atLeast": 1}}
+                      ]
+                    }
+                  },
+                  "loadout": "dive",
+                  "first": 1,
+                  "need": {"where": "deck", "hits": 2},
+                  "tips": [
+                    {"text": "tip.bomb-deck", "done": {"flightdeck-out": {"group": "carriers", "by": "player", "atLeast": 1}}},
+                    {"text": "tip.waterline"}
+                  ]
+                },
+                {"id": "hangar", "text": "order.hangar", "kind": "fire", "class": "hangar", "loadout": "dive", "first": 2},
+                {
+                  "id": "one-side",
+                  "text": "order.one-side",
+                  "kind": "flood",
+                  "when": {"any": [{"sink-class": {"group": "carriers", "class": "cap-left"}}, {"sink-class": {"group": "carriers", "class": "cap-right"}}]},
+                  "loadout": "anti-ship",
+                  "need": {"where": "underwater", "hits": 4}
+                },
+                {
+                  "id": "rudder-first",
+                  "text": "order.rudder-first",
+                  "kind": "cripple",
+                  "when": {
+                    "sequence": {
+                      "steps": [
+                        {"disabled": {"group": "carriers", "what": "rudder", "by": "player", "atLeast": 1}},
+                        {"sink": {"group": "carriers", "by": "player", "atLeast": 1}}
+                      ]
+                    }
+                  },
+                  "loadout": "balanced"
+                }
+              ]
+            },
+            "rampage": {
+              "win": {
+                "all": [
+                  {"doomed": {"group": "carriers", "atLeast": "all"}},
+                  {"cleared": {"group": ["zeros", "tones", "nagara", "destroyers", "launched"], "atLeastFrac": 0.8}},
+                  {"cleared": {"group": ["zeros", "tones", "nagara", "destroyers", "launched"], "by": "player", "atLeastFrac": 0.34}}
+                ]
+              },
+              "stars": [{"win": true}, {"win": {"within": 510}}, {"not": {"player-lost": true}}]
+            }
+          }
+        }
+      },
+      "budget": [
+        {"item": "slots.ship", "to": 23, "why": "二十艘全部在場；無雙補進來的重巡與驅逐艦也要看得到"},
+        {"item": "slots.air", "to": 25, "why": "四艘航母各放出一批，加上零戰與玩家"},
+        {"item": "close", "to": "unlimited", "when": "near-main", "why": "四艘外形不同，貼近時每一艘都要認得出"}
+      ],
+      "byArms": {"historic": [{"set": "env.cloud.baseM", "to": 2000}, {"set": "env.cloud.topM", "to": 2800}]},
+      "rampage": {
+        "scale": [
+          {
+            "group": "zeros",
+            "batch": 6,
+            "liveMax": 12,
+            "nextAt": 6,
+            "from": [
+              {"at": [0, 12000], "hdg": 180, "alt": 3500},
+              {"at": [12000, 0], "hdg": 270, "alt": 3500},
+              {"at": [0, -12000], "hdg": 0, "alt": 3500},
+              {"at": [-12000, 0], "hdg": 90, "alt": 3500}
+            ]
+          },
+          {"group": "tones", "batch": 1, "liveMax": 3, "nextAt": 2, "from": [{"at": [10000, 0], "hdg": 270}, {"at": [-10000, 0], "hdg": 90}]},
+          {"group": "nagara", "batch": 1, "liveMax": 1, "nextAt": 0, "from": [{"at": [10000, 0], "hdg": 270}, {"at": [-10000, 0], "hdg": 90}]},
+          {"group": "destroyers", "batch": 3, "liveMax": 13, "nextAt": 10, "from": [{"at": [9000, 0], "hdg": 270}, {"at": [-9000, 0], "hdg": 90}]},
+          {"group": "launched", "id": "launched", "batch": 3, "liveMax": 12, "nextAt": 9, "maxWaitSec": 60, "from": "same", "launchFrom": "carriers"}
+        ],
+        "attackersScale": 1.5,
+        "mainTough": null,
+        "byArms": {
+          "historic": {
+            "playerBoost": {"byWeapon": {"bomb": {"damage": 3, "blast": 2}, "gun": {"damage": 4, "aimAssist": 2}}},
+            "timeScale": 1,
+            "patch": [{"set": "roles.pilot.start", "to": {"from": "air", "at": [-5500, -2500], "hdg": 90, "alt": 900, "speed": 90}}]
+          }
+        }
+      }
+    },
+    {
+      "id": "inside",
+      "play": "sub",
+      "budget": [{"item": "slots.ship", "to": 21, "why": "被整支艦隊包圍就是這一段的賣點"}],
+      "env": {"time": "08:00", "sea": 1, "visibilityKm": 25, "cloud": {"cover": 0.5, "baseM": 700, "topM": 1500, "holes": 6}},
+      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "radiusKm": 12, "anchors": {"area_scope": {"at": [0, -7000], "r": 1500}}},
+      "groups": [
+        {
+          "id": "akagi",
+          "side": "red",
+          "unit": "pacific.akagi-1942",
+          "at": [-2500, 2500],
+          "hdg": 90,
+          "name": "ship.akagi",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "kaga",
+          "side": "red",
+          "unit": "pacific.kaga-1942",
+          "at": [-2500, -2500],
+          "hdg": 90,
+          "name": "ship.kaga",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "soryu",
+          "side": "red",
+          "unit": "pacific.soryu-1942",
+          "at": [2500, 2500],
+          "hdg": 90,
+          "name": "ship.soryu",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "hiryu",
+          "side": "red",
+          "unit": "pacific.hiryu-1942",
+          "at": [2500, -2500],
+          "hdg": 90,
+          "name": "ship.hiryu",
+          "order": {"do": "goto", "at": [20000, 0]},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "haruna",
+          "side": "red",
+          "unit": "pacific.haruna-1942",
+          "at": [6500, 0],
+          "hdg": 90,
+          "name": "ship.haruna",
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "tones",
+          "side": "red",
+          "unit": "pacific.tone-1942",
+          "count": 2,
+          "at": [[0, 7000], [0, -7000]],
+          "hdg": 90,
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "nagara",
+          "side": "red",
+          "unit": "pacific.nagara-1942",
+          "at": [8000, 0],
+          "hdg": 90,
+          "name": "ship.nagara",
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "destroyers",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 11,
+          "at": [0, 0],
+          "hdg": 90,
+          "formation": {"type": "ring", "spacingM": 2600, "around": "carriers"},
+          "order": {"do": "escort", "target": "carriers"}
+        },
+        {
+          "id": "kirishima",
+          "side": "red",
+          "unit": "pacific.kirishima-1942",
+          "at": [-4000, -7000],
+          "hdg": 0,
+          "name": "ship.kirishima",
+          "order": {"do": "goto", "at": [0, 9000]}
+        },
+        {
+          "id": "spotter",
+          "side": "red",
+          "unit": "pacific.e8n-spy",
+          "count": 2,
+          "at": [-1000, -6000],
+          "hdg": 0,
+          "alt": 300,
+          "order": {"do": "patrol", "area": "@area_scope"}
+        }
+      ],
+      "sets": {"carriers": ["akagi", "kaga", "soryu", "hiryu"]},
+      "events": [{"id": "tube-stuck", "when": {"all": [{"t": 20}, {"released": {"atLeast": 1}}]}, "do": {"choice": "stuck-tube"}}],
+      "endWhen": {"any": [{"all": [{"released": {"atLeast": 1}}, {"escape": {"sec": 20}}]}, {"t": 360}]},
+      "roles": {
+        "skipper": {
+          "side": "blue",
+          "seat": "sub",
+          "preset": "fleet-sub",
+          "onPlayerLost": {"do": "end"},
+          "start": {"from": "sea", "at": [0, -7000], "hdg": 270, "speed": 1.5, "depth": 18},
+          "onDry": {"do": "return", "text": "dry.torpedo"},
+          "bar": {"text": "bar.seen", "show": {"undetected": {"until": "end"}}}
+        }
+      }
+    },
+    {
+      "id": "pinned",
+      "play": "sub",
+      "env": {"time": "09:18", "sea": 1, "visibilityKm": 25, "cloud": {"cover": 0.5, "baseM": 700, "topM": 1500, "holes": 6}},
+      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "radiusKm": 12},
+      "groups": [
+        {
+          "id": "arashi",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "at": [1100, 1000],
+          "hdg": 220,
+          "name": "ship.arashi",
+          "order": {"do": "attack", "target": "player", "ifTargetGone": "standing"}
+        }
+      ],
+      "carry": [{"from": "inside", "group": "skipper", "fields": ["zones", "flood", "ammo", "fuel"]}],
+      "ifSkipped": {"skipper": {"ammo": 0.8}},
+      "events": [
+        {
+          "id": "arashi-leaves",
+          "when": {"any": [{"t": 240}, {"escape": {"sec": 40}}]},
+          "do": [{"order": "arashi", "to": {"do": "withdraw"}}, {"report": "midway.radio.arashi-leaves"}]
+        }
+      ],
+      "endWhen": {"any": [{"escape": {"sec": 40}}, {"t": 240}]},
+      "roles": {
+        "skipper": {
+          "side": "blue",
+          "seat": "sub",
+          "preset": "fleet-sub",
+          "onPlayerLost": {"do": "end"},
+          "start": {"from": "sea", "at": [0, 0], "hdg": 180, "speed": 2, "depth": 45},
+          "onDry": {"do": "return", "text": "dry.torpedo"},
+          "bar": {"text": "bar.pinned", "show": {"pinned": {"group": "arashi", "sec": 120}}}
+        }
+      }
+    },
+    {
+      "id": "kaga",
+      "play": "sub",
+      "env": {"time": "13:59", "sea": 1, "visibilityKm": 25, "cloud": {"cover": 0.5, "baseM": 700, "topM": 1500, "holes": 6}},
+      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "radiusKm": 12, "anchors": {"area_guard": {"at": [0, 2700], "r": 1500}}},
+      "areas": [
+        {
+          "id": "kaga-smoke",
+          "kind": "smoke",
+          "at": [0, 2700],
+          "radiusM": 350,
+          "topM": 1200,
+          "drift": [2, 0],
+          "lifeSec": null,
+          "blocks": ["eye", "lock"]
+        }
+      ],
+      "groups": [
+        {
+          "id": "kaga",
+          "side": "red",
+          "unit": "pacific.kaga-1942",
+          "at": [0, 2700],
+          "hdg": 70,
+          "name": "ship.kaga",
+          "order": {"do": "hold"},
+          "initial": {"speedFrac": 0, "fires": [{"zone": "hangar-mid", "size": 1}], "zones": {"bridge": "destroyed", "hangar-mid": "destroyed"}}
+        },
+        {
+          "id": "guard-a",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "at": [900, 2900],
+          "hdg": 200,
+          "order": {"do": "patrol", "area": "@area_guard"}
+        },
+        {
+          "id": "guard-b",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": {"by": "heldArashi", "table": [[0, 1], [1, 0]]},
+          "at": [-900, 2900],
+          "hdg": 160,
+          "order": {"do": "patrol", "area": "@area_guard"}
+        }
+      ],
+      "carry": [
+        {"from": "pinned", "group": "skipper", "fields": ["zones", "flood", "ammo", "fuel"]},
+        {"from": "pinned", "count": {"when": {"pinned": {"group": "arashi", "sec": 120, "segment": "pinned"}}}, "as": "heldArashi"}
+      ],
+      "ifSkipped": {"skipper": {"ammo": 0.6}, "heldArashi": 0},
+      "roles": {
+        "skipper": {
+          "side": "blue",
+          "seat": "sub",
+          "preset": "fleet-sub",
+          "onPlayerLost": {"do": "end"},
+          "start": {"from": "sea", "at": [0, 0], "hdg": 0, "speed": 1.5, "depth": 18},
+          "onDry": {"do": "finish", "text": "dry.torpedo"},
+          "bar": {"text": "bar.kaga-hits", "show": {"hit": {"group": "kaga", "by": "player", "atLeast": 2}}}
+        }
+      }
+    },
+    {
+      "id": "wire-guided",
+      "play": "sub",
+      "env": {"time": "10:00", "sea": 1, "visibilityKm": 25, "cloud": {"cover": 0.5, "baseM": 700, "topM": 1500, "holes": 6}},
+      "world": {
+        "terrain": "open-sea",
+        "latLon": [30.5, -178.6],
+        "radiusKm": 12,
+        "anchors": {"area_ring": {"at": [0, 0], "r": 8000}, "area_near": {"at": [0, 0], "r": 3500}}
+      },
+      "groups": [
+        {
+          "id": "akagi",
+          "side": "red",
+          "unit": "pacific.akagi-1942",
+          "at": [0, 3000],
+          "hdg": 90,
+          "name": "ship.akagi",
+          "order": {"do": "patrol", "area": "@area_ring"},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "kaga",
+          "side": "red",
+          "unit": "pacific.kaga-1942",
+          "at": [-4000, 1500],
+          "hdg": 90,
+          "name": "ship.kaga",
+          "order": {"do": "patrol", "area": "@area_ring"},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "soryu",
+          "side": "red",
+          "unit": "pacific.soryu-1942",
+          "at": [4500, 2500],
+          "hdg": 90,
+          "name": "ship.soryu",
+          "order": {"do": "patrol", "area": "@area_ring"},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "hiryu",
+          "side": "red",
+          "unit": "pacific.hiryu-1942",
+          "at": [2000, 6500],
+          "hdg": 90,
+          "name": "ship.hiryu",
+          "order": {"do": "patrol", "area": "@area_ring"},
+          "initial": {"hangar": "armed", "parked": 4}
+        },
+        {
+          "id": "kirishima",
+          "side": "red",
+          "unit": "pacific.kirishima-1942",
+          "at": [-6500, 0],
+          "hdg": 90,
+          "name": "ship.kirishima",
+          "order": {"do": "follow", "target": "akagi"}
+        },
+        {
+          "id": "haruna",
+          "side": "red",
+          "unit": "pacific.haruna-1942",
+          "at": [6500, 0],
+          "hdg": 90,
+          "name": "ship.haruna",
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "tones",
+          "side": "red",
+          "unit": "pacific.tone-1942",
+          "count": 2,
+          "at": [[0, 7000], [0, -7000]],
+          "hdg": 90,
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "nagara",
+          "side": "red",
+          "unit": "pacific.nagara-1942",
+          "at": [8000, 0],
+          "hdg": 90,
+          "name": "ship.nagara",
+          "order": {"do": "follow", "target": "soryu"}
+        },
+        {
+          "id": "guards",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 7,
+          "at": [0, 3500],
+          "hdg": 90,
+          "formation": {"type": "ring", "spacingM": 2600, "around": "carriers"},
+          "order": {"do": "escort", "target": "carriers"}
+        },
+        {
+          "id": "hunters",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 4,
+          "at": [[6000, -3000], [-6000, -3000], [7000, 2000], [-7000, 2000]],
+          "hdg": 0,
+          "order": {"do": "attack", "target": "player"}
+        },
+        {
+          "id": "strafers",
+          "side": "red",
+          "unit": "pacific.e8n-spy",
+          "count": 2,
+          "at": [0, 8000],
+          "hdg": 180,
+          "alt": 600,
+          "order": {"do": "attack", "target": "player"}
+        },
+        {
+          "id": "strike-akagi",
+          "side": "red",
+          "unit": "pacific.d3a1",
+          "count": 3,
+          "at": [-2500, 2500],
+          "hdg": 90,
+          "alt": 0,
+          "enter": "event",
+          "order": {"do": "goto", "at": [60000, 20000]}
+        },
+        {
+          "id": "strike-kaga",
+          "side": "red",
+          "unit": "pacific.d3a1",
+          "count": 3,
+          "at": [-2500, -2500],
+          "hdg": 90,
+          "alt": 0,
+          "enter": "event",
+          "order": {"do": "goto", "at": [60000, 20000]}
+        },
+        {
+          "id": "strike-soryu",
+          "side": "red",
+          "unit": "pacific.d3a1",
+          "count": 3,
+          "at": [2500, 2500],
+          "hdg": 90,
+          "alt": 0,
+          "enter": "event",
+          "order": {"do": "goto", "at": [60000, 20000]}
+        },
+        {
+          "id": "strike-hiryu",
+          "side": "red",
+          "unit": "pacific.d3a1",
+          "count": 3,
+          "at": [2500, -2500],
+          "hdg": 90,
+          "alt": 0,
+          "enter": "event",
+          "order": {"do": "goto", "at": [60000, 20000]}
+        }
+      ],
+      "sets": {"carriers": ["akagi", "kaga", "soryu", "hiryu"]},
+      "events": [
+        {"id": "akagi-launch", "when": {"t": 150}, "do": {"spawn": "strike-akagi"}},
+        {"id": "kaga-launch", "when": {"t": 240}, "do": {"spawn": "strike-kaga"}},
+        {"id": "soryu-launch", "when": {"t": 330}, "do": {"spawn": "strike-soryu"}},
+        {"id": "hiryu-launch", "when": {"t": 420}, "do": {"spawn": "strike-hiryu"}}
+      ],
+      "roles": {
+        "skipper": {
+          "side": "blue",
+          "seat": "sub",
+          "preset": "modern-sub",
+          "onPlayerLost": {"do": "end"},
+          "start": {"from": "sea", "at": [0, 0], "hdg": 0, "speed": 4, "depth": 18},
+          "onDry": {"do": "finish", "text": "dry.torpedo"},
+          "bar": {"text": "bar.next-launch", "show": {"flightdeck-out": {"group": "carriers", "atLeast": 4}}},
+          "goal": {
+            "breakthrough": {
+              "win": {"all": [{"sink": {"group": "carriers", "atLeast": 2}}, {"escape": {"sec": 60}}]},
+              "stars": [
+                {"win": true},
+                {"all": [{"sink": {"group": "carriers", "atLeast": 3}}, {"escape": {"sec": 60}}]},
+                {"sink": {"group": "carriers", "by": "player", "atLeast": 2, "part": ["prop", "magazine", "keel"]}}
+              ],
+              "partial": [{"when": {"all": [{"sink": {"group": "carriers", "atLeast": 2}}, {"player-lost": true}]}, "stars": 1, "text": "result.sunk-no-return"}],
+              "orders": [
+                {
+                  "id": "keel-only",
+                  "text": "order.keel-only",
+                  "kind": "aim",
+                  "when": {"sink": {"group": "carriers", "by": "player", "atLeast": 2, "part": "keel"}}
+                },
+                {
+                  "id": "before-launch",
+                  "text": "order.before-launch",
+                  "kind": "time",
+                  "when": {"sink": {"group": "carriers", "by": "player", "atLeast": 1, "within": 150}}
+                },
+                {"id": "no-ping", "text": "order.no-ping", "kind": "quiet", "when": {"undetected": {"from": "hunters", "until": "end"}}},
+                {"id": "all-four", "text": "order.all-four", "kind": "many", "when": {"sink": {"group": "carriers", "atLeast": "all"}}}
+              ]
+            },
+            "rampage": {
+              "win": {
+                "all": [
+                  {"sink": {"group": "carriers", "atLeast": 3}},
+                  {"cleared": {"group": "hunters", "atLeastFrac": 0.6}},
+                  {"cleared": {"group": "hunters", "by": "player", "atLeastFrac": 0.34}},
+                  {"escape": {"sec": 60}}
+                ]
+              },
+              "stars": [{"win": true}, {"win": {"within": 390}}, {"not": {"player-lost": true}}]
+            }
+          }
+        }
+      },
+      "budget": [{"item": "slots.ship", "to": 21, "why": "被整支艦隊包圍就是這一段的賣點"}, {"item": "inflight.torpedo", "to": 12, "why": "六支管子兩秒就滿，水裡一直有魚雷在跑"}],
+      "byArms": {
+        "historic": [
+          {"set": "groups.akagi.at", "to": [0, 2000]},
+          {"set": "groups.kaga.at", "to": [-3000, 1000]},
+          {"set": "groups.soryu.at", "to": [3200, 1500]},
+          {"set": "groups.hiryu.at", "to": [1500, 3700]},
+          {"set": "world.anchors.area_ring.r", "to": 5000}
+        ]
+      },
+      "rampage": {
+        "scale": [
+          {
+            "group": "hunters",
+            "batch": 2,
+            "liveMax": 4,
+            "nextAt": 2,
+            "from": [{"at": [9000, 0], "hdg": 270}, {"at": [0, 9000], "hdg": 180}, {"at": [-9000, 0], "hdg": 90}, {"at": [0, -9000], "hdg": 0}]
+          },
+          {"group": "strafers", "batch": 1, "liveMax": 2, "nextAt": 1, "from": [{"at": [0, 9000], "hdg": 180, "alt": 600}]}
+        ],
+        "attackersScale": 1.5,
+        "mainTough": null,
+        "failAfterSec": {"x2": 600, "x3": 780},
+        "byArms": {"historic": {"playerBoost": {"shellSpeed": 1.3, "aimAssist": 1.3}, "timeScale": 1}}
+      }
+    },
+    {
+      "id": "night",
+      "play": "gunnery",
+      "env": {
+        "date": "1942-06-05",
+        "time": "01:00",
+        "moon": 0.6,
+        "sea": 2,
+        "visibilityKm": 14,
+        "cloud": {"cover": 0.6, "baseM": 600, "topM": 1500, "holes": 8}
+      },
+      "world": {"terrain": "open-sea", "latLon": [30.5, -178.6], "radiusKm": 20},
+      "areas": [
+        {"id": "squall-1", "kind": "rain", "at": [-3000, 5000], "radiusM": 1800, "topM": 2000, "drift": [2, -1]},
+        {"id": "hiryu-smoke", "kind": "smoke", "at": [-9000, 0], "radiusM": 300, "topM": 1500, "drift": [2, 0], "lifeSec": null}
+      ],
+      "groups": [
+        {
+          "id": "hiryu",
+          "side": "red",
+          "unit": "pacific.hiryu-1942",
+          "at": [-9000, 0],
+          "hdg": 40,
+          "name": "ship.hiryu",
+          "order": {"do": "hold"},
+          "initial": {"fires": [{"zone": "hangar-fwd", "size": 1}], "speedFrac": 0, "power": "off"}
+        },
+        {
+          "id": "kirishima",
+          "side": "red",
+          "unit": "pacific.kirishima-1942",
+          "at": [-11500, 600],
+          "hdg": 90,
+          "name": "ship.kirishima",
+          "order": {"do": "attack", "target": "player"}
+        },
+        {
+          "id": "haruna",
+          "side": "red",
+          "unit": "pacific.haruna-1942",
+          "at": [-12200, -200],
+          "hdg": 90,
+          "name": "ship.haruna",
+          "order": {"do": "attack", "target": "player"}
+        },
+        {
+          "id": "ca-a",
+          "side": "red",
+          "unit": "pacific.tone-1942",
+          "at": [-10500, 1800],
+          "hdg": 90,
+          "name": "ship.tone",
+          "order": {"do": "attack", "target": "ca-us"}
+        },
+        {
+          "id": "ca-b",
+          "side": "red",
+          "unit": "pacific.tone-1942",
+          "at": [-10500, -1800],
+          "hdg": 90,
+          "name": "ship.chikuma",
+          "order": {"do": "attack", "target": "ca-us"}
+        },
+        {
+          "id": "nagara",
+          "side": "red",
+          "unit": "pacific.nagara-1942",
+          "at": [-9000, 2400],
+          "hdg": 90,
+          "name": "ship.nagara",
+          "order": {"do": "attack", "target": "dd-us"}
+        },
+        {
+          "id": "dd-van",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 4,
+          "at": [-6000, 0],
+          "hdg": 90,
+          "formation": {"type": "line", "spacingM": 700},
+          "order": {"do": "attack", "target": "player"}
+        },
+        {
+          "id": "dd-main",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 7,
+          "at": [-11000, 0],
+          "hdg": 90,
+          "formation": {"type": "column", "spacingM": 600},
+          "order": {"do": "escort", "target": "kirishima"}
+        },
+        {
+          "id": "ca-us",
+          "side": "blue",
+          "unit": "pacific.neworleans-1942",
+          "count": 3,
+          "at": [0, 2500],
+          "hdg": 270,
+          "formation": {"type": "column", "spacingM": 700},
+          "order": {"do": "attack", "target": "ca-a"}
+        },
+        {
+          "id": "dd-us",
+          "side": "blue",
+          "unit": "pacific.sims-1942",
+          "count": 4,
+          "at": [0, -2500],
+          "hdg": 270,
+          "formation": {"type": "column", "spacingM": 500},
+          "order": {"do": "attack", "target": "dd-main"}
+        }
+      ],
+      "sets": {"main": ["kirishima", "haruna", "ca-a", "ca-b", "nagara"]},
+      "events": [
+        {"id": "searchlights", "when": {"t": 60}, "do": {"light": ["kirishima", "ca-a"], "to": "on", "what": "searchlight"}},
+        {
+          "id": "turn-away",
+          "when": {"all": [{"disabled": {"group": ["kirishima", "haruna"], "what": "guns", "atLeast": 1}}, {"t": 210}]},
+          "do": {"order": "main", "to": {"do": "withdraw"}}
+        }
+      ],
+      "roles": {
+        "captain": {
+          "side": "blue",
+          "seat": "ship",
+          "preset": "captain",
+          "start": {"from": "sea", "at": [0, 0], "hdg": 270, "speed": 14},
+          "onPlayerLost": {"do": "end"},
+          "order": {"do": "attack", "target": "kirishima"},
+          "bar": {"text": "bar.eight-km", "show": {"hit": {"group": ["kirishima", "haruna"], "by": "player", "atLeast": 1, "withinM": 8000}}},
+          "goal": {
+            "breakthrough": {
+              "win": {
+                "all": [
+                  {
+                    "any": [
+                      {"sink": {"group": ["kirishima", "haruna"], "atLeast": 1}},
+                      {"disabled": {"group": ["kirishima", "haruna"], "what": "guns", "atLeast": 1}}
+                    ]
+                  },
+                  {"enemy-withdraw": {"group": "main", "atLeast": 1}},
+                  {"hit": {"group": ["kirishima", "haruna"], "by": "player", "atLeast": 1}}
+                ]
+              },
+              "stars": [
+                {"win": true},
+                {"protect": {"group": ["ca-us", "dd-us"], "atLeast": 5}},
+                {
+                  "all": [
+                    {
+                      "destroy": {
+                        "group": ["kirishima", "haruna"],
+                        "by": "player",
+                        "atLeast": 1,
+                        "part": ["turret-1", "turret-2", "turret-3", "turret-4"],
+                        "withinM": 8000
+                      }
+                    },
+                    {"dodged": {"kind": "torpedo", "atLeast": 1}}
+                  ]
+                }
+              ],
+              "orders": [
+                {
+                  "id": "one-salvo-two",
+                  "text": "order.one-salvo-two",
+                  "kind": "salvo",
+                  "when": {"hit": {"by": "player", "atLeast": 2, "sameSalvo": true, "distinct": true}}
+                },
+                {"id": "dark", "text": "order.dark", "kind": "light", "when": {"state-time": {"state": "lit", "atMost": 20}}},
+                {
+                  "id": "two-turrets",
+                  "text": "order.two-turrets",
+                  "kind": "part",
+                  "when": {
+                    "destroy": {"group": ["kirishima", "haruna"], "by": "player", "atLeast": 2, "part": ["turret-1", "turret-2", "turret-3", "turret-4"]}
+                  }
+                }
+              ]
+            },
+            "rampage": {
+              "win": {
+                "all": [
+                  {"cleared": {"group": ["kirishima", "ca-a", "ca-b", "nagara", "dd-van"], "atLeastFrac": 0.8}},
+                  {"cleared": {"group": ["kirishima", "ca-a", "ca-b", "nagara", "dd-van"], "by": "player", "atLeastFrac": 0.34}}
+                ]
+              },
+              "stars": [{"win": true}, {"win": {"within": 390}}, {"not": {"player-lost": true}}]
+            }
+          }
+        },
+        "gunner": {"side": "blue", "seat": "ship", "preset": "gunner", "shareWith": "captain", "goal": "@captain"},
+        "captain-dd": {
+          "side": "blue",
+          "seat": "ship",
+          "preset": "captain",
+          "ifNotChosen": "absent",
+          "start": {"from": "sea", "at": [0, 0], "hdg": 270, "speed": 15},
+          "onPlayerLost": {"do": "end"},
+          "goal": {
+            "breakthrough": {
+              "win": {
+                "all": [
+                  {
+                    "any": [
+                      {"sink": {"group": ["kirishima", "haruna"], "atLeast": 1}},
+                      {"disabled": {"group": ["kirishima", "haruna"], "what": "guns", "atLeast": 1}}
+                    ]
+                  },
+                  {"enemy-withdraw": {"group": "main", "atLeast": 1}},
+                  {"hit": {"group": ["kirishima", "haruna"], "by": "player", "atLeast": 1}}
+                ]
+              },
+              "stars": [
+                {"win": true},
+                {"protect": {"group": ["ca-us", "dd-us"], "atLeast": 5}},
+                {"hit": {"by": "player", "atLeast": 2, "distinct": true, "withinM": 6000}}
+              ]
+            },
+            "rampage": {
+              "win": {
+                "all": [
+                  {"cleared": {"group": ["kirishima", "ca-a", "ca-b", "nagara", "dd-van"], "atLeastFrac": 0.8}},
+                  {"cleared": {"group": ["kirishima", "ca-a", "ca-b", "nagara", "dd-van"], "by": "player", "atLeastFrac": 0.34}}
+                ]
+              },
+              "stars": [{"win": true}, {"win": {"within": 390}}, {"not": {"player-lost": true}}]
+            }
+          }
+        }
+      },
+      "budget": [
+        {"item": "slots.ship", "to": 25, "why": "日方當天在場的十六艘全部來了，雙方整隊對進"},
+        {"item": "particles", "to": "unlimited", "when": "signature", "minFps": 30, "why": "夜裡主砲齊射照亮全艦是招牌瞬間"}
+      ],
+      "rampage": {
+        "scale": [
+          {
+            "group": "kirishima",
+            "batch": 1,
+            "liveMax": 1,
+            "nextAt": 0,
+            "maxWaitSec": null,
+            "gapSec": 10,
+            "from": [{"at": [-11000, 3000], "hdg": 90}, {"at": [-11000, -3000], "hdg": 90}],
+            "queue": [{"unit": "pacific.kongo-1942", "name": "ship.kongo"}, {"unit": "pacific.hiei-1942", "name": "ship.hiei"}],
+            "allowMain": "midway.rampage.sister-ships"
+          },
+          {
+            "group": "ca-a",
+            "batch": 1,
+            "liveMax": 1,
+            "nextAt": 0,
+            "maxWaitSec": null,
+            "gapSec": 10,
+            "from": [{"at": [-11000, 3000], "hdg": 90}, {"at": [-11000, -3000], "hdg": 90}],
+            "queue": [{"unit": "pacific.tone-1942", "name": "ship.chikuma"}]
+          },
+          {
+            "group": "ca-b",
+            "batch": 1,
+            "liveMax": 1,
+            "nextAt": 0,
+            "maxWaitSec": null,
+            "gapSec": 10,
+            "from": [{"at": [-11000, 3000], "hdg": 90}, {"at": [-11000, -3000], "hdg": 90}],
+            "queue": [{"unit": "pacific.takao-1942", "name": "ship.chokai"}]
+          },
+          {
+            "group": "nagara",
+            "batch": 1,
+            "liveMax": 1,
+            "nextAt": 0,
+            "maxWaitSec": null,
+            "gapSec": 10,
+            "from": [{"at": [-11000, 3000], "hdg": 90}, {"at": [-11000, -3000], "hdg": 90}],
+            "queue": [{"unit": "pacific.nagara-1942", "name": "ship.yura"}]
+          },
+          {
+            "group": "dd-van",
+            "batch": 2,
+            "liveMax": 4,
+            "nextAt": 2,
+            "gapSec": 10,
+            "from": [{"at": [-9000, 2000], "hdg": 90}, {"at": [-9000, -2000], "hdg": 90}]
+          }
+        ],
+        "attackersScale": 1.5,
+        "mainTough": null,
+        "failAfterSec": {"x2": 600, "x3": 720},
+        "patch": [{"set": "groups.ca-b.unit", "to": "pacific.takao-1942"}, {"set": "groups.ca-b.name", "to": "ship.atago"}]
+      }
+    }
+  ],
+  "transits": [],
+  "choices": [
+    {
+      "id": "stuck-tube",
+      "title": "choice.stuck-tube.title",
+      "seconds": 10,
+      "default": "eject",
+      "options": [
+        {"id": "eject", "text": "choice.stuck-tube.eject", "cost": "choice.stuck-tube.eject-cost"},
+        {"id": "deeper", "text": "choice.stuck-tube.deeper", "cost": "choice.stuck-tube.deeper-cost"}
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "high-holes",
+      "set": "cloud",
+      "first": 1,
+      "patch": [{"set": "segments.four-decks.env.cloud.baseM", "to": 1200}, {"set": "segments.four-decks.env.cloud.topM", "to": 1900}]
+    },
+    {"id": "low-base", "set": "cloud", "weight": 1, "patch": [{"set": "segments.four-decks.env.cloud.baseM", "to": 500}]},
+    {"id": "zeros-low", "set": "cap", "patch": [{"set": "segments.four-decks.groups.zeros.alt", "to": 1200}]}
+  ],
+  "byDifficulty": {
+    "easy": {"ai": {"reactSec": 1.8, "aimErr": 1.4, "attackers": {"air": 1, "ship": 2}}},
+    "hard": {
+      "ai": {"reactSec": 0.8, "aimErr": 0.8, "attackers": {"air": 3, "ship": 6}},
+      "patch": [{"set": "chains.air.goal.historic.win.doomed.atLeast", "to": 2}]
+    }
+  },
+  "challenges": [
+    {"id": "more-zeros", "rampage": [0], "scoreMul": 1.15, "patch": [{"set": "segments.four-decks.groups.zeros.count", "to": 24}]},
+    {"id": "low-cloud", "scoreMul": 1.15, "patch": [{"set": "segments.four-decks.env.cloud.baseM", "to": 600}]}
+  ],
+  "badges": [
+    {
+      "id": "all-decks-out",
+      "text": "badge.all-decks-out",
+      "scene": "4甲",
+      "when": {"flightdeck-out": {"group": "carriers", "atLeast": 4}},
+      "score": 100
+    },
+    {"id": "four-sunk", "text": "badge.four-sunk", "scene": "4甲", "when": {"doomed": {"group": "carriers", "atLeast": 4}}, "score": 300},
+    {
+      "id": "three-in-one",
+      "text": "badge.three-in-one",
+      "scene": "4乙",
+      "rampage": [2, 3],
+      "when": {"hit": {"group": "carriers", "by": "player", "atLeast": 3, "distinct": true, "sameSalvo": true}},
+      "score": 200
+    }
+  ],
+  "sinkTuning": {},
+  "scaleNote": [
+    {"kind": "count", "text": "midway.scale.zeros", "real": 45, "game": 24},
+    {"kind": "outcome", "text": "midway.scale.kaga-by-sub"},
+    {"kind": "time", "text": "midway.scale.skip-hours"},
+    {"kind": "place", "text": "midway.scale.rampage-cloud"}
+  ],
+  "substitutes": [
+    {"unit": "common.ssn-modern", "use": "pacific.narwhal-1942", "text": "sub.ssn"},
+    {"unit": "pacific.tone-1942", "use": "pacific.nagara-1942", "text": "sub.tone"}
+  ],
+  "gameAdded": [],
+  "result": {"win": "last", "stars": "whole"},
+  "text": "midway-1942",
+  "card": "midway-1942"
+}

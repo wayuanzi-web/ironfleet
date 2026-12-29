@@ -1,0 +1,535 @@
+{
+  "id": "pacific.tarawa-1943",
+  "schema": 1,
+  "version": "0.1.0",
+  "tier": "preview",
+  "status": {"6甲": {"historic": "design", "breakthrough": "design"}},
+  "date": "1943-11-20",
+  "allowSwap": false,
+  "fictional": false,
+  "defaults": {"chain": "landing", "role": "gunner", "arms": "breakthrough", "rampage": 0},
+  "sides": [{"id": "blue", "playable": true}, {"id": "red", "playable": false}],
+  "relations": [["blue", "red", "enemy"]],
+  "friendlyFire": "penalty",
+  "intel": {"friendlyId": "always"},
+  "rules": ["pacific.era-1943"],
+  "arms": {
+    "historic": {
+      "units": {
+        "gunner": "pacific.maryland-1943",
+        "captain": "pacific.fletcher-1944",
+        "pilot": "pacific.f6f3",
+        "tank": "pacific.sherman-1943",
+        "squad": "pacific.marines-1943"
+      },
+      "loadouts": {"pilot": ["two-bombs"]},
+      "wip": ["squad"]
+    },
+    "breakthrough": {
+      "units": {
+        "gunner": "pacific.maryland-1943",
+        "captain": "common.ddg-modern",
+        "pilot": "common.fa18e",
+        "tank": "common.m1a2",
+        "squad": "common.marines-modern"
+      },
+      "ammo": ["standard", "plus"],
+      "ammoDefault": "plus",
+      "wip": ["squad"]
+    }
+  },
+  "rampage": {
+    "ammo": "infinite",
+    "choices": [2, 3],
+    "refillSec": 2,
+    "exempt": [],
+    "combo": true,
+    "comboSec": 10,
+    "respawn": {"limit": null, "delaySec": 3},
+    "x3TimeScale": 1.5,
+    "byArms": {"historic": {"timeScale": 1.5}},
+    "timeCapSec": 1140,
+    "failAfterSec": 1200
+  },
+  "chains": [
+    {
+      "id": "landing",
+      "scene": "6甲",
+      "arms": ["historic", "breakthrough"],
+      "steps": [{"choices": "fire-plan"}, {"seg": "bombard", "roles": ["gunner", "captain", "pilot"]}, {"seg": "ashore", "roles": ["tank", "squad"]}],
+      "goal": {
+        "historic": {
+          "win": {
+            "all": [
+              {"reach": {"group": "player", "area": "@area_airstrip", "segment": "ashore"}},
+              {"cleared": {"group": "strip", "atLeast": "all", "segment": "ashore"}},
+              {"destroy": {"group": ["guns-mid", "guns-boat", "nests"], "by": "player", "atLeast": 1}}
+            ]
+          },
+          "stars": [
+            {"win": true},
+            {"protect": {"group": "marines", "atLeast": 6, "segment": "ashore"}},
+            {"all": [{"cease-fire": {"group": "lvts", "withinM": 500, "segment": "bombard"}}, {"no-friendly-fire": {"atMost": 0}}]}
+          ],
+          "orders": [
+            {
+              "id": "left-pier",
+              "text": "order.left-pier",
+              "kind": "route",
+              "when": {"reach": {"group": "player", "area": "@area_pier_side", "segment": "ashore"}}
+            },
+            {
+              "id": "own-breach",
+              "text": "order.own-breach",
+              "kind": "breach",
+              "when": {"breach": {"area": "@line_seawall", "atLeast": 2, "by": "player"}}
+            },
+            {
+              "id": "ammo-first",
+              "text": "order.ammo-first",
+              "kind": "order",
+              "when": {"destroy": {"group": "ammo", "by": "player", "atLeast": "all", "segment": "bombard"}}
+            }
+          ]
+        },
+        "breakthrough": {
+          "win": {
+            "all": [
+              {"reach": {"group": "player", "area": "@area_airstrip", "segment": "ashore"}},
+              {"cleared": {"group": "strip", "atLeast": "all", "segment": "ashore"}},
+              {"destroy": {"group": ["guns-mid", "guns-boat", "nests"], "by": "player", "atLeast": 1}}
+            ]
+          },
+          "stars": [
+            {"win": true},
+            {"protect": {"group": "marines", "atLeast": 11, "segment": "ashore"}},
+            {
+              "all": [
+                {"destroy": {"group": "small", "by": "player", "atLeast": 3, "withinM": 200}},
+                {"destroy": {"group": "small", "by": "player", "atLeast": 1, "withinM": 200, "aspect": ["side", "rear"]}}
+              ]
+            }
+          ]
+        },
+        "rampage": {
+          "win": {
+            "all": [
+              {"reach": {"group": "player", "area": "@area_airstrip", "segment": "ashore"}},
+              {"cleared": {"group": ["bunkers", "tanks", "counter"], "atLeastFrac": 0.8}},
+              {"cleared": {"group": ["bunkers", "tanks", "counter"], "by": "player", "atLeastFrac": 0.34}}
+            ]
+          },
+          "stars": [{"win": true}, {"win": {"within": 570}}, {"not": {"player-lost": true}}]
+        }
+      }
+    },
+    {
+      "id": "ashore-only",
+      "scene": "6甲",
+      "part": "ashore",
+      "arms": ["historic", "breakthrough"],
+      "steps": [{"seg": "ashore", "roles": ["tank", "squad"]}],
+      "goal": {
+        "historic": {
+          "win": {
+            "all": [
+              {"reach": {"group": "player", "area": "@area_airstrip", "segment": "ashore"}},
+              {"cleared": {"group": "strip", "atLeast": "all", "segment": "ashore"}},
+              {"destroy": {"group": ["guns-mid", "guns-boat", "nests"], "by": "player", "atLeast": 1}}
+            ]
+          },
+          "stars": [
+            {"win": true},
+            {"protect": {"group": "marines", "atLeast": 6, "segment": "ashore"}},
+            {"state-time": {"who": "player", "state": "bogged", "atMost": 0}}
+          ]
+        },
+        "breakthrough": {
+          "win": {
+            "all": [
+              {"reach": {"group": "player", "area": "@area_airstrip", "segment": "ashore"}},
+              {"cleared": {"group": "strip", "atLeast": "all", "segment": "ashore"}},
+              {"destroy": {"group": ["guns-mid", "guns-boat", "nests"], "by": "player", "atLeast": 1}}
+            ]
+          },
+          "stars": [
+            {"win": true},
+            {"protect": {"group": "marines", "atLeast": 11, "segment": "ashore"}},
+            {
+              "all": [
+                {"destroy": {"group": "small", "by": "player", "atLeast": 3, "withinM": 200}},
+                {"destroy": {"group": "small", "by": "player", "atLeast": 1, "withinM": 200, "aspect": ["side", "rear"]}}
+              ]
+            }
+          ]
+        },
+        "rampage": {
+          "win": {
+            "all": [
+              {"reach": {"group": "player", "area": "@area_airstrip", "segment": "ashore"}},
+              {"cleared": {"group": ["bunkers", "tanks", "counter"], "atLeastFrac": 0.8}},
+              {"cleared": {"group": ["bunkers", "tanks", "counter"], "by": "player", "atLeastFrac": 0.34}}
+            ]
+          },
+          "stars": [{"win": true}, {"win": {"within": 570}}, {"not": {"player-lost": true}}]
+        }
+      }
+    }
+  ],
+  "segments": [
+    {
+      "id": "bombard",
+      "play": "gunnery",
+      "env": {
+        "date": "1943-11-20",
+        "time": "06:10",
+        "sea": 1,
+        "visibilityKm": 16,
+        "cloud": {"cover": 0.3, "baseM": 1200, "topM": 1800, "holes": 4},
+        "wind": [[0, 110, 5]]
+      },
+      "world": {"terrain": "betio-1943", "origin": "@area_landing", "tideM": "@tide_neap", "marksMax": 24, "radiusKm": 12},
+      "areas": [{"id": "dust-1", "kind": "dust", "at": "@area_landing", "radiusM": 500, "topM": 200, "drift": [2, 0], "lifeSec": 120}],
+      "groups": [
+        {"id": "guns-8in", "side": "red", "unit": "pacific.gun-8in-1943", "count": 2, "at": "@gun_eight_inch", "order": {"do": "hold"}},
+        {"id": "guns-mid", "side": "red", "unit": "pacific.gun-127mm-1943", "count": 4, "at": "@gun_mid", "order": {"do": "hold"}},
+        {
+          "id": "guns-boat",
+          "side": "red",
+          "unit": "pacific.gun-80mm-1943",
+          "count": 6,
+          "at": "@gun_boat",
+          "order": {"do": "hold"},
+          "discipline": {"holdUntilM": 900}
+        },
+        {
+          "id": "nests",
+          "side": "red",
+          "unit": "pacific.mg-nest-1943",
+          "count": 8,
+          "at": "@gun_mg",
+          "order": {"do": "hold"},
+          "discipline": {"holdUntilM": 600}
+        },
+        {"id": "post", "side": "red", "unit": "pacific.bombproof-1943", "at": "@tgt_post", "order": {"do": "hold"}},
+        {"id": "ammo", "side": "red", "unit": "pacific.pillbox-1943", "count": 3, "at": "@tgt_ammo", "order": {"do": "hold"}},
+        {
+          "id": "lvts",
+          "side": "blue",
+          "unit": "pacific.lvt2-squad-1943",
+          "count": 18,
+          "at": "@spawn_lvt",
+          "hdg": 180,
+          "formation": {"type": "line", "spacingM": 120},
+          "order": {"do": "follow-route", "route": "@lane_red_beach", "arriveAt": 200}
+        },
+        {
+          "id": "colorado",
+          "side": "blue",
+          "unit": "pacific.colorado-1943",
+          "at": "@moor_bb_2",
+          "name": "ship.colorado",
+          "order": {"do": "attack", "target": "guns-8in"}
+        },
+        {
+          "id": "tennessee",
+          "side": "blue",
+          "unit": "pacific.tennessee-1943",
+          "at": "@moor_bb_3",
+          "name": "ship.tennessee",
+          "order": {"do": "attack-area", "area": "@area_landing", "creep": 1.5}
+        },
+        {
+          "id": "ringgold",
+          "side": "blue",
+          "unit": "pacific.fletcher-1944",
+          "count": 2,
+          "at": "@moor_lagoon",
+          "order": {"do": "attack", "target": "nests"}
+        },
+        {"id": "far-ships", "side": "blue", "unit": "pacific.indianapolis-1943", "count": 8, "at": "@area_far_sea", "hdg": 0, "presence": "backdrop"}
+      ],
+      "sets": {"small": ["guns-mid", "guns-boat", "nests", "ammo"], "strip": ["guns-boat", "nests"]},
+      "events": [
+        {"id": "first-shot", "when": {"t": 3}, "do": {"report": "tarawa.report.flash", "about": "guns-8in"}},
+        {"id": "close-in", "when": {"t": 120}, "do": {"report": "tarawa.report.lvt-close"}}
+      ],
+      "endWhen": {"reach": {"group": "lvts", "area": "@line_beach"}},
+      "roles": {
+        "gunner": {
+          "side": "blue",
+          "seat": "ship",
+          "preset": "gunner",
+          "start": {"from": "sea", "at": "@moor_bb_1", "speed": 3},
+          "onPlayerLost": {"do": "end"},
+          "onDry": {"do": "finish", "text": "dry.shell"},
+          "bar": {"text": "bar.lvt-distance", "show": {"reach": {"group": "lvts", "area": "@line_beach"}}},
+          "order": {"do": "attack", "target": "guns-8in"}
+        },
+        "captain": {
+          "side": "blue",
+          "seat": "ship",
+          "preset": "captain",
+          "start": {"from": "sea", "at": "@moor_lagoon_near", "speed": 5},
+          "onPlayerLost": {"do": "next-unit", "when": "now", "lives": 2, "from": "ringgold"},
+          "onDry": {"do": "finish", "text": "dry.shell"},
+          "order": {"do": "attack", "target": "nests"}
+        },
+        "pilot": {
+          "side": "blue",
+          "seat": "air",
+          "preset": "attack",
+          "play": "strike",
+          "start": {"from": "air", "at": "@spawn_air", "alt": 900, "speed": 120},
+          "onPlayerLost": {"do": "next-unit", "when": "now", "lives": 3, "from": "@same"},
+          "onDry": {
+            "historic": {"do": "other-weapon", "weapon": "pacific.mg-50", "text": "dry.guns"},
+            "breakthrough": {"do": "other-weapon", "weapon": "common.gun-20mm", "text": "dry.guns"}
+          },
+          "order": {"do": "attack-area", "area": "@area_landing"}
+        }
+      },
+      "ceaseFire": {"group": "lvts", "table": [[150, 0.05], [300, 0.3], [500, 0.3], [900, 0.7]]},
+      "budget": [
+        {"item": "slots.fixed", "to": 28, "why": "整座島都在開火，少了就不像"},
+        {"item": "slots.squad", "to": 34, "why": "前三波八十七輛登陸車一輛一輛都在海上"},
+        {"item": "particles", "to": "unlimited", "when": "signature", "minFps": 30, "why": "命中彈藥庫的煙柱是招牌瞬間"}
+      ],
+      "rampage": {
+        "scale": [{"group": "small", "id": "bunkers", "batch": 6, "liveMax": 25, "nextAt": 16, "spots": "@guns_spare"}],
+        "attackersScale": 1.5,
+        "mainTough": {"group": "guns-8in", "hpScale": 1.5},
+        "byArms": {
+          "historic": {
+            "playerBoost": {"damage": 1.5, "blast": 1.5, "reload": 1.5},
+            "timeScale": 1.25,
+            "patch": [{"set": "roles.gunner.start.at", "to": "@moor_bb_near"}]
+          }
+        }
+      }
+    },
+    {
+      "id": "ashore",
+      "play": "landing",
+      "env": {
+        "date": "1943-11-20",
+        "time": "09:20",
+        "sea": 1,
+        "visibilityKm": 16,
+        "cloud": {"cover": 0.3, "baseM": 1200, "topM": 1800, "holes": 4},
+        "wind": [[0, 110, 5]]
+      },
+      "world": {"terrain": "betio-1943", "origin": "@area_landing", "tideM": "@tide_neap", "marksMax": 24, "radiusKm": 4},
+      "groups": [
+        {"id": "guns-8in", "side": "red", "unit": "pacific.gun-8in-1943", "count": 2, "at": "@gun_eight_inch", "order": {"do": "hold"}},
+        {"id": "guns-mid", "side": "red", "unit": "pacific.gun-127mm-1943", "count": 4, "at": "@gun_mid", "order": {"do": "hold"}},
+        {
+          "id": "guns-boat",
+          "side": "red",
+          "unit": "pacific.gun-80mm-1943",
+          "count": 6,
+          "at": "@gun_boat",
+          "order": {"do": "hold"},
+          "discipline": {"holdUntilM": 900}
+        },
+        {
+          "id": "nests",
+          "side": "red",
+          "unit": "pacific.mg-nest-1943",
+          "count": 8,
+          "at": "@gun_mg",
+          "order": {"do": "hold"},
+          "discipline": {"holdUntilM": 600}
+        },
+        {"id": "post", "side": "red", "unit": "pacific.bombproof-1943", "at": "@tgt_post", "order": {"do": "hold"}},
+        {"id": "ammo", "side": "red", "unit": "pacific.pillbox-1943", "count": 3, "at": "@tgt_ammo", "order": {"do": "hold"}},
+        {
+          "id": "lvts",
+          "side": "blue",
+          "unit": "pacific.lvt2-squad-1943",
+          "count": 18,
+          "at": "@beach_red_2",
+          "hdg": 180,
+          "formation": {"type": "line", "spacingM": 120},
+          "order": {"do": "follow-route", "route": "@lane_red_beach", "arriveAt": 200}
+        },
+        {
+          "id": "m4",
+          "side": "blue",
+          "unit": "pacific.sherman-1943",
+          "count": 13,
+          "at": "@beach_red_3",
+          "formation": {"type": "line", "spacingM": 60},
+          "order": {"do": "goto", "at": "@area_airstrip"}
+        },
+        {"id": "squads", "side": "blue", "unit": "pacific.marines-1943", "count": 10, "at": "@beach_red_1", "order": {"do": "follow", "target": "m4"}},
+        {"id": "pinned-squads", "side": "blue", "unit": "pacific.marines-1943", "count": 2, "at": "@wall_red_2", "order": {"do": "hold"}},
+        {
+          "id": "tanks",
+          "side": "red",
+          "unit": "pacific.ha-go-1943",
+          "count": 7,
+          "at": "@spawn_tank_west",
+          "hdg": 90,
+          "enter": "event",
+          "formation": {"type": "line", "spacingM": 40},
+          "order": {"do": "attack", "target": "m4"}
+        },
+        {
+          "id": "counter",
+          "side": "red",
+          "unit": "pacific.rikusentai-1943",
+          "count": 2,
+          "at": "@spawn_counter",
+          "hdg": 270,
+          "enter": "event",
+          "order": {"do": "attack", "target": "squads"}
+        }
+      ],
+      "sets": {"small": ["guns-mid", "guns-boat", "nests", "ammo"], "strip": ["guns-boat", "nests"], "marines": ["squads", "pinned-squads"]},
+      "events": [
+        {
+          "id": "tanks-out",
+          "when": {"any": [{"t": 150}, {"reach": {"group": "tank", "area": "@line_seawall"}}]},
+          "do": [{"spawn": "tanks"}, {"report": "tarawa.report.tanks"}]
+        },
+        {
+          "id": "over-wall",
+          "when": {"reach": {"group": "tank", "area": "@line_seawall"}},
+          "do": {"bar": {"text": "bar.to-airstrip", "show": {"reach": {"group": "tank", "area": "@area_airstrip"}}}}
+        }
+      ],
+      "roles": {
+        "tank": {
+          "side": "blue",
+          "seat": "tank",
+          "preset": "commander",
+          "start": {"from": "ground", "at": "@beach_tank"},
+          "onPlayerLost": {"do": "next-unit", "when": "now", "lives": 3, "from": "@same"},
+          "onDry": {"do": "other-weapon", "weapon": "pacific.mg-50", "text": "dry.shell"},
+          "bar": {"text": "bar.to-seawall", "show": {"reach": {"group": "tank", "area": "@line_seawall"}}},
+          "support": [
+            {"id": "illum", "kind": "illum", "uses": {"by": "leftAmmo", "table": [[0, 1], [0.3, 2]]}, "delaySec": 10},
+            {"id": "barrage", "kind": "barrage", "uses": {"by": "leftAmmo", "table": [[0, 1], [0.3, 2]]}, "delaySec": 10},
+            {"id": "dozer", "kind": "dozer", "uses": 1, "delaySec": 15}
+          ],
+          "order": {"do": "goto", "at": "@area_airstrip"}
+        },
+        "squad": {
+          "side": "blue",
+          "seat": "infantry",
+          "preset": "squad-leader",
+          "ifNotChosen": "absent",
+          "start": {"from": "ground", "at": "@beach_red_1"},
+          "onPlayerLost": {"do": "next-unit", "when": "now", "lives": 3, "from": "squads"},
+          "onDry": {"do": "resupply", "at": "tank", "sec": 5, "times": null, "text": "dry.rifle"},
+          "support": [
+            {"id": "illum", "kind": "illum", "uses": 2, "delaySec": 10},
+            {"id": "barrage", "kind": "barrage", "uses": 2, "delaySec": 10},
+            {"id": "dozer", "kind": "dozer", "uses": 1, "delaySec": 15}
+          ]
+        }
+      },
+      "carry": [
+        {"from": "bombard", "group": "guns-8in", "fields": ["zones", "alive", "cause"]},
+        {"from": "bombard", "group": "guns-mid", "fields": ["zones", "alive", "cause"]},
+        {"from": "bombard", "group": "guns-boat", "fields": ["zones", "alive", "cause"]},
+        {"from": "bombard", "group": "nests", "fields": ["zones", "alive", "cause"]},
+        {"from": "bombard", "group": "post", "fields": ["zones", "alive", "cause"]},
+        {"from": "bombard", "group": "ammo", "fields": ["zones", "alive", "cause"]},
+        {"from": "bombard", "world": ["marks", "fires", "props"], "max": 24},
+        {"from": "bombard", "count": {"ammo": "gunner"}, "as": "leftAmmo"}
+      ],
+      "ifSkipped": {
+        "guns-8in": {"members": {"destroyed": 2}},
+        "guns-mid": {"members": {"destroyed": 1, "suppressed": 1}},
+        "guns-boat": {"members": {"destroyed": 1, "suppressed": 2}},
+        "nests": {"members": {"destroyed": 2, "suppressed": 3}},
+        "post": {},
+        "ammo": {},
+        "leftAmmo": 0.3
+      },
+      "budget": [
+        {"item": "slots.vehicle", "to": 22, "why": "十四輛戰車和島上的戰車同時在場"},
+        {"item": "slots.fixed", "to": 28, "why": "整座島都在開火"},
+        {"item": "slots.squad", "to": 34, "why": "整片礁盤都是登陸車"}
+      ],
+      "rampage": {
+        "scale": [
+          {"group": "small", "id": "bunkers", "batch": 6, "liveMax": 25, "nextAt": 16, "spots": "@guns_spare"},
+          {"group": "tanks", "batch": 4, "liveMax": 8, "nextAt": 3, "from": [{"at": "@spawn_tank_west"}, {"at": "@spawn_tank_east"}]},
+          {"group": "counter", "batch": 2, "liveMax": 4, "nextAt": 1, "from": [{"at": "@spawn_counter"}]}
+        ],
+        "attackersScale": 1.5,
+        "mainTough": {"group": "guns-8in", "hpScale": 1.5},
+        "timeCapSec": 1140,
+        "failAfterSec": 1200,
+        "byArms": {
+          "historic": {
+            "playerBoost": {"damage": 1.5, "blast": 1.5, "reload": 1.5},
+            "timeScale": 1.25,
+            "patch": [{"set": "roles.tank.start.at", "to": "@beach_tank_near"}]
+          }
+        }
+      }
+    }
+  ],
+  "transits": [],
+  "choices": [
+    {
+      "id": "fire-plan",
+      "title": "choice.fire-plan.title",
+      "seconds": null,
+      "default": "beach",
+      "options": [
+        {
+          "id": "coast-guns",
+          "text": "choice.fire-plan.coast-guns",
+          "cost": "choice.fire-plan.coast-guns-cost",
+          "effect": [{"set": "segments.bombard.groups.tennessee.order", "to": {"do": "attack", "target": "guns-mid"}}]
+        },
+        {"id": "beach", "text": "choice.fire-plan.beach", "cost": "choice.fire-plan.beach-cost"},
+        {
+          "id": "late-lift",
+          "text": "choice.fire-plan.late-lift",
+          "cost": "choice.fire-plan.late-lift-cost",
+          "effect": [{"set": "segments.bombard.groups.tennessee.order", "to": {"do": "attack-area", "area": "@area_landing", "creep": 0.5}}]
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {"id": "neap", "set": "tide", "first": 1, "weight": 2, "patch": []},
+    {
+      "id": "normal-tide",
+      "set": "tide",
+      "patch": [{"set": "segments.bombard.world.tideM", "to": "@tide_mean"}, {"set": "segments.ashore.world.tideM", "to": "@tide_mean"}]
+    },
+    {
+      "id": "high-tide",
+      "set": "tide",
+      "patch": [{"set": "segments.bombard.world.tideM", "to": "@tide_high"}, {"set": "segments.ashore.world.tideM", "to": "@tide_high"}]
+    }
+  ],
+  "byDifficulty": {
+    "easy": {"ai": {"reactSec": 1.8, "attackers": {"fixed": 3}, "intelErr": 0}},
+    "normal": {"ai": {"attackers": {"fixed": 5}, "intelErr": 1}},
+    "hard": {"ai": {"reactSec": 0.8, "attackers": {"fixed": 7}, "intelErr": 2}}
+  },
+  "challenges": [{"id": "low-tide", "scoreMul": 1.1, "patch": [{"set": "segments.ashore.world.tideM", "to": "@tide_low"}]}],
+  "badges": [
+    {"id": "whole-row", "text": "badge.whole-row", "rampage": [2, 3], "when": {"streak": {"group": ["bunkers", "tanks"], "count": 6}}, "score": 200},
+    {"id": "runway-usable", "text": "badge.runway-usable", "when": {"usable": {"target": "@rwy_betio", "atLeastFrac": 0.8}}, "score": 100}
+  ],
+  "sinkTuning": {},
+  "scaleNote": [
+    {"kind": "count", "text": "tarawa.scale.forts", "real": 500, "game": 24},
+    {"kind": "distance", "text": "tarawa.scale.wade", "real": 1100, "game": 300},
+    {"kind": "time", "text": "tarawa.scale.reload"}
+  ],
+  "substitutes": [{"unit": "pacific.maryland-1943", "use": "pacific.colorado-1943", "text": "sub.maryland"}],
+  "gameAdded": [{"id": "counter", "arms": ["breakthrough"], "rampageArms": ["historic", "breakthrough"], "show": "once"}],
+  "result": {"win": "last", "stars": "whole"},
+  "text": "tarawa-1943",
+  "card": "tarawa-1943"
+}
