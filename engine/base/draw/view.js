@@ -27,7 +27,7 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048 
   const samples = renderer.getContext().getContextAttributes()?.antialias ? 4 : 1;
   renderer.autoClear = false; renderer.info.autoReset = false; renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-  const scene = new Scene(), fog = makeFog(), q = { ...quality };
+  const scene = new Scene(), fog = makeFog(), q = quality;
   const cam = new PerspectiveCamera(50, 1, 1, FAR); cam.layers.enable(HERD);
   const inCam = new PerspectiveCamera(50, 1, 0.05, 60); inCam.layers.set(OWN);
   const pipCam = new PerspectiveCamera(50, 1, 1, FAR); pipCam.layers.enable(PIP);

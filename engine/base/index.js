@@ -157,7 +157,7 @@ export function openBase(o) {
         view.paint({ poses: poses.units, shots: poses.shots, models: models.all, inside, t, pip: pip && { view: pipCamera.run(pip.intent, around, f.dt, { calm: true }), rect: pip.rect } }, world);
       }
       sound.frame({ cam: camera.view, t, rate: f.snap.rate, own, where: id => poses.units.get(id) || null, dt: f.dt });
-      if ((asked += f.dt) > 0.5) { asked = 0; if (!ledger.room(0)) noClose = true; else if (ledger.idle()) noClose = false; background.pump(); }
+      if ((asked += f.dt) > 0.5) { asked = 0; if (!ledger.room(0)) noClose = true; else if (ledger.idle()) { noClose = false; for (const m of models.all.values()) models.match(m); } background.pump(); }
     },
     nodeAt,
     /** 世界座標 → 螢幕（畫面左上角起算的點）；在背後回傳 null @param {readonly number[]} p @returns {[number, number] | null} */
