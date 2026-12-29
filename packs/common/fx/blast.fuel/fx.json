@@ -7,7 +7,7 @@
  "flags": {"proxy": true},
  "reads": ["fuelKg", "chargeKg", "medium", "vel"],
  "priority": 2,
- "cost": {"near": {"particles": 127, "draws": 0, "tris": 564}, "mid": {"particles": 42, "draws": 0, "tris": 470}, "far": {"particles": 15, "draws": 0, "tris": 414}, "outline": {"particles": 14, "draws": 0, "tris": 408}},
+ "cost": {"near": {"particles": 155, "draws": 0, "tris": 693}, "mid": {"particles": 58, "draws": 0, "tris": 502}, "far": {"particles": 20, "draws": 0, "tris": 424}, "outline": {"particles": 17, "draws": 0, "tris": 414}},
  "lightSec": 1.5,
  "sound": "blast",
  "shake": true,
@@ -19,6 +19,7 @@
    {"p": "ball", "dur": 1, "n": 12, "fuel": 1},
    {"p": "bits", "dur": 5, "n": 3, "size": 0.3, "speed": 14},
    {"p": "puff", "t": 0.4, "dur": 60, "n": 10, "color": "oil"},
+   {"p": "heat", "t": 0.2, "dur": 2.5, "size": 1.3},
    {"p": "lit", "dur": 1}]},
   "tank": {"when": {"medium": ["ground", "skin", "inside"]}, "parts": [
    {"p": "jet", "dur": 0.5, "rate": 40},
@@ -26,6 +27,7 @@
    {"p": "ball", "t": 0.1, "n": 26, "fuel": 1, "up": 1.6},
    {"p": "puff", "t": 1, "dur": 60, "n": 20, "color": "oil", "size": 1.2, "up": 120},
    {"p": "embers", "dur": 6, "rate": 12, "wide": 1, "kind": "always"},
+   {"p": "heat", "t": 0.2, "dur": 2.5, "size": 1.3},
    {"p": "lit", "dur": 4}]}
  },
  "parts": [
@@ -33,5 +35,6 @@
   {"p": "ball", "n": 24, "fuel": 1},
   {"p": "chip", "n": 16, "fuel": 0.8},
   {"p": "bits", "dur": 9, "n": 4, "size": 0.15, "speed": 14, "fuel": 1},
-  {"p": "puff", "t": 0.5, "dur": 15, "n": 14, "color": "oil"}]
+  {"p": "puff", "t": 0.5, "dur": 15, "n": 14, "color": "oil"},
+  {"p": "heat", "t": 0.2, "dur": 2.5, "size": 1.3}]
 }

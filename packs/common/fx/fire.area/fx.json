@@ -7,7 +7,7 @@
  "flags": {"proxy": true},
  "reads": ["fire", "radiusM"],
  "priority": 2,
- "cost": {"near": {"particles": 416, "draws": 0, "tris": 1217}, "mid": {"particles": 189, "draws": 0, "tris": 764}, "far": {"particles": 65, "draws": 0, "tris": 516}, "outline": {"particles": 53, "draws": 0, "tris": 493}},
+ "cost": {"near": {"particles": 551, "draws": 0, "tris": 1489}, "mid": {"particles": 140, "draws": 0, "tris": 665}, "far": {"particles": 51, "draws": 0, "tris": 488}, "outline": {"particles": 42, "draws": 0, "tris": 470}},
  "lightSec": 1,
  "sound": "rumble",
  "lenM": 400,
@@ -16,5 +16,6 @@
   {"p": "flame", "rate": 26, "size": 1, "up": 0.12},
   {"p": "embers", "rate": 30, "up": 80, "life": 5, "kind": "always", "size": 2},
   {"p": "pillar", "rate": 3, "up": 420, "life": 34, "size": 0.5},
+  {"p": "heat"},
   {"p": "lit", "size": 0.4}]
 }
