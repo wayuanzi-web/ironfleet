@@ -3,7 +3,7 @@ import { anchorKind } from './names.mjs';
 import { apply, bbox, extra, find, nodes, roots, triangles } from './doc.mjs';
 import { mountsOf } from './mounts.mjs';
 import { sections } from './section.mjs';
-import { aimCells, skin } from './sink.mjs';
+import { aimCells, lineOf, skin, topOf } from './sink.mjs';
 import { validate } from './format.mjs';
 import { canon, cm, cm3, r, sha } from './util.mjs';
 const ang = (v) => r(v, 4); const dir3 = (n, d) => { const m = n.getWorldMatrix(); const o = apply(m, [0, 0, 0]); const q = apply(m, d).map((x, i) => x - o[i]); const l = Math.hypot(...q) || 1; return q.map((x) => r(x / l, 4)); };
@@ -29,7 +29,7 @@ export function makeHull(doc, src, { ref, type, flags = {}, sink = null, partInf
   out.chunks = {}; for (const [id, c] of Object.entries(extra(L0, 'chunks') || {})) { const p = c.nodes.flatMap((n) => [...triangles(find(doc, n))]); const b = bbox(p); if (!b) err.push(`${ref} 的分塊 ${id} 沒有網格`); else out.chunks[id] = clean({ zone: zoneOf(`分塊 ${id}`, c.zone), nodes: c.nodes, lo: cm3(b.lo), hi: cm3(b.hi), pivot: c.pivot, fall: c.fall }); }
   for (const [key, k] of [['eyes', 'eye'], ['marks', 'mark'], ['kits', 'kit']]) out[key] = Object.fromEntries(list(k).map(([id, n]) => { const x = n.getExtras(); return [id, clean({ at: at(n), dir: dir3(n, x.dir || [0, 0, -1]), up: x.up && dir3(n, x.up), size: x.size })]; }));
   out.cuts = Object.fromEntries(list('cut').map(([, n, name]) => [name, { axis: n.getExtras().axis, at: cm(n.getExtras().at) }]));
-  if (isShip(type)) { const t = skin(doc, ['hull'], flags); const b = bbox(t); const [z0, z1] = [cm(b.lo[2]), cm(b.hi[2])]; const lv = [b.lo[1], b.lo[1] / 2, 0, b.hi[1] / 2, b.hi[1]].map(cm); out.outline = { levels: lv, rows: sections(t, Array.from({ length: 17 }, (_, i) => cm(z0 + ((z1 - z0) * i) / 16)), lv).map((s) => [s.z, s.deckY, s.keelY, ...s.half]) };
+  if (isShip(type)) { const t = skin(doc, ['hull'], flags); const b = bbox(t); const line = lineOf(doc, flags, ref); const high = topOf(b, line); const [z0, z1] = [cm(b.lo[2]), cm(b.hi[2])]; const lv = [b.lo[1], b.lo[1] / 2, 0, high / 2, high].map(cm); out.outline = { levels: lv, rows: sections(t, Array.from({ length: 17 }, (_, i) => cm(z0 + ((z1 - z0) * i) / 16)), lv, line).map((s) => [s.z, s.deckY, s.keelY, ...s.half]) };
     if (sink) { const a = aimCells(src, sink, ref); err.push(...a.bad); out.aimCells = a.cells; out.aimScatterM = a.spread; const c = Object.values(out.cuts).map((q) => q.at); if (c.length && c.join() !== sink.cuts.join()) err.push(`${ref} 的切面兩邊不同：模型 ${c}，sink.src.json ${sink.cuts}`); } }
   if (err.length) throw new Error(err.join('\n')); return out;
 }

@@ -1,0 +1,570 @@
+{
+  "id": "pacific.guadalcanal-night2-1942",
+  "schema": 1,
+  "version": "0.1.0",
+  "tier": "preview",
+  "status": {"5戊": {"historic": "design", "breakthrough": "design"}},
+  "date": "1942-11-14",
+  "allowSwap": false,
+  "fictional": false,
+  "defaults": {"chain": "night-four", "role": "gunner", "arms": "breakthrough", "rampage": 0},
+  "sides": [{"id": "blue", "playable": true}, {"id": "red", "playable": false}],
+  "relations": [["blue", "red", "enemy"]],
+  "friendlyFire": "penalty",
+  "intel": {"friendlyId": "by-sensor"},
+  "rules": ["pacific.era-1942"],
+  "arms": {
+    "historic": {"units": {"captain": "pacific.washington-1942", "gunner": "pacific.washington-1942"}},
+    "breakthrough": {"units": {"captain": "pacific.washington-1942", "gunner": "pacific.washington-1942"}, "ammo": ["standard", "plus"], "ammoDefault": "plus"}
+  },
+  "rampage": {
+    "ammo": "infinite",
+    "choices": [2, 3],
+    "refillSec": 2,
+    "exempt": [],
+    "combo": true,
+    "comboSec": 10,
+    "respawn": {"limit": null, "delaySec": 3},
+    "x3TimeScale": 1.5,
+    "byArms": {"historic": {"timeScale": 1.5}},
+    "timeCapSec": 840,
+    "failAfterSec": 900
+  },
+  "chains": [
+    {
+      "id": "night",
+      "scene": "5戊",
+      "arms": ["historic"],
+      "rampageArms": [],
+      "steps": [{"choices": "who-leads"}, {"seg": "night", "roles": ["gunner", "captain"]}]
+    },
+    {
+      "id": "night-four",
+      "scene": "5戊",
+      "arms": ["breakthrough"],
+      "rampageArms": ["historic", "breakthrough"],
+      "steps": [{"seg": "night-four", "roles": ["gunner", "captain"]}]
+    }
+  ],
+  "segments": [
+    {
+      "id": "night",
+      "play": "gunnery",
+      "env": {
+        "date": "1942-11-14",
+        "time": "23:55",
+        "moon": 0.25,
+        "sea": 1,
+        "visibilityKm": 9,
+        "cloud": {"cover": 0.3, "baseM": 1200, "topM": 1800, "holes": 4}
+      },
+      "world": {"terrain": "ironbottom-1942", "origin": "@area_night", "radiusKm": 12},
+      "groups": [
+        {
+          "id": "sister",
+          "side": "blue",
+          "unit": "pacific.southdakota-1942",
+          "at": "@spawn_sister",
+          "name": "ship.south-dakota",
+          "order": {"do": "goto", "at": "@area_fires"},
+          "initial": {"power": "off"}
+        },
+        {
+          "id": "walke",
+          "side": "blue",
+          "unit": "pacific.walke-1942",
+          "at": "@spawn_walke",
+          "name": "ship.walke",
+          "order": {"do": "hold"},
+          "initial": {"flood": [{"zone": "bow", "frac": 0.7}], "speedFrac": 0, "fires": [{"zone": "mid", "size": 0.8}]}
+        },
+        {
+          "id": "preston",
+          "side": "blue",
+          "unit": "pacific.preston-1942",
+          "at": "@spawn_preston",
+          "name": "ship.preston",
+          "order": {"do": "hold"},
+          "initial": {"flood": [{"zone": "bow", "frac": 0.8}], "speedFrac": 0, "fires": [{"zone": "mid", "size": 0.8}]}
+        },
+        {
+          "id": "benham",
+          "side": "blue",
+          "unit": "pacific.benham-1942",
+          "at": "@spawn_benham",
+          "name": "ship.benham",
+          "order": {"do": "withdraw"},
+          "initial": {"flood": [{"zone": "bow", "frac": 0.2}], "speedFrac": 0.4}
+        },
+        {
+          "id": "gwin",
+          "side": "blue",
+          "unit": "pacific.gwin-1942",
+          "at": "@spawn_gwin",
+          "name": "ship.gwin",
+          "order": {"do": "withdraw"},
+          "initial": {"flood": [{"zone": "bow", "frac": 0.15}], "speedFrac": 0.4}
+        },
+        {
+          "id": "kirishima",
+          "side": "red",
+          "unit": "pacific.kirishima-1942",
+          "at": "@spawn_kirishima",
+          "order": {"do": "follow-route", "route": "@lane_bombard"},
+          "name": "ship.kirishima",
+          "concealed": true
+        },
+        {
+          "id": "atago",
+          "side": "red",
+          "unit": "pacific.takao-1942",
+          "at": "@spawn_atago",
+          "order": {"do": "escort", "target": "kirishima"},
+          "name": "ship.atago"
+        },
+        {
+          "id": "takao",
+          "side": "red",
+          "unit": "pacific.takao-1942",
+          "at": "@spawn_takao",
+          "order": {"do": "escort", "target": "kirishima"},
+          "name": "ship.takao"
+        },
+        {
+          "id": "nagara",
+          "side": "red",
+          "unit": "pacific.nagara-1942",
+          "at": "@spawn_nagara",
+          "order": {"do": "attack", "target": "gwin"},
+          "name": "ship.nagara"
+        },
+        {
+          "id": "sendai",
+          "side": "red",
+          "unit": "pacific.sendai-1942",
+          "at": "@spawn_sendai",
+          "order": {"do": "patrol", "area": "@area_savo"},
+          "name": "ship.sendai"
+        },
+        {
+          "id": "dd-near",
+          "side": "red",
+          "unit": "pacific.fubuki-1942",
+          "at": "@spawn_ayanami",
+          "order": {"do": "attack", "target": "player"},
+          "name": "ship.ayanami"
+        },
+        {
+          "id": "dd-screen",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 8,
+          "at": "@area_savo",
+          "order": {"do": "attack", "target": "sister"},
+          "formation": {"type": "column", "spacingM": 500}
+        }
+      ],
+      "sets": {"escort": ["atago", "takao", "nagara", "sendai", "dd-near", "dd-screen"]},
+      "events": [
+        {
+          "id": "atago-light",
+          "when": {"t": 42},
+          "do": [{"light": "atago", "to": "on", "what": "searchlight"}, {"report": "night2.report.light", "about": "sister"}]
+        },
+        {"id": "sister-power", "when": {"t": 180}, "do": [{"power": "sister", "to": "on"}, {"report": "night2.report.power"}]},
+        {
+          "id": "sister-power-early",
+          "when": {"all": [{"t": 120}, {"destroy": {"group": "atago", "part": "searchlight", "by": "player", "atLeast": 1}}]},
+          "do": {"power": "sister", "to": "on"}
+        }
+      ],
+      "endWhen": {
+        "any": [
+          {
+            "all": [
+              {"any": [{"disabled": {"group": "kirishima", "what": "power", "atLeast": 1}}, {"sink": {"group": "kirishima", "atLeast": 1}}]},
+              {"hit": {"group": "kirishima", "by": "player", "atLeast": 1}}
+            ]
+          },
+          {"t": 900}
+        ]
+      },
+      "roles": {
+        "captain": {
+          "side": "blue",
+          "seat": "ship",
+          "preset": "captain-night",
+          "start": {"from": "sea", "at": "@spawn_player", "speed": 12},
+          "onPlayerLost": {"do": "end"},
+          "onDry": {"do": "finish", "text": "dry.shell"},
+          "order": {"do": "attack", "target": "kirishima"},
+          "passRule": {"inM": 5000, "outM": 7000},
+          "bar": {"text": "bar.bb-distance", "show": {"deny-arrival": {"group": "kirishima", "area": "@line_bombard"}}},
+          "goal": {
+            "historic": {
+              "win": {
+                "all": [
+                  {"any": [{"disabled": {"group": "kirishima", "what": "power", "atLeast": 1}}, {"sink": {"group": "kirishima", "atLeast": 1}}]},
+                  {"deny-arrival": {"group": "kirishima", "area": "@line_bombard", "holdSec": 10}},
+                  {"hit": {"group": "kirishima", "by": "player", "atLeast": 1}}
+                ]
+              },
+              "lose": {"reach": {"group": "kirishima", "area": "@line_bombard"}},
+              "stars": [
+                {"win": true},
+                {"hull": {"group": "sister", "atLeastFrac": 0.4}},
+                {"undetected": {"until": {"hit": {"group": "kirishima", "by": "player", "atLeast": 1}}}}
+              ],
+              "orders": [
+                {
+                  "id": "light-out",
+                  "text": "order.light-out",
+                  "kind": "rescue",
+                  "when": {"destroy": {"group": "atago", "part": "searchlight", "by": "player", "atLeast": 1}}
+                },
+                {
+                  "id": "no-star-shell",
+                  "text": "order.no-star-shell",
+                  "kind": "dark",
+                  "when": {"not": {"hit": {"by": "player", "weapon": "pacific.shell-star", "atLeast": 1, "exploded": false}}}
+                },
+                {
+                  "id": "nine-hits",
+                  "text": "order.nine-hits",
+                  "kind": "hits",
+                  "when": {"hit": {"group": "kirishima", "by": "player", "weapon": "pacific.shell-16in-ap", "atLeast": 9}}
+                }
+              ]
+            }
+          }
+        },
+        "gunner": {"side": "blue", "seat": "ship", "preset": "gunner-night", "shareWith": "captain", "goal": "@captain"}
+      },
+      "budget": [{"item": "slots.ship", "to": 24, "why": "兩邊的船全部在場，雷達上才會是一整片光點"}]
+    },
+    {
+      "id": "night-four",
+      "play": "gunnery",
+      "env": {
+        "date": "1942-11-14",
+        "time": "23:55",
+        "moon": 0.25,
+        "sea": 1,
+        "visibilityKm": 9,
+        "cloud": {"cover": 0.3, "baseM": 1200, "topM": 1800, "holes": 4}
+      },
+      "world": {"terrain": "ironbottom-1942", "origin": "@area_night", "radiusKm": 12},
+      "groups": [
+        {
+          "id": "sister",
+          "side": "blue",
+          "unit": "pacific.southdakota-1942",
+          "at": "@spawn_sister",
+          "name": "ship.south-dakota",
+          "order": {"do": "goto", "at": "@area_fires"},
+          "initial": {"power": "off"}
+        },
+        {
+          "id": "walke",
+          "side": "blue",
+          "unit": "pacific.walke-1942",
+          "at": "@spawn_walke",
+          "name": "ship.walke",
+          "order": {"do": "hold"},
+          "initial": {"flood": [{"zone": "bow", "frac": 0.7}], "speedFrac": 0, "fires": [{"zone": "mid", "size": 0.8}]}
+        },
+        {
+          "id": "preston",
+          "side": "blue",
+          "unit": "pacific.preston-1942",
+          "at": "@spawn_preston",
+          "name": "ship.preston",
+          "order": {"do": "hold"},
+          "initial": {"flood": [{"zone": "bow", "frac": 0.8}], "speedFrac": 0, "fires": [{"zone": "mid", "size": 0.8}]}
+        },
+        {
+          "id": "benham",
+          "side": "blue",
+          "unit": "pacific.benham-1942",
+          "at": "@spawn_benham",
+          "name": "ship.benham",
+          "order": {"do": "withdraw"},
+          "initial": {"flood": [{"zone": "bow", "frac": 0.2}], "speedFrac": 0.4}
+        },
+        {
+          "id": "gwin",
+          "side": "blue",
+          "unit": "pacific.gwin-1942",
+          "at": "@spawn_gwin",
+          "name": "ship.gwin",
+          "order": {"do": "withdraw"},
+          "initial": {"flood": [{"zone": "bow", "frac": 0.15}], "speedFrac": 0.4}
+        },
+        {
+          "id": "kirishima",
+          "side": "red",
+          "unit": "pacific.kirishima-1942",
+          "at": "@spawn_kirishima",
+          "order": {"do": "follow-route", "route": "@lane_bombard"},
+          "name": "ship.kirishima",
+          "concealed": true
+        },
+        {
+          "id": "hiei",
+          "side": "red",
+          "unit": "pacific.hiei-1942",
+          "at": "@spawn_hiei",
+          "order": {"do": "follow-route", "route": "@lane_bombard"},
+          "name": "ship.hiei"
+        },
+        {
+          "id": "haruna",
+          "side": "red",
+          "unit": "pacific.haruna-1942",
+          "at": "@spawn_second",
+          "order": {"do": "follow-route", "route": "@lane_bombard"},
+          "name": "ship.haruna",
+          "enter": "event"
+        },
+        {
+          "id": "kongo",
+          "side": "red",
+          "unit": "pacific.kongo-1942",
+          "at": "@spawn_second_b",
+          "order": {"do": "follow-route", "route": "@lane_bombard"},
+          "name": "ship.kongo",
+          "enter": "event"
+        },
+        {
+          "id": "atago",
+          "side": "red",
+          "unit": "pacific.takao-1942",
+          "at": "@spawn_atago",
+          "order": {"do": "escort", "target": "kirishima"},
+          "name": "ship.atago"
+        },
+        {
+          "id": "nagara",
+          "side": "red",
+          "unit": "pacific.nagara-1942",
+          "at": "@spawn_nagara",
+          "order": {"do": "attack", "target": "gwin"},
+          "name": "ship.nagara"
+        },
+        {
+          "id": "dd-first",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 5,
+          "at": "@area_savo",
+          "order": {"do": "attack", "target": "player"},
+          "formation": {"type": "column", "spacingM": 500}
+        },
+        {
+          "id": "takao",
+          "side": "red",
+          "unit": "pacific.takao-1942",
+          "at": "@spawn_takao",
+          "order": {"do": "escort", "target": "kirishima"},
+          "name": "ship.takao",
+          "enter": "event"
+        },
+        {
+          "id": "sendai",
+          "side": "red",
+          "unit": "pacific.sendai-1942",
+          "at": "@spawn_sendai",
+          "order": {"do": "patrol", "area": "@area_savo"},
+          "name": "ship.sendai",
+          "enter": "event"
+        },
+        {
+          "id": "dd-second",
+          "side": "red",
+          "unit": "pacific.kagero-1942",
+          "count": 4,
+          "at": "@spawn_second",
+          "order": {"do": "attack", "target": "player"},
+          "enter": "event",
+          "formation": {"type": "column", "spacingM": 500}
+        }
+      ],
+      "sets": {"escort": ["atago", "nagara", "dd-first", "takao", "sendai", "dd-second"], "battleships": ["kirishima", "hiei", "haruna", "kongo"]},
+      "events": [
+        {
+          "id": "atago-light",
+          "when": {"t": 42},
+          "do": [{"light": "atago", "to": "on", "what": "searchlight"}, {"report": "night2.report.light", "about": "sister"}]
+        },
+        {"id": "sister-power", "when": {"t": 180}, "do": [{"power": "sister", "to": "on"}, {"report": "night2.report.power"}]},
+        {
+          "id": "sister-power-early",
+          "when": {"all": [{"t": 120}, {"destroy": {"group": "atago", "part": "searchlight", "by": "player", "atLeast": 1}}]},
+          "do": {"power": "sister", "to": "on"}
+        },
+        {
+          "id": "second-wave",
+          "when": {
+            "any": [
+              {"disabled": {"group": ["kirishima", "hiei"], "what": "power", "atLeast": 1}},
+              {"sink": {"group": ["kirishima", "hiei"], "atLeast": 1}},
+              {"t": 120}
+            ]
+          },
+          "do": [{"spawn": ["haruna", "kongo", "takao", "sendai", "dd-second"]}, {"report": "night2.report.second-wave"}]
+        }
+      ],
+      "endWhen": {
+        "any": [
+          {"any": [{"disabled": {"group": "battleships", "what": "power", "atLeast": 2}}, {"sink": {"group": "battleships", "atLeast": 2}}]},
+          {"t": 900}
+        ]
+      },
+      "roles": {
+        "captain": {
+          "side": "blue",
+          "seat": "ship",
+          "preset": "captain-night",
+          "start": {"from": "sea", "at": "@spawn_player", "speed": 12},
+          "onPlayerLost": {"do": "end"},
+          "onDry": {"do": "finish", "text": "dry.shell"},
+          "order": {"do": "attack", "target": "kirishima"},
+          "passRule": {"inM": 5000, "outM": 7000},
+          "bar": {"text": "bar.bb-distance", "show": {"deny-arrival": {"group": "battleships", "area": "@line_bombard"}}},
+          "goal": {
+            "breakthrough": {
+              "win": {
+                "all": [
+                  {"any": [{"disabled": {"group": "battleships", "what": "power", "atLeast": 2}}, {"sink": {"group": "battleships", "atLeast": 2}}]},
+                  {"deny-arrival": {"group": "battleships", "area": "@line_bombard", "holdSec": 10}}
+                ]
+              },
+              "lose": {"reach": {"group": "battleships", "area": "@line_bombard", "atLeast": 1}},
+              "stars": [
+                {"win": true},
+                {"all": [{"hull": {"group": "player", "atLeastFrac": 0.5}}, {"hull": {"group": "sister", "atLeastFrac": 0.5}}]},
+                {"close": {"rule": "@passRule", "atLeast": 2, "distinct": true}}
+              ]
+            },
+            "rampage": {
+              "win": {
+                "all": [
+                  {"any": [{"disabled": {"group": "battleships", "what": "power", "atLeast": 4}}, {"sink": {"group": "battleships", "atLeast": 4}}]},
+                  {"deny-arrival": {"group": "battleships", "area": "@line_bombard", "holdSec": 10}},
+                  {"cleared": {"group": "escort", "atLeastFrac": 0.8}},
+                  {"cleared": {"group": "escort", "by": "player", "atLeastFrac": 0.34}}
+                ]
+              },
+              "stars": [{"win": true}, {"win": {"within": 450}}, {"not": {"player-lost": true}}]
+            }
+          }
+        },
+        "gunner": {"side": "blue", "seat": "ship", "preset": "gunner-night", "shareWith": "captain", "goal": "@captain"}
+      },
+      "budget": [{"item": "slots.ship", "to": 24, "why": "四艘戰艦同場，兩邊的船全部在場"}],
+      "rampage": {
+        "scale": [
+          {
+            "group": "escort",
+            "id": "escort",
+            "batch": 5,
+            "liveMax": 14,
+            "nextAt": 6,
+            "from": [{"at": "@spawn_savo_north"}, {"at": "@spawn_savo_south"}]
+          }
+        ],
+        "attackersScale": 1.5,
+        "mainTough": null,
+        "timeCapSec": 840,
+        "failAfterSec": 900,
+        "patch": [
+          {
+            "set": "endWhen",
+            "to": {
+              "any": [
+                {
+                  "all": [
+                    {"any": [{"disabled": {"group": "battleships", "what": "power", "atLeast": 4}}, {"sink": {"group": "battleships", "atLeast": 4}}]},
+                    {"cleared": {"group": "escort", "atLeastFrac": 0.8}},
+                    {"cleared": {"group": "escort", "by": "player", "atLeastFrac": 0.34}}
+                  ]
+                },
+                {"t": 900}
+              ]
+            }
+          },
+          {"set": "events.second-wave.when", "to": {"any": [{"cleared": {"group": ["kirishima", "hiei"], "atLeast": 1}}, {"t": 90}]}},
+          {"set": "events.second-wave.do", "to": {"spawn": "haruna"}},
+          {
+            "add": "events",
+            "item": {"id": "fourth-bb", "when": {"any": [{"cleared": {"group": ["kirishima", "hiei"], "atLeast": 2}}, {"t": 180}]}, "do": {"spawn": "kongo"}}
+          }
+        ],
+        "byArms": {
+          "historic": {
+            "playerBoost": {"aimAssist": 1.3, "byWeapon": {"shell": {"damage": 2, "reload": 1.5}}},
+            "timeScale": 1.25,
+            "patch": [{"set": "roles.captain.start.at", "to": "@spawn_player_near"}]
+          }
+        }
+      }
+    }
+  ],
+  "transits": [],
+  "choices": [
+    {
+      "id": "who-leads",
+      "title": "choice.who-leads.title",
+      "seconds": null,
+      "default": "sister",
+      "options": [
+        {"id": "sister", "text": "choice.who-leads.sister", "cost": "choice.who-leads.sister-cost"},
+        {
+          "id": "me",
+          "text": "choice.who-leads.me",
+          "cost": "choice.who-leads.me-cost",
+          "effect": [
+            {"set": "segments.night.groups.sister.at", "to": "@spawn_sister_back"},
+            {"set": "segments.night.roles.captain.start.at", "to": "@spawn_player_front"}
+          ]
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "south-route",
+      "set": "route",
+      "patch": [
+        {"set": "segments.night.groups.kirishima.at", "to": "@spawn_kirishima_south"},
+        {"set": "segments.night-four.groups.kirishima.at", "to": "@spawn_kirishima_south"}
+      ]
+    }
+  ],
+  "byDifficulty": {
+    "easy": {"ai": {"reactSec": 2, "intelErr": 0.5, "attackers": {"ship": 1}}},
+    "normal": {"ai": {"attackers": {"ship": 2}}},
+    "hard": {"ai": {"reactSec": 0.7, "intelErr": 1.6, "attackers": {"ship": 3}}}
+  },
+  "challenges": [],
+  "badges": [
+    {
+      "id": "two-in-one",
+      "text": "badge.two-in-one",
+      "rampage": [2, 3],
+      "when": {"destroy": {"by": "player", "atLeast": 2, "sameSalvo": true, "distinct": true}},
+      "score": 200
+    }
+  ],
+  "sinkTuning": {},
+  "scaleNote": [{"kind": "tough", "text": "night2.scale.nine-hits"}, {"kind": "outcome", "text": "night2.scale.four-kongos"}],
+  "substitutes": [{"unit": "pacific.hiei-1942", "use": "pacific.kirishima-1942", "text": "sub.hiei"}],
+  "gameAdded": [
+    {"id": "hiei", "arms": ["breakthrough"], "rampageArms": ["historic", "breakthrough"], "show": "once"},
+    {"id": "haruna", "arms": ["breakthrough"], "rampageArms": ["historic", "breakthrough"], "show": "once"},
+    {"id": "kongo", "arms": ["breakthrough"], "rampageArms": ["historic", "breakthrough"], "show": "once"}
+  ],
+  "result": {"win": "last", "stars": "whole"},
+  "text": "guadalcanal-night2-1942",
+  "card": "guadalcanal-night2-1942"
+}
