@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ord-depth",
+  "name": "深水炸彈（日、美）",
+  "year": "1941–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "wdr": {"title": "美國海軍戰損報告 58：日本深水炸彈", "url": "https://ibiblio.org/hyperwar/USN/rep/WDR/WDR58/WDR58-3.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "op": {"title": "OP 1507 日本水中兵器", "url": "https://www.bulletpicker.com/pdf/OP-1507.pdf", "kind": "官方手冊", "license": "查不到；推估為美國政府作品（公有領域）", "note": "文字辨識有錯，數字當大約"},
+    "nwj": {"title": "NavWeaps：日本反潛武器", "url": "https://navweaps.com/Weapons/WAMJAP_ASW.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nwu": {"title": "NavWeaps：美國反潛武器", "url": "https://navweaps.com/Weapons/WAMUS_ASW.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "es": {"title": "美國海軍教材：深水炸彈", "url": "https://eugeneleeslover.com/USNAVY/CHAPTER-14-B.html", "kind": "官方教材", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "es2": {"title": "深水炸彈總表", "url": "https://www.eugeneleeslover.com/Depth_Charges.php", "kind": "官方教材", "license": "查不到；推估為美國政府作品（公有領域）"}
+  },
+  "dims": [
+    {"item": "日本九五式：長、徑", "value": "0.775、0.451", "unit": "公尺", "src": ["wdr", "op"], "conf": "兩源一致", "note": "30.5 × 17.75 吋；圓筒"},
+    {"item": "日本二式：長、徑", "value": "0.775、0.446", "unit": "公尺", "src": ["wdr", "op"], "conf": "兩源一致", "note": "30.5 × 17.56 吋"},
+    {"item": "日本九五式：重、裝藥", "value": "160、100–147", "unit": "公斤", "src": ["nwj", "wdr"], "conf": "兩源一致"},
+    {"item": "日本二式：裝藥", "value": "105–162", "unit": "公斤", "src": ["nwj", "wdr"], "conf": "兩源一致"},
+    {"item": "美國 Mark 6：長、徑、重", "value": "0.71、0.46、191", "unit": "公尺、公斤", "src": ["es", "es2", "nwu"], "conf": "兩源一致", "note": "圓筒，約 28 × 18 吋，裝藥 136"},
+    {"item": "美國 Mark 7：長、徑、重", "value": "0.70、0.63、338", "unit": "公尺、公斤", "src": ["nwu"], "conf": "待查證", "note": "重有來源（裝藥 272）；長徑沒有，先取的值"},
+    {"item": "美國 Mark 9：長、徑、重", "value": "0.71、0.46、145–154", "unit": "公尺、公斤", "src": ["es", "es2", "nwu"], "conf": "兩源一致", "note": "水滴形、尾端有斜鰭"},
+    {"item": "K 型投射器：托盤", "value": "0.305 × 0.79，桿長 0.61", "unit": "公尺", "src": ["nwu"], "conf": "單源", "note": "射程 55–137 公尺"},
+    {"item": "美國艦尾投放軌", "value": "斜軌，裝 8 枚（Mark 6）", "unit": "", "src": ["es"], "conf": "單源"},
+    {"item": "海防艦（1944–45）", "value": "單管投射器 12 具（每邊 6）、艦尾投放軌 1、最多 300 枚", "unit": "", "src": ["wdr"], "conf": "單源"},
+    {"item": "艦隊驅逐艦", "value": "約 30 枚", "unit": "", "src": ["wdr"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1942", "what": "日本九五式；美國 Mark 6、7", "src": ["nwj", "nwu"], "conf": "兩源一致"},
+    {"state": "1943 以後", "what": "日本二式；美國加水滴形 Mark 9", "src": ["wdr", "nwu"], "conf": "兩源一致"},
+    {"state": "引爆深度", "what": "日本設定值 1942 年多半偏淺（30、60 公尺級）", "src": [], "conf": "待查證"}
+  ],
+  "images": [],
+  "license": "尺寸來自官方手冊；照片沒查。",
+  "decide": [
+    {"what": "做三個本體", "pick": "日本圓筒（九五、二式共用）、美國圓筒大小各一、美國水滴形", "why": "九五與二式只差 5 公釐"},
+    {"what": "日本投射器與投放軌", "pick": "先照美國 K 型縮放", "why": "九四式、三式投射器的尺寸沒有來源寫"}
+  ],
+  "conflicts": [
+    "日本兩型的長：30.5 對 30.75 吋。"
+  ],
+  "deviations": [],
+  "todo": [
+    "Mark 7 的長與徑",
+    "日本投射器（九四式、三式）的外形與尺寸",
+    "引爆深度的設定值",
+    "顏色"
+  ]
+}
