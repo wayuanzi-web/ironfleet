@@ -1,0 +1,87 @@
+{
+ "schema": 1,
+ "zones": [
+  {
+   "zone": "bow",
+   "kind": "hull",
+   "hp": 300,
+   "effects": [
+    "speed"
+   ],
+   "fire": 0.3,
+   "armorMm": 200,
+   "recoverSec": 0
+  },
+  {
+   "zone": "mid",
+   "kind": "hull",
+   "hp": 600,
+   "effects": [
+    "power"
+   ],
+   "fire": 0.3,
+   "armorMm": 410,
+   "recoverSec": 0
+  },
+  {
+   "zone": "stern",
+   "kind": "hull",
+   "hp": 300,
+   "effects": [
+    "rudder"
+   ],
+   "fire": 0.3,
+   "armorMm": 200,
+   "recoverSec": 0
+  },
+  {
+   "zone": "magazine-1",
+   "kind": "magazine",
+   "hp": 200,
+   "effects": [],
+   "fire": 1,
+   "armorMm": 410
+  },
+  {
+   "zone": "magazine-2",
+   "kind": "magazine",
+   "hp": 200,
+   "effects": [],
+   "fire": 1,
+   "armorMm": 410
+  },
+  {
+   "zone": "magazine-3",
+   "kind": "magazine",
+   "hp": 200,
+   "effects": [],
+   "fire": 1,
+   "armorMm": 410
+  },
+  {
+   "zone": "bridge",
+   "kind": "bridge",
+   "hp": 150,
+   "effects": [
+    "firecontrol"
+   ],
+   "fire": 0.5,
+   "armorMm": 300,
+   "recoverSec": 20,
+   "suppress": 60
+  },
+  {
+   "zone": "rudder",
+   "kind": "rudder",
+   "hp": 100,
+   "effects": [
+    "rudder"
+   ],
+   "fire": 0,
+   "recoverSec": 0
+  }
+ ],
+ "estimated": [
+  "全部"
+ ]
+}
