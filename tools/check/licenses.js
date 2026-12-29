@@ -1,5 +1,5 @@
 // 素材的授權登記。素材＝圖、聲音、模型、字型、影片、地形資料；用「檔案內容的 SHA-256」認，改名、搬家都認得，內容變了就要重新登記。
-// 登記檔叫 licenses.json，放在自己負責的資料夾，哪裡都可以（docs/ 除外），掃描時全部收齊。
+// 登記檔叫 licenses.json，放在自己負責的資料夾，哪裡都可以（docs/ 除外），掃描時全部收齊。模型管線產生的 out/licenses.json 也讀。
 // 登記：node tools/check/licenses.js add <登記檔> <素材檔> --by 作者 --license 授權 --from 來源 [--url 授權連結] [--changed 改過什麼]
 'use strict';
 const fs = require('fs');
@@ -29,7 +29,8 @@ function flaw(e) {
 // 其他來源的登記（例如模型的 meta.json）格式定了以後，在 SOURCES 加一個函式：(root) => [[內容雜湊, 登記], …]
 const SOURCES = [
   function* (root) {
-    for (const f of find(root, 'licenses.json')) for (const pair of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')).files || {})) yield pair;
+    const made = path.join(root, 'out', 'licenses.json'); // 模型產物的登記，每次建模重新產生，不進 repo
+    for (const f of [...find(root, 'licenses.json'), ...(fs.existsSync(made) ? [made] : [])]) for (const pair of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')).files || {})) yield pair;
   },
 ];
 function register(root) {
