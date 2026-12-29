@@ -4,7 +4,7 @@ import path from 'node:path';
 import { canon, readJson, sha, walk } from './util.mjs';
 const HERE = new URL('.', import.meta.url).pathname;
 // 會影響產物的程式；改到其中一個就要升版（node tools/models/lib/cli.mjs version patch）
-export const CODE = ['names.json', 'names.mjs', 'util.mjs', 'geom.mjs', 'doc.mjs', 'mesh.mjs', 'source.mjs', 'build-own.mjs', 'anchors.mjs', 'blender.mjs', 'classic.mjs', 'cut.mjs', 'tiles.mjs', 'textures.mjs', 'process.mjs', 'mounts.mjs', 'templates'];
+export const CODE = ['names.json', 'names.mjs', 'util.mjs', 'geom.mjs', 'doc.mjs', 'mesh.mjs', 'source.mjs', 'build-own.mjs', 'anchors.mjs', 'blender.mjs', 'classic.mjs', 'cut.mjs', 'tiles.mjs', 'textures.mjs', 'process.mjs', 'mounts.mjs', 'templates', 'recipe.mjs', 'warship.py', 'part.py', 'parts', 'session.py', 'geom.py', 'glass.py', 'materials.py'];
 // 只影響模擬資料、登記檔、規則結果的程式：改了不必升版（分層檔不變），但快取要重算
 export const DATA_CODE = ['hull.mjs', 'sink.mjs', 'section.mjs', 'meta.mjs', 'build.mjs', 'format.mjs', 'rules.mjs'];
 // 壓縮、減面、貼圖的套件換了版本，產物也會變：一起算進程式的雜湊，換了就要升版
@@ -20,6 +20,8 @@ function programFiles(file, seen = new Set()) {
   for (const m of fs.readFileSync(file, 'utf8').matchAll(/(?:from\s*|import\s*\(\s*|import\s+)['"](\.\/[^'"]+)['"]/g)) programFiles(path.join(path.dirname(file), m[1]), seen);
   return seen;
 }
+// 甲板底色引用漆色表：那一色改了，用它的船要重建
+const deckPaint = (repo, e) => { const id = [repo.json(e, 'params.json'), repo.json(e, 'variant.json')?.params].map((p) => p?.dims?.deckColor).find(Boolean); return id ? [repo.paint(id, e.pack).srgb] : []; };
 export function keys(repo, version = libVersion()) {
   const memo = new Map(); const busy = new Set();
   const of = (kind, ref) => {
@@ -28,7 +30,7 @@ export function keys(repo, version = libVersion()) {
       const e = kind === 'part' ? repo.parts.get(ref) : repo.models.get(ref); if (!e) throw new Error(`找不到 ${kind === 'part' ? '零件' : '模型'} ${ref}`);
       const files = walk(e.dir).map((f) => [path.relative(e.dir, f).split(path.sep).join('/'), f]).filter(([n]) => SRC.test(n)).map(([n, f]) => [n, n.endsWith('.json') ? sha(canon(readJson(f))) : sha(fs.readFileSync(f))]); const prog = path.join(repo.root, 'tools/models/patches', `${e.id}.mjs`); for (const f of programFiles(prog)) files.push([f === prog ? 'program' : `program:${path.basename(f)}`, sha(fs.readFileSync(f))]);
       const u = repo.uses(e); const spec = Object.fromEntries(SPEC.map((n) => [n, e.spec[n]])); // 材質只用代號，貼圖另外一把鑰匙；材質改了不必重建模型的網格
-      v = sha(canon([e.spec.libPin || version, spec, files, u.parts.map((p) => [p, of('part', p)]), u.models.map((m) => [m, of('model', m)])]), 20);
+      v = sha(canon([e.spec.libPin || version, spec, files, u.parts.map((p) => [p, of('part', p)]), u.models.map((m) => [m, of('model', m)]), ...deckPaint(repo, e)]), 20);
     }
     busy.delete(k); memo.set(k, v); return v;
   };
