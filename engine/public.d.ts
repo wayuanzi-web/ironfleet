@@ -950,6 +950,8 @@ export interface Command {
   readonly ifTargetGone?: "next" | "standing" | "nearest" | "leave";
   /** 只給 `attack`：離目標多遠投（公尺，和 `Release.rangeM` 同一種量法）。沒寫＝電腦駕駛自己決定 */
   readonly releaseM?: number;
+  /** 只給 `attack`：在多高投（公尺，和 `Release.altM` 同一種量法）。沒寫＝電腦駕駛自己決定 */
+  readonly releaseAltM?: number;
   readonly [more: string]: Json | undefined;
 }
 export type DamageKind = "pierce" | "blast" | "frag" | "underwater" | "burn" | "ram";
