@@ -119,7 +119,7 @@ export function makeSense() {
     },
   };
 }
-const A = [0, 0, 0], B = [0, 0, 0], IFF = /** @type {const} */ ({ ally: 'friend', enemy: 'enemy', neutral: 'neutral' });
+const A = /** @type {[number, number, number]} */ ([0, 0, 0]), B = /** @type {[number, number, number]} */ ([0, 0, 0]), IFF = /** @type {const} */ ({ ally: 'friend', enemy: 'enemy', neutral: 'neutral' });
 /** @param {Look} x @param {Track} t @returns {Kind} */
 const kindOf = (x, t) => x.spec[/** @type {Unit} */ (x.unit(t.best)).unit].sensors[t.sensor].kind;
 /** 不用感測就知道的那幾方 @param {Look} x @param {string} side */

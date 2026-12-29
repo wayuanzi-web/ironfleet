@@ -21,10 +21,12 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 |---|---|---|
 | `behaviors` | 動法 → 行為模組。`create`、`think`（情報 → 打算）、`control`（打算 → 操縱量）、`step`、`hurt`、`pose` 一定要有；`guard`、`float`（船的浮沉）、`fromActions`（玩家的動作 → 操縱量）、`keys`、`set`、`toFine`、`toCoarse`、`save`、`restore` 要用才寫 | 1-6、1-7、1-8 |
 | `weapons` | 種類 → `spawn`、`step`、`onHit`；`canFire` 選填，回空字串＝能射 | 1-6 |
-| `sense` | `step()` 更新一方的共同情報。沒給就誰都看不到誰 | 1-3b |
+| `sense` | `step()` 更新一方的共同情報。正式的是 [engine/sense/](../sense/README.md) 的 `makeSense()`；沒給就誰都看不到誰 | 1-3b |
 | `world` | `create()` 給世界接口十二支 | 1-6a |
 
-- `think` 只拿到情報，沒有名冊、不知道哪一方是玩家。情報的編號不是單位編號，開火時寫 `contact`，由核心換成單位。
+- `think` 只拿到情報，沒有名冊、不知道哪一方是玩家。情報的編號不是單位編號，開火時寫 `contact`，由核心換成單位。寫了 `contact` 的，核心會擋：認成自己人、中立的不射；`unknown` 的不射，除非衝著我方來、20 秒內就到。
+- 警戒（`squad.alert`）由核心管：看到不明的、8 公里內有爆炸升到 `suspicious`，看到敵人、挨打升到 `alert`；120 秒沒事退一級，警戒過的最低退到 `suspicious`。
+- 不能用的原因要帶數字，`keys` 填 `out.args`；`too-close`、`too-far` 沒填的，核心拿武器表的最短、最遠補上。
 - 「沒了」由行為模組把 `life` 改成 `dying` 或 `gone`；分區三態、傾斜、進水、沉法也是它填在 `pose` 的 `body`。核心只比對前後、發事件、記歸屬。
 - **怎麼挨打、功勞算誰的、怎麼載別的單位、換座位：一頁說明與最小例子在 [DAMAGE.md](DAMAGE.md)。**
 - `keys` 填 `out.store`，剩幾發、裝填、補彈還要幾秒就由核心填。
@@ -63,7 +65,7 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 | `index.js`、`battle.js` | 入口；一步的十二個順序 |
 | `clock.js` | 真實時間 → 幾步、倍率合併、算不完怎麼辦 |
 | `roster.js`、`commands.js`、`shots.js` | 名冊與陣營、命令、彈的池子與命中配對 |
-| `damage.js`、`credit.js`、`hold.js` | 一筆傷害分到哪幾區；`by`、`credit`、`cause` 怎麼定；搭載 |
+| `damage.js`、`credit.js`、`hold.js`、`alert.js` | 一筆傷害分到哪幾區；`by`、`credit`、`cause` 怎麼定；搭載；警戒 |
 | `conditions.js`、`timeline.js` | 45 種條件（還有 11 種在 `NOT_YET`，寫明等哪一件）、時間表的 14 種動作 |
 | `end.js`、`route.js`、`carry.js` | 什麼時候收、怎麼判；走一條鏈（只有一段的）；帶到下一段 |
 | `save.js`、`codec.js`、`replay.js` | 存檔、雜湊、照輸入紀錄重播 |

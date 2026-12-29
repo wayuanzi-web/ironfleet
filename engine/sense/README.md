@@ -1,0 +1,57 @@
+# 感測（`engine/sense/`）
+
+誰看到誰，記成「這一方的共同情報」：在哪、多準、多久沒看到、認到哪一級、以為是哪一邊；敵我同一套，電腦駕駛只拿得到這一份。
+
+## 怎麼叫
+```js
+import { makeSense } from '../sense/index.js';
+const core = makeCore({ behaviors, weapons, world, sense: makeSense(), engine, content });
+```
+沒有設定要給。看到哪了記在核心保管的 `intel.tracks`，存檔、還原、重播不用另外處理。
+
+## 兵器表要寫什麼（`unit.json`，角度由 `engine/schema/` 換成弧度、順時針為正）
+```json
+"sensors": [{ "kind": "eye", "rangeM": 12000, "arc": 300 }, { "kind": "radar", "rangeM": 40000, "errM": 100, "errDeg": 1, "updateSec": 2 }],
+"signature": { "eye": 0.4, "radar": 0.3, "sound": 0.5, "states": { "periscope": { "eye": 0.25 }, "surfaced": { "eye": 2 }, "fast": { "sound": 3 }, "firing": { "eye": 1.5 } } }
+```
+- 沒寫 `sensors` 就什麼都看不到。`signature` 沒寫的都當 1。
+- **姿態**：行為模組在 `pose` 填 `body.poses`（名字自己取，和 `states` 對得上就好）；`firing`（開火 3 秒內）由核心記。升起桅桿、潛望鏡填 `body.aux.top`＝最高的地方離 `pos` 幾公尺。
+- **會被認錯的**寫 `mistakenFor`：認到 `suspect` 時會被當成那一種，靠近認清楚才改正。
+- 水裡的魚雷、天上的飛彈：`weapon.json` 的 `fuzeSpec.signature` 有寫才看得到。
+
+## 看不看得到
+看得到的距離＝`rangeM × signature × 姿態 × 海況 × 亮度`；再乘世界的 `sight()`（能見度、雲、雨、煙、地形，兩邊同一個答案）。
+
+| 什麼 | 怎麼算 |
+|---|---|
+| 亮度 | 只有肉眼；看目標那一邊多亮（`World.light`），夜視好的乘 `nightFactor`，不會比白天遠 |
+| 海況 | 只有肉眼、只有露出水面不到 6 公尺的船與潛艦：× (1 − 0.12 × 海況) |
+| 停電 | 雷達、聲納不能用（`power: false` 的不受影響） |
+| 聲納 | 兩邊都要在水裡；自己跑到 `selfNoiseKn` 就聽不到 |
+| 發現 | 每秒累積 (看得到的距離 ÷ 距離 − 1) × 2，滿 1 就發現；看不到每秒退 0.5；再加 `reactSec` × 警戒的倍率 |
+
+每個看的人 15 步看一次，錯開做。不擲骰子；亂數只用在位置的誤差。
+
+## 情報的一筆（`Contact`，型別在 `public.d.ts`）
+| 格 | 意思 |
+|---|---|
+| `level` | `unknown` → `suspect`（肉眼近到六成、或兩種感測器都看到）→ `confirmed`（肉眼近到三成） |
+| `type` | `unknown` 只有類別（`air`、`ship`…，雷達、聲納是空字串）；`suspect` 以上是兵器代號，可能認錯；彈是武器類別 |
+| `iff` | 這一方**以為**它是哪一邊。`unknown` 一律不明；`suspect` 照種類猜：這一場用那一種的都同一邊就當它是，兩邊都有就不明；`confirmed` 才是真的 |
+| `pos`、`errM` | 估計的位置與最大誤差。誤差慢慢變，不會跳 |
+| `ageSec` | 多久沒再看到。照最後的速度往前推，越來越不準；過一半降一級；肉眼 10、雷達 20、聲納 60 秒後刪掉 |
+| `bearingOnly` | 被動聲納只有方位；距離一律寫聽得到的一半，不是真的 |
+| `threat` | 正往我方哪一個去、幾秒到（180 秒內；彈 150 公尺、單位 500 公尺以內經過才算） |
+
+`friendlyId: "always"`：自己人與盟友一直是 `confirmed`、`friend`。`by-sensor`：照上面的規則看，沒認清楚以前是不明。
+
+## 給寫行為模組的人
+- 躲魚雷：在情報裡找 `type === 'torpedo'` 而且 `threat.target` 是自己的。
+- 打誰：寫 `fire: [{ weapon, contact: c.id }]`。`iff` 是 `friend`、`neutral` 的，和不明的，核心會擋（衝過來的除外），自己先不選比較好。
+- 位置只有估計的；要更準就靠近，或裝更好的感測器。
+
+## 還沒做（接口都留好了）
+太陽方向 `sunCone`、剪影、砲口閃光照亮別人、識別燈、管制回報（5-1e）；雷達的雜訊 `clutter`；幾架算一群的 `count`；假陣地；反輻射與導引頭（1-6）。
+
+## 測試、量測
+`node --test engine/sense/test/sense.test.js`；最小的一場在 `test/kit.js`。滿名額、接真的世界每步多久：`node --max-semi-space-size=256 engine/sense/test/cost.mjs`。

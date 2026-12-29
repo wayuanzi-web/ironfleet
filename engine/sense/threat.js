@@ -1,7 +1,7 @@
 // 來襲：情報裡的這一個正往我方哪一個去、還有幾秒。只用估計的位置與速度，和自己人在哪；電腦躲魚雷、排威脅、換目標都讀它。
 /** @typedef {import('./index.js').Look} Look */
 /** 最近會離多近才算衝著它來（公尺）：彈、單位；只看多久以內的（秒） */
-const NEAR = { shot: 150, unit: 500 }, SOON = 120, STILL = 1;
+const NEAR = { shot: 150, unit: 500 }, SOON = 180, STILL = 1;
 /** @param {Look} x @param {any} c @param {import('../core/shots.js').Shot | null} s @returns {{ target: number, etaSec: number } | null} */
 export function threatOf(x, c, s) {
   if (c.bearingOnly || c.iff === 'friend' || c.iff === 'neutral' || c.vel[0] ** 2 + c.vel[2] ** 2 < STILL) return null; let best = null, soon = SOON;

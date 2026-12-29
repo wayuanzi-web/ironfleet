@@ -26,7 +26,7 @@ import { ACTS } from './timeline.js';
  * @property {(s: any, c: Ctl, world: World, sub: number, subs: number) => void} step
  * @property {(s: any, steps: number, world: World) => void} [float] 船的浮沉，每 3 步一次
  * @property {(s: any, d: Damage, world: World) => DamageResult} hurt 分到哪幾區用 `damage.js` 的 `spread()`，開場用 `openZones()`；恢復（`until`）由核心做
- * @property {(s: any, body: Unit['body']) => void} pose `body.zones` 直接指到自己那一份，不要抄一份
+ * @property {(s: any, body: Unit['body']) => void} pose `body.zones` 直接指到自己那一份，不要抄一份。多容易被發現也填在這裡：`body.poses`＝現在的姿態（配 `signature.states`），`body.aux.top`＝現在最高的地方離 `pos` 幾公尺（桅桿、潛望鏡），沒填用外框頂
  * @property {(s: any) => void} [toFine] @property {(s: any) => void} [toCoarse]
  * @property {(s: any) => any} [save] @property {(json: any) => any} [restore] 沒給就照抄
  * @property {readonly string[]} [actions] 這種座位用到的動作 @property {(s: any, action: string, out: any) => void} [keys] `out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填
