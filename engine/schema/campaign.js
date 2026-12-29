@@ -1,9 +1,8 @@
 // 查一份戰役檔：先查原文，再把每一種玩法真的展開，展開後的再查一次。
 import { makeReport } from './report.js';
-import { makeChecker, isObj } from './shape.js';
+import { makeChecker, isObj, scopeOf } from './shape.js';
 import { T } from './tables/index.js';
-import { picksOf, expand, segsOf, stepId, orderSpots } from './expand.js';
-import { gapOf } from './orders.js';
+import { combosOf, picksOf, pickOf, expand, segsOf, orderSpots } from './expand.js';
 import { checkWhole } from './checks/whole.js';
 import { checkGoals } from './checks/goals.js';
 import { checkSegment, checkAim } from './checks/segments.js';
@@ -12,12 +11,8 @@ import { checkRampage, checkTimes } from './checks/rampage.js';
 import { checkRoutes } from './checks/routes.js';
 import { checkArrivals, noteSlots } from './checks/numbers.js';
 import { noteLasting } from './checks/lasting.js';
+import { checkChain, gapOf, segmentFinder, settle } from './settle.js';
 
-/** 段的代號，或步驟代號 → 那一段 */
-export function segmentFinder(file) {
-  const seg = (id) => file.segments?.find?.((s) => s?.id === id);
-  return (id) => seg(id) ?? seg(file.chains?.flatMap?.((c) => c?.steps ?? []).find((s) => s && stepId(s) === id)?.seg);
-}
 /**
  * look：到檔案外面查用的（shape.js 的 has、anchors、tides，加上這幾支，都可以不給）：
  *   unit(代號)　兵器表　　terrain(場景)　地形檔　　classOf(代號)　哪一類；沒給就讀 unit
@@ -82,27 +77,58 @@ function choiceOrders(file, c) {
     });
   });
 }
-/** 展開以後，選項點名的隊被無雙、變化拿掉了：要改命令的那一隊不在只提醒，開場會略過；去找的、放出來的不在就擋 */
-function lostOrders(file, D, pick, ch, put) {
-  const spots = pick.choices.flatMap(([q, o]) => byId(byId(D.choices, q).options, o).effect.flatMap((e, n) => (e.group ? orderSpots(file, ch, ch.steps.findIndex((s) => (s.choices ?? byId(file.transits, s.transit)?.options) === q), e.group).map((S) => ({ S, e, at: `choices.${q}.options.${o}.effect.${n}` })) : [])));
-  for (const S of segsOf(file, ch)) for (const q of asked(S)) for (const o of byId(file.choices, q)?.options ?? []) (o.effect ?? []).forEach((e, n) => spots.push({ S, e, at: `choices.${q}.options.${o.id}.effect.${n}`, fight: true }));
-  for (const { S, e, at, fight } of spots) {
-    const gap = gapOf(byId(D.segments, S.id), e);
-    // 原文就沒有的，前面查原文時說過了；出擊前選的，去找誰已經換進命令，展開以後就查得到
-    if (!gap || gapOf(S, e) || (!gap.own && !fight)) continue;
-    put(gap.own ? 'warn' : 'bad', at, gap.own ? `沒有 ${gap.id}，選了這一項也不會動它` : `沒有 ${gap.id}，這一項去找它或放它`);
-  }
+/** 戰鬥中才問的選項，展開以後點名的隊不在了：要改命令的那一隊不在只提醒，開場會略過；去找的、放出來的不在就擋 */
+function lostInFight(file, D, ch, put) {
+  for (const S of segsOf(file, ch)) for (const q of asked(S)) for (const o of byId(file.choices, q)?.options ?? []) (o.effect ?? []).forEach((e, n) => {
+    const now = byId(D.segments, S.id);
+    const gap = now && gapOf(now, e);
+    // 原文就沒有的，前面查原文時說過了
+    if (!gap || gapOf(S, e)) return;
+    put(gap.own ? 'warn' : 'bad', `choices.${q}.options.${o.id}.effect.${n}`, gap.own ? `沒有 ${gap.name}，選了這一項也不會動它` : `沒有 ${gap.name}，這一項去找它或放它`);
+  });
 }
 const byId = (l, id) => l?.find((x) => x.id === id);
 /** 這一段戰鬥中會問哪幾題 */
 const asked = (S) => (S.events ?? []).flatMap((x) => [x.do].flat()).map((a) => a.choice).filter(Boolean);
+/** 一種玩法另外加的那一樣是什麼：同一個抽籤、同一題、同一種只會有一個 */
+const slotOf = (file, { pick }) => {
+  const [v] = pick.variants;
+  const [c] = pick.choices;
+  return v ? `variant ${byId(file.variants, v).set ?? v}` : pick.challenges.length ? `card ${pick.challenges[0]}` : c ? `choice ${c[0]}` : pick.order ? 'order' : 'difficulty';
+};
+/**
+ * 兩樣疊在一起：一樣拿掉了一隊，另一樣還去找它。開場會退回前一個有效的（settle.js），這裡先說出來；
+ * 過關條件點了它的名、或沒有前一個可以退的，要擋。沒有拿掉東西的不用配對。
+ */
+function pairs(file) {
+  const out = [];
+  const all = picksOf(file);
+  for (const ch of file.chains) for (const [arms, x] of combosOf(ch, file.rampage?.choices)) {
+    const mine = all.filter(({ plain, pick }) => !plain && pick.chain === ch.id && pick.arms === arms && pick.rampage === x);
+    const namesOf = (pick) => segsOf(expand(file, pick).file, ch).map((S) => scopeOf(S)).flatMap((s, i) => [...s.names, ...s.events].map((n) => `${i} ${n}`));
+    const base = namesOf(pickOf(ch.id, arms, x));
+    const less = mine.filter((m) => { const now = new Set(namesOf(m.pick)); return base.some((n) => !now.has(n)); });
+    less.forEach((a) => mine.forEach((b) => {
+      if (a === b || slotOf(file, a) === slotOf(file, b) || (less.includes(b) && less.indexOf(b) < less.indexOf(a))) return;
+      const both = { ...a.pick, variants: [...a.pick.variants, ...b.pick.variants], challenges: [...a.pick.challenges, ...b.pick.challenges], choices: [...a.pick.choices, ...b.pick.choices], order: a.pick.order ?? b.pick.order, difficulty: a.pick.difficulty === 'normal' ? b.pick.difficulty : a.pick.difficulty };
+      const label = `${a.label}＋${b.label.split('・').slice(2).join('・')}`;
+      for (const y of settle(file, both).skipped) {
+        const goal = y.back || /\.goal\./.test(y.spot ?? '');
+        const say = goal ? `${y.say}：${y.spot} 沒有它就不能玩，兩樣碰在一起時要各自寫好` : `${y.say}，開場會略過這一筆`;
+        if (!out.some((z) => z.path === y.path && z.say === say)) out.push({ level: goal ? 'bad' : y.spot ? 'warn' : 'info', path: y.path, say, label });
+      }
+    }));
+  }
+  return out;
+}
 /** 每一種玩法展開以後再查一次 */
 function each(file, report, look, slots) {
   const classOf = look.classOf ?? ((u) => look.unit?.(u)?.class);
   const covers = new Map();
   const lost = new Map();
   for (const { label, pick, plain } of picksOf(file)) {
-    const { file: D, bad, covers: over } = expand(file, pick);
+    const { file: D, bad, covers: over, lost: gone } = expand(file, pick);
+    const put = (level, path, say) => { const k = `${path} ${say}`; if (!lost.has(k)) lost.set(k, { level, path, say, label }); };
     for (const x of bad) report.bad(x.path, x.say);
     for (const x of over) covers.set(`${x.path} ${x.by}`, x);
     if (bad.length) continue;
@@ -116,10 +142,14 @@ function each(file, report, look, slots) {
       checkArrivals(S, report, look, (name) => { const a = A?.[name.slice(1)]; return a?.line ?? (a?.at ? [a.at] : null); });
       if (plain) slots.push({ chain: ch.id, segment: S.id, arms: pick.arms, rampage: pick.rampage, ...noteSlots(D, S, pick.arms, pick.rampage, classOf, report) });
     }
-    lostOrders(file, D, pick, ch, (level, path, say) => { const k = `${path} ${say}`; if (!lost.has(k)) lost.set(k, { level, path, say, label }); });
+    checkChain(D, ch, c);
+    for (const x of gone) put('warn', x.path, `沒有 ${x.name}，這一筆不會動它`);
+    lostInFight(file, D, ch, put);
     if (pick.rampage) checkTimes(D, ch, pick.arms, pick.rampage, report);
     report.at = '';
   }
+  // 展開就已經有錯的，兩兩疊起來也會錯，先不看
+  if (!report.count('bad')) for (const x of pairs(file)) lost.set(`${x.path} ${x.say}`, x);
   for (const x of lost.values()) report[x.level](x.path, `展開 ${x.label}：${x.say}`);
   for (const x of covers.values()) report.info(x.path, `${x.by} 蓋掉 ${x.over}`);
 }

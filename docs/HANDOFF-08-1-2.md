@@ -38,8 +38,11 @@
 | 戰役檔的格子有錯，先不查語言檔與替換表 | 一個錯字會連帶報一長串 | `format/pack.js` |
 | 自己配的掛載叫 `custom`，加量的叫 `名字+plus`，都多寫一套進兵器表 | 核心只照名字拿，不用認識「加量」 | `setup.js` 的 `loadoutOf()` |
 | 自己配的有掛不上的，拿掉那一樣、場照開，寫在 `roles[].more.missing` | 主控定：說得出是哪一種，不能整場丟例外 | `run.js` 的 `fitStores()` |
-| 選項點名的隊被無雙、變化拿掉：開場略過那一筆，寫在 `BattleSetup.skipped`；檢查時，要改命令的那一隊不在只提醒，去找的隊不在就擋 | 主控定：拿掉背景的隊是正當寫法，要開得了場 | `engine/schema/orders.js`、`campaign.js` 的 `lostOrders()` |
-| 變化、題目、挑戰卡疊起來時，要改的東西前一層已經拿掉：略過並寫在 `skipped` | 疊起來的組合檢查不展開 | `patch.js` 的 `gone` |
+| 補丁疊起來點名了不在的隊：全部套完再掃一次結果，拿掉寫那一格的那一筆，退回前一個有效的；沒得退就把隊伍留著。寫在 `BattleSetup.skipped` | 主控定：照寫法一種一種補，兩輪都還有漏的 | `engine/schema/settle.js`；退回就是 `run.js` 的 `openRun()` 直接用 `expand()` |
+| 檢查多查兩兩疊加：只疊「會拿掉東西的」和其他每一樣；退得回去只提醒，牽涉過關條件或要留著隊伍的擋。三樣以上不查 | 全部疊太多；真的開場那一層都接得住 | `campaign.js` 的 `pairs()` |
+| 要改、要拿掉的那一隊前面的層已經拿掉了：不套、只提醒，用哪一種寫法都一樣 | 結果本來就是作者要的 | `expand.js` 的 `needing()` |
+| 命令的 `with`、`releaseWith` 改成要查得到的分隊代號 | 核心開場會查，打錯字原本到引擎才丟例外 | `tables/commands.js` |
+| 船體掛點的 `kinds` 寫了武器類別、彈射位以外的字只提醒 | 主線的模型還沒改字，擋了會紅 | `checks/files.js` 的 `LAUNCH` |
 | 超重（單一掛點與合計、標準與加量）只列出，穿越自己配的也照掛；`kinds` 不合的照樣擋 | 設計書二第 4 節之四寫「列出來、不擋」；主控 12-29 定案標準與合計也一樣 | `checks/files.js` 的 `hang()`、`run.js` 的 `fitStores()` |
 | 新版多出來、有條件才問的題不補預設 | 條件要核心才判得了 | `run.js` 的 `withNew()` |
 | 兩個數的點一律換成三個數 `[東, 上, 南]` | 核心把兩個數的當 `[x, z]`，混著用會放錯 | `place.js` 的 `vec()` |
@@ -57,12 +60,12 @@
 - **兩種兵器各走各的段時，「史實無雙的敵人沒有變少」比得還不夠準**：`scale` 的 `queue` 換成弱的、`launchFrom`、時間表把一群叫走或開場就打掉、延到很晚才進場，都沒有擋；反過來，只是多一段沒有敵人的行軍會被多擋（「無雙的段數要相同」），和設計書第 304 行不合。目前計畫裡的場都是兩種兵器走同一段，碰不到。主控定：和「好幾段的鏈」同一筆做。
 - 主要目標少算三處：`sequence` 的 `steps` 裡點名的、時間表寫 `end: "win"` 的、條件沒寫 `group` 的。
 - 修正 A296 的 `cease-fire` 選填 `area` 還沒加（CAP-51 做的時候一起）。
-- 這幾個名字打錯還沒有訊息：命令的 `releaseWith`、`with`，開場的 `ammo` 武器，`playerBoost` 的 `byWeapon`、`byRole`，`refillSec` 的武器，難度的 `bySegment`，`returned` 的 `ditchNear`，`ifSkipped` 的格名，`livery`。
+- 這幾個名字打錯還沒有訊息：開場的 `ammo` 武器，`playerBoost` 的 `byWeapon`、`byRole`，`refillSec` 的武器，難度的 `bySegment`，`returned` 的 `ditchNear`，`ifSkipped` 的格名，`livery`。
 - `pack.json` 的 `moved`：說明寫「還寫著舊名字的資料照這裡找」，實際上戰役檔寫舊名仍說找不到。照 `engine/schema/README.md`（資料要改成新名字），說明待改。
 - 鎖住的場，小卡那一句（`card.<場>`）放到別的文字檔不會擋。
 
 ## 請主控轉給別條線
-- **21、22**：掛點的 `kinds` 用兵器表 `class` 那一套字（`gun` `bomb` `rocket` `missile` `torpedo` `depth` `shell` `flak` `store`），副油箱是 `store`。零戰的 `belly` 現在寫 `tank`，掛副油箱會被擋，要改 `store`。艦上放飛機的彈射位（`floatplane`）不掛武器，不受影響。
+- **21、22**：掛點的 `kinds` 用兵器表 `class` 那一套字（`gun` `bomb` `rocket` `missile` `torpedo` `depth` `shell` `flak` `store`），副油箱是 `store`。零戰的 `belly` 現在寫 `tank`，掛副油箱會被擋，要改 `store`。F/A-18 的 `aam-short`、`aam-medium`、`agm`、`asm` 也不是那一套字，什麼飛彈都掛不上，要改 `missile`。檢查現在會提醒。艦上放飛機的彈射位（`floatplane`）不掛武器，不受影響。
 - **07**：`attack` 的 `part` 可能是一整類（`aa`、`turret`），不只是一個分區名。
 - **00**：`package.json` 請加 `"draft": "node tools/check/draft.js"`、`"migrate": "node tools/check/format/migrate.js"`；鎖地基時跑 `node tools/check/format/lock.js --write`。
 - **26**：`tools/models/scene/lib/ground.js` 的地面種類改讀 `packs/common/rules/ground.json`，不要兩份。場景檢查讓 `check:content` 多約 40 秒，可以只算改過的場景。
@@ -80,7 +83,7 @@
   1. 時刻：這裡給 `env.timeSec`（當天第幾秒），世界讀 `env.time`（`"08:00"`）。不改會一律當成中午。
   2. `latLon`：這裡是弧度，世界當度用。
   3. `world.anchors`：這裡已經是 `[東, 上, 南]`，`makePlaces` 還當［東, 北］再翻一次。
-- **09（外殼）**：穿越的掛載頁列得出哪些武器，就把那份清單給 `openCampaign` 的第四個參數；讀存檔時把 `fitRun` 的 `dropped`、開打前把 `roles[].more.missing`、`skipped` 給玩家看。
+- **09（外殼）**：穿越的掛載頁列得出哪些武器，就把那份清單給 `openCampaign` 的第四個參數；讀存檔時把 `fitRun` 的 `dropped`、開打前把 `roles[].more.missing` 給玩家看。`BattleSetup.skipped` 是代號，只給除錯與回報，不要直接給玩家看。
 - **00**：`engine/public.d.ts` 這一筆加了 `openCampaign`，和 `buildSetup` 第三個參數的三個選填格（`carryIn`、`applyCarry`、`howMany`），主控同意由 08 寫。第 2 輪再加 `openCampaign` 的 `weapons`，`applyCarry` 改成和 #84（`9c1156c`）的寫法接得上。#43 要是動到同一段，以 #43 為準再接上。
 - **檢查工具（1-6b 要的，1-2 不改既有的檢查）**：`tools/check/deps.js` 的 `SIM` 加上 `engine/world/` 這一層的檔，不含 `engine/world/draw/`；`DRAW` 加上 `engine/world/draw/`。等 `line/09-world` 進主線再加，另開一筆。
 - **還沒有人做**：把場景的 `ground.png` 解成每一格的號碼交給 `makeWorld`。這裡不讀圖檔，要由載入的外殼或打包程式做。

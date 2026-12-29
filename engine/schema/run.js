@@ -1,9 +1,9 @@
 // 整場紀錄（ChainRun）和這一版內容怎麼對：換版後接不接得上、要套哪幾層補丁、誰開哪一型、帶的東西還在不在。
 // setup.js 也用這裡的，所以 fitRun 說接得上的，buildSetup 就組得出來。
-import { expand, orderSpots, pickOf, stepId } from './expand.js';
+import { pickOf, stepId } from './expand.js';
 import { ordersOf } from './goal.js';
-import { gapOf } from './orders.js';
 import { makeLibrary } from './load.js';
+import { settle } from './settle.js';
 import { clone, isObj } from './shape.js';
 
 export const RUN_SCHEMA = 1;
@@ -23,22 +23,9 @@ function substitute(file) {
 }
 /** 途中問的那一題：航程的 options */
 const askedBy = (campaign, s) => (s.kind === 'choice' ? s.choice : s.kind === 'transit' && s.picked ? byId(campaign.transits, s.transit)?.options : null);
-/** 選了、可是點名的隊這一次不在的那幾筆：回傳要多丟的和要說的 */
-function lostIn(source, file, pick) {
-  const drop = [];
-  const say = [];
-  const ch = byId(source.chains, pick.chain);
-  for (const [q, o] of pick.choices) (byId(byId(source.choices, q)?.options, o)?.effect ?? []).forEach((e, n) => {
-    const [S] = e.group ? orderSpots(source, ch, ch.steps.findIndex((s) => (s.choices ?? byId(source.transits, s.transit)?.options) === q), e.group, pick.walked) : [];
-    const gap = S && gapOf(byId(file.segments, S.id), e);
-    if (!gap) return;
-    drop.push(`${q}.${o}.${n}`);
-    say.push(lostOrder(q, o, e, gap));
-  });
-  return { drop, say };
-}
-export const lostOrder = (q, o, e, gap) => `選項 ${q}.${o} ${e.group ? `改 ${e.group} 的命令` : '的動作'}：這一段沒有 ${gap.id}`;
-/** 照整場紀錄套好補丁、換好代用。lib＝這一包的資料室；bad＝套不上的補丁；skipped＝隊伍已經不在、略過的選項，一樣一句 */
+/** 沒套的一筆，寫成一句。都是代號，給除錯與回報用 */
+export const skippedLine = (x) => `${x.path}：${x.say}，${x.back ? '這一筆收回來' : '沒有套'}`;
+/** 照整場紀錄套好補丁、換好代用。lib＝這一包的資料室；bad＝套不上的補丁；skipped＝點名的隊已經不在、沒套的那幾筆，一筆一句 */
 export function openRun(run, campaign) {
   const { files, ...source } = campaign;
   const pick = pickOf(run.chain, run.arms, run.rampage, {
@@ -46,16 +33,10 @@ export function openRun(run, campaign) {
     choices: run.path.flatMap((s) => { const q = askedBy(campaign, s); return q ? [[q, s.picked]] : []; }),
     walked: run.path.filter((s) => s.kind === 'seg').map((s) => s.step),
   });
-  let { file, bad } = expand(source, pick);
-  // 選項叫人去找已經拿掉的隊：那一筆不套，命令照原來的
-  const { drop, say: skipped } = lostIn(source, file, pick);
-  if (drop.length) ({ file, bad } = expand(source, { ...pick, drop }));
-  // 變化、題目、挑戰卡疊在一起沒查過：要改的東西前一層已經拿掉，就不改；兩層都要拿掉的，本來就一樣
-  for (const x of bad) if (x.gone) skipped.push(`${x.path}：${x.gone} 已經拿掉了`);
-  bad = bad.filter((x) => !x.gone);
+  const { file, bad, skipped } = settle(source, pick);
   substitute(file);
   const others = [...new Set(Object.keys(files).map((p) => /^packs\/([^/]+)/.exec(p)?.[1]).filter(Boolean))];
-  return { file, bad, skipped, lib: makeLibrary((p) => files[p], { pack: file.id.split('.')[0], others, rules: file.rules ?? [] }) };
+  return { file, bad, skipped: skipped.map(skippedLine), lib: makeLibrary((p) => files[p], { pack: file.id.split('.')[0], others, rules: file.rules ?? [] }) };
 }
 /** 這個角色這一次開哪一型；沒有是 null。seg＝套好補丁的那一段 */
 export function unitOf(file, seg, arms, role) {

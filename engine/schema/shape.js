@@ -6,7 +6,14 @@ import { LOCAL } from './checks/local.js';
 export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** 查表一律用這個：名字是 constructor、toString 時，直接查會查到程式語言自己的東西 */
 const own = (table, k) => (table && Object.hasOwn(table, k) ? table[k] : undefined);
-export const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+/** 複製一份純資料。每展開一種玩法就要一份，JSON 那一種寫法慢好幾倍 */
+export const clone = (v) => {
+  if (!v || typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(clone);
+  const o = {};
+  for (const k of Object.keys(v)) if (v[k] !== undefined && k !== '__proto__') o[k] = clone(v[k]);
+  return o;
+};
 const cut = (v, n = 80) => { const s = JSON.stringify(v) ?? '沒寫'; return s.length > n ? `${s.slice(0, n)}…` : s; };
 /** 打錯字時猜一個：大小寫、單複數、差一兩個字 */
 export function near(word, list) {
@@ -106,7 +113,9 @@ export const KINDS = {
     return undefined;
   },
   after(t, v, p, c) {
-    if (typeof v !== 'string' || !(AFTER.includes(v) || own(CONDITIONS, v) || !c.scope || c.scope.events.has(v))) c.want({ s: `條件代號、${AFTER.join('、')} 或這一段事件的 id` }, v, p);
+    const want = `條件代號、${AFTER.join('、')} 或這一段事件的 id`;
+    if (typeof v !== 'string') c.want({ s: want }, v, p);
+    else if (!(AFTER.includes(v) || own(CONDITIONS, v) || !c.scope || c.scope.events.has(v))) c.report.miss(p, `要寫${want}，現在是 ${cut(v)}`, v);
   },
   cond(t, v, p, c) { c.condition(v, p); },
   order(t, v, p, c) { c.command(v, p); },
@@ -203,7 +212,7 @@ export function makeChecker(report, look = {}) {
     who(v, p) {
       if (typeof v !== 'string' || !v) return c.want(T.grp, v, p);
       if (v[0] === '@') return c.anchor(v, p);
-      if (c.scope && !c.scope.names.has(v)) report.bad(p, `這一段沒有叫 ${JSON.stringify(v)} 的分隊、角色或集合${near(v, c.scope.names)}`);
+      if (c.scope && !c.scope.names.has(v)) report.miss(p, `這一段沒有叫 ${JSON.stringify(v)} 的分隊、角色或集合${near(v, c.scope.names)}`, v);
       return undefined;
     },
     anchor(v, p, only) {

@@ -52,6 +52,7 @@
   {"name":"時間線：空一格的舊寫法","of":"timeline","patch":[{"add":"mainline","item":{"gap":true}}],"path":"mainline.2.gap","say":"沒有這一格"},
   {"name":"包：搬家寫錯","of":"pack","patch":[{"set":"moved","to":{"_fake.old":1}}],"path":"moved._fake.old","say":"跨包代號"},
   {"name":"時間線：主線這一格沒寫是哪一場","of":"timeline","patch":[{"remove":"mainline.1.scene"}],"path":"mainline.1.scene","say":"必填"},
-  {"name":"兵器：變體裡寫了程式語言自己要用的格名","of":"units/fish/unit","patch":[{"set":"variants.1945.constructor","to":1}],"path":"variants.1945.constructor","say":"沒有這一格"}
+  {"name":"兵器：變體裡寫了程式語言自己要用的格名","of":"units/fish/unit","patch":[{"set":"variants.1945.constructor","to":1}],"path":"variants.1945.constructor","say":"沒有這一格"},
+  {"name":"船體：掛點收的不是武器類別","of":"units/fish/hull","patch":[{"set":"stations.bow.kinds","to":["torpedo","asm"]}],"path":"stations.bow.kinds","say":"不認得 asm","level":"warn"}
  ]
 }

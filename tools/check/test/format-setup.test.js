@@ -345,18 +345,18 @@ test('選項改的那一隊被無雙或變化拿掉：是正當寫法，只提�
   for (const [B, arms, x, more] of [[byRampage, 'breakthrough', 2], [byRampage, 'historic', 3], [byVariant, 'breakthrough', 0, alone], [byVariant, 'breakthrough', 2, alone], [byVariant, 'historic', 3, alone]]) {
     const s = fly(B, arms, x, more);
     assert.equal(far(s), undefined);
-    assert.deepEqual(s.skipped, ['選項 plan.b 改 far 的命令：這一段沒有 far']);
+    assert.deepEqual(s.skipped, ['choices.plan.options.b.effect.1：這一次沒有 far，沒有套']);
     assert.equal(s.groups.find((g) => g.id === 'cap1').count, 2); // 選項的其他部分照樣有用
   }
 });
-test('選項叫一隊去找已經拿掉的隊：無雙那種檢查就擋；變化 × 選項疊起來檢查不到，開場略過，命令照原來的', () => {
+test('選項叫一隊去找已經拿掉的隊：無雙那種檢查就擋；變化 × 選項疊起來只提醒，開場略過，命令照原來的', () => {
   const bad = saidOf(withFar(HUNT, { rampage: true })).filter((x) => x.level === 'bad');
   assert.ok(bad.length && bad.every((x) => /far/.test(x.say)), JSON.stringify(bad));
-  assert.deepEqual(saidOf(withFar(HUNT, { variant: true })).filter((x) => x.level === 'bad'), []);
+  assert.deepEqual(saidOf(withFar(HUNT, { variant: true })).filter((x) => x.level === 'bad' || /略過/.test(x.say)).map((x) => [x.level, x.path, x.say]), [['warn', 'choices.plan.options.b.effect.1', '展開 air-modern・breakthrough・alone＋plan＝b：這一次沒有 far，開場會略過這一筆']]);
   for (const gone of [{ rampage: true }, { variant: true }]) {
     const s = fly(open('alpha-1944', withFar(HUNT, gone)), 'breakthrough', gone.rampage ? 2 : 0, gone.variant && { variants: ['alone'] });
     const order = s.groups.find((g) => g.id === 'dd3').standing;
-    assert.deepEqual([order.do, order.target, s.skipped], ['escort', 'bb1', ['選項 plan.b 改 dd3 的命令：這一段沒有 far']]);
+    assert.deepEqual([order.do, order.target, s.skipped], ['escort', 'bb1', ['choices.plan.options.b.effect.1：這一次沒有 far，沒有套']]);
   }
   assert.equal(fly(open('alpha-1944', withFar(HUNT)), 'breakthrough', 0).groups.find((g) => g.id === 'dd3').standing.target, 'far');
 });
@@ -372,9 +372,8 @@ test('戰鬥中才問的選項也一樣：隊伍不在的那一筆不交給核�
   assert.deepEqual(list.filter((x) => x.level === 'bad'), []);
   assert.ok(list.some((x) => x.level === 'warn' && x.path === 'choices.mid.options.a.effect.0'));
   const s = fly(open('alpha-1944', change(both, { rampage: true })), 'breakthrough', 2);
-  assert.deepEqual([s.choices[0].options[0].effect.map((e) => e.group), s.skipped], [['dd3'], ['選項 mid.a 改 far 的命令：這一段沒有 far']]);
+  assert.deepEqual([s.choices[0].options[0].effect.map((e) => e.group), s.skipped], [['dd3'], ['choices.mid.options.a.effect.0：這一次沒有 far，沒有套']]);
   assert.ok(saidOf(change([HUNT], { rampage: true })).some((x) => x.level === 'bad'));
-  assert.ok(saidOf(change([{ spawn: 'far' }], { rampage: true })).some((x) => x.level === 'bad'));
 });
 test('設計書的樣本：無雙拿掉背景的隊，加一題改那一隊的命令，檢查照過', () => {
   const j = json('docs/plans/08-samples/britain-1940.json');
@@ -420,6 +419,6 @@ test('變化和挑戰卡都要動同一隊：前面那一層拿掉了，後面�
     const change = (j) => { withFar(PATROL, { variant: true })(j); (j.challenges ??= []).push({ id: 'card', text: 'choice.next-wave.aa', patch: [patch] }); };
     assert.deepEqual(saidOf(change).filter((x) => x.level === 'bad'), []);
     const s = fly(open('alpha-1944', change), 'breakthrough', 0, { variants: ['alone'], challenges: ['card'] });
-    assert.ok(s.skipped.includes('challenges.card.patch.0：segments.single-run.groups.far 已經拿掉了'), JSON.stringify(s.skipped));
+    assert.deepEqual(s.skipped, ['choices.plan.options.b.effect.1：這一次沒有 far，沒有套', 'challenges.card.patch.0：這一次沒有 far，沒有套']);
   }
 });

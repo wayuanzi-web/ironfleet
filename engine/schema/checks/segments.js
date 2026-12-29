@@ -15,6 +15,16 @@ function sidesOf(S, name) {
   return members(S, name).map((n) => S.groups.find((g) => g.id === n)?.side ?? S.roles[n]?.side).filter(Boolean);
 }
 
+/** 直接寫代號（不是「分隊代號」那一種型別）的格子點了誰的名：集合、走廊、帶入、重新開始的、共用的角色 */
+export function calledNames(S, p, report) {
+  const group = (n) => S.groups.some((g) => g.id === n);
+  const need = (ok, q, spot, n, say) => { if (!ok) report.miss(q, say, n, spot); };
+  for (const [k, l] of Object.entries(S.sets ?? {})) l.forEach((g, i) => need(group(g), `${p}.sets.${k}`, `${p}.sets.${k}.${i}`, g, `沒有分隊 ${g}`));
+  (S.fresh ?? []).forEach((n, i) => need(group(n) || S.roles[n], `${p}.fresh`, `${p}.fresh.${i}`, n, `沒有叫 ${n} 的分隊或角色`));
+  for (const l of S.lanes ?? []) l.waves.forEach((w, i) => need(group(w.group), `${p}.lanes.${l.id}`, `${p}.lanes.${l.id}.waves.${i}.group`, w.group, `沒有分隊 ${w.group}`));
+  (S.carry ?? []).forEach((c, i) => need(!c.group || group(c.group) || S.roles[c.group], `${p}.carry.${c.group}`, `${p}.carry.${i}.group`, c.group, `這一段沒有叫 ${c.group} 的分隊或角色`));
+  for (const [r, R] of Object.entries(S.roles)) need(!R.shareWith || S.roles[R.shareWith], `${p}.roles.${r}.shareWith`, `${p}.roles.${r}.shareWith`, R.shareWith, `沒有角色 ${R.shareWith}`);
+}
 export function checkSegment(file, S, report, look = {}) {
   const p = `segments.${S.id}`;
   const chains = file.chains.filter((c) => c.steps.some((s) => s.seg === S.id));
@@ -44,8 +54,7 @@ export function checkSegment(file, S, report, look = {}) {
   const names = [...S.groups.map((g) => g.id), ...Object.keys(S.roles), ...Object.keys(S.sets ?? {})];
   for (const n of new Set(names.filter((x, i) => names.indexOf(x) !== i))) report.bad(`${p}.groups.${n}`, '分隊、角色、集合不可以同名');
   for (const n of names) if (RESERVED.includes(n)) report.bad(`${p}.groups.${n}`, `${n} 是保留的名字`);
-  for (const [k, l] of Object.entries(S.sets ?? {})) for (const g of l) if (!S.groups.some((x) => x.id === g)) report.bad(`${p}.sets.${k}`, `沒有分隊 ${g}`);
-  for (const n of S.fresh ?? []) if (!S.groups.some((g) => g.id === n) && !S.roles[n]) report.bad(`${p}.fresh`, `沒有叫 ${n} 的分隊或角色`);
+  calledNames(S, p, report);
   // 分隊
   const said = JSON.stringify([S.events ?? [], S.rampage?.scale ?? []]);
   for (const g of S.groups) {
@@ -59,7 +68,6 @@ export function checkSegment(file, S, report, look = {}) {
     if (g.presence === 'backdrop' && g.promote === undefined) report.info(q, '背景單位沒寫 promote：靠近了也不會變成完整的單位');
     if (isObj(g.count) && !S.carry?.some((c) => c.as === g.count.by)) report.bad(`${q}.count`, `沒有帶入值 ${g.count.by}`);
   }
-  for (const l of S.lanes ?? []) for (const w of l.waves) if (!S.groups.some((g) => g.id === w.group)) report.bad(`${p}.lanes.${l.id}`, `沒有分隊 ${w.group}`);
   for (const e of S.events ?? []) for (const a of [e.do].flat()) {
     for (const g of a.spawn ? members(S, a.spawn) : []) { const G = S.groups.find((x) => x.id === g); if (G && G.enter !== 'event') report.bad(`${p}.events.${e.id}.do`, `spawn 只能叫 enter 是 "event" 的分隊：${g}`); }
     if (a.choice && !file.choices?.some((x) => x.id === a.choice)) report.bad(`${p}.events.${e.id}.do`, `沒有選擇 ${a.choice}`);
@@ -80,8 +88,7 @@ export function checkSegment(file, S, report, look = {}) {
       if (kind && Q.seat && !SITS[Q.seat]?.includes(kind)) report.bad(`${q}.seat`, `${u} 是 ${kind}，坐不了 ${Q.seat}；${Q.seat} 只收 ${SITS[Q.seat]?.join('、')}`);
     }
     if (Q.shareWith) {
-      if (!S.roles[Q.shareWith]) report.bad(`${q}.shareWith`, `沒有角色 ${Q.shareWith}`);
-      else if (S.roles[Q.shareWith].shareWith) report.bad(`${q}.shareWith`, `${Q.shareWith} 自己也是和別人共用，要直接指到最前面那一個`);
+      if (S.roles[Q.shareWith]?.shareWith) report.bad(`${q}.shareWith`, `${Q.shareWith} 自己也是和別人共用，要直接指到最前面那一個`);
       for (const a of arms) if (file.arms[a]?.units?.[r] !== file.arms[a]?.units?.[Q.shareWith]) report.bad(`${q}.shareWith`, `同一個單位要是同一型：arms.${a}.units 的 ${r} 和 ${Q.shareWith} 不同`);
     }
     if (mine.some((c) => c.arms.includes('historic')) && !Q.onDry && !Q.shareWith) report.bad(`${q}.onDry`, '史實、無雙關時武器會打完，必填：打完了怎麼辦');
@@ -132,6 +139,5 @@ function carry(file, S, p, report) {
     const q = `${p}.carry.${name}`;
     if (!file.segments.some((x) => x.id === c.from) && !steps.some((s) => s.id === c.from)) { report.bad(q, `沒有 ${c.from} 這一段或這一步`); continue; }
     if (S.ifSkipped) for (const k of [c.group, c.as]) if (k && !(k in S.ifSkipped)) report.bad(`${p}.ifSkipped.${k}`, `有帶入 ${k}，這裡沒寫沒走過時用什麼`);
-    if (c.group && !S.groups.some((g) => g.id === c.group) && !S.roles[c.group]) report.bad(q, `這一段沒有叫 ${c.group} 的分隊或角色`);
   }
 }

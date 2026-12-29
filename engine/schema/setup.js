@@ -4,8 +4,8 @@ import { stepId } from './expand.js';
 import { goalOf, rampageOf, boostOf } from './goal.js';
 import { placer } from './place.js';
 import { ready, readyPart, readySome, condition } from './ready.js';
-import { gapOf } from './orders.js';
-import { fitStores, lostOrder, openRun, unitOf } from './run.js';
+import { fitStores, openRun, skippedLine, unitOf } from './run.js';
+import { gapOf } from './settle.js';
 import { byArms, clone, isObj } from './shape.js';
 import { MOVES } from './tables/index.js';
 
@@ -118,7 +118,7 @@ export function buildSetup(run, campaign, core) {
         sink: sinkOf(q.id, q.unit), ...toughness(q.id),
       },
     };
-    return carry ? core.applyCarry(out, skipped(carry.groups[q.id])) : out;
+    return carry ? core.applyCarry(out, unwalked(carry.groups[q.id])) : out;
   });
 
   // 角色：這一步選得到的，和它們共用的那一個
@@ -142,7 +142,7 @@ export function buildSetup(run, campaign, core) {
     // 自己配的可以掛這一型平常不掛的
     for (const x of tables.units[id].loadouts[out.more.loadout]?.stores ?? []) weapon(x.store);
     if (!carry?.groups[r]) return out;
-    const c = core.applyCarry({ id: r, more: { ...out.more, initial: out.initial } }, skipped(carry.groups[r]));
+    const c = core.applyCarry({ id: r, more: { ...out.more, initial: out.initial } }, unwalked(carry.groups[r]));
     return { ...out, initial: c.more.initial, more: c.more };
   });
   const me = now.role === null ? null : roles.find((r) => r.id === now.role);
@@ -172,7 +172,12 @@ export function buildSetup(run, campaign, core) {
   const asked = new Set(S.events.flatMap((e) => list(e.do)).map((a) => a.choice).filter(Boolean));
 
   // 戰鬥中才問的：點名的隊這一次不在，那一筆不交給核心
-  const choices = (file.choices ?? []).filter((c) => asked.has(c.id)).map((c) => ({ ...c, options: c.options.map((o) => ({ ...o, effect: (o.effect ?? []).filter((e) => { const gap = gapOf(raw, e); if (gap) skipped.push(lostOrder(c.id, o.id, e, gap)); return !gap; }) })) }));
+  const inFight = (c, o) => (o.effect ?? []).filter((e, n) => {
+    const gap = gapOf(raw, e);
+    if (gap) skipped.push(skippedLine({ path: `choices.${c.id}.options.${o.id}.effect.${n}`, say: `這一次沒有 ${gap.name}` }));
+    return !gap;
+  });
+  const choices = (file.choices ?? []).filter((c) => asked.has(c.id)).map((c) => ({ ...c, options: c.options.map((o) => ({ ...o, effect: inFight(c, o) })) }));
 
   return clone({
     run, play, seed: now.seed, difficulty: difficultyOf(run, file, raw, now.slots), slots: now.slots,
@@ -245,7 +250,7 @@ function carried(run, file, core) {
   return core.carryIn(run, file, { settle: core.settle });
 }
 /** 沒走過前段、用 ifSkipped 的：那幾格是檔案的寫法，要換 */
-const skipped = (c) => (c?.skipped ? { ...c, initial: readySome('開場狀態', c.initial ?? {}) } : c);
+const unwalked = (c) => (c?.skipped ? { ...c, initial: readySome('開場狀態', c.initial ?? {}) } : c);
 const raws = (T, run, group, k) => ({ ...T[run.arms]?.[group]?.[k], ...(run.rampage && run.arms === 'breakthrough' ? T.rampage?.[group]?.[k] : {}) });
 
 function difficultyOf(run, file, raw, slots) {

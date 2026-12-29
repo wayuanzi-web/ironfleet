@@ -2,6 +2,7 @@
 import { FORMATS } from '../tables/index.js';
 import { makeReport } from '../report.js';
 import { makeChecker, isObj } from '../shape.js';
+import { WEAPON_CLASS } from '../tables/types.js';
 import { selfCross, checkAnchorFile } from './anchors.js';
 
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -39,6 +40,8 @@ function facts(j, report) {
 }
 
 // ── 船體 ──
+/** 掛點 `kinds` 裡不是武器的：艦上放飛機的彈射位 */
+const LAUNCH = ['floatplane'];
 const EFFECTS = ['power', 'rudder', 'firecontrol', 'flightdeck', 'radar', 'speed', 'guns', 'crew', 'flood'];
 const STATES = ['hangar', 'parked', 'cargo', 'power'];
 const SHIPS = ['ship', 'sub'];
@@ -67,6 +70,7 @@ function hull(j, c, by) {
     joint(x.parent, `joints.${n}.parent`);
     if (x.min > x.max) report.bad(`joints.${n}`, `min 比 max 大：${x.min} → ${x.max}`);
   }
+  for (const [n, x] of Object.entries(j.stations ?? {})) for (const k of list(x?.kinds)) if (![...WEAPON_CLASS, ...LAUNCH].includes(k)) report.warn(`stations.${n}.kinds`, `不認得 ${k}，什麼都掛不上；武器只有 ${WEAPON_CLASS.join('、')}，放飛機的彈射位寫 ${LAUNCH.join('、')}`);
   for (const [n, x] of Object.entries(j.muzzles ?? {})) joint(x.joint, `muzzles.${n}.joint`);
   for (const m of list(j.mounts)) {
     known(m.zone, `mounts.${m.id}.zone`);
