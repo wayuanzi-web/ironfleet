@@ -58,9 +58,14 @@ test('每一種零件都畫得出來，收回以後就沒了；13 種準星、�
     const { RETICLES } = await import('/engine/padkit/draw/overlay.js'), { STAT_KINDS } = await import('/engine/padkit/draw/gauges.js');
     const g = window.boot({ settings: { access: { lessFlash: true } } }), { P } = window, out = [];
     const live = () => { const c = document.querySelector('.pk canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n = (n * 31 + d[i] + d[i - 1]) >>> 0; return n; };
+    // 有沒有畫出東西看像素；一不一樣比「叫了哪些畫圖指令」，不比像素：瀏覽器讀過幾次像素以後會換一種畫法，邊緣的顏色會差一點
+    const canvas = document.querySelector('.pk canvas'), G = CanvasRenderingContext2D.prototype; let calls = [];
+    for (const n of ['moveTo', 'lineTo', 'arc', 'ellipse', 'rect', 'roundRect', 'fillRect', 'strokeText', 'fill', 'stroke']) { const old = G[n]; G[n] = function (...a) { if (this.canvas === canvas) calls.push(n, ...a, this.fillStyle, this.strokeStyle); return old.apply(this, a); }; }
+    const same = () => { calls = []; still(); return calls.join(); };
     const still = () => { window.clock += 1 / 30; g.pad.frame({ snap: g.battle.snapshot(), dt: 0, alpha: 1 }, window.clock); return live(); };
-    const base = still();
-    if (still() !== base) out.push('不動的畫面自己會變');
+    let base = 0; for (let i = 0; i < 12; i++) base = still();
+    const plan = same();
+    if (same() !== plan) out.push('不動的畫面自己會變');
     const each = { reticle: { lights: { speed: 'ok', alt: 'low', angle: 'high' } }, lead: { at: P(1500, 0.1, 700), from: P(1500, 0, 650), sec: 4, err: 20 }, odds: { text: 'demo.odds', args: { n: 6 } }, weaponCam: { mode: 'pip', text: 'demo.cam', args: { n: 1 }, sec: 6, miss: [30, -12] }, scope: { on: true, zoom: 4, fog: 0.3 }, tape: { marks: [{ deg: 20, kind: 'home' }] }, danger: { from: [{ deg: -90, sec: 5 }] } };
     for (const kind of ['route', 'weapon', 'fan', 'line', 'gates', 'rings', 'angle']) each[`path/${kind}`] = { kind, deg: 70, points: [P(600, 0, 800), P(900, 0.05, 750), P(1500, 0.1, 700)], sure: 2 };
     for (const style of ['ring', 'diamond', 'ship']) each[`lead/${style}`] = { at: P(1500, 0.1, 700), style };
@@ -69,8 +74,8 @@ test('每一種零件都畫得出來，收回以後就沒了；13 種準星、�
       const w = g.pad.widget(k.split('/')[0], p);
       let on = still(); for (let i = 0; i < 9; i++) on = still(); // 瞄準鏡 0.2 秒才全開
       if (on === base) out.push(`${k} 沒畫`);
-      w.remove(); let off = 0; for (let i = 0; i < 10; i++) off = still();
-      if (off !== base) out.push(`${k} 收不掉`);
+      w.remove(); let off = ''; for (let i = 0; i < 10; i++) off = same();
+      if (off !== plan) out.push(`${k} 收不掉`);
     }
     const missing = STAT_KINDS.filter((k) => !window.all.data.lang[`hud.stat.${k}`]);
     return { out, missing, n: [RETICLES.length, STAT_KINDS.length] };
