@@ -99,6 +99,28 @@
 
 箱形艦橋、美軍艦橋還沒有做法：先用 `blocks` 疊，要做成樣板時在 `lib/templates/` 另開 `bridge_*.py`，並在 `warship.py` 的 `BRIDGE` 登記。
 
+## `params.json` 的 `bow`、`fittings`：艦首與甲板小零件（樣板 `warship`）
+
+都是選填，不寫就沒有。單位是公尺，z 往艦艉為正；高度一律跟著甲板算，參數裡的 `dy`＝比甲板高多少。左右對稱的只寫右舷（`hatches`、`coils`、`skylights` 例外，照寫的位置放，不會自動對稱）。照抄 `packs/pacific/models/sea/yamato-1945/ship.json` 最快。
+
+`bow` 是整組艦首：舷牆、錨鏈孔、錨、錨鏈、絞盤、旗桿、紋章。
+
+| 格 | 意思 |
+|---|---|
+| `scale` | 整組大小，大和＝1。錨、鏈、絞盤的大小照這個縮；位置照樣寫實際的公尺。巡洋艦約 0.7（推估，照錨重或照片對） |
+| `bulwark` | 舷牆：`h0`、`h1` 前後高，`xEnd` 到半寬多少為止，`chock…` 導纜口 |
+| `hawse`、`bolster` | 錨鏈孔：`z`、`dy` 舷側開口，`deckZ`、`deckX` 甲板開口；`bolster` 是孔外的墊 |
+| `anchor` | `out` 錨露出多少；`fluke` 是錨爪角度，單位**度** |
+| `chain`、`stopperZ`、`gypsy`、`navel` | 錨鏈走的點 `[z, x]`、制鏈器、鏈輪 `[z, x, 半徑]`、鏈下艙的孔 `[z, x]` |
+| `capstan`、`jack`、`bitts` | 絞盤 `[z, x]`、艦首旗桿、艦首繫纜樁 `[z, x, 種類]` |
+| `crest`、`stemHole`、`bead`、`lash`、`cover`、`skylights`、`coils` | 紋章、艦首孔、舷邊壓條、固定索、蓋子、天窗、纜繩捲；沒有就不寫 |
+
+`fittings` 是甲板上的小東西：`bitts` 繫纜樁、`chocks` 導纜器、`gangways` 舷梯都只寫 z；`vents` 通風筒 `[x, z]`；`hatches` 艙口 `[x, z, 寬, 長]`；`clutter` 雜件 `[pipe｜reel｜box, z]`；`rafts` 浮器 `[x, y, z, 疊幾層]`；`gunDirectors` `[x, y, z]`；`ladders` `[[下端], [上端]]`。`bittsClose`、`ventsClose` 只在 5 級近景出現。欄杆寫 `railTo`（到哪個 z 為止），沒寫 `railFrom` 就從艦首舷牆後面開始。
+
+`wires` 是天線與揚索：`{ "from", "to", "sag" 下垂, "both" 左右各一條 }`。端點寫 `[x, y, z]`，或接到有名字的地方 `["mast0.top", dx, dy, dz]`：`jack` 艦首旗桿頂；`mast0.top`、`.yard`、`.gaff`、`.peak` 是第 0 根桅的上桁、信號桁、斜桁端、桅頂。折線寫在模型 `LOD0` 的 extras `wires`，由引擎畫成細線；近景另有實體。
+
+還沒有的：會飄的旗（管線還不能放貼圖）；螺旋槳與舵（3-2p）。
+
 ## `detail/3.json`、`4.json`、`5.json`
 - 一個零件一筆：`id`、`part`、`at`、`yaw`、`why`、`src`、`conf`。後三格不能空白。
 - **較高的層寫同代號，就是把較低層那一個換成更細的**，不會兩個疊在一起。同一層撞名會擋。
@@ -109,6 +131,7 @@
 - `add` 用 `to` 說加到哪裡：`detail`（沒寫就是它）、`mounts`、`turrets`，欄位照那一種驗，`detail` 一樣要寫 `why`、`src`、`conf`。
 - 差分自己的 `detail/` 要換掉母檔的零件，得寫在比它高的層；同一層要換，用 `replace`。
 - 套完五個動作的骨架會照 `params.json` 的格式再驗一次。
+- 母檔是從經典版匯入的：沒有骨架，不能寫 `params`，多了 `steps`、`closeSteps`。寫法在 [import.md](import.md) 的「匯入的船當母檔」。
 
 ## `zones.src.json`
 - `kind`：`turret aa magazine engine rudder bridge funnel hangar flightdeck catapult radar hull wing tail cockpit fuel track runway wall building`
@@ -124,6 +147,17 @@
 分艙、重量、彈藥庫、開口由人填，剖面、容積、甲板高度圖由工具從模型量。猜的一律列在 `estimated`。
 差分船自己沒寫就用母檔的（母檔的母檔也算）。母檔底下有好幾種船、看不出該用哪一份時會停下來，請你在自己的資料夾放一份。
 沒有專屬資料時用經典版的艦型檔：`fromClassic()` 轉進來、`toClassic()` 轉回去，六份試過一格不掉。
+
+## `clips.json`
+有骨架的模型（人形）才有，由產生程式寫，不手改。公尺、**角度是度**（全部的模型檔裡只有它是度，照經典版的寫法）。
+- `bones`：`id`、`parent`（第幾根，根是 -1，父骨要排在前面）、`rest`（靜止位置，整個人的座標，不是相對父骨）。
+- `parts`：部位的 `id` 與 `color`（線性）。順序就是頂點屬性 `_PART` 的數字。
+- `clips`：每個動作一串等間隔的格，`o` 是骨盆位移，`b` 是各骨的轉角 `[x, y, z]`，沒寫的骨不轉。第一格和最後一格之後相接，時間寫 0–1；一輪幾秒由用的人決定。
+- 模型的頂點要帶 `_BONE`（兩根骨）、`_WEIGHT`（第二根的比重）、`_PART`。
+- 怎麼擺：`tools/models/lib/rig.mjs` 的 `pose(clips, 動作, 時間)` 給出每根骨的蒙皮矩陣。順序是**先乘節點的世界矩陣得到公尺，再乘蒙皮矩陣**。
+- 擋的情況：網格用到沒有的骨或部位、動作轉了沒有的骨、名字重複、網格有骨架卻沒有這個檔（反過來也擋）。
+- `meta.json` 的 `rig` 是約定：骨、部位、動作**少一個或換順序都算約定變更**，加新的動作不算。
+- 出貨時是產物清單的 `clips`，一個 json。
 
 ## 產生的檔
 - `hull.json`、`sink.json` 的 `from` 記來源的雜湊。

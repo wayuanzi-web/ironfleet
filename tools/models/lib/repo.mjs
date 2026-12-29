@@ -43,7 +43,7 @@ export class Repo {
     const libs = (list) => (list || []).forEach((s) => s.lib && mats.add(s.lib)); if (params) { if (params.dims?.deckLib) mats.add(params.dims.deckLib); libs(params.blocks); libs(params.shapes); (params.guns || []).forEach((g) => libs(g.shapes)); (params.joints || []).forEach((g) => libs(g.shapes)); if (params.recipe) [...RECIPE_LIBS, ...Object.values(params.recipe.look || {})].forEach((m) => mats.add(m)); }
     for (const l of [3, 4, 5]) for (const d of this.json(e, `detail/${l}.json`, [])) addP(d.part);
     const v = this.json(e, 'variant.json'); if (v) { for (const a of v.add || []) if (a.part) addP(a.part); for (const x of Object.values(v.replace || {})) addP(x.replace(/^part:/, '')); }
-    for (const s of this.json(e, 'patch.json')?.steps || []) { if (s.do === 'part') addP(s.part); if (s.do === 'include') models.add(this.full(s.model, e.pack, this.models)); }
+    for (const s of [this.json(e, 'patch.json')?.steps, v?.steps, v?.closeSteps].flatMap((l) => l || [])) { if (s.do === 'part') addP(s.part); if (s.do === 'include') models.add(this.full(s.model, e.pack, this.models)); }
     for (const k of ['extends', 'hullFrom']) if (e.spec[k]) models.add(this.full(e.spec[k], e.pack, this.models));
     return { parts: [...parts].sort(), models: [...models].sort(), materials: [...mats].sort() };
   }
