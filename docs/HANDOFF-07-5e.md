@@ -11,7 +11,7 @@
 ## 怎麼跑
 
 ```
-node docs/plans/07-single/check.mjs docs/plans/08-samples   # 只有一段的，約 10 秒
+node --test test/core/single.test.js                         # 只有一段的（1-3a 從 07-single/ 搬過去的），幾秒
 node docs/plans/07-chain/check.mjs                          # 點名 180 項、寫壞 24 份、按離開 15,162 次，約 30 秒
 node docs/plans/07-chain/walk.mjs docs/plans/08-samples hard  # 每一條路線；easy、normal、hard，約 40 秒
 node docs/plans/07-surface/check.mjs                        # 夜間亮度、爭到的時間、艦砲與防空每一場怎麼收，59 項
@@ -44,16 +44,18 @@ node docs/plans/07-surface/check.mjs                        # 夜間亮度、爭
 | `BattlePort.why()`（1-6f 審核建議 2） | 問「動作:參數」是那一種參數的答案 | 補一句：座位檔沒有單獨寫那一種的，等於問動作那一筆 | 核心 |
 | `CONTRACT.md` 第 7 節 | 碰到好幾段的丟例外「好幾段的還沒定案」 | 丟例外「還沒做」，多 `outlook()`、`redo()` 兩支 | 核心只改那一句字，不急 |
 
-**和開著的合併請求**（2026-12-29 試併過）：#79、#88 也改 `public.d.ts`，不撞。#84 撞兩段。**主控定了 #84 先合，由這一筆處理**：合併前併一次主線，兩邊的字都留：
-
-- `public.d.ts`「走一條鏈」那一行：用這一筆的整行，把 `docs/plans/07-single/` 換成 #84 的「`engine/core/end.js` 與 `test/core/single.test.js`」。
-- `CONTRACT.md` 第 7 節「只有一段的」那一條用 #84 的；它下面「玩家自己走」「好幾段的」兩條用這一筆的。
-
 **1-3a 還要補的**（#111 第 1 輪審核在 #84 上試出來的，好幾段的那一筆一起做）：
 - `outlook()`、`redo()` 只有一段的也要匯出：外殼每一條鏈都叫這兩支，**1-9 接上以前要好**。
 - `tally` 照 `watch` 記、`chainState().counts` 照疊、`condKey()`、`chain`、`trip`。
 - 中間段兩顆鍵的 `why()`：離開以後都是 `leaving`；後來才出現「看結算」，`tmp.result` 要按得動。
 - 停手等結果、玩家沒按過離開（贏了，補戰果的時間用完）：現在還能駕駛，要改成電腦駕駛。這一條和設計書相反，不用等好幾段的。
+
+**下一次動到 `public.d.ts` 時補**（#111 第 2 輪審核的建議，都只是說明，鎖地基以前要完成；核心先照這裡做）：
+- `Snapshot.closing`：中間段被擊落而還有命、沒按過離開的，兩顆鍵一樣是 `leaving`。「還沒贏自己就先沒了、只在等落地的」指不會再贏的（`lost`）；最後一段的 `trip` 還可能贏，不是這一種。
+- `SegEnd`：中間段先按離開、後來再按「看結算」，`ended` 是 `trip`（先按的那一次算數）。
+- `BattlePort.why()`：座位檔寫的是這個動作的別種參數時也一樣退回動作那一筆。只寫 `auto:level`，問 `auto:off` 不可以回 `none`，不然關不掉。
+- `goal`、`Outcome`、`settleChain` 的「鏈只有一段」改成「只有一段的（而且是最後一步）」；一段加航程不算只有一段。
+- 09：`engine/padkit/README.md` 還寫開關的 `next` 是 `on` 或 `off`，照 `KeyState.next` 改，補 `auto:level` 一列與開關值的測試。
 
 **1-2**：0-5a 第 17 題第 8 點那張清單（寫好的在 `chain.mjs` 的 `checkRoutes`）；格式新增 `goal.hopeless`、`released.countKills`、`inflight.from`、`tonnage.countDoomed`、`time-bought.capSec`、`partial.stars` 准 0、〔建物〕`sizeM`、`endWhen` 准寫 `{"win": true}`；`maxRun` 不能和 `atLeast`、`atMost` 同一條（擋）；`time-bought` 沒寫 `group`＝敵方所有戰艦與重巡。要守的任務，`onDry` 寫 `return`、`finish`，或換機會用完的，列出提醒。
 

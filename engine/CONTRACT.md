@@ -89,7 +89,7 @@ export const seat = {
 
 ## 4. 外殼怎麼開一場
 1. 整場紀錄 `ChainRun` 加一筆 `result: null` 的這一段，存起來。
-2. `buildSetup()` 組出 `BattleSetup`；`createBattle(setup, rules)` 拿到 `BattlePort`。
+2. `buildSetup()` 組出 `BattleSetup`；`createBattle(setup, rules)` 拿到 `BattlePort`。這兩支 `createBattle()`、`restoreBattle()` 由 `engine/core/index.js` 的 `makeCore` 收下零件後給：行為、武器、感測、世界由外殼（`engine/shell/`）交進去，核心自己不引用它們。`engine/shell/` 怎麼收成公開入口、引擎版本從哪拿，由 1-9 寫。
 3. 每一格：`BattlePort.advance(realSec)` → `BattlePort.snapshot()` → `BattlePort.drain()` → 零件的 `onEvent`、`frame` → 畫。
 4. 收到 `end` 事件：`BattlePort.result()` 填回整場紀錄 → 先叫 `outlook()`，回 `lost` 就出「已經不可能贏」那張卡 → `nextStep()` 問下一步；回 `end` 就叫 `settleChain()`。**先問下一步，再收舊零件**（`end` → `dispose`）：下一步是選擇時，畫面停在最後一格。照 `docs/plans/09-shell-look.md`「換段」那一節。
 5. 按「重來」：`redo()` 給新的整場紀錄，存起來，從第 2 步再走。
@@ -108,6 +108,8 @@ export const seat = {
 
 ## 6. 快照、事件、存檔、角度
 - `Snapshot` 是唯讀的，只在收到的那一次呼叫裡有效；要留就自己抄。畫面在上一步與這一步之間內插，內插的值不寫回。
+- 海況、雲、能見度、風會被時間表改：畫天、海、雲的人每一格讀 `Snapshot.env`，不讀開場資料的 `env`。
+- 開場資料（`BattleSetup`）交到核心時，方向、角度、軸向都已經換成引擎的：弧度、順時針為正，位置 `[東, 上, 南]`，遮蔽區的 `drift` 是 `[東, 南]` 公尺／秒。換算只在 `engine/schema/` 做一次，核心照收到的用，不再換。
 - 事件分兩種：`EventBase.class` 是 `score` 的永遠不丟，結算、條件、重播比對只讀它；`show` 太多時可以丟，丟了不影響模擬。
 - 編號（單位、彈、接觸、事件）一場之內不重用。互相只存編號，不存物件；查不到就是那個東西沒了，查的人要處理。
 - 任何一步都能存、能還原，接著跑結果相同。`SaveState` 的引擎、格式、內容有一個不同就作廢，從這一段的開頭用整場紀錄重開；整場紀錄、設定、戰績會升級。
@@ -119,7 +121,7 @@ export const seat = {
 
 ## 7. 輸贏
 - **條件只由 `engine/core/` 判**，一份任務：`BattleSetup.goal`。戰鬥中、任務條、收場都只看它，不回頭讀戰役檔。
-- **只有一段的**（整條鏈只有一段，而且是最後一步）：`BattleResult.outcome` 就是最後的輸贏，不會是 `done`；`settleChain()` 照抄，不重判。什麼時候收場、什麼時候要等結果，照 `docs/plans/07-engine.md` 第 17 題，這裡不抄；可以跑的對照在 `docs/plans/07-single/`，已經接進 `npm run check`。
+- **只有一段的**（整條鏈只有一段，而且是最後一步）：`BattleResult.outcome` 就是最後的輸贏，不會是 `done`；`settleChain()` 照抄，不重判。什麼時候收場、什麼時候要等結果，照 `docs/plans/07-engine.md` 第 17 題，這裡不抄；程式在 `engine/core/end.js`，每一種情形手寫的答案在 `test/core/single.test.js`。
 - **玩家自己走**：「返航」「結算」「重來」都走 `BattlePort.act()`，能不能按問 `BattlePort.why()`，和有沒有坐在座位上無關。在等結果時 `Snapshot.closing` 有值。離開不能取消；等什麼、最多等多久照上面那一題，離開以後等不及，就再按一次 `tmp.result`＝「現在結算」；還沒按過離開的，先按一次是離開。中間段沒有「現在結算」，給「快轉」「跳過」。每一種情形兩顆鍵的 `BattlePort.why()` 是什麼，寫在 `Snapshot.closing`。等的時候玩家不在座位上，敵人有動作也不收回快轉。外殼每一格照讀，不自己記「已經按過了」。
 - **好幾段的、或打完還有航程與選擇的**：規則在 `docs/plans/07-engine.md` 第 17 題「好幾段的路線怎麼判」，可以跑的在 `docs/plans/07-chain/`，這裡只記四件：
   - 中間段不分輸贏（`done`），整條鏈只由 `settleChain()` 判一次。往不往下走只看 `BattleResult.chain`，外殼不自己判斷。
