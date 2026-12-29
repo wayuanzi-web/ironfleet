@@ -9,7 +9,7 @@ import { NAMES, kindOf } from './names.mjs';
 import { bakeColor, fillUv, material, meshOf, UV0 } from './mesh.mjs';
 import { CLOSE_LEVEL, elevOf, partOf, partSoups, turretNode } from './build-own.mjs';
 import { classicChain, details, pick } from './source.mjs';
-import { copyNear, finer, mirror, runClose, shadeNew } from './close.mjs';
+import { copyNear, finer, mirror, refuse, runClose, shadeNew, strays } from './close.mjs';
 import { mountsOf, placesOf } from './mounts.mjs';
 import { addAnchors, resolveAt } from './anchors.mjs';
 import { validate } from './format.mjs';
@@ -181,7 +181,7 @@ export async function buildClassic(repo, e, opt = {}) {
     if (!find(x, 'CLOSE')) throw new Error(`${e.ref} 的近景沒有 CLOSE`); for (const L of chain) {
       lib.from = L.e; lib.pack = L.e.pack; lib.seats = L.seats; const odd2 = ((L.patch || L.v).closeSteps || []).filter((s) => ['part', 'unmount', 'anchors', 'joint', 'include', 'far'].includes(s.do)); if (odd2.length) throw new Error(`${L.e.ref} 的 closeSteps 不能寫 ${odd2[0].do}：換砲、接點、轉軸寫在 steps，近景自動跟著做`); if (L.patch) { const cut = [...new Set(L.patch.steps.map((s) => s.do))].filter((k) => ['split', 'merge', 'drop', 'move'].includes(k)); if (cut.length && !L.patch.closeSteps) warn.push(`${L.e.ref} 的 steps 改了平常版的網格（${cut.join('、')}），近景沒有跟著改：要改寫在 closeSteps，看過不用改就寫空的 []`); await run(x, L.patch.closeSteps || [], `${L.e.ref} closeSteps `, []); } if (L.v) { const cut = (L.v.steps || []).filter((s) => !['part', 'unmount', 'anchors', 'include', 'far'].includes(s.do)); if (cut.length && !L.v.closeSteps) throw new Error(`${L.e.ref} 的 steps 改了網格（${cut.map((s) => s.do).join('、')}），母檔有近景：近景要做什麼寫在 closeSteps，不用改就寫空的 []`); await run(x, L.v.closeSteps || [], `${L.e.ref} 差分 closeSteps `, vary1(x, 'CLOSE', L)); }
       for (const s of (L.patch || L.v).steps || []) { if (s.do === 'part') try { usePart(x, 'CLOSE', s, s.closeNodes || s.nodes, lib); } catch (y) { throw new Error(`${L.e.ref} 的近景換零件（${s.part}）：${y.message}`); } if (s.do === 'unmount' && L.v) DO.unmount(x, s); }
-    } if (opt.partial) return; const made = mirror(d, x, { baked: lib.baked, grown: lib.grown }); prune(x, find(x, 'CLOSE')); await detailed(x, 'import'); made.forEach((p) => added.add(p));
+    } if (opt.partial) return; const made = mirror(d, x, { baked: lib.baked, grown: lib.grown, later: true }); prune(x, find(x, 'CLOSE')); await detailed(x, 'import'); refuse(strays(d, x)); made.forEach((p) => added.add(p));
   };
   // 近景的最後兩步：修補程式的 close、第 5 級的細節。新加的網格記下來，最後補陰影
   let added = new Set(); const detailed = async (x, from) => { added = progs.length ? await runClose(x, progs, { state, find, expect, from }, move) : added; if (chain.length > 1 || lib.items.size) putItems(x, 'CLOSE', lib); };
