@@ -1,0 +1,42 @@
+{
+ "files": {
+  "08ababb6d2adb897d4cfc419b150d7a91d0d33bb3956d7091eca8e599fa69b0b": {
+   "file": "height.bin",
+   "by": "怒海雄鷹計畫；高度改作自 NOAA NCEI CUDEM 1/9 角秒 陸地加水深（夏威夷）、Copernicus DEM GLO-30",
+   "license": "頁面寫在美國境內不受著作權保護；不可用於航海；Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書",
+   "url": "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_Hawaii_9428/cudem_HI_m9428_met_forHumans.html https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+   "from": "用 pearl-harbor-1941 的 params.json、shape.json 等來源產生"
+  },
+  "6208e1fb097fd47f69fcb2cb2f0e803a8745349a30b13ad98d0ab3502a767a7e": {
+   "file": "ground.png",
+   "by": "怒海雄鷹計畫；高度改作自 NOAA NCEI CUDEM 1/9 角秒 陸地加水深（夏威夷）、Copernicus DEM GLO-30",
+   "license": "頁面寫在美國境內不受著作權保護；不可用於航海；Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書",
+   "url": "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_Hawaii_9428/cudem_HI_m9428_met_forHumans.html https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+   "from": "用 pearl-harbor-1941 的 params.json、shape.json 等來源產生"
+  },
+  "81dc65f11c0b066c4dbe64a8cede2c1b4777867eebbd242a45a1af3d5d943677": {
+   "file": "dem-harbor.bin",
+   "by": "NOAA NCEI CUDEM 1/9 角秒 陸地加水深（夏威夷）",
+   "license": "頁面寫在美國境內不受著作權保護；不可用於航海",
+   "from": "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_Hawaii_9428/cudem_HI_m9428_met_forHumans.html",
+   "url": "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_Hawaii_9428/cudem_HI_m9428_met_forHumans.html",
+   "changed": "只裁這一塊，重取樣成 4 公尺一格"
+  },
+  "6f05d9a63611207050c7d9be084c91d51942a1836172d3bb39302b5d8165ce1e": {
+   "file": "dem-cudem.bin",
+   "by": "NOAA NCEI CUDEM 1/9 角秒 陸地加水深（夏威夷）",
+   "license": "頁面寫在美國境內不受著作權保護；不可用於航海",
+   "from": "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_Hawaii_9428/cudem_HI_m9428_met_forHumans.html",
+   "url": "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_Hawaii_9428/cudem_HI_m9428_met_forHumans.html",
+   "changed": "只裁這一塊，重取樣成 16 公尺一格"
+  },
+  "3372f10a1a99e7a0abc51a5b57c0ebbcf1ceb95eb56d0da1eedc9a3132d5d83e": {
+   "file": "dem-cop.bin",
+   "by": "Copernicus DEM GLO-30",
+   "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書",
+   "from": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html",
+   "url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+   "changed": "只裁這一塊，重取樣成 100 公尺一格"
+  }
+ }
+}
