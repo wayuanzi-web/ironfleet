@@ -8,10 +8,10 @@ const dirs = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true 
 
 export class Repo {
   constructor(root) {
-    this.root = path.resolve(root); this.models = new Map(); this.parts = new Map(); this.materials = new Map(); this.units = new Map(); this.campaigns = []; this.moved = {}; this.refsOnly = []; this.palettes = []; this.problems = [];
+    this.root = path.resolve(root); this.models = new Map(); this.parts = new Map(); this.materials = new Map(); this.units = new Map(); this.campaigns = []; this.moved = {}; this.refsOnly = []; this.palettes = []; this.problems = []; this.fake = new Set();
     const P = (...a) => path.join(this.root, 'packs', ...a);
     for (const pack of dirs(P())) {
-      Object.assign(this.moved, readJson(P(pack, 'pack.json'), {}).moved || {});
+      const about = readJson(P(pack, 'pack.json'), {}); Object.assign(this.moved, about.moved || {}); if (pack.startsWith('_') && about.fake === true) this.fake.add(pack); // 測試用的假包：兩個條件都要，真的包寫了也不算
       for (const kind of dirs(P(pack, 'models')).filter((k) => k !== 'scene')) for (const id of dirs(P(pack, 'models', kind))) {
         const dir = P(pack, 'models', kind, id); const spec = readJson(path.join(dir, 'spec.json'), null); const e = { ref: `${pack}.${id}`, pack, id, kind, dir, spec };
         if (!ID.test(id)) this.problems.push(`${pack}/${kind}/${id}：資料夾名稱不是小寫代號`);
