@@ -23,5 +23,7 @@ export function battle(all, { at = [0, 3000, 0], hdg = 0, speed = 230, env = {},
 }
 /** 接上按鍵 @param {any} all @param {any} b @param {any} o 多的照傳給 openPad */
 export function pad(all, b, { root, settings, ...o }) {
-  return openPad({ root, data: all.pads.data, spec: expandSeat(all.pads.files, 'air/modern'), settings, port: b, gate: () => 0.85, nameOf: (t) => t, mains: () => [], level: () => 'easy', ...o });
+  return openPad({ root, data: all.pads.data, spec: expandSeat(all.pads.files, 'air/modern'), settings, port: { act: (a, v, up) => b.act(a, v, up), why: (ref) => (ref === 'sys.pause' ? '' : b.why(ref)) }, gate: () => 0.85, nameOf: (t) => t, mains: () => [], level: () => 'easy', ...o });
 }
+/** 畫按鍵用的快照：核心只填模擬的鍵，暫停是外殼的，這裡補 @param {any} b */
+export const seen = (b) => { const s = b.snapshot(); return { ...s, player: { ...s.player, keys: { ...s.player.keys, 'sys.pause': { why: '' } } } }; };

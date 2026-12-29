@@ -20,7 +20,7 @@ const core = makeCore({ behaviors: { 'fixed-wing': fixedWing }, ...別的零件 
 | `pilot.js` | 電腦：命令 → 航向、高度、速度 → 操縱量 |
 
 ## 參數從哪來
-全部在兵器表：`move[0].params`（重量、翼面積、推力、阻力、最大 G、滾轉、巡航）、`assist`（手感表）、`ai.push`（電腦用多少急轉加成，0–1，預設 0）。一定要給的是 `massKg`、`areaM2`、`thrustMilN`、`thrustMaxN`、`maxG`、`rollRate`、`cruise`；其他沒寫用 `body.js` 的 `USUAL`、`hand.js` 的預設。加一型飛機只加兵器表。
+全部在兵器表：`move[0].params`（重量、翼面積、推力、阻力、最大 G、滾轉、巡航）、`assist`（手感表）、`ai.push`（電腦用多少急轉加成，0–1，預設 0）。一定要給的是 `massKg`、`areaM2`、`thrustMilN`、`thrustMaxN`、`maxG`、`rollRate`；其他沒寫用 `body.js` 的 `USUAL`、`hand.js` 的預設。加一型飛機只加兵器表。
 
 ## 座位拿得到的動作
 `steer`（`stick` 簡易、`direct` 直接、`tilt` 體感、`circle` 指向圈）、`power.up`／`power.down`（油門 0–1）、`power.auto`、`power.strafe`、`brake.air`、`special:stunt`、`auto:level`。特技不能做的原因：`stunt-wait`、`stunt-slow`、`stunt-low`、`stunt-fast`。

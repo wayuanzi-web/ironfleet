@@ -1,7 +1,7 @@
 // 試飛頁：真的戰場核心＋飛行模組＋按鍵＋底座＋海與天。不是正式的一場：沒有敵人、沒有武器，圈是這一頁自己畫、自己數的。
 import * as T from 'three';
 import { crossed, DEG, R, RINGS } from './course.js';
-import { battle, load, ME, pad as openMine } from '../stage.js';
+import { battle, load, ME, pad as openMine, seen } from '../stage.js';
 import { openBase } from '../../../engine/base/index.js';
 import { makeLook } from '../../../engine/base/look/index.js';
 import { makeWorldView } from '../../../engine/world/draw/index.js';
@@ -55,5 +55,5 @@ let last = performance.now();
 requestAnimationFrame(function loop(now) {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; if (!paused) b.advance(dt); const snap = b.snapshot(), f = { snap, dt, alpha: b.clock.alpha }, u = snap.units.get(ME);
   if (!paused) { const p = u?.pos; if (p && u.life === 'ok') { through(p); was = [...p]; const [x, , z] = RINGS[next]; tape.set({ marks: [{ deg: (Math.atan2(x - p[0], p[2] - z) / DEG + 360) % 360, kind: 'target', blink: false }] }); } if (!u || u.life === 'gone' || snap.closing) { start(); pad.prompt({ text: 'fly.crash', priority: 1 }); pad.active(true); base.sound.quiet(false); } }
-  pad.frame({ ...f, snap: b.snapshot() }, now / 1000); base.look(f, camera(snap, dt)); base.paint(f); requestAnimationFrame(loop);
+  pad.frame({ ...f, snap: seen(b) }, now / 1000); base.look(f, camera(snap, dt)); base.paint(f); requestAnimationFrame(loop);
 });
