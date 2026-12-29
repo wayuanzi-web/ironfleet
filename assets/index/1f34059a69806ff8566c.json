@@ -1,0 +1,16 @@
+{
+  "id": "rubber",
+  "key": "1f34059a69806ff8566c",
+  "tex": {
+    "half": {
+      "rubber-col": {"file": "46b963912925c13495b1.webp", "bytes": 326},
+      "rubber-nrm": {"file": "2b1edf64486197cbf6fa.webp", "bytes": 9894},
+      "rubber-orm": {"file": "c9f01fc1885e57d36010.webp", "bytes": 4150}
+    },
+    "full": {
+      "rubber-col": {"file": "e0d91560bf46de906c9d.webp", "bytes": 1134},
+      "rubber-nrm": {"file": "29554cbe482930c9344b.webp", "bytes": 27368},
+      "rubber-orm": {"file": "2ee9e6497e4299d04363.webp", "bytes": 10502}
+    }
+  }
+}
