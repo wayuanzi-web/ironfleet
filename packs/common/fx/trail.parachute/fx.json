@@ -1,0 +1,15 @@
+{
+ "id": "trail.parachute",
+ "schema": 1,
+ "family": "trail",
+ "level": 1,
+ "targetLevel": 4,
+ "flags": {"proxy": true},
+ "reads": ["vel"],
+ "priority": 1,
+ "cost": {"near": {"particles": 2, "draws": 0, "tris": 3}, "mid": {"particles": 2, "draws": 0, "tris": 3}, "far": {"particles": 2, "draws": 0, "tris": 3}, "outline": {"particles": 2, "draws": 0, "tris": 3}},
+ "lenM": 30,
+ "drive": {"by": "sizeM", "def": 5, "min": 3, "max": 8},
+ "parts": [
+  {"p": "bits", "dur": 3, "n": 1, "size": 0.9, "kind": "cloth", "speed": 0, "life": 3}]
+}

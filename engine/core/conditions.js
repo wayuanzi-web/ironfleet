@@ -17,7 +17,9 @@ import { heavy, above } from './shots.js';
  * @property {string} result 命中的結果 @property {number} missM @property {string} how 怎麼沒的 @property {number[] | null} at
  */
 /** @typedef {{ ok: boolean, have: number, need: number }} Read */
-/** `st`＝要存的 @typedef {{ st: any, on?: (r: Rec) => void, poll?: (steps: number) => void, read: () => Read }} Leaf */
+/** `st`＝要存的；`sum`＝這一段數到多少（只有跨段要記的才問），沒寫照 `read` 的 `have`，總數 1 @typedef {{ st: any, on?: (r: Rec) => void, poll?: (steps: number) => void, read: () => Read, sum?: () => Tally }} Leaf */
+/** @typedef {import('../public.d.ts').Tally} Tally */
+/** 記給跨段用的：`was`＝前面的段疊起來是多少。有這一包的只記這一段**新**發生的，帶過來時就已經那樣的不再算一次 @typedef {{ was: Tally | undefined }} Sum */
 /**
  * @typedef {object} Env 條件看得到的
  * @property {import('./roster.js').Roster} R
@@ -31,7 +33,8 @@ import { heavy, above } from './shots.js';
  * @property {{ unit: import('./roster.js').Unit | null, home: any, roles: readonly any[], passRule: any, main: any, combo: number }} role
  * @property {{ chose: Record<string, string>, restarts: Record<string, number>, seg: string }} chain
  * @property {() => Record<string, string>} chose 這一段戰鬥中選的
- * @property {(cls?: string) => number} inflight
+ * @property {(a: { kind?: string, by?: string, from?: string | string[] }) => number} inflight 還在飛的；沒寫 `by`、`from`＝玩家的
+ * @property {(uid: number) => { life?: string, left?: any } | null} [carried] 這個單位是從前面的段帶過來的；不是就是 null。沒給＝沒有前面的段
  * @property {any} worldSetup
  */
 
@@ -84,13 +87,19 @@ function filter(a, E) {
 /** @param {import('./roster.js').Unit} u @param {Env} E */
 function friendGap(u, E) { let d = Infinity; for (const f of E.R.units) if (E.R.able(f) && f.id !== E.me() && !E.R.hostile(f.side)) d = Math.min(d, hullGap(u.body, f.body)); return d; }
 
+/** @param {number} i @param {Env} E */
+const brought = (i, E) => E.carried?.(i) ?? null;
+/** 帶過來的時候已經沉了、墜了的 @param {number} i @param {Env} E */
+const lostBefore = (i, E) => DEAD.has(brought(i, E)?.life ?? '');
+/** 這幾個裡面，這一段還碰得到的有幾個：帶過來時已經沒了、已經撤走的扣掉，「全部」才做得到 @param {readonly number[]} ids @param {Env} E */
+const left = (ids, E) => ids.filter(i => !lostBefore(i, E) && brought(i, E)?.left !== 'withdrawn').length;
 /**
  * 會數的那一類：一筆一筆收，照同一次齊射、同一趟、不同目標分堆
- * @param {any} a @param {Env} E @param {(r: Rec) => boolean} pick 收哪一種紀錄 @param {{ total?: () => number, weigh?: (r: Rec) => number }} [o] @returns {Leaf}
+ * @param {any} a @param {Env} E @param {(r: Rec) => boolean} pick 收哪一種紀錄 @param {{ weigh?: (r: Rec) => number }} [o] @returns {Leaf}
  */
 function tally(a, E, pick, o = {}) {
   const ids = E.R.ids(a.group), ok = filter(a, E), one = a.sameSalvo ? 'salvo' : a.samePass ? 'pass' : null;
-  const st = { n: 0, best: 0, key: -1, seen: /** @type {number[]} */ ([]), shots: 0, hits: 0, bad: false }, w = want(a, o.total ? o.total() : ids.length);
+  const st = { n: 0, best: 0, key: -1, seen: /** @type {number[]} */ ([]), shots: 0, hits: 0, bad: false }, w = want(a, left(ids, E));
   return { st,
     on(r) {
       if (r.k === 'shot' && r.mine && (!a.weapon || r.weapon === a.weapon || r.cls === a.weapon)) st.shots++;
@@ -101,14 +110,14 @@ function tally(a, E, pick, o = {}) {
       if (a.distinct || o.weigh) { if (st.seen.includes(r.who.id)) return; st.seen.push(r.who.id); }
       st.n += o.weigh ? o.weigh(r) : 1; st.best = Math.max(st.best, st.n);
     },
-    read: () => count(one ? st.best : st.n, w) };
+    read: () => count(one ? st.best : st.n, w), sum: () => ({ have: one ? st.best : st.n, of: ids.length }) };
 }
-/** 每個單位各看一次、做到就鎖住的那一類。`from` 以後才進入那個樣子的才算 @param {any} a @param {Env} E @param {(u: import('./roster.js').Unit) => boolean} is @param {string} [none] @returns {Leaf} */
-function latch(a, E, is, none) {
-  const ids = E.R.ids(a.group, none), st = { got: /** @type {number[]} */ ([]), was: /** @type {number[]} */ ([]), first: true }, w = want(a, ids.length);
+/** 每個單位各看一次、做到就鎖住的那一類。`from` 以後才進入那個樣子的才算 @param {any} a @param {Env} E @param {(u: import('./roster.js').Unit) => boolean} is @param {string} [none] @param {Sum} [sum] @returns {Leaf} */
+function latch(a, E, is, none, sum) {
+  const ids = E.R.ids(a.group, none), st = { got: /** @type {number[]} */ ([]), was: /** @type {number[]} */ ([]), first: true }, w = want(a, left(ids, E));
   return { st,
-    poll() { for (const i of ids) { const now = is(E.R.by(i)); if (!now) { const k = st.was.indexOf(i); if (k >= 0) st.was.splice(k, 1); } else if (st.first && st0(st)) st.was.push(i); else if (!st.was.includes(i) && !st.got.includes(i)) st.got.push(i); } st.first = false; },
-    read: () => count(st.got.length, w) };
+    poll() { for (const i of ids) { const now = is(E.R.by(i)); if (!now) { const k = st.was.indexOf(i); if (k >= 0) st.was.splice(k, 1); } else if (st.first && (st0(st) || (sum && brought(i, E)))) st.was.push(i); else if (!st.was.includes(i) && !st.got.includes(i)) st.got.push(i); } st.first = false; },
+    read: () => count(st.got.length, w), sum: () => ({ have: st.got.length, of: ids.length }) };
 }
 /** 中途才開始看的（有順序的第二步以後）：一開始就是那個樣子的不算，要離開再來一次 @param {any} st */
 const st0 = st => st.late === true;
@@ -125,7 +134,7 @@ export function out(u, kinds, spec, left = 0) {
 }
 const WHAT = /** @type {Record<string, string[]>} */ ({ power: ['engine', 'power'], rudder: ['rudder'], guns: ['turret', 'gun'], aa: ['aa'] });
 
-/** 每一種條件怎麼做。沒列在這裡的＝還沒做 @type {Record<string, (a: any, E: Env, from: () => number) => Leaf>} */
+/** 每一種條件怎麼做。沒列在這裡的＝還沒做 @type {Record<string, (a: any, E: Env, from: () => number, sum?: Sum) => Leaf>} */
 export const LEAVES = {
   // —— 靠紀錄
   sink: (a, E) => tally(a, E, r => r.k === 'kill' && slotOf(r.who?.cls ?? '') === 'ship' && (!a.cargo || E.spec[r.who?.unit ?? ''].cargo === a.cargo)),
@@ -136,7 +145,7 @@ export const LEAVES = {
   doomed: (a, E) => tally(a, E, r => r.k === 'doomed'),
   'flightdeck-out': (a, E) => tally(a, E, r => r.k === 'deck'),
   'sink-class': (a, E) => tally(a, E, r => r.k === 'verdict' && !!r.who && (r.who.body.sinkClass === a.class || r.who.body.also.includes(a.class))),
-  tonnage: (a, E) => { const l = tally({ ...a, atLeast: undefined }, E, r => r.k === 'kill' && slotOf(r.who?.cls ?? '') === 'ship', { weigh: r => E.spec[r.who?.unit ?? ''].tons ?? 0 }); return { ...l, read: () => count(l.st.n, { min: a.atLeast ?? 1, max: null }) }; },
+  tonnage: (a, E) => { const l = tally({ ...a, atLeast: undefined }, E, r => (r.k === 'kill' || (!!a.countDoomed && r.k === 'doomed')) && slotOf(r.who?.cls ?? '') === 'ship', { weigh: r => E.spec[r.who?.unit ?? ''].tons ?? 0 }); return { ...l, read: () => count(l.st.n, { min: a.atLeast ?? 1, max: null }) }; },
   'enemy-withdraw': (a, E) => tally(a, E, r => r.k === 'flee' || (!!a.countKills && r.k === 'kill'), { weigh: () => 1 }),
   'forced-turn': (a, E) => {
     const after = a.attacking === undefined ? null : E.R.ids(a.attacking);
@@ -167,7 +176,9 @@ export const LEAVES = {
         if (main.includes(r.who.id) && st.sunk < 0) st.main++;
         got(r.rel.pass);
       },
-      read: () => ({ ok: st.hits >= hits && st.passes.length >= rule.passes && st.main >= rule.mainHitsBeforeSinking, have: Math.min(st.hits, st.passes.length < rule.passes ? hits - 1 : hits), need: hits }) };
+      read: () => ({ ok: st.hits >= hits && st.passes.length >= rule.passes && st.main >= rule.mainHitsBeforeSinking, have: Math.min(st.hits, st.passes.length < rule.passes ? hits - 1 : hits), need: hits }),
+      // 幾趟、先打中主要目標都做到了才算數；沒做到的那一段是 0，不和別段的湊
+      sum: () => ({ have: st.passes.length >= rule.passes && st.main >= rule.mainHitsBeforeSinking ? st.hits : 0, of: rule.hits }) };
   },
   dive: (a, E) => {
     const own = isObj(a.rule) ? a.rule : null;
@@ -186,22 +197,25 @@ export const LEAVES = {
     return { st, on(r) { if ((r.k === 'clear' || (r.k === 'zone' && r.kind === 'turret' && r.state === 'destroyed')) && r.hand && r.who && ids.includes(r.who.id)) { st.n = st.at >= 0 && r.step - st.at <= win ? st.n + 1 : 1; st.at = r.step; st.best = Math.max(st.best, st.n); } }, read: () => count(st.best, { min: a.count ?? 2, max: null }) };
   },
   // —— 做到就鎖住
-  disabled: (a, E) => latch(a, E, u => u.entered && (DEAD.has(u.body.life) || out(u, WHAT[a.what] ?? [a.what], E.spec, a.leftAtMost ?? 0))),
-  reach: (a, E) => latch(a, E, u => E.R.able(u) && E.world.inArea(a.area, u.body.pos[0], u.body.pos[2]), 'player'),
+  disabled: (a, E, _from, sum) => latch(a, E, u => u.entered && (DEAD.has(u.body.life) || out(u, WHAT[a.what] ?? [a.what], E.spec, a.leftAtMost ?? 0)), undefined, sum),
+  reach: (a, E, _from, sum) => latch(a, E, u => E.R.able(u) && E.world.inArea(a.area, u.body.pos[0], u.body.pos[2]), 'player', sum),
   'player-lost': (_a, E) => { const st = { ok: false }; return { st, poll() { st.ok ||= E.lost(); }, read: () => yes(st.ok) }; },
-  released: (a, E) => {
-    const mine = a.group === undefined || a.group === 'player', ids = E.R.ids(a.group, 'player'), sum = (/** @type {Record<string, number>} */ m, /** @type {any} */ spec) => a.store ? m[a.store] ?? 0 : Object.entries(m).reduce((n, [w, k]) => n + (heavy(spec(w)) ? k : 0), 0), cls = (/** @type {string} */ w) => E.spec['#' + w]?.class ?? 'gun';
-    const st = { n: 0, of: 0 };
-    return { st, poll() {
-      let n = 0, of = 0; for (const i of ids) { const u = E.R.by(i), had = sum(u.carried, cls); if (mine) { of += had; n += had - (u.entered ? sum(u.body.ammo, cls) : had); } else if (had > 0) { of++; if (u.entered && sum(u.body.ammo, cls) === 0) n++; } }
-      st.n = Math.max(st.n, n); st.of = of; }, read: () => count(st.n, want(a, st.of)) };
+  released: (a, E, _from, sum) => {
+    const mine = a.group === undefined || a.group === 'player', ids = E.R.ids(a.group, 'player'), total = (/** @type {Record<string, number>} */ m) => a.store ? m[a.store] ?? 0 : Object.entries(m).reduce((n, [w, k]) => n + (heavy(E.spec['#' + w]?.class ?? 'gun') ? k : 0), 0);
+    /** 玩家的看投了幾枚；一隊的看幾架投完。還沒投就被打掉的，寫了 `countKills` 也算處理完 */
+    const look = () => { let n = 0, of = 0; for (const i of ids) { const u = E.R.by(i), had = total(u.carried); if (mine) { of += had; n += had - (u.entered ? total(u.body.ammo) : had); } else if (had > 0) { of++; if (u.entered && (total(u.body.ammo) === 0 || (a.countKills && DEAD.has(u.body.life)))) n++; } } return { n, of }; };
+    // 帶過來時已經投掉的，前面的段算過了
+    const before = () => ids.reduce((n, i) => { const u = E.R.by(i), had = total(u.carried), has = total(u.body.ammo); return n + (!brought(i, E) || !(had > 0) ? 0 : mine ? had - has : has === 0 ? 1 : 0); }, 0);
+    const st = { n: 0, of: 0, ...(sum ? { base: before() } : {}) };
+    return { st, poll() { const x = look(); st.n = Math.max(st.n, x.n - (st.base ?? 0)); st.of = x.of; }, read: () => count(st.n, want(a, st.of)), sum: () => ({ have: st.n, of: st.of }) };
   },
   chose: (a, E) => now(() => yes((E.chose()[a.choice] ?? E.chain.chose[a.choice]) === a.option)),
   'state-time': (a, E) => {
     const who = a.who ?? 'player', ids = E.R.ids(who, 'player'), st = { n: 0, run: 0, max: 0, all: 0 };
     return { st,
       poll(steps) { const on = ids.some(i => { const u = E.R.by(i); return E.R.able(u) && (!a.area || E.world.inArea(a.area, u.body.pos[0], u.body.pos[2])) && inState(u, a, E); }); st.all += steps; if (on) { st.n += steps; st.run += steps; st.max = Math.max(st.max, st.run); } else st.run = 0; },
-      read: () => { const s = st.n / SEC, ok = (a.atMost === undefined || s <= a.atMost) && (a.atLeast === undefined || s >= a.atLeast) && (a.atMostFrac === undefined || st.n <= a.atMostFrac * st.all) && (a.maxRun === undefined || st.max / SEC <= a.maxRun); return { ok, have: a.maxRun !== undefined && a.atMost === undefined && a.atLeast === undefined ? st.max / SEC : s, need: a.atLeast ?? a.atMost ?? a.maxRun ?? a.atMostFrac * st.all / SEC }; } };
+      read: () => { const s = st.n / SEC, ok = (a.atMost === undefined || s <= a.atMost) && (a.atLeast === undefined || s >= a.atLeast) && (a.atMostFrac === undefined || st.n <= a.atMostFrac * st.all) && (a.maxRun === undefined || st.max / SEC <= a.maxRun); return { ok, have: a.maxRun !== undefined && a.atMost === undefined && a.atLeast === undefined ? st.max / SEC : s, need: a.atLeast ?? a.atMost ?? a.maxRun ?? a.atMostFrac * st.all / SEC }; },
+      sum: () => ({ have: (a.maxRun === undefined ? st.n : st.max) / SEC, of: st.all / SEC }) };
   },
   // 爭到的時間（艘·秒）：原本在追的敵艦被逼退的每一秒加 1。同一艘同一個原因一次最多 capSec 秒，原因消失滿 30 秒才算下一次。飛機逼它轉的不算
   'time-bought': (a, E) => {
@@ -217,12 +231,17 @@ export const LEAVES = {
   capture: (a, E) => { const l = held(a, E); return { ...l, poll(n) { l.poll?.(n); if (l.st.run >= (a.sec ?? 0) * SEC && l.st.on) l.st.ok = true; }, read: () => ({ ok: l.st.ok, have: l.st.ok ? a.sec ?? 1 : l.st.run / SEC, need: a.sec ?? 1 }) }; },
   // —— 會變回去：看現在
   hold: (a, E) => { const l = held(a, E); return { ...l, read: () => ({ ok: l.st.on && l.st.run >= (a.sec ?? 0) * SEC, have: l.st.run / SEC, need: a.sec ?? 1 }) }; },
-  heel: (a, E) => { const ids = E.R.ids(a.group), st = { run: 0, deg: 0 }; return { st, poll(n) { st.deg = Math.max(0, ...ids.map(i => Math.abs(E.R.by(i).body.heel) * 180 / Math.PI)); st.run = st.deg >= (a.atLeast ?? 1) ? st.run + n : 0; }, read: () => ({ ok: st.run >= SEC, have: st.deg, need: a.atLeast ?? 1 }) }; },
-  protect: (a, E) => { const ids = E.R.ids(a.group, 'player'), st = { bad: /** @type {number[]} */ ([]) }; return { st, on: lostIn(a, E, ids, st), read: () => count(ids.length - st.bad.length, want(a, ids.length, 'all')) }; },
+  heel: (a, E, _from, sum) => {
+    const ids = E.R.ids(a.group), st = { run: 0, deg: 0, ...(sum ? { last: /** @type {number[]} */ ([]) } : {}) }, SAMPLES = 10;
+    return { st, poll(n) { st.deg = Math.max(0, ...ids.map(i => Math.abs(E.R.by(i).body.heel) * 180 / Math.PI)); st.run = st.deg >= (a.atLeast ?? 1) ? st.run + n : 0; if (st.last) { st.last.push(st.deg); if (st.last.length > SAMPLES) st.last.shift(); } }, read: () => ({ ok: st.run >= SEC, have: st.deg, need: a.atLeast ?? 1 }),
+      // 要斜滿一秒才算，所以記最近一秒裡最小的那個角度
+      sum: () => ({ have: (st.last?.length ?? 0) < SAMPLES ? 0 : Math.min(.../** @type {number[]} */ (st.last)), of: 1 }) };
+  },
+  protect: (a, E, _from, sum) => { const ids = E.R.ids(a.group, 'player'), st = { bad: /** @type {number[]} */ ([]) }, gone = goneBefore(a, E, ids, sum, t => t.of - t.have), have = () => ids.length - gone - st.bad.length; return { st, on: lostIn(a, E, ids, st), read: () => count(have(), want(a, ids.length - gone, 'all')), sum: () => ({ have: have(), of: ids.length }) }; },
   // 沒守住：寫「至少幾個」＝剩下的不到那麼多就成立；寫「最多幾個」＝沒掉的不超過那麼多
-  'protect-failed': (a, E) => {
-    const ids = E.R.ids(a.group, 'player'), st = { bad: /** @type {number[]} */ ([]) }, w = want({ atLeast: a.atLeast, atLeastFrac: a.atLeastFrac }, ids.length, 'all');
-    return { st, on: lostIn(a, E, ids, st), read: () => a.atMost !== undefined && a.atLeast === undefined && a.atLeastFrac === undefined ? count(st.bad.length, { min: null, max: a.atMost }) : { ok: ids.length - st.bad.length < /** @type {number} */ (w.min), have: ids.length - st.bad.length, need: /** @type {number} */ (w.min) } };
+  'protect-failed': (a, E, _from, sum) => {
+    const ids = E.R.ids(a.group, 'player'), st = { bad: /** @type {number[]} */ ([]) }, gone = goneBefore(a, E, ids, sum, t => t.have), w = want({ atLeast: a.atLeast, atLeastFrac: a.atLeastFrac }, ids.length - gone, 'all'), have = () => ids.length - gone - st.bad.length;
+    return { st, on: lostIn(a, E, ids, st), read: () => a.atMost !== undefined && a.atLeast === undefined && a.atLeastFrac === undefined ? count(st.bad.length, { min: null, max: a.atMost }) : { ok: have() < /** @type {number} */ (w.min), have: have(), need: /** @type {number} */ (w.min) }, sum: () => ({ have: gone + st.bad.length, of: ids.length }) };
   },
   survive: (a, E) => { const ids = E.R.ids(a.group, 'player'); return now(() => a.group === undefined && E.lost() ? yes(false) : count(ids.filter(i => alive(E.R.by(i))).length, { min: ids.length, max: null })); },
   hull: (a, E) => { const ids = E.R.ids(a.group, 'player'); return now(() => { const have = Math.min(1, ...ids.map(i => alive(E.R.by(i)) ? E.R.by(i).body.hull : 0)); return { ok: have >= (a.atLeastFrac ?? 1) - 1e-9, have, need: a.atLeastFrac ?? 1 }; }); },
@@ -252,10 +271,12 @@ export const LEAVES = {
   },
   // —— 時間與彈
   'survive-until': (a, E, from) => now(() => { const t = (E.step() - from()) / SEC, need = isObj(a) ? a.sec : a; return { ok: t >= need && !E.lost(), have: t, need }; }),
-  inflight: (a, E) => now(() => count(E.inflight(a.kind), want(a, 0))),
+  inflight: (a, E) => now(() => count(E.inflight(a), want(a, 0))),
 };
 /** 標準俯衝：俯角、投彈高度、落點都在兵器表的 `signatureDive` 裡 @param {any} spec @param {Rec} r @param {any} [own] */
 function signature(spec, r, own) { const s = own ?? spec['#' + r.weapon]?.signatureDive; return !!s && !!r.rel && r.rel.diveDeg >= (s.minDeg ?? 0) && r.rel.altM <= (s.maxM ?? Infinity) && r.rel.altM >= (s.minM ?? 0) && r.missM <= (s.missMaxM ?? 30); }
+/** 帶過來時已經沒了幾個。只算沉在某一區的（`notIn`），現在看不出是在哪裡沉的，照前面的段記的 @param {any} a @param {Env} E @param {readonly number[]} ids @param {Sum | undefined} sum @param {(t: Tally) => number} bad 前面疊起來沒保住幾個 */
+function goneBefore(a, E, ids, sum, bad) { const n = ids.filter(i => lostBefore(i, E)).length; return !a.notIn || !sum ? n : Math.min(n, sum.was ? bad(sum.was) : 0); }
 /** 掉了幾個；`notIn`＝只算沉在那一區的 @param {any} a @param {Env} E @param {readonly number[]} ids @param {{ bad: number[] }} st */
 const lostIn = (a, E, ids, st) => (/** @type {Rec} */ r) => { if (r.k === 'kill' && r.who && ids.includes(r.who.id) && !st.bad.includes(r.who.id) && (!a.notIn || E.world.inArea(a.notIn, r.who.body.pos[0], r.who.body.pos[2]))) st.bad.push(r.who.id); };
 /** 佔住一區：我方有人在、敵人沒有 @param {any} a @param {Env} E */
@@ -282,6 +303,8 @@ function inState(u, a, E) {
     default: throw Error('state-time 不認得 ' + a.state);
   }
 }
+/** 只問有沒有的：記 0 或 1 */
+const FLAGS = ['survive', 'undetected', 'returned', 'escape', 'hold', 'capture', 'escort', 'deny-arrival', 'streak', 'sequence', 't', 'survive-until', 'player-lost'];
 /** 還沒做的，和跟著哪一件 */
 export const NOT_YET = /** @type {Record<string, string>} */ ({ straddle: 'CAP-62', 'cease-fire': 'CAP-51', pinned: '中段之後', dodged: '中段之後', coverage: 'CAP-44', 'hit-rate': 'CAP-44', procedure: '階段 10', seal: 'CAP-71', breach: 'CAP-43', 'keep-in-box': 'CAP-84', 'fire-spread': '4-3b' });
 /** 由下面的組合自己處理的 */
@@ -305,47 +328,52 @@ export function judge(E, S) {
   const since = (after, from) => after === undefined ? from : S.marks[after] !== undefined ? Math.max(from, S.marks[after]) : null;
 
   /**
-   * 一個條件 → 看得懂的東西。`gate`＝有順序的那一步輪到了沒 @param {any} c @param {() => boolean} [gate] @returns {{ read: () => Read, reset: (step: number) => void }}
+   * 一個條件 → 看得懂的東西。`gate`＝有順序的那一步輪到了沒 @param {any} c @param {() => boolean} [gate] @param {Sum} [sum] @returns {{ read: () => Read, reset: (step: number) => void, sum?: () => Tally }}
    */
-  function build(c, gate = () => true) {
+  function build(c, gate = () => true, sum) {
     const l = c.all ?? c.any ?? (Array.isArray(c.of) ? c.of : null);
-    if (l) { const xs = l.map((/** @type {any} */ x) => build(x, gate)), need = c.all ? xs.length : c.any ? 1 : c.atLeast; return { read: () => { let n = 0; for (const x of xs) if (x.read().ok) n++; return { ok: n >= need, have: n, need }; }, reset: s => xs.forEach((/** @type {any} */ x) => x.reset(s)) }; }
-    if (c.not) { const x = build(c.not, gate); return { read: () => yes(!x.read().ok), reset: x.reset }; }
-    const name = Object.keys(c)[0], raw = c[name], a = plain(raw), node = leaf(name, a, raw, gate);
-    map.set(c, node); names.set(name, [...(names.get(name) ?? []), node]);
+    if (l) { const xs = l.map((/** @type {any} */ x) => build(x, gate, sum)), need = c.all ? xs.length : c.any ? 1 : c.atLeast; return { read: () => { let n = 0; for (const x of xs) if (x.read().ok) n++; return { ok: n >= need, have: n, need }; }, reset: s => xs.forEach((/** @type {any} */ x) => x.reset(s)) }; }
+    if (c.not) { const x = build(c.not, gate, sum); return { read: () => yes(!x.read().ok), reset: x.reset }; }
+    const name = Object.keys(c)[0], raw = c[name], a = plain(raw), node = leaf(name, a, raw, gate, sum);
+    map.set(c, node); if (!sum) names.set(name, [...(names.get(name) ?? []), node]);   // 記給跨段的不算：`after` 等的是這一段自己問的那一條
     if (isObj(a) && a.after !== undefined) wanted.add(a.after);
     return node;
   }
-  /** @param {string} name @param {any} a @param {any} raw @param {() => boolean} gate */
-  function leaf(name, a, raw, gate) {
+  /** @param {string} name @param {any} a @param {any} raw @param {() => boolean} gate @param {Sum} [sum] @returns {{ read: () => Read, reset: (step: number) => void, sum?: () => Tally }} */
+  function leaf(name, a, raw, gate, sum) {
     if (name === 'win') return { read: () => yes(false), reset() {} };       // 贏了沒由收場那一支看
     if (NOT_YET[name]) throw Error(`條件 ${name} 還沒做（${NOT_YET[name]}）`);
     if (!READY.includes(name)) throw Error('不認得的條件 ' + name);
-    if ((a.segment !== undefined && a.segment !== E.chain.seg)) throw Error('好幾段的還沒定案（0-5e）：條件問的是別的段 ' + a.segment);
-    const T = keep({ from: 0, ok: false });
+    if ((a.segment !== undefined && a.segment !== E.chain.seg)) throw Error('這裡只看得到現在這一段，條件問的是別的段 ' + a.segment);
+    const T = keep({ from: 0, ok: false, ...(sum ? { top: /** @type {Tally | null} */ (null) } : {}) });
     if (name === 't') { const need = isObj(raw) ? raw.sec : raw; return { read: () => { const s = since(a.after, T.from), t = s === null ? 0 : (E.step() - s) / SEC; return { ok: s !== null && t >= need, have: t, need }; }, reset: (/** @type {number} */ s) => { T.from = s; } }; }
     if (name === 'sequence') {
-      const Q = keep({ i: 0 }), xs = a.steps.map((/** @type {any} */ s, /** @type {number} */ i) => build(s, () => gate() && Q.i === i));
+      const Q = keep({ i: 0 }), xs = a.steps.map((/** @type {any} */ s, /** @type {number} */ i) => build(s, () => gate() && Q.i === i, sum));
       all.poll.push(() => { while (gate() && Q.i < xs.length && xs[Q.i].read().ok) { Q.i++; xs[Q.i]?.reset(E.step()); } });
       return { read: () => ({ ok: Q.i >= xs.length, have: Q.i, need: xs.length }), reset: (/** @type {number} */ s) => { Q.i = 0; T.from = s; xs[0].reset(s); } };
     }
     if (name === 'undetected') {
-      const from = a.from === undefined ? null : E.R.ids(a.from), until = !a.until || a.until === 'end' ? null : build(a.until, gate), U = keep({ bad: false, done: false });
+      const from = a.from === undefined ? null : E.R.ids(a.from), until = !a.until || a.until === 'end' ? null : build(a.until, gate, sum), U = keep({ bad: false, done: false });
       all.poll.push(() => { if (!gate() || U.bad || U.done) return; if (until?.read().ok) { U.done = true; return; } const u = E.role.unit; if (u && u.entered && seenBy(u, E, from, 1)) U.bad = true; });
       return { read: () => yes(!U.bad), reset: () => { U.bad = false; U.done = false; } };
     }
-    const x = LEAVES[name](a, E, () => T.from), blank = structuredClone(x.st), st = keep(x.st), timed = a.within !== undefined || a.after !== undefined, on = x.on, poll = x.poll;
+    const x = LEAVES[name](a, E, () => T.from, sum), blank = structuredClone(x.st), st = keep(x.st), timed = a.within !== undefined || a.after !== undefined, on = x.on, poll = x.poll;
     /** 這一刻在不在時限裡 */ const inTime = () => { const s = since(a.after, T.from); return s !== null && (a.within === undefined || E.step() - s <= a.within * SEC); };
     if (on) all.on.push(r => { if (gate() && r.step >= T.from && (!timed || inTime() || r.k === 'shot')) on(r); });
     if (poll) all.poll.push(n => { if (gate() && (!timed || inTime())) poll(n); });
     // 只看現在的，寫了時限：時限內成立過就算
-    if (timed && !on && !poll) all.poll.push(() => { if (gate() && inTime() && x.read().ok) T.ok = true; });
-    return { read: () => { const r = x.read(); if (timed && !on && !poll) r.ok = T.ok; return r; },
+    if (timed && !on && !poll) all.poll.push(() => { if (!gate() || !inTime()) return; if (x.read().ok) T.ok = true; if (sum) { const t = value(name, x); if (!T.top || t.have > T.top.have) T.top = t; } });
+    return { sum: () => timed && !on && !poll ? T.top ?? { have: 0, of: 1 } : value(name, x), read: () => { const r = x.read(); if (timed && !on && !poll) r.ok = T.ok; return r; },
       reset: (/** @type {number} */ s) => { for (const f of Object.keys(st)) delete st[f]; Object.assign(st, structuredClone(blank)); if ('first' in st) st.late = s > 0; T.from = s; T.ok = false; } };
   }
+  /** 這一段數到多少 @param {string} name @param {{ read: () => Read, sum?: () => Tally }} x @returns {Tally} */
+  function value(name, x) { if (x.sum && !FLAGS.includes(name)) return x.sum(); const r = x.read(); return { have: FLAGS.includes(name) ? Number(r.ok) : r.have, of: 1 }; }
   return {
     /** 編譯一個條件；同一份物件之後用 `seen` 問 @param {any} c */
     add: c => build(c),
+    /** 編譯一條記給跨段用的（一片葉子，沒寫要多少）；回傳「這一段數到多少」 @param {any} c @param {Tally | undefined} was 前面的段疊起來是多少 @returns {() => Tally} */
+    count(c, was) { const x = build(c, undefined, { was }), name = Object.keys(c)[0]; return () => value(name, x); },
+    /** `after` 指得到嗎：這一段沒有那件事的話，那一條在這一段不會發生 @param {string} n */ knows: n => ANCHORS.includes(n) || events.has(n) || READY.includes(n),
     /** 時間表的事件代號，`after` 可以指它 @param {string} id */ event: id => { events.add(id); },
     /** 全部編譯完叫一次：`after` 指到的條件沒有人在數，就補一個；指到不認得的丟例外 */
     done() {

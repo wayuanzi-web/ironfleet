@@ -121,3 +121,11 @@ test('爭到的時間：同一艘同一個原因一次最多 60 秒；飛機逼�
 });
 test('存著的狀態倒得回去：做到一半接著做', () => { const c = CASES.sequence[0], t = bench(c); t.say('hit', 'cv'); t.go(0.1); const leaves = structuredClone(t.S.leaves), u = bench(c, { leaves }); u.w.step = t.w.step; u.say('hit', 'bb'); u.go(0.1); assert.equal(u.ok(), true); });
 test('每一種做好的條件都編譯得出來，讀得到「做到多少、要多少」', () => { for (const k of Object.keys(LEAVES)) { const r = bench(CASES[k][0]).read(); assert.ok(Number.isFinite(r.have) && Number.isFinite(r.need), k); } });
+test('一隊投完了沒：還沒投就被打掉的，寫了 countKills 才算處理完；帶過來就投完的不再算', () => {
+  const go = (x, f) => { const c = { released: { group: 'band', atLeast: 2, ...x } }, t = bench(c); f(t); t.go(0.1); return t.read().have; }, one = t => { t.u('band', 0).body.ammo = { egg: 0, gun: 9 }; t.u('band', 1).body.life = 'gone'; };
+  assert.deepEqual([go({}, one), go({ countKills: true }, one)], [1, 2]);
+});
+test('噸位：寫了 countDoomed，受致命傷就先算，後來真的沉不再加一次', () => {
+  const go = x => { const t = bench({ tonnage: { group: 'bb', atLeast: 1, ...x } }); t.say('doomed', 'bb'); const a = t.read().have; t.say('kill', 'bb'); return [a, t.read().have]; }, T = SPECS.hull.tons;
+  assert.deepEqual([go({}), go({ countDoomed: true })], [[0, T], [T, T]]);
+});

@@ -1,0 +1,25 @@
+{
+ "id": "blast.breach",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 186, "draws": 0, "tris": 371}, "mid": {"particles": 87, "draws": 0, "tris": 173}, "far": {"particles": 36, "draws": 0, "tris": 72}, "outline": {"particles": 25, "draws": 0, "tris": 49}},
+ "lightSec": 0.6,
+ "sound": "blast",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 60, "min": 5, "max": 800},
+ "parts": [
+  {"p": "flash", "dur": 0.06},
+  {"p": "ball", "n": 8, "size": 0.7},
+  {"p": "soil", "n": 30, "size": 1.2},
+  {"p": "dirt", "t": 0.03, "dur": 20, "n": 26, "color": "concrete"},
+  {"p": "chip", "n": 44, "kind": "stone", "size": 1.6, "wide": 0.6},
+  {"p": "bits", "dur": 5, "n": 4, "size": 0.5, "kind": "stone", "speed": 12},
+  {"p": "puff", "t": 0.2, "dur": 20, "n": 12, "color": "concrete"},
+  {"p": "scar"}]
+}
