@@ -3,7 +3,9 @@
 // 其餘小件（管線、箱子、門、繩索、人員站位）照同型艦的常見配置擺，位置是推估，寫在模型旁邊的 refs.json。
 import { find, triangles } from '../lib/doc.mjs';
 import { flatten } from '../lib/cut.mjs';
-import { CLASS, COLOR, Kit, meshFrom, skin, taken, tilted } from './shokaku-class.mjs';
+import { shapes } from '../lib/geom.mjs';
+import { meshOf } from '../lib/mesh.mjs';
+import { CLASS, COLOR, Kit, meshFrom, singles, skin, taken, tilted } from './shokaku-class.mjs';
 import { MOVING } from './shokaku-moving.mjs';
 
 const { DARK, GREY, PALE, LAMP, BUFF } = COLOR; const WHITE = [0.6, 0.62, 0.6]; const BRASS = [0.45, 0.33, 0.12]; const ROPE = [0.33, 0.27, 0.17]; const GLASS = [0.02, 0.035, 0.045]; const RED = [0.4, 0.03, 0.02]; const GREEN = [0.02, 0.3, 0.1];
@@ -90,6 +92,7 @@ function flightDeck(K, D) {
   for (const z of [10, 26, 34]) for (const s of [1, -1]) { K.box(GREY, [s * 12.2, y - 0.01, z], [0.6, 0.16, 0.7]); K.rod(DARK, [s * 12.2, y + 0.16, z - 0.28], [s * 12.2, y + 0.16, z + 0.28], 0.07, 10); K.rod(PALE, [s * 12.2, y + 0.14, z], [s * 12.2, y + 0.12, z + 3.3], 0.06, 8); for (const q of [0.9, 1.9, 2.9]) K.box(DARK, [s * 12.2, y - 0.01, z + q], [0.26, 0.14, 0.12]); }
   // 著艦指導燈：左右各一組，前綠後紅，斜伸出甲板邊
   for (const s of [1, -1]) for (const [z, c, n] of [[47.2, GREEN, 4], [61, RED, 2]]) { K.rod(GREY, [s * 14.3, 15.3, z], [s * 16.6, 15.75, z], 0.06, 6); K.rod(GREY, [s * 14.3, 14.95, z], [s * 16.4, 15.7, z], 0.045, 6); K.box(DARK, [s * 16.2, 15.72, z], [0.9, 0.08, 0.2]); for (let i = 0; i < n; i++) { const x = s * (15.88 + (i * 0.68) / Math.max(1, n - 1)); K.rod(DARK, [x, 15.88, z - 0.1], [x, 15.88, z + 0.12], 0.085, 10); K.rod(c, [x, 15.88, z + 0.1], [x, 15.88, z + 0.14], 0.07, 10); } }
+  K.box(GREY, [13.3, 15.38, 51], [0.3, 0.12, 0.3]); // 起重機吊鉤的座
   // 前後兩端甲板底下：橫樑與縱樑
   for (const [a, b] of [[-112, -97], [109, 126.5]]) { for (let z = a; z <= b; z += 1.5) { const half = (D(z) || 9) - 0.5; K.box(PALE, [0, 14.44, z], [2 * half, 0.42, 0.06]); K.box(PALE, [0, 14.4, z], [2 * half, 0.05, 0.24]); } for (const x of [-7.9, -3.5, 0, 3.5, 7.9]) K.box(GREY, [x, 14.52, (a + b) / 2], [0.07, 0.33, b - a]); }
 }
@@ -97,14 +100,15 @@ function flightDeck(K, D) {
 function forecastle(K, H) {
   const on = (x, z, max = 13.2) => H(x, z, max);
   for (const s of [1, -1]) {
-    chain(K, [s * 1.5, on(s * 1.5, -105.2) + 0.2, -105.2], [s * 3, on(s * 3, -113) + 0.22, -113]); chain(K, [s * 3.3, on(s * 3.3, -114.8) + 0.18, -114.8], [s * 4.9, on(s * 4.6, -117.6) + 0.2, -117.4]);
-    K.box(GREY, [s * 2.4, on(s * 2.4, -110.6) - 0.02, -110.6], [0.5, 0.34, 0.7]); K.rod(DARK, [s * 2.4 - 0.3, on(s * 2.4, -110.6) + 0.4, -110.6], [s * 2.4 + 0.3, on(s * 2.4, -110.6) + 0.4, -110.6], 0.05); // 制鏈器
+chain(K, [s * 1.5, on(s * 1.5, -105.2) + 0.2, -105.2], [s * 2.35, on(s * 2.35, -111.9) + 0.18, -111.9]); chain(K, [s * 2.35, on(s * 2.35, -111.9) + 0.18, -111.9], [s * 2.35, on(s * 2.35, -119.6) + 0.18, -119.6]);
+    K.box(GREY, [s * 2.2, on(s * 2.2, -110.6) - 0.02, -110.6], [0.5, 0.34, 0.7]); K.rod(DARK, [s * 2.2 - 0.3, on(s * 2.2, -110.6) + 0.4, -110.6], [s * 2.2 + 0.3, on(s * 2.2, -110.6) + 0.4, -110.6], 0.05); // 制鏈器
     for (const [x, z] of [[4.84, -120], [7.68, -110], [9.93, -98]]) { const y = on(s * (x - 0.75), z) ; for (let i = 0; i < 3; i++) K.rod(ROPE, [s * x, y + 0.13 + i * 0.11, z - 0.4], [s * x, y + 0.21 + i * 0.11, z - 0.4], 0.24, 14); }
     for (const [x, z] of [[6.4, -100.6], [5.6, -112.4]]) reel(K, s * x, on(s * x, z), z, 1.1, 0.4); for (const [x, z] of [[1.4, -121.5], [5.6, -106.4], [2.2, -99]]) mushroom(K, s * x, on(s * x, z), z); hatch(K, s * 5.4, on(s * 5.4, -103.2), -103.2);
     for (const [x, z] of [[8, -110], [8, -104], [8, -98.5], [3.5, -110], [3.5, -104], [3.5, -98.5]]) { const y = on(s * (x - 0.6), z); K.rod(GREY, [s * x, y - 0.03, z], [s * x, y + 0.08, z], 0.52, 16); for (let a = 0; a < 4; a++) { const [c, q] = [Math.cos(a * 1.571 + 0.785), Math.sin(a * 1.571 + 0.785)]; K.prism(PALE, { pts: [[s * x + c * 0.2 - q * 0.03, z + q * 0.2 + c * 0.03], [s * x + c * 0.5 - q * 0.03, z + q * 0.5 + c * 0.03], [s * x + c * 0.5 + q * 0.03, z + q * 0.5 - c * 0.03], [s * x + c * 0.2 + q * 0.03, z + q * 0.2 - c * 0.03]], top: [[s * x + c * 0.2 - q * 0.03, z + q * 0.2 + c * 0.03], [s * x + c * 0.24 - q * 0.03, z + q * 0.24 + c * 0.03], [s * x + c * 0.24 + q * 0.03, z + q * 0.24 - c * 0.03], [s * x + c * 0.2 + q * 0.03, z + q * 0.2 - c * 0.03]], y0: y + 0.06, y1: y + 0.55 }); } K.rod(GREY, [s * x, 14.3, z], [s * x, 14.42, z], 0.45, 16); }
     for (const [x, z] of [[2.6, -101], [6.7, -96.2]]) { const y = on(s * x, z); K.box(GREY, [s * x, y - 0.02, z], [0.9, 0.85, 0.6]); K.box(PALE, [s * x, y + 0.82, z], [0.98, 0.06, 0.68]); for (const q of [-0.2, 0.2]) K.box(DARK, [s * x + q, y + 0.45, z - 0.31], [0.12, 0.08, 0.05]); }
     { const y = on(s * 2.5, -96); for (const x of [2.2, 5.4, 9]) door(new Turn(K, s * x, -94.93), 1, 0, y + 0.05, 0); } // 機庫前牆的門
   }
+  for (const s of [1, -1]) K.rod(DARK, [s * 1.5, 13.7, -103.5], [s * 1.5, 13.86, -103.5], 0.05); // 起錨機手輪的軸
   for (const z of [-124.4, -116]) { const y = on(0, z); K.box(GREY, [0, y - 0.02, z], [1, 0.1, 0.5]); for (const q of [-0.3, 0.3]) K.rod(GREY, [q, y + 0.05, z], [q, y + 0.34, z], 0.09, 10); }
 }
 // 把沿右舷牆寫的零件轉成貼在前牆或後牆：牆面朝艦首（dir −1）或艦尾（dir 1）
@@ -120,7 +124,7 @@ function quarterdeck(K, H) {
     for (const [x, z] of [[9, 112], [8.1, 118], [6.7, 124]]) { const y = H(s * (x - 0.8), z, 7.2); for (let i = 0; i < 3; i++) K.rod(ROPE, [s * x, y + 0.13 + i * 0.11, z + 0.4], [s * x, y + 0.21 + i * 0.11, z + 0.4], 0.24, 14); }
     for (const [x, z] of [[6.4, 113.6], [5.7, 121.4]]) reel(K, s * x, H(s * x, z, 7.2), z, 1.1, 0.4); for (const [x, z] of [[1.6, 117], [7, 115.4], [2, 125.2]]) mushroom(K, s * x, H(s * x, z, 7.2), z); hatch(K, s * 2.6, H(s * 2.6, 115.4, 7.2), 115.4);
     K.rod(GREY, [s * 4.6, H(s * 4.6, 125.4, 7.2) - 0.03, 125.4], [s * 4.6, H(s * 4.6, 125.4, 7.2) + 0.7, 125.4], 0.26, 16); K.rod(PALE, [s * 4.6, H(s * 4.6, 125.4, 7.2) + 0.65, 125.4], [s * 4.6, H(s * 4.6, 125.4, 7.2) + 0.75, 125.4], 0.36, 16);
-    for (const z of [111.8, 113.8, 115.8]) { K.box(BUFF, [s * 3.6, 11.75, z], [1.5, 0.05, 0.28]); } // 小艇的橫座板
+    for (const z of [111.8, 113.8, 115.8]) { K.box(BUFF, [s * 3.6, 11.68, z], [1.66, 0.05, 0.28]); } // 小艇的橫座板
     for (const [x, z] of [[8, 112], [8, 118], [3.5, 112], [3.5, 118], [3.5, 124]]) { const y = H(s * (x + (x > 4 ? -0.7 : 0.7)), z, 7.2); K.rod(GREY, [s * x, y - 0.03, z], [s * x, y + 0.08, z], 0.52, 16); K.rod(GREY, [s * x, 14.3, z], [s * x, 14.42, z], 0.45, 16); for (const q of [8.6, 12.6]) K.rod(PALE, [s * x, q, z], [s * x, q + 0.07, z], 0.36, 16); }
     for (let y = 7; y < 14.2; y += 0.34) K.rod(DARK, [s * 8.38, y, 117.8], [s * 8.38, y, 118.2], 0.02); for (const q of [117.8, 118.2]) K.rod(DARK, [s * 8.38, 6.7, q], [s * 8.38, 14.4, q], 0.022);
   }
@@ -136,9 +140,9 @@ function island(K) {
   for (let i = 0; i < 6; i++) { K.box(GREY, [10.16, top, -36.7 + i * 0.44], [0.07, 1.2, 0.05]); K.box(GREY, [15.04, top, -36.7 + i * 0.44], [0.07, 1.2, 0.05]); }
   // 下層：門、梯子、電纜管、通風筒、消防栓。艦橋下段的牆往上收，用貼近牆腳的位置
   for (const z of [-36.2, -33.2]) door(K, -1, -10.32, 15.42, z); door(new Turn(K, 12.6, -27.36, 1), 1, 0, 18.24, 0, { h: 1.7 }); 
-  for (const [y, z] of [[18.9, -36.6], [18.9, -34.6], [18.9, -32.6], [18.9, -30.6]]) for (const [x, s] of [[10.5, -1], [14.72, 1]]) { K.rod(PALE, [x, y + 0.75, z], [x + s * 0.06, y + 0.75, z], 0.2, 14); K.rod(GLASS, [x + s * 0.02, y + 0.75, z], [x + s * 0.075, y + 0.75, z], 0.14, 14); }
+  for (const [y, z] of [[18.9, -36.6], [18.9, -34.6], [18.9, -32.6], [18.9, -30.6]]) for (const [x, s] of [[10.32, -1], [14.88, 1]]) { K.rod(PALE, [x - s * 0.1, y + 0.75, z], [x + s * 0.1, y + 0.75, z], 0.2, 14); K.rod(GLASS, [x, y + 0.75, z], [x + s * 0.12, y + 0.75, z], 0.14, 14); }
   for (const x of [11.3, 11.42, 11.54, 13.7, 13.82]) K.rod(DARK, [x, 15.4, -27.32], [x, 18.05, -27.32], 0.035, 6); for (const y of [15.9, 16.8, 17.6]) { K.box(GREY, [11.42, y, -27.32], [0.4, 0.06, 0.1]); K.box(GREY, [13.76, y, -27.32], [0.3, 0.06, 0.1]); }
-  for (const [x, z] of [[10.05, -32], [10.05, -34.7]]) { K.box(RED, [x - 0.02, 16.1, z], [0.2, 0.5, 0.45]); K.box(GREY, [x - 0.02, 16.75, z + 0.65], [0.16, 0.4, 0.36]); } // 飛行甲板側
+  for (const [x, z] of [[10.05, -32], [10.05, -34.7]]) { K.box(RED, [x + 0.13, 16.1, z], [0.44, 0.5, 0.45]); K.box(GREY, [x + 0.18, 16.75, z + 0.65], [0.5, 0.4, 0.36]); } // 飛行甲板側
   // 下層平台欄杆上綁的吊鋪捲：一格一格
   const roll = (x, y, z, along) => K.rod(BUFF, along ? [x, y, z - 0.24] : [x - 0.24, y, z], along ? [x, y, z + 0.24] : [x + 0.24, y, z], 0.13, 10); for (let z = -36.9; z < -28.6; z += 0.54) for (const y of [18.45, 18.78]) { roll(9.9, y, z, true); roll(15.32, y, z, true); } for (let x = 11.5; x < 13.9; x += 0.54) for (const y of [18.45, 18.78]) roll(x, y, -38.74, false);
   // 信號旗箱與信號燈（艦橋後平台）
@@ -165,17 +169,18 @@ function gunTubs(K) {
   }
 }
 // 崗位人員：每座砲、艦橋、飛行甲板、艦首艦尾。都站在轉動範圍外
-function crew(K, H, D) {
+function crew(K, H, D, spots) {
   const C = CLASS; const out = (s) => -s * 1.571;
   for (const s of [1, -1]) {
     for (const z of C.ha.z) { const y = C.ha.y; person(K, [s * 13.1, y, z - 2.55], out(s), 'load'); person(K, [s * 13.2, y, z + 2.6], out(s), 'load'); person(K, [s * 14.2, y, z - 2.75], out(s) - s * 0.4, 'stand'); person(K, [s * 14.1, y, z + 2.8], out(s) + s * 0.4, 'look'); }
-    for (const z of C.aa[s > 0 ? 'right' : 'left']) { const y = C.aa.y; person(K, [s * 14.45, y, z - 1.15], out(s), 'load'); person(K, [s * 14.45, y, z + 1.0], out(s), 'load'); person(K, [s * 14.35, y, z + 0.1], out(s), 'point'); }
+    for (const z of C.aa[s > 0 ? 'right' : 'left']) { const y = C.aa.y; person(K, [s * 13.6, y, z - 1.2], out(s), 'load'); person(K, [s * 13.6, y, z + 1.1], out(s) + s * 0.5, 'point'); }
     for (const z of C.directors[s > 0 ? 'right' : 'left']) person(K, [s * 14.55, C.aa.y, z], out(s), 'look'); for (const z of C.light[s > 0 ? 'right' : 'left']) person(K, [s * 14.45, C.aa.y, z], out(s));
     for (const [z, pose, yaw] of [[-98, 'stand', 0], [-78.5, 'point', 0.2], [-47.5, 'stand', 1.5], [6, 'stand', 0], [31, 'load', 0], [49, 'stand', 0.3], [71, 'look', 3.1], [97, 'stand', 3]]) { const w = D(z); if (w) person(K, [s * (w - 1), 15.4, z], s * yaw, pose, { hat: WHITE, top: z > 40 ? BLUE : KHAKI }); }
   }
+  for (const { at: [x, y, z], yaw } of spots) person(K, [x + Math.sin(yaw) * 0.72, y, z + Math.cos(yaw) * 0.72], yaw, 'look');
   const top = 22.38; for (const [x, z, yaw] of [[10.95, -36.15, 0.7], [11.8, -36.85, 0.2], [13.4, -36.85, -0.2], [14.25, -36.15, -0.7]]) person(K, [x, top, z], yaw, 'look'); person(K, [12.6, top, -35.4], 0, 'point', { hat: BLUE, top: BLUE }); person(K, [13.5, top, -35.3], -0.3, 'stand', { hat: BLUE, top: BLUE });
   person(K, [12.6, 18.2, -26.85], 3.14, 'look', { hat: WHITE }); person(K, [10.5, 18.2, -37.4], 0.5, 'stand'); person(K, [14.8, 18.2, -37.4], -0.5, 'look');
-  for (const [x, z, yaw, pose] of [[2.2, -117, 0.3, 'load'], [-2.2, -117, -0.3, 'load'], [6.4, -115.6, -0.6, 'load'], [-6.4, -115.6, 0.6, 'load'], [0.6, -108, 0, 'point']]) person(K, [x, H(x, z, 13), z], yaw, pose); for (const [x, z, yaw, pose] of [[2, 122.2, 3, 'load'], [-2, 122.2, 3.3, 'load'], [6.2, 119.6, 2.4, 'load'], [-6.2, 119.6, -2.4, 'load'], [0, 123.6, 3.14, 'look']]) person(K, [x, H(x, z, 7.4), z], yaw, pose);
+  for (const [x, z, yaw, pose] of [[3.1, -117.6, 0.9, 'load'], [-3.1, -117.6, -0.9, 'load'], [6.4, -115.6, -0.6, 'load'], [-6.4, -115.6, 0.6, 'load'], [0.6, -108, 0, 'point']]) person(K, [x, H(x, z, 13), z], yaw, pose); for (const [x, z, yaw, pose] of [[2, 122.2, 3, 'load'], [-2, 122.2, 3.3, 'load'], [6.2, 119.6, 2.4, 'load'], [-6.2, 119.6, -2.4, 'load'], [0, 123.6, 3.14, 'look']]) person(K, [x, H(x, z, 7.4), z], yaw, pose);
 }
 // 平常版那一批圓角比較粗的舷側走道與砲台，換成圓的。認法：同一支程式用粗的再做一次，三角形一樣的拿掉
 function swap(d, coarse) {
@@ -187,9 +192,11 @@ function swap(d, coarse) {
 function heights(d) { const T = ['hull', 'deck', 'super'].map((n) => triangles(find(d, n))); return (x, z, max = 99) => { let best = null; for (const t of T) for (let i = 0; i < t.length; i += 9) { const [ax, ay, az, bx, by, bz, cx, cy, cz] = t.slice(i, i + 9); if (Math.min(az, bz, cz) > z || Math.max(az, bz, cz) < z || Math.min(ax, bx, cx) > x || Math.max(ax, bx, cx) < x) continue; const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(det) < 1e-9) continue; const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / det; const v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / det; if (u < 0 || v < 0 || u + v > 1) continue; const y = u * ay + v * by + (1 - u - v) * cy; if (y < max && (best === null || y > best)) best = y; } if (best === null) throw new Error(`甲板在 ${x}、${z} 沒有面`); return best; }; }
 // 飛行甲板在某個前後位置的半寬；沒有甲板回 null
 function halfDeck(d) { const t = triangles(find(d, 'deck')); const memo = new Map(); return (z) => { const k = z.toFixed(2); if (memo.has(k)) return memo.get(k); let w = null; for (let i = 0; i < t.length; i += 9) for (let q = 0; q < 3; q++) { const [a, b] = [i + q * 3, i + ((q + 1) % 3) * 3]; const [z0, z1] = [t[a + 2], t[b + 2]]; if ((z0 - z) * (z1 - z) > 0 || z0 === z1) continue; const f = (z - z0) / (z1 - z0); const x = t[a] + (t[b] - t[a]) * f; if (w === null || x > w) w = x; } memo.set(k, w); return w; }; }
+// 零件庫的 12.7 公分連裝，近景那一份的砲尾沒有接到搖架（藏在防盾裡）：補兩根砲尾到耳軸的滑槽
+function breeches(d) { const soups = [...shapes([-0.55, 0.55].map((x) => ({ shape: 'box', mat: 'paint', lib: 'steel-hull', at: [x, 1.66, -0.6], size: [0.34, 0.26, 3] }))).values()]; const m = meshOf(d, 'breech', soups); const host = find(d, 'part_jp-127mm-twin').getMesh(); for (const p of m.listPrimitives()) host.addPrimitive(p); m.dispose(); }
 // make(K)：這艘船平常版用 Kit 做的那一批，粗的、細的各做一次
-export function detail(d, make) {
+export function detail(d, make, both = false) {
   const X = skin(d); const near = (y, z) => { try { return X(y, z); } catch { return 0; } }; const H = heights(d); const D = halfDeck(d); const S = skin(d, 'super'); const F = (y, z) => { try { return S(y, z); } catch { return null; } };
-  const K = new Fine(); hullSide(K, X); hangarSide(K, near); flightDeck(K, D); forecastle(K, H); quarterdeck(K, H); island(K); funnels(K, F); gunTubs(K); crew(K, H, D); if (make) { swap(d, make(new Kit()).tris()); make(K); }
+  breeches(d); const K = new Fine(); hullSide(K, X); hangarSide(K, near); flightDeck(K, D); forecastle(K, H); quarterdeck(K, H); island(K); funnels(K, F); gunTubs(K); crew(K, H, D, singles(d, both)); if (make) { swap(d, make(new Kit()).tris()); make(K); }
   const paint = find(d, 'super').getMesh().listPrimitives()[0].getMaterial(); const p = d.createPrimitive().setMaterial(paint); meshFrom(d, p, K.tris()); find(d, 'CLOSE').addChild(d.createNode('close-detail').setMesh(d.createMesh('close-detail').addPrimitive(p)));
 }

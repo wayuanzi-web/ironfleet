@@ -11,15 +11,15 @@ export const CLASS = {
   deckY: 15.4, edge: 14.5,
   island: { shift: 10.1, box: { x: [9.8, 17], y: [15.2, 40], z: [-57, -29.8] } }, // 艦橋
   director: 12, // 艦橋頂的方位盤、測距儀、雷達
-  mast: 11.7, tubs: { aa23: 14.8, aa24: 11 }, // 艦橋後的桅杆、前後兩座機砲各自搬多少
+  mast: 11.7, tubs: { aa23: 14.8, aa24: 11 }, isle: { aa23: [12.6, 15.46, -39.7], aa24: [12.6, 15.46, -20.5] }, // 艦橋後的桅杆、前後兩座機砲各自搬多少
   funnels: [{ from: [-17.3, -10.7], shift: 14.7 }, { from: [-9.6, -3.4], shift: 21.4 }], // 兩個煙囪各自搬到 0.7、14.9
   ha: { x: 16, y: 11.3, r: 3.35, z: [-31, -16, 53, 66] },
   aa: { x: 16, y: 12.9, r: 2.25, right: [-72, -53, 21.5, 28.5, 35.5, 42.5], left: [-72, -53, 13, 20.5, 36, 43.5] },
   bow: [[0, 12.05, -118], [-4.6, 12.15, -114.6], [4.6, 12.15, -114.6]], stern: [[0, 6.85, 121], [4.9, 6.77, 116.4], [-4.9, 6.77, 116.4]],
   directors: { left: [5.5, 28.2], right: [-62.5, 75] }, light: { left: [-62.5, 75], right: [47.8, 81] },
   boats: [[1, 88], [-1, 84]], masts: { left: [-4.5, 48.4, 71.5], right: [-42, 59.5, 71.5] },
-  // 單裝機砲：兩艘都有的 8 挺（加上艦首原有 2 挺，翔鶴 10 挺）；瑞鶴再多 26 挺。舷側的寫想要的位置，被佔了就移到最近的空位
-  singles: { side: { right: [-46, -5, 51, 88], left: [-44, -8, 28, 59] }, bow: [], stern: [] },
+  // 單裝機砲：兩艘都有的 10 挺（舷側 8、飛行甲板前端兩側的小平台 2）；瑞鶴再多 26 挺。舷側的寫想要的位置，被佔了就移到最近的空位
+  singles: { side: { right: [-46, -5, 51, 88], left: [-44, -8, 28, 59] }, bow: [[10.75, 14.26, -108], [-10.75, 14.26, -108]], stern: [] },
   more: { side: { right: [-86, -58, -38, -24, -2, 25, 32, 57, 91, 96, 101], left: [-98, -92, -87, -78, -58, -39, -23, 0, 49, 77] }, bow: [[-7, 12.06, -109.5], [7, 12.06, -109.5]], stern: [[7.6, 6.68, 118.5], [-7.6, 6.68, 118.5], [2.6, 6.83, 113]] },
   rockets: { right: [-101.5, -97.5, -93.5, -89.5], left: [90.6, 94.6, 98.6, 102.6] }, // 瑞鶴 12 公分 28 連裝噴進砲
 };
@@ -76,11 +76,6 @@ export function tilted(K, c, at, [w, h, l], yaw, pitch) {
   for (const n of F) { const i = n.findIndex((v) => v); const [j, k] = [(i + 1) % 3, (i + 2) % 3]; const v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const o = [0, 0, 0]; o[i] = n[i]; o[j] = a; o[k] = b; return P(...o); }); const g = n[i] > 0 ? v : [...v].reverse(); S.p.push(...g[0], ...g[2], ...g[1], ...g[0], ...g[3], ...g[2]); }
   return P;
 }
-// 25 公釐單裝：腳座、砲身、彈匣、肩托。yaw 砲口朝哪
-export function single(K, [x, y, z], yaw, pitch = 0.35) {
-  K.rod(GREY, [x, y - 0.06, z], [x, y + 0.08, z], 0.42, 8); K.rod(GREY, [x, y, z], [x, y + 0.95, z], 0.13, 6); const c = [x, y + 1.08, z]; const P = tilted(K, DARK, c, [0.16, 0.24, 1.1], yaw, pitch); K.rod(DARK, P(0, 0, 0.9), P(0, 0, 3.6), 0.045, 6); K.rod(DARK, P(0, 0, 3.4), P(0, 0, 3.75), 0.075, 6);
-  tilted(K, DARK, P(0, 1.7, 0.1), [0.1, 0.36, 0.2], yaw, pitch); for (const a of [-1, 1]) K.rod(DARK, P(a * 0.5, 0, -0.7), P(a * 2.6, -0.6, -1.5), 0.035); K.rod(DARK, P(-2.6, -0.6, -1.5), P(2.6, -0.6, -1.5), 0.05);
-}
 // 12 公分 28 連裝噴進砲：四排七管的箱子架在腳座上
 export function rockets(K, [x, y, z], yaw, pitch = 0.6) {
   K.rod(GREY, [x, y - 0.06, z], [x, y + 0.12, z], 0.85, 12); K.rod(GREY, [x, y, z], [x, y + 0.75, z], 0.4, 8); const c = [x, y + 1.5, z]; for (const a of [-1, 1]) K.box(GREY, [x + Math.cos(yaw) * a * 0.95, y + 0.6, z - Math.sin(yaw) * a * 0.95], [0.16, 0.95, 0.5]); K.box(GREY, [x, y + 0.55, z], [2, 0.2, 0.6]);
@@ -88,10 +83,15 @@ export function rockets(K, [x, y, z], yaw, pitch = 0.6) {
 }
 // 舷側的空位：離想要的位置最近、兩邊都不碰到別人
 function slot(used, want, half, lo = -94, hi = 104) { const free = (z) => z - half > lo && z + half < hi && used.every(([a, b]) => z + half <= a || z - half >= b); for (let q = 0; q < 60; q += 0.1) for (const v of [q, -q]) if (free(want + v)) { used.push([want + v - half, want + v + half]); return want + v; } throw new Error('舷側沒有空位'); }
-export function arm(d, K, list, used = { right: taken(1), left: taken(-1) }) { // 一組單裝
-  const X = skin(d); for (const side of ['right', 'left']) { const s = side === 'right' ? 1 : -1; for (const want of list.side[side]) { const z = slot(used[side], want, 1.15); const x = X(12.5, z) + 1.9; sponson(K, X, { s, x: Math.max(x, 15.5), y: CLASS.aa.y, z, r: 1.05, lip: 0.85, foot: 10.6, ribs: 1 }); single(K, [s * Math.max(x, 15.45), CLASS.aa.y, z], -s * 1.571); } }
-  for (const at of list.bow) single(K, at, at[0] > 0 ? -0.6 : 0.6); for (const at of list.stern) single(K, at, at[0] > 0 ? -2.4 : 2.4); return used;
+// 單裝機砲的位置：舷側的在小砲台上，艦首艦尾的直接站在甲板上。砲是零件庫的 jp-25mm-single-open，每一挺都是一個砲座
+function place(d, list, used) {
+  const X = skin(d); const out = []; for (const side of ['right', 'left']) { const s = side === 'right' ? 1 : -1; for (const want of list.side[side]) { const z = slot(used[side], want, 1.15); out.push({ s, x: Math.max(X(12.5, z) + 1.9, 15.5), at: [s * Math.max(X(12.5, z) + 1.9, 15.5), CLASS.aa.y, z], yaw: -s * 1.571 }); } }
+  for (const at of list.bow) out.push({ at, yaw: at[0] > 0 ? -0.6 : 0.6 }); for (const at of list.stern) out.push({ at, yaw: at[0] > 0 ? -2.4 : 2.4 }); return out;
 }
+const busy = () => ({ right: taken(1), left: taken(-1) }); const rocketSlots = (used) => { for (const side of ['right', 'left']) for (const z of CLASS.rockets[side]) used[side].push([z - 1.95, z + 1.95]); return used; };
+// both＝瑞鶴：翔鶴那幾挺再加 more
+export function singles(d, both = false) { const used = busy(); const out = place(d, CLASS.singles, used); return both ? [...out, ...place(d, CLASS.more, rocketSlots(used))] : out; }
+function arm(d, K, spots) { const X = skin(d); for (const { s, x, at } of spots) if (s) sponson(K, X, { s, x, y: CLASS.aa.y, z: at[2], r: 1.05, lip: 0.85, foot: 10.6, ribs: 1 }); }
 // 舷側走道：平台、斜撐、外側欄杆。gaps 是砲台佔掉的前後範圍
 function gallery(K, X, s, [z0, z1], y) {
   const n = Math.max(1, Math.round((z1 - z0) / 6)); for (let i = 0; i < n; i++) { const a = z0 + ((z1 - z0) * i) / n; const b = z0 + ((z1 - z0) * (i + 1)) / n; const [xa, xb] = [X(y - 0.3, a) - 0.1, X(y - 0.3, b) - 0.1]; K.prism(GREY, { pts: [[s * xa, a], [s * 14.9, a], [s * 14.9, b], [s * xb, b]], y0: y - 0.16, y1: y }); const m = (a + b) / 2; const w = X(y - 2, m); K.rod(GREY, [s * (w - 0.1), y - 2, m], [s * 14.7, y - 0.12, m], 0.07); }
@@ -122,7 +122,7 @@ export function sides(d, K = new Kit()) {
     for (const z of C.masts[side]) { K.box(GREY, [s * 15.05, Y - 0.1, z], [0.7, 0.25, 1.3]); for (const q of [-0.5, 0.5]) K.box(GREY, [s * 15.45, Y - 0.1, z + q], [0.36, 0.72, 0.1]); open.push([z - 1.4, z + 1.4]); } // 無線電桅的鉸鏈座；桅杆本身在 shokaku-moving.mjs
     for (const [q, z] of C.boats) if (q === s) { const w = X(8.9, z); K.box(GREY, [s * (w + 1), 8.75, z], [2.7, 0.16, 8.6]); for (const p of [-3, 0, 3]) { K.rod(GREY, [s * (X(7, z + p) - 0.1), 7, z + p], [s * (w + 2.2), 8.78, z + p], 0.09); K.rod(PALE, [s * (w + 2.2), 8.85, z + p], [s * (w + 2.2), Y - 0.1, z + p], 0.09); } boat(K, s, w + 1.15, 9.3, z, 9, s > 0 ? BUFF : GREY); }
     for (const [a, b] of holes(open, -92, 106, 2)) net(K, s, a + 0.1, b - 0.1);
-  } arm(d, K, C.singles); return K;
+  } arm(d, K, singles(d)); return K;
 }
 // 舷外的舊東西：整塊在舷側走道的高度、比機庫外牆更外面
 const outside = (X) => (l) => { const z = Math.min(104, Math.max(-94, l.mid[2])); return l.lo[1] > 4.9 && (l.lo[1] < 15.35 || Math.max(-l.lo[0], l.hi[0]) > 14.62) && l.lo[1] < 15.6 && l.hi[1] < 16.1 && l.mid[2] > -100 && l.mid[2] < 105.4 && l.hi[2] - l.lo[2] < 60 && Math.min(Math.abs(l.lo[0]), Math.abs(l.hi[0]), l.lo[0] * l.hi[0] < 0 ? 0 : 99) > 9 && Math.max(Math.abs(l.lo[0]), Math.abs(l.hi[0])) > X(12.4, z) + 0.28; };
@@ -148,6 +148,8 @@ export function bridge(K) {
   K.box(GREY, [12.6, 22.35, -29.75], [2.3, 2.1, 1.7]); // 方位盤底座後半
   const ring = [[10.02, -37.3], [11.2, -38.62], [14, -38.62], [15.2, -37.3], [15.2, -28.5], [14, -27.18], [11.2, -27.18], [10.02, -28.5], [10.02, -37.3]]; K.wall(BUFF, { pts: ring, y0: 18.18, y1: 19.1, t: 0.05 }); // 下層平台欄杆綁的帆布
   K.prism(GREY, { pts: [[11.2, -27.3], [14, -27.3], [13.6, -26.1], [11.6, -26.1]], y0: 18.05, y1: 18.2 }); K.wall(PALE, { pts: [[11.2, -27.2], [11.6, -26.12], [13.6, -26.12], [14, -27.2]], y0: 18.18, y1: 20.2, t: 0.06 }); // 往艦尾伸的瞭望台
+  // 甲板上的三聯裝：防彈圍。艦島前後兩座靠艦島、桅杆那一側是開的
+  for (const [at, a0, a1] of [...[...CLASS.bow, ...CLASS.stern].map((q) => [q, 0, 1]), [CLASS.isle.aa23, 0.52, 0.98], [CLASS.isle.aa24, 0.02, 0.48]]) { const n = Math.round(20 * (a1 - a0)); K.wall(PALE, { pts: Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + ((a1 - a0) * i) / n) * Math.PI * 2; return [at[0] + Math.cos(a) * 1.95, at[2] + Math.sin(a) * 1.95]; }), y0: at[1] - 0.12, y1: at[1] + 0.95, t: 0.08 }); }
   nose(K);
   for (const z of [20.6, 23.4]) { K.rod(PALE, [-14.35, C15, z], [-14.35, 16.12, z], 0.1, 6); K.rod(PALE, [-16.4, 16.1, z], [-14.4, 14.7, z], 0.08); } K.box(GREY, [-15.4, 15.96, 22], [1.2, 0.5, 2.9]); // 左舷雷達的平台
   return K;
@@ -165,33 +167,47 @@ function nose(K) {
 // 骨架單：把經典版的位置改到實拍量到的位置，舷側重做
 export function rebuild(d) {
   const C = CLASS; const X = skin(d); const old = outside(X); const I = C.island.box; const drop = []; const director = []; const isle = (l) => l.mid[2] > I.z[0] && l.mid[2] < I.z[1] && ((l.mid[0] > I.x[0] && l.mid[0] < I.x[1] && l.lo[1] > I.y[0] && !(l.hi[1] < 15.9 && l.hi[0] > 14.3)) || (l.mid[0] > 0 && l.lo[1] > 16.2));
+  const stub = (l) => { const x = Math.abs(l.mid[0]); return x > 10 && x < 12.8 && l.mid[2] > -109.2 && l.mid[2] < -107 && l.lo[1] > 14.2 && l.lo[1] < 15.6 && !(l.lo[1] < 14.25 && Math.abs(l.hi[1] - 14.94) < 0.01); }; // 飛行甲板前端小平台上的舊單裝，換成零件庫的
   const made = bridge(sides(d)).tris();
   for (const name of ['super', 'fine']) {
     const n = find(d, name); const [p] = n.getMesh().listPrimitives(); const keep = [];
     for (const l of lumps(flatten(p, n.getMatrix()))) {
       const dz = isle(l) ? (l.mid[2] < -50 ? C.tubs.aa23 : l.mid[2] < -36.9 ? (l.lo[1] > 24.1 && l.hi[1] > 24.8 && l.hi[2] - l.lo[2] < 5 ? C.director : C.island.shift) : l.hi[1] < 16.3 ? C.tubs.aa24 : C.mast) : C.funnels.find((f) => l.mid[0] > 12.5 && l.lo[1] < 14.3 && l.mid[2] > f.from[0] && l.mid[2] < f.from[1] && (name === 'super' ? l.list.length > 400 : l.list.length === 68))?.shift;
-      if (dz !== undefined) { for (const t of l.list) for (const q of t) q.POSITION = [q.POSITION[0], q.POSITION[1], q.POSITION[2] + dz]; (dz === C.director ? director : keep).push(...l.list); } else if (old(l)) drop.push(l); else keep.push(...l.list);
+      if (dz !== undefined) { for (const t of l.list) for (const q of t) q.POSITION = [q.POSITION[0], q.POSITION[1], q.POSITION[2] + dz]; (dz === C.director ? director : keep).push(...l.list); } else if (old(l) || stub(l)) drop.push(l); else keep.push(...l.list);
     }
     // 大件進上層構造，小件進細部：沉沒資料只看上層構造的外形，太細的不要算進去
     const mine = lumps(made).filter((l) => (solid(l) && l.mid[2] > -108) === (name === 'super')).flatMap((l) => l.list); meshFrom(d, p, [...keep, ...mine]);
   } return { dropped: drop.length, director: [...director, ...antenna(new Kit()).tris()] };
 }
+// 瑞鶴多的：八座噴進砲與 26 挺單裝的小砲台
+export function extras(d, K) {
+  const X = skin(d); for (const side of ['right', 'left']) { const s = side === 'right' ? 1 : -1; for (const z of CLASS.rockets[side]) { const x = Math.max(X(11, z) + 2.1, z > 0 ? 15.9 : 0); /* 後段船殼收窄，砲口不能在飛行甲板底下 */ sponson(K, X, { s, x, y: 11.4, z, r: 1.7, lip: 0.35, foot: 7.4 }); rockets(K, [s * x, 11.4, z], -s * 1.2); } }
+  arm(d, K, singles(d, true).slice(singles(d).length));
+}
 // 瑞鶴自己那一片細部：只留艦橋上那一塊，單裝機砲與噴進砲照史料的數量與位置重做（原檔 26 挺、左右各 4 座而且散開）
 export function refit(d, from, to) {
   const C = CLASS; const src = find(d, from); const host = find(d, to); const [p] = host.getMesh().listPrimitives(); const keep = lumps(src.getMesh().listPrimitives().flatMap((q) => flatten(q, src.getMatrix()))).filter((l) => l.lo[1] > 16).flatMap((l) => l.list); for (const t of keep) for (const v of t) v.POSITION = [v.POSITION[0], v.POSITION[1], v.POSITION[2] + C.island.shift];
-  const K = new Kit(); const X = skin(d); const used = { right: taken(1), left: taken(-1) }; for (const side of ['right', 'left']) for (const z of C.singles.side[side]) slot(used[side], z, 1.15); // 翔鶴那幾挺已經在船身裡
-  for (const side of ['right', 'left']) { const s = side === 'right' ? 1 : -1; for (const z of C.rockets[side]) { const x = Math.max(X(11, z) + 2.1, z > 0 ? 15.9 : 0); /* 後段船殼收窄，砲口不能在飛行甲板底下 */ sponson(K, X, { s, x, y: 11.4, z, r: 1.7, lip: 0.35, foot: 7.4 }); rockets(K, [s * x, 11.4, z], -s * 1.2); used[side].push([z - 1.95, z + 1.95]); } }
-  arm(d, K, C.more, used); meshFrom(d, p, [...flatten(p, host.getMatrix()), ...keep, ...K.tris()]); src.getMesh().dispose(); src.dispose();
+  const K = new Kit(); extras(d, K); meshFrom(d, p, [...flatten(p, host.getMatrix()), ...keep, ...K.tris()]); src.getMesh().dispose(); src.dispose();
 }
 const HA = (i) => CLASS.ha.z[i];
 export const MOVED = { // 舊代號 → 新位置；沒列的不動，null 是拿掉
   aa1: ['right', 0], aa3: ['right', 1], aa5: ['right', 2], aa7: ['right', 3], aa9: ['right', 4], aa11: ['right', 5], aa2: ['left', 0], aa4: ['left', 1], aa6: ['left', 2], aa8: ['left', 3], aa10: ['left', 4], aa12: ['left', 5], aa13: null, aa14: null, aa15: null, aa16: null,
 };
-export function mounts(d, gone = []) {
-  const L0 = find(d, 'LOD0'); const C = CLASS; const zone = (s, z) => (z < -66 ? 'F' : z > 44 ? 'A' : s > 0 ? 'MR' : 'ML'); const lost = new Set([...gone, ...Object.keys(MOVED).filter((k) => MOVED[k] === null)]); const list = mountsOf(L0.getExtras()).filter((q) => !lost.has(q.id)); const get = (id) => { const q = list.find((x) => x.id === id); if (!q) throw new Error(`沒有砲座 ${id}`); return q; };
-  for (const [id, m] of Object.entries(MOVED)) if (m) { const s = m[0] === 'right' ? 1 : -1; const z = C.aa[m[0]][m[1]]; Object.assign(get(id), { at: [s * C.aa.x, C.aa.y, z], yaw: s * -(1.571 + (z < 0 ? -0.25 : 0.2)), zone: zone(s, z) }); }
+export function mounts(d, both = false) {
+  const L0 = find(d, 'LOD0'); const C = CLASS;  const lost = new Set(Object.keys(MOVED).filter((k) => MOVED[k] === null)); const list = mountsOf(L0.getExtras()).filter((q) => !lost.has(q.id)); const get = (id) => { const q = list.find((x) => x.id === id); if (!q) throw new Error(`沒有砲座 ${id}`); return q; };
+  for (const [id, m] of Object.entries(MOVED)) if (m) { const s = m[0] === 'right' ? 1 : -1; const z = C.aa[m[0]][m[1]]; Object.assign(get(id), { at: [s * C.aa.x, C.aa.y, z], yaw: s * -(1.571 + (z < 0 ? -0.25 : 0.2)) }); }
   for (let i = 0; i < 8; i++) { const s = i % 2 ? -1 : 1; Object.assign(get(`ha${i + 1}`), { at: [s * C.ha.x, C.ha.y, HA(i >> 1)], yaw: s * -1.571 }); }
-  C.bow.forEach((at, i) => Object.assign(get(['aa19', 'aa20', 'aa21'][i]), { at, yaw: [0, 0.45, -0.45][i] })); C.stern.forEach((at, i) => Object.assign(get(['aa22', 'aa17', 'aa18'][i]), { at, yaw: [3.14, -2.5, 2.5][i], zone: 'A' }));
-  for (const id of ['aa23', 'aa24']) { const q = get(id); q.at = [q.at[0], q.at[1], q.at[2] + C.tubs[id]]; }
+  C.bow.forEach((at, i) => Object.assign(get(['aa19', 'aa20', 'aa21'][i]), { at, yaw: [0, 0.45, -0.45][i] })); C.stern.forEach((at, i) => Object.assign(get(['aa22', 'aa17', 'aa18'][i]), { at, yaw: [3.14, -2.5, 2.5][i] }));
+  for (const id of ['aa23', 'aa24']) get(id).at = [...C.isle[id]];
+  singles(d, both).forEach(({ at, yaw }, i) => Object.assign(get(`aa${31 + i}`), { at, yaw })); // 單裝：翔鶴 aa31 到 aa40，瑞鶴到 aa66
+  for (const q of list) { q.zone = q.at[2] < -66 ? 'bow' : q.at[2] < 44 ? 'mid' : 'stern'; delete q.loose; } // 每一座砲屬於哪一區，和 patch.json 的三大區同一組分界
   const x = L0.getExtras(); const lay = typeof x.layout === 'string' ? JSON.parse(x.layout) : structuredClone(x.layout); const dz = C.island.shift; lay.island = [lay.island[0], lay.island[1], lay.island[2] + dz]; lay.funnel = [lay.funnel[0], lay.funnel[1], 7.8]; lay.boxes = lay.boxes.map((b) => [b[0], b[1], b[2], b[3] + dz, b[4] + dz, b[5]]); L0.setExtras({ ...x, layout: lay, mounts: list });
+}
+// 零件庫的三聯裝帶一圈大和尺寸的防彈圍（直徑 5 公尺）；翔鶴型的砲台照照片只有約 4 公尺、圍板已經在船身上，所以只留砲、彈藥箱與砲員。零件庫有不帶圍的型式以後，改用那一份、刪掉這一段
+export function bare(d) {
+  const n = find(d, 'part_jp-25mm-triple'); let cut = 0; for (const p of n.getMesh().listPrimitives()) {
+    const far = (l) => Math.hypot(Math.max(Math.abs(l.lo[0]), Math.abs(l.hi[0])), Math.max(Math.abs(l.lo[2]), Math.abs(l.hi[2]))); const all = flatten(p, n.getMatrix()); const gone = new Set(lumps(all).filter((l) => { const r = Math.hypot(l.mid[0], l.mid[2]); const loader = Math.abs(l.mid[0] - 0.3) < 0.36 && l.mid[2] > 1.5; const barrel = Math.abs(l.mid[0]) < 0.7 && l.mid[2] < -1.2 && l.lo[1] > 1; return !barrel && (far(l) > 2.45 || (r > 1.7 && !loader)); }).flatMap((l) => l.list)); if (!gone.size) continue; cut += gone.size;
+    const ix = p.getIndices().getArray(); const keep = []; all.forEach((t, i) => { if (!gone.has(t)) keep.push(ix[i * 3], ix[i * 3 + 1], ix[i * 3 + 2]); }); // 只拿掉三角形，頂點資料不動
+    if (keep.length) p.setIndices(d.createAccessor().setType('SCALAR').setArray(new Uint32Array(keep)).setBuffer(d.getRoot().listBuffers()[0])); else p.dispose();
+  } if (cut < 60) throw new Error(`三聯裝的防彈圍只認出 ${cut} 片，零件庫可能改過`);
 }
