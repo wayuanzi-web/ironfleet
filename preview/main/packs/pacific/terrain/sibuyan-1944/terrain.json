@@ -1,0 +1,27 @@
+{
+ "id": "sibuyan-1944",
+ "schema": 1,
+ "latLon": [12.85,122.15],
+ "radiusM": 25000,
+ "tides": {"normal":0},
+ "height": [
+  {"id":"rest","at":[-25024,-25024],"stepM":64,"nx":783,"ny":783,"offset":0,"bytes":1226178}
+ ],
+ "outer": {"radiusM":45000,"height":{"id":"outer","at":[-45000,-45000],"stepM":250,"nx":361,"ny":361,"offset":1226178,"bytes":260642},"cover":"jungle"},
+ "groundM": 25,
+ "ground": [
+  {"id":"seabed","speed":1,"mat":"sand"},
+  {"id":"reef","speed":0.6,"mat":"coral"},
+  {"id":"coral-sand","speed":0.7,"sinkRate":0.01,"mat":"coral"},
+  {"id":"grass","speed":0.9,"mat":"grass"},
+  {"id":"soil","speed":0.85,"mat":"soil"},
+  {"id":"rock","speed":0.5,"mat":"rock"}
+ ],
+ "props": [],
+ "zones": [
+  {"id":"banton","tag":"civil","poly":[[-13000,6500],[-5000,6500],[-5000,13500],[-13000,13500]]},
+  {"id":"simara","tag":"civil","poly":[[-13500,-8500],[-7500,-8500],[-7500,-1500],[-13500,-1500]]},
+  {"id":"tablas-north","tag":"civil","poly":[[-8000,-25000],[3000,-25000],[3000,-18000],[-8000,-18000]]}
+ ],
+ "from": "sha256-0b3f22ce17721c1b646d6f8ad8e23f7f59f13646db52e14f26e70d38fbf96542"
+}

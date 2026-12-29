@@ -1,0 +1,19 @@
+{
+ "schema": 1,
+ "id": "ironbottom-1942",
+ "origin": [-9.25,159.85],
+ "radiusM": 25000,
+ "combat": [],
+ "gridM": {"combat":64,"rest":64},
+ "roundM": {"rest":0.2},
+ "groundM": 25,
+ "water": {"seaM":-600,"fall":0.4,"tides":{"low":-0.35,"normal":0,"high":0.35}},
+ "zones": [
+  {"id":"guadalcanal-coast","tag":"civil","poly":[[-25000,-25000],[25000,-25000],[25000,-13000],[-25000,-13000]]}
+ ],
+ "cover": "jungle",
+ "sources": [
+  {"id":"cop","ref":"cop","file":"dem-cop.bin","at":[-25024,-25024],"stepM":64,"nx":783,"ny":783,"pondHa":100,"roundM":0.2,"floorM":-600}
+ ],
+ "todo": ["替身：岸邊 500 公尺內的水深照戰史推定（往外每公尺深 0.4），沒有海圖","出生點的方位與間距是照手冊開場距離抓的推定","1942-11 兩夜的航跡圖只讀到目錄"]
+}
