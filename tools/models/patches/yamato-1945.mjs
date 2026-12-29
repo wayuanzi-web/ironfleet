@@ -48,7 +48,7 @@ const WHEEL = both([[[1.22, 1.75, 0.1], [0.2, 0.06, 0.06]], [[1.3, 1.75, 0.1], [
 const BREECH = both([[[0.55, 1.75, -0.65], [0.24, 0.24, 2.7]]]);
 // 外側螺旋槳：原檔放在船尾前面 99.3 公尺處，槳葉有一半埋在船底裡，轉起來會穿過船殼。往後移 9 公尺到剛好離開船底的地方，補槳軸與支架
 const AFT = 9; const SHAFT = [1, -1].flatMap((x) => [[[x * 10.8, -7.6, 96], [x * 10.8, -7.6, 107.6], 0.34], [[x * 10.8, -7.6, 105.6], [x * 10.8, -3.6, 105.6], 0.2], [[x * 10.8, -7.6, 105.6], [x * 7.6, -5.4, 105.6], 0.2]]);
-const outer = (d, rest) => { for (const [n, x] of [['prop1', 10.8], ['prop2', -10.8]]) { const p = find(d, n) || rest; const box = [[x - 3, -10.2, 98.3], [x + 3, -4.9, 100.9]]; const l = lumps(p, box).length; if (!l) throw new Error(`${n} 找不到槳葉`); shift(p, box, l, [0, 0, AFT]); } };
+const outer = (d, rest) => { for (const [n, x] of [['prop1', 10.8], ['prop2', -10.8]]) { const p = find(d, `${n}_m`) || find(d, n) || rest; const box = [[x - 3, -10.2, 98.3], [x + 3, -4.9, 100.9]]; const l = lumps(p, box).length; if (!l) throw new Error(`${n} 找不到槳葉`); shift(p, box, l, [0, 0, AFT]); } };
 const around = (c, r) => [c.map((v, i) => v - r[i]), c.map((v, i) => v + r[i])];
 const doors = (d) => { for (const [n, c, by] of DOORS) shift(find(d, n), around(c, [0.7, 1, 0.12]), 2, by); shift(find(d, 'S2_m'), around([0, 14.88, 43.38], [0.45, 0.65, 0.12]), 2, [0, 0, 0.13]); };
 const prop = (d, count) => shift(find(d, 'planes'), [[8.4, 12.3, 117.05], [11, 14.8, 117.6]], count, [0, 0, -0.22]); // 螺旋槳貼回機鼻
