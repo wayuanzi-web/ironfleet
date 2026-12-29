@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "saipan-sw-1944",
+  "kind": "scene",
+  "name": "景12 塞班西南岸",
+  "year": "1944-06-15 到 06-17",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cudem": {"title": "NOAA NCEI CUDEM 1/9 角秒 陸地加水深（北馬里亞納）", "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_CNMI_9560/index.html", "data": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_CNMI_9560/NCEI_ninth_Topobathy_CNMI_EPSG-4269.vrt", "kind": "高度與水深資料", "license": "同系列的夏威夷頁面寫在美國境內不受著作權保護、不可用於航海；這一份的頁面沒讀到，用前再確認", "note": "格距約 3.4 公尺，陸地和海底同一份；另有 1 公尺版 CNMI_Topobathy_DEM_2019_9474。雲端機器讀得到"},
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N15_00_E145_00。雲端機器讀得到。這裡只當備用"},
+    "mono": {"title": "陸戰隊專書 Saipan: The Beginning of the End 第二章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Saipan/USMC-M-Saipan-2.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "mono3": {"title": "同上 第三章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Saipan/USMC-M-Saipan-3.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "tide": {"title": "NOAA 驗潮站 1633227 塔納帕格港", "url": "https://tidesandcurrents.noaa.gov/benchmarks/1633227.html", "kind": "潮位", "license": "美國政府作品，公有領域"},
+    "evols": {"title": "夏威夷大學 eVols：塞班地圖", "url": "https://evols.library.manoa.hawaii.edu/items/1bf91e34-2c9f-4a88-94b2-8e278499341f", "kind": "館藏地圖", "license": "頁面的授權欄沒讀到"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [15.165, 145.72], "unit": "緯度、經度", "src": ["cudem"], "conf": "量到", "note": "查蘭卡諾亞外海偏內陸，礁與灘頭都在範圍裡"},
+    {"item": "礁盤寬（由南到北，每 1,000 公尺）", "value": [[-3000, 530], [-2000, 630], [-1000, 900], [0, 1440], [1000, 1370], [2000, 1600], [3000, 1240], [4000, 1070]], "unit": "公尺：北座標、寬", "src": ["cudem"], "conf": "量到", "note": "水線到礁外緣（比 -5 深的地方）。**北半 1,070–1,600，南半只有 520–900**；手冊寫 900–1,400，中段相符"},
+    {"item": "岸線（北座標、東座標）", "value": [[-3000, -2505], [-2000, -2145], [-1000, -2135], [0, -1265], [1000, -925], [2000, -635], [3000, -425], [4000, -395]], "unit": "公尺", "src": ["cudem"], "conf": "量到"},
+    {"item": "礁外緣（北座標、東座標）", "value": [[-3000, -3035], [-2000, -2775], [-1000, -3035], [0, -2705], [1000, -2295], [2000, -2235], [3000, -1665], [4000, -1465]], "unit": "公尺", "src": ["cudem"], "conf": "量到"},
+    {"item": "潟湖水深", "value": "南段中位數 -0.5 到 -0.9；北段 -1.0 到 -1.7", "unit": "公尺，離平均海平面", "src": ["cudem"], "conf": "量到", "note": "登陸車開得過、一般登陸艇不行"},
+    {"item": "塔波喬山", "value": [470, 2545, 2365], "unit": "公尺：高、東、北", "src": ["cudem"], "conf": "量到"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -0.21, "normal": 0, "high": 0.24}, "unit": "公尺", "src": ["tide"], "conf": "單源", "note": "平均海平面 0.392、平均低潮 0.185、平均高高潮 0.669"},
+    {"item": "灘頭", "value": "由北到南：紅、綠、藍、黃；阿菲特納岬在綠與藍中間；綠三與藍一外面有一條水道", "unit": "", "src": ["mono"], "conf": "單源"},
+    {"item": "控制線", "value": "離岸 1,200–1,500 碼（1,097–1,372 公尺）", "unit": "", "src": ["mono"], "conf": "單源", "note": "O-1"},
+    {"item": "鐵路堤", "value": "黃灘頭往內 500–700 碼（457–640 公尺）", "unit": "", "src": ["mono"], "conf": "單源"},
+    {"item": "內陸的砲", "value": "離岸約 800 碼與 1,500 碼（732、1,372 公尺）", "unit": "", "src": ["mono"], "conf": "單源", "note": "高地後面還有更遠的"},
+    {"item": "出發線", "value": "離岸 4,000 碼（3,658 公尺）；近距支援艦約 2,500 碼（2,286）", "unit": "", "src": ["mono"], "conf": "單源", "note": "**在 6×5 公里的西邊外面**"},
+    {"item": "夜戰", "value": "03:30，44 輛戰車，天亮數到 24–31 輛殘骸；目標是戰線後約 400 碼的電台，離水 500–600 碼", "unit": "", "src": ["mono3"], "conf": "單源"},
+    {"item": "06-15 08:40 的太陽", "value": "高約 38 度、方位約 72 度（東北東）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"},
+    {"item": "06-17 03:30 的月亮", "value": "剛升起，高約 9 度、方位約 84 度，月相 18%", "unit": "", "src": [], "conf": "推估", "note": "天文程式算，時區是推估；很暗，靠照明彈"}
+  ],
+  "yearDiff": [
+    {"state": "1944-06", "what": "甘蔗田、椰子林一條沿岸、窄軌鐵路、查蘭卡諾亞的糖廠與街屋；砲轟後糖廠只剩煙囪", "src": ["mono"], "conf": "依戰史推定"},
+    {"state": "戰後到現在", "what": "岸邊旅館、道路、糖廠湖改變；礁盤有碼頭水道疏浚", "src": ["cudem"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "灘頭與進展圖 6 到 10", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Saipan/maps/USMC-M-Saipan-6.jpg", "by": "美國陸戰隊", "year": "1950 出版", "license": "美國政府作品，公有領域", "use": "灘頭分界、O-1、砲位；7、8、9、10 同一資料夾", "conf": "只讀到標題"},
+    {"title": "夜襲圖 11", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Saipan/maps/USMC-M-Saipan-11.jpg", "by": "美國陸戰隊", "year": "1950 出版", "license": "美國政府作品，公有領域", "use": "戰車來襲路線、據點", "conf": "只讀到標題"},
+    {"title": "查蘭卡諾亞空照（第 58 頁）", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Saipan/USMC-M-Saipan-2.html", "by": "美國海軍", "year": "1944-06", "license": "美國政府作品，公有領域", "use": "糖廠、鐵路、岸邊", "conf": "只讀到說明"},
+    {"title": "日文地圖", "url": "https://purl.stanford.edu/yd073wj0833", "by": "史丹佛大學圖書館", "year": "戰前到戰時", "license": "Public Domain Mark 1.0", "use": "地名、鐵路、道路", "conf": "只讀到書目"},
+    {"title": "塞班地圖", "url": "https://evols.library.manoa.hawaii.edu/items/1bf91e34-2c9f-4a88-94b2-8e278499341f", "by": "夏威夷大學", "year": "1944 前後", "license": "授權欄沒讀到", "use": "道路與田塊", "conf": "只讀到書目"},
+    {"title": "1:50,000 塞班島 1942", "url": "https://alabamamaps.ua.edu/historicalmaps/World%20War%20II/Pacific%20Theatre%20Marianas%20Islands.htm", "by": "美國陸軍製圖局；阿拉巴馬大學", "year": "1942", "license": "戰時政府圖，推估公有領域", "use": "全島", "conf": "只讀到清單"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "NOAA National Centers for Environmental Information（CUDEM，公有領域，標出處即可）",
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "礁盤", "pick": "照量到的，不一律做成 900–1,400", "why": "陸地與水深同一份，誤差小；南北不同正好分出兩個灘頭的難度"},
+    {"what": "高度資料", "pick": "CUDEM，不用 Copernicus", "why": "3.4 公尺一格、有水深"}
+  ],
+  "conflicts": [
+    "手冊礁盤 900–1,400 公尺；量到的北半 1,070–1,600、南半 520–900。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開圖 6–11：灘頭分界、砲位、夜襲路線",
+    "CUDEM 這一份的授權頁",
+    "1944 年糖廠與鐵路的位置"
+  ],
+  "forBattle": [
+    "運輸艦在 18,000 碼外（mono），只當遠景。"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "kakazu-1945",
+  "kind": "scene",
+  "name": "景16 嘉數高地與鞍部",
+  "year": "1945-04-19",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N26_00_E127_00。雲端機器讀得到"},
+    "gsi": {"title": "日本國土地理院 基盤地圖資訊、空中寫真", "url": "https://www.gsi.go.jp/LAW/2930-qa.html", "kind": "高度資料與舊航照（只拿來核對）", "license": "網站內容照公共資料利用規約 1.0，要寫出處；高度資料屬測量法的基本測量成果，複製或拿來再出版可能要申請承認。舊航照下載版不用申請、要寫出處（https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html ）", "note": "雲端機器連不到。申請的事沒弄清楚以前，成品的高度一律用 Copernicus，這一份只用來看"},
+    "army": {"title": "陸軍官方戰史 Okinawa: The Last Battle 第八章", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Okinawa/USA-P-Okinawa-8.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "l791": {"title": "美國陸軍製圖局 琉球 1:50,000（L791）", "url": "https://maps.lib.utexas.edu/maps/ams/ryukyu_retto_50k/index.html", "kind": "戰時地圖", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "note": "沖繩哪幾張還沒對"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [26.257, 127.737], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "嘉數高地南坡"},
+    {"item": "嘉數高地的稜線", "value": [[84, -180, 340], [96, 0, 220], [83, 90, 160], [79, 180, -50]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到", "note": "西北到東南走向；含樹、房子與公園的塔，真地面約低 5–10 公尺"},
+    {"item": "鞍部", "value": [60, 400, 200], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到", "note": "嘉數與西原兩座高地中間，5 號公路從這裡過（army）"},
+    {"item": "北邊的溪谷", "value": {"y": [500, 700], "h": "20–40"}, "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "戰車從溪谷過來，離高地約 200 碼（183 公尺）（army）"},
+    {"item": "南邊的高地", "value": [[144, -321, -1257], [114, 1371, -364]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到", "note": "在場景外緣，當背景"},
+    {"item": "高地真正的標高", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "戰史沒寫；用當年的圖核對"},
+    {"item": "戰車", "value": "30 輛 08:30 出發，10:00 過後到村子，13:30 奉命退回，回來 8 輛；損失 22（含噴火 4）", "unit": "", "src": ["army"], "conf": "單源"},
+    {"item": "47 公釐砲", "value": "西原高地邊緣一門，16 發打掉 4 輛", "unit": "", "src": ["army"], "conf": "單源"},
+    {"item": "潮位、水深", "value": null, "unit": "", "src": [], "conf": "不需要", "note": "內陸"},
+    {"item": "10:00 的太陽", "value": "高約 52 度、方位約 107 度（東南東）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1945-04-19", "what": "村子燒掉、樹剩樁；高地上坑道口與龜甲墓；溪谷兩岸陡", "src": ["army"], "conf": "依戰史推定"},
+    {"state": "現在", "what": "宜野灣市區、公路、嘉數高台公園；溪谷還在", "src": ["cop"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "第 272 大隊火網圖（圖 24）", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Okinawa/maps/USA-P-Okinawa-24.jpg", "by": "美國陸軍", "year": "1948 出版", "license": "美國政府作品，公有領域", "use": "**最重要的一張**：火點、反戰車砲、鞍部、公路", "conf": "只讀到標題"},
+    {"title": "攻擊圖（圖 23）", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Okinawa/USA-P-Okinawa-8.html", "by": "美國陸軍", "year": "1948 出版", "license": "美國政府作品，公有領域", "use": "戰車路線", "conf": "只讀到標題"},
+    {"title": "琉球 1:50,000（L791）", "url": "https://maps.lib.utexas.edu/maps/ams/ryukyu_retto_50k/index.html", "by": "美國陸軍製圖局", "year": "1940 年代", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "use": "等高線", "conf": "只讀到圖幅清單"},
+    {"title": "沖繩南部地圖", "url": "https://geodata.lib.berkeley.edu/catalog/stanford-pt844zn0270", "by": "史丹佛大學圖書館", "year": "1940 年代", "license": "書目頁沒讀到授權；同館其他戰時圖標公有領域", "use": "地名與道路", "conf": "只讀到書目"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "高度", "pick": "稜線高出兩旁 20–30 公尺，相對高差優先", "why": "絕對標高沒有來源；玩法看的是擋不擋得住視線"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "打開圖 24：18 個火點",
+    "當年等高線",
+    "嘉數高地的標高"
+  ],
+  "forBattle": [
+    "史實這一仗失敗：30 輛回來 8 輛。小卡照寫。"
+  ]
+}
