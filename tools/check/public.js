@@ -105,7 +105,7 @@ function shapes(root, files, extra = {}) {
   const src = [`import type { ModeRules, ModeViewModule, SeatModule } from './${API}';`, ...lines].join('\n');
   return types(root, [API, ...files.filter((f) => !(f in extra))], { ...extra, [SHIM]: src }).map((s) => {
     const m = new RegExp(`^${SHIM} 第 (\\d+) 行：`).exec(s);
-    return m ? `${mine[m[1] - 2][0]} 交出來的 ${mine[m[1] - 2][1][1]} 不對：${s.slice(m[0].length)}` : s;
+    return m ? `${mine[m[1] - 2][0]} 交出來的 ${mine[m[1] - 2][1][2].replace("<any>", "")} 不對：${s.slice(m[0].length)}` : s;
   });
 }
 const ESCAPE = [[/@ts-(ignore|nocheck|expect-error)/, '關掉型別檢查'], [/\/\*\*?(?:(?!\*\/)[^])*?@(?:type|param|returns?|typedef|template)\s*\{[^}\n]*\bany\b/, '把型別寫成 any']];
