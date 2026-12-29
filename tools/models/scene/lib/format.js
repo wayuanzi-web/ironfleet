@@ -4,6 +4,7 @@ const { selfCross } = require('./grid.js');
 const { sceneJoints } = require('../../../check/joints.js');
 const { STROKES } = require('./shape.js');
 const { KINDS } = require('./ground.js');
+const { FROM } = require('./dem.js');
 
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
 const pt = (v) => Array.isArray(v) && v.length === 2 && v.every(num);
@@ -57,7 +58,7 @@ function anchors(j, params) {
   }
   return bad;
 }
-const FIELDS = ['schema', 'id', 'origin', 'radiusM', 'outerRadiusM', 'combat', 'gridM', 'groundM', 'water', 'zones', 'sources', 'cover', 'groundRules', 'vehicles', 'paths', 'todo'];
+const FIELDS = ['schema', 'id', 'origin', 'radiusM', 'outerRadiusM', 'combat', 'gridM', 'groundM', 'water', 'zones', 'sources', 'cover', 'roundM', 'groundRules', 'vehicles', 'paths', 'todo'];
 function params(p, refs) {
   const bad = [];
   const no = (ok, s) => { if (!ok) bad.push(`params.json：${s}`); };
@@ -67,6 +68,7 @@ function params(p, refs) {
   no(pos(p.radiusM) && p.radiusM <= 25000, 'radiusM 要是 25000 以內的公尺數');
   no(p.gridM && pos(p.gridM.combat) && pos(p.gridM.rest), 'gridM 要有 combat、rest');
   if (p.outerRadiusM !== undefined) no(p.outerRadiusM > p.radiusM && p.outerRadiusM <= 60000 && p.gridM?.outer >= 60 && p.gridM?.outer <= 250, '有外圈時 outerRadiusM 要大於 radiusM、最多 60000，gridM.outer 要在 60 到 250');
+  for (const [k, v] of Object.entries(p.roundM || {})) no(['combat', 'rest', 'outer'].includes(k) && num(v) && v >= 0.05 && v <= 0.5, `roundM 的 ${k} 不對：只有 combat、rest、outer，數字在 0.05 到 0.5`);
   no(pos(p.groundM) && Number.isInteger((2 * p.radiusM) / p.groundM), 'groundM 要除得盡場景的寬');
   no(p.water && num(p.water.seaM) && p.water.seaM < 0, 'water.seaM（外海水深，負的）必填');
   for (const [k, v] of Object.entries(p.water?.tides || {})) no(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(k) && num(v), `潮位 ${k} 不對`);
@@ -78,6 +80,7 @@ function params(p, refs) {
   }
   for (const s of p.sources || []) {
     no(typeof s.file === 'string' && pt(s.at) && pos(s.stepM) && Number.isInteger(s.nx) && Number.isInteger(s.ny), `sources 的 ${s.id} 少了 file、at、stepM、nx、ny`);
+    no(s.from === undefined || FROM[s.from], `sources 的 ${s.id}：沒有 ${s.from} 這種高度資料，有的是 ${Object.keys(FROM).join('、')}`);
     const r = refs?.sources?.[s.ref];
     no(r, `sources 的 ${s.id} 要用 ref 指到 refs.json 的 sources`);
     if (r) no(str(r.license) && str(r.url) && str(r.licenseUrl), `refs.json 的 ${s.ref} 少了 license、url 或 licenseUrl，高度資料不可以用`);

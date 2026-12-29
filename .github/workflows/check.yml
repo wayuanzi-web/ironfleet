@@ -68,6 +68,8 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          # 測試結束時多寫一段「過幾條、跳過幾條、跳過誰」到結果頁
+          NODE_OPTIONS: --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/check/models/tally.mjs --test-reporter-destination=stdout
         run: npm run check:models
       - name: 展示頁與截圖（改前改後）
         run: npm run models -- gallery --base "$BASE" --shots
