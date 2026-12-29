@@ -104,7 +104,8 @@ function weld(doc, list, mats) { // list：同材質的 primitive；mats：各�
   return out.setIndices(acc(doc, 'SCALAR', total > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)));
 }
 // 顏色不同、質感相同、沒有貼圖的材質 → 一個材質加一張小色票，UV1 指到自己那一格
-export function swatch(doc, png) {
+// 圖可以同時壓，寫進檔案要照分組的順序：先壓完的先寫，同一份來源每次的檔就不一樣
+export async function swatch(doc, png) {
   const groups = new Map();
   for (const m of doc.getRoot().listMaterials()) {
     if (m.getBaseColorTexture() || m.getNormalTexture() || m.getAlphaMode() !== 'OPAQUE' || m.getName() === 'emissive' || m.getName() === 'glass') continue;
@@ -116,8 +117,8 @@ export function swatch(doc, png) {
     g.forEach((m, i) => { const c = m.getBaseColorFactor(); const e = c.slice(0, 3).map((x) => Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055)));
       for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) data.set([...e, 255], (y * n * px + i * px + x) * 4); });
     const keep = g[0]; const from = g.map((m) => m.getExtras().from).filter(Boolean);
-    const id = no++;
-    jobs.push(png(data, n * px, px).then((image) => {
+    const id = no++; const pending = png(data, n * px, px);
+    jobs.push([pending, (image) => {
       const t = doc.createTexture(`swatch-${keep.getName()}-${id}`).setImage(image).setMimeType('image/webp');
       for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) {
         const i = g.indexOf(p.getMaterial()); if (i < 0) continue; const c = p.getAttribute('POSITION').getCount(); const uv = new Float32Array(c * 2); for (let k = 0; k < c; k++) uv.set([(i + 0.5) / n, 0.5], k * 2);
@@ -125,9 +126,9 @@ export function swatch(doc, png) {
       }
       keep.setBaseColorFactor([1, 1, 1, 1]).setBaseColorTexture(t).setExtras({ ...keep.getExtras(), ...(from.length && { from: from.join('+') }) }); keep.getBaseColorTextureInfo().setTexCoord(1);
       g.slice(1).forEach((m) => m.dispose());
-    }));
+    }]);
   }
-  return Promise.all(jobs);
+  const images = await Promise.all(jobs.map(([p]) => p)); jobs.forEach(([, put], i) => put(images[i]));
 }
 export function mergeStatic(doc, { moving = new Set() } = {}) {
   const merged = {};
