@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "kent-1940",
+  "kind": "scene",
+  "name": "景02 肯特郡海岸與泰晤士河口",
+  "year": "1940-09-15",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "t50": {"title": "英國測繪局 OS Terrain 50", "url": "https://docs.os.uk/os-downloads/products/land-and-terrain-portfolio/os-terrain-50/os-terrain-50-overview", "kind": "高度資料", "license": "開放資料，可商用；推估是英國開放政府授權 v3（讀到的頁面只寫 Open Data）", "note": "格距 50 公尺；全大不列顛；誤差 4 公尺（RMSE）；等高線版附平均高潮線與低潮線，可以直接當岸線"},
+    "ea10": {"title": "英國環境署 LIDAR Composite DTM 10 公尺", "url": "https://environment.data.gov.uk/dataset/ce8fe7e7-bed0-4889-8825-19b042e128d2", "kind": "高度資料", "license": "開放政府授權 v3（Open Government Licence v3.0）", "note": "裸地；約 99% 英格蘭；高度基準 Ordnance Datum Newlyn；誤差 0.15 公尺。另有 1 公尺版"},
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深"},
+    "abp": {"title": "泰晤士河口機場方案影響評估（引英國海道測量局 2013 潮汐表）", "url": "https://content.tfl.gov.uk/b-abpmer-impact-appraisal.pdf", "kind": "工程報告", "license": "有著作權；只取數字"},
+    "ntslf": {"title": "英國潮位與海平面設施：海圖基準面和陸地基準面的差", "url": "https://ntslf.org/node/36", "kind": "潮位", "license": "查不到；只取數字"},
+    "kentHerDunkirk": {"title": "肯特郡文化資產紀錄 TR 05 NE 39：敦克爾克雷達站（肯特郡的村子）", "url": "https://heritage.kent.gov.uk/Monument/mke19907", "kind": "地方政府紀錄", "license": "查不到；只取數字"},
+    "adsCanewdon": {"title": "英國防禦工事資料庫 S0000439：坎紐登雷達站接收區邊界的碉堡", "url": "https://archaeologydataservice.ac.uk/archives/view/dob/ai_full_r.cfm?refno=439", "kind": "考古資料庫", "license": "查不到；只取座標"},
+    "kentHerGrav": {"title": "肯特郡文化資產紀錄 TQ 67 SE 221：格雷夫森機場", "url": "https://heritage.kent.gov.uk/Monument/MKE16159", "kind": "地方政府紀錄", "license": "查不到；只取事實"},
+    "ukafgGrav": {"title": "UK Airfield Guide：Gravesend", "url": "https://ukairfieldguide.net/airfields/Gravesend", "kind": "二手整理", "license": "查不到；只取數字"},
+    "ukafgHorn": {"title": "UK Airfield Guide：Hornchurch", "url": "https://ukairfieldguide.net/airfields/Hornchurch", "kind": "二手整理", "license": "查不到；只取數字"},
+    "wikiHorn": {"title": "英文維基：霍恩徹奇機場", "url": "https://en.wikipedia.org/wiki/RAF_Hornchurch", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "wikiList": {"title": "英文維基：不列顛空戰的機場清單", "url": "https://en.wikipedia.org/wiki/List_of_Battle_of_Britain_airfields", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "羅奇福德的方格座標顯然有錯（落在南邊將近 60 公里），不要用"},
+    "defUK": {"title": "英國官方戰史 The Defence of the United Kingdom 第 15 章", "url": "https://ibiblio.org/hyperwar/UN/UK/UK-Defence-UK/UK-DefenseOfUK-15.html", "kind": "官方戰史（轉載）", "license": "查不到；只取事實"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [51.44, 0.4], "unit": "緯度、經度", "src": ["cop"], "conf": "推估", "note": "格雷夫森鎮東南。25 公里內同時有河口、肯特北岸、兩座草地機場，倫敦東南碼頭剛好在西邊緣"},
+    {"item": "25 公里內的地形", "value": "中位 36，最高 246；低於 5 公尺的占 20%，高於 100 公尺的占 16%", "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "含樹與房子。最高點在南方 16 公里的北唐斯丘陵（離原點東 -7,950、北 -13,700）"},
+    {"item": "倫敦皇家碼頭", "value": [-24290, 7450], "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "推估", "note": "離原點 25.4 公里；座標照現在的位置估"},
+    {"item": "席爾內斯（河口南岸）", "value": [24500, 220], "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "推估", "note": "24.5 公里，在東邊緣"},
+    {"item": "草地跑道一：格雷夫森", "value": [21, -2357], "unit": "公尺，離原點東、北", "src": ["ukafgGrav", "wikiList", "kentHerGrav"], "conf": "多源一致", "note": "地面高約 69（量到，含地物）。戰時草地跑道 1,298 與 1,353、西北–東南與東北東–西南西；頁面沒寫單位，推估是公尺。1933 年最長 1,079。1940 年的長度待查證"},
+    {"item": "草地跑道二：霍恩徹奇", "value": [-13344, 11064], "unit": "公尺，離原點東、北", "src": ["wikiHorn", "wikiList"], "conf": "兩源一致", "note": "海拔 18。戰時三條草地跑道各 1,463（推估是公尺，＝1,600 碼）；方向兩個來源不同，見 conflicts"},
+    {"item": "雷達站一：坎紐登（艾塞克斯）", "value": [24180, 19840], "unit": "公尺，離原點東、北", "src": ["adsCanewdon"], "conf": "單源", "note": "離原點 31.3 公里，在 25 公里範圍外；座標是接收區邊界上的碉堡"},
+    {"item": "雷達站二：敦克爾克（肯特）", "value": [40320, -15750], "unit": "公尺，離原點東、北", "src": ["kentHerDunkirk"], "conf": "單源", "note": "離原點 43.3 公里，在 25 公里範圍外；地面高約 106（量到）"},
+    {"item": "雷達塔", "value": "發射塔 4 座、107 公尺、排成一線；接收塔 4 座、73 公尺、木造、圍著接收室", "unit": "", "src": ["kentHerDunkirk"], "conf": "單源", "note": "手冊寫鋼塔約 110 公尺、木塔 73，相符。頁面沒寫發射塔的材質，鋼塔是手冊的說法"},
+    {"item": "潮位（離陸地基準面，席爾內斯）", "value": {"mhws": 2.9, "mhwn": 1.8, "mlwn": -1.4, "mlws": -2.3}, "unit": "公尺", "src": ["abp", "ntslf"], "conf": "兩源一致", "note": "海圖基準面在陸地基準面下 2.90；大潮差 5.2、小潮差 3.2"},
+    {"item": "潮位（離陸地基準面，蒂爾伯里）", "value": {"mhws": 3.28, "mhwn": 2.28, "mlwn": -1.72, "mlws": -2.62}, "unit": "公尺", "src": ["abp"], "conf": "單源"},
+    {"item": "1940-09-15 是大潮還是小潮", "value": "大潮", "unit": "", "src": [], "conf": "推估", "note": "滿月在 09-16 14:41（世界時，用天文程式算）；下午那一刻的潮高沒查到"},
+    {"item": "河口水深", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "這一場不需要：全程在空中，2 到 4 級只要岸線與灘地"},
+    {"item": "14:30 的太陽", "value": "高 37.5 度、方位 211 度", "unit": "", "src": [], "conf": "推估", "note": "天文程式算，當天用英國夏令時間（世界時加 1）"}
+  ],
+  "yearDiff": [
+    {"state": "現在有、1940 沒有", "what": "M25 與達特福德的橋和隧道、泰晤士水閘、河口北岸的新貨櫃港、各地戰後新市鎮；要對當年地圖逐一拿掉", "src": [], "conf": "待查證", "note": "憑常識列的，沒有查來源"},
+    {"state": "格雷夫森機場", "what": "1940 年是草地；1942 以後擴建；現在大半蓋了房子、球場與高爾夫球場", "src": ["kentHerGrav"], "conf": "單源"},
+    {"state": "敦克爾克雷達站", "what": "1936 年先有一座塔，隔年加八座、改成發射加接收；約 1959 年拆到剩一座發射塔", "src": ["kentHerDunkirk"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "戰時一吋地圖 GSGS 3907，英格蘭與威爾斯（1933–43，290 張）", "url": "https://maps.nls.uk/os/one-inch-popular-3907/", "by": "英國測繪局／陸軍部；蘇格蘭國家圖書館掃描", "year": "1933–1943", "license": "這一頁讀不到。同一套的蘇格蘭版（GSGS 3908）單張頁寫 CC-BY（NLS）；英國皇家版權 50 年已過", "use": "當年的岸線、道路、鐵路、市區範圍", "conf": "只有標題"},
+    {"title": "一吋新通用版第 172 號 Chatham & Maidstone", "url": "https://maps.nls.uk/view/239260968", "by": "同上", "year": "1945–1947", "license": "這一頁讀不到；推估同上", "use": "肯特北岸與梅德韋河", "conf": "只有標題"},
+    {"title": "英國測繪局各系列總表", "url": "https://maps.nls.uk/os/", "by": "蘇格蘭國家圖書館", "year": "1840 年代–1960 年代", "license": "頁面沒寫；各張分開標", "use": "找六吋、25 吋圖定機場與碼頭", "conf": "只讀到清單"},
+    {"title": "德國空軍垂直航照 GXV01", "url": "https://historicengland.org.uk/images-books/photos/collection/GXV01", "by": "Historic England（購自美國國家檔案館）", "year": "1939–1943", "license": "查不到（頁面說資料可能不全）；只看不描", "use": "1940 年的碼頭與機場；有沒有這一區沒寫", "conf": "只讀到說明"},
+    {"title": "Britain from Above（Aerofilms 斜角航照），例 EAW000053 皇家維多利亞碼頭", "url": "https://britainfromabove.org.uk/en/image/EAW000053", "by": "Historic England 等三個機構", "year": "1946", "license": "只准個人、教育、非商業研究；散布與商用要另外買授權（https://britainfromabove.org.uk/en/legalities）", "use": "倫敦碼頭輪廓；只看著核對，不描形、不存、不散布", "conf": "只有標題"},
+    {"title": "官方戰史地圖 23：11:30 英軍戰鬥機部署", "url": "https://ibiblio.org/hyperwar/UN/UK/UK-Defence-UK/img/DefenseOfUK-44.jpg", "by": "英國官方戰史（轉載）", "year": "1940-09-15 上午", "license": "查不到；只看不描", "use": "方位參考；是上午那一波，不是下午", "conf": "只讀到說明"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo（開放政府授權，要標示；Copernicus 要標示）。當年地圖走蘇格蘭國家圖書館的 CC-BY，要標示；肯特那幾張的授權頁還沒讀到，描線前先打開確認。航照一律只看。",
+  "credits": [
+    "Contains OS data © Crown copyright and database right（年份照下載那一年填）",
+    "© Environment Agency copyright and/or database right 2022. All rights reserved.",
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "高度", "pick": "OS Terrain 50 管全區；4 級要 8 公尺格距的地方用環境署 10 公尺版", "why": "這一場沒有交戰區，2 級上線只要 128 公尺；裸地資料沒有現在的房子和樹"},
+    {"what": "高度基準", "pick": "陸地基準面（Ordnance Datum Newlyn）當 0", "why": "英國高度資料都用它；1940 年的平均海平面和它差多少沒查，推估在 0.3 公尺以內"},
+    {"what": "雷達站在 25 公里外", "pick": "細地形維持 25 公里，外面另做一圈粗地形到 45 公里，兩座站放真實位置", "why": "最近的兩座離原點 31 和 43 公里；倫敦碼頭和任何一座都塞不進同一個 25 公里圓。107 公尺的塔在 31 公里外看只有約 0.2 度，本來就只能當地標"},
+    {"what": "跑道用哪兩座", "pick": "格雷夫森與霍恩徹奇", "why": "都在範圍內、當天都是草地、都是第 11 大隊的機場；德特靈（20.2 公里）當備用"},
+    {"what": "潮位", "pick": "只用一種 spring-mid＝0；灘地畫到低潮線", "why": "大潮差 5.2 公尺，灘地寬窄看得出來，但不影響玩法；當刻潮高沒查到"}
+  ],
+  "conflicts": [
+    "霍恩徹奇跑道方向：UK Airfield Guide 寫南北、東北西南、東西；維基寫 02/20、12/30、10/28。都沒標 1940 年。",
+    "手冊寫「肯特郡海岸」加「倫敦東南碼頭」：真正的海峽海岸（多佛、鄧傑內斯）離碼頭 80 公里以上，25 公里裡放不下，只能取泰晤士河口的肯特北岸。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開 GSGS 3907 肯特、艾塞克斯、倫敦各張，確認授權與年份",
+    "格雷夫森 1940 年的跑道長度與單位",
+    "坎紐登發射塔的座標與塔數",
+    "1940-09 農田、樹籬、啤酒花田的樣子（九月已收割）",
+    "當天下午的潮高"
+  ],
+  "forBattle": [
+    "下午那一波在 14:20 前不久從鄧傑內斯到多佛之間越過海岸，分三群；一群在坎特伯里、梅德斯通附近被攔，一群在西邊的伊登布里奇，主力往倫敦（defUK）。東南、東、南三條走廊和這個相符。",
+    "主要空戰在達特福德以西、倫敦上空，約 14:50–15:15；落彈在東漢姆、西漢姆、伊里斯（defUK）。投彈線放在西北邊緣合理。"
+  ]
+}

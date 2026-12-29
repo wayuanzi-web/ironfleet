@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "id": "tanambogo-1942",
+  "kind": "scene",
+  "name": "景09 塔南博戈與加武圖",
+  "year": "1942-08-08",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到一塊：S10_00_E160_00。雲端機器讀得到"},
+    "srtm": {"title": "SRTM 1 角秒（AWS Terrain Tiles 的 skadi 格式）", "url": "https://registry.opendata.aws/terrain-tiles", "kind": "高度資料", "license": "公有領域，請標美國地質調查局（https://github.com/tilezen/joerd/blob/master/docs/attribution.md）", "note": "2000 年測；小島四周有補洞的假值，只拿來對照最高點"},
+    "usmc": {"title": "美國陸戰隊二戰史 第一卷第六篇第三章", "url": "https://www.ibiblio.org/hyperwar/USMC/I/USMC-I-VI-3.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "mono": {"title": "陸戰隊專書 The Guadalcanal Campaign 第二章", "url": "https://ibiblio.org/hyperwar/USMC/Guadalcanal/USMC-M-Guadalcanal-2.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "cn": {"title": "海軍戰鬥記述 第 17 章", "url": "https://ibiblio.org/hyperwar/USN/USN-CN-Solomons/USN-CN-Solomons-17.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "cn1": {"title": "海軍戰鬥記述：索羅門群島 第一冊（PDF）", "url": "https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/WWII-Pacific-Battles/Solomons%20I.pdf", "kind": "官方戰史", "license": "美國政府作品，公有領域", "note": "只讀到前 10 萬字"},
+    "silk": {"title": "陸戰隊傘兵小冊 Silk Chutes and Hard Fighting", "url": "https://www.marines.mil/Portals/1/Publications/Silk%20Chutes%20and%20Hard%20Fighting%20-%20U.S.%20Marine%20Corps%20Parachute%20Units%20in%20WWII%20%20PCN%2019000314700.pdf", "kind": "官方小冊", "license": "美國政府作品，公有領域"},
+    "dtic": {"title": "美國國防技術資訊中心 ADA587853（1942 年作戰報告掃描）", "url": "https://apps.dtic.mil/sti/tr/pdf/ADA587853.pdf", "kind": "戰時報告", "license": "美國政府作品，公有領域", "note": "掃描字跡亂，數字當約數"},
+    "key": {"title": "NH 97748 登陸圖的編號說明", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97748l.htm", "kind": "戰時地圖說明", "license": "推估為美國政府作品，頁面沒寫"},
+    "bases": {"title": "官方史 Building the Navy's Bases 第 25 章", "url": "https://www.ibiblio.org/hyperwar/NHC/bases/bases-25.htm", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "wiki": {"title": "英文維基：圖拉吉與加武圖—塔南博戈之戰", "url": "https://en.wikipedia.org/wiki/Battle_of_Tulagi_and_Gavutu%E2%80%93Tanambogo", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "tideHoniara": {"title": "Tide-forecast：荷尼阿拉潮汐推算", "url": "https://www.tide-forecast.com/tide/Honiara-Solomon-Islands/tide-times", "kind": "商業推算", "license": "有著作權；只取數字", "note": "荷尼阿拉在海峽對岸約 40 公里"},
+    "tideTulagi": {"title": "Tidetime：圖拉吉潮汐推算", "url": "https://tidetime.org/australia-pacific/solomon-islands/tulaghi.htm", "kind": "商業推算", "license": "有著作權；只取數字", "note": "頁面沒寫基準面，自己說是用桑德弗萊水道推的"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [-9.1137, 160.1865], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "兩島中間的水面，堤道附近"},
+    {"item": "塔南博戈長×寬", "value": "約 420×270", "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "30 公尺一格量的，誤差約 ±30；面積約 6.8 公頃；長軸接近東西（方位約 109 度）；中心在離原點東 -180、北 290"},
+    {"item": "加武圖長×寬", "value": "約 520×280", "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "誤差同上；面積約 10.7 公頃；長軸南北；中心在離原點東 210、北 -300"},
+    {"item": "加武圖的丘（148 高地）", "value": 45.1, "unit": "公尺", "src": ["usmc", "mono", "wiki"], "conf": "多源一致", "note": "148 呎。現在量到 46.4，相符；丘頂在離原點東 205、北 -405"},
+    {"item": "塔南博戈的丘（121 高地）", "value": 36.9, "unit": "公尺", "src": ["mono", "usmc"], "conf": "打架", "alt": [{"value": 42, "src": "wiki"}], "note": "121 呎。**現在只量到 16.5（Copernicus）與 21（SRTM）**，比當年低很多；同一套資料量加武圖是準的，所以不是解析度的問題。原因沒查到，推估是戰後挖掉"},
+    {"item": "丘的位置，現在的最高點", "value": [-266, 253], "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "推估", "note": "丘被削過，當年的丘頂要看 NH 97748、NH 97765 才知道"},
+    {"item": "堤道長", "value": "457（500 碼）", "unit": "公尺", "src": ["usmc", "mono"], "conf": "多源一致", "alt": [{"value": 500, "src": "wiki"}], "note": "現在兩島岸邊最近只差約 300 公尺；推估堤道的長度包含兩頭的淺灘與引道"},
+    {"item": "堤道兩頭最近的岸，現在", "value": [[9, 192], [174, -63]], "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "量到", "note": "前者塔南博戈，後者加武圖"},
+    {"item": "堤道寬與面高", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "1942 年的圖上堤道中間有一座 20 呎長的橋（key 第 20 號）"},
+    {"item": "加奧米小島（棕櫚島）", "value": [245, 477], "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "推估", "note": "量到的一塊小陸地，細長、約 200×50 公尺、離塔南博戈約 270 公尺，和戰史寫的「東邊幾百碼」相符"},
+    {"item": "佛羅里達島最近的岸", "value": "東北方約 1.1 公里", "unit": "", "src": ["cop"], "conf": "量到"},
+    {"item": "礁", "value": "兩島四周都是珊瑚礁，只有從東邊進得來", "unit": "", "src": ["cn1", "silk", "usmc"], "conf": "多源一致", "note": "載戰車的登陸艇繞過加奧米往東岸時好幾次擦到礁；其中一艘離岸幾碼擱在珊瑚上（cn）"},
+    {"item": "礁盤水深", "value": -1.0, "unit": "公尺", "src": ["cn"], "conf": "依戰史推定", "note": "沒有任何來源寫數字。登陸艇擦底但過得去，所以東岸進場路取平均海平面下 1.0–1.5 公尺，最後 10 公尺淺到擱得住"},
+    {"item": "碼頭邊水深", "value": "15 呎（4.6 公尺）；另一處 16 呎，外 10 呎是 25 呎；戰後記 20 呎", "unit": "", "src": ["key", "dtic", "bases"], "conf": "打架", "note": "推估不是同一座碼頭或不是同一個位置；都在 4.6–6.1 公尺"},
+    {"item": "加武圖水泥碼頭高出水面", "value": "1.2（4 呎）；另一說 1.8（6 呎）", "unit": "公尺", "src": ["usmc", "dtic"], "conf": "打架", "note": "推估是潮位不同"},
+    {"item": "外海水深", "value": -15, "unit": "公尺", "src": [], "conf": "依戰史推定", "note": "驅逐艦貼到約 1 公里直射，要夠深；真實數字要看海圖"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -0.35, "normal": 0, "high": 0.35}, "unit": "公尺", "src": ["tideHoniara", "tideTulagi"], "conf": "推估", "note": "荷尼阿拉現在的推算一天約 0.7 公尺、一個月內最高與最低差 0.94；圖拉吉三天內差 0.62"},
+    {"item": "1942-08-08 下午的潮位", "value": 0, "unit": "公尺", "src": [], "conf": "依戰史推定", "note": "戰史沒寫。月相是下弦與新月之間（新月 08-12，天文程式算），不是大潮"},
+    {"item": "16:15 的太陽", "value": "高約 28 度、方位約 294 度（西北西）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算，當地時間用世界時加 11；時區是推估"},
+    {"item": "火點的數目與位置", "value": "戰史只寫洞穴、掩體、互相連通的壕溝；1942 年的圖標了 3 個砲坑、2 處小壕溝", "unit": "", "src": ["silk", "cn1", "key"], "conf": "依戰史推定", "note": "砲坑是澳洲空軍時期就有的，哪一座島要打開圖才知道"},
+    {"item": "火砲", "value": "兩島合計有 3 吋砲 2 門；其中加武圖丘上一門被艦砲打掉", "unit": "", "src": ["silk", "dtic"], "conf": "兩源一致", "note": "另有 20 公釐高射砲 1、13 公釐 2（dtic）"},
+    {"item": "植被", "value": "砲轟後塔南博戈「沒有一棵樹」站著", "unit": "", "src": ["dtic"], "conf": "單源", "note": "同一天海軍記述寫樹林岬角的樹上有狙擊手（cn），沒說是哪一座島；做成大半折斷、剩樹樁"}
+  ],
+  "yearDiff": [
+    {"state": "1942-04-17（澳洲空軍還在用）", "what": "有整座島的垂直航照 NH 97765；房舍、碼頭、坡道完整", "src": ["key"], "conf": "單源"},
+    {"state": "1942-08-08 下午（這一場）", "what": "水上機坡道炸成碎塊；塔南博戈的機庫、油桶、水上機燒毀；東北端小碼頭燒過；丘上樹木大半被轟斷", "src": ["usmc", "mono", "dtic"], "conf": "大致多源一致"},
+    {"state": "1943 年以後", "what": "加武圖丘裡挖了兩座航空油槽；旁邊的島（塔南博戈或棕櫚島）加了一座柴油槽；碼頭與船台擴建", "src": ["bases"], "conf": "單源", "note": "現在的高度資料是這之後的樣子"}
+  ],
+  "images": [
+    {"title": "NH 97748：登陸用圖「塔南博戈、加武圖、加奧米」（46 個編號）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97748.jpg", "by": "美國海軍歷史中心", "year": "1942-07-21", "license": "轉載頁只寫館藏；推估為美國政府作品", "use": "**這個場景最重要的一張**：岸線、堤道、橋、碼頭（15 呎）、砲坑、營舍、防波堤的位置", "conf": "只讀到編號說明"},
+    {"title": "NH 97765：兩島垂直航照，有標註", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97765c.htm", "by": "美國海軍歷史中心", "year": "應為 1942-04-17", "license": "轉載頁只寫館藏；出處是一本商業出版的戰史插圖，用前再確認", "use": "描岸線與礁邊；網上版 520×765", "conf": "只讀到說明"},
+    {"title": "80-G-11899：塔南博戈起火，朝東南東", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g10000/g11899.jpg", "by": "美國海軍；原件國家檔案館", "year": "1942-08-07", "license": "美國海軍官方照片，推估公有領域", "use": "三座島與堤道的相對位置", "conf": "只讀到說明"},
+    {"title": "NH 97747：塔南博戈被轟，朝西北", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97747c.htm", "by": "美國海軍歷史中心", "year": "1942-08-07", "license": "同 NH 97748", "use": "丘的輪廓、堤道接頭", "conf": "只讀到說明"},
+    {"title": "NH 97746：塔南博戈被轟，朝西，前面是加奧米", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97746c.htm", "by": "美國海軍歷史中心", "year": "1942-08-07", "license": "同 NH 97748", "use": "東岸灘頭，也就是戰車上岸那一面", "conf": "只讀到說明"},
+    {"title": "80-G-19223：塔南博戈起火，朝南南西", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g10000/g19223.jpg", "by": "美國海軍；原件國家檔案館", "year": "1942-08-07", "license": "美國海軍官方照片，推估公有領域", "use": "北岸、堤道", "conf": "只讀到說明"},
+    {"title": "80-G-16311：水上機基地殘骸，朝西", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g10000/g16311.jpg", "by": "美國海軍；原件國家檔案館", "year": "1942-08-08", "license": "美國海軍官方照片，推估公有領域", "use": "燒毀的碼頭、油桶、水上機殘骸、斷樹：近景細節", "conf": "只讀到說明"},
+    {"title": "戰車登陸艇往塔南博戈的路線圖（第 9 圖）", "url": "https://ibiblio.org/hyperwar/USN/USN-CN-Solomons/maps/USN-CN-Solomons-9.jpg", "by": "美國海軍", "year": "1943 出版", "license": "美國政府作品，公有領域", "use": "登陸艇路線、灘頭、礁", "conf": "只讀到標題"},
+    {"title": "圖拉吉地區登陸圖（第 15 圖）", "url": "https://www.ibiblio.org/hyperwar/USMC/I/maps/USMC-I-15.gif", "by": "美國陸戰隊", "year": "1958 前後出版", "license": "美國政府作品，公有領域", "use": "兩島登陸方向", "conf": "只讀到標題"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo（Copernicus 要標示；SRTM 公有領域）。登陸圖與航照多半是美國政府作品，可以照著描岸線並標出處；NH 97765 來自商業出版的書，描之前先確認。圖檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）",
+    "SRTM data courtesy of the U.S. Geological Survey"
+  ],
+  "decide": [
+    {"what": "丘有多高", "pick": "塔南博戈 36.9 公尺，用 shape.json 照 1942 年的圖重新堆；加武圖照高度資料", "why": "兩份官方戰史都寫 121 呎，高地的名字就是高度；維基的 42 是兩座取平均的說法。直接用現在的高度檔，勝利目標的丘會矮一半"},
+    {"what": "島的尺寸", "pick": "先照量到的 420×270 與 520×280，打開 NH 97748 再修", "why": "唯一有數字的來源；1943 年以後的填土可能讓島變大一點"},
+    {"what": "堤道", "pick": "接點長 460，兩頭各伸進淺灘約 80 公尺", "why": "手冊與戰史都是約 460；現在岸到岸約 300"},
+    {"what": "戰車上岸的灘頭", "pick": "塔南博戈東岸", "why": "海軍記述寫繞過加奧米到東岸；戰史沒有給確切位置，標依戰史推定"},
+    {"what": "細的高度", "pick": "交戰區 2 公尺格距靠 shape.json 手刻，不靠高度檔", "why": "公開的高度檔最細 30 公尺，整座島只有 72 格"}
+  ],
+  "conflicts": [
+    "塔南博戈丘高：121 呎（兩份官方戰史）對約 42 公尺（維基，寫兩座都一樣高）。採 121 呎。",
+    "戰車的時刻：手冊寫 16:15 上岸。海軍記述同一章有兩個時刻：16:15 兩輛戰車離開加武圖，約一小時後才接近；另一段寫第一艘登陸艇約 17:00 離開加武圖。兩段都不是 16:15 上岸。",
+    "丘上那門砲：3 吋（官方）對 75 公釐（雜誌）。採 3 吋。",
+    "碼頭水深：15、16、20 呎三種。",
+    "樹：「沒有一棵站著」（dtic）對「岬角樹上有狙擊手」（cn，沒說是哪一座島）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開 NH 97748：比例尺、46 個編號的位置、砲坑在哪一座島、堤道寬、丘頂位置",
+    "打開 NH 97746 與第 9 圖：東岸灘頭的位置與寬",
+    "找 1942 年前後的加武圖港海圖：礁盤與外海水深",
+    "塔南博戈的丘為什麼現在只剩 17–21 公尺",
+    "當天下午的潮位"
+  ],
+  "forBattle": [
+    "驅逐艦 16:00 進到加武圖港、在島的東側，約 1,100 碼（1,006 公尺）直射塔南博戈的丘，之後往加奧米移動、改打東南邊的平地（cn）。船位在 1.5 公里見方的場景外面。",
+    "前一晚的登陸打的是東北端的小碼頭（usmc、mono）。",
+    "一個排從加武圖沿堤道攻到塔南博戈南側（cn）；反過來就是遊戲裡守軍增援的路。"
+  ]
+}
