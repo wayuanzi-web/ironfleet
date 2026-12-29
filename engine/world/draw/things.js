@@ -97,8 +97,8 @@ export function makeThings({ U, eye, ground, put, tier, skip = () => false }) {
   const total = sorted.length, data = new Float32Array(total * 12), slot = new Map(); let trees = 0;
   sorted.forEach(({ p, trees: t, lot }, k) => {
     let l = lots[lots.length - 1]; if (!k || sorted[k - 1].lot !== lot) { const [, u, v] = lot.split('|').map(Number); lots.push(l = { x: (u + .5) * CELL, z: (v + .5) * CELL, r: CELL * .71, from: k, n: 0, trees: t }); } l.n++; l.r = Math.max(l.r, CELL * .71 + p.r); slot.set(p.i, k); if (t) trees++;
-    const h = p.hi - p.lo, seed = (Math.imul(p.i + 1, 2654435761) >>> 0) / 4294967296, o = k * 12, tone = .82 + .36 * seed; data.set([p.x, p.lo, p.z, h], o);
-    if (t) data.set([seed, 0, h < STUMP ? 0 : Math.min(4.6, 1.6 + h * .22) * (.85 + .3 * seed), 0, .055 * tone, .085 * tone, .026 * tone, 0], o + 4); else { const c = WALL[p.mat] ?? PLAIN; data.set([p.s, p.c, p.hw, p.hd, c[0] * tone, c[1] * tone, c[2] * tone, p.mat === 'concrete' || p.mat === 'soil' || h < 3 || h > 3 * Math.min(p.hw, p.hd) ? 1 : 0], o + 4); }
+    const h = p.hi - p.lo, seed = (Math.imul(p.i + 1, 2654435761) >>> 0) / 4294967296, o = k * 12, vary = .82 + .36 * seed; data.set([p.x, p.lo, p.z, h], o);
+    if (t) data.set([seed, 0, h < STUMP ? 0 : Math.min(4.6, 1.6 + h * .22) * (.85 + .3 * seed), 0, .055 * vary, .085 * vary, .026 * vary, 0], o + 4); else { const c = WALL[p.mat] ?? PLAIN; data.set([p.s, p.c, p.hw, p.hd, c[0] * vary, c[1] * vary, c[2] * vary, p.mat === 'concrete' || p.mat === 'soil' || h < 3 || h > 3 * Math.min(p.hw, p.hd) ? 1 : 0], o + 4); }
   });
   const kinds = /** @type {const} */ ([['house', house(), {}, THREE.FrontSide, total - trees], ['tree-near', tree(6, 5, 11, 4), { TREE: 1 }, THREE.DoubleSide, trees], ['tree-mid', tree(3, 1, 7, 2), { TREE: 1 }, THREE.DoubleSide, trees], ['tree-far', tree(2, 1, 4, 1, true), { TREE: 1 }, THREE.DoubleSide, trees]]);
   const leafy = paint({ TREE: 1 }, THREE.DoubleSide), hard = paint({}, THREE.FrontSide), leafyDark = dark({ TREE: 1 }), hardDark = dark({}); let bytes = data.byteLength;

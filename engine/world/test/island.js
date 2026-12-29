@@ -7,10 +7,9 @@ export function hill(/** @type {number} */ e, /** @type {number} */ n) {
   return r < 1200 ? -(r - 900) * .02 : Math.max(-60, -6 - (r - 1200) * .08);
 }
 const KINDS = ['seabed', 'sand', 'grass', 'jungle', 'rock'];
-/** `lift`＝整塊抬高幾公尺，四面都是地，拿來找破洞 */
-export function island({ tides = { low: -.8, normal: 0, high: .8 }, lift = 0 } = {}) {
+export function island({ tides = { low: -.8, normal: 0, high: .8 } } = {}) {
   const list = [{ id: 'fine', at: [-600, -600], stepM: 4, nx: 301, ny: 301, scaleM: .05, baseM: 0 }, { id: 'rest', at: [-2000, -2000], stepM: 20, nx: 201, ny: 201 }], outer = { id: 'outer', at: [-6000, -6000], stepM: 100, nx: 121, ny: 121 };
-  let offset = 0; const all = [...list, outer].map(b => { const o = { ...b, baseM: lift, offset, bytes: b.nx * b.ny * 2 }; offset += o.bytes; return o; }), height = new ArrayBuffer(offset);
+  let offset = 0; const all = [...list, outer].map(b => { const o = { ...b, offset, bytes: b.nx * b.ny * 2 }; offset += o.bytes; return o; }), height = new ArrayBuffer(offset);
   for (const b of all) { const v = new Int16Array(height, b.offset, b.nx * b.ny); for (let j = 0; j < b.ny; j++) for (let i = 0; i < b.nx; i++) v[j * b.nx + i] = Math.round(hill(b.at[0] + i * b.stepM, b.at[1] + j * b.stepM) / .05); }
   const groundM = 10, R = 2000, n = 2 * R / groundM, ground = new Uint8Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const h = hill((i + .5) * groundM - R, R - (j + .5) * groundM); ground[j * n + i] = h < 0 ? 0 : h < 2.5 ? 1 : h > 55 ? 4 : h > 12 ? 3 : 2; }

@@ -22,7 +22,7 @@ import { makeRegions } from '../regions.js';
 const RIPPLE = [[0, .22], [1, .42], [2, .66], [3, .85], [4, 1], [6, 1.25]], WHITE = [[1.5, 0], [3, .006], [4, .02], [5, .055], [6, .12]];
 
 /**
- * @param {{ kit: import('../index.js').Kit, setup: any, land?: boolean, rings?: import('./rings.js').Rings, tier?: string, skip?: (part: string) => boolean, details?: { list: readonly (readonly [number, number])[], open: (i: number, j: number, signal: AbortSignal) => Promise<{ object: THREE.Object3D, bytes: number, free: () => void }> } | null, note?: (what: string, detail: unknown) => void }} o `kit`＝`makeWorld()` 給的那一份；`rings`＝上限檔的 `view.sceneRings`，有場景就要給；`tier`＝畫質檔；`land: false`＝地面由別人畫；`skip`＝這一種零件有專屬模型，不用替身；`details`＝近處的細節有哪幾塊、怎麼開，走近才載、記憶體不夠才放
+ * @param {{ kit: import('../index.js').Kit, setup: any, land?: boolean, rings?: import('./rings.js').Rings, tier?: string, skip?: (part: string) => boolean, details?: { list: readonly (readonly [number, number])[], open: (i: number, j: number, signal: AbortSignal) => Promise<{ object: THREE.Object3D, bytes: number, free: () => void }> } | null, note?: (what: string, detail: unknown) => void }} o `kit`＝`makeWorld()` 給的那一份；`rings`＝上限檔的 `view.sceneRings`，有場景就要給，沒給就不畫地面並在主控台說一聲；`tier`＝畫質檔；`land: false`＝地面由別人畫；`skip`＝這一種零件有專屬模型，不用替身；`details`＝近處的細節有哪幾塊、怎麼開，走近才載、記憶體不夠才放
  */
 export function makeWorldView({ kit, setup, land = true, rings, tier = 'auto', skip, details = null, note }) {
   const U = uniforms(), object = new THREE.Group(), look = newLook(), sky = newSky(), latLon = kit.latLon(setup), field = setup.env.cloud || setup.events?.length ? kit.cloudsOf(setup) : null, tide = typeof setup.world?.tideM === 'number' ? setup.world.tideM : 0;
@@ -43,7 +43,7 @@ export function makeWorldView({ kit, setup, land = true, rings, tier = 'auto', s
   }
   const mod = (/** @type {number} */ a, /** @type {number} */ m) => a - m * Math.floor(a / m);
 
-  const dome = makeSky(U, eye), sea = makeSea(U, eye), veil = makeVeil(U, eye), rain = makeRain(U, eye), show = land && kit.ground; if (show && !rings) throw Error('畫地面要給上限檔的 view.sceneRings');
+  const dome = makeSky(U, eye), sea = makeSea(U, eye), veil = makeVeil(U, eye), rain = makeRain(U, eye), show = land && kit.ground; if (show && !rings) console.warn('世界：有場景但沒給 rings（上限檔的 view.sceneRings），地面不畫');
   const earth = show && rings && kit.ground ? makeEarth({ U, eye, ground: kit.ground, tide, rings, tier }) : null, things = earth && kit.ground ? makeThings({ U, eye, ground: kit.ground, put: PUT, tier, skip }) : null;
   sea.mat.uniforms.uTide.value = tide; object.add(sea.mesh, dome, veil.object, rain.mesh); if (earth && things) object.add(earth.object, things.object);
   const regions = earth && rings && details ? makeRegions({ near: rings.nearLoad, reachM: rings.outM.near[tierAt(tier)], list: details.list, note, open: (i, j, signal) => details.open(i, j, signal).then(d => { object.add(d.object); return { bytes: d.bytes, free() { object.remove(d.object); d.free(); } }; }) }) : null, was = { x: 0, z: 0, t: NaN, vx: 0, vz: 0 };

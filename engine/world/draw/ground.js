@@ -74,12 +74,12 @@ export function makeEarth({ U, eye, ground, tide, rings, tier }) {
       void main(){vec3 V=vec3(vP.x,vP.y-uCam.y,vP.z);float d=length(V);vec4 skin=texture(tSkin,vUv),tint=texture(tTint,vUv);vec2 w=vP.xz+uCam.xz,g=skin.xy*2.-1.;float rough=tint.a,green=skin.a;vec3 c=tint.rgb*tint.rgb;
         // 大塊的深淺、一叢一叢的草木、沙石的粒，一層比一層細；太遠看不清楚的淡掉，剩下平均
         vec4 big=texture2D(tGrain,w/900.),mid=texture2D(tGrain,w.yx/131.),leaf=texture2D(tGrain,w/31.);float k1=1.-smoothstep(1200.,5000.,d),k2=1.-smoothstep(260.,1500.,d);
-        float tone=.74+.52*big.a;tone*=1.+(mid.a-.5)*.55*k1*(.35+.65*rough);tone*=1.+(mix(leaf.a,leaf.b,green)-.5)*(.30+1.05*green*rough)*k2;g+=(mid.xy*2.-1.)*.12*rough*k1+(leaf.xy*2.-1.)*(.10+.34*green)*rough*k2;c=mix(c,c*vec3(1.30,1.06,.62),green*(1.-green*.6)*smoothstep(.40,.75,.6*big.a+.4*mid.a)*.7);
+        float lit_=.74+.52*big.a;lit_*=1.+(mid.a-.5)*.55*k1*(.35+.65*rough);lit_*=1.+(mix(leaf.a,leaf.b,green)-.5)*(.30+1.05*green*rough)*k2;g+=(mid.xy*2.-1.)*.12*rough*k1+(leaf.xy*2.-1.)*(.10+.34*green)*rough*k2;c=mix(c,c*vec3(1.30,1.06,.62),green*(1.-green*.6)*smoothstep(.40,.75,.6*big.a+.4*mid.a)*.7);
         #ifdef FINE
           float k3=1.-smoothstep(70.,420.,d),k4=1.-smoothstep(16.,110.,d),k5=1.-smoothstep(3.,22.,d);vec4 clod=texture2D(tGrain,w.yx/8.7),bit=texture2D(tGrain,w/2.3),dust=texture2D(tGrain,w.yx/.53);
-          tone*=1.+(mix(clod.a,clod.b,.5)-.5)*.80*(.30+.70*rough)*k3;tone*=1.+(mix(bit.a,bit.b,.6)-.5)*.85*(.30+.70*rough)*k4;tone*=1.+(dust.a-.5)*.7*k5;g+=(clod.xy*2.-1.)*.30*rough*k3+(bit.xy*2.-1.)*.34*(.2+.8*rough)*k4+(dust.xy*2.-1.)*.2*k5;
+          lit_*=1.+(mix(clod.a,clod.b,.5)-.5)*.80*(.30+.70*rough)*k3;lit_*=1.+(mix(bit.a,bit.b,.6)-.5)*.85*(.30+.70*rough)*k4;lit_*=1.+(dust.a-.5)*.7*k5;g+=(clod.xy*2.-1.)*.30*rough*k3+(bit.xy*2.-1.)*.34*(.2+.8*rough)*k4+(dust.xy*2.-1.)*.2*k5;
         #endif
-        vec3 n=normalize(vec3(g.x,sqrt(max(1.-dot(skin.xy*2.-1.,skin.xy*2.-1.),.04)),g.y));c*=tone;
+        vec3 n=normalize(vec3(g.x,sqrt(max(1.-dot(skin.xy*2.-1.,skin.xy*2.-1.),.04)),g.y));c*=lit_;
         // 水邊的沙是濕的；水面下的越深越暗
         float wet=1.-smoothstep(.1,.75,vH-uTide+.25*(big.a-.5));c*=mix(1.,.52,wet);
         float hollow=clamp(1.-(.5-skin.z)*1.7,.35,1.12),sun=max(dot(n,uSunL),0.)*min(shade(vP),getShadowMask());
