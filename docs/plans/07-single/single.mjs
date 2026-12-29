@@ -15,7 +15,7 @@
 /** 換好的任務：核心在戰鬥中、收場時都只看這一份。`hold`＝贏的條件裡有要守到收場的；`partial` 每一條也有自己的 `hold`。
  * 後面幾格只有好幾段的鏈才有（07-chain/ 填）：
  * `whole`＝這是整條鏈的任務，在最後一段判：前面做到的也算，所以條件成立不收場，等這一段自己的收場；
- * `mid`＝中間段：沒有輸贏，只收場、只記做到多少。`watch`＝整條鏈會問到的條件；`runs`＝這一段有任務要保住的，收場時連敵人已經射出去的也等它落地；`keep`＝哪幾顆星問到「保住誰」：最後一段沒打到收場就走，這幾顆不給；
+ * `mid`＝中間段：沒有輸贏，只收場、只記做到多少。`watch`＝整條鏈會問到的條件；`runs`＝這一段有任務要保住的，收場時連敵人已經射出去的也等它落地；`keep`＝哪幾顆星問到別人的事（保住誰、別人沒挨打、敵人沒走到）：最後一段沒打到收場就走，這幾顆不給；
  * `base`＝前面的段用掉幾秒；`cap`＝前面的段留下來的最多幾顆星
  * @typedef {{ win: any, lose?: any, stars: any[], partial?: any[], hold: boolean, whole?: boolean, mid?: boolean, watch?: any[], runs?: boolean, keep?: boolean[], base?: number, cap?: 1 | 3 }} Goal */
 /** 條件表：0-5b 產生的 `docs/plans/08-conditions.json` @typedef {Record<string, 'yes' | 'atMost' | 'no'>} Kinds */
@@ -278,10 +278,10 @@ export function tick(s0, goal, w, afterWin = 0) {
     else if (w.lost === 'trip') { st.why ??= 'trip'; if (!goal.hold && !goal.mid) stop('trip'); }  // 這一趟結束：中間段、要守的，模擬接著跑到收場；其他的等已經射出去的
     else if (!w.needs) st.cap = 1;
   }
-  // 6 玩家自己走：重來；離開。要守的還沒到收場就走＝沒守到；中間段一律由模擬接著跑到這一段的收場，玩家那架還在場上、被打沉照樣算，所以早走不會比留下來好。離開以後在等結果，還可以按「現在結算」
+  // 6 玩家自己走：重來；離開。要守的還沒到收場就走＝沒守到；中間段一律由模擬接著跑到這一段的收場，玩家那架還在場上、被打沉照樣算，所以早走不會比留下來好；「看結算」已經出來才按的，就是到了這一段的收場，馬上停手。離開以後在等結果，還可以按「現在結算」
   if (w.key === 'retry' && canRetry(goal, st, w)) return end('failed');
   if (w.key === 'now' && st.stopAt !== null && !goal.mid) return end(/** @type {SegEnd} */ (st.why));
-  if (w.key === 'leave') { if (goal.mid) st.why ??= 'trip'; else { const why = st.wonAt !== null ? 'won' : 'over'; if (goal.hold) return end(why); stop(why); } }
+  if (w.key === 'leave') { if (goal.mid) { if (st.ask !== null) { st.due = true; stop('over'); } else st.why ??= 'trip'; } else { const why = st.wonAt !== null ? 'won' : 'over'; if (goal.hold) return end(why); stop(why); } }
   // 7 贏了，補戰果的時間用完；玩家已經不在座位上就不用再給。整條鏈的任務不走這裡：前面就做到了也要把這一段演完
   if (st.wonAt !== null && !goal.hold && !goal.whole && st.ask === null && (st.gone || sec - st.wonAt >= afterWin)) stop('won');
   // 停手以後：沒有東西還會變，就收
