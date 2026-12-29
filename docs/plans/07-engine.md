@@ -184,7 +184,7 @@ worker.postMessage({ job: "fast", save, stop: ["contact"], maxSteps: 36000 });
 | `follow` | 跟隨編隊；步兵的「跟上」也是它 | `target`、`slot` |
 | `patrol` | 巡邏 | `area`、`alt` |
 | `escort` | 護衛 | `target`、`maxM` |
-| `attack` | 攻擊指定目標 | `target`、`part`、`side`、`weapon`、`ifTargetGone`（四種，見下） |
+| `attack` | 攻擊指定目標 | `target`、`part`、`side`、`weapon`、`releaseM`（在多遠投）、`releaseAltM`（在多高投；都是公尺，沒寫由電腦駕駛自己決定）、`ifTargetGone`（四種，見下） |
 | `attack-area` | 攻擊地面區域 | `area` 或 `at`、`rounds`、`creep`（彈著每秒往前移幾公尺，預設 0，CAP-51） |
 | `intercept` | 攔截 | `target`（分隊或 `"any"`）、`within`（離保護對象多遠） |
 | `set-depth` | 改變深度 | `depthM` |
