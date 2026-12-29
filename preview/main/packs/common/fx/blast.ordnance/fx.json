@@ -1,0 +1,34 @@
+{
+ "id": "blast.ordnance",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 3,
+ "then": ["smoke.after-blast", "debris.steel"],
+ "cost": {"near": {"particles": 304, "draws": 0, "tris": 1231}, "mid": {"particles": 66, "draws": 0, "tris": 904}, "far": {"particles": 32, "draws": 0, "tris": 835}, "outline": {"particles": 27, "draws": 0, "tris": 826}},
+ "lightSec": 1.2,
+ "sound": "blast",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 300, "min": 20, "max": 5000},
+ "looks": {
+  "water": {"when": {"medium": ["under"]}, "parts": [
+   {"p": "flash", "dur": 0.06, "size": 0.6},
+   {"p": "ring"},
+   {"p": "plume", "t": 0.05},
+   {"p": "surge"},
+   {"p": "foam", "t": 0.4}]}
+ },
+ "parts": [
+  {"p": "flash", "dur": 0.1},
+  {"p": "ring"},
+  {"p": "wave"},
+  {"p": "ball", "t": 0.02, "dur": 1.2, "n": 20, "fuel": 0.3},
+  {"p": "plume", "t": 0.1, "size": 0.5, "n": 30},
+  {"p": "chip", "t": 0.03, "n": 40, "fuel": 0.6},
+  {"p": "puff", "t": 0.3, "dur": 40, "n": 14},
+  {"p": "lit", "dur": 1.2}]
+}

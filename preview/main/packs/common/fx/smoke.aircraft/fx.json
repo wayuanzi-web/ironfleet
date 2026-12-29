@@ -1,0 +1,15 @@
+{
+ "id": "smoke.aircraft",
+ "schema": 1,
+ "family": "smoke",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 2,
+ "cost": {"near": {"particles": 151, "draws": 0, "tris": 302}, "mid": {"particles": 68, "draws": 0, "tris": 136}, "far": {"particles": 25, "draws": 0, "tris": 49}, "outline": {"particles": 19, "draws": 0, "tris": 37}},
+ "lenM": 30,
+ "drive": {"by": "sizeM", "def": 1, "min": 0.4, "max": 6, "hold": 8},
+ "parts": [
+  {"p": "ribbon", "rate": 26, "color": "oil", "life": 5, "wide": 6}]
+}

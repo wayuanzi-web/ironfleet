@@ -1,0 +1,17 @@
+{
+ "id": "break.balloon",
+ "schema": 1,
+ "family": "break",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel", "normal", "massKg"],
+ "priority": 2,
+ "cost": {"near": {"particles": 10, "draws": 0, "tris": 19}, "mid": {"particles": 6, "draws": 0, "tris": 12}, "far": {"particles": 6, "draws": 0, "tris": 12}, "outline": {"particles": 6, "draws": 0, "tris": 12}},
+ "sound": "flap",
+ "lenM": 60,
+ "drive": {"by": "sizeM", "def": 12, "min": 6, "max": 25},
+ "parts": [
+  {"p": "bits", "dur": 20, "n": 3, "size": 0.55, "speed": 2, "kind": "cloth", "life": 1.6},
+  {"p": "puff", "dur": 3, "n": 5, "color": "steam", "size": 0.5, "up": 1, "power": 0.35}]
+}
