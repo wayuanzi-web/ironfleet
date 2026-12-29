@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "hiyo-1944",
+  "name": "飛鷹",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：飛鷹型", "url": "https://en.wikipedia.org/wiki/Hiyō-class_aircraft_carrier", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enH": {"title": "英文維基：飛鷹", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Hiyō", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jaH": {"title": "日文維基：飛鷹（空母）", "url": "https://ja.wikipedia.org/wiki/飛鷹_(空母)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "頁內註明引自航空母艦一般計畫要領書"},
+    "navy": {"title": "Navypedia：隼鷹型", "url": "https://navypedia.org/ships/japan/jap_cv_junyo.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：隼鷹型", "url": "https://rikukaigun.org/Nishida/e/stc0210.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "trom": {"title": "飛鷹行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/hiyo.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 219.32, "unit": "公尺", "src": ["enC", "navy", "nishi"], "conf": "多源一致", "alt": [{"value": 220, "src": "enH"}], "note": "手冊7 現在寫 220，是四捨五入"},
+    {"item": "水線長", "value": 215.3, "unit": "公尺", "src": ["navy", "nishi"], "conf": "兩源一致"},
+    {"item": "垂線間長", "value": 206.0, "unit": "公尺", "src": ["navy", "nishi"], "conf": "兩源一致"},
+    {"item": "水線寬", "value": 26.7, "unit": "公尺", "src": ["navy", "nishi", "enC"], "conf": "多源一致"},
+    {"item": "飛行甲板", "value": "210.3×27.3", "unit": "公尺", "src": ["navy", "enC", "enH"], "conf": "多源一致"},
+    {"item": "吃水（公試）", "value": 8.15, "unit": "公尺", "src": ["navy", "nishi", "enC"], "conf": "多源一致"},
+    {"item": "吃水（滿載平均）", "value": 8.6, "unit": "公尺", "src": ["jaH"], "conf": "單源"},
+    {"item": "標準排水量", "value": 24140, "unit": "噸", "src": ["navy", "nishi"], "conf": "多源一致", "alt": [{"value": 24150, "src": "enC"}]},
+    {"item": "公試排水量", "value": 26523, "unit": "噸", "src": ["nishi"], "conf": "單源"},
+    {"item": "滿載排水量", "value": 28300, "unit": "噸", "src": ["navy", "nishi"], "conf": "兩源一致"},
+    {"item": "升降機", "value": "2 座，14.0×14.0，圓角方形", "unit": "公尺", "src": ["navy", "enC"], "conf": "兩源一致"},
+    {"item": "機庫", "value": "上下兩層，各約 153×15×5", "unit": "公尺", "src": ["enC", "enH"], "conf": "兩源一致"},
+    {"item": "艦橋與煙囪", "value": "右舷，煙囪和艦橋一體，向外傾 26 度", "unit": "", "src": ["enC"], "conf": "單源"},
+    {"item": "高角砲", "value": "12.7 公分連裝 6 座", "unit": "", "src": ["navy", "nishi", "enC", "jaH"], "conf": "多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942-07 竣工", "what": "三聯裝 8 座；21 號電探 1（艦橋頂）", "src": ["enC", "enH", "navy"], "conf": "多源一致"},
+    {"state": "1943-02 至 03，吳", "what": "加三聯裝 4 座；第二座 21 號電探在左舷、後升降機外側", "src": ["trom", "enH"], "conf": "兩源一致"},
+    {"state": "1943-09，橫須賀", "what": "加三聯裝 4 座（艦尾 2、艦橋前後各 1）；單裝 12 挺，一部分可移動", "src": ["trom", "enC"], "conf": "兩源一致"},
+    {"state": "1944-06（這一個模型）", "what": "三聯裝 16、單裝 12，共 60 管；21 號電探 2；沒有噴進砲", "src": ["jaH", "trom", "enH"], "conf": "多源一致"},
+    {"state": "13 號電探", "what": "英文維基飛鷹頁寫 1944 年加裝；艦型頁與 Navypedia 只說隼鷹有", "src": ["enH", "enC", "navy"], "conf": "打架"},
+    {"state": "隼鷹差分 junyo-1944", "what": "長寬相同；鍋爐不同；1944-06 以後又加機砲與噴進砲 6 座，菲律賓海那天還沒有", "src": ["enC", "navy", "jaH"], "conf": "多源一致"}
+  ],
+  "images": [
+    {"title": "NH 111726：飛鷹、隼鷹型（圖）", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111726.html", "by": "美國海軍歷史與遺產司令部", "year": "1939–1945", "license": "版權欄寫 Naval History and Heritage Command；館方總說明寫館藏照片多為公有領域", "use": "側面與俯視配置", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "6152×4990 TIFF", "warn": "頁面把艦名寫成舊的誤讀 HAYATAKA、HITAKA"},
+    {"title": "USMC 150351：隼鷹艦橋與外傾煙囪", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/c100000/c150351c.htm", "by": "美國海軍陸戰隊", "year": "1945 秋", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "艦橋、煙囪外形；是隼鷹戰後狀態", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "USMC 136997、136998：隼鷹飛行甲板與前後升降機", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國海軍陸戰隊", "year": "1945-09-26", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "升降機位置、甲板細節", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "SC 218541 至 218543：隼鷹飛行甲板", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國陸軍通信兵團", "year": "1945-10-19", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "甲板與艦橋的近景", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-701429：隼鷹停泊佐世保", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國海軍", "year": "1945 秋", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "側面全景，解高度比例", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "飛鷹", "url": "https://Www.Wikipedia.org/wiki/File:Japanese_aircraft_carrier_Hiyo.jpg", "by": "頁面讀不到", "year": "頁面讀不到", "license": "查不到（只看到搜尋結果的標題）", "use": "飛鷹本艦", "conf": "只有標題"}
+  ],
+  "license": "可以看著核對並標出處：美軍拍的隼鷹照片（推估公有領域）、NH 111726。飛鷹本艦的照片授權查不到。圖一律不存檔、不散布。",
+  "decide": [
+    {"what": "長、寬", "pick": "全長 219.32、水線 215.3、水線寬 26.7、飛行甲板 210.3×27.3", "why": "三個來源相同；手冊的 220 是四捨五入，差 0.7 公尺"},
+    {"what": "高度", "pick": "量隼鷹 1945 側面照（80-G-701429）的比例", "why": "飛鷹沒有可用的側面圖"},
+    {"what": "艦橋與煙囪", "pick": "先照隼鷹的照片做，差異標待查證", "why": "兩艘同型，但造船廠不同"},
+    {"what": "機砲", "pick": "三聯裝 16、單裝 12，共 60 管", "why": "三個來源相加都對得上"},
+    {"what": "13 號電探", "pick": "先不裝", "why": "只有一處說飛鷹有"}
+  ],
+  "conflicts": [
+    "全長：219.32 對 220。",
+    "13 號電探：英文維基飛鷹頁說有，艦型頁與 Navypedia 只寫隼鷹。",
+    "第二座 21 號電探：1942 年底（英文維基飛鷹頁）對 1943-02 至 03（行動紀錄）。不影響 1944-06。",
+    "爆炸的原因：行動紀錄說日方當時認為是潛艦魚雷，作者認為是油氣引爆。"
+  ],
+  "deviations": [],
+  "todo": [
+    "飛行甲板離水高度、艦橋高、桅高",
+    "升降機離艦首的距離",
+    "飛鷹和隼鷹艦橋、煙囪的差別",
+    "1944-06 甲板的識別文字與著艦標線",
+    "軸數",
+    "單裝 12 挺哪些是固定的",
+    "隔艙壁位置（先標推定）"
+  ],
+  "forBattle": {
+    "hits": "1944-06-20 約 17:45：炸彈擦過前桅、在艦橋上方爆炸，另一枚說是在飛行甲板；魚雷 1 枚中右舷機艙；日落前左舷中後段大爆炸；19:32 艦尾先沉",
+    "src": ["trom", "enH"]
+  }
+}
