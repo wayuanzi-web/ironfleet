@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "seat": "tank",
+  "preset": "medium",
+  "mover": "stick",
+  "aimModel": "view",
+  "layouts": ["unified"],
+  "defaultLayout": "unified",
+  "auto": [],
+  "phases": {},
+  "timeScale": [1,1],
+  "bar": "campaign",
+  "reticle": ["gunsight"],
+  "stat": ["speed","hull","ammo","crew"],
+  "ruler": null,
+  "assists": ["lead.mark","fire.friendly"],
+  "coach": "tank-medium",
+  "sight": ["gunsight","thermal"],
+  "keys": {
+    "STICK": "steer", "P1": "power.stop", "P2": "power.slow", "P3": "cruise", "P4": "sprint",
+    "W1": "fire.main", "W2": "fire.second", "W3": "fire.third", "W4": "call", "W5": "save", "W6": "aim.hold", "W7": "ammo.next", "W8": "cam.weapon",
+    "V1": "view.sight", "V2": "view.home", "V3": "view.target", "V5": "view.aft",
+    "S1": "sys.pause", "S2": "sys.map", "S3": "auto:waypoint", "S4": "target.next", "S5": {"cycle":["special:hatch-open","special:hatch-close"]}
+  },
+  "views": [
+    {"id":"main","camera":"chase"},
+    {"id":"gunsight","camera":"scope","reticle":"gunsight"},
+    {"id":"thermal","camera":"scope","reticle":"gunsight","filter":"thermal","needs":"thermal"}
+  ]
+}
