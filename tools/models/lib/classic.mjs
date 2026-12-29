@@ -14,6 +14,7 @@ import { validate } from './format.mjs';
 import { flatten, slab, cap } from './cut.mjs';
 import { shade } from './geom.mjs';
 import { deckLine, sections } from './section.mjs';
+import { lumpsOf, pickLumps, subset } from './lumps.mjs';
 import { cm, r } from './util.mjs';
 export const MOVE = 0.05; export const COUNT = 0.02;
 export async function open(file) { const d = await io().readBinary(new Uint8Array(fs.readFileSync(file))); await d.transform(dequantize({ pattern: /.*/ })); bake(d); named(d); lower(d); return d; }
@@ -36,7 +37,7 @@ export function expect(d, name, want, where) {
   let gap = 0; for (const k of ['box', 'at']) if (want[k]) gap = Math.max(gap, ...[want[k]].flat(2).map((x, i) => Math.abs(x - ([now[k]].flat(2)[i] ?? Infinity)))); return gap > MOVE + 1e-9 ? `${where}：${name} 的位置或外框差 ${cm(gap)} 公尺，超過 5 公分` : null;
 }
 // 要寫 expect 的步驟：對著哪個節點做
-const TARGET = { rename: (s) => [s.node], merge: (s) => s.nodes, split: (s) => [s.node], part: (s) => s.nodes || [], material: (s) => (s.node ? [s.node] : []), joint: (s) => [s.node], drop: (s) => [s.node], extras: (s) => [s.node], anchors: (s) => s.on || ['LOD0'], include: () => [] };
+const TARGET = { rename: (s) => [s.node], merge: (s) => s.nodes, split: (s) => [s.node], part: (s) => s.nodes || [], material: (s) => (s.node ? [s.node] : []), joint: (s) => [s.node], drop: (s) => [s.node], extras: (s) => [s.node], anchors: (s) => s.on || ['LOD0'], include: () => [], unmount: () => [] }; // include 的 nodes 在別的模型裡，這裡量不到
 const needMesh = (n) => { if (!n.getMesh() || n.getName() === 'LOD0') throw new Error(`${n.getName()} 自己沒有網格，不能切也不能合併${n.getName() === 'LOD0' ? '：整艘只有一片的，網格在 LOD0_m' : ''}`); };
 const DO = {
   rename(d, s) { const n = find(d, s.node); if (find(d, s.to)) throw new Error(`改名撞到已經有的 ${s.to}`); n.setName(s.to); n.getMesh()?.setName(s.to); },
@@ -44,23 +45,49 @@ const DO = {
   extras(d, s) { const n = find(d, s.node); const x = { ...n.getExtras() }; for (const [k, v] of Object.entries(s.set || {})) x[k] = v; for (const k of s.remove || []) { if (!(k in x)) throw new Error(`附加資料沒有 ${k}`); delete x[k]; } n.setExtras(x); },
   material(d, s) { const list = d.getRoot().listMaterials().filter((m) => m.getName() === s.from || m.getExtras().from === s.from); if (!list.length) throw new Error(`沒有材質 ${s.from}`); const only = s.node && find(d, s.node); for (const m of list) { if (!only) { m.setName(s.to); if (s.lib) m.setExtras({ ...m.getExtras(), lib: s.lib }); continue; } const c = m.clone().setName(s.to).setExtras({ ...m.getExtras(), ...(s.lib && { lib: s.lib }) }); for (const { node } of nodes(d, [only])) for (const p of node.getMesh()?.listPrimitives() || []) if (p.getMaterial() === m) p.setMaterial(c); } },
   // 一個節點變成會動的：指定轉軸，網格留在原地
-  joint(d, s) { const n = find(d, s.node); const old = extra(n, 'pivot'); const at = s.at || old || n.getWorldTranslation(); const t = n.getTranslation(); const dx = at.map((x, i) => x - t[i]); if (n.listChildren().length && dx.some((x) => Math.abs(x) > 1e-6)) throw new Error('有子節點的不能搬轉軸'); if (n.getMesh() && dx.some((x) => Math.abs(x) > 1e-9)) move(d, n.getMesh(), [...I.slice(0, 12), -dx[0], -dx[1], -dx[2], 1]); if (s.to) n.setName(s.to); n.setTranslation(at).setExtras({ ...n.getExtras(), pivot: at, axis: s.axis || extra(n, 'axis'), min: s.min, max: s.max, rate: s.rate ?? 0 }); },
+  joint(d, s) { const n = find(d, s.node); const old = extra(n, 'pivot'); const at = s.at || old || n.getWorldTranslation(); const t = n.getTranslation(); const dx = at.map((x, i) => x - t[i]); if (n.listChildren().length && dx.some((x) => Math.abs(x) > 1e-6)) throw new Error('有子節點的不能搬轉軸'); if (n.getMesh() && dx.some((x) => Math.abs(x) > 1e-9)) move(d, n.getMesh(), [...I.slice(0, 12), -dx[0], -dx[1], -dx[2], 1]); if (s.to) n.setName(s.to); const axis = s.axis || extra(n, 'axis'); const len = Math.hypot(...(axis || [0])); if (s.slide && !(len > 0 && s.min < s.max)) throw new Error('會滑動的要寫 axis（往哪個方向滑）和 min、max（公尺，min 比 max 小）'); const { slide, ...x } = n.getExtras(); n.setTranslation(at).setExtras({ ...x, pivot: at, axis: s.slide ? axis.map((v) => v / len) : axis, min: s.min, max: s.max, rate: s.rate ?? 0, ...(s.slide && { slide: true }) }); },
   merge(d, s) { const list = s.nodes.map((n) => find(d, n)); for (const n of list) needMesh(n); if (list.some((n) => n.listChildren().length)) throw new Error('有子節點的不能合併'); const host = d.createNode(s.to).setMesh(d.createMesh(s.to)); list[0].getParentNode().addChild(host); for (const n of list) { move(d, n.getMesh(), n.getMatrix()); for (const p of n.getMesh().listPrimitives()) host.getMesh().addPrimitive(p); n.dispose(); } },
-  // 照材質或照平面拆開。平面切的斷口會封起來
-  split(d, s) { const n = find(d, s.node); needMesh(n); const par = n.getParentNode(); if (s.by === 'material') { for (const [name, mats] of Object.entries(s.into)) { const m = d.createMesh(name); for (const p of n.getMesh().listPrimitives()) if (mats.includes(p.getMaterial().getExtras().from || p.getMaterial().getName())) { n.getMesh().removePrimitive(p); m.addPrimitive(p); } if (!m.listPrimitives().length) throw new Error(`${name} 一片都沒分到`); par.addChild(d.createNode(name).setMesh(m).setTranslation(n.getTranslation())); } if (!n.getMesh().listPrimitives().length) n.dispose(); } else planes(d, n, s); },
+  // 照材質、整塊挑、或照平面拆開。平面切的斷口會封起來；整塊挑的沒有斷口，沒挑到的留在原來那個節點
+  split(d, s) { const n = find(d, s.node); needMesh(n); const par = n.getParentNode(); if (s.by === 'material') { for (const [name, mats] of Object.entries(s.into)) { const m = d.createMesh(name); for (const p of n.getMesh().listPrimitives()) if (mats.includes(p.getMaterial().getExtras().from || p.getMaterial().getName())) { n.getMesh().removePrimitive(p); m.addPrimitive(p); } if (!m.listPrimitives().length) throw new Error(`${name} 一片都沒分到`); par.addChild(d.createNode(name).setMesh(m).setTranslation(n.getTranslation())); } if (!n.getMesh().listPrimitives().length) n.dispose(); } else if (s.by === 'lump') pickOut(d, n, s); else planes(d, n, s); },
+  // 拿掉擺放表裡的砲座：主砲從船身切出來、自己會轉以後，表裡那一筆就是重複的。其餘的代號不變
+  unmount(d, s) { const L0 = find(d, 'LOD0'); const list = mountsOf(L0.getExtras()); for (const id of s.ids) if (!list.some((q) => q.id === id)) throw new Error(`沒有砲座 ${id}；現有的是 ${list.map((q) => q.id).join('、') || '（沒有）'}`); L0.setExtras({ ...L0.getExtras(), mounts: list.filter((q) => !s.ids.includes(q.id)) }); },
   // 換成零件庫那一份：swap＝某一種原型全部換；mounts＝指名的那幾座（沒寫位置就留在原位），沒有的代號就是新加的。其餘的砲不動
   part(d, s, ctx, lib) { usePart(d, 'LOD0', s, s.nodes, lib); },
   anchors(d, s, ctx) { const chunks = addAnchors(d, find(d, 'LOD0'), s, ctx(d)); if (Object.keys(chunks).length) { const L0 = find(d, 'LOD0'); L0.setExtras({ ...L0.getExtras(), chunks: { ...extra(L0, 'chunks'), ...chunks } }); } },
 };
+function pickOut(d, node, s) {
+  for (const k of ['keep', 'cap', 'maxOpen']) if (s[k] !== undefined) throw new Error(`整塊挑不用寫 ${k}（沒有斷口，沒挑到的留在 ${s.node}）`);
+  const got = pickLumps(node, s.into); const prims = node.getMesh().listPrimitives(); const cut = prims.map(() => new Set()); const par = node.getParentNode();
+  for (const [name, list] of Object.entries(got)) { const m = d.createMesh(name); for (const [n, p] of prims.entries()) { const t = list.flatMap((l) => l.tris.filter(([k]) => k === n).map(([, i]) => i)).sort((a, b) => a - b); if (!t.length) continue; t.forEach((i) => cut[n].add(i)); m.addPrimitive(subset(d, p, t)); } par.addChild(d.createNode(name).setMesh(m).setMatrix(node.getMatrix())); }
+  for (const [n, p] of prims.entries()) { if (!cut[n].size) continue; const rest = Array.from({ length: primTris(p) }, (_, i) => i).filter((i) => !cut[n].has(i)); node.getMesh().removePrimitive(p); if (rest.length) node.getMesh().addPrimitive(subset(d, p, rest)); } if (!node.getMesh().listPrimitives().length) node.dispose();
+}
+// 換砲時的高度。零件庫的原點在座底；經典版的不一定：陽炎的表記的是耳軸（直接換會浮起來），大和的原點在甲板、砲圍往下埋 0.9 公尺。所以拿掉舊砲之後，在舊砲的底和它的原點之間找朝上的面，挑離原點最近的，把新砲放在那上面
+const SAME = 0.05; const SEAT = 0.5; const AROUND = 2.5; // 公尺：原點離甲板 5 公分內就不動；找甲板時上下各多找多少；舊砲畫在船身裡時，離砲座多近的塊算它的
+function oldFoot(d, q, drop) {
+  const n = find(d, `part_${q.part}`); if (n) return q.at[1] + bbox(triangles(n)).lo[1]; let lo = Infinity;
+  for (const name of drop || []) { const o = find(d, name); if (o?.getMesh()) for (const l of lumpsOf(o)) if (Math.hypot((l.lo[0] + l.hi[0]) / 2 - q.at[0], (l.lo[2] + l.hi[2]) / 2 - q.at[2]) < AROUND) lo = Math.min(lo, l.lo[1]); } return Number.isFinite(lo) ? lo : null;
+}
+function deckUnder(t, [x, y, z], foot) { // 那一點上朝上的面裡，在舊砲範圍內、離原點最近的那一個；都不在範圍內就回傳最近的，給錯誤訊息用
+  const [lo, hi] = [Math.min(foot, y) - SEAT, y + SEAT]; let best = null; for (let i = 0; i < t.length; i += 9) { const [ax, ay, az, bx, by, bz, cx, cy, cz] = t.slice(i, i + 9); const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (det > -1e-9) continue; const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / det; const v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / det; if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue; const h = u * ay + v * by + (1 - u - v) * cy; if (best === null || Math.abs(h - y) < Math.abs(best - y)) best = h; } return { h: best, ok: best !== null && best >= lo && best <= hi };
+}
+function seat(d, R, list, foot, lib, part) {
+  if (!list.length) return; const lo = bbox(partSoups(part, 0).flatMap((s) => s.p)).lo[1]; const t = Array.from(triangles(R)); const bad = [];
+  for (const q of list) { const done = lib.seats.get(q.id); if (done !== undefined) { q.at = [q.at[0], done, q.at[2]]; continue; } const y = foot.get(q.id); const own = '。看圖確認後，在 mounts 裡替它寫 at'; // 近景照平常版的高度，兩邊才一樣
+    if (lo > 0.05) { bad.push(`${q.id}：零件最低的地方比自己的原點高 ${cm(lo)} 公尺，原點不在座底`); continue; } if (y === null) { bad.push(`${q.id}：找不到它的舊砲，量不出原來的座底${own}`); continue; } const { h, ok } = deckUnder(t, q.at, y);
+    if (!ok) { bad.push(`${q.id}：舊砲從 ${cm(Math.min(y, q.at[1]))} 到 ${cm(q.at[1])}，${h === null ? '那裡沒有甲板' : `最近的甲板在 ${cm(h)}，差超過 ${SEAT} 公尺`}${own}`); continue; } if (Math.abs(h - q.at[1]) > SAME) q.at = [q.at[0], r(h, 3), q.at[2]]; lib.seats.set(q.id, q.at[1]); }
+  if (bad.length) throw new Error(`換砲後高度對不上：${bad.join('；')}`);
+}
 // 把擺放表改寫成清單（代號不變），指名的換成零件庫的原型；沒人用的舊原型拿掉。平常版與近景各做一次
 function usePart(d, root, s, drop, lib) {
   const { e: pe, p } = lib.get(s.part); const R = find(d, root); const list = mountsOf(R.getExtras()); const name = `part_${pe.id}`; const facts = { part: pe.id, arc: p.yaw ? [p.yaw.min, p.yaw.max] : null, ...(elevOf(p) && { elev: elevOf(p) }), muzzles: (p.guns || []).map((g) => g.at.map((x, i) => x + g.muzzle[i])) };
   if (!s.swap && !s.mounts?.length) throw new Error('要寫 swap（換掉哪一種原型）或 mounts（換哪幾座）'); if (s.swap && !list.some((q) => q.part === s.swap)) throw new Error(`沒有砲座用到原型 ${s.swap}；現在用的是 ${[...new Set(list.map((q) => q.part))].join('、') || '（沒有）'}`);
   if (lib.baked && !drop?.length) throw new Error('舊砲畫在船身裡（bakedMounts），直接換會疊成兩份：先用 split 把舊砲切出來，再寫進 nodes 一起拿掉');
   if (find(d, name) && !lib.fresh.has(`${root}|${name}`)) throw new Error(`原檔已經有 ${name}，和零件庫的 ${pe.ref} 撞名`);
+  const auto = list.filter((q) => { const m = s.mounts?.find((x) => x.id === q.id); return !m?.at && (m || q.part === s.swap); }); const foot = new Map(auto.map((q) => [q.id, oldFoot(d, q, drop)]));
   if (s.swap) for (const q of list) if (q.part === s.swap) { delete q.arc; delete q.elev; Object.assign(q, facts); }
   for (const { zone, ...m } of s.mounts || []) { const q = list.find((x) => x.id === m.id); if (!q && !m.at) throw new Error(`砲座 ${m.id} 原檔沒有；要新加就寫 at`); const o = q || { yaw: 0 }; if (zone) { o.zone = zone; delete o.loose; } if (q) { delete q.arc; delete q.elev; } if (!q) list.push(o); Object.assign(o, facts, m); }
   for (const n of drop || []) { if (!find(d, n)) throw new Error(`${root === 'CLOSE' ? '近景' : '原檔'}找不到節點 ${n}`); DO.drop(d, { node: n }); }
+  seat(d, R, auto, foot, lib, p);
   if (!find(d, name)) { lib.fresh.add(`${root}|${name}`); d.getRoot().listScenes()[0].addChild(d.createNode(name).setMesh(meshOf(d, name, partSoups(p, 0, root === 'CLOSE'))).setExtras({ part: pe.id })); }
   R.setExtras({ ...R.getExtras(), mounts: list }); const used = new Set(placesOf(R.getExtras()).map(([id]) => `part_${id}`)); for (const n of [...roots(d)]) if (n.getName().startsWith('part_') && !used.has(n.getName())) n.dispose();
 }
@@ -94,12 +121,13 @@ function standard(d, type) {
 }
 export async function buildClassic(repo, e, opt = {}) {
   const patch = opt.patch || repo.json(e, 'patch.json'); const bad = validate('patch', patch, `${e.ref} patch.json`); if (bad.length) throw new Error(bad.join('\n')); const log = []; const file = (n) => opt.files?.[n] || path.join(e.dir, `${n}.glb`); const d = await open(file('source')); const now = state(d, 'LOD0'); if (!now) throw new Error(`${e.ref} 的原檔沒有 LOD0`); const L0 = find(d, 'LOD0'); standard(d, patch.type);
-  const errs = []; const ctx = context(patch.type); const lib = { get: (id) => partOf(repo, id, e.pack), fresh: new Set(), baked: e.spec.flags?.bakedMounts };
+  const errs = []; const ctx = context(patch.type); const lib = { get: (id) => partOf(repo, id, e.pack), fresh: new Set(), seats: new Map(), baked: e.spec.flags?.bakedMounts };
   for (const [i, s] of patch.steps.entries()) {
     const where = `${e.ref} 修補第 ${i + 1} 步（${s.do}）`; const miss = TARGET[s.do](s).map((n) => { const w = s.expect && (s.expect.tris !== undefined ? s.expect : s.expect[n]); return expect(d, n, w, where); }).filter(Boolean); if (miss.length) { errs.push(...miss); continue; } // 對不上就不做這一步，把全部的錯一次列完
     try { if (s.do === 'include') await include(repo, e, d, s, opt); else DO[s.do](d, s, ctx, lib); log.push(`${where}：${s.why}`); } catch (x) { errs.push(`${where}：${x.message}`); }
   }
-  const prog = path.join(repo?.root || '.', 'tools/models/patches', `${e.id}.mjs`); if (!errs.length && fs.existsSync(prog)) await (await import(pathToFileURL(prog))).default(d, { state, find, expect });
+  const prog = path.join(repo?.root || '.', 'tools/models/patches', `${e.id}.mjs`); if (!errs.length && !opt.partial && fs.existsSync(prog)) // 只套前幾步時不跑：它要的節點可能還沒改好
+    await (await import(pathToFileURL(prog))).default(d, { state, find, expect });
   if (errs.length) { const x = new Error(`匯入停下來，${errs.length} 步對不上原檔：\n${errs.join('\n')}`); x.errors = errs; throw x; }
   turrets(d); hang(d); const odd = [...new Set([...nodes(d)].map((n) => n.name).filter((n) => !kindOf(n)))]; if (odd.length && !opt.partial) throw new Error(`${e.ref} 還有 ${odd.length} 個不認得的節點，在 patch.json 改名、合併或拿掉：${odd.join('、')}`); const box = bbox(triangles(L0)); fillUv(d, box, UV0[patch.type]); finishParts(d, 'LOD0', box, e, lib); if (!opt.quick) for (const n of roots(d)) if (!has(n)) bakeColor(d, n, { reach: Math.max(1, box.size[2] * 0.03), rays: 16 }); if (!opt.quick) fillColor(d, e.spec.flags?.vertexPaint);
   const other = async (n) => { if (!fs.existsSync(file(n))) return null; const x = await open(file(n)); standard(x, patch.type); if (n === 'source-close') for (const s of patch.steps) if (s.do === 'part') { if (!find(x, 'CLOSE')) throw new Error(`${e.ref} 的近景沒有 CLOSE`); try { usePart(x, 'CLOSE', s, s.closeNodes || s.nodes, lib); } catch (y) { throw new Error(`${e.ref} 的近景換零件（${s.part}）：${y.message}`); } } fillUv(x, box, UV0[patch.type]); finishParts(x, 'CLOSE', box, e, lib); fillColor(x, e.spec.flags?.vertexPaint); flat(x); return x; }; // 近景與殘骸：名稱、材質、座標照同一套整理

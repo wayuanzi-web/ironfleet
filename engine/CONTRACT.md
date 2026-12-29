@@ -11,8 +11,11 @@
 ## 1. 誰可以引用誰
 - 內容包（`packs/`）只有資料，沒有程式。
 - `modes/<類型>/`、`seats/<座位>/` 彼此不引用，也不引用引擎的程式檔。要用的都由參數傳進來：規則拿 `RuleCtx`，玩法畫面拿 `PartApi`，座位包拿 `SeatApi`。
-- 型別寫在註解裡：`@type {import('../../engine/public.d.ts').SeatModule}`。只准指 `engine/public.d.ts`；沒寫在裡面的不能用。不可以用 `any` 或 `@ts-ignore` 繞過去。
+- 型別寫在註解裡：`@type {import('../../engine/public.d.ts').SeatModule}`，或 `@import { SeatModule } from '../../engine/public.d.ts'`。只准指 `engine/public.d.ts`；沒寫在裡面的不能用。
+- 不可以繞過去：`any`、`*`、`?`、`Function`、`@ts-ignore`、先轉成 `unknown` 再轉、硬轉成多一格的型別，都會紅。`JSON.parse()` 這類回傳 `any` 的，先寫明型別再用。
+- 程式只用 `.js`（或 `.mjs`）；要載入哪個檔寫成固定的字，不用算的。
 - 引擎不引用 `modes/`、`seats/`、`packs/`，不出現國家、年代、地名、艦名、機型。
+- 模擬那一半不用 `Math.random`、`Date`；要看真實時間的由外面傳進來。
 - 模擬那一半（`core` `sense` `air` `ship` `sub` `land` `weapons` `schema`，和 `world` 的查詢）不碰畫面、不讀網頁，沒有瀏覽器也能跑。
 - 行為模組與武器要交給核心的函式只在引擎裡用，不公開，見 `docs/plans/07-engine.md` 第 23 節。
 
@@ -24,7 +27,7 @@
 | `modes/<類型>/view.js` | `view` | `ModeViewModule` | 可以 |
 | `seats/<座位>/index.js` | `seat` | `SeatModule` | 不可以 |
 
-- **`rules.js` 只記結算圖要的數字**，不判條件、不判輸贏。狀態是一包純資料，跟著存檔走。不准有檔案層級會變的變數、自己的亂數、真實時間、瀏覽器。
+- **`rules.js` 只記結算圖要的數字**，不判條件、不判輸贏。狀態是一包純資料，跟著存檔走。不准有檔案層級會變的變數、自己的亂數、真實時間、瀏覽器；它載入的檔一起算，會紅。
 - 它看得到真實狀態，所以不准拿來下命令或給提示。`RuleCtx.signal()` 只收數字、代號、我方單位。
 - **畫面那一半**畫敵人只准讀 `Snapshot.intel`，不准拿 `Snapshot.units` 裡的敵人來標。
 - 補彈、連殺、換機、場長上限的倒數都讀快照（`KeyState`、`RampageView`），不自己算秒數。
@@ -88,7 +91,7 @@ export const seat = {
 1. 整場紀錄 `ChainRun` 加一筆 `result: null` 的這一段，存起來。
 2. `buildSetup()` 組出 `BattleSetup`；`createBattle(setup, rules)` 拿到 `BattlePort`。
 3. 每一格：`BattlePort.advance(realSec)` → `BattlePort.snapshot()` → `BattlePort.drain()` → 零件的 `onEvent`、`frame` → 畫。
-4. 收到 `end` 事件：`BattlePort.result()` 填回整場紀錄 → 舊零件 `end`、`dispose` → `nextStep()` 問下一步；回 `end` 就叫 `settleChain()`。
+4. 收到 `end` 事件：`BattlePort.result()` 填回整場紀錄 → `nextStep()` 問下一步；回 `end` 就叫 `settleChain()`。舊零件一定會先 `end` 再 `dispose`，但是在問下一步之前還是之後收【未定案・0-5e】：現在以 `docs/plans/09-shell-look.md`「換段」那一節為準（先問，選擇時畫面停在最後一格，再收）。
 
 - 要跑幾步、用什麼倍率、跑不跑得完，全由核心決定。外殼與零件不自己算時間。
 - `BattleSetup` 只有數字、座標與代號：補丁、`@` 開頭的、兵器與無雙的差別，組成以前都換好了。核心不知道是史實還是穿越。
@@ -122,7 +125,7 @@ export const seat = {
 ## 8. 加一個模組
 每個模組一個資料夾：`engine/<塊>/`、`engine/weapons/<種類>/`、`modes/<類型>/`、`seats/<座位>/`。同一筆要有：
 1. `README.md`：第一行標題，第二段**一句話**說它做什麼（`INDEX.md` 抄這一句），再寫怎麼叫、要給什麼、最小範例。
-2. 至少一個 `*.test.js`，不開瀏覽器就能跑。放在模組裡，或 `test/` 底下同名的資料夾。
+2. 至少一個 `*.test.js`（或 `*.test.mjs`），用 `node:test` 寫，不開瀏覽器就能跑。放在模組裡，或 `test/` 底下同名的資料夾。別種檔名不會被跑，會紅。
 3. 回答五個問題（單位與座位才要）：聽不聽得懂命令；沒有玩家時會不會自己打；玩家開和電腦開接不接得上；被各種武器打到會怎樣；存下來再還原結果一不一樣。
 
 少了前兩樣，`npm run check` 會紅。引擎、玩法零件、座位包的程式一律用 `import`／`export`。

@@ -14,6 +14,7 @@
 | `params.json` | `turrets[].arc`、`mounts[].arc` | 弧度 | 射界 `[最小, 最大]`，以 `yaw` 為 0 往兩邊算 |
 | `params.json` | `joints[].min`、`max` | 弧度 | 可動零件的範圍，照自己的 `axis` 轉 |
 | `params.json` | `joints[].rate` | 弧度／秒 | 轉多快 |
+| `params.json`、`patch.json` 的 `joint`、`hull.json`、`meta.json` | 寫了 `slide: true` 的那一個的 `min`、`max`、`rate` | **公尺、公尺／秒** | 不是轉，是沿著 `axis` 滑（零戰座艙罩）；0＝模型裡的位置 |
 | 零件 `params.json` | `shapes` 或 `recipe` | — | 網格從哪來，只寫一個：`shapes` 是方塊清單；`recipe` 是 Blender 做的，`make` 寫做法的名字，其他格是那個做法要的數字，砲管也由它做。見 [ship-script.md](ship-script.md) |
 | 零件 `params.json` | `yaw.min`、`max`、`rate` | 弧度、弧度／秒 | 砲座左右轉 |
 | 零件 `params.json` | `guns[].pitch.min`、`max`、`rate` | 弧度、弧度／秒 | 砲管上下，抬高為正 |
@@ -84,7 +85,7 @@
 | `ladders` | 甲板室前後牆的直梯（近景）：`[第幾個甲板室（0 起）, x, 朝前 −1／朝後 1, z 微調]` |
 | `directors` | 94 式高射裝置 `[x, y, z]` |
 | `funnels[]` | `z` 底部中心、`y0`、`y1` 底與頂、`rake` 每高 1 公尺往後幾公尺、`w0 l0`／`w1 l1` 底部／頂部的寬與長、`flare` 基座外擴、`capSlope` 頂部前高後低、`whistleT` 汽笛在幾成高、`pipes` 蒸汽管的 x、`rearHood` 頂部後緣護罩（近景） |
-| `masts[]` | `z`、`y0` 桅腳，`y1`、`zt` 桅頂；`scale` 橫桁、平台等尺寸的倍數（大和＝1）、`gaff` 斜桁 `[離頂幾公尺, 往上, 往後]`、`blackFrom` 這個高度以上塗黑、`radar13` 13 號電探、`struts`＋`strutYard`＋`strutTies` 往後張開的斜桿、`boom` 吊桿的兩端 |
+| `masts[]` | `z`、`y0` 桅腳，`y1`、`zt` 桅頂；`scale` 橫桁、平台等尺寸的倍數（大和＝1）、`gaff` 斜桁 `[離頂幾公尺, 往上, 往後]`、`blackFrom` 這個高度以上塗黑、`radar13` 13 號電探：`true` 左右各一組，或寫一串離中線的距離（只要一組在正後方寫 `[0]`）、`r` 主柱底部半徑（不寫 0.55，頂桅與斜腳照比例）、`legZ` 兩支斜腳的腳在桅腳前面（負）或後面（正）幾公尺（不寫在前面）、`legX`、`legY` 腳離中線多遠、多高、`struts`＋`strutYard`＋`strutTies` 往後張開的斜桿、`boom` 吊桿的兩端 |
 | `aft` | 日本戰艦的後部艦橋：`z`、`y0`、`y1`、測距儀長 `rf`。塔身粗細固定 |
 | `bridge` | 艦橋。`make` 是做法，目前只有 `jp-tower`（日本的塔型艦橋） |
 
