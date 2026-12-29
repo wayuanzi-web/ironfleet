@@ -15,7 +15,7 @@ import { lumpsOf } from './lib/lumps.mjs';
 import { cm, readJson, writeJson } from './lib/util.mjs';
 const KEYS = [['file', 'source'], ['close', 'source-close'], ['wreck', 'source-wreck']];
 export async function importClassic(repo, e, { from, commit } = {}) {
-  if (e.spec.origin !== 'classic') throw new Error(`${e.ref} 已經是自己的模型（origin 不是 classic），經典版的更新只通知、不覆蓋`); const patch = repo.json(e, 'patch.json'); if (!patch) throw new Error(`${e.ref} 沒有 patch.json`); const refs = repo.json(e, 'refs.json', {}); const git = (...a) => execFileSync('git', a, { cwd: from, maxBuffer: 1 << 28 });
+  if (e.spec.origin !== 'classic') throw new Error(`${e.ref} 已經是自己的模型（origin 不是 classic），經典版的更新只通知、不覆蓋`); const patch = repo.json(e, 'patch.json'); if (!patch) throw new Error(e.spec.extends ? `${e.ref} 是差分，沒有自己的原檔：匯入母檔 ${e.spec.extends}` : `${e.ref} 沒有 patch.json`); const refs = repo.json(e, 'refs.json', {}); const git = (...a) => execFileSync('git', a, { cwd: from, maxBuffer: 1 << 28 });
   const full = git('rev-parse', commit || patch.from.commit).toString().trim(); const files = {}; const tmp = fs.mkdtempSync(path.join(repo.root, 'out-import-')); // 先在旁邊試，過了才換掉原檔
   try {
     for (const [k, n] of KEYS) if (patch.from[k]) { files[n] = path.join(tmp, `${n}.glb`); fs.writeFileSync(files[n], git('show', `${full}:${patch.from[k]}`)); }
