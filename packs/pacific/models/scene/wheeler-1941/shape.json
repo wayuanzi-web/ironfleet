@@ -1,0 +1,9 @@
+{
+ "schema": 1,
+ "strokes": [
+  {"do":"level","id":"rwy-wheeler","line":[[2380,-5140],[3900,-5140]],"w":90,"h":254,"blendM":60,"why":"草地跑道東西向，整成幾乎平的","src":"推定"},
+  {"do":"level","id":"rwy-haleiwa","line":[[-3680,7925],[-2870,8625]],"w":60,"h":2.4,"blendM":40,"why":"哈雷瓦沒鋪面的一條，緊貼海岸","src":"推定"},
+  {"do":"paint","id":"grass-wheeler","line":[[2450,-4990],[3850,-4990]],"w":440,"ground":"grass","why":"韋勒整片草地","src":"推定"},
+  {"do":"paint","id":"grass-haleiwa","line":[[-3650,7950],[-2900,8600]],"w":80,"ground":"grass","why":"哈雷瓦草地跑道","src":"推定"}
+ ]
+}

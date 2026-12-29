@@ -8,6 +8,7 @@ import { makeSink } from './sink.mjs';
 import { joints, makeMeta } from './meta.mjs';
 import { DATA_CODE, codeHash, keys, libVersion } from './key.mjs';
 import { CLASSIC_PARTS } from './mounts.mjs';
+import { nodes } from './doc.mjs';
 import { validate } from './format.mjs';
 import { modelRules } from './rules.mjs';
 import { buildMaterial } from './textures.mjs';
@@ -30,6 +31,10 @@ function rigOf(repo, e, doc) {
   for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) { const [B, W, P] = ['_BONE', '_WEIGHT', '_PART'].map((n) => p.getAttribute(n)); if (!B) { if (mesh || rig) throw new Error(`${e.ref} 的網格 ${m.getName()} 沒有 _BONE：人形的每一片都要有骨架`); continue; } if (!W || !P) throw new Error(`${e.ref} 的網格 ${m.getName()} 有 _BONE，少了 _WEIGHT 或 _PART`); mesh ||= { bones: 0, parts: 0, weight: [1, 0] }; mesh.bones = Math.max(mesh.bones, top(B)); mesh.parts = Math.max(mesh.parts, top(P)); for (let i = 0; i < W.getCount(); i++) { const w = W.getScalar(i); mesh.weight = [Math.min(mesh.weight[0], w), Math.max(mesh.weight[1], w)]; } }
   const odd = rigErrors(rig, mesh, e.ref); if (odd.length) throw new Error(odd.join('\n')); return rig;
 }
+// 接點的位置、上一層、軸、範圍。近景的零件比較細，長寬高本來就不同，不比
+const placeOf = (j) => j && canon([j.kind, j.at, j.parent, j.axis, j.min, j.max, j.slide]);
+// 匯入的近景裡，會動的零件底下有固定名單以外的網格（砲衣 S1g0b）：各自留著，不併進 fine
+const keepNames = (doc) => new Set([...nodes(doc)].filter((n) => n.parent && n.parent.getName() !== 'CLOSE').map((n) => n.name));
 // 建出來的結果會受什麼影響，全部算進去；少算一樣，就會拿到舊的。來源與零件在 key 裡，其餘都在這裡
 function stampOf(repo, e, key) {
   const units = repo.unitsOf(e).map((u) => { let sink; try { sink = sinkSrc(repo, u, e); } catch (x) { sink = x.message; } return [u.ref, path.relative(repo.root, u.dir), readJson(path.join(u.dir, 'zones.src.json'), null), sink]; }); const info = partInfo(repo, e);
@@ -39,11 +44,11 @@ export async function buildModel(repo, e, { out, version = libVersion(), key, fo
   key ||= keys(repo, version)('model', e.ref); const stamp = stampOf(repo, e, key); const mine = repo.json(e, 'meta.json'); const kept = { sinkCheck: mine?.sinkCheck || null, practices: mine?.practices }; const file = out && path.join(out, 'models', `${e.ref}.json`); const old = file && readJson(file, null); const assets = out && path.join(out, 'assets');
   if (!force && old?.stamp === stamp && fs.existsSync(path.join(assets, 'index', `${key}.json`))) return { ...old, meta: { ...old.meta, sinkCheck: isShip(old.type) ? kept.sinkCheck : null, practices: kept.practices || { no: null, ids: [] } }, cached: true };
   // 分層檔只看鑰匙；改耐久、改出處不必重新壓檔
-  const b = await buildDoc(repo, e); await tidy(b.doc); const own = !isClassic(repo, e); if (own && b.closeDoc) await tidy(b.closeDoc); const units = unitData(repo, e, b).map(({ u, ...x }) => ({ ref: u.ref, dir: path.relative(repo.root, u.dir).split(path.sep).join('/'), ...x })); const f = await finish(b.doc, { closeDoc: b.closeDoc, wreckDoc: b.wreckDoc, closeCuts: b.params?.closeCuts || [], big: b.box.size[2] > 100 });
+  const b = await buildDoc(repo, e); await tidy(b.doc); const own = !isClassic(repo, e); if (b.closeDoc && (own || b.closeRan)) await tidy(b.closeDoc, { moving: own ? undefined : keepNames(b.closeDoc) }); const units = unitData(repo, e, b).map(({ u, ...x }) => ({ ref: u.ref, dir: path.relative(repo.root, u.dir).split(path.sep).join('/'), ...x })); const f = await finish(b.doc, { closeDoc: b.closeDoc, wreckDoc: b.wreckDoc, closeCuts: b.params?.closeCuts || [], big: b.box.size[2] > 100 });
   const rig = rigOf(repo, e, b.doc); if (rig) { const d = Buffer.from(JSON.stringify(rig)); const n = `${sha(d, 20)}.json`; f.files.set(n, d); f.index.clips = { file: n, bytes: d.length }; } // 骨架與動作跟著模型一起出貨
   const shipped = (l) => read(f.files.get(l.file)); const near = await shipped(f.index.layers.near);
   const meta = makeMeta(repo, e, b, near, { version, ...kept, tex: f.tex, stats: f.stats, index: f.index, rig }); const rules = modelRules(repo, e, b, units[0]?.hull);
-  if (own && b.closeDoc) { const [x, y] = [meta.joints, joints(await shipped(f.index.layers.close[0]), 'CLOSE')]; for (const n of new Set([...Object.keys(x), ...Object.keys(y)])) if (canon(x[n]) !== canon(y[n])) rules.bad.push(`${e.ref} 的接點 ${n} 在近景和平常版不同`); } // 升級只加細節，接點一個字都不能差
+  if (b.closeDoc && (own || b.closeFrom === 'copy')) { const [x, y] = [meta.joints, joints(await shipped(f.index.layers.close[0]), 'CLOSE')]; for (const n of new Set([...Object.keys(x), ...Object.keys(y)])) if (own ? canon(x[n]) !== canon(y[n]) : placeOf(x[n]) !== placeOf(y[n])) rules.bad.push(`${e.ref} 的接點 ${n} 在近景和平常版不同`); } // 升級只加細節，接點一個字都不能差
   const index = { id: e.id, key, ...f.index }; const res = { stamp, key, ref: e.ref, libVersion: meta.libVersion, index, meta, units, type: b.type, log: b.log || [], rules };
   if (out) { for (const [n, d] of f.files) { const p = path.join(assets, n); if (!fs.existsSync(p)) { fs.mkdirSync(assets, { recursive: true }); fs.writeFileSync(p, d); } } writeJson(path.join(assets, 'index', `${key}.json`), index); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(res)); }
   return { ...res, files: f.files, doc: b.doc, box: b.box, cached: false };
