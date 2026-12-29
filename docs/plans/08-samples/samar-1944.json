@@ -234,7 +234,7 @@
           "id": "turn-back",
           "when": {
             "any": [
-              {"time-bought": {"atLeast": 600}},
+              {"time-bought": {"group": "heavies", "capSec": 60, "atLeast": 600}},
               {"all": [{"t": 330}, {"not": {"inflight": {"kind": "torpedo", "by": "player", "atLeast": 1}}}]},
               {"t": 510}
             ]
@@ -253,11 +253,11 @@
           "seat": "ship",
           "preset": "captain",
           "start": {"from": "sea", "at": [0, 0], "hdg": 0, "speed": 18},
-          "onPlayerLost": {"do": "ai-takeover", "until": "end", "needs": {"time-bought": {"atLeast": 360}}},
+          "onPlayerLost": {"do": "ai-takeover", "until": "end", "needs": {"time-bought": {"group": "heavies", "capSec": 60, "atLeast": 360}}},
           "onDry": {"do": "other-weapon", "weapon": "pacific.gun-5in", "text": "dry.torpedo"},
           "order": {"do": "attack", "target": "cruisers"},
           "passRule": {"inM": 5000, "outM": 7000},
-          "bar": {"text": "bar.time-bought", "show": {"time-bought": {"atLeast": 600}}, "ticks": [360]},
+          "bar": {"text": "bar.time-bought", "show": {"time-bought": {"group": "heavies", "capSec": 60, "atLeast": 600}}, "ticks": [360]},
           "goal": {
             "common": {
               "win": {"all": [{"protect": {"group": "cve", "atLeast": 4}}, {"forced-turn": {"group": ["heavies"], "by": "player", "atLeast": 1}}]},

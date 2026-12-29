@@ -96,6 +96,7 @@ export function walk(file, P, difficulty = 'normal') {
 
 if (process.argv[1]?.endsWith('walk.mjs')) {
   const dir = process.argv[2] ?? 'docs/plans/08-samples', difficulty = process.argv[3] ?? 'normal', kinds = JSON.parse(fs.readFileSync(`${dir}/../08-conditions.json`, 'utf8'));
+  must(['easy', 'normal', 'hard'].includes(difficulty), `沒有這種難度：${difficulty}`);
   const rows = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort().flatMap(f => { const t = Date.now(), r = walk(f.slice(0, -5), { file: JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')), swap: n => n, kinds }, difficulty); console.error(f, Date.now() - t, 'ms'); return r; });
   console.log('| 檔、鏈 | 組合 | 走到出星星的路線 | 不重複的局面 | 開打次數 | 最多幾步 | 一段最長幾秒 | 贏／部分／輸 | 出現過的星數 | 遇到的收場 |\n|---|---|---|---|---|---|---|---|---|---|');
   for (const r of rows) console.log(`| \`${r.name}\` ${r.chain} | ${r.combos} | ${r.routes} | ${r.states} | ${r.fights} | ${r.steps} | ${r.longest} | ${r.outcomes.win}／${r.outcomes.partial}／${r.outcomes.lose} | ${[...r.stars].sort().join('、')} | ${Object.keys(r.ends).map(k => `\`${k}\``).join(' ')} |`);
