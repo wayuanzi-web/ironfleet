@@ -72,6 +72,33 @@
 
 檢查報「沒有原型 part_…」時，先打開圖看砲在不在，再決定是上面這一種，還是真的少了。**匯入的每一艘都要打開展示頁，和原檔並排看過**；0 項錯誤不代表畫面對。
 
+## 近景：匯入的，或由平常版加細
+有兩種來法，**寫法一樣**：在 `tools/models/patches/<代號>.mjs` 匯出 `close`。沒寫就不跑。
+
+```js
+import { meshOf } from '../lib/mesh.mjs';
+import { shapes } from '../lib/geom.mjs';
+export function close(d, { find, state, expect, from }) {
+  const soups = [...shapes([{ shape: 'box', mat: 'paint', lib: 'steel-deck', at: [6, 15.5, -20], size: [1.4, 0.7, 3] }]).values()];
+  find(d, 'CLOSE').addChild(d.createNode('ammo-cart').setMesh(meshOf(d, 'ammo-cart', soups)));
+}
+```
+| `from` | 什麼時候 | `d` 是什麼 |
+|---|---|---|
+| `'import'` | 有 `source-close.glb`（大和） | 匯入的近景，零件已經換好 |
+| `'copy'` | 沒有那個檔（翔鶴、瑞鶴） | 修補全部套完的平常版複製一份；用到零件庫的砲與零件，自動換成比較細的那一份 |
+
+- 兩種的根節點都叫 `CLOSE`，砲塔、接點的名字和平常版相同。形狀清單的寫法見 [format.md](format.md)「形狀清單」。
+- 新加的網格要有法線（`meshOf` 會做）；貼圖座標、接觸陰影自動補。漆色烤在頂點顏色的船（`vertexPaint`），新加的顏色用材質的底色，或自己寫 `COLOR_0`；不要拿原檔的 `paint` 來用，會是白的。
+- 掛在 `CLOSE` 底下的，名字隨便取，出貨時照材質併進 `fine`。掛在會動的零件底下的（砲塔上的梯子）併進那個零件，跟著轉。不能掛在別的節點底下。
+- **接點、轉軸不可以動**。`'copy'` 的會和平常版比，差一個就擋。
+- 母檔有寫、差分沒寫時，差分也會跑母檔的。
+
+## 細節零件：`detail/3.json`～`5.json`
+匯入的船也能用，不必是差分。寫法和自己做的一樣（[format.md](format.md)），修補全部套完才放，`"deck"` 從切好的船殼量。
+- 第 3、4 級平常版與近景都有；**第 5 級只在近景**，所以要先有近景：有 `source-close.glb`，或匯出 `close`（可以是空的函式）。都沒有會停下來。
+- 較高的層寫同代號，近景用細的，平常版仍用原來那一個。
+
 ## 匯入的船當母檔：做年代版本
 同一艘船的另一個年份，不複製原檔。新資料夾放三個檔：
 1. `spec.json`：`"extends": "shokaku-1944-06"`、`"origin": "classic"`，`flags` 要有母檔的每一個（用同一個原檔），`parts` 寫這次用到的零件。

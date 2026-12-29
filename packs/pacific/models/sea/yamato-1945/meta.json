@@ -17,12 +17,12 @@
     "4 月 7 日出擊時水上機可能已經送上岸；模型保留右舷彈射器上的 1 架，和經典版一樣"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.24",
-  "tris": {"LOD0": 102044, "LOD0-own": 67232, "LOD1": 21995, "LOD2": 4398, "CLOSE": 450040, "CLOSE-own": 312856},
+  "libVersion": "0.1.25",
+  "tris": {"LOD0": 102044, "LOD0-own": 67232, "LOD1": 21995, "LOD2": 4398, "CLOSE": 450910, "CLOSE-own": 313150},
   "draws": {"LOD0": 40, "LOD1": 6, "LOD2": 5, "CLOSE": 52},
   "nodes": 159,
   "textures": {"count": 20, "halfMB": 41.5, "fullMB": 166},
-  "bytes": {"far": 808536, "near": 1277136, "close": 5576712, "wreck": 8755952, "texHalf": 461084, "texFull": 1260346},
+  "bytes": {"far": 808536, "near": 1277136, "close": 5579472, "wreck": 8755952, "texHalf": 461084, "texFull": 1260346},
   "size": {"x": 38.91, "y": 54.36, "z": 263.19},
   "materials": ["canvas", "deck", "emissive", "glass", "hull", "metal", "paint"],
   "joints": {
