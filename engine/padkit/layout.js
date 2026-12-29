@@ -19,6 +19,7 @@ const TOKEN = /\s*(?:(\d+(?:\.\d+)?)|([A-Za-z]\w*(?:\.\d)?(?:\.[lrtbwh])?)|([-+*
 /** @param {string | number} src @param {(name: string) => number} look */
 export function solve(src, look) {
   if (typeof src === 'number') return src;
+  /** @type {(number | string)[]} */
   const toks = [];
   for (TOKEN.lastIndex = 0; TOKEN.lastIndex < src.trimEnd().length;) {
     const m = TOKEN.exec(src);
@@ -26,7 +27,8 @@ export function solve(src, look) {
     toks.push(m[1] ? Number(m[1]) : m[2] || m[3]);
   }
   let i = 0;
-  const need = (t) => { if (toks[i++] !== t) throw new Error(`算式少了「${t}」：${src}`); };
+  const need = (/** @type {string} */ t) => { if (toks[i++] !== t) throw new Error(`算式少了「${t}」：${src}`); };
+  /** @returns {number} */
   const atom = () => {
     const t = toks[i++];
     if (typeof t === 'number') return t;
@@ -37,12 +39,14 @@ export function solve(src, look) {
       const all = [sum()];
       while (toks[i] === ',') { i++; all.push(sum()); }
       need(')');
-      return Math[t](...all);
+      return t === 'min' ? Math.min(...all) : Math.max(...all);
     }
     if (typeof t !== 'string' || !/^[A-Za-z]/.test(t)) throw new Error(`看不懂的算式：${src}`);
     return look(t);
   };
+  /** @returns {number} */
   const term = () => { let v = atom(); while (toks[i] === '*' || toks[i] === '/') v = toks[i++] === '*' ? v * atom() : v / atom(); return v; };
+  /** @returns {number} */
   const sum = () => { let v = term(); while (toks[i] === '+' || toks[i] === '-') v = toks[i++] === '+' ? v + term() : v - term(); return v; };
   const out = sum();
   if (i !== toks.length || !Number.isFinite(out)) throw new Error(`看不懂的算式：${src}`);
@@ -53,11 +57,13 @@ export function solve(src, look) {
  * @param {LayoutFile} layout @param {Screen} screen @param {{mover?: string, flip?: boolean}} [o] @returns {Record<string, Box>} */
 export function place(layout, screen, { mover, flip = false } = {}) {
   const [il, ir] = flip ? [screen.r, screen.l] : [screen.l, screen.r];
+  /** @type {Record<string, number>} */
   const env = { sw: screen.w, sh: screen.h, il, ir, ib: screen.b, aw: screen.w - il - ir, ah: screen.h - screen.b };
   // 一個位置的一個數字。逐個數字算，不是整個矩形一起算，所以寬可以用自己的左緣（「從這裡到某格為止」）
   /** @type {Record<string, number>} */
   const done = {};
   const busy = new Set();
+  /** @param {string} name @returns {number} */
   const look = (name) => {
     if (name in env) return env[name];
     if (name in done) return done[name];
@@ -71,9 +77,10 @@ export function place(layout, screen, { mover, flip = false } = {}) {
     busy.delete(name);
     return (done[name] = v);
   };
+  /** @param {string} n @param {import('../public.d.ts').SpotRect} s @param {string} f @returns {number} */
   const edge = (n, s, f) => {
     const [w, h] = [`${n}.w`, `${n}.h`];
-    if (f === 'w' || f === 'h') return solve(s[f], look);
+    if (f === 'w' || f === 'h') return solve(f === 'w' ? s.w : s.h, look);
     if (f === 'r') return env.aw - look(`${n}.l`) - look(w);
     if (f === 'b') return env.ah - look(`${n}.t`) - look(h);
     if (f === 'l') return s.l !== undefined ? solve(s.l, look) : s.r !== undefined ? env.aw - solve(s.r, look) - look(w) : env.sw / 2 - il + (s.cx ?? NaN) - look(w) / 2;
@@ -82,7 +89,7 @@ export function place(layout, screen, { mover, flip = false } = {}) {
     if (s.st !== undefined) return solve(s.st, look);
     return s.sb !== undefined ? env.sh - solve(s.sb, look) - look(h) : env.sh / 2 + (s.cy ?? NaN) - look(h) / 2;
   };
-  const box = (n) => ({ l: look(`${n}.l`), t: look(`${n}.t`), w: look(`${n}.w`), h: look(`${n}.h`) });
+  const box = (/** @type {string} */ n) => ({ l: look(`${n}.l`), t: look(`${n}.t`), w: look(`${n}.w`), h: look(`${n}.h`) });
   /** @type {Record<string, Box>} */
   const out = {};
   for (const [n, s] of Object.entries(layout.spots)) {
@@ -112,8 +119,9 @@ export function bindsAt(layout, spec, { phase = 'main', view = 'main' } = {}) {
   const name = mapName(layout, spec.preset);
   const map = /** @type {any} */ (layout.maps[name]);
   const swap = { ...map?.main, ...(phase === 'main' ? {} : map?.[phase]) };
+  /** @type {{spot: string, cell: string, how: string, bind: import('../public.d.ts').KeyBind}[]} */
   const out = [];
-  const add = (spot, ref, how) => {
+  const add = (/** @type {string} */ spot, /** @type {string} */ ref, /** @type {string} */ how) => {
     const { id: cell, param } = splitRef(ref);
     const bind = keys[cell];
     if (bind === undefined || bind === null) return;
@@ -137,7 +145,7 @@ export function touchBox(b) {
   const [w, h] = [Math.max(b.w, TOUCH), Math.max(b.h, TOUCH)];
   return { ...b, x: b.x - (w - b.w) / 2, y: b.y - (h - b.h) / 2, w, h };
 }
-const inBox = (b, x, y) => (b.round ? Math.hypot(x - b.x - b.w / 2, y - b.y - b.h / 2) <= b.w / 2 : x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+const inBox = (/** @type {Box} */ b, /** @type {number} */ x, /** @type {number} */ y) => (b.round ? Math.hypot(x - b.x - b.w / 2, y - b.y - b.h / 2) <= b.w / 2 : x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
 /** 手指點到哪個位置。鍵優先於搖桿；都不是就回傳 "FREE"（空白處：看或瞄） @param {Record<string, Box>} placed @param {number} x @param {number} y */
 export function spotAt(placed, x, y) {
   const names = Object.keys(placed).filter((n) => n !== 'STICK' && !HUD.includes(n));

@@ -242,7 +242,7 @@
 
 | 工作 | 做什麼 |
 |---|---|
-| 1-1 接口落地（#43） | `public.d.ts` 把【未定案・0-5e】的註解換掉、補幾格；清單在 `docs/HANDOFF-07-5e.md`。好幾段的行為可以先丟例外「還沒做」，留給 1-3a |
+| 接口（07，0-5e 合併後另一筆） | `public.d.ts`、`CONTRACT.md` 的【未定案・0-5e】換成定案的寫法，加 `outlook`、`redo`；逐格的改前改後在 `docs/HANDOFF-07-5e.md`。好幾段的行為可以先丟例外「還沒做」，留給 1-3a |
 | 1-2 內容包與檢查工具 | 0-5a 第 17 題第 8 點那張清單全部做；`goal.hopeless`、`released.countKills`、`inflight.from`、`tonnage.countDoomed`、`time-bought.capSec`、`sizeM` 進格式。一開場就按離開不會贏（擋）；要守的，`onDry` 寫 `return` 或 `finish`、或最後一架換機用完（**列出**）；停手以後等什麼（`single.mjs` 的 `AFTER`）併進 `08-conditions.json` |
 | 1-3a 戰場核心 | `core/` 的 `taskOf` 以外全部：`tallyOf`、`judge`、`nextStep`、`outlook`、`redo`、`settleChain`；`07-chain/check.mjs`、`walk.mjs` 改成正式測試 |
 | 1-9 外殼 | 段間卡、「已經不可能贏」那張卡、「現在結算」、重來選哪一段。不再等別人 |

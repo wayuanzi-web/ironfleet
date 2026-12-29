@@ -5,12 +5,12 @@ import { plain } from './text.js';
 export const DEFAULTS = {
   v: 1,
   control: {
-    airLayout: 'classic', airInput: 'stick', stickAt: 'finger', turnFeel: 'arcade', mirror: false, gunDrag: 'by-unit', gunRelease: 'by-role', holdToToggle: false, autoNextTarget: true,
+    airLayout: 'classic', airInput: 'stick', stickAt: 'fixed', turnFeel: 'arcade', mirror: false, gunDrag: 'by-unit', gunRelease: 'by-role', holdToToggle: false, autoNextTarget: true,
     sens: { stick: 'mid', look: 'mid', scope: 'mid', turret: 'mid', tilt: 'mid' }, invert: { pitch: false, look: false, tilt: false },
   },
   assist: {}, hints: 'by-difficulty',
-  view: { quality: 'auto', prefer: 'quality', font: 'l', units: 'metric', night: 'mid', weaponCam: 'pip', killSlow: true, sinkCine: 'full' },
-  access: { lessFlash: 'system', lessShake: 'system', colorBlind: false, haptic: true, soundText: false },
+  view: { quality: 'auto', prefer: 'quality', font: 's', units: 'metric', night: 'mid', weaponCam: 'pip', killSlow: true, sinkCine: 'full' },
+  access: { lessFlash: 'system', lessShake: 'system', colorBlind: false, haptic: true, soundText: true },
   volume: { music: 2, sfx: 3, alert: 3, voice: 3 },
   data: { saver: false },
 };
