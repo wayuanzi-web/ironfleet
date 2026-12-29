@@ -15,3 +15,6 @@ test('平常版和近景的程式都把舵往前搬 9 公尺：過，兩邊位�
 test('近景的程式沒有跟著搬：停，說是哪一塊、差多少', async (t) => {
   const x = await ship(t, [cut, turn], { close: true }); writeJson(`${x.d}/patch.json`, { ...readJson(`${x.d}/patch.json`), closeSteps: [cut] }); await accept(x.s.repo(), x.s.repo().models.get('_fake.big')); program(x.s, `${SHIFT}export function close() {}`); await assert.rejects(x.build(), /近景的 rud1 和平常版那一塊的中心差 9(\.0\d*)? 公尺/);
 });
+test('近景切錯塊（切到前面那片舵），程式照樣把它搬了 9 公尺：還是停', async (t) => {
+  const x = await ship(t, [cut, turn], { close: true }); const wrong = { ...cut, into: { rud1: [{ x: [-1, 1], y: [-10, -6.5], z: [108.4, 112.6] }] } }; writeJson(`${x.d}/patch.json`, { ...readJson(`${x.d}/patch.json`), closeSteps: [wrong] }); await accept(x.s.repo(), x.s.repo().models.get('_fake.big')); program(x.s, `${SHIFT}export function close(d, { find }) { push(d, find); }`); await assert.rejects(x.build(), /近景的 rud1 和平常版那一塊的中心差 1\d(\.\d+)? 公尺，可能切錯塊/);
+});
