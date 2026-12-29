@@ -40,7 +40,7 @@ def mat(name):
         cine_maps(nt, b, "canvasB")
     elif name == "glassW":   # B1 艦橋窗玻璃（近景）：深色、低粗糙、金屬 0、半透明（glTF alphaMode BLEND）；index_suggest.diff 再加菲涅耳、環境反射、省電畫質退化成不透明
         c = P["colors"]["glassW"]; b.inputs["Base Color"].default_value = (*[srgb(v) for v in c], 1)
-        b.inputs["Roughness"].default_value = 0.05; b.inputs["Metallic"].default_value = 0.0; b.inputs["Alpha"].default_value = P["tower"].get("glassAlpha", 0.32)
+        b.inputs["Roughness"].default_value = 0.05; b.inputs["Metallic"].default_value = 0.0; b.inputs["Alpha"].default_value = P.get("super", {}).get("bridge", {}).get("glassAlpha", 0.32)
         for k_, v_ in (("surface_render_method", 'BLENDED'), ("blend_method", 'BLEND')):
             try: setattr(m, k_, v_)
             except Exception: pass

@@ -7,11 +7,11 @@ import { shapes } from './geom.mjs';
 import { canon, sha, walk } from './util.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
-// 零件程式裡的顏色 → 管線的材質 [種類, 共用材質]。人員與帆布類都用帆布；深淺兩種灰用兩種漆面分開
-const LOOK = { steel: ['paint', 'steel-hull'], steel2: ['paint', 'paint-matte'], dark: ['metal', 'metal-bare'], lens: ['glass', 'glass'], canvas: ['canvas', 'canvas'], canvasB: ['canvas', 'canvas'], hammock: ['canvas', 'canvas'], rope: ['canvas', 'canvas'], sand: ['canvas', 'canvas'], crew: ['canvas', 'canvas'], crewH: ['canvas', 'canvas'], skin: ['canvas', 'canvas'] };
-export const RECIPE_LIBS = [...new Set(Object.values(LOOK).map(([, lib]) => lib))];
+// Blender 程式裡的顏色 → 管線的材質 [種類, 共用材質]。零件、上層構造、船殼共用這一份。人員與帆布類都用帆布；深淺兩種灰用兩種漆面分開
+const glass = ['glass', 'glass']; const paint = ['paint', 'paint-matte']; const LOOK = { hull: ['hull', 'steel-hull'], deck: ['deck', 'wood-deck'], deckS: ['deck', 'steel-deck'], deckwood: ['deck', 'wood-deck'], glassW: glass, lensB: glass, glassLamp: glass, refl: ['metal', 'metal-bare'], gold: ['metal', 'metal-bare'], brassW: ['metal', 'metal-bare'], mastB: ['metal', 'metal-bare'], white: paint, red: paint, green: paint, dialW: paint, winIn: paint, winCe: paint, winFl: paint, winFr: paint, steel: ['paint', 'steel-hull'], steel2: ['paint', 'paint-matte'], dark: ['metal', 'metal-bare'], lens: glass, glass, canvas: ['canvas', 'canvas'], canvasB: ['canvas', 'canvas'], hammock: ['canvas', 'canvas'], rope: ['canvas', 'canvas'], sand: ['canvas', 'canvas'], crew: ['canvas', 'canvas'], crewH: ['canvas', 'canvas'], skin: ['canvas', 'canvas'] };
+export const RECIPE_LIBS = ['steel-hull', 'paint-matte', 'metal-bare', 'glass', 'canvas'];
 const add = (to, from) => { for (let i = 0; i < from.length; i++) to.push(from[i]); };
-function soups(byColor) { const m = new Map(); for (const [c, p] of Object.entries(byColor)) { const [kind, lib] = LOOK[c]; const k = `${kind}|${lib}`; if (!m.has(k)) m.set(k, { kind, lib, p: [] }); add(m.get(k).p, p); } return [...m.values()]; }
+export function soups(byColor, over = {}) { const m = new Map(); for (const [c, p] of Object.entries(byColor)) { if (!LOOK[c]) throw new Error(`建模程式用了顏色 ${c}，recipe.mjs 的 LOOK 沒有寫它是什麼材質`); const [kind, lib] = over[c] || LOOK[c]; const k = `${kind}|${lib}`; if (!m.has(k)) m.set(k, { kind, lib, p: [] }); add(m.get(k).p, p); } return [...m.values()]; }
 
 // 同一份做法只跑一次 Blender：記在暫存區，做法或程式改了就重做
 const code = () => sha(['part.py', 'session.py', 'geom.py', 'materials.py', 'parts'].flatMap((n) => (n.endsWith('.py') ? [path.join(HERE, n)] : walk(path.join(HERE, n)).filter((f) => f.endsWith('.py')))).map((f) => fs.readFileSync(f, 'utf8')).join('\0'));

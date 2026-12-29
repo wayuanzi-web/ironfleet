@@ -8,18 +8,11 @@ import os, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy, bmesh, json
 from lib import geom
+from lib.geom import triangles
 from lib.session import Gm, OUT, P
 from lib.parts import SMALL, TURRET
 
-COLORS = ["steel", "steel2", "dark", "lens", "canvas", "canvasB", "hammock", "rope", "sand", "crew", "crewH", "skin"]   # 和 recipe.mjs 的 LOOK 同一份；每一種都分開交給管線，不合成頂點色
-geom.TEXM[:] = COLORS
-
-
-def triangles(bm, names, out):
-    bmesh.ops.triangulate(bm, faces=bm.faces[:])
-    for f in bm.faces:
-        if f.calc_area() > 1e-9: out.setdefault(names[f.material_index], []).extend(round(c, 4) + 0.0 for v in f.verts for c in Gm(v.co))
-    return out
+geom.TEXM = geom.AnyColor()   # 每一種顏色都分開交給管線，不合成頂點色；對應的材質寫在 recipe.mjs 的 LOOK
 
 
 def of_object(ob, out):
@@ -36,6 +29,4 @@ elif r["make"] in TURRET:
         if f"Tg{k}b" in geom.nodes: of_object(geom.nodes[f"Tg{k}b"], m)
         guns.append({"at": [round(c, 4) + 0.0 for c in Gm(geom.nodes[f"Tg{k}m"].parent.location)], "mesh": m}); k += 1
 else: sys.exit("不認得的做法 %s；有：%s" % (r["make"], "、".join([*SMALL, *TURRET])))
-bad = {c for g in [body, *(g["mesh"] for g in guns)] for c in g if c not in COLORS}
-if bad: sys.exit("這些顏色沒有對應的材質：%s" % "、".join(sorted(bad)))
 json.dump({"body": body, "guns": guns}, open(OUT, "w"), separators=(",", ":")); print("done")

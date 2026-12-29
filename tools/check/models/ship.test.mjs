@@ -61,6 +61,14 @@ test('別艘船引用零件庫的砲塔與小砲：每根砲管各有轉軸與�
   const R = s.repo(); const b = await buildAny(R, R.models.get('_fake.fake-ship-a'), { out: s.out }); assert.deepEqual(b.rules.bad, []); const { mounts } = b.units[0].hull; const gun = mounts.find((m) => m.id === 'gun-1'); assert.deepEqual(gun.elev.map((x) => +x.toFixed(2)), [-0.12, 1.57]);
   for (const i of [0, 1, 2]) for (const n of [`T1g${i}`, `muzzle_T1_${i}`]) assert.ok(node(b.doc, n), n);
 });
+test('上層構造樣板：甲板室、煙囪、桅、艦橋照參數出現在該有的高度；寫錯會講', { skip: NO }, () => {
+  const house = { id: 'house-1', shape: 'deckhouse', lib: 'steel-hull', y0: 4, y1: 6.6, pts: [[1.5, -14], [3.4, -12], [3.4, 14], [2, 16]] };
+  const bridge = { make: 'jp-tower', body: [[6.6, 4.4, -12, -5], [12, 3.8, -11.5, -5.5]], walkways: [9, 11], bridgeY: 10.4, cmdY: 12.2, cmd: [-11.6, -5.4, 4.4], dir: [13, 14, -10, -7, 2.4], hood: [14, 15.2, -9.8, -7.2, 2.2], rf: 4, rfY: 14.5, rfZ: -8, wing: 6 };
+  const ship = { ...FAKE, hull: { camber: 0.1 }, blocks: [...FAKE.blocks.filter((b) => b.id === 'aft-house'), house], super: { bridge, funnels: [{ z: 0, y0: 6, y1: 13, rake: 0.2, w0: 2.4, l0: 4, w1: 2, l1: 3.4 }], masts: [{ z: 5, y0: 6.4, y1: 20, zt: 6, scale: 0.6 }] } }; assert.deepEqual(validate('params', ship), []);
+  const top = (s) => { const p = all(body({ ...ship, ...s }, { level: 4 }).super); let h = -Infinity; for (let i = 1; i < p.length; i += 3) h = Math.max(h, p[i]); return +h.toFixed(1); };
+  assert.equal(top({ super: {} }), 7.6); assert.equal(top({ super: { masts: ship.super.masts } }), 20); assert.ok(top({ super: { bridge } }) > 15.2 && top({ super: { bridge } }) < 19);
+  assert.match(validate('params', { ...ship, blocks: [{ ...house, y1: 3 }] }).join(), /甲板室 house-1/); assert.match(validate('params', { ...ship, super: { bridge: { ...bridge, hood: undefined } } }).join(), /hood/); assert.throws(() => body({ ...ship, super: { bridge: { ...bridge, make: 'no-such' } } }, { level: 4 }), /不認得的艦橋 no-such/);
+});
 test('大和三個檔重建後和基準相同', { skip: process.env.MODELS_PYTHON ? false : '沒有裝 Blender（MODELS_PYTHON），改建模腳本的人要在自己的機器跑' }, async () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ship-')); const dir = path.join(ROOT, 'packs/pacific/models/sea/yamato-1945');
   try { await Promise.all(Object.keys(BASE.files).map(async (k) => assert.deepEqual(differ(BASE.files[k], look(fs.readFileSync(await build(dir, out, k))), BASE.soft), [], k))); } finally { fs.rmSync(out, { recursive: true, force: true }); }

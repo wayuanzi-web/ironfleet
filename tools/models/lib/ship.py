@@ -14,14 +14,14 @@ import bpy, bmesh, json, math, random
 from PIL import ImageFilter
 from mathutils import Vector
 from types import SimpleNamespace
-from lib import audit, glass, shade, wreck
+from lib import audit, shade, wreck
 from lib.export import measure, report, save
-from lib.geom import MB, binoc, blk, box, compass, crew, cyl, empty, finish, horn, lifebuoy, loft, mattress, nodes, oct_ring, prism, revolve, slab, statics, vladder, wdoor, xf
+from lib.geom import MB, blk, box, crew, cyl, empty, finish, lifebuoy, loft, nodes, oct_ring, prism, revolve, slab, statics, vladder, xf
 from lib.lod import flat_copy, join, make, place_copies, tri
 from lib.parts import SMALL, TURRET, jp_guns
 from lib.session import AUDIT, B, CINE, Gm, KIND, P, TEXD, part
 from lib.textures import paint, tiles
-from lib.templates import ship_hull
+from lib.templates import bridge_jp, ship_hull, ship_super
 
 if CINE: tiles()
 
@@ -614,483 +614,17 @@ for f_ in mb.bm.faces:   # 艦首：gold 改成紋章金箔色後，推進器（
     if mb.ml[f_.material_index] == "gold" and Gm(f_.calc_center_median())[2] > 90: mb.tint(f_, (0.88, 0.66, 0.14))
 finish(mb, "fittings")
 
-# ---------------- 上層結構（依 Yamato1945 線圖：三層甲板室＋方塊漸收的塔型艦橋＋後傾大煙囪＋後傾主桅／吊桿＋後部艦橋） ----------------
-S = P["super"]; mb = MB()
-def mirror_pts(pts, grow=0.0):
-    """右舷 [x,z]（前→後）→ 封閉凸多邊形；grow＝往外擴（甲板外伸、欄杆用）。"""
-    R = [(x + grow, z) for x, z in pts]
-    R[0] = (R[0][0], R[0][1] - grow); R[-1] = (R[-1][0], R[-1][1] + grow)
-    return R + [(-x, z) for x, z in R[::-1]]
-def rail_loop(pts, y, closed=True, m="dark"):
-    seq = pts + (pts[:1] if closed else [])
-    for (x0, z0), (x1, z1) in zip(seq, seq[1:]):
-        Lr = math.hypot(x1 - x0, z1 - z0)
-        if Lr < 0.05: continue
-        ang = math.atan2(x1 - x0, z1 - z0); c = ((x0 + x1) / 2, 0, (z0 + z1) / 2)
-        n = max(1, int(Lr / 2.0))
-        if CINE:   # 近景：圓管支柱（頂端球頭）＋兩道微垂的扶手索
-            for i in range(n + 1):
-                t = i / n; px_, pz_ = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
-                cyl(mb, (px_, y, pz_), (px_, y + 1.0, pz_), 0.028, m, 5); box(mb, (px_, y + 1.0, pz_), (0.07, 0.06, 0.07), m)
-            for hh, sg_ in ((0.97, 0.025), (0.52, 0.035)):
-                for i in range(n):
-                    a_ = (x0 + (x1 - x0) * i / n, y + hh, z0 + (z1 - z0) * i / n); b_ = (x0 + (x1 - x0) * (i + 1) / n, y + hh, z0 + (z1 - z0) * (i + 1) / n)
-                    mid = ((a_[0] + b_[0]) / 2, y + hh - sg_, (a_[2] + b_[2]) / 2)
-                    cyl(mb, a_, mid, 0.016, m, 4, False); cyl(mb, mid, b_, 0.016, m, 4, False)
-            continue
-        box(mb, (c[0], y + 0.95, c[2]), (0.05, 0.05, Lr), m, ang); box(mb, (c[0], y + 0.5, c[2]), (0.04, 0.04, Lr), m, ang)
-        for i in range(n + 1):
-            t = i / n; box(mb, (x0 + (x1 - x0) * t, y + 0.48, z0 + (z1 - z0) * t), (0.05, 0.96, 0.05), m)
-for li, lv_ in enumerate(S["levels"]):
-    y0, y1 = lv_["y0"], lv_["y1"]; pts = mirror_pts(lv_["pts"])
-    prism(mb, (0, 0, 0), [(y0 - 0.3, pts), (y1 - 0.2, pts)], "steel")
-    gp = mirror_pts(lv_["pts"], 0.35)
-    prism(mb, (0, 0, 0), [(y1 - 0.2, gp), (y1, gp)], "steel2")                                   # 甲板外伸
-    rail_loop(gp, y1)
-    for sg in (-1, 1):   # 側壁：舷窗、水密門、補強
-        for (x0, z0), (x1, z1) in zip(lv_["pts"], lv_["pts"][1:]):
-            if abs(x1 - x0) > 0.05 or z1 - z0 < 4: continue
-            n = int((z1 - z0 - 2) / 2.4)
-            for i in range(n):
-                z = z0 + 1.6 + i * 2.4
-                if random.random() < 0.3: continue
-                if CINE:   # 圓形舷窗（外框＋玻璃＋眉板）
-                    yw = y0 + (y1 - y0) * 0.62
-                    cyl(mb, (sg * (x0 - 0.02), yw, z), (sg * (x0 + 0.05), yw, z), 0.21, "steel2", 8); cyl(mb, (sg * (x0 + 0.05), yw, z), (sg * (x0 + 0.055), yw, z), 0.16, "glass", 8)
-                    box(mb, (sg * (x0 + 0.07), yw + 0.3, z), (0.12, 0.04, 0.55), "steel")
-                else: box(mb, (sg * (x0 + 0.02), y0 + (y1 - y0) * 0.62, z), (0.08, 0.42, 0.42), "dark")
-            for i in range(int((z1 - z0) / 9)):
-                z = z0 + 4.5 + i * 9; box(mb, (sg * (x0 + 0.03), y0 + 1.0, z), (0.08, 1.9, 0.85), "steel2")
-                if CINE:   # 水密門：門框、把手、扣件（dogs）、門前踏板；旁邊垂直電纜管
-                    for dz in (-0.48, 0.48): box(mb, (sg * (x0 + 0.06), y0 + 1.0, z + dz), (0.06, 2.0, 0.08), "steel")
-                    box(mb, (sg * (x0 + 0.06), y0 + 2.02, z), (0.06, 0.08, 1.04), "steel")
-                    for dy in (0.45, 1.0, 1.55): box(mb, (sg * (x0 + 0.1), y0 + dy, z + 0.36), (0.08, 0.06, 0.12), "dark")
-                    cyl(mb, (sg * (x0 + 0.12), y0 + 1.05, z - 0.3), (sg * (x0 + 0.12), y0 + 1.05, z - 0.05), 0.025, "dark", 4)
-                    cyl(mb, (sg * (x0 + 0.1), y0, z + 1.4), (sg * (x0 + 0.1), y1 - 0.25, z + 1.4), 0.07, "steel2", 6)
-                    box(mb, (sg * (x0 + 0.1), y0 + 0.3, z + 2.4), (0.2, 0.6, 0.9), "steel2")   # 消防水帶箱
-            if CINE:   # 3：門與門之間的百葉通風口（5 道葉片）＋上方電纜托架
-                for i in range(int((z1 - z0 - 3) / 9)):
-                    z = z0 + 8.6 + i * 9
-                    if z > z1 - 1.0: continue
-                    yv = y0 + (y1 - y0) * 0.3; box(mb, (sg * (x0 + 0.08), yv, z), (0.16, 0.8, 1.2), "steel2")
-                    for k in range(5): box(mb, (sg * (x0 + 0.17), yv - 0.3 + k * 0.15, z), (0.03, 0.05, 1.05), "dark")
-                    box(mb, (sg * (x0 + 0.1), y1 - 0.55, z), (0.2, 0.06, 2.2), "steel")
-for pl in S["plats"]:   # 探照燈台／機砲台（立柱撐起的開放平台）
-    gp = mirror_pts(pl["pts"]); y = pl["y"]
-    prism(mb, (0, 0, 0), [(y - 0.25, gp), (y, gp)], "steel2"); rail_loop(gp, y)
-    for x, z in pl["pts"][1:-1]:
-        for sg in (-1, 1): cyl(mb, (sg * (x - 0.6), y - 2.3, z), (sg * (x - 0.6), y - 0.2, z), 0.18, "steel", 6)
-# 高角砲座：圓形防盾圍（砲本體是 HA127 原型）
-HA = P["ha"]
+# ---------------- 上層結構（依 Yamato1945 線圖）：甲板室寫在 params.json 的 blocks，艦橋、煙囪、桅寫在 super ----------------
+SU = P["super"]; BR = SU["bridge"]; FU = SU["funnels"][0]; MT = SU["masts"][0]; HA = P["ha"]; GLZ = "glaze" in BR; HOUSES = [b for b in P["blocks"] if b["shape"] == "deckhouse"]; mb = MB()
+ship_super.houses(mb, HOUSES); ship_super.platforms(mb, SU["plats"])
 for x, y, z in HA["pos"]:
-    for sg in (-1, 1):
-        revolve(mb, [(0, 3.0), (1.2, 3.0)], (sg * x, y, z), (0, 1, 0), "steel2", 20, False)
-        revolve(mb, [(0, 2.85), (1.2, 2.85)], (sg * x, y, z), (0, 1, 0), "steel2", 20, False)
-        revolve(mb, [(1.2, 2.85), (1.2, 3.08)], (sg * x, y, z), (0, 1, 0), "steel", 20, False)          # 頂緣（俯視才看得到圓筒：線圖的大圓）
-        cyl(mb, (sg * x, y, z), (sg * x, y + 0.05, z), 2.95, "steel2", 20)
-        cyl(mb, (sg * x, y - 1.0, z), (sg * x, y - 0.02, z), 2.0, "steel", 16, False, 3.0)                 # 下方托座
-# 塔型艦橋：方塊漸收兩段＋圓角
-T = P["tower"]; tz = T["z"]
-def tring(w, zf, za, ch=None):
-    ch = w * 0.3 if ch is None else ch; zc = (zf + za) / 2
-    return [(x, z + zc) for x, z in oct_ring(w, za - zf, ch)]
-def tbody(y):
-    bd = T["body"]
-    for (ya, wa, fa, aa), (yb, wb, fb, ab) in zip(bd, bd[1:]):
-        if ya <= y <= yb and yb > ya:
-            t = (y - ya) / (yb - ya); return wa + (wb - wa) * t, fa + (fb - fa) * t, aa + (ab - aa) * t
-    return bd[-1][1], bd[-1][2], bd[-1][3]
-if "glaze" in T:   # B1 艦橋玻璃窗：塔身在窗帶處切開成真的窗（窗框、內縮玻璃、淺室內）；見 tools/cine/work_glass/tower_glaze.py
-    glass.build(mb, T, tbody, tring)
-else:
-    prism(mb, (0, 0, 0), [(y, tring(w, zf, za)) for y, w, zf, za in T["body"]], "steel")
-for y in (22.6, 25.4, 29.6):   # 塔周圍的走道平台
-    w, zf, za = tbody(y - 0.01)
-    gp = tring(w + 1.6, zf - 0.8, za + 0.8 + (T.get("rearPlat", {}).get("extra", 0.0) if abs(y - T.get("rearPlat", {}).get("y", -1)) < 0.05 else 0.0))
-    prism(mb, (0, 0, 0), [(y - 0.2, gp), (y, gp)], "steel2"); rail_loop(gp, y)
-if "glaze" not in T:
-    for y, h in ((T["bridgeY"], 0.75), (24.0, 0.6), (27.0, 0.5)):   # 窗帶：第一艦橋、第二艦橋、作戰室
-        w, zf, za = tbody(y + h / 2)
-        g = tring(w + 0.08, zf - 0.04, za + 0.04); prism(mb, (0, 0, 0), [(y, g), (y + h, g)], "glass", 0, False, False)
-        if CINE:   # 窗框：直櫺每 0.8 m、上下窗台、上方遮陽簷
-            g2 = tring(w + 0.16, zf - 0.08, za + 0.08)
-            for (xa_, za_), (xb_, zb_) in zip(g2, g2[1:] + g2[:1]):
-                Le = math.hypot(xb_ - xa_, zb_ - za_); ang = math.atan2(xb_ - xa_, zb_ - za_); nm_ = max(1, int(Le / 0.8))
-                for i in range(nm_ + 1): t = i / nm_; box(mb, (xa_ + (xb_ - xa_) * t, y + h / 2, za_ + (zb_ - za_) * t), (0.07, h, 0.07), "steel2", ang)
-                cm_ = ((xa_ + xb_) / 2, 0, (za_ + zb_) / 2)
-                box(mb, (cm_[0], y + 0.03, cm_[2]), (0.14, 0.06, Le), "steel2", ang)
-                # 3：遮陽簷改成往外下斜的板（每面一片，0.55 m 深），下方每 1.6 m 一支三角托架；窗台下一道雨水溝
-                ex, ez = (xb_ - xa_) / max(Le, 1e-6), (zb_ - za_) / max(Le, 1e-6); nx, nz = ez, -ex
-                if nx * cm_[0] + nz * (cm_[2] - (zf + za) / 2) < 0: nx, nz = -nx, -nz
-                dv = 0.55 if y == T["bridgeY"] else 0.42; y_ = y + h + 0.1
-                slab(mb, [(xa_, y_, za_), (xb_, y_, zb_), (xb_ + nx * dv, y_ - 0.16, zb_ + nz * dv), (xa_ + nx * dv, y_ - 0.16, za_ + nz * dv)], 0.035, "steel")
-                for i in range(1, max(2, int(Le / 1.6))):
-                    t = i / max(2, int(Le / 1.6)); px_, pz_ = xa_ + (xb_ - xa_) * t, za_ + (zb_ - za_) * t
-                    cyl(mb, (px_, y_ - 0.3, pz_), (px_ + nx * dv * 0.8, y_ - 0.12, pz_ + nz * dv * 0.8), 0.02, "steel", 3, False)
-                box(mb, (cm_[0] + nx * 0.12, y - 0.04, cm_[2] + nz * 0.12), (0.1, 0.06, Le), "steel", ang)
-# 第一艦橋頂：防空指揮所（開放平台、帆布防風幕、雙眼望遠鏡）、兩翼
-cy = T["cmdY"]; c0, c1, cw = T["cmd"]
-gp = tring(cw, c0, c1, 2.6); prism(mb, (0, 0, 0), [(cy - 0.35, gp), (cy, gp)], "steel2")
-prism(mb, (0, 0, 0), [(cy, gp), (cy + 1.15, gp)], "canvas", 0, False, False)
-# 稽核／瞭望：原本 10 支柱＋柱頂上方 0.01 m 懸空、橫向（沿防風幕切線）擺的一截圓柱——看不出是望遠鏡、也不能用。
-# 改成 wiki 記載的「中央羅針儀＋周圍 20 cm 雙眼望遠鏡 8 具」：台座在防風幕內 0.75 m，鏡筒徑向朝外、物鏡越過防風幕頂（cy+1.15）往外看。
-for k in range(8):
-    a_ = 2 * math.pi * (k + 0.5) / 8; ex_ = (cw / 2 - 0.75); ez_ = ((c1 - c0) / 2 - 0.75)
-    x, z = ex_ * math.sin(a_), (c0 + c1) / 2 + ez_ * math.cos(a_)
-    binoc(mb, (x, cy, z), math.atan2(-x, -(z - (c0 + c1) / 2)), True, CINE)
-compass(mb, (0, cy, (c0 + c1) / 2 - 0.6), CINE)
-WY = T.get("wingY", T["bridgeY"])   # B1：兩翼甲板＝第一艦橋地板高（原本在 bridgeY，翼板穿過窗帶中段）
-if "glaze" in T:   # 翼板只在塔外（原本一塊橫貫塔身，從窗看進去會看到）
-    wt_ = tbody(WY + 0.1)[0] / 2 - 0.05
-    for sg in (-1, 1): box(mb, (sg * (wt_ + T["wing"] / 2) / 2, WY + 0.1, c0 + 1.8), (T["wing"] / 2 - wt_, 0.25, 2.4), "steel2")
-else: box(mb, (0, WY + 0.1, c0 + 1.8), (T["wing"], 0.25, 2.4), "steel2")                       # 艦橋兩翼
-for sg in (-1, 1):   # 稽核／瞭望：兩翼見張所＝12 cm 雙眼望遠鏡 2 具（翼端前緣、朝前外 30°／側 75°）；原本兩翼上沒有瞭望設備
-    for dz_, a_ in ((0.85, 0.5), (-0.1, 1.3)): binoc(mb, (sg * (T["wing"] / 2 - 1.9), WY + 0.225, c0 + 1.8 + dz_ - 0.6), -sg * a_, False, CINE)
-for sg in (-1, 1):
-    box(mb, (sg * T["wing"] / 2, WY + 0.6, c0 + 1.8), (0.06, 0.9, 2.4), "dark")
-    cyl(mb, (sg * (T["wing"] / 2 - 0.8), WY + 0.25, c0 + 1.5), (sg * (T["wing"] / 2 - 0.8), WY + 1.45, c0 + 1.5), 0.45, "dark", 8)
-box(mb, (0, cy + 0.6, c1 - 0.3), (9.0, 0.16, 0.16), "dark")                                        # 信號桁
-ZYARD = (T.get("zflagX", 4.15), cy + 0.6 - 0.08, c1 - 0.3)   # 旗幟：Z 旗揚索在艦橋信號桁右舷端（Alexpl 1945-04-07）
-if CINE:   # 3：艦橋兩翼的 60 cm 信號燈（橫置燈筒＋鏡面＋百葉）、信號旗箱（格櫃）、信號桁兩端的桁端燈、兩翼欄杆
-    for sg in (-1, 1):
-        xl = sg * (T["wing"] / 2 - 0.8); zl = c0 + 1.5; yl = WY + 1.62
-        cyl(mb, (xl, yl, zl + 0.4), (xl, yl, zl - 0.38), 0.34, "steel2", 12, False); cyl(mb, (xl, yl, zl + 0.4), (xl, yl, zl + 0.39), 0.34, "steel2", 12)   # B1：燈筒前端開口
-        revolve(mb, [(0.0, 0.05), (0.15, 0.24), (0.32, 0.33)], (xl, yl, zl + 0.36), (0, 0, -1), "refl", 8, False)
-        mb.f([mb.v(*(xl + 0.32 * math.cos(2 * math.pi * k / 12), yl + 0.32 * math.sin(2 * math.pi * k / 12), zl - 0.33)) for k in range(12)], "glassW")
-        for k in range(-2, 3): box(mb, (xl + k * 0.11, yl, zl - 0.4), (0.025, 0.5, 0.02), "dark")
-        box(mb, (xl, yl - 0.22, zl), (0.5, 0.06, 0.5), "dark")
-        xb = sg * (T["wing"] / 2 - 2.4); blk(mb, (xb, WY + 0.22, c0 + 2.6), 1.1, 0.75, 1.6, "steel2", 0.05)
-        for i in range(1, 4): box(mb, (xb, WY + 0.22 + 0.75 * i / 4, c0 + 2.6 - 0.81), (1.0, 0.025, 0.02), "dark")
-        for i in range(1, 6): box(mb, (xb - 0.55 + 1.1 * i / 6, WY + 0.6, c0 + 2.6 - 0.81), (0.02, 0.7, 0.02), "dark")
-        box(mb, (sg * 4.5, cy + 0.6, c1 - 0.3), (0.2, 0.26, 0.2), "white"); box(mb, (sg * 4.5, cy + 0.42, c1 - 0.3), (0.12, 0.12, 0.12), "lens")
-# 主射擊指揮所（底座＋頂罩）、15 m 測距儀（橫貫兩舷）、21 號電探
-d0, d1, df, da, dw = T["dir"]
-prism(mb, (0, 0, 0), [(d0, tring(dw, df, da, 1.4)), (d1, tring(dw * 0.94, df + 0.2, da - 0.2, 1.3))], "steel")
-h0, h1, hf, ha_, hw = T["hood"]
-prism(mb, (0, 0, 0), [(h0, tring(hw, hf, ha_, 1.2)), (h0 + 1.5, tring(hw, hf - 0.3, ha_, 1.2)), (h1, tring(hw * 0.82, hf + 0.4, ha_ - 0.2, 0.9))], "steel")
-if CINE and "glaze" in T:   # B1：射擊指揮所前窗 4 面＝外框（窗櫺 4 支）＋內縮玻璃 glassW＋窗後深色內壁＋眉板（頂罩前面往後傾：y 高 1.5 m 內後退 0.3 m）
-    for k in range(4):
-        xw_, yw_ = (k - 1.5) * 1.1, h0 + 1.05; zw_ = hf - 0.3 * (yw_ - h0) / 1.5 - 0.02
-        for dx_, dy_, sx_, sy_ in ((-0.38, 0, 0.07, 0.46), (0.38, 0, 0.07, 0.46), (0, 0.2, 0.83, 0.07), (0, -0.2, 0.83, 0.07)): box(mb, (xw_ + dx_, yw_ + dy_, zw_ - 0.06), (sx_, sy_, 0.14), "steel2")
-        box(mb, (xw_, yw_, zw_ + 0.005), (0.7, 0.34, 0.02), "dark"); box(mb, (xw_, yw_, zw_ - 0.1), (0.7, 0.34, 0.012), "glassW")
-        box(mb, (xw_, yw_ - 0.03, zw_ - 0.04), (0.14, 0.16, 0.08), "winIn")                                   # 窗後：照準望遠鏡接眼部（剪影）
-        slab(mb, [(xw_ - 0.45, yw_ + 0.25, zw_ - 0.02), (xw_ + 0.45, yw_ + 0.25, zw_ - 0.02), (xw_ + 0.45, yw_ + 0.2, zw_ - 0.3), (xw_ - 0.45, yw_ + 0.2, zw_ - 0.3)], 0.03, "steel")
-else:
-    for k in range(4): box(mb, ((k - 1.5) * 1.1, h0 + 1.05, hf - 0.32), (0.7, 0.32, 0.06), "glass")
-ry, rz = T["rfY"], T["rfZ"]
-cyl(mb, (-T["rf"] / 2, ry, rz), (T["rf"] / 2, ry, rz), 0.62, "steel", 14)
-for sg in (-1, 1):
-    box(mb, (sg * (T["rf"] / 2 - 0.35), ry, rz), (0.9, 1.6, 1.7), "steel2"); box(mb, (sg * (T["rf"] / 2 + 0.12), ry, rz), (0.05, 0.6, 0.6), "lens")
-    box(mb, (sg * (T["rf"] / 2 * 0.55), ry - 0.75, rz), (0.3, 0.9, 0.3), "steel2")                 # 測距儀支架
-yR = h1
-box(mb, (0, yR + 0.15, rz - 0.2), (4.2, 0.12, 0.3), "dark"); box(mb, (0, yR + 1.35, rz - 0.2), (4.2, 0.12, 0.3), "dark")
-for i in range(7): box(mb, (-2.0 + i * 4.0 / 6, yR + 0.75, rz - 0.2), (0.08, 1.2, 0.25), "dark")
-if CINE:
-    for i in range(13): box(mb, (-2.0 + i * 4.0 / 12, yR + 0.75, rz - 0.28), (0.025, 1.2, 0.025), "dark")
-    for j in range(7): box(mb, (0, yR + 0.2 + j * 1.1 / 6, rz - 0.28), (4.2, 0.025, 0.025), "dark")
-box(mb, (0, yR + 0.75, rz - 0.2), (4.2, 0.08, 0.25), "dark")
-cyl(mb, (0, yR - 0.1, rz + 0.3), (0, yR + 3.0, rz + 0.3), 0.1, "dark", 6)                                 # 頂桿
-box(mb, (0, yR + 2.2, rz + 0.3), (6.4, 0.1, 0.1), "dark")                                         # 3：頂桿橫桁（天線與揚索的起點）
-if CINE:   # 3：15 m 測距儀（補強環、兩端裝甲罩＋前向鏡窗與遮板、頂部扶手）、射擊指揮所（側面觀測縫、頂部潛望鏡罩、頂緣扶手、後門）
-    R_ = T["rf"] / 2
-    for xk in (-5.0, -2.6, 2.6, 5.0): cyl(mb, (xk - 0.07, ry, rz), (xk + 0.07, ry, rz), 0.7, "steel2", 14)
-    for sg in (-1, 1):
-        xe = sg * (R_ - 0.35)
-        slab(mb, [(xe - 0.5, ry + 0.8, rz - 0.95), (xe + 0.5, ry + 0.8, rz - 0.95), (xe + 0.5, ry + 0.95, rz + 0.75), (xe - 0.5, ry + 0.95, rz + 0.75)], 0.06, "steel2")   # 罩頂（前低後高）
-        box(mb, (xe, ry + 0.05, rz - 0.86), (0.62, 0.48, 0.04), "dark")                                      # 前向鏡窗（B1：窗框外伸 0.1、玻璃 glassW 內縮、後方物鏡）
-        for dx_, dy_, sx_, sy_ in ((-0.28, 0, 0.06, 0.48), (0.28, 0, 0.06, 0.48), (0, 0.21, 0.62, 0.06), (0, -0.21, 0.62, 0.06)): box(mb, (xe + dx_, ry + 0.05 + dy_, rz - 0.93), (sx_, sy_, 0.1), "steel2")
-        box(mb, (xe, ry + 0.05, rz - 0.95), (0.5, 0.36, 0.012), "glassW")
-        cyl(mb, (xe, ry + 0.05, rz - 0.88), (xe, ry + 0.05, rz - 0.895), 0.2, "dark", 12); cyl(mb, (xe, ry + 0.05, rz - 0.895), (xe, ry + 0.05, rz - 0.9), 0.14, "lensB", 12)
-        slab(mb, [(xe - 0.38, ry + 0.34, rz - 0.88), (xe + 0.38, ry + 0.34, rz - 0.88), (xe + 0.38, ry + 0.52, rz - 1.25), (xe - 0.38, ry + 0.52, rz - 1.25)], 0.03, "steel2")   # 遮板（半開）
-        box(mb, (sg * (R_ + 0.05), ry - 0.45, rz), (0.06, 0.5, 0.9), "steel")                        # 端部檢修蓋
-        for dz in (-0.3, 0.3): box(mb, (sg * (R_ + 0.09), ry - 0.45, rz + dz), (0.04, 0.08, 0.08), "dark")
-    for i in range(9):
-        x_ = -5.6 + i * 1.4; cyl(mb, (x_, ry + 0.6, rz), (x_, ry + 1.05, rz), 0.022, "dark", 4)
-    cyl(mb, (-5.6, ry + 1.05, rz), (5.6, ry + 1.05, rz), 0.022, "dark", 4)
-    hw2 = hw / 2
-    for sg in (-1, 1):
-        box(mb, (sg * (hw2 + 0.005), h0 + 1.0, (hf + ha_) / 2), (0.04, 0.22, 1.6), "dark"); box(mb, (sg * (hw2 + 0.06), h0 + 1.0, (hf + ha_) / 2), (0.012, 0.2, 1.56), "glassW")   # 側面觀測縫（B1：深色縫底＋外框＋玻璃）＋眉板
-        for dy_ in (-0.12, 0.12): box(mb, (sg * (hw2 + 0.04), h0 + 1.0 + dy_, (hf + ha_) / 2), (0.08, 0.04, 1.66), "steel2")
-        box(mb, (sg * (hw2 + 0.04), h0 + 1.16, (hf + ha_) / 2), (0.1, 0.05, 1.8), "steel")
-        revolve(mb, [(0, 0.42), (0.28, 0.42), (0.48, 0.3), (0.56, 0.02)], (sg * 1.25, h1, (hf + ha_) / 2 + 0.6), (0, 1, 0), "steel2", 10)   # 潛望鏡罩
-        box(mb, (sg * 1.25, h1 + 0.25, (hf + ha_) / 2 + 0.18), (0.36, 0.1, 0.06), "glassW")
-    rail_loop(tring(hw * 0.8, hf + 0.5, ha_ - 0.3, 0.8), h1, True)
-    wdoor(mb, (0, d0, da + 0.02), (0, 1), 1.7, 0.7)
-    vladder(mb, (1.6, d0, da), (1.6, h1 + 0.9, ha_ - 0.25), (0, 0, 1))
-# 22 號電探：塔兩側兩組喇叭
-for sg in (-1, 1):
-    for dy in (0.0, 1.5):
-        y = 31.4 + dy; w, zf, za = tbody(y); x = sg * (w / 2 + 0.35)
-        box(mb, (x, y, zf + 2.4), (0.9, 0.9, 0.9), "steel2")
-        # 3：22 號電探是角錐形電磁喇叭（矩形口），原本的圓錐改成矩形截面；近景加波導管與托架
-        horn(mb, (x + sg * 0.3, y, zf + 2.0), (sg * 0.5, 0, -1), (0.26, 0.2), (1.05, 0.78), 1.7)
-        if CINE:
-            cyl(mb, (x, y - 0.3, zf + 2.4), (x, y - 0.3, zf + 3.6), 0.07, "steel2", 6); box(mb, (x, y - 0.55, zf + 2.0), (0.1, 0.5, 0.1), "steel")
-            box(mb, (x + sg * 0.47, y, zf + 2.4), (0.04, 0.6, 0.5), "steel")   # 機箱檢修蓋
-# 塔側的機砲台（圓筒防彈圍）、塔前斜梯、側面通風筒（線圖：塔正面與兩側有多層半圓突出台）
-def tub(c, r, h=1.0):
-    x, y, z = c
-    revolve(mb, [(0, r), (h, r)], (x, y, z), (0, 1, 0), "steel2", 16, False); revolve(mb, [(0, r - 0.12), (h, r - 0.12)], (x, y, z), (0, 1, 0), "steel2", 16, False)
-    revolve(mb, [(h, r - 0.12), (h, r)], (x, y, z), (0, 1, 0), "steel2", 16, False); cyl(mb, (x, y - 0.25, z), (x, y, z), r, "steel2", 16)
-    cyl(mb, (x, y - 1.6, z), (x, y - 0.25, z), r * 0.7, "steel", 12, False, r)                       # 下方漏斗形托座
-for sg in (-1, 1):
-    w, zf, za = tbody(25.4); tub((sg * (w / 2 + 0.9), 25.4, T.get("tubZ", -3.6)), 2.0)
-    w, zf, za = tbody(28.0); tub((sg * (w / 2 + 0.4), 28.0, za - 1.8), 1.6)
-    w, zf, za = tbody(22.6)
-    for zz_ in (zf + 3.0, za - 2.5): box(mb, (sg * (w / 2 + 0.35), 24.5, zz_), (0.7, 7.0, 1.4), "steel")   # 側面通風筒／電纜管
-w, zf, za = tbody(30.0)
-for sgx in (-1, 1):
-    for y0_, y1_ in ((19.5, 22.6), (22.6, 25.4), (25.4, 29.6)):
-        cyl(mb, (sgx * 0.45, y0_, zf - 1.9), (sgx * 0.45, y1_, zf - 0.6), 0.05, "dark", 4)
-for y0_, y1_ in ((19.5, 22.6), (22.6, 25.4), (25.4, 29.6)):
-    n = int((y1_ - y0_) / 0.32)
-    for i in range(1, n): t = i / n; cyl(mb, (-0.45, y0_ + (y1_ - y0_) * t, zf - 1.9 + 1.3 * t), (0.45, y0_ + (y1_ - y0_) * t, zf - 1.9 + 1.3 * t), 0.03, "dark", 3, False)
-if CINE:   # 3：塔身細部——塔側機砲台的欄杆與防彈マントレット、各層側面直梯、水密門、外露電纜管、塔後上段直梯、小舷窗
-    for sg in (-1, 1):
-        for yt, r_, zc_, xo in ((25.4, 2.0, T.get("tubZ", -3.6), 0.9), (28.0, 1.6, None, 0.4)):
-            w_, zf_, za_ = tbody(yt); zc_ = za_ - 1.8 if zc_ is None else zc_; cx = sg * (w_ / 2 + xo)
-            ring_ = [(cx + (r_ - 0.06) * math.cos(a), zc_ + (r_ - 0.06) * math.sin(a)) for a in [math.radians(d) for d in range(0, 361, 30)] if sg * math.cos(a) > -0.55]
-            mattress(mb, ring_, yt + 1.0, 0.17, 1); rail_loop(ring_, yt + 1.0, False)
-        for y0_, y1_, zl in ((19.5, 22.6, 5.0), (22.6, 25.4, -0.8), (25.4, 29.6, 5.4)):
-            wa, _, _ = tbody(y0_ + 0.01); wb, _, _ = tbody(y1_ - 0.01)
-            vladder(mb, (sg * wa / 2, y0_, zl), (sg * wb / 2, y1_ + 0.9, zl), (sg, 0, 0))
-        for yd, zd in ((19.5, 2.4), (22.6, 4.0), (25.4, 3.0)):
-            wa, _, _ = tbody(yd + 0.9); wdoor(mb, (sg * wa / 2, yd, zd), (sg, 0))
-        for zp, rp in ((-0.6, 0.09), (-0.2, 0.06), (6.4, 0.08)):   # 外露電纜管（塔側，由底到頂）
-            pts_ = [(sg * (tbody(y)[0] / 2 + 0.12), y, zp) for y in (19.6, 24.0, 29.5)]
-            for p_a, p_b in zip(pts_, pts_[1:]): cyl(mb, p_a, p_b, rp, "steel2", 5)
-            for p_ in pts_[:-1]: box(mb, (p_[0], p_[1] + 0.6, zp), (0.26, 0.08, 0.3), "steel")
-        for yw in (20.8, 23.4):   # 小舷窗（塔側下段）
-            for zw in (0.8, 2.0, 3.2):
-                xw = sg * (tbody(yw)[0] / 2 + 0.02); cyl(mb, (xw, yw, zw), (xw + sg * 0.05, yw, zw), 0.18, "steel2", 8); cyl(mb, (xw + sg * 0.05, yw, zw), (xw + sg * 0.055, yw, zw), 0.13, "glass", 8)
-    for sx in (-1.6, 1.6):
-        vladder(mb, (sx, 29.6, tbody(29.7)[2]), (sx, T["bridgeY"], tbody(T["bridgeY"])[2]), (0, 0, 1))
-    w_, zf_, za_ = tbody(29.7); mattress(mb, [(-w_ / 2 - 0.5, zf_ - 0.5), (w_ / 2 + 0.5, zf_ - 0.5)], 29.6, 0.16, 2)   # 第二艦橋前の防弾マントレット
-# 探照燈管制器、信號燈、13 mm 機銃（艦橋前方台）
-for sg in (-1, 1):
-    w, zf, za = tbody(30.6)
-    cyl(mb, (sg * (w / 2 - 0.5), 29.6, za - 1.2), (sg * (w / 2 - 0.5), 30.8, za - 1.2), 0.6, "steel2", 10); cyl(mb, (sg * (w / 2 - 0.5), 30.8, za - 1.2), (sg * (w / 2 - 0.5), 31.0, za - 1.2), 0.45, "dark", 10)
-    x = sg * 2.6; z = -2.6
-    binoc(mb, (x, 29.6, z), -sg * 0.35, False, CINE)   # 稽核：原本柱頂上方 0.2 m 懸空兩支細管 → 12 cm 雙眼望遠鏡（台座＋鏡筒＋接眼）
-    cyl(mb, (sg * 4.4, 30.6, -2.4), (sg * 4.4, 30.6, -3.6), 0.75, "steel2", 12)                     # 小型探照燈
-# 煙囪：後傾大煙囪，基座外擴、頂部雨蓋＋格柵
-F = P["funnel"]
-def fsec(t):
-    y = F["y0"] + (F["y1"] - F["y0"]) * t; zz = F["z"] + (y - F["y0"]) * F["rake"]
-    fl = F.get("flare", 2.0); w = F["w0"] + (F["w1"] - F["w0"]) * t + (0.8 * fl * (1 - t) ** 3); l = F["l0"] + (F["l1"] - F["l0"]) * t + (fl * (1 - t) ** 3)
-    return y, zz, w, l
-def fring(t, k=1.0):
-    y, zz, w, l = fsec(t); return [mb.v(k * w / 2 * math.cos(2 * math.pi * i / 32), y, zz + k * l / 2 * math.sin(2 * math.pi * i / 32)) for i in range(32)]
-F_NV0 = len(mb.bm.verts)   # 煙囪頂斜切：之後建立的頂點（煙囪本體、頂罩、格柵、蒸汽管、汽笛）上段依 z 往後降低
-rs = [fring(i / 14) for i in range(15)]
-loft(mb, rs, "steel", False, False)
-loft(mb, [fring(0.84, 1.035), fring(1.0, 1.035)], "steel2", False, False)                          # 頂部外罩
-ty, tzf, tw_, tl_ = fsec(1.0)
-inner = [mb.v(tw_ / 2 * 0.9 * math.cos(2 * math.pi * k / 32), ty - 0.3, tzf + tl_ / 2 * 0.9 * math.sin(2 * math.pi * k / 32)) for k in range(32)]
-loft(mb, [fring(1.0, 1.035), inner], "steel2", False, True)
-for f in mb.bm.faces:
-    if f.verts[0] in inner and len(f.verts) == 32: f.material_index = mb.mi("dark")
-for i in range(7):   # 稽核：原本間距 tw×0.8/3，7 支裡有 3 支落在煙囪外的空中
-    xg_ = -tw_ / 2 * 0.8 + i * tw_ * 0.8 / 6; box(mb, (xg_, ty + 0.02, tzf), (0.12, 0.2, tl_ * 1.02 * math.sqrt(max(0.05, 1 - (xg_ / (tw_ / 2 * 1.02)) ** 2))), "dark")   # 稽核：格柵縱條伸到頂罩緣（原本兩端懸空）
-for i in range(5): zg_ = -tl_ * 0.4 + i * tl_ * 0.2; box(mb, (0, ty + 0.14, tzf + zg_), (tw_ * 1.02 * math.sqrt(max(0.05, 1 - (zg_ / (tl_ / 2 * 1.02)) ** 2)), 0.12, 0.12), "dark")
-for sx in (-1.3, 0.0, 1.3):   # 蒸汽管（煙囪後緣，貼著往上，頂端略高出頂罩）
-    pts = []
-    for i in range(8):
-        t = 0.1 + i * 0.13; y, zc, wt, lt = fsec(min(t, 1.0))
-        pts.append((sx, y, zc + lt / 2 * 1.035 * math.sqrt(max(0.0, 1 - (sx / (wt / 2)) ** 2)) + 0.25))
-    pts[-1] = (sx, F["y1"] + 0.5, pts[-1][2])
-    for p0, p1 in zip(pts, pts[1:]): cyl(mb, p0, p1, 0.24 if sx == 0 else 0.18, "steel2", 6)
-y_, z_, w_, l_ = fsec(F.get("whistleT", 0.72)); blk(mb, (0, y_, z_ - l_ / 2 - 0.9), 3.0, 0.2, 1.6, "steel2", 0.4)
-for sg in (-1, 1): revolve(mb, [(0, 0.15), (0.9, 0.15), (1.3, 0.3)], (sg * 0.7, y_ + 0.2, z_ - l_ / 2 - 0.9), (0, 1, 0), "gold", 8)   # 汽笛
-if CINE:   # 3：煙囪頂細格柵（0.45×0.6 m 格）、三道加強環、左舷直梯、汽笛台欄杆與汽笛蒸汽管
-    ex_, ez_ = tw_ / 2 * 0.9, tl_ / 2 * 0.9
-    for i in range(1, int(2 * ex_ / 0.45)):
-        x_ = -ex_ + i * 0.45; hz_ = ez_ * math.sqrt(max(0.0, 1 - (x_ / ex_) ** 2))
-        if hz_ > 0.2: box(mb, (x_, ty + 0.04, tzf), (0.05, 0.14, 2 * hz_), "dark")
-    for i in range(1, int(2 * ez_ / 0.6)):
-        z_g = -ez_ + i * 0.6; hx_ = ex_ * math.sqrt(max(0.0, 1 - (z_g / ez_) ** 2))
-        if hx_ > 0.2: box(mb, (0, ty + 0.1, tzf + z_g), (2 * hx_, 0.06, 0.05), "dark")
-    for tb in (0.3, 0.52, 0.72):
-        loft(mb, [fring(tb - 0.005, 1.0), fring(tb - 0.005, 1.02), fring(tb + 0.005, 1.02), fring(tb + 0.005, 1.0)], "steel2", False, False)
-    pl_ = []
-    for tb in (0.1, 0.96):
-        yb, zb, wb, lb = fsec(tb); zo = 0.8; pl_.append((-(wb / 2) * math.sqrt(max(0.0, 1 - (zo / (lb / 2)) ** 2)), yb, zb + zo))
-    # 稽核：直梯改成沿煙囪外殼分 3 段（原本一條直線，中段離外殼 0.3 m 以上、固定腳懸空）
-    pl_ = []
-    for tb in (0.1, 0.38, 0.67, 0.96):
-        yb, zb, wb, lb = fsec(tb); zo = 0.8; pl_.append((-(wb / 2) * math.sqrt(max(0.0, 1 - (zo / (lb / 2)) ** 2)), yb, zb + zo))
-    for a_, b_ in zip(pl_, pl_[1:]): vladder(mb, a_, b_, (-1, 0, 0))
-    wz0 = z_ - l_ / 2 - 0.9; rail_loop([(1.5, wz0 + 0.3), (1.5, wz0 - 0.8), (-1.5, wz0 - 0.8), (-1.5, wz0 + 0.3)], y_ + 0.2, False)
-    for sg in (-1, 1): cyl(mb, (sg * 0.7, y_ + 0.2, z_ - l_ / 2 - 0.9), (sg * 0.7, y_ - 2.6, z_ - l_ / 2 + 0.1), 0.06, "steel2", 5)
-if CINE:   # 第 5 輪：煙囪頂後部格柵（Alexpl 平面：頂罩後端半圓形護罩＋同心弧格條；u1 由艦艉看是黑色頂罩後緣的格柵）
-    yR_, zR_, wR_, lR_ = fsec(1.0)
-    for k in range(5):
-        rr_ = 0.6 + k * 0.33; pts_ = [(rr_ * math.cos(math.pi * (0.15 + 0.7 * i / 8)), zR_ + lR_ / 2 * 0.5 + rr_ * math.sin(math.pi * (0.15 + 0.7 * i / 8)) * 0.8) for i in range(9)]
-        for (xa_, za_), (xb_, zb_) in zip(pts_, pts_[1:]): cyl(mb, (xa_, yR_ + 0.28, za_), (xb_, yR_ + 0.28, zb_), 0.05, "dark", 4, False)
-    for i in range(-3, 4): cyl(mb, (i * 0.3, yR_ + 0.28, zR_ + lR_ / 2 * 0.5), (i * 0.55, yR_ + 0.28, zR_ + lR_ / 2 * 0.5 + 1.9 * 0.8), 0.05, "dark", 4, False)
-    hood_ = [(2.1 * math.cos(math.pi * i / 10), zR_ + lR_ / 2 * 0.5 + 2.1 * math.sin(math.pi * i / 10) * 0.8) for i in range(11)]
-    for (xa_, za_), (xb_, zb_) in zip(hood_, hood_[1:]):
-        Le_ = math.hypot(xb_ - xa_, zb_ - za_); box(mb, ((xa_ + xb_) / 2, yR_ + 0.15, (za_ + zb_) / 2), (0.06, 0.6, Le_ + 0.03), "steel2", math.atan2(xb_ - xa_, zb_ - za_))
-if F.get("capSlope"):   # 2B：線圖煙囪頂前緣 31.2、後緣約 29.5（頂部前高後低）；只動 y0+60% 以上，往上漸增
-    ty_, tz_, tw__, tl__ = fsec(1.0); zf0 = tz_ - tl__ / 2; ys0 = F["y0"] + 0.6 * (F["y1"] - F["y0"])
-    mb.bm.verts.ensure_lookup_table()
-    for v in [mb.bm.verts[i] for i in range(F_NV0, len(mb.bm.verts))]:
-        g = Gm(v.co)
-        if g[1] > ys0:
-            k = min(1.0, (g[1] - ys0) / (F["y1"] - ys0)); v.co = B(g[0], g[1] - F["capSlope"] * max(0.0, g[2] - zf0) * k, g[2])
-# 煙囪兩側探照燈（150 cm，每舷 4 具）
-yP = S["plats"][0]["y"]
-for sg in (-1, 1):
-    for z in S.get("slZ", (11.5, 16.0, 20.5, 25.0)):
-        x = sg * 7.6; cyl(mb, (x, yP, z), (x, yP + 0.6, z), 0.5, "steel2", 8)
-        if CINE and "glaze" in P["tower"]:   # B1：燈筒前端開口、內有拋物面反射鏡（refl）＋中央電弧燈座、前玻璃 glassW 內縮 4 cm、前緣圓唇
-            cyl(mb, (x, yP + 1.3, z - 0.2), (x + sg * 0.66, yP + 1.3, z - 0.2), 0.78, "steel2", 12, False)
-            mb.f([mb.v(*(x, yP + 1.3 + 0.78 * math.sin(2 * math.pi * k / 21), z - 0.2 + 0.78 * math.cos(2 * math.pi * k / 21))) for k in range(21)][::sg], "steel2")   # 燈筒底（後蓋另有）
-            revolve(mb, [(0.0, 0.1), (0.5, 0.76)], (x + sg * 0.04, yP + 1.3, z - 0.2), (sg, 0, 0), "refl", 12, False)
-            box(mb, (x + sg * 0.22, yP + 1.3, z - 0.2), (0.24, 0.1, 0.1), "dialW")                                   # 電弧燈座
-            mb.f([mb.v(*(x + sg * 0.62, yP + 1.3 + 0.76 * math.sin(2 * math.pi * k / 16), z - 0.2 + 0.76 * math.cos(2 * math.pi * k / 16))) for k in range(16)], "glassW")
-            revolve(mb, [(0.06, 0.8), (0.06, 0.7)], (x + sg * 0.62, yP + 1.3, z - 0.2), (sg, 0, 0), "steel2", 12, False)   # 前緣唇（平環）
-        else:
-            cyl(mb, (x, yP + 1.3, z - 0.2), (x + sg * 0.6, yP + 1.3, z - 0.2), 0.78, "steel2", 12)
-            cyl(mb, (x + sg * 0.6, yP + 1.3, z - 0.2), (x + sg * 0.66, yP + 1.3, z - 0.2), 0.7, "lens", 12)
-        if CINE:
-            for k in range(-3, 4): box(mb, (x + sg * 0.7, yP + 1.3, z - 0.2 + k * 0.19), (0.04, 1.3 * math.sqrt(max(0.05, 1 - (k / 3.6) ** 2)), 0.025), "dark")
-            for dz in (-0.85, 0.85): box(mb, (x + sg * 0.2, yP + 1.0, z - 0.2 + dz), (0.12, 0.9, 0.1), "steel2")   # 耳軸架
-            cyl(mb, (x - sg * 0.1, yP + 1.3, z - 0.2), (x - sg * 0.35, yP + 1.3, z - 0.2), 0.5, "steel2", 10)       # 後蓋
-        box(mb, (x, yP + 0.75, z - 0.2), (0.6, 0.6, 0.6), "steel")
-        if CINE:   # 第 5 輪（u1、Alexpl 平面）：探照燈周圍的半圓防風圍（開口朝舷外）＋頂緣圓條、平台下的斜撐肘板
-            rs_ = 1.45; a0_ = math.pi * 0.5 if sg > 0 else -math.pi * 0.5
-            ring_ = [(x - sg * 0.1 + rs_ * math.sin(a0_ + math.pi * (0.25 + 1.5 * k / 12)), z - 0.2 + rs_ * math.cos(a0_ + math.pi * (0.25 + 1.5 * k / 12))) for k in range(13)]
-            for (xa_, za_), (xb_, zb_) in zip(ring_, ring_[1:]):
-                Le_ = math.hypot(xb_ - xa_, zb_ - za_); box(mb, ((xa_ + xb_) / 2, yP + 0.5, (za_ + zb_) / 2), (0.04, 1.0, Le_ + 0.02), "steel2", math.atan2(xb_ - xa_, zb_ - za_))
-                cyl(mb, (xa_, yP + 1.02, za_), (xb_, yP + 1.02, zb_), 0.03, "steel", 4, False)
-            for dz in (-0.9, 0.9): slab(mb, [(sg * 5.6, yP - 0.25, z + dz), (sg * 8.8, yP - 0.25, z + dz), (sg * 8.5, yP - 0.55, z + dz), (sg * 5.6, yP - 2.0, z + dz)], 0.06, "steel2")
-# 主桅：往後上傾的主柱＋兩支前腳、雷達台、信號桁、斜桁；吊桿（短艇揚收）
-Mt = P["mast"]; mz = Mt["z"]; MY0, MY1, MZT = Mt["y0"], Mt["y1"], Mt["zt"]
-mpt = lambda y: (0, y, mz + (y - MY0) / (MY1 - MY0) * (MZT - mz))
-if "mastB" in P["colors"]:   # u1（1/10 模型由艦艉望主桅）：主桅上段（煙囪頂 y 31.3 以上）與頂桅黑色
-    yB_ = P["funnel"]["y1"]; fB_ = (yB_ - MY0) / (MY1 - 5 - MY0)
-    cyl(mb, mpt(MY0), mpt(yB_), 0.55, "steel", 10, True, 0.55 - 0.15 * fB_); cyl(mb, mpt(yB_), mpt(MY1 - 5), 0.55 - 0.15 * fB_, "mastB", 10, True, 0.4)
-    cyl(mb, mpt(MY1 - 5), mpt(MY1), 0.22, "mastB", 8)                                                # 頂桅
-else:
-    cyl(mb, mpt(MY0), mpt(MY1 - 5), 0.55, "steel", 10, True, 0.4)
-    cyl(mb, mpt(MY1 - 5), mpt(MY1), 0.22, "steel", 8)                                               # 頂桅
-for sg in (-1, 1): q = mpt(MY1 - 11); cyl(mb, (sg * 3.4, MY0, mz - 2.4), (sg * 0.35, q[1], q[2]), 0.3, "steel", 8)
-q = mpt(MY1 - 11.2); blk(mb, (0, q[1], q[2] + 0.3), 4.4, 0.25, 3.6, "steel2", 0.8)                  # 中段平台
-q = mpt(MY1 - 8.0); blk(mb, (0, q[1], q[2] + 0.2), 2.8, 0.22, 2.4, "steel2", 0.6)                   # 雷達平台
-qy = mpt(MY1 - 4.8); box(mb, (0, qy[1], qy[2]), (10.0, 0.22, 0.22), "dark")                         # 信號桁
-q2 = mpt(MY1 - 2.0); box(mb, (0, q2[1], q2[2]), (5.0, 0.16, 0.16), "dark")
-for sg in (-1, 1):
-    for i in range(4): box(mb, (sg * (1.2 + i * 1.1), qy[1] + 0.15 - 0.25 * (i % 2), qy[2]), (0.1, 0.25, 0.1), "dark")
-ga_ = Mt.get("gaff", [7.2, 3.4, 6.0]); q = mpt(MY1 - ga_[0]); cyl(mb, q, (0, q[1] + ga_[1], q[2] + ga_[2]), 0.13, "dark", 6)   # 斜桁（往後上）
-GAFF = (0, q[1] + ga_[1], q[2] + ga_[2])
-for sg in (-1, 1):                                                                                 # 13 號雷達（兩舷，梯形格子天線）
-    x = sg * 2.0; q = mpt(MY1 - 7.8)
-    for dx in (-0.4, 0.4): box(mb, (x + dx, q[1] + 2.4, q[2] + 0.9), (0.07, 4.8, 0.07), "dark")
-    for i in range(10): box(mb, (x, q[1] + 0.2 + i * 0.48, q[2] + 0.9), (0.86 - i * 0.03, 0.05, 0.05), "dark")
-    box(mb, (x, q[1] + 2.4, q[2] + 0.9), (0.04, 4.6, 0.04), "dark")
-if "struts" in Mt:   # 第 5 輪：主桅後方兩支黑色斜桿＝往後上、往兩舷張開的支柱（Alexpl 平面：由主桅腳 z 32 往後外伸到 z 43.2、x ±6.75；側面頂端 y 37.7；
-    #                 1/10 模型 u1 由艦艉看是倒梯形：兩桿黑色、桿上有直梯、頂端一道橫桁、與主柱之間有斜撐、左紅右綠燈）。不是吊桿（沒有變幅索、不能放倒；桿上有梯）。
-    SB_, STP_ = Mt["struts"]; mc_ = "mastB" if "mastB" in P["colors"] else "steel"
-    for sg in (-1, 1):
-        b_ = Vector((sg * SB_[0], SB_[1], SB_[2])); t_ = Vector((sg * STP_[0], STP_[1], STP_[2]))
-        cyl(mb, tuple(b_), tuple(t_), 0.3, mc_, 8, True, 0.17)
-        for f_, yq in ((0.45, 30.6), (0.78, 34.6)): cyl(mb, mpt(yq), tuple(b_ + (t_ - b_) * f_), 0.09, mc_, 5)   # 主柱 → 斜桿 斜撐
-        cyl(mb, tuple(t_), mpt(MY1 - 1.5), 0.04, "dark", 4)                                           # 頂索
-        q_ = b_ + (t_ - b_) * 0.42; box(mb, tuple(q_ + Vector((sg * 0.32, 0, 0))), (0.22, 0.3, 0.22), "red" if sg < 0 else "green")   # 舷燈（左紅右綠）
-    yw_ = Mt.get("strutYard", 7.4); cyl(mb, (-yw_, STP_[1] + 0.12, STP_[2]), (yw_, STP_[1] + 0.12, STP_[2]), 0.13, mc_, 6)   # 斜桿頂橫桁（空中線展張）
-    for sg in (-1, 1): cyl(mb, (sg * (yw_ - 0.6), STP_[1] + 0.12, STP_[2]), (sg * yw_, STP_[1] + 0.55, STP_[2] + 0.2), 0.06, mc_, 4)
-    B1_ = (0, STP_[1], STP_[2]); B0_ = (0, SB_[1], SB_[2])
-else:
-    B0_, B1_ = Mt["boom"]
-    cyl(mb, B0_, B1_, 0.34, "steel", 8, True, 0.2)                                                       # 吊桿
-    for t in (0.35, 0.65):
-        a_ = [B0_[i] + (B1_[i] - B0_[i]) * t for i in range(3)]; q = mpt(a_[1] + 3.5); cyl(mb, a_, q, 0.1, "dark", 5)
-    cyl(mb, B1_, mpt(MY1 - 1.5), 0.05, "dark", 4)                                                         # 頂索
-if CINE:   # 3：主桅前面直梯、兩層平台欄杆、13 號電探饋線與偶極子端、桁端燈、吊桿滑車
-    vladder(mb, Vector(mpt(MY0 + 1.0)) + Vector((0, 0, -0.5)), Vector(mpt(MY1 - 11.4)) + Vector((0, 0, -0.42)), (0, 0, -1), 0.4)
-    for dy_, ww, dd, dz in ((11.2, 4.4, 3.6, 0.3), (8.0, 2.8, 2.4, 0.2)):
-        q = mpt(MY1 - dy_); y_p = q[1] + 0.12; rp_ = [(x_, z_ + q[2] + dz) for x_, z_ in oct_ring(ww - 0.15, dd - 0.15, 0.5)]
-        rail_loop(rp_, y_p, True)
-    for sg in (-1, 1):
-        x = sg * 2.0; q = mpt(MY1 - 7.8)
-        pass   # 稽核：原本天線後方 0.15 m 一支細桿（上下兩端都沒接東西、看不出用途）——刪除
-        for i in range(10):
-            yy_ = q[1] + 0.2 + i * 0.48; hw_ = (0.86 - i * 0.03) / 2
-            for s2 in (-1, 1): box(mb, (x + s2 * hw_, yy_, q[2] + 0.9), (0.05, 0.09, 0.09), "white")
-        box(mb, (sg * 5.0, qy[1] - 0.12, qy[2]), (0.16, 0.2, 0.16), "white")
-    if "struts" in Mt:   # 斜桿直梯（朝艦艉面）、桁端燈、斜撐節點板
-        for sg in (-1, 1):
-            b_ = Vector((sg * SB_[0], SB_[1], SB_[2])); t_ = Vector((sg * STP_[0], STP_[1], STP_[2])); d_ = (t_ - b_).normalized()
-            o_ = Vector((0, 0, 1)) - d_ * d_.z; o_.normalize()
-            vladder(mb, b_ + d_ * 1.0, t_ - d_ * 0.6, tuple(o_), 0.36, 0.3, "dark", 0.3)
-            box(mb, (sg * yw_, STP_[1] + 0.0, STP_[2]), (0.16, 0.22, 0.16), "white")
-    else:
-        for t in (0.4, 1.0):
-            a_ = [B0_[i] + (B1_[i] - B0_[i]) * t for i in range(3)]; box(mb, (a_[0], a_[1] - 0.35, a_[2]), (0.25, 0.5, 0.18), "dark")
-# 後部艦橋（後部主砲射擊指揮所）：八角塔＋10 m 測距儀
-Af = P["aft"]; az = Af["z"]
-if CINE and "glaze" in P["tower"]:   # B1：後部艦橋窗帶＝真的窗（前方 3 面 10 格；窗台 y1−2.55、窗頂 y1−2.05；後方 1.2 m 淺室內＋燈）
-    ar_ = lambda d: [(x_, z_) for x_, z_ in oct_ring(6.0 - 2 * d, 6.0 - 2 * d, max(0.05, 1.6 - 0.4142 * d))]
-    ys_a, yt_a, yf_a, yc_a, Da, ta = Af["y1"] - 2.55, Af["y1"] - 2.05, Af["y1"] - 2.95, Af["y1"] - 1.65, 1.2, 0.1
-    prism(mb, (0, 0, az), [(Af["y0"], oct_ring(5.4, 5.6, 1.5)), (Af["y1"] - 3.0, oct_ring(4.6, 4.8, 1.3)), (Af["y1"] - 3.0, ar_(0)), (ys_a, ar_(0))], "steel", 0, True, False)
-    for (y0_, d0_), (y1_, d1_), m_ in (((ys_a, 0), (ys_a, ta), "steel"), ((ys_a, ta), (yf_a, ta), "winIn"), ((yf_a, ta), (yf_a, Da), "winFl"), ((yf_a, Da), (yc_a, Da), "winIn"),
-                                       ((yc_a, Da), (yc_a, ta), "winCe"), ((yc_a, ta), (yt_a, ta), "winIn"), ((yt_a, ta), (yt_a, 0), "steel")):
-        prism(mb, (0, 0, az), [(y0_, ar_(d0_)), (y1_, ar_(d1_))], m_, 0, False, False)
-    prism(mb, (0, 0, az), [(yt_a, ar_(0)), (Af["y1"] - 1.6, ar_(0)), (Af["y1"] - 1.6, oct_ring(3.6, 3.6, 1.0))], "steel", 0, False, True)
-    for k in range(8):
-        r0_, rt_, rg_ = ar_(0), ar_(ta / 2), ar_(0.05); a_, b_ = r0_[k], r0_[(k + 1) % 8]; Lk_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1]); ang_ = math.atan2(b_[0] - a_[0], b_[1] - a_[1])
-        n_ = max(1, int(round(Lk_ / 0.75))); on_ = k in (7, 0, 6)
-        P_ = lambda r, s_, y_: (r[k][0] + (r[(k + 1) % 8][0] - r[k][0]) * s_, y_, az + r[k][1] + (r[(k + 1) % 8][1] - r[k][1]) * s_)
-        for i in range(n_):
-            s0_, s1_ = i / n_, (i + 1) / n_
-            if not on_: mb.f([mb.v(*P_(r0_, s0_, ys_a)), mb.v(*P_(r0_, s1_, ys_a)), mb.v(*P_(r0_, s1_, yt_a)), mb.v(*P_(r0_, s0_, yt_a))], "steel"); continue
-            mb.f([mb.v(*P_(rg_, s0_, ys_a)), mb.v(*P_(rg_, s1_, ys_a)), mb.v(*P_(rg_, s1_, yt_a)), mb.v(*P_(rg_, s0_, yt_a))], "glassW")
-            for s_ in ((s0_, s1_) if i == 0 else (s1_,)): box(mb, P_(rt_, s_, (ys_a + yt_a) / 2), (ta, yt_a - ys_a, 0.07), "steel2", ang_)
-    for p_ in ((0, -2.2), (-1.8, -1.2), (1.8, -1.2)): box(mb, (p_[0], yc_a - 0.05, az + p_[1]), (0.26, 0.06, 0.26), "glassLamp")
-    binn_z = az - 2.3; cyl(mb, (0, yf_a, binn_z), (0, yf_a + 0.7, binn_z), 0.16, "brassW", 8); revolve(mb, [(0, 0.22), (0.1, 0.22), (0.25, 0.08)], (0, yf_a + 0.7, binn_z), (0, 1, 0), "brassW", 10)
-else:
-    prism(mb, (0, 0, az), [(Af["y0"], oct_ring(5.4, 5.6, 1.5)), (Af["y1"] - 3.0, oct_ring(4.6, 4.8, 1.3)), (Af["y1"] - 3.0, oct_ring(6.0, 6.0, 1.6)), (Af["y1"] - 1.6, oct_ring(6.0, 6.0, 1.6)), (Af["y1"] - 1.6, oct_ring(3.6, 3.6, 1.0))], "steel", 0, True, True)
-blk(mb, (0, Af["y1"] - 1.6, az), 3.6, 1.8, 3.4, "steel", 0.8, 0.2)
-cyl(mb, (-Af["rf"] / 2, Af["y1"] + 0.7, az + 0.4), (Af["rf"] / 2, Af["y1"] + 0.7, az + 0.4), 0.45, "steel", 12)
-for sg in (-1, 1):
-    box(mb, (sg * Af["rf"] / 2, Af["y1"] + 0.7, az + 0.4), (0.6, 1.1, 1.2), "steel2"); box(mb, (sg * (Af["rf"] / 2 + 0.31), Af["y1"] + 0.7, az + 0.4), (0.04, 0.5, 0.5), "lens")
-for k in range(0 if (CINE and "glaze" in P["tower"]) else 6):
-    a_ = -0.9 + k * 0.36; box(mb, (2.95 * math.sin(a_), Af["y1"] - 2.3, az - 2.95 * math.cos(a_)), (0.8, 0.35, 0.06), "glass", a_)
-if CINE and "glaze" in P["tower"]:   # B1：窗台外的走道板改成環形（原本整片穿過室內）
-    yp_, ro_ = Af["y1"] - 2.55, [(x_, z_) for x_, z_ in oct_ring(6.4, 6.2, 1.7)]
-    prism(mb, (0, 0, az), [(yp_ - 0.03, ar_(0.0)), (yp_ - 0.03, ro_), (yp_ + 0.03, ro_), (yp_ + 0.03, ar_(0.0))], "steel2", 0, False, False)
-else: box(mb, (0, Af["y1"] - 2.55, az), (6.4, 0.06, 6.2), "steel2")
-if CINE:   # u1（由艦艉望後部艦橋）：10 m 測距儀兩端方形鏡箱＋朝艉 2×2 方窗（框＋玻璃色＋眉板）、鏡筒 3 道補強環；塔基一圈縱向肋板
-    yR_, zR_ = Af["y1"] + 0.7, az + 0.4
-    for sg in (-1, 1):
-        xe_ = sg * (Af["rf"] / 2 + 0.05); box(mb, (xe_, yR_, zR_), (1.05, 1.2, 1.3), "steel2")
-        box(mb, (xe_, yR_ + 0.64, zR_), (1.12, 0.08, 1.38), "steel")
-        for fz in (1, -1):
-            for gx in (-0.22, 0.22):
-                for gy in (-0.2, 0.2):
-                    box(mb, (xe_ + gx, yR_ + gy, zR_ + fz * 0.66), (0.3, 0.3, 0.03), "dark"); box(mb, (xe_ + gx, yR_ + gy, zR_ + fz * 0.69), (0.22, 0.22, 0.012), "glassW"); cyl(mb, (xe_ + gx, yR_ + gy, zR_ + fz * 0.675), (xe_ + gx, yR_ + gy, zR_ + fz * 0.68), 0.07, "lensB", 8)
-            box(mb, (xe_, yR_ + 0.47, zR_ + fz * 0.72), (0.95, 0.04, 0.14), "steel")
-        for t_ in (0.25, 0.5, 0.75): xr_ = sg * Af["rf"] / 2 * t_; cyl(mb, (xr_ - 0.05, yR_, zR_), (xr_ + 0.05, yR_, zR_), 0.49, "steel2", 12)
-    for k in range(20):
-        a_ = 2 * math.pi * k / 20; rx_, rz_ = 2.75 * math.sin(a_), 2.85 * math.cos(a_)
-        box(mb, (rx_, Af["y0"] + 1.1, az + rz_), (0.07, 2.2, 0.35), "steel2", a_)
-    # u1：甲板室前後端牆面直梯（第一、二層；副砲塔兩側）
-    LV_ = P["super"]["levels"]
-    for sg in (-1, 1):
-        for (x_, z_, y0_, y1_, oz) in ((5.6, LV_[0]["pts"][-1][1], LV_[0]["y0"], LV_[0]["y1"], 1), (3.4, LV_[1]["pts"][-1][1] - 0.4, LV_[1]["y0"], LV_[1]["y1"], 1),
-                                       (5.0, LV_[0]["pts"][0][1], LV_[0]["y0"], LV_[0]["y1"], -1), (4.2, LV_[1]["pts"][0][1], LV_[1]["y0"], LV_[1]["y1"], -1)):
-            vladder(mb, (sg * x_, y0_ + 0.05, z_), (sg * x_, y1_ + 0.9, z_), (0, 0, oz), 0.45)
-# 94 式高射裝置（艦橋兩側；圓頂罩＋4.5 m 測距儀臂）
-for hx, hy, hz in Af["had"]:
-    for sg in (-1, 1):
-        x = sg * hx
-        blk(mb, (x, hy - 0.3, hz), 4.0, 0.3, 4.0, "steel2", 1.3)
-        cyl(mb, (x - sg * 0.6, hy - 2.6, hz), (x, hy - 0.3, hz), 0.9, "steel", 10)
-        revolve(mb, [(0, 1.5), (1.2, 1.5), (1.9, 1.15), (2.3, 0.4), (2.35, 0.05)], (x, hy, hz), (0, 1, 0), "steel", 14)
-        cyl(mb, (x - 2.3, hy + 1.3, hz), (x + 2.3, hy + 1.3, hz), 0.24, "steel2", 8)
-        for s2 in (-1, 1): box(mb, (x + s2 * 2.3, hy + 1.3, hz), (0.4, 0.6, 0.6), "steel2"); box(mb, (x + s2 * 2.52, hy + 1.3, hz), (0.04, 0.3, 0.3), "lens")
-        box(mb, (x, hy + 1.2, hz - 1.35), (1.4, 0.35, 0.1), "glassW" if CINE else "glass")
+    for sg in (-1, 1): jp_guns.ring127(mb, (sg * x, y, z))
+br_ = bridge_jp.tower(mb, BR); tbody = br_.body
+ship_super.funnel(mb, FU); ship_super.searchlights(mb, SU["plats"][0]["y"], SU["searchlights"]["z"], SU["searchlights"]["x"], GLZ)
+ms_ = ship_super.mast(mb, MT); mpt, qy, q2 = ms_.at, ms_.yard, ms_.top
+bridge_jp.aft(mb, SU["aft"], GLZ)
+if CINE: ship_super.wall_ladders(mb, HOUSES, SU["ladders"])
+bridge_jp.directors(mb, SU["directors"])
 # 艇庫（第一層後段兩舷的開口，內有內火艇）
 def boat(c, Lb, Bb, col="canvas", cab=True):
     x, y, z = c
@@ -1319,7 +853,7 @@ for sg in (-1, 1):
         for k in range(2): box(mb, (sg * (11.0 + 0.25 + k * 0.42), 13.6, z), (0.38, 1.3, 2.6), "deckwood")
     for z in (9.0, 21.0): box(mb, (sg * (15.0 + 0.25), 10.2, z), (0.4, 1.3, 2.6), "deckwood")
 # 天線線纜：艦橋信號桁 → 主桅信號桁；主桅斜桁 → 艦艉；主桅頂 → 艦橋頂
-MT = P["mast"]; tz0 = P["tower"]["z"]; TY = P["tower"]["cmdY"] + 0.6; TZ = P["tower"]["cmd"][1] - 0.3
+tz0 = BR["z"]; TY = BR["cmdY"] + 0.6; TZ = BR["cmd"][1] - 0.3
 WIRES = []   # 天線線纜折線（遊戲座標）：LOD0 不做網格（細圓柱 300 m 外會閃成虛線），改寫進 extras「wires」由遊戲畫成隨距離淡出的抗鋸齒細線；近景模型才有實體線纜
 _WBVH = []; WSNAP = []
 def _wsnap(p):
@@ -1345,24 +879,24 @@ for sg in (-1, 1):
     wire((sg * 4.4, TY, TZ), (sg * 4.9, qy[1], qy[2]), 0.5)
     if "struts" in MT: wire((sg * MT["struts"][1][0], MT["struts"][1][1] + 0.1, MT["struts"][1][2]), FST, 1.6, 10)   # 第 5 輪：斜桿頂 → 艦艉旗桿頂（Alexpl 側面那條長線＝空中線）
     else: wire((sg * 4.9, qy[1], qy[2]), (sg * 9.0, deckY(124.0) + 1.0, 124.0), 1.4, 10)
-wire(mpt(MT["y1"]), (0, P["tower"]["hood"][1] + 3.0, P["tower"]["rfZ"] + 1.2), 0.4)
+wire(mpt(MT["y1"]), (0, BR["hood"][1] + 3.0, BR["rfZ"] + 1.2), 0.4)
 # 稽核：原本「主桅上桁 → (±4, 26.5, 56)」兩條線，終點在 3 番砲塔前上方 10 m 的空中（無任何結構），刪除
 # 3：主桅支索、信號旗揚索改成遊戲與近景都有（遊戲端畫成隨距離淡出的細線）；另加艦橋信號桁揚索、艦艏旗桿→塔頂的長天線、塔頂桁→主桅的平行天線
 for sg in (-1, 1):
     wire(mpt(MT["y1"] - 4.8), (sg * 8.6, 19.6, 30.5), 0.05, 3); wire(mpt(MT["y1"] - 11.2), (sg * 5.0, 19.6, 33.5), 0.05, 3)
     for i in range(3): wire((sg * (1.2 + i * 1.6), qy[1], qy[2]), (sg * (4.0 + i * 1.2), 19.6, 27.0 + i * 1.5), 0.15, 3)
     for i in range(3): wire((sg * (2.0 + i * 1.2), TY, TZ), (sg * (5.0 + i * 0.6), 19.75, 13.0 + i * 1.8), 0.1, 3)   # 艦橋信號桁 → 探照燈台前緣
-    wire((sg * 3.0, P["tower"]["hood"][1] + 2.2, P["tower"]["rfZ"] + 1.2), (sg * 2.2, q2[1], q2[2]), 0.35, 6)        # 塔頂桁 → 主桅上桁（平行兩條）
-wire(JACK_TOP, (0, P["tower"]["hood"][1] + 2.2, P["tower"]["rfZ"] + 1.2), 2.2, 16)              # 艦艏旗桿頂 → 塔頂（線圖；艦首：旗桿改 5.5 m、z −130）
+    wire((sg * 3.0, BR["hood"][1] + 2.2, BR["rfZ"] + 1.2), (sg * 2.2, q2[1], q2[2]), 0.35, 6)        # 塔頂桁 → 主桅上桁（平行兩條）
+wire(JACK_TOP, (0, BR["hood"][1] + 2.2, BR["rfZ"] + 1.2), 2.2, 16)              # 艦艏旗桿頂 → 塔頂（線圖；艦首：旗桿改 5.5 m、z −130）
 for sg in (-1, 1):   # 塔頂桁 → 煙囪頂前緣兩側（天線引入線）、主桅中段平台 → 後部艦橋頂
-    wire((sg * 3.0, P["tower"]["hood"][1] + 2.2, P["tower"]["rfZ"] + 1.2), (sg * 2.4, P["funnel"]["y1"] - 0.3, P["funnel"]["z"] + 4.2), 0.25, 6)
-    wire(mpt(MT["y1"] - 11.2), (sg * 1.8, P["aft"]["y1"], P["aft"]["z"]), 0.1, 3)
+    wire((sg * 3.0, BR["hood"][1] + 2.2, BR["rfZ"] + 1.2), (sg * 2.4, FU["y1"] - 0.3, FU["z"] + 4.2), 0.25, 6)
+    wire(mpt(MT["y1"] - 11.2), (sg * 1.8, SU["aft"]["y1"], SU["aft"]["z"]), 0.1, 3)
 # u1（1/10 模型：主桅與艦橋信號桁垂下大量信號揚索與支索）：補揚索與支索（遊戲＝隨距離淡出的細線，近景＝細圓柱＋礙子）
 for sg in (-1, 1):
     for i, (dst, sag) in enumerate(((( sg * 6.5, 15.9, 38.6), 0.12), ((sg * 9.0, 12.4, 42.0), 0.15), ((sg * 11.5, 12.4, 36.0), 0.2), ((sg * 13.5, deckY(48.0) + 1.1, 48.0), 0.3))):
         wire((sg * (0.8 + i * 1.05), qy[1], qy[2]), dst, sag, 4)                                          # 主桅信號桁 → 後部艦橋／甲板室邊
-    wire(mpt(MY1 - 1.0), (sg * 12.8, deckY(44.0) + 1.1, 44.0), 0.35, 8)                                  # 主桅頂支索（左右）
-    wire(mpt(MY1 - 6.5), (sg * 14.0, 12.4, 24.0), 0.3, 8)
+    wire(mpt(ms_.y1 - 1.0), (sg * 12.8, deckY(44.0) + 1.1, 44.0), 0.35, 8)                                  # 主桅頂支索（左右）
+    wire(mpt(ms_.y1 - 6.5), (sg * 14.0, 12.4, 24.0), 0.3, 8)
     for i in range(3): wire((sg * (1.0 + i * 1.1), TY, TZ), (sg * (7.2 + i * 0.9), 22.7, -3.0 + i * 1.6), 0.12, 4)   # 艦橋信號桁 → 第二艦橋兩翼
     wire((sg * 4.4, TY, TZ), (sg * 9.6, 15.9, -4.6), 0.2, 6)                                              # 艦橋信號桁端 → 前部甲板室
 # 軍艦旗（戰鬥旗，掛在主桅斜桁端：白底、紅日偏旗桿側、16 道光芒）
@@ -1404,7 +938,7 @@ for sg in (-1, 1):
     ladder((sg * 9.6, 15.8, 34.8), (sg * 5.5, 19.5, 31.8))
     ladder((sg * 16.2, 8.3, 41.5), (sg * 15.2, 12.2, 38.6))
 if CINE:   # 3（劇照比對 #10）：近景人員（瞭望員、單裝機砲員、甲板應急班）、救生圈、錨鏈甲板管口
-    Tw = P["tower"]
+    Tw = BR
     for sg in (-1, 1):
         crew(mb, (sg * 5.6, Tw.get("wingY", Tw["bridgeY"]) + 0.225, Tw["cmd"][0] + 2.3), -sg * math.pi / 4, 2)                     # 艦橋兩翼瞭望
         for k in (4, 5, 6):
@@ -1428,9 +962,9 @@ fine = finish(mb, "fine", static=False, sharp=0); fine.parent = LOD0
 # 網格：每面旗一個格子（遊戲 10×6、近景 24×14），靜止形狀＝由旗桿側（hoist）往 +z（艦艉，順艦速視風）平展；
 # UV0＝圖集（1536×512，三格）、UV1＝(u 沿旗長 0–1, 旗長 m)：著色器用 hoist＝position − (0,0,u·L) 還原旗桿點再依風向轉、加波動。
 FLAGS = [   # [名稱, hoist 頂點 (x,y,z), 旗長 L, 旗高 Hh, 圖集格]
-    ["ensign", (GAFF[0], GAFF[1] - 0.06, GAFF[2] + 0.03), 4.32, 2.88, 0],      # 八幅（一幅 36 cm，縱橫 2:3）
-    ["vadm", (0, MY1 - 0.25, mpt(MY1)[2] + 0.12), 2.7, 1.8, 1],                # 中將旗（約五幅）
-    ["zflag", ZYARD, 1.25, 1.0, 2]]
+    ["ensign", (ms_.gaff[0], ms_.gaff[1] - 0.06, ms_.gaff[2] + 0.03), 4.32, 2.88, 0],      # 八幅（一幅 36 cm，縱橫 2:3）
+    ["vadm", (0, ms_.y1 - 0.25, mpt(ms_.y1)[2] + 0.12), 2.7, 1.8, 1],                # 中將旗（約五幅）
+    ["zflag", br_.flag, 1.25, 1.0, 2]]
 def flag_tex(path):
     from PIL import Image as _I, ImageDraw as _D
     W, H = 768, 512; out = _I.new("RGB", (1536, 512), (255, 255, 255))
@@ -1497,7 +1031,7 @@ if AUDIT: audit.run(mounts, WIRES); sys.exit(0)
 if KIND == "wreck": wreck.build(SimpleNamespace(FK=FK, FW=FW, camber=hull_.camber, M_S=M_S, deckY=deckY, halfDeck=halfDeck, hb=hb)); sys.exit(0)
 hull = join(statics, "hull"); hull.parent = LOD0
 layout = {"main": [[t["name"], t["z"], t["y"], t["rot"]] for t in P["main"]], "sec": [[t["name"], t["z"], t["y"], t["rot"]] for t in P["sec"]],
-          "bridge": [0, 31.0, P["tower"]["z"]], "funnel": [0, 27.0, P["funnel"]["z"] + 3.5], "mast": [0, 30.0, P["mast"]["z"] + 3],
+          "bridge": [0, 31.0, BR["z"]], "funnel": [0, 27.0, FU["z"] + 3.5], "mast": [0, 30.0, MT["z"] + 3],
           "mainBarrel": M_S["barrel"], "secBarrel": S_S["barrel"], "deck": [[round(z, 1), round(deckY(z), 2), round(halfDeck(z), 2), round(FW(z), 2)] for z in range(-130, 132, 4)]}
 for k, v in (("layout", layout), ("mounts", mounts), ("wires", WIRES)): LOD0[k] = json.dumps(v, separators=(",", ":"))
 bpy.context.view_layer.update()
