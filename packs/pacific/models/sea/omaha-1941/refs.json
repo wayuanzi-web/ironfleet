@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "omaha-1941",
+  "name": "奧馬哈級輕巡（羅利號、底特律號，1941-12）",
+  "year": "1941-12",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：奧馬哈級", "url": "https://en.wikipedia.org/wiki/Omaha-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：奧馬哈級", "url": "https://navypedia.org/ships/usa/us_cr_omaha.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enR": {"title": "英文維基：羅利號 CL-7", "url": "https://en.wikipedia.org/wiki/USS_Raleigh_(CL-7)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enD": {"title": "英文維基：底特律號 CL-8", "url": "https://en.wikipedia.org/wiki/USS_Detroit_(CL-8)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "list": {"title": "英文維基：珍珠港在港艦艇清單", "url": "https://en.wikipedia.org/wiki/List_of_United_States_Navy_ships_present_at_Pearl_Harbor,_December_7,_1941", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 169.3, "unit": "公尺", "src": ["en", "navy", "enR", "enD"], "conf": "多源一致", "note": "555 呎 6 吋"},
+    {"item": "水線長", "value": 167.6, "unit": "公尺", "src": ["en", "navy", "enR"], "conf": "多源一致", "note": "550 呎"},
+    {"item": "寬", "value": 16.87, "unit": "公尺", "src": ["en", "navy", "enR", "enD"], "conf": "多源一致", "note": "55 呎 4 吋"},
+    {"item": "吃水", "value": 4.1, "unit": "公尺", "src": ["navy", "enR"], "conf": "兩源一致", "alt": [{"value": 6.1, "src": "en"}], "note": "13 呎 6 吋；滿載 6.1"},
+    {"item": "標準排水量", "value": "7,050", "unit": "長噸", "src": ["en", "navy"], "conf": "兩源一致", "note": "滿載 9,508"},
+    {"item": "煙囪", "value": 4, "unit": "支", "src": ["en"], "conf": "單源"},
+    {"item": "6 吋砲（1941-12）", "value": "雙聯裝砲塔 2 座＋砲廓單裝 6 門，共 10 門", "unit": "", "src": ["enR", "enD", "navy"], "conf": "兩源一致", "note": "原本砲廓 8 門，後面下層 2 門拆掉、開口封起來"},
+    {"item": "3 吋高砲（1941-12）", "value": 8, "unit": "門", "src": ["enR", "enD"], "conf": "兩源一致", "note": "都在舯部；英文維基型頁說 1933–34 加到 8"},
+    {"item": "28 公釐機砲（1941-12）", "value": "羅利四聯裝 2 座", "unit": "", "src": ["navy"], "conf": "打架", "alt": [{"value": "還沒有", "src": "en"}], "note": "型頁說 1942 年初才裝"},
+    {"item": "21 吋魚雷管", "value": "三聯裝 2 座", "unit": "", "src": ["enD", "enR"], "conf": "兩源一致", "note": "下層雙聯裝已拆"},
+    {"item": "水上機、彈射器", "value": "2 架、2 具，在第 4 煙囪後面", "unit": "", "src": ["en"], "conf": "單源", "note": "位置是通用說法"},
+    {"item": "泊位（1941-12-07）", "value": "羅利 F-12、底特律 F-13", "unit": "", "src": ["list", "enR"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12（這一個模型）", "what": "四支煙囪；艦首兩舷上下兩層砲廓；後面下層砲廓封起來", "src": ["enR", "enD"], "conf": "兩源一致"},
+    {"state": "1942 以後", "what": "加 28 公釐、40 公釐、20 公釐；上層砲廓後來也拆", "src": ["en", "enD"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "80-G-19938：羅利號中魚雷後靠駁船撐住", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-r/cl7.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-12-07", "license": "查不到；推估為美國政府作品（公有領域）", "use": "當天的傾斜與舯部", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "19-N-30915、30916：羅利號", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-r/cl7.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942-07-06", "license": "查不到；推估為美國政府作品（公有領域）", "use": "側面全景（機砲已加）", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "19-N-28442、33050、33052：底特律號近照", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-d/cl8.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942", "license": "查不到；推估為美國政府作品（公有領域）", "use": "艦首砲廓、三腳桅、後段砲廓", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美國海軍照片推估是公有領域，標出處。",
+  "decide": [
+    {"what": "兩艘", "pick": "共用一個模型，只換艦名", "why": "來源找不到看得出來的外形差別"},
+    {"what": "機砲", "pick": "1941-12 不裝 28 公釐", "why": "型頁明寫 1942 年初；裝錯比沒裝顯眼"}
+  ],
+  "conflicts": [
+    "28 公釐四聯裝 1941-12 有沒有。",
+    "吃水：4.1（常態）對 6.1。",
+    "底特律號：Navypedia 把 3 吋砲與 12.7 公釐寫成 1941 年加裝；英文維基說更早就有 8 門。"
+  ],
+  "deviations": [],
+  "todo": [
+    "煙囪、前桅的高度",
+    "1941-12 艦上是哪一型水上機"
+  ],
+  "forBattle": {
+    "hits": "羅利號（福特島西側 F-12）：左舷舯部中一枚魚雷，嚴重傾斜，丟掉上層重物、靠駁船撐住，沒有翻。底特律號沒中，開出港",
+    "src": ["enR", "enD", "list"]
+  }
+}
