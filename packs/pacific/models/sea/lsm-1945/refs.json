@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "lsm-1945",
+  "name": "中型登陸艦 LSM",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enL": {"title": "英文維基：中型登陸艦", "url": "https://en.wikipedia.org/wiki/Landing_Ship_Medium", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "hw": {"title": "ibiblio：LSM-213", "url": "https://ibiblio.org/hyperwar/USN/ships/LSM/LSM-213.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "plan": {"title": "LSM-354 總圖冊 1944（舊金山海事公園協會）", "url": "https://legacy.maritime.org/doc/plans/lsm354.pdf", "kind": "官方或官方轉載", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "note": "只知道有這一份，沒打開"}
+  },
+  "dims": [
+    {"item": "全長", "value": 62.03, "unit": "公尺", "src": ["enL", "hw"], "conf": "兩源一致", "note": "203 呎 6 吋"},
+    {"item": "寬", "value": 10.36, "unit": "公尺", "src": ["enL", "hw"], "conf": "兩源一致", "note": "34 呎"},
+    {"item": "吃水（滿載）", "value": "前 1.93、後 2.51", "unit": "公尺", "src": ["enL"], "conf": "打架", "note": "ibiblio 前 1.35、後 2.41"},
+    {"item": "搶灘吃水", "value": "前 1.07、後 2.34", "unit": "公尺", "src": ["enL"], "conf": "單源", "note": "ibiblio 前後數字寫反"},
+    {"item": "排水量", "value": "輕載 530、滿載 900", "unit": "長噸", "src": ["enL", "hw"], "conf": "兩源一致"},
+    {"item": "最高速度", "value": 13.3, "unit": "節", "src": ["enL", "hw"], "conf": "兩源一致"},
+    {"item": "裝載", "value": "中型戰車 5，或重型 3，或 LVT 6，或兩棲卡車 9", "unit": "", "src": ["enL", "hw"], "conf": "兩源一致"},
+    {"item": "武裝", "value": "40 公釐 0–2、20 公釐 4–6", "unit": "", "src": ["enL"], "conf": "單源", "note": "LSM-213：20 公釐 6"}
+  ],
+  "yearDiff": [
+    {"state": "早期", "what": "20 公釐 6", "src": ["hw"], "conf": "單源"},
+    {"state": "1945", "what": "40 公釐 1–2、20 公釐 4", "src": ["enL"], "conf": "單源", "note": "大多如此"}
+  ],
+  "images": [
+    {"title": "NH 104354-KN：硫磺島東灘，LSM 卸車（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/i04000/i04354kc.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945-02-19", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**艦艏門、跳板、戰車的大小**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-303924：LSM-92，硫磺島", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g300000/g303924c.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-02", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "LSM-201 左舷", "url": "https://history.navy.mil/content/history/museums/nmusn/explore/photography/ships-us/ships-usn-l/uss-lsm-201.html", "by": "美國海軍歷史與遺產司令部", "year": "約 1944", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面全景", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "LSM-354 總圖冊", "url": "https://legacy.maritime.org/doc/plans/lsm354.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1944", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "**甲板、艦橋塔、車艙全部尺寸**：第一個打開", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "武裝", "pick": "40 公釐 1、20 公釐 4", "why": "1945 年常見配法"}
+  ],
+  "conflicts": [
+    "吃水：兩個來源前後艏艉數字差很多。"
+  ],
+  "deviations": [],
+  "todo": [
+    "艦橋塔的位置與形狀",
+    "車艙長寬",
+    "跳板長度"
+  ]
+}

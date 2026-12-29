@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "atlanta-1942",
+  "name": "亞特蘭大級：亞特蘭大、朱諾、聖胡安",
+  "year": "1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enA": {"title": "英文維基：亞特蘭大級", "url": "https://en.wikipedia.org/wiki/Atlanta-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nA": {"title": "Navypedia：亞特蘭大級", "url": "https://navypedia.org/ships/usa/us_cr_atlanta.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 165.1, "unit": "公尺", "src": ["enA", "nA"], "conf": "兩源一致"},
+    {"item": "水線長", "value": 161.6, "unit": "公尺", "src": ["nA", "enA"], "conf": "兩源一致"},
+    {"item": "寬", "value": 16.2, "unit": "公尺", "src": ["nA", "enA"], "conf": "兩源一致", "note": "英文維基 16.10"},
+    {"item": "吃水", "value": 6.25, "unit": "公尺", "src": ["enA", "nA"], "conf": "兩源一致"},
+    {"item": "排水量", "value": "標準 6,718（長噸）／滿載 8,100", "unit": "噸", "src": ["enA", "nA"], "conf": "打架", "note": "英文維基滿載 7,400 長噸"},
+    {"item": "主砲", "value": "127 公釐 38 倍徑連裝 8 座：前 3、後 3 階梯狀，舷側左右各 1", "unit": "", "src": ["enA"], "conf": "單源", "note": "16 門"},
+    {"item": "28 公釐四聯裝", "value": "亞特蘭大、朱諾 4 座", "unit": "", "src": ["nA", "enA"], "conf": "兩源一致", "note": "原本 3，1942 年初在艦艉甲板加 1"},
+    {"item": "20 公釐", "value": "單裝 8：前 2、中 4、後 2", "unit": "", "src": ["enA"], "conf": "單源", "note": "同頁表格寫 6"},
+    {"item": "魚雷管", "value": "533 公釐四聯裝 2 座", "unit": "", "src": ["enA"], "conf": "單源", "note": "舷側各一是推估"},
+    {"item": "雷達", "value": "FD（Mark 4）、SC-1、SG", "unit": "", "src": ["enA"], "conf": "單源", "note": "1942 年春起"}
+  ],
+  "yearDiff": [
+    {"state": "1942 年初", "what": "加聲納、深水炸彈投射器 6 與軌道 2", "src": ["enA"], "conf": "單源", "note": "1942 年中又拆掉投射器（nA 寫亞特蘭大、朱諾）"},
+    {"state": "1942-11（這一個模型）", "what": "28 公釐 4 座、20 公釐 8、有 SG 雷達", "src": ["enA", "nA"], "conf": "大致兩源一致"},
+    {"state": "聖胡安", "what": "同組，第 4 座 28 公釐有沒有裝沒寫清楚", "src": ["enA", "nA"], "conf": "待查證"},
+    {"state": "1943-12 以後（聖胡安、聖地牙哥）", "what": "28 公釐換 40 公釐", "src": ["nA"], "conf": "單源", "note": "這時的照片不能用"}
+  ],
+  "images": [
+    {"title": "80-G-266844：亞特蘭大在南太平洋", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-a/cl51.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-10-25", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**瓜島夜戰前 19 天**，最準的一張", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97807：亞特蘭大靠近舊金山加油", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-a/cl51.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-10-16", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "俯視甲板", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97806：珍珠港", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-a/cl51.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-05", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "19-N-27299-A：試航", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-a/cl51.htm", "by": "美國國家檔案館（美國海軍）", "year": "1941-11-26", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "側面全景", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "28 公釐", "pick": "4 座", "why": "兩個來源"},
+    {"what": "20 公釐", "pick": "8 門", "why": "內文有位置，比表格可信"}
+  ],
+  "conflicts": [
+    "滿載：7,400 長噸對 8,100 噸。",
+    "20 公釐：8 對 6。"
+  ],
+  "deviations": [],
+  "todo": [
+    "朱諾 1942 年的迷彩",
+    "桅與煙囪高度",
+    "聖胡安 1942-08 的機砲"
+  ]
+}
