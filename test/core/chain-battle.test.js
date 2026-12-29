@@ -131,7 +131,7 @@ test('合稱在兩段是完全不同的兩隊：點名哪一段就看哪一段�
   assert.throws(() => go(true, { sink: { group: 'escorts', atLeast: 'all' } }), /escorts.*在 one 是 aa，在 two 是 cc/);
 });
 test('整條一起數的條件（不照隊拆）在兩段各點名一次：鍵一樣，也各看各段自己的合稱', () => {
-  const area = { more: { world: { radiusKm: 40, bounds: {}, anchors: { gate: { at: [0, 0, 0], r: 900 } } } } }, D = segment => ({ 'deny-arrival': { group: 'foes', segment, area: 'gate' } }), B = win => campaign([part('one', { ...area, groups: [group('aa', 'red', 'hull', [0, 0, 0])], sets: { foes: ['aa'] }, endWhen: { t: 5 } }), part('two', { ...area, groups: [group('aa', 'red', 'hull', [0, 0, 0]), group('cc', 'red', 'hull', [9000, 0, 0])], sets: { foes: ['cc'] }, fresh: ['aa', 'pilot'], endWhen: { t: 5 } })], { win }), go = win => campaignRun(B(win), [none, none]).end.outcome;
+  const area = { more: { world: { radiusKm: 40, bounds: {}, anchors: { gate: { at: [0, 0, 0], r: 900 } } } } }, D = segment => ({ 'deny-arrival': { group: 'foes', segment, area: 'gate' } }), B = win => campaign([part('one', { ...area, groups: [group('aa', 'red', 'hull', [0, 0, 0])], sets: { foes: ['aa'] }, endWhen: { t: 5 } }), part('two', { ...area, groups: [group('cc', 'red', 'hull', [9000, 0, 0])], sets: { foes: ['cc'] }, fresh: ['pilot'], endWhen: { t: 5 } })], { win }), go = win => campaignRun(B(win), [none, none]).end.outcome;
   assert.deepEqual([go(D('one')), go(D('two')), go({ all: [D('two'), { not: D('one') }] }), go({ all: [{ not: D('one') }, D('two')] })], ['lose', 'win', 'win', 'win']);
 });
 test('合稱只有一段寫、或各段寫得一樣（先後不同也算）：不用寫是哪一段', () => {
