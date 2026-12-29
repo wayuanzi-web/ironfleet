@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "ssn-modern",
+  "name": "現代潛艦（維吉尼亞級為底）",
+  "year": "現代",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "navy": {"title": "美國海軍：攻擊潛艦", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/article/2169558/attack-submarines-ssn/", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "en": {"title": "英文維基：維吉尼亞級", "url": "https://en.wikipedia.org/wiki/Virginia-class_submarine", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "gs": {"title": "GlobalSecurity：維吉尼亞級", "url": "https://www.globalsecurity.org/military/systems/ship/ssn-774-specs.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長（第 1 到 4 批）", "value": 114.9, "unit": "公尺", "src": ["navy", "en", "gs"], "conf": "多源一致", "note": "377 呎"},
+    {"item": "全長（第 5 批）", "value": 140.5, "unit": "公尺", "src": ["navy", "en", "gs"], "conf": "多源一致", "note": "多一段飛彈艙；不做"},
+    {"item": "艇身直徑", "value": 10.4, "unit": "公尺", "src": ["navy", "en", "gs"], "conf": "多源一致", "note": "34 呎"},
+    {"item": "吃水", "value": 9.8, "unit": "公尺", "src": ["gs"], "conf": "單源", "note": "32 呎"},
+    {"item": "潛航排水量", "value": "7,800", "unit": "長噸", "src": ["navy", "en", "gs"], "conf": "多源一致", "note": "7,925 公噸"},
+    {"item": "魚雷管", "value": "4 具，21 吋（53.3 公分）", "unit": "", "src": ["navy", "en", "gs"], "conf": "多源一致"},
+    {"item": "垂直發射", "value": "艇首 2 個大口徑管，各 6 枚", "unit": "", "src": ["navy", "en", "gs"], "conf": "多源一致", "note": "第 3 批以後；第 1、2 批是 12 個單管"},
+    {"item": "潛望鏡", "value": "光電桅 2 支，不穿過耐壓殼", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "推進", "value": "單軸泵噴", "unit": "", "src": ["en", "navy"], "conf": "兩源一致"},
+    {"item": "航速（公開值）", "value": "25 節以上", "unit": "", "src": ["navy"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "第 3 批（這一個模型）", "what": "艇首 12 個單管改成 2 個大管", "src": ["navy", "en", "gs"], "conf": "兩源一致"},
+    {"state": "控制室", "what": "不必在帆罩正下方；畫面都顯示在螢幕上；線傳操縱", "src": ["en"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "維吉尼亞號照片目錄（NavSource）", "url": "https://navsource.org/archives/08/08774.htm", "by": "美國海軍、造船廠", "year": "2003 以後", "license": "每張不同，用前逐張看", "use": "側面、帆罩、尾舵", "conf": "只在搜尋結果看到網址"},
+    {"title": "美國海軍海上系統司令部照片", "url": "https://www.navsea.navy.mil/Media/Images/igphoto/2003842653/", "by": "美國海軍", "year": "頁面沒讀", "license": "查不到；推估為美國政府作品（公有領域）", "use": "艇首與帆罩", "conf": "只在搜尋結果看到網址"}
+  ],
+  "license": "美國海軍照片推估是公有領域；造船廠照片有版權，不用。",
+  "decide": [
+    {"what": "做哪一批", "pick": "第 3 批，115 公尺", "why": "公開照片多；第 5 批長 26 公尺，轉彎手感差太多"},
+    {"what": "名稱", "pick": "只寫「現代潛艦」，不寫級名與艦名", "why": "手冊的寫法；外形照它做"},
+    {"what": "泵噴內部", "pick": "做一圈外罩加看不清的葉片", "why": "真的從不公開，照片都有遮布"}
+  ],
+  "conflicts": [
+    "潛航排水量：7,800 長噸與 7,900 噸是單位不同。"
+  ],
+  "deviations": [],
+  "todo": [
+    "帆罩的長、寬、高（公開來源沒寫，要量照片）",
+    "帆罩到艇首的距離",
+    "控制室的公開照片"
+  ],
+  "forBattle": {
+    "note": "二戰那三場都比現代潛艦的設計水域淺或窄，開場深度要給夠：艇身連帆罩高約 15 公尺（推估）",
+    "src": ["navy"]
+  }
+}

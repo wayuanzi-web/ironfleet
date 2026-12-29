@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "harbor-silhouettes",
+  "name": "珍珠港其餘停泊艦（1941-12）",
+  "year": "1941-12",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "wal": {"title": "珍珠港在港艦艇（官方記述附錄）", "url": "https://www.ibiblio.org/hyperwar/USN/Wallin/Wallin-G.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "list": {"title": "英文維基：珍珠港在港艦艇清單", "url": "https://en.wikipedia.org/wiki/List_of_United_States_Navy_ships_present_at_Pearl_Harbor,_December_7,_1941", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ba": {"title": "英文維基：巴格利級", "url": "https://en.wikipedia.org/wiki/Bagley-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "fa": {"title": "英文維基：法拉格特級（1934）", "url": "https://en.wikipedia.org/wiki/Farragut-class_destroyer_(1934)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ma": {"title": "英文維基：馬漢級", "url": "https://en.wikipedia.org/wiki/Mahan-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "wi": {"title": "英文維基：威克斯級", "url": "https://en.wikipedia.org/wiki/Wickes-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "do": {"title": "英文維基：多賓號 AD-3", "url": "https://en.wikipedia.org/wiki/USS_Dobbin_(AD-3)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ne": {"title": "英文維基：尼歐肖號 AO-23", "url": "https://en.wikipedia.org/wiki/USS_Neosho_(AO-23)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "la": {"title": "英文維基：田鳧級掃雷艇", "url": "https://en.wikipedia.org/wiki/Lapwing-class_minesweeper", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "so": {"title": "英文維基：慰藉號 AH-5", "url": "https://en.wikipedia.org/wiki/USS_Solace_(AH-5)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "甲、兩支煙囪驅逐艦（法拉格特級、馬漢級）", "value": "104.0 × 10.4 至 10.8", "unit": "公尺", "src": ["fa", "ma"], "conf": "兩源一致", "note": "5 吋單裝 5 門"},
+    {"item": "乙、一支大煙囪驅逐艦（巴格利級）", "value": "104.1 × 10.8", "unit": "公尺", "src": ["ba"], "conf": "單源", "note": "5 吋單裝 4 門；煙道包在煙囪外面"},
+    {"item": "丙、四煙囪平甲板驅逐艦與改裝的布雷、掃雷艦", "value": "95.8 × 9.4", "unit": "公尺", "src": ["wi"], "conf": "單源", "note": "改裝後有的只剩兩三支煙囪"},
+    {"item": "丁、小型掃雷艇與拖船", "value": "57.3 × 10.8", "unit": "公尺", "src": ["la"], "conf": "單源", "note": "187 呎 10 吋"},
+    {"item": "戊、大型輔助艦：母艦、修理艦", "value": "約 147 × 18.6", "unit": "公尺", "src": [], "conf": "待查證", "note": "多賓號頁沒寫尺寸，先照這個大小做"},
+    {"item": "己、油船尼歐肖號", "value": "169 × 23", "unit": "公尺", "src": ["ne", "list"], "conf": "兩源一致", "note": "停在 F-4，09:30 自己開到 M-3"},
+    {"item": "庚、醫院船慰藉號", "value": "124.8 × 19", "unit": "公尺", "src": ["so"], "conf": "單源", "note": "白色船身、紅十字；沒有受傷"},
+    {"item": "當天在港", "value": "約 100", "unit": "艘", "src": ["list", "wal"], "conf": "兩源一致", "note": "清單 103 列，含兩個不是作戰艦的"},
+    {"item": "多賓號旁的驅逐艦", "value": 5, "unit": "艘", "src": ["do", "list"], "conf": "兩源一致", "note": "X-2"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12-07", "what": "沒有 1942 年以後加的 20、40 公釐機砲", "src": ["fa", "ba"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "NH 50933：日軍飛機拍的福特島與停泊艦", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-d/cl8.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-12-07", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "停法與成排的樣子", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-K-14467（彩色）：第 6 驅逐分隊並排", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-s/dd373.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-10", "license": "查不到；推估為美國政府作品（公有領域）", "use": "馬漢級等並排停泊與當時塗裝", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美國海軍照片推估是公有領域，標出處。",
+  "decide": [
+    {"what": "外形幾種", "pick": "七種（上面甲到庚）", "why": "手冊寫四、五種；醫院船與油船一眼就認得出，各多一種"},
+    {"what": "停法", "pick": "照清單擺：X-2 多賓號旁 5 艘（法拉格特級為主）、X-8 惠特尼號旁 5 艘、X-14 四艘、X-11 三艘、X-5 兩艘、X-7 兩艘、D-7 掃雷驅逐艦四艘", "why": "有泊位編號，不用猜"},
+    {"what": "慰藉號", "pick": "只能看，不能打", "why": "醫院船"}
+  ],
+  "conflicts": [
+    "停泊總數：清單 103、手冊約 80（另有 24 艘完整單位），兩個合起來對得上。"
+  ],
+  "deviations": [],
+  "todo": [
+    "母艦、修理艦的尺寸",
+    "潛艦基地四艘潛艦要不要用 gato 以外的外形",
+    "各泊位的朝向"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "pby",
+  "name": "PBY 水上巡邏機",
+  "year": "1941-12；1942-06 差分",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：PBY", "url": "https://en.wikipedia.org/wiki/Consolidated_PBY_Catalina", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "si": {"title": "史密森尼：PBY-5", "url": "https://si.edu/object/consolidated-pby-5-catalina:nasm_A19730277000", "kind": "館藏資料", "license": "頁面沒讀到授權"},
+    "how": {"title": "History of War：PBY-5A", "url": "https://www.historyofwar.org/articles/weapons_PBY-5A_catalina.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "v11": {"title": "英文維基：第 11 巡邏中隊", "url": "https://en.wikipedia.org/wiki/VPB-11", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "v23": {"title": "英文維基：第 23 巡邏中隊", "url": "https://en.wikipedia.org/wiki/VPB-23", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "v21": {"title": "英文維基：第 21 巡邏中隊", "url": "https://en.wikipedia.org/wiki/VP-21", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "v44": {"title": "英文維基：第 44 巡邏中隊", "url": "https://en.wikipedia.org/wiki/VPB-44", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "pw2": {"title": "第 2 巡邏聯隊報告（1941-12-07）", "url": "https://www.ibiblio.org/hyperwar/USN/rep/Pearl/PatWing2.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"}
+  },
+  "dims": [
+    {"item": "翼展", "value": 31.7, "unit": "公尺", "src": ["en", "how", "si"], "conf": "多源一致", "note": "104 呎；史密森尼 105 呎，含翼尖浮筒收起的寬"},
+    {"item": "全長", "value": 19.47, "unit": "公尺", "src": ["en", "how", "si"], "conf": "多源一致", "note": "63 呎 10 吋到 63 呎 11.7 吋"},
+    {"item": "全高（5A 型，輪子放下）", "value": 6.43, "unit": "公尺", "src": ["en"], "conf": "單源", "note": "21 呎 1 吋"},
+    {"item": "全高（5 型，船身）", "value": 5.7, "unit": "公尺", "src": ["si"], "conf": "單源", "note": "18 呎 8 吋"},
+    {"item": "空重（5A 型）", "value": "9,485", "unit": "公斤", "src": ["en"], "conf": "單源", "note": "最大 16,066"},
+    {"item": "引擎", "value": "R-1830，2 具，各 1,200 馬力", "unit": "", "src": ["en", "how"], "conf": "兩源一致"},
+    {"item": "機槍", "value": "機首 7.62 公釐 1 或 2、尾下 1；兩側水泡窗各 12.7 公釐 1", "unit": "", "src": ["en", "how"], "conf": "兩源一致"},
+    {"item": "炸彈與深水炸彈", "value": "翼下，最多 1,814 公斤", "unit": "", "src": ["en", "how"], "conf": "兩源一致", "note": "4,000 磅"},
+    {"item": "架數（1941-12-07）", "value": "第 1、2 巡邏聯隊共 81 架：空中 14、可飛 58、修理 9", "unit": "架", "src": ["pw2"], "conf": "單源", "note": "含中途島 11 架"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12-07 歐胡島（這一個模型）", "what": "PBY-5：純船身、沒有輪子，上岸靠外加的下水輪架；側面是水泡窗", "src": ["v11", "v23"], "conf": "兩源一致"},
+    {"state": "同一天在中途島的那個中隊", "what": "舊的 PBY-3／4：兩側是平的滑窗，沒有水泡窗", "src": ["v21"], "conf": "單源"},
+    {"state": "1942-06 中途島差分", "what": "PBY-5 與 PBY-5A 混用，共約 32 架；5A 有前輪與兩個主輪，主輪收進機身側面、看得到", "src": ["v44", "how"], "conf": "兩源一致"},
+    {"state": "後期 5A", "what": "機首改眼球形砲塔；座艙上面有雷達罩。1942-06 還不用", "src": ["how"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 97430：第 12 中隊的 PBY（編號 12-P-3）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-kan.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-12-07", "license": "查不到；推估為美國政府作品（公有領域）", "use": "當天的塗裝與編號", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 97431、97432、80-G-32836：卡內奧赫起火的 PBY", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-kan.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-12-07", "license": "查不到；推估為美國政府作品（公有領域）", "use": "水泡窗、機翼支架、燒毀的樣子", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-32943：停機坪空拍", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-kan.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-12-09", "license": "查不到；推估為美國政府作品（公有領域）", "use": "平面與停法", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美國海軍照片推估是公有領域，標出處。",
+  "decide": [
+    {"what": "主角型", "pick": "PBY-5（沒有輪子）", "why": "歐胡島兩個有寫型號的中隊都是 1941 年秋天領的新 PBY-5"},
+    {"what": "5A", "pick": "當差分：加三個輪子與機身側面的輪艙", "why": "中途島才需要"},
+    {"what": "PBY-3", "pick": "不做", "why": "玩家看不到中途島的那個中隊"}
+  ],
+  "conflicts": [
+    "史密森尼 PBY-5 的翼展 105 呎，其他 104 呎。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "下水輪架的外形",
+    "1942-06 有沒有裝雷達",
+    "1941-12 其餘中隊的型號"
+  ],
+  "forBattle": {
+    "count": "1941-12-07：歐胡島約 70 架，7 架在空中，其餘多半在水面或停機坪被打；中途島 11 架",
+    "src": ["pw2"]
+  }
+}

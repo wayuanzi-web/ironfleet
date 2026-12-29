@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "ord-torp-modern",
+  "name": "現代線導魚雷（Mark 48）",
+  "year": "現代",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "navy": {"title": "美國海軍：Mark 48", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2167907/mk-48-heavyweight-torp", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "fas": {"title": "FAS：Mark 48", "url": "https://man.fas.org/dod-101/sys/ship/weaps/mk-48.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "en": {"title": "英文維基：Mark 48 魚雷", "url": "https://en.wikipedia.org/wiki/Mark_48_torpedo", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "長", "value": 5.79, "unit": "公尺", "src": ["fas", "en"], "conf": "兩源一致", "note": "19 呎"},
+    {"item": "直徑", "value": 0.533, "unit": "公尺", "src": ["navy", "fas", "en"], "conf": "多源一致"},
+    {"item": "重（後期型）", "value": "1,663 到 1,698", "unit": "公斤", "src": ["navy", "fas", "en"], "conf": "兩源一致", "note": "3,695 磅；官方頁 3,744 磅"},
+    {"item": "彈頭", "value": "295", "unit": "公斤", "src": ["navy"], "conf": "單源", "note": "650 磅"},
+    {"item": "推進", "value": "活塞引擎，泵噴（外罩裡葉片）", "unit": "", "src": ["fas", "en"], "conf": "兩源一致"},
+    {"item": "導線", "value": "從魚雷後面放出，連回潛艦", "unit": "", "src": ["fas"], "conf": "單源", "note": "線軸在魚雷和發射管兩頭，讀到的頁面沒寫，待查證"}
+  ],
+  "yearDiff": [
+    {"state": "現代", "what": "只有一種外形", "src": ["navy", "en"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "美國海軍 Mark 48 資料頁照片", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2167907/mk-48-heavyweight-torp", "by": "美國海軍", "year": "現代", "license": "查不到；推估為美國政府作品（公有領域）", "use": "外形與尾段", "conf": "頁面看過，圖沒打開"}
+  ],
+  "license": "美國海軍官方照片推估是公有領域。",
+  "decide": [
+    {"what": "導線", "pick": "畫一條細線，近看才有，斷了就換自動追蹤", "why": "來源：導線切斷後由魚雷自己的聲納導引"},
+    {"what": "裝在當年的潛艦上", "pick": "比 Mark 14 短 0.46 公尺、同樣直徑，塞得進 21 吋管", "why": "所以可以掛在小鯊魚級上，說得通"}
+  ],
+  "conflicts": [
+    "重：3,695 磅對 3,744 磅。"
+  ],
+  "deviations": [],
+  "todo": [
+    "線軸的位置與導線粗細",
+    "顏色"
+  ]
+}

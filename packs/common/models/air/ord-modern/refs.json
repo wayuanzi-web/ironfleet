@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "ord-modern",
+  "name": "現代航空彈藥",
+  "year": "現代",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "a9": {"title": "美國海軍：AIM-9X", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9-sidewinder-missile", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "a120": {"title": "美國海軍：AIM-120", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168352/aim-120-advanced-medium-range-air-to-air-missile-amraam", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "a65": {"title": "美國海軍：AGM-65", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168374/agm-65-maverick-guided-missile", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "jd": {"title": "美國海軍：JDAM", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2166820/jdam/", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "js": {"title": "美國海軍：AGM-154", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2166748/agm-154-joint-standoff-weapon-jsow/", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "minot": {"title": "美國空軍邁諾特基地：JDAM", "url": "https://www.minot.af.mil/About-Us/Fact-Sheets/Display/Article/264282/joint-direct-attack-munitions-gbu-313238/", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "h": {"title": "designation-systems：AGM-84", "url": "https://designation-systems.net/dusrm/m-84.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "m83": {"title": "英文維基：Mk 83 炸彈", "url": "https://en.wikipedia.org/wiki/Mark_83_bomb", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "短程空對空（AIM-9X）：長、徑、翼展、重", "value": "3.02、0.127、0.45、84", "unit": "公尺、公斤", "src": ["a9"], "conf": "單源"},
+    {"item": "中程空對空（AIM-120C／D）：長、徑、翼展、重", "value": "3.66、0.178、0.48、161", "unit": "公尺、公斤", "src": ["a120"], "conf": "單源", "note": "A／B 型翼展 0.53"},
+    {"item": "對地飛彈（AGM-65）：長、徑、翼展、重", "value": "2.49、0.305、0.71、210–304", "unit": "公尺、公斤", "src": ["a65"], "conf": "單源"},
+    {"item": "反艦飛彈（AGM-84D）：長、徑、翼展、重", "value": "3.85、0.343、0.914、540", "unit": "公尺、公斤", "src": ["h"], "conf": "單源"},
+    {"item": "1,000 磅炸彈（Mk 83）：長、徑、重", "value": "3.0、0.356、447", "unit": "公尺、公斤", "src": ["m83"], "conf": "單源", "note": "經典版一枚算 450 公斤，就是這一級"},
+    {"item": "1,000 磅導引炸彈（GBU-32）：長、尾翼展、重", "value": "3.04、0.498、460", "unit": "公尺、公斤", "src": ["jd", "minot"], "conf": "兩源一致"},
+    {"item": "2,000 磅導引炸彈（GBU-31）：長、尾翼展、重", "value": "3.88、0.635、925", "unit": "公尺、公斤", "src": ["jd", "minot"], "conf": "兩源一致"},
+    {"item": "500 磅導引炸彈（GBU-38）：長、重", "value": "2.35、268", "unit": "公尺、公斤", "src": ["jd"], "conf": "單源"},
+    {"item": "滑翔武器（AGM-154）：長、邊寬、翼展、重", "value": "4.1、0.33、2.69、483", "unit": "公尺、公斤", "src": ["js"], "conf": "單源", "note": "方形截面，翼要做成張開與收起"}
+  ],
+  "yearDiff": [
+    {"state": "掛在機上與飛行中", "what": "反艦飛彈與滑翔武器的翼要收起、張開兩種狀態", "src": ["h", "js"], "conf": "推估"},
+    {"state": "顏色", "what": "灰色；彈頭段黃色環是實彈、火箭馬達段棕色環", "src": [], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "美國海軍各項武器的資料頁照片", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9-sidewinder-missile", "by": "美國海軍", "year": "現代", "license": "查不到；推估為美國政府作品（公有領域）", "use": "外形與色環", "conf": "頁面看過，圖沒打開"}
+  ],
+  "license": "美國海軍、空軍官方照片推估是公有領域，標出處；廠商照片不用。",
+  "decide": [
+    {"what": "先做哪幾種", "pick": "AIM-9X、AIM-120、AGM-65、AGM-84D、Mk 83、GBU-32", "why": "對得上經典版的五種武器，再加一種導引炸彈"},
+    {"what": "B-25、B-29 彈艙", "pick": "用 GBU-32（3.04 公尺）與 GBU-38（2.35 公尺）", "why": "長度放得進去；GBU-31 太長，只給外掛"},
+    {"what": "從經典版拆出以後", "pick": "照這張表改長度與翼展", "why": "經典版的彈沒有對過尺寸"}
+  ],
+  "conflicts": [
+    "AGM-65 官方頁一組數字涵蓋全部型號，重量是範圍。"
+  ],
+  "deviations": [],
+  "todo": [
+    "F/A-18E 每個掛點能掛什麼",
+    "各彈的色環位置",
+    "GBU-38 的尾翼展"
+  ]
+}
