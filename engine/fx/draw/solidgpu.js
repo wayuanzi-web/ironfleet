@@ -83,7 +83,7 @@ void main() { if (vY < 0.0) discard; float f = 1.0 - abs(dot(normalize(vN), norm
   vec3 c = mix(uUp * 1.1 + uSunC * 0.55, uFogColor, fogAmount(vRay)); gl_FragColor = vec4(c, 1.0);${OUT} }` });
   const cone = sheet(SIDES, STEPS), ball = sheet(ROUND, UP), C = many(CUBE, FACES, rows.chips, CHIP_ROW, ['iAt', 'iTurn', 'iRgb', 'iShape']), T = many(cone.P, cone.I, rows.towers, TOWER_ROW, ['iAt', 'iBody', 'iRgb', 'iGo']), S = many(ball.P, ball.I, rows.shells, SHELL_ROW, ['iAt', 'iLook']);
   const add = (/** @type {any} */ g, /** @type {any} */ m, /** @type {number} */ order, /** @type {string} */ name) => { const o = new Mesh(g, m); o.name = name; o.frustumCulled = false; o.renderOrder = order; scene.add(o); return o; };
-  const chip = add(C.g, chipMat, 0, 'fx-chips'), tower = add(T.g, towerMat, 3.5, 'fx-towers'), shell = add(S.g, shellMat, 3.6, 'fx-shells'), off = ledger?.add('mesh', bytes, '碎片、水柱與震波');
+  const chip = add(C.g, chipMat, 0, 'fx-chips'), tower = add(T.g, towerMat, 3.2, 'fx-towers'), shell = add(S.g, shellMat, 3.3, 'fx-shells'), off = ledger?.add('mesh', bytes, '碎片、水柱與震波');
   let warm = 2;
   /** @param {any} m @param {{ g: any, b: any, stride: number }} x @param {number} n */
   const send = (m, x, n) => { x.g.instanceCount = n; m.visible = n > 0 || warm > 0; if (!n) return; x.b.clearUpdateRanges(); x.b.addUpdateRange(0, n * x.stride); x.b.needsUpdate = true; };
