@@ -7,9 +7,19 @@
   "scripts": {
     "check": "node tools/check/redline.js && node tools/build/pr-body.js && node --test \"tools/**/*.test.js\"",
     "check:full": "npm run check && node tools/check/redline.js --history && node tools/build/pack.js --full && node tools/build/open.js",
-    "build": "node tools/build/pack.js --full"
+    "build": "node tools/build/pack.js --full",
+    "check:models": "node --test \"tools/check/models/*.test.mjs\" && node tools/models/lib/cli.mjs check --base origin/main",
+    "models": "node tools/models/lib/cli.mjs",
+    "import:classic": "node tools/models/import-classic.mjs",
+    "assets:get": "node tools/models/lib/cli.mjs assets:get"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.2.0",
+    "playwright": "1.63.0",
+    "sharp": "0.35.6",
+    "three": "0.160.0"
   }
 }

@@ -1,0 +1,5 @@
+{
+  "add": [{"to": "mounts", "id": "gun-4", "part": "fake-gun", "at": [0, "deck",34], "yaw": 3.1416, "zone": "stern"}],
+  "remove": ["locker-2"],
+  "move": {"gun-3": [0,0,-2]}
+}

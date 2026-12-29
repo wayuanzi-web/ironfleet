@@ -1,0 +1,43 @@
+// 整個 repo 的模型規則：來源齊不齊、有沒有把零件複製一份改名、名稱和材質對不對、鎖版清單。不需要重建模型就查得到的放這裡。
+import { validate } from './format.mjs';
+import { kindOf } from './names.mjs';
+import { bbox, extra, find, nodes, roots, triangles } from './doc.mjs';
+import { partOf, partSoups } from './build-own.mjs';
+import { openEdges, volume } from './geom.mjs';
+import { slab, cap } from './cut.mjs';
+import { NAMES } from './names.mjs';
+import { r, sha } from './util.mjs';
+// 網格形狀的雜湊：不管放在哪裡、三角形順序、材質，只看形狀（取到公釐）
+export function meshHash(p) { if (!p.length) return null; const b = bbox(p); const q = []; for (let i = 0; i < p.length; i += 9) { const v = [0, 3, 6].map((o) => [0, 1, 2].map((k) => Math.round((p[i + o + k] - b.lo[k]) * 1000)).join()); const m = [...v].sort()[0]; const s = v.indexOf(m); q.push([v[s], v[(s + 1) % 3], v[(s + 2) % 3]].join(' ')); } return { hash: sha(q.sort().join('|'), 16), tris: p.length / 9, size: b.size.map((x) => r(x, 3)) }; }
+export function duplicates(list) { // list：[{ ref, hash, tris, size }]
+  const bad = []; const warn = []; const near = (a, b) => Math.abs(a - b) <= 0.05 * Math.max(Math.abs(a), Math.abs(b), 1e-6);
+  for (let i = 0; i < list.length; i++) for (let j = 0; j < i; j++) { const [a, b] = [list[j], list[i]]; if (a.hash === b.hash) bad.push(`${a.ref} 和 ${b.ref} 的網格形狀一模一樣：只留一份，另一個改成引用`); else if (near(a.tris, b.tris) && a.size.every((x, k) => near(x, b.size[k]))) warn.push(`${a.ref} 和 ${b.ref} 很像（外框與三角形數差 5% 內），看一下是不是該共用`); } return { bad, warn };
+}
+export function repoRules(repo) {
+  const bad = [...repo.problems]; const warn = []; const shapes = []; const run = (f) => { try { f(); } catch (x) { bad.push(x.message); } };
+  for (const [map, what] of [[repo.parts, 'part'], [repo.models, 'model']]) for (const e of map.values()) {
+    bad.push(...validate('spec', e.spec, `${e.ref} spec.json`)); const refs = repo.json(e, 'refs.json'); if (!refs) bad.push(`${e.ref} 沒有 refs.json`); else bad.push(...validate('source', refs.source ?? {}, `${e.ref} refs.json 的 source`));
+    run(() => { const u = repo.uses(e); for (const p of u.parts) repo.part(p, e.pack); for (const m of u.materials) repo.material(m); for (const m of u.models) repo.model(m, e.pack); const said = new Set((e.spec.parts || []).map((p) => repo.full(p, e.pack, repo.parts))); const miss = u.parts.filter((p) => !said.has(p)); if (what === 'model' && miss.length) warn.push(`${e.ref} 用到 ${miss.join('、')}，spec.json 的 parts 沒寫`); });
+    if (what === 'part') run(() => { const { p } = partOf(repo, e.ref, e.pack); const h = meshHash(partSoups(p, 0).flatMap((s) => s.p)); if (h) shapes.push({ ref: e.ref, ...h }); });
+  }
+  for (const { file, pack, ...m } of repo.materials.values()) { bad.push(...validate('material', m, `材質 ${m.id}`)); if (m.px !== 2 ** Math.round(Math.log2(m.px))) bad.push(`材質 ${m.id} 的 px 要是 2 的次方`); }
+  for (const p of repo.palettes) bad.push(...validate('palette', p.data, `${p.pack} 的漆色表`)); const d = duplicates(shapes); bad.push(...d.bad); warn.push(...d.warn); return { bad, warn, pinned: pinned(repo) };
+}
+export const pinned = (repo) => [...repo.models.values(), ...repo.parts.values()].filter((e) => e.spec.libPin).map((e) => ({ ref: e.ref, libPin: e.spec.libPin }));
+// 建好的模型：名稱、材質數、船殼封閉、壞掉要用的點
+const CHECK_LEVEL = 3;
+export function modelRules(repo, e, b, hull) {
+  const bad = []; const warn = []; const flags = e.spec.flags || {}; const L0 = roots(b.doc).find((n) => n.getName() === 'LOD0'); const mats = new Set(b.doc.getRoot().listMaterials().map((m) => m.getName())); if (!L0) return { bad: [`${e.ref} 沒有 LOD0`], warn };
+  for (const { name } of nodes(b.doc)) if (name && !kindOf(name)) bad.push(`${e.ref} 有不認得的節點 ${name}：照固定名稱改，或登記進 names.json`); for (const m of mats) if (!NAMES.materials.includes(m)) bad.push(`${e.ref} 有不認得的材質 ${m}`);
+  if (mats.size > 6) warn.push(`${e.ref} 有 ${mats.size} 種材質（預設最多 6 種）`); for (const { node, name } of nodes(b.doc)) for (const p of node.getMesh()?.listPrimitives() || []) for (const a of ['NORMAL', 'TEXCOORD_0', 'TEXCOORD_1', 'COLOR_0']) if (!p.getAttribute(a)) bad.push(`${e.ref} 的 ${name} 少了 ${a}`);
+  const use = extra(L0, 'mounts'); for (const m of Array.isArray(use) ? use : []) if (!find(b.doc, `part_${m.part}`)) bad.push(`${e.ref} 的砲座 ${m.id} 沒有原型 part_${m.part}`);
+  if (b.type === 'ship' && !flags.noHull && e.spec.origin !== 'classic') bad.push(...closed(triangles(find(b.doc, 'hull'), { deep: false }), (b.params?.cuts || []).filter((c) => typeof c === 'number'), e.ref));
+  if (hull && e.spec.level >= CHECK_LEVEL) { const by = new Set(Object.entries(hull.points).filter(([n]) => /^(fire|smoke)_/.test(n)).map(([, p]) => p.zone)); const miss = hull.zones.filter((z) => z.effects.length && !by.has(z.zone) && !by.has(z.parent)).map((z) => z.zone); if (miss.length) warn.push(`${e.ref} 的分區 ${miss.join('、')} 壞了沒有起火或冒煙的點`); if (hull.zones.some((z) => /^magazine/.test(z.zone)) && !Object.keys(hull.points).some((n) => n.startsWith('blast_'))) bad.push(`${e.ref} 有彈藥庫，沒有 blast_ 點`); }
+  return { bad, warn };
+}
+// 船殼封閉，而且切三刀之後每一段仍封閉、體積加起來相同
+export function closed(p, cuts, ref) {
+  const n = openEdges(p); if (n) return [`${ref} 的船殼沒有封閉（${n} 條破邊）`]; const whole = volume(p); if (whole <= 0) return [`${ref} 的船殼面朝裡`]; const tris = []; for (let i = 0; i < p.length; i += 9) tris.push([0, 3, 6].map((o) => ({ POSITION: [p[i + o], p[i + o + 1], p[i + o + 2]] }))); const at = [null, ...cuts, null]; let sum = 0; const bad = [];
+  for (let i = 0; i + 1 < at.length; i++) { const s = slab(tris, 'z', at[i], at[i + 1]); const q = s.tris.flatMap((t) => t.flatMap((v) => v.POSITION)); for (const side of ['min', 'max']) if (s.edges[side].length) { const c = cap(s.edges[side], 'z', side); if (c.open) bad.push(`${ref} 在切面 ${side === 'min' ? at[i] : at[i + 1]} 的斷口封不起來`); for (const x of c.p) q.push(x); } sum += volume(q); }
+  if (Math.abs(sum - whole) > 0.005 * whole) bad.push(`${ref} 切開後的體積 ${r(sum, 1)} 和整艘 ${r(whole, 1)} 不同`); return bad;
+}

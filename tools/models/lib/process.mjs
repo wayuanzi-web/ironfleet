@@ -1,0 +1,63 @@
+// 建好或匯入的模型 → 成品：合併、補座標、拆貼圖、分層、壓縮（網格壓縮永遠最後一步）。每一步前後的清單都要相同。
+import { cloneDocument, dequantize, meshopt, prune } from '@gltf-transform/functions';
+import { Logger } from '@gltf-transform/core';
+import { EXTTextureWebP } from '@gltf-transform/extensions';
+import { compareInventory, inventory, io, jsonOf, MeshoptEncoder, nodes, primTris, roots } from './doc.mjs';
+import { mergeStatic, swatch } from './mesh.mjs';
+import { extract, lossless } from './textures.mjs';
+import { sha } from './util.mjs';
+
+// 名稱與材質定案之後的整理。回傳 { merged, before }
+export async function tidy(doc, { moving } = {}) {
+  const before = inventory(doc); await swatch(doc, lossless); const merged = mergeStatic(doc, { moving }); const bad = compareInventory(before, inventory(doc), { merged, tol: 0.001 });
+  if (bad.length) throw new Error(`合併之後清單變了：\n${bad.join('\n')}`); return { merged, before };
+}
+export const LAYER = { far: (n) => /^LOD[1-9]$/.test(n), near: (n) => n === 'LOD0' || n.startsWith('part_'), close: (n) => n === 'CLOSE' || n.startsWith('part_') };
+const QUIET = new Logger(Logger.Verbosity.ERROR);
+async function pack(doc) { // 自己組 .glb：貼圖留在外面，網址是代稱
+  if (doc.getRoot().listTextures().length) doc.createExtension(EXTTextureWebP).setRequired(true);
+  const { json, resources } = await io().writeJSON(doc, { basename: 'x' }); const main = json.buffers.findIndex((b) => b.uri); let bin = Buffer.alloc(0);
+  json.buffers.forEach((b, i) => { if (!b.uri) return; if (i !== main) throw new Error('模型檔裡有兩塊資料'); bin = Buffer.from(resources[b.uri]); delete b.uri; });
+  if (main > 0) throw new Error('資料塊的順序不對'); const pad = (b, c) => Buffer.concat([b, Buffer.alloc((4 - (b.length % 4)) % 4, c)]); const J = pad(Buffer.from(JSON.stringify(json)), 0x20); const B = pad(bin, 0);
+  const h = Buffer.alloc(20); h.writeUInt32LE(0x46546c67, 0); h.writeUInt32LE(2, 4); h.writeUInt32LE(28 + J.length + B.length, 8); h.writeUInt32LE(J.length, 12); h.writeUInt32LE(0x4e4f534a, 16); const k = Buffer.alloc(8); k.writeUInt32LE(B.length, 0); k.writeUInt32LE(0x004e4942, 4);
+  return Buffer.concat([h, J, k, B]);
+}
+export async function read(glb) { // 讀回成品（貼圖不在裡面）
+  const json = jsonOf(glb); const at = 20 + Buffer.from(glb).readUInt32LE(12); const resources = { '@glb.bin': new Uint8Array(glb.subarray(at + 8)) }; for (const i of json.images || []) if (i.uri) resources[i.uri] = new Uint8Array([0]);
+  return io().readJSON({ json, resources });
+}
+export async function layer(doc, keep, { big = false } = {}) {
+  const d = cloneDocument(doc).setLogger(QUIET); let any = false; for (const n of roots(d)) if (keep(n.getName())) any = true; else dispose(n); if (!any) return null;
+  await d.transform(prune({ propertyTypes: ['Mesh', 'Primitive', 'PrimitiveTarget', 'Accessor', 'Material', 'Texture'], keepAttributes: true, keepIndices: true, keepLeaves: true, keepExtras: true, keepSolidTextures: true }));
+  const want = inventory(d); await d.transform(meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: big ? 16 : 14, quantizeTexcoord: 14 })); const glb = await pack(d);
+  const bad = compareInventory(want, inventory(await read(glb)), { tol: 0.01 }); if (bad.length) throw new Error(`壓縮之後清單變了：\n${bad.slice(0, 20).join('\n')}`);
+  if (!jsonOf(glb).extensionsUsed?.includes('EXT_meshopt_compression')) throw new Error('成品沒有網格壓縮');
+  return { glb, stats: stats(d) };
+}
+const dispose = (n) => { n.listChildren().forEach(dispose); n.dispose(); };
+export function stats(doc) {
+  const tris = {}; const draws = {}; const parts = {}; for (const n of roots(doc)) if (n.getName().startsWith('part_')) parts[n.getExtras().part || n.getName().slice(5)] = count(n);
+  for (const n of roots(doc)) { const name = n.getName(); if (name.startsWith('part_')) continue; const c = count(n); const x = n.getExtras(); let t = c.tris; let dr = c.draws; const use = placements(x); for (const [p, k] of Object.entries(use)) if (parts[p]) { t += parts[p].tris * k; dr += parts[p].draws; } tris[name] = t; draws[name] = dr; if (t !== c.tris) tris[`${name}-own`] = c.tris; }
+  return { tris, draws, nodes: [...nodes(doc)].length, materials: doc.getRoot().listMaterials().length };
+}
+// 一份擺放表裡，每種零件擺了幾個（自己做的寫 part；經典版寫 aa、ha 加型式字母）
+export function placements(x) {
+  const out = {}; const parse = (v) => (typeof v === 'string' ? JSON.parse(v) : v); const add = (p) => { out[p] = (out[p] || 0) + 1; }; const m = parse(x.mounts || null); const pl = parse(x.placed || null);
+  if (Array.isArray(m)) m.forEach((q) => add(q.part)); else if (m) for (const [k, base] of [['aa', 'aa25'], ['ha', 'ha127']]) for (const q of m[k] || []) add(classicPart(base, q[5]));
+  if (pl) for (const [p, l] of Object.entries(pl)) out[p] = (out[p] || 0) + l.length; return out;
+}
+export const classicPart = (base, type) => (base === 'aa25' ? (type === 's' || type === 't' ? `aa25${type}` : 'aa25') : type === 'o' ? 'ha127o' : 'ha127');
+const count = (n) => { let tris = 0; let draws = 0; const go = (x) => { for (const p of x.getMesh()?.listPrimitives() || []) { tris += primTris(p); draws++; } x.listChildren().forEach(go); }; go(n); return { tris, draws }; };
+
+// 成品：near、far、close 各一個 .glb，貼圖兩份尺寸
+export async function finish(doc, { closeDoc = null, closeCuts = [], big = false } = {}) {
+  const files = new Map(); const put = (buf, ext, add = {}) => { const f = `${sha(buf, 20)}.${ext}`; files.set(f, Buffer.from(buf)); return { file: f, bytes: buf.length, ...add }; };
+  const tex = [...await extract(doc)]; if (closeDoc) for (const t of await extract(closeDoc)) { const same = tex.find((x) => x.name === t.name); if (same && same.pixelHash !== t.pixelHash) { for (const y of closeDoc.getRoot().listTextures()) if (y.getName() === t.name) y.setName(`close-${t.name}`).setURI(`tex/close-${t.name}.webp`); t.name = `close-${t.name}`; tex.push(t); } else if (!same) tex.push(t); }
+  const far = await layer(doc, LAYER.far, { big }); const near = await layer(doc, LAYER.near, { big }); if (!near) throw new Error('沒有 LOD0'); const close = closeDoc ? await layer(closeDoc, LAYER.close, { big }) : null;
+  const one = (l) => (l ? put(l.glb, 'glb', { tris: Object.entries(l.stats.tris).filter(([k]) => !k.endsWith('-own')).reduce((t, [, v]) => t + v, 0) }) : null);
+  const index = { layers: { far: one(far), near: one(near), close: close ? [{ ...one(close), z0: null, z1: null }] : [], wreck: null, seat: {} }, tex: { half: {}, full: {} } };
+  for (const t of tex) { index.tex.half[t.name] = put(t.half, 'webp'); index.tex.full[t.name] = put(t.full, 'webp'); } if (!tex.length) index.tex.full = null;
+  if (closeCuts.length) index.note = '近景還沒分段（1-11e 做）';
+  return { index, files, tex, stats: { near: near.stats, far: far?.stats || null, close: close?.stats || null } };
+}
+export { dequantize };
