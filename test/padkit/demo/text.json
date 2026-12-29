@@ -1,11 +1,3 @@
 {
-  "demo.bar": "擊沉 {n}／{of} 艘",
-  "demo.ship": "敵艦",
-  "demo.plane": "敵機",
-  "demo.odds": "命中約 {n} 成",
-  "demo.guns": "可以打",
-  "demo.cam": "第 {n} 枚",
-  "demo.hint.missile": "{dir:from}有飛彈，按{key:save}再急轉",
-  "demo.hint.return": "炸彈投完了",
-  "demo.hint.sunk": "擊沉一艘驅逐艦"
+  "demo.bar": "擊沉 {n}／{of} 艘"
 }

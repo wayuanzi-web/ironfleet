@@ -13,7 +13,7 @@ before(async () => {
   page.on('pageerror', (e) => bad.push(e.stack)); page.on('console', (m) => { if (/error|warning/.test(m.type()) && !/willReadFrequently/.test(m.text())) bad.push(m.text()); });
   await page.goto(`${web.url}/pad`);
   await page.evaluate(async (settings) => {
-    const { loadAll, start, SEATS } = await import('/test/padkit/page.js');
+    const { loadAll, start, SEATS } = await import('/test/padkit/stage.js');
     Object.assign(window, { all: await loadAll(location.origin), SEATS });
     // 記下每一個字印在哪裡
     window.texts = [];
