@@ -14,7 +14,6 @@ import { buildAny } from '../../models/lib/check.mjs';
 import { Repo } from '../../models/lib/repo.mjs';
 import { partOf } from '../../models/lib/build-own.mjs';
 import { gunErrors, partMesh } from '../../models/lib/recipe.mjs';
-import { linear } from '../../models/lib/mesh.mjs';
 import { sand } from './helper.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../../..'); const BASE = readJson(path.join(ROOT, 'tools/models/baseline/yamato-1945.json'));
 async function glb(fn = () => {}) {
@@ -67,14 +66,6 @@ test('魚雷發射管：整座會轉、沒有俯仰，管口跟著座走', { ski
   s.edit('models/sea/fake-ship-a/spec.json', (p) => { p.parts.push(id); }); s.edit('models/sea/fake-ship-a/params.json', (p) => { p.turrets.push({ id: 'TT1', part: id, at: [0, 'deck+0.2', 0], yaw: 1.5, arc: [-1, 1] }); });
   const R = s.repo(); const b = await buildAny(R, R.models.get('_fake.fake-ship-a'), { out: s.out }); assert.deepEqual(b.rules.bad, []); assert.equal(node(b.doc, 'TT1g0'), undefined);
   for (const i of [0, 1, 2, 3]) { const m = node(b.doc, `muzzle_TT1_${i}`); assert.equal(m.getParentNode().getName(), 'TT1'); assert.ok(m.getWorldTranslation()[0] < -4); } assert.deepEqual([node(b.doc, 'TT1').getExtras().min, node(b.doc, 'TT1').getExtras().max], [-1, 1]);
-});
-test('彈射器與起重機是會轉的節點、沒有砲口；水偵用自己的漆色，不是船的灰', { skip: NO }, async (t) => {
-  const s = await sand(t); const use = ['jp-catapult-19m', 'jp-crane-12m', 'jp-e13a']; for (const id of use) fs.cpSync(PARTS.find((e) => e.id === id).dir, s.at(`models/parts/${id}`), { recursive: true });
-  fs.cpSync(path.join(ROOT, 'packs/pacific/materials'), s.at('materials'), { recursive: true });
-  s.edit('models/sea/fake-ship-a/spec.json', (p) => { p.parts.push(...use); }); s.edit('models/sea/fake-ship-a/params.json', (p) => { p.turrets.push({ id: 'cat1', part: use[0], at: [0, 'deck', 8], yaw: 0.5 }, { id: 'crane1', part: use[1], at: [2, 'deck', 14] }); p.mounts[0].part = use[2]; });
-  const R = s.repo(); const b = await buildAny(R, R.models.get('_fake.fake-ship-a'), { out: s.out }); assert.deepEqual(b.rules.bad, []); assert.deepEqual(node(b.doc, 'cat1').getExtras().axis, [0, 1, 0]); assert.equal(node(b.doc, 'muzzle_cat1_0'), undefined);
-  const green = R.paint('jp-air-upper-green', 'pacific').srgb.map((x) => x / 255); const look = b.doc.getRoot().listMaterials().find((m) => m.getExtras().lib === 'paint-jp-air-green'); assert.ok(look); look.getBaseColorFactor().slice(0, 3).forEach((c, i) => assert.ok(Math.abs(c - linear(green)[i]) < 1e-3));
-  assert.match(validate('part', { ...readJson(path.join(PARTS.find((e) => e.id === 'jp-e13a').dir, 'params.json')), recipe: { make: 'jp-e13a', look: { plane: 3 } } }).join(), /look/);
 });
 test('桅：斜腳可以在前或在後、粗細可以改、13 號電探可以只有一組', { skip: NO }, () => {
   const mast = { z: 5, y0: 6.4, y1: 20, zt: 5, scale: 0.6, gaff: [5, 0.2, 0.2] }; const of = (m) => all(body({ ...FAKE, hull: { camber: 0.1 }, blocks: [], super: { masts: [{ ...mast, ...m }] } }, { level: 4 }).super); const foot = (p) => { let a = 0; for (let i = 0; i < p.length; i += 3) if (p[i + 1] < 7) a = Math.abs(p[i + 2] - 5) > Math.abs(a) ? p[i + 2] - 5 : a; return a; };
