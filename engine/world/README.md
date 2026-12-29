@@ -14,7 +14,7 @@ import { makeWorld } from './engine/world/index.js';
 import { makeWorldView } from './engine/world/draw/index.js';
 
 // 1. 一場配一份。純海面就不給 terrain
-const kit = makeWorld({ terrain: { info: terrainJson, height: heightBin, ground: 每格的號碼, anchors: anchorsJson } });
+const kit = makeWorld({ terrain: { info: terrainJson, height: heightBin, png: groundPng, anchors: anchorsJson } });
 // 2. 交給核心當 parts.world；核心每一場自己叫 create({ setup, live, env, step })
 const core = makeCore({ ...別的零件, world: kit });
 // 3. 畫面
@@ -22,7 +22,8 @@ const view = makeWorldView({ kit, setup });
 scene.add(view.object);
 view.frame(秒數, 主鏡頭, { env, areas: snapshot.areas }); // 每一格、畫之前
 ```
-- `height` 是 `ArrayBuffer`；`ground` 是 `ground.png` 解開後每一格的號碼（`Uint8Array`，第一列在最北），沒有就給 `null`。
+- `height` 是 `ArrayBuffer`；`png` 是 `ground.png` 的原檔（`ArrayBuffer` 或 `Uint8Array`），這裡自己解成每一格的號碼。只收場景工具產生的原檔，再轉檔或壓縮過的會說出來不收。手上已經有號碼的（測試、產生的場景）改給 `ground`：`Uint8Array`，第一列在最北。
+- `World.ground(x, z)` 回種類的代號，就是 `terrain.json` 的 `ground[].id`；水面下一律回 `water`。
 - `kit.create()` 回傳公開接口的 `World` 十二支。座標：x 東、y 上、z 南；角度弧度，0 是北、順時針。
 - 最小範例：`test/island.js` 的 `battle()` 與 `island()`，或 `world.test.js`。
 
