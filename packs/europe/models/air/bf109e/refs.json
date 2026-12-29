@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "bf109e",
+  "name": "Bf 109E（E-3／E-4）",
+  "year": "1940-09-15",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "kf": {"title": "Messerschmitt 原廠測試報告 1939-02-16：Bf 109 E-3 第 1792 號機", "url": "http://kurfurst.org/Performance_tests/109E_MP_E3_1792/WNr1792_E3_MP16feb39.html", "kind": "當年原廠文件（轉錄）", "license": "查不到；只取數字"},
+    "var": {"title": "英文維基：Bf 109 各型", "url": "https://en.wikipedia.org/wiki/Messerschmitt_Bf_109_variants", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "bob": {"title": "battleofbritain1940.com：Bf 109", "url": "https://battleofbritain1940.com/german-aircraft-of-the-battle-of-britain/messerschmitt-bf-109/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wb": {"title": "Warbirds Resource Group：Bf 109E", "url": "https://warbirdsresourcegroup.org/LRG/luftwaffe_messerschmitt_bf109e_specifications.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "geo": {"title": "Bf 109 技術資料整理", "url": "https://www.geocities.ws/pentagon/2833/luftwaffe/fighter/me109/me109data.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "mof": {"title": "西雅圖飛行博物館：Bf 109E-3", "url": "https://www.museumofflight.org/aircraft/messerschmitt-bf-109e-3", "kind": "博物館", "license": "有著作權；只取數字與事實", "note": "這一架是西班牙機改的，裝 DB 605，外形不可以照"},
+    "r41": {"title": "英國皇家空軍博物館：4101 號機履歷", "url": "https://www.rafmuseum.org.uk/documents/collections/78-AF-624-Bf109E-4101.pdf", "kind": "博物館紀錄", "license": "有著作權；只取數字與事實"}
+  },
+  "dims": [
+    {"item": "翼展", "value": 9.87, "unit": "公尺", "src": ["bob", "wb", "geo", "mof"], "conf": "多源一致"},
+    {"item": "全長", "value": 8.64, "unit": "公尺", "src": ["geo"], "conf": "打架", "alt": [{"value": 8.55, "src": "bob"}, {"value": 8.74, "src": "wb"}, {"value": 8.53, "src": "mof"}], "note": "五種說法差 20 公分；28 呎＝8.53、28 呎 8 吋＝8.74"},
+    {"item": "高度", "value": 2.28, "unit": "公尺", "src": ["geo"], "conf": "打架", "alt": [{"value": 2.69, "src": "wb"}, {"value": 2.13, "src": "mof"}], "note": "8 呎 10 吋＝2.69、7 呎＝2.13；推估是姿勢與有沒有算螺旋槳"},
+    {"item": "翼面積", "value": 16.17, "unit": "平方公尺", "src": ["mof"], "conf": "單源", "note": "174 平方呎"},
+    {"item": "螺旋槳直徑", "value": 3.1, "unit": "公尺", "src": ["kf"], "conf": "單源", "note": "原廠報告：VDM 9-11081A 三葉；是當年文件，可信度高"},
+    {"item": "最高速度", "value": 560, "unit": "公里／時", "src": ["bob"], "conf": "大致單源", "alt": [{"value": 575, "src": "wb"}], "note": "3,750 公尺；另一頁寫 357 哩＝575"},
+    {"item": "武裝（E-3、E-4）", "value": "機首 7.9 公厘 2 挺、翼內 20 公厘 2 門各 60 發", "unit": "", "src": ["bob", "wb", "var"], "conf": "多源一致", "note": "機首備彈每挺 1,000 發"}
+  ],
+  "yearDiff": [
+    {"state": "E-1", "what": "翼內是機槍，不是機砲（共 4 挺 7.9 公厘）", "src": ["var", "bob"], "conf": "兩源一致", "note": "1940-08-12 墜落的 E-1 照片見 HU 50153"},
+    {"state": "E-3", "what": "翼內 20 公厘 MG FF；座艙罩是 E-4 以前的圓弧樣式（推估）", "src": ["var", "bob"], "conf": "大致兩源一致"},
+    {"state": "E-4", "what": "方框座艙罩、換 MG FF/M；很多 E-1、E-3 後來也換裝這種罩", "src": ["var"], "conf": "單源", "note": "所以座艙罩不能單獨用來分型"},
+    {"state": "E-7", "what": "1940-08 底起，可掛 300 公升副油箱", "src": ["var"], "conf": "單源", "note": "不是這一個模型；預設不掛副油箱（推估）"},
+    {"state": "和 F 型的差別", "what": "E 型水平尾翼下有撐桿、翼下兩個散熱器、機鼻下滑油冷卻器", "src": ["var"], "conf": "單源", "note": "撐桿和手冊相符；方翼尖這次沒讀到文字，看照片確認"}
+  ],
+  "images": [
+    {"title": "Bild 101I-337-0036-02A：第 53 戰鬥機聯隊，引擎蓋打開", "url": "https://download.osmand.net/wiki/File:Bundesarchiv_Bild_101I-337-0036-02A,_Im_Westen,_Feldflugplatz_mit_Me_109.jpg", "by": "德國聯邦檔案館宣傳連照片", "year": "1939", "license": "CC BY-SA 3.0（德國），用時要標聯邦檔案館與編號；攝影者姓名見原頁", "use": "機鼻、引擎、起落架", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "HU 50153：E-1「紅 14」迫降在薩塞克斯麥田", "url": "https://www.iwm.org.uk/collections/item/object/205070106", "by": "新聞照片；帝國戰爭博物館", "year": "1940-08-12", "license": "IWM 非商業授權：私人與非商業研究、教學可用低解析圖，其他用途要另外買授權；只看不描、不存、不散布", "use": "方翼尖、尾翼撐桿、塗裝", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "HU 88420：被擊落的 E-4，隊徽近照", "url": "https://www.iwm.org.uk/collections/item/object/205093832", "by": "帝國戰爭博物館", "year": "1940-10-02", "license": "IWM 非商業授權：私人與非商業研究、教學可用低解析圖，其他用途要另外買授權；只看不描、不存、不散布", "use": "機身標誌", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "4101 號機（黑 12）實機", "url": "https://www.rafmuseum.org.uk/documents/collections/78-AF-624-Bf109E-4101.pdf", "by": "英國皇家空軍博物館", "year": "1940，現存", "license": "有著作權；只看不描", "use": "細部。座艙罩不是原裝，不要照", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "聯邦檔案館那一張可以用（要標示）；帝國戰爭博物館的只看著核對。",
+  "decide": [
+    {"what": "翼展", "pick": "9.87", "why": "四個來源一致"},
+    {"what": "全長", "pick": "8.64，差最多 11 公分", "why": "在中間；建好側影後用螺旋槳直徑 3.10 校正"},
+    {"what": "高度", "pick": "不直接用；用螺旋槳 3.10 與起落架算", "why": "2.13 到 2.69 差太多"},
+    {"what": "座艙罩", "pick": "E-4 方框罩當預設，E-3 圓弧罩做成可換零件", "why": "1940-09 兩種都有，換罩就能多一種機"}
+  ],
+  "conflicts": [
+    "全長：8.53、8.55、8.64、8.74。",
+    "高度：2.13、2.28、2.69。",
+    "最高速度：560 對 575。"
+  ],
+  "deviations": [],
+  "todo": [
+    "輪距與停機姿勢",
+    "當天 E-1、E-3、E-4 的比例",
+    "9 月的黃色機鼻與方向舵",
+    "授權清楚的三面圖"
+  ]
+}

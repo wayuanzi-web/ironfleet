@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "tbm3",
+  "name": "TBM-3（tbm1c 的差分）",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enTBF": {"title": "英文維基：TBF", "url": "https://en.wikipedia.org/wiki/Grumman_TBF_Avenger", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "規格表沒寫型號，發動機對得上 TBF-1 系列"},
+    "mTB": {"title": "二戰飛機性能與重量整理：TBF、TBM", "url": "https://mail.mnvdet.com/PAOWWIIACWTS/Grumman_TBF-TBM.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "只有 TBM-3 的數字"},
+    "nrhp": {"title": "美國國家史蹟名錄登記表：TBM-3E", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/03000019_text", "kind": "官方紀錄", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "實機；槍塔與螺旋槳不是原件"},
+    "narV": {"title": "Warbirds Resource Group：TBF 各型", "url": "https://warbirdsresourcegroup.org/NARG/avenger_variants.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tsT": {"title": "模型評論：TBF-1 與 TBM-3 的差別", "url": "https://tailspintopics.blogspot.com/2021/06/sword-172-grumman-tbf-1-avenger-and.html", "kind": "二手整理", "license": "有著作權；只取數字與事實"}
+  },
+  "dims": [
+    {"item": "全長", "value": 12.16, "unit": "公尺", "src": ["mTB"], "conf": "打架", "alt": [{"value": 12.31, "src": "nrhp"}], "note": "39.9 呎"},
+    {"item": "翼展", "value": 16.51, "unit": "公尺", "src": ["enTBF", "mTB", "nrhp"], "conf": "多源一致", "note": "54 呎 2 吋"},
+    {"item": "摺翼後的寬", "value": 5.79, "unit": "公尺", "src": ["enTBF", "nrhp"], "conf": "打架", "note": "19 呎；同一份史蹟登記表又寫 TBF-1 是 17 呎（5.18）"},
+    {"item": "高度", "value": 5, "unit": "公尺", "src": ["enTBF", "nrhp"], "conf": "兩源一致", "note": "16 呎 5 吋"},
+    {"item": "翼面積", "value": 45.5, "unit": "平方公尺", "src": ["enTBF", "mTB"], "conf": "兩源一致", "note": "490 平方呎"},
+    {"item": "螺旋槳", "value": "三葉，直徑約 3.99 公尺", "unit": "", "src": ["mTB"], "conf": "單源", "note": "13.08 呎"},
+    {"item": "發動機", "value": "R-2600-20，1,900 馬力", "unit": "", "src": ["enTBF", "narV"], "conf": "兩源一致"},
+    {"item": "武裝", "value": "翼內 12.7 公厘 2；背部砲塔 12.7 公厘 1；機腹 7.62 公厘 1", "unit": "", "src": ["enTBF"], "conf": "單源", "note": "TBM-3E 拿掉機腹那一挺"},
+    {"item": "掛載", "value": "彈艙內 Mark 13 魚雷 1 枚，或炸彈 907 公斤（例如 500 磅 4 枚）", "unit": "", "src": ["enTBF", "mTB"], "conf": "兩源一致"},
+    {"item": "翼下", "value": "可以掛副油箱與火箭", "unit": "", "src": ["enTBF", "mTB", "narV"], "conf": "多源一致", "note": "narV 寫的是 -3 系列"}
+  ],
+  "yearDiff": [
+    {"state": "和 TBM-1C 的差別", "what": "引擎罩每邊四片散熱片（-1 合計四片）；滑油冷卻器的門換位置；進氣口兩個；翼下掛架", "src": ["tsT", "enTBF", "narV"], "conf": "多源一致", "note": "散熱片與冷卻器門只有模型評論寫"},
+    {"state": "機身長度", "what": "登記表說 -3 系列比前面長 11.5 吋（29 公分）；但另一份 TBM-3 的全長沒有比較長", "src": ["nrhp", "mTB"], "conf": "打架"},
+    {"state": "TBM-3E", "what": "右翼下多一個雷達罩；機腹機槍拿掉；機體較輕", "src": ["enTBF", "nrhp", "narV"], "conf": "多源一致", "note": "1945-04-07 有沒有 -3E 在場，待查證"}
+  ],
+  "images": [
+    {"title": "80-G-K-5705：大黃蜂 CV-12 後甲板的 TBM 與 SB2C（彩色）", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-K-05000/80-G-K-5705.html", "by": "美國國家檔案館（美國海軍）", "year": "1945-06-12", "license": "頁面沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "1945 年塗裝、甲板停放；一張同時核對兩種飛機", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "TBM-3E 實機登記表裡的照片", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/03000019_text", "by": "美國國家公園署史蹟名錄", "year": "約 2002", "license": "查不到", "use": "摺翼、彈艙；槍塔與螺旋槳不是原件", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "美國海軍標準飛機性能表：TBF-3、TBM-3", "url": "https://aahs-online.org/images/Navy_SAC/TBM-3.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "全長", "pick": "照母檔 12.20，不加長", "why": "兩個說法差 15 公分，在母檔上下；加長的說法只有一個來源"},
+    {"what": "差分怎麼做", "pick": "換引擎罩、加翼下掛架", "why": "其他相同"},
+    {"what": "雷達罩", "pick": "不裝", "why": "那是 -3E"}
+  ],
+  "conflicts": [
+    "全長：12.16 對 12.31。",
+    "-3 系列機身有沒有加長 29 公分。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1945-04-07 各航母的 TBM 是 -1C、-3 還是 -3E",
+    "翼下掛架位置",
+    "滑油冷卻器門的新位置（看圖）"
+  ]
+}

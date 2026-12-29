@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "hurricane-1",
+  "name": "颶風一型（後期生產）",
+  "year": "1940-09-15",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "td": {"title": "This Day in Aviation：颶風", "url": "https://www.thisdayinaviation.com/6-november-1935/", "kind": "二手整理", "license": "有著作權；只取數字與事實"},
+    "ca": {"title": "加拿大皇家空軍：Hawker Hurricane", "url": "https://www.canada.ca/en/air-force/services/aircraft/hawker-hurricane.html", "kind": "官方說明", "license": "查不到；只取數字"},
+    "var": {"title": "英文維基：颶風各型", "url": "https://en.wikipedia.org/wiki/Hawker_Hurricane_variants", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "en": {"title": "英文維基：颶風", "url": "https://en.wikipedia.org/wiki/Hawker_Hurricane", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "p26": {"title": "英國皇家空軍博物館：P2617 單機履歷", "url": "https://www.rafmuseum.org.uk/documents/collections/72-A-1404-Hurricane-1-P2617.pdf", "kind": "博物館紀錄", "license": "有著作權；只取數字與事實"}
+  },
+  "dims": [
+    {"item": "全長", "value": 9.58, "unit": "公尺", "src": ["td", "ca"], "conf": "兩源一致", "note": "31 呎 5 吋"},
+    {"item": "翼展", "value": 12.19, "unit": "公尺", "src": ["td", "ca"], "conf": "兩源一致", "note": "40 呎；加拿大那一頁的 12.14 是換算錯"},
+    {"item": "高度", "value": 4.04, "unit": "公尺", "src": ["td", "ca"], "conf": "兩源一致", "note": "三點停機姿勢；加拿大寫 3.99"},
+    {"item": "翼面積", "value": 23.9, "unit": "平方公尺", "src": ["td", "ca"], "conf": "兩源一致"},
+    {"item": "外翼上反角", "value": 3.5, "unit": "度", "src": ["td"], "conf": "單源", "note": "前緣後掠 5.1 度、安裝角 2 度"},
+    {"item": "螺旋槳直徑", "value": 3.43, "unit": "公尺", "src": ["td"], "conf": "單源", "note": "11 呎 3 吋；沒寫是哪一家的"},
+    {"item": "最高速度", "value": 509, "unit": "公里／時", "src": ["td"], "conf": "單源", "note": "5,410 公尺高度"},
+    {"item": "武裝", "value": "7.7 公厘機槍 8 挺，每挺 334 發", "unit": "", "src": ["td"], "conf": "單源", "note": "8 挺多源一致，備彈只有這一個來源"}
+  ],
+  "yearDiff": [
+    {"state": "早期生產", "what": "布面機翼、兩葉木製定距螺旋槳、沒有機腹尾鰭", "src": ["var", "en"], "conf": "兩源一致", "note": "1937-12 起交機"},
+    {"state": "1939-04 起", "what": "金屬蒙皮機翼", "src": ["en", "var"], "conf": "兩源一致", "note": "布面機翼的 1940 年還有沒有在前線，沒查到"},
+    {"state": "後期生產（這一個模型）", "what": "三葉定速螺旋槳、機腹小尾鰭與加長的方向舵、噴射式排氣管、防彈風擋", "src": ["var"], "conf": "單源"},
+    {"state": "後機身", "what": "木肋條加布蒙皮，看得出一條一條的稜", "src": ["en"], "conf": "單源", "note": "和手冊的「帆布後機身」相符"},
+    {"state": "1940-05 起", "what": "座椅後加裝甲", "src": ["var"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "CH 1500：第 85 中隊九架編隊，由下往上看", "url": "https://www.iwm.org.uk/collections/item/object/205194293", "by": "英國皇家空軍官方攝影；帝國戰爭博物館", "year": "1940-10", "license": "IWM 非商業授權：私人與非商業研究、教學可用低解析圖，其他用途要另外買授權；只看不描、不存、不散布", "use": "平面形狀、機腹、編隊", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "HU 104489：Castle Camps 機場的颶風", "url": "https://commons.wikimedia.org/wiki/File:Hawker_Hurricane_at_Castle_Camps_-_RAF_Fighter_Command_1940_HU104489.jpg", "by": "推估英國皇家空軍官方攝影（檔案頁讀不到）", "year": "1940", "license": "查不到（檔案頁這次讀不到）；同系列在帝國戰爭博物館是非商業授權", "use": "地面上的樣子", "conf": "只有標題"},
+    {"title": "P2617 實機", "url": "https://www.rafmuseum.org.uk/documents/collections/72-A-1404-Hurricane-1-P2617.pdf", "by": "英國皇家空軍博物館", "year": "1939–1940 造，現存", "license": "有著作權；只看不描", "use": "三葉螺旋槳的一型實機", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "帝國戰爭博物館的照片只看著核對。沒有找到授權清楚的三面圖。",
+  "decide": [
+    {"what": "主尺寸", "pick": "9.58×12.19×4.04", "why": "兩個來源一致，高度還寫明是三點姿勢"},
+    {"what": "機翼", "pick": "金屬蒙皮", "why": "1939-04 起換裝；到 1940-09 推估是多數"},
+    {"what": "和噴火共用什麼", "pick": "引擎、排氣管、螺旋槳轂、機槍、輪胎；機身機翼各自做", "why": "結構與外形完全不同"}
+  ],
+  "conflicts": [
+    "高度：4.04 對 3.99，量法差異，可忽略。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳是哪一家、另一家的直徑",
+    "輪距",
+    "1940-09 布面機翼的比例",
+    "塗裝與中隊代號",
+    "授權清楚的三面圖"
+  ]
+}

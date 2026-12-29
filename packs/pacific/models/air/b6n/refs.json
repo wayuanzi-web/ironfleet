@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "b6n",
+  "name": "天山 B6N2（一二型）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "jaB6N": {"title": "日文維基：天山", "url": "https://ja.wikipedia.org/wiki/天山_(航空機)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enB6N": {"title": "英文維基：B6N", "url": "https://en.wikipedia.org/wiki/Nakajima_B6N", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "dwJ": {"title": "Dave's Warbirds：天山", "url": "https://daveswarbirds.com/Nippon/aircraft/Jill.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 10.865, "unit": "公尺", "src": ["jaB6N", "enB6N", "dwJ"], "conf": "多源一致"},
+    {"item": "翼展（展開）", "value": 14.894, "unit": "公尺", "src": ["jaB6N", "enB6N", "dwJ"], "conf": "多源一致"},
+    {"item": "摺翼後的寬", "value": 7.19, "unit": "公尺", "src": ["jaB6N"], "conf": "打架", "alt": [{"value": 6.3, "src": "enB6N"}], "note": "同一頁寫從翼端 3.85 公尺處摺：14.894−2×3.85＝7.194，對得上"},
+    {"item": "高度", "value": 3.8, "unit": "公尺", "src": ["enB6N", "dwJ"], "conf": "兩源一致", "note": "日文維基：一一型 3.80、一二甲型 3.82"},
+    {"item": "翼面積", "value": 37.2, "unit": "平方公尺", "src": ["enB6N"], "conf": "單源"},
+    {"item": "螺旋槳", "value": "四葉金屬，直徑 3.4 公尺", "unit": "", "src": ["jaB6N", "enB6N"], "conf": "兩源一致", "note": "一一型是 3.5"},
+    {"item": "發動機", "value": "火星二五型，1,850 馬力，14 汽缸星型", "unit": "", "src": ["jaB6N", "enB6N", "dwJ"], "conf": "多源一致"},
+    {"item": "最高速度", "value": 482, "unit": "公里／時", "src": ["enB6N"], "conf": "單源", "note": "4,900 公尺高度"},
+    {"item": "武裝", "value": "後上方與機腹後方各 1 挺 7.7 公厘；一二甲型改 13 與 7.92 公厘", "unit": "", "src": ["jaB6N", "enB6N", "dwJ"], "conf": "多源一致", "note": "改型的口徑是兩份維基寫"},
+    {"item": "掛載", "value": "九一式魚雷（800 公斤級）1 枚，或炸彈 800 公斤；魚雷架往下斜 2 度", "unit": "", "src": ["enB6N"], "conf": "單源", "note": "魚雷型號是日文維基寫"}
+  ],
+  "yearDiff": [
+    {"state": "一一型（B6N1）", "what": "護一一型引擎；排氣管每邊一支大的；尾輪會收；整流罩較長", "src": ["jaB6N", "enB6N"], "conf": "兩源一致", "note": "排氣管與整流罩只有英文維基寫"},
+    {"state": "一二型（B6N2，這一個模型）", "what": "火星引擎；每邊多支小排氣管；尾輪固定；螺旋槳較小", "src": ["jaB6N", "enB6N"], "conf": "兩源一致"},
+    {"state": "一二甲型", "what": "後座改 13 公厘", "src": ["jaB6N", "enB6N"], "conf": "兩源一致"},
+    {"state": "雷達", "what": "大約三架裡一架有，天線在翼前緣與機身兩側", "src": ["jaB6N", "enB6N"], "conf": "兩源一致", "note": "三架一架兩邊都寫；天線位置沒讀到，待查證"},
+    {"state": "垂直尾翼往前傾", "what": "為了把全長壓在 11 公尺以內，好上升降機", "src": ["enB6N"], "conf": "單源", "note": "側影的招牌，不可以做成一般的尾翼"}
+  ],
+  "images": [
+    {"title": "80-G-366985、366987、366988：特魯克外海被擊落的 B6N2", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-366000/80-G-366987.html", "by": "美國國家檔案館（美國海軍）", "year": "1944-04-30（圖說寫推估）", "license": "頁面的版權欄寫國家檔案館，沒寫授權；推估公有領域", "use": "菲律賓海前七週的飛行姿態、塗裝", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-415001：「Jill」魚雷機", "url": "https://www.history.navy.mil/content/history/nhhc/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-415000/80-G-415001.html", "by": "美國國家檔案館（美國海軍）", "year": "沒讀", "license": "查不到（只看到搜尋結果的標題）", "use": "飛行姿態", "conf": "只有標題"},
+    {"title": "史密森尼 B6N2 機翼、尾翼與起落架", "url": "https://airandspace.si.edu/collection-objects/wings-pair-nakajima-b6n2-tenzan-heavenly-mountain-jill/nasm_A19810429002", "by": "史密森尼國家航空太空博物館", "year": "現存零件", "license": "頁面寫使用條件另訂；只看不描", "use": "翼面、摺翼處的實物", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美軍戰時照片可以標出處核對，推估公有領域。沒有找到授權清楚的三面圖。",
+  "decide": [
+    {"what": "主尺寸", "pick": "10.865×14.894×3.80", "why": "三個來源一致，但很可能抄同一份要目表"},
+    {"what": "摺翼寬", "pick": "7.19", "why": "和摺點位置算得起來；6.3 沒有說明"},
+    {"what": "型號", "pick": "一二型，尾輪固定", "why": "1944-06 在艦上的多半是這一型，推估"}
+  ],
+  "conflicts": [
+    "摺翼寬：7.19 對 6.3。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1944-06 各航母上一一型與一二型的比例",
+    "雷達天線的位置",
+    "輪距",
+    "塗裝：上面深綠、下面灰，分界的高低",
+    "授權清楚的三面圖"
+  ]
+}

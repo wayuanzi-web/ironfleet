@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "cargo-2a",
+  "name": "2A 型戰時標準貨船",
+  "year": "1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "ym": {"title": "部落格轉引《本邦建造船要目表》：山威丸（2A 型）", "url": "https://ameblo.jp/vesselturedure/entry-12561578071.html", "kind": "部落格轉引書籍", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "cf": {"title": "combinedfleet：Standard 2A 型", "url": "https://www.combinedfleet.com/Standard2A_c.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "三個尺寸沒標哪個是長、寬、深，照大小對"},
+    "oni": {"title": "ONI 208-J 補編 3：日本商船標準船型（1945-01）", "url": "https://www.ibiblio.org/hyperwar/USN/ref/ONI/ONI-208-J/ONI-208J-S3/index.html", "kind": "戰時官方手冊（轉載）", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "數字是戰時估計；每一型有側影圖"},
+    "oni2": {"title": "ONI 208-J 補編 2、3 掃描", "url": "https://archive.org/download/ONI208JSupplements2And3/p4013coll8_4690.pdf", "kind": "戰時官方手冊（掃描）", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "和 oni 是同一本，不算獨立來源；文字辨識有亂碼"},
+    "ja": {"title": "日文維基：戰時標準船", "url": "https://ja.wikipedia.org/wiki/戦時標準船", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "so": {"title": "搜狐文章：戰時標準船的建造", "url": "https://www.sohu.com/a/254199822_685719", "kind": "二手整理", "license": "有著作權；只取數字與事實", "note": "把型深寫成吃水"},
+    "mm": {"title": "橫濱港博物館：江之島丸模型", "url": "https://www.waterfront.or.jp/portmuseum/topics/view/158", "kind": "博物館", "license": "有著作權；只取數字與事實"},
+    "wr": {"title": "模型評介：2A 型貨船", "url": "https://www.modelwarships.com/reviews/ships/ijn/maru/type-2a-700-dmw/DMW-review.html", "kind": "模型評介", "license": "有著作權；只取數字與事實", "note": "沿用手冊8中 引的頁面，這次沒有重讀"}
+  },
+  "dims": [
+    {"item": "全長", "value": 136.75, "unit": "公尺", "src": ["cf", "oni"], "conf": "大致兩源一致", "note": "448 呎 8 吋；ONI 估 445 呎＝135.6"},
+    {"item": "垂線間長", "value": 128.0, "unit": "公尺", "src": ["ym", "so"], "conf": "兩源一致"},
+    {"item": "型寬", "value": 18.2, "unit": "公尺", "src": ["ym", "cf", "so"], "conf": "多源一致", "alt": [{"value": 19.5, "src": "oni"}], "note": "59 呎 8 吋＝18.19；ONI 估 64 呎，不採"},
+    {"item": "型深", "value": 11.1, "unit": "公尺", "src": ["ym", "cf"], "conf": "兩源一致", "note": "36 呎 5 吋"},
+    {"item": "滿載吃水", "value": 7.77, "unit": "公尺", "src": ["oni"], "conf": "單源", "note": "25.5 呎，戰時估計"},
+    {"item": "總噸位", "value": 6600, "unit": "總噸", "src": ["ja", "cf", "oni"], "conf": "大致多源一致", "note": "標準值；山威丸 6,866、江之島丸 6,932"},
+    {"item": "載重", "value": 11150, "unit": "公噸", "src": ["ym"], "conf": "單源", "note": "山威丸"},
+    {"item": "速度", "value": "航海 10、公試 13", "unit": "節", "src": ["ja", "oni"], "conf": "大致兩源一致", "note": "往復機的 9 節；山威丸最高 12.17"},
+    {"item": "主機", "value": "蒸汽渦輪或往復機，單軸", "unit": "", "src": ["ja", "oni", "ym"], "conf": "大致多源一致", "note": "山威丸 2,200 匹"},
+    {"item": "吊桿", "value": "5 噸 12 支、30 噸 1 支", "unit": "", "src": ["oni"], "conf": "單源"},
+    {"item": "完成數", "value": 90, "unit": "艘", "src": ["ja"], "conf": "打架", "alt": [{"value": 140, "src": "wr"}], "note": "計畫 95"}
+  ],
+  "yearDiff": [
+    {"state": "第二次標準船的共通做法", "what": "取消雙層底、減少隔艙壁；主機只求用一年、船體三年", "src": ["ja"], "conf": "單源"},
+    {"state": "外形", "what": "船體都是直線；機艙在船尾；吊桿柱貼著靠近船中的船橋；煙囪小；前後凹甲板各一支粗單桅", "src": ["oni2", "mm"], "conf": "大致兩源一致", "note": "博物館只說船體直線"},
+    {"state": "改裝油船", "what": "戰時至少 31 艘改成油船（2AT）", "src": ["cf"], "conf": "單源"},
+    {"state": "1A 型", "what": "ONI 估全長約 445 呎、寬 58 呎、12 節；總噸 6,400", "src": ["oni"], "conf": "單源", "note": "前一代；數量少，不用另外做"}
+  ],
+  "images": [
+    {"title": "ONI 208-J 補編 3 的 A (Modified) 側影圖", "url": "https://www.ibiblio.org/hyperwar/USN/ref/ONI/ONI-208-J/ONI-208J-S3/index.html", "by": "美國海軍情報局", "year": "1945-01", "license": "頁面沒寫；推估美國政府作品、公有領域", "use": "側面配置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-211660：日本貨船（機艙在船尾的型式）", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nara-series/80-g/80-G-211000/80-G-211660.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面空白", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "船尾機艙貨船的樣子；是不是 2A 型沒寫", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "江之島丸 1／100 模型", "url": "https://www.waterfront.or.jp/portmuseum/topics/view/158", "by": "橫濱港博物館", "year": "模型", "license": "有著作權；只看不描", "use": "直線船體的整體比例", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "ONI 側影圖推估公有領域，可以標出處核對；博物館模型與日文書照片只看。",
+  "decide": [
+    {"what": "主尺寸", "pick": "全長 136.75、垂線間 128.0、寬 18.2、型深 11.1", "why": "四個來源對得上；補上 0-8「長寬待查證」的缺口"},
+    {"what": "機艙與煙囪", "pick": "機艙在船尾，船橋在靠近船中的地方，煙囪和船橋分開", "why": "ONI 寫得很清楚；手冊拿來當起點的 CARGO 是舯部艦橋配置，煙囪位置不能照抄"},
+    {"what": "隔艙壁", "pick": "數量減少、沒有雙層底，沉得快", "why": "第二次標準船的共通做法；確切數量先標推定"}
+  ],
+  "conflicts": [
+    "寬：18.2（要目表等三個）對 19.5（ONI 估計）。",
+    "完成數：90（日文維基）對約 140（模型評介）。",
+    "全長 128：手冊的 128 公尺是垂線間長，不是全長。"
+  ],
+  "deviations": [],
+  "todo": [
+    "貨艙數、艙口尺寸",
+    "打開 ONI 側影圖量船橋、煙囪、桅的位置",
+    "隔艙壁數",
+    "自衛砲（combinedfleet 寫不明）"
+  ]
+}

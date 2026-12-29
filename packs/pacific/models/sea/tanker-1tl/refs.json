@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "tanker-1tl",
+  "name": "1TL 型戰時標準油船（商船樣板的母檔）",
+  "year": "1944",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "hb": {"title": "部落格轉引《本邦建造船要目表》：橋立丸（1TL 型）", "url": "https://ameblo.jp/vesselturedure/entry-12841943489.html", "kind": "部落格轉引書籍", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "sh": {"title": "部落格轉引《幻の航空母艦》等書：しまね丸、針尾", "url": "https://ameblo.jp/vesselturedure/entry-12457423535.html", "kind": "部落格轉引書籍", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "en": {"title": "英文維基：特 1TL 型護航航母", "url": "https://en.wikipedia.org/wiki/Special_1TL_Type_escort_carrier", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "用 1TL 船殼改的航母"},
+    "oni": {"title": "ONI 208-J 補編 3：日本商船標準船型（1945-01）", "url": "https://www.ibiblio.org/hyperwar/USN/ref/ONI/ONI-208-J/ONI-208J-S3/index.html", "kind": "戰時官方手冊（轉載）", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "數字是戰時估計；每一型有側影圖"},
+    "oni2": {"title": "ONI 208-J 補編 2、3 掃描", "url": "https://archive.org/download/ONI208JSupplements2And3/p4013coll8_4690.pdf", "kind": "戰時官方手冊（掃描）", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "和 oni 是同一本，不算獨立來源；文字辨識有亂碼"},
+    "ja": {"title": "日文維基：戰時標準船", "url": "https://ja.wikipedia.org/wiki/戦時標準船", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jh": {"title": "日文維基：橋立丸", "url": "https://ja.wikipedia.org/wiki/橋立丸", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "so": {"title": "搜狐文章：戰時標準船的建造", "url": "https://www.sohu.com/a/254199822_685719", "kind": "二手整理", "license": "有著作權；只取數字與事實", "note": "把型深寫成吃水，數字和別的來源的型深相同"}
+  },
+  "dims": [
+    {"item": "全長", "value": 160.5, "unit": "公尺", "src": ["en", "sh"], "conf": "兩源一致", "alt": [{"value": 154.32, "src": "sh"}], "note": "兩個都是用同船殼改的航母；油船自己的全長沒查到。針尾寫 154.32，推估是水線長"},
+    {"item": "垂線間長", "value": 153.0, "unit": "公尺", "src": ["hb", "so"], "conf": "兩源一致", "alt": [{"value": 150, "src": "en"}], "note": "維基的 150 是航母那一頁的約數"},
+    {"item": "型寬", "value": 20.0, "unit": "公尺", "src": ["hb", "sh", "en", "so"], "conf": "多源一致"},
+    {"item": "型深", "value": 11.5, "unit": "公尺", "src": ["hb"], "conf": "單源", "note": "搜狐同數字但標成吃水，不採"},
+    {"item": "滿載吃水", "value": 9.05, "unit": "公尺", "src": ["oni2", "en"], "conf": "大致兩源一致", "alt": [{"value": 8.8, "src": "sh"}], "note": "ONI 29.7 呎＝9.05；維基 9.1；針尾 8.80"},
+    {"item": "總噸位", "value": 10000, "unit": "總噸", "src": ["ja", "oni", "hb"], "conf": "大致多源一致", "note": "各船略有不同，橋立丸 10,021"},
+    {"item": "載重", "value": 16726, "unit": "公噸", "src": ["hb"], "conf": "單源", "note": "橋立丸"},
+    {"item": "速度", "value": "航海 16.5、公試 19.0", "unit": "節", "src": ["ja", "oni2"], "conf": "兩源一致", "alt": [{"value": 18.5, "src": "hb sh en"}], "note": "ONI 只寫 16.5；18.5 是最大值，不是航海速度"},
+    {"item": "主機", "value": "蒸汽渦輪 1 部、單軸 8,600 匹、水管鍋爐 2", "unit": "", "src": ["hb", "sh", "en"], "conf": "多源一致"},
+    {"item": "完成數", "value": 21, "unit": "艘", "src": ["ja"], "conf": "單源", "note": "計畫 25"}
+  ],
+  "yearDiff": [
+    {"state": "初期船", "what": "兩支桅都是單柱", "src": ["jh"], "conf": "單源"},
+    {"state": "後期船（橋立丸是第 18 艘）", "what": "兩支桅改門型；船尾上層後端加方形砲座；有防雷網張開桿與電波探知機", "src": ["jh"], "conf": "單源"},
+    {"state": "全型共通", "what": "舷弧用直線接成，不是曲線", "src": ["jh"], "conf": "單源"},
+    {"state": "改型（ONI 稱 TL Modified）", "what": "全長約 517 呎、寬 67 呎、13 節、5,000 匹；長而接近尖的船尾；船橋前面沒有步橋；前桅位置特別", "src": ["oni2"], "conf": "單源", "note": "是下一代的簡化型，不是這一個模型"},
+    {"state": "和川崎型油船比", "what": "垂線間長 153.0 對 152.4、寬 20.0 對 19.81、型深 11.5 對 11.28", "src": ["hb"], "conf": "單源", "note": "川崎型的數字在 genyo-1944；差不到 2%，船殼寫法可以共用、站位要各一份"}
+  ],
+  "images": [
+    {"title": "ONI 208-J 補編 3 的 TL、TL Modified 側影圖", "url": "https://www.ibiblio.org/hyperwar/USN/ref/ONI/ONI-208-J/ONI-208J-S3/index.html", "by": "美國海軍情報局", "year": "1945-01", "license": "頁面沒寫；推估美國政府作品、公有領域", "use": "側面配置：船橋、煙囪、桅的前後位置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "大峰山丸、あまつ丸、橋立丸（1TL 型）書中照片", "url": "https://ameblo.jp/vesselturedure/entry-12457423535.html", "by": "轉自沉船照片集等書", "year": "1943–1945", "license": "查不到；只看不描", "use": "初期與後期的桅、船尾砲座", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "ONI 側影圖推估公有領域，可以標出處核對；日文書的照片查不到授權，只看。",
+  "decide": [
+    {"what": "主尺寸", "pick": "全長 160.5、垂線間 153.0、寬 20.0、型深 11.5、吃水 9.05", "why": "船籍要目表和官方估計互相對得上"},
+    {"what": "航海速度", "pick": "16.5 節", "why": "手冊8中 寫 18.5，那是最大速度；0-8 也提過"},
+    {"what": "桅", "pick": "1944 年夏的樣板用單柱桅，門型桅當變化", "why": "門型是後期船才有"},
+    {"what": "船橋位置", "pick": "先照 ONI 側影圖量", "why": "讀到的文字沒有寫船橋離船艏多遠"}
+  ],
+  "conflicts": [
+    "垂線間長：153.0（船籍要目表、搜狐）對 150（英文維基）。採 153.0。",
+    "154.32：書裡標全長，但比 160.5 短 6 公尺、比垂線間長多 1.3，推估是水線長。",
+    "11.5：型深（要目表）對吃水（搜狐）。採型深。",
+    "速度：16.5（航海）、18.5（最大）、19.0（公試），不是打架，是三種量法。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開 ONI 側影圖量船橋、煙囪、桅的位置與高度",
+    "油槽數量與隔艙壁",
+    "1944 年自衛砲的種類與數量",
+    "船尾形狀"
+  ],
+  "forBattle": {
+    "note": "船尾機艙與舯部步橋是手冊的說法，等看過 ONI 側影圖再定；油槽與隔艙沒查到，沉沒資料先標推定"
+  }
+}
