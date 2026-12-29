@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "junyo-1944",
+  "name": "隼鷹號（1944-06）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "navy": {"title": "Navypedia：飛鷹、隼鷹型", "url": "https://navypedia.org/ships/japan/jap_cv_junyo.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "trom": {"title": "隼鷹行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/junyo.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ja": {"title": "日文維基：隼鷹（空母）", "url": "https://ja.wikipedia.org/wiki/隼鷹_(空母)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目表亂碼，只取內文"}
+  },
+  "dims": [
+    {"item": "全長", "value": 219.3, "unit": "公尺", "src": ["navy"], "conf": "單源", "note": "和 hiyo-1944 一樣；那一份有三個來源"},
+    {"item": "水線長", "value": 215.3, "unit": "公尺", "src": ["navy"], "conf": "單源"},
+    {"item": "垂線間長", "value": 206.0, "unit": "公尺", "src": ["navy"], "conf": "單源"},
+    {"item": "水線寬", "value": 26.7, "unit": "公尺", "src": ["navy"], "conf": "單源"},
+    {"item": "吃水", "value": 8.15, "unit": "公尺", "src": ["navy"], "conf": "單源", "note": "滿載平均 8.60（日文維基）"},
+    {"item": "飛行甲板", "value": "210.3 × 27.3", "unit": "公尺", "src": ["navy"], "conf": "單源"},
+    {"item": "機庫", "value": "上下兩層，各 153 × 15 × 5", "unit": "公尺", "src": ["navy"], "conf": "單源"},
+    {"item": "升降機", "value": "2 座，14 × 14", "unit": "公尺", "src": ["navy"], "conf": "單源"},
+    {"item": "滿載排水量", "value": "28,300", "unit": "噸", "src": ["navy"], "conf": "單源", "note": "標準 24,140"},
+    {"item": "煙囪", "value": "和艦橋一體，向外傾 26 度", "unit": "", "src": ["ja"], "conf": "單源"},
+    {"item": "12.7 公分高角砲", "value": "連裝 6 座", "unit": "", "src": ["navy"], "conf": "單源"},
+    {"item": "25 公釐機砲（1944-06）", "value": "三聯裝 16、單裝 12，共 60 管", "unit": "", "src": ["trom", "ja"], "conf": "兩源一致", "alt": [{"value": "三聯裝 19、連裝 2、單裝 18", "src": "navy"}], "note": "單裝一部分可移動"},
+    {"item": "對空雷達（1944-06）", "value": "21 號 2 部：艦橋頂、左舷", "unit": "", "src": ["trom", "ja", "navy"], "conf": "多源一致", "note": "13 號要到這一戰之後才裝"}
+  ],
+  "yearDiff": [
+    {"state": "1942-07", "what": "艦橋頂裝 21 號雷達，日本航母第一艘", "src": ["ja", "trom"], "conf": "兩源一致"},
+    {"state": "1943 年", "what": "左舷加第二部 21 號；三聯裝加 4 座；加兩座射擊指揮儀", "src": ["trom", "ja"], "conf": "兩源一致"},
+    {"state": "1944-06（這一個模型）", "what": "三聯裝 16、單裝 12；還沒有 13 號雷達與噴進砲", "src": ["ja", "trom"], "conf": "兩源一致"},
+    {"state": "1944-07 以後", "what": "三聯裝到 19、連裝 2、單裝 30 上下；桅頂 13 號雷達；後來加噴進砲 6 座；艦橋後段加長", "src": ["trom", "ja", "navy"], "conf": "多源一致"},
+    {"state": "和飛鷹差在哪", "what": "尺寸相同；鍋爐不同；機砲數在 1944-06 一樣。艦橋與煙囪同一種樣式，細部差別沒有來源寫", "src": ["navy", "ja"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "USMC 150351：艦橋與外傾的煙囪", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/c100000/c150351c.htm", "by": "美國海軍陸戰隊", "year": "1945 秋", "license": "查不到；推估為美國政府作品（公有領域）", "use": "艦橋、煙囪（是戰後狀態，後段已加長）", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-701429：停泊佐世保", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1945 秋", "license": "查不到；推估為美國政府作品（公有領域）", "use": "側面全景，量高度比例", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "USMC 136997、136998：飛行甲板與升降機", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國海軍陸戰隊", "year": "1945-09-26", "license": "查不到；推估為美國政府作品（公有領域）", "use": "升降機位置", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美軍 1945 年拍的照片推估是公有領域，標出處；圖不存檔。",
+  "decide": [
+    {"what": "做法", "pick": "飛鷹 1944-06 換艦名與塗裝，零件先全部共用", "why": "來源找不到外形差別，機砲數也相同"},
+    {"what": "艦橋後段", "pick": "照 1944-06 做短的，不照 1945 年的照片", "why": "日文維基寫是修理時才往後加長"},
+    {"what": "13 號雷達", "pick": "不裝", "why": "兩個來源都寫這一戰之後"}
+  ],
+  "conflicts": [
+    "機砲：Navypedia 把後來的加裝算在 1944-03，和行動紀錄、日文維基不合。",
+    "炸彈：一枚或兩枚，都在煙囪附近。"
+  ],
+  "deviations": [],
+  "todo": [
+    "飛鷹與隼鷹艦橋、煙囪的細部差別",
+    "飛行甲板離水高",
+    "煙囪高",
+    "1944-06 的迷彩"
+  ],
+  "forBattle": {
+    "hits": "1944-06-20 約 17:50：煙囪附近中一到兩枚炸彈，煙囪炸掉、桅桿斷、艦橋起火；另有近失彈 6 枚，飛行甲板變形、不能起降；沒有沉",
+    "src": ["trom", "ja"]
+  }
+}

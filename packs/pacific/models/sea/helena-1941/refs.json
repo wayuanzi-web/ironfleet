@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "helena-1941",
+  "name": "布魯克林級輕巡（1941-12；1942-04 差分）",
+  "year": "1941-12",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：布魯克林級", "url": "https://en.wikipedia.org/wiki/Brooklyn-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：布魯克林級", "url": "https://navypedia.org/ships/usa/us_cr_brooklyn.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "各艦的加裝日期有些含糊，頁面摘錄自己也說是大約"},
+    "enH": {"title": "英文維基：海倫娜號 CL-50", "url": "https://en.wikipedia.org/wiki/USS_Helena_(CL-50)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "list": {"title": "英文維基：珍珠港在港艦艇清單", "url": "https://en.wikipedia.org/wiki/List_of_United_States_Navy_ships_present_at_Pearl_Harbor,_December_7,_1941", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "olH": {"title": "海倫娜號照片頁（美國海軍歷史館藏）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-h/cl50.htm", "kind": "二手整理", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "olN": {"title": "納許維爾號照片頁（美國海軍歷史館藏）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/cl43.htm", "kind": "二手整理", "license": "查不到；推估為美國政府作品（公有領域）"}
+  },
+  "dims": [
+    {"item": "全長", "value": 185.4, "unit": "公尺", "src": ["en", "navy"], "conf": "兩源一致", "note": "608 呎 4 吋"},
+    {"item": "水線長", "value": 182.9, "unit": "公尺", "src": ["en", "navy"], "conf": "兩源一致", "note": "600 呎"},
+    {"item": "寬", "value": 18.8, "unit": "公尺", "src": ["navy", "en"], "conf": "兩源一致", "note": "英文維基 62 呎（18.9）；加寬到 21.2 是 1944 以後"},
+    {"item": "吃水", "value": "6.5 至 7.0", "unit": "公尺", "src": ["navy", "en"], "conf": "兩源一致", "note": "英文維基 23 呎；聖路易、海倫娜略深（7.0 至 7.4）"},
+    {"item": "標準排水量", "value": "9,767", "unit": "長噸", "src": ["en"], "conf": "單源", "note": "滿載 12,207"},
+    {"item": "6 吋主砲", "value": "三聯裝 5 座（前 3、後 2）", "unit": "", "src": ["en", "navy"], "conf": "兩源一致"},
+    {"item": "5 吋副砲：檀香山、鳳凰城、納許維爾", "value": "25 倍徑單裝 8 門，露天", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "5 吋副砲：聖路易、海倫娜", "value": "38 倍徑雙聯裝 4 座，封閉砲塔", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "28 公釐機砲（1941-12）", "value": "四聯裝 2 座", "unit": "", "src": ["navy"], "conf": "單源", "note": "海倫娜那一列寫得含糊"},
+    {"item": "3 吋砲（1941-12）", "value": "2 門（檀香山、鳳凰城、聖路易、納許維爾）", "unit": "", "src": ["navy"], "conf": "單源", "note": "海倫娜已經拆掉"},
+    {"item": "12.7 公釐機槍", "value": 8, "unit": "挺", "src": ["en", "navy"], "conf": "兩源一致"},
+    {"item": "泊位（1941-12-07）", "value": "海倫娜 B-2、檀香山 B-21、聖路易在檀香山外側、鳳凰城 C-6", "unit": "", "src": ["list", "enH"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12（這一個模型）", "what": "上面這些；20 公釐還沒有；檀香山、鳳凰城有主砲射控雷達", "src": ["navy"], "conf": "單源"},
+    {"state": "聖路易、海倫娜是另一種外形", "what": "副砲是封閉的雙聯裝；後甲板室緊貼在第二煙囪後面；鍋爐艙與機艙交錯", "src": ["en"], "conf": "單源"},
+    {"state": "1942 差分：納許維爾 1942-04", "what": "拆 3 吋砲，28 公釐四聯裝加 2 座，加 20 公釐 8 門；Measure 12 改的斑塊迷彩", "src": ["navy", "olN"], "conf": "兩源一致"},
+    {"state": "1942 差分：海倫娜 1942-07 以後", "what": "前部上層結構改矮；有搜索雷達（照片上被塗掉）", "src": ["olH", "en"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "NH 95812、95815、95816：海倫娜號", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-h/cl50.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1940", "license": "查不到；推估為美國政府作品（公有領域）", "use": "雙聯裝副砲那一種的側面", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "19-N-31213：海倫娜號右舷中段", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-h/cl50.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942-06-27", "license": "查不到；推估為美國政府作品（公有領域）", "use": "1942 差分的上層結構", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "19-N-28993：納許維爾號", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/cl43.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942-04-01", "license": "查不到；推估為美國政府作品（公有領域）", "use": "斑塊迷彩、4 月那一場的狀態", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 97500：納許維爾號開火", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-n/cl43.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942-04-18", "license": "查不到；推估為美國政府作品（公有領域）", "use": "當天", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美國海軍照片推估是公有領域，標出處。",
+  "decide": [
+    {"what": "要做兩種上層", "pick": "A 型：單裝 5 吋 8 門（檀香山、鳳凰城、納許維爾）；B 型：雙聯裝 4 座（聖路易、海倫娜）", "why": "副砲與後甲板室完全不同，近看一眼就分得出"},
+    {"what": "先做哪一種", "pick": "B 型海倫娜，A 型當差分", "why": "總表編號就是海倫娜；船殼共用"},
+    {"what": "20 公釐", "pick": "1941-12 不裝", "why": "第一次寫到是 1942-01"}
+  ],
+  "conflicts": [
+    "海倫娜 1941-12 的 28 公釐機砲：有或剛拆，Navypedia 同一格兩種寫法。"
+  ],
+  "deviations": [],
+  "todo": [
+    "各艦 1941-12 的機砲位置",
+    "桅與煙囪的高度",
+    "艦艉機庫與彈射器的尺寸"
+  ],
+  "forBattle": {
+    "hits": "1941-12-07：海倫娜（1010 碼頭 B-2，外側靠著奧格拉拉）右舷舯部中一枚魚雷，機艙與鍋爐艙進水；檀香山（B-21）被近失彈震傷；聖路易靠在檀香山外側，只中機槍彈；鳳凰城（C-6）沒受傷",
+    "src": ["enH", "list"]
+  }
+}
