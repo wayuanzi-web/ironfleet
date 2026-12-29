@@ -28,7 +28,15 @@ export function check(v, shape, where, bad = []) {
 }
 const must = (s) => ({ must: s });
 const FLAGS = { bakedMarks: 'bool', bakedParts: 'bool', bakedMounts: 'bool', vertexPaint: 'bool', noHull: 'bool', proxy: 'bool' };
-const LIMIT = { min: 'num', max: 'num', rate: 'nn' }; const SHAPES = [{ shape: '!box|cylinder', mat: 'mat', lib: 'id', at: 'v3', size: 'v3', taper: 'num', from: 'v3', to: 'v3', r: 'pos', r1: 'nn', seg: 'int', lod: 'int', id: 'id' }];
+const LIMIT = { min: 'num', max: 'num', rate: 'nn' }; const SHAPES = [{ shape: '!box|cylinder|deckhouse', y0: 'num', y1: 'num', pts: ['arr'], mat: 'mat', lib: 'id', at: 'v3', size: 'v3', taper: 'num', from: 'v3', to: 'v3', r: 'pos', r1: 'nn', seg: 'int', lod: 'int', id: 'id' }];
+// 上層構造（軍艦樣板）：每一格的意思在 docs/howto/models/format.md
+const LIST = ['arr']; const SUPER = {
+  plats: [{ y: '!num', pts: must(['arr']) }], searchlights: { x: '!pos', z: '!arr', y: 'num' }, ladders: LIST, directors: ['v3'],
+  bridge: { make: '!id', z: 'num', body: must(LIST), walkways: '!arr', bridgeY: '!num', wingY: 'num', cmdY: '!num', cmd: '!v3', dir: '!arr', hood: '!arr', rf: '!pos', rfY: '!num', rfZ: '!num', wing: '!pos', yard: 'pos', zflagX: 'num', rearPlat: { y: '!num', extra: '!num' }, bands: LIST, glaze: LIST, glassAlpha: 'frac', glazeShade: 'frac', radar22: 'arr', tubs: LIST, trunks: LIST, ladderZ: 'arr', doors: LIST, cables: LIST, portY: 'arr', portZ: 'arr', post: 'arr' },
+  funnels: [{ z: '!num', y0: '!num', y1: '!num', rake: '!num', w0: '!pos', l0: '!pos', w1: '!pos', l1: '!pos', flare: 'nn', capSlope: 'num', whistleT: 'frac', pipes: 'arr', rearHood: 'bool' }],
+  masts: [{ z: '!num', y0: '!num', y1: '!num', zt: '!num', scale: 'pos', gaff: 'v3', blackFrom: 'num', radar13: 'bool', struts: LIST, strutYard: 'pos', strutTies: LIST, boom: LIST }],
+  aft: { z: '!num', y0: '!num', y1: '!num', rf: '!pos' },
+};
 const ZONE = { zone: '!node', shape: '!box|sphere|capsule|section', at: 'at', size: 'v3', r: 'pos', to: 'v3', z0: 'num', z1: 'num', y0: 'num', y1: 'num', frac: 'bool', parent: 'node?null' };
 const POINT = { at: '!at', dir: 'v3', sizeM: 'pos', zone: 'node' };
 export const ANCHORS = { zones: [ZONE], points: { '*': POINT }, chunks: { '*': { zone: '!node', nodes: must(['node']), pivot: 'v3', fall: 'v3', shapes: SHAPES } }, eyes: { '*': { at: '!at', dir: 'v3' } }, marks: { '*': { at: '!at', dir: '!v3', up: 'v3', size: must(['pos']) } }, kits: { '*': { at: '!at', dir: 'v3' } },
@@ -47,8 +55,8 @@ const HULL = { camber: '!nn', bow: { zWL: 'num', stemTo: 'num', to: 'num', dp: '
 const SOURCE = { author: '!text', license: '!text', licenseUrl: 'str?null', changes: 'str', classic: { file: '!text', commit: '!text' } };
 export const F = {
   spec: { id: '!id', schema: '!int', kind: 'model|scene', level: '!level', targetLevel: 'level', origin: 'own|classic', template: 'id?null', parts: ['pid'], materials: ['id'], extends: 'pid?null', hullFrom: 'pid?null', libPin: 'str?null', flags: FLAGS, renames: { '*': 'node' } },
-  params: { schema: '!int', type: '!ship|sub|air|land|fixed', dims: must({ _open: true, length: '!pos' }), stations: [{ z: '!num', deck: '!nn', wl: '!nn', deckY: '!num', keelY: '!num', flat: 'nn', n: 'pos' }], hull: HULL, blocks: SHAPES, joints: [{ id: '!node', at: '!at', axis: '!v3', ...LIMIT, shapes: SHAPES, parent: 'node' }], turrets: [{ ...MOUNT, id: '!node' }], mounts: [MOUNT], ...ANCHORS, lods: ['int'], groundY: 'num' },
-  part: { schema: '!int', type: 'ship|air|sub|land|fixed', shapes: must(SHAPES), yaw: LIMIT, guns: [{ at: '!v3', shapes: must(SHAPES), muzzle: '!v3', pitch: LIMIT }], note: 'str' },
+  params: { schema: '!int', type: '!ship|sub|air|land|fixed', dims: must({ _open: true, length: '!pos' }), stations: [{ z: '!num', deck: '!nn', wl: '!nn', deckY: '!num', keelY: '!num', flat: 'nn', n: 'pos' }], hull: HULL, super: SUPER, blocks: SHAPES, joints: [{ id: '!node', at: '!at', axis: '!v3', ...LIMIT, shapes: SHAPES, parent: 'node' }], turrets: [{ ...MOUNT, id: '!node' }], mounts: [MOUNT], ...ANCHORS, lods: ['int'], groundY: 'num' },
+  part: { schema: '!int', type: 'ship|air|sub|land|fixed', shapes: SHAPES, recipe: { _open: true, make: '!id' }, yaw: LIMIT, guns: [{ at: '!v3', shapes: SHAPES, muzzle: '!v3', pitch: LIMIT }], note: 'str' },
   detail: [DETAIL],
   variant: { add: [{ to: 'detail|mounts|turrets', _open: true }], remove: ['str'], replace: { '*': 'str' }, move: { '*': 'v3' }, params: 'obj' },
   patch: { schema: '!int', from: must({ file: '!text', commit: '!text', close: 'str', wreck: 'str' }), type: '!ship|sub|air|land|fixed', steps: must([{ do: '!rename|merge|split|part|anchors|material|joint|drop|include|extras', why: '!text', _open: true }]) },
@@ -69,6 +77,8 @@ export function validate(kind, v, where = kind) {
     if (v.extends && v.hullFrom) bad.push(`${where} 不可以同時寫 extends 和 hullFrom`);
     for (const k of ['origin', 'flags']) if (k === 'flags' && Object.values(v.flags || {}).includes(false)) bad.push(`${where} 的 flags 只寫成立的`);
   }
+  if (kind === 'params') for (const b of v.blocks || []) if (b.shape === 'deckhouse' && !(isN(b.y0) && isN(b.y1) && b.y1 > b.y0 && b.pts?.length > 1 && b.pts.every((p) => p.length === 2 && p.every(isN) && p[0] >= 0) && b.pts.every((p, i, a) => !i || p[1] > a[i - 1][1]))) bad.push(`${where} 的甲板室 ${b.id ?? ''} 要寫 y0、y1（上面比下面高）與 pts（右舷外形 [x, z]，由前往後，至少兩點）`);
+  if (kind === 'part') { const g = v.guns || []; if (!v.shapes === !v.recipe) bad.push(`${where} 的 shapes（方塊清單）和 recipe（Blender 做的）要寫一個、只寫一個`); else if (v.recipe ? g.some((x) => x.shapes) : g.some((x) => !x.shapes)) bad.push(`${where} 的 guns：${v.recipe ? '用 recipe 就不寫 shapes，砲管由程式做' : '少了 shapes'}`); }
   if (kind === 'detail') dup(v, 'id', '零件');
   if (kind === 'variant') { for (const [i, a] of (v.add || []).entries()) check(a, ADD[a.to || 'detail'], `${where}.add[${a.id ?? i}]`, bad); dup(v.add, 'id', '新增零件'); }
   if (kind === 'patch') for (const [i, { do: what, why, expect, ...s }] of v.steps.entries()) check(s, STEP[what], `${where} 第 ${i + 1} 步（${what}）`, bad);

@@ -10,5 +10,8 @@
 | `tools/models/lib/geom.py`、`lod.py`、`export.py`、`materials.py`、`session.py` | `tools/build_ship.py` 的幾何工具、合併減面、輸出、材質 | B |
 | `tools/models/lib/textures.py`、`shade.py` | `tools/build_ship.py` 的平鋪貼圖、整船貼圖、頂點陰影 | B |
 | `tools/models/lib/templates/ship_hull.py` | `tools/build_ship.py` 的船殼放樣 | B：大和的數字全部改讀參數 |
+| `tools/models/lib/templates/ship_super.py`、`bridge_jp.py` | `tools/build_ship.py` 的甲板室、艦橋、煙囪、桅、後部艦橋 | B：大和的數字全部改讀參數 |
+| `tools/models/lib/parts/jp_guns.py`、`jp_turret.py` | `tools/build_ship.py` 的砲塔、砲衣、機砲、高角砲 | B：外形數字搬到零件的 `params.json` |
+| `packs/pacific/models/parts/jp-*/` | `tools/yamato.json` 的 `mainShape`、`secShape` | A：外形沒改；轉動範圍與速度另查，出處在各自的 `refs.json` |
 | `tools/models/lib/audit.py` | `tools/cine/audit_parts.py` | B |
 | `tools/models/lib/wreck.py`、`glass.py` | `tools/wreck_build.py`、`tools/cine/work_glass/tower_glaze.py` | B：原本靠共用的全域變數，改成明確引用 |

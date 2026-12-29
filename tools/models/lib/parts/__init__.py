@@ -1,0 +1,12 @@
+"""零件庫裡用 Blender 做的零件。每個零件的資料在 packs/<包>/models/parts/<代號>/params.json，recipe.make 寫這裡的名字。"""
+from lib.parts import jp_guns, jp_turret
+
+O = (0, 0, 0)
+# 小砲：把網格加進 mb。r＝零件的 recipe
+SMALL = {
+    "jp-25mm-triple": lambda mb, r: jp_guns.aa25(mb, r.get("shield")),
+    "jp-25mm-single": lambda mb, r: jp_guns.single25(mb, O, 0.0),
+    "jp-127mm-twin": lambda mb, r: (jp_guns.ha127o if r.get("open") else jp_guns.ha127)(mb, O, 0.0),
+}
+# 砲塔：自己有樞紐，砲管另成節點。t＝這一座的位置與朝向
+TURRET = {"jp-turret-3": lambda t, r, root: jp_turret.turret(t, r["shape"], root)}

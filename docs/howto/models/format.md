@@ -14,6 +14,7 @@
 | `params.json` | `turrets[].arc`、`mounts[].arc` | 弧度 | 射界 `[最小, 最大]`，以 `yaw` 為 0 往兩邊算 |
 | `params.json` | `joints[].min`、`max` | 弧度 | 可動零件的範圍，照自己的 `axis` 轉 |
 | `params.json` | `joints[].rate` | 弧度／秒 | 轉多快 |
+| 零件 `params.json` | `shapes` 或 `recipe` | — | 網格從哪來，只寫一個：`shapes` 是方塊清單；`recipe` 是 Blender 做的，`make` 寫做法的名字，其他格是那個做法要的數字，砲管也由它做。見 [ship-script.md](ship-script.md) |
 | 零件 `params.json` | `yaw.min`、`max`、`rate` | 弧度、弧度／秒 | 砲座左右轉 |
 | 零件 `params.json` | `guns[].pitch.min`、`max`、`rate` | 弧度、弧度／秒 | 砲管上下，抬高為正 |
 | `detail/*.json`、`variant.json` 的 `add` | `yaw` | 弧度 | 擺的方向，向左為正 |
@@ -32,7 +33,7 @@
 ## `params.json`
 - `stations`：船形，由艦艏往艦艉。`deck`、`wl` 是**半**寬；`flat` 是平底的半寬；`n` 越大船底越方。
 - `hull`：船殼的細部，樣板 `warship` 用（見下面）。
-- `blocks`：上層構造的方塊與圓柱。`lod: 1` 只在近的那一層、`2` 到中距離都有。
+- `blocks`：上層構造的方塊、圓柱，與甲板室 `deckhouse`（`y0`、`y1`、`pts`：右舷外形 `[x, z]` 由前往後，左舷鏡射）。樣板 `warship` 會替甲板室加上舷窗、門、外伸的甲板與欄杆。`lod: 1` 只在近的那一層、`2` 到中距離都有。
 - `turrets`：會各自轉的砲塔。`mounts`：同型的小砲，一份網格擺很多個。兩者的 `part` 都是零件庫的代號。
 - `zones`：命中分區的形狀。`frac: true` 表示數字是占船長、船寬、甲板高的比例。
 - 接點的字首：`fire_`、`smoke_`、`blast_`、`leak_`（效果點）、`muzzle_`、`station_`（掛點；來源裡這一格叫 `hardpoints`）、`eye_`、`mark_`、`kit_`、`cut_`。
@@ -52,6 +53,30 @@
 | `spacing` | 站距。`game` 平常版、`close` 近景：`bow` 由前往後 `[比這個 z 小, 幾公尺一站]`、`mid` 中間、`stern` `[比這個 z 大, 幾公尺一站]` |
 
 艉形由最後幾個站位決定：越縮越窄是巡洋艦艉；最後一站留寬度就是平艉，會自動封口。
+
+## `params.json` 的 `super`：上層構造（樣板 `warship`）
+全部可以不寫。公尺，原點同船；左右對稱的只寫右舷。大和的 `params.json` 是完整的例子。
+
+| 格 | 是什麼 |
+|---|---|
+| `plats` | 立柱撐起的平台：`y`、`pts`（右舷外形） |
+| `searchlights` | 150 cm 探照燈：`x` 離中線、`z` 每一具的位置、`y` 不寫就放在第一個平台上 |
+| `ladders` | 甲板室前後牆的直梯（近景）：`[第幾個甲板室（0 起）, x, 朝前 −1／朝後 1, z 微調]` |
+| `directors` | 94 式高射裝置 `[x, y, z]` |
+| `funnels[]` | `z` 底部中心、`y0`、`y1` 底與頂、`rake` 每高 1 公尺往後幾公尺、`w0 l0`／`w1 l1` 底部／頂部的寬與長、`flare` 基座外擴、`capSlope` 頂部前高後低、`whistleT` 汽笛在幾成高、`pipes` 蒸汽管的 x、`rearHood` 頂部後緣護罩（近景） |
+| `masts[]` | `z`、`y0` 桅腳，`y1`、`zt` 桅頂；`scale` 橫桁、平台等尺寸的倍數（大和＝1）、`gaff` 斜桁 `[離頂幾公尺, 往上, 往後]`、`blackFrom` 這個高度以上塗黑、`radar13` 13 號電探、`struts`＋`strutYard`＋`strutTies` 往後張開的斜桿、`boom` 吊桿的兩端 |
+| `aft` | 日本戰艦的後部艦橋：`z`、`y0`、`y1`、測距儀長 `rf`。塔身粗細固定 |
+| `bridge` | 艦橋。`make` 是做法，目前只有 `jp-tower`（日本的塔型艦橋） |
+
+`jp-tower` 必填：
+- `body`：塔身由下往上 `[y, 寬, 前緣 z, 後緣 z]`；同一個高度寫兩筆＝往內縮一階。
+- `walkways`：每一圈走道的高度；`bridgeY`：第一艦橋窗台高。
+- `cmdY`、`cmd`：頂部防空指揮所的高度、`[前緣 z, 後緣 z, 寬]`。
+- `dir`、`hood`：射擊指揮所的底座與頂罩 `[y 底, y 頂, 前緣 z, 後緣 z, 寬]`；`rf`、`rfY`、`rfZ`：測距儀長、高、z；`wing`：兩翼全寬。
+
+`jp-tower` 選填：`bands` 窗帶 `[窗台高, 窗高]`、`glaze` 真的切開的窗（寫法在 `lib/glass.py` 開頭）、`wingY`、`yard` 信號桁長、`radar22` 22 號電探 `[高, 上下兩組差]`、`tubs` 塔側機砲台 `[高, 離塔側, 半徑, z]`、`trunks` 側面風筒、`post` 前面走道的望遠鏡與探照燈；近景另有 `ladderZ`、`doors`、`cables`、`portY`、`portZ`。
+
+箱形艦橋、美軍艦橋還沒有做法：先用 `blocks` 疊，要做成樣板時在 `lib/templates/` 另開 `bridge_*.py`，並在 `warship.py` 的 `BRIDGE` 登記。
 
 ## `detail/3.json`、`4.json`、`5.json`
 - 一個零件一筆：`id`、`part`、`at`、`yaw`、`why`、`src`、`conf`。後三格不能空白。
