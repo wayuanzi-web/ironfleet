@@ -97,7 +97,8 @@ export function checkLang(file, { known = () => false } = {}) {
   const report = makeReport();
   for (const [id, s] of Object.entries(file)) {
     const head = id.split('.')[0];
-    if (!CODE.test(id)) { report.bad(id, '代號要全部小寫英文、用點分層：類別.對象.狀況'); continue; }
+    // set.* 後面接的是設定檔的格名，照格名的大小寫
+    if (!CODE.test(head === 'set' ? id.toLowerCase() : id)) { report.bad(id, '代號要全部小寫英文、用點分層：類別.對象.狀況'); continue; }
     if (!HEADS.includes(head) && !known(head)) report.bad(id, `第一段 ${head} 不認得${near(head, HEADS)}；只收 ${HEADS.join('、')} 與戰役代號`);
     if (typeof s !== 'string' || !s.trim()) { report.bad(id, '是空的'); continue; }
     if (s.startsWith(TODO)) continue; // 還沒寫的不量長度；用到它的地方會講

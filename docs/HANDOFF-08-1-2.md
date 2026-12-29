@@ -38,7 +38,7 @@
 | 主要目標＝贏的條件點名的敵人，不分用哪一種條件 | 列清單會漏新的條件 | `checks/goals.js` 的 `named()` |
 | 兩種兵器各走各的鏈時，照第幾段對第幾段比；開無雙的段數要相同 | 不然「史實的敵人沒有變少」沒有東西可以比 | `checks/rampage.js` 的 `pairs()` |
 | 條件的 `weapon` 可以寫武器代號，也可以寫類別；`hit`、`destroy`、`sink` 的 `part` 和命令一樣，可以寫一整類 | 設計書的樣本兩種都寫；打錯字原本沒有訊息 | `tables/conditions.js`、`checks/parts.js` 的 `checkCalled()` |
-| 語言檔代號的第一段多一個 `hud`；`ui.at.*` 不查「寫死位置」 | 主線的抬頭顯示、控制位置的字在用 | `tables/lang.js` 的 `HEADS`、`lang.js` |
+| 語言檔代號的第一段多了引擎自己的畫面那幾個（`hud` `set` `keymap` `pause` `leave` `lost` `play` `load` `ask`）；`set.` 後面可以有大寫；`ui.at.*` 不查「寫死位置」 | 主線的 `packs/common/lang/zh-TW/ui.json` 在用 | `tables/lang.js` 的 `HEADS`、`lang.js` 的 `checkLang()` |
 | 名字不可以是 `constructor` 這類程式語言自己的字 | 查表會查到別的東西 | `tables/types.js`、`shape.js` |
 | 假場景的高度檔與地面圖用算式產生 | 真檔要用建模程式，假包不進模型線 | `format/fake-terrain.js` |
 

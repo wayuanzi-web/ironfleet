@@ -525,7 +525,7 @@
 
 **決定**
 
-1. 代號：小寫英文加點，`類別.對象.狀況`；第一段只准用這些：`ui` `hud` `key` `hint` `why` `report` `coach` `tip` `bar` `order` `choice` `task` `result` `dry` `card` `badge` `challenge` `unit` `ship` `pack` `sub` `label`，或戰役自己的代號。
+1. 代號：小寫英文加點，`類別.對象.狀況`；第一段只准用這些：`ui` `hud` `set` `keymap` `pause` `leave` `lost` `play` `load` `ask`（這一排是引擎自己的畫面；`set.` 後面接設定檔的格名，可以有大寫）、`key` `hint` `why` `report` `coach` `tip` `bar` `order` `choice` `task` `result` `dry` `card` `badge` `challenge` `unit` `ship` `pack` `sub` `label`，或戰役自己的代號。
 2. **同一動作不同武器**：`key.<動作>@<變體>`，變體是武器種類或座位（`key.fire.main@torpedo`）。找的順序：動作＋變體 → 動作。
 3. **不能用的原因**：`why.<動作>.<原因>`，找不到就用 `why.<原因>`。原因代號由 0-5a 第 12 題那一張表定，語言檔只翻譯。每個原因都要有共用的那一句，檢查工具逐一核對。
 4. 帶數字的句子用手冊的帶入型別；單複數寫 `{n|one:…|other:…}`，中文只寫一句。每一句帶入哪些，中英文要相同，少一個就擋。
