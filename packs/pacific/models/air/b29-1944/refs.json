@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "b29-1944",
+  "name": "B-29 標準型",
+  "year": "1944-11；1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：B-29", "url": "https://en.wikipedia.org/wiki/Boeing_B-29_Superfortress", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "af": {"title": "美國空軍博物館：B-29", "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196252/", "kind": "館藏頁", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "av": {"title": "AirVectors：B-29", "url": "https://airvectors.net/avb29_1.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nc": {"title": "Nuclear Companion：B-29", "url": "https://nuclearcompanion.com/?p=11620", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "v20": {"title": "美國陸軍航空隊官方戰史 第五卷第 20 章", "url": "https://www.ibiblio.org/hyperwar/AAF/V/AAF-V-20.html", "kind": "官方戰史（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"}
+  },
+  "dims": [
+    {"item": "全長", "value": 30.18, "unit": "公尺", "src": ["en", "af"], "conf": "兩源一致", "note": "99 呎"},
+    {"item": "翼展", "value": 43.05, "unit": "公尺", "src": ["en", "af"], "conf": "兩源一致", "note": "141 呎 3 吋"},
+    {"item": "高度", "value": 8.46, "unit": "公尺", "src": ["en", "af"], "conf": "打架", "alt": [{"value": 9.02, "src": "av"}], "note": "27 呎 9 吋"},
+    {"item": "翼面積", "value": 161.3, "unit": "平方公尺", "src": ["en"], "conf": "單源"},
+    {"item": "主輪距", "value": 8.7, "unit": "公尺", "src": ["nc"], "conf": "單源", "note": "28.5 呎"},
+    {"item": "螺旋槳", "value": "四葉，直徑 5.05", "unit": "公尺", "src": ["en", "av", "nc"], "conf": "多源一致", "note": "16 呎 7 吋"},
+    {"item": "空重", "value": "33,793", "unit": "公斤", "src": ["en"], "conf": "單源"},
+    {"item": "最大起飛重", "value": "60,555", "unit": "公斤", "src": ["en", "af"], "conf": "兩源一致", "note": "戰時超載 61,235"},
+    {"item": "引擎", "value": "R-3350-23，各 2,200 匹馬力，4 具", "unit": "", "src": ["en", "af"], "conf": "兩源一致"},
+    {"item": "最高速度", "value": 575, "unit": "公里／時", "src": ["en", "af"], "conf": "兩源一致", "note": "巡航 354"},
+    {"item": "遙控砲塔", "value": "4 座，各 12.7 公釐 2 挺；前上砲塔後來改 4 挺", "unit": "", "src": ["en", "av"], "conf": "兩源一致"},
+    {"item": "尾砲塔", "value": "12.7 公釐 2 挺，早期另有 20 公釐 1 門", "unit": "", "src": ["en", "av"], "conf": "兩源一致"},
+    {"item": "彈艙", "value": "前後兩個，中間是可收放的雷達罩（AN/APQ-13）", "unit": "", "src": ["av", "nc"], "conf": "兩源一致"},
+    {"item": "彈艙門", "value": "關門時間：早期液壓約 7 秒、後期氣動不到 1 秒", "unit": "", "src": ["av"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1944-11 塞班", "what": "裸鋁；前上砲塔兩種（2 挺、4 挺）都可能；尾翼大字母加方塊", "src": ["av", "en"], "conf": "推估"},
+    {"state": "1945 差分", "what": "前上砲塔 4 挺、尾部 20 公釐拆掉、彈艙門氣動", "src": ["en", "av"], "conf": "兩源一致"},
+    {"state": "1945-03 夜間", "what": "見 b29-night-1945", "src": ["v20"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "博物館實機照", "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196252/", "by": "美國空軍博物館", "year": "現代", "license": "查不到；推估為美國政府作品（公有領域）", "use": "外形、砲塔", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "塞班部隊的 B-29（尾翼字母加方塊）", "url": "https://worldwarphotos.info/gallery/usa/aircrafts-2-3/b-29/b-29-from-the-497th-bg", "by": "轉載", "year": "1944 至 1945", "license": "查不到；多半是美國陸軍航空隊", "use": "尾翼字母、裸鋁機身", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "空軍博物館的圖推估是公有領域，標出處。轉載照片逐張看。",
+  "decide": [
+    {"what": "高度", "pick": "8.46 公尺", "why": "空軍博物館與維基一致；9.02 是另一種量法或型號"},
+    {"what": "前上砲塔", "pick": "1944-11 用 2 挺、1945 用 4 挺，做成可換零件", "why": "沒查到從哪一批開始，用年份切最簡單"},
+    {"what": "尾部 20 公釐", "pick": "1944-11 裝、1945 拆", "why": "同上"}
+  ],
+  "conflicts": [
+    "高度：8.46 對 9.02。"
+  ],
+  "deviations": [],
+  "todo": [
+    "機身直徑、兩個彈艙的長寬高、通道直徑",
+    "前上砲塔改 4 挺的批次",
+    "尾翼字母的字體與尺寸（用通用字樣，不抄真實機名）",
+    "機鼻圖案不做真人"
+  ]
+}

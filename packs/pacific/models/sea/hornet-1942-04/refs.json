@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "hornet-1942-04",
+  "name": "大黃蜂號 CV-8",
+  "year": "1942-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：大黃蜂號 CV-8", "url": "https://en.wikipedia.org/wiki/USS_Hornet_(CV-8)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ns": {"title": "NavSource：大黃蜂號 CV-8", "url": "https://navsource.org/archives/02/08.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wdr": {"title": "大黃蜂號 CV-8 戰損報告", "url": "https://ibiblio.org/hyperwar/USN/WarDamageReports/WarDamageReportCV8/WarDamageReportCV8.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）", "note": "寫明基本上照約克鎮號造"},
+    "nY": {"title": "Navypedia：約克鎮級", "url": "https://navypedia.org/ships/usa/us_cv_yorktown.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "母檔 yorktown-1942 用過"},
+    "fj": {"title": "Flight Journal：大黃蜂號塗裝", "url": "https://www.flightjournal.com/?p=221710", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 251.4, "unit": "公尺", "src": ["en", "nY"], "conf": "兩源一致", "note": "824 呎 9 吋"},
+    {"item": "水線長", "value": 234.7, "unit": "公尺", "src": ["en", "wdr"], "conf": "打架", "alt": [{"value": 231.9, "src": "ns"}, {"value": 231.9, "src": "fj"}], "note": "770 呎；761 呎的那兩份有一份寫滿載時"},
+    {"item": "水線寬", "value": 25.4, "unit": "公尺", "src": ["en", "wdr"], "conf": "兩源一致", "note": "83 呎 3 吋；戰損報告 83 呎 0 吋"},
+    {"item": "最大寬", "value": 34.7, "unit": "公尺", "src": ["en", "fj", "nY"], "conf": "多源一致", "note": "114 呎"},
+    {"item": "吃水（滿載）", "value": 8.5, "unit": "公尺", "src": ["en"], "conf": "單源", "note": "28 呎；設計 24 呎 4 吋（7.4）"},
+    {"item": "標準排水量", "value": "20,000", "unit": "長噸", "src": ["en"], "conf": "單源", "note": "滿載 25,500 長噸"},
+    {"item": "飛行甲板", "value": "248.1 × 26.2", "unit": "公尺", "src": ["en", "nY"], "conf": "兩源一致", "note": "814×86 呎；寬只有英文維基寫"},
+    {"item": "機庫", "value": "166.4 × 19.2 × 5.26", "unit": "公尺", "src": ["en"], "conf": "單源", "note": "546×63 呎，高 17 呎 3 吋"},
+    {"item": "升降機", "value": "3 座，14.6 × 13.4", "unit": "公尺", "src": ["en"], "conf": "單源", "note": "48×44 呎"},
+    {"item": "5 吋砲", "value": 8, "unit": "門", "src": ["en"], "conf": "單源"},
+    {"item": "28 公釐機砲（1942-04）", "value": "四聯裝 4 座，共 16 管", "unit": "", "src": ["en"], "conf": "單源", "note": "後來艦艏加 1 座，日期沒寫"},
+    {"item": "20 公釐機砲（1942-04）", "value": 30, "unit": "門", "src": ["en"], "conf": "打架", "alt": [{"value": 24, "src": "nY"}], "note": "1942-01 換下 24 挺 12.7 公釐；後來到 32"},
+    {"item": "雷達（1942-04）", "value": "SC，裝在三腳桅頂", "unit": "", "src": ["en", "ns"], "conf": "兩源一致", "note": "CXAM 是 1942-06 中途島之後才裝"}
+  ],
+  "yearDiff": [
+    {"state": "1942-02 至 04", "what": "三腳桅頂是 SC 雷達；三腳桅與信號台沒有封閉；28 公釐四聯裝 4 座；斑塊迷彩（Measure 12 改）", "src": ["en", "ns", "fj"], "conf": "多源一致"},
+    {"state": "1942-06 中途島以後", "what": "CXAM 上三腳桅頂，SC 移到主桅；機庫彈射器拆除（日期沒寫）", "src": ["en"], "conf": "單源"},
+    {"state": "和約克鎮號、企業號", "what": "船殼相同；三腳桅與信號台沒有封閉是這一艘的辨識點；飛行甲板 814 呎", "src": ["en", "nY", "wdr"], "conf": "多源一致"}
+  ],
+  "images": [
+    {"title": "80-G-41196、80-G-41197：B-25 綁在飛行甲板", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/misc-42/dooltl.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942-04", "license": "查不到；推估為美國政府作品（公有領域）", "use": "甲板排法、艦島", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-41194：起飛的甲板白線", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/misc-42/dooltl.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942-04-18", "license": "查不到；推估為美國政府作品（公有領域）", "use": "兩條導引白線", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 53420、NH 53435：機輪對白線、後段的飛機", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/misc-42/dooltl.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942-04-18", "license": "查不到；推估為美國政府作品（公有領域）", "use": "白線位置、飛機間距", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 53288、53289、53294", "url": "https://navsource.org/archives/02/08.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942-04 初", "license": "查不到；推估為美國政府作品（公有領域）", "use": "28 公釐機砲、舷側", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-16865：進珍珠港", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-h/cv8.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1942-04-30", "license": "查不到；推估為美國政府作品（公有領域）", "use": "側面，離行動最近的整艦照", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 81313：剛完工", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-h/cv8.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "約 1941 年末", "license": "查不到；推估為美國政府作品（公有領域）", "use": "側面（迷彩不同，不能抄塗裝）", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美國海軍照片推估是公有領域，標出處。Flight Journal 與 NavSource 只取數字。",
+  "decide": [
+    {"what": "母檔", "pick": "從 yorktown-1942 做差分", "why": "戰損報告寫船殼照約克鎮號造"},
+    {"what": "雷達", "pick": "SC 上三腳桅頂", "why": "CXAM 是中途島之後"},
+    {"what": "20 公釐", "pick": "30 門", "why": "有寫換裝月份的只有這個來源"},
+    {"what": "塗裝", "pick": "Measure 12 改的斑塊：海軍藍、海洋灰、薄霧灰", "why": "1942-02 諾福克與 1942-04 底珍珠港的照片說明都是這一種"}
+  ],
+  "conflicts": [
+    "水線長：234.7（770 呎）對 231.9（761 呎）。",
+    "20 公釐機砲：30 對 24。"
+  ],
+  "deviations": [],
+  "todo": [
+    "斑塊迷彩左右舷的圖樣：打開 1942-02 與 04 的照片描",
+    "甲板白線離左舷的距離",
+    "28 公釐四聯裝的四個位置",
+    "甲板上 16 架 B-25 的排列順序"
+  ],
+  "forBattle": {
+    "takeoff": "第一架可用的滑跑長約 142 公尺（467 呎）；最後一架尾巴伸出艦尾外（英文維基該次空襲頁）",
+    "date": "1942-04-18，09:20 全部 16 架升空"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "n1k2",
+  "name": "紫電改 N1K2-J",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "ja": {"title": "日文維基：紫電改", "url": "https://ja.wikipedia.org/wiki/紫電改", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "en": {"title": "英文維基：N1K", "url": "https://en.wikipedia.org/wiki/Kawanishi_N1K", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目是 N1K1-J，長 8.885、高 4.06，不是紫電改"},
+    "af": {"title": "美國空軍博物館：N1K2-Ja", "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196250/", "kind": "館藏頁", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "nn": {"title": "美國海軍航空博物館：N1K2", "url": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/n/n1k2-shiden-kai--george-.html", "kind": "館藏頁", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "si": {"title": "史密森尼：N1K2-Ja", "url": "https://si.edu/object/nasm_A19830237000", "kind": "館藏頁", "license": "頁面標 CC0，另註「有使用條件」"}
+  },
+  "dims": [
+    {"item": "全長", "value": 9.346, "unit": "公尺", "src": ["ja", "nn", "si"], "conf": "多源一致", "note": "30 呎 7.9 吋"},
+    {"item": "翼展", "value": 11.99, "unit": "公尺", "src": ["ja", "en", "si"], "conf": "多源一致"},
+    {"item": "高度", "value": 3.96, "unit": "公尺", "src": ["ja", "nn", "si"], "conf": "多源一致"},
+    {"item": "翼面積", "value": 23.5, "unit": "平方公尺", "src": ["en"], "conf": "單源"},
+    {"item": "空重", "value": "2,657", "unit": "公斤", "src": ["nn", "ja", "si"], "conf": "多源一致"},
+    {"item": "最大起飛重", "value": "4,860", "unit": "公斤", "src": ["nn"], "conf": "單源"},
+    {"item": "螺旋槳", "value": "四葉，直徑約 2.99", "unit": "公尺", "src": ["en"], "conf": "單源", "note": "寫的是前一型；紫電改沿用是推估"},
+    {"item": "引擎", "value": "譽二一，約 1,975 匹馬力", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "最高速度", "value": 594, "unit": "公里／時", "src": ["af"], "conf": "單源", "note": "369 哩"},
+    {"item": "武裝", "value": "翼內 20 公釐 4 門，共 900 發", "unit": "", "src": ["ja", "en"], "conf": "兩源一致"},
+    {"item": "掛載", "value": "250 公斤炸彈 2 枚或 323 公升副油箱 1 個", "unit": "", "src": ["en", "ja"], "conf": "兩源一致", "note": "甲型可掛 4 枚"}
+  ],
+  "yearDiff": [
+    {"state": "二一型", "what": "垂直尾翼較大", "src": ["ja"], "conf": "單源"},
+    {"state": "二一甲型", "what": "垂直安定板前緣削掉，面積少 13%；掛彈能力加強", "src": ["ja"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "史密森尼 N1K2-Ja", "url": "https://si.edu/object/nasm_A19830237000", "by": "史密森尼學會", "year": "現存", "license": "頁面標 CC0，另註「有使用條件」", "use": "外形、塗裝", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "空軍博物館 N1K2-Ja", "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196250/", "by": "美國空軍博物館", "year": "現存", "license": "查不到；推估為美國政府作品（公有領域）", "use": "**最好用**：外形、起落架", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "TAIC 第 1 號手冊：日軍機性能與特徵", "url": "https://aviationarchives.blogspot.com/2025/11/japanese-aircraft-performance-and.html", "by": "美國海軍技術航空情報中心", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "**動工第一步先開這本**：三面圖、剪影、弱點", "conf": "掃描檔，字讀不出來，只確認有這本"}
+  ],
+  "license": "空軍博物館的照片推估是公有領域。史密森尼用前逐張看。",
+  "decide": [
+    {"what": "型號", "pick": "二一甲型", "why": "史密森尼與空軍博物館兩架都標這一型，照片最多"}
+  ],
+  "conflicts": [
+    "英文維基的要目是前一型，全長差 0.46 公尺，不可以抄。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "1945-08 的部隊塗裝"
+  ]
+}

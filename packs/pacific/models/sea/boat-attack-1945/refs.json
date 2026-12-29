@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "boat-attack-1945",
+  "name": "水上特攻艇（震洋；陸軍四式肉薄攻擊艇當變體）",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "ja": {"title": "日文維基：震洋", "url": "https://ja.wikipedia.org/wiki/震洋", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "en": {"title": "英文維基：震洋", "url": "https://en.wikipedia.org/wiki/Shinyo_(suicide_motorboat)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "沒寫長寬"},
+    "jn": {"title": "日文維基：四式肉薄攻擊艇", "url": "https://ja.wikipedia.org/wiki/四式肉薄攻撃艇", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nb": {"title": "全國遺跡報告總覽：指宿的戰跡", "url": "https://sitereports.nabunken.go.jp/ja/article/121257/pdf_page", "kind": "調查報告", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "一型：全長×全寬×高", "value": "5.1 × 1.67 × 0.8", "unit": "公尺", "src": ["ja"], "conf": "單源"},
+    {"item": "五型：全長×全寬×高", "value": "6.5 × 1.86 × 0.9", "unit": "公尺", "src": ["ja"], "conf": "單源"},
+    {"item": "一型：排水量", "value": 1.35, "unit": "噸", "src": ["en", "ja"], "conf": "兩源一致", "note": "日文維基 1.295"},
+    {"item": "五型：排水量", "value": 2.2, "unit": "噸", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "一型／五型：速度", "value": "48／56", "unit": "公里／時", "src": ["en"], "conf": "單源", "note": "26／30 節"},
+    {"item": "炸藥", "value": "艇艏 250 公斤", "unit": "", "src": ["ja"], "conf": "打架", "alt": [{"value": "270 公斤", "src": "en"}]},
+    {"item": "火箭", "value": "12 公分 2 具", "unit": "", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "陸軍艇：全長×全寬", "value": "5.6 × 1.8", "unit": "公尺", "src": ["jn"], "conf": "單源", "note": "吃水 0.26；滿載約 1.5 噸；23–25 節"},
+    {"item": "陸軍艇：武器", "value": "艇尾深水炸彈：250 公斤 1 個或 120 公斤 2 個", "unit": "", "src": ["jn", "en"], "conf": "打架", "note": "英文維基只寫 120 公斤 2 個"},
+    {"item": "基地遺跡（指宿）", "value": "格納庫與混凝土基座，退潮時看得到", "unit": "", "src": ["nb"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "一型", "what": "一人，木殼（三夾板）", "src": ["ja", "en"], "conf": "兩源一致"},
+    {"state": "五型", "what": "兩人；另加 13 公釐機槍 1 挺只有日文維基寫", "src": ["ja", "en"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "澳洲戰爭紀念館實艇", "url": "https://ja.wikipedia.org/wiki/震洋", "by": "不明", "year": "現存", "license": "查不到；只能看", "use": "整艇外形", "conf": "條目提到有實艇，圖沒看"}
+  ],
+  "license": "沒有授權清楚的線圖；用數字加通用快艇外形做，標「推定」。",
+  "decide": [
+    {"what": "型式", "pick": "五型當主角，一型當群", "why": "五型較大、有機槍，近看有東西可看"},
+    {"what": "出擊", "pick": "從海邊洞窟與木軌下水", "why": "指宿有格納庫與混凝土基座的遺跡"}
+  ],
+  "conflicts": [
+    "炸藥：250 對 270 公斤。"
+  ],
+  "deviations": [],
+  "todo": [
+    "塗裝：震洋沒寫；陸軍艇是綠色迷彩",
+    "九州各基地的艇數",
+    "木軌與推車的尺寸"
+  ]
+}
