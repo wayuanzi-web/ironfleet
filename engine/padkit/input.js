@@ -22,6 +22,7 @@ import { angle16, clamp, dirOf, helmValue, KINDS, SENS, step127, stickValue, thr
  *   resolve?(a: ActionId, v: ActionValue | undefined): ActionValue | null | undefined,
  *   throttle?(): number, gate?(): number | null, watching?(): boolean, attitude?(): { yaw: number, pitch: number }, radPerPx?(): number,
  *   pick?(x: number, y: number): ActionValue | null, isTarget?(v: ActionValue): boolean, course?(x: number): number,
+ *   cover?(x: number, y: number): boolean, confirm?(a: string): boolean,
  *   hint?(code: string, a: string, ref: string): void, pause?(): void, goto?(view: string): void, look?(yaw: number, pitch: number, end: boolean): void, felt?(what: 'press' | 'deny' | 'long'): void }} Host */
 /** @typedef {import('../public.d.ts').Settings['control']} Control */
 
@@ -45,7 +46,7 @@ export function makeInput({ spec, layout, screen, actions, cells, control, host 
   for (const [c, d] of Object.entries(cells)) if (d.key && !['WASD', 'AD'].includes(d.key)) (board[d.key.toUpperCase()] ??= []).push(c);
   let phase = 'main', view = spec.startView ?? 'main', switched = -Infinity, now = 0;
   /** @type {string | null} */
-  let tmp = null; // 提示條現在帶的臨時鍵
+  let tmp = null, ready = true; // 提示條現在帶的臨時鍵、收不收
   /** @type {Record<string, import('./layout.js').Box>} */
   let boxes = {};
   /** @type {ReturnType<typeof bindsAt>} */
@@ -89,6 +90,7 @@ export function makeInput({ spec, layout, screen, actions, cells, control, host 
     f.denied = !!code;
     if (code) return false;
     if (go.goto && go.goto !== view) { goto(go.goto); return true; }
+    if (host.confirm && !host.confirm(go.a)) return false; // 不能取消的，再按一次才算
     const v = host.resolve ? host.resolve(/** @type {ActionId} */ (go.a), go.v) : go.v;
     if (v === null) return false;
     act(go.a, v);
@@ -184,6 +186,7 @@ export function makeInput({ spec, layout, screen, actions, cells, control, host 
   function down(id, x, y, t) {
     now = t;
     if (fingers.has(id)) up(id, t, true);
+    if (host.cover?.(x, y)) return; // 大圖蓋在上面，它自己處理了
     let spot = spotAt(boxes, x, y);
     if (spot === 'HINT' && !(tmp && inTmp(x, y))) spot = 'FREE';
     /** @type {Finger} */
@@ -213,7 +216,7 @@ export function makeInput({ spec, layout, screen, actions, cells, control, host 
   /** @param {Finger} f @param {string} spot @param {ReturnType<typeof bindsAt>[number]} [slot] 鍵盤直接給格 */
   function keyDown(f, spot, slot) {
     f.kind = 'key';
-    if (spot === 'HINT' && tmp) { f.cell = 'HINT'; fire(f, /** @type {KeyBind} */ (tmp)); return; }
+    if (spot === 'HINT' && tmp) { f.cell = 'HINT'; if (ready) fire(f, /** @type {KeyBind} */ (tmp)); return; }
     if (spot === 'TAPE') { const v = host.course?.(f.x); if (v !== undefined && !ask('course.set')) act('course.set', v); return; }
     const watch = host.watching?.() ? at(spot, 'weapon-cam') : undefined;
     const s = slot ?? watch ?? at(spot, 'press') ?? at(spot, 'tap');
@@ -360,8 +363,8 @@ export function makeInput({ spec, layout, screen, actions, cells, control, host 
     phase(next, t) { if (next === phase) return; for (const [id, f] of [...fingers]) if (f.kind === 'key' && f.cell !== 'W1') up(id, t, true); phase = next; switched = t; refit(); },
     /** 畫面真的換過去了（由座位說） @param {string} next */
     view(next) { if (next === view) return; view = next; slots = bindsAt(layout, spec, { phase, view }); },
-    /** 提示條帶的臨時鍵；null＝沒有 @param {string | null} ref */
-    tmp(ref) { tmp = ref; },
+    /** 提示條帶的臨時鍵；null＝沒有。剛跳出來的先不收 @param {string | null} ref @param {boolean} [ok] */
+    tmp(ref, ok = true) { tmp = ref; ready = ok; },
     /** 視線型：把瞄準方向設成這裡（坐上去、換畫面時） @param {{yaw: number, pitch: number}} v 弧度 */
     aim(v) { aim = { ...v }; },
     get canDrag() { return canDrag(); },
