@@ -394,8 +394,8 @@
         "id": "fa18e",
         "key": "31c7ccf5933314e5fd26",
         "layers": {
-          "far": {"file": "56b41ea69821f9a2568f.glb", "bytes": 301788, "tris": 10604},
-          "near": {"file": "fc58bc8f888baec7c9df.glb", "bytes": 1887876, "tris": 79348},
+          "far": {"file": "775116ec425cbd3ca931.glb", "bytes": 301788, "tris": 10604},
+          "near": {"file": "b9cfecd84a10f7194971.glb", "bytes": 1887876, "tris": 79348},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -403,13 +403,13 @@
         "tex": {
           "half": {
             "fa18e-skin": {"file": "d981dc1b16f29d15eeed.webp", "bytes": 35314},
-            "swatch-paint-0": {"file": "f855571ff88a2a003e4f.webp", "bytes": 92},
-            "swatch-canvas-1": {"file": "288feccb436d1fe83255.webp", "bytes": 42}
+            "swatch-canvas-1": {"file": "288feccb436d1fe83255.webp", "bytes": 42},
+            "swatch-paint-0": {"file": "f855571ff88a2a003e4f.webp", "bytes": 92}
           },
           "full": {
             "fa18e-skin": {"file": "21231649894acb1dd016.webp", "bytes": 117268},
-            "swatch-paint-0": {"file": "f855571ff88a2a003e4f.webp", "bytes": 92},
-            "swatch-canvas-1": {"file": "288feccb436d1fe83255.webp", "bytes": 42}
+            "swatch-canvas-1": {"file": "288feccb436d1fe83255.webp", "bytes": 42},
+            "swatch-paint-0": {"file": "f855571ff88a2a003e4f.webp", "bytes": 92}
           }
         }
       },
@@ -782,10 +782,10 @@
         "changes": "程式人形烘成四層模型與動作資料；著色器畫的五官、縫線、皺褶烘成貼圖"
       },
       "users": [],
-      "key": "c272c8f9647017832152",
+      "key": "553b25d75b84a7756c67",
       "index": {
         "id": "crew-sea",
-        "key": "c272c8f9647017832152",
+        "key": "553b25d75b84a7756c67",
         "layers": {
           "far": {"file": "734e6ca9613eeac20dcb.glb", "bytes": 71692, "tris": 3471},
           "near": {"file": "1a868d1766bc5f64282d.glb", "bytes": 99612, "tris": 5802},
@@ -806,7 +806,8 @@
             "crew-lod0-orm": {"file": "c01ebc689bc9fe574635.webp", "bytes": 11014},
             "crew-lod1-col": {"file": "7ec9080a4682d14aa478.webp", "bytes": 25834}
           }
-        }
+        },
+        "clips": {"file": "bfafbd2ae391b30d5a8b.json", "bytes": 135106}
       },
       "flags": {"vertexPaint": true},
       "uv0": 1,
