@@ -1,0 +1,32 @@
+{
+ "schema": 1,
+ "zones": [
+  {"zone": "bow", "kind": "hull", "hp": 110, "effects": ["speed"], "fire": 0.3, "recoverSec": 0},
+  {"zone": "mid", "kind": "hull", "hp": 200, "effects": ["power"], "fire": 0.35, "armorMm": 60, "recoverSec": 0},
+  {"zone": "stern", "kind": "hull", "hp": 110, "effects": ["rudder"], "fire": 0.3, "recoverSec": 0},
+  {"zone": "magazine-1", "kind": "magazine", "hp": 80, "effects": [], "fire": 1, "armorMm": 55},
+  {"zone": "magazine-2", "kind": "magazine", "hp": 80, "effects": [], "fire": 1, "armorMm": 55},
+  {"zone": "boiler", "kind": "engine", "hp": 110, "effects": ["power",{"speed": 0.5}], "fire": 0.4, "armorMm": 60, "recoverSec": 0},
+  {"zone": "engine", "kind": "engine", "hp": 110, "effects": ["power"], "fire": 0.3, "armorMm": 60, "recoverSec": 0},
+  {"zone": "tube-1", "kind": "magazine", "hp": 30, "effects": [], "fire": 1},
+  {"zone": "tube-2", "kind": "magazine", "hp": 30, "effects": [], "fire": 1},
+  {"zone": "torpedo-store", "kind": "magazine", "hp": 40, "effects": [], "fire": 1},
+  {"zone": "turret-1", "kind": "turret", "hp": 60, "effects": ["guns"], "fire": 0.3, "armorMm": 19, "suppress": 25, "recoverSec": 20},
+  {"zone": "turret-2", "kind": "turret", "hp": 60, "effects": ["guns"], "fire": 0.3, "armorMm": 19, "suppress": 25, "recoverSec": 20},
+  {"zone": "turret-3", "kind": "turret", "hp": 60, "effects": ["guns"], "fire": 0.3, "armorMm": 19, "suppress": 25, "recoverSec": 20},
+  {"zone": "ha-starboard", "kind": "aa", "hp": 30, "effects": ["guns"], "fire": 0.2, "suppress": 12, "recoverSec": 15},
+  {"zone": "ha-port", "kind": "aa", "hp": 30, "effects": ["guns"], "fire": 0.2, "suppress": 12, "recoverSec": 15},
+  {"zone": "aa-front", "kind": "aa", "hp": 30, "effects": ["guns"], "fire": 0.2, "suppress": 10, "recoverSec": 15},
+  {"zone": "aa-mid", "kind": "aa", "hp": 30, "effects": ["guns"], "fire": 0.2, "suppress": 10, "recoverSec": 15},
+  {"zone": "aa-aft", "kind": "aa", "hp": 30, "effects": ["guns"], "fire": 0.2, "suppress": 10, "recoverSec": 15},
+  {"zone": "bridge", "kind": "bridge", "hp": 60, "effects": ["firecontrol"], "fire": 0.5, "armorMm": 30, "suppress": 25, "recoverSec": 20},
+  {"zone": "director", "kind": "radar", "hp": 25, "effects": ["firecontrol"], "fire": 0.1, "suppress": 12, "recoverSec": 20},
+  {"zone": "radar", "kind": "radar", "hp": 15, "effects": ["radar"], "fire": 0.1, "recoverSec": 0},
+  {"zone": "funnel", "kind": "funnel", "hp": 50, "effects": [{"speed": 0.8}], "fire": 0.2, "recoverSec": 0},
+  {"zone": "catapult", "kind": "catapult", "hp": 30, "effects": [], "fire": 0.6, "recoverSec": 0},
+  {"zone": "rudder", "kind": "rudder", "hp": 50, "effects": ["rudder"], "fire": 0, "armorMm": 30, "recoverSec": 0}
+ ],
+ "aimCells": {"bow": [-62,-43], "mid": [12,28], "stern": [52,68]},
+ "aimScatterM": 6,
+ "estimated": ["全部；裝甲厚度見 refs.json"]
+}
