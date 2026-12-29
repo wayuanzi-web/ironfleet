@@ -4,6 +4,7 @@ import math, random
 from types import SimpleNamespace
 from mathutils import Vector
 from lib.geom import blk, box, cyl, loft, oct_ring, prism, revolve, slab, vladder
+from lib.parts import jp_radar
 from lib.session import B, CINE, Gm
 
 def mirror_pts(pts, grow=0.0):
@@ -190,9 +191,7 @@ def mast(mb, Mt):
     GAFF = (0, q[1] + ga_[1], q[2] + ga_[2])
     for x in RX:                                                                                       # 13 號雷達（梯形格子天線）
         q = mpt(MY1 - 7.8 * q_k)
-        for dx in (-0.4, 0.4): box(mb, (x + dx, q[1] + 2.4, q[2] + 0.9), (0.07, 4.8, 0.07), "dark")
-        for i in range(10): box(mb, (x, q[1] + 0.2 + i * 0.48, q[2] + 0.9), (0.86 - i * 0.03, 0.05, 0.05), "dark")
-        box(mb, (x, q[1] + 2.4, q[2] + 0.9), (0.04, 4.6, 0.04), "dark")
+        jp_radar.radar13(mb, (x, q[1], q[2] + 0.9))
     if "struts" in Mt:   # 第 5 輪：主桅後方兩支黑色斜桿＝往後上、往兩舷張開的支柱（Alexpl 平面：由主桅腳 z 32 往後外伸到 z 43.2、x ±6.75；側面頂端 y 37.7；
         #                 1/10 模型 u1 由艦艉看是倒梯形：兩桿黑色、桿上有直梯、頂端一道橫桁、與主柱之間有斜撐、左紅右綠燈）。不是吊桿（沒有變幅索、不能放倒；桿上有梯）。
         SB_, STP_ = Mt["struts"]; mc_ = "mastB" if "blackFrom" in Mt else "steel"

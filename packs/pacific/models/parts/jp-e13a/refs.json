@@ -1,0 +1,11 @@
+{
+ "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "tools/build_ship.py", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}, "changes": "拆成零件"},
+ "year": "1945",
+ "checked": "2026-12-29",
+ "refs": [
+  {"title": "英文維基：愛知 E13A", "url": "https://en.wikipedia.org/wiki/Aichi_E13A", "license": "文字為 CC BY-SA；這裡只取數字"}
+ ],
+ "dims": [
+  {"item": "翼展", "value": 14.5, "unit": "公尺", "conf": "多源一致"}
+ ]
+}
