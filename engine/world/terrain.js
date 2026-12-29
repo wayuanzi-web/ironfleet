@@ -1,10 +1,11 @@
 // 地形：高度、坡、地面種類、建物、彈坑、殘骸，和「一條線有沒有打到」。資料是場景檔原樣（［東，北］公尺），查詢一律用引擎座標（x 東、z 南）。
 // 高度的算法和場景工具的展示頁同一套：從最細的一塊找起，塊的邊緣 2 格內漸變到外面那一塊。超出範圍＝最近的邊緣那一點。
+import { groundCells } from './cells.js';
 import { clamp } from './num.js';
 
 /** @typedef {{ x0: number, n0: number, x1: number, n1: number, step: number, nx: number, ny: number, scale: number, base: number, v: Int16Array }} Block */
 /** @typedef {{ i: number, id: string, x: number, z: number, lo: number, hi: number, hw: number, hd: number, s: number, c: number, r: number, tag: string | null, mat: string }} Prop `s` `c`＝朝向的 sin、cos；`hw` `hd`＝半寬、半深 */
-/** @typedef {{ info: any, height: ArrayBuffer, ground?: Uint8Array | null, anchors?: any }} Files 載入程式解好交進來的：`terrain.json`、`height.bin`、`ground.png` 每一格的號碼（第一列在最北）、`anchors.json` */
+/** @typedef {{ info: any, height: ArrayBuffer, png?: ArrayBuffer | Uint8Array | null, ground?: Uint8Array | null, anchors?: any }} Files 場景的四個檔：`terrain.json`、`height.bin`、`ground.png` 原檔、`anchors.json`。`ground`＝已經解好的每一格號碼，有給就不看 `png` */
 
 const COARSE = 128, CELL = 128, NEVER = -1e4;
 /** 炸掉的建物剩幾成高 */
@@ -40,11 +41,11 @@ export function makeGround(f) {
     solids.push(i);
     for (let u = Math.floor((x - q.r) / CELL); u <= Math.floor((x + q.r) / CELL); u++) for (let v = Math.floor((z - q.r) / CELL); v <= Math.floor((z + q.r) / CELL); v++) put(hold, u, v, i);
   });
-  const gm = t.groundM, gn = f.ground ? Math.round(Math.sqrt(f.ground.length)) : 0, ids = t.ground.map((/** @type {any} */ g) => g.id);
+  const gm = t.groundM, cells = f.ground ?? (f.png ? groundCells(f.png, t) : null), gn = cells ? Math.round(Math.sqrt(cells.length)) : 0, ids = t.ground.map((/** @type {any} */ g) => g.id);
   return {
     info: t, blocks, wide, bare, peak, props, hold, solids: new Set(solids), high, cw, ch, anchors: f.anchors?.anchors ?? {}, zones: t.zones ?? [],
-    /** 地面種類；沒有圖就看高低猜 */
-    kind(/** @type {number} */ x, /** @type {number} */ z) { if (!gn) return ids[0] ?? 'soil'; const R = gn * gm / 2, i = clamp(Math.floor((x + R) / gm), 0, gn - 1), j = clamp(Math.floor((z + R) / gm), 0, gn - 1); return ids[/** @type {Uint8Array} */ (f.ground)[j * gn + i]] ?? ids[0]; },
+    /** 地面種類；沒有圖就全部當第一種 */
+    kind(/** @type {number} */ x, /** @type {number} */ z) { if (!gn) return ids[0] ?? 'soil'; const R = gn * gm / 2, i = clamp(Math.floor((x + R) / gm), 0, gn - 1), j = clamp(Math.floor((z + R) / gm), 0, gn - 1); return ids[/** @type {Uint8Array} */ (cells)[j * gn + i]] ?? ids[0]; },
     /** 這附近最細的格距 */
     step(/** @type {number} */ x, /** @type {number} */ z) { for (const b of blocks) if (x >= b.x0 && x <= b.x1 && -z >= b.n0 && -z <= b.n1) return b.step; return wide.step; },
   };

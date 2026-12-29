@@ -7,7 +7,7 @@
 // 設計書的參考，不是引擎：1-3a、1-9 照它寫，把 check.mjs 改成正式測試，然後刪掉這個資料夾。核對：
 //   tsc --noEmit --allowJs --checkJs --strict --target es2023 --module nodenext docs/plans/07-chain/chain.mjs
 //
-import { leaves, holds, settleOne, reached } from '../../../engine/core/end.js';
+import { leaves, holds, settleOne, reached, guarded } from '../../../engine/core/end.js';
 import { resolve, goalOf, picks, STEP_SEC } from '../../../test/core/goal-of.mjs';
 /** @typedef {import('../../../engine/public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../../../engine/public.d.ts').RunStep} RunStep */
@@ -52,7 +52,7 @@ const capOf = (/** @type {ChainRun} */ run) => /** @type {1 | 3} */ (Math.min(3,
 
 // ════════ 一、每一段拿到哪一份任務 ════════
 
-/** 「保住誰」：玩家走了，結果還會變壞的。中間段收場時連敵人已經射出去的也等；最後一段沒打到收場就走，問到這些的星不給 */
+/** 「保住誰」：玩家走了，結果還會變壞的。中間段收場時連敵人已經射出去的也等 */
 const RUNS = ['protect', 'protect-failed', 'escort', 'usable', 'deny-arrival'];
 
 /** 整條鏈有沒有一套任務；沒有就是每一段各自的 @param {ChainRun} run @param {any} B */
@@ -76,10 +76,23 @@ export const wholeGoal = (run, P) => once(P, 'goal', run, () => { const seg = by
  */
 export function taskOf(run, P) {
   const cur = /** @type {SegStep} */ (run.path.at(-1)), B = resolved(run, P), ch = chainOf(run, B), before = { ...run, path: run.path.slice(0, -1) }, whole = chainGoal(run, B), extra = { base: usedSec(before), cap: capOf(before) }, guards = (/** @type {any} */ c) => RUNS.includes(nameOf(c)) && seenIn(c, cur.seg, run, P);
-  if (whole && stepId(ch.steps.at(-1)) === cur.step) return { ...wholeGoal(run, P), ...(ch.steps.filter((/** @type {any} */ s) => s.seg).length > 1 ? { whole: true, keep: wholeGoal(run, P).stars.map((/** @type {any} */ c) => leaves(c).some(guards)), ...extra } : {}) };
+  if (whole && stepId(ch.steps.at(-1)) === cur.step) return { ...wholeGoal(run, P), ...(ch.steps.filter((/** @type {any} */ s) => s.seg).length > 1 ? { whole: true, keep: wholeGoal(run, P).stars.map((/** @type {any} */ c) => onOthers(c, cur, run, P)), ...extra } : {}) };
   if (!whole && ownGoal(byId(B.segments, cur.seg), cur.role, run)) return { ...goalOf(run, P.file, P.swap, P.kinds), cap: extra.cap };
   const asked = whole ? inGoal(wholeGoal(run, P)) : [];
   return { mid: true, win: null, stars: [], hold: false, watch: watchList(run, P), runs: asked.some(guards), ...extra };
+}
+/**
+ * 這顆星問的是不是「別人的事」，而且玩家走了以後還會變壞：最後一段沒打到自己的收場就走，這種星不給。三種都算：
+ *   `RUNS` 那五種，和 `hold`（佔住：守在那裡的是別人）
+ *   條件表算要守的、或包在 `not` 裡的，而且問的是玩家以外的隊：友艦挨打最多幾次、友艦沒沉、敵機沒投彈、敵人沒到
+ * 不算的：問玩家自己的（沒寫 `group`，或就是他那一架）、點名玩家親手做的（`by: "player"`）：走的那一刻就定了
+ * @param {any} c @param {SegStep} cur @param {ChainRun} run @param {Pack} P @param {boolean} [not] @returns {boolean}
+ */
+function onOthers(c, cur, run, P, not = false) {
+  const l = partsOf(c); if (l) return l.some((/** @type {any} */ x) => onOthers(x, cur, run, P, not)); if (c.not) return onOthers(c.not, cur, run, P, true);
+  const a = argsOf(c), k = nameOf(c); if (!seenIn(c, cur.seg, run, P)) return false; if (RUNS.includes(k) || k === 'hold') return true;
+  const me = ['player', unitOf(byId(resolved(run, P).segments, cur.seg), cur.role ?? '')];
+  return !!a.group && a.by !== 'player' && (not || guarded(c, P.kinds)) && groupsOf(c, run, P).some(g => !me.includes(g));
 }
 /** 這個條件會不會在這一段數到：沒點名別的段，而且那一隊在這一段 @param {any} c @param {string} seg @param {ChainRun} run @param {Pack} P */
 function seenIn(c, seg, run, P) {
