@@ -1,0 +1,13 @@
+{
+ "id": "_fake.egg",
+ "schema": 1,
+ "class": "bomb",
+ "chargeKg": 200,
+ "massKg": 450,
+ "damage": {"kind": "blast", "power": 400},
+ "release": {"minM": 200, "dive": [0, 80]},
+ "signatureDive": {"minDeg": 60, "maxM": 700},
+ "fuze": {"kind": "contact", "sec": 0.1},
+ "sources": [],
+ "assumed": ["chargeKg", "massKg", "damage", "release", "signatureDive", "fuze"]
+}

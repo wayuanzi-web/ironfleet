@@ -1,0 +1,7 @@
+{
+ "id": "five-hats",
+ "schema": 1,
+ "from": {"zonesSrc": "fake", "params": "fake", "zoneList": "fake"},
+ "size": {"lo": [-1, 0, -1], "hi": [1, 1.8, 1]},
+ "zones": [{"zone": "body", "kind": "hull", "shape": "box", "at": [0, 0.9, 0], "size": [2, 1.8, 2], "hp": 120, "armorMm": 0}]
+}

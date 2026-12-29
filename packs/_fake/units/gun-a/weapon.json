@@ -1,0 +1,13 @@
+{
+ "id": "_fake.gun-a",
+ "schema": 1,
+ "class": "shell",
+ "chargeKg": 3,
+ "massKg": 25,
+ "calMm": 127,
+ "speed": 790,
+ "reloadSec": 4,
+ "damage": {"kind": "blast", "power": 60, "radiusM": 8},
+ "sources": [],
+ "assumed": ["chargeKg", "massKg", "calMm", "damage", "speed", "reloadSec"]
+}

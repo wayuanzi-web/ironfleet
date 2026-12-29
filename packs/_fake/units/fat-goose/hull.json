@@ -1,0 +1,18 @@
+{
+ "id": "fat-goose",
+ "schema": 1,
+ "from": {"zonesSrc": "fake", "params": "fake", "zoneList": "fake"},
+ "size": {"lo": [-11, -1, -8], "hi": [11, 2.5, 8]},
+ "zones": [
+  {"zone": "body", "kind": "hull", "shape": "box", "at": [0, 0, 0], "size": [1.4, 1.6, 12.8], "hp": 40},
+  {"zone": "wingL", "kind": "wing", "shape": "box", "at": [-5.5, 0, 0], "size": [11, 0.4, 2.4], "hp": 25},
+  {"zone": "wingR", "kind": "wing", "shape": "box", "at": [5.5, 0, 0], "size": [11, 0.4, 2.4], "hp": 25},
+  {"zone": "tail", "kind": "tail", "shape": "box", "at": [0, 0.6, 7.2], "size": [4, 1.6, 1.4], "hp": 18},
+  {"zone": "nose", "kind": "engine", "shape": "box", "at": [0, 0, -6.72], "size": [1.2, 1.2, 1.6], "hp": 22},
+  {"zone": "cockpit", "kind": "cockpit", "shape": "box", "at": [0, 0.8, -1], "size": [0.9, 0.9, 1.4], "hp": 8}
+ ],
+ "stations": {"belly": {"at": [0, -1, 0], "maxKg": 1200}, "left": {"at": [-2, -0.5, 0], "maxKg": 600}, "right": {"at": [2, -0.5, 0], "maxKg": 600}},
+ "mounts": [{"id": "tail", "part": "_fake.gun-20", "at": [0, 1, 7], "yaw": 0, "arc": null, "zone": "tail"}],
+ "eyes": {"eye": {"at": [0, 1.2, -1]}},
+ "cuts": {"wing": {"axis": "x", "at": 1.5}, "tail": {"axis": "z", "at": 2.4}}
+}

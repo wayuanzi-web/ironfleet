@@ -1,4 +1,5 @@
 {
+  "closeCuts": [-42, 32],
   "schema": 1,
   "from": {"file": "assets/zuikaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"},
   "type": "ship",

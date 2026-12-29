@@ -1,7 +1,7 @@
 {
   "id": "pacific.shokaku-1944-06",
   "schema": 1,
-  "from": {"zonesSrc": "461f77f8298fd7f5", "params": "6e30ecd5c03b89cf", "zoneList": "a2f4d5d9c48eaad1"},
+  "from": {"zonesSrc": "461f77f8298fd7f5", "params": "1036481321e73cae", "zoneList": "a2f4d5d9c48eaad1"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-24.47,-9.61,-128.9], "hi": [24.47,33,129.71]},
   "zones": [

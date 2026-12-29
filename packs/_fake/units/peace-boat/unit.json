@@ -1,0 +1,18 @@
+{
+ "id": "_fake.peace-boat",
+ "schema": 1,
+ "class": "ship",
+ "kind": "cargo",
+ "move": [{"kind": "surface", "params": {"maxSpeed": 6, "accel": 0.1, "turnRate": 2}}],
+ "engines": [{"id": "e1", "power": 1, "zone": "engine"}],
+ "draft": 7,
+ "tons": 9000,
+ "sensors": [{"kind": "eye", "rangeM": 18000}],
+ "mounts": [],
+ "seats": [],
+ "model": "peace-boat",
+ "sound": "engine-ship",
+ "sources": [],
+ "assumed": ["move", "engines", "draft", "tons", "sensors", "mounts", "variants", "asw", "battery", "carries", "guideChannels", "fireControl"],
+ "cargo": "oil"
+}

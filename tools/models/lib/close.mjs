@@ -20,13 +20,17 @@ const inv = (m) => { const [a, b, c, , d, e, f, , g, h, i, , x, y, z] = m; const
 const mul = (p, q) => Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3].reduce((t, k) => t + p[(i % 4) + 4 * k] * q[4 * Math.floor(i / 4) + k], 0));
 const moves = (n) => Boolean(n.getExtras().axis) && Number.isFinite(n.getExtras().min); const still = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
 const middle = (n) => { const b = bbox(triangles(n)); return b && { at: b.lo.map((v, i) => (v + b.hi[i]) / 2), far: Math.max(0.5, Math.max(...b.size) / 2) }; };
-// grown：平常版用形狀清單直接做出來的倒塌分塊，近景照做一份。回傳新加的網格（之後補陰影）
-export function mirror(d, x, { baked = false, grown = new Map() } = {}) {
+// 同名的一塊，近景和平常版的中心差太多，多半是切錯塊
+export function strays(d, x) { const bad = []; for (const { node: n, name } of nodes(d, [find(d, 'LOD0')])) { const mine = (moves(n) || kindOf(name) === 'chunk') && find(x, name); if (!mine) continue; const [p, q] = [middle(n), middle(mine)]; const gap = p && q ? Math.hypot(...p.at.map((v, i) => v - q.at[i])) : 0; if (gap > p?.far) bad.push(`近景的 ${name} 和平常版那一塊的中心差 ${cm(gap)} 公尺，可能切錯塊`); } return bad; }
+export const refuse = (bad) => { if (bad.length) throw new Error(`近景和平常版對不上：\n${bad.join('\n')}`); };
+// grown：平常版用形狀清單直接做出來的倒塌分塊，近景照做一份。回傳新加的網格（之後補陰影）。
+// later：位置先不比。平常版這時已經跑完修補程式，近景的 close 還沒跑，搬過的那一塊要等它跑完再用 strays 比
+export function mirror(d, x, { baked = false, grown = new Map(), later = false } = {}) {
   const bad = []; const made = []; const L0 = find(d, 'LOD0'); const C = find(x, 'CLOSE'); const near = [...nodes(d, [L0])]; const want = new Set(near.map((n) => n.name)); const up = (p) => (p === L0 ? C : p && find(x, p.getName()));
   for (const { node: n, name } of [...nodes(x, [C])]) { if (want.has(name)) continue; if (anchorKind(name)) drop(n); else if (moves(n)) bad.push(`近景多了會動的 ${name}，平常版沒有`); }
-  const twin = (n, name, parent, what) => { // 會動的、倒塌分塊：近景要有同名的一塊，掛在同一個地方，位置差不多
-    const mine = find(x, name); if (!mine) { bad.push(`近景少了${what} ${name}：在 closeSteps 用 split 從近景的船身切出來，名字寫一樣就好`); return null; } if (mine.getParentNode() !== up(parent)) { bad.push(`近景的 ${name} 掛在 ${mine.getParentNode()?.getName()} 底下，平常版掛在 ${parent.getName()} 底下`); return null; }
-    const [p, q] = [middle(n), middle(mine)]; const gap = p && q ? Math.hypot(...p.at.map((v, i) => v - q.at[i])) : 0; if (gap > p?.far) bad.push(`近景的 ${name} 和平常版那一塊的中心差 ${cm(gap)} 公尺，可能切錯塊`); return mine;
+  if (!later) bad.push(...strays(d, x));
+  const twin = (n, name, parent, what) => { // 會動的、倒塌分塊：近景要有同名的一塊，掛在同一個地方
+    const mine = find(x, name); if (!mine) { bad.push(`近景少了${what} ${name}：在 closeSteps 用 split 從近景的船身切出來，名字寫一樣就好`); return null; } if (mine.getParentNode() !== up(parent)) { bad.push(`近景的 ${name} 掛在 ${mine.getParentNode()?.getName()} 底下，平常版掛在 ${parent.getName()} 底下`); return null; } return mine;
   };
   const pairs = []; for (const { node: n, name, parent } of near) { if (kindOf(name) === 'chunk' && grown.has(name) && !find(x, name)) { const c = x.createNode(name).setMesh(meshOf(x, name, grown.get(name)())); C.addChild(c); made.push(...c.getMesh().listPrimitives()); } else if (kindOf(name) === 'chunk') twin(n, name, parent, '倒塌分塊'); else if (moves(n)) { const mine = twin(n, name, parent, '會動的'); if (mine) pairs.push([n, mine, name]); } }
   // 換轉軸時網格要留在原地：先記下全部網格在哪，轉軸全部換完（上一層也可能換）再放回去
@@ -35,7 +39,7 @@ export function mirror(d, x, { baked = false, grown = new Map() } = {}) {
   for (const [c, [at, was]] of hold) { const now = c.getParentNode().getWorldMatrix(); if (!still(now, was)) c.setMatrix(mul(inv(now), at)); }
   for (const { node: n, name, parent } of near) { if (!anchorKind(name)) continue; const host = up(parent); const mine = find(x, name); if (mine) drop(mine); if (!host) bad.push(`接點 ${name} 掛在 ${parent.getName()} 底下，近景沒有這個節點`); else host.addChild(x.createNode(name).setTranslation(n.getTranslation()).setRotation(n.getRotation()).setScale(n.getScale()).setExtras(structuredClone(n.getExtras()))); }
   const list = mountsOf(L0.getExtras()); const was = mountsOf(C.getExtras()); const lost = list.filter((q) => !was.some((w) => w.id === q.id)); if (lost.length) bad.push(`近景沒有砲座 ${lost.map((q) => q.id).join('、')}`); const bare = baked ? [] : [...new Set(list.map((q) => q.part))].filter((p) => !find(x, `part_${p}`)); if (bare.length) bad.push(`近景沒有砲的原型 ${bare.map((p) => `part_${p}`).join('、')}`);
-  if (bad.length) throw new Error(`近景和平常版對不上：\n${bad.join('\n')}`); const { chunks } = L0.getExtras(); const e = C.getExtras(); if (list.length || e.mounts || chunks) C.setExtras({ ...e, ...(L0.getExtras().mounts && { mounts: structuredClone(L0.getExtras().mounts) }), ...(chunks && { chunks: structuredClone(chunks) }) }); return made;
+  refuse(bad); const { chunks } = L0.getExtras(); const e = C.getExtras(); if (list.length || e.mounts || chunks) C.setExtras({ ...e, ...(L0.getExtras().mounts && { mounts: structuredClone(L0.getExtras().mounts) }), ...(chunks && { chunks: structuredClone(chunks) }) }); return made;
 }
 // 加在會動的零件底下的新東西（砲塔上的梯子）併進那個零件的 <名字>_m，跟著一起動；直接加在 CLOSE 底下的，建成品時併進 fine
 function tuck(x, old, move) {

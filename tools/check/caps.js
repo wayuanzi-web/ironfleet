@@ -39,7 +39,7 @@ function used(data, kind, caps) {
   return [...hit.values()];
 }
 const ready = (c, field) => c.state === 'done' || (c.state === 'part' && (c.ready || []).includes(field));
-const KINDS = [['campaign', /^packs\/[^/]+\/campaigns\/[^/]+\.json$/], ['unit', /^packs\/[^/]+\/units\/[^/]+\/unit\.json$/], ['hull', /^packs\/[^/]+\/units\/[^/]+\/hull\.json$/], ['terrain', /^packs\/[^/]+\/terrain\/[^/]+\/\w+\.json$/], ['seat', /^seats\/.+\.json$/]];
+const KINDS = [['campaign', /^packs\/[^/]+\/campaigns\/[^/]+\.json$/], ['unit', /^packs\/[^/]+\/units\/[^/]+\/(?:unit|weapon)\.json$/], ['hull', /^packs\/[^/]+\/units\/[^/]+\/hull\.json$/], ['terrain', /^packs\/[^/]+\/terrain\/[^/]+\/\w+\.json$/], ['seat', /^seats\/.+\.json$/]];
 
 function checkFiles(root, caps = load(root)) {
   const bad = table(caps);
@@ -75,4 +75,4 @@ function check(root, ev = event()) {
   const b = ev?.pull_request ? checkBody(ev.pull_request.body, caps) : { bad: [], notes: [] };
   return { bad: [...table(caps), ...b.bad], notes: b.notes };
 }
-module.exports = { check, checkFiles, checkBody, used, table };
+module.exports = { check, checkFiles, checkBody, used, table, ready };
