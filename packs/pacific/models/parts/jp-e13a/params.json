@@ -1,0 +1,6 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "recipe": {"make": "jp-e13a", "look": {"plane": "paint-jp-air-green", "red": "paint-jp-red"}},
+ "note": "停放在船上的零式水上偵察機，低多邊形，三片槳停著。原點＝浮筒底，機首朝 −z。會飛的那一架是 models/air/e13a"
+}

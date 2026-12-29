@@ -1,0 +1,10 @@
+{
+ "id": "yahagi-1945",
+ "schema": 1,
+ "level": 3,
+ "targetLevel": 5,
+ "origin": "own",
+ "template": "warship",
+ "parts": ["jp-catapult-19m", "jp-crane-12m", "jp-cutter-9m", "jp-e13a", "jp-launch-11m", "jp-radar-21", "jp-radar-22", "jp-15cm-twin", "jp-25mm-single-open", "jp-25mm-triple-s", "jp-61cm-quad-tubes", "jp-76mm-twin"],
+ "materials": ["steel-hull", "linoleum", "metal-bare", "glass", "paint-matte", "canvas"]
+}

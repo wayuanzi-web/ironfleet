@@ -1,0 +1,12 @@
+{
+ "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "tools/build_ship.py", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}, "changes": "拆成零件"},
+ "year": "1945",
+ "checked": "2026-12-29",
+ "refs": [
+  {"title": "維基：日本二戰雷達列表", "url": "https://en.wikipedia.org/wiki/List_of_Japanese_World_War_II_radars", "license": "文字為 CC BY-SA；這裡只取數字"}
+ ],
+ "dims": [
+  {"item": "天線高、底寬", "value": "4.8、0.86", "unit": "公尺", "conf": "推估", "note": "沿用經典版大和；沒有查到數字"},
+  {"item": "重量", "value": 110, "unit": "公斤", "conf": "單源"}
+ ]
+}

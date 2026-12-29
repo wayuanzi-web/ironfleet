@@ -12,6 +12,8 @@
 | `tools/models/lib/templates/ship_hull.py` | `tools/build_ship.py` 的船殼放樣、舷窗 | B：大和的數字全部改讀參數 |
 | `tools/models/lib/templates/ship_super.py`、`bridge_jp.py` | `tools/build_ship.py` 的甲板室、艦橋、煙囪、桅、後部艦橋 | B：大和的數字全部改讀參數 |
 | `tools/models/lib/parts/jp_guns.py`、`jp_turret.py` | `tools/build_ship.py` 的砲塔、砲衣、機砲、高角砲 | B：外形數字搬到零件的 `params.json` |
+| `tools/models/lib/parts/jp_deck.py`、`jp_radar.py`、`jp_plane.py` | `tools/build_ship.py` 的彈射器、起重機、轉車台、電探、零式水偵 | B：尺寸搬到零件的 `params.json` |
+| `tools/models/lib/parts/jp_boats.py` 的 `bay_boat` | `tools/build_ship.py` 的艇庫小艇 | A（同檔的 `boat` 是新寫的） |
 | `packs/pacific/models/parts/jp-*/` | `tools/yamato.json` 的 `mainShape`、`secShape` | A：外形沒改；轉動範圍與速度另查，出處在各自的 `refs.json` |
 | `tools/models/lib/audit.py` | `tools/cine/audit_parts.py` | B |
 | `tools/models/lib/wreck.py`、`glass.py` | `tools/wreck_build.py`、`tools/cine/work_glass/tower_glaze.py` | B：原本靠共用的全域變數，改成明確引用 |
