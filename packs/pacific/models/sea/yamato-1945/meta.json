@@ -2,7 +2,7 @@
   "schema": 1,
   "generated": "自動產生，不要手改",
   "id": "yamato-1945",
-  "level": 5,
+  "level": 3,
   "targetLevel": 5,
   "origin": "classic",
   "flags": {"vertexPaint": true, "bakedParts": true},
@@ -17,7 +17,7 @@
     "4 月 7 日出擊時水上機可能已經送上岸；模型保留右舷彈射器上的 1 架，和經典版一樣"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.25",
+  "libVersion": "0.1.26",
   "tris": {"LOD0": 102044, "LOD0-own": 67232, "LOD1": 21995, "LOD2": 4398, "CLOSE": 450910, "CLOSE-own": 313150},
   "draws": {"LOD0": 40, "LOD1": 6, "LOD2": 5, "CLOSE": 52},
   "nodes": 159,

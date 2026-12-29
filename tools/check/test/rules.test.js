@@ -172,3 +172,18 @@ test('npm run check 那一段：有違規結束碼是 1，檢查自己壞掉也�
     assert.match(r.stderr, /引擎能力檢查自己壞了/);
   });
 });
+test('依賴方向：世界分兩半，問的那一半算模擬，draw/ 算畫面', () => {
+  hit(depScan({ 'engine/world/index.js': "import a from './draw/index.js';" }), '模擬不可以引用畫面那一邊（engine/world/draw）');
+  hit(depScan({ 'engine/core/x.js': "import a from '../world/draw/sky.js';" }), '模擬不可以引用畫面那一邊（engine/world/draw）');
+  hit(depScan({ 'engine/world/x.js': "import a from '../base/x.js';" }), '模擬不可以引用畫面那一邊（engine/base）');
+  hit(depScan({ 'engine/world/x.js': 'const w = window.innerWidth;' }), '模擬不可以讀網頁');
+  hit(depScan({ 'engine/world/x.js': 'const t = Date.now();' }), '模擬不可以用');
+  hit(depScan({ 'engine/world/x.js': "import * as T from 'three';" }), '不可以直接引用套件');
+  hit(depScan({ 'engine/world/test/x.js': "import a from '../../base/x.js';" }), '模擬不可以引用畫面那一邊（engine/base）');
+  hit(depScan({ 'engine/core/test/x.js': "import a from '../../world/draw/sky.js';" }), '模擬不可以引用畫面那一邊（engine/world/draw）');
+  clean(depScan({
+    'engine/world/test/view.js': "import a from '../draw/index.js';", // 測試要拿查到的和畫出來的比
+    'engine/world/index.js': 'export const a = 1;', 'engine/core/x.js': "import { a } from '../world/index.js';",
+    'engine/world/draw/index.js': "import * as T from 'three';\nimport { a } from '../index.js';\nconst w = window.innerWidth;",
+  }));
+});

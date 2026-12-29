@@ -14,3 +14,5 @@
 | `packs/pacific/models/sea/zuikaku-1944-10/source.glb` | `assets/zuikaku.glb` | A：原檔照搬 |
 | `packs/pacific/units/zuikaku-1944-10/sink.src.json` | `tools/phys/shokaku.json`（翔鶴型共用） | A：資料 |
 | `tools/models/patches/zuikaku-1944-10.mjs` | `index.html` 裡姊妹艦差分檔的換貼圖做法 | C：參考重寫 |
+| `packs/pacific/models/sea/kagero-1945/source.glb` | `assets/kagero.glb` | A：原檔照搬 |
+| `packs/pacific/units/kagero-1945/sink.src.json` | `tools/phys/kagero.json` | A：資料（`fromClassic`） |
