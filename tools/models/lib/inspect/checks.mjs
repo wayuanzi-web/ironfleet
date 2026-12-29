@@ -19,7 +19,7 @@ const at = (a) => a.map((x) => r(x, 1)).join('、'); const len = (x) => (x >= 1 
 export const GAP = (cls) => (L.SHIPS.includes(cls) ? { near: 0.05, bad: 0.1 } : { near: 0.02, bad: 0.05 });
 const ALLOW = { check: `!${Object.keys(NAMES).join('|')}`, node: 'str', max: 'nn', count: 'int', why: '!text', fix: 'str' };
 const F = { schema: '!int', class: Object.keys(L.CLASSES).join('|'), allow: [ALLOW], na: { '*': 'text' }, loose: 'text' };
-const OUT = { schema: '!int', view: '!side', src: { must: { title: '!text', url: '!text', license: '!text' } }, open: 'nn', cell: 'pos', shape: ['arr'], marks: [{ id: '!text', end: 'bow|stern', top: 'n2', edge: 'fore|aft', y: 'any', z: 'n2', want: '!num', why: 'str' }] };
+const OUT = { schema: '!int', view: '!side|side', src: { must: { title: '!text', url: '!text', license: '!text' } }, open: 'nn', cell: 'pos', shape: ['arr'], marks: [{ id: '!text', end: 'bow|stern', top: 'n2', edge: 'fore|aft', y: 'any', z: 'n2', want: '!num', why: 'str' }] };
 const glob = (g, s) => new RegExp(`^${g.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`).test(s);
 
 // 成品裡那一層讀回來
