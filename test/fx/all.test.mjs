@@ -11,6 +11,7 @@ import { PARTS } from '../../engine/fx/director/parts.js';
 import { measure, plume } from '../../engine/fx/director/size.js';
 import { synth } from '../../engine/base/sound/synth.js';
 import { DATA, TIERS, doses, impact, rig } from './rig.mjs';
+import { drawn } from './drawn.mjs';
 import vocab from '../../tools/check/fx/vocab.json' with { type: 'json' };
 const { table, scale: K } = DATA, IDS = Object.keys(table), near = (a, b, tol) => assert.ok(Math.abs(a / b - 1) <= tol, `${a} 和 ${b} 差太多`);
 
@@ -33,7 +34,7 @@ test('有沒有演效果，模擬每一次的雜湊都相同；快照也沒被�
   const a = go(false), b = go(true); assert.deepEqual(b.marks, a.marks); assert.ok(b.drawn > 50, `這一場演了 ${b.drawn} 片`);
 });
 test('同一個種子演兩次，每一片的位置大小顏色一個位元都不差；換種子就不同', () => {
-  const go = seed => { const scene = new Scene(), r = rig({ scene }), rows = []; r.run(0.1, [{ id: 1, kind: 'miss', impact: impact({ seed }) }]); for (let i = 0; i < 4; i++) { r.run(0.4); scene.traverse(m => { if (m.geometry?.attributes.aAt) rows.push(Buffer.from(m.geometry.attributes.aAt.data.array.slice(0, m.geometry.instanceCount * 16).buffer).toString('base64')); }); } assert.ok(rows.join('').length > 5000); return { rows, sounds: r.sounds.map(s => [s.id, s.pitch]) }; };
+  const go = seed => { const scene = new Scene(), r = rig({ scene }), rows = []; r.run(0.1, [{ id: 1, kind: 'miss', impact: impact({ seed }) }]); for (let i = 0; i < 4; i++) { r.run(0.4); rows.push(...drawn(scene)); } assert.ok(rows.join('').length > 5000); return { rows, sounds: r.sounds.map(s => [s.id, s.pitch]) }; };
   assert.deepEqual(go(5), go(5)); assert.notDeepEqual(go(5), go(6));
 });
 test('位置、時刻、大小：照事件給的', () => {
