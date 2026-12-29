@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "ord-star",
+  "name": "照明彈與傘",
+  "year": "1942–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nw": {"title": "NavWeaps：5 吋 38 倍徑砲", "url": "http://www.navweaps.com/Weapons/WNUS_5-38_mk12.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "bp": {"title": "BulletPicker：5 吋照明彈 Mark 30", "url": "https://bulletpicker.com/projectile_-5-inch-illuminati3.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "引用美國海軍彈藥手冊 OP 1664（1947）"},
+    "us": {"title": "WW2 Equipment Data：美軍照明彈", "url": "https://ww2data.blogspot.com/2018/03/american-projectiles-and-explosives.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "整理自戰時手冊"},
+    "jp": {"title": "WW2 Equipment Data：日本照明彈", "url": "https://ww2data.blogspot.com/2016/04/?m=0", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "整理自戰時手冊"},
+    "nwj": {"title": "NavWeaps：日本艦砲彈種", "url": "https://navweaps.com/Weapons/WNJAP_projectiles.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "美軍 5 吋照明彈", "value": "長 0.508、重 24.7", "unit": "公尺、公斤", "src": ["nw"], "conf": "單源", "note": "Mark 27、30、44、45；從彈底推出一顆燭加傘"},
+    {"item": "美軍 5 吋照明彈燃燒時間", "value": "約 50", "unit": "秒", "src": ["nw"], "conf": "單源"},
+    {"item": "美軍航空照明彈 Mark 5", "value": "長 0.686、徑 0.121、重 8.2；75 萬燭光；燃 3 分鐘；下降每分鐘 137 公尺", "unit": "公尺、公斤", "src": ["us"], "conf": "單源"},
+    {"item": "美軍航空照明彈 Mark 6", "value": "100 萬燭光；燃 3 到 3.5 分鐘", "unit": "", "src": ["us"], "conf": "單源"},
+    {"item": "日軍零式一型吊光照明彈", "value": "長 1.08、徑 0.171、重 38–40；燃 3 分 40 秒", "unit": "公尺、公斤", "src": ["jp"], "conf": "單源", "note": "水上機投的就是這一類（推估）"},
+    {"item": "日軍艦砲照明彈", "value": "1938 年以前沒有傘；以後 A 型沒傘、B 型有傘", "unit": "", "src": ["nwj"], "conf": "單源"},
+    {"item": "傘的直徑", "value": "沒查到；先做 1.2（5 吋彈）、3–4（航空彈）", "unit": "公尺", "src": [], "conf": "推估", "note": "由下降速度估：彈重 8 公斤、每秒 2.3 公尺約需直徑 3.5–5 公尺"}
+  ],
+  "yearDiff": [
+    {"state": "瓜島兩夜（日方）", "what": "水上機投吊光彈，或艦砲照明彈", "src": ["jp", "nwj"], "conf": "推估", "note": "哪一種用在哪一刻由戰役檔決定"},
+    {"state": "蘇里高、塞班夜（美方）", "what": "5 吋照明彈", "src": ["nw"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "BulletPicker 5 吋照明彈剖面", "url": "https://bulletpicker.com/projectile_-5-inch-illuminati3.html", "by": "美國海軍手冊 OP 1664；網站轉載", "year": "1947 年手冊", "license": "查不到（頁面沒有授權說明）；手冊原圖推估是美國政府作品", "use": "彈體、燭、傘的排列", "conf": "頁面讀過，圖沒打開"},
+    {"title": "BulletPicker 日軍零式吊光彈", "url": "https://bulletpicker.com/flare_-parachute_-type-0-model.html", "by": "美國陸軍技術手冊；網站轉載", "year": "戰後手冊", "license": "查不到（頁面沒有授權說明）；手冊原圖推估是美國政府作品", "use": "圓筒、尾翼、傘", "conf": "頁面讀過，圖沒打開"}
+  ],
+  "license": "美軍手冊圖推估公有領域，轉載網站沒寫授權。圖不存檔。",
+  "decide": [
+    {"what": "做幾件", "pick": "彈體不必單獨做；做燭加傘兩種大小，和零式吊光彈一枚", "why": "天上看得到的只有燭、傘、煙"},
+    {"what": "照明時間", "pick": "艦砲 50 秒、航空 3 分鐘以上", "why": "差三倍多，會影響玩法"}
+  ],
+  "conflicts": [
+    "沒有打架的（都只有一個來源）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "傘的直徑",
+    "5 吋照明彈的燭光數",
+    "日軍艦砲照明彈的尺寸",
+    "傘的顏色（白或原色絲）"
+  ]
+}
