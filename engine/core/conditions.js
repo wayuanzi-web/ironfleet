@@ -199,7 +199,8 @@ export const LEAVES = {
   // —— 做到就鎖住
   disabled: (a, E, _from, sum) => latch(a, E, u => u.entered && (DEAD.has(u.body.life) || out(u, WHAT[a.what] ?? [a.what], E.spec, a.leftAtMost ?? 0)), undefined, sum),
   reach: (a, E, _from, sum) => latch(a, E, u => E.R.able(u) && E.world.inArea(a.area, u.body.pos[0], u.body.pos[2]), 'player', sum),
-  'player-lost': (_a, E) => { const st = { ok: false }; return { st, poll() { st.ok ||= E.lost(); }, read: () => yes(st.ok) }; },
+  // 被擊落的那一步就要判，等不到下一次每 6 步的數，所以讀的時候也直接問
+  'player-lost': (_a, E) => { const st = { ok: false }; return { st, poll() { st.ok ||= E.lost(); }, read: () => yes(st.ok || E.lost()) }; },
   released: (a, E, _from, sum) => {
     const mine = a.group === undefined || a.group === 'player', ids = E.R.ids(a.group, 'player'), total = (/** @type {Record<string, number>} */ m) => a.store ? m[a.store] ?? 0 : Object.entries(m).reduce((n, [w, k]) => n + (heavy(E.spec['#' + w]?.class ?? 'gun') ? k : 0), 0);
     /** 玩家的看投了幾枚；一隊的看幾架投完。還沒投就被打掉的，寫了 `countKills` 也算處理完 */

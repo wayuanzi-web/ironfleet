@@ -258,11 +258,16 @@ export function openSim(parts, setup, rules, saved, host) {
   function rise() { const me = S.me, u = mine(); if (!me.seated) return; me.seated = false; me.held = {}; me.hold = {}; me.auto = {}; me.pilot = ''; if (u) { u.fine = false; act[u.id - 1].toCoarse?.(u.mind); u.plan = null; emit('seat-out', { seat: me.seat }, { who: u.id }); } }
   /** 這一條是玩家自己在這一段要做的 @param {any} c */
   function toMe(c) { const a = c[Object.keys(c)[0]] ?? {}; return (a.segment === undefined || a.segment === here) && (a.group === undefined || a.group === 'player' || a.group === R.playerGroup); }
-  /** 按了離開、或開始等結果：停手，電腦把它開去還沒做到的地方（家、終點、甩掉敵人） */
-  function goHome() {
+  /** 按了離開、或開始等結果：停手，電腦把它開去還沒做到的地方（家、終點、甩掉敵人）。先做贏還差的，贏了再看星星 @param {boolean} [again] 等結果時才贏的：星星沒有要去的地方就照原來的 */
+  function goHome(again) {
     const u = mine(); rise(); if (!u || !R.able(u)) return; const span = spans(goal), q = S.squads[u.group], to = (/** @type {any} */ o) => { q.order = { to: q.id, ...o }; q.state = 'active'; q.leg = 0; q.goal.kind = 'none'; };
-    const todo = (goal.mid ? goal.watch ?? [] : [goal.win, ...goal.stars].flatMap(c => leaves(c))).filter((/** @type {any} */ c) => !span || toMe(c)), has = (/** @type {string} */ k) => todo.find((/** @type {any} */ c) => c[k] && (k === 'returned' || !seen(c))), area = has('reach')?.reach.area;
-    if (area && spot(area, Wd)) to({ do: 'goto', at: area }); else if (has('returned') && base?.home) { const at = spot(base.home, Wd); to(at ? { do: 'goto', at: at.at } : { do: 'follow', target: base.home }); } else if (has('escape')) to({ do: 'retreat' }); else if (!goal.mid) to({ do: 'withdraw' });   // 中間段還沒打完：沿用這一隊的命令，沒有命令的在原地繞，留在場上
+    /** 這幾條要去哪；沒有要去的是 null。`keep`＝已經甩掉了也要守著，別的還沒做到以前不能又被看到 @param {any[]} l @param {boolean} keep */
+    const trip = (l, keep) => {
+      const todo = l.flatMap(c => leaves(c)).filter((/** @type {any} */ c) => !span || toMe(c)), has = (/** @type {string} */ k) => todo.find((/** @type {any} */ c) => c[k] && (k === 'returned' || (keep && k === 'escape') || !seen(c))), area = has('reach')?.reach.area;
+      if (area && spot(area, Wd)) return { do: 'goto', at: area }; if (has('returned') && base?.home) { const at = spot(base.home, Wd); return at ? { do: 'goto', at: at.at } : { do: 'follow', target: base.home }; } return has('escape') ? { do: 'retreat' } : null;
+    };
+    if (goal.mid) { const o = trip(goal.watch ?? [], false); if (o) to(o); return; }   // 中間段還沒打完：沒有要去的地方就沿用這一隊的命令，沒有命令的在原地繞，留在場上
+    const o = (S.end.wonAt === null && trip([goal.win], true)) || trip(goal.stars, false); if (o || !again) to(o ?? { do: 'withdraw' });
   }
 
   // ════════ ③④ 想、操縱、動 ════════
@@ -454,8 +459,8 @@ export function openSim(parts, setup, rules, saved, host) {
     for (const [id, c] of l) { if (c.win) continue; const ok = holds(c, seen, S.end.wonAt, since, goal.base); if (!!S.told[id] !== ok) { S.told[id] = ok; const r = measure(c); emit('condition', { id, have: r.have, need: r.need, ok }); } }
     for (const { which, c } of highs(base, mode)) { const r = measure(c.when), n = when(c.when) ? leaves(c.when).length === 1 ? Math.max(1, Math.floor(r.have)) : 1 : 0; while (S.high[which] < n) emit('signature', { id: c.id, which, n: ++S.high[which] }, S.me.unit ? { who: S.me.unit } : {}); }
   }
-  /** 做到多少：一片葉子照它自己的；好幾片的數成立幾片 @param {any} c @returns {{ have: number, need: number }} */
-  function measure(c) { const l = leaves(c); if (l.length === 1 && !l[0].win) return A.has(l[0]) ? A.read(l[0]) : J.read(l[0]); return { have: l.filter(x => !x.win ? seen(x) : S.end.wonAt !== null).length, need: l.length }; }
+  /** 做到多少：一片葉子照它自己的；好幾片的數成立幾片。只給數字，不給成不成立：葉子不知道自己外面有沒有 `not`、星星有沒有封頂 @param {any} c @returns {{ have: number, need: number }} */
+  function measure(c) { const l = leaves(c); if (l.length === 1 && !l[0].win) { const { have, need } = (A.has(l[0]) ? A : J).read(l[0]); return { have, need }; } return { have: l.filter(x => !x.win ? seen(x) : S.end.wonAt !== null).length, need: l.length }; }
   /** 玩家沒了那一刻，要做到的做到了沒 */
   function enough() { const o = base?.onPlayerLost; return o?.do === 'watch' || !o?.needs || when(o.needs); }
   /** 中間段到了自己的收場，而玩家那一艘已經受了致命傷：就算沉了，照玩家沒了那幾種辦 */
@@ -474,6 +479,7 @@ export function openSim(parts, setup, rules, saved, host) {
   function decide() {
     const before = S.end, n = nowIs(); if (S.me.lost === S.step || (S.me.kind && !before.gone)) n.needs = S.me.needs = enough();
     S.end = tick(before, goal, n, mode.afterWinSec ?? 0); if (goal.mid && !before.due && S.end.due) ownWound(); if (goal.mid && S.end.ended) lastWord(); const e = S.end;
+    if (before.stopAt !== null && before.wonAt === null && e.wonAt !== null && !e.ended) goHome(true);
     // 按了離開，或開始等結果（贏了補完戰果、這一段自己的收場）：玩家的事做完了，換電腦開。當場就收的不必換；已經換過的，再按離開只是記下來
     if (!S.me.left && before.stopAt === null && (n.key === 'leave' || (e.stopAt !== null && !e.ended))) goHome(); if (n.key === 'leave') { S.me.left = true; if (goal.mid) S.me.key = null; } if (n.key === 'retry' && !e.ended) S.me.key = null;
     if (e.ask !== null && before.ask === null) emit('end-ask', { outcome: e.wonAt !== null ? 'win' : 'lose' });

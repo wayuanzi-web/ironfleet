@@ -6,7 +6,7 @@
  *   fuel: { diameter: number, sec: number, burn: Readonly<Record<string, number>> }, wave: { radiusS: number, sec: readonly number[], seaS: number }, crater: { widthS: number, buried: number, buriedM: number },
  *   smokeTopS: number, chips: { rangeS: number, maxM: number }, medium: { surface: number, concrete: number },
  *   water: { heightM: number, rootM: number, refKg: number, heightPow: number, bubbleR: number, bubbleT: number, airM: number, bands: readonly Band[] },
- *   falling: { h: number, w: number, mjPerKg: number, share: number }, own: number, calMmPerS: number, shakeR: number, soundMps: number,
+ *   falling: { h: number, w: number, mjPerKg: number, share: number }, sea: import('../sea/steps.js').SeaK, own: number, calMmPerS: number, shakeR: number, soundMps: number,
  *   rings: { m: readonly number[], refM: number }, flash: { perSec: number, screen: number, calm: number } }} Scale */
 /** 一個零件。`p` 哪一種、`t` 第幾秒開始、`dur` 幾秒、`size` 照算式大小的幾倍、`n` 幾片（完整版）、`rate` 每秒幾片
  * @typedef {{ p: string, t?: number, dur?: number, size?: number, n?: number, rate?: number, color?: string, up?: number, speed?: number, life?: number, power?: number, wide?: number, fuel?: number, along?: string, kind?: string, wait?: string, every?: number, times?: number }} Part */
