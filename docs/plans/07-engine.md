@@ -38,10 +38,10 @@
 | 在哪裡 | 單位與方向 |
 |---|---|
 | ①人填的內容檔（兵器表、武器、戰役檔） | 一律**度、度／秒**；0＝北（裝在單位上的，0＝正前方），順時針為正。名字有沒有帶 `Deg` 都是度 |
-| ②模型資料夾（`params.json`、`hull.json`、`sink.json`） | **弧度，向左為正**；名字帶 `Deg` 的是度 |
+| ②模型：`params.json`、`zones.src.json`、`sink.src.json`，與產物 `hull.json`、`sink.json`（後四個雖然放在 `units/`，也算這一類） | **弧度，向左為正**；名字帶 `Deg` 的是度（`capsizeDeg`、`tiltDeg`） |
 | ③引擎裡 | **弧度，順時針（向右）為正**；名字帶 `Deg` 的是度 |
 
-換算只在 `schema/` 載入時做一次：①乘 π／180；②只換 `yaw`、`arc` 的正負。①裡帶 `Deg`（或就叫 `deg`）的格子換完改叫 `Rad`（`coneDeg` → `coneRad`），所以引擎裡的名字不會騙人。留著度的只有給條件與畫面比數字用的：`Release` 的 `diveDeg` 與 `aspectDeg`、無雙的 `fromDeg`，以及戰役檔條件裡和它們比的門檻。本文提到參數時：表格與資料範例寫檔案裡的單位，程式範例（`js`、`ts`）寫引擎裡的單位。
+換算只在 `schema/` 載入時做一次：①乘 π／180；②只把 `yaw`、`arc` 換正負（`arc` 換完兩端對調）。①裡帶 `Deg`（或就叫 `deg`）的格子換完改叫 `Rad`（`coneDeg` → `coneRad`），所以引擎裡的名字不會騙人。留著度的只有給條件與畫面比數字用的：`Release` 的 `diveDeg` 與 `aspectDeg`、無雙的 `fromDeg`，以及和它們比的門檻（`signatureDive.minDeg`、`release.dive`、條件的 `angleDeg`）。本文提到參數時：表格與資料範例寫檔案裡的單位，程式範例（`js`、`ts`）寫引擎裡的單位。
 
 **和別份稿子的共同名稱**照 `07-crosscheck.md`（0-5d）的定案。
 
