@@ -11,7 +11,7 @@ SMALL = {
     "jp-61cm-tubes": jp_tubes.tubes,
     "jp-catapult": lambda mb, r: jp_deck.catapult(mb, O, 0.0, r),
     "jp-stern-crane": lambda mb, r: jp_deck.crane(mb, O, r),
-    "jp-turntable": lambda mb, r: jp_deck.turntable(mb, O, r["r"]),
+    "jp-turntable": lambda mb, r: jp_deck.turntable(mb, O, r["r"], True),
     "jp-e13a": lambda mb, r: jp_plane.e13a(mb, O, 0.0),
     "jp-boat": jp_boats.boat,
     "jp-radar-21": lambda mb, r: jp_radar.radar21(mb, O, r.get("w", 4.2), r.get("h", 1.2)),

@@ -89,11 +89,11 @@ def crane(mb, c, r):
         vladder(mb, (0, y, cz + 1.2), (0, y + CH + 2.1, cz + 1.95), (0, 0, 1), 0.45)
 
 
-def turntable(mb, c, r_):
-    """甲板上的飛機轉車台：圓盤、外圈、兩條軌。"""
+def turntable(mb, c, r_, full=False):
+    """甲板上的飛機轉車台：圓盤、外圈、兩條軌。full：平常版也有外圈與軌（大和的平常版只有圓盤，軌畫在貼圖上）。"""
     x_, yy, z_ = c
     cyl(mb, (x_, yy - 0.02, z_), (x_, yy + 0.05, z_), r_, "steel2", 20 if CINE else 12)
-    if CINE:
+    if CINE or full:
         revolve(mb, [(0.05, r_ + 0.06), (0.07, r_ + 0.06), (0.07, r_), (0.05, r_)], (x_, yy, z_), (0, 1, 0), "dark", 24, False)
         cyl(mb, (x_, yy + 0.05, z_), (x_, yy + 0.09, z_), 0.18, "dark", 8)
         for s_ in (-0.47, 0.47): box(mb, (x_ + s_, yy + 0.09, z_), (0.08, 0.06, 2 * r_ - 0.1), "dark")

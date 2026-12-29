@@ -54,7 +54,7 @@ test('零件的網格來源只准寫一種；砲位寫錯會被抓', () => {
 });
 test('零件庫每一個零件的平常版與近景都做得出來，砲位和 params.json 對得上，近景比較細', { skip: NO }, () => {
   const R = new Repo(ROOT); const tris = (m) => [...m.body, ...m.guns.flat()].reduce((n, s) => n + s.p.length / 9, 0);
-  for (const e of PARTS) { const { p } = partOf(R, e.ref, e.pack); const [a, b] = [false, true].map((close) => tris(partMesh(p, { close }))); assert.ok(a > 40 && b > a, `${e.id} ${a} ${b}`); }
+  for (const e of PARTS) { const { p } = partOf(R, e.ref, e.pack); const [a, b] = [false, true].map((close) => tris(partMesh(p, { close }))); assert.ok(a > 100 && b > a, `${e.id} ${a} ${b}`); }
 });
 test('別艘船引用零件庫的砲塔與小砲：每根砲管各有轉軸與砲口，規則都過', { skip: NO }, async (t) => {
   const s = await sand(t); const use = ['jp-155mm-triple', 'jp-127mm-twin', 'jp-25mm-triple-s']; for (const id of use) fs.cpSync(PARTS.find((e) => e.id === id).dir, s.at(`models/parts/${id}`), { recursive: true });
