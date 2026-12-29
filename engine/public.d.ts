@@ -81,7 +81,7 @@ export interface BattleSetup {
   /** 玩家坐哪一個；沒有玩家是 null */
   readonly player: { readonly role: RefId; readonly seat: SeatId; readonly preset: string } | null;
   // —— 勝負
-  /** 這一段的任務，換好的那一份：兵器、無雙、變化、題目、難度、挑戰卡的補丁都套了，時間乘數乘了，題目那顆星、`"@角色"` `"@段"` `"@接點"` 都換掉了，核心看不到 `@`。裡面是 `win` `lose` `stars` `partial`，加 `hold`：真＝有要守到收場的條件，不提早贏（0-5a 第 17 題）。戰鬥中、任務條、收場都只看這一份。鏈只有一段時，鏈自己的 `goal` 也放這裡；好幾段的鏈放什麼【未定案・0-5e】 */
+  /** 這一段的任務，換好的那一份：兵器、無雙、變化、題目、難度、挑戰卡的補丁都套了，時間乘數乘了，題目那顆星、`"@角色"` `"@段"` `"@接點"` 都換掉了，核心看不到 `@`。裡面是 `win` `lose` `stars` `partial`，加 `hold`：真＝有要守到收場的條件，不提早贏（0-5a 第 17 題）；`partial` 每一條也有自己的 `hold`。戰鬥中、任務條、收場都只看這一份。鏈只有一段時，鏈自己的 `goal` 也放這裡；好幾段的鏈放什麼【未定案・0-5e】 */
   readonly goal: Json; readonly bar: Json;
   /** 這一段什麼時候收場；一定含時間保底。戰役檔沒寫是 null（什麼時候必填看 0-5b 第 1 題第 4 點）。有沒有自己的 goal、是不是最後一段都可以寫 */
   readonly endWhen: Json;
@@ -175,7 +175,7 @@ export interface SlotCounts {
 /** 這一段自己的輸贏。`done`＝這個角色在這一段沒有自己的 `goal`，不判；整條鏈的輸贏看 `settleChain()`。**鏈只有一段時不會是 `done`，這就是最後的輸贏** */
 export type Outcome = "win" | "lose" | "partial" | "done";
 /** 這一段是怎麼收場的（只有一段的看 0-5a 第 17 題；每一種在好幾段的鏈上往不往下走，【未定案・0-5e】）：
- *  `won` 達成；`failed` 輸的條件成立，或玩家按了「重來」；`over` 打完了（`endWhen`、`finish`、時間表的 `end: true`、玩家按「返航」「看結算」、電腦接手打到底、沒有敵人了、時間保底），收的時候等沉沒有結果；`onDry` 的 `return`、`retry` 只給鍵，不是收場；
+ *  `won` 達成；`failed` 輸的條件成立，或玩家按了「重來」；`over` 打完了（`endWhen`、時間表的 `end: true`、時間保底，或還沒贏玩家就按「返航」「結算」「看結算」）。彈藥打光、敵人清光都不是收場，只給鍵；
  *  `trip` 這一趟結束、接下一段（`return`、`next-seg`）；`lost` 玩家沒了、不再換；`timeout` 無雙的場長上限到了；`script-win`、`script-lose` 時間表寫死的 */
 export type SegEnd = "won" | "failed" | "over" | "trip" | "lost" | "timeout" | "script-win" | "script-lose";
 /** 填進整場紀錄這一步的 `result`。中途離開沒有結果 */
@@ -816,7 +816,7 @@ export interface Limits {
   readonly view: Json;
   readonly slots: SlotCounts & { readonly autoOpenMax: number; readonly pools: Readonly<Record<string, number>>; readonly world: Readonly<Record<string, number>> };
   /** `aheadPerStep`＝船往後預跑時每步跑幾小步；算進內容雜湊，每一支手機都一樣，不看裝置 */
-  readonly guard: { readonly memoryMB: number; readonly stepMs: number; readonly frameSimMs: number; readonly showEventsPerStep: number; readonly aheadPerStep: number; /** 玩家沒了、電腦接手打到底，最多再跑幾秒（模擬時間）；打得到就贏的任務才有這個上限，要守到收場的打到這一段自己的收場 */ readonly aiFinishSec: number; /** 收場時等沉沒有結果，最多幾秒 */ readonly settleSec: number; /** 最後一次命中之後，先看幾秒才算「不會再變」 */ readonly quietSec: number; /** 一段沒有自己寫時間時，最長幾秒 */ readonly segMaxSec: number; /** 「看結算」沒按，幾秒後自己結束 */ readonly askSec: number; readonly rate: Readonly<Record<RateSource, readonly [number, number]>> };
+  readonly guard: { readonly memoryMB: number; readonly stepMs: number; readonly frameSimMs: number; readonly showEventsPerStep: number; readonly aheadPerStep: number; /** 停手以後等船傷有結果，最多幾秒（模擬時間） */ readonly settleSec: number; /** 最後一次命中之後，先看幾秒才算「不會再變」 */ readonly quietSec: number; /** 一段沒有自己寫時間時，最長幾秒 */ readonly segMaxSec: number; /** 「看結算」沒按，幾秒後自己結束 */ readonly askSec: number; readonly rate: Readonly<Record<RateSource, readonly [number, number]>> };
 }
 
 // ════════ 14 爆炸與特效（第 47 題） ════════
