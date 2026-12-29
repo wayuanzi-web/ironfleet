@@ -15,7 +15,7 @@ from lib.textures import _noise
 
 def build(s):
     """s：做好的船（船殼的高度與寬度函式、主砲尺寸）。做完直接輸出。"""
-    FK, FW, H, M_S, deckY, halfDeck, hb = s.FK, s.FW, s.H, s.M_S, s.deckY, s.halfDeck, s.hb
+    FK, FW, M_S, deckY, halfDeck, hb = s.FK, s.FW, s.M_S, s.deckY, s.halfDeck, s.hb
     T0 = time.time()
     WK = load("wreck.json")
     ZONES = load("zones.json")
@@ -24,7 +24,7 @@ def build(s):
     def log(*a): print("WRECK %.1fs" % (time.time() - T0), *a, flush=True)
     def fr(x): return x - math.floor(x)
     def hsh(k, s): return fr(math.sin(k * 12.9898 + s * 78.233 + 0.123) * 43758.5453)
-    CAM = H["camber"]
+    CAM = s.camber
     def deck_c(z, x=0.0):
         d = halfDeck(z); return deckY(z) + CAM * max(0.0, 1 - (x / max(d, 0.5)) ** 2)
 

@@ -26,6 +26,8 @@ node tools/models/ship-compare.mjs packs/pacific/models/sea/yamato-1945 out/ship
 | 檔 | 管什麼 |
 |---|---|
 | `ship.py` | 入口：照順序把一艘船組起來。還沒拆完的段落暫時留在這裡 |
+| `templates/ship_hull.py` | 船殼樣板：外飄、球鼻、裝甲帶、鋼板區。只看參數，不寫任何一艘船的數字 |
+| `warship.py`、`templates/warship.mjs` | 讓管線（`npm run models -- build`）用同一份船殼樣板 |
 | `session.py` | 這一次在做哪艘船、哪一種檔。一個程序只做一艘，所以大家直接讀它 |
 | `materials.py` | 材質與每公尺鋪幾格 |
 | `textures.py` | 近景平鋪貼圖（`tiles`，和船形無關）、整張甲板與舷側（`paint`，照船形畫） |
@@ -37,8 +39,16 @@ node tools/models/ship-compare.mjs packs/pacific/models/sea/yamato-1945 out/ship
 | `glass.py` | 艦橋窗玻璃 |
 | `audit.py` | 找浮空的零件（`ship.py` 的第三個參數給 `audit` 或 `audit-close`） |
 
-船自己的資料在 `packs/<包>/models/sea/<代號>/`：`ship.json`（外形參數）、`zones.json`（每一片屬於哪個損傷分區）、`wreck.json`（殘骸）。這是搬過來時的格式，第 4 步起逐步換成 `params.json` 與 `detail/`。
+船自己的資料在 `packs/<包>/models/sea/<代號>/`：`params.json`（標準格式：站位與船殼）、`ship.json`（還沒換成標準格式的部分，每拆一步就少一些）、`zones.json`（每一片屬於哪個損傷分區）、`wreck.json`（殘骸）。
 
 - 要用到船形的模組（`shade.bake`、`textures.paint`、`wreck.build`）都收一個 `s`，要有哪些欄位寫在函式開頭。
 - 程式註解提到的 `tools/cine/…`、`docs/audit_yamato.md`、`index.html` 是經典版的檔，這裡沒有。
 - 亂數只有一個種子，**依呼叫順序取用**。把段落搬到別的檔時，呼叫的先後不可以變，不然後面的零件全部會微微移位（比對工具會抓到）。
+
+## 做一艘新的軍艦（船殼）
+1. `spec.json` 的 `template` 寫 `warship`，`params.json` 寫 `stations` 與 `hull`。每一格的意思在 [format.md](format.md)。
+2. `npm run models -- build 代號`，再用 `gallery --shots 代號` 看圖。要先有 `MODELS_PYTHON`；GitHub 的機器用到時自己裝。
+3. 站位先放 10–15 個，艦首與艦艉放密一點；側面、平面各拿線圖疊一次再加 `bow`、`bulb` 這些細部。
+4. 船殼樣板做不出想要的形狀，回報 25，不要在自己的船裡另寫一份。上層構造寫 `blocks`，砲用零件庫。
+
+零件的高度寫 `"deck"` 時，管線照站位直線內插；船殼是平滑曲線，站位放太疏會差幾公分。
