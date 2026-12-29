@@ -1,0 +1,20 @@
+{
+ "id": "glow.far",
+ "schema": 1,
+ "family": "glow",
+ "level": 1,
+ "targetLevel": 4,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg"],
+ "priority": 1,
+ "cost": {"near": {"particles": 18, "draws": 0, "tris": 35}, "mid": {"particles": 10, "draws": 0, "tris": 19}, "far": {"particles": 9, "draws": 0, "tris": 17}, "outline": {"particles": 9, "draws": 0, "tris": 17}},
+ "lightSec": 0.2,
+ "sound": "rumble",
+ "lenM": 6000,
+ "drive": {"by": "sizeM", "def": 60, "min": 20, "max": 300},
+ "parts": [
+  {"p": "flash", "dur": 0.2, "size": 1},
+  {"p": "flash", "t": 0.5, "dur": 0.15, "size": 0.6},
+  {"p": "flash", "t": 1.2, "dur": 0.2, "size": 0.8},
+  {"p": "puff", "dur": 6, "n": 6, "color": "grey", "size": 1, "up": 20, "power": 0.4}]
+}

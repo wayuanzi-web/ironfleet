@@ -1,0 +1,24 @@
+{
+ "id": "blast.mount",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 272, "draws": 0, "tris": 4021}, "mid": {"particles": 55, "draws": 0, "tris": 2038}, "far": {"particles": 52, "draws": 0, "tris": 2031}, "outline": {"particles": 52, "draws": 0, "tris": 2031}},
+ "lightSec": 0.6,
+ "sound": "blast",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 4, "min": 0.5, "max": 60},
+ "parts": [
+  {"p": "flash", "dur": 0.05},
+  {"p": "ball", "dur": 0.4, "n": 8, "fuel": 0.3},
+  {"p": "chip", "n": 14, "fuel": 0.4},
+  {"p": "bits", "dur": 5, "n": 2, "size": 0.6, "speed": 12},
+  {"p": "again", "t": 0.3, "dur": 2.4, "n": 9, "wide": 5, "size": 0.03, "kind": "blast.small"},
+  {"p": "puff", "t": 0.2, "dur": 15, "n": 8},
+  {"p": "lit", "dur": 0.6}]
+}

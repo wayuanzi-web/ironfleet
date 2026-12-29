@@ -61,6 +61,26 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 
 **帶到下一段**：`carryIn()` 用到前段的「彈剩幾成」（`count.ammo`）要給 `full`，用到 `count.when` 要給 `holds`，段間進水要給 `settle`，沒給就丟例外。`worst`＝最好只到這樣：`zones`、`members`、`fires`、`heelDeg`、`ammo`、`fuel` 要 `fields` 也有帶那一格；`speedFrac`、`rudder`、`power` 隨時可以寫；`flood`、`trimDeg`、`hangar`、`parked`、`unstable` 還不能寫。
 
+## 好幾段的鏈
+```js
+import { makeRoute } from './engine/core/index.js';
+const route = makeRoute({ resolve, goalOf, swap, kinds });   // 四樣都是純函式或表，由組裝的人（1-9）從 engine/schema/ 拿來
+route.nextStep(run, campaign);                               // nextStep、judge、settleChain、chainState、outlook、redo：和公開接口同名同簽名
+```
+| 零件 | 給什麼 |
+|---|---|
+| `resolve(run, campaign)` | 套好每一層補丁的戰役檔（兵器、無雙、變化、選過的、題目、難度、挑戰卡） |
+| `goalOf(run, campaign)` | 最後一步那一段的任務，換好的：鏈有自己的用鏈的，沒有用這個角色的 |
+| `swap(名字, campaign)`、`kinds` | 條件裡的 `@接點` `@規則` 換成內容；條件表（`docs/plans/08-conditions.json` 的「要守」） |
+
+- **組開場**（`buildSetup`）：`goal` 放 `route.taskOf(run, campaign)`，`watch` 放 `route.watchList(run, campaign)`，`chainState` 放 `route.chainState(run, campaign)`，`carryIn()` 要的 `holds` 用 `route.holdsBefore(run, campaign)`。不要自己拼 `mid`、`ahead`、`names` 那幾格。只有一段的，`taskOf` 原樣給回 `goalOf`。
+- **戰鬥中**：中間段沒有贏的條件，不發 `condition`；整條鏈的任務，任務條與條件事件連前面的段一起算；`endWhen`、時間表、段自己的任務只看這一段。
+- **離開以後電腦怎麼開**：照這一隊的命令；沒有命令，而這一段還有沒做到的 `reach` `returned` `escape`，就往那裡開；都沒有就在原地繞。不開火、不自己離場，被打沉照樣算。
+- **飛出場外是離場，不是沒了**：人和載具都還在，不扣命。鏈的後面還有步的（段、航程、選擇，像投完彈再飛一段航程回家），坐著飛出去等於按了「離開」；這一段就是最後一步的（含只有一段的），坐著飛出去照舊算玩家沒了。帶到下一段（`carryIn()`），玩家開過的、和這一段要開的那個角色照原本的傷與彈接著開；其他單位照實還是離場。真的被擊落的才照命的規則換一架新的。
+- **合稱只在自己那一段有效**：整條路線問的條件用了兩段指不同隊的名字，要寫 `segment`；沒寫就丟例外，說出兩邊各是誰。只有一段寫、或各段寫得一樣的不用。檢查工具用 `route.meanings(名字, run, campaign)` 先擋，超過一筆就是不一樣。
+- **收場那一刻**：受了致命傷還沒沉的就算沉（玩家自己那艘也是，照 `onPlayerLost` 走）；帶到下一段已經是 `gone`，不會再算一次。已經到收場、只在等東西落地時才被打沉，不算玩家沒了。
+- **跨段數的限制**：`close`、`strafe-chain`、`streak` 要在同一段裡做滿，不跨段湊；同一隊兩段都到同一個地方，`reach` 各算一次。
+
 ## 每一支在做什麼
 | 檔 | 內容 |
 |---|---|
@@ -69,12 +89,13 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 | `roster.js`、`commands.js`、`shots.js` | 名冊與陣營、命令、彈的池子與命中配對 |
 | `damage.js`、`credit.js`、`hold.js` | 一筆傷害分到哪幾區；`by`、`credit`、`cause` 怎麼定；搭載 |
 | `conditions.js`、`timeline.js` | 45 種條件（還有 11 種在 `NOT_YET`，寫明等哪一件）、時間表的 14 種動作 |
-| `end.js`、`route.js`、`carry.js` | 什麼時候收、怎麼判；走一條鏈、還贏不贏得了、重來（只有一段的）；帶到下一段 |
+| `end.js`、`route.js`、`carry.js` | 什麼時候收、怎麼判；走一條鏈（只有一段的）；帶到下一段 |
+| `chain.js`、`tally.js`、`across.js` | 走一條鏈（幾段都行）：任務、累計、還贏不贏得了、重來、整條鏈的輸贏；一個條件數到多少、怎麼疊；戰鬥中連前面的段一起看 |
 | `save.js`、`codec.js`、`replay.js` | 存檔、雜湊、照輸入紀錄重播 |
 | `slots.js`、`limits.json`、`rates.json` | 名額與硬保護；上限檔；每一件事隔幾步做 |
 
 ## 還沒做、碰到會丟例外的
-好幾段的鏈怎麼收尾（0-5e）、段間浮沉與往後預跑（1-7a）、航程結算（CAP-08）、背景單位（CAP-17）、來襲走廊（CAP-11）、無雙的分批進場（CAP-95）與當場換一架（1-9）。開場時一次列出來，不會打到一半才壞。
+段間浮沉與往後預跑（1-7a）、航程結算（CAP-08）、背景單位（CAP-17）、來襲走廊（CAP-11）、無雙的分批進場（CAP-95）與當場換一架（1-9）。開場時一次列出來，不會打到一半才壞。
 
 ## 量到的
 滿名額（84 個假單位）每步約 0.1 毫秒，全部開打約 0.2 到 0.3，上限 4；配置每步不到 4 KB。雲端量的，假單位很輕，真的行為接上後要重量：`node --expose-gc --max-semi-space-size=256 engine/core/test/cost.mjs`。

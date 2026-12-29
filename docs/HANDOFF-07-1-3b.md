@@ -78,6 +78,7 @@
 - **沒測到的 6 種都補了**，連同這次改的地方，改壞 15 種都會紅。
 - **亂數測試**：`engine/core/test/chaos.mjs` 把撞擊、爆炸、擦撞、沒有人打的傷害混在一起，每一種用三種編號順序各演一次，要不丟例外、功勞與輸贏相同。平常檢查跑 80 種（`chaos.test.js`），每日全套跑 3,000 種。紅了會印出是第幾種，`node engine/core/test/chaos.mjs 1 編號` 重演那一種。
 - 建議 3、4 寫進 `DAMAGE.md`。
+- 併了多段路線（#125）以後多一件：前一段收回船上算清掉的，帶到下一段（`alive` 有帶）又放出來被打掉，整條鏈不再算一次；那一段自己的條件照算。`carry.js` 的 `cleared`、`conditions.js` 的 `cleared`，測試 `test/core/chain-aboard.test.js`。
 
 ## 請主控轉給別條線
 - **08（1-2）**：①分隊多一格 `aboard`（船的分隊代號，要同時寫 `enter: "event"`），請收進格式表 ②`hull.json` 的分區原樣放進 `tables.units[].zones`，`layout` 放進 `tables.units[].layout`，`unit.json` 的 `carries` 照抄 ③`armorMm` 可以是一個數或 `{ front, side, rear, top }`。

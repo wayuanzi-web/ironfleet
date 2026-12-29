@@ -1,0 +1,15 @@
+{
+ "id": "leak.fluid",
+ "schema": 1,
+ "family": "leak",
+ "level": 1,
+ "targetLevel": 4,
+ "flags": {"proxy": true},
+ "reads": ["vel", "normal"],
+ "priority": 1,
+ "cost": {"near": {"particles": 94, "draws": 0, "tris": 187}, "mid": {"particles": 43, "draws": 0, "tris": 86}, "far": {"particles": 17, "draws": 0, "tris": 33}, "outline": {"particles": 12, "draws": 0, "tris": 23}},
+ "lenM": 20,
+ "drive": {"by": "sizeM", "def": 0.8, "min": 0.3, "max": 3, "hold": 10},
+ "parts": [
+  {"p": "ribbon", "rate": 30, "color": "coolant", "life": 2.6, "wide": 3, "up": 0, "power": 0.45}]
+}

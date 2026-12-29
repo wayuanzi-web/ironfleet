@@ -1,0 +1,21 @@
+{
+ "id": "fire.oil",
+ "schema": 1,
+ "family": "fire",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 3,
+ "cost": {"near": {"particles": 158, "draws": 0, "tris": 702}, "mid": {"particles": 84, "draws": 0, "tris": 555}, "far": {"particles": 28, "draws": 0, "tris": 442}, "outline": {"particles": 23, "draws": 0, "tris": 433}},
+ "lightSec": 1,
+ "sound": "fire",
+ "lenM": 60,
+ "drive": {"by": "sizeM", "def": 10, "min": 0.5, "max": 60, "hold": 10},
+ "parts": [
+  {"p": "flame", "rate": 18, "up": 0.9},
+  {"p": "pillar", "rate": 3.4, "life": 26, "up": 320},
+  {"p": "embers", "rate": 3},
+  {"p": "heat"},
+  {"p": "lit"}]
+}

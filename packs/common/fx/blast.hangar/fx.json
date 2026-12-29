@@ -1,0 +1,25 @@
+{
+ "id": "blast.hangar",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 3,
+ "then": ["smoke.after-blast"],
+ "cost": {"near": {"particles": 173, "draws": 0, "tris": 732}, "mid": {"particles": 64, "draws": 0, "tris": 513}, "far": {"particles": 29, "draws": 0, "tris": 444}, "outline": {"particles": 26, "draws": 0, "tris": 437}},
+ "lightSec": 2,
+ "sound": "blast",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 400, "min": 20, "max": 5000},
+ "parts": [
+  {"p": "flash", "dur": 0.1},
+  {"p": "ball", "t": 0.05, "dur": 1.2, "n": 14, "along": "dir", "fuel": 0.6, "size": 0.8},
+  {"p": "ball", "t": 0.35, "dur": 2, "n": 16, "fuel": 0.7, "up": 0.9, "size": 0.8},
+  {"p": "bits", "t": 0.35, "dur": 8, "n": 4, "size": 0.4, "speed": 20},
+  {"p": "chip", "t": 0.3, "n": 26, "fuel": 0.5},
+  {"p": "puff", "t": 0.6, "dur": 60, "n": 18, "color": "oil", "size": 1.4},
+  {"p": "lit", "dur": 2}]
+}
