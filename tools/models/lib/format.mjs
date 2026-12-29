@@ -28,7 +28,7 @@ export function check(v, shape, where, bad = []) {
 }
 const must = (s) => ({ must: s });
 const FLAGS = { bakedMarks: 'bool', bakedParts: 'bool', bakedMounts: 'bool', vertexPaint: 'bool', noHull: 'bool', proxy: 'bool' };
-const LIMIT = { min: 'num', max: 'num', rate: 'nn' }; const SHAPES = [{ shape: '!box|cylinder|deckhouse', y0: 'num', y1: 'num', pts: ['arr'], mat: 'mat', lib: 'id', at: 'v3', size: 'v3', taper: 'num', from: 'v3', to: 'v3', r: 'pos', r1: 'nn', seg: 'int', lod: 'int', id: 'id' }];
+const LIMIT = { min: 'num', max: 'num', rate: 'nn' }; const SHAPES = [{ shape: '!box|cylinder|deckhouse|prism|wall', y0: 'num', y1: 'num', pts: ['arr'], top: ['arr'], tops: ['num'], shift: ['num'], round: 'pos', topRound: 'pos', t: 'pos', closed: 'bool', yaw: 'num', pitch: 'num', roll: 'num', mat: 'mat', lib: 'id', at: 'v3', size: 'v3', taper: 'num', from: 'v3', to: 'v3', r: 'pos', r1: 'nn', seg: 'int', lod: 'int', id: 'id' }];
 // 上層構造（軍艦樣板）：每一格的意思在 docs/howto/models/format.md
 const LIST = ['arr']; const SUPER = {
   plats: [{ y: '!num', pts: must(['arr']) }], searchlights: { x: '!pos', z: '!arr', y: 'num' }, ladders: LIST, directors: ['v3'],
@@ -55,7 +55,7 @@ const HULL = { camber: '!nn', bow: { zWL: 'num', stemTo: 'num', to: 'num', dp: '
 const SOURCE = { author: '!text', license: '!text', licenseUrl: 'str?null', changes: 'str', classic: { file: '!text', commit: '!text' } };
 export const F = {
   spec: { id: '!id', schema: '!int', kind: 'model|scene', level: '!level', targetLevel: 'level', origin: 'own|classic', template: 'id?null', parts: ['pid'], materials: ['id'], extends: 'pid?null', hullFrom: 'pid?null', libPin: 'str?null', flags: FLAGS, renames: { '*': 'node' } },
-  params: { schema: '!int', type: '!ship|sub|air|land|fixed', dims: must({ _open: true, length: '!pos' }), stations: [{ z: '!num', deck: '!nn', wl: '!nn', deckY: '!num', keelY: '!num', flat: 'nn', n: 'pos' }], hull: HULL, super: SUPER, blocks: SHAPES, joints: [{ id: '!node', at: '!at', axis: '!v3', ...LIMIT, slide: 'bool', shapes: SHAPES, parent: 'node' }], turrets: [{ ...MOUNT, id: '!node' }], mounts: [MOUNT], ...ANCHORS, lods: ['int'], groundY: 'num' },
+  params: { schema: '!int', type: '!ship|sub|air|land|fixed', dims: must({ _open: true, length: '!pos', deckLib: 'id', deckColor: 'id' }), stations: [{ z: '!num', deck: '!nn', wl: '!nn', deckY: '!num', keelY: '!num', flat: 'nn', n: 'pos' }], hull: HULL, super: SUPER, blocks: SHAPES, joints: [{ id: '!node', at: '!at', axis: '!v3', ...LIMIT, slide: 'bool', shapes: SHAPES, parent: 'node' }], turrets: [{ ...MOUNT, id: '!node' }], mounts: [MOUNT], ...ANCHORS, lods: ['int'], groundY: 'num' },
   part: { schema: '!int', type: 'ship|air|sub|land|fixed', shapes: SHAPES, recipe: { _open: true, make: '!id' }, yaw: LIMIT, guns: [{ at: '!v3', shapes: SHAPES, muzzle: '!v3', pitch: LIMIT }], note: 'str' },
   detail: [DETAIL],
   variant: { add: [{ to: 'detail|mounts|turrets', _open: true }], remove: ['str'], replace: { '*': 'str' }, move: { '*': 'v3' }, params: 'obj' },
@@ -66,9 +66,21 @@ export const F = {
     magazines: must([{ id: '!node', z0: '!num', z1: '!num', turret: 'str?null', tons: '!pos', kind: 'str' }]), tanks: [{ id: '!node', z0: '!num', z1: '!num', side: 'C|P|S', tons: '!pos', kind: 'str' }], openings: must({ '*': 'arr' }),
     floodT: 'pos', capsizeDeg: 'pos', holdSec: 'nn', clockScale: '!pos', counterFloodMaxM3: '!nn', innerBreach: '!frac', burnPumpSec: 'nn', magazine: { direct: 'bool', igniteBy: ['str'], directHits: 'int', fuseSec: 'nn', fire: 'bool', burnSec: 'nn', capsize: 'bool', tiltDeg: 'num' }, classify: 'obj', physics: 'obj', knobs: { '*': 'num' }, cases: 'any', deckCellM: 'pos' },
   palette: { schema: '!int', note: 'str', sources: must({ '*': { title: '!text', url: '!text', license: '!text' } }), paints: must([{ id: '!id', name: '!text', srgb: must(['int']), basis: '!text', src: must(['str']), conf: '!高|中|低', use: '!text' }]) },
-  material: { id: '!id', schema: '!int', name: '!text', kind: '!mat', tileM: '!pos', px: '!int', normalScale: 'nn', color: must(['num']), rough: must(['num']), metal: '!frac', env: 'nn', layers: must([{ do: '!noise|seams|planks|dots|weave|grit|cracks|blades', _open: true }]), license: '!text', source: '!text' },
+  material: { id: '!id', schema: '!int', name: '!text', kind: '!mat', tileM: '!pos', px: '!int', normalScale: 'nn', color: must(['num']), rough: must(['num']), metal: '!frac', env: 'nn', layers: must([{ do: '!noise|seams|planks|strips|dots|weave|grit|cracks|blades', _open: true }]), license: '!text', source: '!text' },
   source: SOURCE,
 };
+// 方塊清單裡每一種形狀自己要寫的格
+const flat = (l) => Array.isArray(l) && l.every((p) => Array.isArray(p) && p.length === 2 && p.every(isN));
+function shapeErrors(list, where) {
+  const bad = []; for (const b of list || []) {
+    const say = (t) => bad.push(`${where}：${{ box: '方塊', cylinder: '圓柱', deckhouse: '甲板室', prism: '柱', wall: '板牆' }[b.shape]} ${b.id ?? ''} ${t}`); const high = isN(b.y0) && (b.tops ? b.tops.length === b.pts?.length && b.tops.every((y) => y > b.y0) : isN(b.y1) && b.y1 > b.y0);
+    if (b.shape === 'box' && !(b.at && b.size)) say('要寫 at、size'); if (b.shape === 'cylinder' && !(b.from && b.to && b.r)) say('要寫 from、to、r');
+    if (b.shape === 'deckhouse' && !(isN(b.y0) && isN(b.y1) && b.y1 > b.y0 && flat(b.pts) && b.pts.length > 1 && b.pts.every((p, i, a) => p[0] >= 0 && (!i || p[1] > a[i - 1][1])))) say('要寫 y0、y1（上面比下面高）與 pts（右舷外形 [x, z]，由前往後，至少兩點）');
+    if (b.shape === 'prism' && !(high && flat(b.pts) && b.pts.length > 2 && (!b.top || (flat(b.top) && b.top.length === b.pts.length)))) say('要寫 y0、y1（或 tops：每一點的頂高）與 pts（外形 [x, z]，至少三點）；top 的點數要和 pts 一樣');
+    if (b.shape === 'wall' && !(high && b.t && flat(b.pts) && b.pts.length > (b.closed ? 2 : 1))) say('要寫 y0、y1（或 tops：每一點的頂高）、t（板厚）與 pts（[x, z]，至少兩點，圍一圈至少三點）');
+    if (b.round && b.tops) say('倒圓（round）以後點數會變，不能同時寫 tops'); if (b.shift && b.shift.length !== 2) say('的 shift 要是 [x, z]'); if (b.shape !== 'box' && (b.yaw || b.pitch || b.roll)) say('不能寫 yaw、pitch、roll，只有方塊可以轉');
+  } return bad;
+}
 export function validate(kind, v, where = kind) {
   const bad = check(v, F[kind], where); if (bad.length) return bad;
   const dup = (list, key, what) => { const s = new Set(); for (const x of list || []) { if (s.has(x[key])) bad.push(`${where} 的${what} ${x[key]} 重複`); s.add(x[key]); } };
@@ -77,7 +89,8 @@ export function validate(kind, v, where = kind) {
     if (v.extends && v.hullFrom) bad.push(`${where} 不可以同時寫 extends 和 hullFrom`);
     for (const k of ['origin', 'flags']) if (k === 'flags' && Object.values(v.flags || {}).includes(false)) bad.push(`${where} 的 flags 只寫成立的`);
   }
-  if (kind === 'params') for (const b of v.blocks || []) if (b.shape === 'deckhouse' && !(isN(b.y0) && isN(b.y1) && b.y1 > b.y0 && b.pts?.length > 1 && b.pts.every((p) => p.length === 2 && p.every(isN) && p[0] >= 0) && b.pts.every((p, i, a) => !i || p[1] > a[i - 1][1]))) bad.push(`${where} 的甲板室 ${b.id ?? ''} 要寫 y0、y1（上面比下面高）與 pts（右舷外形 [x, z]，由前往後，至少兩點）`);
+  if (kind === 'params') for (const [w, list] of [['blocks', v.blocks], ...(v.joints || []).map((j) => [j.id, j.shapes]), ...Object.entries(v.chunks || {}).map(([k, c]) => [k, c.shapes])]) bad.push(...shapeErrors(list, `${where} 的 ${w}`));
+  if (kind === 'part') for (const [w, list] of [['shapes', v.shapes], ...(v.guns || []).map((g, i) => [`guns[${i}]`, g.shapes])]) bad.push(...shapeErrors(list, `${where} 的 ${w}`));
   if (kind === 'part') { const g = v.guns || []; if (!v.shapes === !v.recipe) bad.push(`${where} 的 shapes（方塊清單）和 recipe（Blender 做的）要寫一個、只寫一個`); else if (v.recipe ? g.some((x) => x.shapes) : g.some((x) => !x.shapes)) bad.push(`${where} 的 guns：${v.recipe ? '用 recipe 就不寫 shapes，砲管由程式做' : '少了 shapes'}`); }
   if (kind === 'detail') dup(v, 'id', '零件');
   if (kind === 'variant') { for (const [i, a] of (v.add || []).entries()) check(a, ADD[a.to || 'detail'], `${where}.add[${a.id ?? i}]`, bad); dup(v.add, 'id', '新增零件'); }
