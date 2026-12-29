@@ -1,0 +1,10 @@
+{
+ "files": {
+  "9768bd156d7bdaae52b81a08da5317491c16820795f05281f1e58247239f3932": {
+   "file": "source.glb",
+   "by": "怒海雄鷹（經典版 skyhawk）專案",
+   "license": "本專案自製",
+   "from": "經典版 index.html 的飛彈模型程式與 assets/fa18e.glb 的 bomb0，提交 3c6898f7f90b3d157f15098b6219c9a53b3dcd20，由 tools/models/patches/ord-modern-export.mjs 匯出"
+  }
+ }
+}
