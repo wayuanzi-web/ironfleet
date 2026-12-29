@@ -1,0 +1,57 @@
+{
+ "id": "sand",
+ "schema": 1,
+ "name": "沙",
+ "kind": "paint",
+ "tileM": 3,
+ "px": 512,
+ "normalScale": 1,
+ "color": [
+  0.76,
+  0.68,
+  0.53
+ ],
+ "rough": [
+  0.9,
+  1
+ ],
+ "metal": 0,
+ "env": 0.1,
+ "layers": [
+  {
+   "do": "blades",
+   "cells": [
+    3,
+    14
+   ],
+   "height": 1.4,
+   "color": 0.03
+  },
+  {
+   "do": "noise",
+   "cells": [
+    70,
+    70
+   ],
+   "octaves": 2,
+   "seed": 4,
+   "height": 0.7,
+   "color": 0.07,
+   "rough": 0.02
+  },
+  {
+   "do": "noise",
+   "cells": [
+    3,
+    3
+   ],
+   "octaves": 4,
+   "seed": 1,
+   "height": 0,
+   "color": 0.05,
+   "rough": 0
+  }
+ ],
+ "license": "自己做的，用程式產生",
+ "source": "tools/models/lib/tiles.mjs"
+}

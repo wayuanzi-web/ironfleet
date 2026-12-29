@@ -1,0 +1,8 @@
+{
+  "id": "fake-ship-a-late",
+  "schema": 1,
+  "level": 3,
+  "origin": "own",
+  "extends": "fake-ship-a",
+  "parts": ["fake-gun", "fake-locker"]
+}

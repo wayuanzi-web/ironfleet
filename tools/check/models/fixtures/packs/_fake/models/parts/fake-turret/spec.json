@@ -1,0 +1,7 @@
+{
+  "id": "fake-turret",
+  "schema": 1,
+  "level": 3,
+  "origin": "own",
+  "materials": ["steel-hull", "metal-bare"]
+}

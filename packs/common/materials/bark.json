@@ -1,0 +1,55 @@
+{
+ "id": "bark",
+ "schema": 1,
+ "name": "樹皮",
+ "kind": "paint",
+ "tileM": 1,
+ "px": 512,
+ "normalScale": 1.4,
+ "color": [
+  0.34,
+  0.28,
+  0.22
+ ],
+ "rough": [
+  0.88,
+  1
+ ],
+ "metal": 0,
+ "env": 0.1,
+ "layers": [
+  {
+   "do": "blades",
+   "cells": [
+    16,
+    3
+   ],
+   "height": 2.6,
+   "color": 0.22
+  },
+  {
+   "do": "cracks",
+   "cells": [
+    14,
+    3
+   ],
+   "width": 0.18,
+   "height": 1.4,
+   "color": 0.25
+  },
+  {
+   "do": "noise",
+   "cells": [
+    40,
+    40
+   ],
+   "octaves": 2,
+   "seed": 1,
+   "height": 0.4,
+   "color": 0.08,
+   "rough": 0
+  }
+ ],
+ "license": "自己做的，用程式產生",
+ "source": "tools/models/lib/tiles.mjs"
+}
