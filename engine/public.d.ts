@@ -4,7 +4,7 @@
 //   【07】＝由 0-5a（docs/plans/07-engine.md）定案的段落；其餘由 0-5c（09-shell-look.md）定案。
 //   【何時】＝什麼時候可以叫；【失敗】＝叫錯或做不到時會怎樣。【何時】寫在那一段介面的開頭是通則，某個函式不一樣才在它上面另外寫。沒寫【失敗】＝照【何時】叫就不會失敗，沒有的東西回傳空的或什麼都不做。
 //   不在【何時】說的時候叫，是程式錯：開發版直接停並印出來；正式版不做、記一筆。
-//   【未定案・0-5e】＝「一條路線怎麼收尾」：好幾段、或打完還有航程與選擇的鏈，誰輸誰贏、累計怎麼疊、什麼時候往下走。宣告先留位置，0-5e 會改；1-1 只做「只有一段」的（0-5a 第 17 題，已定案）。
+//   【未定案・0-5e】＝「一條路線怎麼收尾」：好幾段、或打完還有航程與選擇的鏈，誰輸誰贏、累計怎麼疊、什麼時候往下走。宣告先留位置，0-5e 會改；0-5e 在 1-9 動工前定好。只有一段的已定案（0-5a 第 17 題），1-1 照做；1-1、1-2、1-9 各做到哪裡看〈07-crosscheck〉1.3。
 // 不在這裡的：戰役檔、兵器表等檔案格式（正本是 engine/schema/tables/，0-5b）；只在引擎裡用的 Behavior、Weapon（0-5a 第 23 節）。
 // 通則：
 //   1. modes/、seats/ 只准引用這個檔，彼此不引用。
@@ -81,13 +81,13 @@ export interface BattleSetup {
   /** 玩家坐哪一個；沒有玩家是 null */
   readonly player: { readonly role: RefId; readonly seat: SeatId; readonly preset: string } | null;
   // —— 勝負
-  /** 這一段的任務，換好的那一份：兵器、無雙、變化、題目、難度、挑戰卡的補丁都套了，時間乘數乘了，`"@角色"` `"@段"` `"@接點"` 都換掉了。戰鬥中、任務條、收場都只看這一份。鏈只有一段時，鏈自己的 `goal` 也放這裡；好幾段的鏈放什麼【未定案・0-5e】 */
+  /** 這一段的任務，換好的那一份：兵器、無雙、變化、題目、難度、挑戰卡的補丁都套了，時間乘數乘了，題目那顆星、`"@角色"` `"@段"` `"@接點"` 都換掉了，核心看不到 `@`。裡面是 `win` `lose` `stars` `partial`，加 `hold`：真＝有要守到收場的條件，不提早贏（0-5a 第 17 題）。戰鬥中、任務條、收場都只看這一份。鏈只有一段時，鏈自己的 `goal` 也放這裡；好幾段的鏈放什麼【未定案・0-5e】 */
   readonly goal: Json; readonly bar: Json;
   /** 這一段什麼時候收場；一定含時間保底。戰役檔沒寫是 null（什麼時候必填看 0-5b 第 1 題第 4 點）。有沒有自己的 goal、是不是最後一段都可以寫 */
   readonly endWhen: Json;
-  /** 這一次輪到的指定打法，已展開；沒有是 null */
+  /** 這一次輪到的指定打法，已展開；沒有是 null。只給提示、掛載頁、自動鎖定讀；星星看 `goal`，不看這裡 */
   readonly pickedOrder: Json;
-  /** 【未定案・0-5e】這條鏈上還會問到的條件：步驟的 `when`、選項的 `showIf`、`carry` 的 `count.when`。`goal` 裡問到的也算。核心每一段都一起數，數到多少放進結果的 `tally` */
+  /** 只有一段的鏈是 `[]`。好幾段的【未定案・0-5e】：這條鏈上還會問到的條件：步驟的 `when`、選項的 `showIf`、`carry` 的 `count.when`。`goal` 裡問到的也算。核心每一段都一起數，數到多少放進結果的 `tally` */
   readonly watch: readonly Json[];
   readonly chainState: ChainState;
 }
@@ -115,7 +115,7 @@ export interface GroupSetup {
   /** 隊形、開場狀態、開火紀律、換成真的…：照 0-5b 附錄 A〔分隊〕 */
   readonly more: Json;
 }
-/** 【未定案・0-5e】整條鏈到目前為止的累計。單位狀態不在這裡，在 `groups`。**只由 `chainState()` 從整場紀錄疊出來**，不另外存；每一段的結果只寫那一段自己的，所以不會重複加 */
+/** 整條鏈到目前為止的累計。只有一段的：`restarts` 是這一段重來過幾次、`chose` 是出擊前選的（戰鬥中選的在結果的 `chose`）、`livesLeft` 是 null、`counts` 是 `{}`。好幾段的怎麼疊【未定案・0-5e】。單位狀態不在這裡，在 `groups`。**只由 `chainState()` 從整場紀錄疊出來**，不另外存；每一段的結果只寫那一段自己的，所以不會重複加 */
 export interface ChainState {
   /** 段的代號 → 重來過幾次（條件 `restarts` 是一段一段問的）；含現在這一段 */
   readonly restarts: Readonly<Record<RefId, number>>;
@@ -175,14 +175,14 @@ export interface SlotCounts {
 /** 這一段自己的輸贏。`done`＝這個角色在這一段沒有自己的 `goal`，不判；整條鏈的輸贏看 `settleChain()`。**鏈只有一段時不會是 `done`，這就是最後的輸贏** */
 export type Outcome = "win" | "lose" | "partial" | "done";
 /** 這一段是怎麼收場的（只有一段的看 0-5a 第 17 題；每一種在好幾段的鏈上往不往下走，【未定案・0-5e】）：
- *  `won` 達成；`failed` 輸的條件成立，或任務已不可能完成（`onDry` 的 `retry`）；`over` 打完了（`endWhen`、`finish`、時間表的 `end: true`、電腦接手打到底）；
+ *  `won` 達成；`failed` 輸的條件成立，或玩家按了「重來」；`over` 打完了（`endWhen`、`finish`、時間表的 `end: true`、玩家按「返航」「看結算」、電腦接手打到底、沒有敵人了、時間保底），收的時候等沉沒有結果；`onDry` 的 `return`、`retry` 只給鍵，不是收場；
  *  `trip` 這一趟結束、接下一段（`return`、`next-seg`）；`lost` 玩家沒了、不再換；`timeout` 無雙的場長上限到了；`script-win`、`script-lose` 時間表寫死的 */
 export type SegEnd = "won" | "failed" | "over" | "trip" | "lost" | "timeout" | "script-win" | "script-lose";
 /** 填進整場紀錄這一步的 `result`。中途離開沒有結果 */
 export interface BattleResult {
   readonly outcome: Outcome; readonly step: Step;
   readonly ended: SegEnd;
-  /** 【未定案・0-5e】整條鏈還走不走；只有一段的不用看。`stop`＝鏈到此為止，`nextStep()` 回 `end`；`next`＝後面有步就往下走 */
+  /** 整條鏈還走不走。只有一段的一律 `stop`；好幾段的【未定案・0-5e】：`stop`＝鏈到此為止，`nextStep()` 回 `end`；`next`＝後面有步就往下走 */
   readonly chain: "next" | "stop";
   /** 為什麼：語言檔代號與數字，結算那一句用 */
   readonly because: { readonly text: TextId; readonly args: TextArgs };
@@ -190,13 +190,13 @@ export interface BattleResult {
   readonly stars: readonly [StarResult, StarResult, StarResult] | null;
   /** 部分達成另給幾顆；沒有是 0 */
   readonly partialStars: 0 | 1 | 2;
-  /** 最多幾顆星：電腦接手（`ai-takeover`）而 `needs` 沒達到是 1，其他是 3 */
+  /** 最多幾顆星：電腦接手（`ai-takeover`）而玩家沉沒那一刻 `needs` 沒達到是 1，其他是 3 */
   readonly starCap: 1 | 3;
   readonly units: readonly UnitResult[];
   readonly worldState: WorldState;
   /** 分隊 → 進場、沉、落、撤、剩 */
   readonly counts: Readonly<Record<GroupId, { readonly entered: number; readonly sunk: number; readonly down: number; readonly left: number; readonly remain: number; readonly byPlayer: number; readonly byAlly: number }>>;
-  /** 【未定案・0-5e】這一段數到多少，不含前面的段：條件的鍵 → 做到多少。`watch` 每一條都有一筆；問的分隊不在這一段就不寫 */
+  /** 只有一段的是 `{}`。好幾段的【未定案・0-5e】：這一段數到多少，不含前面的段：條件的鍵 → 做到多少。`watch` 每一條都有一筆；問的分隊不在這一段就不寫 */
   readonly tally: Readonly<Record<string, Tally>>;
   /** 這一段戰鬥中選了什麼：選擇 → 選項 */
   readonly chose: Readonly<Record<string, string>>;
@@ -391,7 +391,7 @@ export interface EventData {
   wave: { readonly group: GroupId; readonly state: "called" | "standby"; readonly sec: number };
   rate: { readonly rate: number; readonly by: RateSource };
   "mode-signal": { readonly id: string; readonly data: Json };
-  /** 可以看結算了：模擬照跑，玩家按 `tmp.result` 才真的結束 */
+  /** 可以看結算了：模擬照跑，玩家按 `tmp.result` 才真的結束；一直沒按，`Limits.guard.askSec` 後自己結束 */
   "end-ask": { readonly outcome: Outcome };
   end: { readonly outcome: Outcome };
 }
@@ -487,17 +487,17 @@ export interface BattlePort {
   /** 【何時】換段、離開。之後其他函式都不准再叫；重複叫沒事 */
   close(): void;
 }
-// —— 走一條鏈：**只有一段的已定案；其他的【未定案・0-5e】**：`nextStep`、`judge`、`settleChain`、`chainState`、`condKey` 的內容會改，目前已知錯在哪五處看〈07-crosscheck〉1.3。
+// —— 走一條鏈：**只有一段的（鏈只有一個 `seg`，而且是最後一步）全部定案**，可以跑的在 `docs/plans/07-single/`。好幾段的【未定案・0-5e】，1-9 動工前定好；在那以前碰到好幾段的鏈，這幾支一律丟例外，不自己猜一種走法。已知錯在哪五處看〈07-crosscheck〉1.3。
 // 外殼照這個順序叫，全是純函式，同樣的輸入得到同樣的輸出。`campaign`＝打包好的戰役檔與它用到的資料檔
-/** 【未定案・0-5e】【core/】【何時】一場剛開始（`path` 是空的），或最後一步已經做完。從最後一步往後找第一個 `when` 成立的；選了帶 `goto` 的就從那一步找起。最後一段的結果寫 `chain: "stop"` 就是 `end`。回 `end` 就叫 `settleChain`。【失敗】最後一段還沒有結果：程式錯，丟例外 */
+/** 【core/】【何時】一場剛開始（`path` 是空的），或最後一步已經做完。只有一段的：照順序問出擊前的選擇（`when` 不成立的跳過，選項有 `goto` 就跳到那一步）→ 那一段 → 有結果了就是 `end`。好幾段的【未定案・0-5e】：從最後一步往後找第一個 `when` 成立的；選了帶 `goto` 的就從那一步找起。最後一段的結果寫 `chain: "stop"` 就是 `end`。回 `end` 就叫 `settleChain`。【失敗】最後一段還沒有結果：程式錯，丟例外 */
 export declare function nextStep(run: ChainRun, campaign: Json): NextStep;
-/** 【未定案・0-5e】【core/】一個條件現在成不成立，段與段之間用。讀整場紀錄疊出來的 `ChainState`、最近一次的結果與之後的航程。【何時】同 `nextStep` */
+/** 【core/】一個條件現在成不成立，開打前、段與段之間用。沒寫＝成立。只有一段的：出擊前只問得到 `chose`，問別的丟例外（檢查工具先擋）。好幾段的【未定案・0-5e】：讀整場紀錄疊出來的 `ChainState`、最近一次的結果與之後的航程。【何時】同 `nextStep` */
 export declare function judge(when: Json, run: ChainRun, campaign: Json): boolean;
 /** 【core/】整條鏈的輸贏與星數，**只有這一個地方出**。鏈只有一段：照抄那一段的 `BattleResult`，不重判（已定案）。好幾段、或打完還有航程與選擇：【未定案・0-5e】。【何時】`nextStep` 回 `end` 之後，記戰績之前。【失敗】一段都沒打，或還沒走到 `end`：程式錯，丟例外；檢查工具保證每一條路線都判得出來 */
 export declare function settleChain(run: ChainRun, campaign: Json): ChainResult;
-/** 【未定案・0-5e】【core/】把整場紀錄疊成累計。【何時】`buildSetup` 裡、判段間條件與整條鏈時。純函式，疊幾次都一樣 */
+/** 【core/】把整場紀錄疊成累計。只有一段的看 `ChainState` 的說明；好幾段的【未定案・0-5e】。【何時】`buildSetup` 裡、判段間條件與整條鏈時。純函式，疊幾次都一樣 */
 export declare function chainState(run: ChainRun, campaign: Json): ChainState;
-/** 【未定案・0-5e】【core/】條件的鍵：條件本身的文字，參數照字母排，拿掉要多少（`atLeast` `atMost` `atLeastFrac` `atMostFrac`）與看哪一段（`segment` `eachSegment`）。同一件事問不同數量，只數一次。【何時】數 `tally` 與讀 `tally` 時 */
+/** 【未定案・0-5e，只有一段的用不到】【core/】條件的鍵：條件本身的文字，參數照字母排，拿掉要多少（`atLeast` `atMost` `atLeastFrac` `atMostFrac`）與看哪一段（`segment` `eachSegment`）。同一件事問不同數量，只數一次。【何時】數 `tally` 與讀 `tally` 時 */
 export declare function condKey(cond: Json): string;
 /** 【core/】算一段航程（0-5a 第 18 題）：輸入照戰役檔〔航程〕加上出發時的單位，輸出每個單位的油、引擎、受損、有沒有跟上，與到達的時刻、位置。整包記進那一步的 `in`、`out`。【何時】`nextStep` 回 `transit` 之後；有 `options` 的先問完玩家，選項改過 `in` 才算。同樣的輸入與種子得到同樣的輸出 */
 export declare function transit(input: Json): Json;
@@ -816,7 +816,7 @@ export interface Limits {
   readonly view: Json;
   readonly slots: SlotCounts & { readonly autoOpenMax: number; readonly pools: Readonly<Record<string, number>>; readonly world: Readonly<Record<string, number>> };
   /** `aheadPerStep`＝船往後預跑時每步跑幾小步；算進內容雜湊，每一支手機都一樣，不看裝置 */
-  readonly guard: { readonly memoryMB: number; readonly stepMs: number; readonly frameSimMs: number; readonly showEventsPerStep: number; readonly aheadPerStep: number; /** 玩家沒了、電腦接手打到底，最多再跑幾秒（模擬時間）；到了就照現在判 */ readonly aiFinishSec: number; readonly rate: Readonly<Record<RateSource, readonly [number, number]>> };
+  readonly guard: { readonly memoryMB: number; readonly stepMs: number; readonly frameSimMs: number; readonly showEventsPerStep: number; readonly aheadPerStep: number; /** 玩家沒了、電腦接手打到底，最多再跑幾秒（模擬時間）；打得到就贏的任務才有這個上限，要守到收場的打到這一段自己的收場 */ readonly aiFinishSec: number; /** 收場時等沉沒有結果，最多幾秒 */ readonly settleSec: number; /** 最後一次命中之後，先看幾秒才算「不會再變」 */ readonly quietSec: number; /** 一段沒有自己寫時間時，最長幾秒 */ readonly segMaxSec: number; /** 「看結算」沒按，幾秒後自己結束 */ readonly askSec: number; readonly rate: Readonly<Record<RateSource, readonly [number, number]>> };
 }
 
 // ════════ 14 爆炸與特效（第 47 題） ════════
