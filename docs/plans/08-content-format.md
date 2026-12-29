@@ -141,6 +141,8 @@
 | `gearDrag` | 係數 | 選 | 0.025 | 0–1 |  |
 | `flapDrag` | 係數 | 選 | 0.045 | 0–1 |  |
 | `brakeDrag` | 係數 | 選 | 0.12 | 0–1 |  |
+| `alphaMaxDeg` | 度 | 選 | 28.07 | 5–60 | 最大攻角。0.49 弧度 |
+| `flapLift` | 係數 | 選 | 0.75 | 0–3 | 放襟翼多出來的升力係數 |
 | `maxG` | G | 必 | — | 1.2–15 |  |
 | `minG` | G | 選 | -3 | -8–0 |  |
 | `rollRate` | 度／秒 | 必 | — | 10–450 | 最多滾多快 |
@@ -780,7 +782,7 @@
 
    粗體必填。`@tide_…` 是潮位名稱，寫在 `terrain.json`，不是接點。
 
-**二、哪些欄位收 `"@接點"`**：手冊 3.16 的表，加 `blast`、`fx`、`area` 動作的 `at`、`grids[].at`、`home`、`onDry.at`、命令的 `at` `via` `route` `area`、條件的 `area`、`networks[].nodes[].target`。收什麼種類看欄位：`area` 收 `area_ line_ beach_ rwy_`；`route` `path` 收 `lane_ rwy_`；`tideM` 只收潮位名；其餘收任何有位置的。種類不對就擋。
+**二、哪些欄位收 `"@接點"`**：手冊 3.16 的表，加 `blast`、`fx`、`area` 動作的 `at`、`grids[].at`、`home`、`onDry.at`、命令的 `at` `via` `route` `area`（命令的對象 `target` `with` `from` `releaseWith` `spotter` `group` 不收，只收分隊、角色、合稱）、條件的 `area`、`networks[].nodes[].target`。收什麼種類看欄位：`area` 收 `area_ line_ beach_ rwy_`；`route` `path` 收 `lane_ rwy_`；`tideM` 只收潮位名；其餘收任何有位置的。種類不對就擋。
 
 **三、什麼時候換成座標**：補丁全部套完以後，`schema/` 用世界接口的查表一次換完，才組成 `BattleSetup`。補丁蓋的是名字，不是座標；存檔記換好的座標與名字。
 

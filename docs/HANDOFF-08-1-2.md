@@ -84,7 +84,9 @@
   1. 時刻：這裡給 `env.timeSec`（當天第幾秒），世界讀 `env.time`（`"08:00"`）。不改會一律當成中午。
   2. `latLon`：這裡是弧度，世界當度用。
   3. `world.anchors`：這裡已經是 `[東, 上, 南]`，`makePlaces` 還當［東, 北］再翻一次。
-- **07（核心）**：命令的 `target` 寫接點（`{"do":"escort","target":"@spawn_x"}`）檢查收，核心說「指到這一場沒有的隊」。要哪一種由 07 定；不收的話，跟這邊說一聲，檢查改成擋。
+- **命令的對象不收接點**（07 定，核心不改）：`target`、`with`、`from`、`releaseWith`、`spotter`、`launch` 的 `group` 只收分隊、角色、合稱，檢查會擋並說對地點要用哪個命令；條件的 `target` 照收。
+- **01（空戰）**：`fixed-wing` 多兩格選填：`alphaMaxDeg`（檔案寫度，載入後是 `alphaMaxRad`）、`flapLift`；沒寫就不給，用 `engine/air/body.js` 的預設。
+- **加第二種語言**：中文有的檔，那種語言每一個都要有，少一整個檔也擋。
 - **09（外殼）**：穿越的掛載頁列得出哪些武器，就把那份清單給 `openCampaign` 的第四個參數；讀存檔時把 `fitRun` 的 `dropped`、開打前把 `roles[].more.missing` 給玩家看。`BattleSetup.skipped` 是代號，只給除錯與回報，不要直接給玩家看。
 - **00**：`engine/public.d.ts` 這一筆加了 `openCampaign`，和 `buildSetup` 第三個參數的三個選填格（`carryIn`、`applyCarry`、`howMany`），主控同意由 08 寫。第 2 輪再加 `openCampaign` 的 `weapons`，`applyCarry` 改成和 #84（`9c1156c`）的寫法接得上。#43 要是動到同一段，以 #43 為準再接上。
 - **檢查工具（1-6b 要的，1-2 不改既有的檢查）**：`tools/check/deps.js` 的 `SIM` 加上 `engine/world/` 這一層的檔，不含 `engine/world/draw/`；`DRAW` 加上 `engine/world/draw/`。等 `line/09-world` 進主線再加，另開一筆。

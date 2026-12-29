@@ -115,7 +115,7 @@ function fixedSpots(S, p, report) {
 }
 /** 打的對象要是敵人 */
 function aim(file, S, from, to, q, report) {
-  for (const t of [to ?? []].flat()) if (from && t !== 'any' && t[0] !== '@') for (const s of new Set(sidesOf(S, t))) if (!enemies(file, from, s)) report[s === from ? 'bad' : 'warn'](q, `打的對象 ${t} 是 ${s}，不是 ${from} 的敵人`);
+  for (const t of [to ?? []].flat()) if (from && typeof t === 'string' && t !== 'any' && t[0] !== '@') for (const s of new Set(sidesOf(S, t))) if (!enemies(file, from, s)) report[s === from ? 'bad' : 'warn'](q, `打的對象 ${t} 是 ${s}，不是 ${from} 的敵人`);
 }
 /** 這一方的一個命令，連後續的命令 */
 export function checkAim(file, S, from, o, q, report) {
