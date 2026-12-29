@@ -3,8 +3,11 @@
 ## 指令
 | 指令 | 做什麼 |
 |---|---|
-| `npm run check` | 合併前必過：紅線掃描、合併請求內文的固定兩行、工具自己的測試 |
-| `npm run check:full` | 上面全部，加整段歷史的紅線掃描，再用真的瀏覽器把打包結果開一遍、截圖到 `out/`。先跑 `npm ci --ignore-scripts` |
+| `npm run check` | 合併前必過：紅線掃描、合併請求內文的固定兩行、程式與名單、公開接口、模組的說明與測試、做法簿、全部測試。先跑 `npm ci --ignore-scripts` |
+| `npm run check:full` | 上面全部，加整段歷史的紅線掃描，再用真的瀏覽器把打包結果開一遍、截圖到 `out/` |
+| `npm run balance` | 電腦大量對局。還沒有模擬，現在跑一定失敗；1-3a、1-10 接上 |
+| `npm run index` | 產生 `engine/INDEX.md`：現在有哪些模組。不進主線 |
+| `npm run release` | 正式版首頁：只檢查、只列出會放什麼。真的發要加 `-- --go`，見下面 |
 | `npm run build` | 打包完整內容到 `dist/` |
 
 ## 流程
@@ -21,7 +24,12 @@
 ```
 git fetch origin status && git show origin/status:STATUS.md
 ```
-流程把四項結果寫進 `status` 分支：主線檢查、每日全套、試玩頁的版本、經典版。只要讀得到公開的 git 就看得到，不需要 GitHub 權限。這個分支由流程產生，不手改，也不在公開網站上。
+流程把結果寫進 `status` 分支：主線檢查、每日全套、試玩頁的版本、模型有沒有放上公開網站、經典版。同一個分支的 `INDEX.md` 是引擎現在有哪些模組。只要讀得到公開的 git 就看得到，不需要 GitHub 權限。這個分支由流程產生，不手改，也不在公開網站上。
+
+## 檢查的是合併後的樣子
+合併請求的 `models`、`content`、`check` 都先跑 `tools/build/merged.js`：把分支併進**當下最新的**主線，再檢查那一份。兩邊各自是綠的、合起來才壞的，在這裡就會紅。
+- 和主線合不起來也會紅，訊息列出衝突的檔。
+- 綠了以後主線又往前走，這個綠燈就是舊的。同一段時間合好幾件時，後面的先重跑一次再合：`gh api -X POST repos/wayuanzi-web/ironfleet/actions/runs/<編號>/rerun`，重跑會抓那時最新的主線。
 
 ## 看截圖
 對話線下載不到流程產物，所以全套檢查的截圖另外放進 `shots` 分支（不在公開網站上）：
@@ -34,6 +42,14 @@ git fetch --depth 1 origin shots && git archive FETCH_HEAD full | tar x -C <暫�
 - 推上 `gh-pages` 就等於公開。`publish.js` 只加不刪、不強制推送，被搶先就重抓再推，最多 5 次。
 - 還沒有 `check:publish` 以前，只推一行「發佈測試」加版本字，別的內容推不出去。0-9 把 `check:publish` 加進 `package.json` 之後，同一個流程自動改成打包真正的內容，而且一定先跑它（參數是要推的資料夾）。
 - `preview/` 底下過時的檔不會自己消失；階段結束時由 00 用一般提交移除。
+
+## 正式版首頁（現在還不發）
+`tools/build/release.js` 沒有接在任何流程上，只有正式發佈的工作自己跑。少一樣就不發：
+1. `tools/check/public.json` 有列出做完的兵器（完成門檢表過了，由正式發佈的合併請求加）。
+2. 在主線最新那一筆，`check` 與手動跑的 `check-full` 都是綠的。
+3. 打包結果過 `check:publish`，沒有假內容包，也不碰 `preview/`、`assets/`。
+
+先跑 `npm run release` 看會放什麼，再跑 `npm run release -- --go`。退回：還原 `public.json` 那一筆，再發一次。
 
 ## 試水 p：流程推了 `gh-pages`，網站會不會更新
 用的是第 1 段之前就成立的情況：**流程用內建權杖推完，網站自己會重建，不用另外呼叫**。
@@ -49,9 +65,8 @@ git fetch --depth 1 origin shots && git archive FETCH_HEAD full | tar x -C <暫�
 
 ## 之後怎麼接
 - 25：在 `package.json` 加 `check:models`；08：加 `check:content`、`check:publish`。流程檔不用改。
-- 做法簿的號碼與必照條號：1-1 接在 `pr-body.js`。
-- 測試檔取名 `*.test.js`，現在 `check` 只跑 `tools/` 底下的；引擎有測試時由 1-1 擴大。
-- `balance`（大量對局）要等有模擬才建。
+- 測試檔取名 `*.test.js`，放 `tools/`、`engine/`、`modes/`、`seats/`、`test/` 都會跑。
+- `balance`（大量對局）等有模擬再接在 `tools/build/balance.js`。
 - 證明前置工作失敗時 `check` 會紅：手動跑 `check`，`sample` 選 `models` 或 `content`。
 
 ## 紅線掃描看不到的
