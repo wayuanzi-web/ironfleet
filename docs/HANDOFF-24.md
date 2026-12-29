@@ -37,6 +37,9 @@ npm run models -- write crew-sea
 - 船員行為模擬（`crewsim.js`、甲板高度圖）與 7 種漂浮物不在這件的範圍，先跳過。
 - 12,000 面的 5 級近景經典版沒有，這一件做到 4 級。
 
+### 模型檢查的放行
+`checks.json`：類別寫 `person`。最遠層（184 面）側影只有近層的 66.8%（要 92%），原因是經典版那一層手腳是四邊管；照原樣放行（最多少 34%），升 5 級或重做遠距層時再看。
+
 ### 工具缺口（25 已補，1-4a）
 - 換版：`patch.json` 的 `from.make` 指到產生程式，`npm run import:classic` 就會跑它。
 - 骨架與動作：`clips.json` 有正式格式（`docs/howto/models/format.md`），檢查會對網格；展示頁可以選動作、拉時間。
