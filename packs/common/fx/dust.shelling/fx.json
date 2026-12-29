@@ -1,0 +1,17 @@
+{
+ "id": "dust.shelling",
+ "schema": 1,
+ "family": "dust",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["mat", "radiusM", "medium"],
+ "priority": 2,
+ "cost": {"near": {"particles": 69, "draws": 0, "tris": 138}, "mid": {"particles": 30, "draws": 0, "tris": 60}, "far": {"particles": 12, "draws": 0, "tris": 23}, "outline": {"particles": 11, "draws": 0, "tris": 21}},
+ "sound": "rumble",
+ "lenM": 200,
+ "drive": {"by": "sizeM", "def": 60, "min": 10, "max": 400, "hold": 40},
+ "parts": [
+  {"p": "pillar", "rate": 2.4, "up": 45, "life": 26, "color": "mat", "size": 0.7, "power": 0.6},
+  {"p": "dirt", "dur": 26, "n": 18, "size": 0.35}]
+}

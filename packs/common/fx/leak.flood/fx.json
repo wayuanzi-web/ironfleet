@@ -1,0 +1,18 @@
+{
+ "id": "leak.flood",
+ "schema": 1,
+ "family": "leak",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 36, "draws": 0, "tris": 72}, "mid": {"particles": 17, "draws": 0, "tris": 33}, "far": {"particles": 7, "draws": 0, "tris": 14}, "outline": {"particles": 6, "draws": 0, "tris": 12}},
+ "sound": "steam",
+ "lenM": 50,
+ "drive": {"by": "sizeM", "def": 5, "min": 1, "max": 20, "hold": 10},
+ "parts": [
+  {"p": "pour", "rate": 24, "speed": -3},
+  {"p": "steam", "rate": 5, "color": "water", "life": 2.5, "up": 6},
+  {"p": "boil", "rate": 10}]
+}

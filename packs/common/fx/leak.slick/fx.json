@@ -1,0 +1,15 @@
+{
+ "id": "leak.slick",
+ "schema": 1,
+ "family": "leak",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["radiusM", "vel"],
+ "priority": 2,
+ "cost": {"near": {"particles": 0, "draws": 0, "tris": 387}, "mid": {"particles": 0, "draws": 0, "tris": 387}, "far": {"particles": 0, "draws": 0, "tris": 387}, "outline": {"particles": 0, "draws": 0, "tris": 387}},
+ "lenM": 50,
+ "drive": {"by": "sizeM", "def": 40, "min": 5, "max": 400},
+ "parts": [
+  {"p": "slick", "dur": 300}]
+}

@@ -1,0 +1,18 @@
+{
+ "id": "trail.rocket",
+ "schema": 1,
+ "family": "trail",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel"],
+ "priority": 2,
+ "cost": {"near": {"particles": 158, "draws": 0, "tris": 316}, "mid": {"particles": 73, "draws": 0, "tris": 145}, "far": {"particles": 26, "draws": 0, "tris": 51}, "outline": {"particles": 21, "draws": 0, "tris": 42}},
+ "lightSec": 1,
+ "sound": "whoosh",
+ "lenM": 30,
+ "drive": {"by": "sizeM", "def": 0.5, "min": 0.2, "max": 2, "hold": 4},
+ "parts": [
+  {"p": "head", "size": 1.4, "power": 6, "wide": 0.4},
+  {"p": "ribbon", "rate": 34, "color": "steam", "life": 5, "wide": 5, "up": 0, "power": 0.55, "size": 0.6}]
+}

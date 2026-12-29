@@ -1,0 +1,15 @@
+{
+ "id": "trail.chaff",
+ "schema": 1,
+ "family": "trail",
+ "level": 1,
+ "targetLevel": 4,
+ "flags": {"proxy": true},
+ "reads": ["vel"],
+ "priority": 1,
+ "cost": {"near": {"particles": 127, "draws": 0, "tris": 253}, "mid": {"particles": 58, "draws": 0, "tris": 115}, "far": {"particles": 20, "draws": 0, "tris": 40}, "outline": {"particles": 5, "draws": 0, "tris": 10}},
+ "lenM": 30,
+ "drive": {"by": "sizeM", "def": 3, "min": 1, "max": 8},
+ "parts": [
+  {"p": "spark", "n": 110, "wide": 1.6, "speed": 5, "life": 14, "size": 1, "color": "white", "power": 1.1}]
+}
