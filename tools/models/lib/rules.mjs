@@ -29,7 +29,7 @@ export function repoRules(repo) {
     if (what === 'part') run(() => { const { p } = partOf(repo, e.ref, e.pack); if (p.recipe) { shapes.push({ ref: e.ref, hash: sha(canon(p.recipe), 16), tris: NaN, size: [] }); return; } const h = meshHash(partSoups(p, 0).flatMap((s) => s.p)); if (h) shapes.push({ ref: e.ref, ...h }); });
   }
   const taken = new Set([...repo.models.values()].flatMap((e) => repo.unitsOf(e).map((u) => u.ref)));
-  for (const u of repo.units.values()) if (!taken.has(u.ref)) { const have = ['zones.src.json', 'hull.json'].some((n) => fs.existsSync(path.join(u.dir, n))); const id = u.unit?.model; if (have) bad.push(id ? `兵器 ${u.ref} 的 model 寫 ${id}，沒有這個模型，它的 hull.json 沒有東西可以量` : `兵器 ${u.ref} 有分區資料，unit.json 沒寫 model，對不到模型`); else if (id) warn.push(`兵器 ${u.ref} 的 model 寫 ${id}，沒有這個模型（還沒做？）`); }
+  for (const u of repo.units.values()) if (!taken.has(u.ref)) { if (repo.fake.has(u.pack)) continue; const have = ['zones.src.json', 'hull.json'].some((n) => fs.existsSync(path.join(u.dir, n))); const id = u.unit?.model; if (have) bad.push(id ? `兵器 ${u.ref} 的 model 寫 ${id}，沒有這個模型，它的 hull.json 沒有東西可以量` : `兵器 ${u.ref} 有分區資料，unit.json 沒寫 model，對不到模型`); else if (id) warn.push(`兵器 ${u.ref} 的 model 寫 ${id}，沒有這個模型（還沒做？）`); }
   for (const { file, pack, ...m } of repo.materials.values()) { bad.push(...validate('material', m, `材質 ${m.id}`)); if (m.px !== 2 ** Math.round(Math.log2(m.px))) bad.push(`材質 ${m.id} 的 px 要是 2 的次方`); }
   for (const p of repo.palettes) bad.push(...validate('palette', p.data, `${p.pack} 的漆色表`)); const d = duplicates(shapes); bad.push(...d.bad); warn.push(...d.warn); return { bad, warn, pinned: pinned(repo) };
 }
