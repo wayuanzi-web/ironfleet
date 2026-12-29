@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "generated": "自動產生，不要手改",
+  "id": "ord-modern",
+  "level": 4,
+  "targetLevel": 4,
+  "origin": "classic",
+  "flags": {},
+  "renames": {},
+  "source": {
+    "author": "怒海雄鷹（經典版 skyhawk）專案",
+    "license": "本專案自製",
+    "changes": "網頁程式畫的飛彈匯出成模型檔、機頭改朝前、原點移到中心、拆成零件",
+    "classic": {"file": "index.html", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
+  },
+  "year": "現代",
+  "deviations": ["經典版沒有導引炸彈的外形，這一份沒有", "source.glb 不是經典版裡現成的檔：換經典版版本時跑 tools/models/patches/ord-modern-export.mjs，不要跑 import:classic", "炸彈保留經典版 fa18e.glb 的外形，沒有對原廠尺寸"],
+  "practices": {"no": null, "ids": []},
+  "libVersion": "0.1.23",
+  "tris": {"LOD0": 5820},
+  "draws": {"LOD0": 2},
+  "nodes": 7,
+  "textures": {"count": 3, "halfMB": 2.7, "fullMB": 10.7},
+  "bytes": {"near": 216636, "close": 0, "texHalf": 13748, "texFull": 35750},
+  "size": {"x": 4.37, "y": 0.64, "z": 3.84},
+  "materials": ["paint"],
+  "joints": {},
+  "uv1": "20a36ae8fd20",
+  "fingerprint": "93ca32a4dd35",
+  "groundY": 0,
+  "sinkCheck": null,
+  "sceneCheck": null
+}

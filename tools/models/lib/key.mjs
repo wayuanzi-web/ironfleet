@@ -14,6 +14,12 @@ export const codeHash = (dir = HERE, list = null, tools = toolVersions()) => sha
 export const libVersion = () => readJson(path.join(HERE, 'VERSION.json')).version;
 
 const SRC = /^(params|variant|patch|clips)\.json$|^detail\/[345]\.json$|^source[\w-]*\.glb$/; const SPEC = ['id', 'schema', 'level', 'template', 'extends', 'hullFrom', 'renames', 'flags'];
+// 修補程式，加上它引用的同資料夾（含子資料夾）程式：改了借來的那一支，快取一樣要失效
+function programFiles(file, seen = new Set()) {
+  if (seen.has(file) || !fs.existsSync(file)) return seen; seen.add(file);
+  for (const m of fs.readFileSync(file, 'utf8').matchAll(/(?:from\s*|import\s*\(\s*|import\s+)['"](\.\/[^'"]+)['"]/g)) programFiles(path.join(path.dirname(file), m[1]), seen);
+  return seen;
+}
 // 甲板底色、材質的底色引用漆色表：那一色改了，用它的要重建
 const deckPaint = (repo, e) => { const id = [repo.json(e, 'params.json'), repo.json(e, 'variant.json')?.params].map((p) => p?.dims?.deckColor).find(Boolean); return [...(id ? [repo.paint(id, e.pack).srgb] : []), ...repo.uses(e).materials.map((m) => repo.materials.get(m)).filter((m) => m?.base).map((m) => [m.id, repo.paint(m.base, m.pack).srgb])]; };
 export function keys(repo, version = libVersion()) {
@@ -22,7 +28,7 @@ export function keys(repo, version = libVersion()) {
     const k = `${kind}:${ref}`; if (memo.has(k)) return memo.get(k); if (busy.has(k)) throw new Error(`引用繞成一圈：${k}`); busy.add(k); let v;
     if (kind === 'material') { const { file, pack, ...m } = repo.material(ref); v = sha(canon([version, m]), 20); } else {
       const e = kind === 'part' ? repo.parts.get(ref) : repo.models.get(ref); if (!e) throw new Error(`找不到 ${kind === 'part' ? '零件' : '模型'} ${ref}`);
-      const files = walk(e.dir).map((f) => [path.relative(e.dir, f).split(path.sep).join('/'), f]).filter(([n]) => SRC.test(n)).map(([n, f]) => [n, n.endsWith('.json') ? sha(canon(readJson(f))) : sha(fs.readFileSync(f))]); const prog = path.join(repo.root, 'tools/models/patches', `${e.id}.mjs`); if (fs.existsSync(prog)) files.push(['program', sha(fs.readFileSync(prog))]);
+      const files = walk(e.dir).map((f) => [path.relative(e.dir, f).split(path.sep).join('/'), f]).filter(([n]) => SRC.test(n)).map(([n, f]) => [n, n.endsWith('.json') ? sha(canon(readJson(f))) : sha(fs.readFileSync(f))]); const prog = path.join(repo.root, 'tools/models/patches', `${e.id}.mjs`); for (const f of programFiles(prog)) files.push([f === prog ? 'program' : `program:${path.basename(f)}`, sha(fs.readFileSync(f))]);
       const u = repo.uses(e); const spec = Object.fromEntries(SPEC.map((n) => [n, e.spec[n]])); // 材質只用代號，貼圖另外一把鑰匙；材質改了不必重建模型的網格
       v = sha(canon([e.spec.libPin || version, spec, files, u.parts.map((p) => [p, of('part', p)]), u.models.map((m) => [m, of('model', m)]), ...deckPaint(repo, e)]), 20);
     }

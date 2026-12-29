@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "allow": [
+    {"check": "data", "node": "掛點 station_", "why": "經典版的水偵沒有掛載；掛點位置要查證，升 4 級時補", "fix": "21"}
+  ]
+}
