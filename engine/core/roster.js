@@ -33,7 +33,8 @@ function makeUnit(d) {
     /** 開場帶多少彈 */ carried: /** @type {Record<string, number>} */ ({}), /** 哪一種武器到第幾步才能再射 */ cool: /** @type {Record<string, number>} */ ({}), salvo: 0,
     /** 最後一次被誰打、被誰逼：功勞記給他 */ last: /** @type {any} */ (null), press: /** @type {any} */ (null),
     /** 十秒內的高度與俯角，每 30 步一格 */ histAlt: new Float32Array(TEN_SEC).fill(d.at[1]), histDive: new Float32Array(TEN_SEC), histHdg: new Float32Array(TEN_SEC).fill(d.hdg),
-    /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, turnedAt: -1e9, fled: false,
+    /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, turnedAt: -1e9, fled: false, warned: 0,
+    /** 上一步的樣子，拿來比對發事件 */ was: { life: 'ok', rest: /** @type {string | null} */ (null), sink: /** @type {string | null} */ (null), also: 0, zones: /** @type {Record<string, string>} */ ({}), fires: /** @type {Record<string, number>} */ ({}) },
   };
 }
 /** @param {{ id: string, index: number, side: string, unit: string, standing: any, order: any, alert: string, more: any }} d */
@@ -41,7 +42,7 @@ function makeSquad(d) {
   return { id: d.id, index: d.index, side: d.side, unit: d.unit, members: /** @type {number[]} */ ([]), alert: d.alert, more: d.more,
     standing: d.standing, order: d.order,
     /** 命令走到哪：第幾個轉折點、狀態、從第幾步開始 */ leg: 0, state: /** @type {'active' | 'done' | 'late' | 'failed'} */ ('active'), since: 0, fired: 0,
-    /** 給電腦駕駛看的：要去哪、打誰。由命令算出來 */ goal: { kind: 'none', x: 0, y: 0, z: 0, hdg: NaN, speed: NaN, target: 0, part: '', away: false, r: 0 } };
+    /** 給電腦駕駛看的：要去哪、打誰。由命令算出來 */ goal: { kind: 'none', x: 0, y: 0, z: 0, hdg: NaN, speed: NaN, target: 0, /** 目標在自己這一方情報裡的編號；看不到是 0 */ contact: 0, part: '', away: false, r: 0 } };
 }
 
 /** 名冊。`S`＝存檔裡的那一塊 `{ units, squads }`；對照表每次從它重建 @param {BattleSetup} setup @param {{ units: Unit[], squads: Squad[] }} S */

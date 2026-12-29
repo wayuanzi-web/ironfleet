@@ -68,7 +68,7 @@ export function magazine(S, max, inflight) {
  * @param {Shot} s @param {import('./roster.js').Unit} from @param {import('./roster.js').Unit | null} to
  */
 export function stamp(s, from, to) {
-  const r = s.rel, b = from.body; let top = b.pos[1], dive = 0;
+  const r = s.rel, b = from.body; let top = b.pos[1], dive = Math.atan2(-b.vel[1], Math.hypot(b.vel[0], b.vel[2])) * 180 / Math.PI;
   for (const a of from.histAlt) if (a > top) top = a; for (let i = 0; i < 10; i++) if (from.histDive[i] > dive) dive = from.histDive[i];
   r.altM = b.pos[1]; r.diveDeg = dive;
   if (to) { r.rangeM = toHull(b.pos, to.body); r.aboveM = top - to.body.pos[1]; r.aspectDeg = wrap(bearing(to.body.pos[0], to.body.pos[2], b.pos[0], b.pos[2]) - to.body.hdg) * 180 / Math.PI; }

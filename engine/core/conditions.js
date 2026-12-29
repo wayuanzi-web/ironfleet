@@ -26,7 +26,7 @@ import { heavy, above } from './shots.js';
  * @property {any} spec 兵器表
  * @property {() => number} me 玩家現在的單位，沒有是 0
  * @property {() => boolean} lost 玩家沒了過
- * @property {(side: string) => readonly any[]} contacts 那一方的情報
+ * @property {(side: string, uid: number, level: number, by?: string) => boolean} spotted 那一方的情報裡有沒有這個單位；`level` 1＝疑似以上
  * @property {(u: import('./roster.js').Unit) => boolean} lit 被照住
  * @property {{ unit: import('./roster.js').Unit | null, home: any, roles: readonly any[], passRule: any, main: any, combo: number }} role
  * @property {{ chose: Record<string, string>, restarts: Record<string, number>, seg: string }} chain
@@ -265,7 +265,7 @@ function held(a, E) {
 /** 敵方（或指定的那幾隊）的情報裡有沒有這個單位；`level` 0＝任何、1＝疑似以上 @param {import('./roster.js').Unit} u @param {Env} E @param {readonly number[] | null} from @param {number} level @param {string} [by] */
 function seenBy(u, E, from, level, by) {
   const sides = new Set((from ? from.map(E.R.by) : E.R.units).filter(x => E.R.relation(x.side, u.side) === 'enemy').map(x => x.side));
-  for (const s of sides) for (const c of E.contacts(s)) if (c.uid === u.id && (level === 0 || c.level !== 'unknown') && (!by || c.by.includes(by))) return true;
+  for (const s of sides) if (E.spotted(s, u.id, level, by)) return true;
   return false;
 }
 /** @param {import('./roster.js').Unit} u @param {any} a @param {Env} E */

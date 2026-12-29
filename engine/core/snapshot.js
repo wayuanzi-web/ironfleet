@@ -1,0 +1,39 @@
+// 快照：給畫面看的唯讀樣子。每個單位、每枚彈的物件只建一次，之後換裡面的值；位置直接指向模擬那一份，不複製。只在收到的那一次呼叫裡有效。
+/** @typedef {import('../public.d.ts').Snapshot} Snapshot */
+/** @typedef {import('./battle.js').Sim} Sim */
+import { STEP, wrap } from './geom.js';
+import { sayKeys } from './keys.js';
+
+/** @param {Sim} sim @param {{ rate: () => number, pausedBy: () => any }} clock @param {boolean} freeze */
+export function makeSnapshot(sim, clock, freeze) {
+  const { S, R } = sim, units = new Map(), shots = new Map(), contacts = /** @type {any[]} */ ([]), views = /** @type {Record<string, any>} */ ({}), keys = /** @type {Record<string, any>} */ ({});
+  const player = { unit: /** @type {number | null} */ (null), auto: /** @type {string[]} */ ([]), keys, target: /** @type {any} */ (null), stat: /** @type {Record<string, number>} */ ({}) };
+  const snap = /** @type {any} */ ({ step: 0, t: 0, rate: 1, pausedBy: null, units, shots, player, intel: { contacts }, rampage: null, bar: null, closing: null, areas: [], worldRev: 0 });
+  /** 這一步換了命中、沉沒也不必重建：分區直接指向單位那一份 @param {import('./roster.js').Unit} u */
+  const view = u => ({ id: u.id, unit: u.unit, group: u.name, side: u.side, pos: u.body.pos, rot: u.body.rot, vel: u.body.vel, prevPos: u.body.prevPos, prevRot: u.body.prevRot, zones: u.body.zones, life: u.body.life, rest: u.body.rest, parts: u.body.parts, aux: u.body.aux, ...(u.body.sink ? { sink: u.body.sink } : {}) });
+  function units1() { for (const u of S.units) { if (!u.entered || u.left !== null) { units.delete(u.id); continue; } let v = units.get(u.id); if (!v) units.set(u.id, v = view(u)); v.life = u.body.life; v.rest = u.body.rest; v.zones = u.body.zones; v.parts = u.body.parts; v.aux = u.body.aux; v.pos = u.body.pos; v.rot = u.body.rot; v.vel = u.body.vel; if (u.body.sink) v.sink = u.body.sink; } }
+  function shots1() { shots.clear(); for (const s of S.live) { let v = views[s.id]; if (!v) v = views[s.id] = { id: s.id, weapon: s.weapon, by: s.by, pos: s.pos, vel: s.vel }; shots.set(s.id, v); } for (const id in views) if (!shots.has(Number(id))) delete views[id]; }
+  function intel1() {
+    contacts.length = 0; const I = R.playerSide ? S.intel[R.playerSide] : null; if (!I) return;
+    for (const c of I.list) { const w = I.who[c.id]; contacts.push(w?.eye && R.here(R.by(w.uid)) ? { ...c, unit: w.uid } : c); }
+  }
+  function rampage1() {
+    const r = sim.ctx.setup.rampage; if (!r) return null; let left = 0; const by = new Map();
+    for (const u of S.units) { if (!R.hostile(u.side) || u.presence !== 'full') continue; if (!u.cleared) left++; const g = by.get(u.name) ?? { group: u.name, total: 0, cleared: 0, entered: 0, batch: 1, batches: 1, state: 'idle', nextSec: null, fromDeg: null }; g.total++; if (u.cleared) g.cleared++; if (u.entered) g.entered++; if (u.wait) g.state = 'standby'; by.set(u.name, g); }
+    const ago = S.combo.at < 0 ? Infinity : (S.step - S.combo.at) * STEP, on = ago < r.comboSec;
+    return { left, combo: r.showCombo ? { count: on ? S.combo.n : 0, leftSec: on ? r.comboSec - ago : 0, ofSec: r.comboSec } : null, timeLeftSec: Math.max(0, r.failAfterSec - r.usedSec - S.step * STEP), groups: [...by.values()] };
+  }
+  /** @returns {Snapshot} */
+  return () => {
+    units1(); shots1(); intel1(); const me = S.me, u = R.by(me.unit);
+    snap.step = S.step; snap.t = S.step * STEP; snap.rate = clock.rate(); snap.pausedBy = clock.pausedBy();
+    player.unit = me.unit || null; player.auto = Object.keys(me.auto).filter(k => me.auto[k] && !(me.hold[k] > S.step)); player.target = me.target; sayKeys(sim, keys);
+    if (u) { player.stat = { ...u.body.aux, speed: u.body.speed, hdg: wrap(u.body.hdg), alt: u.body.pos[1], fuel: u.body.fuel, hull: u.body.hull }; }
+    const bar = S.time.bar === undefined ? /** @type {any} */ (sim.ctx.setup.bar) : S.time.bar; snap.bar = bar ? { text: bar.text, args: bar.args ?? {}, ...sim.measure(bar.show), ticks: bar.ticks ?? [] } : null;
+    snap.rampage = rampage1(); snap.closing = S.end.stopAt !== null && S.done.at < 0 ? { why: S.end.why, since: Math.round(S.end.stopAt / STEP) } : S.done.set >= 0 && S.done.at >= S.step ? { why: S.end.ended, since: S.done.set } : null;
+    snap.areas = S.world.areas.map((/** @type {any} */ a) => ({ id: a.id, kind: a.kind, at: a.at, radiusM: a.radiusM, topM: a.topM })); snap.worldRev = S.world.rev;
+    return freeze ? frozen(structuredClone(snap)) : snap;
+  };
+}
+/** @param {any} v @returns {any} */
+function frozen(v) { if (v && typeof v === 'object' && !Object.isFrozen(v)) { if (v instanceof Map) { for (const x of v.values()) frozen(x); v.set = v.delete = v.clear = () => { throw Error('快照只能讀'); }; } else if (!ArrayBuffer.isView(v)) { Object.freeze(v); for (const x of Object.values(v)) frozen(x); } } return v; }
