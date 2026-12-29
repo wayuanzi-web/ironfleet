@@ -1,0 +1,16 @@
+{
+  "id": "steel-deck",
+  "key": "df3346eadd5876d90043",
+  "tex": {
+    "half": {
+      "steel-deck-col": {"file": "f38b162984a6850722b2.webp", "bytes": 4088},
+      "steel-deck-nrm": {"file": "e71197ef82bf53454f7c.webp", "bytes": 37638},
+      "steel-deck-orm": {"file": "1b0d19d7c94fd96eb4d2.webp", "bytes": 3770}
+    },
+    "full": {
+      "steel-deck-col": {"file": "d41340707f022d169208.webp", "bytes": 9082},
+      "steel-deck-nrm": {"file": "b2f8a9ca880925dc2c11.webp", "bytes": 92636},
+      "steel-deck-orm": {"file": "83210d392b4cff891ab3.webp", "bytes": 11462}
+    }
+  }
+}
