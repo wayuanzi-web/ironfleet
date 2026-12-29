@@ -20,6 +20,7 @@
 - **08（檢查）**：`tools/check/test/single-run.test.js` 的六條已經搬進 `test/core/single.test.js`，原檔會自動略過，可以單獨一筆刪掉；`plans.test.js` 也少一條。
 - **07（0-5e，#71）**：它改了 `07-single/` 的兩個檔，這裡刪了，後合併的那一邊會衝突：保留刪除，把差異搬到 `engine/core/end.js`、`test/core/single.test.js`。
 - **1-6、1-7、1-8**：照 `parts.js` 的 `Behavior`、`Weapon` 寫；最小的例子在 `engine/core/test/fakes.js`。1-7a 要給段間浮沉（`carryIn()` 的 `settle`），沒給而戰役檔寫了 `floodSec` 會丟例外。
+- **1-9**：同時攻擊玩家的上限（難度那一格的 `attackers`、`arriveGapSec`）跟著 CAP-14 做，這裡只算出名額、還沒有限制誰可以攻擊。
 - **09（1-9）**：`parts.now` 給 `performance.now`，算不完才會自動降倍率；除錯時 `freeze: true` 會擋住寫快照的人。
 
 ## 坑

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { limits, overSlots, sayOver, stepCost, openSlots } from '../index.js';
 import { open, named } from './lab.js';
-import { SLOTS, group, setup } from './fakes.js';
+import { SIT, SLOTS, group, setup } from './fakes.js';
 const CORE = fileURLToPath(new URL('..', import.meta.url));
 const OF = { ship: ['hull', 12], air: ['jet', 24], vehicle: ['track', 12], fixed: ['post', 24], squad: ['team', 12] };
 for (const [slot, [spec, max]] of Object.entries(OF)) test(`名額 ${slot} 超過一個：列得出是哪一類、超過幾個，不擋；多的那一個待命`, () => {
@@ -23,3 +23,6 @@ test('滿名額：每步耗時過得了硬保護；配置每步不超過 4 KB、
   t.diagnostic(`滿名額 ${r.fullMs.toFixed(3)} 毫秒／步，全部開打 ${r.fightMs.toFixed(3)}；配置 ${r.newKB.toFixed(2)} KB／步，留下 ${r.keptKB.toFixed(3)}`); for (const k of ['fullMs', 'fightMs', 'busyMs']) assert.ok(stepCost(r[k], limits.guard).ok, `${k} ${r[k]}`); assert.ok(r.newKB <= 4, `配置 ${r.newKB}`); assert.ok(r.keptKB <= 0.5, `留下 ${r.keptKB}`);
 });
 test('核心裡找不到兵器的名稱：哪一種兵器只在開場以前換好', () => { for (const f of fs.readdirSync(CORE).filter(f => /\.(js|json)$/.test(f))) assert.doesNotMatch(fs.readFileSync(CORE + f, 'utf8'), /historic|breakthrough/, f); });
+test('玩家同時在飛的彈滿了：多的那幾枚留在掛架上，落地以後才放得出去；不擋開場', () => {
+  const b = open({ groups: [group('bb', 'red', 'hull', [0, 0, -9000])], slots: { ...SLOTS, inflight: { ...SLOTS.inflight, bomb: 2 } } }), left = () => b.snapshot().player.keys['drop.main'].sub.n; b.sit(SIT); b.step(1); b.act('drop.main', 4); b.step(30); assert.equal(b.snapshot().shots.size, 2); assert.equal(left(), 2); b.act('drop.main', 1); b.step(30); assert.equal(left(), 2); b.step(900); b.act('drop.main', 1); b.step(30); assert.equal(left(), 1);
+});

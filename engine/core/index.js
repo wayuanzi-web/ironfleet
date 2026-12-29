@@ -40,7 +40,7 @@ export function makeCore(parts) {
   /** @param {BattleSetup} setup @param {ModeRules} rules @param {{ S: any, host: any } | null} from @returns {CoreBattle} */
   function open(setup, rules, from) {
     const guard = /** @type {import('../public.d.ts').Limits['guard']} */ ((parts.limits ?? LIMITS).guard), entries = /** @type {any[]} */ (from?.host.entries ?? []), marks = /** @type {[number, string][]} */ (from?.host.hashes ?? []);
-    let pending = /** @type {any[]} */ (from?.host.pending ?? []), closed = false, /** @type {any} */ done = null, fast = () => {};
+    let pending = /** @type {any[]} */ (from?.host.pending ?? []), closed = false, denied = '', /** @type {any} */ done = null, fast = () => {};
     const note = (/** @type {string} */ text) => { entries.push({ step: sim.S.step, kind: 'note', text }); };
     const sim = openSim(parts, setup, rules, from?.S ?? null, { rate: on => { if (on) clock.contact(); else { fast(); fast = clock.request({ by: 'seat', want: MAX }); } } });
     const clock = makeClock(guard, { step: () => sim.S.step, run: one, now: parts.now, note, changed(rate, by) { entries.push({ step: sim.S.step, kind: 'rate', rate, by }); sim.emit('rate', { rate, by }); sim.log.seal(); } });
@@ -65,10 +65,10 @@ export function makeCore(parts) {
       snapshot() { alive(); snapAt = -1; return snapNow(); },
       drain() { alive(); return sim.log.drain(); },
       act(a, val, up) {
-        alive(); const w = up ? '' : why(a); if (w) { if (w !== 'none') note(`按了但不能用 ${a} ${w}`); return w; }
+        alive(); const w = up ? '' : why(a); if (w) { const text = `按了但不能用 ${a} ${w}`; if (text !== denied) note(denied = text); return w; } if (!up) denied = '';
         const q = val === undefined ? undefined : quantize(val), me = sim.S.me;
         // 有變才記：按住不動的搖桿不必每一格一筆
-        if (!up && q !== undefined && !pending.some(e => e.a === a) && a in me.held && JSON.stringify(me.held[a]) === JSON.stringify(q)) return '';
+        if (!up && typeof q === 'object' && !pending.some(e => e.a === a) && a in me.held && JSON.stringify(me.held[a]) === JSON.stringify(q)) return '';
         const i = pending.findIndex(e => e.kind === 'action' && e.a === a && !e.up && !up && typeof q === 'object'); const e = { kind: 'action', a, ...(q === undefined ? {} : { v: q }), ...(up ? { up: true } : {}) }; if (i >= 0) pending[i] = e; else pending.push(e);
         return '';
       },
