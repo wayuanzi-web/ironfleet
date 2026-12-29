@@ -242,13 +242,13 @@ worker.postMessage({ job: "fast", save, stop: ["contact"], maxSteps: 36000 });
 
 | `do` | 核心做什麼 | 畫面看哪裡（給座位包與 `base/` 的意圖） | 誰接手 |
 |---|---|---|---|
-| `end` | 再跑 3 秒【預設】讓人看清楚，判定，整條鏈結束。任務已達成就算贏 | 自己的殘骸 | 沒有人 |
+| `end` | 再跑 3 秒【預設】讓人看清楚，判定，**整條鏈結束，中間段也一樣**（`ended: "lost"`）。任務已達成就算贏 | 自己的殘骸 | 沒有人 |
 | `next-unit`、`when: "now"` | 生命數減一；3 秒後在起點生出下一個，自動坐進去；計時不停。沒有名額就先占離玩家最遠那個友軍的名額 | 殘骸 3 秒 → 新機 | 玩家 |
-| `next-unit`、`when: "next-seg"` | 這一段照 `ai-takeover` 跑到該段的結束條件，下一段用新的；剩幾條命記在這一段結果的 `chainState.livesLeft`，下一段接著用 | 戰場（主要目標） | 這段電腦，下段玩家 |
+| `next-unit`、`when: "next-seg"` | 這一段由電腦跑到該段的結束條件，收場是 `trip`，下一段用新的；剩幾條命記在這一段結果的 `livesLeft`，下一段接著用。**後面沒有別的段，就當成 `end`** | 戰場（主要目標） | 這段電腦，下段玩家 |
 | `ai-takeover` | 座位離開；同隊照命令打到 `until`；結束時查 `needs`，沒達到最多一顆星 | 戰場，可以拖曳、可以跳過（第 19 題的快跑） | 電腦 |
 | `watch` | 同上但不查 `needs`，到這一段結束 | 戰場 | 電腦 |
 
-  生命數用完的 `next-unit` 當成 `end`。無雙一律當成 `next-unit`／`now`／不限次數。
+  生命數用完的 `next-unit` 當成 `end`。電腦接手打到底，最多再跑 `guard.aiFinishSec` 180 秒【預設】，到了就照現在判，不會停在半路。無雙一律當成 `next-unit`／`now`／不限次數。
 - **哪些有座位**：看 `unit.json` 的 `seats`。飛機、有名字的作戰艦艇、潛艦、戰車、轟炸機有；空清單＝只能下命令：商船、登陸艇、固定火點、步兵隊（玩家步兵是以後的事）、背景單位、佈景物。
 - 同一艘兩個角色（`shareWith`）只生一個單位；沒選的那一半由 `auto` 交給電腦。
 - **以後開放戰鬥中換座位**，要補的只有三樣，核心不用改：①單位表上的選擇畫面 ②`seats[].takeover`（可不可以中途坐進去，現在就留欄位、預設 `false`）③換過去之後鏡頭怎麼飛。不准換到背景單位。
@@ -899,28 +899,63 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 | `boost` | `playerBoost` 算好的表；沒有是 `null` |
 | `roles`、`player` | 可玩角色；玩家坐哪一個 `{ role, seat, preset }`，可以是 `null` |
 | `goal`、`bar` | 已挑好這種組合的那一套 |
-| `endWhen` | 這一段什麼時候打完；中間段一定有時間保底（0-5b 檢查） |
+| `endWhen` | 這一段什麼時候打完。角色沒有自己的 `goal`、後面還有別的段，就一定有，而且一定有時間保底（0-5b 檢查） |
 | `sets` | 分隊合稱：代號 → 分隊編號清單 |
 | `pickedOrder` | 這次輪到的題目，沒有是 `null`。變化與題目由外殼照戰績次數挑好，寫進整場紀錄；重播不看戰績 |
 | `difficulty` | 第 7 題 |
-| `watch` | 這條鏈後面還會問到的條件：步驟的 `when`、選項的 `showIf`、`carry` 的 `count.when`。核心每一段都一起數，數到多少放進 `chainState.counts`；不然走到那一步才問，前面已經沒有人記 |
-| `chainState` | 整條鏈到目前為止的累計：計數、每一段重來幾次（段 → 次數，因為條件 `restarts` 是一段一段問的）、選過什麼、`livesLeft` 還剩幾條命（`null`＝不限）。由 `schema/` 從整場紀錄照順序疊出來，不另外存；同一段走兩次，兩次的計數加在一起。單位的狀態由 `schema/` 換進 `groups[]`、世界在 `worldState`，沒有另一包 `carry` |
+| `watch` | 這條鏈會問到的條件：鏈的 `goal`、這個角色在這一段的 `goal`、步驟的 `when`、選項的 `showIf`、`carry` 的 `count.when`。核心每一段都一起數，數到多少寫進這一段結果的 `tally`；不然走到那一步才問，前面已經沒有人記 |
+| `chainState` | 整條鏈到目前為止的累計：計數、每一段重來幾次（段 → 次數，因為條件 `restarts` 是一段一段問的）、選過什麼、`livesLeft` 還剩幾條命（`null`＝不限）。**只由 `chainState()` 從整場紀錄疊出來**，不另外存、結果裡也沒有，所以不會重複加；怎麼疊看下面。單位的狀態由 `schema/` 換進 `groups[]`、世界在 `worldState`，沒有另一包 `carry` |
 
 `BattleResult`
 
 | 欄位 | 內容 |
 |---|---|
-| `outcome`、`because`、`step` | `win`／`lose`／`partial`／`done`（中間段打完、不判輸贏，這時 `stars` 是 `null`）；為什麼（語言檔代號＋數字）；第幾步。中途離開沒有結果 |
+| `outcome`、`because`、`step` | **這一段自己的**輸贏 `win`／`lose`／`partial`；`done`＝這個角色在這一段沒有自己的 `goal`，不判，這時 `stars` 是 `null`；為什麼（語言檔代號＋數字）；第幾步。中途離開沒有結果 |
+| `ended`、`chain` | 怎麼收場的（下面的收場表）；整條鏈還走不走：`next`、`stop` |
 | `mode` | 玩法零件 `ModeRules.end()` 交回的圖表資料 |
 | `stars`、`partialStars` | 三顆星各自成不成、每一條做到多少；部分達成另給幾顆（0–2） |
 | `units` | 每個單位一筆：`life`、`rest`、`left`（三格的意思見第 28 節）、`cause`、`by`、`credit`、位置航向航速、`zones`、`flood`、`heel`、`fires`、`ammo`、`fuel`、`hangar`、`sinkClass`、`also` |
 | `worldState` | 整份 `WorldState`（含 `slicks`、`wrecks`、`props`） |
 | `counts` | 各隊 進場／擊沉／擊落／撤離／剩下，分玩家、友軍 |
-| `chainState` | 更新後的累計 |
+| `tally`、`chose` | 這一段數到多少（條件的鍵 → 做到多少、總共多少）；這一段戰鬥中選了什麼。都只有這一段的，不含前面 |
+| `livesLeft`、`starCap` | `next-seg` 還剩幾條命；最多幾顆星：電腦接手而 `needs` 沒達到是 1，其他 3 |
 | `key` | 關鍵一發、命中時間線要的事件編號 |
 
 - **條件只由 `core/` 判**，玩法零件不登記自己的條件。`rules.js` 只有 `start`、`onEvent`、`tick`、`end`，記結算圖要的數字。類型特有的條件用 `mode.json` 的組合條件；真的沒有的，由 `core/` 新增一條（只增不改）。
 - **整條鏈的 `lose` 每一段都算**，成立就當場結束，不等這一段打完。
+- **一條路線怎麼收尾**（參考程式 `docs/plans/07-chain/chain.mjs`，文字和它不同時照它）。先看怎麼收場：
+
+| 戰役檔寫的 | `ended` | 整條鏈 |
+|---|---|---|
+| 自己的 `goal` 的 `win` 成立；或後面沒有別的段、鏈的 `goal` 的 `win` 成立 | `won` | 往下 |
+| `endWhen`、`onDry` 的 `finish`、時間表的 `end: true`、電腦接手跑到底 | `over` | 往下；但自己有 `goal` 而沒贏、也沒部分達成，就停 |
+| `onDry` 的 `return`；`next-seg` 還有命。後面沒有別的段時，`return` 算 `over`、`next-seg` 算 `lost` | `trip` | 往下，就算這一段自己的 `goal` 沒達成 |
+| 時間表的 `end: "win"` | `script-win` | 往下 |
+| `lose` 成立（段的或鏈的）；`onDry` 的 `retry`（任務已不可能，給重來鍵） | `failed` | **停** |
+| `onPlayerLost` 的 `end`；`next-unit` 的命用完 | `lost` | **停** |
+| 無雙的場長上限 | `timeout` | **停** |
+| 時間表的 `end: "lose"` | `script-lose` | **停** |
+
+  再看後面有沒有步。每一格都有答案：
+
+| 這一段的結果 | 後面還有步 | 後面沒有步 | 這一段誰判 | 整條鏈誰判 |
+|---|---|---|---|---|
+| 贏 `win` | 往下走 | 結束 | `core/`，打完那一刻 | `settleChain` |
+| 部分達成 `partial` | 往下走 | 結束 | 同上 | `settleChain` |
+| 不判 `done`（沒有自己的 `goal`） | 往下走 | 結束 | 沒有人，只記做到多少 | `settleChain` |
+| 輸 `lose`，收場是 `trip` | 往下走 | 結束 | 同上 | `settleChain` |
+| 輸 `lose`，其他收場 | **結束** | 結束 | 同上 | `settleChain` |
+| 中途就該結束（`chain: "stop"`），不管這一段判成什麼 | **結束，後面的步都不走** | 結束 | 同上 | `settleChain`；達成以後才沉的還是贏 |
+| 玩家離開 | 停在這一步，沒有結果。回來接交戰存檔，或從這一段開頭重打 | 同左 | 不判 | 不判、不記戰績；放棄就清掉整場紀錄 |
+
+- **整條鏈的輸贏與星數只有 `settleChain(run)` 一個地方判**（`core/`），在 `nextStep` 回 `end` 之後叫：
+  - 鏈有 `goal`：拿整場紀錄判，含最後的航程與選擇。時間表寫死的照寫死的；`failed` 就是沒贏；其他看 `win` 成不成立 → 沒贏再看 `partial`，好幾條成立取星多的 → 都沒有就是輸。
+  - 鏈沒有 `goal`：看最後打的那一段自己的結果。`stars: "average"` 時，每一段的星取平均、小數捨去，贏了至少一顆。那一段是 `done` 而且鏈是停下來的（還沒走到有任務的段就沉了）＝輸；是 `done` 又正常走完＝戰役檔寫錯，檢查會擋。
+  - 任何一段的 `starCap` 是 1，整條最多一顆。
+  - 戰鬥中的最後一段（後面沒有別的段）用同一套判 `win`，所以畫面上看到的和結算一樣。
+- **`chainState()` 怎麼疊**：照 `path` 的順序。`chose`＝段間選的、航程途中選的（`transit.picked`，鍵是那一段航程的 `options`）、戰鬥中選的（結果的 `chose`）；`restarts`＝每一步的次數照段相加；`livesLeft`＝最後一個不是 `null` 的；`counts`＝各段的 `tally` 照條件的種類疊（0-5b 第 5 題）：鎖住的相加，會變回去的看最後記到的那一段，要從頭守到尾的取最差的一段。
+- **`tally` 的鍵**是 `condKey(條件)`：條件本身的文字，參數照字母排，拿掉要多少（`atLeast` `atMost` `atLeastFrac` `atMostFrac`）和看哪一段（`segment` `eachSegment`）。所以同一件事問 1 艘、問 3 艘，只數一次。問的分隊不在這一段就不寫；沒有任何一段寫過的，那個條件不成立。
+- **回來了沒 `returned`**：段裡降落、飛到家就算。沒有演降落的（投完就收場，後面只剩航程與選擇）：鏈正常走完、玩家的機子還在、油沒用完，就算回來了。
 - **「看結算」**：達標而且寫了 `ask` 的，核心發 `end-ask`、繼續跑；玩家按 `tmp.result` 才真的結束，或到了時間保底。
 - **一條鏈只有一份整場紀錄 `ChainRun`**（型別在 `engine/public.d.ts`）。下一段的 `BattleSetup`、交戰存檔、輸入紀錄的開頭、換版後重開，**都從它取，別的地方不再各存一份**：
 
@@ -931,7 +966,8 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 
   - **`step` 是步驟代號**：步驟有寫 `id` 用 `id`，沒寫用 `seg`、`choices`、`transit` 的名字。一條鏈裡不重複，也不准和別的段同名（0-5b 檢查）。所以同一段走兩次，兩筆分得開；換版後步驟多一個、少一個，也不會認錯，記「第幾步」的數字就會。`goto` 只能往後跳，一步最多走一次。
   - 沒走到的、條件不成立跳過的，不記。
-- **接下一段**：外殼叫 `nextStep(run)`（`core/`，條件只由它判）問下一步是什麼 → 選擇就記一筆；航程就算完記一筆；打一段就加一筆 `result: null` 的，再叫 `buildSetup(run)`（`schema/`）組出 `BattleSetup` → 打完把結果填進那一筆。`buildSetup` 照 `carry` 的 `from` 找**最近走過的那一步**，隔幾步都找得到；規則五條在 0-5b 第 1 題第 5 點。再套 `between`、`worst`、換算表。**重來這一段**：同一筆的 `result` 回到 `null`、`restarts` 加 1；整場再打一次：新的一份，`path` 是空的，變化與題目照舊。**`between.floodSec`**：核心提供 `settle(ship, sec, counterFlood)`，只跑浮沉。段間沉了的照實算，由檢查工具用四種組合各跑一次，沉的列警告。
+- **電腦開的角色也記**：沒選的角色由電腦照 `order` 開（`ifNotChosen` 預設 `"ai"`），結果的 `units` 一樣用**角色代號**記損傷、油、彈，下一段照樣帶入，和玩家開的沒有分別。`shareWith` 是同一個單位，只記一筆，寫被共用的那一個。只有 `"absent"`、這種兵器沒有它的機種、或來源那一段沒有這個角色，才用 `ifSkipped`。電腦開的在前一段沒了，下一段不出場；玩家的沒了還接得下去（`next-seg`），下一段是一架新的，用那一段自己的開場狀態，不帶殘骸。
+- **接下一段**：外殼叫 `nextStep(run)`（`core/`，條件只由它判）問下一步是什麼（最後一段寫 `chain: "stop"` 就回 `end`） → 選擇就記一筆；航程就算完記一筆；打一段就加一筆 `result: null` 的，再叫 `buildSetup(run)`（`schema/`）組出 `BattleSetup` → 打完把結果填進那一筆。`buildSetup` 照 `carry` 的 `from` 找**最近走過的那一步**，隔幾步都找得到；規則在 0-5b 第 1 題第 5 點。回 `end` 就叫 `settleChain(run)` 拿整條鏈的輸贏與星數，記戰績。再套 `between`、`worst`、換算表。**重來這一段**：同一筆的 `result` 回到 `null`、`restarts` 加 1；整場再打一次：新的一份，`path` 是空的，變化與題目照舊。**`between.floodSec`**：核心提供 `settle(ship, sec, counterFlood)`，只跑浮沉。段間沉了的照實算，由檢查工具用四種組合各跑一次，沉的列警告。
 - 沒進場的隊伍原樣帶回（`left: "not-entered"`）。
 - **兩段登陸**：前段 `strike` 或 `gunnery`，後段 `landing`，帶 `zones`（火點三態）、`marks`、`fires` 與數量；兩邊認得同一組火點，靠的是同一個場景的接點名稱。
 - **主線**：每場結束存 `{ 戰役/場次, 組合, 結果 }`；主線只是照 `timeline.json` 讀這張表決定下一場，核心不知道有主線。
@@ -948,12 +984,14 @@ const run = { schema: 1, campaign: "pacific.doolittle-1942", chain: "raid", arms
   { kind: "seg", step: "drop-1", seg: "drop", role: "pilot", result: r6 },
   { kind: "choice", step: "again", choice: "again", picked: "yes" },
   { kind: "seg", step: "drop-2", seg: "drop", role: "pilot", restarts: 0, result: null } ] };
-const setup = buildSetup(run, campaign, { judge, settle });   // 飛機的油彈接 r6，不是 r5
+const setup = buildSetup(run, campaign, { judge, chainState, settle });   // 飛機的油彈接 r6，不是 r5
 // 打完：填進最後一筆，再問下一步
 nextStep(run, campaign);   // { kind: "seg", step: "escape", seg: "escape", roles: ["pilot"] }
+// 走完了：{ kind: "end" }，整條鏈在這裡判
+settleChain(run, campaign);   // { outcome: "win", total: 2, stars: [{ ok: true }, { ok: true }, { ok: false }], at: "escape", … }
 ```
 
-**怎麼驗**：掃 `engine/core` 找不到 `historic`、`breakthrough`；三條命的 `next-seg` 在第一段用掉一條，第二段開始時剩兩條；兩段假戰役自動接起來，火點狀態與數量對；把第二段單獨打（用 `ifSkipped`）也行；**同一段在鏈上走兩次的，在第二次存檔、重開、打完，接到的是第二次後面那一步**，帶入的是第一次的結果；中間隔了一段的帶入（珍珠港末段接第一段的船）拿得到；9 份試填檔的每一條路線都從頭走到尾一次；沒有玩家時，帶畫面與不帶畫面逐步相同；邊界三段各觸發一次，敵艦隊全沉時不當掉。
+**怎麼驗**：掃 `engine/core` 找不到 `historic`、`breakthrough`；三條命的 `next-seg` 在第一段用掉一條，第二段開始時剩兩條；兩段假戰役自動接起來，火點狀態與數量對；把第二段單獨打（用 `ifSkipped`）也行；**同一段在鏈上走兩次的，在第二次存檔、重開、打完，接到的是第二次後面那一步**，帶入的是第一次的結果；中間隔了一段的帶入（珍珠港末段接第一段的船）拿得到；**9 份試填檔的每一條路線 × 每一種收場都走到有輸贏、有星數**（`docs/plans/07-chain/walk.mjs` 改成正式測試）；**中間段沉了但已達標，鏈停下來、照判**；停在 `done` 的段一樣有輸贏；電腦開的角色把損傷與油彈帶到下一段；同一份紀錄疊兩次，累計相同；沒有玩家時，帶畫面與不帶畫面逐步相同；邊界三段各觸發一次，敵艦隊全沉時不當掉。
 
 ## 18. 航程結算、下一次接觸、大編隊、背景單位
 
@@ -1164,7 +1202,7 @@ interface Weapon {
             "inflight": {"missile": 16, "bomb": 24, "torpedo": 8},
             "pools": {"bullet": 2048, "shell": 384, "missile": 96, "bomb": 96, "torpedo": 48, "depth": 64},
             "world": {"marks": 64, "fires": 64, "slicks": 24, "wrecks": 32, "areas": 48, "gridCells": 20000, "decor": 600}},
-  "guard": {"stepMs": 4, "frameSimMs": 12, "showEventsPerStep": 256, "aheadPerStep": 20} }
+  "guard": {"stepMs": 4, "frameSimMs": 12, "showEventsPerStep": 256, "aheadPerStep": 20, "aiFinishSec": 180} }
 ```
 
 ## 25. 要改骨架
@@ -1244,7 +1282,7 @@ SCALE.md 第 4 節第 5 條的「進水每 3 步錯開」同第 1 列，字面�
 | 第 8 題 傷害、投射記錄 | `Damage`、`DamageResult`、`Release` |
 | 第 11 題 情報 | `Intel`、`Contact` |
 | 第 13 題 世界 | `World`、`WorldState` |
-| 第 17 題 交戰的進與出、一條鏈怎麼走 | `BattleSetup`、`BattleResult`、`UnitResult`、`ChainRun`、`RunStep`、`ChainState`；`nextStep`、`judge`、`buildSetup`、`fitRun` |
+| 第 17 題 交戰的進與出、一條鏈怎麼走 | `BattleSetup`、`BattleResult`、`UnitResult`、`ChainRun`、`RunStep`、`ChainState`、`ChainResult`；`nextStep`、`judge`、`settleChain`、`chainState`、`condKey`、`transit`、`settle`、`buildSetup`、`fitRun` |
 | 第 20–22 題 存檔、事件、紀錄 | `SaveState`、`EventData`、`InputHead`、`InputEntry` |
 
 - `Behavior`、`Weapon`（第 23 節）只在 `engine/` 裡用，**不放進 `public.d.ts`**：`modes/`、`seats/` 用不到，放進去就會被一起鎖住。佔位可以刪掉。
