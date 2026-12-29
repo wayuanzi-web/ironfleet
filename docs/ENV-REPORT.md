@@ -18,8 +18,8 @@
 | e Blender 重建大和 | 通過，和現有檔完全相同 | — |
 | e2 不用 Blender | 通過 | — |
 | e3 重新壓縮 | 通過：0.96 MB、0.97 MB，節點沒少 | — |
-| f 骨架與自動檢查 | 推得上去；本機壞樣本會紅。`check` 是否變綠看合併請求 | — |
-| g 推不上流程檔 | 流程檔推上去了就不需要（看合併請求） | — |
+| f 骨架與自動檢查 | 通過：推得上去、`check` 綠、本機壞樣本會紅 | — |
+| g 推不上流程檔 | 不需要：流程檔推得上去 | — |
 | h2 搬經典版小檔 | 推得上去（`test/lib.js`） | — |
 | i 推 gh-pages | 通過 | — |
 | v WebKit（本機一半） | 沒測成：下載站被網路政策擋下 | 等 j3 在 GitHub 流程試 |
@@ -151,6 +151,8 @@ fa18e.glb    1,922,880 → 966,472    節點 43 → 43，名稱相同；貼圖 1
 乾淨的分支：紅線掃描通過
 ```
 
+- 合併請求 #1 的 `check`：`success`（提交 a2b0c11）。
+- 開合併請求後，平台在內文尾端自動加了一行通用的 Claude Code 署名連結，不含任何對話代號。
 - 公開 repo 的自動檢查要不要錢：不用。repo 查到 `visibility: public`。GitHub 文件寫「Standard GitHub-hosted runners in public repositories」免費，不扣額度（[GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，查到的是 2026-12-28 的存檔）。用較大的機器型號才會收費。
 - `.claude/settings.json` 只有關掉對話連結的設定；專案的對話線可能不讀，推送前仍要人工檢查。
 
@@ -179,6 +181,7 @@ HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host
 | 08:40:29 | 開工 |
 | 08:40:46 → 08:41:14 | 收到主控的測試通知、回「收到」（試水 l 的這一半） |
 | 08:45:54 | 本機試水做完、寫報告 |
+| 約 08:48 | 開合併請求 #1、`check` 變綠 |
 
 交件（請審）時刻寫在對話線的最後一則訊息。額度用掉多少：對話線看不到。
 
