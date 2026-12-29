@@ -5,7 +5,7 @@ id: BP-MODEL-001
 必照: 是
 適用: tools/models/**, packs/*/models/*/*/params.json, packs/*/models/*/*/detail/**
 生效日期: 2026-12-29
-生效提交: #38
+生效提交: #43
 做法簿第幾號起: 1
 升級時機: 下一件才用
 自動檢查: 只能靠人看
