@@ -12,6 +12,7 @@ export function body(P, { level }) {
   try {
     writeJson(path.join(dir, 'params.json'), P); const out = path.join(dir, 'body.json'); runBlender([new URL('../warship.py', import.meta.url).pathname, dir, out, level >= 5 ? 'body-close' : 'body'], out);
     const made = JSON.parse(fs.readFileSync(out, 'utf8'));
-    return { hull: soups(made.hull, P.dims.deckLib ? { deck: ['deck', P.dims.deckLib] } : {}), super: [...soups(made.super), ...shapes((P.blocks || []).filter((b) => b.shape !== 'deckhouse')).values()], ...(P.hull.portholes?.length && { fine: soups(made.fine) }) };
+    const all = { hull: soups(made.hull, P.dims.deckLib ? { deck: ['deck', P.dims.deckLib] } : {}), super: [...soups(made.super), ...shapes((P.blocks || []).filter((b) => b.shape !== 'deckhouse')).values()], ...(Object.keys(made.fine).length && { fine: soups(made.fine) }) };
+    return Object.defineProperty(all, 'wires', { value: made.wires }); // 線纜不是網格，另外交
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
