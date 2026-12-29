@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "hagushi-1945",
+  "kind": "scene",
+  "name": "景15 渡具知海灘與讀谷機場",
+  "year": "1945-04-01",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N26_00_E127_00。雲端機器讀得到"},
+    "etopo": {"title": "ETOPO1 海底地形（AWS Terrain Tiles 的 terrarium 格式）", "url": "https://registry.opendata.aws/terrain-tiles", "kind": "水深資料", "license": "公有領域，標美國海洋暨大氣總署（https://github.com/tilezen/joerd/blob/master/docs/attribution.md ）", "note": "海底格距約 1.8 公里，只夠看外海深不深；岸邊、礁盤、港內不能用。雲端機器讀得到"},
+    "gsi": {"title": "日本國土地理院 基盤地圖資訊、空中寫真", "url": "https://www.gsi.go.jp/LAW/2930-qa.html", "kind": "高度資料與舊航照（只拿來核對）", "license": "網站內容照公共資料利用規約 1.0，要寫出處；高度資料屬測量法的基本測量成果，複製或拿來再出版可能要申請承認。舊航照下載版不用申請、要寫出處（https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html ）", "note": "雲端機器連不到。申請的事沒弄清楚以前，成品的高度一律用 Copernicus，這一份只用來看"},
+    "army": {"title": "陸軍官方戰史 Okinawa: The Last Battle 第三章", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Okinawa/USA-P-Okinawa-3.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "usmc": {"title": "美國陸戰隊二戰史 第五卷第二篇第四章", "url": "https://ibiblio.org/hyperwar/USMC/V/USMC-V-II-4.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "tide": {"title": "日本氣象廳 那霸 潮位表 2025", "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/pdf_hourly/2025/NH.pdf", "kind": "潮位", "license": "氣象廳網站內容可自由使用、要寫出處；只取數字", "note": "基準在平均海平面下 118 公分；4 月最高 214、最低 -21 公分"},
+    "l791": {"title": "美國陸軍製圖局 琉球 1:50,000（L791）", "url": "https://maps.lib.utexas.edu/maps/ams/ryukyu_retto_50k/index.html", "kind": "戰時地圖", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "note": "沖繩哪幾張還沒對"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [26.375, 127.74], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "海堤後約 700 公尺，比謝川口北邊"},
+    {"item": "岸線（北座標、東座標）", "value": [[-2000, 29], [-1500, 57], [-1000, -303], [-500, -552], [0, -857], [500, -913], [1000, -1217], [1500, -1716], [2000, -1772], [3000, -2243], [4000, -2604]], "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "有戰後填土，照 1945 年的圖收"},
+    {"item": "比謝川口", "value": [50, -1500], "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "推估", "note": "照高度檔的低地判斷，誤差約 ±200"},
+    {"item": "讀谷機場台地", "value": {"x": [-600, 1000], "y": [1500, 3500], "top": "65–99"}, "unit": "公尺", "src": ["cop"], "conf": "推估", "note": "離灘頭約 1 哩（1.6 公里）（army）"},
+    {"item": "海堤高", "value": 3.0, "unit": "公尺", "src": ["army"], "conf": "兩源一致", "note": "10 呎；手冊 3 公尺"},
+    {"item": "灘深", "value": "約 20 碼（18 公尺）", "unit": "", "src": ["army"], "conf": "單源"},
+    {"item": "灘後地形", "value": "慢慢升到約 50 呎（15 公尺）", "unit": "", "src": ["army"], "conf": "單源"},
+    {"item": "礁盤寬", "value": "200–400 碼（183–366 公尺）", "unit": "", "src": ["army"], "conf": "單源"},
+    {"item": "礁盤面高", "value": -0.5, "unit": "公尺", "src": [], "conf": "依戰史推定", "note": "滿潮時登陸車與部分登陸艇過得去"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -1.1, "normal": 0, "high": 0.95}, "unit": "公尺", "src": ["tide"], "conf": "推估", "note": "大潮的低與高"},
+    {"item": "這一場用的潮位", "value": 0.8, "unit": "公尺", "src": ["army", "tide"], "conf": "依戰史推定", "note": "08:30 登陸，滿潮 09:30"},
+    {"item": "外海水深", "value": "2 公里外 18–53；4 公里外 71–115；再往西 300 以上", "unit": "公尺", "src": ["etopo"], "conf": "量到", "note": "格子 1.8 公里"},
+    {"item": "出發線", "value": "4,000 碼（3,658 公尺）", "unit": "", "src": ["army"], "conf": "單源"},
+    {"item": "岸轟", "value": "戰艦 10、巡洋艦 9、驅逐艦 23、砲艇 177", "unit": "", "src": ["army"], "conf": "單源"},
+    {"item": "能見度", "value": "10 哩，後來 5–7 哩", "unit": "", "src": ["army"], "conf": "單源", "note": "16 公里，後來 8–11"},
+    {"item": "讀谷機場跑道", "value": "三條，長度沒查到", "unit": "", "src": ["usmc"], "conf": "待查證", "note": "登陸當天先清出 30×3,000 呎（9×914 公尺）的一條"},
+    {"item": "08:30 的太陽", "value": "高約 28 度、方位約 100 度（東，在陸地那邊）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1945-04-01", "what": "梯田、龜甲墓、松樹、小村；海堤一整條，艦砲與工兵炸開缺口；機場有土堤掩體與假飛機", "src": ["army", "usmc"], "conf": "兩源一致"},
+    {"state": "現在", "what": "讀谷機場已拆成農地與道路；岸邊有填土、旅館、漁港", "src": ["cop"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "登陸圖（陸軍圖 8）", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Okinawa/USA-P-Okinawa-3.html", "by": "美國陸軍", "year": "1948 出版", "license": "美國政府作品，公有領域", "use": "灘頭分界、機場、比謝川", "conf": "只讀到標題"},
+    {"title": "陸戰隊二戰史 圖 6、7 與附圖二", "url": "https://ibiblio.org/hyperwar/USMC/V/maps/USMC-V-6.jpg", "by": "美國陸戰隊", "year": "1968 出版", "license": "美國政府作品，公有領域", "use": "灘頭、讀谷機場", "conf": "只讀到標題"},
+    {"title": "80-G-339242：登陸", "url": "https://ibiblio.org/hyperwar/USMC/V/img/USMC-V-p110b.jpg", "by": "美國海軍；原件國家檔案館", "year": "1945-04-01", "license": "美國政府作品，公有領域", "use": "登陸車隊、海堤、岸後", "conf": "只讀到說明"},
+    {"title": "琉球 1:50,000（L791）", "url": "https://maps.lib.utexas.edu/maps/ams/ryukyu_retto_50k/index.html", "by": "美國陸軍製圖局", "year": "1940 年代", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "use": "岸線、道路、機場", "conf": "只讀到圖幅清單"},
+    {"title": "1945 年前後的航照", "url": "https://www.gsi.go.jp/LAW/2930-qa.html", "by": "日本國土地理院（多為美軍拍攝）", "year": "1945–1948", "license": "網站內容照公共資料利用規約 1.0，要寫出處；高度資料屬測量法的基本測量成果，複製或拿來再出版可能要申請承認。舊航照下載版不用申請、要寫出處（https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html ）", "use": "機場與海堤", "conf": "沒打開"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "原點", "pick": "偏在灘頭後面", "why": "3×2 公里要同時裝海堤與機場南緣"},
+    {"what": "潮位", "pick": "用 +0.8", "why": "戰史寫滿潮前一小時登陸"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "讀谷機場三條跑道的長度與方向",
+    "海堤的真實分段",
+    "L791 是哪幾張",
+    "8 月 9 日降落的是不是這一座（手冊也寫待查證）"
+  ],
+  "forBattle": [
+    "海堤缺口由艦砲打開：數量 5 是手冊的，位置照照片。"
+  ]
+}

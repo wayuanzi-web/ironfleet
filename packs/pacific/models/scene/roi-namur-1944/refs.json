@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "roi-namur-1944",
+  "kind": "scene",
+  "name": "景11 羅伊與那慕爾",
+  "year": "1944-02-01",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N09_00_E167_00。雲端機器讀得到"},
+    "mono": {"title": "陸戰隊專書 The Marshalls 第二章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Marshalls/USMC-M-Marshalls-2.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "hist": {"title": "美國陸戰隊二戰史 第三卷第三篇第三章", "url": "https://ibiblio.org/hyperwar/USMC/III/USMC-III-III-3.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "army": {"title": "陸軍官方戰史 Seizure of the Gilberts and Marshalls 第十八章", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Gilberts/USA-P-Gilberts-18.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "wiki": {"title": "英文維基：羅伊—那慕爾", "url": "https://en.wikipedia.org/wiki/Roi-Namur", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "tide": {"title": "Tide-forecast：瓜加林環礁潮汐推算", "url": "https://www.tide-forecast.com/tide/Kwajalein-Atoll-Marshall-Islands/tide-times", "kind": "商業推算", "license": "有著作權；只取數字與事實，不抄文句", "note": "基準是最低低潮面，小潮約 0.14–0.91、大潮約 -0.27–1.51"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [9.3975, 167.475], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "兩島中間"},
+    {"item": "羅伊（西）", "value": {"x": [-1093, 96], "y": [-467, 546]}, "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "量到", "note": "約 1.2×1.0 公里；東緣是現在的填土，1944 年要往西縮"},
+    {"item": "那慕爾（東）", "value": {"x": [300, 1194], "y": [-835, 301]}, "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "推估", "note": "約 0.9×1.1 公里；西緣是照兩島隔 400 碼推的"},
+    {"item": "兩島的距離", "value": "約 400 碼（366 公尺）", "unit": "", "src": ["mono"], "conf": "單源", "note": "**現在整片填平了**，1944-12 以前海軍工兵填的（wiki）；要切開"},
+    {"item": "連著兩島的", "value": "一條堤道與南側（潟湖側）的沙嘴", "unit": "", "src": ["mono"], "conf": "依戰史推定", "note": "寬 6 公尺、面高 1.2，沒有數字"},
+    {"item": "羅伊高度", "value": "1–4", "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "空曠，沒有樹"},
+    {"item": "那慕爾高度", "value": "真地面 1–3；高度檔 5–16 是樹", "unit": "公尺", "src": ["cop"], "conf": "推估", "note": "用 shape.json 刻"},
+    {"item": "礁盤", "value": "外海側 600 碼（549 公尺）；潟湖側不超過 300 碼（274）", "unit": "", "src": ["mono"], "conf": "單源", "note": "碼頭外約 200 碼有礁；水到 5.5 呎"},
+    {"item": "礁盤面高", "value": -0.8, "unit": "公尺", "src": ["mono"], "conf": "依戰史推定"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -0.75, "normal": 0, "high": 0.75}, "unit": "公尺", "src": ["tide"], "conf": "推估", "note": "小潮只有約 ±0.4"},
+    {"item": "火點", "value": "圓形碉堡 4 座，直徑約 40 呎（12 公尺）、牆厚 4 呎（1.2）；機槍掩體 19（羅伊 9、那慕爾 10）；12.7 公分雙聯 2；20 公釐與機槍 28", "unit": "", "src": ["mono"], "conf": "單源"},
+    {"item": "反戰車壕", "value": "羅伊灘頭正後方一條；那慕爾綠二灘頭後面一段", "unit": "", "src": ["mono"], "conf": "單源"},
+    {"item": "控制線", "value": "羅伊離岸 200–350 碼；那慕爾 400–500 碼", "unit": "", "src": ["mono"], "conf": "單源", "note": "183–320、366–457 公尺"},
+    {"item": "大爆炸", "value": "約 13:05，那慕爾；坑像一座大游泳池；煙超過 1,000 呎（305 公尺）", "unit": "", "src": ["mono", "hist"], "conf": "兩源一致", "note": "坑取直徑 30、深 4 公尺，**依戰史推定**"},
+    {"item": "艦砲距離", "value": "最近 1,900 碼（1,737 公尺）", "unit": "", "src": ["mono"], "conf": "單源"},
+    {"item": "12:00 的太陽", "value": "高約 59 度、方位約 150 度", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1944-02-01", "what": "羅伊光禿、三條跑道成形；那慕爾棕櫚與麵包樹、密集房舍，砲轟後倒塌；水泥海堤只在羅伊東北與西北角", "src": ["mono", "hist"], "conf": "兩源一致"},
+    {"state": "1944-12 以後", "what": "兩島之間填平，成一座島；現在是雷達站與跑道", "src": ["wiki", "cop"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "登陸圖（專書圖 3）", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Marshalls/maps/USMC-M-Marshalls-3.jpg", "by": "美國陸戰隊", "year": "1954 出版", "license": "美國政府作品，公有領域", "use": "**先看這張**：灘頭、控制線、跑道、壕", "conf": "只讀到標題"},
+    {"title": "陸戰隊二戰史 圖 9", "url": "https://ibiblio.org/hyperwar/USMC/III/maps/USMC-III-9.jpg", "by": "美國陸戰隊", "year": "1966 出版", "license": "美國政府作品，公有領域", "use": "兩島的火點；圖 10 與附圖五在同一處", "conf": "只讀到標題"},
+    {"title": "空照（第 310、326 頁）", "url": "https://ibiblio.org/hyperwar/USA/USA-P-Gilberts/USA-P-Gilberts-18.html", "by": "美國海軍、陸軍", "year": "1944-02", "license": "美國政府作品，公有領域", "use": "兩島、堤道、沙嘴", "conf": "只讀到說明"},
+    {"title": "127-N-72407：大爆炸", "url": "https://www.gutenberg.org/ebooks/48898", "by": "美國陸戰隊；原件國家檔案館", "year": "1944-02-01", "license": "美國政府作品，推估公有領域；轉載頁沒有另寫授權", "use": "煙柱的樣子", "conf": "只讀到說明"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "兩島之間", "pick": "切開 366 公尺", "why": "戰史寫 400 碼；現在的高度檔是連著的"},
+    {"what": "那慕爾的地面", "pick": "1–3 公尺手刻", "why": "高度檔量到樹"}
+  ],
+  "conflicts": [
+    "兩座島當年的長寬，讀到的戰史都沒寫數字。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開專書圖 3 與圖 9：島形、堤道、碼頭、掩體位置",
+    "礁面高"
+  ],
+  "forBattle": [
+    "從羅伊看得到那慕爾的煙柱，兩邊同時看得見。"
+  ]
+}
