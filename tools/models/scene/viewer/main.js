@@ -17,7 +17,7 @@ const meter = { on: false, tris: 0, draws: 0, tex: 0 };
   const three = gl.texStorage3D.bind(gl); gl.texStorage3D = (t, l, f, w, h, d) => { meter.tex += w * h * d * BYTES[f]; three(t, l, f, w, h, d); };
 }
 
-const LIGHT = 'const vec3 SUN=normalize(vec3(-.81,.47,-.36));vec3 lit(vec3 c,vec3 n){return c*(.42+.18*n.y+.72*max(dot(n,SUN),0.));}vec3 haze(vec3 c,float d){return mix(c,vec3(.62,.70,.74),1.-exp(-d/14000.));}';
+const LIGHT = 'uniform float uFar;const vec3 SUN=normalize(vec3(-.81,.47,-.36));vec3 lit(vec3 c,vec3 n){return c*(.42+.18*n.y+.72*max(dot(n,SUN),0.));}vec3 haze(vec3 c,float d){return mix(c,vec3(.62,.70,.74),1.-exp(-d/uFar));}';
 const program = (vs, fs) => {
   const p = gl.createProgram();
   for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, `#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;\n${src}`); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
@@ -30,10 +30,10 @@ const LAYERS = 1024;
 const ground = program(`layout(location=0) in vec3 g;layout(location=1) in vec4 t;uniform mat4 uM;uniform float uHalf;uniform sampler2DArray uH;out vec3 vP;out vec3 vN;
 vec3 at(ivec2 q){vec2 p=clamp(t.xy+vec2(q-1)*t.z,-uHalf,uHalf);return vec3(p.x,texelFetch(uH,ivec3(q,int(t.w)),0).r,-p.y);}
 void main(){ivec2 q=ivec2(g.xy)+1;vec3 p=at(q);vec3 a=at(q+ivec2(1,0))-at(q-ivec2(1,0));vec3 b=at(q+ivec2(0,1))-at(q-ivec2(0,1));vec3 n=cross(a,b);vN=dot(n,n)>0.?normalize(n):vec3(0,1,0);p.y-=g.z*t.z*2.;vP=p;gl_Position=uM*vec4(p,1.);}`,
-`in vec3 vP;in vec3 vN;uniform vec3 uEye;uniform sampler2D uG;uniform float uR,uKind;uniform vec3 uCover;out vec4 o;${LIGHT}
+`in vec3 vP;in vec3 vN;uniform vec3 uEye;uniform sampler2D uG;uniform float uR,uKind,uIso;uniform vec3 uCover;out vec4 o;${LIGHT}
 void main(){float h=vP.y;vec3 c;vec2 k=vec2(vP.x+uR,uR+vP.z)/(2.*uR);bool in1=all(greaterThan(k,vec2(0.)))&&all(lessThan(k,vec2(1.)));
 if(uKind>.5)c=in1?texture(uG,k).rgb:(h>0.?uCover:vec3(.23,.38,.43));else c=h>0.?vec3(.66,.65,.60):mix(vec3(.46,.56,.56),vec3(.16,.27,.32),clamp(-h/8.,0.,1.));
-float s=h/5.;float w=fwidth(s);float line=1.-smoothstep(0.,1.4,abs(fract(s-.5)-.5)/max(w,1e-4));if(h>.6&&w<.45)c*=1.-.45*line;
+float s=h/uIso;float w=fwidth(s);float line=1.-smoothstep(0.,1.4,abs(fract(s-.5)-.5)/max(w,1e-4));if(h>.6&&w<.45)c*=1.-.45*line;
 vec3 n=normalize(vN);o=vec4(haze(lit(c,n),distance(vP,uEye)),1.);}`);
 const things = program(`layout(location=0) in vec3 g;layout(location=1) in vec4 a;layout(location=2) in vec4 b;uniform mat4 uM;out vec3 vP;out float vY;
 void main(){vec3 q=g*b.xyz;float s=sin(b.w),c=cos(b.w);vec3 p=vec3(a.x+q.x*c-q.z*s,a.z+q.y,-a.y+q.x*s+q.z*c);vP=p;vY=g.y;gl_Position=uM*vec4(p,1.);}`,
@@ -91,15 +91,15 @@ function draw() {
   if (!now) return null;
   const k = Math.min(2, devicePixelRatio); const [w, h] = [Math.round(canvas.clientWidth * k), Math.round(canvas.clientHeight * k)];
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-  tick++; const c = camera(); const m = S.matrix(c, 1, 120000); const look = state.look; const f = S.frame(now, c, look, state.quality); const eye = [c.eye[0], c.eye[2], -c.eye[1]];
+  tick++; const c = camera(); const m = S.matrix(c, Math.min(100, Math.max(1, c.eye[2] / 8)), 150000); const look = state.look; const f = S.frame(now, c, look, state.quality); const eye = [c.eye[0], c.eye[2], -c.eye[1]];
   gl.viewport(0, 0, w, h); gl.clearColor(0.62, 0.7, 0.74, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-  const use = (p) => { gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uM, false, m); gl.uniform3fv(p.u.uEye, eye); return p.u; };
+  const use = (p) => { gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uM, false, m); gl.uniform3fv(p.u.uEye, eye); gl.uniform1f(p.u.uFar, Math.max(14000, c.eye[2] * 8)); return p.u; }; // 越高看得越遠，俯視大場景才不會整片灰
   // 比 8 公尺深的整格不送進顯示卡（海面底下看不到），這裡墊一片深海的顏色
   const x = use(flat); const lines = (pts, mode, color) => { gl.bindVertexArray(lineVao); gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts.flat()), gl.DYNAMIC_DRAW); gl.uniform4f(x.uC, ...color); gl.drawArrays(mode, 0, pts.length); };
   const q = 60000; const sheet = (y) => [[-q, y, -q], [q, y, -q], [q, y, q], [-q, y, -q], [q, y, q], [-q, y, q]];
   lines(sheet(-8), gl.TRIANGLES, [...(state.kind ? [0.23, 0.38, 0.43] : [0.16, 0.27, 0.32]).map((v) => v * 0.937), 0.999]);
   meter.tris = 0; meter.draws = 0; meter.on = true;
-  const u = use(ground); gl.uniform1f(u.uHalf, now.half); gl.uniform1f(u.uR, now.terrain.radiusM); gl.uniform1f(u.uKind, state.kind ? 1 : 0); gl.uniform3f(u.uCover, 0.23, 0.35, 0.19); gl.uniform1i(u.uH, 0); gl.uniform1i(u.uG, 1);
+  const u = use(ground); gl.uniform1f(u.uIso, now.terrain.radiusM > 5000 ? 20 : 5); gl.uniform1f(u.uHalf, now.half); gl.uniform1f(u.uR, now.terrain.radiusM); gl.uniform1f(u.uKind, state.kind ? 1 : 0); gl.uniform3f(u.uCover, ...(now.terrain.outer?.cover === 'grass' ? [0.41, 0.5, 0.27] : [0.23, 0.35, 0.19])); gl.uniform1i(u.uH, 0); gl.uniform1i(u.uG, 1);
   const rows = Object.values(f.tiles).map((l) => l.map(([e, n, step]) => [e, n, step, slot(e, n, step)]));
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, now.heights); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, now.kinds); gl.bindVertexArray(tileVao);
   for (const l of rows) if (l.length) { gl.bindBuffer(gl.ARRAY_BUFFER, instances); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(l.flat()), gl.DYNAMIC_DRAW); gl.drawElementsInstanced(gl.TRIANGLES, tileIndex, gl.UNSIGNED_SHORT, 0, l.length); }
@@ -112,12 +112,12 @@ function draw() {
   meter.on = false; const got = { tris: meter.tris, draws: meter.draws };
   // 海面由引擎負責，這裡只墊一片平的，不算進場景
   use(flat);
-  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); lines(sheet(0), gl.TRIANGLES, [0.24, 0.41, 0.48, 0.62]); gl.depthMask(true); gl.disable(gl.BLEND);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 6); lines(sheet(0), gl.TRIANGLES, [0.24, 0.41, 0.48, 0.62]); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
   $('tags').replaceChildren();
   if (state.anchors) {
     gl.disable(gl.DEPTH_TEST);
     for (const [name, a] of Object.entries(now.anchors.anchors)) {
-      const up = (p) => [p[0], (a.snap === 'water' ? 0 : Math.max(0, now.h(p[0], p[1]))) + (p[2] ?? a.up ?? 0) + 1, -p[1]]; const color = [...(ANCHOR[name.split('_')[0]] || [1, 1, 1]), 1]; let pts = (a.at ? [a.at] : a.line || a.poly).map(up);
+      const up = (p) => [p[0], (p[2] ?? (a.snap === 'water' ? 0 : Math.max(0, now.h(p[0], p[1]))) + (a.up ?? 0)) + 1, -p[1]]; const color = [...(ANCHOR[name.split('_')[0]] || [1, 1, 1]), 1]; let pts = (a.at ? [a.at] : a.line || a.poly).map(up);
       const tag = pts[Math.floor(pts.length / 2)]; if (a.r && !name.startsWith('smoke')) pts = Array.from({ length: 25 }, (_, i) => up([a.at[0] + Math.sin((i * Math.PI) / 12) * a.r, a.at[1] + Math.cos((i * Math.PI) / 12) * a.r])); if (a.poly) pts.push(pts[0]);
       lines(pts, pts.length > 1 ? gl.LINE_STRIP : gl.POINTS, color); if (a.hdg !== undefined && a.at) { const r = (a.hdg * Math.PI) / 180; lines([up(a.at), up([a.at[0] + Math.sin(r) * 14, a.at[1] + Math.cos(r) * 14])], gl.LINES, color); }
       const o = [0, 1, 2, 3].map((i) => tag[0] * m[i] + tag[1] * m[4 + i] + tag[2] * m[8 + i] + m[12 + i]); if (o[3] <= 0 || Math.abs(o[0]) > o[3] || Math.abs(o[1]) > o[3]) continue;
