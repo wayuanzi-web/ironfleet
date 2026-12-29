@@ -6,7 +6,7 @@ const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)
 const byId = (l, id) => (Array.isArray(l) ? l.find((x) => x?.id === id) : undefined);
 export const stepId = (s) => s.id ?? s.seg ?? s.choices ?? s.transit;
 export const rampageArms = (ch) => ch.rampageArms ?? ch.arms;
-/** 一種玩法：{ chain, arms, rampage, difficulty, variants, challenges, choices: [[選擇, 選項]], order, walked? } */
+/** 一種玩法：{ chain, arms, rampage, difficulty, variants, challenges, choices: [[選擇, 選項]], order, walked?, drop? }；drop＝不套的那幾筆選項，「題.選項.第幾筆」 */
 export const pickOf = (chain, arms, rampage, more = {}) => ({ chain, arms, rampage, difficulty: 'normal', variants: [], challenges: [], choices: [], order: null, ...more });
 /** 一條鏈有哪幾種：兵器 × 無雙關、2、3 倍 */
 export const combosOf = (ch, choices = [2, 3]) => [...ch.arms.map((a) => [a, 0]), ...rampageArms(ch).flatMap((a) => choices.map((x) => [a, x]))];
@@ -44,7 +44,7 @@ export function layersOf(file, pick) {
   for (const [q, o] of pick.choices) {
     const i = ch.steps.findIndex((s) => (s.choices ?? byId(file.transits, s.transit)?.options) === q);
     // 改命令的換成一般的補丁，先後才對：後面的難度、挑戰卡照樣蓋得過它
-    const patch = (e) => ('set' in e || 'add' in e || 'remove' in e ? [e] : e.group ? orderSpots(file, ch, i, e.group, pick.walked).map((S) => ({ set: `segments.${S.id}.groups.${e.group}.order`, to: e.order })) : []);
+    const patch = (e, n) => (pick.drop?.includes(`${q}.${o}.${n}`) ? [] : 'set' in e || 'add' in e || 'remove' in e ? [e] : e.group ? orderSpots(file, ch, i, e.group, pick.walked).map((S) => ({ set: `segments.${S.id}.groups.${e.group}.order`, to: e.order, needs: `segments.${S.id}.groups.${e.group}` })) : []);
     add(`choices.${q}.options.${o}.effect`, byId(byId(file.choices, q)?.options, o)?.effect?.flatMap(patch));
   }
   if (pick.order && !pick.rampage) {
@@ -73,7 +73,7 @@ export function picksOf(file) {
     if (arms === 'breakthrough') for (const c of file.challenges ?? []) if ((c.rampage ?? [0, 2, 3]).includes(x)) one(c.id, { challenges: [c.id] });
     for (const s of ch.steps) {
       const q = s.choices ?? byId(file.transits, s.transit)?.options;
-      for (const o of byId(file.choices, q)?.options ?? []) if (o.effect?.some((e) => !('goto' in e) && !('group' in e))) one(`${q}＝${o.id}`, { choices: [[q, o.id]] });
+      for (const o of byId(file.choices, q)?.options ?? []) if (o.effect?.some((e) => !('goto' in e))) one(`${q}＝${o.id}`, { choices: [[q, o.id]] });
     }
     if (!x) for (const G of [ch.goal, ...segsOf(file, ch).flatMap((S) => Object.values(S.roles).map((R) => R.goal))]) for (const o of G?.[arms]?.orders ?? []) if (o.patch?.length) one(o.id, { order: o.id });
     for (const d of ['easy', 'hard']) if (file.byDifficulty?.[d]?.patch?.length) one(d, { difficulty: d });

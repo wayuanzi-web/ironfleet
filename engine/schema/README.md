@@ -28,6 +28,8 @@ const setup = buildSetup(run, campaign, core);                          // 開�
 
 `fitRun` 說接得上的，`buildSetup` 就組得出來。選項不在了、新版多問了一題，用新版的預設；有條件才問的題不補，條件要核心才判得了。
 
+無雙的補丁、變化可以拿掉背景的隊。選項點名的隊這一次不在，那一筆就略過、命令照原來的，`skipped` 寫是哪一筆；選項的其他部分照樣有用。檢查時：要改命令的那一隊被無雙拿掉只提醒，叫別人去找已經拿掉的隊就擋。變化、選項、挑戰卡疊在一起的組合太多，檢查不展開，靠開場這一層接住。
+
 交給核心的樣子以 `engine/public.d.ts` 的 `BattleSetup` 為準；寫 `Json` 的格子是：
 
 | 格 | 內容 |
@@ -43,6 +45,7 @@ const setup = buildSetup(run, campaign, core);                          // 開�
 | `run.path[].loadout` | `null`＝預設；掛載名；或 `{name, ammo: "standard"\|"plus", stores}` |
 | `scale[]` | 〔倍增〕補好的，加 `groups`（哪幾隊）、`base`、`total`（乘好的總數）；併在一起的名字也放進 `sets` |
 | `boost` | 武器代號 → 六格 |
+| `skipped` | 略過了哪幾筆選項或補丁，一樣一句；沒有就沒有這一格 |
 
 ## 有哪些
 | 檔 | 做什麼 |
@@ -52,6 +55,7 @@ const setup = buildSetup(run, campaign, core);                          // 開�
 | `checks/` | 欄位表寫不出來的規則：接點、任務、無雙、好幾段、補給、互相指的檔 |
 | `campaign.js` | `checkCampaign(檔, 資料室)`：先查原文，再把每條鏈 × 兵器 × 無雙展開各查一次 |
 | `load.js` | 從代號找到檔、變體、規則包、替換表 |
+| `orders.js` | 選項點名的隊還在不在 |
 | `patch.js`、`expand.js` | 補丁，和補丁的先後：兵器 → 無雙 → 史實無雙 → 變化 → 選項 → 題目 → 難度 → 挑戰卡 |
 | `migrate.js`、`migrate/` | 舊檔一次升一版 |
 | `ready.js`、`place.js` | 補預設、換角度、換座標。**整個遊戲只有這裡換角度** |

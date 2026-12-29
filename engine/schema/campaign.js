@@ -3,6 +3,7 @@ import { makeReport } from './report.js';
 import { makeChecker, isObj } from './shape.js';
 import { T } from './tables/index.js';
 import { picksOf, expand, segsOf, stepId, orderSpots } from './expand.js';
+import { gapOf } from './orders.js';
 import { checkWhole } from './checks/whole.js';
 import { checkGoals } from './checks/goals.js';
 import { checkSegment, checkAim } from './checks/segments.js';
@@ -76,10 +77,25 @@ function choiceOrders(file, c) {
     });
   });
 }
+/** 展開以後，選項點名的隊被無雙、變化拿掉了：要改命令的那一隊不在只提醒，開場會略過；去找的、放出來的不在就擋 */
+function lostOrders(file, D, pick, ch, put) {
+  const spots = pick.choices.flatMap(([q, o]) => byId(byId(D.choices, q).options, o).effect.flatMap((e, n) => (e.group ? orderSpots(file, ch, ch.steps.findIndex((s) => (s.choices ?? byId(file.transits, s.transit)?.options) === q), e.group).map((S) => ({ S, e, at: `choices.${q}.options.${o}.effect.${n}` })) : [])));
+  for (const S of segsOf(file, ch)) for (const q of asked(S)) for (const o of byId(file.choices, q)?.options ?? []) (o.effect ?? []).forEach((e, n) => spots.push({ S, e, at: `choices.${q}.options.${o.id}.effect.${n}`, fight: true }));
+  for (const { S, e, at, fight } of spots) {
+    const gap = gapOf(byId(D.segments, S.id), e);
+    // 原文就沒有的，前面查原文時說過了；出擊前選的，去找誰已經換進命令，展開以後就查得到
+    if (!gap || gapOf(S, e) || (!gap.own && !fight)) continue;
+    put(gap.own ? 'warn' : 'bad', at, gap.own ? `沒有 ${gap.id}，選了這一項也不會動它` : `沒有 ${gap.id}，這一項去找它或放它`);
+  }
+}
+const byId = (l, id) => l?.find((x) => x.id === id);
+/** 這一段戰鬥中會問哪幾題 */
+const asked = (S) => (S.events ?? []).flatMap((x) => [x.do].flat()).map((a) => a.choice).filter(Boolean);
 /** 每一種玩法展開以後再查一次 */
 function each(file, report, look, slots) {
   const classOf = look.classOf ?? ((u) => look.unit?.(u)?.class);
   const covers = new Map();
+  const lost = new Map();
   for (const { label, pick, plain } of picksOf(file)) {
     const { file: D, bad, covers: over } = expand(file, pick);
     for (const x of bad) report.bad(x.path, x.say);
@@ -95,8 +111,10 @@ function each(file, report, look, slots) {
       checkArrivals(S, report, look, (name) => { const a = A?.[name.slice(1)]; return a?.line ?? (a?.at ? [a.at] : null); });
       if (plain) slots.push({ chain: ch.id, segment: S.id, arms: pick.arms, rampage: pick.rampage, ...noteSlots(D, S, pick.arms, pick.rampage, classOf, report) });
     }
+    lostOrders(file, D, pick, ch, (level, path, say) => { const k = `${path} ${say}`; if (!lost.has(k)) lost.set(k, { level, path, say, label }); });
     if (pick.rampage) checkTimes(D, ch, pick.arms, pick.rampage, report);
     report.at = '';
   }
+  for (const x of lost.values()) report[x.level](x.path, `展開 ${x.label}：${x.say}`);
   for (const x of covers.values()) report.info(x.path, `${x.by} 蓋掉 ${x.over}`);
 }

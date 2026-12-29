@@ -4,7 +4,8 @@ import { stepId } from './expand.js';
 import { goalOf, rampageOf, boostOf } from './goal.js';
 import { placer } from './place.js';
 import { ready, readyPart, readySome, condition } from './ready.js';
-import { fitStores, openRun, unitOf } from './run.js';
+import { gapOf } from './orders.js';
+import { fitStores, lostOrder, openRun, unitOf } from './run.js';
 import { byArms, clone, isObj } from './shape.js';
 import { MOVES } from './tables/index.js';
 
@@ -41,7 +42,7 @@ export function moonOf(date, time) {
 export function buildSetup(run, campaign, core) {
   const now = run.path.at(-1);
   if (now?.kind !== 'seg' || now.result) throw new Error('整場紀錄的最後一步要是還沒打的那一段');
-  const { file, bad, lib } = openRun(run, campaign);
+  const { file, bad, lib, skipped } = openRun(run, campaign);
   if (bad.length) throw new Error(`補丁套不上：${bad.map((x) => `${x.path} ${x.say}`).join('；')}`);
   const ch = byId(file.chains, run.chain);
   if (ch.steps.filter((s) => s.seg).length !== 1 || !ch.steps.at(-1).seg || ch.steps.some((s) => s.transit)) throw new Error(`好幾段、有航程的鏈還不會接（0-5e 的規則還沒搬進來）：${run.chain}`);
@@ -121,7 +122,7 @@ export function buildSetup(run, campaign, core) {
   });
 
   // 角色：這一步選得到的，和它們共用的那一個
-  const wanted = new Set(step.roles);
+  const wanted = new Set(step.roles.filter((r) => raw.roles[r]));
   for (const r of wanted) if (raw.roles[r].shareWith) wanted.add(raw.roles[r].shareWith);
   const roles = [...wanted].filter((r) => unitOf(file, raw, run.arms, r)).map((r) => {
     const R = S.roles[r];
@@ -170,6 +171,9 @@ export function buildSetup(run, campaign, core) {
   for (const x of scale) for (const q of x.queue) unit(q.unit);
   const asked = new Set(S.events.flatMap((e) => list(e.do)).map((a) => a.choice).filter(Boolean));
 
+  // 戰鬥中才問的：點名的隊這一次不在，那一筆不交給核心
+  const choices = (file.choices ?? []).filter((c) => asked.has(c.id)).map((c) => ({ ...c, options: c.options.map((o) => ({ ...o, effect: (o.effect ?? []).filter((e) => { const gap = gapOf(raw, e); if (gap) skipped.push(lostOrder(c.id, o.id, e, gap)); return !gap; }) })) }));
+
   return clone({
     run, play, seed: now.seed, difficulty: difficultyOf(run, file, raw, now.slots), slots: now.slots,
     env: envOf(file, raw, S), world: worldOf(raw, S, place, tables.terrain[raw.world.terrain]), worldState: carry && Object.keys(carry.world).length ? { props: [], marks: [], fires: [], slicks: [], wrecks: [], areas: [], grids: {}, networks: {}, ...carry.world } : null,
@@ -178,12 +182,13 @@ export function buildSetup(run, campaign, core) {
     // 併在一起的群有自己的名字，任務會問它
     sets: { ...S.sets, ...Object.fromEntries(scale.filter((x) => !groups.some((g) => g.id === x.id)).map((x) => [x.id, x.groups])) },
     lanes: S.lanes.map((l) => ({ id: l.id, path: laneAt(raw, S, l), waves: l.waves })), events: S.events,
-    choices: (file.choices ?? []).filter((c) => asked.has(c.id)).map((c) => readyPart('選擇', c, place)),
+    choices: choices.map((c) => readyPart('選擇', c, place)),
     scale, rampage: rampageOf(run, file, mine), boost: me ? boostOf(run, file, raw, me.id, mine) : null,
     roles, player: me ? { role: me.id, seat: me.seat, preset: me.preset } : null,
     goal: task, bar: (me && arms(S.roles[me.id].bar)) ?? null, endWhen: S.endWhen,
     pickedOrder: order ? without(readyPart('指定打法', order, place), ['patch', 'first', 'inTurn']) : null,
     watch: [], chainState: core.chainState(run, campaign),
+    ...(skipped.length && { skipped }),
   });
 }
 

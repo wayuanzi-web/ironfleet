@@ -49,15 +49,19 @@ export function applyOne(root, x) {
 }
 /**
  * 照順序套好幾層。layers：[{ name, base, patch }]，base＝路徑前面要補的（段的補丁從那一段算起）。
- * 回傳 { bad: [{ path, say }], covers: [{ path, by, over }] }：同一層改到同一格是 bad；後一層蓋掉前一層只列在 covers。
+ * 回傳 { bad: [{ path, say, gone? }], covers: [{ path, by, over }] }：同一層改到同一格是 bad；後一層蓋掉前一層只列在 covers。
+ * gone＝套不上是因為前面的層已經把那個東西拿掉了（檢查一樣擋；組開場時兩層疊在一起沒查過，略過）
  */
 export function applyLayers(root, layers) {
   const bad = [];
   const covers = [];
   const done = [];
+  const removed = [];
   for (const { name, base = '', patch } of layers) {
     const mine = [];
     (Array.isArray(patch) ? patch : []).forEach((x, i) => {
+      // needs：這一格已經被前面的層拿掉了，這一筆就不套，也不算錯
+      if (x.needs && look(root, x.needs) === undefined) return;
       const own = pathOf(x);
       if (typeof own !== 'string') return;
       const add = 'add' in x;
@@ -71,7 +75,9 @@ export function applyLayers(root, layers) {
       const under = done.filter((y) => touches(y.full, full) && !(add && y.add));
       for (const y of under) covers.push({ path: full, by: name, over: y.name });
       const why = applyOne(root, { ...x, ...('set' in x ? { set: base + own } : add ? { add: base + own } : { remove: base + own }) });
-      if (why) bad.push({ path: at, say: why });
+      const gone = why && removed.find((y) => full === y || full.startsWith(`${y}.`));
+      if (why) bad.push({ path: at, say: why, ...(gone && { gone }) });
+      else if ('remove' in x) removed.push(full);
     });
     done.push(...mine.map((y) => ({ ...y, name })));
   }

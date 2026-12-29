@@ -38,6 +38,8 @@
 | 戰役檔的格子有錯，先不查語言檔與替換表 | 一個錯字會連帶報一長串 | `format/pack.js` |
 | 自己配的掛載叫 `custom`，加量的叫 `名字+plus`，都多寫一套進兵器表 | 核心只照名字拿，不用認識「加量」 | `setup.js` 的 `loadoutOf()` |
 | 自己配的有掛不上的，拿掉那一樣、場照開，寫在 `roles[].more.missing`；太重的少掛 | 主控定：說得出是哪一種，不能整場丟例外 | `run.js` 的 `fitStores()` |
+| 選項點名的隊被無雙、變化拿掉：開場略過那一筆，寫在 `BattleSetup.skipped`；檢查時，要改命令的那一隊不在只提醒，去找的隊不在就擋 | 主控定：拿掉背景的隊是正當寫法，要開得了場 | `engine/schema/orders.js`、`campaign.js` 的 `lostOrders()` |
+| 變化、題目、挑戰卡疊起來時，要改的東西前一層已經拿掉：略過並寫在 `skipped` | 疊起來的組合檢查不展開 | `patch.js` 的 `gone` |
 | 自己配的只查掛點在不在、多重；不查 `kinds` | 穿越是掛載自由 | 同上 |
 | 新版多出來、有條件才問的題不補預設 | 條件要核心才判得了 | `run.js` 的 `withNew()` |
 | 兩個數的點一律換成三個數 `[東, 上, 南]` | 核心把兩個數的當 `[x, z]`，混著用會放錯 | `place.js` 的 `vec()` |
@@ -68,7 +70,7 @@
   1. 時刻：這裡給 `env.timeSec`（當天第幾秒），世界讀 `env.time`（`"08:00"`）。不改會一律當成中午。
   2. `latLon`：這裡是弧度，世界當度用。
   3. `world.anchors`：這裡已經是 `[東, 上, 南]`，`makePlaces` 還當［東, 北］再翻一次。
-- **09（外殼）**：穿越的掛載頁列得出哪些武器，就把那份清單給 `openCampaign` 的第四個參數；讀存檔時把 `fitRun` 的 `dropped`、開打前把 `roles[].more.missing` 給玩家看。
+- **09（外殼）**：穿越的掛載頁列得出哪些武器，就把那份清單給 `openCampaign` 的第四個參數；讀存檔時把 `fitRun` 的 `dropped`、開打前把 `roles[].more.missing`、`skipped` 給玩家看。
 - **00**：`engine/public.d.ts` 這一筆加了 `openCampaign`，和 `buildSetup` 第三個參數的三個選填格（`carryIn`、`applyCarry`、`howMany`），主控同意由 08 寫。第 2 輪再加 `openCampaign` 的 `weapons`，`applyCarry` 改成和 #84（`9c1156c`）的寫法接得上。#43 要是動到同一段，以 #43 為準再接上。
 - **檢查工具（1-6b 要的，1-2 不改既有的檢查）**：`tools/check/deps.js` 的 `SIM` 加上 `engine/world/` 這一層的檔，不含 `engine/world/draw/`；`DRAW` 加上 `engine/world/draw/`。等 `line/09-world` 進主線再加，另開一筆。
 - **還沒有人做**：把場景的 `ground.png` 解成每一格的號碼交給 `makeWorld`。這裡不讀圖檔，要由載入的外殼或打包程式做。
