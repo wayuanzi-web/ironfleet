@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "hatsuharu-1945",
+  "name": "初春型與白露型（本體：初霜）",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：初春型", "url": "https://en.wikipedia.org/wiki/Hatsuharu-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enH": {"title": "英文維基：初霜（1933）", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Hatsushimo_(1933)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jaC": {"title": "日文維基：初春型", "url": "https://ja.wikipedia.org/wiki/初春型駆逐艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "navy": {"title": "Navypedia：初春型", "url": "https://navypedia.org/ships/japan/jap_dd_hatsuharu.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：初春型", "url": "https://rikukaigun.org/Nishida/e/stc0425.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jw": {"title": "大日本帝国海軍艦艇：初霜", "url": "https://japanese-warship.com/destroyer/hatsushimo/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "trom": {"title": "初霜行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/hatsus_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "navyS": {"title": "Navypedia：白露型", "url": "https://navypedia.org/ships/japan/jap_dd_shiratsuyu.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishiS": {"title": "Materials of IJN：白露型", "url": "https://rikukaigun.org/Nishida/e/stc0426.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jaS": {"title": "日文維基：白露型", "url": "https://ja.wikipedia.org/wiki/白露型駆逐艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enS": {"title": "英文維基：白露型", "url": "https://en.wikipedia.org/wiki/Shiratsuyu-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "初春型全長", "value": 109.5, "unit": "公尺", "src": ["navy", "nishi", "enC", "jw"], "conf": "多源一致"},
+    {"item": "初春型水線長", "value": 105.5, "unit": "公尺", "src": ["navy", "nishi", "enH", "jw"], "conf": "多源一致"},
+    {"item": "初春型垂線間長", "value": 103.5, "unit": "公尺", "src": ["navy", "nishi", "enH"], "conf": "多源一致"},
+    {"item": "初春型最大寬", "value": 10.0, "unit": "公尺", "src": ["navy", "nishi", "enC", "jw"], "conf": "多源一致"},
+    {"item": "初春型吃水（改裝後、滿載平均）", "value": 3.775, "unit": "公尺", "src": ["jaC"], "conf": "單源", "note": "很多表寫 3.0 或 3.03，那是改裝前的計畫值，不能拿來畫水線"},
+    {"item": "初春型標準排水量（改裝後）", "value": 1715, "unit": "噸", "src": ["navy", "nishi", "jw"], "conf": "多源一致"},
+    {"item": "初春型公試排水量（改裝後）", "value": 2066, "unit": "噸", "src": ["nishi"], "conf": "單源", "alt": [{"value": 2069.7, "src": "jaC"}], "note": "2,069.7 是子日的值，日文頁標成標準排水量，依數字推估是公試"},
+    {"item": "初春型滿載排水量（改裝後）", "value": 2240, "unit": "噸", "src": ["navy"], "conf": "單源"},
+    {"item": "初春型主砲（1945）", "value": "12.7 公分連裝 2 座（前後各 1）；單裝砲已拆", "unit": "", "src": ["jw", "trom", "navy"], "conf": "多源一致"},
+    {"item": "初春型魚雷管", "value": "61 公分三聯裝 2 座", "unit": "", "src": ["nishi", "jw", "navy"], "conf": "多源一致"},
+    {"item": "白露型全長", "value": 110.0, "unit": "公尺", "src": ["navyS", "jaS"], "conf": "打架", "alt": [{"value": 109.6, "src": "enS"}]},
+    {"item": "白露型水線長", "value": 107.5, "unit": "公尺", "src": ["navyS", "nishiS", "enS"], "conf": "多源一致"},
+    {"item": "白露型垂線間長", "value": 103.5, "unit": "公尺", "src": ["navyS", "nishiS", "enS"], "conf": "多源一致"},
+    {"item": "白露型最大寬", "value": 9.9, "unit": "公尺", "src": ["navyS", "nishiS", "enS"], "conf": "多源一致"},
+    {"item": "白露型吃水", "value": 3.5, "unit": "公尺", "src": ["navyS", "nishiS", "enS"], "conf": "多源一致", "note": "日文頁另有滿載平均 3.875"},
+    {"item": "白露型標準排水量", "value": 1685, "unit": "噸", "src": ["navyS", "nishiS"], "conf": "兩源一致"},
+    {"item": "白露型魚雷管", "value": "61 公分四聯裝 2 座", "unit": "", "src": ["navyS", "nishiS", "jaS"], "conf": "多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1942 差分（珊瑚海、瓜島夜一）", "what": "主砲連裝 2＋單裝 1；對空是 40 公釐單裝 2 挺（1942 底到 1943-01 才換 25 公釐雙聯裝）；沒有電探", "src": ["trom", "jaS", "enC"], "conf": "多源一致"},
+    {"state": "初霜 1943-01", "what": "後煙囪兩側 40 公釐單裝換成 25 公釐雙聯裝 2 座", "src": ["trom", "jw", "enH"], "conf": "多源一致"},
+    {"state": "初霜 1943-10", "what": "單裝砲換成三聯裝 1 座；艦橋前加雙聯裝 1 座", "src": ["trom", "enH"], "conf": "兩源一致"},
+    {"state": "初霜 1944-05", "what": "前桅 22 號電探；艦橋旁加單裝 2 挺", "src": ["trom"], "conf": "單源"},
+    {"state": "初霜 1944-08 至 09（蘇里高差分參考）", "what": "再加單裝 8 挺；後桅 13 號電探；13 公釐單裝 4 挺。合計三聯裝 3、雙聯裝 1、單裝 10", "src": ["trom", "jw"], "conf": "兩源一致"},
+    {"state": "初霜 1945-03-27 以後（這一個模型）", "what": "再加單裝 5 挺：三聯裝 3、雙聯裝 1、單裝 15，共 26 管；13 公釐單裝 4 挺移到船中", "src": ["trom", "jw"], "conf": "推估（相加）"},
+    {"state": "白露型和初春型的差別", "what": "船身是另一個設計（水線長 2 公尺）；四聯裝魚雷管；艦橋較低較緊湊；煙囪形狀與傾角不同", "src": ["jaS", "enS"], "conf": "兩源一致"},
+    {"state": "有明、夕暮", "what": "船身較寬（10.3 或 10.6，來源不同），和初霜不能共用船殼", "src": ["navy", "jaC"], "conf": "打架"}
+  ],
+  "images": [
+    {"title": "初春 1934", "url": "https://en.wikipedia.com/wiki/File:Japanese_destroyer_Hatsuharu_1934.jpg", "by": "頁面讀不到", "year": "1934", "license": "查不到（只看到搜尋結果的標題）", "use": "船身側面；改裝前後的上層不同", "conf": "只有標題"},
+    {"title": "夕暮", "url": "https://www.wikipedia.com/wiki/File:Yugure_II.jpg", "by": "頁面讀不到", "year": "頁面讀不到", "license": "查不到（只看到搜尋結果的標題）", "use": "後期船身", "conf": "只有標題"},
+    {"title": "初霜（1941 年以前）", "url": "https://ja.wikipedia.org/wiki/初霜_(初春型駆逐艦)", "by": "頁面沒寫", "year": "1941 以前", "license": "查不到（只讀到圖說）", "use": "改裝後的側面", "conf": "只有圖說"},
+    {"title": "若葉與霞停泊幌筵海峽", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Kasumi_(1937)", "by": "頁面沒寫", "year": "1944-06", "license": "查不到（只讀到圖說）", "use": "同型艦 1944 年狀態", "conf": "只有圖說"},
+    {"title": "日本國會圖書館 CPD-1 艦艇圖面", "url": "https://ndlsearch.ndl.go.jp/rnavi/occupation/CPD_1", "by": "日本國會圖書館（原件美國國家檔案館）", "year": "1932–1945", "license": "查不到（頁面沒寫轉載條件；標「網路公開」）", "use": "官方總圖；有沒有這一型還沒查到", "conf": "艦名清單讀不到"}
+  ],
+  "license": "沒有一張確認過授權。全部只看著核對，不描形、不存檔、不散布。",
+  "decide": [
+    {"what": "本體是哪一艘", "pick": "初霜", "why": "擊沉大和要用的是它；行動紀錄逐次寫了加裝"},
+    {"what": "長、寬", "pick": "初霜 109.5／105.5／103.5／10.0；白露型 110.0／107.5／103.5／9.9", "why": "各自來源一致"},
+    {"what": "吃水", "pick": "初霜滿載 3.775，不用 3.03", "why": "3.03 是改裝前的計畫值"},
+    {"what": "兩型共用骨架", "pick": "建議共用上層零件，船殼站位各自一份", "why": "船身是兩個設計，水線長差 2 公尺；總表寫共用骨架，要 22 或主控決定"}
+  ],
+  "conflicts": [
+    "初霜最後的單裝機砲：英文維基艦型頁寫 10，行動紀錄 1945-03 又加 5。採 15。",
+    "40 公釐換 25 公釐的時間：Navypedia 寫 1939–1940，行動紀錄與日文頁寫 1942 底到 1943-01。採後者，影響 1942 差分。",
+    "初春型吃水：3.0／3.03（計畫）、3.35／3.38（英文維基）、3.775（改裝後滿載）。",
+    "22 號電探：英文維基寫 1943-09 先裝、1944-04 再裝一座；行動紀錄只寫 1944-05。採行動紀錄。",
+    "有明、夕暮的寬：10.3（Navypedia）、10.0 或 10.6（日文維基）。",
+    "白露型全長：110.0 對 109.6。採 110.0（要領書與 Navypedia）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "另外兩座三聯裝是哪一次換的、在哪裡",
+    "單裝 15 挺的位置",
+    "型深、桅頂高",
+    "珊瑚海與瓜島夜一實際出場的是哪幾艘（決定 1942 差分做哪一型）",
+    "找一張授權清楚的側面照或總圖",
+    "隔艙壁位置（先標推定）"
+  ]
+}
