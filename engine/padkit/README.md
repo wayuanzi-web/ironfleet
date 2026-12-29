@@ -1,12 +1,28 @@
 # padkit：共用按鍵格與操控零件
 
-把「座位檔＋版面檔＋字」變成「每顆鍵在哪、按下去是哪個動作、印什麼字」；全部只算，不碰網頁。畫出來、收手指由 1-6g 接在這上面。
+把「座位檔＋版面檔＋字」變成畫面上的鍵，把手指、鍵盤、體感變成動作。外殼只叫 `openPad()`（`index.js`）；座位包與玩法零件不直接碰這裡，走 `api`。
+
+## 怎麼接
+```text
+const pad = openPad({ root, data, spec, settings, port, onPause, onHint });
+每一格：port.advance(秒) → pad.frame({ snap: port.snapshot(), dt, alpha })
+換鍵組 pad.phase('deck')｜換畫面 pad.goto('cockpit')｜改設定 pad.settings(新的)｜過場、面板開著 pad.active(false)｜離開 pad.close()
+```
+- `data`＝`actions.json`、`cells.json`、`labels` 用不到、`type.json`、`layouts/` 兩份、語言檔（`seats.json` 加 `ui.json` 合成一份）。
+- `gate()` 回傳「不開後燃的最大油門」（沒有後燃器給 `null`）；`resolve(a, v)` 接座位的 `Seat.resolve`；`pick(x, y)` 回傳點到的目標；`attitude()` 給指向圈用。沒給就少那個功能，不會壞。
+- 面板、過場、暫停開著時一定要 `active(false)`：按著的全部放開，不會有鍵卡住。
 
 | 檔 | 做什麼 | 主要函式 |
 |---|---|---|
 | `seat.js` | 座位檔：展開 `extends`、換鍵組與畫面、決定送出哪個動作 | `expandSeat` `keysFor` `press` `choose` `stateOf` `binds` `splitRef` |
 | `layout.js` | 版面檔：每個位置在哪、放哪一格、手指點到誰 | `place` `bindsAt` `spotAt` `touchBox` `SCREENS`（規定要過的 17 種畫面） |
 | `text.js` | 找鍵名、第二行、原因句；量多寬、放不下換短的 | `keyText` `subTexts` `whyText` `widthOf` `fit` `roomIn` |
+| `input.js` | 手指、鍵盤、體感 → 動作。純狀態機，座標與時間由外面給 | `makeInput` |
+| `stick.js` | 死區、曲線、靈敏度、油門平台、體感濾波、方向量化 | `stickValue` `helmValue` `throttleAt` `dirOf` `makeTilt` |
+| `say.js` | 語言檔取字：數字、單位、鍵名、位置、方位；缺字退回代號並記一筆；假語言 | `makeSay` `pseudo` |
+| `style.js` | 顏色、形狀、圖示、網頁樣式，只有這一份 | `palette` `css` `icon` |
+| `touch.js`、`haptic.js` | 接瀏覽器的手指、鍵盤、體感；手機震動 | `listen` `tiltSource` `makeHaptic` |
+| `draw/keys.js` | 畫鍵、搖桿、舵盤、油門直條；有變才寫 | `makeKeys` |
 | `score.js` | 成績四格 `scoreCells`：取哪一筆、印長的還是短的 | `bestCell` `scoreCells` |
 | `check.js` | 上面全部的資料彼此對得上、排得下、印得下。只給測試叫 | `checkPad` |
 | `layouts/*.json`、`type.json` | 兩種版面；字級與字寬表 | — |
@@ -26,11 +42,23 @@ if (go) {
   if (go.state.why) hint(whyText(lang, go.a, go.state.why)); // 鍵變暗，說原因，不送
   else if (go.goto && go.goto !== api.view) api.goto(go.goto); // 第一下只切過去
   else {
-    const v = seat.resolve ? seat.resolve(go.a, go.v) : go.v;  // 座位補上方向或目標
+    const v = seat.resolve ? seat.resolve(go.a, go.v) : go.v;  // 座位補上方向或目標；不改就原樣回傳 v，回傳 null＝不送
     if (v !== null) port.act(go.a, v);
   }
 }
 ```
+上面只示範「按下」。放開、長按、拖、重複觸發都在 `input.js`，不要自己再寫一份：
+```js
+const input = makeInput({ spec, layout, screen, actions, cells, control: settings.control, host: { keys: () => snap.player.keys, port } });
+input.down(1, x, y, 0);    // 手指編號、座標、秒
+input.tick(0.5);           // 每一格都要叫：長按、按住的油門、等裝填
+input.up(1, 0.6);          // 系統取消用 cancel()；切背景、跳出暫停用 releaseAll()
+```
+- **按住類**（`actions.json` 的 `input: "hold"`）：按下送 `act(a)`，放開送 `act(a, undefined, true)`。設定「按住改成開關」時，第二下才送放開。
+- **有長按的**（`hold` 欄，或版面檔 `instead` 的 `hold`）：0.4 秒到了送長按那一個；沒到就放開才送短按。長按送過，放開不再送短按。
+- **不能用的時候按著不放**：先說原因；變成能用就開始（按著等裝填好）。
+- **`resolve` 不改值要原樣回傳 `v`**，回傳 `undefined` 等於把值拿掉。
+
 輸入紀錄只記 `act` 收到的動作與值，不記座標，所以換版面、左右對調都能重播。
 
 ## 「現在是哪一個」從哪裡來
@@ -40,7 +68,8 @@ if (go) {
 |---|---|---|
 | `"zone.next"`（連按換下一個） | `pick` 現在的、`next` 下一個 | `act('zone.next', next)` |
 | 經典版面拆成三顆的 `W7:bow` | 同上，用 `zone.next` 那一筆 | `act('zone.next', 'bow')`，和連按換到船頭是同一筆 |
-| `"aim.hold"`、`"flap"`（開關） | `on`、`next`（`"on"` 或 `"off"`） | `act('aim.hold', next)` |
+| `"aim.hold"`、`"bay"`、`"gear"`（開關） | `on`、`next`＝`actions.json` 的 `values` 裡的另一個，不一定叫 `on`、`off`（彈艙門 `open`／`shut`，起落架 `down`／`up`） | `act('aim.hold', next)` |
+| `"auto:level"`（帶參數的開關） | 開著時 `on: true`、`next: "off"`；沒開時不用填 `next` | 沒開 `act('auto', 'level')`，開著 `act('auto', 'off')` |
 | `{"cycle": ["dive:in", "dive:out"]}` | `dive:in`、`dive:out` 各一筆，正在做的那一個 `on: true` | 正在做的下一個；都沒有就第一個 |
 | `{"first": ["special:deck", "special:stunt"]}` | 各一筆，輪不到的 `why: "none"` | 第一個不是 `"none"` 的，值是它的參數 |
 | `"save"`、`"call"`（單位決定做哪一種） | `pick` 現在會做的那一種 | `act('save', 'flare')`，字是「干擾彈」 |
