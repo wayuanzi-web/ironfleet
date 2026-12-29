@@ -22,6 +22,8 @@ function patch(root, list, pre = '') {
     if (p.set) o[i < 0 ? last : i] = clone(p.to); else if (p.add) (o[last] ??= []).push(clone(p.item)); else if (i >= 0) o.splice(i, 1); else if (Array.isArray(o)) o.splice(+last, 1); else delete o[last];
   }
 }
+/** 選過的，照先後：出擊前、段間選的，和航程途中問的那一題 @param {ChainRun} run @param {Campaign} B @returns {[string, string][]} */
+export const picks = (run, B) => run.path.flatMap(s => /** @type {[string, string][]} */ (s.kind === 'choice' ? [[s.choice, s.picked]] : s.kind === 'transit' && s.picked ? [[byId(B.transits, s.transit).options, s.picked]] : []));
 /** 套好每一層的戰役檔。順序照手冊4 §3.5：兵器 → 無雙 → 史實無雙 → 變化 → 出擊前選的 → 題目 → 難度 → 挑戰卡 @param {ChainRun} run @param {Campaign} B0 @returns {Campaign} */
 export function resolve(run, B0) {
   const B = clone(B0), segs = new Set(byId(B.chains, run.chain).steps.map((/** @type {any} */ s) => s.seg));
@@ -30,7 +32,7 @@ export function resolve(run, B0) {
     if (run.rampage) { patch(B, S.rampage?.patch, p); if (run.arms === 'historic') patch(B, S.rampage?.byArms?.historic?.patch, p); }
   }
   for (const v of run.variants) patch(B, byId(B.variants, v)?.patch);
-  for (const s of run.path) if (s.kind === 'choice') patch(B, byId(byId(B.choices, s.choice).options, s.picked)?.effect);
+  for (const [q, o] of picks(run, B0)) patch(B, byId(byId(B.choices, q).options, o)?.effect);
   if (run.pickedOrder) for (const S of B.segments) if (segs.has(S.id)) for (const G of [byId(B.chains, run.chain).goal, ...Object.values(S.roles).map((/** @type {any} */ R) => R.goal)]) patch(B, byId(G?.[run.arms]?.orders, run.pickedOrder)?.patch, `segments.${S.id}.`);
   patch(B, B.byDifficulty?.[run.difficulty]?.patch);
   for (const c of run.challenges) patch(B, byId(B.challenges, c)?.patch);

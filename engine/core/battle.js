@@ -9,7 +9,7 @@ import { why as whyOrder, give, drive, spot } from './commands.js';
 import { magazine, stamp, around, heavy } from './shots.js';
 import { judge, out as outOf, PASS } from './conditions.js';
 import { timeline, beginTime } from './timeline.js';
-import { begin, tick, settleOne, holds, timeUp, canRetry, canFast, leaves } from './end.js';
+import { begin, tick, settleOne, closes, reached, holds, timeUp, canRetry, canFast, leaves } from './end.js';
 import { behaviorOf, conditionsOf, eachLeaf, highs, notYet } from './parts.js';
 import RATES from './rates.json' with { type: 'json' };
 import LIMITS from './limits.json' with { type: 'json' };
@@ -38,10 +38,10 @@ function fresh(setup, parts) {
     step: 0, ids: { event: 1, shot: 1, salvo: 1 }, units: N.units, squads: N.squads, live: /** @type {Shot[]} */ ([]), wait: /** @type {number[]} */ ([]),
     intel: /** @type {Record<string, Intel>} */ (Object.fromEntries(setup.sides.map((/** @type {any} */ s) => [s.id ?? s, { list: [], who: {}, next: 1 }]))),
     world: openWorld(setup.worldState), env, rng: { world: stream(setup.seed, 'world'), sense: stream(setup.seed, 'sense'), spawn: stream(setup.seed, 'spawn') },
-    judge: { marks: /** @type {Record<string, number>} */ ({}), leaves: /** @type {any[]} */ ([]) }, told: /** @type {Record<string, boolean>} */ ({}), time: beginTime(), end: begin(),
+    judge: { marks: /** @type {Record<string, number>} */ ({}), leaves: /** @type {any[]} */ ([]) }, told: /** @type {Record<string, boolean>} */ ({}), time: beginTime(), end: begin(/** @type {any} */ (setup.goal)),
     /** 收場定案的那一步與結果；`at`＝第幾步發 `end` */ done: { at: -1, set: -1, got: /** @type {any} */ (null) },
     me: { unit: mine, seated: false, seat: '', preset: '', assists: /** @type {string[]} */ ([]), feel: 'arcade', since: 0, held: /** @type {Record<string, any>} */ ({}), auto: /** @type {Record<string, boolean>} */ ({}), hold: /** @type {Record<string, number>} */ ({}),
-      target: /** @type {{ unit: number, zone?: string } | null} */ (null), key: /** @type {'leave' | 'retry' | null} */ (null), left: false, fast: false, lost: -1, kind: /** @type {'end' | 'ai-takeover' | null} */ (null), needs: true, refill: /** @type {Record<string, number>} */ ({}) },
+      target: /** @type {{ unit: number, zone?: string } | null} */ (null), key: /** @type {'leave' | 'now' | 'retry' | null} */ (null), left: false, fast: false, lost: -1, kind: /** @type {'end' | 'ai-takeover' | null} */ (null), needs: true, refill: /** @type {Record<string, number>} */ ({}) },
     pass: { n: 1, on: false, shot: /** @type {number[]} */ ([]), hits: 0 }, dry: false, combo: { n: 0, at: -1 }, high: /** @type {Record<string, number>} */ ({ highlight: 0, second: 0 }),
     bounds: { at: [0, 0, 0], level: 0, since: -1 }, key: /** @type {number[]} */ ([]), mode: /** @type {any} */ (null),
   };
@@ -164,7 +164,7 @@ export function openSim(parts, setup, rules, saved, host) {
   /** 這一刻的樣子，收場那一支看的 */
   function nowIs() {
     const m = J.marks['last-hit'], u = S.me;
-    return { sec: S.step * STEP, seen, since, own: S.time.end ?? ((setup.endWhen && when(setup.endWhen)) || (u.lost >= 0 && base?.onPlayerLost?.until && base.onPlayerLost.until !== 'end' && when(base.onPlayerLost.until)) ? /** @type {const} */ ('end') : null), key: u.key, lost: u.kind, needs: u.needs,
+    return { sec: S.step * STEP, seen, since, own: S.time.end ?? (closes(setup.endWhen, S.end, S.step * STEP, seen, mode.afterWinSec ?? 0) || (u.lost >= 0 && base?.onPlayerLost?.until && base.onPlayerLost.until !== 'end' && when(base.onPlayerLost.until)) ? /** @type {const} */ ('end') : null), key: u.key, lost: u.kind, needs: u.needs,
       timeUp: timeUp(setup.rampage, S.step), segSec, enemies: foes(), inflight: mag.mine() > 0, hitAgo: m === undefined ? undefined : (S.step - m) * STEP, sinking };
   }
   /** 還有能動、能開火的敵人，或還會再來 */
@@ -174,11 +174,14 @@ export function openSim(parts, setup, rules, saved, host) {
   }
   /** 致命傷還沒沉，或沉法還沒定 @param {any} group */
   function sinking(group) { for (const i of R.ids(group)) { const b = R.by(i).body; if (b.life === 'doomed' || (b.life === 'dying' && (slotOf(R.by(i).cls) !== 'ship' || b.sinkClass === null))) return true; } return false; }
+  /** 離開以後在等結果：再按一次「看結算」就照現在的判。已經沒了、不會再贏的只能等落地 */
+  const now = () => S.me.left && S.end.stopAt !== null && !S.end.out;
   const keyOut = { why: 'none', store: '' };
   /** 這個動作現在能不能用 @param {string} a */
   function why(a) {
     if (S.done.set >= 0) return CLOSING.includes(a) ? 'ended' : 'none';
-    if (LEAVE.includes(a)) return S.me.left ? 'leaving' : '';
+    if (a === 'tmp.result' && now()) return '';
+    if (LEAVE.includes(a)) return S.me.left || S.end.out ? 'leaving' : '';
     if (a === 'tmp.retry') return goal && canRetry(goal, S.end, nowIs()) ? '' : 'none';
     if (a === 'tmp.skip') return canFast(S.end, nowIs()) ? '' : 'none';
     const u = mine(); if (!S.me.seated || !u) return 'none';
@@ -204,7 +207,7 @@ export function openSim(parts, setup, rules, saved, host) {
       n.fine = true; act[n.id - 1].toFine?.(n.mind); emit('seat-in', { seat: me.seat, preset: me.preset }, { who: n.id });
     } else if (e.kind === 'action') {
       const { a, v } = e;
-      if (LEAVE.includes(a)) { me.key ??= 'leave'; urgent.on = true; return; }
+      if (LEAVE.includes(a)) { if (a === 'tmp.result' && now()) me.key = 'now'; else me.key ??= 'leave'; urgent.on = true; return; }
       if (a === 'tmp.retry') { me.key = 'retry'; urgent.on = true; return; }
       if (a === 'tmp.skip') { me.fast = true; rise(); host.rate(false); return; }
       if (!me.seated || !u) return;
@@ -422,7 +425,7 @@ export function openSim(parts, setup, rules, saved, host) {
     S.end = tick(before, goal, n, mode.afterWinSec ?? 0); const e = S.end;
     if (n.key === 'leave' && !S.me.left) goHome(); if (n.key === 'retry' && !e.ended) S.me.key = null;
     if (e.ask !== null && before.ask === null) emit('end-ask', { outcome: e.wonAt !== null ? 'win' : 'lose' });
-    if (e.ended) { S.done.set = S.step; S.done.at = S.step + (e.ended === 'lost' ? LOST : 0); S.done.got = settleOne(goal, e.ended, seen, { wonAt: e.wonAt, cap: e.cap, can: e.can, due: e.due, since }); S.done.got.stars = S.done.got.stars.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, ...(goal.stars[i].win ? {} : measure(goal.stars[i])) })); }
+    if (e.ended) { S.done.set = S.step; S.done.at = e.ended === 'lost' ? Math.max(S.step, S.me.lost + LOST) : S.step; S.done.got = settleOne(goal, e.ended, seen, { wonAt: e.wonAt, cap: e.cap, can: e.can, due: reached(e), since }); S.done.got.stars = S.done.got.stars.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, ...(goal.stars[i].win ? {} : measure(goal.stars[i])) })); }
   }
   // 玩法零件看的單位：這一步剛算完的，要看才更新
   const V = unitViews(S.units), look = { due: true, map: /** @type {any} */ (V.map) }, views = () => { if (look.due) { V.refresh(); look.due = false; if (parts.freeze) look.map = frozen(structuredClone(V.map)); } return look.map; };
