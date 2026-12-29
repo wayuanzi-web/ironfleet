@@ -1,0 +1,102 @@
+// 內容包、時間線、規則包、玩法零件宣告、替換表、共用的倍率與分數。
+// 一格＝[型別, 必填, 預設, 能力, 說明]。必填寫成一句話的＝有條件；條件由 ../checks/ 查。
+import { T, MUST, MAY } from './types.js';
+const { str, text, bool, version, code, pcode, unit, weapon, num, int, en, list, map, o, or, nul, any } = T;
+export default {
+  包: {
+    id: [code, MUST, '—', '', '資料夾名'],
+    schema: [int(1), MUST, '—', ''],
+    version: [version, MUST, '—', '', '三段數字'],
+    engine: [version, MUST, '—', '', '最低引擎版本，例如 `"0.3.0"`'],
+    name: [text, MUST, '—', '', '戰區名'],
+    needs: [list(code), MAY, '`["common"]`', '', '要哪些包'],
+    units: [o('顯示單位'), MAY, '公制', 'CAP-12', '第一次進來時的顯示單位'],
+    fake: [bool, MAY, '`false`', '', '只有 `_fake` 是 `true`；正式版打包看到就擋'],
+  },
+  顯示單位: {
+    dist: [en('km', 'mi', 'nmi'), MAY, '`"km"`', ''],
+    speed: [en('kmh', 'mph', 'kt'), MAY, '`"kmh"`', ''],
+    alt: [en('m', 'ft'), MAY, '`"m"`', ''],
+  },
+  時間線: {
+    schema: [int(1), MUST, '—', ''],
+    chapters: [list(o('章'), 1), MUST, '—', ''],
+    mainline: [list(o('主線一格')), MAY, '`[]`', '', '照順序'],
+  },
+  章: {
+    id: [code, MUST, '—', ''],
+    text: [text, MUST, '—', ''],
+    scenes: [list(str, 1), MUST, '—', '', '`"<戰役代號>/<場次>"`；鎖住的不准出現'],
+    first: [str, MAY, '清單第一個', '', '推薦先玩'],
+  },
+  主線一格: {
+    scene: [str, '沒 `gap` 必', '—', ''],
+    gap: [bool, '沒 `scene` 必', '`false`', '', '主線在這裡空一格：不寫是哪一場，程式直接跳到下一格'],
+    card: [code, MAY, '—', '', '空格用：這一格的史實小卡'],
+    role: [code, MAY, '那一場的 `defaults`', ''],
+    arms: [en('historic', 'breakthrough'), MAY, '`"historic"`（有的話）', ''],
+  },
+  規則包: {
+    id: [code, MUST, '—', 'CAP-09'],
+    schema: [int(1), MUST, '—', ''],
+    use: [list(o('選變體')), MAY, '`[]`', 'CAP-09'],
+    notYet: [list(pcode), MAY, '`[]`', 'CAP-09'],
+    liveryYear: [int(1900, 2100), MAY, '—', ''],
+  },
+  選變體: {
+    unit: [unit, '二選一', '—', 'CAP-09'],
+    weapon: [weapon, '二選一', '—', 'CAP-09'],
+    variant: [str, MUST, '—', 'CAP-09'],
+  },
+  替換表: {
+    id: [code, MUST, '—', '', '戰役檔的名字'],
+    schema: [int(1), MUST, '—', ''],
+    on: [bool, MAY, '`false`', ''],
+    text: [map(str, '語言檔代號'), MAY, '`{}`', ''],
+    livery: [map(code, '分隊或角色'), MAY, '`{}`', ''],
+    units: [map(unit, '原來的兵器'), MAY, '`{}`', ''],
+    terrain: [map(code, '原來的場景'), MAY, '`{}`', ''],
+    anchors: [map(str, '原來的接點'), MAY, '`{}`', ''],
+  },
+  武器量: {
+    id: [en('ammo-scale'), MUST, '—', ''],
+    schema: [int(1), MUST, '—', ''],
+    standard: [num(1), MUST, '—', ''],
+    plus: [num(1), MUST, '—', ''],
+  },
+  分數: {
+    win: [num(0), MAY, '`1000`', ''],
+    star: [num(0), MAY, '`500`', '', '每顆'],
+    time: [num(0), MAY, '`500`', '', '省時間最多'],
+    timeRampage: [num(0), MAY, '`1000`', ''],
+    streakFrom: [int(2), MAY, '`3`', '', '連殺從第幾個起'],
+    streakEach: [num(0), MAY, '`50`', ''],
+    closePass: [num(0), MAY, '`100`', '', '無雙每一趟近身命中'],
+    standardAmmo: [num(1), MAY, '`1.1`', '', '選標準的倍率；補給過就不給'],
+    x3: [num(1), MAY, '`1.2`', '', '3 倍的倍率'],
+  },
+  玩法零件: {
+    id: [en('strike', 'air', 'sub', 'gunnery', 'landing', 'bombing', 'armor'), MUST, '—', ''],
+    schema: [int(1), MUST, '—', ''],
+    seats: [list(code, 1), MUST, '—', 'CAP-74'],
+    needs: [list(en('sea', 'land', 'sky')), MAY, '`[]`', ''],
+    conditions: [list(or(code, o('組合條件')), 1), MUST, '—', 'CAP-05'],
+    passRule: [or(o('近身規則'), nul), MAY, '`null`', 'CAP-57'],
+    chainRule: [o('穿串規則'), MAY, '`{"inM":800,"outM":1500}`', 'CAP-57', '打飛機的一趟'],
+    afterWinSec: [num(0), MAY, '`0`', '', '贏了以後還能打幾秒；`strike` 寫 `90`'],
+    highlight: [o('招牌瞬間'), MUST, '—', ''],
+    second: [o('招牌瞬間'), MUST, '—', ''],
+    nextContact: [list(code, 1), MUST, '—', '', '規定 24'],
+    onPlayerLost: [o('玩家沒了'), MAY, '`{"do":"end"}`', 'CAP-06', '產生器先填的'],
+    score: [o('分數'), MAY, '`packs/common/rules/score.json`', '', '只寫和共用不同的'],
+  },
+  組合條件: {
+    id: [code, MUST, '—', 'CAP-05'],
+    params: [list(code), MAY, '`[]`', 'CAP-05'],
+    as: [any, MUST, '—', 'CAP-05', '已有條件組成，`"$參數"` 代入'],
+  },
+  穿串規則: {
+    inM: [num(1), MAY, '`800`', 'CAP-57'],
+    outM: [num(1), MAY, '`1500`', 'CAP-57'],
+  },
+};

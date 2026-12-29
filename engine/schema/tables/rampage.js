@@ -1,0 +1,112 @@
+// 戰役檔的無雙：整場的、段的、玩家加強。
+// 一格＝[型別, 必填, 預設, 能力, 說明]。必填寫成一句話的＝有條件；條件由 ../checks/ 查。
+import { T, MUST, MAY } from './types.js';
+const { text, bool, code, unit, weapon, num, int, deg, en, list, map, o, or, nul, pos, spots, patch, grp, grps } = T;
+export default {
+  整場無雙: {
+    ammo: [en('infinite'), MUST, '—', 'CAP-95'],
+    choices: [list(en(2, 3), 2, 2), MAY, '`[2,3]`', 'CAP-95', '只收 `[2,3]`'],
+    refillSec: [or(num(0), map(num(0), '武器代號或 `default`')), MAY, '`2`', 'CAP-95', '一種打空以後幾秒補滿；換進 `BattleSetup.rampage`'],
+    exempt: [list(weapon), MAY, '`[]`', 'CAP-95', '任務物件；哪幾場准寫由檢查工具的名單定'],
+    combo: [bool, MAY, '`true`', 'CAP-95', '名單上的場固定 `false`'],
+    comboSec: [num(1), MAY, '`10`', 'CAP-95', '換進 `BattleSetup.rampage`'],
+    respawn: [o('換機'), MAY, '`{"limit":null,"delaySec":3}`', 'CAP-95'],
+    x3TimeScale: [num(1), MAY, '`1.5`', 'CAP-95'],
+    timeCapSec: [num(1), MAY, '`540`；有 `landing` 段 `660`', 'CAP-95', '目標時間乘完最長到這裡'],
+    failAfterSec: [or(num(1), o('兩種倍數')), MAY, '`600`；有 `landing` 段 `720`', 'CAP-95', '場長上限，從整條鏈開打算起；換進 `BattleSetup.rampage`'],
+    byArms: [o('整場史實無雙'), MAY, '`{"historic":{"timeScale":1.5}}`', 'CAP-95'],
+  },
+  換機: {
+    limit: [or(int(0), nul), MAY, '`null`', '', '最多換幾次；`null`＝不限'],
+    delaySec: [num(0), MAY, '`3`', '', '隔幾秒換新的；換進 `BattleSetup.rampage.respawnSec`'],
+  },
+  兩種倍數: {
+    x2: [num(1), MUST, '—', ''],
+    x3: [num(1), MUST, '—', ''],
+  },
+  整場史實無雙: {
+    historic: [o('時間乘數'), MAY, '`{"timeScale":1.5}`', ''],
+  },
+  時間乘數: {
+    timeScale: [num(1), MAY, '`1.5`', ''],
+    x3TimeScale: [num(1), MAY, '整場的', ''],
+  },
+  段的無雙: {
+    scale: [list(o('倍增')), MUST, '—', 'CAP-95'],
+    attackersScale: [num(1, 2), MAY, '`1.5`', 'CAP-95'],
+    mainTough: [or(o('加強'), nul), MAY, '`null`', 'CAP-95'],
+    patch: [patch, MAY, '`[]`', 'CAP-95', '路徑從這一段算起'],
+    x3TimeScale: [num(1), MAY, '整場的', 'CAP-95'],
+    timeCapSec: [num(1), MAY, '整場的', 'CAP-95'],
+    failAfterSec: [or(num(1), o('兩種倍數')), MAY, '整場的', 'CAP-95'],
+    byArms: [o('段的史實無雙'), '有史實必', '—', 'CAP-95'],
+  },
+  倍增: {
+    group: [grps, MUST, '—', 'CAP-95'],
+    id: [code, '`group` 是清單必', '`group` 的代號', 'CAP-95'],
+    base: [int(1), MAY, '原來的數量', 'CAP-95'],
+    batch: [int(1), MUST, '—', 'CAP-95'],
+    liveMax: [int(1), MUST, '—', 'CAP-95'],
+    nextAt: [int(0), MAY, '`liveMax` 的三分之一，捨去', 'CAP-95', '小於 `liveMax`'],
+    maxWaitSec: [or(num(0), nul), MAY, '`40`', 'CAP-95'],
+    gapSec: [num(0), MAY, '`5`', 'CAP-95'],
+    from: [or(en('same'), spots), MAY, '`"same"`', 'CAP-95'],
+    queue: [list(o('依序是誰')), MAY, '`[]`', 'CAP-95'],
+    lastTogether: [int(1), MAY, '`1`', 'CAP-95'],
+    launchFrom: [or(grp, nul), MAY, '`null`', 'CAP-85、95'],
+    stoppedSec: [or(num(0), nul), MAY, '`20`', 'CAP-95'],
+    spots: [spots, MAY, '`[]`', 'CAP-95、96'],
+    allowMain: [text, '倍增主要目標必', '—', 'CAP-95'],
+  },
+  進場點: {
+    at: [pos, MUST, '—', ''],
+    hdg: [deg(), MAY, '接點的', ''],
+    alt: [num(0), MAY, '分隊的', ''],
+    speed: [num(0), MAY, '分隊的', ''],
+  },
+  依序是誰: {
+    unit: [unit, MUST, '—', 'CAP-95'],
+    name: [text, MAY, '兵器的名稱', 'CAP-95'],
+  },
+  加強: {
+    group: [grps, MUST, '—', 'CAP-95'],
+    hpScale: [num(1, 3), MUST, '—', 'CAP-95'],
+  },
+  段的史實無雙: {
+    historic: [o('史實無雙差別'), MUST, '—', 'CAP-95'],
+  },
+  史實無雙差別: {
+    playerBoost: [o('玩家加強'), '有敵群倍增必', '—', 'CAP-95'],
+    patch: [patch, MAY, '`[]`', 'CAP-95', '只准 `roles.<角色>.start`'],
+    scale: [map(o('倍增差別'), '群'), MAY, '`{}`', 'CAP-95'],
+    attackersScale: [num(1, 2), MAY, '共用的', 'CAP-95'],
+    timeScale: [num(1), MAY, '整場的', 'CAP-95'],
+    x3TimeScale: [num(1), MAY, '整場的', 'CAP-95'],
+  },
+  倍增差別: {
+    batch: [int(1), MAY, '共用的', ''],
+    liveMax: [int(1), MAY, '共用的', ''],
+    nextAt: [int(0), MAY, '共用的', ''],
+    maxWaitSec: [or(num(0), nul), MAY, '共用的', ''],
+    gapSec: [num(0), MAY, '共用的', ''],
+    from: [or(en('same'), spots), MAY, '共用的', ''],
+  },
+  玩家加強: {
+    damage: [num(1, 5), MAY, '`1`', 'CAP-95'],
+    blast: [num(1, 3), MAY, '`1`', 'CAP-95'],
+    shellSpeed: [num(1, 2), MAY, '`1`', 'CAP-95'],
+    reload: [num(1, 3), MAY, '`1`', 'CAP-95'],
+    salvo: [int(1, 4), MAY, '`1`', 'CAP-95'],
+    aimAssist: [num(1, 2), MAY, '`1`', 'CAP-95'],
+    byWeapon: [map(o('加強六格'), '武器代號或種類'), MAY, '`{}`', 'CAP-95'],
+    byRole: [map(o('玩家加強'), '角色'), MAY, '`{}`', 'CAP-95'],
+  },
+  加強六格: {
+    damage: [num(1, 5), MAY, '往外層找', ''],
+    blast: [num(1, 3), MAY, '往外層找', ''],
+    shellSpeed: [num(1, 2), MAY, '往外層找', ''],
+    reload: [num(1, 3), MAY, '往外層找', ''],
+    salvo: [int(1, 4), MAY, '往外層找', ''],
+    aimAssist: [num(1, 2), MAY, '往外層找', ''],
+  },
+};
