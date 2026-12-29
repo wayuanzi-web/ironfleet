@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "bf110",
+  "name": "Bf 110C（C-4）",
+  "year": "1940-09-15",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：Bf 110", "url": "https://en.wikipedia.org/wiki/Messerschmitt_Bf_110", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "wb": {"title": "Warbirds Resource Group：Bf 110C-4", "url": "https://warbirdsresourcegroup.org/LRG/bf110c4.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "fi": {"title": "flugzeuginfo.net：Bf 110 C-4", "url": "https://www.flugzeuginfo.net/acdata%5Fphp/acdata_messerschmitt_bf110_en.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "how": {"title": "History of War：Bf 110C", "url": "https://www.historyofwar.org/articles/weapons_bf_110C.html", "kind": "二手整理", "license": "有著作權；只取數字與事實"},
+    "awm": {"title": "澳洲戰爭紀念館：Bf 110G-4/R3", "url": "https://www.awm.gov.au/visit/exhibitions/striking/planes/german/bf110", "kind": "博物館", "license": "有著作權；只取數字與事實", "note": "後期夜戰型，用來對全長"},
+    "fo": {"title": "ww2aircraft.net 論壇：螺旋槳直徑", "url": "https://ww2aircraft.net/forum/threads/propeller-clearance-question.65770/page-2", "kind": "論壇", "license": "有著作權；只取事實", "note": "引用原廠零件號，部分是憑記憶"}
+  },
+  "dims": [
+    {"item": "翼展", "value": 16.25, "unit": "公尺", "src": ["en", "wb", "awm"], "conf": "多源一致", "note": "另有 16.20、16.27"},
+    {"item": "全長", "value": 12.1, "unit": "公尺", "src": ["wb", "fi", "en"], "conf": "多源一致", "alt": [{"value": 12.65, "src": "how"}], "note": "維基 12.07；12.65 是後期 G 型的長度，見 conflicts"},
+    {"item": "高度", "value": 4.13, "unit": "公尺", "src": ["en", "fi"], "conf": "打架", "alt": [{"value": 3.5, "src": "wb"}], "note": "3.5 那個推估是不同姿勢"},
+    {"item": "翼面積", "value": 38.4, "unit": "平方公尺", "src": ["en", "wb", "fi"], "conf": "多源一致"},
+    {"item": "螺旋槳直徑", "value": 3.1, "unit": "公尺", "src": ["fo"], "conf": "單源", "note": "DB 601A 用的 VDM 9-11081，和 109E 同一種零件號"},
+    {"item": "引擎", "value": "DB 601 倒 V 液冷 2 具", "unit": "", "src": ["en", "wb", "fi", "how"], "conf": "多源一致", "note": "子型號各頁不同：A、B、N"},
+    {"item": "武裝", "value": "機頭 7.9 公厘 4 挺各 1,000 發、20 公厘 2 門各 180 發；後座 7.9 公厘 1 挺 750 發", "unit": "", "src": ["en", "wb", "how"], "conf": "多源一致", "note": "後座備彈只有 wb 寫"},
+    {"item": "乘員", "value": 2, "unit": "人", "src": ["wb", "fi"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "C-1 到 C-3", "what": "無線電與機砲子型號不同；外形推估相同", "src": ["en", "how"], "conf": "大致兩源一致"},
+    {"state": "C-4（這一個模型）", "what": "加乘員裝甲；趕上不列顛空戰", "src": ["en", "how"], "conf": "兩源一致"},
+    {"state": "C-4/B", "what": "機腹兩個 250 公斤炸彈架", "src": ["en", "how", "wb"], "conf": "多源一致"},
+    {"state": "D-0", "what": "機腹一個很大的副油箱（綽號臘腸狗肚子），1,050 公升", "src": ["en"], "conf": "單源", "note": "9 月 15 日用不用沒查到；預設不做"},
+    {"state": "和 A、B 型的差別", "what": "引擎下的大散熱器拿掉，改成翼下各一個，在引擎艙外側", "src": ["en"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "Bild 101I-377-2801-013：Me 110", "url": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-377-2801-013,_Flugzeug_Messerschmitt_Me_110.jpg", "by": "德國聯邦檔案館宣傳連照片", "year": "戰時", "license": "查不到（檔案頁這次讀不到）；聯邦檔案館在共享資源的同系列照片是 CC BY-SA 3.0（德國），用前要打開確認", "use": "側影、雙垂尾；型別要先確認", "conf": "只有標題"},
+    {"title": "3U+BS，第 26 驅逐機聯隊", "url": "https://commons.wikimedia.org/wiki/File:Bf_110_C-x,_3U%2BBS,_8._ZG_26,_Okt._1940.jpg", "by": "檔案頁讀不到", "year": "1940-10", "license": "查不到（檔案頁讀不到）", "use": "C 型的塗裝與代號", "conf": "只有標題"}
+  ],
+  "license": "沒有一張確認過授權，用前先打開檔案頁。",
+  "decide": [
+    {"what": "全長", "pick": "12.1", "why": "三個來源；12.65 和澳洲那一架 G 型相同，推估是混到後期型"},
+    {"what": "高度", "pick": "用螺旋槳 3.10 與起落架算，再對 4.13、3.5", "why": "差 0.6 公尺"},
+    {"what": "和 109E 共用", "pick": "引擎、螺旋槳、機砲、輪胎樣式", "why": "同一種引擎與螺旋槳零件號"}
+  ],
+  "conflicts": [
+    "全長：12.07–12.10 對 12.65。",
+    "高度：4.13 對 3.5。",
+    "C-4 的引擎：DB 601A、B-1、N 三種說法。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑找原廠文件",
+    "輪距",
+    "當天有沒有 Bf 110 參加下午那一波",
+    "授權清楚的照片",
+    "塗裝"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "wheeler-1941",
+  "kind": "scene",
+  "name": "景03 歐胡島中部：韋勒與哈雷瓦機場",
+  "year": "1941-12-07",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N21_00_W159_00、N21_00_W158_00。雲端機器讀得到"},
+    "noaa22": {"title": "NOAA 2022 夏威夷陸地光達 DEM（歐胡島）", "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/HI_Kahoo_Lanai_Maui_Molo_Oahu_DEM_2022_10335/index.html", "data": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/HI_Kahoo_Lanai_Maui_Molo_Oahu_DEM_2022_10335/HI_Kahoo_Lanai_Maui_Molo_Oahu_DEM_2022_m10335_EPSG-6634.vrt", "kind": "高度資料", "license": "美國政府資料，推估公有領域；授權頁沒讀到，用前再確認", "note": "格距 0.5 公尺，裸地；兩座機場都有，科萊科萊隘口那一塊沒有。雲端機器讀得到"},
+    "pw": {"title": "Pacific Wrecks：韋勒機場", "url": "https://pacificwrecks.com/airfield/usa/wheeler/index.html", "kind": "二手整理", "license": "有著作權；只取數字與事實，不抄文句"},
+    "nps": {"title": "國家史蹟提名書：韋勒機場", "url": "https://npgallery.nps.gov/GetAsset/9126ce01-b8be-471b-8a2e-af7fe4848287", "kind": "官方文件", "license": "美國政府作品，公有領域"},
+    "aaf": {"title": "陸軍航空隊 1941-12-07 研究 第三章", "url": "https://ibiblio.org/hyperwar/AAF/7Dec41/7Dec41-3.html", "kind": "官方戰史（轉載）", "license": "美國政府作品，公有領域"},
+    "npsweb": {"title": "國家公園署：韋勒機場", "url": "https://www.nps.gov/articles/wheeler-field.htm", "kind": "官方網頁", "license": "美國政府作品，公有領域"},
+    "free": {"title": "Abandoned & Little-Known Airfields：歐胡島北部", "url": "https://airfields-freeman.com/HI/Airfields_HI_Oahu_N.htm", "kind": "二手整理", "license": "有著作權；只取數字與事實，不抄文句"},
+    "wikiHal": {"title": "英文維基：哈雷瓦機場", "url": "https://en.wikipedia.org/wiki/Haleiwa_Fighter_Strip", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [21.53, -158.07], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "兩座機場中間，兩邊都在 14 公里內"},
+    {"item": "韋勒機場", "value": [3140, -5140], "unit": "公尺，離原點東、北", "src": ["pw"], "conf": "單源", "note": "北緯 21.4836、西經 158.0397"},
+    {"item": "哈雷瓦跑道", "value": [-3340, 8240], "unit": "公尺，離原點東、北", "src": ["wikiHal", "free"], "conf": "兩源一致", "note": "北緯 21.6044、西經 158.1022"},
+    {"item": "兩座機場的距離", "value": 14.9, "unit": "公里", "src": ["pw", "wikiHal"], "conf": "量到", "note": "**手冊寫約 12–13**；照座標算是 14.9"},
+    {"item": "韋勒地面高度", "value": 257, "unit": "公尺", "src": ["noaa22", "pw"], "conf": "兩源一致", "note": "美國資料寫 837 呎＝255；東西向幾乎全平，南北向從 238 升到 267"},
+    {"item": "哈雷瓦地面高度", "value": 2.4, "unit": "公尺", "src": ["noaa22"], "conf": "量到"},
+    {"item": "西邊山脈（懷阿奈）", "value": [[1223, -7516, -2474], [1004, -6567, -4504], [996, -9013, -2135], [942, -10538, -5180]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到"},
+    {"item": "科萊科萊隘口", "value": [518, -4632, -6123], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到", "note": "位置照地形判斷，含樹"},
+    {"item": "東邊山脈（科奧勞）", "value": "主稜在場景東緣外，範圍內只到山腳", "unit": "", "src": ["cop"], "conf": "量到", "note": "外圈粗地形補到 22 公里，稜線才出得來"},
+    {"item": "韋勒停機線", "value": "沿停機坪與草地交界 2,200 呎（671 公尺）；東邊 1,000 呎（305 公尺）", "unit": "", "src": ["nps"], "conf": "單源", "note": "史蹟範圍的邊長，拿來當停機坪的大小"},
+    {"item": "停機的排法", "value": "翼尖對翼尖，一排一排，相距約 20 呎（6 公尺）；約 90 架在外面", "unit": "", "src": ["nps", "aaf"], "conf": "兩源一致"},
+    {"item": "機庫", "value": "金屬與水泥機庫一排在草地北側；1、3 號機庫與兩座倉庫燒毀", "unit": "", "src": ["nps"], "conf": "單源"},
+    {"item": "飛機掩體", "value": "四周有約 125 架份的土堤掩體，當天沒用", "unit": "", "src": ["aaf"], "conf": "單源"},
+    {"item": "帳篷區", "value": "2、3 號機庫之間", "unit": "", "src": ["aaf"], "conf": "單源"},
+    {"item": "韋勒草地飛行區的長寬", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "1941 年是整片草地，沒有鋪面跑道；北界鐵路、東界大路、西與南是溝谷（aaf）。照 1941-10-10 的平面圖量"},
+    {"item": "哈雷瓦 1941 年跑道長", "value": "約 1,000", "unit": "公尺", "src": [], "conf": "依戰史推定", "note": "只知道是沒鋪面的一條、沒有任何房舍、人住帳篷（free）；4,400 呎是 1946 年的鋼板跑道"},
+    {"item": "潮位（離平均海平面）", "value": {"low": 0, "normal": 0, "high": 0}, "unit": "公尺", "src": [], "conf": "依戰史推定", "note": "兩座機場都用不到潮位；夏威夷潮差不到 0.6 公尺（見景01）"},
+    {"item": "水深", "value": null, "unit": "", "src": [], "conf": "不需要", "note": "只有哈雷瓦外面看得到海；岸邊 200 公尺內當 -3，外面 -20"},
+    {"item": "08:02 的太陽", "value": "高約 18 度、方位約 124 度（東南）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12-07", "what": "韋勒是整片草地；停機線擺滿飛機；機庫、帳篷區在北側", "src": ["nps", "aaf"], "conf": "兩源一致"},
+    {"state": "1942 年以後", "what": "三條鋪面跑道圍成三角形，後來又加一條；現在是 5,604×295 呎的柏油跑道", "src": ["nps", "pw"], "conf": "兩源一致"},
+    {"state": "哈雷瓦 1942 以後", "what": "鋼板跑道、滑行道、掩體；1945 年鋪面；現在只剩殘跡", "src": ["free", "wikiHal"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "韋勒機場平面圖 1941-10-10", "url": "https://ibiblio.org/hyperwar/AAF/7Dec41/maps/7Dec41-4.jpg", "by": "美國陸軍", "year": "1941-10-10", "license": "美國政府作品，公有領域", "use": "**最重要的一張**：機庫、停機坪、草地邊界", "conf": "只讀到說明"},
+    {"title": "機庫外觀（1936）", "url": "https://ibiblio.org/hyperwar/AAF/7Dec41/img/7Dec41-p40b.jpg", "by": "美國陸軍", "year": "1936", "license": "美國政府作品，公有領域", "use": "機庫的樣子", "conf": "只讀到說明"},
+    {"title": "停機線", "url": "https://ibiblio.org/hyperwar/AAF/7Dec41/img/7Dec41-p43b.jpg", "by": "美國陸軍", "year": "1941 前後", "license": "美國政府作品，公有領域", "use": "飛機怎麼排", "conf": "只讀到說明"},
+    {"title": "帳篷區", "url": "https://ibiblio.org/hyperwar/AAF/7Dec41/img/7Dec41-p49a.jpg", "by": "美國陸軍", "year": "1941", "license": "美國政府作品，公有領域", "use": "2、3 號機庫之間", "conf": "只讀到說明"},
+    {"title": "80-G-21217：日機拍的韋勒與斯科菲爾德", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g20000/g21217.jpg", "by": "原為日本海軍；美國國家檔案館", "year": "1941-12-07", "license": "擄獲的照片，美國海軍編號；推估公有領域", "use": "起火的停機線、四周地貌", "conf": "只讀到說明"},
+    {"title": "NH 50473：攻擊中的韋勒", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h50000/h50473.jpg", "by": "原為日本海軍；美國海軍歷史中心", "year": "1941-12-07", "license": "同上", "use": "同上", "conf": "只讀到說明"},
+    {"title": "韋勒、哈雷瓦照片清單", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-air.htm", "by": "美國海軍歷史中心", "year": "1941", "license": "美國政府作品，推估公有領域；轉載頁沒有另寫授權", "use": "80-G-32896、80-G-32906（4 號機庫）、SC 134872", "conf": "只讀到說明"},
+    {"title": "哈雷瓦歷年航照", "url": "https://airfields-freeman.com/HI/Airfields_HI_Oahu_N.htm", "by": "各來源", "year": "1933、1942", "license": "有著作權；只取數字與事實，不抄文句", "use": "只看跑道方向與海岸，不描", "conf": "只讀到說明"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "韋勒的跑道", "pick": "整片草地，`rwy_wheeler` 只給起飛方向", "why": "1941 年沒有鋪面跑道"},
+    {"what": "高度資料", "pick": "韋勒與哈雷瓦用 NOAA 0.5 公尺版，其餘用 Copernicus", "why": "草地要貼近看；山不用那麼細"}
+  ],
+  "conflicts": [
+    "兩座機場的距離：手冊約 12–13 公里，照座標算 14.9。場景半徑 14 公里仍放得下。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開 1941-10-10 平面圖：草地邊界、機庫編號與位置",
+    "哈雷瓦 1941 年跑道的長度與方向",
+    "NOAA 2022 那一份的授權頁"
+  ],
+  "forBattle": [
+    "攻擊的是停機線與機庫；35 枚炸彈、約 25 架俯衝轟炸機（npsweb）。"
+  ]
+}

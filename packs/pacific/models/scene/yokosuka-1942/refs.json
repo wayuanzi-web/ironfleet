@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "yokosuka-1942",
+  "kind": "scene",
+  "name": "景17 橫須賀軍港",
+  "year": "1942-04-18",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N35_00_E139_00。雲端機器讀得到"},
+    "etopo": {"title": "ETOPO1 海底地形（AWS Terrain Tiles 的 terrarium 格式）", "url": "https://registry.opendata.aws/terrain-tiles", "kind": "水深資料", "license": "公有領域，標美國海洋暨大氣總署（https://github.com/tilezen/joerd/blob/master/docs/attribution.md ）", "note": "海底格距約 1.8 公里，只夠看外海深不深；岸邊、礁盤、港內不能用。雲端機器讀得到"},
+    "gsi": {"title": "日本國土地理院 基盤地圖資訊、空中寫真", "url": "https://www.gsi.go.jp/LAW/2930-qa.html", "kind": "高度資料與舊航照（只拿來核對）", "license": "網站內容照公共資料利用規約 1.0，要寫出處；高度資料屬測量法的基本測量成果，複製或拿來再出版可能要申請承認。舊航照下載版不用申請、要寫出處（https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html ）", "note": "雲端機器連不到。申請的事沒弄清楚以前，成品的高度一律用 Copernicus，這一份只用來看"},
+    "city": {"title": "美國陸軍製圖局 日本城市圖 1:12,500（東京地區圖幅索引）", "url": "https://maps.lib.utexas.edu/maps/ams/japan_city_plans/index_tokyo.html", "kind": "戰時地圖", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版"},
+    "tide": {"title": "日本氣象廳 潮位表 橫須賀", "url": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=QN", "kind": "潮位", "license": "氣象廳網站內容可自由使用、要寫出處；只取數字", "note": "潮位表基準面的標高是 -1.065 公尺"},
+    "wiki": {"title": "英文維基：龍鳳號航空母艦", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Ryuho", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "rep": {"title": "1942-04 空襲隊的作戰報告", "url": "https://www.ibiblio.org/hyperwar/AAF/rep/Doolittle/Report.html", "kind": "戰時報告（轉載）", "license": "美國政府作品，公有領域"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [35.29, 139.665], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "軍港半島西側的水邊"},
+    {"item": "軍港半島", "value": {"x": [0, 1500], "y": [-600, 1350]}, "unit": "公尺，離原點東、北", "src": ["cop"], "conf": "量到", "note": "高 5–40 公尺；現在的填土在裡面"},
+    {"item": "西北邊的小島", "value": {"center": [-1340, 1219], "x": [-1919, -757], "y": [500, 1917], "top": 90}, "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "0.82 平方公里；和陸地之間是窄水道"},
+    {"item": "東邊外海的小島", "value": {"center": [2681, -435], "top": 40}, "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "0.06 平方公里"},
+    {"item": "後面的丘", "value": [[241, -3340, -4404], [216, -5438, -860], [216, -4654, -3448], [213, -3821, -1630]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到", "note": "手冊 100–200，量到再高一點；含樹"},
+    {"item": "灣的水深", "value": "軍港東邊 30–50", "unit": "公尺", "src": ["etopo"], "conf": "推估", "note": "格子 1.8 公里；港內沒有數字，取 -8 到 -10，**依戰史推定**"},
+    {"item": "船塢裡的船", "value": "長 215.65、寬 19.58；艦首中一枚", "unit": "公尺", "src": ["wiki"], "conf": "單源", "note": "在第幾號乾塢，讀到的頁面沒寫"},
+    {"item": "乾塢尺寸", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "塢長至少要大於 220 公尺"},
+    {"item": "投彈高度", "value": "1,500 呎（457 公尺），三枚爆破彈、一枚燃燒彈", "unit": "", "src": ["rep"], "conf": "單源"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -1.0, "normal": 0, "high": 0.7}, "unit": "公尺", "src": ["tide"], "conf": "推估", "note": "潮位表看到的範圍 8–168 公分"},
+    {"item": "12:30 的太陽", "value": "高約 63 度、方位約 207 度（南南西）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1942-04-18", "what": "軍港滿是工廠、船塢、起重機；山腳是密集民房", "src": ["rep"], "conf": "依戰史推定"},
+    {"state": "1942 年以後", "what": "再加挖船塢、擴建碼頭；戰後填海；現在半島是基地、後面是高樓市區", "src": ["cop"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "日本城市圖 1:12,500 第 20 張（橫須賀）", "url": "http://maps.lib.utexas.edu/maps/ams/japan_city_plans/txu-oclc-6549645-20.jpg", "by": "美國陸軍製圖局", "year": "1945–1946", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "use": "岸線、街廓、鐵路、河、橋；**照這張描**", "conf": "只讀到圖幅清單"},
+    {"title": "日本城市圖 1:12,500 第 21 張（浦賀）", "url": "http://maps.lib.utexas.edu/maps/ams/japan_city_plans/txu-oclc-6549645-21.jpg", "by": "美國陸軍製圖局", "year": "1945–1946", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "use": "岸線、街廓、鐵路、河、橋；**照這張描**", "conf": "只讀到圖幅清單"},
+    {"title": "本州中部 1:50,000（L774）", "url": "https://maps.lib.utexas.edu/maps/ams/central_honshu/", "by": "美國陸軍製圖局", "year": "1944 起", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "use": "半島其餘部分、對岸", "conf": "只讀到圖幅清單"},
+    {"title": "空襲當天機上拍的照片", "url": "https://www.ibiblio.org/hyperwar/AAF/rep/Doolittle/Report.html", "by": "美國陸軍", "year": "1942-04-18", "license": "美國政府作品，公有領域", "use": "岸線、煙囪、船塢方位；報告附件，照片頁還沒找到", "conf": "只讀到報告"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "岸線", "pick": "照 1945–46 年的城市圖，再減掉 1942 年以後的工程", "why": "最接近的大比例尺圖"}
+  ],
+  "conflicts": [
+    "丘高：手冊 100–200，量到最高 241（含樹）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "打開第 20 張：船塢編號、油槽位置",
+    "龍鳳在第幾號乾塢",
+    "乾塢尺寸",
+    "港內水深"
+  ],
+  "forBattle": [
+    "報告寫的投彈高度 457 公尺，和低空段的高度要對得起來。"
+  ]
+}
