@@ -1,3 +1,4 @@
+import { hours } from '../sky.js';
 // 測試用的假島：兩種格距加外圈，有丘、有淺灘、有一棟房子和一道牆、有接點與標籤區。不是真的地方，全部用算式產生。
 /** 一座島：中間 80 公尺的丘，海岸半徑約 900 公尺，外面 300 公尺淺灘，再往外 60 公尺深 */
 export function hill(/** @type {number} */ e, /** @type {number} */ n) {
@@ -20,9 +21,11 @@ export function island({ tides = { low: -.8, normal: 0, high: .8 } } = {}) {
   const anchors = { schema: 1, anchors: { area_top: { at: [150, 120], r: 60 }, area_bay: { poly: [[-900, -900], [-500, -900], [-500, -500], [-900, -500]] }, lane_in: { line: [[0, -1800], [0, -900]], w: 100 } } };
   return { info, height, ground, anchors };
 }
-/** 開場需要的那幾格；`x` 蓋過去 */
+const D = Math.PI / 180;
+/** 開場需要的那幾格，換成組開場給的寫法：多一格 `timeSec`（當天第幾秒），`latLon` 換成弧度。`x` 蓋過去，時刻寫 "09:30"、經緯度寫度 */
 export function battle(/** @type {any} */ x = {}) {
   const setup = { seed: 7, ...x.setup, env: { date: '2001-03-20', time: '12:00', sea: 4, visibilityKm: 30, ...x.env }, world: { radiusKm: 40, tideM: 0, anchors: {}, ...x.world } };
+  setup.env.timeSec ??= hours(setup.env.time) * 3600; setup.world.latLon = (x.world?.latLon ?? [10, 165]).map((/** @type {number} */ v) => v * D);
   const live = { props: [], marks: [], fires: [], slicks: [], wrecks: [], areas: [], grids: {}, networks: {}, rev: 1, next: 1, ...x.live }, env = structuredClone(setup.env), clock = { n: 0 };
   return { setup, live, env, clock, step: () => clock.n };
 }

@@ -97,7 +97,8 @@ export function checkLang(file, { known = () => false } = {}) {
   const report = makeReport();
   for (const [id, s] of Object.entries(file)) {
     const head = id.split('.')[0];
-    if (!CODE.test(id)) { report.bad(id, '代號要全部小寫英文、用點分層：類別.對象.狀況'); continue; }
+    // set.* 後面接的是設定檔的格名，照格名的大小寫
+    if (!CODE.test(head === 'set' ? id.toLowerCase() : id)) { report.bad(id, '代號要全部小寫英文、用點分層：類別.對象.狀況'); continue; }
     if (!HEADS.includes(head) && !known(head)) report.bad(id, `第一段 ${head} 不認得${near(head, HEADS)}；只收 ${HEADS.join('、')} 與戰役代號`);
     if (typeof s !== 'string' || !s.trim()) { report.bad(id, '是空的'); continue; }
     if (s.startsWith(TODO)) continue; // 還沒寫的不量長度；用到它的地方會講
@@ -105,7 +106,8 @@ export function checkLang(file, { known = () => false } = {}) {
     for (const x of parts) if (x.broken) report.bad(id, `帶入看不懂：${x.broken}。寫 {n}、{t}、{side}，或 ${Object.keys(KINDS).map((k) => `{${k}:…}`).join(' ')}`);
     const plain = parts.filter((x) => typeof x === 'string').join('');
     const placed = PLACED.exec(plain);
-    if (placed && head !== 'key') report.bad(id, `「${placed[0]}」寫死了位置或按鍵，改用 {at:…}、{key:…}`);
+    // ui.at.* 就是 {at:…} 帶進來的字
+    if (placed && head !== 'key' && !id.startsWith('ui.at.')) report.bad(id, `「${placed[0]}」寫死了位置或按鍵，改用 {at:…}、{key:…}`);
     // 小卡最後一行「遊戲改了」另外算
     const lines = s.split('\n');
     const changed = head === 'card' && lines.length > 1 && lines.at(-1).startsWith(CHANGED) ? lines.pop() : null;

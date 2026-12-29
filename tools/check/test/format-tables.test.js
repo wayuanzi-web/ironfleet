@@ -76,7 +76,7 @@ test('條件要不要守到收場，和設計書那一張表相同', () => {
   assert.deepEqual(Object.keys(X.CONDITIONS).filter((k) => !(k in want)), []);
 });
 test('條件在等什麼，和「只有一段怎麼收」的規則相同', async () => {
-  const { AFTER } = await import('../../../docs/plans/07-single/single.mjs');
+  const { AFTER } = await import('../../../engine/core/end.js');
   const mine = Object.fromEntries(Object.entries(X.CONDITIONS).filter(([, c]) => c.wait).map(([k, c]) => [k, c.wait]));
   assert.deepEqual(mine, { ...AFTER });
 });

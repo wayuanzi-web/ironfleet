@@ -252,5 +252,15 @@
   "why.zone-destroyed": "這個部位壞了，先搶修",
   "why.no-power": "沒有電，等電力恢復",
   "why.friendly-in-line": "前面有自己人，等他讓開",
-  "why.no-threat-type": "現在沒有要防的東西"
+  "why.no-threat-type": "現在沒有要防的東西",
+  "why.too-close@plain": "太近了，退遠一點",
+  "why.too-far@plain": "太遠了，再靠近一點",
+  "why.reloading@plain": "還在裝填，等一下",
+  "why.phase-guard": "剛換一組鍵，等 1 秒再按",
+  "why.gone": "這個目標已經沒了，換下一個",
+  "why.ended": "這一段打完了，等結算",
+  "why.leaving": "已經離開，等結果出來",
+  "why.no-seat": "現在沒有坐在位子上，先選一個",
+  "why.not-ours": "那不是你的隊伍，選自己人",
+  "why.no-hold": "現在沒有按著，先按住"
 }

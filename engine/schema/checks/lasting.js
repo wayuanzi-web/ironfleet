@@ -10,6 +10,7 @@ export function noteLasting(file, report) {
     for (const r of st.roles) for (const a of ch.arms) {
       if (!S.roles[r]) continue;
       const R = S.roles[S.roles[r].shareWith ?? r];
+      if (!R) continue;
       const g = taskOf(file, S, ch.goal ?? goalOf(S, r), a, r);
       if (!g?.win || !guarded(g.win)) continue;
       const pick = (v) => (isObj(v) && (v.historic || v.breakthrough) ? v[a] : v);

@@ -86,6 +86,13 @@ test('假場景的高度檔與地面圖，就是產生程式做出來的那一�
   const fs = require('fs');
   for (const [f, b] of require('../format/fake-terrain.js').files(ROOT)) assert.ok(fs.readFileSync(path.join(ROOT, f)).equals(b), `${f}：跑 node tools/check/format/fake-terrain.js`);
 });
+test('原因的共用句可以分在共用包的好幾個檔；少一句還是擋', () => {
+  const file = 'packs/common/lang/zh-TW/seats.json';
+  const cut = json(ROOT, file);
+  delete cut['why.masked'];
+  const miss = (w) => checkOne(w, 'packs/common/lang/zh-TW/ui.json').report.list.filter((x) => x.path.startsWith('why.')).map((x) => x.path);
+  assert.deepEqual([miss(open(ROOT)), miss(open(ROOT, { over: { [file]: cut } }))], [[], ['why.masked']]);
+});
 test('座位檔的兩項（自動分工、第二個畫面）：有對的樣本，每一項也都有寫錯的', () => {
   const { caps } = json(ROOT, 'docs/caps.json');
   const seat = Object.entries(caps).filter(([, c]) => c.when === '留欄位' && c.fields.every(([k]) => k === 'seat')).map(([id]) => id);

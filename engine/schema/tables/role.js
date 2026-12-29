@@ -1,6 +1,6 @@
 // 戰役檔的角色：怎麼開始、任務、打完了、沒了。
 // 一格＝[型別, 必填, 預設, 能力, 說明]。必填寫成一句話的＝有條件；條件由 ../checks/ 查。
-import { T, MUST, MAY } from './types.js';
+import { T, MUST, MAY, SINK_CLASS } from './types.js';
 const { text, bool, code, unit, weapon, num, int, deg, en, list, o, or, tup, nul, pos, cond, order, patch, grp, grps, arms2, atRole, atSeg } = T;
 export default {
   角色: {
@@ -115,7 +115,7 @@ export default {
     text: [text, MUST, '—', ''],
     kind: [code, MUST, '—', 'CAP-56', '類別；同一類不連續出現'],
     target: [grps, MAY, '`sink-class` 自己寫的 `group`', 'CAP-56', '要沉的是誰'],
-    class: [en('magazine-1', 'magazine-2', 'magazine-3', 'capsize-explode', 'stern', 'bow', 'even', 'cap-left', 'cap-right', 'break', 'hangar', 'burn-out'), MAY, '`null`', 'CAP-56', '給 `"@order"` 讀'],
+    class: [en(...SINK_CLASS), MAY, '`null`', 'CAP-56', '給 `"@order"` 讀'],
     when: [cond, '`class`、`when` 至少一個', '—', 'CAP-05'],
     need: [o('要幾發'), MAY, '`null`', '', '掛載頁那一行算式讀它；只是說明，不是條件'],
     tips: [list(o('提示步驟')), MAY, '`[]`', '', '照順序，做到的跳過'],

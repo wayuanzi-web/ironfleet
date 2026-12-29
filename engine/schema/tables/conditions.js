@@ -6,7 +6,7 @@
 //   wait　停手以後還可能自己成立：shot 打出去的還沒落地；harm 再加已經打中的傷還在發作；travel 飛回去、開過去。沒寫＝停手就沒有了
 //   later　還沒做，寫由誰做：戰役檔可以先寫，--draft 只提醒，完整檢查會擋
 // 加一種條件：hold 一定要填，其他沒有就不寫。
-import { T } from './types.js';
+import { T, WEAPON_CLASS, SINK_CLASS } from './types.js';
 const { str, bool, code, weapon, num, int, deg, en, list, or, tup, any, grps, area, after, cond } = T;
 
 export const COMMON = { by: en('player', 'ally'), within: num(0), after, segment: code, eachSegment: bool };
@@ -15,7 +15,7 @@ export const HITS = {
   withinM: num(0), beyondM: num(0), of: grps, aspect: or(SIDES, list(SIDES, 1)), angleDeg: tup(deg(0, 180), deg(0, 180)), aboveM: num(0),
   sameSalvo: bool, samePass: bool, distinct: bool, part: or(str, list(str, 1)), state: en('suppressed', 'destroyed'), missMaxM: num(0), clean: bool, pincer: bool,
   friendsBeyondM: num(0), playerState: en('afloat', 'moving', 'still'), aim: en('eye', 'radar'), how: en('magazine', 'track', 'burn'),
-  weapon: str, store: weapon, maxShots: int(1), maxHits: int(1),
+  weapon: or(en(...WEAPON_CLASS), weapon), store: weapon, maxShots: int(1), maxHits: int(1),
 };
 /** 點名彈種、枚數的四格：只准寫在史實、無雙關的任務裡 */
 export const NAMING = ['weapon', 'store', 'maxShots', 'maxHits'];
@@ -33,7 +33,7 @@ export const CONDITIONS = {
   disabled: { args: { ...who, what: en('power', 'rudder', 'guns', 'aa'), leftAtMost: num(0, 1) }, hold: 'atMost', wait: 'harm' },
   heel: { args: { group: grps, atLeast: deg(0, 180) }, hold: 'no', wait: 'harm' },
   'flightdeck-out': { args: who, hold: 'atMost', wait: 'harm' },
-  'sink-class': { args: { ...who, class: str }, hold: 'atMost', wait: 'harm' },
+  'sink-class': { args: { ...who, class: en(...SINK_CLASS, '@order') }, hold: 'atMost', wait: 'harm' },
   tonnage: { args: { group: grps, atLeast: num(0), countDoomed: bool }, hold: 'no', wait: 'harm' },
   'fire-spread': { args: who, hold: 'atMost', wait: 'harm', later: '4-3b' },
   // 打法

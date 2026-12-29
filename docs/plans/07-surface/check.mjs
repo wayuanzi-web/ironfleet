@@ -1,7 +1,7 @@
 // 艦砲提案（06-surface.md 第 4.1、5.2 節）改進設計書的兩條規則，寫成可以跑的：夜間亮度（07-engine.md 第 11 題）、爭到的時間（08-content-format.md 第 5 題 `time-bought`）。
 // 設計書的參考，不是引擎：1-3a（感測）、8-2（艦砲）照它寫，把下面的例子改成正式測試，然後刪掉這個資料夾。跑：node docs/plans/07-surface/check.mjs
 import { readFileSync } from 'node:fs';
-import { begin, closes, guarded, reached, settleOne, tick } from '../07-single/single.mjs';
+import { begin, closes, guarded, reached, settleOne, tick } from '../../../engine/core/end.js';
 
 /** 夜間的倍率（目標那一邊）。取符合的最大一個，不相加、不相乘 */
 export const NIGHT = { dark: 1, moon: 1.75, 'full-moon': 2, 'gun-small': 1.75, 'gun-big': 2.25, silhouette: 2.5, lit: 3 };
@@ -61,7 +61,7 @@ is('一輪魚雷逼開六艘，各 60：滿不了 600', bought('abcdef'.split(''
 const S = JSON.parse(readFileSync(new URL('../08-samples/samar-1944.json', import.meta.url), 'utf8')), found = /** @type {any[]} */ ([]);
 (function walk(/** @type {any} */ v) { if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'time-bought') found.push(x); walk(x); } })(S);
 is('樣本問了四處：收場、贏、沉沒、任務條', found.length, 4); is('四處都寫一次最多 60 秒、只看重艦', found.filter(x => x.capSec === CAP_SEC && x.group === 'heavies').length, 4);
-// —— 收場（06-surface.md 第 5.2、5.3、6、7.2、7.6 節）逐題對：每一場都只有一段，直接叫 07-single 的 tick，一秒一次
+// —— 收場（06-surface.md 第 5.2、5.3、6、7.2、7.6 節）逐題對：每一場都只有一段，直接叫 `engine/core/end.js` 的 tick，一秒一次
 const KINDS = JSON.parse(readFileSync(new URL('../08-conditions.json', import.meta.url), 'utf8'));
 /** 打一場。`at`＝哪一件事第幾秒做到幾個（`{ 條件的名字: [[秒, 數量], …] }`，照先後）；條件寫 `id` 就讀那一格，沒寫讀條件的種類
  * @param {{ win: any, lose?: any, stars: any[], endWhen: any, ask?: boolean }} G @param {Record<string, [number, number][]>} at @param {{ leave?: number, lost?: number, how?: 'end' | 'ai-takeover', needs?: any, press?: boolean, shots?: [number, number][] }} [x] `shots`＝哪幾段時間有自己的彈還沒落地 */
