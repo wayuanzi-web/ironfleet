@@ -1,0 +1,13 @@
+{
+ "schema": 1,
+ "seed": 19420808,
+ "rules": [
+  {"id":"palm-gaomi","part":"pacific.palm-set","shape":"palm","per10k":110,"sizeM":[8,13],"ground":["grass","coral-sand"],"hM":[0.8,null],"poly":[[150,380],[340,380],[340,590],[150,590]],"collide":"line","why":"加奧米長滿樹（登陸圖標 WOODED），沒被轟平"},
+  {"id":"palm-tanambogo","part":"pacific.palm-set","shape":"palm","per10k":14,"sizeM":[7,12],"ground":["grass","coral-sand"],"hM":[1,null],"poly":[[-370,130],[60,130],[60,400],[-370,400]],"collide":"line","why":"還站著的少數棕櫚"},
+  {"id":"stump-hill","part":"pacific.palm-set","shape":"stump","per10k":75,"sizeM":[0.6,2.2],"wideM":2,"ground":["soil","grass"],"hM":[3.5,null],"poly":[[-370,130],[-120,130],[-120,400],[-370,400]],"collide":"line","why":"丘上的樹大半被轟斷，剩樹樁；戰車會卡在上面"},
+  {"id":"stump-low","part":"pacific.palm-set","shape":"stump","per10k":25,"sizeM":[0.5,1.6],"wideM":2,"ground":["grass"],"hM":[1,3.5],"poly":[[-370,130],[60,130],[60,400],[-370,400]],"collide":"line","why":"平地的樹樁"},
+  {"id":"palm-gavutu","part":"pacific.palm-set","shape":"palm","per10k":30,"sizeM":[7,12],"ground":["grass","soil"],"hM":[1.5,null],"poly":[[60,-580],[375,-580],[375,50],[60,50]],"collide":"line","why":"加武圖的樹，前一天打過一輪"},
+  {"id":"bush","part":"pacific.palm-set","shape":"bush","per10k":60,"sizeM":[0.6,1.8],"wideM":2,"ground":["grass"],"hM":[1.2,null],"why":"灌木與草叢，只有外觀"},
+  {"id":"rubble","part":"pacific.tanambogo-base","shape":"rock","per10k":120,"sizeM":[0.3,1],"wideM":1.2,"ground":["soil"],"hM":[1,null],"poly":[[-262,285],[-165,285],[-165,375],[-262,375]],"mat":"concrete","why":"機庫一帶的碎塊，只有外觀"}
+ ]
+}
