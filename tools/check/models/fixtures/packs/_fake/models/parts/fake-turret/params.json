@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "type": "ship",
+  "yaw": {"min": -2.5, "max": 2.5, "rate": 0.15},
+  "shapes": [
+    {"shape": "cylinder", "mat": "paint", "lib": "steel-hull", "from": [0,-0.4,0], "to": [0,0.1,0], "r": 2.1, "seg": 16},
+    {"shape": "box", "mat": "paint", "lib": "steel-hull", "at": [0,0,0.3], "size": [3.8,2,4.6], "taper": 0.15}
+  ],
+  "guns": [
+    {
+      "at": [-0.8,1,-1.6],
+      "muzzle": [0,0,-5],
+      "pitch": {"min": -0.1, "max": 0.7, "rate": 0.2},
+      "shapes": [{"shape": "cylinder", "mat": "metal", "lib": "metal-bare", "from": [0,0,0.4], "to": [0,0,-5], "r": 0.22, "r1": 0.15, "seg": 10}]
+    },
+    {
+      "at": [0.8,1,-1.6],
+      "muzzle": [0,0,-5],
+      "pitch": {"min": -0.1, "max": 0.7, "rate": 0.2},
+      "shapes": [{"shape": "cylinder", "mat": "metal", "lib": "metal-bare", "from": [0,0,0.4], "to": [0,0,-5], "r": 0.22, "r1": 0.15, "seg": 10}]
+    }
+  ]
+}

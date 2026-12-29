@@ -35,7 +35,11 @@ test('動到哪幾類檔', () => {
   assert.deepStrictEqual(kinds(['docs/a.md']), { models: false, content: false });
   assert.deepStrictEqual(kinds(['packs/pacific/models/sea/x/params.json']), { models: true, content: true });
   assert.deepStrictEqual(kinds(['tools/models/lib/a.py']), { models: true, content: false });
-  assert.deepStrictEqual(kinds(['packs/pacific/campaigns/a.json']), { models: false, content: true });
+  assert.deepStrictEqual(kinds(['packs/pacific/campaigns/a.json']), { models: true, content: true });
+  assert.deepStrictEqual(kinds(['packs/pacific/units/x/zones.src.json']), { models: true, content: true });
+  assert.deepStrictEqual(kinds(['packs/pacific/lang/zh-TW/ui.json']), { models: false, content: true });
+  for (const f of ['tools/check/models/logic.test.js', 'package.json', 'package-lock.json']) assert.deepStrictEqual(kinds([f]), { models: true, content: false });
+  for (const f of ['tools/check/redline.js', 'docs/package.json']) assert.deepStrictEqual(kinds([f]), { models: false, content: false });
 });
 test('網站更新：看得到新版本字才算；一直是舊的就紅', async () => {
   let t = 0;

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "seat": "ship",
+  "preset": "gunner",
+  "extends": "captain",
+  "aimModel": "view",
+  "auto": ["helm","aa"],
+  "startView": "binocular",
+  "coach": "ship-gunner"
+}

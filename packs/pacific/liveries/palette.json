@@ -1,0 +1,31 @@
+{
+ "schema": 1,
+ "note": "漆色表第一版。塗裝只能從這裡選，對話線不自己調色；要加新色先查依據，提給 25。佐世保、舞鶴、橫須賀的灰與油氈甲板色還沒查到數字，先不列。",
+ "sources": {
+  "classic": {"title": "經典版大和參數檔的顏色", "url": "https://github.com/wayuanzi-web/skyhawk/blob/3c6898f/tools/yamato.json", "license": "自己的專案"},
+  "fs595": {"title": "FED-STD-595C 量測值整理", "url": "https://people.csail.mit.edu/jaffer/Color/FED-STD-595C.txt", "license": "整理檔要求保留版權聲明；這裡只取個別數值再換算，不抄整份檔"},
+  "zeroclr": {"title": "Zero Camouflage Schemes（j-aircraft.com）", "url": "https://j-aircraft.com/research/zeroclr.htm", "license": "查不到（頁面沒有授權說明）；只取數字"},
+  "ships2": {"title": "SHIPS-2（1942 年 6 月修訂）塗料一節", "url": "https://www.shipcamouflage.com/ships2_6_42_paints.htm", "license": "原件是美國政府文件；網站本身查不到授權，只取數字"},
+  "ijnset": {"title": "Imperial Japanese Navy Set（shipcamouflage.com）", "url": "https://shipcamouflage.com/ijn.htm", "license": "查不到；只取「四個工廠的灰不同」這個說法"}
+ },
+ "paints": [
+  {"id": "jp-ship-gray-kure", "name": "日本海軍艦艇灰（吳工廠）", "srgb": [110, 117, 122], "basis": "沿用經典版大和的艦體灰。四個工廠的灰深淺不同是查到的說法，但沒有查到任何色號或反射率，數值是推估", "src": ["classic", "ijnset"], "conf": "低", "use": "大和等在吳塗裝的艦艇船殼與上層"},
+  {"id": "jp-hull-red", "name": "船底紅", "srgb": [112, 71, 59], "basis": "沿用經典版大和的船底色，沒有查到色號", "src": ["classic"], "conf": "低", "use": "日艦水線以下"},
+  {"id": "jp-air-pale-olive-gray", "name": "零戰初期淡橄欖灰（三菱）", "srgb": [140, 133, 109], "basis": "珍珠港殘骸比對：芒塞爾 7.8Y 5.5/2.5，落在 FS 24201 與 16350 之間、較近 16350。取 16350；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["zeroclr", "fs595"], "conf": "中", "use": "零戰等 1939–1943 年初全機"},
+  {"id": "jp-air-gray-nakajima", "name": "零戰初期中灰（中島）", "srgb": [128, 121, 93], "basis": "殘骸比對多數接近 FS 24201，另有不同說法；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["zeroclr", "fs595"], "conf": "中", "use": "中島製零戰、中島機下面"},
+  {"id": "jp-air-upper-green", "name": "日軍機上面濃綠", "srgb": [74, 78, 63], "basis": "同一份研究列了 FS 24077、24052、34084、24079 幾種；取有量測值的 34079；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["zeroclr", "fs595"], "conf": "中", "use": "1943 年春以後的零戰、彗星、天山、彩雲上面"},
+  {"id": "jp-air-cowl-black", "name": "日軍機整流罩黑", "srgb": [27, 29, 32], "basis": "中島機整流罩接近 FS 27038；三菱偏藍黑、黑綠，有不同說法；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["zeroclr", "fs595"], "conf": "中", "use": "整流罩、座艙前方防眩"},
+  {"id": "jp-air-id-yellow", "name": "日軍機翼前緣識別黃", "srgb": [209, 159, 74], "basis": "只知道是橙黃色，沒有查到比對過的色號；借 FS 33434，屬推估", "src": ["fs595"], "conf": "低", "use": "主翼前緣（年份待 21 查證）"},
+  {"id": "jp-insignia-red", "name": "日本國籍標誌紅", "srgb": [152, 20, 21], "basis": "沒有查到比對過的色號；借 FS 11136，屬推估", "src": ["fs595"], "conf": "低", "use": "日之丸"},
+  {"id": "us-ship-navy-blue-5n", "name": "美軍海軍藍 5-N", "srgb": [75, 86, 97], "basis": "亮度照 1942 年 6 月的塗裝指示（反射率 9%）；色相沒有查到數字，借相近的聯邦標準色 35164 換算，屬推估", "src": ["ships2", "fs595"], "conf": "中", "use": "艦艇垂直面（哪個方案用在哪裡，待 22 核對）"},
+  {"id": "us-ship-ocean-gray-5o", "name": "美軍海洋灰 5-O", "srgb": [108, 119, 129], "basis": "亮度照 1942 年 6 月的塗裝指示（反射率 18%）；色相沒有查到數字，借相近的聯邦標準色 36176 換算，屬推估", "src": ["ships2", "fs595"], "conf": "中", "use": "艦艇垂直面（哪個方案用在哪裡，待 22 核對）"},
+  {"id": "us-ship-haze-gray-5h", "name": "美軍霧灰 5-H", "srgb": [135, 146, 154], "basis": "亮度照 1942 年 6 月的塗裝指示（反射率 28%）；色相沒有查到數字，借相近的聯邦標準色 36320 換算，屬推估", "src": ["ships2", "fs595"], "conf": "中", "use": "艦艇上層（哪個方案用在哪裡，待 22 核對）"},
+  {"id": "us-ship-deck-blue-20b", "name": "美軍甲板藍 20-B", "srgb": [69, 76, 81], "basis": "亮度照 1942 年 6 月的塗裝指示（反射率 7%）；色相沒有查到數字，借相近的聯邦標準色 35042 換算，屬推估", "src": ["ships2", "fs595"], "conf": "中", "use": "航空母艦以外艦艇的甲板與水平面"},
+  {"id": "us-air-sea-blue-gloss", "name": "美軍機亮光海藍 ANA 623", "srgb": [0, 45, 45], "basis": "FS 15042，同一來源註明等於 ANA 623；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["fs595"], "conf": "高", "use": "艦載機全機單色塗裝（年份待 21 查證）"},
+  {"id": "us-air-sea-blue-matte", "name": "美軍機無光海藍 ANA 607", "srgb": [53, 59, 63], "basis": "FS 35042，同一來源註明等於 ANA 607；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["fs595"], "conf": "高", "use": "艦載機三色塗裝的上面（年份待 21 查證）"},
+  {"id": "us-air-intermediate-blue", "name": "美軍機中間藍 ANA 608", "srgb": [97, 112, 125], "basis": "FS 35164，同一來源註明等於 ANA 608；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["fs595"], "conf": "高", "use": "艦載機三色塗裝的側面（年份待 21 查證）"},
+  {"id": "us-air-dark-ghost-gray", "name": "現代美軍機深灰 FS 36320", "srgb": [139, 150, 159], "basis": "FS 36320；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB。用在哪一型、哪個部位待 21 查證", "src": ["fs595"], "conf": "中", "use": "F/A-18 上面"},
+  {"id": "us-air-light-ghost-gray", "name": "現代美軍機淺灰 FS 36375", "srgb": [155, 163, 170], "basis": "FS 36375；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB。用在哪一型、哪個部位待 21 查證", "src": ["fs595"], "conf": "中", "use": "F/A-18 下面"},
+  {"id": "us-ship-haze-gray-modern", "name": "現代美軍艦霧灰 FS 36270", "srgb": [130, 136, 139], "basis": "FS 36270，來源註明 Haze Gray；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["fs595"], "conf": "高", "use": "現代驅逐艦、航空母艦船殼與上層"}
+ ]
+}

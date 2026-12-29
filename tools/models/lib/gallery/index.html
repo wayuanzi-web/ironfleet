@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>模型展示頁</title>
+<style>
+:root{--bg:#1b2329;--panel:#232d34e6;--line:#3b4850;--ink:#e8edef;--dim:#9fb0b9;--on:#e0a34a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#tags span{position:absolute;transform:translate(-50%,-130%);font-size:11px;padding:0 5px;border-radius:3px;background:#000a;white-space:nowrap}
+#panel{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;background:var(--panel);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#head{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;pointer-events:none}
+#head h1{font-size:16px;margin:0}#head p{margin:0;color:var(--dim);font-size:12px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.row>b{font-weight:500;color:var(--dim);width:3.2em;flex:none;font-size:13px}
+button,select{min-height:38px;padding:4px 11px;border:1px solid var(--line);border-radius:6px;background:#2b363e;color:inherit;font:inherit}
+button[aria-pressed=true]{border-color:var(--on);color:var(--on)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--on);outline-offset:1px}
+select{flex:1;min-width:0;max-width:100%}input[type=range]{flex:1;min-width:90px;height:32px;accent-color:var(--on)}
+table{width:100%;border-collapse:collapse;font-size:13px}td{border-top:1px solid var(--line);padding:4px 6px 4px 0;vertical-align:top;font-variant-numeric:tabular-nums}td:first-child{color:var(--dim);white-space:nowrap}
+#hide{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top))}
+body.bare #panel,body.bare #head p{display:none}body.shot #panel,body.shot #head,body.shot #hide{display:none}
+@media(min-width:900px){#panel{left:auto;top:0;width:340px;max-height:none;border-top:0;border-left:1px solid var(--line);padding-top:56px}#hide{z-index:2}body:not(.bare):not(.shot) #view{width:calc(100% - 340px)}}
+</style>
+<script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/":"./three/"}}</script>
+<canvas id="view"></canvas><div id="tags"></div>
+<header id="head"><h1 id="name">載入中</h1><p id="sub"></p></header>
+<button id="hide">收起</button>
+<main id="panel">
+<div class="row"><b>模型</b><select id="model" aria-label="模型"></select></div>
+<div class="row" id="far"><b>距離</b></div>
+<div class="row" id="hurt"><b>受損</b></div>
+<div class="row"><b>塗裝</b><select id="paint" aria-label="漆色"></select></div>
+<div class="row" id="old" hidden><b>對照</b></div>
+<div class="row"><b>轉動</b><select id="joint" aria-label="可動零件"></select><input id="turn" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="角度"></div>
+<div class="row" id="marks"><b>接點</b></div>
+<table id="info"></table>
+</main>
+<script type="module" src="./main.js"></script>
+</html>

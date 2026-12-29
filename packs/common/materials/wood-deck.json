@@ -1,0 +1,60 @@
+{
+ "id": "wood-deck",
+ "schema": 1,
+ "name": "木甲板",
+ "kind": "deck",
+ "tileM": 4,
+ "px": 512,
+ "normalScale": 1.1,
+ "color": [
+  0.74,
+  0.66,
+  0.54
+ ],
+ "rough": [
+  0.78,
+  0.95
+ ],
+ "metal": 0,
+ "env": 0.3,
+ "layers": [
+  {
+   "do": "planks",
+   "grid": [
+    1,
+    26
+   ],
+   "width": 0.005,
+   "vary": 0.35,
+   "height": 1.2,
+   "color": 0.35,
+   "rough": 0.05
+  },
+  {
+   "do": "noise",
+   "cells": [
+    4,
+    96
+   ],
+   "octaves": 3,
+   "seed": 3,
+   "height": 0.25,
+   "color": 0.1,
+   "rough": 0.06
+  },
+  {
+   "do": "noise",
+   "cells": [
+    3,
+    3
+   ],
+   "octaves": 3,
+   "seed": 11,
+   "height": 0,
+   "color": 0.06,
+   "rough": 0
+  }
+ ],
+ "license": "自己做的，用程式產生",
+ "source": "tools/models/lib/tiles.mjs"
+}
