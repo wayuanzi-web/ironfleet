@@ -68,10 +68,10 @@ test('滑出鍵還算按著；系統取消、按著時停收、切背景，都�
 test('按下到動作送出 ≤0.1 秒；按住油門會一直加', async () => {
   const g = await open({ settings: { control: { airLayout: 'unified' } } }), [x, y] = await g.at('W1');
   await g.p.evaluate(() => { const b = window.g.battle.port, old = b.act; window.at = []; b.act = (...a) => { window.at.push(performance.now()); return old(...a); }; document.querySelector('.pk-in').addEventListener('pointerdown', (e) => { window.t0 = e.timeStamp; }, true); });
-  // 按機槍五次（炸彈只有兩枚）取最快的一次：要量的是程式自己拖了多久。雲端同時跑很多測試時，偶爾一次會被別的程式卡住；程式真的變慢的話，五次都會慢
+  // 第一次是瀏覽器暖機，不算；之後按機槍五次（炸彈只有兩枚）取中間值：偶爾被別的程式卡住一兩次不算，五次有三次慢就會紅
   const took = [];
-  for (let i = 0; i < 5; i++) { await g.p.evaluate(() => { window.at.length = 0; }); await g.down(0, x, y); await g.up(0); await g.p.waitForFunction(() => window.at.length > 0); took.push(await g.p.evaluate(() => window.at[0] - window.t0)); await g.wait(30); }
-  assert.ok(Math.min(...took) <= 100, `五次各花 ${took.map(Math.round)} 毫秒`);
+  for (let i = 0; i < 6; i++) { await g.p.evaluate(() => { window.at.length = 0; }); await g.down(0, x, y); await g.up(0); await g.p.waitForFunction(() => window.at.length > 0); took.push(await g.p.evaluate(() => window.at[0] - window.t0)); await g.wait(30); }
+  assert.ok(took.slice(1).sort((a, b) => a - b)[2] <= 100, `暖機一次、之後五次，各花 ${took.map(Math.round)} 毫秒`);
   const [px, py] = await g.at('P1');
   const was = await g.p.evaluate(() => window.g.battle.me.power);
   await g.down(0, px, py); await g.wait(500); await g.up(0);
