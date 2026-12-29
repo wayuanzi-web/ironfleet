@@ -8,6 +8,7 @@ npm ci --ignore-scripts            # 第一次
 npm run models -- build 代號        # 建一個模型，沒變就用快取
 npm run models -- write 代號        # 建好，並把 hull.json、sink.json、meta.json 寫回來源旁邊（要一起提交）
 npm run models -- gallery --shots 代號   # 展示頁 out/25-gallery/，截圖 out/shots-models/
+npm run models -- inspect 代號      # 看成品：哪裡懸空、哪裡穿過去、這一級還缺什麼
 npm run check:models               # 交件前跑：測試＋規則＋重建比對＋變更把關
 ```
 沒有模型可以看時，加 `--fake` 用測試的假船。展示頁要用小伺服器開（例如 `npx http-server out/25-gallery`），直接點檔案打不開。
@@ -65,5 +66,5 @@ git fetch --depth 1 origin shots && git archive FETCH_HEAD models-pr12 | tar x -
 - 會轉的節點自己不掛網格，網格掛在下一層的 `<名字>_m`。掛在自己身上，壓縮時轉軸會跑掉。
 - 船殼一定要是獨立、封閉的 `hull`，沉沒剖切才切得到。
 
-## 沒有做的（1-4c 才做）
-懸空零件、線圖疊合、各級面數表、遠距層側影、可動件掃過會不會穿出去、有沒有左右鏡像錯。
+## 成品的檢查
+懸空零件、飛機斷開後懸空、可動件、遠距層、線圖、接點、共用的砲、規格、大量擺放、等級登記，寫在 [inspect.md](inspect.md)。做的時候跑 `npm run models -- inspect 代號`。

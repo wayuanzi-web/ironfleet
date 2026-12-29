@@ -101,6 +101,8 @@ function ground(w) {
     if (steep > 0.01 + 1e-9) bad.push(`跑道 ${name} 起伏 ${(steep * 100).toFixed(1)}%，最多 1%`);
     const over = w.props.filter((p) => G.toLine(p.at[0], p.at[1], a.line).d < a.w / 2 + (p.sizeM ? Math.min(...p.sizeM) / 2 : 0));
     if (over.length) bad.push(`跑道 ${name} 上面有東西：${over.slice(0, 5).map((p) => p.id).join('、')}`);
+    const guns = named(w, 'gun').filter(([, g]) => G.toLine(g.at[0], g.at[1], a.line).d < a.w / 2).map(([n]) => n);
+    if (guns.length) bad.push(`跑道 ${name} 上面有火點：${guns.join('、')}`);
   }
   for (const [name, a] of named(w, 'tgt')) if (a.prop && !w.props.some((p) => p.id === a.prop)) bad.push(`目標 ${name} 指到擺放表沒有的 ${a.prop}`);
   for (const [name, a] of named(w, 'depth', 'moor')) { const h = w.h(a.at[0], a.at[1]); const tol = a.tol ?? (kindOf(name) === 'moor' ? 0.5 : 0.2); if (Math.abs(h - a.m) > tol + 1e-9) bad.push(`水深點 ${name} 寫 ${a.m}，地形是 ${h.toFixed(2)}，容許 ${tol}`); }
@@ -155,6 +157,7 @@ function sight(before, after) {
 const VEHICLES = { // 坡：最陡幾度；ford：能涉多深；draft：吃水；wide：車寬或船寬。都是預設值，那一場的兵器表定了再換
   infantry: { slopeDeg: 40, fordM: 1.1, wideM: 1 }, tank: { slopeDeg: 31, fordM: 0.9, wideM: 2.4 }, truck: { slopeDeg: 20, fordM: 0.6, wideM: 2.4 }, amtrac: { slopeDeg: 31, fordM: 99, wideM: 3.3 }, boat: { draftM: 1.0, wideM: 4.3 }, ship: { draftM: 5.5, wideM: 14 }, air: { fly: true },
 };
+const FLY_CLEAR = 8; // 空中走廊（第三個數是離海面的高度）離地面至少幾公尺
 function passable(w, v) {
   const near = solids(w); const max = Math.tan(((v.slopeDeg || 0) * Math.PI) / 180); const decks = named(w, 'pier').map(([, a]) => a);
   return (e, n) => {
@@ -182,7 +185,8 @@ function walk(w) {
   const typeOf = (name, a) => paths[name] || (a.line && a.line.some((p) => p[2] > 20) ? 'air' : 'tank'); const near = (p, r) => (e, n) => (e - p[0]) ** 2 + (n - p[1]) ** 2 <= r * r;
   for (const k of Object.keys(paths)) if (!w.anchors.anchors[k]) bad.push(`paths 指到沒有的接點 ${k}`);
   const go = (name, type, from, goal, pts, text) => {
-    const v = types[type]; if (!v) { bad.push(`${name} 的車型 ${type} 沒有定義`); return; } if (v.fly) return;
+    const v = types[type]; if (!v) { bad.push(`${name} 的車型 ${type} 沒有定義`); return; }
+    if (v.fly) { const [a, b] = pts; if (a.length < 3 || b.length < 3) return; const len = Math.hypot(b[0] - a[0], b[1] - a[1]); const k = Math.ceil(len / 50) || 1; for (let i = 0; i <= k; i++) { const at = [0, 1, 2].map((q) => a[q] + ((b[q] - a[q]) * i) / k); if (at[2] < Math.max(0, w.h(at[0], at[1])) + FLY_CLEAR) { bad.push(`走廊太低：${name} ${text}，在 ${Math.round(at[0])}、${Math.round(at[1])} 高 ${Math.round(at[2])}，地面 ${Math.round(w.h(at[0], at[1]))}`); return; } } return; }
     if (!route(passable(w, v), from, goal, G.bounds(pts, 250), cell)) bad.push(`走不通：${name} ${text}（${type}）`);
   };
   for (const [name, a] of named(w, 'lane')) for (let i = 0; i + 1 < a.line.length; i++) go(name, typeOf(name, a), a.line[i], near(a.line[i + 1], 6), [a.line[i], a.line[i + 1]], `第 ${i + 1} 點到第 ${i + 2} 點`);
