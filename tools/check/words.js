@@ -13,7 +13,7 @@ function packWords(root) {
   const out = new Set();
   for (const f of walk(root, 'packs')) {
     const m = /^packs\/([^/]+)\/(?:campaigns\/([^/]+)\.json|rules\/([^/]+)\.json|units\/([^/]+)\/|terrain\/([^/]+)\/|models\/(?:sea|air|land|props|scene|guns)\/([^/]+)\/)/.exec(f);
-    if (!m || m[1] === '_fake') continue;
+    if (!m || m[1] === '_fake' || /^packs\/common\/rules\/(ammo|ground|score|sink)\.json$/.test(f)) continue; // 那四張是共用表，不是規則包
     if (m[1] !== 'common') out.add(m[1]);
     const id = m.slice(2).find(Boolean);
     out.add(id);

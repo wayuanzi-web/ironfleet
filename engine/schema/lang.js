@@ -89,14 +89,14 @@ function limitOf(id) {
 }
 const STAR = /\.star\.(breakthrough|rampage|common)\.[1-3]$/;
 /**
- * 查一個語言檔。campaigns：准當第一段的戰役代號（不含包名）
+ * 查一個語言檔。known(第一段)：是不是戰役自己的代號
  */
-export function checkLang(file, { campaigns = [] } = {}) {
+export function checkLang(file, { known = () => false } = {}) {
   const report = makeReport();
   for (const [id, s] of Object.entries(file)) {
     const head = id.split('.')[0];
     if (!CODE.test(id)) { report.bad(id, '代號要全部小寫英文、用點分層：類別.對象.狀況'); continue; }
-    if (!HEADS.includes(head) && !campaigns.includes(head)) report.bad(id, `第一段 ${head} 不認得${near(head, [...HEADS, ...campaigns])}；只收 ${HEADS.join('、')} 與戰役代號`);
+    if (!HEADS.includes(head) && !known(head)) report.bad(id, `第一段 ${head} 不認得${near(head, HEADS)}；只收 ${HEADS.join('、')} 與戰役代號`);
     if (typeof s !== 'string' || !s.trim()) { report.bad(id, '是空的'); continue; }
     const parts = parse(s);
     for (const x of parts) if (x.broken) report.bad(id, `帶入看不懂：${x.broken}。寫 {n}、{t}、{side}，或 ${Object.keys(KINDS).map((k) => `{${k}:…}`).join(' ')}`);
