@@ -2,7 +2,7 @@
   "schema": 1,
   "generated": "自動產生，不要手改",
   "id": "e13a",
-  "level": 2,
+  "level": 1,
   "targetLevel": 4,
   "origin": "classic",
   "flags": {"vertexPaint": true},
@@ -20,7 +20,7 @@
     "沒有用經典版近景版（1108 個三角形，有汽缸頭與槳轂）：匯入器一次只能讀平常版"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.27",
+  "libVersion": "0.1.28",
   "tris": {"LOD0": 452},
   "draws": {"LOD0": 3},
   "nodes": 44,
