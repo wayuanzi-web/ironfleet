@@ -19,7 +19,7 @@ import { deckLine, sections } from './section.mjs';
 import { lumpsOf, pickLumps, subset } from './lumps.mjs';
 import { cm, r } from './util.mjs';
 import { remake } from './far.mjs';
-import { dropHome, fallsOf, takeOff } from './wear.mjs';
+import { bodyTris, dropHome, fallsOf, takeOff } from './wear.mjs';
 export const MOVE = 0.05; export const COUNT = 0.02;
 export async function open(file) { const d = await io().readBinary(new Uint8Array(fs.readFileSync(file))); await d.transform(dequantize({ pattern: /.*/ })); bake(d); named(d); lower(d); return d; }
 // 壓縮工具會把網格拆到沒有名字的子節點（大和近景的砲管）：還給上一層；還不了的補一個名字
@@ -117,18 +117,19 @@ function vary(d, root, L, deck, lib) {
     if (near) { if (place(a.id)) throw new Error(`加上已經有的 ${a.id}`); L.at ||= {}; L.at[a.id] = resolveAt(a.at, deck).map((x) => r(x, 4)); } const at = L.at[a.id];
     if (to === 'mounts') usePart(d, root, { part, mounts: [{ yaw: 0, ...a, at }] }, null, { ...lib, baked: false }); else if (to === 'turrets') lib.turret(d, root, { yaw: 0, ...a, part, at }); else if (near) lib.items.set(a.id, { ...a, part, at, level: 3 });
   }
-  if (near) for (const x of pick(L.details, lib.level)) { const had = lib.items.get(x.id); if (had && had.level >= x.level) throw new Error(`detail/${x.level}.json 的 ${x.id} 和已經有的零件同代號。要換掉母檔的，用 variant.json 的 replace`); if (!had && place(x.id)) throw new Error(`detail/${x.level}.json 的 ${x.id} 和砲座同代號`); lib.items.set(x.id, { ...x, at: resolveAt(x.at, deck).map((q) => r(q, 4)), low: lowOf(x, L.details, deck) || (had?.gone ? null : had) }); }
+  if (near) note(lib, L.details); if (near) for (const x of pick(L.details, lib.level)) { const had = lib.items.get(x.id); if (had && had.level >= x.level) throw new Error(`detail/${x.level}.json 的 ${x.id} 和已經有的零件同代號。要換掉母檔的，用 variant.json 的 replace`); if (!had && place(x.id)) throw new Error(`detail/${x.level}.json 的 ${x.id} 和砲座同代號`); lib.items.set(x.id, { ...x, at: resolveAt(x.at, deck).map((q) => r(q, 4)), low: lowOf(x, L.details, deck) || (had?.gone ? null : had) }); }
 }
+const note = (lib, list) => { for (const x of list) lib.ids.set(x.id, Math.min(x.level, lib.ids.get(x.id) ?? Infinity)); }; // 全部等級的細節零件代號 → 最低在第幾級
 const lowOf = (x, list, deck) => { const q = x.level >= CLOSE_LEVEL && pick(list, CLOSE_LEVEL - 1).find((y) => y.id === x.id); return q ? { ...q, at: resolveAt(q.at, deck).map((v) => r(v, 4)) } : null; };
 // 不是差分的匯入船：自己的 detail/3～5.json，修補全部套完才放（甲板高要從切好的船殼量）
 function ownItems(d, L, ctx, lib) {
   if (![3, 4, 5].some((l) => lib.repo?.json(L.e, `detail/${l}.json`))) return; const list = details(lib.repo, L.e); const { deck } = ctx(d); const ids = new Set(mountsOf(find(d, 'LOD0').getExtras()).map((q) => q.id));
-  for (const x of pick(list, lib.level)) { if (ids.has(x.id) || find(d, x.id)) throw new Error(`${L.e.ref} detail/${x.level}.json 的 ${x.id} 和砲座或節點同代號`); lib.items.set(x.id, { ...x, at: resolveAt(x.at, deck).map((q) => r(q, 4)), low: lowOf(x, list, deck) }); }
+  note(lib, list); for (const x of pick(list, lib.level)) { if (ids.has(x.id) || find(d, x.id)) throw new Error(`${L.e.ref} detail/${x.level}.json 的 ${x.id} 和砲座或節點同代號`); lib.items.set(x.id, { ...x, at: resolveAt(x.at, deck).map((q) => r(q, 4)), low: lowOf(x, list, deck) }); }
 }
 // 差分加的細節零件：原型一份、擺放表加幾筆。第 5 級的只放近景
 function putItems(d, root, lib) {
   const R = find(d, root); const was = R.getExtras().placed; const placed = structuredClone(typeof was === 'string' ? JSON.parse(was) : was || {}); const off = new Map(); // 會掉的不進擺放表，各自一個節點
-  const has = (n) => { const x = lib.items.get(n); return x && !x.gone ? x : null; }; const falls = fallsOf(lib.drops, { known: has, low: (n) => { const x = has(n); return x.level < CLOSE_LEVEL || x.low; } });
+  const has = (n) => { const x = lib.items.get(n); return x && !x.gone ? x : null; }; const falls = fallsOf(lib.drops, { known: (n) => has(n) || (lib.ids.has(n) && !lib.items.has(n)), low: (n) => { const x = has(n); return x ? x.level < CLOSE_LEVEL || x.low : lib.ids.get(n) < CLOSE_LEVEL; } });
   for (const top of lib.items.values()) { const x = root === 'LOD0' && top.level >= CLOSE_LEVEL ? top.low : top; if (top.gone || !x) continue; const { e: pe, p } = lib.get(x.part); if (find(d, `part_${pe.id}`) && !lib.fresh.has(`${root}|part_${pe.id}`)) throw new Error(`原檔已經有 part_${pe.id}，和零件庫的 ${pe.ref} 撞名`); if (falls.has(top.id)) { const id = falls.get(top.id); (off.get(id) || off.set(id, []).get(id)).push(...partSoups(p, 0, root === 'CLOSE').map((s) => moved({ ...s, p: x.scale ? s.p.map((v) => v * x.scale) : s.p }, x.at, x.yaw || 0))); continue; } proto(d, root, pe, p, lib); (placed[pe.id] ||= []).push([...x.at, x.yaw || 0, ...(x.scale ? [x.scale] : [])]); }
   for (const [id, soups] of off) { const n = dropHome(d, R, id, lib.drops[id]); n.setMesh(meshOf(d, n.getName(), soups)); lib.fresh.add(`${root}|${n.getName()}`); }
   R.setExtras({ ...R.getExtras(), ...(Object.keys(placed).length && { placed }) }); prune(d, R);
@@ -163,7 +164,7 @@ function standard(d, type) {
 }
 export async function buildClassic(repo, e, opt = {}) {
   const chain = opt.patch ? [{ e, patch: opt.patch }] : classicChain(repo, e); const { e: root, patch } = chain[0]; const bad = validate('patch', patch, `${root.ref} patch.json`); if (bad.length) throw new Error(bad.join('\n')); const log = []; const file = (n) => opt.files?.[n] || path.join(root.dir, `${n}.glb`); const d = await open(file('source')); const now = state(d, 'LOD0'); if (!now) throw new Error(`${root.ref} 的原檔沒有 LOD0`); const L0 = find(d, 'LOD0'); standard(d, patch.type);
-  const ctx = context(patch.type); const lib = { get: (id) => partOf(repo, id, lib.pack), pack: e.pack, fresh: new Set(), seats: new Map(), baked: e.spec.flags?.bakedMounts, items: new Map(), level: e.spec.level, repo, protos: new Map(), turrets: new Map(), grown: new Map() }; const warn = [];
+  const ctx = context(patch.type); const lib = { get: (id) => partOf(repo, id, lib.pack), pack: e.pack, fresh: new Set(), seats: new Map(), baked: e.spec.flags?.bakedMounts, items: new Map(), level: e.spec.level, repo, protos: new Map(), turrets: new Map(), grown: new Map(), ids: new Map() }; const warn = [];
   lib.turret = (doc, on, t) => { const { e: pe, p } = lib.get(t.part); if (find(doc, t.id)) throw new Error(`已經有砲塔 ${t.id}`); turretNode(doc, find(doc, on), { ...t, part: pe.id }, p, on === 'CLOSE'); lib.fresh.add(`${on}|${t.id}`); lib.turrets.set(t.id, (x, par) => turretNode(x, par, { ...t, part: pe.id }, p, true)); };
   const run = async (doc, steps, name, start) => { // 對不上就不做這一步，把全部的錯一次列完
     const errs = [...start]; for (const [i, s] of steps.entries()) {
@@ -178,7 +179,7 @@ export async function buildClassic(repo, e, opt = {}) {
   }
   const progs = chain.filter((L) => L.close && !opt.noClose).map((L) => ({ ref: L.e.ref, close: L.close })); const copy = progs.length && !fs.existsSync(file('source-close')) ? copyNear(d) : null;
   lib.drops = opt.partial || opt.whole ? {} : extra(L0, 'drops') || {}; if (chain.length > 1 || lib.items.size || Object.values(lib.drops).some((x) => x.items)) putItems(d, 'LOD0', lib);
-  turrets(d); hang(d); log.push(...takeOff(d, 'LOD0', lib.drops)); const odd = [...new Set([...nodes(d)].map((n) => n.name).filter((n) => !kindOf(n)))]; if (odd.length && !opt.partial) throw new Error(`${e.ref} 還有 ${odd.length} 個不認得的節點，在 patch.json 改名、合併或拿掉：${odd.join('、')}`); const box = bbox(triangles(L0)); fillUv(d, box, UV0[patch.type]); finishParts(d, 'LOD0', box, e, lib); if (!opt.quick) for (const n of roots(d)) if (!has(n)) bakeColor(d, n, { reach: Math.max(1, box.size[2] * 0.03), rays: 16 }); if (!opt.quick) fillColor(d, e.spec.flags?.vertexPaint);
+  turrets(d); hang(d); log.push(...takeOff(d, 'LOD0', lib.drops)); const odd = [...new Set([...nodes(d)].map((n) => n.name).filter((n) => !kindOf(n)))]; if (odd.length && !opt.partial) throw new Error(`${e.ref} 還有 ${odd.length} 個不認得的節點，在 patch.json 改名、合併或拿掉：${odd.join('、')}`); const box = bbox(bodyTris(L0)); fillUv(d, box, UV0[patch.type]); finishParts(d, 'LOD0', box, e, lib); if (!opt.quick) for (const n of roots(d)) if (!has(n)) bakeColor(d, n, { reach: Math.max(1, box.size[2] * 0.03), rays: 16 }); if (!opt.quick) fillColor(d, e.spec.flags?.vertexPaint);
   if (lib.far && !opt.noFar) { for (const l of await remake(d, lib.far.lods, { one: lib.far.one })) log.push(`${e.ref} ${l.name} 重做：${l.tris} 個三角形${l.bars ? `，${l.bars} 根細長的換成柱子` : ''}${l.moved ? `，${l.moved} 塊貼回去` : ''}${l.floating ? `，拿掉 ${l.floating} 個飄著的三角形` : ''}`); fillUv(d, box, UV0[patch.type]); }
   const again = async (x) => { // 近景跟著換：母檔的 part；差分的動作、part、unmount，切改網格的另外寫 closeSteps
     if (!find(x, 'CLOSE')) throw new Error(`${e.ref} 的近景沒有 CLOSE`); for (const L of chain) {
