@@ -453,14 +453,25 @@
         {"from": "am-strike", "group": "akagi", "fields": ["zones", "fires", "flood", "heel", "alive"]},
         {"from": "am-strike", "group": "kaga", "fields": ["zones", "fires", "flood", "heel", "alive"]},
         {"from": "am-strike", "group": "soryu", "fields": ["zones", "fires", "flood", "heel", "alive"]},
+        {"from": "am-strike", "group": "hiryu", "fields": ["zones", "fires", "flood", "heel", "alive"]},
+        {"from": "am-strike", "group": "kirishima", "fields": ["zones", "fires", "flood", "heel", "alive"]},
+        {"from": "am-strike", "group": "haruna", "fields": ["zones", "fires", "flood", "heel", "alive"]},
+        {"from": "am-strike", "group": "tones", "fields": ["zones", "fires", "flood", "heel", "alive"]},
+        {"from": "am-strike", "group": "nagara", "fields": ["zones", "fires", "flood", "heel", "alive"]},
         {"from": "am-strike", "count": {"group": "akagi", "state": "ok"}, "as": "freeDecks"}
       ],
       "ifSkipped": {
         "akagi": {"zones": {"hangar-mid": "destroyed"}},
         "kaga": {"zones": {"hangar-mid": "destroyed"}},
         "soryu": {"zones": {"hangar-mid": "destroyed"}},
+        "hiryu": {},
+        "kirishima": {},
+        "haruna": {},
+        "tones": {},
+        "nagara": {},
         "freeDecks": 0
       },
+      "fresh": ["zeros", "pilot"],
       "events": [{"id": "akagi-by-ally", "when": {"t": 90}, "do": {"zone": "akagi", "set": {"deck-mid": "destroyed"}}}],
       "roles": {
         "pilot": {
@@ -952,9 +963,10 @@
       ],
       "carry": [
         {"from": "pinned", "group": "skipper", "fields": ["zones", "flood", "ammo", "fuel"]},
+        {"from": "inside", "group": "kaga", "fields": ["alive"]},
         {"from": "pinned", "count": {"when": {"pinned": {"group": "arashi", "sec": 120, "segment": "pinned"}}}, "as": "heldArashi"}
       ],
-      "ifSkipped": {"skipper": {"ammo": 0.6}, "heldArashi": 0},
+      "ifSkipped": {"skipper": {"ammo": 0.6}, "kaga": {}, "heldArashi": 0},
       "roles": {
         "skipper": {
           "side": "blue",

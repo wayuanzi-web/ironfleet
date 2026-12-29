@@ -437,6 +437,7 @@
         {"from": "bombard", "group": "nests", "fields": ["zones", "alive", "cause"]},
         {"from": "bombard", "group": "post", "fields": ["zones", "alive", "cause"]},
         {"from": "bombard", "group": "ammo", "fields": ["zones", "alive", "cause"]},
+        {"from": "bombard", "group": "lvts", "fields": ["alive"]},
         {"from": "bombard", "world": ["marks", "fires", "props"], "max": 24},
         {"from": "bombard", "count": {"ammo": "gunner"}, "as": "leftAmmo"}
       ],
@@ -447,6 +448,7 @@
         "nests": {"members": {"destroyed": 2, "suppressed": 3}},
         "post": {},
         "ammo": {},
+        "lvts": {},
         "leftAmmo": 0.3
       },
       "budget": [

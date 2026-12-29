@@ -420,9 +420,10 @@
         {"from": "sneak", "group": "escort", "fields": ["zones", "fuel", "ammo"]},
         {"from": "sneak", "group": "main-force", "fields": ["zones", "alive"]},
         {"from": "approach", "group": "captain", "fields": ["zones", "fuel", "ammo"]},
-        {"from": "approach", "group": "main-force", "fields": ["zones", "alive"]}
+        {"from": "approach", "group": "main-force", "fields": ["zones", "alive"]},
+        {"from": "approach", "group": "scouts", "fields": ["zones", "alive"]}
       ],
-      "ifSkipped": {"captain": {}, "main-force": {}, "escort": {}}
+      "ifSkipped": {"captain": {}, "main-force": {}, "escort": {}, "scouts": {}}
     },
     {
       "id": "sweep",

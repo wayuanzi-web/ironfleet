@@ -303,12 +303,14 @@
         {"from": "approach", "group": "flak", "fields": ["zones", "alive"]},
         {"from": "drop", "group": "pilot", "fields": ["zones", "fuel", "ammo"]},
         {"from": "drop", "group": "flak", "fields": ["zones", "alive"]},
+        {"from": "drop", "group": "fighters", "fields": ["zones", "alive"]},
+        {"from": "drop", "group": "friends", "fields": ["zones", "alive"]},
         {"from": "drop", "group": "dock", "fields": ["zones", "fires", "alive"]},
         {"from": "drop", "group": "yard", "fields": ["zones", "fires", "alive"]},
         {"from": "drop", "group": "tanks", "fields": ["zones", "fires", "alive"]},
         {"from": "drop", "world": ["fires", "props"]}
       ],
-      "ifSkipped": {"pilot": {"fuel": 0.55}, "flak": {}, "dock": {}, "yard": {}, "tanks": {}},
+      "ifSkipped": {"pilot": {"fuel": 0.55}, "flak": {}, "fighters": {}, "friends": {}, "dock": {}, "yard": {}, "tanks": {}},
       "endWhen": {"any": [{"reach": {"group": "player", "area": "@line_run_out"}}, {"t": 180}]},
       "roles": {
         "pilot": {
@@ -351,8 +353,13 @@
           "order": {"do": "attack", "target": "player"}
         }
       ],
-      "carry": [{"from": "drop", "group": "pilot", "fields": ["zones", "fuel", "ammo"]}, {"from": "drop", "world": ["fires", "props"]}],
-      "ifSkipped": {"pilot": {"fuel": 0.5}},
+      "carry": [
+        {"from": "drop", "group": "pilot", "fields": ["zones", "fuel", "ammo"]},
+        {"from": "drop", "group": "flak", "fields": ["zones", "alive"]},
+        {"from": "drop", "group": "fighters", "fields": ["zones", "alive"]},
+        {"from": "drop", "world": ["fires", "props"]}
+      ],
+      "ifSkipped": {"pilot": {"fuel": 0.5}, "flak": {}, "fighters": {}},
       "roles": {
         "pilot": {
           "side": "blue",
@@ -550,6 +557,8 @@
         "wind": [[0, 300, 8], [500, 300, 11]]
       },
       "world": {"terrain": "yokosuka-1942", "origin": "@area_port", "radiusKm": 14},
+      "carry": [{"from": "catapult", "group": "escort", "fields": ["zones", "fuel", "ammo"]}],
+      "ifSkipped": {"escort": {}},
       "groups": [
         {
           "id": "b25s",
