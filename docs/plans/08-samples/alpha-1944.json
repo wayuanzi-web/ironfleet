@@ -284,7 +284,17 @@
           "preset": {"historic": "dive", "breakthrough": "modern"},
           "start": {"from": "air", "at": [0, -12000], "hdg": 0, "alt": 2500, "speed": 230},
           "onPlayerLost": {"do": "end"},
-          "onDry": {"do": "other-weapon", "weapon": "common.gun-20mm", "text": "dry.guns"},
+          "onDry": [
+            {
+              "when": {"not": {"doomed": {"group": "bb1", "atLeast": 1}}},
+              "do": "resupply",
+              "beyond": {"group": "bb1", "m": 5000},
+              "sec": 5,
+              "times": 1,
+              "text": "dry.one-more"
+            },
+            {"do": "other-weapon", "weapon": "common.gun-20mm", "text": "dry.guns"}
+          ],
           "bar": {"text": "bar.bb", "show": {"hit": {"group": "bb1", "by": "player", "atLeast": 3}}},
           "goal": {
             "common": {"win": {"doomed": {"group": "bb1", "atLeast": 1}}},
