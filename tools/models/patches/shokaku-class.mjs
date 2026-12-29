@@ -20,7 +20,9 @@ export const CLASS = {
   boats: [[1, 88], [-1, 84]], masts: { left: [-4.5, 48.4, 71.5], right: [-42, 59.5, 71.5] },
   // 單裝機砲：兩艘都有的 10 挺（舷側 8、飛行甲板前端兩側的小平台 2）；瑞鶴再多 26 挺。舷側的寫想要的位置，被佔了就移到最近的空位
   singles: { side: { right: [-46, -5, 51, 88], left: [-44, -8, 28, 59] }, bow: [[10.75, 14.26, -108], [-10.75, 14.26, -108]], stern: [] },
-  more: { side: { right: [-86, -58, -38, -24, -2, 25, 32, 57, 91, 96, 101], left: [-98, -92, -87, -78, -58, -39, -23, 0, 49, 77] }, bow: [[-7, 12.06, -109.5], [7, 12.06, -109.5]], stern: [[7.6, 6.68, 118.5], [-7.6, 6.68, 118.5], [2.6, 6.83, 113]] },
+  more: { side: { right: [-86, -58, -38, -24, -2, 25, 32, 57, 91, 96, 101], left: [-98, -92, -87, -78, -58, -39, -23, 0, 49, 77] }, bow: [['left', -65], ['right', -65]], stern: [[7.9, 6.75, 115], [-7.9, 6.75, 115], ['left', 84]] },
+  // 射界：方位角（度），0 是正前方、左邊為正，從小掃到大。舷側的砲在飛行甲板下緣，轉到內側會隔著船身開火，所以只給朝外的一半；其餘照船身實際擋住的地方（細支柱與鋼索不算）
+  arc: { side: [10, 170], less: { aa5: [-170, -35], aa32: [-130, -10] }, aa19: [-105, 105], aa20: [-30, 85], aa21: [-85, 30], aa22: [100, 260], aa17: [-200, -90], aa18: [90, 200], aa23: [-105, 95], aa24: [-270, -30], aa39: [-180, 0], aa40: [0, 180], aa64: [-155, -20], aa65: [20, 155] },
   rockets: { right: [-101.5, -97.5, -93.5, -89.5], left: [90.6, 94.6, 98.6, 102.6] }, // 瑞鶴 12 公分 28 連裝噴進砲
 };
 const DARK = [0.012, 0.013, 0.014]; const GREY = [0.1, 0.116, 0.13]; const PALE = [0.15, 0.17, 0.19]; const LAMP = [0.52, 0.57, 0.6]; const BUFF = [0.42, 0.34, 0.2]; export const COLOR = { DARK, GREY, PALE, LAMP, BUFF, BRONZE: [0.5, 0.33, 0.09] };
@@ -85,8 +87,9 @@ export function rockets(K, [x, y, z], yaw, pitch = 0.6) {
 function slot(used, want, half, lo = -94, hi = 104) { const free = (z) => z - half > lo && z + half < hi && used.every(([a, b]) => z + half <= a || z - half >= b); for (let q = 0; q < 60; q += 0.1) for (const v of [q, -q]) if (free(want + v)) { used.push([want + v - half, want + v + half]); return want + v; } throw new Error('舷側沒有空位'); }
 // 單裝機砲的位置：舷側的在小砲台上，艦首艦尾的直接站在甲板上。砲是零件庫的 jp-25mm-single-open，每一挺都是一個砲座
 function place(d, list, used) {
-  const X = skin(d); const out = []; for (const side of ['right', 'left']) { const s = side === 'right' ? 1 : -1; for (const want of list.side[side]) { const z = slot(used[side], want, 1.15); out.push({ s, x: Math.max(X(12.5, z) + 1.9, 15.5), at: [s * Math.max(X(12.5, z) + 1.9, 15.5), CLASS.aa.y, z], yaw: -s * 1.571 }); } }
-  for (const at of list.bow) out.push({ at, yaw: at[0] > 0 ? -0.6 : 0.6 }); for (const at of list.stern) out.push({ at, yaw: at[0] > 0 ? -2.4 : 2.4 }); return out;
+  const X = skin(d); const out = []; const hang = (side, want) => { const s = side === 'right' ? 1 : -1; const z = slot(used[side], want, 1.15); const x = Math.max(X(12.5, z) + 1.9, 15.5); out.push({ s, x, at: [s * x, CLASS.aa.y, z], yaw: -s * 1.571 }); };
+  for (const side of ['right', 'left']) for (const want of list.side[side]) hang(side, want);
+  for (const [spots, yaw] of [[list.bow, 0.6], [list.stern, 1.571]]) for (const at of spots) if (typeof at[0] === 'string') hang(...at); else out.push({ at, yaw: at[0] > 0 ? -yaw : yaw }); return out;
 }
 const busy = () => ({ right: taken(1), left: taken(-1) }); const rocketSlots = (used) => { for (const side of ['right', 'left']) for (const z of CLASS.rockets[side]) used[side].push([z - 1.95, z + 1.95]); return used; };
 // both＝瑞鶴：翔鶴那幾挺再加 more
@@ -193,6 +196,11 @@ const HA = (i) => CLASS.ha.z[i];
 export const MOVED = { // 舊代號 → 新位置；沒列的不動，null 是拿掉
   aa1: ['right', 0], aa3: ['right', 1], aa5: ['right', 2], aa7: ['right', 3], aa9: ['right', 4], aa11: ['right', 5], aa2: ['left', 0], aa4: ['left', 1], aa6: ['left', 2], aa8: ['left', 3], aa10: ['left', 4], aa12: ['left', 5], aa13: null, aa14: null, aa15: null, aa16: null,
 };
+// 射界從方位角換成砲座自己的角度：以 yaw 為 0，弧度
+function sweep({ id, at, yaw }) {
+  const A = CLASS.arc; const [a, b] = A.less[id] || A[id] || (at[0] < 0 ? A.side : [-A.side[1], -A.side[0]]); const y = (yaw * 180) / Math.PI; const turn = Math.round((y - (a + b) / 2) / 360) * 360; const out = [a + turn - y, b + turn - y];
+  if (!(out[0] < 0 && out[1] > 0 && out[0] > -180.5 && out[1] < 180.5)) throw new Error(`${id} 的射界 ${a}～${b} 不含它平常的朝向 ${y.toFixed(0)}`); return out.map((v) => Math.round((v * Math.PI * 1e4) / 180) / 1e4);
+}
 export function mounts(d, both = false) {
   const L0 = find(d, 'LOD0'); const C = CLASS;  const lost = new Set(Object.keys(MOVED).filter((k) => MOVED[k] === null)); const list = mountsOf(L0.getExtras()).filter((q) => !lost.has(q.id)); const get = (id) => { const q = list.find((x) => x.id === id); if (!q) throw new Error(`沒有砲座 ${id}`); return q; };
   for (const [id, m] of Object.entries(MOVED)) if (m) { const s = m[0] === 'right' ? 1 : -1; const z = C.aa[m[0]][m[1]]; Object.assign(get(id), { at: [s * C.aa.x, C.aa.y, z], yaw: s * -(1.571 + (z < 0 ? -0.25 : 0.2)) }); }
@@ -200,6 +208,7 @@ export function mounts(d, both = false) {
   C.bow.forEach((at, i) => Object.assign(get(['aa19', 'aa20', 'aa21'][i]), { at, yaw: [0, 0.45, -0.45][i] })); C.stern.forEach((at, i) => Object.assign(get(['aa22', 'aa17', 'aa18'][i]), { at, yaw: [3.14, -2.5, 2.5][i] }));
   for (const id of ['aa23', 'aa24']) get(id).at = [...C.isle[id]];
   singles(d, both).forEach(({ at, yaw }, i) => Object.assign(get(`aa${31 + i}`), { at, yaw })); // 單裝：翔鶴 aa31 到 aa40，瑞鶴到 aa66
+  for (const q of list) if (q.id.startsWith('aa')) q.arc = sweep(q);
   for (const q of list) { q.zone = q.at[2] < -66 ? 'bow' : q.at[2] < 44 ? 'mid' : 'stern'; delete q.loose; } // 每一座砲屬於哪一區，和 patch.json 的三大區同一組分界
   const x = L0.getExtras(); const lay = typeof x.layout === 'string' ? JSON.parse(x.layout) : structuredClone(x.layout); const dz = C.island.shift; lay.island = [lay.island[0], lay.island[1], lay.island[2] + dz]; lay.funnel = [lay.funnel[0], lay.funnel[1], 7.8]; lay.boxes = lay.boxes.map((b) => [b[0], b[1], b[2], b[3] + dz, b[4] + dz, b[5]]); L0.setExtras({ ...x, layout: lay, mounts: list });
 }
