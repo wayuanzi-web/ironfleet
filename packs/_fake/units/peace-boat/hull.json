@@ -1,0 +1,27 @@
+{
+ "id": "peace-boat",
+ "schema": 1,
+ "from": {"zonesSrc": "fake", "params": "fake", "zoneList": "fake"},
+ "size": {"lo": [-8.5, -8, -65], "hi": [8.5, 20, 65]},
+ "zones": [
+  {"zone": "bow", "kind": "hull", "shape": "box", "at": [0, 0, -52], "size": [17, 8, 26], "hp": 450},
+  {"zone": "mid", "kind": "hull", "shape": "box", "at": [0, 0, 0], "size": [17, 8, 65], "hp": 750},
+  {"zone": "stern", "kind": "hull", "shape": "box", "at": [0, 0, 52], "size": [17, 8, 26], "hp": 450},
+  {
+   "zone": "engine",
+   "kind": "engine",
+   "shape": "box",
+   "at": [0, -1, 22.75],
+   "size": [13.600000000000001, 4, 15.6],
+   "hp": 300,
+   "effects": [{"speed": 0.5}]
+  },
+  {"zone": "rudder", "kind": "rudder", "shape": "box", "at": [0, -2, 61.75], "size": [2, 3, 3], "hp": 150, "effects": ["rudder"]},
+  {"zone": "bridge", "kind": "bridge", "shape": "box", "at": [0, 8, -9.75], "size": [6.800000000000001, 6, 8], "hp": 150, "effects": ["firecontrol"]},
+  {"zone": "fuel-1", "kind": "fuel", "shape": "box", "at": [0, 0, 20], "size": [12, 6, 40], "hp": 300, "fuel": 800}
+ ],
+ "mounts": [],
+ "cuts": {"fore": {"axis": "z", "at": -21.67}, "mid": {"axis": "z", "at": 0}, "aft": {"axis": "z", "at": 21.67}},
+ "outline": {"levels": [-4, 0, 4], "rows": [[-65, 8, -1, 0.1, 0.5, 1], [0, 8, -4, 6.800000000000001, 8.5, 8.5], [65, 8, -1, 0.5, 5.1, 6.800000000000001]]},
+ "aimCells": {"bow": [-51, -39, -27], "mid": [-12, 0, 12], "stern": [27, 39, 51]}
+}

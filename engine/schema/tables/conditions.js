@@ -50,7 +50,7 @@ export const CONDITIONS = {
   'forced-turn': { args: { ...who, countKills: bool, attacking: grps }, hold: 'atMost', wait: 'shot' },
   'enemy-withdraw': { args: { ...who, countKills: bool }, hold: 'atMost', wait: 'shot' },
   seal: { args: { group: grps, area, atLeast: int(1) }, hold: 'no', wait: 'shot', later: 'CAP-71' },
-  breach: { args: { group: grps, area, atLeast: int(1) }, hold: 'no', wait: 'shot', later: 'CAP-43' },
+  breach: { args: { group: grps, area: T.anchor('wall_', 'line_', 'area_'), atLeast: int(1) }, hold: 'no', wait: 'shot', later: 'CAP-43' },
   // 保住、活著、沒被發現
   protect: { args: { ...who, notIn: area }, hold: 'yes' },
   'protect-failed': { args: { ...who, notIn: area }, hold: 'atMost' },

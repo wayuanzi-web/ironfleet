@@ -16,12 +16,12 @@ const 分數 = {
 };
 export default {
   包: {
-    id: [code, MUST, '—', '', '資料夾名'],
+    id: [T.pack, MUST, '—', '', '資料夾名'],
     schema: [int(1), MUST, '—', ''],
     version: [version, MUST, '—', '', '三段數字'],
     engine: [version, MUST, '—', '', '最低引擎版本，例如 `"0.3.0"`'],
     name: [text, MUST, '—', '', '戰區名'],
-    needs: [list(code), MAY, '`["common"]`', '', '要哪些包'],
+    needs: [list(T.pack), MAY, '`["common"]`', '', '要哪些包'],
     units: [o('顯示單位'), MAY, '公制', 'CAP-12', '第一次進來時的顯示單位'],
     fake: [bool, MAY, '`false`', '', '只有 `_fake` 是 `true`；正式版打包看到就擋'],
   },

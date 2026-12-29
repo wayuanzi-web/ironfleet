@@ -1,0 +1,19 @@
+{
+ "id": "_fake.flat-top",
+ "schema": 1,
+ "class": "ship",
+ "kind": "carrier",
+ "move": [{"kind": "surface", "params": {"maxSpeed": 9, "accel": 0.1, "turnRate": 2}}],
+ "engines": [{"id": "e1", "power": 1, "zone": "engine"}],
+ "draft": 6,
+ "tons": 10000,
+ "sensors": [{"kind": "eye", "rangeM": 18000}],
+ "mounts": [{"part": "_fake.gun-a", "zone": "turret-1"}, {"part": "_fake.gun-20", "zone": "aa-1"}, {"part": "_fake.gun-20", "zone": "aa-2"}],
+ "seats": [],
+ "model": "flat-top",
+ "sound": "engine-ship",
+ "sources": [],
+ "assumed": ["move", "engines", "draft", "tons", "sensors", "mounts", "variants", "asw", "battery", "carries", "guideChannels", "fireControl"],
+ "hangar": "armed",
+ "carries": [{"what": "_fake.needle", "count": 12, "intervalSec": 25, "exit": "deck"}]
+}
