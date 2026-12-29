@@ -75,4 +75,4 @@ function check(root, ev = event()) {
   const b = ev?.pull_request ? checkBody(ev.pull_request.body, caps) : { bad: [], notes: [] };
   return { bad: [...table(caps), ...b.bad], notes: b.notes };
 }
-module.exports = { check, checkFiles, checkBody, used, table };
+module.exports = { check, checkFiles, checkBody, used, table, ready };

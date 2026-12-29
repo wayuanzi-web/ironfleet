@@ -1,0 +1,20 @@
+{
+ "ui.unit.km": "{n} 公里",
+ "ui.unit.mi": "{n} 英里",
+ "ui.unit.nmi": "{n} 海里",
+ "ui.unit.m": "{n} 公尺",
+ "ui.unit.ft": "{n} 呎",
+ "ui.unit.kmh": "時速 {n}",
+ "ui.unit.mph": "{n} 英里",
+ "ui.unit.kt": "{n} 節",
+ "ui.dir.0": "正前方",
+ "ui.dir.1": "右前方",
+ "ui.dir.2": "右方",
+ "ui.dir.3": "右後方",
+ "ui.dir.4": "正後方",
+ "ui.dir.5": "左後方",
+ "ui.dir.6": "左方",
+ "ui.dir.7": "左前方",
+ "ui.side.port": "左舷",
+ "ui.side.starboard": "右舷"
+}

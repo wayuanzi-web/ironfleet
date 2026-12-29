@@ -5,10 +5,11 @@ const path = require('path');
 const { walk } = require('../lib.js');
 const { checkCampaign } = require('../../../engine/schema/campaign.js');
 const { checkFile } = require('../../../engine/schema/checks/files.js');
-const { makeLibrary, applyOverrides, checkOverrides } = require('../../../engine/schema/load.js');
+const { PATHS, makeLibrary, applyOverrides, checkOverrides } = require('../../../engine/schema/load.js');
 const { upgrade } = require('../../../engine/schema/migrate.js');
 const { makeReport } = require('../../../engine/schema/report.js');
-const { checkLang, checkPair, checkUsed, unused } = require('../../../engine/schema/lang.js');
+const { checkLang, checkPair, checkUsed, unused, starIds, parse } = require('../../../engine/schema/lang.js');
+const { used, ready } = require('../caps.js');
 const SPECIAL = require('./settings.json');
 
 const KINDS = [
@@ -16,7 +17,7 @@ const KINDS = [
   [/^packs\/([^/]+)\/units\/([^/]+)\/(unit|weapon|hull|sink)\.json$/, null], [/^packs\/([^/]+)\/terrain\/([^/]+)\/(terrain|anchors)\.json$/, null],
   [/^packs\/([^/]+)\/(pack)\.json$/, 'pack'], [/^packs\/([^/]+)\/(timeline)\.json$/, 'timeline'],
   [/^packs\/(common)\/rules\/(ground|score|ammo)\.json$/, null], [/^packs\/(common)\/rules\/(sink)\.json$/, 'sink-kinds'], [/^packs\/([^/]+)\/rules\/([^/]+)\.json$/, 'rules'],
-  [/^packs\/(common)\/fx\/([^/]+)\/fx\.json$/, 'fx'], [/^(modes)\/([^/]+)\/mode\.json$/, 'mode'],
+  [/^packs\/(common|_fake)\/fx\/([^/]+)\/fx\.json$/, 'fx'], [/^(modes)\/([^/]+)\/mode\.json$/, 'mode'], [/^packs\/(_fake)\/modes\/([^/]+)\/mode\.json$/, 'mode'],
   [/^packs\/([^/]+)\/lang\/([^/]+)\/[^/]+\.json$/, 'lang'], [/^packs\/([^/]+)\/units\/[^/]+\/text\.([^/]+)\.json$/, 'lang'],
 ];
 /** 檔案路徑 → { format, pack, name }；不歸這裡管的回傳 null */
@@ -29,10 +30,12 @@ function kindOf(file) {
 }
 const own = (id) => id.split('.').pop();
 
-function open(root) {
+/** over：檔案路徑 → 內容，代替磁碟上的那一份（錯誤樣本、替換表用）；null＝當作沒有這個檔 */
+function open(root, { over = {} } = {}) {
   const cache = new Map();
   const errors = [];
   const read = (f) => {
+    if (Object.hasOwn(over, f)) return over[f] ?? undefined;
     if (!cache.has(f)) {
       let j;
       const p = path.join(root, f);
@@ -41,7 +44,7 @@ function open(root) {
     }
     return cache.get(f);
   };
-  const files = [...walk(root, 'packs'), ...walk(root, 'modes')];
+  const files = [...new Set([...walk(root, 'packs'), ...walk(root, 'modes'), ...Object.keys(over)])].filter((f) => over[f] !== null);
   const packs = [...new Set(files.map((f) => /^packs\/([^/]+)\//.exec(f)?.[1]).filter(Boolean))];
   const engine = fs.existsSync(path.join(root, 'engine/VERSION')) ? fs.readFileSync(path.join(root, 'engine/VERSION'), 'utf8').trim() : null;
   const campaigns = files.filter((f) => kindOf(f)?.format === 'campaign');
@@ -83,7 +86,7 @@ function campaign(w, file, k, j) {
   const r = checkCampaign(now, lib);
   const { report } = r;
   if (typeof now.id === 'string' && ![k.name, `${k.pack}.${k.name}`].includes(now.id)) report.bad('id', `要和檔名同名：${k.pack}.${k.name}`);
-  text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`], stars(now));
+  stars(now, text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`]), report);
   const path2 = `packs/${k.pack}/overrides/${k.name}.json`;
   const table = w.read(path2);
   if (table) {
@@ -97,21 +100,41 @@ function campaign(w, file, k, j) {
   }
   return { ...r, firm: firm(now), lib, file: now };
 }
-/** 穿越、無雙的任務有三顆星，語言檔要有三句說明；代號照這個規則，戰役檔不用寫 */
-function stars(j) {
-  const short = [];
-  const goals = [...(j.chains ?? []).map((c) => c.goal), ...(j.segments ?? []).flatMap((S) => Object.values(S.roles ?? {}).map((R) => R.goal))];
-  for (const g of goals) if (g && typeof g === 'object') for (const [k, v] of Object.entries(g)) if (Array.isArray(v?.stars)) short.push(k);
-  return [...new Set(short)].flatMap((k) => [1, 2, 3].map((n) => `${j.text}.star.${k}.${n}`));
+/** 每顆星要有一句說明。代號照 starIds，戰役檔不用寫；共用的那一句只有條件都一樣時能用 */
+function stars(j, files, report) {
+  const have = (id) => files.some((f) => f[id] !== undefined);
+  const goals = [...(j.chains ?? []).map((c) => [c.id, `chains.${c.id}.goal`, c.goal]), ...(j.segments ?? []).flatMap((S) => Object.entries(S.roles ?? {}).map(([r, R]) => [`${S.id}.${r}`, `segments.${S.id}.roles.${r}.goal`, R.goal]))];
+  const shared = new Map();
+  for (const [at, path, g] of goals) for (const [slot, v] of Object.entries(g ?? {})) (Array.isArray(v?.stars) ? v.stars : []).forEach((when, i) => {
+    const [own1, all] = starIds(j.text, at, slot, i + 1);
+    if (have(own1)) return;
+    const p = `${path}.${slot}.stars.${i}`;
+    if (!have(all)) { report.full(p, `語言檔沒有這顆星的說明：${all}，或只給這裡用的 ${own1}`); return; }
+    const said = JSON.stringify(when);
+    if (!shared.has(all)) shared.set(all, [said, p]);
+    else if (shared.get(all)[0] !== said) report.full(p, `條件和 ${shared.get(all)[1]} 不同，不能共用 ${all} 那一句；另寫 ${own1}`);
+  });
 }
-function text(w, k, r, only, more = []) {
-  const used = new Map([...r.texts, ...more.map((id) => [id, 'goal.stars'])]);
-  if (used.size) r.report.put(checkUsed(used, w.texts(k.pack, 'zh-TW', only)).list);
+function text(w, k, r, only) {
+  const files = w.texts(k.pack, 'zh-TW', only);
+  if (r.texts.size) r.report.put(checkUsed(r.texts, files).list);
+  return files;
 }
 /** 一個語言檔：代號與長度、和 zh-TW 對、多餘的列出。used＝這個包所有檔用到的代號，沒算就不列 */
 function lang(w, file, k, j, used) {
   const report = checkLang(j, { known: w.isCampaign });
   if (k.name !== 'zh-TW') report.put(checkPair(w.read(file.replace(`/${k.name}/`, '/zh-TW/').replace(`text.${k.name}.`, 'text.zh-TW.')) ?? {}, j).list);
+  const files = w.texts(k.pack, 'zh-TW', []);
+  for (const [id, s] of Object.entries(j)) for (const x of typeof s === 'string' ? parse(s) : []) {
+    const need = x.kind === 'key' ? `key.${x.name}` : x.kind === 'at' ? `ui.at.${x.name}` : null;
+    if (need && !files.some((f) => f[need] !== undefined)) report.full(id, `裡面的 {${x.kind}:${x.name}} 找不到 ${need}`);
+  }
+  // 同一句寫在兩個檔：後面改了一邊，另一邊還是舊的
+  for (const f of w.files) {
+    const o = f < file && kindOf(f);
+    if (o && o.format === 'lang' && o.pack === k.pack && o.name === k.name) for (const id of Object.keys(w.read(f) ?? {})) if (Object.hasOwn(j, id)) report.bad(id, `${f} 也寫了這一句`);
+  }
+  if (k.pack === 'common' && Object.keys(j).some((id) => id.startsWith('why.'))) report.put(checkUsed(new Map(), [j], { why: true }).list);
   if (used && k.pack !== 'common') { const l = unused(j, used); if (l.length) report.info('', `沒有人用到：${l.slice(0, 12).join('、')}${l.length > 12 ? `…共 ${l.length} 句` : ''}`); }
   return { report, texts: new Map(), refs: new Map(), firm: true };
 }
@@ -131,4 +154,21 @@ function checkOne(w, file, used) {
   text(w, k, r, []);
   return { ...r, firm: true };
 }
-module.exports = { open, checkOne, kindOf, firm };
+/** 一場戰役（或一個兵器）連同它指到的檔，用了哪些還沒做的能力：[{ id, field, file }] */
+function capsOf(w, file, caps) {
+  const seen = new Set();
+  const out = [];
+  const go = (f) => {
+    const kind = CAP_KIND[kindOf(f)?.format];
+    if (seen.has(f) || !kind || w.read(f) === undefined) return;
+    seen.add(f);
+    for (const [id, field] of used(w.read(f), kind, caps)) if (!ready(caps[id], field)) out.push({ id, field, file: f });
+    if (['hull', 'anchors'].includes(kindOf(f).format)) return;
+    for (const { kind: k, id } of checkOne(w, f).refs.values()) for (const x of { unit: ['unit', 'hull'], weapon: ['weapon'] }[k] ?? []) go(PATHS[x](id));
+    if (kind === 'campaign') for (const S of w.read(f).segments) if (S.world?.terrain) go(PATHS.terrain(S.world.terrain, kindOf(f).pack));
+  };
+  go(file);
+  return out;
+}
+const CAP_KIND = { campaign: 'campaign', unit: 'unit', weapon: 'unit', hull: 'hull', terrain: 'terrain' };
+module.exports = { open, checkOne, kindOf, firm, capsOf };

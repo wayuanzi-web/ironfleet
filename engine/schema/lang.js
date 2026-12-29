@@ -87,7 +87,9 @@ function limitOf(id) {
   if (head === 'bar') return LIMIT[id.endsWith('@s') ? 'bar@s' : 'bar'];
   return LIMIT[head] ?? null;
 }
-const STAR = /\.star\.(breakthrough|rampage|common)\.[1-3]$/;
+const STAR = /\.star\.(?:[a-z0-9-]+\.)*(historic|breakthrough|rampage|common)\.[1-3]$/;
+/** 星星說明的代號，照順序找：這一段這個角色自己的（或這條鏈的）→ 整個戰役共用的。at：「段.角色」或鏈代號；slot：goal 裡的哪一格 */
+export const starIds = (text, at, slot, n) => [`${text}.star.${at}.${slot}.${n}`, `${text}.star.${slot}.${n}`];
 /**
  * 查一個語言檔。known(第一段)：是不是戰役自己的代號
  */
@@ -110,7 +112,7 @@ export function checkLang(file, { known = () => false } = {}) {
     const n = widthOf(lines.join(''));
     if (max !== null && n > max) report.bad(id, `太長：約 ${+n.toFixed(1)} 個字，上限 ${max}`);
     if (changed && widthOf(changed.slice(CHANGED.length)) > LIMIT.changed) report.bad(id, `「${CHANGED}」後面太長：約 ${Math.round(widthOf(changed.slice(CHANGED.length)))} 個字，上限 ${LIMIT.changed}`);
-    if (STAR.test(id)) { const w = ARMED.exec(plain); if (w) report.bad(id, `穿越、無雙的星星說明不點名武器與幾枚，這裡寫了「${w[0]}」`); }
+    if (STAR.test(id) && STAR.exec(id)[1] !== 'historic') { const w = ARMED.exec(plain); if (w) report.bad(id, `穿越、無雙的星星說明不點名武器與幾枚，這裡寫了「${w[0]}」`); }
     if (id.endsWith('@s') && file[id.slice(0, -2)] === undefined) report.bad(id, '有短句，沒有長句');
     if (head === 'bar' && !id.endsWith('@s') && n > LIMIT['bar@s'] && file[`${id}@s`] === undefined) report.bad(id, `超過 ${LIMIT['bar@s']} 個字的任務條要另寫一句短的：${id}@s`);
   }
