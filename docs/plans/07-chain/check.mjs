@@ -110,6 +110,22 @@ const A = load('alpha-1944'), T = load('tarawa-1943'), X = load('special-1945-b'
 // 三段都不動手，被擊落三次：不另外立一條輸的規則
 { const r = early({ lost: 30, live: { ...three(2), 'shoot-down': 3 } }, { lost: 30 }, { lost: 30 }); say(r.end.outcome === 'win' && r.segs[2].result.livesLeft === 0, '三段都被擊落、可是條件做到了 → 照條件判，贏'); }
 
+// 兩段的小場：只換任務，看疊法與段與段之間問的那幾題
+const two = (goal, x = {}, a = {}, b = {}) => mini(['a', 'b'], [{ id: 'a', groups: groupsOf({ cv: 2, foe: 3 }), endWhen: { t: 100 }, roles: { me: role(x.role) }, ...a }, { id: 'b', groups: groupsOf({ cv: 2, late: 2 }), endWhen: { t: 100 }, fresh: ['me', 'cv'], roles: { me: role(x.role) }, ...b }], goal, x.file), hit = (n, more = {}) => ({ hit: { group: 'cv', by: 'player', atLeast: n, ...more } });
+{ const P = two({ win: hit(1) }); say(!star(run(P, [{ live: { undetected: 0 } }, { live: { hit: 1 } }]), 2) && star(run(P, [{}, { live: { hit: 1 } }]), 2), '全程沒被發現：有一段破了就沒有，後面守住也不補'); }
+{ const P = two({ win: hit(1), stars: [{ win: true }, { win: { within: 130 } }, { win: { within: 200 } }] }), r = run(P, [{}, { live: { hit: from(60, 1) } }]); say(!star(r, 1) && star(r, 2), '幾秒內贏：前面的段用掉的 100 秒一起算'); }
+{ const x = { role: { onPlayerLost: { do: 'ai-takeover', until: 'end', needs: hit(1) } } }, r = run(two({ win: hit(1) }, x), [{ lost: 20, needs: false }, { live: { hit: 1 } }]); say(is(r, 'win', 1) && r.segs[1].result.stars.filter(k => k.ok).length === 1, '中間段電腦接手、貢獻不夠 → 整條鏈最多一顆星'); }
+{ const r = run(two({ win: hit(1, { segment: 'b' }) }), [{ live: { hit: 1 } }, {}]), l = run(two({ win: hit(1, { segment: 'a' }) }), [{}, { leave: 10, shots: [5, 60], live: { hit: from(60, 1) } }]); say(r.end.outcome === 'lose', '點名「第二段」的條件，第一段做到不算'); say(l.end.outcome === 'lose' && l.segs[1].sec === 10 && l.outs[0] === 'lost', '點名「第一段」的條件，走過了沒做到 → 說不可能贏；第二段在飛的也不用等'); say(run(two({ win: hit(1, { segment: 'b' }) }), [{}]).outs[0] === 'open', '點名的段還在後面 → 還有希望'); }
+{ const all = { destroy: { group: ['cv', 'late'], atLeast: 'all' } }, P = two({ win: all }); say(!judge(all, run(P, [{ live: { 'destroy:cv': 2 } }]).run, P), '「全部」連還沒走到的段一起算：第一段全打掉不等於全部'); }
+{ const q = { undetected: { until: 'end' } }; say(run(two({ win: { all: [hit(1), q] } }), [{ live: { undetected: 0 } }]).outs[0] === 'lost' && run(two({ win: { all: [hit(1), q] } }), [{}]).outs[0] === 'open', '贏要全程沒被發現、第一段就破了 → 不可能贏'); }
+{ const g = { protect: { group: ['cv', 'late'], atLeast: 3 } }, P = two({ win: g }, {}, {}, { fresh: ['me'], carry: [{ from: 'a', group: 'cv', fields: ['alive'] }], ifSkipped: { cv: {} } }); say(run(P, [{ live: { 'protect:cv': 1 } }]).outs[0] === 'open' && run(P, [{ live: { 'protect:cv': 0 } }]).outs[0] === 'lost', '要保住三艘、還有兩艘在後面：剩一艘還行，剩零艘就不可能（沒寫輸的條件也算得出來）'); }
+{ const P = two({ win: hit(1), lose: { sink: { group: 'foe', atLeast: 1 } } }); const r = run(P, [{ live: { 'sink:foe': 1 } }, { live: { hit: from(50, 1) } }]); say(r.outs[0] === 'lost' && r.segs[0].sec === 100 && r.segs[1].sec === 100 && r.end.outcome === 'lose', '中間段輸的條件成立 → 段照樣打完、段後說；選繼續不會因為同一件事馬上結束，也不會因此變成贏'); const l = run(P, [{ live: { 'sink:foe': 1 } }, { leave: 20, shots: [10, 60], live: { hit: from(60, 1) } }]); say(l.segs[1].sec === 20, '已經不可能贏、又離開 → 不為了在飛的那一發空等'); }
+say(is(go(A, 'air', 'historic', [{ leave: 60 }]), 'lose', 0), 'alpha：鏈沒有任務，第一波自己的任務沒做到 → 鏈停、輸');
+{ const r = sub([{ live: { released: [2, 16], ...esc(60) }, doom: { kirishima: [40, 50] } }, { lost: 80, live: esc(80) }]); say(is(r, 'partial', 1), '前一段打沉、這一段甩掉敵人以後才沉 → 半路停下來的不會贏，一顆星「沒有生還」'); }
+{ const P = two({ win: hit(1), partial: [{ when: { protect: { group: 'cv', atLeast: 2 } }, stars: 1, text: 'p' }] }); say(is(run(P, [{ lost: 30 }]), 'lose', 0) && is(run(P, [{}, {}]), 'partial', 1) && is(run(P, [{}, { leave: 30 }]), 'lose', 0), '要守的部分達成：打到最後才算，半路停、提早走都沒有'); }
+{ const b = { id: 'x', text: 'x', when: { 'shoot-down': { group: 'foe', by: 'player', atLeast: 3 } }, score: 1 }, P = two({ win: hit(1) }, { file: { badges: [b] } }), r = run(P, [{ live: { 'shoot-down': 3 } }, { live: { hit: 1 } }]); say(judge(b.when, r.run, P), '次要戰果（徽章）問的也一起數，結算後問得到'); }
+{ const c = { live: done1 }; say(early({ ...c, foe: [130, 200] }, {}, {}).segs[0].sec === 200 && early({ ...c, foe: [130, 9999] }, {}, {}).segs[0].sec === 480, '到 180 秒保底，敵人的魚雷還在水裡 → 等它落定；最多再等 300 秒'); }
+
 // ════ 六、寫壞的路線 ════
 const BROKEN = [
   ['繞圈：選項跳回前面的步', 'alpha-1944', B => { B.choices[0].options.find(o => o.id === 'aa').effect = [{ goto: 'wave-1' }]; }],

@@ -228,7 +228,7 @@ export function hope(goal, st, w, best) {
   /** @param {any} c @param {number | null} at @returns {boolean} */
   const ok = (c, at) => { const l = parts(c); if (l) { const n = l.filter((/** @type {any} */ x) => ok(x, at)).length; return c.all ? n === l.length : n >= (c.any ? 1 : c.atLeast); }
     return holds(c, w.seen, at, w.since, goal.base) || (best && may(c, st, w)); };
-  const can = st.can, at = st.wonAt ?? ((can?.win ?? true) && ok(goal.win, null) ? w.sec : null);
+  const can = st.can, at = st.wonAt ?? ((can?.win ?? true) && !(st.spent && goal.lose && holds(goal.lose, w.seen)) && ok(goal.win, null) ? w.sec : null);
   // 已經贏了就不看部分達成：不然贏了還會為了用不到的那一條空等
   return { win: at !== null, stars: goal.stars.map((s, i) => at !== null && i < st.cap && (can?.stars[i] ?? true) && ok(s, at)),
     part: at !== null ? 0 : Math.min(st.cap, Math.max(0, ...(goal.partial ?? []).filter(p => ok(p.when, null)).map(p => p.stars))) };
@@ -247,13 +247,14 @@ export const canFast = (st, w) => w.enemies === false || st.gone || st.why !== n
  */
 export function tick(s0, goal, w, afterWin = 0) {
   if (s0.ended) return s0;
-  const st = { ...s0 }, { sec } = w, won = !goal.mid && (st.can?.win ?? true) && holds(goal.win, w.seen), lost = !goal.mid && !!goal.lose && holds(goal.lose, w.seen);
+  const st = { ...s0 }, { sec } = w, lost = !goal.mid && !!goal.lose && holds(goal.lose, w.seen);
+  st.spent ??= !!goal.whole && lost;                                                            // 進場時就已經輸定、玩家選了「繼續打完」：不因為同一件事馬上結束，也不會贏
+  const won = !goal.mid && !(st.spent && lost) && (st.can?.win ?? true) && holds(goal.win, w.seen);
   const end = (/** @type {SegEnd} */ why) => ({ ...st, ended: why });
   /** 停手等結果。要守的不等：當場判 @param {SegEnd} why */
   const stop = why => { st.why ??= why; if (st.stopAt === null) { st.can = goal.mid ? null : hope(goal, st, w, true); st.stopAt = sec; } };
   /** 沒有東西還會變了 */
   const quiet = () => st.stopAt !== null && (goal.mid ? !still(goal, st, w) : JSON.stringify(hope(goal, st, w, false)) === JSON.stringify(hope(goal, st, w, true)));
-  st.spent ??= !!goal.whole && lost;                                                            // 進場時就已經輸定、玩家選了「繼續打完」：不因為同一件事馬上結束
   if (st.out) return quiet() ? end('lost') : st;
   // 1 寫死的
   if (w.own === 'script-lose') return end('script-lose');

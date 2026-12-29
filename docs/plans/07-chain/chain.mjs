@@ -108,7 +108,7 @@ const named = (v, P) => typeof v === 'string' && v[0] === '@' ? P.swap(v) : Arra
 
 const ASK = ['atLeast', 'atMost', 'atLeastFrac', 'atMostFrac'], WHERE = ['segment', 'eachSegment'];
 /** 會變回去的：看最後記到的那一段 */
-export const LAST = ['heel', 'protect', 'usable', 'hull', 'survive', 'returned', 'escape', 'hold', 'fuel', 'inflight', 'coverage', 'hit-rate', 'procedure'];
+export const LAST = ['heel', 'protect', 'protect-failed', 'usable', 'hull', 'survive', 'returned', 'escape', 'hold', 'fuel', 'inflight', 'coverage', 'hit-rate', 'procedure'];
 /** 從頭到尾都要守住的：取最差的一段 */
 export const EVERY = ['undetected', 'escort', 'cease-fire'];
 /** 要在同一段裡做到的：取最好的一段，不相加。連殺；和帶這幾格篩選的（一次齊射、同一趟、不同目標、夾擊） */
