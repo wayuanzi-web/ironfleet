@@ -1,0 +1,16 @@
+{
+  "id": "linoleum",
+  "key": "6c0dd507d98bb2c68d3f",
+  "tex": {
+    "half": {
+      "linoleum-col": {"file": "aed06ac444db355c5add.webp", "bytes": 828},
+      "linoleum-nrm": {"file": "a11a5b4e1b7429dbc4d6.webp", "bytes": 414},
+      "linoleum-orm": {"file": "bf5fbb9f02a1a19f36ba.webp", "bytes": 1274}
+    },
+    "full": {
+      "linoleum-col": {"file": "1d670ed0f3149bd68bb3.webp", "bytes": 1876},
+      "linoleum-nrm": {"file": "6934fe399eeba9307e28.webp", "bytes": 870},
+      "linoleum-orm": {"file": "8d3de482626fbb930e4f.webp", "bytes": 2914}
+    }
+  }
+}
