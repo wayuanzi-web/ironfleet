@@ -305,8 +305,19 @@ export interface UnitView {
   readonly parts: Readonly<Record<string, number>>;
   /** 依種類的輔助值（0-5a 第 2 題 `aux`）：油門、G、舵、橫傾、深度… */
   readonly aux: Readonly<Record<string, number>>;
-  /** 給沉沒演出的狀態；不是船就沒有 */
-  readonly sink?: Json;
+  /** 給沉沒演出的船況。`life` 是 `dying` 而且行為模組交了才有；沒有就不演，照 `pos`、`rot` 畫 */
+  readonly sink?: SinkView;
+}
+/** 進入沉沒中那一刻的船況。行為模組交一次，之後整包不變，讀檔後還在；只給畫面演沉沒，不准拿來判輸贏或寫回去 */
+export interface SinkView {
+  /** 浮沉模組存出來的那一包（`save()`），拿去錄完整的沉沒。沒有就照 `verdict` 演腳本版 */
+  readonly flood?: Json;
+  /** 水深幾公尺：一個數，或 [船首, 舯, 船尾] */
+  readonly depth: number | readonly [number, number, number];
+  /** 模擬的定案，和事件 `sink-verdict`、`UnitResult` 的 `sinkClass`、`also` 同一個；演出不准和它不同 */
+  readonly verdict: { readonly sinkClass: string; readonly also: readonly string[] };
+  /** 進入沉沒中的時刻，這一段開場起算的秒數（和 `Snapshot.t` 同一個鐘） */
+  readonly at: number;
 }
 export interface ShotView { readonly id: ShotId; readonly weapon: RefId; readonly by: UnitId; readonly pos: Vec3; readonly vel: Vec3; readonly etaSec?: number }
 export interface PlayerView {

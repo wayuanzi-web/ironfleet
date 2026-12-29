@@ -5,11 +5,11 @@ import { sayKeys } from './keys.js';
 /** @typedef {import('./battle.js').Sim} Sim */
 
 /** 這一步換了命中、沉沒也不必重建：分區直接指向單位那一份 @param {import('./roster.js').Unit} u */
-const view = u => ({ id: u.id, unit: u.unit, group: u.name, side: u.side, pos: u.body.pos, rot: u.body.rot, vel: u.body.vel, prevPos: u.body.prevPos, prevRot: u.body.prevRot, zones: u.body.zones, life: u.body.life, rest: u.body.rest, parts: u.body.parts, aux: u.body.aux, ...(u.body.sink ? { sink: u.body.sink } : {}) });
+const view = u => ({ id: u.id, unit: u.unit, group: u.name, side: u.side, pos: u.body.pos, rot: u.body.rot, vel: u.body.vel, prevPos: u.body.prevPos, prevRot: u.body.prevRot, zones: u.body.zones, life: u.body.life, rest: u.body.rest, parts: u.body.parts, aux: u.body.aux });
 /** 在場的單位的樣子。快照一份、玩法零件一份，各更新各的：玩法零件看到什麼，不能和畫面有沒有拍有關 @param {readonly import('./roster.js').Unit[]} units */
 export function unitViews(units) {
   const map = /** @type {Map<number, any>} */ (new Map());
-  return { map, refresh() { for (const u of units) { if (!u.entered || u.left !== null) { map.delete(u.id); continue; } let v = map.get(u.id); if (!v) map.set(u.id, v = view(u)); v.life = u.body.life; v.rest = u.body.rest; v.zones = u.body.zones; v.parts = u.body.parts; v.aux = u.body.aux; v.pos = u.body.pos; v.rot = u.body.rot; v.vel = u.body.vel; if (u.body.sink) v.sink = u.body.sink; } } };
+  return { map, refresh() { for (const u of units) { if (!u.entered || u.left !== null) { map.delete(u.id); continue; } let v = map.get(u.id); if (!v) map.set(u.id, v = view(u)); v.life = u.body.life; v.rest = u.body.rest; v.zones = u.body.zones; v.parts = u.body.parts; v.aux = u.body.aux; v.pos = u.body.pos; v.rot = u.body.rot; v.vel = u.body.vel; if (u.body.sink && u.body.life === 'dying') v.sink = u.body.sink; else if (v.sink) delete v.sink; } } };
 }
 /** @param {Sim} sim @param {{ rate: () => number, pausedBy: () => any }} clock @param {boolean} freeze */
 export function makeSnapshot(sim, clock, freeze) {
