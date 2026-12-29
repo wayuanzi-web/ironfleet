@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>爆炸與特效展示</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#173446;overscroll-behavior:none;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#top,#bar{position:fixed;left:env(safe-area-inset-left);right:env(safe-area-inset-right);display:flex;flex-wrap:wrap;gap:6px;padding:8px;pointer-events:none}
+#top{top:env(safe-area-inset-top)}#bar{bottom:env(safe-area-inset-bottom);justify-content:center}
+#top>:not(#say),#bar>*{pointer-events:auto}
+button,select{font:inherit;color:#fff;background:#0b1a24cc;border:1px solid #ffffff40;border-radius:10px;min-height:44px;padding:0 13px}
+button.on{background:#c96a1c;border-color:#ffb46b}button.go{background:#c0392b;border-color:#ff9a8b;font-weight:700}select{max-width:46vw}option{color:#000}
+#say{flex-basis:100%;padding:0 4px;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none;white-space:pre-line}
+#wait{position:fixed;inset:0;display:grid;place-items:center;background:#173446;font-size:18px}#wait[hidden]{display:none}
+</style>
+<canvas id="c"></canvas>
+<div id="top"><select id="family" aria-label="哪一類"></select><select id="which" aria-label="哪一個效果"></select><select id="place" aria-label="在哪裡"><option value="auto">自動選地方</option><option value="sea">海上</option><option value="land">地上</option><option value="ship">船上</option><option value="air">空中</option></select><button id="night">夜</button><div id="say"></div></div>
+<div id="bar"><button id="prev" aria-label="上一個">◀</button><button id="again" class="go">再演一次</button><button id="next" aria-label="下一個">▶</button><button id="small">小一點</button><button id="big">大一點</button><button id="slow">慢動作</button><button id="many">同時演 30 個</button><button id="tour">輪流演</button><button id="calm">閃光少一點</button></div>
+<div id="wait">載入中…</div>
+<script type="module" src="./test/fx/demo/main.js"></script>
+</html>
