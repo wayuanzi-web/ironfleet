@@ -86,6 +86,8 @@ function campaign(w, file, k, j) {
   const r = checkCampaign(now, lib);
   const { report } = r;
   if (typeof now.id === 'string' && ![k.name, `${k.pack}.${k.name}`].includes(now.id)) report.bad('id', `要和檔名同名：${k.pack}.${k.name}`);
+  // 格子本身還有錯，先改那些：下面幾項要整份看得懂才查得了
+  if (report.count('bad')) return { ...r, firm: firm(now), lib, file: now };
   const files = text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`]);
   stars(now, files, report);
   const path2 = `packs/${k.pack}/overrides/${k.name}.json`;

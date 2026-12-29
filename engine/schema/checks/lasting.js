@@ -8,6 +8,7 @@ export function noteLasting(file, report) {
     const S = file.segments.find((x) => x.id === st.seg);
     if (!S) continue;
     for (const r of st.roles) for (const a of ch.arms) {
+      if (!S.roles[r]) continue;
       const R = S.roles[S.roles[r].shareWith ?? r];
       const g = taskOf(file, S, ch.goal ?? goalOf(S, r), a, r);
       if (!g?.win || !guarded(g.win)) continue;

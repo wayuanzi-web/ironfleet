@@ -18,7 +18,7 @@ export function near(word, list) {
     }
     return row[b.length];
   };
-  const best = [...list].map((x) => [far(w, x.toLowerCase()), x]).sort((a, b) => a[0] - b[0])[0];
+  const best = [...list].filter((x) => typeof x === 'string').map((x) => [far(w, x.toLowerCase()), x]).sort((a, b) => a[0] - b[0])[0];
   return best && best[0] <= Math.max(1, Math.floor(w.length / 4)) ? `，是不是 ${best[1]}` : '';
 }
 const join = (p, k) => (p ? `${p}.${k}` : String(k));
@@ -228,12 +228,14 @@ export function makeChecker(report, look = {}) {
       if (!table) throw new Error(`欄位表用了沒有的物件：${n}`);
       if (!isObj(v)) return c.want({ s: `物件〔${n}〕` }, v, p);
       const go = () => {
+        const before = report.list.length;
         for (const k of Object.keys(v)) {
           if (!table[k]) report.bad(join(p, k), `〔${n}〕沒有這一格${near(k, Object.keys(table))}`);
           else if (!(LOCAL[n]?.own ?? []).includes(k)) c.check(table[k][0], v[k], join(p, k));
         }
         for (const [k, [, must]] of Object.entries(table)) if (must === MUST && v[k] === undefined) report.bad(join(p, k), `〔${n}〕必填`);
-        LOCAL[n]?.check?.(v, p, c);
+        // 型別已經錯了、已經講了，後面的規則看不懂就算了；型別都對還壞掉，是檢查自己寫錯，照樣丟出去
+        try { LOCAL[n]?.check?.(v, p, c); } catch (e) { if (report.list.length === before) throw e; }
       };
       if (n === '段') c.within(scopeOf(v, look), go); else go();
       return undefined;

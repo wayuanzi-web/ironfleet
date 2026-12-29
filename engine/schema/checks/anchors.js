@@ -36,7 +36,7 @@ export function checkAnchor(name, a, p, c) {
   else if (how === 'poly' && selfCross(a.poly)) report.bad(`${p}.poly`, '多邊形的邊自己交叉了');
   if (d.as.length > 1 && how === 'at' && a.r === undefined) report.bad(`${p}.r`, '寫圓心 at 就要寫半徑 r');
   for (const k of d.must ?? []) if (a[k] === undefined) report.bad(`${p}.${k}`, `${kind} 必填`);
-  for (const k of Object.keys(a)) if (!['at', 'line', 'poly', 'hdg', 'up', 'snap'].includes(k) && !(k in d.more)) report.bad(`${p}.${k}`, `${kind} 用不到這一格，能寫的是 ${Object.keys(d.more).join('、') || '位置、hdg、up、snap'}`);
+  for (const k of Object.keys(a)) if (!['at', 'line', 'poly', 'hdg', 'up', 'snap'].includes(k) && !(k in (d.more ?? {}))) report.bad(`${p}.${k}`, `${kind} 用不到這一格，能寫的是 ${Object.keys(d.more ?? {}).join('、') || '位置、hdg、up、snap'}`);
   return undefined;
 }
 /** 整份 anchors.json。terrain：同一個場景的 terrain.json，有才查出界 */
@@ -47,8 +47,9 @@ export function checkAnchorFile(j, terrain, c) {
   for (const [name, a] of Object.entries(j.anchors)) {
     const p = `anchors.${name}`;
     checkAnchor(name, a, p, c);
-    if (!terrain || !a || typeof a !== 'object') continue;
-    const n = report.attempt(() => checkAnchor(name, a, p, c)).length ? 0 : reachOf(a);
+    // 這個接點自己寫錯了，先改它；位置算不出來
+    if (!terrain || report.list.some((x) => x.level === 'bad' && (x.path === p || x.path.startsWith(`${p}.`)))) continue;
+    const n = reachOf(a);
     const out = terrain.outer?.radiusM;
     if (n > terrain.radiusM * Math.SQRT2) {
       if (!out || n > out * Math.SQRT2) report.bad(p, `在場景外面：離中心 ${Math.round(n)} 公尺，場景半徑 ${out ?? terrain.radiusM}`);
