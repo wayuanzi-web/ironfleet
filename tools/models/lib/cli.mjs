@@ -28,6 +28,7 @@ const DO = {
     const { buildGallery, buildBefore } = await import('./gallery/build.mjs'); const before = base && !fake ? await buildBefore(R, mergeBase(root, base === true ? 'origin/main' : base), to) : null; const g = await buildGallery(R, { out: to, before, ...(pub && { assets: '../../assets/' }) }); console.log(`展示頁：${path.relative(root, g.dir)}，${g.models.length} 個模型`); if (!shots) return;
     const { shoot } = await import('./gallery/shots.mjs'); const only = rest.length ? new Set(pickIn(R).map((e) => e.ref)) : before && new Set(g.changed); const list = await shoot(g.dir, path.join(out, 'shots-models'), { only }); fs.writeFileSync(path.join(out, 'shots-models', 'shots.json'), JSON.stringify(list.map((r) => ({ ref: r.ref, diff: r.diff ?? null, files: r.files.map((f) => path.basename(f)) })))); for (const r of list) console.log(`${r.ref}：${r.files.map((f) => path.basename(f)).join('、')}${r.diff === undefined ? '' : `　和改前比，畫面最多差 ${(r.diff * 100).toFixed(1)}%`}`);
   },
+  async publish() { const { publish } = await import('./gallery/publish.mjs'); console.log((await publish(repo, { out })).note); },
   keys() { const of = keys(repo); for (const e of pick()) console.log(`${e.ref} ${of('model', e.ref)}`); },
   affected() { for (const w of rest) console.log(`${w} ← ${repo.affected(w).map((x) => repo.label(x)).join('、') || '沒有人用'}`); },
   pins() { const l = pinned(repo); console.log(l.length ? l.map((p) => `${p.ref} 鎖在 ${p.libPin}`).join('\n') : '沒有模型鎖版'); },
