@@ -7,6 +7,7 @@
   "scripts": {
     "check": "node tools/check/redline.js && node tools/build/pr-body.js && node --test \"tools/**/*.test.js\"",
     "check:full": "npm run check && node tools/check/redline.js --history && node tools/build/pack.js --full && node tools/build/open.js",
+    "check:publish": "node tools/check/publish.js",
     "build": "node tools/build/pack.js --full"
   },
   "devDependencies": {

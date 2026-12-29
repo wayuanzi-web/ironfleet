@@ -1,0 +1,191 @@
+// 公開前掃描：推上 gh-pages 之前，把要推的資料夾從頭掃一遍，有一項不對就不准推。
+// 用法：npm run check:publish -- <資料夾>　　做法、怎麼修、看不到什麼：docs/howto/check/publish.md
+// 六種：對話網址（與代號、token）、個人資料、工作區路徑、真實人名、沒登記授權的素材、鎖住場次的標題與代號。
+// 原則是「看不懂就不過」：不認得的檔、壓縮檔、捷徑、空資料夾都算沒過。每次先拿六個假的考自己，考不過也不准推。
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const redline = require('./redline.js');
+const hidden = require('./hidden.js');
+const licenses = require('./licenses.js');
+
+const TEXT = new Set('html htm js mjs cjs css json webmanifest xml txt vtt glsl vert frag wgsl svg gltf'.split(' '));
+const ASSET = new Set('png jpg jpeg webp avif gif ico svg glb gltf bin ktx2 hdr mp3 ogg opus m4a aac wav webm mp4 woff woff2 ttf otf'.split(' '));
+const PLAIN = /^(?:\.nojekyll|(?:LICENSE|NOTICE)(?:[.-][\w.-]+)?)$/;
+const MAGIC = [
+  ['png', /^\x89PNG/], ['jpg', /^\xff\xd8\xff/], ['gif', /^GIF8/], ['webp', /^RIFF[^]{4}WEBP/], ['wav', /^RIFF[^]{4}WAVE/], ['glb', /^glTF/],
+  ['ktx2', /^\xabKTX 20/], ['ogg', /^OggS/], ['mp3', /^ID3|^\xff[\xfb\xf3\xf2]/], ['mp4', /^[^]{4}ftyp/], ['webm', /^\x1a\x45\xdf\xa3/],
+  ['woff', /^wOFF/], ['woff2', /^wOF2/], ['otf', /^OTTO/], ['ttf', /^\0\x01\0\0/], ['ico', /^\0\0\x01\0/],
+  ['壓縮檔', /^PK\x03\x04|^\x1f\x8b|^7z\xbc\xaf|^\x28\xb5\x2f\xfd|^BZh|^Rar!/], ['pdf', /^%PDF/],
+];
+const kindOf = (buf) => { const h = buf.subarray(0, 16).toString('latin1'); return MAGIC.find(([, re]) => re.test(h))?.[0]; };
+const extOf = (f) => path.extname(f).slice(1).toLowerCase();
+const IDNO = /(?<![A-Za-z0-9])[A-Z][12]\d{8}(?![A-Za-z0-9])/; // 身分證字號的樣子
+const WORK = /(?<![\w.])\/(?:mnt|workspace|tmp|var\/folders)\/[\w.-]+|file:\/\/\/\w/;
+
+// 跳脫寫法還原：\u4e00、\x41、&#19968;、&nbsp;、%E4%B8%80
+function unescape(t) {
+  const cp = (h, base) => { const n = parseInt(h, base); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ' '; };
+  return t.replace(/\\u\{([0-9a-f]+)\}|\\u([0-9a-f]{4})|\\x([0-9a-f]{2})|&#x([0-9a-f]+);/gi, (_, a, b, c, d) => cp(a || b || c || d, 16))
+    .replace(/\\[nrt]/g, '\n').replace(/&#(\d+);/g, (_, d) => cp(d, 10)).replace(/&[a-z]{2,8};/gi, ' ')
+    .replace(/(?:%[0-9a-f]{2})+/gi, (m) => Buffer.from(m.replace(/%/g, ''), 'hex').toString('utf8'));
+}
+// 照片裡的拍攝位置：EXIF 的 GPS 欄位
+function hasGps(buf) {
+  for (let i = buf.indexOf('Exif\0\0'); i >= 0; i = buf.indexOf('Exif\0\0', i + 6)) if (gpsAt(buf.subarray(i + 6))) return true;
+  for (const tag of ['eXIf', 'EXIF']) { const i = buf.indexOf(tag); if (i >= 0 && gpsAt(buf.subarray(i + (tag === 'EXIF' ? 8 : 4)))) return true; }
+  return buf.includes('GPSLatitude');
+}
+function gpsAt(t) {
+  const le = t.subarray(0, 2).toString('latin1') === 'II';
+  if (t.length < 10 || (!le && t.subarray(0, 2).toString('latin1') !== 'MM')) return false;
+  const u16 = (o) => (o + 2 <= t.length ? (le ? t.readUInt16LE(o) : t.readUInt16BE(o)) : 0);
+  const at = le ? t.readUInt32LE(4) : t.readUInt32BE(4);
+  for (let k = 0; k < u16(at); k++) if (u16(at + 2 + k * 12) === 0x8825) return true;
+  return false;
+}
+// PNG 裡壓縮過的說明文字
+function pngText(buf) {
+  let out = '';
+  for (let o = 8; o + 12 <= buf.length;) {
+    const n = buf.readUInt32BE(o);
+    const type = buf.toString('latin1', o + 4, o + 8);
+    if (type === 'zTXt' || type === 'iTXt') {
+      const d = buf.subarray(o + 8, o + 8 + n);
+      const at = d.indexOf(Buffer.from([0x78]), d.indexOf(0));
+      if (at > 0) for (let i = at; i >= 0 && i < d.length; i = d.indexOf(0x78, i + 1)) { try { out += `\n${zlib.inflateSync(d.subarray(i)).toString('utf8')}`; break; } catch { /* 不是從這裡開始 */ } }
+    }
+    o += 12 + n;
+  }
+  return out;
+}
+
+function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = JSON.parse(fs.readFileSync(path.join(__dirname, 'names.json'), 'utf8')), book = licenses.register(root) } = {}) {
+  const bad = new Set();
+  const people = hidden.nameRules(names);
+  const wide = people.filter(({ n }) => /[^\x00-\x7f]/.test(n) || n.length > 8); // 二進位的亂碼湊得出短的西文，只比長的與中文
+  let files = 0;
+
+  // 鎖住的場自己的檔（戰役檔、語言檔、小卡）照手冊要跟著上線，知道網址的人才玩得到；只有這些檔可以寫鎖住場次的標題與代號
+  const own = (rel) => Object.keys(list.campaigns).some((code) => {
+    const [zone, id] = [code.split('.')[0], hidden.short(code)];
+    return new RegExp(`(^|/)packs/${zone}/(campaigns|cards|lang/[\\w-]+)/${id}\\.json$`).test(rel);
+  });
+  function words(text, where, skip, deep) {
+    const views = [text];
+    const plain = unescape(text);
+    if (plain !== text) views.push(plain);
+    if (/<\w[^>]*>/.test(text)) views.push(plain.replace(/<!--|-->/g, ' ').replace(/<\/?\w[^>]*>/g, ''));
+    for (const t of views) {
+      const line = (i) => `第 ${t.slice(0, i).split('\n').length} 行`;
+      redline.scan(bad, t, where);
+      const w = WORK.exec(t);
+      if (w) bad.add(`工作區路徑：${where} ${line(w.index)}`);
+      const id = IDNO.exec(t);
+      if (id) bad.add(`個人資料：${where} ${line(id.index)}，像身分證字號`);
+      for (const i of hidden.findNames(t, people)) bad.add(`真實人名：${where} ${line(i)}`);
+      if (!skip) titles(t, where);
+    }
+    if (deep === false) return;
+    let n = 0; // 文字檔裡塞的圖、聲音、模型，拆出來照一般檔案掃
+    for (const m of text.matchAll(/(data:([\w.+/-]*)[^,"'()\s]{0,60};base64,)?([A-Za-z0-9+/_-]{24,}={0,2})/g)) {
+      const buf = Buffer.from(m[3], 'base64');
+      const kind = kindOf(buf);
+      if (!m[1] && (m[3].length < 200 || !kind)) continue;
+      one(buf, `${where} 裡的第 ${++n} 個內嵌檔`, kind || /svg/.exec(m[2])?.[0] || (/^(?:image|audio|video|font|model)\//.test(m[2] || '') ? 'bin' : 'txt'), skip);
+    }
+    for (const m of text.matchAll(/data:image\/svg\+xml(?!;base64)[^,]*,/g)) asset(Buffer.from(text.slice(m.index, m.index + 200)), `${where} 裡的內嵌圖（svg）`);
+    for (const m of text.matchAll(/https?:\/\/[^\s"'`<>()\\]+\.(\w+)(?=["'`)\s?#])/g)) {
+      if (ASSET.has(m[1].toLowerCase()) && linked(text, m.index)) asset(Buffer.from(m[0]), `${where} 引用的外部素材（${line0(text, m.index)}）`);
+    }
+  }
+  const line0 = (t, i) => `第 ${t.slice(0, i).split('\n').length} 行`;
+  const linked = (t, i) => /(?:src|href|srcset|poster)\s*=\s*["']?$|url\(\s*["']?$|(?:load|loadAsync|fetch|import|Audio)\(\s*["'`]$/i.test(t.slice(Math.max(0, i - 40), i));
+  function titles(t, where) {
+    for (const code of new Set([...hidden.findTitles(t, list), ...hidden.findCodes(t, list)])) bad.add(`鎖住場次的標題或代號：${where}（名單第 ${Object.keys(list.campaigns).indexOf(code) + 1} 場）`);
+  }
+  function asset(buf, where) {
+    const e = book.get(licenses.sha(buf));
+    const why = e ? licenses.flaw(e) : '沒有登記';
+    if (why) bad.add(`沒登記授權的素材：${where}，${why}`);
+  }
+  function one(buf, where, ext, skip) {
+    const kind = kindOf(buf);
+    if (kind === '壓縮檔' || kind === 'pdf') { bad.add(`看不進去的檔：${where}（${kind}）`); return; }
+    if (ASSET.has(ext) || ASSET.has(kind)) asset(buf, where);
+    if (TEXT.has(ext) && !buf.includes(0)) { words(buf.toString('utf8'), where, skip); return; }
+    if (hasGps(buf)) bad.add(`個人資料：${where} 帶著拍攝位置`);
+    const more = kind === 'png' ? pngText(buf) : '';
+    redline.scanBytes(bad, buf, where);
+    const seen = buf.toString('utf8') + more;
+    for (const t of [seen, buf.toString('utf16le'), buf.subarray(1).toString('utf16le')]) {
+      titles(t, where);
+      if (hidden.findNames(t.replace(/[\x00-\x1f\ufffd]+/g, '\n'), wide).length) bad.add(`真實人名：${where}`);
+    }
+    // 其他規則只看夠長的可讀片段，免得二進位的亂碼湊出假的信箱
+    words((seen.match(/[^\x00-\x08\x0e-\x1f\x7f-\x9f\ufffd]{12,}/g) || []).join('\n'), where, true, false);
+  }
+
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const f = path.join(d, e.name);
+      const rel = path.relative(dir, f).split(path.sep).join('/');
+      const skip = own(rel);
+      words(rel, `檔名 ${redline.mask(rel)}`, skip, false);
+      if (e.isDirectory()) { walk(f); continue; }
+      if (!e.isFile()) { bad.add(`看不進去的檔：${rel}（捷徑或特殊檔）`); continue; }
+      files++;
+      const ext = PLAIN.test(e.name) ? 'txt' : extOf(e.name);
+      if (!TEXT.has(ext) && !ASSET.has(ext) && ext !== 'wasm') { bad.add(`不認得的檔：${rel}，先確定要不要公開，要的話把副檔名加進 publish.js`); continue; }
+      one(fs.readFileSync(f), rel, ext, skip);
+    }
+  };
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) bad.add('找不到要掃的資料夾');
+  else walk(dir);
+  if (!files) bad.add('資料夾是空的，沒有東西可以掃');
+  for (const x of hidden.listProblems(list)) bad.add(x);
+  if (people.length < 100) bad.add(`names.json 只剩 ${people.length} 個人名`);
+  return { bad: [...bad], files };
+}
+
+// 考自己：六種各放一個假的，要全部抓到；再放一份乾淨的，要過。樣本在執行時才拼出來
+const SAMPLES = {
+  對話網址: ['a.html', ['https://claude', '.ai/code/', 'abcdef123456'].join('')],
+  個人信箱: ['a.json', ['someone', 'example.org'].join('@')],
+  工作區路徑: ['a.js', ['', 'home', 'somebody', 'x'].join('/')],
+  真實人名: ['a.txt', '測試用的假人名'],
+  沒登記授權的素材: ['a.png', Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10])],
+  鎖住場次的標題: ['a.html', '前面測試用的假標題後面'],
+};
+function selfTest(opt = {}) {
+  const os = require('os');
+  const list = structuredClone(opt.list || hidden.load());
+  list.campaigns['test.fake-1900'] = { titles: [hidden.seal('測試用的假標題', list.salt)] };
+  const names = structuredClone(opt.names || JSON.parse(fs.readFileSync(path.join(__dirname, 'names.json'), 'utf8')));
+  names.names.push('測試用的假人名');
+  const missed = [];
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-'));
+  try {
+    const run = (n, f, body) => {
+      const d = path.join(tmp, String(n));
+      fs.mkdirSync(d);
+      fs.writeFileSync(path.join(d, f), body);
+      return scanFolder(d, { ...opt, list, names, book: new Map() }).bad;
+    };
+    Object.entries(SAMPLES).forEach(([kind, [f, body]], n) => { if (!run(n, f, body).some((b) => b.startsWith(kind))) missed.push(kind); });
+    if (run('ok', 'index.html', '<!doctype html><meta charset="utf-8">乾淨的一頁').length) missed.push('乾淨的樣本也被擋');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  return missed;
+}
+module.exports = { scanFolder, selfTest, unescape };
+
+if (require.main === module) {
+  const dir = process.argv[2];
+  if (!dir) { console.error('要給一個資料夾：npm run check:publish -- <資料夾>'); process.exit(1); }
+  const missed = selfTest();
+  if (missed.length) { console.error(`公開前掃描自己壞了，抓不到：${missed.join('、')}。不准推。`); process.exit(1); }
+  const { bad, files } = scanFolder(path.resolve(dir));
+  if (bad.length) { console.error(`公開前掃描沒過，不准推（${bad.length} 項）：\n${bad.join('\n')}`); process.exit(1); }
+  console.log(`公開前掃描通過（看了 ${files} 個檔）`);
+}
