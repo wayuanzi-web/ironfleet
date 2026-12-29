@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "genyo-1944",
+  "name": "川崎型艦隊油船（玄洋丸）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enC": {"title": "英文維基：川崎型油船", "url": "https://en.wikipedia.org/wiki/Kawasaki-type_oiler", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jaC": {"title": "日文維基：川崎型油槽船", "url": "https://ja.wikipedia.org/wiki/川崎型油槽船", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目表的船名和數字對不起來，只取範圍"},
+    "trom": {"title": "玄洋丸行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/Genyo_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ves": {"title": "部落格轉引《船の科学》1985-02 第 21 頁：玄洋丸要目", "url": "https://ameblo.jp/vesselturedure/entry-12924727705.html", "kind": "部落格轉引雜誌", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "shin": {"title": "Pacific Wrecks：神國丸", "url": "https://img.pacificwrecks.com/ship/maru/shinkoku.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "toa": {"title": "英文維基：東亞丸", "url": "https://en.wikipedia.org/wiki/Toa_Maru", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "tl": {"title": "英文維基：特 1TL 型", "url": "https://en.wikipedia.org/wiki/Special_1TL_Type_escort_carrier", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "db": {"title": "戰爭體驗記資料庫：玄洋丸", "url": "https://www.war-memoire-db.org/j_ms_genyo-maru1938.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 160.2, "unit": "公尺", "src": ["enC"], "conf": "推估", "alt": [{"value": 116.166, "src": "ves"}, {"value": 153.1, "src": "toa"}], "note": "160.2 是同型東亞丸的；玄洋丸自己的可靠全長沒查到"},
+    {"item": "垂線間長", "value": 152.4, "unit": "公尺", "src": ["enC", "shin"], "conf": "多源大致一致", "alt": [{"value": "152.4–159.0", "src": "jaC"}], "note": "神國丸頁寫 500 呎，剛好 152.4；日文維基同型各船 152.4 到 153.82，日章丸類 159.0"},
+    {"item": "型寬", "value": 19.81, "unit": "公尺", "src": ["ves", "enC", "shin"], "conf": "多源一致", "note": "65 呎＝19.81"},
+    {"item": "型深", "value": 11.28, "unit": "公尺", "src": ["ves"], "conf": "單源", "note": "英文維基把 11.2–11.3 標成吃水，數字和型深相同，推估是欄位標錯"},
+    {"item": "滿載吃水", "value": 8.84, "unit": "公尺", "src": ["shin"], "conf": "推估", "alt": [{"value": 9.1, "src": "tl"}], "note": "神國丸頁第三個數字 29 呎，頁面沒寫是吃水；9.1 是尺寸相近的 1TL 型"},
+    {"item": "總噸位", "value": 10018, "unit": "總噸", "src": ["trom", "enC", "ves"], "conf": "多源一致"},
+    {"item": "最高速度", "value": 19.7, "unit": "節", "src": ["enC"], "conf": "單源", "note": "公試值"},
+    {"item": "主機", "value": "柴油機，最大約 11,100 匹", "unit": "", "src": ["enC"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1938-04 竣工", "what": "川崎造船（神戶）造的商船油輪", "src": ["trom", "db"], "conf": "兩源一致"},
+    {"state": "1941-12-15 改裝完", "what": "7.62 公分高角砲 2 門、25 公釐機砲 2", "src": ["enC", "trom"], "conf": "單源"},
+    {"state": "1944-06（這一個模型）", "what": "玄洋丸自己的沒查到；同型極東丸、日榮丸 1944 年是 12 公分高角砲 2 門、25 公釐 16 管，先照這個", "src": ["enC"], "conf": "推估"},
+    {"state": "清洋丸等同隊油船", "what": "查到的川崎型清單 17 艘裡沒有清洋丸，不要直接當成同型", "src": ["enC"], "conf": "待查證"},
+    {"state": "1TL 型差分", "what": "全長 160.5、寬 20、吃水 9.1，尺寸很接近；設計沿用川崎型一系的黑潮丸", "src": ["tl", "enC"], "conf": "兩源大致一致"}
+  ],
+  "images": [
+    {"title": "玄洋丸照片（ONI 208-J 修訂版第 277 頁）", "url": "https://www.war-memoire-db.org/j_ms_genyo-maru1938.html", "by": "圖頁寫由舊金山海事國家公園協會提供；原書是美國海軍情報局", "year": "戰時", "license": "查不到（頁面沒寫）；原書推估為美國政府作品", "use": "側面：船橋、煙囪、桅與給油設備的位置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 111675：TAO MARU，日本油輪，聖佩德羅", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111675.html", "by": "美國海軍歷史與遺產司令部", "year": "1934-11-05", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "推估是東亞丸（同型第一艘）；戰前側面", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "ONI 41-42 補給艦、油船頁（掃描）", "url": "https://digital.lib.ecu.edu/encore/pdf/00000011/00011462/00011462_0495.tif.pdf", "by": "美國海軍情報局；東卡羅來納大學數位典藏", "year": "1942 起", "license": "查不到（網站擋下讀取，沒繞過）；原書推估為美國政府作品", "use": "側面與俯視識別圖", "conf": "被網站擋下"},
+    {"title": "極東丸、國洋丸、日本丸、神國丸合照", "url": "https://en.wikipedia.org/wiki/Kawasaki-type_oiler", "by": "頁面沒寫", "year": "1941-12-01", "license": "查不到（只讀到圖說）", "use": "同型船的船樓與桅", "conf": "只有圖說"}
+  ],
+  "license": "沒有一張確認過授權。全部只看著核對，不描形、不存檔、不散布。",
+  "decide": [
+    {"what": "長", "pick": "全長 160.2、垂線間 152.4", "why": "玄洋丸的 116.166 比它的垂線間長還短，推估是排印或轉引錯，不採用"},
+    {"what": "型深和吃水", "pick": "型深 11.28；吃水 8.84，寫「推估」", "why": "英文維基的 11.2–11.3 如果是吃水，船就沉到甲板了"},
+    {"what": "高度與配置", "pick": "等看到 ONI 208-J 第 277 頁再定；之前用同型船照片", "why": "沒有線圖"},
+    {"what": "武裝", "pick": "照同型 1944 年的 12 公分 2 門、25 公釐 16 管", "why": "遊戲裡它是主要目標，寧可有對空火力；小卡不可以寫成玄洋丸的史實"}
+  ],
+  "conflicts": [
+    "全長：160.2（同型）對 116.166（部落格轉引）對 153.1（東亞丸頁，數字接近垂線間長）。",
+    "11.28：型深（雜誌轉引）對吃水（英文維基）。採型深。",
+    "沉沒經過：近失彈震開船側、拖帶失敗後棄船，由驅逐艦卯月砲擊處分；不是直接被炸沉。"
+  ],
+  "deviations": [],
+  "todo": [
+    "玄洋丸自己的全長",
+    "滿載吃水與空載吃水",
+    "船橋、煙囪、桅、給油架的位置（看 ONI 208-J 第 277 頁）",
+    "1944-06 的實際武裝",
+    "清洋丸是哪一型",
+    "油艙隔艙壁的數量與位置（先標推定）"
+  ],
+  "forBattle": {
+    "fate": "1944-06-20 被俯衝轟炸，近失彈震開船側、主機停；拖索斷了幾次；當晚卯月在 15-35N、133-30E 用砲擊沉",
+    "src": ["trom", "db"]
+  }
+}
