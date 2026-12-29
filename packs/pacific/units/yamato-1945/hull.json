@@ -1,7 +1,7 @@
 {
   "id": "pacific.yamato-1945",
   "schema": 1,
-  "from": {"zonesSrc": "ca83d9331e757b6c", "params": "b619fb52b1963212", "zoneList": "1801cfceb42457ab"},
+  "from": {"zonesSrc": "ca83d9331e757b6c", "params": "62953de9c9defe26", "zoneList": "1801cfceb42457ab"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-19.45,-10.47,-131.69], "hi": [19.45,43.89,131.5]},
   "zones": [
@@ -708,7 +708,7 @@
     "smoke_turret_3": {"at": [0,12.1,58.2], "dir": [0,1,0], "sizeM": 4, "zone": "turret-3"},
     "smoke_boiler": {"at": [0,31.6,26.5], "dir": [0,1,0], "sizeM": 6, "zone": "boiler"},
     "smoke_engine": {"at": [16.8,9.17,42], "dir": [0,1,0], "sizeM": 5, "zone": "engine"},
-    "smoke_funnel": {"at": [0,31.6,20.5], "dir": [0,1,0], "sizeM": 6, "zone": "funnel"},
+    "smoke_funnel": {"at": [0,31.2,25.5], "dir": [0,1,0], "sizeM": 6, "zone": "funnel"},
     "smoke_bridge": {"at": [0,37,2], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
     "smoke_director": {"at": [0,43.2,4.5], "dir": [0,1,0], "sizeM": 2, "zone": "director"},
     "smoke_aft_bridge": {"at": [0,29,40.5], "dir": [0,1,0], "sizeM": 3, "zone": "aft-bridge"},
