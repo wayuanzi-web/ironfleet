@@ -1,9 +1,4 @@
 {
   "schema": 1,
-  "class": "capital",
-  "allow": [
-    {"check":"float","node":"super","max":0.2,"count":4,"why":"經典版原檔就分開，搬進來時沒有動：艦橋旁的小件","fix":"1-5g"},
-    {"check":"float","node":"fine","max":2.8,"count":109,"why":"經典版原檔就分開，搬進來時沒有動：舷側與甲板的小件","fix":"1-5g"},
-    {"check":"data","node":"眼睛位置 eye_","why":"經典版沒有眼睛位置，升 5 級前補上","fix":"1-5g"}
-  ]
+  "class": "capital"
 }

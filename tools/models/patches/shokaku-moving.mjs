@@ -8,7 +8,7 @@ import { CLASS, COLOR, Kit, lumps, meshFrom } from './shokaku-class.mjs';
 const { DARK, GREY, PALE, BRONZE } = COLOR;
 export const MOVING = {
   lifts: [{ id: 'elev1', z: [-74, -58] }, { id: 'elev2', z: [-22, -10] }, { id: 'elev3', z: [34, 46] }], half: 6.5, down: 9.4, // 前 13×16、中後 13×12；下到下層機庫
-  props: [[7.2, -6, 99.75], [-7.2, -6, 99.75], [3, -6.4, 107.75], [-3, -6.4, 107.75]], propR: 2.1, // 直徑 4.2
+  props: [[9, -6.9, 100.5], [-9, -6.9, 100.5], [3.6, -7.5, 111], [-3.6, -7.5, 111]], shaft: [[8.3, -5.6, 70], [3.2, -5.9, 78]], propR: 2.1, // 直徑 4.2。原檔的槳葉轉起來會插進船底，往外移到碰不到的地方（推估）
 };
 // 一片網格，座標改成從 at 算起；保留原來的貼圖座標
 function prim(d, tris, mat, at) {
@@ -48,9 +48,13 @@ function propellers(d, paint) {
     joint(d, `prop${i + 1}`, [x, y, z], { axis: [0, 0, 1], min: -1e6, max: 1e6, rate: 31 }, [[K.tris(), paint]]);
   });
 }
+// 槳軸與人字架：軸從船底斜著出來，架子撐在槳轂前面
+function shafts(K) {
+  MOVING.props.forEach(([x, y, z], i) => { const s = Math.sign(x); const [a, b, c] = MOVING.shaft[i >> 1]; K.rod(PALE, [s * a, b, c], [x, y, z - 0.6], 0.27, 10); const q = z - 1.7; K.rod(PALE, [x, y + 0.05, q - 0.55], [x, y, q + 0.55], 0.42, 12); for (const [u, v] of i < 2 ? [[6.2, -5.2], [7.4, -3.6]] : [[1.6, -4.6], [4.4, -4.2]]) K.prism(PALE, { pts: [[x - 0.09, q - 0.4], [x + 0.09, q - 0.4], [x + 0.09, q + 0.4], [x - 0.09, q + 0.4]], y0: y, y1: v, top: [[s * u - 0.09, q - 0.4], [s * u + 0.09, q - 0.4], [s * u + 0.09, q + 0.4], [s * u - 0.09, q + 0.4]] }); });
+}
 export function moving(d, director) {
   const sup = find(d, 'super'); const fine = find(d, 'fine'); const [sp] = sup.getMesh().listPrimitives(); const [fp] = fine.getMesh().listPrimitives(); const paint = sp.getMaterial();
-  const seam = (l) => l.hi[1] < 15.12 && l.lo[1] > 15.06 && l.lo[0] > -6.52 && l.hi[0] < 6.52; const blade = (l) => l.lo[1] < -3 && l.lo[2] > 99 && l.hi[2] < 108.5 && l.hi[2] - l.lo[2] < 1.6;
-  meshFrom(d, sp, lumps(flatten(sp, sup.getMatrix())).filter((l) => !blade(l)).flatMap((l) => l.list)); const old = lumps(flatten(fp, fine.getMatrix())); const seams = old.filter(seam).flatMap((l) => l.list); const well = lifts(d, paint, seams); meshFrom(d, fp, [...old.filter((l) => !seam(l)).flatMap((l) => l.list), ...well]);
-  radioMasts(d, paint); propellers(d, paint); joint(d, 'radar1', [12.6, 24.45, -30.25], { axis: [0, 1, 0], min: -2.6, max: 2.6, rate: 0.2 }, [[director, paint]]); // 方位盤帶著 21 號雷達一起轉
+  const seam = (l) => l.hi[1] < 15.12 && l.lo[1] > 15.06 && l.lo[0] > -6.52 && l.hi[0] < 6.52; const blade = (l) => l.hi[1] < -3.5 && l.lo[2] > 40 && l.hi[2] < 108.5; // 舊的槳葉、槳轂、軸與支架
+  meshFrom(d, sp, lumps(flatten(sp, sup.getMatrix())).filter((l) => !blade(l)).flatMap((l) => l.list)); const old = lumps(flatten(fp, fine.getMatrix())); const seams = old.filter(seam).flatMap((l) => l.list); const well = lifts(d, paint, seams); const ring = new Kit(); ring.rod(GREY, [12.6, 24.2, -30.5], [12.6, 24.8, -30.5], 0.6, 14); /* 方位盤的座圈 */ shafts(ring); meshFrom(d, fp, [...old.filter((l) => !seam(l) && !blade(l)).flatMap((l) => l.list), ...well, ...ring.tris()]);
+  radioMasts(d, paint); propellers(d, paint); joint(d, 'radar1', [12.6, 24.45, -30.5], { axis: [0, 1, 0], min: -2.6, max: 2.6, rate: 0.2 }, [[director, paint]]); // 方位盤帶著 21 號雷達一起轉
 }

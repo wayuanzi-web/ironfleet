@@ -154,7 +154,7 @@ export function bridge(K) {
 }
 const C15 = 15.25;
 function antenna(K) { // 雷達的振子接到後面的框
-  for (let i = 0; i < 7; i++) K.rod(DARK, [11.2 + i * 0.467, 26.5, -30.6], [11.2 + i * 0.467, 27.75, -30.6], 0.03); for (const h of [26.75, 27.6]) K.rod(DARK, [11, h, -30.6], [14.25, h, -30.6], 0.03); K.rod(DARK, [11.63, 24.9, -29.06], [11.63, 25.2, -29.06], 0.04); K.rod(DARK, [11.63, 24.95, -29.06], [12.2, 24.95, -29.6], 0.04); return K;
+  for (let i = 0; i < 7; i++) K.rod(DARK, [11.2 + i * 0.467, 26.5, -30.6], [11.2 + i * 0.467, 27.75, -30.6], 0.03); for (const h of [26.75, 27.6]) K.rod(DARK, [11, h, -30.6], [14.25, h, -30.6], 0.03); K.rod(DARK, [11.63, 24.9, -29.06], [11.63, 25.2, -29.06], 0.04); K.rod(DARK, [11.63, 24.95, -29.06], [12.3, 24.95, -29.95], 0.04); return K;
 }
 // 飛行甲板最前端：經典版的甲板是圓頭，照片與識別圖是平頭、多 1.5 公尺，前端是鋼板。甲板網格凍結不動，這一段另外接上去
 function nose(K) {
@@ -169,7 +169,7 @@ export function rebuild(d) {
   for (const name of ['super', 'fine']) {
     const n = find(d, name); const [p] = n.getMesh().listPrimitives(); const keep = [];
     for (const l of lumps(flatten(p, n.getMatrix()))) {
-      const dz = isle(l) ? (l.mid[2] < -50 ? C.tubs.aa23 : l.mid[2] < -36.9 ? (l.lo[1] > 24.1 && l.hi[2] - l.lo[2] < 5 ? C.director : C.island.shift) : l.hi[1] < 16.3 ? C.tubs.aa24 : C.mast) : C.funnels.find((f) => l.mid[0] > 12.5 && l.lo[1] < 14.3 && l.mid[2] > f.from[0] && l.mid[2] < f.from[1] && (name === 'super' ? l.list.length > 400 : l.list.length === 68))?.shift;
+      const dz = isle(l) ? (l.mid[2] < -50 ? C.tubs.aa23 : l.mid[2] < -36.9 ? (l.lo[1] > 24.1 && l.hi[1] > 24.8 && l.hi[2] - l.lo[2] < 5 ? C.director : C.island.shift) : l.hi[1] < 16.3 ? C.tubs.aa24 : C.mast) : C.funnels.find((f) => l.mid[0] > 12.5 && l.lo[1] < 14.3 && l.mid[2] > f.from[0] && l.mid[2] < f.from[1] && (name === 'super' ? l.list.length > 400 : l.list.length === 68))?.shift;
       if (dz !== undefined) { for (const t of l.list) for (const q of t) q.POSITION = [q.POSITION[0], q.POSITION[1], q.POSITION[2] + dz]; (dz === C.director ? director : keep).push(...l.list); } else if (old(l)) drop.push(l); else keep.push(...l.list);
     }
     // 大件進上層構造，小件進細部：沉沒資料只看上層構造的外形，太細的不要算進去

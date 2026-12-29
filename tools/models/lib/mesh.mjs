@@ -53,14 +53,16 @@ export function fillUv(doc, box, scale, { only = null } = {}) {
   }
 }
 // 頂點顏色 R＝接觸陰影、G＝髒污、B＝磨損。同一個根底下的東西互相遮
-export function bakeColor(doc, root, { rays = 24, reach = 4 } = {}) {
-  const tree = new Rays(triangles(root)); const dirs = Array.from({ length: rays }, (_, i) => { const y = (i + 0.5) / rays; const s = Math.sqrt(1 - y * y); const t = i * 2.399963229728653; return [Math.cos(t) * s, y, Math.sin(t) * s]; });
+// only＝只補這幾片（其餘的照樣擋光）
+export function bakeColor(doc, root, { rays = 24, reach = 4, only = null } = {}) {
+  if (only && ![...nodes(doc, [root])].some(({ node }) => node.getMesh()?.listPrimitives().some((p) => only.has(p)))) return; const tree = new Rays(triangles(root)); const dirs = Array.from({ length: rays }, (_, i) => { const y = (i + 0.5) / rays; const s = Math.sqrt(1 - y * y); const t = i * 2.399963229728653; return [Math.cos(t) * s, y, Math.sin(t) * s]; });
   const done = new Set();
   const go = (node) => {
     const mesh = node.getMesh(); const m = node.getWorldMatrix();
     if (mesh && !done.has(mesh)) {
       done.add(mesh);
       for (const prim of mesh.listPrimitives()) {
+        if (only && !only.has(prim)) continue;
         const P = prim.getAttribute('POSITION'); const N = prim.getAttribute('NORMAL'); const cnt = P.getCount(); const c = new Uint8Array(cnt * 4); const p = []; const nn = []; const cache = new Map(); const edge = new Map();
         for (let i = 0; i < cnt; i++) { P.getElement(i, p); const k = p.map((x) => x.toFixed(3)).join(); edge.set(k, (edge.get(k) || 0) + 1); }
         for (let i = 0; i < cnt; i++) {

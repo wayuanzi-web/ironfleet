@@ -15,4 +15,4 @@ export default function (d, { find }) {
   for (const k of own.keys()) if (!done.has(k)) throw new Error(`借來的船身沒有材質 ${k}，貼圖換不上`);
   refit(d, 'extra', 'fine'); mounts(d, ['aa25', 'aa26', 'aa27', 'aa28', 'aa29']);
 }
-// 共用檔 ac47b93dcebe
+// 共用檔 4ef282ba97ba
