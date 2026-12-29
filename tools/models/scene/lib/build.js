@@ -41,11 +41,26 @@ function check(s) {
   return bad;
 }
 // 高度檔的海面填 0：離岸越遠越深，到外海的深度為止
-function seabed(g, seaM, fall) {
+function seabed(g, seaM, fall, pondHa = 0) {
   const land = Uint8Array.from(g.v, (h) => (h > 0.3 ? 1 : 0));
+  if (pondHa) drain(g, land, (pondHa * 10000) / (g.stepM * g.stepM));
   const d = G.distance(land, g.nx, g.ny, g.stepM);
   for (let i = 0; i < g.v.length; i++) if (!land[i]) g.v[i] = Math.max(seaM, -0.3 - (d[i] - g.stepM / 2) * fall);
   return g;
+}
+// 沿海低地在高度檔裡常有一點一點低於海平面的雜訊，還有現在挖出來的砂石坑：比 cells 格小的水塘都填成 0.5 公尺的地
+function drain(g, land, cells) {
+  const seen = Uint8Array.from(land);
+  for (let s = 0; s < seen.length; s++) {
+    if (seen[s]) continue;
+    const pond = [s]; seen[s] = 1; let edge = false;
+    for (let q = 0; q < pond.length; q++) {
+      const i = pond[q] % g.nx; const j = (pond[q] - i) / g.nx;
+      if (i === 0 || j === 0 || i === g.nx - 1 || j === g.ny - 1) edge = true;
+      for (const [a, b] of [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]) { const k = b * g.nx + a; if (a < 0 || b < 0 || a >= g.nx || b >= g.ny || seen[k]) continue; seen[k] = 1; pond.push(k); }
+    }
+    if (!edge && pond.length < cells) for (const k of pond) { land[k] = 1; g.v[k] = 0.5; }
+  }
 }
 function blocksOf(p) {
   const snap = (v, s, up) => (up ? Math.ceil(v / s - 1e-9) : Math.floor(v / s + 1e-9)) * s;
@@ -77,7 +92,7 @@ function build(s) {
   const p = s.params;
   const bad = check(s);
   if (bad.length) throw new Error(`${s.id} 的來源有問題：\n${bad.join('\n')}`);
-  const sources = (p.sources || []).map((d) => ({ ...d, grid: seabed(dem.unpack(s.dem[d.id], d), p.water.seaM, p.water.fall ?? 0.05) }));
+  const sources = (p.sources || []).map((d) => ({ ...d, grid: dem.FROM[d.from || 'cop'].depth ? dem.unpack(s.dem[d.id], d) : seabed(dem.unpack(s.dem[d.id], d), p.water.seaM, p.water.fall ?? 0.05, d.pondHa) }));
   const now = (e, n) => { const d = sources.find((x) => G.inside(x.grid, e, n)); return d ? G.curve(d.grid, e, n) : p.water.seaM; }; // 現在的高度檔
   const { inner, outer } = blocksOf(p);
   const wanted = [...inner, ...(outer ? [outer] : [])];
@@ -96,6 +111,7 @@ function build(s) {
     }
     grids.set(b, g);
   }
+  for (const [b, g] of grids) grids.set(b, dem.roundOff(g, p.roundM?.[b.id === 'rest' || b.id === 'outer' ? b.id : 'combat']));
   const parts = [];
   let offset = 0;
   const heights = wanted.map((b) => { const buf = dem.pack(grids.get(b), SCALE); parts.push(buf); const r = { ...b, offset, bytes: buf.length }; offset += buf.length; return r; });
@@ -121,11 +137,12 @@ function build(s) {
 // 授權登記（licenses.json）：每一個二進位產物與高度檔各一筆，用內容的雜湊認
 function rights(s, files) {
   const used = (s.params.sources || []).map((d) => ({ d, r: s.refs.sources[d.ref] }));
-  const base = used.length ? { by: `怒海雄鷹計畫；高度改作自 ${used.map(({ r }) => r.title).join('、')}`, license: used.map(({ r }) => r.license).join('；'), url: used[0].r.licenseUrl } : { by: '怒海雄鷹計畫', license: '本專案自製' };
+  const once = (k) => [...new Set(used.map(({ r }) => r[k]))];
+  const base = used.length ? { by: `怒海雄鷹計畫；高度改作自 ${once('title').join('、')}`, license: once('license').join('；'), url: once('licenseUrl').join(' ') } : { by: '怒海雄鷹計畫', license: '本專案自製' };
   const list = [...['height.bin', 'ground.png'].map((f) => [f, files[f], { ...base, from: `用 ${s.id} 的 params.json、shape.json 等來源產生` }]), ...used.map(({ d, r }) => [d.file, s.dem[d.id], { by: r.by || r.title, license: r.license, from: r.url, url: r.licenseUrl, changed: `只裁這一塊，重取樣成 ${d.stepM} 公尺一格` }])];
   return { files: Object.fromEntries(list.map(([f, buf, e]) => [crypto.createHash('sha256').update(buf).digest('hex'), { file: f, ...e }])) };
 }
 // 展示頁與預算用的：把散佈表換成有大小的東西
 const things = (b) => b.plants.map((x) => ({ shape: x.shape, at: x.at, hdg: x.hdg, size: [x.wideM, x.wideM, x.heightM], id: x.id }));
 const sceneOf = (b) => S.scene({ terrain: b.terrain, anchors: b.anchors, buffer: b.buffer, scatter: things(b) });
-module.exports = { TOOL, SCALE, dirs, list, load, check, build, blocksOf, things, sceneOf, text, rights };
+module.exports = { TOOL, SCALE, drain, dirs, list, load, check, build, blocksOf, things, sceneOf, text, rights };

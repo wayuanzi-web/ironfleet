@@ -14,8 +14,7 @@ const COMMANDS = {
       const { src } = B.dirs(root, s.pack, s.id);
       const p = JSON.parse(fs.readFileSync(path.join(src, 'params.json'), 'utf8'));
       for (const d of p.sources || []) {
-        const g = dem.cut(p.origin, ((d.nx - 1) / 2) * d.stepM, d.stepM);
-        if (g.nx !== d.nx || g.at[0] !== d.at[0]) throw new Error(`${d.id} 的範圍要以原點為中心`);
+        const g = dem.fetch(p.origin, d);
         fs.writeFileSync(path.join(src, d.file), dem.pack(g));
         console.log(`${s.id}：${d.file}，${g.nx}×${g.ny} 格，一格 ${d.stepM} 公尺，最高 ${g.v.reduce((a, b) => Math.max(a, b), -Infinity).toFixed(1)}`);
       }
@@ -30,6 +29,14 @@ const COMMANDS = {
       for (const [f, v] of Object.entries(b.files)) fs.writeFileSync(path.join(out, f), v);
       fs.writeFileSync(path.join(src, 'licenses.json'), `${JSON.stringify(B.rights(from, b.files), null, 1)}\n`);
       console.log(`${s.id}：寫好 ${Object.entries(b.files).map(([f, v]) => `${f} ${Math.round(v.length / 1024)} KB`).join('、')}；植被 ${b.plants.length} 件`);
+    }
+  },
+  // 替身做得準不準：重抓最細的高度檔，和做好的地形逐點比（筆畫改過的地方不比，那是故意的）。要連網
+  error(root, o) {
+    const { measure } = require('./lib/error.js');
+    for (const s of all(root, o._)) {
+      const r = measure(B.load(root, s.pack, s.id));
+      console.log(`${s.id}：${r.where}，每 ${r.stepM} 公尺一點，共 ${r.points} 點\n　陸上高度差 95% 在 ${r.land.p95} 內、最多 ${r.land.max}；水深差 95% 在 ${r.water.p95} 內、最多 ${r.water.max}；岸線移動 95% 在 ${r.shore.p95} 內、最多 ${r.shore.max}（公尺）`);
     }
   },
   // 交件前的全部檢查，和 npm run check:content 跑的是同一份

@@ -1,0 +1,8 @@
+{
+ "id": "pearl-harbor-1941",
+ "schema": 1,
+ "kind": "scene",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy":true}
+}
