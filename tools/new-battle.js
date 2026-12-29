@@ -9,11 +9,12 @@ const fs = require('fs');
 const path = require('path');
 const { options, needId, write, main } = require('./new-lib.js');
 const hidden = require('./check/hidden.js');
+const { quiet } = require('./check/format/settings.json');
 const TODO = '（待填）';
 
 // 每一種玩法怎麼坐、從哪裡開始。數字只是起點
 const PLAYS = {
-  strike: { seat: 'air', preset: ['torpedo', 'modern'], from: 'air', role: 'pilot', alt: 2000, speed: 110, km: 25 },
+  strike: { seat: 'air', preset: ['torpedo', 'modern'], from: 'air', role: 'pilot', alt: 2000, speed: 110, km: 25, openKm: 40 },
   air: { seat: 'air', preset: ['fighter', 'modern'], from: 'air', role: 'pilot', alt: 3000, speed: 110, km: 25 },
   sub: { seat: 'sub', preset: ['submerged', 'submerged'], from: 'sea', role: 'captain', km: 15 },
   gunnery: { seat: 'ship', preset: ['captain', 'captain'], from: 'sea', role: 'captain', km: 25 },
@@ -33,7 +34,7 @@ function spots(anchors, name) {
 /** 組出 { 路徑: 內容 }。classOf(代號)：兵器是哪一類，還沒有 unit.json 就回傳 undefined */
 function make({ pack, id, scene, date, play, main: target, mains = 1, guards, historic, breakthrough, terrain, anchors, terrainKm = Infinity, classOf = () => undefined, locked = false }) {
   if (!PLAYS[play]) throw new Error(`--play 要是 ${Object.keys(PLAYS).join('、')}`);
-  const P = { ...PLAYS[play], km: Math.min(PLAYS[play].km, terrainKm) };
+  const P = { ...PLAYS[play], km: Math.min((!terrain && PLAYS[play].openKm) || PLAYS[play].km, terrainKm) };
   if (P.land && !terrain) throw new Error(`${play} 要有場景：--terrain`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new Error('--date 要寫 年-月-日，例如 1944-10-25');
   if (!/^[\u4e00-\u9fff\d]{1,2}[甲乙丙丁戊己庚辛]$/.test(scene || '')) throw new Error('--scene 要寫場次編號，例如 3甲');
@@ -57,7 +58,7 @@ function make({ pack, id, scene, date, play, main: target, mains = 1, guards, hi
     status: { [scene]: Object.fromEntries(arms.map((a) => [a, 'design'])) },
     sides: [{ id: 'blue', playable: true }, { id: 'red' }], relations: [['blue', 'red', 'enemy']],
     arms: { ...(historic && { historic: { units: { [P.role]: historic } } }), breakthrough: { units: { [P.role]: breakthrough } } },
-    rampage: { ammo: 'infinite', choices: [2, 3], failAfterSec: { x2: 600, x3: 900 } },
+    rampage: { ammo: 'infinite', choices: [2, 3], ...(quiet.includes(scene) && { combo: false }), failAfterSec: { x2: 600, x3: 900 } },
     chains: [{ id: 'main', scene, arms, steps: [{ seg: 'fight', roles: [P.role] }] }],
     segments: [{
       id: 'fight', play, env: { time: '09:00', sea: 2, visibilityKm: 20 }, world: { terrain: terrain || 'open-sea', ...(!terrain && { latLon: [0, 0] }), radiusKm: P.km },

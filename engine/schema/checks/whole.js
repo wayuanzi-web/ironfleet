@@ -12,7 +12,14 @@ export function checkWhole(file, report, look = {}) {
   if (arms.historic && !file.scaleNote?.length) report.bad('scaleNote', '有史實的場至少寫一筆「遊戲改了什麼」；真的沒改寫 {"kind": "none"}');
   if (arms.breakthrough.loadouts) report.bad('arms.breakthrough.loadouts', '穿越不准限制掛載，只能寫 recommend');
   if (!file.sides.some((s) => s.playable)) report.bad('sides', '至少一方要 "playable": true');
-  for (const [i, [a, b]] of file.relations.entries()) for (const x of [a, b]) if (!byId(file.sides, x)) report.bad(`relations.${i}`, `沒有陣營 ${x}`);
+  for (const [i, [a, b]] of file.relations.entries()) {
+    for (const x of [a, b]) if (!byId(file.sides, x)) report.bad(`relations.${i}`, `沒有陣營 ${x}`);
+    if (file.relations.slice(0, i).some(([x, y]) => (x === a && y === b) || (x === b && y === a))) report.bad(`relations.${i}`, `${a} 和 ${b} 前面寫過了，每一對只寫一次`);
+  }
+  for (const s of new Set((file.variants ?? []).filter((v) => v.by !== 'player').map((v) => v.set ?? v.id))) {
+    const all = file.variants.filter((v) => (v.set ?? v.id) === s);
+    if (all.every((v) => v.weight === 0)) report.warn(`variants.${all[0].id}.weight`, `${all.map((v) => v.id).join('、')} 的權重全是 0，永遠抽不到`);
+  }
   // 場次特例由外面給：哪幾場准有不補的任務物件、哪幾場不准連殺
   const scenes = [...new Set(file.chains.map((c) => c.scene))];
   const { exempt = [], quiet = [] } = look.special ?? {};
@@ -89,7 +96,7 @@ function publicParts(file, report, groups) {
   for (const a of ['historic', 'breakthrough']) for (const [r, u] of Object.entries(file.arms[a]?.units ?? {})) if (swapped.has(u)) report.bad('substitutes', `公開的場不可以代用玩家開的：arms.${a}.units.${r} 是 ${u}`);
   for (const S of file.segments) for (const r of Object.keys(S.roles)) {
     const G = file.chains.find((c) => c.goal && c.steps.some((s) => s.seg === S.id))?.goal ?? goalOf(S, r);
-    for (const g of mainTargets(file, S, G)) if (swapped.has(groups.get(g)?.unit)) report.bad('substitutes', `公開的場不可以代用主要目標：segments.${S.id}.groups.${g} 是 ${groups.get(g).unit}`);
+    for (const g of mainTargets(file, S, G, r)) if (swapped.has(groups.get(g)?.unit)) report.bad('substitutes', `公開的場不可以代用主要目標：segments.${S.id}.groups.${g} 是 ${groups.get(g).unit}`);
   }
 }
 /** 飛到空中補給的那一架是遊戲加的：只給穿越，史實無雙也沒有 */

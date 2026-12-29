@@ -57,15 +57,15 @@ export function needOf(chains) {
   if (chains.some((c) => rampageArms(c).length)) out.push('rampage');
   return out;
 }
-/** 要把它怎麼樣的條件 */
-export const KILL = ['sink', 'destroy', 'doomed', 'sink-class', 'hit', 'disabled', 'flightdeck-out', 'cleared', 'shoot-down'];
-/** 主要目標：贏的條件點名要打沉、打掉、守住不讓它過的，加上無雙加硬的 */
-export function mainTargets(file, S, G) {
-  const names = new Set([S.rampage?.mainTough?.group ?? []].flat());
-  for (const k of ['common', 'historic', 'breakthrough', 'rampage']) for (const c of leaves(isObj(G?.[k]) ? G[k].win : null)) {
-    if (KILL.includes(nameOf(c))) for (const g of [argsOf(c).group ?? []].flat()) names.add(g);
-  }
-  return [...names].flatMap((g) => S.sets?.[g] ?? [g]);
+/** 贏的條件點名了誰。用哪一種條件點名都算（打沉、噸數、打歪、不讓它到、近身通過…），不列清單，才不會漏。one：只要一條只點一個名字的 */
+export const named = (c, one = false) => leaves(isObj(c) ? c : null).map((x) => argsOf(x).group ?? []).filter((g) => !one || !Array.isArray(g)).flat().filter((g) => typeof g === 'string');
+/** 這一段、這個角色的敵人 */
+const foes = (file, S, role) => { const mine = S.roles?.[role]?.side ?? S.roles?.[S.roles?.[role]?.shareWith]?.side; return S.groups.filter((g) => file.relations.some(([a, b, k]) => k === 'enemy' && ((a === mine && b === g.side) || (b === mine && a === g.side)))).map((g) => g.id); };
+/** 主要目標：贏的條件點名的敵人，加上無雙加硬的 */
+export function mainTargets(file, S, G, role) {
+  const open = (l) => l.flatMap((g) => S.sets?.[g] ?? [g]);
+  const enemy = foes(file, S, role);
+  return [...new Set([...open([S.rampage?.mainTough?.group ?? []].flat()), ...open(['common', 'historic', 'breakthrough', 'rampage'].flatMap((k) => named(isObj(G?.[k]) ? G[k].win : null))).filter((g) => enemy.includes(g))])];
 }
 export function checkGoals(file, report) {
   for (const ch of file.chains) if (ch.goal) checkGoal(ch.goal, `chains.${ch.id}.goal`, needOf([ch]), report);

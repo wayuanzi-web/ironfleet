@@ -1,7 +1,7 @@
 // 內容包、時間線、規則包、玩法零件宣告、替換表、共用的倍率與分數。
 // 一格＝[型別, 必填, 預設, 能力, 說明]。必填寫成一句話的＝有條件；條件由 ../checks/ 查。
 import { T, MUST, MAY } from './types.js';
-const { str, text, bool, version, code, pcode, unit, weapon, num, int, deg, en, list, map, o, or, nul, any } = T;
+const { str, text, bool, version, code, pcode, pid, unit, weapon, num, int, deg, en, list, map, o, or, nul, any } = T;
 const SINK_KINDS = ['magazine', 'hangar', 'break', 'capsize-explode', 'stern', 'bow', 'even', 'cap-left', 'cap-right', 'burn-out'];
 const 分數 = {
   win: [num(0), MAY, '`1000`', ''],
@@ -23,6 +23,7 @@ export default {
     name: [text, MUST, '—', '', '戰區名'],
     needs: [list(T.pack), MAY, '`["common"]`', '', '要哪些包'],
     units: [o('顯示單位'), MAY, '公制', 'CAP-12', '第一次進來時的顯示單位'],
+    moved: [map(pid, '舊的跨包代號'), MAY, '`{}`', '', '搬到別的包：舊的 → 新的。還寫著舊名字的資料照這裡找'],
     fake: [bool, MAY, '`false`', '', '只有 `_fake` 是 `true`；正式版打包看到就擋'],
   },
   顯示單位: {
@@ -42,9 +43,7 @@ export default {
     first: [str, MAY, '清單第一個', '', '推薦先玩'],
   },
   主線一格: {
-    scene: [str, '沒 `gap` 必', '—', ''],
-    gap: [bool, '沒 `scene` 必', '`false`', '', '主線在這裡空一格：不寫是哪一場，程式直接跳到下一格'],
-    card: [code, MAY, '—', '', '空格用：這一格的史實小卡'],
+    scene: [str, MUST, '—', ''],
     role: [code, MAY, '那一場的 `defaults`', ''],
     arms: [en('historic', 'breakthrough'), MAY, '`"historic"`（有的話）', ''],
   },

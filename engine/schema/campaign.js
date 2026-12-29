@@ -1,10 +1,12 @@
 // 查一份戰役檔：先查原文，再把每一種玩法真的展開，展開後的再查一次。
 import { makeReport } from './report.js';
 import { makeChecker, isObj } from './shape.js';
-import { picksOf, expand, segsOf, stepId } from './expand.js';
+import { T } from './tables/index.js';
+import { picksOf, expand, segsOf, stepId, orderSpots } from './expand.js';
 import { checkWhole } from './checks/whole.js';
 import { checkGoals } from './checks/goals.js';
-import { checkSegment } from './checks/segments.js';
+import { checkSegment, checkAim } from './checks/segments.js';
+import { checkLoadouts, checkOrderPart } from './checks/parts.js';
 import { checkRampage, checkTimes } from './checks/rampage.js';
 import { checkRoutes } from './checks/routes.js';
 import { checkArrivals, noteSlots } from './checks/numbers.js';
@@ -37,6 +39,8 @@ export function checkCampaign(file, look = {}) {
     checkRampage(file, report);
     for (const S of file.segments) checkSegment(file, S, report, outside);
     checkRoutes(file, report);
+    checkLoadouts(file, report, outside);
+    choiceOrders(file, c);
     noteLasting(file, report);
     each(file, report, outside, slots);
   };
@@ -47,6 +51,30 @@ export function checkCampaign(file, look = {}) {
   }
   report.at = '';
   return done;
+}
+/** 選項改某一隊的命令：拿到它真的會用到的那一段去查名字、位置、打誰、打哪裡 */
+function choiceOrders(file, c) {
+  const { report } = c;
+  const spots = new Map();
+  const put = (q, S) => { if (!spots.has(q)) spots.set(q, new Set()); for (const x of S) spots.get(q).add(x); };
+  for (const q of file.choices ?? []) for (const o of q.options) (o.effect ?? []).forEach((e, n) => {
+    if (!e.group) return;
+    const key = `choices.${q.id}.options.${o.id}.effect.${n}`;
+    put(key, []);
+    for (const ch of file.chains) ch.steps.forEach((s, i) => {
+      if ((s.choices ?? file.transits?.find((t) => t.id === s.transit)?.options) === q.id) put(key, orderSpots(file, ch, i, e.group));
+      const S = file.segments.find((x) => x.id === s.seg);
+      if (S?.groups.some((g) => g.id === e.group) && S.events?.some((x) => [x.do].flat().some((a) => a.choice === q.id))) put(key, [S]);
+    });
+    if (!spots.get(key).size) report.bad(`${key}.group`, `這一題後面的段沒有 ${e.group}，改了沒有作用`);
+    for (const S of spots.get(key)) c.within(c.scopeOf(S), () => {
+      const n0 = report.count('bad');
+      c.check(T.order, e.order, `${key}.order`);
+      if (report.count('bad') > n0) return;
+      checkAim(file, S, S.groups.find((g) => g.id === e.group).side, e.order, `${key}.order`, report);
+      checkOrderPart(file, S, e.order, `${key}.order`, report, c.look);
+    });
+  });
 }
 /** 每一種玩法展開以後再查一次 */
 function each(file, report, look, slots) {

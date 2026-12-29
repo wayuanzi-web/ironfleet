@@ -13,6 +13,17 @@ export const combosOf = (ch, choices = [2, 3]) => [...ch.arms.map((a) => [a, 0])
 /** 這條鏈用到的段，不重複 */
 export const segsOf = (file, ch) => [...new Set(ch.steps.map((s) => s.seg).filter(Boolean))].map((id) => byId(file.segments, id)).filter(Boolean);
 
+/** 選項改了某一隊的命令，改在哪一段：這一步以後，第一個一定會走到、而且有那一隊的段；中間可能跳過的也算 */
+export function orderSpots(file, ch, i, group) {
+  const out = [];
+  for (const s of ch.steps.slice(i + 1)) {
+    const S = s.seg && byId(file.segments, s.seg);
+    if (!S || !(S.groups ?? []).some((g) => g.id === group)) continue;
+    out.push(S);
+    if (!s.when) break;
+  }
+  return out;
+}
 /** 這種玩法要套哪幾層，照先後 */
 export function layersOf(file, pick) {
   const ch = byId(file.chains, pick.chain);
@@ -43,7 +54,7 @@ export function expand(file, pick) {
 }
 /**
  * 檢查要展開的每一種：每條鏈 × 每種組合，什麼都不加一次，再一次加一樣（變化、挑戰卡、選項、題目、難度）。
- * 全部互相搭配會多到跑不完；兩樣疊在一起的衝突由 pairs() 看路徑抓。
+ * 全部互相搭配會多到跑不完，兩樣疊在一起的不查：後面的蓋前面的（covers 只列出單一層以上改同一格的）。
  */
 export function picksOf(file) {
   const out = [];

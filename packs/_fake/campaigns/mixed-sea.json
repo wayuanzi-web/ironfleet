@@ -55,7 +55,7 @@
      "at": [0, 9000],
      "hdg": 180,
      "order": {"do": "goto", "at": [0, -14000]},
-     "initial": {"flood": [{"zone": "mid-left", "frac": 0.2}], "heelDeg": -4, "speedFrac": 0.7}
+     "initial": {"flood": [{"zone": "C2", "frac": 0.2}], "heelDeg": -4, "speedFrac": 0.7}
     },
     {
      "id": "ring",

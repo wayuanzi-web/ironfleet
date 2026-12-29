@@ -51,3 +51,8 @@ test('每一個原因都要有共用的那一句；拿掉一句就擋', () => {
   delete all[`why.${WHY[3]}`];
   assert.equal(checkUsed(new Map(), [all], { why: true }).list[0].path, `why.${WHY[3]}`);
 });
+test('星星說明：「出發後」「沒被發覺」「觸發」不算幾發，「三發」「一枚」算', () => {
+  const bad = (s) => checkLang({ 'drill.star.rampage.2': s }, { known: () => true }).count('bad');
+  for (const s of ['出發後 540 秒內', '沒被發覺', '沒有觸發警報', '發現以前打完']) assert.equal(bad(s), 0, s);
+  for (const s of ['三發以內', '發數 3 以內', '只用一枚']) assert.equal(bad(s), 1, s);
+});

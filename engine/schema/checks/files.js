@@ -184,7 +184,7 @@ function timeline(j, c) {
     const s = look.scene?.(name);
     if (s === null) report.bad(p, `沒有 ${name} 這一場`);
     // 訊息不寫標題，只寫檔案裡本來就有的代號
-    if (s?.tier === 'locked') report.bad(p, `${name} 是鎖住的，不可以出現；主線要空一格就寫 gap`);
+    if (s?.tier === 'locked') report.bad(p, `${name} 是鎖住的，不可以出現`);
     return s;
   };
   for (const ch of list(j.chapters)) {

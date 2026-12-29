@@ -46,3 +46,20 @@ test('清單被手改過看得出來', () => {
   assert.equal(hash(base), base.hash);
 });
 test('現在的格式和 engine/LOCKED.json 合得起來（還沒鎖就沒有東西比）', () => assert.deepEqual(check(path.join(__dirname, '../../..')).bad, []));
+test('條件、命令、接點的規則與預設也鎖：共用參數、打中的篩選、要守、必填、射界、高度、貼水、外圈', () => {
+  const bad = (edit, re) => { const r = after(edit).bad; assert.equal(r.length, 1, r.join('\n') || String(re)); assert.match(r[0], re); };
+  bad((x) => { delete x.common.within; }, /共用的參數 within 不見了/);
+  bad((x) => { delete x.hits.withinM; }, /打中的篩選 withinM 不見了/);
+  bad((x) => { for (const t of x.hits.angleDeg.t) t.u = 'rad'; }, /angleDeg 型別或單位改了/);
+  bad((x) => { x.conditionRules.sink.hits = false; }, /條件 sink 不再收打中的篩選/);
+  bad((x) => { x.conditionRules.protect.hold = 'no'; }, /條件 protect 「要守」/);
+  bad((x) => { x.conditionRules.sink.wait = null; }, /條件 sink 「在等什麼」/);
+  bad((x) => { x.conditionRules.t.bare = false; }, /條件 t 不再收直接寫秒數/);
+  bad((x) => { x.commandMust.attack.push('weapon'); }, /命令 attack\.weapon 變成必填/);
+  bad((x) => { x.anchors.gun_.more.arcDeg = 60; }, /接點 gun_\.arcDeg 預設從 120 改成 60/);
+  bad((x) => { x.anchors.obs_.up = 20; }, /接點 obs_ 預設高度從 2 改成 20/);
+  bad((x) => { x.anchors.moor_.snap = 'ground'; }, /接點 moor_ 預設從貼 water 改成貼 ground/);
+  bad((x) => { x.outer = x.outer.filter((k) => k !== 'spawn_'); }, /外圈 spawn_ 不再准放/);
+  bad((x) => { x.reserved.push('boss'); }, /保留的名字 boss/);
+  assert.deepEqual(after((x) => { x.common.fresh = { k: 'bool' }; x.hits.fresh = { k: 'bool' }; x.outer.push('gun_'); x.anchors.pad_.more.fresh = 1; x.conditionRules.cleared.hits = true; x.commandMust.attack = []; }).bad, []);
+});

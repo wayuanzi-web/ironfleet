@@ -31,7 +31,8 @@ function modelOf(w, root, metas, id) {
 function rows(root, files) {
   const w = open(root);
   const metas = walk(root, 'packs').filter((f) => /^packs\/[^/]+\/models\/.+\/meta\.json$/.test(f));
-  const list = files?.length ? files : w.campaigns.filter((f) => !f.startsWith('packs/_fake/'));
+  // 鎖住的場不進這張表：表會放進公開的 repo
+  const list = files?.length ? files : w.campaigns.filter((f) => !f.startsWith('packs/_fake/') && w.read(f)?.tier !== 'locked');
   const out = [];
   for (const f of list) {
     const r = checkOne(w, f);
@@ -71,7 +72,7 @@ function table(root, files) {
 function check(root) {
   const f = path.join(root, OUT);
   const old = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
-  const has = open(root).campaigns.some((x) => !x.startsWith('packs/_fake/'));
+  const has = open(root).campaigns.some((x) => !x.startsWith('packs/_fake/') && open(root).read(x)?.tier !== 'locked');
   return { bad: [], notes: (has || old) && old !== table(root) ? [`${OUT} 過期了：node tools/check/format/budget-table.js --write`] : [] };
 }
 module.exports = { table, rows, check };

@@ -2,6 +2,8 @@
 import { RESERVED } from '../tables/index.js';
 import { rampageArms, combosOf } from '../expand.js';
 import { timed } from '../conds.js';
+import { FIXED } from '../shape.js';
+import { checkParts } from './parts.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const split = (v) => (isObj(v) && (v.historic || v.breakthrough) ? Object.entries(v) : [[null, v]]);
@@ -63,6 +65,7 @@ export function checkSegment(file, S, report, look = {}) {
     if (a.choice && !file.choices?.some((x) => x.id === a.choice)) report.bad(`${p}.events.${e.id}.do`, `沒有選擇 ${a.choice}`);
   }
   targets(file, S, p, report);
+  checkParts(file, S, report, look);
   // 角色
   for (const [r, Q] of Object.entries(S.roles)) {
     const q = `${p}.roles.${r}`;
@@ -93,28 +96,31 @@ export function checkSegment(file, S, report, look = {}) {
 }
 /** 哪一種座位坐得了哪一類兵器 */
 const SITS = { air: ['air'], bomber: ['air'], sub: ['sub'], ship: ['ship', 'sub', 'fixed'], tank: ['vehicle', 'fixed'], infantry: ['squad', 'fixed'] };
-/** 有場景的段，位置一律用接點 */
+/** 補丁裡寫死的座標。格子裡的由 shape.js 的「位置」那一種查 */
 function fixedSpots(S, p, report) {
   const walk = (v, q, key) => {
     if (Array.isArray(v)) {
-      if (['at', 'via', 'spots', 'from', 'path', 'route'].includes(key) && v.length === 2 && v.every((x) => typeof x === 'number')) report.bad(q, '有場景的段不可以寫死座標，用場景的接點 "@…"');
+      if (['at', 'via', 'spots', 'from', 'path', 'route', 'home'].includes(key) && v.length === 2 && v.every((x) => typeof x === 'number')) report.bad(q, FIXED);
       else v.forEach((x, i) => walk(x, `${q}.${x?.id ?? i}`, key));
     } else if (isObj(v)) for (const [k, x] of Object.entries(v)) if (k !== 'drift' && k !== 'flood') walk(x, `${q}.${k}`, k);
   };
-  for (const k of ['groups', 'lanes', 'events', 'roles', 'areas', 'byArms', 'rampage']) if (S[k]) walk(S[k], `${p}.${k}`, k);
+  for (const k of ['byArms', 'rampage']) if (S[k]) walk(S[k], `${p}.${k}`, k);
+}
+/** 打的對象要是敵人 */
+function aim(file, S, from, to, q, report) {
+  for (const t of [to ?? []].flat()) if (from && t !== 'any' && t[0] !== '@') for (const s of new Set(sidesOf(S, t))) if (!enemies(file, from, s)) report[s === from ? 'bad' : 'warn'](q, `打的對象 ${t} 是 ${s}，不是 ${from} 的敵人`);
+}
+/** 這一方的一個命令，連後續的命令 */
+export function checkAim(file, S, from, o, q, report) {
+  if (!isObj(o)) return;
+  if (['attack', 'intercept', 'ram'].includes(o.do)) aim(file, S, from, o.target, `${q}.target`, report);
+  if (o.do === 'launch') for (const g of members(S, o.group)) checkAim(file, S, S.groups.find((x) => x.id === g)?.side, o.then, `${q}.then`, report); else checkAim(file, S, from, o.then, `${q}.then`, report);
 }
 function targets(file, S, p, report) {
-  const aim = (from, to, q) => {
-    for (const t of [to ?? []].flat()) if (from && t !== 'any' && t[0] !== '@') for (const s of new Set(sidesOf(S, t))) if (!enemies(file, from, s)) report[s === from ? 'bad' : 'warn'](q, `打的對象 ${t} 是 ${s}，不是 ${from} 的敵人`);
-  };
-  const order = (from, o, q) => {
-    if (!isObj(o)) return;
-    if (['attack', 'intercept', 'ram'].includes(o.do)) aim(from, o.target, `${q}.target`);
-    if (o.do === 'launch') for (const g of members(S, o.group)) order(S.groups.find((x) => x.id === g)?.side, o.then, `${q}.then`); else order(from, o.then, `${q}.then`);
-  };
+  const order = (from, o, q) => checkAim(file, S, from, o, q, report);
   for (const g of S.groups) order(g.side, g.order, `${p}.groups.${g.id}.order`);
   for (const [r, R] of Object.entries(S.roles)) order(R.side, R.order, `${p}.roles.${r}.order`);
-  for (const l of S.lanes ?? []) for (const w of l.waves) aim(S.groups.find((g) => g.id === w.group)?.side, w.targets, `${p}.lanes.${l.id}.waves`);
+  for (const l of S.lanes ?? []) for (const w of l.waves) aim(file, S, S.groups.find((g) => g.id === w.group)?.side, w.targets, `${p}.lanes.${l.id}.waves`, report);
   for (const e of S.events ?? []) for (const a of [e.do].flat()) if (a.order && a.to) for (const s of new Set([a.order].flat().flatMap((g) => sidesOf(S, g)))) order(s, a.to, `${p}.events.${e.id}.to`);
 }
 function carry(file, S, p, report) {

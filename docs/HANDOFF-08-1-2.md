@@ -1,15 +1,17 @@
 # 08 交接：1-2 內容包與檢查工具（2026-12-29，第一筆）
 
 - 做到哪：格式表、讀內容包、語言檔、補丁展開、版本升級、草稿與完整兩級檢查、名額與用量表、鎖定清單、假內容包、四支產生器、做法頁與技能。
-- 沒做：把戰役檔組成「開一場要的資料」（第二筆，等 1-3a 的 `engine/core/README.md` 那張表定下來）；好幾段的接續等 0-5e。
+- **規定 8 的三個下載數字沒做，交 1-9**：打包會產生下載計畫，那時才有真的數字。
+- 規定 31「只在穿越的東西」只查了空中補給；躲雷達、三處必標「不是史實」還沒查，等有正式戰役檔再加。
+- 沒做：把戰役檔組成「開一場要的資料」（第二筆，等 1-3a 的 `engine/core/README.md` 那張表定下來）。
 - 入口：格式的正本 `engine/schema/tables/`；用法 `engine/schema/README.md`；訊息怎麼看 `docs/howto/check/format.md`。
 
 ## 驗收對到哪裡
 | 要驗的 | 在哪裡驗 |
 |---|---|
 | 規定 31 每一項有對的樣本與錯的樣本 | `packs/_fake/campaigns/full-fields.json`、`packs/_fake/bad/rule-31.json`；`format-samples.test.js` 核對每一項都有。座位的兩項（CAP-75、76）等 1-6f |
-| 每種錯誤都抓得到，說得出哪一格 | `packs/_fake/bad/*.json`，每筆寫了訊息要指到的格和要有的字 |
-| 鎖住的場改成 `public` 過不了 | `bad/campaign.json` |
+| 每種錯誤都抓得到，說得出哪一格 | `packs/_fake/bad/*.json`，每筆寫了訊息要指到的格和要有的字。規定點名的三種（來襲秒數、`scaleNote` 是空的、寫死座標）都在 `bad/campaign.json` |
+| 鎖住的場改成 `public` 過不了 | `format-samples.test.js` 用 `tools/check/locked.js` 測；標題放錯檔由 `format/pack.js` 的 `hiddenText()` 擋 |
 | 換年份不改戰役檔 | `format-load.test.js`：只換規則包 |
 | 四層補丁改同一格，結果是最後一層 | `engine/schema/patch.test.js` |
 | 沒寫 `substitutes`、公開的場用代用當主要目標或玩家載具 | `bad/campaign.json` |
@@ -31,12 +33,19 @@
 | 鎖定清單以物件為單位記 | 同一種物件用在很多地方，照路徑記會重複 | `format/lock.js` |
 | `docs/reviews/budget.md` 過期只提醒；沒有正式戰役以前不產生 | 名額只列出不擋 | `budget.check.js` |
 | 戰役檔的格子有錯，先不查語言檔與替換表 | 一個錯字會連帶報一長串 | `format/pack.js` |
+| 選項改某一隊的命令，用在這一題以後第一個有那一隊的段 | 設計書沒寫用在哪一段；後面的段作者自己寫了命令 | `engine/schema/expand.js` 的 `orderSpots()` |
+| 命令的 `part` 可以寫分區名，也可以寫一整類（`aa`） | 設計書的樣本就寫 `aa` | `checks/parts.js` 的 `checkOrderPart()` |
+| 主要目標＝贏的條件點名的敵人，不分用哪一種條件 | 列清單會漏新的條件 | `checks/goals.js` 的 `named()` |
+| 兩種兵器各走各的鏈時，照第幾段對第幾段比；開無雙的段數要相同 | 不然「史實的敵人沒有變少」沒有東西可以比 | `checks/rampage.js` 的 `pairs()` |
+| 名字不可以是 `constructor` 這類程式語言自己的字 | 查表會查到別的東西 | `tables/types.js`、`shape.js` |
+| 假場景的高度檔與地面圖用算式產生 | 真檔要用建模程式，假包不進模型線 | `format/fake-terrain.js` |
 
 ## 請主控轉給別條線
+- **07**：`attack` 的 `part` 可能是一整類（`aa`、`turret`），不只是一個分區名。
 - **00**：`package.json` 請加 `"draft": "node tools/check/draft.js"`、`"migrate": "node tools/check/format/migrate.js"`；鎖地基時跑 `node tools/check/format/lock.js --write`。
 - **26**：`tools/models/scene/lib/ground.js` 的地面種類改讀 `packs/common/rules/ground.json`，不要兩份。場景檢查讓 `check:content` 多約 40 秒，可以只算改過的場景。
 - **25**：`tools/check/test/hull-joints.test.js` 和這裡的 `hull.json` 檢查重複。既有的測試不和功能同一筆刪，請另開一筆拿掉。
 - **09**：座位檔合併以後，CAP-75、76 的對錯樣本由 08 補進 `_fake`。
-- **06**：第一場戰役從 `docs/howto/add-campaign.md` 開始。設計書的四份試填（杜立德、中途島、珍珠港、塔拉瓦）中間段還沒寫 `endWhen`，寫正式檔時要補；怎麼寫照 0-5e。
+- **06**：第一場戰役從 `docs/howto/add-campaign.md` 開始。設計書的九份試填現在都沒有會擋的，可以照著寫。
 - **07**：`tools/check/test/format-tables.test.js` 有一條拿 `docs/plans/07-single/single.mjs` 的 `AFTER` 對條件表。#84 刪掉那個資料夾以後，後合併的那一邊改成讀 `engine/core/end.js`。
 - 新檢查誤擋：`tools/build/index.js` 認字串找 `node:test`，產生器樣板裡的字也算成測試。這裡把字串拆開繞過，建議只看 `import`、`require` 那一行。

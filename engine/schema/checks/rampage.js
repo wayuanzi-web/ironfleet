@@ -1,8 +1,8 @@
 // 無雙：倍增的對象、兩種兵器的敵軍要一樣、玩家加強、目標時間和場長上限（規定 31）。
 import { members } from './segments.js';
+import { countOf } from './numbers.js';
 import { rampageArms, pickOf, expand, segsOf } from '../expand.js';
-import { goalOf, taskOf, KILL } from './goals.js';
-import { leaves, nameOf, argsOf } from '../conds.js';
+import { goalOf, taskOf, named } from './goals.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const split = (v, x) => (isObj(v) ? v[`x${x}`] : v);
@@ -33,7 +33,7 @@ function scale(file, S, p, report) {
   const added = (S.rampage.patch ?? []).filter((x) => x.add === 'groups').map((x) => x.item);
   // 任務直接點它的名字、而且只有一個，就是主要目標；點的是一整群（集合、清單）的不算
   const goals = [...file.chains.filter((c) => c.goal && c.steps.some((s) => s.seg === S.id)).map((c) => c.goal), ...Object.keys(S.roles).map((r) => goalOf(S, r))];
-  const mains = new Set(goals.flatMap((G) => leaves(isObj(G?.rampage) ? G.rampage.win ?? G.common?.win : null)).filter((c) => KILL.includes(nameOf(c))).map((c) => argsOf(c).group).filter((g) => typeof g === 'string' && !S.sets?.[g]));
+  const mains = new Set(goals.flatMap((G) => named(isObj(G?.rampage) ? G.rampage.win ?? G.common?.win : null, true)).filter((g) => !S.sets?.[g]));
   const tough = new Set(members(S, S.rampage.mainTough?.group));
   for (const g of tough) if (!S.groups.some((x) => x.id === g)) report.bad(`${p}.mainTough.group`, `沒有分隊 ${g}`);
   const seen = new Map();
@@ -51,25 +51,51 @@ function scale(file, S, p, report) {
     if (x.launchFrom && !S.groups.some((g) => members(S, x.launchFrom).includes(g.id))) report.bad(`${q}.launchFrom`, `沒有分隊 ${x.launchFrom}`);
   }
 }
+/** 史實無雙與穿越無雙各走哪些段，配成一對一對：同一段走兩種兵器的自己和自己比；各走各的鏈，同一個角色的第幾段對第幾段 */
+function pairs(file) {
+  const out = new Map();
+  const put = (h, b, hs, bs) => { const k = `${hs} ${bs}`; if (!out.has(k)) out.set(k, { h, b, hs, bs }); };
+  const segs = (c) => c.steps.filter((s) => s.seg);
+  const open = file.chains.filter((c) => rampageArms(c).length);
+  const has = (a) => open.filter((c) => rampageArms(c).includes(a));
+  for (const S of file.segments) {
+    const [h, b] = ['historic', 'breakthrough'].map((a) => has(a).find((c) => segs(c).some((s) => s.seg === S.id)));
+    if (h && b) put(h, b, S.id, S.id);
+  }
+  const lost = [];
+  for (const h of has('historic').filter((c) => !c.part && !rampageArms(c).includes('breakthrough'))) for (const b of has('breakthrough').filter((c) => !c.part && c.scene === h.scene && !rampageArms(c).includes('historic'))) {
+    const [x, y] = [segs(h), segs(b)];
+    if (!x[0].roles?.some((r) => y[0].roles?.includes(r))) continue;
+    if (x.length !== y.length) { lost.push([h, x.length, b, y.length]); continue; }
+    x.forEach((s, i) => put(h, b, s.seg, y[i].seg));
+  }
+  return { pairs: [...out.values()], lost };
+}
 /** 展開以後逐群比：史實無雙和穿越無雙的敵友要一模一樣 */
 function sameEnemies(file, report) {
-  for (const S0 of file.segments) {
-    const by = {};
-    for (const a of ['historic', 'breakthrough']) {
-      const c = file.chains.find((x) => rampageArms(x).includes(a) && x.steps.some((s) => s.seg === S0.id));
-      if (c) by[a] = expand(file, pickOf(c.id, a, 2)).file.segments.find((s) => s.id === S0.id);
-    }
-    if (!by.historic || !by.breakthrough) continue;
-    const [h, b] = [by.historic, by.breakthrough];
-    const p = `segments.${S0.id}.groups`;
-    for (const id of new Set([...h.groups, ...b.groups].map((g) => g.id))) {
-      const [x, y] = [h, b].map((S) => S.groups.find((g) => g.id === id));
-      if (!x || !y) { report.bad(`${p}.${id}`, `史實無雙和穿越無雙的敵友要一樣：只有${x ? '史實' : '穿越'}無雙有這一群`); continue; }
-      for (const k of ['side', 'unit', 'count', 'initial', 'order', 'loadout', 'presence', 'enter']) if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) report.bad(`${p}.${id}.${k}`, '史實無雙和穿越無雙不一樣；敵友的機型、數量、狀態、命令要相同');
+  const all = pairs(file);
+  for (const [h, n, b, m] of all.lost) report.bad(`chains.${h.id}`, `史實無雙和穿越無雙的敵友要一樣，可是這條走 ${n} 段、${b.id} 走 ${m} 段，對不起來；無雙的段數要相同`);
+  const modern = new Set(Object.values(file.arms.breakthrough.units).filter((u) => !Object.values(file.arms.historic?.units ?? {}).includes(u)));
+  for (const { h: hc, b: bc, hs, bs } of all.pairs) {
+    const [h, b] = [[hc, 'historic', hs], [bc, 'breakthrough', bs]].map(([c, a, id]) => expand(file, pickOf(c.id, a, 2)).file.segments.find((s) => s.id === id));
+    if (!h || !b) continue;
+    const p = `segments.${hs}`;
+    const at = hs === bs ? '' : `（史實走 ${hs}，穿越走 ${bs}）`;
+    const same = (x, y, q, what) => {
+      for (const id of new Set([...x.keys(), ...y.keys()])) if (!x.has(id) || !y.has(id)) report.bad(`${q}.${id}`, `史實無雙和穿越無雙的敵友要一樣：只有${x.has(id) ? '史實' : '穿越'}無雙有這一群${at}`); else what(x.get(id), y.get(id), `${q}.${id}`);
+    };
+    const groups = (S) => new Map(S.groups.map((g) => [g.id, g]));
+    same(groups(h), groups(b), `${p}.groups`, (x, y, q) => {
+      for (const k of ['side', 'unit', 'count', 'initial', 'order', 'loadout', 'presence', 'enter']) if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) report.bad(`${q}.${k}`, `史實無雙和穿越無雙不一樣；敵友的機型、數量、狀態、命令要相同${at}`);
+    });
+    // 變幾倍是乘在底數上：底數、哪幾群會變多，也要一樣
+    if (hs !== bs && h.rampage && b.rampage) {
+      const scale = (S) => new Map(S.rampage.scale.map((s) => [idOf(s), { base: s.base ?? members(S, s.group).reduce((n, g) => n + countOf(S.groups.find((x) => x.id === g) ?? { count: 0 }), 0), who: members(S, s.group).sort().join('、') }]));
+      same(scale(h), scale(b), `${p}.rampage.scale`, (x, y, q) => { if (x.base !== y.base || x.who !== y.who) report.bad(q, `史實無雙和穿越無雙倍增的底數或對象不一樣：${x.who} ${x.base}、${y.who} ${y.base}${at}`); });
+      if (JSON.stringify(h.rampage.mainTough) !== JSON.stringify(b.rampage.mainTough)) report.bad(`${p}.rampage.mainTough`, `史實無雙和穿越無雙的主要目標加硬要一樣${at}`);
     }
     // 史實的單位清單裡不可以混進只有穿越才用的兵器
-    const modern = new Set(Object.values(file.arms.breakthrough.units).filter((u) => !Object.values(file.arms.historic?.units ?? {}).includes(u)));
-    for (const g of h.groups) if (modern.has(g.unit)) report.bad(`${p}.${g.id}.unit`, `${g.unit} 是穿越才有的兵器，史實（開無雙也一樣）不可以出現`);
+    for (const g of h.groups) if (modern.has(g.unit)) report.bad(`${p}.groups.${g.id}.unit`, `${g.unit} 是穿越才有的兵器，史實（開無雙也一樣）不可以出現`);
   }
 }
 
