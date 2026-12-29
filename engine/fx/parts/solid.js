@@ -46,7 +46,7 @@ export const SOLID = {
     const n = count(c, a.n ?? 24, 2), v0 = min(85, sqrt(max(c.z.chipM, 2) * G)) * (a.speed ?? 1), kind = a.kind ?? 'plate', col = CHIP[kind] ?? CHIP.plate, size = max(0.05, min(1.6, 0.075 * c.z.S)) * (a.size ?? 1), { p, v } = c.src(t); let falls = c.near ? 7 : c.many > 0.5 ? 2 : 0;
     for (let i = 0; i < n; i++) { // 大塊的飛得慢、少；小的快、多
       const d = cone(c.rnd, c.dir, a.wide ?? 0.9), big = c.rnd() ** 2.2, s = v0 * (0.2 + 0.8 * c.rnd()) * (1.1 - 0.45 * big), hot = c.rnd() < (a.fuel ?? 0), b = c.toss({ t, p, v: [0, 1, 2].map(j => v[j] * 0.5 + d[j] * s), wind: c.wind.map(w => w * 0.3), drag: kind === 'cloth' || kind === 'foil' ? 1.4 : 0.32 - 0.18 * big, shape: SHAPE[kind] ?? 0, size: size * (0.35 + 1.25 * big), rgb: dim(col, 0.7 + 0.6 * c.rnd()), heat: hot ? 0.95 - 0.3 * c.rnd() : 0, cool: 0.7 + 0.8 * c.rnd(), rest: 5 + 6 * c.rnd() });
-      if (hot && c.near) smokeTail(c, b, { n: 7, s0: size, s1: size * 4.5, a: 0.5, life: 1.8 }); if (falls > 0 && b.hit !== null && b.hit > 0.3) { falls--; fall(c, b); }
+      if (hot && c.near) smokeTail(c, b, { n: 14, s0: size * 0.8, s1: size * 4, a: 0.4, life: 1.6 }); if (falls > 0 && b.hit !== null && b.hit > 0.3) { falls--; fall(c, b); }
     }
   } },
   // 大塊的：機身、砲塔、屋頂、牆。模型自己切好的塊由模型線演，這裡是沒有切塊時的替代
