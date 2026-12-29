@@ -1,0 +1,23 @@
+{
+  "id": "yamato-1945",
+  "key": "9038f2e1739835ec5567",
+  "layers": {
+    "far": {"file": "dcb8941c2813c6faa118.glb", "bytes": 894692, "tris": 26192},
+    "near": {"file": "34d4af432df4e35d45df.glb", "bytes": 1245568, "tris": 101264},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {
+    "half": {
+      "flag-atlas": {"file": "aee003001b31f03d1b47.webp", "bytes": 13766},
+      "yamato-hull": {"file": "7c980b08741f75451716.webp", "bytes": 7654},
+      "yamato-deck": {"file": "b23ca0e5fef928aa807b.webp", "bytes": 53976}
+    },
+    "full": {
+      "flag-atlas": {"file": "41754e50fe9979f1c670.webp", "bytes": 27818},
+      "yamato-hull": {"file": "b2b6da72d231285afc22.webp", "bytes": 19016},
+      "yamato-deck": {"file": "baf561fb002391fad15f.webp", "bytes": 167440}
+    }
+  }
+}

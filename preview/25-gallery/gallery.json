@@ -1,0 +1,605 @@
+{
+  "assets": "../../assets/",
+  "materials": [
+    {
+      "id": "bark",
+      "key": "b5063bb0a07b07a88b01",
+      "name": "樹皮",
+      "license": "自己做的，用程式產生",
+      "tileM": 1,
+      "color": [0.34,0.28,0.22],
+      "metal": 0,
+      "env": 0.1,
+      "tex": {
+        "half": {
+          "bark-col": {"file": "af568c38b16a2f134037.webp", "bytes": 3344},
+          "bark-nrm": {"file": "ed3a9f410136f6c26118.webp", "bytes": 17338},
+          "bark-orm": {"file": "fd220e322896fa6aabf6.webp", "bytes": 8236}
+        },
+        "full": {
+          "bark-col": {"file": "d0b8599f226d7f7317bb.webp", "bytes": 7160},
+          "bark-nrm": {"file": "37868f4912c183fd894e.webp", "bytes": 40856},
+          "bark-orm": {"file": "f1cdfb4fe7975da9c6fb.webp", "bytes": 18068}
+        }
+      }
+    },
+    {
+      "id": "canvas",
+      "key": "8c3e4b046fd7c74a600a",
+      "name": "帆布",
+      "license": "自己做的，用程式產生",
+      "tileM": 0.5,
+      "color": [0.66,0.62,0.52],
+      "metal": 0,
+      "env": 0.3,
+      "tex": {
+        "half": {
+          "canvas-col": {"file": "85fff245f3857cb18782.webp", "bytes": 636},
+          "canvas-nrm": {"file": "d96fe720d454fcb407af.webp", "bytes": 24718},
+          "canvas-orm": {"file": "54e01b132bb4f67d25aa.webp", "bytes": 3128}
+        },
+        "full": {
+          "canvas-col": {"file": "f7602aafc39b404a7a0a.webp", "bytes": 9926},
+          "canvas-nrm": {"file": "c6c97b6a639bb2879309.webp", "bytes": 149892},
+          "canvas-orm": {"file": "1bb9c86d3e4528bbe739.webp", "bytes": 42570}
+        }
+      }
+    },
+    {
+      "id": "concrete",
+      "key": "efec9cc4c6625f1cc379",
+      "name": "混凝土",
+      "license": "自己做的，用程式產生",
+      "tileM": 4,
+      "color": [0.62,0.61,0.58],
+      "metal": 0,
+      "env": 0.2,
+      "tex": {
+        "half": {
+          "concrete-col": {"file": "be13cb0d745f63852cdf.webp", "bytes": 4500},
+          "concrete-nrm": {"file": "5ce4051f5bef88d3fe13.webp", "bytes": 25180},
+          "concrete-orm": {"file": "d9071a3caa3d4a628adf.webp", "bytes": 10146}
+        },
+        "full": {
+          "concrete-col": {"file": "070f1faf7a3cffee840b.webp", "bytes": 12208},
+          "concrete-nrm": {"file": "4dfb49db896c6716fa2b.webp", "bytes": 77704},
+          "concrete-orm": {"file": "215fd9b7b1fb87a55cac.webp", "bytes": 29526}
+        }
+      }
+    },
+    {
+      "id": "glass",
+      "key": "b1e7fe4a0171c9048e66",
+      "name": "玻璃",
+      "license": "自己做的，用程式產生",
+      "tileM": 4,
+      "color": [0.045,0.055,0.06],
+      "metal": 0,
+      "env": 1.3,
+      "tex": {
+        "half": {
+          "glass-col": {"file": "68ca1070af335c7ede2f.webp", "bytes": 206},
+          "glass-nrm": {"file": "aea207548944f994e06c.webp", "bytes": 198},
+          "glass-orm": {"file": "8704ea2cf8ea324394bb.webp", "bytes": 364}
+        },
+        "full": {
+          "glass-col": {"file": "5707c8b2543a0f60089c.webp", "bytes": 584},
+          "glass-nrm": {"file": "f7b568a3c1fd8300775b.webp", "bytes": 548},
+          "glass-orm": {"file": "ccff473f184a0bc18d25.webp", "bytes": 970}
+        }
+      }
+    },
+    {
+      "id": "grass",
+      "key": "a374218cefa986043718",
+      "name": "草",
+      "license": "自己做的，用程式產生",
+      "tileM": 2,
+      "color": [0.26,0.33,0.15],
+      "metal": 0,
+      "env": 0.1,
+      "tex": {
+        "half": {
+          "grass-col": {"file": "2b7e76cc622eea2bd373.webp", "bytes": 5432},
+          "grass-nrm": {"file": "205d914f20ee37fa42d8.webp", "bytes": 26368},
+          "grass-orm": {"file": "6605d413bfcbbeafe929.webp", "bytes": 14430}
+        },
+        "full": {
+          "grass-col": {"file": "40970dfd54b47f2fe6e6.webp", "bytes": 12098},
+          "grass-nrm": {"file": "15b39a9bb09c9e27ca63.webp", "bytes": 67364},
+          "grass-orm": {"file": "6b7776bd3591c080615b.webp", "bytes": 31684}
+        }
+      }
+    },
+    {
+      "id": "metal-bare",
+      "key": "3174800d5f72184cc3b9",
+      "name": "金屬裸面",
+      "license": "自己做的，用程式產生",
+      "tileM": 1,
+      "color": [0.62,0.62,0.61],
+      "metal": 1,
+      "env": 0.7,
+      "tex": {
+        "half": {
+          "metal-bare-col": {"file": "7d540009b49bb460d48f.webp", "bytes": 1098},
+          "metal-bare-nrm": {"file": "14bd5acb7c0087f8cb50.webp", "bytes": 3960},
+          "metal-bare-orm": {"file": "ea3783c290ba67c41f5e.webp", "bytes": 2592}
+        },
+        "full": {
+          "metal-bare-col": {"file": "fb9aea288abd354f3b60.webp", "bytes": 2370},
+          "metal-bare-nrm": {"file": "772a4e1865ec9d1ea022.webp", "bytes": 10818},
+          "metal-bare-orm": {"file": "3be5de389b17f23b6851.webp", "bytes": 6236}
+        }
+      }
+    },
+    {
+      "id": "mud",
+      "key": "67911a3537567d4e1f2c",
+      "name": "泥",
+      "license": "自己做的，用程式產生",
+      "tileM": 3,
+      "color": [0.3,0.25,0.19],
+      "metal": 0,
+      "env": 0.2,
+      "tex": {
+        "half": {
+          "mud-col": {"file": "9328ac3dddcdf3988f79.webp", "bytes": 1662},
+          "mud-nrm": {"file": "2330451ac4fa02420d79.webp", "bytes": 14428},
+          "mud-orm": {"file": "86a21b11207a979d2d97.webp", "bytes": 6008}
+        },
+        "full": {
+          "mud-col": {"file": "e012d7b3dc045a0cd5a3.webp", "bytes": 3804},
+          "mud-nrm": {"file": "b0e27064818c14465bd9.webp", "bytes": 32538},
+          "mud-orm": {"file": "ced46b8307ec194fc9ad.webp", "bytes": 13304}
+        }
+      }
+    },
+    {
+      "id": "paint-matte",
+      "key": "98d9e5d2c6fce42bee59",
+      "name": "霧面漆",
+      "license": "自己做的，用程式產生",
+      "tileM": 4,
+      "color": [0.8,0.8,0.8],
+      "metal": 0,
+      "env": 0.4,
+      "tex": {
+        "half": {
+          "paint-matte-col": {"file": "7d039992734ef7ac1587.webp", "bytes": 786},
+          "paint-matte-nrm": {"file": "bf480baacabbf62b8f37.webp", "bytes": 1854},
+          "paint-matte-orm": {"file": "2e42df2fd3f6f1800083.webp", "bytes": 2276}
+        },
+        "full": {
+          "paint-matte-col": {"file": "17eb0836c3185043ad0a.webp", "bytes": 1874},
+          "paint-matte-nrm": {"file": "03a81cf515f8b7c81468.webp", "bytes": 5896},
+          "paint-matte-orm": {"file": "8ef09eb5a432c44f3c98.webp", "bytes": 5268}
+        }
+      }
+    },
+    {
+      "id": "rubber",
+      "key": "89ed46128bf532e43ec1",
+      "name": "橡膠",
+      "license": "自己做的，用程式產生",
+      "tileM": 0.5,
+      "color": [0.055,0.055,0.058],
+      "metal": 0,
+      "env": 0.2,
+      "tex": {
+        "half": {
+          "rubber-col": {"file": "46b963912925c13495b1.webp", "bytes": 326},
+          "rubber-nrm": {"file": "2b1edf64486197cbf6fa.webp", "bytes": 9894},
+          "rubber-orm": {"file": "c9f01fc1885e57d36010.webp", "bytes": 4150}
+        },
+        "full": {
+          "rubber-col": {"file": "e0d91560bf46de906c9d.webp", "bytes": 1134},
+          "rubber-nrm": {"file": "29554cbe482930c9344b.webp", "bytes": 27368},
+          "rubber-orm": {"file": "2ee9e6497e4299d04363.webp", "bytes": 10502}
+        }
+      }
+    },
+    {
+      "id": "sand",
+      "key": "a87920edfd79ec671949",
+      "name": "沙",
+      "license": "自己做的，用程式產生",
+      "tileM": 3,
+      "color": [0.76,0.68,0.53],
+      "metal": 0,
+      "env": 0.1,
+      "tex": {
+        "half": {
+          "sand-col": {"file": "18cffdb1e5653b003410.webp", "bytes": 3212},
+          "sand-nrm": {"file": "21704504a7ce32e0578d.webp", "bytes": 25350},
+          "sand-orm": {"file": "343a44862b8074f353ec.webp", "bytes": 5436}
+        },
+        "full": {
+          "sand-col": {"file": "38995f7ad32eb6b3fe2a.webp", "bytes": 8252},
+          "sand-nrm": {"file": "d97949d7ef4a7f6b6bb8.webp", "bytes": 61656},
+          "sand-orm": {"file": "90823c036855d4540901.webp", "bytes": 13110}
+        }
+      }
+    },
+    {
+      "id": "steel-deck",
+      "key": "34f9e2d9d0c7e0a638b5",
+      "name": "防滑鋼甲板",
+      "license": "自己做的，用程式產生",
+      "tileM": 2,
+      "color": [0.55,0.56,0.57],
+      "metal": 0,
+      "env": 0.3,
+      "tex": {
+        "half": {
+          "steel-deck-col": {"file": "f38b162984a6850722b2.webp", "bytes": 4088},
+          "steel-deck-nrm": {"file": "e71197ef82bf53454f7c.webp", "bytes": 37638},
+          "steel-deck-orm": {"file": "1b0d19d7c94fd96eb4d2.webp", "bytes": 3770}
+        },
+        "full": {
+          "steel-deck-col": {"file": "d41340707f022d169208.webp", "bytes": 9082},
+          "steel-deck-nrm": {"file": "b2f8a9ca880925dc2c11.webp", "bytes": 92636},
+          "steel-deck-orm": {"file": "83210d392b4cff891ab3.webp", "bytes": 11462}
+        }
+      }
+    },
+    {
+      "id": "steel-hull",
+      "key": "85d50357be004f7d4eba",
+      "name": "艦體鋼",
+      "license": "自己做的，用程式產生",
+      "tileM": 8,
+      "color": [0.78,0.79,0.8],
+      "metal": 0,
+      "env": 0.4,
+      "tex": {
+        "half": {
+          "steel-hull-col": {"file": "7894a38d989ba47e3bee.webp", "bytes": 946},
+          "steel-hull-nrm": {"file": "29ea04cbd0fa5e7c5328.webp", "bytes": 9516},
+          "steel-hull-orm": {"file": "b946af68a678661871be.webp", "bytes": 2476}
+        },
+        "full": {
+          "steel-hull-col": {"file": "50b7de6142cfcdebc626.webp", "bytes": 2172},
+          "steel-hull-nrm": {"file": "03dd842f7ba4c2810127.webp", "bytes": 31894},
+          "steel-hull-orm": {"file": "0d90db9f648744c8ded6.webp", "bytes": 5256}
+        }
+      }
+    },
+    {
+      "id": "wood-deck",
+      "key": "a9aa20c0a190b1dc76de",
+      "name": "木甲板",
+      "license": "自己做的，用程式產生",
+      "tileM": 4,
+      "color": [0.74,0.66,0.54],
+      "metal": 0,
+      "env": 0.3,
+      "tex": {
+        "half": {
+          "wood-deck-col": {"file": "6944ce3bad43deef8475.webp", "bytes": 3208},
+          "wood-deck-nrm": {"file": "1511ff759f91e4d2956e.webp", "bytes": 6816},
+          "wood-deck-orm": {"file": "b7ccab1d6a0e72e189e2.webp", "bytes": 4188}
+        },
+        "full": {
+          "wood-deck-col": {"file": "be0dc4b7a1b081a6d011.webp", "bytes": 7100},
+          "wood-deck-nrm": {"file": "826edec8cd1db5fa13ce.webp", "bytes": 16878},
+          "wood-deck-orm": {"file": "607b0d420113c225cd2f.webp", "bytes": 8664}
+        }
+      }
+    }
+  ],
+  "paints": [
+    {"id": "jp-ship-gray-kure", "name": "日本海軍艦艇灰（吳工廠）", "srgb": [110,117,122]},
+    {"id": "jp-hull-red", "name": "船底紅", "srgb": [112,71,59]},
+    {"id": "jp-air-pale-olive-gray", "name": "零戰初期淡橄欖灰（三菱）", "srgb": [140,133,109]},
+    {"id": "jp-air-gray-nakajima", "name": "零戰初期中灰（中島）", "srgb": [128,121,93]},
+    {"id": "jp-air-upper-green", "name": "日軍機上面濃綠", "srgb": [74,78,63]},
+    {"id": "jp-air-cowl-black", "name": "日軍機整流罩黑", "srgb": [27,29,32]},
+    {"id": "jp-air-id-yellow", "name": "日軍機翼前緣識別黃", "srgb": [209,159,74]},
+    {"id": "jp-insignia-red", "name": "日本國籍標誌紅", "srgb": [152,20,21]},
+    {"id": "us-ship-navy-blue-5n", "name": "美軍海軍藍 5-N", "srgb": [75,86,97]},
+    {"id": "us-ship-ocean-gray-5o", "name": "美軍海洋灰 5-O", "srgb": [108,119,129]},
+    {"id": "us-ship-haze-gray-5h", "name": "美軍霧灰 5-H", "srgb": [135,146,154]},
+    {"id": "us-ship-deck-blue-20b", "name": "美軍甲板藍 20-B", "srgb": [69,76,81]},
+    {"id": "us-air-sea-blue-gloss", "name": "美軍機亮光海藍 ANA 623", "srgb": [0,45,45]},
+    {"id": "us-air-sea-blue-matte", "name": "美軍機無光海藍 ANA 607", "srgb": [53,59,63]},
+    {"id": "us-air-intermediate-blue", "name": "美軍機中間藍 ANA 608", "srgb": [97,112,125]},
+    {"id": "us-air-dark-ghost-gray", "name": "現代美軍機深灰 FS 36320", "srgb": [139,150,159]},
+    {"id": "us-air-light-ghost-gray", "name": "現代美軍機淺灰 FS 36375", "srgb": [155,163,170]},
+    {"id": "us-ship-haze-gray-modern", "name": "現代美軍艦霧灰 FS 36270", "srgb": [130,136,139]}
+  ],
+  "models": [
+    {
+      "ref": "pacific.yamato-1945",
+      "name": "yamato-1945",
+      "level": 5,
+      "targetLevel": 5,
+      "year": "1945-04",
+      "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
+      "users": ["兵器 pacific.yamato-1945"],
+      "key": "9038f2e1739835ec5567",
+      "index": {
+        "id": "yamato-1945",
+        "key": "9038f2e1739835ec5567",
+        "layers": {
+          "far": {"file": "dcb8941c2813c6faa118.glb", "bytes": 894692, "tris": 26192},
+          "near": {"file": "34d4af432df4e35d45df.glb", "bytes": 1245568, "tris": 101264},
+          "close": [],
+          "wreck": null,
+          "seat": {}
+        },
+        "tex": {
+          "half": {
+            "flag-atlas": {"file": "aee003001b31f03d1b47.webp", "bytes": 13766},
+            "yamato-hull": {"file": "7c980b08741f75451716.webp", "bytes": 7654},
+            "yamato-deck": {"file": "b23ca0e5fef928aa807b.webp", "bytes": 53976}
+          },
+          "full": {
+            "flag-atlas": {"file": "41754e50fe9979f1c670.webp", "bytes": 27818},
+            "yamato-hull": {"file": "b2b6da72d231285afc22.webp", "bytes": 19016},
+            "yamato-deck": {"file": "baf561fb002391fad15f.webp", "bytes": 167440}
+          }
+        }
+      },
+      "flags": {"vertexPaint": true, "bakedParts": true},
+      "uv0": 0.25,
+      "size": {"x": 38.91, "y": 54.36, "z": 263.19},
+      "center": [0,16.71,-0.09499999999999886],
+      "tris": {"LOD0": 101264, "LOD0-own": 67028, "LOD1": 21992, "LOD2": 4200},
+      "bytes": {"far": 894692, "near": 1245568, "close": 0, "texHalf": 75396, "texFull": 214274},
+      "hull": {
+        "zones": [
+          {
+            "zone": "bow",
+            "kind": "hull",
+            "shape": "section",
+            "at": [0,0,-105.2],
+            "z0": -131.5,
+            "z1": -78.9,
+            "y0": -8.35,
+            "y1": 8.35,
+            "hp": 300,
+            "effects": ["speed"],
+            "recoverSec": 0,
+            "suppress": null,
+            "armorMm": 200,
+            "needsPower": false,
+            "fire": 0.3,
+            "repairSec": null,
+            "mat": "steel",
+            "parent": null
+          },
+          {
+            "zone": "mid",
+            "kind": "hull",
+            "shape": "section",
+            "at": [0,0,0],
+            "z0": -78.9,
+            "z1": 78.9,
+            "y0": -35.16,
+            "y1": 35.16,
+            "hp": 600,
+            "effects": ["power"],
+            "recoverSec": 0,
+            "suppress": null,
+            "armorMm": 410,
+            "needsPower": false,
+            "fire": 0.3,
+            "repairSec": null,
+            "mat": "steel",
+            "parent": null
+          },
+          {
+            "zone": "stern",
+            "kind": "hull",
+            "shape": "section",
+            "at": [0,0,105.2],
+            "z0": 78.9,
+            "z1": 131.5,
+            "y0": -8.67,
+            "y1": 8.67,
+            "hp": 300,
+            "effects": ["rudder"],
+            "recoverSec": 0,
+            "suppress": null,
+            "armorMm": 200,
+            "needsPower": false,
+            "fire": 0.3,
+            "repairSec": null,
+            "mat": "steel",
+            "parent": null
+          },
+          {
+            "zone": "magazine-1",
+            "kind": "magazine",
+            "shape": "box",
+            "at": [0,-2.71,-49.71],
+            "size": [17.51,5.41,15.78],
+            "hp": 200,
+            "effects": [],
+            "recoverSec": 0,
+            "suppress": null,
+            "armorMm": 410,
+            "needsPower": false,
+            "fire": 1,
+            "repairSec": null,
+            "mat": "steel",
+            "parent": "mid"
+          },
+          {
+            "zone": "magazine-2",
+            "kind": "magazine",
+            "shape": "box",
+            "at": [0,-3.05,-27.09],
+            "size": [17.51,6.09,15.78],
+            "hp": 200,
+            "effects": [],
+            "recoverSec": 0,
+            "suppress": null,
+            "armorMm": 410,
+            "needsPower": false,
+            "fire": 1,
+            "repairSec": null,
+            "mat": "steel",
+            "parent": "mid"
+          },
+          {
+            "zone": "magazine-3",
+            "kind": "magazine",
+            "shape": "box",
+            "at": [0,-3.47,63.12],
+            "size": [17.51,6.94,15.78],
+            "hp": 200,
+            "effects": [],
+            "recoverSec": 0,
+            "suppress": null,
+            "armorMm": 410,
+            "needsPower": false,
+            "fire": 1,
+            "repairSec": null,
+            "mat": "steel",
+            "parent": "stern"
+          },
+          {
+            "zone": "bridge",
+            "kind": "bridge",
+            "shape": "box",
+            "at": [0,20.24,-13.15],
+            "size": [11.67,21.92,15.78],
+            "hp": 150,
+            "effects": ["firecontrol"],
+            "recoverSec": 20,
+            "suppress": 60,
+            "armorMm": 300,
+            "needsPower": false,
+            "fire": 0.5,
+            "repairSec": null,
+            "mat": "steel",
+            "parent": null
+          },
+          {
+            "zone": "rudder",
+            "kind": "rudder",
+            "shape": "box",
+            "at": [0,-4.55,120.98],
+            "size": [3.89,4.55,13.15],
+            "hp": 100,
+            "effects": ["rudder"],
+            "recoverSec": 0,
+            "suppress": null,
+            "armorMm": 0,
+            "needsPower": false,
+            "fire": 0,
+            "repairSec": null,
+            "mat": "steel",
+            "parent": null
+          }
+        ],
+        "points": {
+          "fire_mid": {"at": [0,26.08,5], "dir": [0,1,0], "sizeM": 6, "zone": "mid"},
+          "fire_bow": {"at": [0,8.63,-95], "dir": [0,1,0], "sizeM": 5, "zone": "bow"},
+          "fire_bridge": {"at": [0,30,-13], "dir": [0,1,0], "sizeM": 5, "zone": "bridge"},
+          "smoke_stern": {"at": [0,9.67,90], "dir": [0,1,0], "sizeM": 5, "zone": "stern"},
+          "smoke_rudder": {"at": [0,8,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
+          "blast_magazine_1": {"at": [0,0,-49.8], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-1"},
+          "blast_magazine_2": {"at": [0,0,-27.2], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-2"},
+          "blast_magazine_3": {"at": [0,0,63], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-3"}
+        },
+        "muzzles": {
+          "S1_0": {"joint": "S1g0", "at": [-1.6,15.3,-21.72], "dir": [0,0,-1]},
+          "S1_1": {"joint": "S1g1", "at": [0,15.3,-21.72], "dir": [0,0,-1]},
+          "S1_2": {"joint": "S1g2", "at": [1.6,15.3,-21.72], "dir": [0,0,-1]},
+          "S2_0": {"joint": "S2g0", "at": [1.6,14.7,58.02], "dir": [0,0,1]},
+          "S2_1": {"joint": "S2g1", "at": [0,14.7,58.02], "dir": [0,0,1]},
+          "S2_2": {"joint": "S2g2", "at": [-1.6,14.7,58.02], "dir": [0,0,1]},
+          "T1_0": {"joint": "T1g0", "at": [-3,8.85,-71.42], "dir": [0,0,-1]},
+          "T1_1": {"joint": "T1g1", "at": [0,8.85,-71.42], "dir": [0,0,-1]},
+          "T1_2": {"joint": "T1g2", "at": [3,8.85,-71.42], "dir": [0,0,-1]},
+          "T2_0": {"joint": "T2g0", "at": [-3,11.8,-48.82], "dir": [0,0,-1]},
+          "T2_1": {"joint": "T2g1", "at": [0,11.8,-48.82], "dir": [0,0,-1]},
+          "T2_2": {"joint": "T2g2", "at": [3,11.8,-48.82], "dir": [0,0,-1]},
+          "T3_0": {"joint": "T3g0", "at": [3,10.9,84.62], "dir": [0,0,1]},
+          "T3_1": {"joint": "T3g1", "at": [0,10.9,84.62], "dir": [0,0,1]},
+          "T3_2": {"joint": "T3g2", "at": [-3,10.9,84.62], "dir": [0,0,1]}
+        },
+        "mounts": [
+          {"id": "aa1", "part": "aa25s", "at": [18.6,8.72,28.3], "yaw": -1.6, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa2", "part": "aa25s", "at": [-18.6,8.72,28.3], "yaw": 1.6, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa3", "part": "aa25s", "at": [18.6,8.72,22.4], "yaw": -1.6, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa4", "part": "aa25s", "at": [-18.6,8.72,22.4], "yaw": 1.6, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa5", "part": "aa25s", "at": [18.6,8.72,16.9], "yaw": -1.5, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa6", "part": "aa25s", "at": [-18.6,8.72,16.9], "yaw": 1.5, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa7", "part": "aa25s", "at": [18.6,8.72,11.4], "yaw": -1.5, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa8", "part": "aa25s", "at": [-18.6,8.72,11.4], "yaw": 1.5, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa9", "part": "aa25s", "at": [18.6,8.71,5.9], "yaw": -1.4, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa10", "part": "aa25s", "at": [-18.6,8.71,5.9], "yaw": 1.4, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa11", "part": "aa25t", "at": [14.6,12.2,33.4], "yaw": -1.9, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa12", "part": "aa25t", "at": [-14.6,12.2,33.4], "yaw": 1.9, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa13", "part": "aa25t", "at": [11,12.2,38.4], "yaw": -2.2, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa14", "part": "aa25t", "at": [-11,12.2,38.4], "yaw": 2.2, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa15", "part": "aa25t", "at": [13.6,12.2,1.6], "yaw": -1.2, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa16", "part": "aa25t", "at": [-13.6,12.2,1.6], "yaw": 1.2, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa17", "part": "aa25s", "at": [9.6,15.8,0.6], "yaw": -1.1, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa18", "part": "aa25s", "at": [-9.6,15.8,0.6], "yaw": 1.1, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa19", "part": "aa25t", "at": [8.7,12.2,-5.2], "yaw": -0.8, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa20", "part": "aa25t", "at": [-8.7,12.2,-5.2], "yaw": 0.8, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa21", "part": "aa25", "at": [10,8.27,-17.4], "yaw": -0.7, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa22", "part": "aa25", "at": [-10,8.27,-17.4], "yaw": 0.7, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa23", "part": "aa25", "at": [11.4,7.94,-22.4], "yaw": -0.8, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa24", "part": "aa25", "at": [-11.4,7.94,-22.4], "yaw": 0.8, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa25", "part": "aa25", "at": [12.4,7.08,-37.3], "yaw": -0.6, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa26", "part": "aa25", "at": [-12.4,7.08,-37.3], "yaw": 0.6, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa27", "part": "aa25", "at": [10.4,8.72,49.6], "yaw": -2.4, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa28", "part": "aa25", "at": [-10.4,8.72,49.6], "yaw": 2.4, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa29", "part": "aa25", "at": [11.6,8.72,44], "yaw": -2.2, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa30", "part": "aa25", "at": [-11.6,8.72,44], "yaw": 2.2, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa31", "part": "aa25", "at": [11,8.72,57.4], "yaw": -2.5, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa32", "part": "aa25", "at": [-11,8.72,57.4], "yaw": 2.5, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa33", "part": "aa25", "at": [11.6,8.72,72.4], "yaw": -2.5, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa34", "part": "aa25", "at": [-11.6,8.72,72.4], "yaw": 2.5, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa35", "part": "aa25s", "at": [14.6,8.72,104.5], "yaw": -2.4, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa36", "part": "aa25s", "at": [-14.6,8.72,104.5], "yaw": 2.4, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa37", "part": "aa25s", "at": [15.4,8.72,97.8], "yaw": -2.3, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa38", "part": "aa25s", "at": [-15.4,8.72,97.8], "yaw": 2.3, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa39", "part": "aa25s", "at": [5.9,19.5,30.5], "yaw": -2, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa40", "part": "aa25s", "at": [-5.9,19.5,30.5], "yaw": 2, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa41", "part": "aa25s", "at": [7.4,19.6,5.5], "yaw": -1.3, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa42", "part": "aa25s", "at": [-7.4,19.6,5.5], "yaw": 1.3, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa43", "part": "aa25s", "at": [10.2,15.8,17.6], "yaw": -1.6, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa44", "part": "aa25s", "at": [-10.2,15.8,17.6], "yaw": 1.6, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa45", "part": "aa25", "at": [15.8,6.75,-60], "yaw": -0.6, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa46", "part": "aa25", "at": [-15.8,6.75,-60], "yaw": 0.6, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa47", "part": "aa25", "at": [6.4,25.4,-1.6], "yaw": -0.8, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa48", "part": "aa25", "at": [-6.4,25.4,-1.6], "yaw": 0.8, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa49", "part": "aa25", "at": [0,16.15,-4.6], "yaw": 0, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa50", "part": "aa25", "at": [0,7.11,-64], "yaw": 0, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa51", "part": "aa25", "at": [0,7.28,-76], "yaw": 0, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa52", "part": "aa25", "at": [0,9.07,75], "yaw": 3.14, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa53", "part": "aa25", "at": [0,12.55,41.8], "yaw": 3.14, "arc": null, "zone": null, "muzzles": []},
+          {"id": "aa54", "part": "aa25", "at": [0,7.63,-88], "yaw": 0, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha1", "part": "ha127o", "at": [13.3,12.2,27.5], "yaw": -1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha2", "part": "ha127o", "at": [-13.3,12.2,27.5], "yaw": 1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha3", "part": "ha127o", "at": [12.6,12.2,17.7], "yaw": -1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha4", "part": "ha127o", "at": [-12.6,12.2,17.7], "yaw": 1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha5", "part": "ha127o", "at": [13,12.2,7.6], "yaw": -1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha6", "part": "ha127o", "at": [-13,12.2,7.6], "yaw": 1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha7", "part": "ha127", "at": [7.8,15.8,31.4], "yaw": -1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha8", "part": "ha127", "at": [-7.8,15.8,31.4], "yaw": 1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha9", "part": "ha127", "at": [8.2,15.8,23.7], "yaw": -1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha10", "part": "ha127", "at": [-8.2,15.8,23.7], "yaw": 1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha11", "part": "ha127", "at": [7.8,15.8,11.8], "yaw": -1.571, "arc": null, "zone": null, "muzzles": []},
+          {"id": "ha12", "part": "ha127", "at": [-7.8,15.8,11.8], "yaw": 1.571, "arc": null, "zone": null, "muzzles": []}
+        ],
+        "stations": {},
+        "eyes": {"gunner": {"at": [0,33,-8], "dir": [0,0,-1]}},
+        "cuts": {
+          "cut_1": {"axis": "z", "at": -41.5},
+          "cut_2": {"axis": "z", "at": -31},
+          "cut_3": {"axis": "z", "at": -21},
+          "cut_4": {"axis": "z", "at": -11},
+          "cut_5": {"axis": "z", "at": 46}
+        }
+      }
+    }
+  ]
+}
