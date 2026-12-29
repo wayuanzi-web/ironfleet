@@ -1,10 +1,16 @@
-// 核對「只有一段的戰役怎麼判」與整場無雙那一格（0-5d 第 7 輪、0-5e 補）。用法：node docs/plans/07-single/check.mjs [08-samples 資料夾]
-// 沒有真的打：單位的狀態是照秒數寫死的，查的是任務有沒有換好、什麼時候結束、判出什麼。1-1、1-2 改成正式測試，然後刪掉。
+// 只有一段的戰役怎麼判、整場無雙換到哪一格：用 9 份樣本戰役檔照秒數演。沒有真的打：單位的狀態是照秒數寫死的，查的是任務有沒有換好、什麼時候結束、判出什麼。
+// 0-5d、0-5e 的核對程式搬過來的，每一句都沒少。真的打的那一半在 engine/core/test/。任務怎麼換（goal-of.mjs）是 1-2 的 engine/schema/ 做好以前的替身。
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { reached, isSingle, resolve, goalOf, orderIn, rampageOf, times, guarded, tick, begin, canRetry, canFast, hope, AFTER, STAY, settleOne, nextStep, judge, chainState, timeUp, STEP_SEC } from './single.mjs';
-const dir = process.argv[2] ?? 'docs/plans/08-samples', files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort(), load = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
+import { fileURLToPath } from 'node:url';
+import { reached, guarded, tick, begin, canRetry, canFast, hope, AFTER, STAY, settleOne, timeUp } from '../../engine/core/end.js';
+import { isSingle, nextStep, judge, chainState } from '../../engine/core/route.js';
+import { resolve, goalOf, orderIn, rampageOf, times, STEP_SEC } from './goal-of.mjs';
+const dir = fileURLToPath(new URL('../../docs/plans/08-samples', import.meta.url)), files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort(), load = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
 const KINDS = JSON.parse(fs.readFileSync(`${dir}/../08-conditions.json`, 'utf8'));
-let bad = 0, said = 0; const say = (ok, m) => { said++; if (!ok) bad++; console.log(ok ? '對' : '✗ 不對', m); }, must = (ok, m) => { if (!ok) { bad++; console.log('✗', m); } };
+/** say：一句一個測試；must：格子太多，湊成一個測試，錯的全部列出來 */
+let wrong = []; const say = (ok, m) => { test(m, () => assert.ok(ok)); }, must = (ok, m) => { if (!ok) wrong.push(m); }, total = name => { const list = wrong; wrong = []; test(name, () => assert.deepEqual(list, [])); };
 const swap = n => ({ place: n.slice(1) }), nameOf = c => Object.keys(c)[0], chainOf = (B, id) => B.chains.find(c => c.id === id);
 const run = (B, ch, x = {}) => ({ schema: 1, campaign: B.id, scene: ch.scene, chain: ch.id, arms: x.arms, rampage: x.rampage ?? 0, difficulty: x.difficulty ?? 'normal', challenges: x.challenges ?? [], variants: x.variants ?? [], pickedOrder: x.pickedOrder ?? null,
   path: [...ch.steps.filter(s => s.choices).map(s => ({ kind: 'choice', step: s.id ?? s.choices, choice: s.choices, picked: B.choices.find(c => c.id === s.choices).default })), { kind: 'seg', step: ch.steps.at(-1).seg, seg: ch.steps.at(-1).seg, role: x.role ?? ch.steps.at(-1).roles?.[0], result: null }] });
@@ -29,7 +35,7 @@ for (const k in KINDS) for (const a of [{ atLeast: 1 }, { atMost: 0 }, { atMostF
   forms++; const at0 = c.not ? !opening(c.not) : opening(c); must(!at0 || guarded(c, KINDS), `${JSON.stringify(c)}：開場就成立，卻沒有算成要守的`);
 }
 must(JSON.stringify([...Object.keys(AFTER), ...STAY].sort()) === JSON.stringify(Object.keys(KINDS).sort()), '停手以後那張表和條件表的條件不一樣多');
-console.log(`${Object.keys(KINDS).length} 種條件 × 寫法 ${forms} 個：開場就成立的都算要守`);
+total(`${Object.keys(KINDS).length} 種條件 × 寫法 ${forms} 個：開場就成立的都算要守`);
 
 // ── 二、照秒數演一遍。`w` 給一秒的樣子；每秒判一次
 function play(g, w, { afterWin = 0, max = 4000 } = {}) {
@@ -88,7 +94,7 @@ const from = (t, at, n = 1) => t >= at ? n : 0;
       return { own: b.own, sinking: b.sinking, hitAgo: last === undefined ? undefined : t - last, since: a => a === 'first-hit' && t >= b.hits[0] ? b.hits[0] : null, seen: facts(have), ...e }; }, D).text;
     n += 3; must(got === answer, `${end} × ${m}${Array.isArray(x) ? (i ? '（守不住）' : '（守得住）') : ''}：應該 ${answer}，算出 ${got}`);
   }
-  console.log(`${Object.keys(E).length} 種收場 × ${Object.keys(M).length} 種任務 × 三顆星：${n} 格`);
+  total(`${Object.keys(E).length} 種收場 × ${Object.keys(M).length} 種任務 × 三顆星：${n} 格`);
 }
 
 // ── 四、每一條「只有一段」的鏈 × 兵器 × 關、2 倍、3 倍 × 三種難度 × 每一個變化、每一張挑戰卡、每一道題目
@@ -124,7 +130,7 @@ for (const f of files) {
         if (R) { const w2 = g.stars.find(s => s.win?.within)?.win.within; must(R.failAfterSec > (w2 ?? 0) && R.refillSec['x.bomb'] >= 0 && R.refillSec['x.gun'] === 0 && R.respawnSec > 0 && R.comboSec > 0 && R.usedSec === 0, p + '：無雙那一格沒換好'); }
       } } }
 }
-console.log(`${files.length} 份樣本，${chains} 條只有一段的鏈，${combos} 種組合（帶題目的 ${withOrder}）；全部做到時三顆星的 ${single3} 種，其他是沒選題目的，兩顆；少做一樣就離開的 ${left} 種，都不會贏`);
+total(`${files.length} 份樣本，${chains} 條只有一段的鏈，${combos} 種組合（帶題目的 ${withOrder}）；全部做到時三顆星的 ${single3} 種，其他是沒選題目的，兩顆；少做一樣就離開的 ${left} 種，都不會贏`);
 
 // ── 五、點名的情形
 const P = load('pearl-harbor-1941'), A = load('alpha-1944'), Mid = load('midway-1942'), Doo = load('doolittle-1942'), Sam = load('samar-1944'), Bri = load('britain-1940'), Nig = load('guadalcanal-night2-1942');
@@ -300,6 +306,38 @@ const P = load('pearl-harbor-1941'), A = load('alpha-1944'), Mid = load('midway-
       must(!(go.outcome === 'win' && stay.outcome !== 'win') && [0, 1, 2].every(i => num(go, i) <= num(stay, i)) && go.total <= stay.total, `${p}：離開 ${go.text}，比留下來 ${stay.text} 還好`);
       if (lostAt === null) must(go.text.includes(D.best(T).slice(0, 1)) && go.text.includes(D.best(T).slice(1)), `${p}：應該 ${D.best(T)}，算出 ${go.text}`);
     } }
-  console.log(`提早離開 ${n} 種：沒有一種比留下來好`);
+  total(`提早離開 ${n} 種：沒有一種比留下來好`);
 }
-console.log(`點名的情形 ${said} 個`); console.log(bad ? `不對 ${bad}` : '全部對'); process.exit(bad ? 1 : 0);
+total('點名的情形裡，走法與換任務的每一格');
+
+// ── 七、原本另外放在 tools/check/test/single-run.test.js 的六條（每一條都故意改壞過程式，會紅）
+{
+  const WIN = { win: true }, G = (win, more = {}) => ({ win, stars: [WIN, WIN, WIN], hold: false, ...more }), BB = { sink: { group: 'bb' } };
+  const at = (g, when, world = () => ({})) => { const r = play(g, t => ({ seen: c => t >= (when[nameOf(c)] ?? Infinity), ...world(t) }), { max: 2000 }); return r.outcome ? `${r.text.split(' ')[0]} ${r.outcome} ${r.stars.map(s => +s.ok).join('')} ${r.sec}` : r.text; };
+  const press = (key, n) => t => ({ key: t === n ? key : null }), mix = (...f) => t => Object.assign({}, ...f.map(g => g(t))), sinking = spans => t => ({ sinking: g => !!spans[g] && t >= spans[g][0] && t < spans[g][1] });
+  test('停手等結果的時候：場長上限到了是輸，輸的條件成立也是輸', () => {
+    const wait = mix(press('leave', 100), sinking({ bb: [50, 300] }));
+    assert.equal(at(G(BB), { sink: 300 }, wait), 'over win 111 300', '沒事的話等到沉');
+    assert.equal(at(G(BB), { sink: 300 }, mix(wait, t => ({ timeUp: t >= 200 }))), 'timeout lose 000 200');
+    assert.equal(at(G(BB, { lose: { 'protect-failed': {} } }), { sink: 300, 'protect-failed': 200 }, wait), 'failed lose 000 200');
+  });
+  test('贏了以後不給「重來」，要守的也一樣', () => { const w = { sec: 10, seen: () => false }; for (const hold of [false, true]) { assert.equal(canRetry(G(BB, { hold }), begin(), w), true); assert.equal(canRetry(G(BB, { hold }), { ...begin(), wonAt: 5 }, w), false); } });
+  test('換任務時，部分達成每一條也算好要不要守到收場', () => {
+    const goals = { historic: { win: BB, stars: [WIN, WIN, WIN], partial: [{ when: { protect: { atLeast: 3 } }, stars: 1 }, { when: { hit: { atLeast: 1 } }, stars: 1 }] } };
+    const g = goalOf({ chain: 'k', arms: 'historic', rampage: 0, difficulty: 'normal', challenges: [], variants: [], pickedOrder: null, path: [{ kind: 'seg', seg: 's', role: 'p' }] }, { chains: [{ id: 'k', steps: [{ seg: 's' }] }], segments: [{ id: 's', roles: { p: { goal: goals } } }] }, x => x, KINDS);
+    assert.deepEqual([g.hold, ...g.partial.map(p => p.hold)], [false, true, false]);
+  });
+  test('離開那一步已經拿不到的，之後不為它多等：贏、星星都一樣', () => {
+    const w = mix(press('leave', 100), sinking({ bb: [50, 250], b2: [240, 400] }));   // 離開時只有 bb 在沉；240 秒起友軍又打中 b2，和玩家無關
+    assert.equal(at(G(BB, { stars: [WIN, WIN, { cleared: { group: 'b2' } }] }), { sink: 250 }, w), 'over win 110 250', '星星');
+    assert.equal(at(G({ cleared: { group: 'b2' } }, { partial: [{ when: BB, stars: 1 }] }), { sink: 250 }, w), 'over partial 000 250', '贏');
+  });
+  test('有順序的：做過的那幾步不算「還會變」', () => { const steps = [{ disabled: { group: 'bb' } }, { capture: { area: 'a' } }]; assert.equal(at(G({ hit: {} }, { stars: [WIN, WIN, { sequence: { steps } }] }), { hit: 100, disabled: 90 }, sinking({ bb: [80, 300] })), 'won win 110 100'); });
+  test('停手以後等不等，四種條件各歸各類', () => {
+    // [彈在飛等不等, 船在沉等不等]。佔住要人在場上；護航清掉多少看船沉；近身、敵人退走只看打出去的那幾發
+    for (const [name, shot, harm] of [['close', true, false], ['capture', false, false], ['cleared', true, true], ['enemy-withdraw', true, false]]) {
+      const g = G({ hit: {} }, { stars: [WIN, WIN, { [name]: { group: 'bb' } }] }), until = w => +at(g, { hit: 100 }, w).split(' ').pop();
+      assert.equal(until(t => ({ inflight: t < 130 })), shot ? 130 : 100, `${name}：彈在飛`); assert.equal(until(sinking({ bb: [50, 200] })), harm ? 200 : 100, `${name}：船在沉`);
+    }
+  });
+}
