@@ -13,6 +13,8 @@ export const PLAN = {
   wide: [[-1.96, 0], [1, 0], [3, 0.05], [4.2, 0.1], [5.0, 0.02], [5.521, -0.04]],
   // 座艙罩：[z, 頂 y]；底框 [z, 半寬]、[z, 底 y]。front 風擋前緣、arch 風擋後框、slide 會滑的那一段到哪裡、end 尾端
   canopy: { front: -1.235, arch: -0.8, slide: -0.075, end: 1.07, top: [[-1.235, 0.728], [-1.218, 0.742], [-1.114, 0.831], [-1.01, 0.896], [-0.906, 0.961], [-0.8, 0.998], [-0.698, 1.008], [-0.594, 1.013], [-0.283, 1.013], [-0.179, 1.004], [-0.075, 0.996], [0.03, 0.964], [0.134, 0.948], [0.237, 0.924], [0.341, 0.909], [0.445, 0.876], [0.55, 0.858], [0.65, 0.843], [0.73, 0.822], [0.81, 0.79], [0.89, 0.748], [0.97, 0.706], [1.07, 0.664]], half: [[-1.235, 0.12], [-1.12, 0.215], [-1.0, 0.285], [-0.88, 0.33], [-0.8, 0.345], [-0.075, 0.342], [0.4, 0.31], [0.75, 0.25], [0.95, 0.16], [1.07, 0.05]], sill: [[-1.235, 0.7], [-1.12, 0.645], [-1.0, 0.59], [-0.88, 0.55], [-0.8, 0.533], [0.3, 0.533], [0.75, 0.58], [1.07, 0.64]] },
+  // 遠距層各幾個三角形；piece＝LOD1 的切塊減到原來的幾成
+  far: { lods: [12000, 4500, 2400], piece: 0.2 },
   cockpit: { z0: -0.86, z1: 0.98, sill: 0.533, back: 0.36, floor: -0.33 },
   cowl: { z0: -3.015, z1: -2.03, rows: [[-3.015, 0.438, 0.425], [-3.0, 0.456, 0.434], [-2.98, 0.472, 0.447], [-2.94, 0.498, 0.472], [-2.88, 0.522, 0.496], [-2.78, 0.558, 0.533], [-2.67, 0.587, 0.559], [-2.57, 0.62, 0.571], [-2.46, 0.636, 0.578], [-2.36, 0.648, 0.584], [-2.26, 0.65, 0.586], [-2.15, 0.661, 0.59], [-2.03, 0.662, 0.592]], inlet: 0.41 },
   scoop: { z0: -2.17, z1: -1.62, y: -0.714, half: 0.2 },
@@ -52,7 +54,7 @@ const yc = (c, m, p = 0.25) => (m ? (c < p ? (m / (p * p)) * (2 * p * c - c * c)
 export function lifting({ le, te, t, m = 0, tw = () => 0, lift = () => 0, to }) {
   const at = (s, c, up) => { const [a, b] = [le(s), te(s)]; const L = b - a; const h = (yc(c, m) + (up ? 1 : -1) * yt(c, t(s))) * L; const w = tw(s); const z = c * L; return [a + z * Math.cos(w) + h * Math.sin(w), lift(s) + h * Math.cos(w) - z * Math.sin(w)]; };
   const memo = new Map(); const N = 60; const len = (s, up) => { const k = `${Math.round(s * 1000)}|${up}`; if (memo.has(k)) return memo.get(k); let p = at(s, 0, up); const l = [0]; for (let i = 1; i <= N; i++) { const q = at(s, (i / N) ** 2, up); l.push(l.at(-1) + Math.hypot(q[0] - p[0], q[1] - p[1])); p = q; } memo.set(k, l); return l; };
-  const dev = (s, c, up) => { const l = len(s, up); const x = Math.sqrt(clamp(c)) * N; const i = Math.min(N - 1, Math.floor(x)); const [a, b] = [le(s), te(s)]; return a + (mix(l[i], l[i + 1], x - i) / l[N]) * (b - a); };
+  const dev = (s, c, up) => { const l = len(s, up); const x = Math.sqrt(clamp(c)) * N; const i = Math.min(N - 1, Math.floor(x)); const [a, b] = [le(s), te(s)]; return a + (mix(l[i], l[i + 1], x - i) / (l[N] || 1)) * (b - a); };
   return { le, te, at, dev, point: (s, c, up) => to(s, ...at(s, c, up)), frac: (s, z) => clamp((z - le(s)) / (te(s) - le(s))) };
 }
 const planform = (q) => { const edge = (k) => (s) => { const z = k[0] + k[1] * Math.min(s, q.span); if (s <= q.tipFrom) return z; const x = clamp((s - q.tipFrom) / (q.span - q.tipFrom)); return q.tipMid + (z - q.tipMid) * Math.sqrt(Math.max(0, 1 - x ** q.tipPow)); }; return [edge(q.le), edge(q.te)]; };
