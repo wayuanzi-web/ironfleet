@@ -188,7 +188,8 @@ export const LEAVES = {
   // —— 做到就鎖住
   disabled: (a, E) => latch(a, E, u => u.entered && (DEAD.has(u.body.life) || out(u, WHAT[a.what] ?? [a.what], E.spec, a.leftAtMost ?? 0))),
   reach: (a, E) => latch(a, E, u => E.R.able(u) && E.world.inArea(a.area, u.body.pos[0], u.body.pos[2]), 'player'),
-  'player-lost': (_a, E) => { const st = { ok: false }; return { st, poll() { st.ok ||= E.lost(); }, read: () => yes(st.ok) }; },
+  // 被擊落的那一步就要判，等不到下一次每 6 步的數，所以讀的時候也直接問
+  'player-lost': (_a, E) => { const st = { ok: false }; return { st, poll() { st.ok ||= E.lost(); }, read: () => yes(st.ok || E.lost()) }; },
   released: (a, E) => {
     const mine = a.group === undefined || a.group === 'player', ids = E.R.ids(a.group, 'player'), sum = (/** @type {Record<string, number>} */ m, /** @type {any} */ spec) => a.store ? m[a.store] ?? 0 : Object.entries(m).reduce((n, [w, k]) => n + (heavy(spec(w)) ? k : 0), 0), cls = (/** @type {string} */ w) => E.spec['#' + w]?.class ?? 'gun';
     const st = { n: 0, of: 0 };
