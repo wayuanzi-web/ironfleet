@@ -1,7 +1,10 @@
 // 大和修補程式：內建動作做不到的寫在這裡。default 改平常版（patch.json 的步驟全部做完才跑），close 改近景。
 // 兩邊都做同一件事：經典版原檔有些小件沒有接在船上，這裡移到該貼著的地方；水上機底下補一台彈射台車。轉軸與接點都不動。
+import fs from 'node:fs';
 import { apply, find, triangles } from '../lib/doc.mjs';
+import { subset } from '../lib/lumps.mjs';
 import { mountsOf } from '../lib/mounts.mjs';
+import { read } from '../lib/process.mjs';
 
 // ── 改網格的小工具（座標都是全船座標；砲的原型是原型自己的座標）──
 const own = (n) => { let m = n.getMesh(); if (m.listParents().filter((p) => p.propertyType === 'Node').length > 1) { m = m.clone(); for (const p of m.listPrimitives()) { m.removePrimitive(p); m.addPrimitive(p.clone()); } n.setMesh(m); } return m; };
@@ -21,7 +24,15 @@ function shift(n, box, count, by) { // 把方塊裡的整塊移開
   const v = back(n, by); const hit = new Map(); for (const q of grab(n, box, count)) { const s = hit.get(q.prim) || hit.set(q.prim, new Set()).get(q.prim); const c = cornersOf(q.prim); for (let k = 0; k < 3; k++) s.add(c[q.at + k]); }
   for (const [prim, set] of hit) { const a = prim.getAttribute('POSITION').getArray().slice(); for (const i of set) for (let k = 0; k < 3; k++) a[i * 3 + k] += v[k]; fresh(prim, 'POSITION', a); }
 }
-function drop(n, box, count, tris) { const gone = new Map(); for (const q of grab(n, box, count, tris)) (gone.get(q.prim) || gone.set(q.prim, new Set()).get(q.prim)).add(q.at); for (const [prim, set] of gone) { const c = cornersOf(prim); const keep = []; for (let i = 0; i + 2 < c.length; i += 3) if (!set.has(i)) keep.push(c[i], c[i + 1], c[i + 2]); prim.setIndices(prim.getIndices().clone().setArray(new (prim.getAttribute('POSITION').getCount() > 65535 ? Uint32Array : Uint16Array)(keep))); } }
+function erase(list) { // 把這些三角形拿掉
+  const gone = new Map(); for (const q of list) (gone.get(q.prim) || gone.set(q.prim, new Set()).get(q.prim)).add(q.at);
+  for (const [prim, set] of gone) { const c = cornersOf(prim); const keep = []; for (let i = 0; i + 2 < c.length; i += 3) if (!set.has(i)) keep.push(c[i], c[i + 1], c[i + 2]); prim.setIndices(prim.getIndices().clone().setArray(new (prim.getAttribute('POSITION').getCount() > 65535 ? Uint32Array : Uint16Array)(keep))); }
+}
+const drop = (n, box, count, tris) => erase(grab(n, box, count, tris));
+function hand(d, a, b, list) { // 從節點 a 搬到節點 b，樣子不變
+  if (a.getWorldMatrix().some((v, i) => Math.abs(v - b.getWorldMatrix()[i]) > 1e-6)) throw new Error(`${a.getName()} 和 ${b.getName()} 的位置不同，不能直接搬`);
+  const by = new Map(); for (const q of list) (by.get(q.prim) || by.set(q.prim, []).get(q.prim)).push(q.at / 3); const more = [...by].map(([prim, tris]) => subset(d, prim, tris)); erase(list); for (const p of more) own(b).addPrimitive(p);
+}
 const FACES = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]];
 const boxQuads = ([c, s]) => FACES.map(([ax, sg]) => { const [u, v] = [(ax + 1) % 3, (ax + 2) % 3]; const nr = [0, 0, 0]; nr[ax] = sg; const p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const q = [...c]; q[ax] += (sg * s[ax]) / 2; q[u] += (a * s[u]) / 2; q[v] += (b * s[v]) / 2; return q; }); return { p: sg > 0 ? p : p.reverse(), n: [nr, nr, nr, nr] }; });
 function rodQuads(a, b, r, seg = 10) { // 圓桿，兩頭埋在別的東西裡，不封
@@ -68,7 +79,7 @@ export function zoneOfMount(id) {
 // 主砲塔與副砲塔：登記成砲座，寫明哪一區壞了不能打、彈藥庫是哪一個。副砲的彈藥庫沒有自己的分區，不寫
 const TURRETS = { T1: ['jp-46cm-triple', 'turret-1', 'magazine-1'], T2: ['jp-46cm-triple', 'turret-2', 'magazine-2'], T3: ['jp-46cm-triple', 'turret-3', 'magazine-3'], S1: ['jp-155mm-triple', 'secondary-1'], S2: ['jp-155mm-triple', 'secondary-2'] };
 
-export default function (d, { find }) {
+export default async function (d, { find }) {
   if (!find(d, 'zone_bow')) return; // 量 expect 的時候只套前幾步：分區都放好了才跑
   const L0 = find(d, 'LOD0');
   L0.setExtras({ ...L0.getExtras(), mounts: mountsOf(L0.getExtras()).map(({ loose, ...q }) => ({ ...q, zone: zoneOfMount(q.id) })) });
@@ -86,10 +97,63 @@ export default function (d, { find }) {
   shift(sup, around([0, 41.65, 5], [2.2, 0.75, 0.25]), 10, [0, -0.1, 0]); shift(find(d, 'hull'), around([0, 39.66, 2.07], [2.05, 0.25, 0.1]), 4, [0, 0, 0.056]); shift(find(d, 'hull'), around([0, 9.1, 122.15], [0.9, 0.45, 0.1]), 1, [0, 0.05, 0.02]);
   for (const n of ['part_aa25', 'part_aa25s', 'part_aa25t']) for (const x of [1, -1]) shift(find(d, n), around([x * 0.72, 1.15, 0.355], [0.06, 0.25, 0.15]), 1, [x * -0.055, 0, 0]);
   for (const [n, y, z] of [['T2_m', 14.55, -24.75], ['T3_m', 13.65, 60.55]]) for (const x of [3.9, -3.9]) for (const o of [1, -1]) shift(find(d, n), around([x + o * 0.72, y, z], [0.06, 0.25, 0.15]), 1, [o * -0.055, 0, 0]);
+  for (const x of [1, -1]) drop(sup, around([x * 5.07, 9.5, 63.25], [1.9, 1, 4.1]), 4); // 三號砲塔底下的通風筒與艙蓋：平常藏在砲塔裡，留著會浮在砲塔井上
+  wells(find(d, 'fine'), 24); await weather(d);
 }
 
+const MAST = [[[-8, 25.48, 31], [8, 45, 44]], [[-3.8, 19.3, 28.9], [3.8, 37, 37.4]]]; // 和 patch.json 的 mainmast 同一組方塊
+// 砲塔井：砲塔掉了才看得到，平常蓋在砲塔裡面。一圈砲座圈（上緣炸得高低不齊）、往下越來越黑的內壁、黑的井底，主砲再加三根斷掉的揚彈筒。
+// 甲板沒有開洞，井底比甲板高幾公分，所以甲板高度圖不變。[前後位置, 外半徑, 圈底, 井底, 上緣, 揚彈筒]
+const WELLS = [[-49.8, 6.2, 6.9, 7.26, 8.1, 3], [-27.2, 7.1, 7.4, 8.44, 9.7, 3], [63, 6.2, 8.9, 9.08, 10, 3], [-12.7, 3.8, 8.5, 9, 13.9, 0], [49, 3.8, 8.9, 9.07, 13.3, 0]];
+const SOOT = [[0.035, 0.032, 0.03], [0.014, 0.0125, 0.0115], [0.005, 0.0045, 0.004], [0.0006, 0.0006, 0.0006], [0.075, 0.08, 0.083]];
+function wells(n, seg) {
+  const face = (p, nr) => { const [a, b, c] = p; const u = b.map((v, k) => v - a[k]); const v = c.map((w, k) => w - a[k]); const x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const up = x[0] * nr[0][0] + x[1] * nr[0][1] + x[2] * nr[0][2] >= 0; return up ? { p, n: nr } : { p: [...p].reverse(), n: [...nr].reverse() }; };
+  const q = [[], [], [], [], []]; WELLS.forEach(([z, R, foot, floor, top, hoists], w) => {
+    const r = R - 0.5; const dir = (i) => { const t = (i * 2 * Math.PI) / seg; return [Math.cos(t), 0, Math.sin(t)]; }; const at = (d, k, y) => [d[0] * k, y, z + d[2] * k]; const rim = Array.from({ length: seg }, (_, i) => top - Math.min(0.7, (top - floor) * 0.35) * (0.75 * Math.abs(Math.sin((i * 2 * Math.PI) / seg * 2.5 + w)) + 0.25 * Math.abs(Math.sin(i * 1.9 + w)))); // 固定的高低，不用亂數
+    for (let i = 0; i < seg; i++) {
+      const [a, b] = [dir(i), dir(i + 1)]; const [ya, yb] = [rim[i], rim[(i + 1) % seg]]; const inn = [a, b].map((d) => d.map((v) => -v)); const lay = (t, y) => floor + (y - floor) * t; const up = [0, 1, 0];
+      const mid = foot + (top - foot) * 0.45; q[4].push(face([at(a, R, foot), at(b, R, foot), at(b, R, mid), at(a, R, mid)], [a, b, b, a])); q[0].push(face([at(a, R, mid), at(b, R, mid), at(b, R, yb), at(a, R, ya)], [a, b, b, a]), face([at(a, r, ya), at(b, r, yb), at(b, R, yb), at(a, R, ya)], [up, up, up, up]));
+      [[1, 0.7], [0.7, 0.35], [0.35, 0]].forEach(([hi, lo], k) => q[k + 1].push(face([at(a, r, lay(lo, ya)), at(b, r, lay(lo, yb)), at(b, r, lay(hi, yb)), at(a, r, lay(hi, ya))], [inn[0], inn[1], inn[1], inn[0]])));
+      if (i % 2 === 0) { const c = dir(i + 2); q[3].push(face([[0, floor, z], at(a, r, floor), at(b, r, floor), at(c, r, floor)], [up, up, up, up])); }
+    }
+    for (let i = 0; i < hoists; i++) { const t = (i * 2 * Math.PI) / 3 + 0.5; const [x, y] = [Math.cos(t) * 2.4, z + Math.sin(t) * 2.4]; q[2].push(...rodQuads([x, floor, y], [x, floor + (top - floor) * (0.45 + 0.2 * i), y], 0.55, 8)); }
+  });
+  q.forEach((l, k) => add(n, 'vc', l, SOOT[k]));
+}
+// 平常版的漆面：經典版的鏽水與髒污貼圖只有近景用，只載一段近景時隔壁那段會乾淨得跳色。這裡讓平常版用同一張，照近景的貼法（6 公尺一格，朝上朝下的面前後拉長 6 倍）
+async function weather(d) {
+  const src = await read(fs.readFileSync(new URL('../../../packs/pacific/models/sea/yamato-1945/source-close.glb', import.meta.url))); const from = src.getRoot().listMaterials().find((m) => m.getName() === 'vc').getBaseColorTexture();
+  const tex = d.createTexture(from.getName()).setImage(from.getImage()).setMimeType(from.getMimeType()); const swap = new Map(); const L0 = find(d, 'LOD0'); const done = new Set(); 
+  const go = (n) => { const mesh = n.getMesh(); if (mesh && !done.has(mesh)) { done.add(mesh); for (const p of mesh.listPrimitives()) dirty(d, p, tex, swap); } n.listChildren().forEach(go); }; go(L0);
+  for (const n of d.getRoot().listNodes()) if (n.getName().startsWith('part_')) n.traverse((o) => { for (const p of o.getMesh()?.listPrimitives() || []) dim(p, [0.79, 0.78, 0.77]); }); // 小砲遠距層也在用，不貼圖，只調暗到那張圖的平均
+}
+function dim(p, k) { const a = p.getAttribute('COLOR_0'); if (!a || (p.getMaterial().getExtras().from || p.getMaterial().getName()) !== 'vc') return; const v = [0, 0, 0, 0]; const c = a.clone(); for (let i = 0; i < c.getCount(); i++) { c.getElement(i, v); for (let j = 0; j < 3; j++) v[j] *= k[j]; c.setElement(i, v); } p.setAttribute('COLOR_0', c); }
+const grid = (l) => l.map((v) => Math.round(v * 512) / 512); // 一公分多一點，檔案壓得小
+function dirty(d, prim, tex, swap) {
+  const m = prim.getMaterial(); if ((m.getExtras().from || m.getName()) !== 'vc') return;
+  if (!swap.has(m)) { const c = m.clone().setBaseColorTexture(tex); c.getBaseColorTextureInfo().setTexCoord(1).setWrapS(10497).setWrapT(10497); swap.set(m, c); }
+  const c = cornersOf(prim); const pos = prim.getAttribute('POSITION'); const at = c.map((i) => pos.getElement(i, [0, 0, 0])); const seen = new Map(); const pick = []; const uv = []; const idx = [];
+  for (let i = 0; i + 2 < c.length; i += 3) {
+    const [a, b, e] = [at[i], at[i + 1], at[i + 2]]; const u = b.map((v, k) => v - a[k]); const v = e.map((w, k) => w - a[k]); const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]].map(Math.abs); const ax = n[1] >= n[0] && n[1] >= n[2] ? 1 : n[0] >= n[2] ? 0 : 2;
+    for (let k = 0; k < 3; k++) { const key = c[i + k] * 3 + ax; if (!seen.has(key)) { seen.set(key, pick.length); pick.push(c[i + k]); const q = at[i + k]; uv.push(...grid(ax === 0 ? [q[2] / 6, 1 - q[1] / 6] : ax === 1 ? [q[0] / 6, 1 - q[2] / 36] : [q[0] / 6, 1 - q[1] / 6])); } idx.push(seen.get(key)); }
+  }
+  const buf = d.getRoot().listBuffers()[0]; for (const s of prim.listSemantics()) { const A = prim.getAttribute(s); const src = A.getArray(); const w = A.getElementSize(); const o = new src.constructor(pick.length * w); pick.forEach((v, j) => { for (let k = 0; k < w; k++) o[j * w + k] = src[v * w + k]; }); prim.setAttribute(s, A.clone().setArray(o)); }
+  prim.setAttribute('TEXCOORD_1', d.createAccessor().setType('VEC2').setArray(new Float32Array(uv)).setBuffer(buf)).setIndices(d.createAccessor().setType('SCALAR').setArray(pick.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)).setBuffer(buf)).setMaterial(swap.get(m));
+}
+// 近景的纜線：接在後桅、測距儀上的搬到 flags，和旗一起當成會掉的零件（rig_aft、rig_fore），桅杆倒了才不會有纜線掛在半空。
+// 只碰到前艦橋的留在 fine
+function rigging(d, find) {
+  const all = lumps(find(d, 'fine'), [[-99, -99, -199], [99, 99, 199]]).map((list) => { const lo = [1e9, 1e9, 1e9]; const hi = [-1e9, -1e9, -1e9]; for (const q of list) for (const [, w] of q.t) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], w[k]); hi[k] = Math.max(hi[k], w[k]); } return { list, lo, hi }; });
+  const long = all.filter(({ lo, hi }) => hi[1] > 30 && (hi[1] - lo[1] > 3 || hi[2] - lo[2] > 20)); const aft = long.filter(({ hi }) => hi[2] > 33.5); const fore = long.filter(({ lo }) => lo[2] < -100);
+  if (aft.length !== 27 || fore.length !== 1) throw new Error(`近景接在後桅的纜線有 ${aft.length} 條、接在艦首的有 ${fore.length} 條，預期 27、1`);
+  hand(d, find(d, 'fine'), find(d, 'flags'), [...aft, ...fore].flatMap((g) => g.list));
+  const fine = find(d, 'fine'); const hull = find(d, 'hull'); // 桅上的小件跟桅走（mainmast 只挑 hull），後測距儀兩端的蓋子留給測距儀
+  const small = MAST.flatMap((b) => lumps(fine, b)); if (small.length !== 38) throw new Error(`後桅的小件有 ${small.length} 塊，預期 38`); hand(d, fine, hull, small.flat());
+  const lids = [1, -1].flatMap((x) => lumps(hull, around([x * 5.05, 25.78, 40], [0.7, 0.3, 1.2]))); if (lids.length !== 6) throw new Error(`後測距儀的蓋子有 ${lids.length} 塊，預期 6`); hand(d, hull, fine, lids.flat());
+}
 export function close(d, { find }) {
-  const hull = find(d, 'hull');
+  const hull = find(d, 'hull'); rigging(d, find); wells(find(d, 'fine'), 36);
+  for (const x of [1, -1]) drop(hull, around([x * 5.07, 9.5, 63.25], [1.9, 1, 4.1]), 9); // 三號砲塔底下的通風筒與艙蓋：平常藏在砲塔裡，留著會浮在砲塔井上
   doors(d); shift(find(d, 'S1_m'), around([0, 15.49, -7.08], [0.45, 0.65, 0.12]), 2, [0, 0, -0.08]); prop(d, 4);
   boxes(hull, 'vc', [...TROLLEY, ...CHOCKS], STEEL); outer(d, hull); add(hull, 'vc', SHAFT.flatMap((q) => rodQuads(...q)), RED);
   boxes(find(d, 'part_ha127o'), 'vc', WHEEL, STEEL); boxes(find(d, 'part_ha127'), 'vc', BREECH, STEEL);
@@ -98,6 +162,7 @@ export function close(d, { find }) {
   for (const [n, y, zs] of [['S1_m', 16.84, [-15.36, -14.95]], ['S2_m', 16.24, [51.66, 51.25]]]) for (const x of [3.68, -3.68]) for (const z of zs) drop(find(d, n), around([x, y, z], [0.05, 0.06, 0.06]), 1, 3);
   for (const [x, n] of [[13.39, 48], [-13.38, 51]]) shift(hull, around([x, 7.09, -62.01], [0.52, 0.14, 0.5]), n, [0, -0.17, 0]); // 艏部機砲座裡的繩圈，放到地上
   boxes(hull, 'vc', [1.85, -1.85].flatMap((x) => [[[x, 8.2, -90.63], [0.06, 0.16, 0.06]], [[x, 8.26, -90.63], [0.7, 0.03, 0.03]], [[x, 8.26, -90.63], [0.03, 0.03, 0.7]]]), STEEL); // 錨機手輪的軸與輪輻
+  shift(hull, around([0, 9.1, 122.15], [0.85, 0.4, 0.06]), 1, [0, 0.055, 0.016]); // 艦尾的小板，貼回架子
   shift(hull, around([0, 8.71, 108.6], [3.8, 0.15, 3.9]), 5, [0, 0, 0.11]); // 飛機庫的升降口蓋
   for (const x of [1, -1]) for (const [z, dz] of [[18.2, -0.035], [21.6, 0.04], [25, 0.04], [28.39, 0.04]]) shift(hull, around([x * 7.82, 20.9, z], [0.14, 0.07, 0.08]), 1, [x * -0.05, 0.02, dz]);
   shift(hull, around([1.46, 21.14, -2.86], [0.1, 0.1, 0.1]), 1, [-0.053, 0, 0]);
