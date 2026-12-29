@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "matsu-1944",
+  "name": "松型驅逐艦",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enM": {"title": "英文維基：松型", "url": "https://en.wikipedia.org/wiki/Matsu-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nM": {"title": "Navypedia：松型", "url": "https://www.navypedia.org/ships/japan/jap_de_matsu.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nishi": {"title": "Materials of IJN：松型", "url": "https://rikukaigun.org/Nishida/e/stc0432.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enK": {"title": "英文維基：桑", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Kuwa_(1944)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enMa": {"title": "英文維基：槙", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Maki_(1944)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enSu": {"title": "英文維基鏡像：杉", "url": "https://www.wikiwand.com/en/articles/Japanese_destroyer_Sugi_(1944)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 100.0, "unit": "公尺", "src": ["enM", "nM", "nishi"], "conf": "多源一致"},
+    {"item": "水線長", "value": "98.0（Navypedia）或 95.0（Materials of IJN）", "unit": "公尺", "src": ["nM", "nishi"], "conf": "打架", "note": "英文維基的 92.15 是垂線間長標錯"},
+    {"item": "寬", "value": 9.35, "unit": "公尺", "src": ["enM", "nishi"], "conf": "兩源一致"},
+    {"item": "吃水", "value": 3.3, "unit": "公尺", "src": ["enM", "nishi"], "conf": "兩源一致"},
+    {"item": "標準排水量", "value": 1262, "unit": "噸", "src": ["enM", "nishi"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "12.7 公分 40 倍徑：前面單裝 1、後面連裝 1", "unit": "", "src": ["nM", "enM", "nishi"], "conf": "大致多源一致", "note": "前後分配頁面沒摘到，推定"},
+    {"item": "魚雷管", "value": "61 公分四聯裝 1 座", "unit": "", "src": ["nM", "enM", "nishi"], "conf": "多源一致"},
+    {"item": "機砲（1944-10）", "value": "25 公釐三聯裝 4、單裝 8–13", "unit": "", "src": ["nM", "enK", "enM"], "conf": "打架"},
+    {"item": "深水炸彈", "value": "36 枚，投射器 2、軌 2", "unit": "", "src": ["enK", "nM"], "conf": "兩源一致"},
+    {"item": "電探", "value": "22 號；13 號可能 1944 年底才裝", "unit": "", "src": ["enK", "enM", "nM"], "conf": "多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1944-10 恩加諾角", "what": "單裝 8–13 門；13 號電探不一定有", "src": ["enK"], "conf": "單源"},
+    {"state": "橘型", "what": "方角艦艉、直艦艏", "src": ["enM"], "conf": "單源", "note": "不參戰，不做"},
+    {"state": "1945", "what": "單裝再加 5", "src": ["nM", "enM"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "初櫻照片目錄（橘型）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-h/htsuzak.htm", "by": "美國海軍歷史與遺產司令部", "year": "1945", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "只看煙囪、艦橋、魚雷管；艦艏艦艉不同", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "松側面線圖（Materials of IJN）", "url": "https://rikukaigun.org/Nishida/image/stc0432a.gif", "by": "網站作者的後製圖", "year": "竣工時", "license": "查不到（頁面沒有授權說明）", "use": "只核對配置", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以看著核對並標出處：美國海軍館藏與國家檔案館的照片（推估公有領域；有幾張轉載頁明寫）。線圖授權查不到，只核對、不描形。圖不存檔、不散布。",
+  "decide": [
+    {"what": "單裝機砲", "pick": "8", "why": "桑條目寫竣工時可能 8，其餘 1944 年底前加"},
+    {"what": "參戰的四艘", "pick": "桑、槙、杉有來源；第四艘待查證，名單只寫「松型四艘」", "why": "作戰序列頁只寫四艘松型"}
+  ],
+  "conflicts": [
+    "水線長：98.0 對 95.0。",
+    "單裝 25 公釐：8、12、13。"
+  ],
+  "deviations": [],
+  "todo": [
+    "第四艘是哪一艘",
+    "兩支煙囪的間隔（機爐交錯配置）",
+    "授權清楚的松型照片"
+  ],
+  "forBattle": {
+    "engano": {"what": "桑救起瑞鳳數百人；槙救起秋月 150 人，中炸彈 1 枚、舵受損、剩 20 節；杉也在護航隊形裡", "src": ["enK", "enMa", "enSu"]}
+  }
+}

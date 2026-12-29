@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "fletcher-1944",
+  "name": "弗萊徹級驅逐艦（母檔，照約翰斯頓號 DD-557 1944-10 的狀態）",
+  "year": "1944-10",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nD": {"title": "Navypedia：弗萊徹級", "url": "https://navypedia.org/ships/usa/us_dd_fletcher.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：弗萊徹級", "url": "https://en.wikipedia.org/wiki/Fletcher-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enJ": {"title": "英文維基：約翰斯頓 DD-557", "url": "https://en.wikipedia.org/wiki/USS_Johnston_(DD-557)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 114.8, "unit": "公尺", "src": ["enC", "enJ", "nD"], "conf": "多源一致", "note": "376 呎 6 吋；Navypedia 114.7"},
+    {"item": "水線長", "value": 112.5, "unit": "公尺", "src": ["nD", "enC"], "conf": "兩源一致", "note": "369 呎 3 吋"},
+    {"item": "寬", "value": 12.1, "unit": "公尺", "src": ["nD", "enJ"], "conf": "打架", "alt": [{"value": 12.0, "src": "enC"}], "note": "39 呎 8 吋"},
+    {"item": "吃水", "value": 5.4, "unit": "公尺", "src": ["enJ", "enC"], "conf": "打架", "alt": [{"value": 4.19, "src": "nD"}], "note": "滿載最大，含聲納罩或螺旋槳；4.19 推估是船體平均。水線先照 4.2 畫，再和照片比"},
+    {"item": "排水量", "value": "標準 2,050–2,100／滿載約 2,500–3,000", "unit": "長噸", "src": ["enC", "enJ", "nD"], "conf": "打架", "note": "定義不同"},
+    {"item": "主砲", "value": "127 公釐 38 倍徑單裝 5 座，全封閉砲塔", "unit": "", "src": ["enC", "enJ", "nD"], "conf": "多源一致"},
+    {"item": "魚雷管", "value": "533 公釐五聯裝 2 座，中線上，共 10 枚", "unit": "", "src": ["enC", "enJ", "nD"], "conf": "多源一致", "note": "魚雷是 Mark 15"},
+    {"item": "40 公釐", "value": "連裝 5 座，共 10 管", "unit": "", "src": ["enC", "enJ", "nD"], "conf": "多源一致", "note": "艦橋前左右各 1、後煙囪兩側各 1、後部 1；後部那座的位置頁面沒寫，推估在 3、4 號砲之間"},
+    {"item": "20 公釐", "value": "單裝 7", "unit": "門", "src": ["enC", "enJ", "nD"], "conf": "多源一致"},
+    {"item": "深水炸彈", "value": "艦艉投放軌 2 條，K 砲 6 座（每舷 3）", "unit": "", "src": ["enC", "enJ", "nD"], "conf": "多源一致", "note": "軌上 600 磅、K 砲 300 磅（enJ）"},
+    {"item": "煙囪", "value": "2 支", "unit": "", "src": ["enC"], "conf": "單源", "note": "三個來源都提到後煙囪；高度沒查到"},
+    {"item": "射控與雷達", "value": "Mk 37 指揮儀，頂上 Mk 4 或 Mk 12 雷達；前桅 SC-2 與 SG", "unit": "", "src": ["enJ", "enC"], "conf": "兩源一致", "note": "約翰斯頓當天是 Mk 4 還是 Mk 12 沒有寫"}
+  ],
+  "yearDiff": [
+    {"state": "1942 年秋", "what": "40 公釐連裝 1 座、20 公釐 4 門；更早幾艘是 28 公釐四聯裝 1 座", "src": ["nD", "enC"], "conf": "兩源一致"},
+    {"state": "1943-02", "what": "40 公釐連裝 3 座、20 公釐 10–11 門", "src": ["nD", "enC"], "conf": "兩源一致", "note": "艦艉那座連裝拆掉，後煙囪兩側各加一座"},
+    {"state": "1943-06 起（這一個模型）", "what": "40 公釐連裝 5 座、20 公釐 7 門；到 1944 年底 166 艘裡有 157 艘是這樣", "src": ["nD", "enC"], "conf": "兩源一致"},
+    {"state": "1945-07 起", "what": "前魚雷管拆掉，中部連裝換成四聯裝 2 座，20 公釐改連裝 6 座", "src": ["enC", "nD"], "conf": "大致兩源一致", "note": "沖繩 1945-04 還不是這樣"},
+    {"state": "圓艦橋與方艦橋", "what": "早期是圓形封閉艦橋，後期降低一層、改成方形、前面有開放走道。約翰斯頓是哪一種，讀到的頁面都沒寫", "src": [], "conf": "待查證", "note": "推估是方艦橋（1943-10 完工），看 NH 63495 一眼就能定"}
+  ],
+  "images": [
+    {"title": "NH 63495：約翰斯頓，西雅圖或塔科馬外海", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國海軍歷史與遺產司令部", "year": "1943-10-27", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**就是這一艘**：艦橋形狀、砲位、側面高度；最該先打開", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 63496：約翰斯頓", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-63000/NH-63496.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒讀", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "同上，另一張", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-270517：赫爾曼號放煙，薩馬島海戰", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國國家檔案館（美國海軍）", "year": "1944-10-25", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "當天的塗裝、煙幕從哪裡出來", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-248122：霍爾號", "url": "https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/samar/tg-77-4-3-ships.html", "by": "美國國家檔案館（美國海軍）", "year": "1944-08-10", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "薩馬島參戰艦的迷彩", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "西格斯比號 DD-502 總圖冊", "url": "https://legacy.maritime.org/doc/plans/dd502.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1944", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "官方側視、俯視與各層甲板；尺寸第一優先。這一艘是早期船體，艦橋和約翰斯頓可能不同", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "弗萊徹號 DD-445 總圖冊", "url": "https://legacy.maritime.org/doc/plans/dd445.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1950", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "戰後改裝後，只看船殼", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "照哪一艘做", "pick": "約翰斯頓；40 公釐 5 座、20 公釐 7 門", "why": "薩馬島的玩家艦原型，1943-10 完工就是最後的標準配置"},
+    {"what": "艦橋", "pick": "做成可換零件，圓、方各一；母檔用方的", "why": "同一級兩種都有；1942 差分要圓的"},
+    {"what": "寬", "pick": "12.1", "why": "兩個來源都換算自 39 呎 8 吋"}
+  ],
+  "conflicts": [
+    "寬：12.1 對 12.0。",
+    "吃水：5.4 對 4.19，量法不同。",
+    "排水量：三個來源三種定義。",
+    "20 公釐：各月份的門數兩個來源略有出入，1943-06 以後一致。"
+  ],
+  "deviations": [],
+  "todo": [
+    "約翰斯頓的艦橋是圓是方（看 NH 63495）",
+    "1944-10 的迷彩樣式",
+    "每座機砲的確切位置",
+    "從水線到桅頂、煙囪頂的高度",
+    "Mk 4 或 Mk 12 雷達"
+  ],
+  "forBattle": {
+    "samar": {"what": "約 07:15 起對熊野開砲 200 多發；約 07:27 魚雷炸掉熊野艦艏；約 07:30 艦艉水線下與艦橋中大口徑彈，剩 17 節、後段砲停擺；約 09:45 棄艦，約 10:10 翻覆沉沒", "src": ["enJ"]},
+    "hull": {"what": "條目寫船殼在離艦艏約三分之二處裂開", "src": ["enJ"]}
+  }
+}

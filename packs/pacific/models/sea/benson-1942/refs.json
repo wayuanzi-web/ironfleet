@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "benson-1942",
+  "name": "班森級與格里夫斯級",
+  "year": "1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enB": {"title": "英文維基：班森級", "url": "https://en.wikipedia.org/wiki/Benson-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enG": {"title": "英文維基：格里夫斯級", "url": "https://en.wikipedia.org/wiki/Gleaves-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nB": {"title": "Navypedia：班森級與格里夫斯級", "url": "https://www.navypedia.org/ships/usa/us_dd_benson.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "plan": {"title": "尼爾茲總圖冊 1942（舊金山海事公園協會）", "url": "https://legacy.maritime.org/doc/plans/dd616.pdf", "kind": "官方或官方轉載", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "note": "只知道有這一份，沒打開"}
+  },
+  "dims": [
+    {"item": "全長", "value": 106.1, "unit": "公尺", "src": ["enB", "enG", "nB"], "conf": "多源一致"},
+    {"item": "水線長", "value": 103.9, "unit": "公尺", "src": ["enB", "nB"], "conf": "兩源一致"},
+    {"item": "寬", "value": 11.0, "unit": "公尺", "src": ["enB", "enG", "nB"], "conf": "多源一致"},
+    {"item": "滿載吃水", "value": 4.01, "unit": "公尺", "src": ["enG", "nB"], "conf": "兩源一致", "note": "班森頁的 5.41 含聲納罩或另一種量法"},
+    {"item": "排水量", "value": "標準 1,620–1,630／滿載 2,395–2,474", "unit": "長噸", "src": ["enB", "enG"], "conf": "兩源一致"},
+    {"item": "主砲（DD-453 或 459 以後）", "value": "127 公釐單裝 4 座：前 2 後 2", "unit": "", "src": ["enB", "enG"], "conf": "兩源一致", "note": "拉菲、巴頓、亞倫沃德、布坎南"},
+    {"item": "主砲（早期艦）", "value": "127 公釐單裝 5 座，1942 年多半還在", "unit": "", "src": ["nB", "enB"], "conf": "大致兩源一致", "note": "蒙森；nB：1942 起「有些」拆 1 座"},
+    {"item": "魚雷管（1942）", "value": "533 公釐五聯裝 1 座", "unit": "", "src": ["nB", "enB", "enG"], "conf": "多源一致"},
+    {"item": "28 公釐四聯裝", "value": "1 座，加 20 公釐，後期建的艦代替 40 公釐", "unit": "", "src": ["enB", "enG"], "conf": "兩源一致"},
+    {"item": "20 公釐", "value": "4–6", "unit": "", "src": ["nB"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "**煙囪**", "what": "班森級（DD-421、422、425–428、459、460、598–617）扁平側面；格里夫斯級圓的", "src": ["nB", "enB"], "conf": "兩源一致", "note": "同一副船殼，煙囪兩種零件。後半號碼是推估，頁面只逐一寫到 428"},
+    {"state": "艦橋", "what": "DD-493–497、618–628、645–648 是方艦橋；其餘圓艦橋", "src": ["enG"], "conf": "單源", "note": "1942 年瓜島的這幾艘推估都是圓艦橋"},
+    {"state": "1942 年初", "what": "拆 12.7 公釐與一座魚雷管，加 20 公釐 6 門", "src": ["nB"], "conf": "單源"},
+    {"state": "1943–44", "what": "40 公釐連裝 2 座", "src": ["nB", "enB"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "NH 97864：拉菲，南太平洋", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-l/dd459.htm", "by": "美國海軍歷史與遺產司令部", "year": "1942-09-04", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**瓜島夜一前兩個月**，扁煙囪", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-13612、NH 97866：拉菲甲板", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-l/dd459.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-09", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "煙囪、探照燈、主檣、5 吋砲近照", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-417 到 424：布坎南（彩色）", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-b/dd484.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-03", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**圓煙囪、當時的迷彩顏色**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "尼爾茲總圖冊", "url": "https://legacy.maritime.org/doc/plans/dd616.pdf", "by": "美國海軍；舊金山海事國家公園協會掃描", "year": "1942", "license": "掃描自美國國家檔案館的海軍總圖冊；網站頁尾寫版權所有，掃描檔的使用條件沒讀到；原圖推估為美國政府作品、公有領域", "use": "側面高度與甲板配置", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "照片與官方總圖冊推估是美國政府作品，可以標出處核對；掃描檔的使用條件沒讀到。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "拉菲（扁煙囪、4 座砲、28 公釐 1 座）", "why": "照片最近"},
+    {"what": "變體", "pick": "圓煙囪給布坎南、亞倫沃德、格文、蒙森；5 座砲只給蒙森與格文（待看圖）", "why": "頁面寫早期艦才有第五座"}
+  ],
+  "conflicts": [
+    "班森級滿載吃水 5.41 對 4.01。",
+    "1942 年早期艦的主砲：4 或 5。"
+  ],
+  "deviations": [],
+  "todo": [
+    "蒙森、格文 1942-11 到底幾座砲",
+    "28 公釐的位置",
+    "兩種煙囪的剖面"
+  ]
+}
