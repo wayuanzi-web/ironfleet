@@ -1,15 +1,16 @@
-// 什麼時候收場、怎麼判輸贏與星數（0-5a 第 17 題）。每一段都用同一個 `tick`、同樣七個出口；好幾段的只差在任務那一份多寫了哪幾格，誰來填（`route.js`）另外一筆做，現在碰到好幾段的還是丟例外。
+// 什麼時候收場、怎麼判輸贏與星數（0-5a 第 17 題）。每一段都用同一個 `tick`、同樣七個出口；好幾段的只差在任務那一份多寫了哪幾格，由 `chain.js` 的 `taskOf` 填。
 import limits from './limits.json' with { type: 'json' };
 import { STEP } from './geom.js';
 /** @typedef {import('../public.d.ts').RampageSetup} RampageSetup */
 /** @typedef {import('../public.d.ts').SegEnd} SegEnd */
 /** @typedef {import('../public.d.ts').StarResult} StarResult */
 /** 換好的任務：核心在戰鬥中、收場時都只看這一份。`hold`＝贏的條件裡有要守到收場的；`partial` 每一條也有自己的 `hold`。
- * 後面幾格只有好幾段的鏈才有（好幾段的路線做的時候由 route.js 填）：
+ * 後面幾格只有好幾段的鏈才有（`chain.js` 的 `taskOf` 填）：
  * `whole`＝這是整條鏈的任務，在最後一段判：前面做到的也算，所以條件成立不收場，等這一段自己的收場；
  * `mid`＝中間段：沒有輸贏，只收場、只記做到多少。`watch`＝整條鏈會問到的條件；`runs`＝這一段有任務要保住的，收場時連敵人已經射出去的也等它落地；`keep`＝哪幾顆星問到別人的事（保住誰、別人沒挨打、敵人沒走到）：最後一段沒打到收場就走，這幾顆不給；
- * `base`＝前面的段用掉幾秒；`cap`＝前面的段留下來的最多幾顆星
- * @typedef {{ win: any, lose?: any, stars: any[], partial?: any[], hold: boolean, whole?: boolean, mid?: boolean, watch?: any[], runs?: boolean, keep?: boolean[], base?: number, cap?: 1 | 3 }} Goal */
+ * `base`＝前面的段用掉幾秒；`cap`＝前面的段留下來的最多幾顆星；
+ * `ahead`＝這一步後面還有什麼：`segs` 還有段、`steps` 只剩航程或選擇、`none` 這就是最後一步；`names`＝條件點名的合稱是哪幾隊、不在這一段的隊有幾個
+ * @typedef {{ win: any, lose?: any, stars: any[], partial?: any[], hold: boolean, whole?: boolean, mid?: boolean, watch?: any[], runs?: boolean, keep?: boolean[], base?: number, cap?: 1 | 3, ahead?: 'segs' | 'steps' | 'none', names?: { sets: Record<string, string[]>, size: Record<string, number> } }} Goal */
 /** 條件表：每一種條件要不要守到收場 @typedef {Record<string, 'yes' | 'atMost' | 'no'>} Kinds */
 /** 核心對一個條件的判定 @typedef {(leaf: any) => boolean} Seen */
 
@@ -184,3 +185,15 @@ export function settleOne(goal, ended, seen, at) {
   // `partial` 寫 0 顆＝還是輸，只換結算那一句
   return { outcome: winSec !== null ? 'win' : partialStars ? 'partial' : 'lose', stars, partialStars, total: winSec !== null ? stars.filter(s => s.ok).length : partialStars, ended, text: part?.text ?? '' };
 }
+/**
+ * 玩家在這一段沒了、而且這一段不再換（`Now.lost`）。`next-seg`：還有命，或後面沒有段要飛了 → `trip`（這一趟結束，剩下的由模擬跑完再判）；還有段要飛、命卻用完了 → `end`。只有一段的沒有下一段，一律 `end`
+ * @param {any} loss 這個角色、這種兵器的 `onPlayerLost` @param {number | null} left 扣掉這一條以後剩幾條命；null＝不限 @param {Goal['ahead']} ahead @returns {'end' | 'trip' | 'ai-takeover'}
+ */
+export function lostAs(loss, left, ahead) {
+  if (loss?.do === 'ai-takeover' || loss?.do === 'watch') return 'ai-takeover'; if (loss?.when !== 'next-seg' || !ahead) return 'end';
+  return (left ?? 1) > 0 || ahead !== 'segs' ? 'trip' : 'end';
+}
+/** 這幾種收場，整條鏈到此為止 @type {readonly SegEnd[]} */
+export const STOP = ['failed', 'lost', 'timeout', 'script-lose'];
+/** 這一段收場以後整條鏈還走不走（`BattleResult.chain`）。段有自己的任務而沒做到，鏈就停；例外只有 `trip`（這一趟結束、還有命） @param {Goal} goal @param {SegEnd} ended @param {string} outcome @returns {'next' | 'stop'} */
+export const onward = (goal, ended, outcome) => !goal.ahead || goal.ahead === 'none' || STOP.includes(ended) || (!goal.mid && !goal.whole && outcome === 'lose' && ended !== 'trip') ? 'stop' : 'next';
