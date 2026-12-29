@@ -85,13 +85,18 @@
 樣本 `pearl-harbor-1941` 的 `segments.ewa.endWhen`：
 
 ```json
-{"any": [{"shoot-down": {"by": "player", "atLeast": 4}}, {"t": 120}]}
+{"any": [{"enemy-withdraw": {"group": "strafers", "atLeast": "all", "countKills": true}}, {"t": 120}]}
 ```
 
 樣本 `midway-1942` 的 `chains.sub.steps`：
 
 ```json
-[{"seg": "inside", "roles": ["skipper"]}, {"seg": "pinned", "roles": ["skipper"]}, {"seg": "kaga", "roles": ["skipper"]}]
+[
+  {"seg": "inside", "roles": ["skipper"]},
+  {"seg": "pinned", "roles": ["skipper"]},
+  {"choices": "empty-tubes", "when": {"released": {"atLeastFrac": 1}}},
+  {"seg": "kaga", "roles": ["skipper"]}
+]
 ```
 
 <!-- 試：包 -->
@@ -826,7 +831,7 @@
 | CAP-02 | 依武器模式各寫一套 | 必做 | 〔戰役檔〕`status` `arms`；〔兵器〕`historic` `breakthrough`；〔史實兵器〕`units`；〔穿越兵器〕`units`；〔鏈〕`arms`；〔段〕`byArms`；〔兵器補丁〕`historic` `breakthrough`；〔角色〕`unit` | 範例、不列顛、杜立德等 9 份 |
 | CAP-03 | 段間帶入狀態與數量 | 必做 | 〔段〕`carry` `ifSkipped` `fresh`；〔數量換算〕`by` `table`；〔帶入〕`from` `group` `fields` `world` `count` `as` `between` 等；〔數什麼〕`group` `ammo` `when` `state`；〔段間進水〕`floodSec` `counterFlood` | 範例、杜立德、中途島等 6 份 |
 | CAP-04 | 單位的開場狀態 | 必做 | 〔分隊〕`initial`；〔開場狀態〕`flood` `heelDeg` `trimDeg` `speedFrac` `unstable` `rudder` `power` 等；〔角色〕`initial` | 瓜島二夜、中途島、珍珠港、範例 |
-| CAP-05 | 條件清單與組合 | 必做 | 〔戰役檔〕`badges`；〔鏈〕`goal`；〔段〕`sets`；〔角色〕`goal` `bar`；〔目標四格〕`common` `historic` `breakthrough`；〔目標〕`win` `lose` `stars` `partial`；〔指定打法〕`when`；〔任務條〕`text` `show` `ticks`；〔徽章〕`when`；〔兵器表〕`tons`；〔玩法零件〕`conditions`；〔組合條件〕`id` `params` `as` | 不列顛、杜立德、瓜島二夜等 9 份 |
+| CAP-05 | 條件清單與組合 | 必做 | 〔戰役檔〕`badges`；〔鏈〕`goal`；〔段〕`sets`；〔角色〕`goal` `bar`；〔目標四格〕`common` `historic` `breakthrough`；〔目標〕`win` `lose` `hopeless` `stars` `partial`；〔指定打法〕`when`；〔任務條〕`text` `show` `ticks`；〔徽章〕`when`；〔兵器表〕`tons`；〔玩法零件〕`conditions`；〔組合條件〕`id` `params` `as` | 不列顛、杜立德、瓜島二夜等 9 份 |
 | CAP-06 | 玩家單位沒了不等於輸 | 必做 | 〔角色〕`onPlayerLost` `onDry`；〔玩家沒了〕`do` `when` `lives` `from` `until` `needs`；〔打完了〕`when` `do` `retry` `beyond`；〔離開多遠〕`group` `m`；〔玩法零件〕`onPlayerLost` | 範例、不列顛、杜立德等 9 份 |
 | CAP-07 | 一題選擇 | 必做 | 〔戰役檔〕`choices`；〔步驟〕`choices`；〔選擇〕`id` `title` `seconds` `default` `options`；〔選項〕`id` `text` `cost` `showIf` `effect`；〔航程〕`options` | 範例、不列顛、杜立德等 8 份 |
 | CAP-08 | 航程結算 | 必做 | 〔戰役檔〕`transits`；〔步驟〕`transit`；〔航程〕`id` `distanceKm` `altM` `speed` `wind` `hdg` `holdSec` 等；〔引擎〕`failPerHour`；〔膽量〕`stragglePerHour` | 杜立德、鎖住場 |
@@ -866,7 +871,7 @@
 | CAP-43 | 會被打改的地面 | 留欄位 | 〔世界〕`marksMax`；〔接點〕`segM` `depthMaxM` `max`；〔帶入〕`world` `max`；〔條件〕`breach` | 塔拉瓦、杜立德 |
 | CAP-44 | 覆蓋格 | 留欄位 | 〔世界〕`grids`；〔覆蓋格〕`id` `at` `sizeM` `cellM` `states` `updateSec` `fuelFrom`；〔條件〕`coverage` `hit-rate` | 格式有位置，沒有樣本用到 |
 | CAP-45 | 地面區域標籤 | 留欄位 | 〔接點〕`prop`；〔地形檔〕`zones`；〔建物〕`tag`；〔標籤區〕`id` `poly` `tag` | 場景 |
-| CAP-46 | 建物高度與細長障礙 | 留欄位 | 〔地形檔〕`props`；〔建物〕`id` `part` `at` `heightM` `collide` | 場景 |
+| CAP-46 | 建物高度與細長障礙 | 留欄位 | 〔地形檔〕`props`；〔建物〕`id` `part` `at` `heightM` `sizeM` `collide` | 場景 |
 | CAP-47 | 坐底與擱淺 | 必做 | `terrain.json` 的高度與潮位（水深）；`draft`；狀態種類在 0-5a 第 9、17 題 | 場景 |
 | CAP-96 | 戰場場景與接點 | 必做 | 〔段〕`world`；〔世界〕`terrain` `origin` `anchors`；〔接點〕`at` `line` `poly` `r` `hdg` `up` `snap` 等；〔分隊〕`at`；〔開始〕`at`；〔倍增〕`spots`；〔地形檔〕`id` `radiusM` `height` `outer`；〔外圈〕`radiusM` `height` `cover`；〔高度塊〕`id` `stepM` `nx` `ny` `scaleM` `baseM`；〔接點檔〕`schema` `frozen` `anchors` `sets` | 範例、不列顛、杜立德等 9 份 |
 | CAP-50 | 部位與目標三態 | 必做 | 〔接點〕`segs`；〔開場狀態〕`zones`；〔幾個開場就壞〕`destroyed` `suppressed`；〔砲座〕`zone`；〔武器〕`damage`；〔傷害〕`kind` `power` `radiusM` `holeM2`；〔船體〕`id` `zones`；〔分區〕`zone` `hp` `effects` `recoverSec` `parent`；〔砲座位置〕`zone`；〔建物〕`hp` | 中途島、珍珠港 |
@@ -1318,7 +1323,7 @@
 | `ifSkipped` | 物件：代號 → 任意，或 `null` | 有 `carry` 必 | `null` | 03 |  |
 | `fresh` | 清單［字串］ | 選 | `[]` | 03 | **補**：前面的段也有、這一段故意從新的開始的分隊與角色。同名又沒寫 `carry` 也沒寫這裡就擋 |
 | `ceaseFire` | 〔停火線〕，或 `null` | 選 | `null` | 51 |  |
-| `endWhen` | 條件，或 `null` | 角色沒有自己的 `goal`、而且後面還有別的段時必；只有一段、贏的條件要守到收場、時間表也沒有 `end` 時必 | `null` | 01 | **補**：成立就打完這一段（`ended: "over"`），角色沒有自己的 `goal` 就是 `"done"`、不給星；最外層一定要有時間保底 `t` |
+| `endWhen` | 條件，或 `null` | 好幾段的鏈，整條鏈有任務時**每一段**必（最後一段也要），鏈沒有任務時、角色在這段沒有自己的 `goal` 必；只有一段、贏的條件要守到收場、時間表也沒有 `end` 時必 | `null` | 01 | **補**：成立就打完這一段；最外層一定要有時間保底 `t`。最後一段可以寫 `{"win": true}`＝贏了就收 |
 | `budget` | 清單［〔放寬〕］ | 選 | `[]` | 98 |  |
 | `rampage` | 〔段的無雙〕，或 `null` | 無雙走得到必 | `null` | 95 |  |
 
@@ -1629,6 +1634,7 @@
 |---|---|---|---|---|---|
 | `win` | 條件 | 必（可在 `common`） | — | 05 |  |
 | `lose` | 條件 | 選 | 結束時還沒贏＝輸 | 05 |  |
+| `hopeless` | 條件 | 選 | — | 05 | **補**：一段打完、後面還有段時才看：成立＝已經不可能贏，畫面立刻說並問要不要重來。引擎自己算得出來的（要保住的剩不夠、點名的段走過了）不用寫；只有整條鏈的任務能寫 |
 | `stars` | 清單［條件］（3–3） | 三格各必；`common` 不准 | — | 05 | 第一個是 `{"win":true}` |
 | `partial` | 清單［〔另給星〕］ | 選 | `[]` | 05 |  |
 | `orders` | 清單［〔指定打法〕］ | 選 | `[]` | 56 | 無雙不准寫 |
@@ -1639,7 +1645,7 @@
 | 格 | 型別 | 必填 | 預設 | 能力 | 說明 |
 |---|---|---|---|---|---|
 | `when` | 條件 | 必 | — | — |  |
-| `stars` | 整數 1–2 | 必 | — | — |  |
+| `stars` | 整數 0–2 | 必 | — | — | `0`＝還是輸，只換結算那一句 |
 | `text` | 語言檔代號 | 必 | — | — |  |
 
 **〔指定打法〕**
@@ -3081,6 +3087,7 @@
 | `at` | `[數字，數字]` | 必 | — | 46 |  |
 | `hdg` | 度 0–360 | 選 | `0` | — |  |
 | `heightM` | 數字 ≥0 | 選 | 模型的 | 46 |  |
+| `sizeM` | `[數字 ≥0.1，數字 ≥0.1]` | 選 | 零件模型的外框 | 46 | **補**：寬、深（公尺），擋彈與碰撞用；`collide` 是 `"line"` 時就是線的長與厚 |
 | `collide` | `"none"`／`"box"`／`"line"` | 選 | `"box"` | 46 |  |
 | `hp` | 數字 ≥0，或 `null` | 選 | `null`＝打不壞 | 50 |  |
 | `mat` | `"steel"`／`"wood"`／`"concrete"`／`"soil"` | 選 | `"concrete"` | 97 | **補** |
@@ -3207,11 +3214,11 @@
 | `returned` | `ditchNear` |  |  | ✓ |
 | `escape` | `sec` |  |  | ✓ |
 | `undetected` | `until` `from` |  | ✓ | ✓ |
-| `released` | `store` `group` `atLeast` `atMost` `atLeastFrac` |  | 只寫最多 | ✓ |
+| `released` | `store` `group` `atLeast` `atMost` `atLeastFrac` `countKills` |  | 只寫最多 | ✓ |
 | `chose` | `choice` `option` |  |  | ✓ |
 | `enemy-withdraw` | `group` `atLeast` `atMost` `atLeastFrac` `countKills` |  | 只寫最多 | ✓ |
 | `forced-turn` | `group` `atLeast` `atMost` `atLeastFrac` `countKills` `attacking` |  | 只寫最多 | ✓ |
-| `time-bought` | `group` `atLeast` |  |  | ✓ |
+| `time-bought` | `group` `atLeast` `capSec` |  |  | ✓ |
 | `deny-arrival` | `group` `area` `around` `withinM` `holdSec` |  | ✓ | ✓ |
 | `escort` | `group` `maxM` `awaySec` |  | ✓ | ✓ |
 | `reach` | `group` `area` `atLeast` `atMost` `atLeastFrac` |  | 只寫最多 | ✓ |
@@ -3219,7 +3226,7 @@
 | `hold` | `area` `sec` |  |  | ✓ |
 | `survive-until` | `sec` |  |  | ✓ |
 | `cease-fire` | `group` `withinM` |  | ✓ | 之後（CAP-51） |
-| `tonnage` | `group` `atLeast` |  |  | ✓ |
+| `tonnage` | `group` `atLeast` `countDoomed` |  |  | ✓ |
 | `fuel` | `atLeast` |  | ✓ | ✓ |
 | `no-friendly-fire` | `atMost` |  | ✓ | ✓ |
 | `no-hit-tag` | `tag` `atMost` |  | ✓ | ✓ |
@@ -3233,7 +3240,7 @@
 | `breach` | `group` `area` `atLeast` |  |  | 之後（CAP-43） |
 | `keep-in-box` | `box` `of` `sec` `breaks` |  |  | 之後（CAP-84） |
 | `fire-spread` | `group` `atLeast` `atMost` `atLeastFrac` |  | 只寫最多 | 之後（海面油火，4-3b；**補**） |
-| `inflight` | `kind` `atMost` `atLeast` |  | 只寫最多 | ✓（**補**） |
+| `inflight` | `kind` `from` `atMost` `atLeast` |  | 只寫最多 | ✓（**補**） |
 
 ### 命令與時間表動作的參數
 

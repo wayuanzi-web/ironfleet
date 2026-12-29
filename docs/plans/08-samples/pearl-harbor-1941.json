@@ -47,11 +47,10 @@
       "goal": {
         "historic": {
           "win": {
-            "all": [
-              {"protect": {"group": ["arizona", "oklahoma", "west-virginia", "nevada"], "atLeast": 2, "segment": "nevada-run"}},
-              {"shoot-down": {"by": "player", "atLeast": 3}}
-            ]
+            "all": [{"protect": {"group": ["arizona", "oklahoma", "west-virginia", "nevada"], "atLeast": 2}}, {"shoot-down": {"by": "player", "atLeast": 3}}]
           },
+          "lose": {"protect-failed": {"group": ["arizona", "oklahoma", "west-virginia", "nevada"]}},
+          "partial": [{"when": {"protect": {"group": "nevada", "atLeast": 1}}, "stars": 0, "text": "result.nevada-got-out"}],
           "stars": [
             {"win": true},
             {"all": [{"hull": {"atLeastFrac": 0.5}}, {"not": {"player-lost": true}}]},
@@ -328,7 +327,7 @@
       "lanes": [
         {
           "id": "east",
-          "path": "@lane_east",
+          "path": "@lane_torp_east",
           "altM": [150, 60, 20],
           "waves": [
             {"group": "t-okla", "arriveAt": 80, "spacingM": 200, "targets": ["oklahoma", "west-virginia"]},
@@ -337,7 +336,7 @@
         },
         {
           "id": "west",
-          "path": "@lane_west",
+          "path": "@lane_torp_west",
           "altM": [150, 60, 20],
           "waves": [
             {"group": "c-torpedo", "arriveAt": 85, "spacingM": 200, "targets": ["auxiliaries"]},
@@ -345,30 +344,43 @@
           ]
         },
         {
-          "id": "high",
-          "path": "@lane_high",
+          "id": "high-a",
+          "path": "@lane_high_a",
           "altM": [3000, 3000],
-          "waves": [
-            {"group": "level-arizona", "arriveAt": 145, "spacingM": 200, "targets": ["arizona", "tennessee"], "ifTargetGone": "nearest"},
-            {"group": "c-level", "arriveAt": 150, "spacingM": 200, "targets": ["auxiliaries"]}
-          ]
+          "waves": [{"group": "level-arizona", "arriveAt": 145, "spacingM": 200, "targets": ["arizona", "tennessee"], "ifTargetGone": "nearest"}]
         },
         {
-          "id": "north-west",
-          "path": "@lane_cloud_nw",
+          "id": "high-b",
+          "path": "@lane_high_b",
+          "altM": [3000, 3000],
+          "waves": [{"group": "c-level", "arriveAt": 150, "spacingM": 200, "targets": ["auxiliaries"]}]
+        },
+        {
+          "id": "hangar",
+          "path": "@lane_dive_hangar",
           "altM": [2400, 1200, 400],
-          "waves": [
-            {"group": "d-hangar", "arriveAt": 95, "spacingM": 200, "targets": ["ford-hangar"]},
-            {"group": "d-pair", "arriveAt": 222, "spacingM": 200, "targets": ["maryland", "california"]}
-          ]
+          "waves": [{"group": "d-hangar", "arriveAt": 95, "spacingM": 200, "targets": ["ford-hangar"]}]
         },
         {
-          "id": "south",
-          "path": "@lane_cloud_s",
+          "id": "cloud-a",
+          "path": "@lane_dive_cloud_a",
           "altM": [2400, 1200, 400],
           "waves": [
             {"group": "d-california", "arriveAt": 215, "spacingM": 200, "targets": ["california"]},
-            {"group": "d-nevada", "arriveAt": 285, "spacingM": 200, "targets": ["nevada"]},
+            {"group": "d-nevada", "arriveAt": 285, "spacingM": 200, "targets": ["nevada"]}
+          ]
+        },
+        {
+          "id": "cloud-b",
+          "path": "@lane_dive_cloud_b",
+          "altM": [2400, 1200, 400],
+          "waves": [{"group": "d-pair", "arriveAt": 222, "spacingM": 200, "targets": ["maryland", "california"]}]
+        },
+        {
+          "id": "dock",
+          "path": "@lane_dive_dock",
+          "altM": [2400, 1200, 400],
+          "waves": [
             {"group": "c-dive-dock", "arriveAt": 218, "spacingM": 200, "targets": ["pennsylvania"]},
             {"group": "c-dive-shaw", "arriveAt": 290, "spacingM": 200, "targets": ["auxiliaries"]}
           ]
@@ -377,18 +389,43 @@
       "events": [
         {
           "id": "nevada-sails",
-          "when": {"t": 150},
+          "when": {"t": 45},
           "do": [
             {"order": "nevada", "to": {"do": "follow-route", "route": "@lane_channel"}},
             {"report": "pearl.report.nevada"},
-            {"bar": {"text": "bar.nevada-distance", "show": {"reach": {"group": "nevada", "area": "@area_channel_out"}}}}
+            {"bar": {"text": "bar.nevada-distance", "show": {"reach": {"group": "nevada", "area": "@line_1010_dock"}}}}
           ]
         },
         {"id": "zeros-in", "when": {"t": 200}, "do": {"spawn": ["zeros", "c-zero-2"]}},
         {"id": "p36-up", "when": {"t": 180}, "do": {"spawn": "p36s"}},
-        {"id": "p40-up", "when": {"all": [{"t": 180}, {"protect": {"group": "ford-hangar", "atLeast": 1}}]}, "do": {"spawn": "p40s"}}
+        {"id": "p40-up", "when": {"all": [{"t": 180}, {"protect": {"group": "ford-hangar", "atLeast": 1}}]}, "do": {"spawn": "p40s"}},
+        {
+          "id": "attack-over",
+          "when": {
+            "all": [
+              {"released": {"group": ["torpedo", "dive", "level-arizona"], "atLeastFrac": 1, "countKills": true}},
+              {"inflight": {"from": ["torpedo", "dive", "level-arizona"], "atMost": 0}}
+            ]
+          },
+          "do": {"report": "pearl.report.attack-over"}
+        }
       ],
-      "endWhen": {"any": [{"cleared": {"group": ["torpedo", "dive", "level-arizona", "others"], "atLeast": "all"}}, {"t": 780}]},
+      "endWhen": {
+        "any": [
+          {
+            "all": [
+              {"t": {"sec": 3, "after": "attack-over"}},
+              {
+                "not": {
+                  "all": [{"strafe-chain": {"by": "player", "count": 2, "times": 2}}, {"not": {"strafe-chain": {"by": "player", "count": 2, "times": 3}}}]
+                }
+              }
+            ]
+          },
+          {"t": {"sec": 20, "after": "attack-over"}},
+          {"t": 360}
+        ]
+      },
       "roles": {
         "fighter": {
           "side": "blue",
@@ -408,7 +445,7 @@
                 {
                   "all": [
                     {"damage-taken": {"group": "wards", "kind": "magazine", "atMost": 0}},
-                    {"protect": {"group": "nevada", "atLeast": 1, "notIn": "@area_channel"}}
+                    {"protect": {"group": "nevada", "atLeast": 1, "notIn": "@area_channel_block"}}
                   ]
                 }
               ],
@@ -421,12 +458,7 @@
                     "not": {"any": [{"sink-class": {"group": "wards", "class": "cap-left"}}, {"sink-class": {"group": "wards", "class": "cap-right"}}]}
                   }
                 },
-                {
-                  "id": "nevada-out",
-                  "text": "order.nevada-out",
-                  "kind": "escort",
-                  "when": {"reach": {"group": "nevada", "area": "@area_channel_out"}}
-                },
+                {"id": "nevada-out", "text": "order.nevada-out", "kind": "escort", "when": {"reach": {"group": "nevada", "area": "@line_1010_dock"}}},
                 {
                   "id": "close-only",
                   "text": "order.close-only",
@@ -485,6 +517,7 @@
         "attackersScale": 1.5,
         "mainTough": {"group": "wards", "hpScale": 2},
         "patch": [
+          {"remove": "events.attack-over"},
           {
             "set": "endWhen",
             "to": {
@@ -693,14 +726,14 @@
       ],
       "lanes": [
         {
-          "id": "high",
-          "path": "@lane_high",
+          "id": "high-a",
+          "path": "@lane_high_a",
           "altM": [3000, 3000],
           "waves": [{"group": "level", "arriveAt": 75, "spacingM": 200, "targets": ["arizona"]}]
         },
         {
           "id": "east",
-          "path": "@lane_east",
+          "path": "@lane_torp_east",
           "altM": [150, 60, 20],
           "waves": [
             {"group": "t-okla", "arriveAt": 130, "spacingM": 200, "targets": ["oklahoma"]},
@@ -709,12 +742,22 @@
         },
         {
           "id": "west",
-          "path": "@lane_west",
+          "path": "@lane_torp_west",
           "altM": [150, 60, 20],
           "waves": [{"group": "c-torpedo", "arriveAt": 90, "spacingM": 200, "targets": ["auxiliaries"]}]
         }
       ],
-      "endWhen": {"any": [{"released": {"group": "level", "atLeastFrac": 1}}, {"t": 150}]},
+      "endWhen": {
+        "any": [
+          {
+            "all": [
+              {"released": {"group": ["level", "t-okla", "t-wv"], "atLeastFrac": 1, "countKills": true}},
+              {"inflight": {"from": ["level", "t-okla", "t-wv"], "atMost": 0}}
+            ]
+          },
+          {"t": 180}
+        ]
+      },
       "roles": {
         "fighter": {
           "side": "blue",
@@ -903,7 +946,7 @@
           "order": {"do": "attack-area", "area": "@area_ewa"}
         }
       ],
-      "endWhen": {"any": [{"shoot-down": {"by": "player", "atLeast": 4}}, {"t": 120}]},
+      "endWhen": {"any": [{"enemy-withdraw": {"group": "strafers", "atLeast": "all", "countKills": true}}, {"t": 120}]},
       "roles": {
         "fighter": {
           "side": "blue",
@@ -921,7 +964,7 @@
       "play": "air",
       "fresh": ["wing", "strafers", "fighter"],
       "env": {"time": "08:30", "sea": 1, "visibilityKm": 20, "cloud": {"cover": 0.4, "baseM": 1500, "topM": 2200, "holes": 5}, "wind": [[0, 60, 4]]},
-      "world": {"terrain": "pearl-harbor-1941", "origin": "@area_wheeler", "radiusKm": 9},
+      "world": {"terrain": "wheeler-1941", "origin": "@rwy_wheeler", "radiusKm": 9},
       "groups": [
         {
           "id": "wing",
@@ -953,8 +996,21 @@
         },
         {"id": "parked", "side": "blue", "unit": "pacific.p40-parked", "count": 8, "at": "@area_wheeler_line"}
       ],
-      "events": [{"id": "wing-hit", "when": {"t": 50}, "do": {"zone": "wing", "set": {"engine": "suppressed"}}}],
-      "endWhen": {"any": [{"cleared": {"group": ["tail-zero", "strafers"], "atLeast": "all"}}, {"t": 120}]},
+      "events": [
+        {
+          "id": "airborne",
+          "when": {"state-time": {"who": "player", "state": "above-alt", "altM": 15, "atLeast": 1}},
+          "do": {"report": "pearl.report.airborne"}
+        },
+        {"id": "wing-hit", "when": {"t": 50}, "do": {"zone": "wing", "set": {"engine": "suppressed"}}}
+      ],
+      "endWhen": {
+        "any": [
+          {"enemy-withdraw": {"group": ["tail-zero", "strafers"], "atLeast": "all", "countKills": true}},
+          {"t": {"sec": 120, "after": "airborne"}},
+          {"t": 240}
+        ]
+      },
       "roles": {
         "fighter": {
           "side": "blue",
@@ -1145,12 +1201,19 @@
       ],
       "lanes": [
         {
-          "id": "south",
-          "path": "@lane_cloud_s",
+          "id": "cloud-a",
+          "path": "@lane_dive_cloud_a",
           "altM": [2400, 1200, 400],
           "waves": [
             {"group": "d-first", "arriveAt": 45, "spacingM": 200, "targets": ["nevada"]},
-            {"group": "d-second", "arriveAt": 65, "spacingM": 200, "targets": ["nevada"]},
+            {"group": "d-second", "arriveAt": 65, "spacingM": 200, "targets": ["nevada"]}
+          ]
+        },
+        {
+          "id": "dock",
+          "path": "@lane_dive_dock",
+          "altM": [2400, 1200, 400],
+          "waves": [
             {"group": "c-dock", "arriveAt": 50, "spacingM": 200, "targets": ["pennsylvania"]},
             {"group": "c-shaw", "arriveAt": 60, "spacingM": 200, "targets": ["auxiliaries"]}
           ]
@@ -1214,6 +1277,17 @@
           "do": {"order": "zeros", "to": {"do": "attack", "target": "player"}}
         }
       ],
+      "endWhen": {
+        "any": [
+          {
+            "all": [
+              {"released": {"group": ["d-first", "d-second"], "atLeastFrac": 1, "countKills": true}},
+              {"inflight": {"from": ["d-first", "d-second"], "atMost": 0}}
+            ]
+          },
+          {"t": 120}
+        ]
+      },
       "roles": {
         "fighter": {
           "side": "blue",
@@ -1222,7 +1296,7 @@
           "onPlayerLost": {"do": "next-unit", "when": "next-seg", "lives": 3, "from": "@same"},
           "onDry": {"do": "finish", "text": "dry.guns"},
           "start": {"from": "air", "at": "@spawn_player_high", "hdg": 180, "alt": 2500, "speed": 120},
-          "bar": {"text": "bar.nevada-distance", "show": {"reach": {"group": "nevada", "area": "@area_channel_out"}}}
+          "bar": {"text": "bar.nevada-distance", "show": {"reach": {"group": "nevada", "area": "@area_hospital_point"}}}
         }
       }
     }
@@ -1243,8 +1317,9 @@
           "effect": [
             {
               "set": "chains.air.goal.historic.win",
-              "to": {"all": [{"shoot-down": {"by": "player", "atLeast": 4}}, {"protect": {"group": "nevada", "atLeast": 1, "segment": "nevada-run"}}]}
-            }
+              "to": {"all": [{"protect": {"group": "nevada", "atLeast": 1}}, {"shoot-down": {"by": "player", "atLeast": 4}}]}
+            },
+            {"set": "chains.air.goal.historic.lose", "to": {"protect-failed": {"group": "nevada", "atLeast": 1}}}
           ]
         }
       ]
@@ -1275,10 +1350,10 @@
       "id": "maryland",
       "set": "pair",
       "first": 1,
-      "patch": [{"set": "segments.four-waves.lanes.north-west.waves.1.targets", "to": ["maryland", "california"]}]
+      "patch": [{"set": "segments.four-waves.lanes.cloud-b.waves.0.targets", "to": ["maryland", "california"]}]
     },
-    {"id": "tennessee", "set": "pair", "patch": [{"set": "segments.four-waves.lanes.north-west.waves.1.targets", "to": ["tennessee", "california"]}]},
-    {"id": "nevada-early", "set": "nevada", "patch": [{"set": "segments.four-waves.events.nevada-sails.when", "to": {"t": 120}}]},
+    {"id": "tennessee", "set": "pair", "patch": [{"set": "segments.four-waves.lanes.cloud-b.waves.0.targets", "to": ["tennessee", "california"]}]},
+    {"id": "nevada-early", "set": "nevada", "patch": [{"set": "segments.four-waves.events.nevada-sails.when", "to": {"t": 20}}]},
     {"id": "low-cloud", "set": "cloud", "patch": [{"set": "segments.four-waves.env.cloud.baseM", "to": 900}]}
   ],
   "byDifficulty": {
