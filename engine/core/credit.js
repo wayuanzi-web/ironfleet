@@ -8,7 +8,7 @@
 /** 被逼多久以內的還算（步） */
 export const PRESS_STEPS = 600;
 /** 燒起來以後才發生的 */
-const BURN = new Set(['cookoff-start', 'cookoff-cancel', 'chain', 'blast']);
+export const BURN = new Set(['cookoff-start', 'cookoff-cancel', 'chain', 'blast']);
 /** 被什麼逼的 */
 const PRESSED = /** @type {Record<string, string>} */ ({ torpedo: 'torpedo-in-water', bomb: 'bombed', missile: 'missile-inbound', rocket: 'under-fire', depth: 'depth-charged' });
 /** 被打出來的死法；其他寫在 `body.cause` 的（擱淺、墜毀、失速…）都算它自己出事 */
@@ -25,13 +25,13 @@ export const mark = (s, step, how) => ({ step, by: s.by, credit: s.credit, mine:
 /** 已經有的一筆當來源（誘爆波及別人：算點火的那一個的） @param {Blame} b @param {string} side @returns {Source} */
 export const again = (b, side) => ({ by: b.by, side, credit: b.credit, mine: b.mine, hand: b.hand, rel: b.rel, ext: b.ext, weapon: b.weapon, cls: b.cls, target: 0, near: Infinity });
 
-/** 記下這一下：誰打中過它、最後那一下多遠、什麼角度。「最後打傷它的敵人」只有這裡在記 @param {Unit} u @param {Blame} b @param {boolean} foe 拿功勞的是不是它的敵人 */
-export function wound(u, b, foe) { u.last = b; if (foe) u.foe = b; if (b.rel && b.credit) u.shot[b.credit] = { rel: b.rel, ext: b.ext }; }
+/** 記下這一下：誰打中過它、最後那一下多遠、什麼角度。「最後打傷它的敵人」只有這裡在記；沒有人功勞的（敵艦自己爆炸波及的）不算，也不蓋掉以前的 @param {Unit} u @param {Blame} b @param {boolean} foe 拿功勞的是不是它的敵人 */
+export function wound(u, b, foe) { u.last = b; if (foe && b.credit) u.foe = b; if (b.rel && b.credit) u.shot[b.credit] = { rel: b.rel, ext: b.ext }; }
 /** 還在逼它的；太久了就不算 @param {Unit} u @param {number} step */
 const pressing = (u, step) => u.press && step - u.press.step <= PRESS_STEPS ? u.press : null;
 /**
  * 同一方互撞算誰的：先給正在逼它們的（被撞的先看，再看撞它的），沒有才給最後打傷被撞那一艘的敵人；都沒有回 `null`，算撞的那一個。
- * 逼它的與打傷它的一定是敵人。同一步的撞擊要全部先問完，再扣傷害，才不會跟著單位的先後變。
+ * 逼它的與打傷它的一定是敵人，也一定有人拿功勞（沒有的 `press()`、`wound()` 不會記）。同一步的撞擊要全部先問完，再扣傷害，才不會跟著單位的先後變。
  * @param {Unit} u 撞的 @param {Unit} to 被撞的 @param {number} step @param {(id: number) => string} sideOf @returns {Source | null}
  */
 export function pushed(u, to, step, sideOf) {
@@ -71,8 +71,9 @@ export const newsBlame = (u, step, kind, zone) => BURN.has(kind) ? zoneBlame(u, 
 /** 事件的共同欄位 @param {Unit} u @param {Blame} b */
 export const tagOf = (u, b) => ({ who: u.id, target: u.id, by: b.by, cause: b.how, ...(b.credit ? { credit: b.credit } : {}), ...(b.weapon ? { weapon: b.weapon } : {}), ...(b.hand ? { hand: /** @type {const} */ (true) } : {}) });
 
-/** 記下正在逼它的。水裡的魚雷最急，後來的機槍不會蓋掉它 @param {Unit} u @param {Source} s @param {number} step */
+/** 記下正在逼它的；沒有人功勞的不算在逼。水裡的魚雷最急，後來的機槍不會蓋掉它 @param {Unit} u @param {Source} s @param {number} step */
 export function press(u, s, step) {
+  if (!s.credit) return;
   const p = u.press, on = p && step - p.step <= PRESS_STEPS; if (on && p.cls === 'torpedo' && s.cls !== 'torpedo') { p.helped ||= s.mine; return; }
   // `hdg`＝開始被逼的時候朝哪；`drawn`＝轉過來打玩家了；`helped`＝玩家也有份
   u.press = { step, by: s.by, credit: s.credit, mine: s.mine, hand: s.hand, weapon: s.weapon, cls: s.cls, hdg: on ? p.hdg : u.body.hdg, drawn: on ? p.drawn : false, helped: s.mine || (on && p.helped) };

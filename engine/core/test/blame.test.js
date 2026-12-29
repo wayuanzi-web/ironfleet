@@ -1,53 +1,10 @@
 // 誰得功勞、紀錄了什麼：一張總表。每一列是一種經過，逐格對四樣：事件寫誰、算誰的、原因；玩家的星（擊沉）數不數得到；「400 公尺內」的星數不數得到。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { open, run, of, finish } from './lab.js';
-import { SPECS, ARMS, SIT, group, setup, parts, direct, BEHAVIORS } from './fakes.js';
+import { of } from './lab.js';
+import { play, A, B, C, ALLY, OWN, ME, ORDERS } from './stage.js';
 
-const T = setup().tables, quiet = { more: { ammo: {} } };
-/** 誰是誰：甲（出事的）、乙（甲的隊友）、丙（玩家這邊的船）、友軍的砲、甲那邊的砲（打歪會傷到自己人）、玩家。真的單位編號看 `ORDERS` 怎麼排，預期值不跟著變 */
-const A = 1, B = 2, C = 3, ALLY = 4, OWN = 5, ME = 6;
-const still = { ...SPECS.jet, hp: 900, move: [{ kind: 'fixed-wing', params: { ...SPECS.jet.move[0].params, maxSpeed: 1, accel: 0 } }] };
-/** 單位編號的先後：照順序、甲乙對調、全部倒過來 */
-const ORDERS = [[A, B, C, ALLY, OWN], [B, A, C, ALLY, OWN], [OWN, ALLY, C, B, A]];
-/** 甲、乙離玩家一樣遠（250 公尺），隔 500 公尺，魚雷一次只逼得到一艘 */
-const X = [0, 0, 500, 250, 900, -900], ZED = [0, 0, 0, 400, 0, 0];
-const gunner = { ...SPECS.post, loadouts: { default: [{ store: 'gun', count: 99 }, { store: 'fish', count: 99 }] } };
-/** 會演戲的行為：`plan` 寫第幾秒誰做什麼；`who`＝第幾艘 */
-const actor = (kind, plan, id, wounds) => { const K = BEHAVIORS[kind]; return { ...K, create: d => ({ ...K.create(d), who: d.spec.who, n: 0, news: [], cause: '' }),
-  step(s, c, w, i, k) { K.step(s, c, w, i, k); const n = s.n++; for (const [sec, what, x] of plan) if (Math.round(sec * 60) === n) {
-    if (what === 'ram' && (s.who === x[0] || s.who === x[1])) s.news.push({ kind: 'ram', at: [0, -2, 0], data: { target: id(s.who === x[0] ? x[1] : x[0]) }, massKg: 1e6, hurt: { power: 1, holeM2: x[2] ?? 0 } });
-    if (what === 'into' && s.who === x[0]) s.news.push({ kind: 'ram', at: [0, -2, 0], data: { target: id(x[1]) }, massKg: 1e6, hurt: { power: x[2], holeM2: 0 } });
-    if (what === 'doom' && s.who === x) s.life = 'doomed'; if (what === 'die' && s.who === x[0]) { s.life = 'dying'; s.cause = x[1]; } } },
-  hurt(s, d, w) { if (d.kind === 'ram') s.hole += d.holeM2; const r = K.hurt(s, d, w); return wounds ? { ...r, cause: wounds } : r; },
-  pose(s, b) { K.pose(s, b); b.cause = s.cause; b.news.push(...s.news.splice(0)); } }; };
-/** 這一發要打到誰、要不要點著哪裡：射出去以前由演的人寫好 */
-const aim = { x: 0, z: 0, fire: 0 };
-/** 一枚一定打中。甲那邊的砲是瞄丙、打到自己人（電腦不會故意打自己人） */
-const hitting = { ...direct, canFire: undefined, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [aim.x, p[1] + 40, aim.z]; s.vel = [0, -900, 0]; s.dies = 30; s.seek = { fire: aim.fire }; }, onHit: (_w, s) => ({ kind: 'blast', power: 1, radiusM: 0, igniteP: s.seek?.fire ?? 0 }) };
-/** 從目標旁邊 30 公尺平行開過去，50 秒後最近 */
-const passing = { ...parts().weapons.torpedo, canFire: undefined, spawn(_w, _a, _to, _aim, _r, s) { s.pos = [aim.x + 42, -3, 1000]; s.vel = [0, 0, -20]; s.dies = 5000; } };
-/**
- * 演一場。`plan` 的動作：`hit`／`fish`＝［誰, 打誰］、`ram`＝［誰, 誰, 破口］、`auto`＝［玩家, 打誰］交給自動砲手、`helm`＝交給電腦開、`into`＝［誰, 撞誰, 多重］只有一邊報、`doom`＝誰、`die`＝［誰, 原因］
- * `o`：`more` 開場換哪幾格、`cut` 第幾秒存檔還原、`order` 編號怎麼排、`withinM` 第三顆星幾公尺內、`star` 第三顆星再改哪幾格、`wounds` 行為模組回報的傷法、`me` 玩家開場在哪
- * @returns 出事那一艘的［by, credit, cause, 玩家的星, 400 公尺內的星, 是不是算親手］
- */
-function play(plan, victim = A, air = false, { more = {}, cut = 0, order = ORDERS[0], withinM = 400, me: seat = {}, role = {}, star = {}, wounds = '' } = {}) {
-  const id = who => who === ME ? 6 : order.indexOf(who) + 1, back = n => n === 6 ? ME : n ? order[n - 1] : 0, point = f => { aim.x = X[f[2][1]]; aim.z = ZED[f[2][1]] + (f[2][2] ?? 0); aim.fire = f[2][3] ?? 0; };
-  const fires = plan.filter(p => ['hit', 'fish', 'auto', 'helm'].includes(p[1])), S0 = BEHAVIORS.static, tab = (who, base) => ({ ...base, who });
-  const post = { ...S0, create: d => ({ ...S0.create(d), who: d.spec.who, k: 0 }), control(s, p, w) { const c = S0.control(s, p, w), n = s.k++; return { ...c, fire: fires.filter(f => f[2][0] === s.who && Math.round(f[0] * 60) === n).map(f => { point(f); return { weapon: f[1] === 'fish' ? 'fish' : 'gun', target: id(f[2][0] === OWN ? C : f[2][1]) }; }) }; } };
-  const units = { ...SPECS, still: tab(ME, still), a: tab(A, air ? still : SPECS.hull), b: tab(B, air ? still : SPECS.hull), c: tab(C, air ? still : SPECS.hull), ally: tab(ALLY, gunner), own: tab(OWN, gunner) }, y = air ? 100 : 0, kind = air ? 'shoot-down' : 'sink', name = ['', 'a', 'b', 'c'][victim];
-  const at = air ? [250, 200, 0] : [250, 100, 0], where = (name, side, spec, i, x) => group(name, side, spec, [X[i], i > C ? 0 : y, ZED[i]], x), GROUPS = [null, where('a', 'red', 'a', A, quiet), where('b', 'red', 'b', B, quiet), where('c', 'blue', 'c', C, quiet), where('ally', 'blue', 'ally', ALLY), where('own', 'red', 'own', OWN)], me = { by: 'player', group: name, atLeast: 1 };
-  let b = open({ tables: { ...T, units, weapons: { ...ARMS, egg: ARMS.fish } }, env: { sea: 0, visibilityKm: 40, light: 1 }, groups: order.map(i => GROUPS[i]),
-    roles: [{ ...setup().roles[0], unit: 'still', start: { at, hdg: -Math.PI / 2, speed: 0, ...seat }, ...role }], goal: { win: { t: 119 }, stars: [{ win: true }, { [kind]: me }, { [kind]: { ...me, withinM, aboveM: 50, angleDeg: [0, 180], ...star } }], hold: false }, endWhen: { t: 120 }, ...more }, { behaviors: { ...BEHAVIORS, surface: actor('surface', plan, id, wounds), 'fixed-wing': actor('fixed-wing', plan, id, wounds), static: post }, weapons: { ...parts().weapons, gun: hitting, torpedo: passing } });
-  b.sit({ ...SIT, unit: ME }); const mine = fires.filter(f => f[2][0] === ME);
-  const press = (/** @type {any} */ _b, /** @type {number} */ n) => { for (const f of mine) { const s = Math.round(f[0] * 60), key = f[1] === 'fish' ? 'drop.main' : 'fire.main'; if (n === s) { point(f); b.act('target.pick', { unit: id(f[2][1]) }); if (f[1] === 'auto' || f[1] === 'helm') { b.act('auto', f[1] === 'auto' ? 'guns' : 'helm'); continue; } b.act(key); } if (n === s + 1 && key === 'fire.main') b.act(key, undefined, true); } }, head = cut ? run(b, cut, press) : []; if (cut) b = b.core.restoreBattle(b.save(), b.rules);
-  const { ev: tail, r } = finish(b, 400, press), ev = [...head, ...tail];
-  assert.deepEqual(of(ev, 'hit').filter(e => e.cause !== 'ram').map(e => [back(e.by), back(e.target)]), fires.filter(f => f[1] === 'hit' || f[1] === 'auto').map(f => f[2].slice(0, 2)), '該打中的都打中了');
-  const l = of(ev, 'life').find(e => e.who === id(victim)), u = r.units.find(x => x.group === name); assert.ok(l, '沒有出事'); assert.deepEqual([u.by, u.credit], [l.by, l.credit ?? null], '結算和事件寫的一樣');
-  return { back, row: [back(l.by), back(l.credit ?? 0), l.cause, r.stars[1].ok, r.stars[2].ok, !!l.hand], ev, r };
-}
-const Y = true, N = false, hit = (t, who, to = A) => [t, 'hit', [who, to]], lit = (t, who, z) => [t, 'hit', [who, A, z, 1]], fish = (t, who, to = A) => [t, 'fish', [who, to]], into = (t, x, y, hard) => [t, 'into', [x, y, hard]], ram = (t, x = A, y = B, hole = 0) => [t, 'ram', [x, y, hole]], die = (t, how, who = A) => [t, 'die', [who, how]];
+const Y = true, N = false, hit = (t, who, to = A) => [t, 'hit', [who, to]], lit = (t, who, z) => [t, 'hit', [who, A, z, 1]], fish = (t, who, to = A, sec, from) => [t, 'fish', [who, to, sec, from]], into = (t, x, y, hard, hole) => [t, 'into', [x, y, hard, hole]], blast = (t, who, to, hard) => [t, 'blast', [who, to, hard]], ram = (t, x = A, y = B, hole = 0) => [t, 'ram', [x, y, hole]], die = (t, how, who = A) => [t, 'die', [who, how]];
 
 /** ［經過, 計畫, 看哪一艘, by, credit, cause, 玩家的星, 400 公尺內的星, 算親手］ */
 const SHIPS = [
@@ -98,6 +55,26 @@ const SHIPS = [
   ['兩邊差一步才各報一筆，倒過來', [hit(5, ME), hit(8, ALLY, B), into(30, A, B, 1), into(30.02, B, A, 1), die(105, 'flood')], A, B, ME, 'ram', Y, Y, Y],
   ['同一步被隊友輕輕碰、被玩家這邊的船重重撞', [into(20, B, A, 1), into(20, C, A, 9), die(60, 'flood')], A, C, C, 'ram', N, N, N],
   ['同一步被隊友重重撞、被玩家這邊的船輕輕碰', [into(20, B, A, 9), into(20, C, A, 1), die(60, 'flood')], A, B, B, 'ram', N, N, N],
+  ['同一刻被友軍和自己人打中，照射的人在哪裡，不看編號', [hit(5, OWN), hit(5, ALLY), die(5.2, '')], A, ALLY, ALLY, 'gun', N, N, N],
+  ['同一步被兩艘一樣重地撞：照位置，不看編號', [into(20, B, A, 5), into(20, C, A, 5), die(60, 'flood')], A, B, B, 'ram', N, N, N],
+  ['破口也算重：輕輕碰但撞出大洞的那一艘算', [into(20, B, A, 2), into(20, C, A, 1, 3), die(60, 'flood')], A, C, C, 'ram', N, N, N],
+  ['被玩家這邊的船撞過，5 秒後又撞沉隊友：還算在逼它', [into(20, C, A, 1), ram(25), die(60, 'flood', B)], B, A, C, 'ram', N, N, N],
+  ['玩家和友軍的魚雷同一刻到，照位置，不看編號', [fish(5, ME, A, 50, 1), fish(5, ALLY, A, 50, -1), die(30, 'aground')], A, A, ALLY, 'aground', N, N, N],
+  ['玩家和友軍的魚雷同一刻到，照位置，兩邊對調', [fish(5, ME, A, 50, -1), fish(5, ALLY, A, 50, 1), die(30, 'aground')], A, A, ME, 'aground', Y, N, Y],
+  ['玩家的魚雷還在 3,000 公尺以外：不算逼', [fish(5, ME, A, 170), die(12, 'aground')], A, A, 0, 'aground', N, N, N],
+  ['玩家的魚雷進了 3,000 公尺：開始算', [fish(5, ME, A, 170), die(30, 'aground')], A, A, ME, 'aground', Y, N, Y],
+  // 沒有人功勞的爆炸：不算在逼它，也不蓋掉打傷它的敵人
+  ...[25, 60].map(t => [`對面的船自己爆炸波及它，第 ${t} 秒和隊友互撞`, [blast(20, C, A), ram(t), die(105, 'flood')], A, B, B, 'ram', N, N, N]),
+  ['玩家打傷過，對面的船自己爆炸波及它，很久以後互撞', [hit(5, ME), blast(20, C, A), ram(60), die(105, 'flood')], A, B, ME, 'ram', Y, Y, Y],
+  ['玩家打傷過，對面的船自己爆炸波及它，馬上互撞', [hit(5, ME), blast(20, C, A), ram(22), die(105, 'collision')], A, A, ME, 'collision', Y, Y, Y],
+  ['玩家打傷過，對面的船自己爆炸波及它，很久以後擱淺', [hit(5, ME), blast(20, C, A), die(60, 'aground')], A, A, ME, 'aground', Y, Y, Y],
+  ['躲玩家的魚雷，對面的船自己爆炸波及它，擱淺', [fish(5, ME), blast(20, C, A), die(25, 'aground')], A, A, ME, 'aground', Y, N, Y],
+  ['對面的船自己爆炸波及它，馬上擱淺', [blast(20, C, A), die(22, 'aground')], A, A, 0, 'aground', N, N, N],
+  // 同一步又撞、又爆、又沉：照事發以前的樣子算，誰先比對都一樣
+  ...['flood', ''].flatMap(how => [[A, B], [B, A]].map(([x, y]) => [`玩家打傷${x === A ? '甲' : '乙'}、友軍打傷另一艘，互撞那一步玩家打傷的那艘爆炸，另一艘當場沉（${how || '沒寫原因'}）`, [hit(5, ME, x), hit(8, ALLY, y), ram(30), blast(30, x, y), die(30, how, y)], y, ME, ME, 'cook-off', Y, Y, Y])),
+  ['同一步互相爆炸波及、兩艘一起沉', [hit(5, ME), hit(8, ALLY, B), blast(30, A, B), blast(30, B, A), die(30, '', B), die(30, '')], A, ALLY, ALLY, 'cook-off', N, N, N],
+  ['同一步兩艘爆炸波及同一艘，算重的', [hit(5, ME, B), hit(8, OWN, C), blast(30, B, A, 9), blast(30, C, A, 1), die(30, '')], A, ME, ME, 'cook-off', Y, Y, Y],
+  ['同一步兩艘爆炸波及同一艘，算重的，倒過來', [hit(5, ME, B), hit(8, OWN, C), blast(30, B, A, 1), blast(30, C, A, 9), die(30, '')], A, OWN, OWN, 'cook-off', N, N, N],
   // 逼多久、誰在逼
   ['躲玩家的魚雷，魚雷過去 12 秒後才擱淺：不算逼', [fish(5, ME), die(68, 'aground')], A, A, 0, 'aground', N, N, N],
   ['躲玩家的魚雷，魚雷過去 5 秒後擱淺：還算', [fish(5, ME), die(60, 'aground')], A, A, ME, 'aground', Y, N, Y],
@@ -171,4 +148,13 @@ test('撞擊不算玩家「打中」，也不算玩家誤傷；敵艦互撞不�
 });
 test('「同一次齊射」「同一趟」：只是逼到出事、沒有打中的，不知道是哪一次，不算在一起', () => {
   for (const [key, want] of [['sameSalvo', N], ['samePass', N], ['', Y]]) { const plan = [fish(5, ME), die(30, 'aground'), fish(45, ME, B), die(70, 'aground', B)]; assert.equal(play(plan, A, false, { star: { group: ['a', 'b'], atLeast: 2, withinM: undefined, aboveM: undefined, angleDeg: undefined, ...(key ? { [key]: true } : {}) } }).row[4], want, key); }
+});
+test('時間表弄壞對面的船，它再爆炸波及過來：一樣沒有人的功勞，之後互撞不會停掉', () => {
+  for (const order of ORDERS) assert.deepEqual(play([blast(20, C, A), ram(25), die(105, 'flood')], A, false, { order, more: { events: [{ id: 'x', when: { t: 15 }, do: { zone: 'c', set: { bridge: 'destroyed' } } }] } }).row, [B, B, 'ram', N, N, N]);
+});
+test('撞的時候對方已經不在場：這一撞不算', () => {
+  const at = sec => of(play([die(3, '', B), into(sec, A, B, 5), die(110, 'aground')]).ev, 'hit').length; assert.equal(at(4), 1, '還在沉的時候撞得到'); assert.equal(at(100), 0);
+});
+test('挨撞的那一下才爆的：下一步報出來，功勞算撞它的；波及的也算', () => {
+  const { ev, row } = play([into(20, C, A, 5), die(60, 'flood', B)], B, false, { wounds: '', pop: { who: A, to: B } }), l = of(ev, 'blast'); assert.deepEqual(l.map(e => [e.who, e.credit]), [[A, C]]); assert.deepEqual(row.slice(0, 3), [C, C, 'cook-off']);
 });

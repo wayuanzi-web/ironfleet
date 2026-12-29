@@ -9,7 +9,7 @@ import { why as whyOrder, give, drive, spot } from './commands.js';
 import { magazine, stamp, around, heavy } from './shots.js';
 import { shaped, dueNow, mend } from './damage.js';
 import { beginHold, openHold } from './hold.js';
-import { mark, again, zoneBlame, lifeBlame, newsBlame, tagOf, press as pressed, pressTag, passBy, passIn, pushed, wound } from './credit.js';
+import { mark, again, zoneBlame, lifeBlame, newsBlame, tagOf, press as pressed, pressTag, passBy, passIn, pushed, wound, BURN } from './credit.js';
 import { judge, out as outOf, isMount, PASS } from './conditions.js';
 import { timeline, beginTime } from './timeline.js';
 import { begin, tick, settleOne, closes, reached, holds, timeUp, canRetry, canFast, leaves } from './end.js';
@@ -350,7 +350,10 @@ export function openSim(parts, setup, rules, saved, host) {
   function rec(k, who, x) { return { k, step: S.step, who, by: 0, credit: 0, mine: false, hand: false, rel: null, ext: null, weapon: '', cls: '', part: '', kind: '', state: '', result: '', missM: Infinity, how: '', at: null, ...x }; }
   /** @param {import('./credit.js').Source} s */
   const from = s => ({ by: s.by, credit: s.credit, mine: s.mine, hand: s.hand, rel: s.rel && { ...s.rel }, ext: s.ext && { ...s.ext }, weapon: s.weapon, cls: s.cls });
-  const near = (/** @type {Shot} */ s, /** @type {Unit} */ u) => { J.feed(rec('near', u, from(s))); press(u, s); };
+  /** 這一步從誰旁邊飛過的，收齊了照 `before` 的先後記 */
+  const grazed = /** @type {{ s: Shot, u: Unit }[]} */ ([]), near = (/** @type {Shot} */ s, /** @type {Unit} */ u) => { grazed.push({ s, u }); };
+  /** 同一刻的兩枚彈誰先：照射的人在哪裡，不看編號；同一個人射的才看第幾枚 @param {Shot} a @param {Shot} b */
+  function before(a, b) { const p = R.by(a.by).body.pos, q = R.by(b.by).body.pos; return p[0] - q[0] || p[2] - q[2] || p[1] - q[1] || a.id - b.id; }
   /** @param {Unit} u @param {import('./credit.js').Source} s */
   function press(u, s) { if (R.relation(u.side, s.side) === 'enemy') pressed(u, s, S.step); }
   /** 船、潛艦、固定的東西照分區的形狀判有沒有碰到；飛機、車、隊伍外框就算 @param {Unit} u */
@@ -362,15 +365,16 @@ export function openSim(parts, setup, rules, saved, host) {
       const w = spec['#' + s.weapon], to = s.target ? R.by(s.target) ?? null : null; s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2];
       parts.weapons[s.cls].step(w, s, to, world); s.run += dist(s.prev, s.pos); const t = mag.touch(s, S.units, world, near, ray, bodyOf); if (t) { touches.push(t); s.on = false; } else if (n >= s.dies) { touches.push({ shot: s, unit: 0, tau: 1, local: [0, 0, 0], normal: [0, 1, 0], at: [...s.pos], into: 'time' }); s.on = false; }
     }
+    if (grazed.length) { if (grazed.length > 1) grazed.sort((a, b) => before(a.s, b.s)); for (const { s, u } of grazed) { J.feed(rec('near', u, from(s))); press(u, s); } grazed.length = 0; }
     if (n % 30 === 0) chase();
-    if (!touches.length) return; touches.sort((a, b) => a.tau - b.tau || a.shot.id - b.shot.id); for (const t of touches) land(t);
+    if (!touches.length) return; touches.sort((a, b) => a.tau - b.tau || before(a.shot, b.shot)); for (const t of touches) land(t);
     mag.sweepUp();
   }
   /** 水裡的魚雷逼的是它正往哪一艘去的那一艘，不只是瞄準的那一艘。好幾枚一起來，算最快到的那一枚，不看誰先射、編號幾號 */
   function chase() {
     const fish = S.live.filter(s => s.on && s.cls === 'torpedo' && s.born !== S.step); if (!fish.length) return;
     for (const u of S.units) if (slotOf(u.cls) === 'ship' && R.able(u)) {
-      const l = fish.filter(s => flat(s.pos, u.body.pos) < TORPEDO.fromM && passBy(s, u) < TORPEDO.passM); if (l.length > 1) l.sort((a, b) => passIn(b, u) - passIn(a, u) || b.pos[0] - a.pos[0] || b.pos[2] - a.pos[2]); for (const s of l) press(u, s);
+      const l = fish.filter(s => flat(s.pos, u.body.pos) < TORPEDO.fromM && passBy(s, u) < TORPEDO.passM); if (l.length > 1) l.sort((a, b) => passIn(b, u) - passIn(a, u) || b.pos[0] - a.pos[0] || b.pos[2] - a.pos[2] || before(a, b)); for (const s of l) press(u, s);
     }
   }
   /** @param {import('./shots.js').Touch} t */
@@ -424,13 +428,25 @@ export function openSim(parts, setup, rules, saved, host) {
         (result, m = u.body.pos[1] < -0.5 ? 'under' : 'skin') => ({ at, vel: [0, 0, 0], normal: dmg.normal, chargeKg: 0, weapon: 'cook-off', result, medium: m, mat: 'steel', depthM: Math.max(0, -at[1]), radiusM: 0 }));
     });
   }
-  /** 撞擊：這一步的全部收齊，功勞照撞上以前的樣子算好，再一起扣傷害，結果不跟著單位的先後變。比對誰沒了以前做，兩邊同一步一起沒了的，也都知道是撞沒的 */
-  function rams() {
-    /** @type {{ u: Unit, to: Unit, e: import('./parts.js').News, owe: import('./credit.js').Source | null }[]} */ const all = [];
-    for (const u of S.units) { const l = u.body.news; if (!l.length || !u.entered || u.left !== null) continue; for (let i = 0; i < l.length;) if (l[i].kind === 'ram') { const e = l.splice(i, 1)[0], to = R.by(e.data?.target); if (to && to !== u && R.here(to) && e.hurt) all.push({ u, to, e, owe: R.relation(u.side, to.side) === 'enemy' ? null : pushed(u, to, S.step, i => R.by(i).side) }); } else i++; }
-    // 同一步被好幾艘撞到，最重的那一下排最後，算它的
-    if (all.length > 1) all.sort((a, b) => weigh(a.e) - weigh(b.e) || a.u.body.pos[0] - b.u.body.pos[0] || a.u.body.pos[2] - b.u.body.pos[2]); for (const x of all) bump(x.u, x.to, x.e, x.owe);
+  /**
+   * 行為模組這一步報的事，一次做完：①全部收齊，撞擊與燒起來的功勞照事發以前的樣子算好 ②撞擊一起扣傷害 ③發事件 ④爆炸一起波及旁邊的。輪到誰比對以前就做完，結果不跟著單位的先後變。
+   * 比對誰沒了以前做，兩邊同一步一起沒了的，也都知道是撞沒的。挨這一下才推的事（被撞到才爆的），下一步再報
+   */
+  function settle() {
+    /** @type {{ u: Unit, to: Unit, e: import('./parts.js').News, owe: import('./credit.js').Source | null }[]} */ const hits = [];
+    /** @type {{ u: Unit, e: import('./parts.js').News, l: import('./credit.js').Blame | null }[]} */ const said = [];
+    for (const u of S.units) if (u.body.news.length && u.entered && u.left === null) for (const e of u.body.news.splice(0)) {
+      if (e.kind !== 'ram') { const l = BURN.has(e.kind) ? newsBlame(u, S.step, e.kind, e.zone) : null; if (l && e.kind === 'chain') u.lit[e.data.to] ??= l; said.push({ u, e, l }); continue; }
+      const to = R.by(e.data?.target); if (to && to !== u && R.here(to) && e.hurt) hits.push({ u, to, e, owe: R.relation(u.side, to.side) === 'enemy' ? null : pushed(u, to, S.step, i => R.by(i).side) });
+    }
+    // 同一步挨好幾下，最重的排最後，算它的
+    if (hits.length > 1) hits.sort(lighter); for (const x of hits) bump(x.u, x.to, x.e, x.owe);
+    if (!said.length) return; for (const x of said) report(x.u, x.e, x.l ??= newsBlame(x.u, S.step, x.e.kind, x.e.zone));
+    const booms = said.filter(x => x.e.hurt); if (booms.length > 1) booms.sort(lighter);
+    for (const { u, e, l } of booms) if (l) wave(u.id, again(l, l.credit ? R.by(l.credit).side : u.side), [...(e.at ?? u.body.pos)], { .../** @type {NonNullable<import('./parts.js').News['hurt']>} */ (e.hurt), chargeKg: e.chargeKg ?? 0, cause: 'cook-off' });
   }
+  /** 輕的在前；一樣重的照位置，不看編號 @param {{ u: Unit, e: import('./parts.js').News }} a @param {{ u: Unit, e: import('./parts.js').News }} b */
+  const lighter = (a, b) => weigh(a.e) - weigh(b.e) || a.u.body.pos[0] - b.u.body.pos[0] || a.u.body.pos[2] - b.u.body.pos[2];
   /** 撞得多重 @param {import('./parts.js').News} e */
   const weigh = e => (e.hurt?.power ?? 0) + (e.hurt?.holeM2 ?? 0);
   /** 撞上去：和彈走同一條路。打中的是撞的那一個；功勞已經定好，敵我對撞、沒有別人有份的算撞的那一個 @param {Unit} u @param {Unit} to @param {import('./parts.js').News} e @param {import('./credit.js').Source | null} by */
@@ -440,19 +456,16 @@ export function openSim(parts, setup, rules, saved, host) {
     const dmg = { step: S.step, tau: 0, target: to.id, at, ...f, kind: 'ram', power: h.power, radiusM: 0, penMm: null, holeM2: h.holeM2 ?? 0, igniteP: h.igniteP ?? 0, chargeKg: 0, massKg: e.massKg ?? 0, fuelKg: 0, by: u.id, side: u.side, weapon: '', shot: 0, cause: 'ram', credit: owe.credit, ...(owe.hand ? { hand: true } : {}), release: null };
     strike(to, s, dmg, null, { who: u.id, by: u.id, credit: owe.credit, ...(owe.weapon ? { weapon: owe.weapon } : {}), ...(owe.hand ? { hand: true } : {}) }, (result, m = at[1] < -0.5 ? 'under' : 'skin') => ({ at, vel: [...u.body.vel], normal: f.normal, chargeKg: 0, weapon: 'ram', result, medium: m, mat: 'steel', depthM: Math.max(0, -at[1]), radiusM: 0, massKg: dmg.massKg }), owe);
   }
-  /** 行為模組報的事 → 事件，補上功勞 @param {Unit} u @param {import('./parts.js').News} e */
-  function report(u, e) {
-    if (e.kind === 'ram') return;                                               // 上面已經算過
-    const l = newsBlame(u, S.step, e.kind, e.zone), at = [...(e.at ?? u.body.pos)], seen = ['blast', 'crash', 'collapse'].includes(e.kind);
-    if (e.kind === 'chain') u.lit[e.data.to] ??= l;
+  /** 行為模組報的事 → 事件，補上功勞 @param {Unit} u @param {import('./parts.js').News} e @param {import('./credit.js').Blame} l */
+  function report(u, e, l) {
+    const at = [...(e.at ?? u.body.pos)], seen = ['blast', 'crash', 'collapse'].includes(e.kind);
     emit(e.kind, e.kind === 'blast' ? { source: 'cookoff', ...e.data } : e.data ?? {}, { ...tagOf(u, l), ...(seen ? { impact: { at, vel: [...u.body.vel], normal: [0, 1, 0], chargeKg: e.chargeKg ?? 0, massKg: e.massKg ?? 0, weapon: e.kind === 'blast' ? 'cook-off' : 'ram', result: 'burst', medium: e.medium ?? (e.kind === 'blast' ? 'inside' : e.data?.into === 'sea' ? 'surface' : 'ground'), mat: e.kind === 'crash' && e.data?.into === 'sea' ? 'water' : 'steel', depthM: Math.max(0, -at[1]), radiusM: e.hurt?.radiusM ?? 0 } } : {}) }, l.mine);
-    if (e.hurt) wave(u.id, again(l, l.credit ? R.by(l.credit).side : u.side), at, { ...e.hurt, chargeKg: e.chargeKg ?? 0, cause: 'cook-off' });
   }
 
   // ════════ 前後比對：狀態變了才發事件 ════════
   /** 有沒有東西變了；大多數的步沒有，先擋掉，下面就不必每步新建物件 @param {Unit} u */
   function moved(u) {
-    const b = u.body, w = u.was; if (b.news.length || w.life !== b.life || w.rest !== b.rest || w.sink !== b.sinkClass || w.also !== b.also.length || w.power !== b.power) { w.power = b.power; return true; }
+    const b = u.body, w = u.was; if (w.life !== b.life || w.rest !== b.rest || w.sink !== b.sinkClass || w.also !== b.also.length || w.power !== b.power) { w.power = b.power; return true; }
     for (const z in b.zones) if (w.zones[z] !== b.zones[z].state || (w.fires[z] ?? 0) !== b.zones[z].fire) return true;
     return u.cls === 'squad' && !u.cleared && b.hull < 0.3;
   }
@@ -460,7 +473,6 @@ export function openSim(parts, setup, rules, saved, host) {
   function compare(u) {
     if (!moved(u)) return;
     const b = u.body, w = u.was, n = S.step;
-    for (const e of b.news.splice(0)) report(u, e);
     for (const z in b.zones) {
       const s = b.zones[z].state, f = b.zones[z].fire;
       if (w.zones[z] !== s) { const better = s === 'ok' || (s === 'suppressed' && w.zones[z] === 'destroyed'), l = better ? { ...mark({ by: u.id, side: u.side, credit: 0, mine: false, hand: false, rel: null, ext: null, weapon: '', cls: '', target: 0, near: 0 }, n, u.script === n ? 'timeline' : 'recovered') } : zoneBlame(u, n, z), kind = kindOf(u, z); w.zones[z] = s; emit('zone', { zone: z, state: s }, tagOf(u, l)); if (!better) { J.feed(rec('zone', u, { ...l, step: n, part: z, kind, state: s })); if (s === 'destroyed') { if (isMount(u, kind)) combo(u, l); if (kind === 'flightdeck') u.deckBy = l; } } urgent.on = true; }
@@ -572,7 +584,7 @@ export function openSim(parts, setup, rules, saved, host) {
     for (let i = 0; i < S.units.length; i++) recover(S.units[i], n);
     for (const u of S.units) if (R.able(u) && u.presence !== 'decor' && u.ctl) shoot(u);                       // ⑥
     flyShots();                                                                                             // ⑦⑧
-    rams();
+    settle();
     for (const u of S.units) if (u.entered && u.left === null) compare(u);
     if (n % RATES.areas === 0) drift(S.world, n, RATES.areas); if (n % RATES.bounds === 0) bounds(); if (n % RATES.history === 0) history();   // ⑨
     for (const w in S.me.refill) if (n >= S.me.refill[w]) { const u = mine(); if (u) u.body.ammo[w] = u.carried[w]; delete S.me.refill[w]; }
