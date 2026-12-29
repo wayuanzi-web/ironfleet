@@ -1,0 +1,22 @@
+{
+ "id": "collapse.cave",
+ "schema": 1,
+ "family": "collapse",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["mat", "normal", "medium"],
+ "priority": 3,
+ "cost": {"near": {"particles": 41, "draws": 0, "tris": 81}, "mid": {"particles": 20, "draws": 0, "tris": 40}, "far": {"particles": 14, "draws": 0, "tris": 28}, "outline": {"particles": 13, "draws": 0, "tris": 26}},
+ "lightSec": 0.4,
+ "sound": "collapse",
+ "shake": true,
+ "lenM": 80,
+ "drive": {"by": "sizeM", "def": 5, "min": 1.5, "max": 14},
+ "parts": [
+  {"p": "flash", "dur": 0.1, "size": 0.5},
+  {"p": "ball", "dur": 0.4, "n": 7, "along": "dir", "size": 0.7},
+  {"p": "bits", "t": 0.4, "dur": 6, "n": 6, "size": 0.4, "kind": "clod", "speed": 3},
+  {"p": "puff", "t": 0.4, "dur": 35, "n": 18, "along": "dir", "color": "mat", "size": 1.2, "up": 6},
+  {"p": "dirt", "t": 0.8, "dur": 20, "n": 16, "size": 0.5}]
+}
