@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { open, run, of, unit } from './lab.js';
 import { group, direct, parts } from './fakes.js';
 import { HULL, UNITS, zonedParts, tables } from './zoned.js';
-import { openZones, spread, mend, dueNow, works, penAt, armorAt, gapTo, rayTo, firstZone, shaped, BLAST_ZONES } from '../damage.js';
+import { openZones, spread, mend, dueNow, works, penAt, armorAt, gapTo, rayTo, firstZone, shaped, BLAST_ZONES, setZone } from '../damage.js';
 
 const alone = { player: null, roles: [], goal: null, endWhen: { t: 900 } };
 const hitOn = (x = {}) => ({ step: 100, kind: 'blast', power: 50, radiusM: 0, penMm: null, holeM2: 0, igniteP: 0, local: [0, 0, 0], localDir: [0, -1, 0], cause: 'x', ...x });
@@ -83,4 +83,18 @@ test('打啞的砲位時間到了自己恢復，發得出事件；存了還原�
 });
 test('打到的那一面是世界座標：船轉了向，效果的朝向跟著轉', () => {
   const T = tables({}, { gun: { ...tables().weapons.gun, spread: 0 } }), go = hdg => { const b = open({ ...alone, tables: T, groups: [group('us', 'blue', 'post', [600, 1, 0], { more: { ammo: { gun: 1 } }, order: { to: 'us', do: 'attack', target: 'foe' } }), group('foe', 'red', 'hull', [0, 0, 0], { hdg, more: { ammo: {} } })] }, zonedParts()); return of(run(b, 5), 'hit')[0].impact.normal.map(v => Math.round(v) + 0); }; assert.deepEqual(go(0), [1, 0, 0]); assert.deepEqual(go(Math.PI / 2), [1, 0, 0]); assert.deepEqual(go(Math.PI), [1, 0, 0]);
+});
+
+// ── 近失
+test('穿甲彈沒打中船：照爆炸的距離遞減算，不算打穿', () => {
+  const go = (kind, x) => { const shot = { ...direct, canFire: undefined, spawn(_w, _a, _b, _aim, _r, s) { s.pos = [12 + x, 20, 0]; s.vel = [0, -300, 0]; s.dies = 60; }, onHit: () => ({ kind, power: 300, radiusM: 30, penMm: 400, igniteP: 0 }) }, b = open({ ...alone, tables: tables(), groups: [group('us', 'blue', 'post', [900, 0, 0], { more: { ammo: { gun: 1 } }, order: { to: 'us', do: 'attack', target: 'foe' } }), group('foe', 'red', 'hull', [0, 0, 0], { more: { ammo: {} } })] }, { ...zonedParts(), weapons: { ...parts().weapons, gun: shot } }), ev = run(b, 3); return { h: of(ev, 'hit'), lost: 400 - b.core.restoreBattle(b.save(), b.rules).snapshot().units.get(2).zones.mid.hpFrac * 400 }; };
+  const ap = go('pierce', 25), he = go('blast', 25); assert.deepEqual(ap.h.map(e => e.impact.result), ['near-miss']); assert.equal(ap.lost, he.lost); assert.ok(ap.lost > 80 && ap.lost < 95, String(ap.lost)); assert.ok(go('pierce', 5).lost > ap.lost * 2); assert.equal(go('pierce', 31).lost, 0);
+});
+test('著火的機會也跟著距離變少', () => { const l = [Z('a', { fire: 1 })], go = (m, roll) => { const s = openZones(l); spread(l, s, hitOn({ kind: 'blast', power: 1, radiusM: 10, igniteP: 1, local: [0, 0, 1 + m] }), { roll: () => roll }); return s.a.fire > 0; }; assert.equal(go(0, 0.9), true); assert.equal(go(8, 0.9), false); assert.equal(go(8, 0.3), true); });
+
+// ── 恢復從現在數
+test('晚進場的、時間表叫的、放出來的：壓制與搶修都從那一刻開始數', () => {
+  const T = tables({ post: { ...UNITS.post, zones: UNITS.post.zones.map(z => ({ ...z, recoverSec: 20 })) } }), go = (enter, events = []) => { const b = open({ ...alone, tables: T, events: [{ id: 'in', when: { t: 60 }, do: { spawn: 'g' } }, ...events], groups: [group('g', 'red', 'post', [0, 0, 0], { enter, more: { ammo: {}, ...(events.length ? {} : { initial: { zones: { gun: 'suppressed' } } }) } })] }, zonedParts()); return of(run(b, 120), 'zone').filter(e => e.data.state === 'ok').map(e => Math.round(e.step / 60)); };
+  assert.deepEqual(go('start'), [20]); assert.deepEqual(go('event'), [80]); const hit = t => [{ id: 'x', when: { t }, do: { zone: 'g', set: { gun: 'suppressed' } } }]; assert.deepEqual(go('start', hit(30)), [50]); assert.deepEqual(go('event', hit(30)), [80], '還沒進場就改的，進場才開始數');
+  const l = [Z('a', { repairSec: 60 }), Z('b', { recoverSec: 5 })], s = openZones(l, null, { zones: { a: { state: 'destroyed', hp: 0 } } }, 9000); assert.deepEqual([s.a.until, s.b.until], [12600, 0]); setZone(l, s, 'b', 'suppressed', 9000); assert.equal(s.b.until, 9300); setZone(l, s, 'a', 'ok', 9000); assert.deepEqual([s.a.state, s.a.hpFrac, s.a.until], ['ok', 1, 0]); setZone(l, s, 'nobody', 'ok', 1);
 });

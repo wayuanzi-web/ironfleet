@@ -11,6 +11,10 @@ export const PRESS_STEPS = 600;
 const BURN = new Set(['cookoff-start', 'cookoff-cancel', 'chain', 'blast']);
 /** 被什麼逼的 */
 const PRESSED = /** @type {Record<string, string>} */ ({ torpedo: 'torpedo-in-water', bomb: 'bombed', missile: 'missile-inbound', rocket: 'under-fire', depth: 'depth-charged' });
+/** 被打出來的死法；其他寫在 `body.cause` 的（撞上、擱淺、失速…）都算它自己出事 */
+const HURT = new Set(['fire', 'cook-off', 'flood', 'capsize', 'break']);
+/** 它自己出事，不是被打沉、燒沉的：行為模組寫了原因，又不是最後打到它的那一種 @param {Unit} u */
+const slipped = u => { const how = u.body.cause; return !!how && !HURT.has(how) && how !== u.last?.how && how !== u.last?.cls; };
 /** 沒有人打的，`by` 寫它自己，沒有功勞 @param {Unit} u @param {number} step @param {string} how @returns {Blame} */
 const own = (u, step, how) => ({ step, by: u.id, credit: 0, mine: false, hand: false, rel: null, ext: null, weapon: '', cls: '', how, target: 0 });
 
@@ -28,15 +32,20 @@ export function zoneBlame(u, step, zone) {
   return (zone && u.lit[zone]) || u.last || own(u, step, u.body.cause || 'self');
 }
 /**
- * 沒了、沒救了、沉法定了，算誰的：讓它沒救的那一個先，之後再補的不搶；否則這一步剛打到的 → 燒死的算最早點火的 → 最後打到它的 → 正在逼它的（逼到自己撞下去） → 它自己
+ * 沒了、沒救了、沉法定了，算誰的：讓它沒救的那一個先，之後再補的不搶。
+ * 自己出事的（撞上、擱淺、失速）：`by` 是它自己、原因是行為模組寫的那個，功勞先給正在逼它的，沒有才給最後打傷它的。
+ * 其他：這一步剛打到的 → 燒死的算最早點火的 → 最後打到它的 → 正在逼它的 → 它自己
  * @param {Unit} u @param {number} step @returns {Blame}
  */
 export function lifeBlame(u, step) {
-  if (u.doom) return u.doom; if (u.last?.step === step) return u.last; if (u.script === step) return own(u, step, 'timeline');
-  const how = u.body.cause; if (how === 'fire' || how === 'cook-off') { let b = /** @type {Blame | null} */ (null); for (const z in u.lit) if (!b || u.lit[z].step < b.step) b = u.lit[z]; if (b) return { ...b, how }; }
-  if (u.last) return u.last; const p = u.press; if (p && step - p.step <= PRESS_STEPS) return { ...own(u, step, how || 'pressed'), credit: p.credit, mine: p.mine, hand: p.hand, weapon: p.weapon, cls: p.cls };
-  return own(u, step, how || 'self');
+  if (u.doom) return u.doom; const how = u.body.cause, p = u.press && step - u.press.step <= PRESS_STEPS ? u.press : null;
+  if (u.script !== step && slipped(u)) return blamed(u, step, how, p ?? u.last);
+  if (u.last?.step === step) return u.last; if (u.script === step) return own(u, step, 'timeline');
+  if (how === 'fire' || how === 'cook-off') { let b = /** @type {Blame | null} */ (null); for (const z in u.lit) if (!b || u.lit[z].step < b.step) b = u.lit[z]; if (b) return { ...b, how }; }
+  return u.last ?? blamed(u, step, how || (p ? 'pressed' : 'self'), p);
 }
+/** 自己出的事，功勞給 `p`；沒有就不算任何人 @param {Unit} u @param {number} step @param {string} how @param {{ credit: number, mine: boolean, hand: boolean, weapon: string, cls: string } | null} p @returns {Blame} */
+const blamed = (u, step, how, p) => ({ ...own(u, step, how), ...(p ? { credit: p.credit, mine: p.mine, hand: p.hand, weapon: p.weapon, cls: p.cls } : {}) });
 /** 行為模組報的那幾種事算誰的 @param {Unit} u @param {number} step @param {string} kind @param {string} [zone] */
 export const newsBlame = (u, step, kind, zone) => BURN.has(kind) ? zoneBlame(u, step, zone) : lifeBlame(u, step);
 /** 事件的共同欄位 @param {Unit} u @param {Blame} b */

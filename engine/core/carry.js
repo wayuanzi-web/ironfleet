@@ -24,7 +24,7 @@ function is(u, state) {
     case 'destroyed': return dead(u) || (z.length > 0 && z.every(x => x.state === 'destroyed'));
     case 'sunk': return dead(u);
     case 'withdrawn': return u.left === 'withdrawn';
-    case 'cleared': return dead(u) || u.left === 'withdrawn';
+    case 'cleared': return u.cleared ?? (dead(u) || u.left === 'withdrawn');
     default: throw Error('carry 不認得的 state ' + state);
   }
 }

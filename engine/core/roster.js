@@ -16,13 +16,13 @@ function makeUnit(d) {
   return {
     id: d.id, index: d.index, group: d.group, name: d.name, side: d.side, unit: d.unit, cls: /** @type {string} */ (d.spec.class), presence: d.presence,
     /** 開場擺哪裡；還沒進場的先記著 */ at: d.at, hdg0: d.hdg, speed0: d.speed,
-    /** 進場了沒；`wait`＝排隊等名額 */ entered: false, wait: false, since: 0,
+    /** 進場了沒；`wait`＝排隊等名額 */ entered: false, wait: false, since: 0, /** 進過場沒有：收回船上以後還是真 */ came: false,
     left: /** @type {import('../public.d.ts').Left} */ (null), outWhy: '',
     /** 行為模組填的，核心、世界、快照只讀這一份 */
     body: {
       pos: [...d.at], rot: [0, 0, 0, 1], prevPos: [...d.at], prevRot: [0, 0, 0, 1], vel: [0, 0, 0], hdg: d.hdg, speed: d.speed, heel: 0,
       box: { lo: [...size.lo], hi: [...size.hi] }, reach: Math.hypot(...[0, 1, 2].map(i => Math.max(Math.abs(size.lo[i]), Math.abs(size.hi[i])))),
-      life: /** @type {import('../public.d.ts').Life} */ ('ok'), rest: /** @type {import('../public.d.ts').Rest} */ (null), manner: '', cause: '',
+      life: /** @type {import('../public.d.ts').Life} */ ('ok'), rest: /** @type {import('../public.d.ts').Rest} */ (null), manner: '', cause: '', /** 沒救了的細節（反注水剩多少、往哪邊歪、幾秒後開始沉），進入 `doomed` 那一步填 */ why: /** @type {import('../public.d.ts').EventData['life']['why'] | null} */ (null),
       zones: /** @type {Record<string, { state: import('../public.d.ts').ZoneState, hp: number, hpFrac: number, fire: number }>} */ ({}),
       /** 機體、船體剩幾成 */ hull: 1, fuel: 1, flood: /** @type {any} */ (null), ammo: /** @type {Record<string, number>} */ ({}), hangar: /** @type {'empty' | 'planes' | 'armed' | null} */ (d.initial?.hangar ?? d.spec.hangar ?? null),
       sinkClass: /** @type {string | null} */ (null), also: /** @type {string[]} */ ([]), power: true,
@@ -36,7 +36,7 @@ function makeUnit(d) {
     /** 功勞（`credit.js`）：最後打到它的、讓它沒救的、每一區是誰點著的、正在逼它的；`script`＝時間表哪一步改過它的分區 */
     last: /** @type {import('./credit.js').Blame | null} */ (null), doom: /** @type {import('./credit.js').Blame | null} */ (null), lit: /** @type {Record<string, import('./credit.js').Blame>} */ ({}), press: /** @type {any} */ (null), script: -1,
     /** 十秒內的高度與俯角，每 30 步一格 */ histAlt: new Float32Array(TEN_SEC).fill(d.at[1]), histDive: new Float32Array(TEN_SEC), histHdg: new Float32Array(TEN_SEC).fill(d.hdg),
-    /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, turnedAt: -1e9, fled: false, warned: 0,
+    /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, /** 飛行甲板是誰弄壞的 */ deckBy: /** @type {import('./credit.js').Blame | null} */ (null), /** 最後一次被別艘的爆炸燒到：哪一步、哪一艘 */ lick: { step: -1, from: 0 }, turnedAt: -1e9, fled: false, warned: 0,
     /** 上一步的樣子，拿來比對發事件 */ was: { life: 'ok', power: /** @type {boolean | null} */ (null), rest: /** @type {string | null} */ (null), sink: /** @type {string | null} */ (null), also: 0, zones: /** @type {Record<string, string>} */ ({}), fires: /** @type {Record<string, number>} */ ({}) },
   };
 }

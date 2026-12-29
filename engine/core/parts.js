@@ -12,13 +12,14 @@ import { ACTS } from './timeline.js';
 /** 電腦看得到的分隊：命令換好的目的地與目標，沒有真實位置 @typedef {{ id: string, index: number, of: number, alert: string, goal: import('./roster.js').Squad['goal'] & { contact: number }, more: any }} Orders */
 /**
  * 行為模組自己算出來、核心比對不出來的事：推進 `body.news`，核心當步發成同名的事件，`by`、`credit`、`cause` 由核心補（誘爆算點火的人）。
- * `zone`＝從哪一區來的；`at`、`chargeKg`、`massKg`、`medium` 給有畫面的那幾種（`blast` `crash` `collapse`）；`hurt`＝這一炸波及別人（`blast` 用），自己那一份自己扣
- * @typedef {{ kind: 'cookoff-start' | 'cookoff-cancel' | 'chain' | 'crack' | 'capsize' | 'submerge' | 'crash' | 'collapse' | 'blast', data?: any, zone?: string, at?: readonly number[], chargeKg?: number, massKg?: number, medium?: import('../public.d.ts').Medium, hurt?: { power: number, radiusM: number, igniteP?: number, holeM2?: number } }} News
+ * `zone`＝從哪一區來的；`at`、`chargeKg`、`massKg`、`medium` 給有畫面的那幾種（`blast` `crash` `collapse`）；`hurt`＝這一炸波及別人（`blast` 用），自己那一份自己扣。
+ * `ram`＝撞上了：`data: { target }` 是撞到誰、`hurt` 是給它的那一下；走傷害接口，不另外發事件。兩邊都受傷的，兩邊各報一筆
+ * @typedef {{ kind: 'cookoff-start' | 'cookoff-cancel' | 'chain' | 'crack' | 'capsize' | 'submerge' | 'crash' | 'collapse' | 'blast' | 'ram', data?: any, zone?: string, at?: readonly number[], chargeKg?: number, massKg?: number, medium?: import('../public.d.ts').Medium, hurt?: { power: number, radiusM: number, igniteP?: number, holeM2?: number } }} News
  */
 /**
  * 一種動法的行為。沒有內部狀態：全部在 `create` 給的那一包純資料裡。`body`＝單位給大家看的那一份，只在 `pose` 裡填
  * @typedef {object} Behavior
- * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[] }) => any} create 一次配齊全部欄位
+ * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[], step: number }) => any} create 一次配齊全部欄位；`step`＝現在第幾步，交給 `openZones()`
  * @property {(s: any, squad: Orders, intel: readonly any[], world: World, skill: import('../public.d.ts').AiSkill, rng: number[], step: number) => any} think
  * @property {(s: any, plan: any, world: World) => Ctl} control
  * @property {(s: any, actions: { held: Record<string, any>, edges: readonly { a: string, v?: any, up?: true }[], target: any }, assists: readonly string[], world: World) => Ctl} [fromActions] 沒有座位的不用交
@@ -30,7 +31,7 @@ import { ACTS } from './timeline.js';
  * @property {(s: any) => void} [toFine] @property {(s: any) => void} [toCoarse]
  * @property {(s: any) => any} [save] @property {(json: any) => any} [restore] 沒給就照抄
  * @property {readonly string[]} [actions] 這種座位用到的動作 @property {(s: any, action: string, out: any) => void} [keys] `out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填
- * @property {(s: any, what: 'power' | 'light' | 'zone' | 'hangar', value: any) => void} [set] 時間表叫的；`hangar`＝搭載的那一格變了（`empty` `planes` `armed`）
+ * @property {(s: any, what: 'power' | 'light' | 'zone' | 'hangar', value: any, step: number) => void} [set] 時間表叫的；`step`＝恢復從第幾步開始數，分區用 `damage.js` 的 `setZone()` 改；`hangar`＝搭載的那一格變了（`empty` `planes` `armed`）
  */
 /** 一種武器 @typedef {object} Weapon
  * @property {(spec: any, from: Unit, to: Unit | null, world: World) => string} [canFire] `""`＝可以
