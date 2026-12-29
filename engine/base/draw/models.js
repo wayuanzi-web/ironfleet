@@ -6,7 +6,7 @@ import { closed } from '../load/fetch.js';
 /** @typedef {import('./textures.js').FileRow} FileRow */
 /** @typedef {import('./textures.js').Pair} Pair */
 /** @typedef {import('../../public.d.ts').ModelTier} ModelTier */
-/** 一個模型的清單，模型管線產生 @typedef {{ id: string, layers: { far: FileRow | null, near: FileRow | null, close?: FileRow[], wreck?: FileRow | null, seat?: FileRow | null }, tex: { half: Record<string, FileRow>, full: Record<string, FileRow> } }} Row */
+/** 一個模型的清單，模型管線產生。`flags.vertexPaint`＝頂點色真的是漆色；沒寫的話，頂點色是髒污與磨損的遮罩，不可以直接當顏色 @typedef {{ id: string, flags?: { vertexPaint?: boolean }, layers: { far: FileRow | null, near: FileRow | null, close?: FileRow[], wreck?: FileRow | null, seat?: FileRow | null }, tex: { half: Record<string, FileRow>, full: Record<string, FileRow> } }} Row */
 /**
  * 代號 → 清單。`size` 是 [寬, 高, 長] 公尺，方塊替身用；`points` 是遠層沒帶的接點
  * @typedef {{ row: (id: string) => Row | null | undefined | Promise<Row | null | undefined>, size?: (id: string) => readonly number[] | undefined, points?: (id: string) => Record<string, readonly [number, number, number]> | undefined }} Catalog
@@ -54,13 +54,13 @@ export function makeModels(p) {
       for (const l of levels) for (const q of l.pieces) { geos.add(q.geometry); mats.add(q.material); }
       if (m.dead || signal.aborted) throw closed();
       const sheets = new Set();
-      for (const x of mats) { p.dress(x, m.id); for (const k of MAPS) if (x[k]) { const s = p.textures.use(x[k]); if (s) { users.add(x[k]); sheets.add(s); } } }
+      for (const x of mats) { if (x.vertexColors && !m.row?.flags?.vertexPaint) x.vertexColors = false; p.dress(x, m.id); for (const k of MAPS) if (x[k]) { const s = p.textures.use(x[k]); if (s) { users.add(x[k]); sheets.add(s); } } }
       const bufs = new Set(); let bytes = 0;
       for (const g of geos) for (const a of [g.index, ...Object.values(g.attributes)]) if (a) bufs.add(a.isInterleavedBufferAttribute ? a.data : a);
       // 傳上去以後手上這一份就丟掉
       for (const b of bufs) { bytes += b.array.byteLength; b.onUpload(drop); }
       unbook = p.ledger.add('mesh', bytes, row.file);
-      for (const s of sheets) await p.textures.settle(s);
+      for (const s of sheets) await p.textures.warm(s);
       await p.finish(levels, signal);
       if (m.dead || signal.aborted) throw closed();
     } catch (e) { free(); throw e; }
@@ -129,11 +129,15 @@ export function makeModels(p) {
     all, open, lose, match, grade,
     /** 記憶體不夠用的近景放掉：沒有正在用的先 @param {(m: Model, name: string) => boolean} pick */
     shed(pick) { let n = 0; for (const m of all.values()) for (const k of [...m.packs.keys()]) if (pick(m, k)) n += lose(m, k); return n; },
-    /** 圖形環境回來以後：照順序把每一層重讀一次。讀的是瀏覽器快取，這裡不留第二份 @param {readonly string[]} order 先救誰 */
-    async restore(order) {
-      const list = [...all.values()].filter(m => m.row).sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99)), was = list.map(m => [...m.packs.keys()]);
+    /** 圖形環境回來以後：照順序把每一層重讀一次。讀的是瀏覽器快取，這裡不留第二份 @param {readonly string[]} first 先救誰 @param {() => Promise<void>} [then] 這幾個好了以後先做什麼（地面與海） */
+    async restore(first, then) {
+      const place = (/** @type {Model} */ m) => (first.indexOf(m.id) + 1 || 99);
+      const list = [...all.values()].filter(m => m.row).sort((a, b) => place(a) - place(b)), was = list.map(m => [...m.packs.keys()]);
       for (const m of list) for (const k of [...m.packs.keys()]) lose(m, k);
-      for (const [i, m] of list.entries()) for (const k of was[i]) { const r = rowOf(m, k); if (r && !m.dead) await bring(m, k, r, i, m.stop).catch(e => note('restore', e)); }
+      const again = async (/** @type {Model} */ m, /** @type {number} */ i) => { for (const k of was[i]) { const r = rowOf(m, k); if (r && !m.dead) await bring(m, k, r, i, m.stop).catch(e => note('restore', e)); } };
+      let asked = false;
+      for (const [i, m] of list.entries()) { if (!asked && place(m) === 99) { asked = true; await then?.(); } await again(m, i); }
+      if (!asked) await then?.();
     },
     dispose() { cube.dispose(); grey.dispose(); },
   };

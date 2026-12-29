@@ -38,7 +38,8 @@ export function makeStore({ kinds, roomy, note = () => {} }) {
     if (!e) {
       const make = kinds[kind]; if (!make) throw Error(`沒有「${kind}」這一種東西`);
       const stop = new AbortController();
-      const me = e = { key, refs: 0, res: make(id, stop.signal), stop, gen, ready: false };
+      /** @type {Entry} */
+      const me = { key, refs: 0, res: make(id, stop.signal), stop, gen, ready: false }; e = me;
       all.set(key, me);
       // 失敗的不留著，下一次要就是重抓
       me.res.value.then(() => { me.ready = true; }, () => { if (all.get(key) === me) drop(me); });

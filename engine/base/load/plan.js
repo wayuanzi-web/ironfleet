@@ -14,7 +14,7 @@ export function due(b, now) {
   return now.doomed(b.when.doomed);
 }
 
-/** 一個要在背景抓的東西。`rank` 小的先；`run` 做完回傳放掉的函式，做不到就拒絕
+/** 一個要在背景抓的東西。`rank` 小的先，`Infinity`＝還不到時候；`run` 做完回傳放掉的函式，做不到就拒絕
  * @typedef {{ key: string, bytes: number, rank: () => number, run: (signal: AbortSignal) => Promise<void>, state: 'wait' | 'run' | 'held' | 'off' | 'failed', stop: AbortController, again: number }} Job */
 /**
  * @param {{ holdMB: number, totalMB: number, room: (bytes: number) => boolean, parallel?: number, now?: () => number }} parts `room`＝記憶體還放不放得下；`now`＝秒
@@ -27,8 +27,8 @@ export function makeBackground({ holdMB, totalMB, room, parallel = 2, now = () =
   const fits = (/** @type {number} */ bytes) => (!capped || (hold + bytes <= HOLD && total + bytes <= TOTAL));
   function pump() {
     if (!open) return;
-    const list = [...jobs.values()].filter(j => j.state === 'wait' || (j.state === 'failed' && now() >= j.again)).sort((a, b) => a.rank() - b.rank());
-    for (const j of list) {
+    const list = [...jobs.values()].filter(j => j.state === 'wait' || (j.state === 'failed' && now() >= j.again)).map(j => ({ j, r: j.rank() })).filter(x => x.r !== Infinity).sort((a, b) => a.r - b.r);
+    for (const { j } of list) {
       if (running >= parallel) return;
       // 放不下的跳過，後面比較小的說不定可以；記下來給畫面角落的提示與回報用
       if (!room(j.bytes) || !fits(j.bytes)) { over = true; continue; }

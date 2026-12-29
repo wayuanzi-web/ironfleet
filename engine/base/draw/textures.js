@@ -4,7 +4,7 @@ import { textureBytes } from '../ledger.js';
 /** 清單裡的一格 @typedef {{ file: string, bytes: number, tris?: number, z0?: number | null, z1?: number | null }} FileRow */
 /** @typedef {{ half: FileRow | null, full: FileRow | null }} Pair */
 /** `refs`＝幾個模型檔要它；`users`＝材質真的用到的那幾份；`open`＝解開的圖還在手上；`spaces`＝傳過哪幾種顏色空間
- * @typedef {{ key: string, pair: Pair, refs: number, source: Source, users: Set<Texture>, tier: 'half' | 'full', busy: Promise<void> | null, unbook: () => void, open: boolean, spaces: Set<string> }} Sheet */
+ * @typedef {{ key: string, pair: Pair, refs: number, source: Source, users: Set<Texture>, tier: 'half' | 'full', busy: Promise<void> | null, unbook: () => void, open: boolean, spaces: Set<string>, sent: WeakSet<Texture>, warming: Promise<void> | null, stamp: number }} Sheet */
 
 /** 解圖在背景執行緒做；舊的瀏覽器退回一般的圖片元素 @param {ArrayBuffer} buf */
 async function decode(buf) {
@@ -23,24 +23,31 @@ export function makeTextures({ get, ledger, upload }) {
   // 用來源認，不用貼圖認：讀檔時同一張可能多抄一份，抄出來的來源是同一個
   /** @type {WeakMap<Source, Sheet>} */
   const bySource = new WeakMap();
-  /** @param {Sheet} s @param {'half' | 'full'} tier @param {number} rank @param {AbortSignal} [signal] */
-  async function put(s, tier, rank, signal) {
+  /** @param {Sheet} s @param {'half' | 'full'} tier @param {number} rank @param {AbortSignal} [signal] @param {boolean} [inside] 正在 `warm` 裡面叫的 */
+  async function put(s, tier, rank, signal, inside) {
     const row = /** @type {FileRow} */ (s.pair[tier]), img = await decode(await get(row.file, rank, signal));
     if (!s.refs || signal?.aborted) return shutImage(img);
     const book = ledger.add('texture', textureBytes(img.width, img.height), row.file), old = s.open ? s.source.data : null;
     // 尺寸變了，顯示卡上那一塊要重開：先放舊的，再換內容
     for (const t of s.users) t.dispose();
-    s.unbook(); s.unbook = book; s.source.data = img; s.source.needsUpdate = true; s.tier = tier; s.open = true; s.spaces.clear();
+    s.unbook(); s.unbook = book; s.source.data = img; s.source.needsUpdate = true; s.stamp = s.source.version; s.tier = tier; s.open = true; s.spaces.clear(); s.sent = new WeakSet();
     shutImage(old);
     for (const t of s.users) t.version++;
-    await warm(s);
+    if (!inside) await warm(s);
   }
-  /** 全部傳上去以後，解開的圖就丟掉。之後真的要重傳（圖形環境中斷），從瀏覽器快取重讀 @param {Sheet} s */
-  async function warm(s) {
-    if (!s.open || !s.users.size) return;
-    const img = s.source.data;
-    for (const t of [...s.users]) if (s.users.has(t)) { await upload(t); s.spaces.add(t.colorSpace); }
-    if (s.open && s.source.data === img) { s.open = false; shutImage(img); }
+  /**
+   * 每一個用到的都要真的登記到顯示卡那一塊（不傳內容也要登記，不然最早那一個放掉時，整塊會被一起刪掉）。全部傳完，解開的圖就丟掉；之後要重傳從瀏覽器快取重讀
+   * @param {Sheet} s
+   */
+  function warm(s) {
+    return s.warming ||= (async () => {
+      for (;;) {
+        const t = [...s.users].find(u => !s.sent.has(u)); if (!t) break;
+        if (!s.open && !s.spaces.has(t.colorSpace)) { await put(s, s.tier, 0, undefined, true); continue; }
+        await upload(t); s.sent.add(t); s.spaces.add(t.colorSpace);
+      }
+      if (s.open && s.users.size) { s.open = false; shutImage(s.source.data); }
+    })().finally(() => { s.warming = null; });
   }
   let chain = Promise.resolve();
   const self = {
@@ -53,7 +60,7 @@ export function makeTextures({ get, ledger, upload }) {
       const row = pair.half || pair.full; if (!row) throw Error('這張貼圖兩種尺寸都沒有');
       const key = `${row.file}|${look.wrapS}|${look.wrapT}|${look.magFilter}|${look.minFilter}`;
       let s = all.get(key);
-      if (!s) { all.set(key, s = { key, pair, refs: 0, source: new Source(null), users: new Set(), tier: 'half', busy: null, unbook: () => {}, open: false, spaces: new Set() }); bySource.set(s.source, s); }
+      if (!s) { all.set(key, s = { key, pair, refs: 0, source: new Source(null), users: new Set(), tier: 'half', busy: null, unbook: () => {}, open: false, spaces: new Set(), sent: new WeakSet(), warming: null, stamp: 0 }); bySource.set(s.source, s); }
       const me = s; me.refs++; if (!me.pair.full && pair.full) me.pair = pair;
       const t = new Texture();
       t.source = me.source; t.flipY = false; t.wrapS = /** @type {any} */ (look.wrapS ?? RepeatWrapping); t.wrapT = /** @type {any} */ (look.wrapT ?? RepeatWrapping);
@@ -62,10 +69,8 @@ export function makeTextures({ get, ledger, upload }) {
       if (signal?.aborted) { self.drop(t); signal.throwIfAborted(); }
       return t;
     },
-    /** 材質真的用到的那一份要登記，換圖時才會一起換 @param {Texture} t @returns {Sheet | undefined} */
-    use(t) { const s = bySource.get(t.source); if (s && !s.users.has(t)) { s.users.add(t); t.version++; } return s; },
-    /** 傳過的那一種顏色空間才能共用；別的要重讀一次 @param {Sheet} s */
-    async settle(s) { if (s.open) return warm(s); for (const t of s.users) if (!s.spaces.has(t.colorSpace)) return put(s, s.tier, 0); },
+    /** 材質真的用到的那一份要登記，換圖時才會一起換。讀檔的人抄一份時會順手把來源標成「要重傳」，但圖早就丟了，所以改回來 @param {Texture} t @returns {Sheet | undefined} */
+    use(t) { const s = bySource.get(t.source); if (s && !s.users.has(t)) { s.users.add(t); t.version++; s.source.version = s.stamp; } return s; },
     /** 材質不用了 @param {Texture} t */
     leave(t) { const s = bySource.get(t.source); if (s?.users.delete(t)) t.dispose(); },
     /** 還 `take` 那一次 @param {Texture} t */

@@ -46,7 +46,7 @@ export function makeLedger(memoryMB, marks, onRelief = () => {}) {
     },
     /** @param {readonly { readonly id: string, free(needBytes: number): number }[]} list */
     onPressure(list) { order = list; gaveUpAt = 0; },
-    byKind() { /** @type {Record<string, number>} */ const o = {}; for (const r of rows) o[r.kind] = (o[r.kind] || 0) + r.bytes; return o; },
+    byKind() { const o = /** @type {Record<string, number>} */ ({}); for (const r of rows) o[r.kind] = (o[r.kind] || 0) + r.bytes; return o; },
     list: () => [...rows].map(r => ({ ...r })),
     /** 再多這麼多，還到不了開始放的那條線 @param {number} bytes */
     room: bytes => total + bytes < limit * marks.startAt,

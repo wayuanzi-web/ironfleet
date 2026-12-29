@@ -1,11 +1,13 @@
 // 一大群一起畫：同一個模型的同一層，不管來幾台，每一片網格只交一次。正在換層的另外一份，會點狀溶接、會挖掉近景那一段。
-import { BufferGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4 } from 'three';
+import { BufferGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere } from 'three';
 import { poseMovers } from './gltf.js';
 /** @typedef {import('./gltf.js').Level} Level */
 /** @typedef {import('./gltf.js').Piece} Piece */
 /** 兩段前後範圍（模型的 z），不畫 @typedef {readonly [number, number, number, number]} Cut */
 export const NOCUT = /** @type {Cut} */ ([1, 0, 1, 0]);
 /** @typedef {{ mesh: InstancedMesh, n: number, piece: Piece, fade: InstancedBufferAttribute | null, row: InstancedBufferAttribute | null, cut: InstancedBufferAttribute | null }} Lane */
+/** 裁切自己算；不給一顆現成的，它會想從已經丟掉的網格重算 */
+const NOWHERE = new Sphere();
 const M = new Matrix4(), S = new Matrix4(), TURN = new Matrix4();
 /** 這兩種網格不准自己收：網格是模型的，這裡只是借 @param {BufferGeometry} g */
 function letGo(g) { for (const k of Object.keys(g.attributes)) if (!/^a(Fade|Row|Cut)$/.test(k)) g.deleteAttribute(k); g.setIndex(null); g.dispose(); }
@@ -30,7 +32,7 @@ export function makeHerd({ layer, twin, shadowOnly = false }) {
       geometry.setAttribute('aCut', cut = new InstancedBufferAttribute(new Float32Array(room * 4), 4).setUsage(DynamicDrawUsage));
     }
     const mesh = new InstancedMesh(geometry, soft ? twin(piece.material) : piece.material, room);
-    mesh.instanceMatrix.setUsage(DynamicDrawUsage); mesh.frustumCulled = false; mesh.count = 0; mesh.receiveShadow = !shadowOnly; mesh.matrixAutoUpdate = false;
+    mesh.instanceMatrix.setUsage(DynamicDrawUsage); mesh.frustumCulled = false; mesh.boundingSphere = NOWHERE; mesh.count = 0; mesh.receiveShadow = !shadowOnly; mesh.matrixAutoUpdate = false;
     mesh.layers.set(layer);
     if (shadowOnly) {
       // 影子那一趟才有數量，畫面那一趟是 0
