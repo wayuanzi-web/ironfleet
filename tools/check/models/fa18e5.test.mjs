@@ -53,3 +53,10 @@ test('打得到的外表面，97% 以上在某一個分區裡', () => {
   for (const i of visible(flat)) { const [a, b, c] = [0, 3, 6].map((k) => flat.slice(i * 9 + k, i * 9 + k + 3)); const s = len(cross(sub(b, a), sub(c, a))) / 2; all += s; if (!hull.zones.some((z) => inside(z, a.map((v, k) => (v + b[k] + c[k]) / 3)))) out += s; }
   assert.ok(all > 250, `外表面只有 ${all.toFixed(0)} 平方公尺`); assert.ok(out / all < 0.03, `${((out / all) * 100).toFixed(1)}% 不在任何分區`);
 });
+
+test('穿越武器全開：現代彈藥每一種都掛得上，900 公斤級炸彈與反艦飛彈至少五個掛點', () => {
+  const CLASS = ['gun', 'bomb', 'rocket', 'missile', 'torpedo', 'depth', 'shell', 'flak', 'store']; const S1 = Object.entries(hull.stations);
+  for (const [n, s] of S1) for (const k of s.kinds) assert.ok(CLASS.includes(k), `掛點 ${n} 的 ${k} 不是兵器表的 class，檢查工具會把每一種武器都擋掉`);
+  const arms = read('models/air/ord-modern/refs.json').dims.map((d) => ({ name: d.item.split('：')[0], kind: d.item.includes('炸彈') ? 'bomb' : 'missile', kg: Number(d.value.split(/[、–]/).at(-1)) })); assert.ok(arms.length >= 9);
+  for (const w of arms) { const on = S1.filter(([, s]) => s.kinds.includes(w.kind) && s.maxKg >= w.kg); assert.ok(on.length >= 2, `${w.name}（${w.kg} 公斤）只掛得上 ${on.length} 個掛點`); if (/2,000 磅|反艦/.test(w.name)) assert.ok(on.length >= 5, `${w.name} 只掛得上 ${on.length} 個`); }
+});

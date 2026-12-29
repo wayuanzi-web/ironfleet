@@ -2069,7 +2069,7 @@
             2.5
           ],
           "kinds": [
-            "aam-short"
+            "missile"
           ],
           "maxKg": 100
         },
@@ -2080,7 +2080,7 @@
             2.5
           ],
           "kinds": [
-            "aam-short"
+            "missile"
           ],
           "maxKg": 100
         },
@@ -2091,9 +2091,10 @@
             0.1
           ],
           "kinds": [
-            "aam-medium"
+            "missile",
+            "store"
           ],
-          "maxKg": 170
+          "maxKg": 200
         },
         "aim120R": {
           "at": [
@@ -2102,9 +2103,10 @@
             0.1
           ],
           "kinds": [
-            "aam-medium"
+            "missile",
+            "store"
           ],
-          "maxKg": 170
+          "maxKg": 200
         },
         "agmL": {
           "at": [
@@ -2113,9 +2115,12 @@
             2.6
           ],
           "kinds": [
-            "agm"
+            "bomb",
+            "missile",
+            "rocket",
+            "store"
           ],
-          "maxKg": 320
+          "maxKg": 500
         },
         "agmR": {
           "at": [
@@ -2124,9 +2129,12 @@
             2.6
           ],
           "kinds": [
-            "agm"
+            "bomb",
+            "missile",
+            "rocket",
+            "store"
           ],
-          "maxKg": 320
+          "maxKg": 500
         },
         "bomb0": {
           "at": [
@@ -2136,9 +2144,11 @@
           ],
           "kinds": [
             "bomb",
-            "asm"
+            "missile",
+            "rocket",
+            "store"
           ],
-          "maxKg": 700
+          "maxKg": 1600
         },
         "bomb1": {
           "at": [
@@ -2148,9 +2158,11 @@
           ],
           "kinds": [
             "bomb",
-            "asm"
+            "missile",
+            "rocket",
+            "store"
           ],
-          "maxKg": 700
+          "maxKg": 1600
         },
         "bomb2": {
           "at": [
@@ -2159,9 +2171,12 @@
             2.15
           ],
           "kinds": [
-            "bomb"
+            "bomb",
+            "missile",
+            "rocket",
+            "store"
           ],
-          "maxKg": 500
+          "maxKg": 1600
         },
         "bomb3": {
           "at": [
@@ -2170,9 +2185,26 @@
             2.15
           ],
           "kinds": [
-            "bomb"
+            "bomb",
+            "missile",
+            "rocket",
+            "store"
           ],
-          "maxKg": 500
+          "maxKg": 1600
+        },
+        "center": {
+          "at": [
+            0,
+            -1.18,
+            -0.2
+          ],
+          "kinds": [
+            "bomb",
+            "missile",
+            "rocket",
+            "store"
+          ],
+          "maxKg": 1600
         }
       },
       "eyes": {

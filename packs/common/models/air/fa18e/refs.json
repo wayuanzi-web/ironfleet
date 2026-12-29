@@ -59,6 +59,36 @@
    "kind": "俯視剪影，一格 6.4 公分",
    "license": "公有領域"
   },
+  "navy": {
+   "title": "美國海軍：F/A-18A-D 與 E/F 資料頁",
+   "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2383479",
+   "kind": "官方",
+   "license": "查不到；推估為美國政府作品（公有領域），只取事實"
+  },
+  "gs": {
+   "title": "GlobalSecurity：F/A-18E/F 的 11 個外掛點",
+   "url": "https://www.globalsecurity.org/military/systems/aircraft/f-18ef.htm",
+   "kind": "二手整理",
+   "license": "只取數字與事實"
+  },
+  "bolt": {
+   "title": "Boltflight：五個 480 加侖副油箱共 16,280 磅",
+   "url": "https://boltflight.com/f-a-18-super-hornet-armament-a-complete-breakdown/",
+   "kind": "二手整理",
+   "license": "只取數字"
+  },
+  "twz": {
+   "title": "The War Zone：十枚 1,000 磅導引炸彈的掛法",
+   "url": "https://www.twz.com/11355/this-syria-bound-super-hornet-is-carrying-a-uniquely-massive-bomb-load",
+   "kind": "新聞",
+   "license": "只取數字與事實"
+  },
+  "slam": {
+   "title": "The War Zone：翼下內側掛 SLAM-ER",
+   "url": "https://www.twz.com/air/super-hornet-seen-with-rare-slam-er-missile-loadout-on-yemen-mission",
+   "kind": "新聞",
+   "license": "只取事實"
+  },
   "vinson": {
    "title": "FA-18F of VFA-22 landing on USS Carl Vinson (CVN-70) 2013",
    "url": "https://commons.wikimedia.org/wiki/File:FA-18F_of_VFA-22_landing_on_USS_Carl_Vinson_(CVN-70)_2013.jpg",
@@ -83,6 +113,26 @@
    "why": "boeing 與 fas 相同；side 的高度比例大 4%，量的時候乘 0.9595"
   },
   {
+   "what": "翼下內側、中間（bomb0–3）與中線（center）掛點的上限",
+   "use": "1,600 公斤，推估",
+   "why": "公開資料查不到每個掛點的數字，只有全機 17,750 磅。這五個位置都能掛裝滿的 480 加侖副油箱（gs、bolt）：五個共 16,280 磅的油，一個約 1,477 公斤，加上空箱約 1,600。900 公斤級炸彈與反艦飛彈都在這以內"
+  },
+  {
+   "what": "翼下外側（agmL、agmR）掛點的上限",
+   "use": "500 公斤，推估",
+   "why": "twz 那次翼下掛十枚 1,000 磅導引炸彈、只有四個雙聯架，外側要各分到一枚（約 460 公斤）；再重的沒有查到"
+  },
+  {
+   "what": "進氣道側面（aim120）與翼尖（aim9）的上限",
+   "use": "200、100 公斤，推估",
+   "why": "側面要掛得下約 400 磅的瞄準莢艙（twz）與 161 公斤的中程飛彈；翼尖掛 84 公斤的短程飛彈"
+  },
+  {
+   "what": "掛點收哪幾種（kinds）",
+   "use": "bomb、missile、rocket、store",
+   "why": "和兵器表的 class 用同一套字，檢查工具才對得起來。輕重由 maxKg 擋，種類不擋（憲法第 3 條：穿越掛載自由）；炸彈、火箭、反艦與對地飛彈都在 navy 的清單裡"
+  },
+  {
    "what": "長度",
    "use": "18.38 公尺",
    "why": "boeing 標註；asw 寫 18.31，差 7 公分"
@@ -95,6 +145,8 @@
   "彈射桿照收著的樣子做、長約 0.6 公尺（真機約 0.9），因為沒有自己的關節，再長會在前輪收起時頂進座艙；放下來掛彈射器的樣子還沒有",
   "前輪後面的斜撐沒有做；前輪收起時鑽進座艙地板下的隆起",
   "機尾噴口會動的是整圈花瓣前後滑 14 公分，不是一片一片收口",
+  "五個重掛點可以同時各掛 1,600 公斤，加起來會超過真機全機上限 8,050 公斤；沒有寫全機上限這一格，照憲法第 3 條不擋",
+  "中線掛點 center 和副油箱在同一個位置：掛別的以前，引擎要先把副油箱（會掉的零件 tank）藏起來",
   "掛點 aim120 原本左右不對稱，改成對稱",
   "機腹中線的副油箱與掛架留在機身上（不是彈藥，但是會掉）",
   "眼睛在頭盔裡：頭盔和面罩朝著眼睛的面拿掉了，第一人稱才看得出去；從外面看不出來",

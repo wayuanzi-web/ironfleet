@@ -1,7 +1,7 @@
 {
   "id": "common.fa18e",
   "schema": 1,
-  "from": {"zonesSrc": "32ac3e4e7136f164", "params": "c16d0074905b173c", "zoneList": "92ab7862f4dc7415"},
+  "from": {"zonesSrc": "32ac3e4e7136f164", "params": "c0b69a7708b74c77", "zoneList": "92ab7862f4dc7415"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-6.38,-2.1,-9.19], "hi": [6.38,2.79,9.18]},
   "zones": [
@@ -411,16 +411,17 @@
   },
   "muzzles": {"nose": {"at": [0,0.09,-7.94], "dir": [0,0,-1]}},
   "stations": {
-    "aim9L": {"at": [-6.47,0.03,2.5], "dir": [0,0,-1], "kinds": ["aam-short"], "maxKg": 100},
-    "aim9R": {"at": [6.47,0.03,2.5], "dir": [0,0,-1], "kinds": ["aam-short"], "maxKg": 100},
-    "aim120L": {"at": [-1.32,-1.13,0.1], "dir": [0,0,-1], "kinds": ["aam-medium"], "maxKg": 170},
-    "aim120R": {"at": [1.32,-1.13,0.1], "dir": [0,0,-1], "kinds": ["aam-medium"], "maxKg": 170},
-    "agmL": {"at": [-4.39,-0.38,2.6], "dir": [0,0,-1], "kinds": ["agm"], "maxKg": 320},
-    "agmR": {"at": [4.39,-0.38,2.6], "dir": [0,0,-1], "kinds": ["agm"], "maxKg": 320},
-    "bomb0": {"at": [-2.24,-0.42,1.65], "dir": [0,0,-1], "kinds": ["bomb", "asm"], "maxKg": 700},
-    "bomb1": {"at": [2.24,-0.42,1.65], "dir": [0,0,-1], "kinds": ["bomb", "asm"], "maxKg": 700},
-    "bomb2": {"at": [-3.4,-0.42,2.15], "dir": [0,0,-1], "kinds": ["bomb"], "maxKg": 500},
-    "bomb3": {"at": [3.4,-0.42,2.15], "dir": [0,0,-1], "kinds": ["bomb"], "maxKg": 500}
+    "aim9L": {"at": [-6.47,0.03,2.5], "dir": [0,0,-1], "kinds": ["missile"], "maxKg": 100},
+    "aim9R": {"at": [6.47,0.03,2.5], "dir": [0,0,-1], "kinds": ["missile"], "maxKg": 100},
+    "aim120L": {"at": [-1.32,-1.13,0.1], "dir": [0,0,-1], "kinds": ["missile", "store"], "maxKg": 200},
+    "aim120R": {"at": [1.32,-1.13,0.1], "dir": [0,0,-1], "kinds": ["missile", "store"], "maxKg": 200},
+    "agmL": {"at": [-4.39,-0.38,2.6], "dir": [0,0,-1], "kinds": ["bomb", "missile", "rocket", "store"], "maxKg": 500},
+    "agmR": {"at": [4.39,-0.38,2.6], "dir": [0,0,-1], "kinds": ["bomb", "missile", "rocket", "store"], "maxKg": 500},
+    "bomb0": {"at": [-2.24,-0.42,1.65], "dir": [0,0,-1], "kinds": ["bomb", "missile", "rocket", "store"], "maxKg": 1600},
+    "bomb1": {"at": [2.24,-0.42,1.65], "dir": [0,0,-1], "kinds": ["bomb", "missile", "rocket", "store"], "maxKg": 1600},
+    "bomb2": {"at": [-3.4,-0.42,2.15], "dir": [0,0,-1], "kinds": ["bomb", "missile", "rocket", "store"], "maxKg": 1600},
+    "bomb3": {"at": [3.4,-0.42,2.15], "dir": [0,0,-1], "kinds": ["bomb", "missile", "rocket", "store"], "maxKg": 1600},
+    "center": {"at": [0,-1.18,-0.2], "dir": [0,0,-1], "kinds": ["bomb", "missile", "rocket", "store"], "maxKg": 1600}
   },
   "mounts": [],
   "layout": {},
