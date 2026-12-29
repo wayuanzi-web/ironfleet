@@ -1,0 +1,15 @@
+{
+ "id": "smoke.after-blast",
+ "schema": 1,
+ "family": "smoke",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium"],
+ "priority": 1,
+ "cost": {"near": {"particles": 11, "draws": 0, "tris": 21}, "mid": {"particles": 5, "draws": 0, "tris": 10}, "far": {"particles": 3, "draws": 0, "tris": 5}, "outline": {"particles": 3, "draws": 0, "tris": 5}},
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 121, "min": 0.05, "max": 2000},
+ "parts": [
+  {"p": "puff", "t": 0.4, "dur": 12, "n": 9, "color": "he", "size": 1.1}]
+}

@@ -1,0 +1,38 @@
+{
+ "id": "blast.torpedo",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 183, "draws": 0, "tris": 1072}, "mid": {"particles": 82, "draws": 0, "tris": 911}, "far": {"particles": 28, "draws": 0, "tris": 828}, "outline": {"particles": 23, "draws": 0, "tris": 808}},
+ "lightSec": 0.3,
+ "sound": "thud",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 300, "min": 20, "max": 2000},
+ "looks": {
+  "keel": {"when": {"how": ["keel"]}, "parts": [
+   {"p": "ring"},
+   {"p": "sheet", "t": 0.1, "n": 60, "up": 1, "wide": 4},
+   {"p": "plume", "t": 0.1, "n": 60, "size": 0.8},
+   {"p": "foam", "t": 0.4},
+   {"p": "sheet", "t": 1.4, "n": 40, "up": 0.5, "wide": 4},
+   {"p": "surge"}]},
+  "far": {"when": {"result": ["near-miss"]}, "parts": [
+   {"p": "ring"},
+   {"p": "plume", "t": 0.1, "n": 60},
+   {"p": "foam", "t": 0.4}]}
+ },
+ "parts": [
+  {"p": "flash", "dur": 0.05, "size": 0.5},
+  {"p": "ring"},
+  {"p": "plume", "t": 0.05, "n": 110},
+  {"p": "ball", "t": 0.02, "dur": 0.3, "n": 5, "size": 0.8},
+  {"p": "surge", "n": 26},
+  {"p": "foam", "t": 0.4, "dur": 30},
+  {"p": "puff", "t": 0.3, "dur": 5, "n": 5, "color": "grey", "size": 1.6},
+  {"p": "chip", "t": 0.05, "n": 10}]
+}

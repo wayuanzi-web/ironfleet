@@ -1,0 +1,15 @@
+{
+ "id": "glow.white-out",
+ "schema": 1,
+ "family": "glow",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg"],
+ "priority": 3,
+ "cost": {"near": {"particles": 0, "draws": 0, "tris": 0}, "mid": {"particles": 0, "draws": 0, "tris": 0}, "far": {"particles": 0, "draws": 0, "tris": 0}, "outline": {"particles": 0, "draws": 0, "tris": 0}},
+ "lenM": 100000,
+ "drive": {"by": "sizeM", "def": 1, "min": 0.5, "max": 60},
+ "parts": [
+  {"p": "veil", "dur": 4.6, "kind": "white"}]
+}

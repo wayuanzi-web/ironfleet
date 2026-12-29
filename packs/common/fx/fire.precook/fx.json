@@ -1,0 +1,19 @@
+{
+ "id": "fire.precook",
+ "schema": 1,
+ "family": "fire",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 3,
+ "cost": {"near": {"particles": 65, "draws": 0, "tris": 516}, "mid": {"particles": 32, "draws": 0, "tris": 449}, "far": {"particles": 11, "draws": 0, "tris": 408}, "outline": {"particles": 10, "draws": 0, "tris": 405}},
+ "lightSec": 1,
+ "sound": "hiss",
+ "lenM": 60,
+ "drive": {"by": "sizeM", "def": 6, "min": 0.5, "max": 60, "hold": 12},
+ "parts": [
+  {"p": "ribbon", "rate": 5, "color": "yellow", "life": 7, "up": 18, "wide": 5},
+  {"p": "gusts"},
+  {"p": "lit"}]
+}

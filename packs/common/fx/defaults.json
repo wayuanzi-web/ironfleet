@@ -1,0 +1,82 @@
+{
+ "note": "事件、武器、分區、單位沒寫 fx 時演哪個。weapons 由上往下，第一列符合的就用；charge＝有沒有炸藥，from＝從哪一種單位打出來，overMm／toMm＝口徑（超過、到）",
+ "schema": 1,
+ "weapons": [
+  {"class": ["gun"], "charge": false, "launch": "muzzle.gun", "trail": "trail.tracer", "dud": "debris.ricochet", "burst": [
+   {"mat": ["water"], "id": "splash.bullet"}, {"medium": ["surface", "under"], "id": "splash.bullet"}, {"mat": ["concrete", "rock"], "id": "dust.concrete"},
+   {"mat": ["wood"], "id": "debris.wood"}, {"medium": ["ground"], "id": "dust.bullet"}, {"id": "debris.spark"}]},
+  {"class": ["gun"], "toMm": 19.9, "launch": "muzzle.gun", "trail": "trail.tracer", "dud": "debris.dud", "burst": [
+   {"mat": ["water"], "id": "splash.bullet"}, {"medium": ["surface", "under"], "id": "splash.bullet"}, {"mat": ["concrete", "rock"], "id": "dust.concrete"},
+   {"mat": ["wood"], "id": "debris.wood"}, {"medium": ["ground"], "id": "dust.bullet"}, {"id": "debris.spark"}]},
+  {"class": ["gun"], "launch": "muzzle.gun", "trail": "trail.tracer", "burst": "blast.small", "dud": "debris.dud"},
+  {"class": ["bomb", "store"], "burst": "blast.he", "dud": [{"medium": ["surface", "under"], "id": "splash.inert"}, {"id": "debris.dud"}]},
+  {"class": ["rocket"], "launch": "trail.rocket", "trail": "trail.rocket", "burst": "blast.rocket", "dud": "debris.dud"},
+  {"class": ["missile"], "launch": "trail.rocket", "trail": "trail.rocket", "burst": "blast.missile", "dud": "debris.dud"},
+  {"class": ["torpedo"], "trail": "trail.torpedo", "burst": "blast.torpedo", "dud": "debris.dud"},
+  {"class": ["depth"], "burst": "blast.depth", "dud": "debris.dud"},
+  {"class": ["shell"], "from": ["ship", "sub"], "overMm": 204, "launch": "muzzle.main", "trail": "trail.tracer", "dud": "debris.dud",
+   "burst": [{"medium": ["surface", "under"], "id": "splash.shell"}, {"id": "blast.he"}]},
+  {"class": ["shell"], "from": ["ship", "sub"], "launch": "muzzle.naval", "trail": "trail.tracer", "dud": "debris.dud",
+   "burst": [{"medium": ["surface", "under"], "id": "splash.shell"}, {"id": "blast.he"}]},
+  {"class": ["shell"], "launch": "muzzle.cannon", "trail": "trail.tracer", "burst": "blast.he", "dud": "debris.dud"},
+  {"class": ["flak"], "from": ["ship", "sub"], "launch": "muzzle.naval", "burst": "blast.flak", "dud": "debris.dud"},
+  {"class": ["flak"], "launch": "muzzle.cannon", "burst": "blast.flak", "dud": "debris.dud"},
+  {"class": ["ram"], "burst": "break.crash", "dud": "break.crash"},
+  {"class": ["cook-off"], "burst": "blast.ordnance"}
+ ],
+ "results": {"ricochet": "debris.ricochet", "no-pen": "debris.ricochet", "through": "debris.through"},
+ "units": {
+  "air": {"engine": "smoke.aircraft", "wake": "trail.wingtip", "crash": "break.crash", "breakup": "break.aircraft", "fire": "fire.aircraft", "hurt": "smoke.aircraft", "cookoff": "blast.fuel"},
+  "ship": {"engine": "smoke.funnel", "wake": "trail.wake", "crash": "splash.slam", "breakup": "break.hull", "fire": "fire.ship", "hurt": "smoke.light", "cookoff": "blast.ordnance", "big": {"overKg": 2000, "cookoff": "blast.magazine"}},
+  "sub": {"engine": "smoke.funnel", "wake": "trail.wake", "crash": "splash.slam", "breakup": "break.crush", "fire": "fire.ship", "hurt": "smoke.light", "cookoff": "blast.ordnance"},
+  "vehicle": {"engine": "smoke.funnel", "wake": "dust.track", "breakup": "blast.cookoff", "fire": "fire.vehicle", "hurt": "smoke.knocked", "cookoff": "blast.cookoff"},
+  "fixed": {"fire": "fire.building", "hurt": "smoke.light", "breakup": "collapse.building", "cookoff": "blast.ammo"},
+  "balloon": {"crash": "break.balloon", "breakup": "break.balloon", "fire": "fire.flash", "hurt": "break.balloon"},
+  "squad": {"fire": "fire.vehicle", "hurt": "smoke.knocked", "cookoff": "blast.ammo"}
+ },
+ "zones": {
+  "aa": {"suppressed": ["smoke.light"], "destroyed": ["blast.mount", "fire.ship"], "chain": ["fire.flash"]},
+  "turret": {"suppressed": ["smoke.light"], "destroyed": ["blast.turret", "fire.ship"], "chain": ["fire.flash"]},
+  "magazine": {"suppressed": ["smoke.light"], "destroyed": ["blast.magazine", "fire.oil"], "chain": ["fire.flash"]},
+  "ordnance": {"suppressed": ["smoke.light"], "destroyed": ["blast.ordnance", "fire.ship"], "chain": ["fire.flash"]},
+  "hangar": {"suppressed": ["smoke.light"], "destroyed": ["blast.hangar", "fire.oil"], "chain": ["blast.hangar"]},
+  "flightdeck": {"suppressed": ["smoke.light"], "destroyed": ["blast.hangar", "fire.oil"], "chain": ["blast.hangar"]},
+  "engine": {"suppressed": ["leak.steam"], "destroyed": ["leak.steam", "fire.ship"]},
+  "fuel": {"suppressed": ["leak.slick"], "destroyed": ["blast.fuel", "fire.oil"], "chain": ["fire.flash"]},
+  "track": {"suppressed": ["smoke.knocked"], "destroyed": ["smoke.knocked", "fire.vehicle"]},
+  "gunpos": {"suppressed": ["smoke.knocked"], "destroyed": ["blast.gunpos"], "chain": ["trail.chain"]},
+  "cave": {"suppressed": ["smoke.knocked"], "destroyed": ["collapse.cave"]},
+  "building": {"suppressed": ["fire.building"], "destroyed": ["collapse.building"], "chain": ["fire.building"]},
+  "wall": {"suppressed": ["smoke.light"], "destroyed": ["blast.breach"]},
+  "runway": {"suppressed": ["smoke.light"], "destroyed": ["smoke.light"]},
+  "": {"suppressed": ["smoke.light"], "destroyed": ["fire.ship"], "chain": ["fire.flash"]}
+ },
+ "zonesBy": {
+  "air": {
+   "fuel": {"suppressed": ["leak.fluid"], "destroyed": ["blast.fuel", "fire.aircraft"], "chain": ["blast.fuel"]},
+   "": {"suppressed": ["smoke.aircraft"], "destroyed": ["fire.aircraft"], "chain": ["blast.fuel"]}
+  },
+  "vehicle": {
+   "magazine": {"destroyed": ["blast.cookoff", "fire.vehicle"]},
+   "": {"suppressed": ["smoke.knocked"], "destroyed": ["smoke.knocked", "fire.vehicle"]}
+  },
+  "fixed": {
+   "magazine": {"suppressed": ["fire.building"], "destroyed": ["blast.ammo", "fire.building"], "chain": ["trail.chain"]},
+   "turret": {"suppressed": ["smoke.knocked"], "destroyed": ["blast.gunpos"], "chain": ["trail.chain"]},
+   "aa": {"suppressed": ["smoke.knocked"], "destroyed": ["blast.gunpos"], "chain": ["trail.chain"]},
+   "fuel": {"suppressed": ["fire.oil"], "destroyed": ["blast.fuel", "fire.oil"], "chain": ["fire.flash"]},
+   "": {"suppressed": ["fire.building"], "destroyed": ["collapse.building"], "chain": ["fire.building"]}
+  }
+ },
+ "events": {
+  "chain": ["fire.flash"], "cookoff-start": ["fire.precook"],
+  "crack": ["break.hull"], "capsize": ["splash.capsize"], "submerge": ["splash.sink"], "submerge-whole": ["splash.sink", "leak.slick", "debris.float"]
+ },
+ "world": {"fires": "fire.building", "oil": "fire.oil", "slicks": "leak.slick", "wrecks": "debris.float"},
+ "points": {
+  "fire": ["fire_"], "smoke": ["smoke_", "fire_"], "blast": ["blast_", "fire_"], "leak": ["leak_", "smoke_", "fire_"], "collapse": ["chunk_", "blast_", "fire_"],
+  "break": ["cut_", "fire_"], "splash": ["leak_", "fire_"], "debris": ["fire_"], "trail": ["fire_"], "glow": ["fire_"], "dust": ["fire_"], "muzzle": ["muzzle_"]
+ },
+ "drawnElsewhere": ["smoke.funnel", "trail.wake", "trail.wingtip", "dust.track"],
+ "builtin": "blast.he"
+}
