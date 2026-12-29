@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "ki45",
+  "name": "二式複座戰鬥機 Ki-45 改",
+  "year": "1945；1942",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：Ki-45", "url": "https://en.wikipedia.org/wiki/Kawasaki_Ki-45", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "全備重 8,820 明顯錯"},
+    "ja": {"title": "日文維基：二式複座戰鬥機", "url": "https://ja.wikipedia.org/wiki/二式複座戦闘機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ap": {"title": "Airpages：Ki-45", "url": "https://airpages.ru/eng/jp/ki45.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "si": {"title": "史密森尼：Ki-45 改丙", "url": "https://si.edu/object/nasm_A19600334000", "kind": "館藏頁", "license": "頁面標 CC0，另註「有使用條件」", "note": "機身與機翼拆開存放"}
+  },
+  "dims": [
+    {"item": "全長（丙、丁）", "value": 11.0, "unit": "公尺", "src": ["en", "ja"], "conf": "兩源一致", "note": "甲型 10.6（Airpages）"},
+    {"item": "翼展", "value": 15.02, "unit": "公尺", "src": ["en"], "conf": "打架", "alt": [{"value": 15.07, "src": "ja"}, {"value": 15.0, "src": "si"}]},
+    {"item": "高度", "value": 3.7, "unit": "公尺", "src": ["en", "ap"], "conf": "兩源一致"},
+    {"item": "翼面積", "value": 32.0, "unit": "平方公尺", "src": ["en", "ja"], "conf": "兩源一致", "note": "日文維基 32.2"},
+    {"item": "空重", "value": "4,000", "unit": "公斤", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"item": "全備重", "value": "5,493", "unit": "公斤", "src": ["ap"], "conf": "打架", "alt": [{"value": "5,270", "src": "ja"}]},
+    {"item": "引擎", "value": "Ha-102 星型 2 具，各 1,050 匹馬力", "unit": "", "src": ["en"], "conf": "單源", "note": "同頁另寫 1,080"},
+    {"item": "螺旋槳", "value": "三葉定速", "unit": "", "src": ["en"], "conf": "單源", "note": "直徑查不到"},
+    {"item": "最高速度", "value": 540, "unit": "公里／時", "src": ["en"], "conf": "單源"},
+    {"item": "武裝（丁，夜戰）", "value": "機首 37 公釐 1 門；背部斜向上 20 公釐 2 門", "unit": "", "src": ["en", "ja"], "conf": "兩源一致", "note": "後座槍：日文維基寫拆掉，英文維基寫還在"}
+  ],
+  "yearDiff": [
+    {"state": "甲型（1942）", "what": "機首 12.7 公釐 2 挺、腹部 20 公釐 1 門、後座機槍", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"state": "乙型", "what": "腹部換 37 公釐", "src": ["en", "ja"], "conf": "兩源一致"},
+    {"state": "丙型", "what": "機首 37 公釐、腹部 20 公釐", "src": ["ja"], "conf": "打架"},
+    {"state": "丁型（1945 夜戰）", "what": "背部斜砲、後座槍取消", "src": ["ja"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "TAIC 第 1 號手冊：日軍機性能與特徵", "url": "https://aviationarchives.blogspot.com/2025/11/japanese-aircraft-performance-and.html", "by": "美國海軍技術航空情報中心", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "**動工第一步先開這本**：三面圖、剪影、弱點", "conf": "掃描檔，字讀不出來，只確認有這本"},
+    {"title": "美國陸軍日軍手冊：飛機剪影圖", "url": "https://collection.lonesentry.com/manuals/handbook-japanese-military/japanese-airplanes.html", "by": "美國陸軍", "year": "1944", "license": "查不到；推估為美國政府作品（公有領域）", "use": "剪影", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "史密森尼機身", "url": "https://si.edu/object/nasm_A19600334000", "by": "史密森尼學會", "year": "現存", "license": "頁面標 CC0，另註「有使用條件」", "use": "機首、背部", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以標出處核對的是美國政府手冊。其他只取數字，照片只能看。",
+  "decide": [
+    {"what": "1945 夜戰", "pick": "丁型，沒有後座槍", "why": "斜砲是招牌；後座槍拿掉照日文維基"},
+    {"what": "1942-04", "pick": "甲型，只升空、沒接觸", "why": "日文維基寫出擊但沒遇到"}
+  ],
+  "conflicts": [
+    "翼展：15.02、15.07、15.0。",
+    "全備重：5,493 對 5,270；英文維基 8,820 不用。",
+    "丙型腹部有沒有 20 公釐砲：日文維基有、英文維基沒寫。",
+    "丁型後座槍：有或沒有。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "夜戰塗裝",
+    "推力式排氣管的外形"
+  ]
+}
