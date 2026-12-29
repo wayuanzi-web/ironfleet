@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "type97-1942",
+  "name": "九七式中戰車（57 公釐砲塔）",
+  "year": "1942–1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：九七式中戰車", "url": "https://en.wikipedia.org/wiki/Type_97_Chi-Ha_medium_tank", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "wot": {"title": "戰車史專欄：馬坦尼考", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-mantankiau/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "pw": {"title": "Pacific Wrecks：馬坦尼考的九七式", "url": "https://img.pacificwrecks.com/tank/type97-chi-ha/matanikau.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "mk": {"title": "研究部落格：塞班 1944", "url": "https://mikesresearch.com/2021/06/27/saipan-1944", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wm": {"title": "戰車史專欄：馬里亞納的戰車", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-tanks-marianas/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 5.5, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "全寬", "value": 2.33, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "全高", "value": 2.21, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "戰鬥重", "value": "14.3 到 15.2", "unit": "公噸", "src": ["en"], "conf": "單源"},
+    {"item": "主砲", "value": "九七式 57 公釐短砲管；半活動砲架，砲塔不動時自己還能左右轉一點，約 10 度", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "機槍", "value": "7.7 公釐 2 挺：車頭 1、砲塔後面 1", "unit": "", "src": ["en"], "conf": "大致單源", "note": "位置照一般說法，標推定"},
+    {"item": "裝甲", "value": "8 到 25 公釐", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "最高速", "value": 38, "unit": "公里／時", "src": ["en"], "conf": "單源"},
+    {"item": "乘員", "value": 4, "unit": "人", "src": ["en"], "conf": "單源"},
+    {"item": "輪組", "value": "每邊 6 個路輪，曲柄搖臂懸吊", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "天線", "value": "繞在砲塔上緣的半圓形天線（指揮車或早期車）", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "馬坦尼考的車數", "value": "9 輛過沙洲", "unit": "輛", "src": ["en", "wot", "pw"], "conf": "大致多源一致", "note": "型號有兩說，見 conflicts"}
+  ],
+  "yearDiff": [
+    {"state": "馬坦尼考 1942-10-23", "what": "57 公釐砲塔", "src": ["en", "pw"], "conf": "兩源一致"},
+    {"state": "塞班夜戰 1944-06-16 到 17", "what": "第 9 戰車聯隊，九七式為主，混九七改與九五式；約 44 輛裡 37 輛左右出擊", "src": ["mk", "wm"], "conf": "大致兩源一致"}
+  ],
+  "images": [
+    {"title": "馬坦尼考沙洲上的日軍戰車", "url": "https://img.pacificwrecks.com/tank/type97-chi-ha/matanikau/1942/tanks-sandbar.html", "by": "私人網站（頁面標美國陸戰隊或私人攝影）", "year": "1942-10", "license": "查不到", "use": "**當天的車：外形、標誌、停的位置**", "conf": "只讀了文字，照片沒打開"},
+    {"title": "馬坦尼考：側面與標誌", "url": "https://img.pacificwrecks.com/tank/type97-chi-ha/matanikau/1942/tank-sideview-markings.html", "by": "私人網站（頁面標美國陸戰隊或私人攝影）", "year": "1942-10", "license": "查不到", "use": "側面、標誌", "conf": "只讀了文字，照片沒打開"},
+    {"title": "塞班的九七式", "url": "https://img.pacificwrecks.com/tank/type97-chi-ha/saipan2.html", "by": "私人網站（頁面標美國陸戰隊或私人攝影）", "year": "戰後", "license": "查不到", "use": "實車殘骸", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "官方照片推估是美國政府作品、公有領域；私人網站的照片授權查不到，只看不用。戰時手冊推估是美國政府作品，可以標出處核對。圖不存檔、不散布。",
+  "decide": [
+    {"what": "母檔", "pick": "57 公釐砲塔當母檔；車體給九七式改共用", "why": "車體幾乎相同，差在砲塔"},
+    {"what": "馬坦尼考的車型", "pick": "9 輛裡大多做九七式，混 1 到 2 輛九五式；數目照場景檔", "why": "手冊把九五式也列在這一場；戰車史專欄說照片裡看到 2 輛九五、3 輛九七"}
+  ],
+  "conflicts": [
+    "馬坦尼考 9 輛：英文維基與 Pacific Wrecks 寫 9 輛都是九七式；戰車史專欄寫九七與九五混合。",
+    "重量 14.3 與 15.2 公噸是空車與戰鬥重。"
+  ],
+  "deviations": [],
+  "todo": [
+    "砲塔環直徑、路輪直徑、履帶寬與節距",
+    "授權清楚的側面線圖",
+    "塗裝：迷彩的顏色與黃線"
+  ],
+  "forBattle": {"hits": "馬坦尼考：被 37 公釐反戰車砲在沙洲上打停，最後一輛退到水線被 75 公釐自走砲近距離打掉。塞班：57 公釐與九七改的裝甲太薄，美軍穿甲彈直接穿過去，改打高爆彈", "src": ["wot", "wm"]}
+}

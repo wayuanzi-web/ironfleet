@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "tokai-1945",
+  "name": "反潛機「東海」一一型",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：東海", "url": "https://en.wikipedia.org/wiki/Ky%C5%ABsh%C5%AB_Q1W_T%C5%8Dkai", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "how": {"title": "History of War：東海", "url": "https://www.historyofwar.org/articles/weapons_kyushu_Q1W.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "air": {"title": "Aviation of World War II：東海", "url": "https://airpages.ru/eng/jp/q1w.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 12.09, "unit": "公尺", "src": ["en", "how", "air"], "conf": "多源一致"},
+    {"item": "翼展", "value": 16.0, "unit": "公尺", "src": ["en", "how", "air"], "conf": "多源一致"},
+    {"item": "全高", "value": "4.10 到 4.12", "unit": "公尺", "src": ["en", "how", "air"], "conf": "多源一致"},
+    {"item": "翼面積", "value": 38.2, "unit": "平方公尺", "src": ["en", "air"], "conf": "兩源一致"},
+    {"item": "重量", "value": "空 3,102；全備 4,800；最大 5,318", "unit": "公斤", "src": ["en", "how", "air"], "conf": "多源一致"},
+    {"item": "發動機", "value": "天風三一型 9 缸星型 2 具，各 610 馬力", "unit": "", "src": ["en", "how", "air"], "conf": "多源一致"},
+    {"item": "螺旋槳", "value": "三葉、可變距、直徑 2.5", "unit": "公尺", "src": ["air", "en"], "conf": "大致兩源一致", "note": "直徑只有 air"},
+    {"item": "最高速", "value": "320 到 322", "unit": "公里／時", "src": ["en", "how", "air"], "conf": "多源一致"},
+    {"item": "巡航速", "value": 240, "unit": "公里／時", "src": ["air", "how"], "conf": "兩源一致"},
+    {"item": "實用升限", "value": 4490, "unit": "公尺", "src": ["en", "how", "air"], "conf": "多源一致"},
+    {"item": "航程", "value": 1342, "unit": "公里", "src": ["en", "how", "air"], "conf": "多源一致"},
+    {"item": "爬升率", "value": 3.8, "unit": "公尺／秒", "src": ["air"], "conf": "單源", "note": "每分鐘 230 公尺"},
+    {"item": "武裝", "value": "後座 7.7 公釐 1；有的機首加 20 公釐 1 到 2", "unit": "", "src": ["en", "how", "air"], "conf": "多源一致"},
+    {"item": "反潛武器", "value": "250 公斤炸彈或深水炸彈 2 枚", "unit": "", "src": ["en", "how"], "conf": "兩源一致", "note": "air 只寫總重 500"},
+    {"item": "乘員", "value": "3", "unit": "人", "src": ["en", "air"], "conf": "兩源一致", "note": "how 寫 2"},
+    {"item": "感測器", "value": "磁探儀（三式一號）、三式六號雷達", "unit": "", "src": ["en", "how"], "conf": "大致兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1943 年 9 或 12 月", "what": "原型機首飛", "src": ["en", "air"], "conf": "打架"},
+    {"state": "服役", "what": "en 寫 1945-01；air 寫 1944 年春", "src": ["en", "air"], "conf": "打架"},
+    {"state": "量產", "what": "153 架", "src": ["en", "how", "air"], "conf": "多源一致"},
+    {"state": "二一型", "what": "後機身改木造，數量少", "src": ["how"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "英文維基：東海", "url": "https://en.wikipedia.org/wiki/Ky%C5%ABsh%C5%AB_Q1W_T%C5%8Dkai", "by": "維基使用者與戰時照片", "year": "1945", "license": "查不到（單張檔案頁沒打開）", "use": "玻璃機首、低翼雙發外形", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "數字取自二手整理；照片授權都查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "出場年份", "pick": "只在 1945 年變化出場，照手冊", "why": "英文維基寫 1945-01 服役，和手冊相符；另一說 1944 年春，差別寫在小卡"},
+    {"what": "雷達天線", "pick": "做成可以關掉的零件，標推定", "why": "天線外形沒查到"}
+  ],
+  "conflicts": [
+    "首飛 1943-09 與 1943-12；服役 1944 年春與 1945-01。",
+    "乘員 2 與 3。"
+  ],
+  "deviations": [],
+  "todo": [
+    "首次實戰的日期（手冊寫待查證，這次還是沒查到）",
+    "三面圖與授權清楚的照片",
+    "塗色（推估深綠上面、灰下面）與雷達天線"
+  ]
+}

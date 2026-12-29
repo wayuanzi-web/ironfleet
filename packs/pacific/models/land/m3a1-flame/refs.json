@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "m3a1-flame",
+  "name": "M3A1 噴火戰車",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "fl": {"title": "英文維基：海軍工兵的噴火戰車", "url": "https://en.wikipedia.org/wiki/United_States_Naval_Construction_Battalion_flame_thrower_tanks", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "mk": {"title": "研究部落格：塞班 1944", "url": "https://mikesresearch.com/2021/06/27/saipan-1944", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "afv": {"title": "AFV Database：M3", "url": "https://afvdatabase.com/usa/m3stuart.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "en": {"title": "英文維基：M3 輕戰車", "url": "https://en.wikipedia.org/wiki/M3_Stuart", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "tb": {"title": "陸戰隊史期刊 2023 夏：第 4 戰車營在太平洋", "url": "https://www.usmcu.edu/Outreach/Marine-Corps-University-Press/MCH/Marine-Corps-History-Summer-2023/The-4th-Tank-Battalion-in-the-Pacific/", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "車體尺寸", "value": "照 `m3-1942`：4.53×2.24；高約 2.40", "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "M3A1 沒有車長塔；M3A1 自己的高沒查到"},
+    {"item": "輛數", "value": 24, "unit": "輛", "src": ["fl", "mk", "en"], "conf": "多源一致"},
+    {"item": "噴火器", "value": "朗森，換掉 37 公釐砲", "unit": "", "src": ["mk", "en"], "conf": "兩源一致"},
+    {"item": "油料", "value": 170, "unit": "加侖（644 公升）", "src": ["mk"], "conf": "單源"},
+    {"item": "射程", "value": "37 到 91", "unit": "公尺", "src": ["fl", "mk", "tb"], "conf": "大致多源一致", "note": "40–80 碼；80 碼；80–100 碼"},
+    {"item": "砲塔左右轉", "value": 180, "unit": "度", "src": ["fl"], "conf": "單源", "note": "裡面的油管限制"},
+    {"item": "可以噴多久", "value": 2, "unit": "分鐘", "src": ["mk"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "和 M3 的差別", "what": "沒有車長塔、兩側機槍拿掉；砲管換成粗短的噴管", "src": ["en", "mk"], "conf": "大致兩源一致"}
+  ],
+  "images": [
+    {"title": "M3A1 噴火戰車", "url": "https://www.worldwarphotos.info/gallery/usa/tanks/m3_m5/m3a1-satan", "by": "轉載網站", "year": "1944", "license": "查不到", "use": "**噴管外形**", "conf": "只在搜尋結果看到標題"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "車型", "pick": "砲塔用 M3A1（沒有車長塔）", "why": "各來源都寫 M3A1，或只寫 M3 系列"}
+  ],
+  "conflicts": [
+    "車型：一個來源只寫 M3，其他寫 M3A1。"
+  ],
+  "deviations": [],
+  "todo": [
+    "噴管長與粗",
+    "標誌"
+  ]
+}

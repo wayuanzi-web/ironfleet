@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "mbt-modern",
+  "name": "現代主力戰車（M1A2 系列）",
+  "year": "現代",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：M1 艾布蘭", "url": "https://en.wikipedia.org/wiki/M1_Abrams", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "inet": {"title": "Combat Vehicle Reference：M1", "url": "https://www.inetres.com/gp/military/cv/tank/M1.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖"}
+  },
+  "dims": [
+    {"item": "全長（砲朝前）", "value": "9.77 或 9.83", "unit": "公尺", "src": ["en", "inet"], "conf": "大致兩源一致"},
+    {"item": "車體長", "value": 7.93, "unit": "公尺", "src": ["en"], "conf": "單源"},
+    {"item": "全寬（含側裙）", "value": 3.66, "unit": "公尺", "src": ["en", "inet"], "conf": "兩源一致", "note": "12 呎"},
+    {"item": "高", "value": "砲塔頂 2.37 到 2.44；含機槍 2.89", "unit": "公尺", "src": ["en", "inet"], "conf": "兩源一致"},
+    {"item": "離地高", "value": "0.43 到 0.48", "unit": "公尺", "src": ["en", "inet"], "conf": "大致兩源一致"},
+    {"item": "重量", "value": 66.8, "unit": "公噸", "src": ["en"], "conf": "單源", "note": "SEPv3"},
+    {"item": "主砲", "value": "120 公釐滑膛 44 倍徑；彈 40 到 42 發", "unit": "", "src": ["en", "inet"], "conf": "兩源一致"},
+    {"item": "俯仰", "value": "+20 到 -9 或 -10", "unit": "度", "src": ["en"], "conf": "單源", "note": "同一頁兩種"},
+    {"item": "煙幕彈發射器", "value": "每邊 6 管（另一型 8 管）", "unit": "", "src": ["en", "inet"], "conf": "兩源一致"},
+    {"item": "最高速", "value": "路上 67（限速）、越野 40 到 48", "unit": "公里／時", "src": ["en", "inet"], "conf": "兩源一致"},
+    {"item": "能力", "value": "爬坡 60%、過 1.24 公尺垂直牆、2.74 公尺壕、涉水 1.2（套件 2.37）", "unit": "", "src": ["inet"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "SEPv2 以後", "what": "車頂遙控機槍", "src": ["en"], "conf": "單源"},
+    {"state": "城市套件", "what": "側裙加反應裝甲塊、車尾柵欄", "src": ["en"], "conf": "單源"},
+    {"state": "主動防護", "what": "2020 起部分車裝", "src": ["en"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "美國國防影像庫（DVIDS）：M1A2 SEPv3", "url": "https://dvidshub.net/image/6596968/m1a2-sepv3-main-battle-tank", "by": "美國國防部", "year": "現代", "license": "查不到（單張頁面沒打開；推估為美國政府作品）", "use": "外形", "conf": "只在搜尋結果看到標題"},
+    {"title": "美國國防影像庫（DVIDS）：M1A2 射擊", "url": "https://dvidshub.net/image/6494944/1-12-cav-m1a2-sepv3-gunnery-qualification", "by": "美國國防部", "year": "現代", "license": "查不到（單張頁面沒打開；推估為美國政府作品）", "use": "開火時的樣子", "conf": "只在搜尋結果看到標題"}
+  ],
+  "license": "官方照片推估為美國政府作品，用之前看單張頁面；轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "型號", "pick": "外形照 M1A2 SEPv3；遊戲裡只叫「現代主力戰車」", "why": "資料最多。美國陸戰隊 2020 到 2021 年已經把戰車全部交出去，所以標誌用陸軍或不標"},
+    {"what": "爬坡與過坎", "pick": "手冊驗收的 30 度坡、1 公尺坎都在能力內", "why": "60% 坡是 31 度；垂直牆 1.24 公尺"}
+  ],
+  "conflicts": [
+    "全長 9.77 與 9.83；高度有好幾種量法。"
+  ],
+  "deviations": [],
+  "todo": [
+    "路輪數與直徑（一般說每邊 7，這次沒讀到原文）、履帶寬、節距",
+    "熱像鏡座的外形尺寸",
+    "官方三面圖"
+  ]
+}

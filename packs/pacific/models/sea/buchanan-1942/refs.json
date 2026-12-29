@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "buchanan-1942",
+  "name": "布坎南號 DD-484（格里夫斯級）",
+  "year": "1942-08",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：布坎南號", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-b/dd484.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "enG": {"title": "英文維基：格里夫斯級", "url": "https://en.wikipedia.org/wiki/Gleaves-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "how": {"title": "History of War：布坎南號", "url": "https://www.historyofwar.org/articles/weapons_USS_Buchanan_DD484.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "cn": {"title": "海軍戰鬥記述 第 17 章", "url": "https://ibiblio.org/hyperwar/USN/USN-CN-Solomons/USN-CN-Solomons-17.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "usmc": {"title": "陸戰隊史 第 1 卷：塔南博戈", "url": "https://www.ibiblio.org/hyperwar/USMC/I/USMC-I-VI-3.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "船身尺寸", "value": "照 `benson-1942`：全長 106.1、水線 103.9、寬 11.0、滿載吃水 4.01", "unit": "公尺", "src": ["enG", "how"], "conf": "兩源一致"},
+    {"item": "主砲", "value": "127 公釐 38 倍徑單裝 **4 座**：前 2 後 2", "unit": "", "src": ["enG"], "conf": "打架", "note": "DD-453 起四座；how 寫 5 座，是級別原設計"},
+    {"item": "魚雷管", "value": "533 公釐五聯裝 **1 座**", "unit": "", "src": ["enG"], "conf": "打架", "note": "how 寫 10 管（兩座），是級別原設計"},
+    {"item": "中口徑機砲", "value": "28 公釐四聯裝 1 座，代替還沒到貨的 40 公釐", "unit": "", "src": ["enG"], "conf": "單源", "note": "1942 年中以前的艦都這樣；這一艘 1942-08 確定是哪一種要看照片"},
+    {"item": "20 公釐", "value": "約 4 到 5", "unit": "門", "src": ["enG"], "conf": "推估", "note": "40 公釐到齊以後是 7"},
+    {"item": "艦橋", "value": "圓的（低矮、流線）", "unit": "", "src": ["enG"], "conf": "單源"},
+    {"item": "煙囪", "value": "2 支、圓的", "unit": "", "src": ["enG"], "conf": "大致單源", "note": "班森級是平的"},
+    {"item": "深水炸彈", "value": "艦尾 2 條軌、K 砲", "unit": "", "src": ["ib"], "conf": "單源", "note": "從照片說明知道有深水炸彈；K 砲數量沒查到"}
+  ],
+  "yearDiff": [
+    {"state": "服役", "what": "1942-03-21，卡尼廠", "src": ["ib"], "conf": "大致單源"},
+    {"state": "1942-08", "what": "彩色照片看得到迷彩", "src": ["ib"], "conf": "單源", "note": "哪一種 Measure 沒寫；1944 年是 Measure 31 Design 3d，不可以用"},
+    {"state": "1944-06", "what": "大修後，機砲換過", "src": ["ib"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "80-G-K-417：布坎南號在胡蜂號旁（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-b/dd484.htm", "by": "美國國家檔案館（美國海軍）", "year": "約 1942-08", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**當月的迷彩與側面：第一個打開**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-K-424、420、423：從胡蜂號加油（彩色）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-b/dd484.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-03", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**出戰前四天**；423 看得到深水炸彈與艦尾、424 近看上層", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-31372：圖拉吉登陸，遠處的驅逐艦可能是布坎南號", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-b/dd484.htm", "by": "美國國家檔案館（美國海軍）", "year": "1942-08-07 到 08", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "當天的遠景", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97772 到 97774：大修後", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-b/dd484.htm", "by": "美國海軍歷史與遺產司令部", "year": "1944-06-19", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "船身與艦尾線條；**機砲與迷彩是 1944 年的，不可以照抄**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "主砲與魚雷管", "pick": "4 座與 1 座五聯裝", "why": "母檔 benson-1942 也寫布坎南屬於後期建造艦；手冊寫 4 座，相符"},
+    {"what": "機砲", "pick": "28 公釐四聯裝 1 座加 20 公釐 5 門，標推定；28 公釐做成可換", "why": "三張彩色照片打開就能定案"}
+  ],
+  "conflicts": [
+    "主砲 4 或 5、魚雷管 5 或 10：History of War 寫的是級別原設計。"
+  ],
+  "deviations": [],
+  "todo": [
+    "28 公釐或 40 公釐：看 80-G-K-424",
+    "20 公釐的位置",
+    "迷彩名稱",
+    "K 砲數"
+  ],
+  "forBattle": {"hits": "1942-08-08 16:00 進港，在約 1,000 公尺（1,100 碼）對塔南博戈的丘開 5 吋砲，再移到東南邊的平地；自己沒有被打中（來源沒提）", "src": ["cn", "usmc"]}
+}

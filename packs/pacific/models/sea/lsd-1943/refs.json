@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "lsd-1943",
+  "name": "船塢登陸艦 LSD（阿什蘭級）",
+  "year": "1943",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "tr": {"title": "海軍登陸運輸手冊 第 2 章（轉載）", "url": "https://ibiblio.org/hyperwar/USN/ref/Transport/transport-2.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ls": {"title": "ibiblio：登陸艦表", "url": "https://ibiblio.org/hyperwar/USN/ships/ships-ls.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "hw": {"title": "ibiblio：LSD-1 阿什蘭", "url": "https://ibiblio.org/hyperwar/USN/ships/LSD/LSD-1_Ashland.html", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "只在搜尋結果看到，沒打開"},
+    "wot": {"title": "戰車史專欄：塔拉瓦的戰車", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-tanks-tarawa/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 139.5, "unit": "公尺", "src": ["tr", "ls"], "conf": "兩源一致", "note": "457 呎 9 吋"},
+    {"item": "寬", "value": 21.9, "unit": "公尺", "src": ["tr", "ls"], "conf": "兩源一致", "note": "72 呎"},
+    {"item": "吃水", "value": "前 4.7、後 4.9", "unit": "公尺", "src": ["tr", "ls"], "conf": "兩源一致"},
+    {"item": "排水量", "value": "7,930", "unit": "噸", "src": ["tr"], "conf": "單源"},
+    {"item": "速度", "value": 15, "unit": "節", "src": ["tr"], "conf": "單源"},
+    {"item": "武裝", "value": "5 吋 38 倍徑 1、40 公釐四聯 2 與雙聯 2、20 公釐 16", "unit": "", "src": ["tr", "ls"], "conf": "兩源一致"},
+    {"item": "塢艙", "value": "裝得下 LCT 3 艘、或 LCM(3) 20 艘、或登陸車 41 輛", "unit": "", "src": ["tr"], "conf": "單源", "note": "長寬沒查到"},
+    {"item": "塔拉瓦", "value": "阿什蘭號載 M4A2 14 輛，裝在登陸艇裡", "unit": "", "src": ["wot"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "塔拉瓦 1943-11", "what": "阿什蘭號 LSD-1", "src": ["wot"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NavSource：阿什蘭（照片頁）", "url": "https://navsource.org/archives/10/12/1201.htm", "by": "轉載網站", "year": "1943–1945", "license": "查不到", "use": "側面、艦尾塢門", "conf": "只在搜尋結果看到標題"},
+    {"title": "NH 65827：阿什蘭號", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-65000/NH-65827.html", "by": "美國海軍歷史與遺產司令部", "year": "戰時", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "外形", "conf": "只在搜尋結果看到標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "ONI 226：盟軍登陸艇與登陸艦（掃描檔）", "url": "https://ibiblio.org/hyperwar/USN/ref/ONI/ONI-226/ONI-226.pdf", "by": "美國海軍情報局", "year": "1944", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**側面與平面線圖：第一個打開**", "conf": "只在目錄看到，沒打開"}
+  ],
+  "license": "美國海軍官方照片與戰時手冊推估是美國政府作品、公有領域，可以標出處核對；逐張授權頁面沒寫。圖不存檔、不散布。",
+  "decide": [
+    {"what": "塢艙尺寸", "pick": "從 LCM(3) 20 艘反推：排 2 列、每列 10 艘不可能（150 公尺比船長）；4 列 5 艘約 76×17 公尺，標推估", "why": "LCM 長 15.24、寬 4.29"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "塢艙長、寬、深",
+    "兩支煙囪的位置與高（推估一左一右）",
+    "塗裝"
+  ]
+}
