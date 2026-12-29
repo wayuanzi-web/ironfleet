@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "sb2c1c",
+  "name": "SB2C-1C 俯衝轟炸機（SB2C 的母檔）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enSB2C": {"title": "英文維基：SB2C", "url": "https://en.wikipedia.org/wiki/Curtiss_SB2C_Helldiver", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "規格表沒寫型號，發動機對得上 SB2C-3 以後"},
+    "avS": {"title": "Air Vectors：SBD 與 SB2C", "url": "https://airvectors.net/avsbd.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "siS2": {"title": "史密森尼：SB2C-5", "url": "https://si.edu/object/curtiss-sb2c-5-helldiver:nasm_A19610118000", "kind": "博物館", "license": "頁面寫使用條件另訂；只取數字", "note": "是 SB2C-5，外形和 -4 不同"},
+    "mmS": {"title": "Modeling Madness：SB2C 各型", "url": "https://modelingmadness.com/review/allies/msb2ccnv.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "模型愛好者整理"},
+    "oob": {"title": "NavWeaps：菲律賓海海戰戰鬥序列", "url": "https://navweaps.com/index_oob/OOB_WWII_Pacific/OOB_WWII_Phillipine_Sea.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "機種只寫 F6F、SB2C、SBD、TBF，沒寫型號"}
+  },
+  "dims": [
+    {"item": "全長", "value": 11.18, "unit": "公尺", "src": ["enSB2C", "avS", "siS2"], "conf": "多源一致", "note": "36 呎 8 吋；都是 -3 以後的表，-1C 換螺旋槳會差一點，待查證"},
+    {"item": "翼展", "value": 15.16, "unit": "公尺", "src": ["enSB2C", "avS", "siS2"], "conf": "多源一致", "note": "49 呎 9 吋；有一個來源換算成 15.14"},
+    {"item": "摺翼後的寬", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "四個來源都沒寫"},
+    {"item": "高度", "value": 4.01, "unit": "公尺", "src": ["enSB2C", "siS2"], "conf": "打架", "alt": [{"value": 4.49, "src": "avS"}], "note": "13 呎 2 吋；4.49 那個來源註明是尾輪著地的姿勢"},
+    {"item": "翼面積", "value": 39.2, "unit": "平方公尺", "src": ["enSB2C", "avS"], "conf": "兩源一致"},
+    {"item": "螺旋槳", "value": "三葉 Curtiss Electric，有大整流罩，直徑待查證", "unit": "", "src": ["avS", "mmS"], "conf": "兩源一致", "note": "廠牌是史密森尼寫的早期型通稱"},
+    {"item": "發動機", "value": "R-2600-8，1,700 馬力", "unit": "", "src": ["avS"], "conf": "單源"},
+    {"item": "武裝", "value": "翼內 20 公厘 2 門，每門 400 發；後座 7.62 公厘雙聯", "unit": "", "src": ["enSB2C", "avS"], "conf": "兩源一致", "note": "備彈只有一個來源"},
+    {"item": "彈艙", "value": "炸彈最多 907 公斤，或 Mark 13 魚雷 1 枚；翼下另有掛架", "unit": "", "src": ["enSB2C"], "conf": "單源", "note": "魚雷很少用"}
+  ],
+  "yearDiff": [
+    {"state": "SB2C-1", "what": "翼內 12.7 公厘 4 挺，不是機砲", "src": ["enSB2C", "avS", "mmS"], "conf": "多源一致", "note": "外形上只差槍口"},
+    {"state": "SB2C-1C（這一個模型）", "what": "20 公厘 2 門、三葉螺旋槳；早期批後座艙罩沒有滾輪", "src": ["enSB2C", "avS", "mmS"], "conf": "多源一致", "note": "滾輪只有模型網站寫"},
+    {"state": "減速板", "what": "-1C 是實心的；打孔是 -3 生產後期到 -4 才有", "src": ["avS", "mmS"], "conf": "兩源一致", "note": "兩個來源對「從哪一型開始」說法不同，但都不是 -1C"},
+    {"state": "SB2C-3（空60）", "what": "四葉螺旋槳、1,900 馬力", "src": ["enSB2C", "avS"], "conf": "兩源一致", "note": "差分見 ../sb2c3/refs.json"},
+    {"state": "1944-06 誰在用", "what": "大黃蜂、約克鎮、碉堡山、胡蜂、艾塞克斯有 SB2C；列克星頓、企業用 SBD", "src": ["oob"], "conf": "單源", "note": "那一頁沒寫型號"}
+  ],
+  "images": [
+    {"title": "80-G-241043：約克鎮 CV-10 的 SB2C-1 返航", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-xz/cv10.htm", "by": "美國國家檔案館（美國海軍）", "year": "1944-07 上旬（圖說日期有爭議）", "license": "目錄頁沒寫授權；推估為美國政府作品、公有領域", "use": "菲律賓海前後的塗裝、飛行姿態", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-473457：SB2C-1 編隊", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-473000/80-G-473457.html", "by": "美國國家檔案館（美國海軍）", "year": "頁面空白", "license": "頁面沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "平面形狀", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "美國海軍標準飛機性能表：SB2C-1、-1C", "url": "https://aahs-online.org/images/Navy_SAC/SB2C-1.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "主尺寸", "pick": "11.18×15.16，停機高 4.49", "why": "4.49 註明尾輪著地，停在甲板上要用這一個；4.01 沒寫姿勢"},
+    {"what": "減速板", "pick": "實心", "why": "兩個來源都說 -1C 不是打孔的；和 SBD 不可以共用"},
+    {"what": "母檔怎麼切", "pick": "螺旋槳加整流罩、減速板、翼下掛架、雷達天線做成可換零件", "why": "三個後續型號只差這些"}
+  ],
+  "conflicts": [
+    "高度：4.01 對 4.49，推估是姿勢不同。",
+    "翼展：15.16 對 15.14，換算差。"
+  ],
+  "deviations": [],
+  "todo": [
+    "摺翼後的寬與高",
+    "三葉、四葉螺旋槳直徑",
+    "輪距",
+    "-1C 自己的全長"
+  ]
+}

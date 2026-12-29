@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "tbf1",
+  "name": "TBF-1（tbm1c 的差分）",
+  "year": "1942-06 至 1942-11",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "enTBF": {"title": "英文維基：TBF", "url": "https://en.wikipedia.org/wiki/Grumman_TBF_Avenger", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "規格表沒寫型號，發動機對得上 TBF-1 系列"},
+    "mTB": {"title": "二戰飛機性能與重量整理：TBF、TBM", "url": "https://mail.mnvdet.com/PAOWWIIACWTS/Grumman_TBF-TBM.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "只有 TBM-3 的數字"},
+    "nrhp": {"title": "美國國家史蹟名錄登記表：TBM-3E", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/03000019_text", "kind": "官方紀錄", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "實機；槍塔與螺旋槳不是原件"},
+    "narV": {"title": "Warbirds Resource Group：TBF 各型", "url": "https://warbirdsresourcegroup.org/NARG/avenger_variants.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "tsT": {"title": "模型評論：TBF-1 與 TBM-3 的差別", "url": "https://tailspintopics.blogspot.com/2021/06/sword-172-grumman-tbf-1-avenger-and.html", "kind": "二手整理", "license": "有著作權；只取數字與事實"}
+  },
+  "dims": [
+    {"item": "全長", "value": 12.2, "unit": "公尺", "src": ["enTBF", "nrhp"], "conf": "兩源一致", "note": "和 tbm1c 同一副機身"},
+    {"item": "翼展", "value": 16.51, "unit": "公尺", "src": ["enTBF", "mTB", "nrhp"], "conf": "多源一致", "note": "54 呎 2 吋"},
+    {"item": "摺翼後的寬", "value": 5.79, "unit": "公尺", "src": ["enTBF", "nrhp"], "conf": "打架", "note": "19 呎；同一份史蹟登記表又寫 TBF-1 是 17 呎（5.18）"},
+    {"item": "高度", "value": 5, "unit": "公尺", "src": ["enTBF", "nrhp"], "conf": "兩源一致", "note": "16 呎 5 吋"},
+    {"item": "翼面積", "value": 45.5, "unit": "平方公尺", "src": ["enTBF", "mTB"], "conf": "兩源一致", "note": "490 平方呎"},
+    {"item": "發動機", "value": "R-2600-8，1,700 馬力", "unit": "", "src": ["enTBF", "nrhp"], "conf": "兩源一致"},
+    {"item": "武裝", "value": "機首 7.62 公厘 1；背部動力砲塔 12.7 公厘 1；機腹 7.62 公厘 1", "unit": "", "src": ["enTBF"], "conf": "單源", "note": "機首單挺另有模型評論同意"},
+    {"item": "掛載", "value": "彈艙內 Mark 13 魚雷 1 枚，或炸彈 907 公斤（例如 500 磅 4 枚）", "unit": "", "src": ["enTBF", "mTB"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "和 TBM-1C 的差別", "what": "機首右上有一挺 7.62 公厘，翼內沒有機槍", "src": ["enTBF", "narV", "tsT"], "conf": "多源一致", "note": "機首那一挺在哪一側，這次沒讀到，要看圖"},
+    {"state": "後機身側窗", "what": "TBF-1 的樣子後來改過", "src": ["tsT"], "conf": "單源", "note": "改成什麼樣、什麼時候改，頁面沒寫"},
+    {"state": "1942-06 中途島", "what": "第一次出戰的 TBF-1 從島上起飛，不在航母上", "src": [], "conf": "待查證", "note": "這次沒讀到這一段，做中途島時再核"}
+  ],
+  "images": [
+    {"title": "NH 102559：中途島的 TBF-1，編號 8-T-1", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-102000/NH-102559.html", "by": "美國海軍歷史與遺產司令部", "year": "1942-06-04", "license": "頁面的版權欄寫海軍歷史與遺產司令部；館方總說明寫館藏照片多為公有領域", "use": "當天返航後的樣子、標誌、機首", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-10528：TBF-1", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nara-series/80-g/80-G-10000/80-G-10528.html", "by": "美國國家檔案館（美國海軍）", "year": "沒讀", "license": "查不到（只看到搜尋結果的標題）", "use": "側面", "conf": "只有標題"},
+    {"title": "美國海軍標準飛機性能表：TBF-1 與 TBF-1C", "url": "https://aahs-online.org/images/Navy_SAC/TBF-1C.pdf", "by": "美國海軍航空局；美國航空史學會掃描", "year": "頁面讀不到", "license": "網站頁尾寫版權所有，沒寫這些檔的授權；原件推估為美國政府作品", "use": "三面圖、尺寸、掛載；這一型最該先打開的一份", "conf": "檔案存在，但是整頁影像，讀不出字"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對。授權清楚、讀得到的三面圖沒有；標準飛機性能表有三面圖的機會最大，但網頁讀取讀不出影像。",
+  "decide": [
+    {"what": "差分怎麼做", "pick": "拿掉翼內兩挺，加機首一挺；側窗看圖決定", "why": "機身、機翼、引擎罩和母檔相同"},
+    {"what": "摺翼寬", "pick": "照母檔 5.79", "why": "5.18 沒有第二個來源"}
+  ],
+  "conflicts": [
+    "摺翼寬：登記表明寫 TBF-1 是 17 呎（5.18），同一份又寫實機 19 呎。"
+  ],
+  "deviations": [],
+  "todo": [
+    "機首機槍在哪一側",
+    "後機身側窗早期與後期的樣子",
+    "1942 年標誌：紅心、方向舵條紋已拿掉的日期"
+  ]
+}
