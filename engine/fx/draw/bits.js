@@ -81,6 +81,8 @@ export function makeBits({ pool, light, fog, tNoise }) {
   mesh.onBeforeRender = (/** @type {any} */ renderer) => {
     if (whole) { whole = false; pool.takeFresh(); store.needsUpdate = true; sent = pool.lines; return; }
     if (!renderer.properties.get(store).__webglTexture) { store.needsUpdate = true; pool.takeFresh(); return; }
+    // 先切到第 0 格：three 發現那張貼圖本來就綁在第 0 格時不會自己切過去，會送進別張貼圖
+    renderer.state.activeTexture(renderer.getContext().TEXTURE0);
     for (const [from, n] of pool.takeFresh()) { piece.image = /** @type {any} */ ({ data: pool.data.subarray(from * COLS * 4, (from + n) * COLS * 4), width: COLS, height: n }); renderer.copyTextureToTexture(corner.set(0, from), piece, store); sent += n; }
   };
   return {

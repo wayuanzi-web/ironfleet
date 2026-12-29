@@ -26,6 +26,7 @@ void main() {
   mesh.onBeforeRender = (/** @type {any} */ renderer) => {
     u.uOn.value = 0; if (renderer.getRenderTarget()) return; renderer.getDrawingBufferSize(size); if (!size.x || !size.y) return;   // 小窗不畫熱浪
     if (!back || back.image.width !== size.x || back.image.height !== size.y) { drop(); back = new FramebufferTexture(size.x, size.y); back.format = RGBAFormat; back.minFilter = back.magFilter = LinearFilter; back.generateMipmaps = false; off = ledger?.add('target', size.x * size.y * 4, '熱浪的背景') ?? off; }
+    renderer.state.activeTexture(renderer.getContext().TEXTURE0); // 同 bits.js：不先切，可能抄進別張貼圖
     renderer.copyFramebufferToTexture(zero, back); u.tBack.value = back; u.uPx.value.set(1 / size.x, 1 / size.y); u.uOn.value = 1;
   };
   return {
