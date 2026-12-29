@@ -30,7 +30,7 @@
 - **03（1-7b）**：進入沉沒中的那一步，快照的單位多一格 `sink: { flood, depth, verdict: { sinkClass, also }, at }`，樣子見 README「模擬要交什麼」。沒有這一格就不會演。`public.d.ts` 要不要補這一格由主控定，這一件沒有改接口。
 - **07／1-9**：每一格照 README 的順序接；`sink.stop` 為真時不要推進模擬；決定勝負的那一艘叫 `star()`、`show()`；設定 `sinkCine` 三個值直接交給 `mode`；字幕的中文照抄 `test/sink/demo/words.json` 進語言檔。`fx` 給的 `hull` 與這裡的 `body` 是同一份。
 - **27（1-f7）**：`cues.js` 用到的編號：`blast.magazine torpedo he hangar fuel`、`break.hull`、`fire.ship`、`leak.steam flood slick`、`splash.surface slam sink capsize`、`debris.spark steel float`。`break.hull` 的水柱在近看斷口時很大，換正式的時候請讓斷口看得到。
-- **09（底座）**：近景與原尺寸貼圖同時在換的時候，`textures.js` 偶爾會把已經丟掉的那一張再傳一次，瀏覽器記一行 `texSubImage2D … detached`。軟體畫圖四次出現兩次，畫面沒看到壞掉；是底座自己的上傳佇列，這一件沒有動它。
+- **09（底座）**：兩個檔同時在讀、又共用一張圖的時候，讀檔的人抄一份貼圖會把來源的版本加一，正好碰到另一個檔在登記，`textures.js` 就拿已經丟掉的圖再傳一次，瀏覽器記一行 `texSubImage2D … detached`。傳失敗時顯示卡上原來那一張還在，截圖沒看到壞掉。翔鶴三段近景一起載、船又剛好斷開時，五次出現四次；沒載沉沒版時四次都沒有（時間沒碰上）。原因在 `use()` 與 `warm()` 之間，這一件沒有動底座。
 - **25、22**：大和 5 級進主線以後不用改程式，產物清單有 `sinking` 就會用。
 
 ## 展示頁
