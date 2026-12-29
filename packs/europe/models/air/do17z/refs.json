@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "do17z",
+  "name": "Do 17Z-2",
+  "year": "1940-09-15",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：Do 17", "url": "https://en.wikipedia.org/wiki/Dornier_Do_17", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "wb": {"title": "Warbirds Resource Group：Do 17", "url": "https://warbirdsresourcegroup.org/LRG/luftwaffe_dornier_do17_specifications.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "raf": {"title": "英國皇家空軍博物館：Do 17 背景資料", "url": "https://www.rafmuseum.org.uk/documents/Dornier/Dornier_Background_Info_with_logo.pdf", "kind": "博物館", "license": "有著作權；只取數字與事實"},
+    "rafh": {"title": "英國皇家空軍博物館：Do 17Z 第 1160 號機履歷", "url": "https://www.rafmuseum.org.uk/documents/Dornier/Aircraft_History.pdf", "kind": "博物館紀錄", "license": "有著作權；只取數字與事實"},
+    "how": {"title": "History of War：Do 17", "url": "https://www.historyofwar.org/articles/weapons_do17.html", "kind": "二手整理", "license": "有著作權；只取數字與事實"}
+  },
+  "dims": [
+    {"item": "翼展", "value": 18.0, "unit": "公尺", "src": ["en", "wb", "raf", "how"], "conf": "多源一致"},
+    {"item": "全長", "value": 15.8, "unit": "公尺", "src": ["en", "wb", "raf", "how"], "conf": "多源一致"},
+    {"item": "高度", "value": 4.56, "unit": "公尺", "src": ["en", "wb"], "conf": "兩源一致"},
+    {"item": "翼面積", "value": 55.0, "unit": "平方公尺", "src": ["en", "wb"], "conf": "兩源一致"},
+    {"item": "螺旋槳直徑", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "三葉可變距；沒查到數字"},
+    {"item": "引擎", "value": "Bramo 323P 九汽缸星型 2 具，1,000 匹", "unit": "", "src": ["en", "wb", "raf", "how", "rafh"], "conf": "多源一致"},
+    {"item": "最高速度", "value": 410, "unit": "公里／時", "src": ["en"], "conf": "單源", "alt": [{"value": 425, "src": "wb"}], "note": "5,000 公尺、滿載；另一頁 425"},
+    {"item": "武裝", "value": "7.9 公厘機槍 6 挺：前 2、背後 1、腹後 1、兩側 2", "unit": "", "src": ["how", "en", "rafh"], "conf": "多源一致", "note": "背景資料寫最多 7 挺"},
+    {"item": "炸彈", "value": "機內 1,000 公斤：50 公斤 20 枚或 250 公斤 4 枚", "unit": "", "src": ["en", "how"], "conf": "兩源一致"},
+    {"item": "乘員", "value": 4, "unit": "人", "src": ["raf"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "Z-1", "what": "引擎無力，炸彈只能帶 500 公斤", "src": ["en", "how"], "conf": "兩源一致"},
+    {"state": "Z-2（這一個模型）", "what": "引擎換 323P，恢復 1,000 公斤", "src": ["en", "how"], "conf": "兩源一致"},
+    {"state": "Z-3", "what": "外形和 Z-2 幾乎一樣，登機門裝照相機", "src": ["en"], "conf": "單源"},
+    {"state": "和早期 E、F、P 型的差別", "what": "Z 型機頭大而圓：座艙頂加高、下面有往下凸的槍座艙；早期型才是細長機頭", "src": ["en", "how"], "conf": "兩源一致", "note": "早期型全長 16.1–16.25"}
+  ],
+  "images": [
+    {"title": "Do 17Z 飛行編隊，1940", "url": "https://download.osmand.net/wiki/File:Dornier_Do_17Zs_over_Britain_1940.jpg", "by": "作者不詳", "year": "1940", "license": "頁面寫公有領域（英國政府作品，皇家版權已過）", "use": "編隊、側影、機頭", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "兩架 Do 17Z 在伍利奇的泰晤士河上空", "url": "https://de.wikipedia.org/wiki/Datei:Two_Do_17Zs_over_Thames_River_1940.jpg", "by": "頁面讀到的部分沒寫", "year": "1940", "license": "查不到（授權欄沒讀到）", "use": "俯視外形，剛好是這一場的地點", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "Bild 101I-342-0603-25：比利時、法國的 Do 17", "url": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-342-0603-25,_Belgien-Frankreich,_Flugzeuge_Dornier_Do_17.jpg", "by": "德國聯邦檔案館宣傳連照片", "year": "1940", "license": "查不到（檔案頁這次讀不到）；聯邦檔案館在共享資源的同系列照片是 CC BY-SA 3.0（德國），用前要打開確認", "use": "側影", "conf": "只有標題"},
+    {"title": "第 1160 號機（5K+AR）殘骸", "url": "https://www.rafmuseum.org.uk/documents/Dornier/Aircraft_History.pdf", "by": "英國皇家空軍博物館", "year": "1940-08-26 迫降，後來打撈", "license": "有著作權；只看不描", "use": "現存實物；細部與結構", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "編隊那一張公有領域，可以標出處核對；其他用前先確認。",
+  "decide": [
+    {"what": "主尺寸", "pick": "18.0×15.8×4.56", "why": "來源一致"},
+    {"what": "機頭", "pick": "做大而圓的機頭加下方槍座艙", "why": "手冊寫「細長機身」只對後機身；整台做成細鉛筆是早期型"},
+    {"what": "武裝", "pick": "6 挺", "why": "三個來源；第 7 挺當變化"}
+  ],
+  "conflicts": [
+    "最高速度：410 對 425。",
+    "Z 型架數：522 對「四百多架參戰」，不是打架，是量法不同。"
+  ],
+  "deviations": [],
+  "todo": [
+    "螺旋槳直徑",
+    "輪距",
+    "機頭玻璃框架的線條",
+    "當天部隊的塗裝與代號"
+  ],
+  "forBattle": {
+    "note": "下午那一波有 Do 17 與 He 111。第 1160 號機的代號是 5K+AR，第 3 轟炸機聯隊第 7 中隊；螺旋槳罩應該是白色（那一個中隊的顏色）"
+  }
+}

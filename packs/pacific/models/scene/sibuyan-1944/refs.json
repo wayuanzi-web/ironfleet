@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "sibuyan-1944",
+  "kind": "scene",
+  "name": "景08 錫布延海群島",
+  "year": "1944-10-24",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N12_00_E121_00、N12_00_E122_00、N13_00_E121_00、N13_00_E122_00。雲端機器讀得到"},
+    "etopo": {"title": "ETOPO1 海底地形（AWS Terrain Tiles 的 terrarium 格式）", "url": "https://registry.opendata.aws/terrain-tiles", "kind": "水深資料", "license": "公有領域，標美國海洋暨大氣總署（https://github.com/tilezen/joerd/blob/master/docs/attribution.md ）", "note": "海底格距約 1.8 公里，只夠看外海深不深；岸邊、礁盤、港內不能用。雲端機器讀得到"},
+    "wiki": {"title": "英文維基：武藏號戰艦", "url": "https://en.wikipedia.org/wiki/Japanese_battleship_Musashi", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [12.85, 122.15], "unit": "緯度、經度", "src": ["cop"], "conf": "依戰史推定", "note": "選的是島最多、東邊有開闊深水的一塊；不是哪一波攻擊的真實位置"},
+    {"item": "班頓島", "value": {"center": [-8693, 9818], "top": [604, -7892, 11164], "km2": 28.9}, "unit": "公尺", "src": ["cop"], "conf": "量到"},
+    {"item": "西馬拉島", "value": {"center": [-10345, -4887], "top": 233}, "unit": "公尺", "src": ["cop"], "conf": "量到"},
+    {"item": "塔布拉斯島北端", "value": {"center": [-2769, -22953], "top": [674, -927, -22546]}, "unit": "公尺", "src": ["cop"], "conf": "量到"},
+    {"item": "小島群", "value": [[235, 9653, -20926], [220, 11763, -24647], [58, -24076, 19113]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到"},
+    {"item": "武藏沉沒處離原點", "value": [[41640, 29550], [47070, -1850]], "unit": "公尺，離原點東、北", "src": ["wiki"], "conf": "打架", "note": "兩個座標：北緯 13 度 7 分、東經 122 度 32 分，與北緯 12 度 50 分、東經 122 度 35 分；都在場景外約 47–51 公里"},
+    {"item": "水深", "value": "東邊開闊海 900–1,660；島間 150–600", "unit": "公尺", "src": ["etopo"], "conf": "量到", "note": "格子 1.8 公里"},
+    {"item": "錫布延島", "value": "在東南外側，最高約 2,000", "unit": "公尺", "src": [], "conf": "待查證", "note": "真實背景的大山；加外圈才看得到"},
+    {"item": "潮位（離平均海平面）", "value": {"low": 0, "normal": 0, "high": 0}, "unit": "公尺", "src": [], "conf": "不需要", "note": "空襲艦隊，不影響"},
+    {"item": "10:30 的太陽", "value": "高約 50 度、方位約 127 度（東南）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1944-10-24", "what": "森林與椰子園；沒有高樓", "src": [], "conf": "依戰史推定"},
+    {"state": "現在", "what": "地形幾乎沒變", "src": ["cop"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "菲律賓 1:250,000（S501）", "url": "https://maps.lib.utexas.edu/maps/philippines.html", "by": "美國陸軍製圖局", "year": "1950 年代", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "use": "島形、植被", "conf": "只讀到目錄"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "原點", "pick": "島旁的海面，不是沉沒處", "why": "沉沒處四周 25 公里沒有島，手冊要的是三四座島"}
+  ],
+  "conflicts": [
+    "武藏沉沒座標兩種，差約 32 公里。"
+  ],
+  "deviations": [],
+  "todo": [
+    "錫布延島的高度與外圈範圍",
+    "各波攻擊的位置"
+  ],
+  "forBattle": []
+}

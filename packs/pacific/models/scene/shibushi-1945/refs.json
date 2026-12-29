@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "shibushi-1945",
+  "kind": "scene",
+  "name": "景26 志布志灣（有明灣）",
+  "year": "1945-11-01（假想）",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N31_00_E130_00、N31_00_E131_00。雲端機器讀得到"},
+    "etopo": {"title": "ETOPO1 海底地形（AWS Terrain Tiles 的 terrarium 格式）", "url": "https://registry.opendata.aws/terrain-tiles", "kind": "水深資料", "license": "公有領域，標美國海洋暨大氣總署（https://github.com/tilezen/joerd/blob/master/docs/attribution.md ）", "note": "海底格距約 1.8 公里，只夠看外海深不深；岸邊、礁盤、港內不能用。雲端機器讀得到"},
+    "gsi": {"title": "日本國土地理院 基盤地圖資訊、空中寫真", "url": "https://www.gsi.go.jp/LAW/2930-qa.html", "kind": "高度資料與舊航照（只拿來核對）", "license": "網站內容照公共資料利用規約 1.0，要寫出處；高度資料屬測量法的基本測量成果，複製或拿來再出版可能要申請承認。舊航照下載版不用申請、要寫出處（https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html ）", "note": "雲端機器連不到。申請的事沒弄清楚以前，成品的高度一律用 Copernicus，這一份只用來看"},
+    "tide": {"title": "日本氣象廳 志布志 潮位表 2025", "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/pdf_hourly/2025/X6.pdf", "kind": "潮位", "license": "氣象廳網站內容可自由使用、要寫出處；只取數字", "note": "基準在平均海平面下 116 公分；全年最高 232、最低 -33 公分"},
+    "tabi1": {"title": "旅遊雜誌：灣內小島", "url": "https://tabi-mag.jp/kg0089/", "kind": "旅遊網站", "license": "有著作權；只取數字與事實，不抄文句"},
+    "tabi2": {"title": "旅遊雜誌：松林", "url": "https://tabi-mag.jp/kg0091/", "kind": "旅遊網站", "license": "有著作權；只取數字與事實，不抄文句"},
+    "pref": {"title": "鹿兒島縣：大隅的戰跡", "url": "https://www.pref.kagoshima.jp/ao01/chiiki/osumi/chiiki/senseki.html", "kind": "地方政府網頁", "license": "有著作權；只取數字與事實，不抄文句"},
+    "plan": {"title": "本土登陸計畫研究", "url": "https://irp.fas.org/eprint/arens/chap4.htm", "kind": "研究報告", "license": "推估為美國政府作品；沒讀到授權", "note": "這個灘頭的細節很少"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [31.43, 131.05], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "灣內，離北岸約 2 公里"},
+    {"item": "北岸的岸線（東座標、北座標）", "value": [[-2000, -2210], [-1000, -490], [0, 740], [1000, 1880], [2000, 2680], [4000, 3080], [5000, 4750], [7000, 4810], [9000, 4280]], "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "2,000–4,000 一帶是現在的港，往外填過，1945 年要往內收"},
+    {"item": "沙灘長", "value": "約 10 公里；松林寬 10–100 公尺", "unit": "", "src": ["tabi2"], "conf": "單源", "note": "手冊寫十多公里"},
+    {"item": "灣內小島", "value": {"center": [6336, -71], "x": [6076, 6552], "top": 69}, "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "含樹；離鎮約 4 公里（tabi1）"},
+    {"item": "人工島", "value": {"center": [-2061, -6635], "km2": 1.96}, "unit": "公尺", "src": ["cop"], "conf": "量到", "note": "**現在的石油儲備基地，1945 年沒有，整塊拿掉**"},
+    {"item": "南岬角的山", "value": [[913, -5596, -15509], [767, -287, -11752], [587, -5675, -11506]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到"},
+    {"item": "北邊的山", "value": [[419, 1085, 14519], [510, 15240, 8667]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到"},
+    {"item": "灣內水深", "value": "裡面 7–40；灣口 60–85", "unit": "公尺", "src": ["etopo"], "conf": "量到", "note": "格子 1.8 公里；灘頭坡度取 1:50，**依戰史推定**"},
+    {"item": "潮位（離平均海平面）", "value": {"low": -1.2, "normal": 0, "high": 1.0}, "unit": "公尺", "src": ["tide"], "conf": "推估", "note": "大潮的低與高"},
+    {"item": "戰艦位置", "value": "灣口外，離灘頭約 12 公里", "unit": "", "src": [], "conf": "依戰史推定", "note": "照手冊"},
+    {"item": "守軍工事", "value": "南岬角有砲台與觀測所遺跡；灘後有機槍堡", "unit": "", "src": ["pref"], "conf": "單源"},
+    {"item": "07:00 的太陽", "value": "高約 5 度、方位約 110 度（東南東，從灣口照進來）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1945-11（假想）", "what": "弧形沙灘、松林、稻田、兩條河；岸邊沒有大港", "src": ["tabi2", "pref"], "conf": "依戰史推定"},
+    {"state": "現在", "what": "人工島、志布志港、堤防", "src": ["cop"], "conf": "量到"}
+  ],
+  "images": [
+    {"title": "九州 1:50,000（L772）", "url": "https://collections.lib.utexas.edu/catalog/utlmaps:a5d19df5-ad4e-4a80-a90d-2bdc9382ab2e", "by": "美國陸軍製圖局", "year": "1943 起", "license": "德州大學圖書館寫：館藏掃描圖多半是公有領域，可自由使用，請註明 University of Texas Libraries（https://guides.lib.utexas.edu/maps/faq ）；戰時美國陸軍製圖局出版", "use": "岸線、河、道路、松林；連結是同系列的一張，蓋到這裡的那張還沒對", "conf": "只讀到書目"},
+    {"title": "海圖：九州東岸 有明灣", "url": "https://library.ucsd.edu/dc/object/bb2833973h", "by": "加州大學聖地牙哥分校", "year": "戰時", "license": "網站擋自動讀取，沒有繞過；授權沒讀到", "use": "水深", "conf": "只讀到標題"},
+    {"title": "1947 年前後的航照", "url": "https://www.gsi.go.jp/LAW/2930-qa.html", "by": "日本國土地理院（美軍拍攝）", "year": "1946–1948", "license": "網站內容照公共資料利用規約 1.0，要寫出處；高度資料屬測量法的基本測量成果，複製或拿來再出版可能要申請承認。舊航照下載版不用申請、要寫出處（https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html ）", "use": "岸線與港的原樣", "conf": "沒打開"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "岸線", "pick": "照 1940 年代的圖，拿掉人工島與港", "why": "現在的填土會擋住登陸的正面"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "對出 L772 是哪一張",
+    "小島的標高（沒有樹的）",
+    "灘頭坡度與底質"
+  ],
+  "forBattle": [
+    "太陽從灣口照進來，登陸的一方背光、守軍正對太陽。"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "radar-chain-home",
+  "name": "設03 英國雷達站（東岸型：鋼塔四座、木塔四座）",
+  "year": "1940-09",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "gb": {"title": "英格蘭史蹟登錄 1456445：大巴德的雷達鐵塔", "url": "https://historicengland.org.uk/listing/the-list/list-entry/1456445", "kind": "官方史蹟紀錄", "license": "頁面沒寫；只取數字", "note": "這一座原本在坎紐登，1956 年搬來；坎紐登就是景02 裡的雷達站一"},
+    "st": {"title": "英格蘭史蹟登錄 1259301：斯泰尼戈特鐵塔", "url": "https://historicengland.org.uk/listing/the-list/list-entry/1259301", "kind": "官方史蹟紀錄", "license": "頁面沒寫；只取數字"},
+    "sh": {"title": "英格蘭史蹟登錄 1473541：斯托克聖十字鐵塔", "url": "https://historicengland.org.uk/listing/the-list/list-entry/1473541", "kind": "官方史蹟紀錄", "license": "頁面沒寫；只取數字"},
+    "rc": {"title": "皇家史蹟委員會建物報告 94835：斯泰尼戈特（1996）", "url": "https://historicengland.org.uk/research/results/reports/8769/RAFSteingotDoningtononBainLincolnshire", "kind": "官方測繪報告", "license": "頁面沒寫；只取數字", "note": "有測繪圖，這次只讀到摘要"},
+    "rp": {"title": "The Radar Pages：Chain Home", "url": "https://www.radarpages.co.uk/mob/ch/chainhome2.htm", "kind": "二手整理", "license": "有著作權；只取數字與事實"},
+    "sb": {"title": "Subterranea Britannica：佩文西雷達站", "url": "https://www.subbrit.org.uk/sites/pevensey-chain-home-radar-station/", "kind": "二手整理", "license": "有著作權；只取數字與事實"},
+    "mast": {"title": "The Great Baddow Mast 小冊（2009）", "url": "https://marconiradarhistory.pbworks.com/f/Great_Baddow_Mast_A4.pdf", "kind": "地方政府小冊", "license": "有著作權；只取數字與事實"},
+    "iw": {"title": "帝國戰爭博物館 CH 15173 的說明：珀林雷達站", "url": "https://www.iwm.org.uk/collections/item/object/205193313", "kind": "館藏說明", "license": "IWM 非商業授權：私人與非商業研究、教學可用低解析圖，其他用途要另外買授權；只看不描、不存、不散布"},
+    "dk": {"title": "肯特郡文化資產紀錄：敦克爾克雷達站", "url": "https://heritage.kent.gov.uk/Monument/mke19907", "kind": "地方政府紀錄", "license": "查不到；只取數字"},
+    "sw": {"title": "肯特郡文化資產紀錄：斯溫蓋特發射站", "url": "https://heritage.kent.gov.uk/Monument/MKE91361", "kind": "地方政府紀錄", "license": "查不到；只取數字"}
+  },
+  "dims": [
+    {"item": "發射塔高", "value": 109.12, "unit": "公尺", "src": ["gb", "sh"], "conf": "兩源一致", "alt": [{"value": 109.72, "src": "st rc"}], "note": "名義上 360 呎＝109.7；手冊寫 110，相符"},
+    {"item": "發射塔構造", "value": "鍍鋅鋼架、螺栓接、平面是長方形、四腳各一塊混凝土墊", "unit": "", "src": ["gb", "st", "sh"], "conf": "多源一致"},
+    {"item": "發射塔底寬", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "讀到的頁面都沒寫；看測繪圖"},
+    {"item": "發射塔平台", "value": "三對挑出的平台，離地 15.2、約 61、約 107", "unit": "公尺", "src": ["gb", "st", "sh", "rp"], "conf": "多源一致", "note": "設計 50、200、350 呎；大巴德那座量到 62.2 與 107.9"},
+    {"item": "發射塔間距（中心到中心）", "value": 64, "unit": "公尺", "src": ["rc"], "conf": "打架", "alt": [{"value": 54.9, "src": "rp sb"}], "note": "210 呎；另兩個來源寫相隔 180 呎，推估是塔身之間的淨距"},
+    {"item": "發射塔數", "value": 4, "unit": "座", "src": ["dk", "rc", "rp", "sw"], "conf": "多源一致", "note": "排成一線；1945 年有的站剩 3 座"},
+    {"item": "接收塔", "value": "木造 4 座、73 公尺、菱形排列、圍著接收室", "unit": "", "src": ["dk", "rc", "rp", "sb", "mast"], "conf": "多源一致", "note": "240 呎；每一座四個混凝土腳"},
+    {"item": "發射室", "value": "23.67×8.30，單層", "unit": "公尺", "src": ["rc"], "conf": "單源", "note": "斯泰尼戈特"},
+    {"item": "接收室", "value": "18.28×9.0，單層", "unit": "公尺", "src": ["rc"], "conf": "單源", "note": "斯泰尼戈特"},
+    {"item": "備用機房", "value": "8.56×6.73，單層", "unit": "公尺", "src": ["rc"], "conf": "單源", "note": "斯泰尼戈特"},
+    {"item": "土堤與擋牆", "value": "離牆 1.4–1.8、最高約 2.9", "unit": "公尺", "src": ["rc"], "conf": "單源"},
+    {"item": "天線", "value": "發射塔之間掛簾狀天線，平均高 65.5", "unit": "公尺", "src": ["rp"], "conf": "單源", "note": "215 呎；半波偶極加反射器共八層"}
+  ],
+  "yearDiff": [
+    {"state": "1940-09", "what": "東岸型四座發射塔、四座接收塔", "src": ["dk", "rc", "rp"], "conf": "多源一致"},
+    {"state": "1945", "what": "珀林只剩三座發射塔（原本四座）；佩文西也只剩三座", "src": ["iw", "sb"], "conf": "兩源一致", "note": "找得到的照片是 1945 年拍的，照著做會少一座"},
+    {"state": "西岸型與後備站", "what": "塔數與高度不同", "src": ["rp"], "conf": "待查證", "note": "不要拿西岸站當參考"}
+  ],
+  "images": [
+    {"title": "CH 15173：珀林雷達站全景", "url": "https://www.iwm.org.uk/collections/item/object/205193313", "by": "英國皇家空軍官方攝影；帝國戰爭博物館", "year": "1945", "license": "IWM 非商業授權：私人與非商業研究、教學可用低解析圖，其他用途要另外買授權；只看不描、不存、不散布", "use": "發射塔、接收塔、機房的相對位置；發射塔剩三座", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "CH 15174：木塔與機房", "url": "https://www.iwm.org.uk/collections/item/object/205196922", "by": "英國皇家空軍官方攝影；帝國戰爭博物館", "year": "1945", "license": "IWM 非商業授權：私人與非商業研究、教學可用低解析圖，其他用途要另外買授權；只看不描、不存、不散布", "use": "木塔構造。這是懷特島的後備站，不是東岸型", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "DP278300、DP278294：大巴德鐵塔", "url": "https://historicengland.org.uk/images-books/photos/item/DP278300", "by": "Historic England", "year": "頁面沒讀", "license": "查不到；只看不描", "use": "從坎紐登搬來的那一座，鋼架與平台細節", "conf": "只有標題"},
+    {"title": "東岸雷達站畫作", "url": "https://artuk.org/discover/artworks/a-type-ch-chain-home-radar-station-on-the-east-coast-7381", "by": "Art UK", "year": "戰時", "license": "查不到；只看不描", "use": "塔與天線在空中看起來的樣子", "conf": "只有標題"}
+  ],
+  "license": "尺寸來自官方史蹟紀錄，可以標出處；照片是非商業授權，只看著核對、不描形。",
+  "decide": [
+    {"what": "發射塔高", "pick": "109.1 公尺", "why": "現存兩座的登錄高度"},
+    {"what": "間距", "pick": "中心到中心 64 公尺", "why": "測繪報告是量的；180 呎加上塔身寬大約就是 210 呎（推估）"},
+    {"what": "一站放幾座", "pick": "發射塔 4、接收塔 4", "why": "1940 年的東岸型"},
+    {"what": "底寬", "pick": "先用測繪圖量；量不到就照照片比例，標推定", "why": "桁架塔的底寬決定輪廓，不能隨便填"},
+    {"what": "機房", "pick": "發射室、接收室各一，加土堤", "why": "3 級夠用；備用機房省略不影響辨認"}
+  ],
+  "conflicts": [
+    "間距：64 公尺（測繪報告）對 180 呎＝54.9 公尺。",
+    "發射塔排列：同一站的登錄說四座「互成角度」，測繪報告說「排成一線」；多數來源是一線。"
+  ],
+  "deviations": [],
+  "todo": [
+    "發射塔底寬與頂寬",
+    "木塔底寬",
+    "天線簾的橫向寬度",
+    "1940 年的偽裝漆",
+    "低空雷達站（另一種，高度沒查）要不要做"
+  ],
+  "forBattle": {
+    "note": "景02 的雷達站一坎紐登、雷達站二敦克爾克的位置在 packs/europe/models/scene/kent-1940/refs.json"
+  }
+}
