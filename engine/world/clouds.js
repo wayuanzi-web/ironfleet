@@ -5,7 +5,7 @@ import { windAt } from './wind.js';
 
 export const N = 512, CELL = 80, TILE = N * CELL;
 /** 雲的濃淡從邊緣到最濃，要跨過雲圖多大的差距 */
-export const SOFT = .3;
+export const SOFT = .5;
 /** 最濃的地方，光走一公尺剩多少的對數（約 120 公尺就看不穿） */
 export const THICK = .03;
 
@@ -61,7 +61,7 @@ export function setClouds(f, cloud, t) {
   f.ox = f.dx * t; f.oz = f.dz * t;
   if (!cloud || !(cloud.cover > 0)) { f.thr = 2; f.count = 0; f.base = f.top = 0; return; }
   f.base = cloud.baseM; f.top = cloud.topM; f.count = Math.min(f.holes.length, cloud.holes ?? 0);
-  f.thr = 1 - cloud.cover - (SOFT + .05) * smooth(.9, 1, cloud.cover); // 雲量 1＝沒有縫
+  f.thr = 1 - cloud.cover - .12 * smooth(.9, 1, cloud.cover); // 雲量 1＝沒有縫
 }
 
 /** 雲圖那一格 0–1 @param {Uint8Array} map @param {number} x @param {number} z 雲圖自己的座標（公尺） */
@@ -83,7 +83,7 @@ export function cloudAt(f, areas, x, z) {
 /** 洞的邊：外圈 15% 慢慢變濃，裡面完全沒有雲 @param {number} x @param {number} z @param {number} r */
 function rim(x, z, r) { const d2 = x * x + z * z; return d2 >= r * r ? 1 : smooth(.85, 1, Math.sqrt(d2) / r); }
 /** 那麼濃的地方，雲頂在底到頂之間的幾成 */
-export const crown = (/** @type {number} */ d) => .35 + .65 * d;
+export const crown = (/** @type {number} */ d) => .1 + .9 * d * (2 - d);
 
 /** 從 a 看到 b，雲讓光剩多少 0–1。a、b 的先後由呼叫的人排好 @param {Field} f @param {readonly any[]} areas @param {ArrayLike<number>} a @param {ArrayLike<number>} b */
 export function through(f, areas, a, b) {

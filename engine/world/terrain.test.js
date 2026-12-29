@@ -1,8 +1,6 @@
-// 地形：高度、坡、種類、潮位、建物、彈坑、範圍外、具名範圍。用假島，也拿 repo 裡真的場景檔逐一比對。
+// 地形：高度、坡、種類、潮位、建物、彈坑、範圍外、具名範圍。用假島；和真的場景檔比對在 test/world/scenes.test.mjs。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { makeWorld } from './index.js';
 import { battle, hill, island } from './test/island.js';
 
@@ -45,9 +43,3 @@ test('具名範圍：圓、多邊形、線帶、標籤區；戰場自己寫的�
   assert.ok(w.inArea('area_bay', 0, 0) && !w.inArea('area_bay', -700, 700)); assert.ok(v.inArea('lane_in', 40, 1000) && !v.inArea('lane_in', 60, 1000)); assert.ok(v.inArea('village', -200, -300)); assert.equal(v.inArea('area_none', 0, 0), false);
 });
 test('浪：陸地是 0，靠岸變小，外海是整個高度', () => { const { b, w } = open(); assert.equal(w.wave(0, 0), 0); let near = 0, far = 0; for (let i = 0; i < 400; i++) { b.clock.n = i * 7; near = Math.max(near, Math.abs(w.wave(1040, 0))); far = Math.max(far, Math.abs(w.wave(3000, 0))); } assert.ok(near > 0 && near < far * .5 && far > .9, `${near} ${far}`); });
-
-const root = new URL('../../packs/', import.meta.url), S = createRequire(import.meta.url)('../../tools/models/scene/viewer/shared.js');
-for (const p of readdirSync(root)) for (const id of existsSync(new URL(`${p}/terrain/`, root)) ? readdirSync(new URL(`${p}/terrain/`, root)) : []) test(`真的場景（${p} 第 ${readdirSync(new URL(`${p}/terrain/`, root)).indexOf(id) + 1} 個）：和展示頁算的高度一樣`, () => {
-  const dir = new URL(`${p}/terrain/${id}/`, root), info = JSON.parse(readFileSync(new URL('terrain.json', dir), 'utf8')), raw = readFileSync(new URL('height.bin', dir)), height = new Uint8Array(raw).buffer, w = makeWorld({ terrain: { info, height, anchors: JSON.parse(readFileSync(new URL('anchors.json', dir), 'utf8')) } }).create(battle()), blocks = S.decode(info, height), R = info.outer?.radiusM ?? info.radiusM;
-  let k = 3; const r = () => ((k = k * 48271 % 2147483647) / 2147483647 * 2 - 1) * R; for (let i = 0; i < 3000; i++) { const e = r() * (i % 2 ? 1 : .2), n = r() * (i % 2 ? 1 : .2); assert.ok(Math.abs(w.height(e, -n) - S.height(blocks, e, n)) < 1e-9); }
-});
