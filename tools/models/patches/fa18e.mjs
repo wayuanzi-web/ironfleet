@@ -3,7 +3,7 @@
 // 只有跨過分界的大零件（機身、整片主翼）才切：放樣出來的（一圈一圈的）照現成的那一圈拆開（seam），一個三角形都不切開，只補斷口；
 // 其他的用平面切、封口。整片用平面切會多約 12% 三角形。
 // 注意：建置的快取鑰匙只算 <模型代號>.mjs；改這個函式要連另外幾個修補檔一起重建（npm run models -- write）。
-import { ShapeUtils, Vector2 } from 'three';
+import { ShapeUtils, Triangle, Vector2, Vector3 } from 'three';
 import { find } from '../lib/doc.mjs';
 import { flatten, slab, cap } from '../lib/cut.mjs';
 import { material } from '../lib/mesh.mjs';
@@ -116,6 +116,35 @@ export function moveParts(d, from, pick, group = true) {
   }
   return new Set([...moved.values()].map((x) => x.to));
 }
+// 原檔裡差一點沒貼上的小零件：整個零件平移到同一個網格最近的面上（多壓進去 1 公分）。
+// pick({ lo, hi }) 挑哪些零件；回傳搬了幾個。
+export function snap(d, pick) {
+  let done = 0;
+  for (const n of d.getRoot().listNodes()) {
+    if (!n.getMesh()) continue; const m = n.getWorldMatrix(); const parts = []; const rest = [];
+    for (const p of n.getMesh().listPrimitives()) {
+      const tris = flatten(p, m); const ids = new Map(); const up = []; const top = (i) => (up[i] === i ? i : (up[i] = top(up[i])));
+      const id = (v) => { const k = v.POSITION.map((x) => Math.round(x * 1000)).join(); if (!ids.has(k)) { ids.set(k, up.length); up.push(up.length); } return ids.get(k); };
+      const tv = tris.map((t) => t.map(id)); for (const [x, y, z] of tv) { up[top(x)] = top(y); up[top(y)] = top(z); }
+      const groups = new Map(); tv.forEach((v, i) => (groups.get(top(v[0])) || groups.set(top(v[0]), []).get(top(v[0]))).push(i));
+      for (const g of groups.values()) {
+        const pts = g.flatMap((i) => tris[i].map((v) => v.POSITION));
+        const lo = [0, 1, 2].map((k) => Math.min(...pts.map((q) => q[k]))); const hi = [0, 1, 2].map((k) => Math.max(...pts.map((q) => q[k])));
+        if (pick({ lo, hi })) parts.push({ p, verts: g.flatMap((i) => [0, 1, 2].map((k) => (p.getIndices() ? p.getIndices().getScalar(i * 3 + k) : i * 3 + k))), pts });
+        else for (const i of g) rest.push(new Triangle(...tris[i].map((v) => new Vector3(...v.POSITION))));
+      }
+    }
+    for (const { p, verts, pts } of parts) {
+      let best = null; const at = new Vector3(); const q = new Vector3();
+      for (const v of pts) { at.set(...v); for (const t of rest) { t.closestPointToPoint(at, q); const len = at.distanceTo(q); if (!best || len < best.len) best = { len, move: q.clone().sub(at) }; } }
+      if (!best) throw new Error(`${n.getName()} 沒有別的面可以貼`);
+      const step = best.move.multiplyScalar(1 + 0.01 / (best.len || 1)).divideScalar(m[0]); const pos = p.getAttribute('POSITION');
+      for (const i of new Set(verts)) { const x = pos.getElement(i, []); pos.setElement(i, [x[0] + step.x, x[1] + step.y, x[2] + step.z]); }
+      done++;
+    }
+  }
+  return done;
+}
 // 放電刷（細桿）：原檔烘在機身上，舵面一轉就留在原地。用後緣那一端的位置認
 const WICKS = [[5.6, 3.85, 'ail'], [4.4, 4.1, 'flap'], [3.65, 8.68, 'stab']]; // [離中線的距離, 前端 z, 哪一種舵面]
 function wick(tris) {
@@ -126,6 +155,12 @@ function wick(tris) {
 }
 export default function (d) {
   const got = moveParts(d, 'airframe', wick); if (got.size !== 6) throw new Error(`放電刷只找到 ${[...got]}`);
+  // 放電刷在原檔裡離後緣 12～29 公分，貼回去（翼尖兩支跟著機翼）
+  const rods = snap(d, ({ lo, hi }) => hi[0] - lo[0] < 0.05 && hi[1] - lo[1] < 0.05 && Math.abs(hi[2] - lo[2] - 0.28) < 0.02 && Math.abs(lo[0] + hi[0]) / 2 > 3);
+  if (rods !== 16) throw new Error(`放電刷要貼 16 支（近層與 LOD1 各 8 支），找到 ${rods}`);
+  // 兩片垂尾上的長條燈離垂尾 26 公分，貼回去
+  const strips = snap(d, ({ lo, hi }) => Math.abs(hi[2] - lo[2] - 0.85) < 0.02 && hi[0] - lo[0] < 0.05 && lo[1] > 2);
+  if (strips !== 8) throw new Error(`垂尾長條燈要貼 8 條（近層與 LOD1 各 4 條），找到 ${strips}`);
   splitPieces(d, { node: 'airframe', boxes: five(1.55, -6.6, 5), assign: ({ lo, hi, mid, n }) => {
     if (hi[1] > 2 && lo[2] > 1.5) return 'body'; // 兩片垂直尾翼的根部接在 z=5 之前的機身上，整片跟著機身
     if (Math.abs(mid[0]) > 0.5 && hi[1] < 0.45 && lo[1] > 0.15 && hi[2] < 0) return 'body'; // 翼前緣延伸面跟著機身
