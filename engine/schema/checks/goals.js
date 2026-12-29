@@ -57,11 +57,13 @@ export function needOf(chains) {
   if (chains.some((c) => rampageArms(c).length)) out.push('rampage');
   return out;
 }
+/** 要把它怎麼樣的條件 */
+export const KILL = ['sink', 'destroy', 'doomed', 'sink-class', 'hit', 'disabled', 'flightdeck-out', 'cleared', 'shoot-down'];
 /** 主要目標：贏的條件點名要打沉、打掉、守住不讓它過的，加上無雙加硬的 */
 export function mainTargets(file, S, G) {
   const names = new Set([S.rampage?.mainTough?.group ?? []].flat());
   for (const k of ['common', 'historic', 'breakthrough', 'rampage']) for (const c of leaves(isObj(G?.[k]) ? G[k].win : null)) {
-    if (['sink', 'destroy', 'doomed', 'sink-class', 'hit', 'disabled', 'flightdeck-out', 'cleared', 'shoot-down'].includes(nameOf(c))) for (const g of [argsOf(c).group ?? []].flat()) names.add(g);
+    if (KILL.includes(nameOf(c))) for (const g of [argsOf(c).group ?? []].flat()) names.add(g);
   }
   return [...names].flatMap((g) => S.sets?.[g] ?? [g]);
 }

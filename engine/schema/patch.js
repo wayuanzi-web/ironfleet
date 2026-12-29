@@ -60,15 +60,17 @@ export function applyLayers(root, layers) {
     (Array.isArray(patch) ? patch : []).forEach((x, i) => {
       const own = pathOf(x);
       if (typeof own !== 'string') return;
-      const full = base + own;
       const add = 'add' in x;
+      const id = add ? nameOf(x.item) : undefined;
+      // 加一筆有名字的，碰到的是清單裡那個名字，不是整張清單
+      const full = base + own + (id === undefined ? '' : `.${id}`);
       const at = `${name}.${i}`;
       const clash = mine.find((y) => touches(y.full, full) && !(add && y.add && y.full === full));
       if (clash) bad.push({ path: at, say: `和同一層的第 ${clash.i + 1} 筆改到同一格：${clash.full}、${full}` });
       mine.push({ full, add, i });
       const under = done.filter((y) => touches(y.full, full) && !(add && y.add));
       for (const y of under) covers.push({ path: full, by: name, over: y.name });
-      const why = applyOne(root, { ...x, ...('set' in x ? { set: full } : add ? { add: full } : { remove: full }) });
+      const why = applyOne(root, { ...x, ...('set' in x ? { set: base + own } : add ? { add: base + own } : { remove: base + own }) });
       if (why) bad.push({ path: at, say: why });
     });
     done.push(...mine.map((y) => ({ ...y, name })));

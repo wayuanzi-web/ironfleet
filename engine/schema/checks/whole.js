@@ -75,7 +75,7 @@ export function checkWhole(file, report, look = {}) {
   publicParts(file, report, groups);
   tankers(file, report, look, groups);
   unused(file, report);
-  if (file.byDifficulty) for (const [d2, v] of Object.entries(file.byDifficulty)) for (const [i, x] of (v.patch ?? []).entries()) if (!(('set' in x) && /(^|\.)goal\./.test(x.set) && typeof x.to === 'number')) report.bad(`byDifficulty.${d2}.patch.${i}`, '難度只准動電腦六項與任務裡的門檻數字');
+  if (file.byDifficulty) for (const [d2, v] of Object.entries(file.byDifficulty)) for (const [i, x] of (v.patch ?? []).entries()) if (!(('set' in x) && /(^|\.)goal\./.test(x.set) && (typeof x.to === 'number' || /\.hopeless$/.test(x.set)))) report.bad(`byDifficulty.${d2}.patch.${i}`, '難度只准動電腦六項、任務裡的門檻數字，和跟著門檻改的 hopeless');
   for (const [i, v] of (file.challenges ?? []).entries()) for (const x of v.patch) if (/^arms(\.|$)|\.playerBoost(\.|$)|\.roles\.[^.]+\.(unit|onDry)(\.|$)/.test(x.set ?? x.add ?? x.remove)) report.bad(`challenges.${v.id ?? i}.patch`, '挑戰卡不准動玩家的兵器與掛載');
   for (const v of file.variants ?? []) if (v.by !== 'player') for (const x of v.patch) {
     const t = x.set ?? x.add ?? x.remove;

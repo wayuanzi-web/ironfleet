@@ -94,7 +94,7 @@ function walk(file, ch, ids, many, arms, x, p, report) {
     for (const r of s.roles) {
       const mine = whole ? null : own(S, r);
       const task = whole && i === ch.steps.length - 1 ? whole : mine;
-      if (many && !S.endWhen && (whole || !mine)) report.bad(q, `必填：${ids[i]}（${r}、${how}）沒有自己的輸贏，不寫就打不完`);
+      if (many && !S.endWhen && (whole || !mine)) report.bad(q, `必填：走到 ${ids[i]} 時沒有自己的輸贏，不寫就打不完`);
       else if (!S.endWhen && !ends && task?.win && guarded(task.win)) report.bad(q, `必填：${r}（${how}）的任務要守到收場才算贏，要寫什麼時候收`);
       if (many && S.endWhen && !timed(S.endWhen)) report.bad(q, '沒有時間保底');
       if (leaves(S.endWhen).some((c) => 'win' in c)) {
@@ -115,7 +115,7 @@ function walk(file, ch, ids, many, arms, x, p, report) {
     if (!x) for (const o of whole.orders ?? []) put(`${p}.goal.${key}.orders.${o.id}`, o.when);
   }
   for (const s of ch.steps) put(`${p}.steps.${stepId(s)}.when`, s.when);
-  const has = (S, n) => ['player', 'any', 'leader', 'wingman', 'drone'].includes(n) || n[0] === '@' || S.sets?.[n] || S.roles[n] || S.groups.some((g) => g.id === n);
+  const has = (S, n) => ['player', 'any', 'leader', 'wingman', 'drone'].includes(n) || n[0] === '@' || S.sets?.[n] || S.roles[n] || S.groups.some((g) => g.id === n) || S.rampage?.scale?.some((y) => y.id === n);
   const segs = ch.steps.filter((s) => s.seg).map((s) => seg(s.seg));
   for (const [w, c] of asks) {
     const a = argsOf(c);

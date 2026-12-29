@@ -1,7 +1,8 @@
 // 無雙：倍增的對象、兩種兵器的敵軍要一樣、玩家加強、目標時間和場長上限（規定 31）。
 import { members } from './segments.js';
 import { rampageArms, pickOf, expand, segsOf } from '../expand.js';
-import { goalOf, mainTargets, taskOf } from './goals.js';
+import { goalOf, taskOf, KILL } from './goals.js';
+import { leaves, nameOf, argsOf } from '../conds.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const split = (v, x) => (isObj(v) ? v[`x${x}`] : v);
@@ -30,7 +31,9 @@ function scale(file, S, p, report) {
   const mine = playerSides(S);
   const foe = (g) => file.relations.some(([a, b, k]) => k === 'enemy' && ((g.side === a && mine.has(b)) || (g.side === b && mine.has(a))));
   const added = (S.rampage.patch ?? []).filter((x) => x.add === 'groups').map((x) => x.item);
-  const mains = new Set(Object.keys(S.roles).flatMap((r) => mainTargets(file, S, file.chains.find((c) => c.goal && c.steps.some((s) => s.seg === S.id))?.goal ?? goalOf(S, r))));
+  // 任務直接點它的名字、而且只有一個，就是主要目標；點的是一整群（集合、清單）的不算
+  const goals = [...file.chains.filter((c) => c.goal && c.steps.some((s) => s.seg === S.id)).map((c) => c.goal), ...Object.keys(S.roles).map((r) => goalOf(S, r))];
+  const mains = new Set(goals.flatMap((G) => leaves(isObj(G?.rampage) ? G.rampage.win ?? G.common?.win : null)).filter((c) => KILL.includes(nameOf(c))).map((c) => argsOf(c).group).filter((g) => typeof g === 'string' && !S.sets?.[g]));
   const tough = new Set(members(S, S.rampage.mainTough?.group));
   for (const g of tough) if (!S.groups.some((x) => x.id === g)) report.bad(`${p}.mainTough.group`, `沒有分隊 ${g}`);
   const seen = new Map();
@@ -43,7 +46,7 @@ function scale(file, S, p, report) {
       if (seen.has(g)) report.bad(q, `${g} 已經在 ${seen.get(g)} 那一群`);
       seen.set(g, idOf(x));
       // 單獨一個的主要目標變成好幾個，任務就變了；本來就是一大群的不算
-      if (!x.allowMain && (tough.has(g) || (mains.has(g) && (G.count ?? 1) === 1 && !Array.isArray(x.group)))) report.bad(`${q}.allowMain`, `${g} 是主要目標，要倍增就要在這裡寫一句為什麼（語言檔代號）`);
+      if (!x.allowMain && (tough.has(g) || (mains.has(g) && (G.count ?? 1) === 1))) report.bad(`${q}.allowMain`, `${g} 是主要目標，要倍增就要在這裡寫一句為什麼（語言檔代號）`);
     }
     if (x.launchFrom && !S.groups.some((g) => members(S, x.launchFrom).includes(g.id))) report.bad(`${q}.launchFrom`, `沒有分隊 ${x.launchFrom}`);
   }
