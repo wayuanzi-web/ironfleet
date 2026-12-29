@@ -3,7 +3,7 @@
   "materials": [
     {
       "id": "bark",
-      "key": "7a68f2e4d4ab962c6e1b",
+      "key": "3376a8eb0fc3840b5c12",
       "name": "樹皮",
       "license": "自己做的，用程式產生",
       "tileM": 1,
@@ -25,7 +25,7 @@
     },
     {
       "id": "canvas",
-      "key": "3d487c9337110a4821d7",
+      "key": "4478f9db4d35302dbdff",
       "name": "帆布",
       "license": "自己做的，用程式產生",
       "tileM": 0.5,
@@ -47,7 +47,7 @@
     },
     {
       "id": "concrete",
-      "key": "db4045b3e951fdfccb7f",
+      "key": "a73245709d5a6dfdacd0",
       "name": "混凝土",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -69,7 +69,7 @@
     },
     {
       "id": "glass",
-      "key": "1effe5ccb165912a81ba",
+      "key": "b99ac53f06ccbde0edf2",
       "name": "玻璃",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -91,7 +91,7 @@
     },
     {
       "id": "grass",
-      "key": "225c097e4751882a44a8",
+      "key": "0fae34d5bb72c45446b2",
       "name": "草",
       "license": "自己做的，用程式產生",
       "tileM": 2,
@@ -113,7 +113,7 @@
     },
     {
       "id": "metal-bare",
-      "key": "09b4401db9e14700c47c",
+      "key": "ae93177e1e7fbeb56f61",
       "name": "金屬裸面",
       "license": "自己做的，用程式產生",
       "tileM": 1,
@@ -135,7 +135,7 @@
     },
     {
       "id": "mud",
-      "key": "455ef435ecf251ffbc82",
+      "key": "65916b006a20af8e32fb",
       "name": "泥",
       "license": "自己做的，用程式產生",
       "tileM": 3,
@@ -157,7 +157,7 @@
     },
     {
       "id": "paint-matte",
-      "key": "a976c0184f3111ae8fc7",
+      "key": "5b33081638d30d8ffd97",
       "name": "霧面漆",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -179,7 +179,7 @@
     },
     {
       "id": "rubber",
-      "key": "bf8dba142db87d1afb57",
+      "key": "6f7e5c362194a6587136",
       "name": "橡膠",
       "license": "自己做的，用程式產生",
       "tileM": 0.5,
@@ -201,7 +201,7 @@
     },
     {
       "id": "sand",
-      "key": "23d69c5b1051eb7d13c6",
+      "key": "705099ce058a7c54eb9f",
       "name": "沙",
       "license": "自己做的，用程式產生",
       "tileM": 3,
@@ -223,7 +223,7 @@
     },
     {
       "id": "steel-deck",
-      "key": "7c7930b2c73c79388894",
+      "key": "dcb8a5c539a8a2dcaceb",
       "name": "防滑鋼甲板",
       "license": "自己做的，用程式產生",
       "tileM": 2,
@@ -245,7 +245,7 @@
     },
     {
       "id": "steel-hull",
-      "key": "c2ab9d56f982db608101",
+      "key": "92a93b2829c0aedf7796",
       "name": "艦體鋼",
       "license": "自己做的，用程式產生",
       "tileM": 8,
@@ -267,7 +267,7 @@
     },
     {
       "id": "wood-deck",
-      "key": "475bf9aea7806956bd4d",
+      "key": "f3c81e2378baa60d9a8d",
       "name": "木甲板",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -317,10 +317,10 @@
       "year": "1945-04",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.yamato-1945"],
-      "key": "68201019786bf3f07517",
+      "key": "0af94bfa300d1758284e",
       "index": {
         "id": "yamato-1945",
-        "key": "68201019786bf3f07517",
+        "key": "0af94bfa300d1758284e",
         "layers": {
           "far": {"file": "dcb8941c2813c6faa118.glb", "bytes": 894692, "tris": 26192},
           "near": {"file": "34d4af432df4e35d45df.glb", "bytes": 1245568, "tris": 101264},

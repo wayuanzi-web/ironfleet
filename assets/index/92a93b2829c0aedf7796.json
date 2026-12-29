@@ -1,0 +1,16 @@
+{
+  "id": "steel-hull",
+  "key": "92a93b2829c0aedf7796",
+  "tex": {
+    "half": {
+      "steel-hull-col": {"file": "7894a38d989ba47e3bee.webp", "bytes": 946},
+      "steel-hull-nrm": {"file": "29ea04cbd0fa5e7c5328.webp", "bytes": 9516},
+      "steel-hull-orm": {"file": "b946af68a678661871be.webp", "bytes": 2476}
+    },
+    "full": {
+      "steel-hull-col": {"file": "50b7de6142cfcdebc626.webp", "bytes": 2172},
+      "steel-hull-nrm": {"file": "03dd842f7ba4c2810127.webp", "bytes": 31894},
+      "steel-hull-orm": {"file": "0d90db9f648744c8ded6.webp", "bytes": 5256}
+    }
+  }
+}
