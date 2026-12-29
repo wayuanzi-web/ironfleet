@@ -1,7 +1,7 @@
 {
   "id": "pacific.e13a",
   "schema": 1,
-  "from": {"zonesSrc": "48b0f28bfa52d506", "params": "2304a147ed4bf223", "zoneList": "acfedcf0a8d43bf5"},
+  "from": {"zonesSrc": "48b0f28bfa52d506", "params": "ccc0550cd57b819e", "zoneList": "acfedcf0a8d43bf5"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-7.25,-2.9,-4.75], "hi": [7.25,1.75,5.55]},
   "zones": [
@@ -195,5 +195,5 @@
   "eyes": {"pilot": {"at": [0,0.75,-1.8], "dir": [0,0,-1]}},
   "marks": {},
   "kits": {},
-  "cuts": {"cut_wingL": {"axis": "x", "at": -0.9}, "cut_wingR": {"axis": "x", "at": 0.9}, "cut_nose": {"axis": "z", "at": -3}, "cut_tail": {"axis": "z", "at": 2.6}}
+  "cuts": {"cut_wingL": {"axis": "x", "at": -1}, "cut_wingR": {"axis": "x", "at": 1}, "cut_nose": {"axis": "z", "at": -4.6}, "cut_tail": {"axis": "z", "at": 1.7}}
 }

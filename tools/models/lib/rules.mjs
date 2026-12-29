@@ -6,7 +6,8 @@ import { kindOf } from './names.mjs';
 import { bbox, find, nodes, roots, triangles } from './doc.mjs';
 import { partOf, partSoups } from './build-own.mjs';
 import { openEdges, volume } from './geom.mjs';
-import { mountsOf } from './mounts.mjs';
+import { CLASSIC_PARTS, mountsOf } from './mounts.mjs';
+import { bakedSizes } from './meta.mjs';
 import { slab, cap } from './cut.mjs';
 import { NAMES } from './names.mjs';
 import { r, sha } from './util.mjs';
@@ -35,7 +36,9 @@ export function modelRules(repo, e, b, hull) {
   const bad = []; const warn = []; const flags = e.spec.flags || {}; const L0 = roots(b.doc).find((n) => n.getName() === 'LOD0'); const mats = new Set(b.doc.getRoot().listMaterials().map((m) => m.getName())); if (!L0) return { bad: [`${e.ref} 沒有 LOD0`], warn }; const docs = [b.doc, ...(b.closeDoc && e.spec.origin !== 'classic' ? [b.closeDoc] : [])];
   for (const { name } of docs.flatMap((d) => [...nodes(d)])) if (name && !kindOf(name)) bad.push(`${e.ref} 有不認得的節點 ${name}：照固定名稱改，或登記進 names.json`); for (const m of mats) if (!NAMES.materials.includes(m)) bad.push(`${e.ref} 有不認得的材質 ${m}`);
   if (mats.size > 6) warn.push(`${e.ref} 有 ${mats.size} 種材質（預設最多 6 種）`); for (const { node, name } of docs.flatMap((d) => [...nodes(d)])) for (const p of node.getMesh()?.listPrimitives() || []) for (const a of ['NORMAL', 'TEXCOORD_0', 'TEXCOORD_1', 'COLOR_0']) if (!p.getAttribute(a)) bad.push(`${e.ref} 的 ${name} 少了 ${a}`);
-  for (const m of mountsOf(L0.getExtras())) if (!find(b.doc, `part_${m.part}`)) bad.push(`${e.ref} 的砲座 ${m.id} 沒有原型 part_${m.part}`);
+  const guns = mountsOf(L0.getExtras()); const inHull = flags.bakedMounts ? bakedSizes(L0) : {}; const bare = guns.filter((m) => !find(b.doc, `part_${m.part}`)); // 砲畫在船身裡的不用原型，但那附近要真的有砲；也不可以再放一份
+  if (flags.bakedMounts) { for (const m of bare) if (!inHull[m.id]) bad.push(`${e.ref} 寫了 bakedMounts（砲畫在船身裡），可是砲座 ${m.id} 附近沒有砲的網格`); for (const m of guns) if (!bare.includes(m) && CLASSIC_PARTS.includes(m.part)) bad.push(`${e.ref} 的砲座 ${m.id} 會疊成兩份：寫了 bakedMounts（砲畫在船身裡），又有原型 part_${m.part}`); }
+  else for (const m of bare) bad.push(`${e.ref} 的砲座 ${m.id} 沒有原型 part_${m.part}${CLASSIC_PARTS.includes(m.part) ? '。先看圖：砲已經畫在船身裡，就在 spec.json 的 flags 寫 bakedMounts' : ''}`);
   if (b.type === 'ship' && !flags.noHull && e.spec.origin !== 'classic') bad.push(...closed(triangles(find(b.doc, 'hull'), { deep: false }), (b.params?.cuts || []).filter((c) => typeof c === 'number'), e.ref));
   if (hull && e.spec.level >= CHECK_LEVEL) { const by = new Set(Object.entries(hull.points).filter(([n]) => /^(fire|smoke)_/.test(n)).map(([, p]) => p.zone)); const miss = hull.zones.filter((z) => z.effects.length && !by.has(z.zone) && !by.has(z.parent)).map((z) => z.zone); if (miss.length) warn.push(`${e.ref} 的分區 ${miss.join('、')} 壞了沒有起火或冒煙的點`); if (hull.zones.some((z) => /^magazine/.test(z.zone)) && !Object.keys(hull.points).some((n) => n.startsWith('blast_'))) bad.push(`${e.ref} 有彈藥庫，沒有 blast_ 點`); }
   // 等級和細節層對不對得上：做少了只列出，不擋

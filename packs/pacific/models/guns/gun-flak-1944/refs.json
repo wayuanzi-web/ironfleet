@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "gun-flak-1944",
+  "name": "陸用高射砲（7.5、8.8、12 公分）",
+  "year": "1942 至 1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "e88": {"title": "英文維基：九九式 8.8 公分高射砲", "url": "https://en.wikipedia.org/wiki/Type_99_88_mm_AA_gun", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "e12": {"title": "英文維基：三式 12 公分高射砲", "url": "https://en.wikipedia.org/wiki/Type_3_12_cm_AA_gun", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "e75": {"title": "英文維基：八八式 7.5 公分高射砲", "url": "https://en.wikipedia.org/wiki/Type_88_75_mm_AA_gun", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "pg1": {"title": "戰爭部《日軍設施照片判讀指南》第一部", "url": "https://allworldwars.com/Photo-Interpreters-Guide-to-Japanese-Military-Installations-Part-I.html", "kind": "官方手冊（轉載）", "license": "查不到；推估為美國政府作品（公有領域）", "note": "掩體內徑表；文字辨識有錯"},
+    "pg2": {"title": "戰爭部《日軍設施照片判讀指南》第二部", "url": "https://allworldwars.com/Photo-Interpreters-Guide-to-Japanese-Military-Installations-Part-II.html", "kind": "官方手冊（轉載）", "license": "查不到；推估為美國政府作品（公有領域）", "note": "1945-09"},
+    "ww": {"title": "WW2DB：三式 12 公分高射砲", "url": "https://ww2db.com/weapon.php?q=130", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "8.8 公分：砲身長", "value": 3.959, "unit": "公尺", "src": ["e88"], "conf": "單源", "note": "45 倍徑"},
+    {"item": "8.8 公分：放列重", "value": "6,500", "unit": "公斤", "src": ["e88"], "conf": "單源"},
+    {"item": "8.8 公分：俯仰", "value": "−11 至 +80", "unit": "度", "src": ["e88"], "conf": "單源"},
+    {"item": "8.8 公分：射速", "value": 15, "unit": "發／分", "src": ["e88"], "conf": "單源", "note": "有效射高 10,420 公尺；初速 800 公尺／秒"},
+    {"item": "12 公分：砲身長", "value": 6.71, "unit": "公尺", "src": ["e12"], "conf": "單源", "note": "56 倍徑"},
+    {"item": "12 公分：重", "value": "19,800", "unit": "公斤", "src": ["e12"], "conf": "打架", "alt": [{"value": "22,000", "src": "ww"}]},
+    {"item": "12 公分：俯仰", "value": "−8 至 +90", "unit": "度", "src": ["e12"], "conf": "單源"},
+    {"item": "12 公分：射速", "value": 20, "unit": "發／分", "src": ["e12"], "conf": "單源", "note": "初速 853 公尺／秒；有效射高 12,000 公尺"},
+    {"item": "7.5 公分：砲身長", "value": 3.212, "unit": "公尺", "src": ["e75"], "conf": "單源", "note": "44 倍徑"},
+    {"item": "7.5 公分：放列長×寬×高", "value": "5.03 × 1.93 × 2.01", "unit": "公尺", "src": ["e75"], "conf": "單源", "note": "行軍長 4.5"},
+    {"item": "7.5 公分：放列重", "value": "2,445", "unit": "公斤", "src": ["e75"], "conf": "單源"},
+    {"item": "7.5 公分：俯仰", "value": "0 至 +85", "unit": "度", "src": ["e75"], "conf": "單源", "note": "射速 15–20 發／分"},
+    {"item": "掩體內徑：7.5 公分", "value": "4.6 至 6.1", "unit": "公尺", "src": ["pg2"], "conf": "單源", "note": "15–20 呎"},
+    {"item": "掩體內徑：10 公分", "value": "7.0 至 7.6", "unit": "公尺", "src": ["pg1", "pg2"], "conf": "兩源一致", "note": "23–25 呎"},
+    {"item": "掩體內徑：12 公分", "value": "6.4 至 8.5", "unit": "公尺", "src": ["pg2"], "conf": "單源", "note": "21–28 呎，寫的是十年式海軍砲"},
+    {"item": "掩體內徑：12.7 公分連裝", "value": "10.1 至 11.6", "unit": "公尺", "src": ["pg1", "pg2"], "conf": "兩源一致", "note": "33–38 呎，多是混凝土"},
+    {"item": "掩體內徑：8.8 公分", "value": "約 7", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；取 7.5 與 10 公分中間"}
+  ],
+  "yearDiff": [
+    {"state": "1942-04", "what": "八八式 7.5 公分，加海軍的 12 與 12.7 公分。九九式 8.8 公分 1942 才開始生產、三式 12 公分 1943 才有", "src": ["e75", "e88", "e12"], "conf": "多源一致"},
+    {"state": "1944 至 1945", "what": "三種並用；8.8 公分約 946 門、三式 12 公分約 157 門、7.5 公分 2,000 門以上", "src": ["e75", "e88", "e12"], "conf": "多源一致"}
+  ],
+  "images": [
+    {"title": "照片判讀指南第二部的掩體圖", "url": "https://allworldwars.com/Photo-Interpreters-Guide-to-Japanese-Military-Installations-Part-II.html", "by": "美國戰爭部", "year": "1945-09", "license": "查不到；推估為美國政府作品（公有領域）", "use": "掩體平面、彈藥格、連的排法", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "三式 12 公分照片", "url": "https://ww2db.com/weapon.php?q=130", "by": "不明", "year": "1945 前後", "license": "查不到；只能看", "use": "砲座與砲盾", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以標出處核對的是美國戰爭部手冊。砲的數字都只有英文維基，動工前再找一份。",
+  "decide": [
+    {"what": "變體", "pick": "三種砲身共用一個掩體組；加做 7.5 公分", "why": "總表只列 8.8 與 12 公分，但 1942-04 還沒有這兩種"},
+    {"what": "一個連", "pick": "六門，淺弧或圓形排列，中間指揮所", "why": "7.5 公分連的判讀圖是六門"},
+    {"what": "8.8 掩體", "pick": "內徑先取 7 公尺，標「推估」", "why": "查不到"}
+  ],
+  "conflicts": [
+    "三式 12 公分重量：19,800 對 22,000。",
+    "十年式 12 公分與三式 12 公分是兩種砲，掩體數字只有前者。"
+  ],
+  "deviations": [],
+  "todo": [
+    "8.8 與三式 12 公分的放列長寬高、砲盾尺寸",
+    "8.8 公分的掩體內徑",
+    "1942-04 橫須賀與東京的砲種與門數"
+  ]
+}

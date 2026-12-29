@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "decoy-set",
+  "name": "假陣地與假砲",
+  "year": "1945（假想）",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "pg": {"title": "戰爭部《日軍設施照片判讀指南》第二部", "url": "https://allworldwars.com/Photo-Interpreters-Guide-to-Japanese-Military-Installations-Part-II.html", "kind": "官方手冊（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "ls": {"title": "戰術與技術趨勢：日軍機場偽裝", "url": "https://lonesentry.com/articles/ttt07/japanese-camouflage.html", "kind": "官方情報（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "sh": {"title": "戰術與技術趨勢：假船", "url": "https://lonesentry.com/articles/ttt08/japanese-decoy-ship.html", "kind": "官方情報（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "ww": {"title": "WW2 Wrecks：竹子做的飛機", "url": "https://www.ww2wrecks.com/?p=3281", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "km": {"title": "Kitmaker：石頭戰車", "url": "https://forums.kitmaker.net/t/bamboo-bombers-and-stone-tanks-japanese-decoys-used-in-world-war-ii/37882", "kind": "論壇", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "假陣地特徵", "value": "掩體淺、沒有走動的痕跡，刻意看得見", "unit": "", "src": ["pg"], "conf": "單源"},
+    {"item": "假砲", "value": "圓木當砲管，尺寸照真砲（7.5 與 12.7 公分）", "unit": "", "src": [], "conf": "推估", "note": "讀到的頁面沒寫材料"},
+    {"item": "假飛機", "value": "竹架加木板；另有平面的", "unit": "", "src": ["ww", "ls"], "conf": "兩源一致", "note": "尺寸照零戰一比一（推估）"},
+    {"item": "假戰車", "value": "硫磺島用軟岩刻", "unit": "", "src": ["km"], "conf": "單源"},
+    {"item": "假船", "value": "用打壞的船換位置", "unit": "", "src": ["sh"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1942 至 1944", "what": "機場假飛機多，有一般壞機與平面假機", "src": ["ls"], "conf": "單源"},
+    {"state": "1945", "what": "沖繩機場有竹木假飛機（4 月 16 日照片）", "src": ["ww"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "照片判讀指南：假陣地", "url": "https://allworldwars.com/Photo-Interpreters-Guide-to-Japanese-Military-Installations-Part-II.html", "by": "美國戰爭部", "year": "1945-09", "license": "查不到；推估為美國政府作品（公有領域）", "use": "假砲位的樣子（塞班一座 12.7 公分）", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "沖繩假飛機", "url": "https://www.ww2wrecks.com/?p=3281", "by": "美國國家檔案館；部分是通訊社", "year": "1945-04", "license": "各張不同：通訊社那張不能用", "use": "竹木飛機", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "判讀指南推估是公有領域；假飛機照片裡有通訊社的，不能用。",
+  "decide": [
+    {"what": "做三種", "pick": "假砲陣地、假飛機、假戰車", "why": "都有出處；九州本地的沒查到，標「推定」"},
+    {"what": "破綻", "pick": "近看：沒有腳印、沒有砲盾、掩體淺", "why": "官方手冊寫明，玩家可以學會分辨"}
+  ],
+  "conflicts": [
+    "沒有打架的。"
+  ],
+  "deviations": [],
+  "todo": [
+    "假砲的材料與尺寸",
+    "九州 1945 年的實例"
+  ]
+}

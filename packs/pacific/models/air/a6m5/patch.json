@@ -152,7 +152,7 @@
       "muzzles": {"wingL": {"at": [-2.1,-0.12,-1.9]}, "wingR": {"at": [2.1,-0.12,-1.9]}, "noseL": {"at": [-0.2,0.45,-3.4]}, "noseR": {"at": [0.2,0.45,-3.4]}},
       "hardpoints": {"belly": {"at": [0,-0.75,-0.4], "kinds": ["tank"], "maxKg": 250}},
       "eyes": {"pilot": {"at": [0,0.78,-0.1]}},
-      "cuts": [{"id": "wingL", "axis": "x", "at": -0.8},{"id": "wingR", "axis": "x", "at": 0.8},{"id": "nose", "axis": "z", "at": -2},{"id": "tail", "axis": "z", "at": 1.8}],
+      "cuts": [{"id": "wingL", "axis": "x", "at": -1},{"id": "wingR", "axis": "x", "at": 1},{"id": "nose", "axis": "z", "at": -2.6},{"id": "tail", "axis": "z", "at": 2.2}],
       "expect": {"tris": 13572, "box": [[-5.5,-1.23,-3.8],[5.5,1.7,4.82]], "at": [0,0,0]}
     }
   ]

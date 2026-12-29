@@ -29,8 +29,8 @@ export async function sand(t) {
 }
 const { sha } = readJson(new URL('../../build/classic.json', import.meta.url).pathname); export const now = (f) => classicFile(sha, `assets/${f}.glb`);
 // 搬進一艘經典版的船（不修補），當成已經在主線上
-export async function ship(t, steps = [], { close = false, flags = { vertexPaint: true, bakedParts: true } } = {}) {
-  const s = await sand(t); const d = s.at('models/sea/big'); fs.mkdirSync(d, { recursive: true }); writeJson(`${d}/spec.json`, { id: 'big', schema: 1, level: 3, origin: 'classic', template: null, parts: ['fake-gun'], flags }); writeJson(`${d}/refs.json`, { source: { author: 'x', license: '自己做的', classic: { file: 'x', commit: '0'.repeat(40) } } }); writeJson(`${d}/patch.json`, { schema: 1, from: { file: 'x', commit: sha }, type: 'ship', steps }); fs.copyFileSync(now('yamato'), `${d}/source.glb`); if (close) fs.copyFileSync(now('yamato_cine'), `${d}/source-close.glb`);
+export async function ship(t, steps = [], { close = false, file = 'yamato', flags = { vertexPaint: true, bakedParts: true } } = {}) {
+  const s = await sand(t); const d = s.at('models/sea/big'); fs.mkdirSync(d, { recursive: true }); writeJson(`${d}/spec.json`, { id: 'big', schema: 1, level: 3, origin: 'classic', template: null, parts: ['fake-gun'], flags }); writeJson(`${d}/refs.json`, { source: { author: 'x', license: '自己做的', classic: { file: 'x', commit: '0'.repeat(40) } } }); writeJson(`${d}/patch.json`, { schema: 1, from: { file: 'x', commit: sha }, type: 'ship', steps }); fs.copyFileSync(now(file), `${d}/source.glb`); if (close) fs.copyFileSync(now('yamato_cine'), `${d}/source-close.glb`);
   const build = async () => { const R = s.repo(); return buildAny(R, R.models.get('_fake.big'), { out: s.out }); }; return { s, d, build, only: new Set(['_fake.big']) };
 }
 process.on('exit', () => fs.rmSync(SEED, { recursive: true, force: true }));

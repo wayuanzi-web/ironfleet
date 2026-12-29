@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "range-targets",
+  "name": "靶船與靶環",
+  "year": "1945-07",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "mm": {"title": "英文維基：沙漠裡的靶船", "url": "https://en.wikipedia.org/wiki/Muroc_Maru", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "fo": {"title": "ww2aircraft.net：穆羅克靶船", "url": "https://ww2aircraft.net/forum/threads/mogami-at-muroc.18730/", "kind": "論壇", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "cr": {"title": "加州某海軍炸射場清查報告", "url": "https://www.militarymuseum.org/CR%20ASR%20(Findings).pdf", "kind": "官方清查報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "wb": {"title": "Warbird Information Exchange：沙漠靶", "url": "https://www.warbirdinformationexchange.org/phpBB3/viewtopic.php?p=565308", "kind": "論壇", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "靶船長", "value": 198, "unit": "公尺", "src": ["fo"], "conf": "單源", "note": "650 呎；仿日軍重巡"},
+    {"item": "靶船寬", "value": "約 19", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；照仿的那一級重巡"},
+    {"item": "靶船材料", "value": "四吋方木、鐵絲網、焦油紙；船身貼地", "unit": "", "src": ["mm"], "conf": "打架", "alt": [{"value": "鋼", "src": "fo"}], "note": "論壇說鋼（自己打問號）"},
+    {"item": "靶環", "value": "白石或煤渣排成的同心圓，中心一根約 4.6 公尺的桿", "unit": "", "src": ["cr", "wb"], "conf": "兩源一致"},
+    {"item": "靶環直徑", "value": "約 30、60、120、180", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；常見說法是每 100 呎一圈，照整數取"}
+  ],
+  "yearDiff": [
+    {"state": "1943 至 1950", "what": "靶船在用；1950 拆除", "src": ["mm"], "conf": "單源"},
+    {"state": "馬里亞納 1945-07", "what": "羅塔與附近小島上的靶，樣子查不到", "src": [], "conf": "待查證"}
+  ],
+  "images": [
+    {"title": "靶船與 B-25", "url": "https://en.wikipedia.org/wiki/Muroc_Maru", "by": "美國陸軍航空隊（推估）", "year": "1943 至 1945", "license": "查不到；推估為美國政府作品", "use": "靶船樣子", "conf": "只看過標題"}
+  ],
+  "license": "照片推估是公有領域，用前看檔案頁。",
+  "decide": [
+    {"what": "靶船", "pick": "木架＋焦油紙，198×19，平放在海邊沙地上，只做外殼", "why": "遊戲加的；羅塔有沒有靶船沒有出處"},
+    {"what": "靶環", "pick": "白色碎石四圈", "why": "看得清楚就好"}
+  ],
+  "conflicts": [
+    "靶船材料：木（維基）對鋼（論壇）。"
+  ],
+  "deviations": [],
+  "todo": [
+    "靶環標準尺寸：找陸軍航空隊訓練設施圖",
+    "1945-07 羅塔用什麼當靶"
+  ]
+}

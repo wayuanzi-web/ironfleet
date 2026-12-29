@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "b29-tanker",
+  "name": "加油機（B-29 改，遊戲加的）",
+  "year": "穿越（原型 1948 起）",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "kb": {"title": "英文維基：KB-29", "url": "https://en.wikipedia.org/wiki/Boeing_KB-29_Superfortress", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句", "note": "要目表的全長 36.6 公尺、高 9.0 是含硬管的加油型"},
+    "en": {"title": "英文維基：B-29", "url": "https://en.wikipedia.org/wiki/Boeing_B-29_Superfortress", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "尺寸（軟管型）", "value": "和 b29-1944 相同", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "全長（硬管型 KB-29P）", "value": 36.6, "unit": "公尺", "src": ["kb"], "conf": "單源", "note": "120 呎 1 吋，含尾端硬管（推估）"},
+    {"item": "軟管長", "value": "約 25", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；照一般浮錨式加油取的"},
+    {"item": "浮錨直徑", "value": "約 0.7", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；照一般浮錨取的"}
+  ],
+  "yearDiff": [
+    {"state": "1945", "what": "沒有加油型", "src": ["kb"], "conf": "單源"},
+    {"state": "1948 起", "what": "KB-29M：迴繞軟管，部分後來改浮錨；KB-29P：尾端硬管加 V 形小翼；YKB-29T：翼尖兩具軟管", "src": ["kb"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "英文維基條目裡的 KB-29M 加油照片", "url": "https://en.wikipedia.org/wiki/Boeing_KB-29_Superfortress", "by": "美國空軍（推估）", "year": "約 1950", "license": "查不到；推估為美國政府作品", "use": "軟管出口與姿勢", "conf": "只看過標題"}
+  ],
+  "license": "照片推估是公有領域，用前看檔案頁。",
+  "decide": [
+    {"what": "型式", "pick": "KB-29M 改浮錨", "why": "玩家的現代機用受油管，浮錨對得上；外形差最小"},
+    {"what": "砲塔", "pick": "全部拿掉、整平", "why": "加油型沒有砲塔，跟特別改裝型共用"}
+  ],
+  "conflicts": [
+    "沒有打架的。"
+  ],
+  "deviations": [],
+  "todo": [
+    "軟管出口的位置與捲盤",
+    "浮錨尺寸：找現代手冊",
+    "遊戲註記「1945 年沒有這種飛機」"
+  ]
+}

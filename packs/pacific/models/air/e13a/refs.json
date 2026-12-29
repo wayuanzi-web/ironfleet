@@ -2,15 +2,58 @@
   "schema": 1,
   "id": "e13a",
   "name": "零式水上偵察機 E13A1",
-  "year": "1941 至 1945",
+  "year": "1941–1945",
   "checked": "2026-12-29",
-  "source": {
-    "author": "怒海雄鷹（經典版 skyhawk）專案",
-    "license": "本專案自製",
-    "changes": "從大和模型的 planes 節點拆出、轉正、原點移到機身、拆出螺旋槳、切成五塊、加接點",
-    "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
-  },
-  "dims": {"lengthM": 11.3, "spanM": 14.5, "heightM": 4.7, "from": "en.wikipedia.org/wiki/Aichi_E13A"},
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": {"author":"怒海雄鷹（經典版 skyhawk）專案","license":"本專案自製","changes":"從大和模型的 planes 節點拆出、轉正、原點移到機身、拆出螺旋槳、切成五塊、加接點","classic":{"file":"assets/yamato.glb","commit":"3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
   "basis": "經典版 tools/build_ship.py 的 e13a() 用程式畫出來（和大和同一支程式），沒有載入外部模型或圖檔",
-  "deviations": ["機身長 10.3 公尺，比資料的 11.3 公尺短約 1 公尺（9%）；翼展 14.5 公尺相符。照經典版原樣沒有拉長，升到 4 級時重做", "沒有用經典版近景版（1108 個三角形，有汽缸頭與槳轂）：匯入器一次只能讀平常版"]
+  "sources": {
+    "en": {"title": "英文維基：愛知 E13A", "url": "https://en.wikipedia.org/wiki/Aichi_E13A", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ja": {"title": "日文維基：零式水上偵察機", "url": "https://ja.wikipedia.org/wiki/零式水上偵察機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "air": {"title": "Airpages：E13A", "url": "https://airpages.ru/eng/jp/aichi_e13a.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ja2": {"title": "j-aircraft：E13A 說明", "url": "https://j-aircraft.com/main/newkits/e13adesc.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "全長", "value": 11.3, "unit": "公尺", "src": ["en", "air", "ja2"], "conf": "打架", "alt": [{"value": 11.49, "src": "ja"}], "note": "日文維基的可能含浮筒或另一型"},
+    {"item": "翼展", "value": 14.5, "unit": "公尺", "src": ["en", "ja", "air", "ja2"], "conf": "多源一致"},
+    {"item": "全高", "value": 4.7, "unit": "公尺", "src": ["en", "ja", "air", "ja2"], "conf": "多源一致"},
+    {"item": "翼面積", "value": 36.0, "unit": "平方公尺", "src": ["air"], "conf": "打架", "alt": [{"value": 36.2, "src": "ja"}]},
+    {"item": "空重", "value": "2,642", "unit": "公斤", "src": ["en", "air"], "conf": "打架", "alt": [{"value": "2,524", "src": "ja"}]},
+    {"item": "正常起飛重", "value": "3,640", "unit": "公斤", "src": ["en", "air"], "conf": "兩源一致", "note": "日文維基 3,650；最大 4,000"},
+    {"item": "引擎", "value": "金星 43 型 14 缸氣冷，1,060 至 1,080 馬力", "unit": "", "src": ["en", "air"], "conf": "兩源一致"},
+    {"item": "螺旋槳", "value": "三葉；直徑查不到", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "後座機槍", "value": "7.7 公釐 1 挺", "unit": "", "src": ["en", "ja", "air"], "conf": "多源一致"},
+    {"item": "炸彈", "value": "250 公斤 1 枚，或 60 公斤 4 枚", "unit": "", "src": ["ja", "air"], "conf": "兩源一致"},
+    {"item": "乘員", "value": "3 人，長座艙罩", "unit": "", "src": [], "conf": "推估", "note": "通用說法，讀到的摘錄沒寫"}
+  ],
+  "yearDiff": [
+    {"state": "1941–1943（這一個模型）", "what": "浮筒用硬支柱撐", "src": ["air"], "conf": "單源"},
+    {"state": "一一甲型，1944-11 以後", "what": "浮筒支柱改成鋼索拉緊；無線電不同", "src": ["air", "en"], "conf": "兩源一致"},
+    {"state": "一一乙型", "what": "加搜索雷達：天線在機翼前緣與後機身兩側", "src": ["air", "en", "ja"], "conf": "多源一致"},
+    {"state": "1944 年下半以後的現地改裝", "what": "機腹向下的 20 公釐機砲；夜間型加長排氣管", "src": ["en", "ja", "ja2"], "conf": "多源一致"}
+  ],
+  "images": [
+    {"title": "E13A 正面、左側、左上方等照片", "url": "https://www.historyofwar.org/Pictures/pictures_aichi_E13A_left.html", "by": "頁面沒讀", "year": "戰時", "license": "查不到；只能看", "use": "側面、浮筒支柱", "conf": "只在搜尋結果看到標題"},
+    {"title": "80-G-214899：南太平洋基地的日本海軍飛機", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/80-G-214000/80-G-214899.html", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "約 1942–1943", "license": "查不到；推估為美國政府作品（公有領域）", "use": "要打開才知道有沒有這一型", "conf": "只看過標題，圖沒打開"}
+  ],
+  "license": "80-G 推估是公有領域；其他只能看。",
+  "decide": [
+    {"what": "全長", "pick": "11.30", "why": "三個來源；日文維基自己一個數字"},
+    {"what": "浮筒支柱", "pick": "做硬支柱；1944-10 的雷伊泰也用這種", "why": "鋼索型 1944-11 才量產"},
+    {"what": "從經典版拆出以後", "pick": "照這份改翼展與全長，重算浮筒間距", "why": "經典版原來是大和上的小配件，沒有對過尺寸"},
+    {"what": "摺翼", "pick": "做成可摺（機翼外段向上）", "why": "日文維基寫可以摺；摺線位置待查證"}
+  ],
+  "conflicts": [
+    "全長 11.30 對 11.49；空重 2,642 對 2,524。"
+  ],
+  "deviations": [
+    "機身長 10.3 公尺，比資料的 11.3 公尺短約 1 公尺（9%）；翼展 14.5 公尺相符。照經典版原樣沒有拉長，升到 4 級時重做",
+    "沒有用經典版近景版（1108 個三角形，有汽缸頭與槳轂）：匯入器一次只能讀平常版"
+  ],
+  "todo": [
+    "螺旋槳直徑",
+    "浮筒的長與間距",
+    "摺翼的位置與摺後寬",
+    "各艦的塗裝（1942 深綠或灰）"
+  ]
 }
