@@ -19,8 +19,8 @@ const ISLAND = { island: { zone: 'bridge', pick: [{ x: [9, 17], y: [15.3, 40], z
 const PLANE = { tank: { zone: 'body', pick: [{ x: [-0.5, 0.5], y: [-1.4, -0.4], z: [-2.5, 1] }], floats: true } };
 function real(t) { // 整份模型資料的複本，隨便改
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'real-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); fs.cpSync(path.join(ROOT, 'packs'), path.join(dir, 'packs'), { recursive: true }); fs.cpSync(path.join(ROOT, 'tools/models'), path.join(dir, 'tools/models'), { recursive: true }); fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
-  // 比的是「本來沒寫、加上去」：複本裡先把模型自己已經寫好的破口與會掉的零件拿掉
-  for (const e of new Repo(dir).models.values()) for (const n of ['patch.json', 'params.json']) { const f = path.join(e.dir, n); if (!fs.existsSync(f)) continue; const p = readJson(f); for (const x of [p, ...(Array.isArray(p.steps) ? p.steps : [])]) { delete x.breaches; delete x.drops; } writeJson(f, p); }
+  // 比的是「本來沒寫、加上去」：複本裡先把模型自己已經寫好的破口、會掉的零件、近景分段拿掉（切口會多出三角形，圈走的零件不切，數量就對不起來）
+  for (const e of new Repo(dir).models.values()) for (const n of ['patch.json', 'params.json']) { const f = path.join(e.dir, n); if (!fs.existsSync(f)) continue; const p = readJson(f); for (const x of [p, ...(Array.isArray(p.steps) ? p.steps : [])]) { delete x.breaches; delete x.drops; } delete p.closeCuts; writeJson(f, p); }
   const at = (ref) => { const e = new Repo(dir).models.get(ref); return e.dir; }; const build = async (ref, opt = {}) => { const R = new Repo(dir); return buildAny(R, R.models.get(ref), { out: path.join(dir, 'out'), force: true, ...opt }); };
   const drops = (ref, D) => { const f = path.join(at(ref), 'patch.json'); const p = readJson(f); p.steps.find((s) => s.do === 'anchors').drops = D; writeJson(f, p); }; return { dir, at, build, drops, look: async (ref, r) => { const R = new Repo(dir); return inspect(R, R.models.get(ref), r, { out: path.join(dir, 'out') }); } };
 }
