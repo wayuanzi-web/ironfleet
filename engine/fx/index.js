@@ -26,9 +26,9 @@ const NEW = 64, DEEP = 2, LOOPS = 6;
  *   scene: any, table: Readonly<Record<string, Spec>>, defaults: any, scale: Scale, fog: any,
  *   unit?: (id: string) => any, hull?: (id: string) => any, weapon?: (id: string) => any,
  *   surface?: (x: number, z: number) => number, ground?: (x: number, z: number) => number, wind?: (x: number, y: number, z: number, out: { x: number, y: number, z: number }) => void,
- *   shared?: any, light?: any, lamps?: readonly any[], sound?: any, shake?: (size: number, inSec: number, sec: number) => void, buzz?: (strong: number) => void, calm?: () => { flash?: boolean },
+ *   shared?: any, light?: any, lamps?: readonly any[], sound?: any, shake?: (size: number, inSec: number, sec: number) => void, buzz?: (strong: number) => void, calm?: () => { flash?: boolean, shake?: boolean },
  *   tier?: { detail: number, particles: number, tris: number }, world?: () => ({ fires?: any, slicks?: any, wrecks?: any } | null), ledger?: import('../public.d.ts').MemoryLedger, note?: (what: string, why: string) => void, stepSec?: number, noise?: any }} FxOptions
- * `table`＝全部的效果檔；`unit`／`hull`／`weapon`＝查那一型的資料檔；`surface`／`ground`＝海面、地面多高；`world`＝持續的火、油、船骸（快照自己帶了 `world` 就用快照的）
+ * `table`＝全部的效果檔；`unit`／`hull`／`weapon`＝查那一型的資料檔；`surface`／`ground`＝海面、地面多高；`calm`＝設定裡「閃光少一點」「晃動少一點」（晃動少＝沒有熱浪）；`world`＝持續的火、油、船骸（快照自己帶了 `world` 就用快照的）
  */
 /** @param {FxOptions} o @returns {FxHost & { clear(): void, light(l: any): void, sea(s: any): void, dispose(): void, detail(t: { detail: number }): void, readonly stat: any }} */
 export function makeFx(o) {
@@ -36,7 +36,7 @@ export function makeFx(o) {
   const none = () => undefined, surface = o.surface ?? (() => 0), ground = o.ground ?? (() => -1e4), W = { x: 0, y: 0, z: 0 }, said = new Set();
   const book = { defaults: D, unit: o.unit ?? none, hull: o.hull ?? none, weapon: o.weapon ?? none, land: (/** @type {number} */ x, /** @type {number} */ z) => ground(x, z) > surface(x, z), stepSec };
   const pool = makePool(tier.particles), decals = makeDecals(Math.max(4, Math.min(96, Math.floor(tier.tris * 0.35 / TRIS.mark))));
-  const gpu = makeGpu({ scene: o.scene, fog: o.fog, shared: o.shared, bits: pool.rows, marks: decals.rows, ledger: o.ledger, noise: o.noise }); if (o.shared) gpu.sea(o.shared); if (o.light) gpu.light(o.light);
+  const gpu = makeGpu({ scene: o.scene, fog: o.fog, shared: o.shared, pool, marks: decals.rows, ledger: o.ledger, noise: o.noise }); if (o.shared) gpu.sea(o.shared); if (o.light) gpu.light(o.light);
   const knob = makeKnob(), glare = makeGlare(K.flash); let detail = tier.detail;
 
   /**
@@ -45,7 +45,7 @@ export function makeFx(o) {
    */
   /** @type {Live[]} */ let live = []; /** @type {Map<string, Live>} */ const kept = new Map(), shots = /** @type {Map<number, number[]>} */ (new Map());
   let now = -Infinity, step = -1, eye = [0, 0, 0], fwd = [0, 0, -1], tanHalf = 0.5, real = 0, wide = 16 / 9, /** @type {any} */ snap = null, alpha = 1, born = 0;
-  /** @type {{ p: readonly number[], color: readonly number[], power: number, radiusM: number, far: number }[]} */ let lamps = [];
+  /** @type {{ p: readonly number[], color: readonly number[], power: number, radiusM: number, sizeM?: number, far: number }[]} */ let lamps = [];
   /** @type {Cue[]} */ const waiting = [];
   const veil = { white: 0, fog: 0, lens: 0, wide: 1 }, /** @type {{ id: string, t: number, at: readonly number[] }[]} */ heard = [];
   const dist = (/** @type {readonly number[]} */ p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]), calmOn = () => !!o.calm?.().flash;
@@ -64,6 +64,7 @@ export function makeFx(o) {
       z: L.z, q: L.q, rnd, src: t => source(L, t), dir: L.dir, wet: L.wet, floor: L.floor, slope: L.slope, wind: [W.x, W.y, W.z], many, fat, calm, near: L.ring === 0, level, until: L.stop,
       add: (b, r) => { if (pool.add(b, r && r !== 'own' ? r : room, level)) born++; }, mark: m => { decals.add({ ...m, level: Math.max(m.level, L.hand ? 3 : 1) }); },
       quick: b => pool.quick(b), quickMark: m => decals.quick(m), lamp: l => { lamps.push({ ...l, far: dist(l.p) }); }, glare: (p, sec) => { if (glare.ask(real)) glare.push(real, p * calm, sec); },
+      haze: h => gpu.heat.quick(h),
       veil: (kind, v) => { veil[kind] = Math.max(veil[kind], Math.min(1, v)); },
       calmFlash(m) { if (calm < 1) return calm; const r = m / Math.max(dist(L.at) * tanHalf, 1e-3), area = Math.min(1, Math.PI * r * r / 4 / wide); return area > K.flash.screen && !glare.ask(real) ? 0.12 : 1; },
       child: (id, at, t, x) => { if (L.deep < DEEP) start({ id, at: /** @type {any} */ ([at[0], at[1], at[2]]), t, seed: blend(L.seed, Math.floor(rnd() * 1e9)), dose: { medium: L.q.medium === 'inside' ? 'skin' : L.q.medium, mat: L.q.mat, normal: L.q.normal, ...x } }, L.deep + 1); },
@@ -118,13 +119,13 @@ export function makeFx(o) {
       // 拖在後面的一條：飛得快就噴得密一點，還是接不起來的由每一團放大補滿
       if (p.p === 'ribbon' || p.p === 'streakfoam') { const v = source(L, now).v, sp = Math.hypot(v[0], v[1], v[2]); rate = Math.min(rate * 4, Math.max(rate, sp / 2)); gap = sp / rate; } let last = L.fed.get(p) ?? 0; if (last > Math.min(now, to) - from) return;
       // 太久沒畫（切到背景、跳過一段）：看不到的那一截不補
-      if (now - from - last > 60) last = now - from - 60; let n = 0; for (; from + last <= Math.min(now, to) && n < 400; n++, last += 1 / rate) { const t = from + last; k.make({ ...context(L, stream(blend(L.seed, Math.round(last * 1000) * 31 + i))), gap }, p, t, last, n); } L.fed.set(p, last);
+      if (now - from - last > 60) last = now - from - 60; let n = 0; for (; from + last <= Math.min(now, to) && n < 400; n++, last += 1 / rate) { const t = from + last; k.make({ ...context(L, stream(blend(L.seed, Math.round(last * 1000) * 31 + i))), gap, every: 1 / rate }, p, t, last, n); } L.fed.set(p, last);
     });
     const sec = L.spec.lightSec ?? 0; if (!sec || now < L.t0) return; const age = now - L.t0;
-    if (!L.hold && age < sec) { const soft = calmOn() ? Math.min(1, age / 0.3) : 1, k = (1 - age / sec) ** 1.5 * soft; lamps.push({ p: [here[0], here[1] + L.z.ballM * 0.4, here[2]], color: [1, 0.62, 0.3], power: 60 * Math.max(L.z.ballM, 0.5) ** 2 * k, radiusM: Math.min(3000, 60 * L.z.S), far: dist(here) / (L.hand ? 4 : 1) }); }
-    else if (L.hold && L.spec.family === 'fire' && (L.q.fire ?? 0.7) > 0.35) { const k = calmOn() ? 0.85 : 0.75 + 0.25 * Math.sin(now * 13 + L.seed % 7) * Math.sin(now * 7.7), r = L.q.sizeM ?? L.z.ballM * 2; lamps.push({ p: [here[0], here[1] + r, here[2]], color: [1, 0.5, 0.18], power: 26 * r * r * k * (L.q.fire ?? 0.7), radiusM: Math.min(1500, r * 40), far: dist(here) }); }
+    if (!L.hold && age < sec) { const soft = calmOn() ? Math.min(1, age / 0.3) : 1, k = (1 - age / sec) ** 1.5 * soft; lamps.push({ p: [here[0], here[1] + L.z.ballM * 0.4, here[2]], color: [1, 0.62, 0.3], power: 60 * Math.max(L.z.ballM, 0.5) ** 2 * k, radiusM: Math.min(3000, 60 * L.z.S), sizeM: L.z.ballM * 1.2, far: dist(here) / (L.hand ? 4 : 1) }); }
+    else if (L.hold && L.spec.family === 'fire' && (L.q.fire ?? 0.7) > 0.35) { const k = calmOn() ? 0.85 : 0.75 + 0.25 * Math.sin(now * 13 + L.seed % 7) * Math.sin(now * 7.7), r = L.q.sizeM ?? L.z.ballM * 2; lamps.push({ p: [here[0], here[1] + r, here[2]], color: [1, 0.5, 0.18], power: 26 * r * r * k * (L.q.fire ?? 0.7), radiusM: Math.min(1500, r * 40), sizeM: r * 0.8, far: dist(here) }); }
   }
-  function clear() { for (const L of live) L.voice?.stop(0.1); live = []; kept.clear(); shots.clear(); heard.length = 0; pool.clear(); decals.clear(); lamps = []; glare.clear(); now = -Infinity; step = -1; for (const l of o.lamps ?? []) l.intensity = 0; gpu.frame(0, 0, eye, { white: 0, fog: 0, lens: 0, wide }); }
+  function clear() { for (const L of live) L.voice?.stop(0.1); live = []; kept.clear(); shots.clear(); heard.length = 0; pool.clear(); decals.clear(); lamps = []; glare.clear(); now = -Infinity; step = -1; for (const l of o.lamps ?? []) l.intensity = 0; gpu.frame(0, 0, 0, eye, { white: 0, fog: 0, lens: 0, wide }, [], false); }
 
   /** 這一格收到的開演：等鏡頭定了才開，遠近才算得對。近的先開；同一座幾秒內回報兩次的大爆炸只演一次 */
   function open() {
@@ -151,9 +152,9 @@ export function makeFx(o) {
       const s = f.snap, t = s.t - (1 - f.alpha) * stepSec; if (t < now - 0.5) clear(); snap = s; alpha = f.alpha; now = t; real += f.dt; eye = [cam.pos[0], cam.pos[1], cam.pos[2]]; fwd = onUnit({ pos: [0, 0, 0], rot: /** @type {any} */ (cam.rot) }, [0, 0, -1]); tanHalf = Math.tan(cam.fovDeg * Math.PI / 360); const cv = typeof innerWidth === 'number' ? innerWidth / Math.max(1, innerHeight) : 16 / 9; wide = cv;
       pool.at(now); open(); if (s.step !== step) { settle(s); step = s.step; shots.clear(); for (const x of s.shots.values()) shots.set(x.id, [...x.pos]); }
       lamps = []; veil.white = veil.fog = veil.lens = 0; veil.wide = wide; for (const L of live) run(L); live = live.filter(L => { const on = now < L.end || (L.key !== null && kept.get(L.key) === L); if (!on && L.voice) { L.voice.stop(0.4); L.voice = null; } return on; }); hum();
-      veil.white = Math.max(veil.white, glare.level(real)); const n = pool.draw(now, eye, fwd), m = decals.draw(now, eye); gpu.frame(n, m, eye, veil);
+      veil.white = Math.max(veil.white, glare.level(real)); const n = pool.draw(now, eye, fwd), m = decals.draw(now, eye);
       // 會動的光：名額固定，只搬位置與強度
-      lamps.sort((a, b) => b.power / (b.far * b.far + 400) - a.power / (a.far * a.far + 400)); (o.lamps ?? []).forEach((l, i) => { const x = lamps[i]; if (!x) { l.intensity = 0; return; } l.position.set(x.p[0], x.p[1], x.p[2]); l.color.setRGB(x.color[0], x.color[1], x.color[2]); l.intensity = x.power; l.distance = x.radiusM; });
+      lamps.sort((a, b) => b.power / (b.far * b.far + 400) - a.power / (a.far * a.far + 400)); gpu.frame(n, m, now, eye, veil, lamps, detail >= 1 && knob.now().many > 0.6 && !o.calm?.().shake); (o.lamps ?? []).forEach((l, i) => { const x = lamps[i]; if (!x) { l.intensity = 0; return; } l.position.set(x.p[0], x.p[1], x.p[2]); l.color.setRGB(x.color[0], x.color[1], x.color[2]); l.intensity = x.power; l.distance = x.radiusM; });
     },
     play(id, at, x = {}) {
       const u = x.unit !== undefined ? snap?.units.get(x.unit) : null, h = u ? book.hull(u.unit) : null, p = u && x.point ? h?.points?.[x.point] ?? h?.muzzles?.[x.point] : null, where3 = p ? onUnit(u, p.at) : at; if (now === -Infinity) now = snap?.t ?? 0; pool.at(now);
@@ -164,7 +165,7 @@ export function makeFx(o) {
     /** 換一段、還原存檔：全部收掉，下一格照狀態重新長出來 */ clear() { waiting.length = 0; clear(); },
     /** @param {any} l `world.light` */ light: l => gpu.light(l), /** @param {any} s `world.shared` */ sea: s => gpu.sea(s),
     /** 換畫質檔的細節（片數名額要重開才會變） @param {{ detail: number }} t */ detail(t) { detail = t.detail; },
-    get stat() { return { live: live.length, born, bits: pool.stat, marks: decals.stat, flashes: glare.stat, bytes: pool.bytes + gpu.bytes, rings: live.map(L => RING_NAMES[L.ring]), white: veil.white }; },
+    get stat() { return { live: live.length, born, bits: pool.stat, marks: decals.stat, flashes: glare.stat, bytes: gpu.bytes, sent: gpu.sent, haze: gpu.heat.live, rings: live.map(L => RING_NAMES[L.ring]), white: veil.white }; },
     dispose() { clear(); gpu.dispose(); },
   };
 }

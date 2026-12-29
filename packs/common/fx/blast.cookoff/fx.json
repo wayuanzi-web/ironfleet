@@ -7,7 +7,7 @@
  "flags": {"proxy": true},
  "reads": ["chargeKg", "medium", "mat", "fire"],
  "priority": 2,
- "cost": {"near": {"particles": 137, "draws": 0, "tris": 640}, "mid": {"particles": 40, "draws": 0, "tris": 465}, "far": {"particles": 17, "draws": 0, "tris": 419}, "outline": {"particles": 14, "draws": 0, "tris": 414}},
+ "cost": {"near": {"particles": 174, "draws": 0, "tris": 713}, "mid": {"particles": 57, "draws": 0, "tris": 500}, "far": {"particles": 22, "draws": 0, "tris": 431}, "outline": {"particles": 19, "draws": 0, "tris": 424}},
  "lightSec": 5,
  "sound": "hiss",
  "shake": true,
@@ -21,6 +21,7 @@
    {"p": "chip", "n": 26, "fuel": 0.5},
    {"p": "dirt", "t": 0.02, "dur": 10, "n": 12},
    {"p": "puff", "t": 0.3, "dur": 90, "n": 16, "color": "oil"},
+   {"p": "heat", "dur": 2.5, "size": 1.3},
    {"p": "lit", "dur": 1.5}]}
  },
  "parts": [
@@ -28,5 +29,6 @@
   {"p": "jet", "dur": 5, "rate": 40, "wide": 0.1, "size": 0.9},
   {"p": "spark", "n": 40, "dur": 4, "wide": 0.3},
   {"p": "pillar", "t": 1, "dur": 30, "rate": 2, "up": 60, "life": 12},
+  {"p": "heat", "dur": 2.5, "size": 1.3},
   {"p": "lit", "dur": 5}]
 }

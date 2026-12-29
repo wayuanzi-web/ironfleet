@@ -9,7 +9,7 @@
 | 全部的爆炸一起變大變小 | `packs/common/fx/scale.json` 的 `all` |
 | 改一個效果的樣子 | `packs/common/fx/編號/fx.json` 的 `parts`、`looks`，不用寫程式 |
 | 改完重量用量 | `node tools/fx/cost.mjs --write` |
-| 看一眼 | `node test/fx/shoot.mjs 資料夾 編號 秒數 sea|land day|night`，或 `node test/fx/demo/build.mjs` 打包展示頁 |
+| 看一眼 | `node test/fx/shoot.mjs 資料夾 編號 秒數 sea|land day|dusk|night 1|-1 倍數`（後兩格：風從哪邊吹、鏡頭拉遠幾倍），或 `node test/fx/demo/build.mjs` 打包展示頁 |
 
 ## 接上去
 ```js
@@ -21,7 +21,7 @@ const fx = makeFx({
   unit: id => 兵器檔, hull: id => 船體檔, weapon: id => 武器檔,   // 查不到回 undefined，不會壞
   surface: (x, z) => 海面高, ground: (x, z) => 地面高, wind: (x, y, z, out) => 風,
   sound: base.sound, shake: (大小, 幾秒後, 幾秒) => base.camera.shake(大小, 幾秒後, 幾秒), buzz: 強弱 => 手機震動,
-  calm: () => ({ flash: 設定裡「閃光少一點」 }), tier: limits.view.tiers[檔位].fx,   // 檔位是 auto 時用 unlimited
+  calm: () => ({ flash: 設定裡「閃光少一點」, shake: 設定裡「晃動少一點」 }),   // 晃動少＝熱浪關掉 tier: limits.view.tiers[檔位].fx,   // 檔位是 auto 時用 unlimited
   world: () => ({ fires, slicks, wrecks }),           // 持續的火、油、船骸，見下面
   ledger: base.ledger, note: base.note,
 });
@@ -45,10 +45,17 @@ base.paint(f);
 - 近、中、遠、輪廓四圈，越遠片數越少、每片越大。玩家親手打的一律近圈，而且有保留的名額，別人不能佔。
 - 任何一秒內，整個畫面的大閃最多三次；這是安全，省畫質也不動它。「閃光少一點」降到 12%。
 - 同一個事件的種子，每次演得一模一樣；用的是自己的亂數，不碰模擬的。
-- 不管同時演幾個，粒子一次、貼花一次，全螢幕那一層要用才多一次。
+- 不管同時演幾個，粒子一次、貼花一次；熱浪、全螢幕那一層要用才各多一次。
 - 聲音全部是配方，由底座的合成器當場算，沒有音檔。
 
 ## 檔案
-`director/`：`gather` 事件變清單、`pick` 挑哪一個、`size` 算多大、`parts` 三十八種零件、`ration` 名額與閃光、`colors` 顏色。`draw/`：`pool` 粒子、`decals` 貼在海面地面的、`gpu` 著色器。`audio/recipes.js` 聲音。`rand.js` 自己的亂數。
+`director/`：`gather` 事件變清單、`pick` 挑哪一個、`size` 算多大、`parts` 零件總表（只負責收集）、`ration` 名額與閃光、`colors` 顏色。`parts/`：零件本身，一類一個檔——`fire` 閃與火、`smoke` 煙與塵、`light` 光斑與熱浪、`kit` 共用的小函式。`draw/`：`gpu` 只把下面幾樣接在一起；`pool` 粒子的資料與排先後、`bits` 粒子畫法、`bake` 載入時算好的團塊明暗圖、`shade/hot` 煙火的著色、`shade/wet` 水與碎片的著色、`decals`＋`marks` 貼在海面地面的、`heat` 熱浪、`glass` 全螢幕那一層。`audio/recipes.js` 聲音。`rand.js` 自己的亂數。
 
-加一種零件：寫進 `director/parts.js`，名字加進 `tools/check/fx/vocab.json`，兩邊不同測試會紅。加一個效果編號：手冊9 先登記，再加資料夾與名單。
+## 粒子怎麼畫
+- 一片出生時寫一次（`birth()` 那 32 個數字，放在一張資料貼圖），之後位置、大小、濃淡、冷熱都由顯示卡照「現在第幾秒」算；每一格只送一串編號，由遠到近。所以 4,000 片也只畫一次，停住、快轉、跳格都不會走樣。
+- 公式有三份要一致：`pool.js` 的 `where()` 與 `see()`、`bits.js` 的頂點著色器。改一份就三份一起改，`test/fx/batch-browser.test.mjs` 會比。
+- 煙與火球是同一種片：`heat` 高的時候表面先冷成黑煙、縫裡還紅，冷掉就是煙。煙吃太陽、天光、海面反光，還有最近的四處火。
+- `stick` 填 `FLOOR.soft`：靠近海面地面的地方淡掉，不會切出一條直線。`puff()` 已經幫你填好。
+- 在 `onBeforeRender` 裡自己送貼圖以前，要先 `renderer.state.activeTexture(TEXTURE0)`；不切會送進別張貼圖，而且多半看不出來。
+
+加一種零件：寫進 `parts/` 裡那一類的檔（新的一類就開新檔，在 `director/parts.js` 加一行），名字加進 `tools/check/fx/vocab.json`，兩邊不同測試會紅。加一個效果編號：手冊9 先登記，再加資料夾與名單。
