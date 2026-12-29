@@ -1,0 +1,19 @@
+{
+ "schema": 1,
+ "frozen": true,
+ "anchors": {
+  "spawn_night1_player": {"at":[3000,-1000],"snap":"water"},
+  "spawn_night1_friend": {"at":[4200,-1800],"snap":"water"},
+  "spawn_night1_enemy": {"at":[-200,900],"snap":"water"},
+  "spawn_night2_player": {"at":[5000,1000],"snap":"water"},
+  "spawn_night2_friend": {"at":[6400,500],"snap":"water"},
+  "spawn_night2_enemy": {"at":[-2900,2000],"snap":"water"},
+  "obs_savo": {"at":[-3712,13220]},
+  "obs_shore": {"at":[-2000,-15000]},
+  "depth_savo_south": {"at":[-4181,6500],"m":-600},
+  "depth_savo_north": {"at":[-4181,19500],"m":-600},
+  "depth_shore": {"at":[0,-10000],"m":-551},
+  "depth_lunga": {"at":[19800,-14500],"m":-600}
+ },
+ "sets": {}
+}

@@ -1,0 +1,21 @@
+{
+ "schema": 1,
+ "id": "surigao-1944",
+ "origin": [10.42,125.36],
+ "radiusM": 25000,
+ "combat": [],
+ "gridM": {"combat":10,"rest":64},
+ "roundM": {"rest":0.2},
+ "groundM": 25,
+ "water": {"seaM":-150,"fall":0.05,"tides":{"low":-0.5,"normal":0,"high":0.5}},
+ "zones": [
+  {"id":"leyte-coast","tag":"civil","poly":[[-25000,-25000],[-10000,-25000],[-10000,25000],[-25000,25000]]},
+  {"id":"dinagat-coast","tag":"civil","poly":[[16700,-25000],[25000,-25000],[25000,-3900],[16700,-3900]]}
+ ],
+ "cover": "jungle",
+ "sources": [
+  {"id":"cop","ref":"cop","file":"dem-cop.bin","at":[-25024,-25024],"stepM":64,"nx":783,"ny":783,"pondHa":100,"roundM":0.2,"floorM":-150}
+ ],
+ "paths": {"lane_shore_west":"ship","lane_shore_east":"ship"},
+ "todo": ["替身：貼岸水深照戰史推定","路線、雨區、驅逐艦出生點是推定；戰列線位置只有一個來源","當夜的潮高與海流沒查到"]
+}

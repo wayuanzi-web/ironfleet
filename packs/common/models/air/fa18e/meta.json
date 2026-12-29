@@ -26,12 +26,12 @@
     "國徽、機號、隊徽烤在貼圖裡（flags.bakedMarks）"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.21",
-  "tris": {"LOD0": 79348, "LOD1": 7929, "LOD2": 2086, "LOD3": 589},
-  "draws": {"LOD0": 63, "LOD1": 11, "LOD2": 11, "LOD3": 11},
+  "libVersion": "0.1.25",
+  "tris": {"LOD0": 79348, "LOD1": 9992, "LOD2": 3442, "LOD3": 1999},
+  "draws": {"LOD0": 63, "LOD1": 12, "LOD2": 10, "LOD3": 1},
   "nodes": 118,
-  "textures": {"count": 3, "halfMB": 10.7, "fullMB": 42.7},
-  "bytes": {"far": 301788, "near": 1887876, "close": 0, "texHalf": 35448, "texFull": 117402},
+  "textures": {"count": 4, "halfMB": 10.7, "fullMB": 42.7},
+  "bytes": {"far": 455000, "near": 1887876, "close": 0, "texHalf": 35816, "texFull": 117770},
   "size": {"x": 13.45, "y": 4.9, "z": 18.3},
   "materials": ["canvas", "emissive", "glass", "metal", "paint", "rubber"],
   "joints": {

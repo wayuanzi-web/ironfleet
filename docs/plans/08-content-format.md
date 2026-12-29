@@ -2798,6 +2798,7 @@
 | `max` | 弧度 | 必 | — | — |  |
 | `rate` | 弧度／秒 ≥0 | 選 | — | — |  |
 | `base` | 弧度 | 選 | `0` | — | 模型裡原來朝哪 |
+| `slide` | 真假 | 選 | 假 | — | 真＝沿著 `axis` 滑，不是轉（座艙罩）：`min`、`max` 是公尺、`rate` 是公尺／秒，0＝模型裡的位置；載入時不換單位、不換正負、不對調 |
 
 **〔砲口〕**
 
@@ -3264,7 +3265,7 @@
 | `follow` | `target` `slot` |
 | `patrol` | `area` `alt` |
 | `escort` | `target` `maxM` |
-| `attack` | `target` `part` `side` `weapon` |
+| `attack` | `target` `part` `side` `weapon` `releaseM` `releaseAltM` |
 | `attack-area` | `area` `at` `rounds` `creep` |
 | `intercept` | `target` `within` |
 | `set-depth` | `depthM` |

@@ -1,0 +1,31 @@
+// 近景（CLOSE）怎麼來：匯入的 source-close.glb，或修補完的平常版複製一份交給修補程式加細。兩種都用 tools/models/patches/<代號>.mjs 匯出的 close(d, …)。
+// 說明在 docs/howto/models/import.md「近景」。
+import { cloneDocument } from '@gltf-transform/functions';
+import { find, nodes, roots } from './doc.mjs';
+import { MATERIALS, kindOf } from './names.mjs';
+import { bakeColor, meshOf } from './mesh.mjs';
+const prims = (d) => [...nodes(d)].flatMap(({ node }) => node.getMesh()?.listPrimitives() || []);
+const drop = (n) => { n.listChildren().forEach(drop); n.dispose(); };
+// 平常版的複本：根改叫 CLOSE，遠距層不要
+export function copyNear(d) { const x = cloneDocument(d); for (const n of [...roots(x)]) if (/^LOD[1-9]$/.test(n.getName())) drop(n); find(x, 'LOD0').setName('CLOSE'); return x; }
+// 平常版用到的零件庫零件，複本要換成近景那一份網格；位置、轉軸不動。make＝{ protos: 名稱 → 近景的湯, turrets: [重做一座砲塔的函式] }
+export function finer(x, { protos, turrets }) {
+  for (const [name, soups] of protos) find(x, name)?.setMesh(meshOf(x, name, soups()));
+  for (const make of turrets) { const box = x.createNode('tmp'); const T = make(x, box); for (const { node, name } of nodes(x, [T])) if (node.getMesh()) find(x, name)?.setMesh(node.getMesh()); drop(box); }
+}
+// 加在會動的零件底下的新東西（砲塔上的梯子）併進那個零件的 <名字>_m，跟著一起動；直接加在 CLOSE 底下的，建成品時併進 fine
+function tuck(x, old, move) {
+  for (const { node: n, name, parent } of [...nodes(x)]) { if (old.has(n) || !n.getMesh() || kindOf(name) || !parent || parent.getName() === 'CLOSE') continue; if (kindOf(parent.getName()) !== 'joint') throw new Error(`close 加的 ${name} 掛在 ${parent.getName()} 底下：只能掛在 CLOSE 或會動的零件底下`); if (n.listChildren().length || Object.keys(n.getExtras()).length) throw new Error(`close 加在 ${parent.getName()} 底下的 ${name} 不能再有子節點或附加資料`);
+    move(x, n.getMesh(), n.getMatrix()); const host = parent.listChildren().find((c) => c.getName() === `${parent.getName()}_m`); if (!host) { n.setName(`${parent.getName()}_m`).setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); continue; } for (const p of n.getMesh().listPrimitives()) host.getMesh().addPrimitive(p); n.dispose(); }
+}
+// 跑每一層的 close。回傳新加的網格（要補陰影的）
+export async function runClose(x, progs, tools, move) {
+  const had = new Set(prims(x)); const old = new Set([...nodes(x)].map((n) => n.node)); const mats = new Set(x.getRoot().listMaterials()); for (const { ref, close } of progs) try { await close(x, tools); } catch (e) { throw new Error(`${ref} 的 close（${tools.from === 'copy' ? '平常版的複本' : '匯入的近景'}）：${e.message}`); }
+  const odd = x.getRoot().listMaterials().filter((m) => !mats.has(m) && !MATERIALS.has(m.getName())).map((m) => m.getName()); if (odd.length) throw new Error(`close 用了不認得的材質 ${odd.join('、')}，只准 ${[...MATERIALS].join('、')}`);
+  if (!find(x, 'CLOSE')) throw new Error('close 把近景的根 CLOSE 弄丟了'); tuck(x, old, move); for (const p of prims(x)) if (!had.has(p) && !p.getAttribute('NORMAL')) throw new Error('close 加的網格沒有法線（NORMAL）'); return new Set(prims(x).filter((p) => !had.has(p)));
+}
+// 新加的網格沒有頂點顏色的：補接觸陰影，整艘近景一起擋光。漆色烤在頂點顏色的模型（vertexPaint）只留灰階的陰影
+export function shadeNew(x, list, { reach, paint }) {
+  const only = new Set([...list].filter((p) => !p.getAttribute('COLOR_0'))); if (!only.size) return; for (const n of roots(x)) bakeColor(x, n, { reach, rays: 16, only }); if (!paint) return;
+  for (const p of only) { const c = p.getAttribute('COLOR_0'); const v = []; for (let i = 0; i < c.getCount(); i++) { c.getElement(i, v); c.setElement(i, [v[0], v[0], v[0], 1]); } }
+}

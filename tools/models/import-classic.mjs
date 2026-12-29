@@ -9,19 +9,27 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { Repo } from './lib/repo.mjs';
+import { programHash } from './lib/rules.mjs';
 import { buildClassic, open, state } from './lib/classic.mjs';
-import { find, nodes } from './lib/doc.mjs';
+import { find, io, nodes } from './lib/doc.mjs';
+import { validate } from './lib/format.mjs';
 import { lumpsOf } from './lib/lumps.mjs';
 import { cm, readJson, writeJson } from './lib/util.mjs';
 const KEYS = [['file', 'source'], ['close', 'source-close'], ['wreck', 'source-wreck']];
 export async function importClassic(repo, e, { from, commit } = {}) {
-  if (e.spec.origin !== 'classic') throw new Error(`${e.ref} 已經是自己的模型（origin 不是 classic），經典版的更新只通知、不覆蓋`); const patch = repo.json(e, 'patch.json'); if (!patch) throw new Error(`${e.ref} 沒有 patch.json`); const refs = repo.json(e, 'refs.json', {}); const git = (...a) => execFileSync('git', a, { cwd: from, maxBuffer: 1 << 28 });
+  if (e.spec.origin !== 'classic') throw new Error(`${e.ref} 已經是自己的模型（origin 不是 classic），經典版的更新只通知、不覆蓋`); const patch = repo.json(e, 'patch.json'); if (!patch) throw new Error(e.spec.extends ? `${e.ref} 是差分，沒有自己的原檔：匯入母檔 ${e.spec.extends}` : `${e.ref} 沒有 patch.json`); const refs = repo.json(e, 'refs.json', {}); const git = (...a) => execFileSync('git', a, { cwd: from, maxBuffer: 1 << 28 });
   const full = git('rev-parse', commit || patch.from.commit).toString().trim(); const files = {}; const tmp = fs.mkdtempSync(path.join(repo.root, 'out-import-')); // 先在旁邊試，過了才換掉原檔
   try {
-    for (const [k, n] of KEYS) if (patch.from[k]) { files[n] = path.join(tmp, `${n}.glb`); fs.writeFileSync(files[n], git('show', `${full}:${patch.from[k]}`)); }
-    const b = await buildClassic(repo, e, { files, quick: true }); for (const [n, f] of Object.entries(files)) fs.copyFileSync(f, path.join(e.dir, `${n}.glb`));
-    patch.from.commit = full; writeJson(path.join(e.dir, 'patch.json'), patch); const src = refs.source || {}; writeJson(path.join(e.dir, 'refs.json'), { ...refs, source: { author: src.author || '同一個專案的經典版', license: src.license || '自己做的', ...src, classic: { file: patch.from.file, commit: full } } }); return { commit: full, log: b.log, files: Object.keys(files) };
+    const made = patch.from.make && await generate(repo, patch.from, { read: (f) => git('show', `${full}:${f}`), commit: full }); if (made) { files.source = path.join(tmp, 'source.glb'); fs.writeFileSync(files.source, await io().writeBinary(made.doc)); patch.from.made = made.hash; }
+    for (const [k, n] of KEYS) if (patch.from[k] && !(made && k === 'file')) { files[n] = path.join(tmp, `${n}.glb`); fs.writeFileSync(files[n], git('show', `${full}:${patch.from[k]}`)); }
+    const b = await buildClassic(repo, e, { files, quick: true }); for (const [n, f] of Object.entries(files)) fs.copyFileSync(f, path.join(e.dir, `${n}.glb`)); if (made?.clips) fs.writeFileSync(path.join(e.dir, 'clips.json'), `${JSON.stringify(made.clips)}\n`);
+    patch.from.commit = full; writeJson(path.join(e.dir, 'patch.json'), patch); const src = refs.source || {}; writeJson(path.join(e.dir, 'refs.json'), { ...refs, source: { author: src.author || '同一個專案的經典版', license: src.license || '自己做的', ...src, classic: { file: patch.from.file, commit: full } } }); return { commit: full, log: [...(made?.note ? [made.note] : []), ...b.log], files: [...Object.keys(files), ...(made?.clips ? ['clips.json'] : [])] };
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+// 經典版沒有模型檔、是程式算出來的（人形）：叫 tools/models/make/<代號>.mjs 產生。它拿到 read(檔名) 讀固定那個提交的檔，回傳 { doc, clips, note }
+async function generate(repo, from, opt) {
+  const hash = programHash(repo.root, from.make); if (!hash) throw new Error(`沒有產生程式 tools/models/make/${from.make}.mjs`); const { default: make } = await import(`${pathToFileURL(path.join(repo.root, 'tools/models/make', `${from.make}.mjs`)).href}`); const got = await make({ ...opt, with: from.with || {} }); if (!got?.doc) throw new Error(`tools/models/make/${from.make}.mjs 沒有交出 doc`);
+  if (got.clips) { const bad = validate('clips', got.clips, `make/${from.make} 的 clips`); if (bad.length) throw new Error(bad.join('\n')); } return { ...got, hash };
 }
 // 一步一步套，每一步做之前量一次，量到的寫進 expect
 export async function accept(repo, e, file) {
