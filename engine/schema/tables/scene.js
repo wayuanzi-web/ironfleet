@@ -55,7 +55,7 @@ export default {
   },
   建物: {
     id: [code, MUST, '—', 'CAP-46'],
-    part: [pcode, MUST, '—', 'CAP-46'],
+    part: [or(en('proxy'), pcode), MUST, '—', 'CAP-46', '零件；`proxy`＝還沒有模型的替身方塊'],
     at: [tup(num(), num()), MUST, '—', 'CAP-46'],
     hdg: [deg(), MAY, '`0`', ''],
     heightM: [num(0), MAY, '模型的', 'CAP-46'],

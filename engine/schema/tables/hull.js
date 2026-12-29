@@ -111,7 +111,7 @@ export default {
     at: [tup(num(), num(), num()), MUST, '—', ''],
     dir: [tup(num(), num(), num()), MAY, '朝前', '', '方向向量'],
     up: [tup(num(), num(), num()), MAY, '朝上', '', '只有標誌用'],
-    size: [num(0), MAY, '—', '', '只有標誌用，公尺'],
+    size: [or(num(0), tup(num(0), num(0))), MAY, '—', '', '只有標誌用，公尺；寫兩個是寬、高'],
   },
   切面: {
     axis: [en('x', 'y', 'z'), MUST, '—', 'CAP-72', '垂直於哪一軸'],

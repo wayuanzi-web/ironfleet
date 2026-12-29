@@ -1,7 +1,19 @@
 // 內容包、時間線、規則包、玩法零件宣告、替換表、共用的倍率與分數。
 // 一格＝[型別, 必填, 預設, 能力, 說明]。必填寫成一句話的＝有條件；條件由 ../checks/ 查。
 import { T, MUST, MAY } from './types.js';
-const { str, text, bool, version, code, pcode, unit, weapon, num, int, en, list, map, o, or, nul, any } = T;
+const { str, text, bool, version, code, pcode, unit, weapon, num, int, deg, en, list, map, o, or, nul, any } = T;
+const SINK_KINDS = ['magazine', 'hangar', 'break', 'capsize-explode', 'stern', 'bow', 'even', 'cap-left', 'cap-right', 'burn-out'];
+const 分數 = {
+  win: [num(0), MAY, '`1000`', ''],
+  star: [num(0), MAY, '`500`', '', '每顆'],
+  time: [num(0), MAY, '`500`', '', '省時間最多'],
+  timeRampage: [num(0), MAY, '`1000`', ''],
+  streakFrom: [int(2), MAY, '`3`', '', '連殺從第幾個起'],
+  streakEach: [num(0), MAY, '`50`', ''],
+  closePass: [num(0), MAY, '`100`', '', '無雙每一趟近身命中'],
+  standardAmmo: [num(1), MAY, '`1.1`', '', '選標準的倍率；補給過就不給'],
+  x3: [num(1), MAY, '`1.2`', '', '3 倍的倍率'],
+};
 export default {
   包: {
     id: [code, MUST, '—', '', '資料夾名'],
@@ -64,17 +76,37 @@ export default {
     standard: [num(1), MUST, '—', ''],
     plus: [num(1), MUST, '—', ''],
   },
-  分數: {
-    win: [num(0), MAY, '`1000`', ''],
-    star: [num(0), MAY, '`500`', '', '每顆'],
-    time: [num(0), MAY, '`500`', '', '省時間最多'],
-    timeRampage: [num(0), MAY, '`1000`', ''],
-    streakFrom: [int(2), MAY, '`3`', '', '連殺從第幾個起'],
-    streakEach: [num(0), MAY, '`50`', ''],
-    closePass: [num(0), MAY, '`100`', '', '無雙每一趟近身命中'],
-    standardAmmo: [num(1), MAY, '`1.1`', '', '選標準的倍率；補給過就不給'],
-    x3: [num(1), MAY, '`1.2`', '', '3 倍的倍率'],
+  分數,
+  分數檔: { id: [en('score'), MUST, '—', ''], schema: [int(1), MUST, '—', ''], ...Object.fromEntries(Object.entries(分數).map(([k, [t, , , cap, note]]) => [k, [t, MUST, '—', cap, note]])) },
+  沉法表: {
+    id: [en('sink'), MUST, '—', 'CAP-56'],
+    schema: [int(1), MUST, '—', ''],
+    order: [list(en(...SINK_KINDS), 1), MUST, '—', 'CAP-56', '同時符合時誰先；只記一種，其他記在 `also`'],
+    endFrac: [num(0, 0.5), MUST, '—', 'CAP-56', '離船身中央超過全長幾成，算船頭段、船尾段'],
+    'capsize-explode': [o('翻覆後爆炸'), MUST, '—', 'CAP-56'],
+    stern: [o('船尾進水'), MUST, '—', 'CAP-56'],
+    bow: [o('船頭先沉'), MUST, '—', 'CAP-56'],
+    even: [o('平沉'), MUST, '—', 'CAP-56'],
+    cap: [o('左右翻'), MUST, '—', 'CAP-56'],
   },
+  翻覆後爆炸: {
+    side: [en('port', 'starboard'), MUST, '—', 'CAP-56'],
+    hits: [int(1), MUST, '—', 'CAP-56', '那一舷水下命中至少幾次'],
+    ratio: [num(1), MUST, '—', 'CAP-56', '至少是另一舷的幾倍'],
+    first: [en('bow', 'mid', 'stern'), MUST, '—', 'CAP-56', '第一發在哪一段'],
+  },
+  船尾進水: { over: [num(0, 1), MUST, '—', 'CAP-56', '水下命中超過幾成在船尾段'] },
+  船頭先沉: {
+    pitchDeg: [deg(0, 45), MUST, '—', 'CAP-56', '沉沒開始時船頭至少低幾度'],
+    listDeg: [deg(0, 45), MUST, '—', 'CAP-56', '傾斜小於幾度'],
+  },
+  平沉: {
+    sideDiff: [int(0), MUST, '—', 'CAP-56', '兩舷水下命中最多差幾次'],
+    listDeg: [deg(0, 45), MUST, '—', 'CAP-56'],
+    pitchDeg: [deg(0, 45), MUST, '—', 'CAP-56'],
+    maxListDeg: [deg(0, 90), MUST, '—', 'CAP-56', '過程中最大傾斜小於幾度'],
+  },
+  左右翻: { listDeg: [deg(0, 45), MUST, '—', 'CAP-56', '沉沒開始時至少傾斜幾度；比這個小不判左右'] },
   玩法零件: {
     id: [en('strike', 'air', 'sub', 'gunnery', 'landing', 'bombing', 'armor'), MUST, '—', ''],
     schema: [int(1), MUST, '—', ''],

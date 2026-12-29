@@ -138,7 +138,7 @@ const SPOTS = T.list(T.or(T.pos, T.o('進場點')), 1);
 export const byArms = (v) => isObj(v) && Object.keys(v).length > 0 && Object.keys(v).every((k) => k === 'historic' || k === 'breakthrough');
 
 /** 大致對不對：給「或」挑要照哪一種講錯在哪 */
-function fits(t, v) {
+export function fits(t, v) {
   switch (t.k) {
     case 'any': return true;
     case 'str': case 'text': case 'after': return typeof v === 'string';
@@ -172,7 +172,7 @@ const ids = (l) => (Array.isArray(l) ? l.map((x) => x?.id).filter(Boolean) : [])
 
 /**
  * look：到檔案外面查。每一支都可以不給；給了而查不到就報。
- *   has(種類, 代號)　true／false；undefined＝這一種還沒辦法查
+ *   has(種類, 代號)　true／false；一句話＝在，但是不能用；undefined＝這一種還沒辦法查
  *   anchors(場景)　那個場景的 anchors.json　　tides(場景)　潮位名稱表
  *   segment(代號或步驟)　同一份戰役檔裡的段
  */
@@ -189,7 +189,10 @@ export function makeChecker(report, look = {}) {
     within(scope, run) { const keep = c.scope; c.scope = scope; try { run(); } finally { c.scope = keep; } },
     refer(kind, id, p) {
       if (!c.refs.has(`${kind} ${id}`)) c.refs.set(`${kind} ${id}`, { kind, id, path: p });
-      if (look.has?.(kind, id) === false) report.full(p, `${MISSING[kind] ?? '找不到'}：${id}`);
+      // 不在是 false；在但是不能用，回傳為什麼
+      const there = look.has?.(kind, id);
+      if (there === false) report.full(p, `${MISSING[kind] ?? '找不到'}：${id}`);
+      else if (typeof there === 'string') report.full(p, `${there}：${id}`);
     },
     who(v, p) {
       if (typeof v !== 'string' || !v) return c.want(T.grp, v, p);
