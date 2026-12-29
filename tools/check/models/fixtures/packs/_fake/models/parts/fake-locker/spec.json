@@ -1,0 +1,7 @@
+{
+  "id": "fake-locker",
+  "schema": 1,
+  "level": 3,
+  "origin": "own",
+  "materials": ["paint-matte"]
+}

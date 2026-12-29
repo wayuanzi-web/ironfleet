@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "harbor-ships-1941",
+  "name": "珍珠港港內其他艦船（八艘，1941-12）",
+  "year": "1941-12",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "ut": {"title": "英文維基：猶他號 AG-16", "url": "https://en.wikipedia.org/wiki/USS_Utah_(BB-31)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "utD": {"title": "猶他號艦史（美國海軍歷史司令部）", "url": "https://www.history.navy.mil/research/histories/ship-histories/danfs/u/utah.html", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "utP": {"title": "猶他號照片頁（美國海軍歷史館藏）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-u/bb31-g.htm", "kind": "二手整理", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "ve": {"title": "英文維基：維斯塔號 AR-4", "url": "https://en.wikipedia.org/wiki/USS_Vestal", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "og": {"title": "英文維基：奧格拉拉號 CM-4", "url": "https://en.wikipedia.org/wiki/USS_Oglala", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "cu": {"title": "英文維基：柯蒂斯號 AV-4", "url": "https://en.wikipedia.org/wiki/USS_Curtiss_(AV-4)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ta": {"title": "英文維基：丹吉爾號 AV-8", "url": "https://en.wikipedia.org/wiki/USS_Tangier_(AV-8)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ma": {"title": "英文維基：馬漢級", "url": "https://en.wikipedia.org/wiki/Mahan-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "sh": {"title": "英文維基：肖號 DD-373", "url": "https://en.wikipedia.org/wiki/USS_Shaw_(DD-373)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "list": {"title": "英文維基：珍珠港在港艦艇清單", "url": "https://en.wikipedia.org/wiki/List_of_United_States_Navy_ships_present_at_Pearl_Harbor,_December_7,_1941", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "猶他：長 × 寬 × 吃水", "value": "159.0 × 26.9 × 8.7", "unit": "公尺", "src": ["ut"], "conf": "單源", "note": "521 呎 6 吋；排水量 21,825 長噸"},
+    {"item": "猶他：砲", "value": "沒有主砲；5 吋 38 倍徑單裝、有砲盾", "unit": "", "src": ["ut", "utD"], "conf": "兩源一致", "note": "英文維基說砲塔還在、砲管拆掉；數量查不到"},
+    {"item": "猶他：甲板", "value": "鋪 6 × 12 吋（15 × 30 公分）木料", "unit": "", "src": ["utD", "utP"], "conf": "兩源一致"},
+    {"item": "維斯塔：長 × 寬 × 吃水", "value": "141.96 × 18.3 × 7.92", "unit": "公尺", "src": ["ve"], "conf": "單源", "note": "排水量 12,585 噸"},
+    {"item": "維斯塔：砲（1941-12）", "value": "3 吋單裝", "unit": "", "src": ["ve"], "conf": "單源", "note": "40 公釐是後來的"},
+    {"item": "奧格拉拉：長 × 寬 × 吃水", "value": "120.4 × 15.9 × 5.6", "unit": "公尺", "src": ["og"], "conf": "單源", "note": "395 呎；1918 年的數字，排水量 3,800 長噸"},
+    {"item": "柯蒂斯：長 × 寬 × 吃水", "value": "160.7 × 21.1 × 6.7", "unit": "公尺", "src": ["cu"], "conf": "單源", "note": "滿載 13,475 長噸"},
+    {"item": "柯蒂斯：砲", "value": "5 吋 38 倍徑單裝 4 門", "unit": "", "src": ["cu"], "conf": "單源", "note": "20、40 公釐多半是戰時加裝"},
+    {"item": "丹吉爾：長 × 寬 × 吃水", "value": "150.0 × 21.2 × 7.2", "unit": "公尺", "src": ["ta"], "conf": "單源", "note": "排水量 11,760 長噸"},
+    {"item": "丹吉爾：砲", "value": "5 吋 1 門、3 吋 4 門", "unit": "", "src": ["ta"], "conf": "單源"},
+    {"item": "卡辛、道恩斯、肖：長 × 寬 × 吃水", "value": "104.0 × 10.8 × 3.2", "unit": "公尺", "src": ["ma", "sh"], "conf": "兩源一致", "note": "馬漢級 341 呎 3 吋；肖號頁寬寫 34.7 呎"},
+    {"item": "卡辛、道恩斯、肖：砲", "value": "5 吋 38 倍徑單裝 5 門、12.7 公釐 4 挺、魚雷管四聯裝 3 座", "unit": "", "src": ["ma"], "conf": "單源", "note": "1941-12 還沒改防空"},
+    {"item": "泊位（1941-12-07）", "value": "猶他 F-11、丹吉爾 F-10、維斯塔 F-7（靠在亞利桑那旁）、奧格拉拉 B-2（靠在海倫娜外側）、柯蒂斯 X-22；卡辛與道恩斯在一號乾塢、賓夕法尼亞前面；肖號在浮動船塢 YFD-2", "unit": "", "src": ["list"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1941-12（這一個模型）", "what": "猶他 1941-08 整修完，塗 Measure 1：深灰、上部淺灰", "src": ["utD", "utP"], "conf": "兩源一致"},
+    {"state": "猶他 1935–1940", "what": "5 吋 25 倍徑、舊塗裝；不要照這時的照片做砲", "src": ["utP"], "conf": "單源"},
+    {"state": "三艘驅逐艦和 mahan-1942 的差別", "what": "中段第 3 座 5 吋砲還在；沒有 20 公釐", "src": ["ma"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 71234：猶他號，剛整修完", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-u/bb31-g.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-08-18", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "離當天最近的整艦照：砲、甲板室、塗裝", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-463398：猶他號，看得到甲板木料", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-u/bb31-g.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1936-12-10", "license": "查不到；推估為美國政府作品（公有領域）", "use": "木料鋪法", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-266626：猶他號翻覆", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-u/bb31.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-12-07", "license": "查不到；推估為美國政府作品（公有領域）", "use": "翻覆的角度", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-19943、NH 64482、80-G-32511、NH 54561：卡辛號與道恩斯號", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-pcd.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-12-07 至 08", "license": "查不到；推估為美國政府作品（公有領域）", "use": "卡辛倒在道恩斯身上、船塢裡的位置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-474789、80-G-32580：肖號在浮動船塢", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-s/dd373.htm", "by": "美國海軍；原件國家檔案館或海軍歷史司令部", "year": "1941-12-07", "license": "查不到；推估為美國政府作品（公有領域）", "use": "浮動船塢與火勢", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美國海軍照片推估是公有領域，標出處。維斯塔、奧格拉拉、柯蒂斯、丹吉爾這次沒查到照片頁。",
+  "decide": [
+    {"what": "三艘驅逐艦", "pick": "從 mahan-1942 差分，不另做船殼", "why": "同一級"},
+    {"what": "猶他", "pick": "船殼單獨做；砲塔留著、沒有砲管", "why": "有來源寫砲塔還在；主控若要更簡單可做成平的甲板室"},
+    {"what": "肖號的船塢", "pick": "做成設施（設01）的一部分，不算船", "why": "YFD-2 的尺寸沒查到"},
+    {"what": "維斯塔、奧格拉拉、柯蒂斯、丹吉爾", "pick": "四個各自的船殼，只共用小零件", "why": "長寬與輪廓都不同"}
+  ],
+  "conflicts": [
+    "猶他中魚雷：1 枚（艦史）對 2 枚（英文維基）；08:12 翻覆兩邊一致。",
+    "猶他砲塔：手冊寫沒有主砲，英文維基寫砲管拆掉、砲塔還在；要看 NH 71234 決定。",
+    "肖號寬 10.6 對 10.8。"
+  ],
+  "deviations": [],
+  "todo": [
+    "猶他 5 吋砲的數量與位置",
+    "四艘輔助艦的側面圖與桅、煙囪高度",
+    "浮動船塢 YFD-2 的尺寸",
+    "維斯塔 1941-12 的 5 吋砲有沒有"
+  ],
+  "forBattle": {
+    "hits": "猶他（F-11）08:01 中魚雷、08:12 向左翻覆。維斯塔（靠在亞利桑那旁邊）中炸彈 2 枚、著火，自己開到艾亞灣擱淺。奧格拉拉被打中海倫娜的那枚魚雷震裂，慢慢向左倒在碼頭邊。卡辛從塢墩滑下、倒在道恩斯身上，兩艘燒毀。肖號中 3 枚炸彈，約 09:30 艦首彈藥庫爆炸。柯蒂斯被一架飛機撞上起重機、另中一枚炸彈起火。丹吉爾（F-10）輕傷",
+    "src": ["utD", "ve", "og", "ma", "sh", "cu", "list"]
+  }
+}

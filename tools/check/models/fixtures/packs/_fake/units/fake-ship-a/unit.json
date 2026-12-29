@@ -1,0 +1,7 @@
+{
+  "id": "fake-ship-a",
+  "class": "ship",
+  "schema": 1,
+  "model": "fake-ship-a",
+  "seats": []
+}

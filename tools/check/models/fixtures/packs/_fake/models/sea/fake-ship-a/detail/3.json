@@ -1,0 +1,4 @@
+[
+  {"id": "locker-1", "part": "fake-locker", "at": [2.6, "deck",-14], "yaw": 1.5708, "why": "甲板儲物箱：放救生衣", "src": "測試用，沒有史料", "conf": "假設", "size": 1.2},
+  {"id": "locker-2", "part": "fake-locker", "at": [-2.6, "deck",-14], "yaw": 1.5708, "why": "甲板儲物箱：放救生衣", "src": "測試用，沒有史料", "conf": "假設", "size": 1.2}
+]

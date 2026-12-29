@@ -1,0 +1,36 @@
+{
+ "id": "glass",
+ "schema": 1,
+ "name": "玻璃",
+ "kind": "glass",
+ "tileM": 4,
+ "px": 512,
+ "normalScale": 0.3,
+ "color": [
+  0.045,
+  0.055,
+  0.06
+ ],
+ "rough": [
+  0.04,
+  0.12
+ ],
+ "metal": 0,
+ "env": 1.3,
+ "layers": [
+  {
+   "do": "noise",
+   "cells": [
+    3,
+    3
+   ],
+   "octaves": 2,
+   "seed": 1,
+   "height": 0.08,
+   "color": 0.03,
+   "rough": 0.03
+  }
+ ],
+ "license": "自己做的，用程式產生",
+ "source": "tools/models/lib/tiles.mjs"
+}

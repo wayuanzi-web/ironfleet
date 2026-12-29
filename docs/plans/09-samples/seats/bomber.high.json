@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "seat": "bomber",
+  "preset": "high",
+  "mover": "stick",
+  "aimModel": "separate",
+  "layouts": ["unified"],
+  "defaultLayout": "unified",
+  "auto": ["formation"],
+  "phases": {"deck":{"P4":"flap.set","W2":"gear","W3":"flap.set","W4":"hook","W5":"save.goaround","W6":"launch","W7":"auto.finish","S4":"ship.next","S5":"deck.leave"}},
+  "timeScale": [1,1],
+  "bar": "campaign",
+  "reticle": ["bombsight"],
+  "stat": ["speed","alt","hull","drift"],
+  "ruler": null,
+  "assists": ["sync.auto","lead.mark","stall.guard","deck.assist"],
+  "coach": "bomber-high",
+  "sight": ["bombsight","main"],
+  "keys": {
+    "STICK": "steer", "P1": "power.down", "P2": "power.up", "P3": "power.auto", "P4": "flap",
+    "W1": {"do":"fire.main","goto":"gun"}, "W2": "drop.main", "W3": "bay", "W4": "sight.source", "W5": "save", "W6": {"first":["link.join","aim.hold"]}, "W7": "pattern.next", "W8": "cam.weapon",
+    "V1": "view.sight", "V2": "view.home", "V3": "view.target", "V4": "view.fore", "V5": "view.aft",
+    "S1": "sys.pause", "S2": "sys.map", "S3": "auto:route", "S4": "target.next", "S5": "special:skip"
+  },
+  "views": [
+    {"id":"main","camera":"cockpit"},
+    {"id":"bombsight","camera":"scope","reticle":"bombsight"},
+    {"id":"gun","camera":"cockpit","aimModel":"view","reticle":"ring","needs":"turret-gun"}
+  ]
+}

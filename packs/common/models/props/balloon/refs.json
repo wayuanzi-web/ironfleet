@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "balloon",
+  "name": "攔阻氣球與鋼索",
+  "year": "1940；1942-04 差分",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "eden": {"title": "Eden Camp 博物館：攔阻氣球", "url": "https://edencamp.co.uk/blog/forgotten-friday-barrage-balloons-and-the-defence-of-britain-by-trish-wade/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "key": {"title": "Key.Aero：二戰的攔阻氣球", "url": "https://www.key.aero/article/world-war-twos-barrage-balloons", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "en": {"title": "英文維基：攔阻氣球", "url": "https://en.wikipedia.org/wiki/Barrage_balloon", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "rep": {"title": "1942-04-18 本土空襲 官方報告", "url": "https://www.ibiblio.org/hyperwar/AAF/rep/Doolittle/Report.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"}
+  },
+  "dims": [
+    {"item": "英國氣球：長、高、徑", "value": "19.5、9.5、7.6", "unit": "公尺", "src": ["eden"], "conf": "單源", "note": "64 × 31 × 25 呎；高含尾翼"},
+    {"item": "英國氣球：重", "value": 272, "unit": "公斤", "src": ["eden"], "conf": "單源"},
+    {"item": "英國氣球：高度", "value": "約 1,500", "unit": "公尺", "src": ["eden", "key", "en"], "conf": "多源一致", "note": "5,000 呎"},
+    {"item": "鋼索", "value": "一條鋼索連到地面或卡車上的絞車；粗細查不到", "unit": "", "src": ["eden", "en"], "conf": "兩源一致"},
+    {"item": "1940 年夏天的數量", "value": "約 1,470，三分之一以上在倫敦", "unit": "顆", "src": ["eden"], "conf": "單源"},
+    {"item": "東京（1942-04-18）：高度", "value": "約 900", "unit": "公尺", "src": ["rep"], "conf": "單源", "note": "3,000 呎；外形沒寫"}
+  ],
+  "yearDiff": [
+    {"state": "1940 不列顛", "what": "魚形、尾部三片充氣翼、銀色", "src": ["eden"], "conf": "推估"},
+    {"state": "1942-04-18 東京灣", "what": "兩群，北端那群 5 到 6 顆，另一群在東南邊；數量少，不影響投彈", "src": ["rep"], "conf": "單源"},
+    {"state": "日本的氣球", "what": "1945-01 在巨港的是球形、比英國的小；1942 年東京那幾顆長什麼樣查不到", "src": ["en"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "氣球、絞車、氫氣拖車模型（1:25）", "url": "https://collection.sciencemuseumgroup.org.uk/objects/co29575/barrage-balloon-winch-unit-c-1939", "by": "倫敦科學博物館", "year": "約 1939", "license": "照片授權沒寫；只能看", "use": "地面設備配置", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "沒有授權清楚的照片；尺寸夠做外形。",
+  "decide": [
+    {"what": "做兩顆", "pick": "英國魚形 19.5 公尺；日本球形、直徑先取 8 公尺（推估）", "why": "日本用的是另一種外形，有來源；大小沒寫"},
+    {"what": "放哪裡", "pick": "共用包 packs/common/", "why": "手冊7 總表寫放共用包"},
+    {"what": "鋼索", "pick": "會撞、看得見（遠處加粗）", "why": "真的鋼索看不到，照實做玩家會覺得不公平"}
+  ],
+  "conflicts": [
+    "英文維基寫的 4,600 公尺是另一種幾顆連成網的做法，不採用。"
+  ],
+  "deviations": [],
+  "todo": [
+    "鋼索粗細",
+    "日本氣球的大小與外形",
+    "地面絞車的尺寸"
+  ]
+}

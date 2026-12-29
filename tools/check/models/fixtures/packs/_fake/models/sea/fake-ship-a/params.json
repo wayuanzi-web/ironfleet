@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "type": "ship",
+  "dims": {"length": 90, "beam": 10, "draft": 3, "deckLib": "wood-deck"},
+  "stations": [
+    {"z": -45, "deck": 0.3, "wl": 0, "deckY": 5.4, "keelY": 2.2, "flat": 0, "n": 2.6},
+    {"z": -43.2, "deck": 1.5, "wl": 0.1, "deckY": 5.28, "keelY": -1.65, "flat": 0, "n": 2.6},
+    {"z": -38.25, "deck": 3.1, "wl": 2.1, "deckY": 4.88, "keelY": -3, "flat": 1.8, "n": 2.6},
+    {"z": -27, "deck": 4.6, "wl": 4.2, "deckY": 4.32, "keelY": -3, "flat": 1.8, "n": 2.6},
+    {"z": -11.25, "deck": 5, "wl": 5, "deckY": 4, "keelY": -3, "flat": 1.8, "n": 2.6},
+    {"z": 9, "deck": 5, "wl": 5, "deckY": 4, "keelY": -3, "flat": 1.8, "n": 2.6},
+    {"z": 27, "deck": 4.8, "wl": 4.5, "deckY": 4, "keelY": -3, "flat": 1.8, "n": 2.6},
+    {"z": 38.25, "deck": 4.1, "wl": 3.3, "deckY": 4, "keelY": -2.55, "flat": 1.8, "n": 2.6},
+    {"z": 43.65, "deck": 3, "wl": 2, "deckY": 4, "keelY": -1.05, "flat": 0, "n": 2.6},
+    {"z": 45, "deck": 2.5, "wl": 1, "deckY": 4, "keelY": -0.36, "flat": 0, "n": 2.6}
+  ],
+  "blocks": [
+    {"id": "bridge", "shape": "box", "mat": "paint", "lib": "steel-hull", "at": [0,4,-8.1], "size": [5.5,6.4,9], "taper": 0.12, "lod": 2},
+    {"id": "funnel", "shape": "cylinder", "mat": "paint", "lib": "steel-hull", "from": [0,4,2.7], "to": [0,11.6,4.05], "r": 1, "seg": 14, "lod": 2},
+    {"id": "mast", "shape": "cylinder", "mat": "metal", "lib": "metal-bare", "from": [0,10,-7.2], "to": [0,18.4,-6.3], "r": 0.16, "seg": 6, "lod": 1},
+    {"id": "aft-house", "shape": "box", "mat": "paint", "lib": "steel-hull", "at": [0,4,13.5], "size": [4.5,3.2,10.8], "lod": 2}
+  ],
+  "joints": [
+    {
+      "id": "rud1",
+      "at": [0,-0.3,40.5],
+      "axis": [0,1,0],
+      "min": -0.6,
+      "max": 0.6,
+      "rate": 0.1,
+      "shapes": [{"shape": "box", "mat": "paint", "lib": "steel-hull", "at": [0,-2.4,0.9], "size": [0.25,2.25,2.25], "lod": 1}]
+    },
+    {
+      "id": "prop1",
+      "at": [0,-1.8,38.7],
+      "axis": [0,0,1],
+      "min": -1000000,
+      "max": 1000000,
+      "rate": 12,
+      "shapes": [{"shape": "cylinder", "mat": "metal", "lib": "metal-bare", "from": [0,0,-0.1], "to": [0,0,0.1], "r": 0.9, "seg": 10, "lod": 1}]
+    }
+  ],
+  "turrets": [{"id": "T1", "part": "fake-turret", "at": [0, "deck",-28], "zone": "turret-1", "magazine": "magazine-1"}],
+  "mounts": [
+    {"id": "gun-1", "part": "fake-gun", "at": [3.2, "deck",2], "yaw": -1.5708, "zone": "mid"},
+    {"id": "gun-2", "part": "fake-gun", "at": [-3.2, "deck",2], "yaw": 1.5708, "zone": "mid"},
+    {"id": "gun-3", "part": "fake-gun", "at": [0, "deck",26], "yaw": 3.1416, "zone": "stern"}
+  ],
+  "zones": [
+    {"zone": "bow", "shape": "section", "frac": true, "z0": -0.5, "z1": -0.25, "y0": -1, "y1": 1},
+    {"zone": "mid", "shape": "section", "frac": true, "z0": -0.25, "z1": 0.25, "y0": -1, "y1": 1},
+    {"zone": "stern", "shape": "section", "frac": true, "z0": 0.25, "z1": 0.5, "y0": -1, "y1": 1},
+    {"zone": "magazine-1", "shape": "box", "frac": true, "at": [0,-0.2,-0.3], "size": [0.5,0.6,0.1], "parent": "bow"},
+    {"zone": "turret-1", "shape": "sphere", "at": [0, "deck+1",-28], "r": 2.6},
+    {"zone": "bridge", "shape": "box", "frac": true, "at": [0,1.8,-0.09], "size": [0.55,1.6,0.1]},
+    {"zone": "rudder", "shape": "sphere", "at": [0,-1.5,40.95], "r": 1.8}
+  ],
+  "points": {
+    "fire_bow": {"at": [0, "deck",-27], "sizeM": 3, "zone": "bow"},
+    "fire_mid": {"at": [0, "deck+1",0], "sizeM": 4, "zone": "mid"},
+    "smoke_stern": {"at": [0, "deck",27], "sizeM": 3, "zone": "stern"},
+    "blast_magazine": {"at": [0,0,-27], "sizeM": 8, "zone": "magazine-1"},
+    "leak_oil": {"at": [4.5,0,4.5], "dir": [1,0,0], "zone": "mid"}
+  },
+  "eyes": {"captain": {"at": [0,9.6,-12.15]}},
+  "cuts": [-22.5,-2.25,20.25],
+  "closeCuts": [],
+  "layout": {"deckY": 4, "funnel": [0,11.6,4.05]},
+  "lods": [700,220]
+}

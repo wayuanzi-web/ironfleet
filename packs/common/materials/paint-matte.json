@@ -1,0 +1,60 @@
+{
+ "id": "paint-matte",
+ "schema": 1,
+ "name": "霧面漆",
+ "kind": "paint",
+ "tileM": 4,
+ "px": 512,
+ "normalScale": 0.8,
+ "color": [
+  0.8,
+  0.8,
+  0.8
+ ],
+ "rough": [
+  0.55,
+  0.8
+ ],
+ "metal": 0,
+ "env": 0.4,
+ "layers": [
+  {
+   "do": "noise",
+   "cells": [
+    24,
+    24
+   ],
+   "octaves": 3,
+   "seed": 1,
+   "height": 0.25,
+   "color": 0.02,
+   "rough": 0.04
+  },
+  {
+   "do": "noise",
+   "cells": [
+    3,
+    3
+   ],
+   "octaves": 4,
+   "seed": 5,
+   "height": 0,
+   "color": 0.05,
+   "rough": 0.08
+  },
+  {
+   "do": "noise",
+   "cells": [
+    4,
+    40
+   ],
+   "octaves": 2,
+   "seed": 9,
+   "height": 0,
+   "color": 0.03,
+   "rough": 0.04
+  }
+ ],
+ "license": "自己做的，用程式產生",
+ "source": "tools/models/lib/tiles.mjs"
+}
