@@ -1,0 +1,17 @@
+{
+ "說明": "語言檔：代號、長度、帶入、寫死位置、另一種語言。",
+ "samples": [
+  {"name":"第一段不認得","of":"lang/zh-TW/mixed-sea","patch":[{"set":"btn.fire","to":"打"}],"path":"btn.fire","say":"不認得"},
+  {"name":"代號有大寫","of":"lang/zh-TW/mixed-sea","patch":[{"set":"bar.Flag","to":"旗艦"}],"path":"bar.Flag","say":"小寫"},
+  {"name":"空的一句","of":"lang/zh-TW/mixed-sea","patch":[{"set":"bar.flag","to":" "}],"path":"bar.flag","say":"空的"},
+  {"name":"太長","of":"lang/zh-TW/mixed-sea","patch":[{"set":"choice.leave.now","to":"走"},{"set":"hint.long","to":"這一句提示寫得太長了，手機上一行根本放不下，會被裁掉半句"}],"path":"hint.long","say":"上限 26"},
+  {"name":"任務條太長，沒有短句","of":"lang/zh-TW/mixed-sea","patch":[{"set":"bar.flag","to":"旗艦中彈 {n}／{total} 次"}],"path":"bar.flag","say":"@s"},
+  {"name":"有短句沒有長句","of":"lang/zh-TW/mixed-sea","patch":[{"set":"bar.other@s","to":"短"}],"path":"bar.other@s","say":"沒有長句"},
+  {"name":"帶入看不懂","of":"lang/zh-TW/mixed-sea","patch":[{"set":"tip.more-left","to":"還差 {left 枚"}],"path":"tip.more-left","say":"看不懂"},
+  {"name":"寫死位置","of":"lang/zh-TW/mixed-sea","patch":[{"set":"tip.more-left","to":"按左下角那顆鍵"}],"path":"tip.more-left","say":"寫死"},
+  {"name":"句子裡的鍵沒有名字","of":"lang/zh-TW/mixed-sea","patch":[{"set":"tip.more-left","to":"按 {key:fire.nothing}"}],"path":"tip.more-left","say":"key.fire.nothing","level":"full"},
+  {"name":"同一句寫在兩個檔","of":"lang/zh-TW/mixed-sea","patch":[{"set":"bar.bb","to":"大船"}],"path":"bar.bb","say":"也寫了"},
+  {"name":"另一種語言少一句","of":"lang/en/pack","patch":[{"remove":"pack._fake"}],"path":"pack._fake","say":"缺這一句"},
+  {"name":"另一種語言帶入不同","of":"lang/en/pack","patch":[{"set":"pack._fake","to":"Fake {n}"}],"path":"pack._fake","say":"帶入不同"}
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "anchors": {
+  "spawn_sea": {"at": [0, -190], "snap": "water"},
+  "spawn_east": {"at": [150, 0], "hdg": 270},
+  "spawn_far": {"at": [0, 9000], "hdg": 180, "snap": "water"},
+  "rwy_a": {"line": [[-150, 20], [150, 20]], "w": 30},
+  "area_top": {"at": [0, 20], "r": 60},
+  "wall_1": {"line": [[-60, -80], [60, -80]]},
+  "blast_dump": {"at": [-60, 40], "sizeM": 20},
+  "cave_a": {"at": [-30, 60], "hdg": 180, "links": ["cave_b"]},
+  "cave_b": {"at": [30, 60], "hdg": 180},
+  "obs_a": {"at": [0, 100]}
+ }
+}

@@ -30,7 +30,7 @@ export function makeClock(guard, x) {
     rate: () => rate,
     /** 誰讓它停住 @returns {RateSource | null} */ pausedBy: () => rate === 0 ? by : null,
     /** 畫面在上一步與這一步之間的哪裡 */ alpha: () => rate === 0 ? 1 : Math.min(1, Math.max(0, debt / STEP)),
-    /** 坐著的座位最高幾倍 @param {number} m */ seat(m) { seatMax = m; settle(); },
+    /** 坐著的座位最高幾倍；沒有坐著的不受限，剛才「敵人有動作」也不算了 @param {number | null} m */ seat(m) { seatMax = m ?? MAX; if (m === null) calm = 0; settle(); },
     /** 敵人有動作：快轉收回 1 倍，一陣子內不准再快 */ contact() { calm = CALM; settle(); },
     /** @param {RateRequest} r @returns {() => void} */
     request(r) {

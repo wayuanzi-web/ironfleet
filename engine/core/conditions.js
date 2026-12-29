@@ -97,7 +97,7 @@ function tally(a, E, pick, o = {}) {
       if (r.k === 'hit' && r.mine && (!a.weapon || r.weapon === a.weapon || r.cls === a.weapon)) st.hits++;
       if (!pick(r) || !r.who || !ids.includes(r.who.id) || !ok(r)) return;
       if ((a.maxShots !== undefined && st.shots > a.maxShots) || (a.maxHits !== undefined && st.hits > a.maxHits)) return;
-      if (one) { const k = r.rel?.[one] ?? 0; if (k !== st.key) { st.key = k; st.n = 0; st.seen = []; } }
+      if (one) { const k = r.rel?.[one]; if (k === undefined) return; if (k !== st.key) { st.key = k; st.n = 0; st.seen = []; } }
       if (a.distinct || o.weigh) { if (st.seen.includes(r.who.id)) return; st.seen.push(r.who.id); }
       st.n += o.weigh ? o.weigh(r) : 1; st.best = Math.max(st.best, st.n);
     },
@@ -242,7 +242,8 @@ export const LEAVES = {
     if (b.aux.landed > 0) return yes(true); const h = E.role.home; if (!h) return yes(false);
     const at = typeof h === 'string' ? E.R.ids(h).map(E.R.by).find(alive)?.body.pos : h; return yes(!!at && b.fuel > 0 && flat(b.pos, at) <= 2000);
   }),
-  escape: (a, E) => { const st = { run: 0 }, need = a.sec ?? 60; return { st, poll(n) { const u = E.role.unit; st.run = u && E.R.able(u) && !seenBy(u, E, null, 0) ? st.run + n : 0; }, read: () => ({ ok: st.run >= need * SEC, have: st.run / SEC, need }) }; },
+  // 甩掉：沒有敵人的情報連續幾秒。等結果時自己飛出戰場的，出去以後也算沒人看到
+  escape: (a, E) => { const st = { run: 0 }, need = a.sec ?? 60; return { st, poll(n) { const u = E.role.unit; st.run = u && (E.R.able(u) ? !seenBy(u, E, null, 0) : u.left !== null && !E.lost()) ? st.run + n : 0; }, read: () => ({ ok: st.run >= need * SEC, have: st.run / SEC, need }) }; },
   // —— 一直都要：破了就回不來
   'deny-arrival': (a, E) => {
     const ids = E.R.ids(a.group), round = a.around === undefined ? null : E.R.ids(a.around), st = { run: /** @type {Record<string, number>} */ ({}), bad: false, max: 0 }, hold = (a.holdSec ?? 0) * SEC;

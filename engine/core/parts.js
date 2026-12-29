@@ -22,7 +22,7 @@ import { ACTS } from './timeline.js';
  * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[], step: number }) => any} create 一次配齊全部欄位；`step`＝現在第幾步，交給 `openZones()`
  * @property {(s: any, squad: Orders, intel: readonly any[], world: World, skill: import('../public.d.ts').AiSkill, rng: number[], step: number) => any} think
  * @property {(s: any, plan: any, world: World) => Ctl} control
- * @property {(s: any, actions: { held: Record<string, any>, edges: readonly { a: string, v?: any, up?: true }[], target: any }, assists: readonly string[], world: World) => Ctl} [fromActions] 沒有座位的不用交
+ * @property {(s: any, actions: { held: Record<string, any>, edges: readonly { a: string, v?: any, up?: true }[], target: any, auto: string }, assists: readonly string[], world: World) => Ctl} [fromActions] 沒有座位的不用交。`auto`＝現在開著哪一種駕駛（`level`、`turn`、`waypoint`…，沒開是空字串），操縱由它算；`route`、`helm` 由核心換成電腦照命令開的，不用管
  * @property {(s: any, c: Ctl, world: World, due: boolean) => Ctl} [guard] 每一步都叫；`due`＝這一步要重新看前面，其他步照上一次決定的做
  * @property {(s: any, c: Ctl, world: World, sub: number, subs: number) => void} step
  * @property {(s: any, steps: number, world: World) => void} [float] 船的浮沉，每 3 步一次
@@ -30,7 +30,7 @@ import { ACTS } from './timeline.js';
  * @property {(s: any, body: Unit['body']) => void} pose `body.zones` 直接指到自己那一份，不要抄一份。多容易被發現也填在這裡：`body.poses`＝現在的姿態（配 `signature.states`），`body.aux.top`＝現在最高的地方離 `pos` 幾公尺（桅桿、潛望鏡），沒填用外框頂
  * @property {(s: any) => void} [toFine] @property {(s: any) => void} [toCoarse]
  * @property {(s: any) => any} [save] @property {(json: any) => any} [restore] 沒給就照抄
- * @property {readonly string[]} [actions] 這種座位用到的動作 @property {(s: any, action: string, out: any) => void} [keys] `out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填
+ * @property {readonly string[]} [actions] 這種座位用到的每一種寫法，照座位檔：`zone.next`、`special:stunt`、`auto:level`；同一個動作的兩個參數各一筆 @property {(s: any, ref: string, out: any) => void} [keys] 填 `KeyState`：`why`（`none`＝沒有或輪不到）、`at`、`pick`、`next`、`on`。`out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填
  * @property {(s: any, what: 'power' | 'light' | 'zone' | 'hangar', value: any, step: number) => void} [set] 時間表叫的；`step`＝恢復從第幾步開始數，分區用 `damage.js` 的 `setZone()` 改；`hangar`＝搭載的那一格變了（`empty` `planes` `armed`）
  */
 /** 武器拿到的目標：只有位置與速度，不是真的單位（電腦射的是情報估計的，玩家親手的看得到時才準） @typedef {import('./intel.js').Mark} Mark */

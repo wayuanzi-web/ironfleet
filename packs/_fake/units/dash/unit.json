@@ -1,0 +1,31 @@
+{
+ "id": "_fake.dash",
+ "schema": 1,
+ "class": "air",
+ "kind": "fighter",
+ "move": [
+  {
+   "kind": "fixed-wing",
+   "params": {"massKg": 16000, "areaM2": 46, "thrustMilN": 120000, "thrustMaxN": 190000, "maxG": 8, "rollRate": 220, "cruise": 240}
+  }
+ ],
+ "engines": [{"id": "e1", "power": 1, "zone": "nose"}],
+ "sensors": [{"kind": "eye", "rangeM": 9000, "arc": 300, "sunCone": 12, "sunFactor": 0.4}],
+ "loadouts": {
+  "default": {
+   "stores": [{"station": "left", "store": "_fake.dart-missile", "count": 1}, {"station": "right", "store": "_fake.dart-missile", "count": 1}],
+   "recommended": true
+  },
+  "mixed": {"stores": [{"station": "belly", "store": "_fake.eel", "count": 1}, {"station": "left", "store": "_fake.dart-missile", "count": 1}]}
+ },
+ "mounts": [
+  {"part": "_fake.gun-20", "zone": "wingL", "crew": "player", "rounds": 200},
+  {"part": "_fake.gun-20", "zone": "wingR", "crew": "player", "rounds": 200}
+ ],
+ "breakParts": ["body", "wingL", "wingR", "tail", "nose"],
+ "seats": [{"seat": "air", "preset": "modern"}],
+ "model": "dash",
+ "sound": "engine-a",
+ "sources": [],
+ "assumed": ["move", "prop", "engines", "sensors", "loadouts", "mounts", "variants", "dive", "fuel"]
+}

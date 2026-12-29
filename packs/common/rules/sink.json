@@ -1,0 +1,8 @@
+{ "id": "sink", "schema": 1,
+  "order": ["magazine", "hangar", "break", "capsize-explode", "stern", "bow", "even", "cap-left", "cap-right", "burn-out"],
+  "endFrac": 0.2,
+  "capsize-explode": { "side": "port", "hits": 5, "ratio": 2, "first": "bow" },
+  "stern": { "over": 0.5 },
+  "bow": { "pitchDeg": 2, "listDeg": 5 },
+  "even": { "sideDiff": 1, "listDeg": 5, "pitchDeg": 2, "maxListDeg": 10 },
+  "cap": { "listDeg": 5 } }

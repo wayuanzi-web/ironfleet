@@ -1,0 +1,14 @@
+{
+ "id": "_fake.five-hats",
+ "schema": 1,
+ "class": "squad",
+ "kind": "rifle",
+ "move": [{"kind": "walk", "params": {"speed": 1.6}}],
+ "sensors": [{"kind": "eye", "rangeM": 3000}],
+ "model": "five-hats",
+ "sound": "engine-t",
+ "sources": [],
+ "assumed": ["move", "engines", "traction", "fordM", "sensors", "mounts", "squad", "carries"],
+ "squad": {"members": 5, "spacingM": 4, "pinnedAt": 0.5},
+ "seats": [{"seat": "infantry", "preset": "rifle"}]
+}

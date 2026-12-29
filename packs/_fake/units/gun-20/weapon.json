@@ -1,0 +1,12 @@
+{
+ "id": "_fake.gun-20",
+ "schema": 1,
+ "class": "gun",
+ "chargeKg": 0.01,
+ "calMm": 20,
+ "speed": 800,
+ "rpm": 500,
+ "damage": {"kind": "pierce", "power": 2},
+ "sources": [],
+ "assumed": ["chargeKg", "calMm", "damage", "speed", "rpm"]
+}

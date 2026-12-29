@@ -8,7 +8,7 @@ import { encode, hash } from './codec.js';
 import { STEP } from './geom.js';
 import LIMITS from './limits.json' with { type: 'json' };
 import RATES from './rates.json' with { type: 'json' };
-export { nextStep, judge, chainState, settleChain } from './route.js';
+export { nextStep, judge, chainState, settleChain, outlook, redo } from './route.js';
 export { carryIn, applyCarry, howMany } from './carry.js';
 export { overSlots, sayOver, stepCost, openSlots } from './slots.js';
 export { replay } from './replay.js';
@@ -40,11 +40,11 @@ export function makeCore(parts) {
   /** @param {BattleSetup} setup @param {ModeRules} rules @param {{ S: any, host: any } | null} from @returns {CoreBattle} */
   function open(setup, rules, from) {
     const guard = /** @type {import('../public.d.ts').Limits['guard']} */ ((parts.limits ?? LIMITS).guard), entries = /** @type {any[]} */ (from?.host.entries ?? []), marks = /** @type {[number, string][]} */ (from?.host.hashes ?? []);
-    let pending = /** @type {any[]} */ (from?.host.pending ?? []), closed = false, denied = '', /** @type {any} */ done = null, fast = () => {};
+    let pending = /** @type {any[]} */ (from?.host.pending ?? []), closed = false, denied = /** @type {Map<string, { why: string, step: number }>} */ (new Map()), /** @type {any} */ done = null, fast = () => {};
     const note = (/** @type {string} */ text) => { entries.push({ step: sim.S.step, kind: 'note', text }); };
     const sim = openSim(parts, setup, rules, from?.S ?? null, { rate: on => { if (on) clock.contact(); else { fast(); fast = clock.request({ by: 'seat', want: MAX }); } } });
     const clock = makeClock(guard, { step: () => sim.S.step, run: one, now: parts.now, note, changed(rate, by) { entries.push({ step: sim.S.step, kind: 'rate', rate, by }); sim.emit('rate', { rate, by }); } });
-    const seat = () => clock.seat(sim.S.me.seated ? sim.spec[sim.R.by(sim.S.me.unit).unit].seats?.find((/** @type {any} */ s) => s.seat === sim.S.me.seat)?.timeScale?.[1] ?? 1 : MAX);
+    const seat = () => clock.seat(sim.S.me.seated ? sim.spec[sim.R.by(sim.S.me.unit).unit].seats?.find((/** @type {any} */ s) => s.seat === sim.S.me.seat)?.timeScale?.[1] ?? 1 : null);
     const snap = makeSnapshot(sim, clock, !!parts.freeze);
     let snapAt = -1, last = /** @type {any} */ (null); const snapNow = () => { if (snapAt !== sim.S.step || parts.freeze) { last = snap(); snapAt = sim.S.step; } return last; };
     if (from) { seat(); if (sim.S.done.at >= 0 && sim.S.step > sim.S.done.at) done = battleResult(sim); }
@@ -52,8 +52,8 @@ export function makeCore(parts) {
     function one() {
       const n = sim.S.step; if (done || (sim.S.done.at >= 0 && n > sim.S.done.at)) return false;
       if (parts.marks !== false && n % RATES.hash === 0 && marks.at(-1)?.[0] !== n) marks.push([n, fingerprint(sim)]);
-      const l = pending; if (l.length) { pending = []; for (const e of l) entries.push({ step: n, ...e }); }
-      sim.step(l); while (sim.notes.length) note(/** @type {string} */ (sim.notes.shift())); if (l.some(e => e.kind === 'seat' || e.kind === 'leave') || (l.length && !sim.S.me.seated)) seat();
+      const l = pending, sat = sim.S.me.seated; if (l.length) { pending = []; for (const e of l) entries.push({ step: n, ...e }); }
+      sim.step(l); while (sim.notes.length) note(/** @type {string} */ (sim.notes.shift())); if (l.some(e => e.kind === 'seat') || sat !== sim.S.me.seated) seat();   // 被擊落、開始等結果也會離開座位，不只看輸入
       if (sim.S.done.at === n) done = battleResult(sim);
       return true;
     }
@@ -65,7 +65,8 @@ export function makeCore(parts) {
       snapshot() { alive(); snapAt = -1; return snapNow(); },
       drain() { alive(); return sim.log.drain(); },
       act(a, val, up) {
-        alive(); const w = up ? '' : why(a); if (w) { const text = `按了但不能用 ${a} ${w}`; if (text !== denied) note(denied = text); return w; } if (!up) denied = '';
+        // 按了但不能用的：一直按著同一顆只記一筆，放開一秒以後再按才是另一次
+        alive(); const w = up ? '' : why(typeof val === 'string' ? `${a}:${val}` : a); if (w) { const k = typeof val === 'string' ? `${a}:${val}` : a, was = denied.get(k), step = sim.S.step; if (was?.why !== w || step - was.step > 60) note(`按了但不能用 ${k} ${w}`); denied.set(k, { why: w, step }); return w; }
         const q = val === undefined ? undefined : quantize(val), me = sim.S.me;
         // 有變才記：同一格送好幾次的搖桿只留最後一次，和按住的一樣就不記。照紀錄重播時走同一條路，所以留下來的再送一次也不會變：和上一筆比，不跳過中間的放手
         if (!up && typeof q === 'object') {
