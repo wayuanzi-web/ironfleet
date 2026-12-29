@@ -1,0 +1,21 @@
+{
+ "id": "muzzle.cannon",
+ "schema": 1,
+ "family": "muzzle",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 38, "draws": 0, "tris": 76}, "mid": {"particles": 18, "draws": 0, "tris": 35}, "far": {"particles": 10, "draws": 0, "tris": 19}, "outline": {"particles": 10, "draws": 0, "tris": 19}},
+ "lightSec": 0.12,
+ "sound": "gun",
+ "shake": true,
+ "lenM": 30,
+ "drive": {"by": "calMm", "def": 88, "min": 30, "max": 160},
+ "parts": [
+  {"p": "flash", "dur": 0.05, "size": 1.2},
+  {"p": "ball", "dur": 0.15, "n": 10, "along": "dir", "size": 0.8},
+  {"p": "puff", "t": 0.03, "dur": 3, "n": 9, "along": "dir", "color": "powder", "size": 0.8, "up": 1.5, "power": 0.55},
+  {"p": "dirt", "t": 0.04, "dur": 3, "n": 14, "size": 0.6}]
+}

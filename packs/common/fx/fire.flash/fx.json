@@ -1,0 +1,20 @@
+{
+ "id": "fire.flash",
+ "schema": 1,
+ "family": "fire",
+ "level": 1,
+ "targetLevel": 4,
+ "flags": {"proxy": true},
+ "reads": ["normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 38, "draws": 0, "tris": 76}, "mid": {"particles": 18, "draws": 0, "tris": 35}, "far": {"particles": 11, "draws": 0, "tris": 21}, "outline": {"particles": 10, "draws": 0, "tris": 19}},
+ "lightSec": 0.8,
+ "sound": "thud",
+ "lenM": 60,
+ "drive": {"by": "sizeM", "def": 4, "min": 0.5, "max": 60},
+ "parts": [
+  {"p": "flash", "dur": 0.1, "size": 0.5},
+  {"p": "ball", "dur": 0.8, "n": 9, "along": "dir", "size": 0.6, "fuel": 0.5},
+  {"p": "spark", "n": 18, "wide": 0.5},
+  {"p": "puff", "t": 0.2, "dur": 3, "n": 5, "size": 0.8}]
+}

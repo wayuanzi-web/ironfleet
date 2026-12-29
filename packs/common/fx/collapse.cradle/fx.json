@@ -1,0 +1,20 @@
+{
+ "id": "collapse.cradle",
+ "schema": 1,
+ "family": "collapse",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["mat", "normal", "medium"],
+ "priority": 3,
+ "cost": {"near": {"particles": 101, "draws": 0, "tris": 201}, "mid": {"particles": 50, "draws": 0, "tris": 99}, "far": {"particles": 19, "draws": 0, "tris": 37}, "outline": {"particles": 10, "draws": 0, "tris": 19}},
+ "sound": "collapse",
+ "shake": true,
+ "lenM": 80,
+ "drive": {"by": "sizeM", "def": 30, "min": 10, "max": 60},
+ "parts": [
+  {"p": "bits", "dur": 7, "n": 10, "size": 0.16, "kind": "wood", "speed": 5, "wide": 3},
+  {"p": "dirt", "t": 1.4, "dur": 30, "n": 36, "color": "concrete", "size": 0.4},
+  {"p": "chip", "t": 0.4, "n": 40, "kind": "wood", "size": 2},
+  {"p": "spark", "t": 1, "n": 30, "dur": 2}]
+}
