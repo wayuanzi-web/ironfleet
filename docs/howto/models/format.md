@@ -99,6 +99,28 @@
 
 箱形艦橋、美軍艦橋還沒有做法：先用 `blocks` 疊，要做成樣板時在 `lib/templates/` 另開 `bridge_*.py`，並在 `warship.py` 的 `BRIDGE` 登記。
 
+## `params.json` 的 `bow`、`fittings`：艦首與甲板小零件（樣板 `warship`）
+
+都是選填，不寫就沒有。單位是公尺，z 往艦艉為正；高度一律跟著甲板算，參數裡的 `dy`＝比甲板高多少。左右對稱的只寫右舷（`hatches`、`coils`、`skylights` 例外，照寫的位置放，不會自動對稱）。照抄 `packs/pacific/models/sea/yamato-1945/ship.json` 最快。
+
+`bow` 是整組艦首：舷牆、錨鏈孔、錨、錨鏈、絞盤、旗桿、紋章。
+
+| 格 | 意思 |
+|---|---|
+| `scale` | 整組大小，大和＝1。錨、鏈、絞盤的大小照這個縮；位置照樣寫實際的公尺。巡洋艦約 0.7（推估，照錨重或照片對） |
+| `bulwark` | 舷牆：`h0`、`h1` 前後高，`xEnd` 到半寬多少為止，`chock…` 導纜口 |
+| `hawse`、`bolster` | 錨鏈孔：`z`、`dy` 舷側開口，`deckZ`、`deckX` 甲板開口；`bolster` 是孔外的墊 |
+| `anchor` | `out` 錨露出多少；`fluke` 是錨爪角度，單位**度** |
+| `chain`、`stopperZ`、`gypsy`、`navel` | 錨鏈走的點 `[z, x]`、制鏈器、鏈輪 `[z, x, 半徑]`、鏈下艙的孔 `[z, x]` |
+| `capstan`、`jack`、`bitts` | 絞盤 `[z, x]`、艦首旗桿、艦首繫纜樁 `[z, x, 種類]` |
+| `crest`、`stemHole`、`bead`、`lash`、`cover`、`skylights`、`coils` | 紋章、艦首孔、舷邊壓條、固定索、蓋子、天窗、纜繩捲；沒有就不寫 |
+
+`fittings` 是甲板上的小東西：`bitts` 繫纜樁、`chocks` 導纜器、`gangways` 舷梯都只寫 z；`vents` 通風筒 `[x, z]`；`hatches` 艙口 `[x, z, 寬, 長]`；`clutter` 雜件 `[pipe｜reel｜box, z]`；`rafts` 浮器 `[x, y, z, 疊幾層]`；`gunDirectors` `[x, y, z]`；`ladders` `[[下端], [上端]]`。`bittsClose`、`ventsClose` 只在 5 級近景出現。欄杆寫 `railTo`（到哪個 z 為止），沒寫 `railFrom` 就從艦首舷牆後面開始。
+
+`wires` 是天線與揚索：`{ "from", "to", "sag" 下垂, "both" 左右各一條 }`。端點寫 `[x, y, z]`，或接到有名字的地方 `["mast0.top", dx, dy, dz]`：`jack` 艦首旗桿頂；`mast0.top`、`.yard`、`.gaff`、`.peak` 是第 0 根桅的上桁、信號桁、斜桁端、桅頂。折線寫在模型 `LOD0` 的 extras `wires`，由引擎畫成細線；近景另有實體。
+
+還沒有的：會飄的旗（管線還不能放貼圖）；螺旋槳與舵（3-2p）。
+
 ## `detail/3.json`、`4.json`、`5.json`
 - 一個零件一筆：`id`、`part`、`at`、`yaw`、`why`、`src`、`conf`。後三格不能空白。
 - **較高的層寫同代號，就是把較低層那一個換成更細的**，不會兩個疊在一起。同一層撞名會擋。

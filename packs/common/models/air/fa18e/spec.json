@@ -1,0 +1,11 @@
+{
+ "id": "fa18e",
+ "schema": 1,
+ "level": 3,
+ "origin": "classic",
+ "flags": {
+  "bakedParts": true,
+  "bakedMarks": true
+ },
+ "targetLevel": 5
+}
