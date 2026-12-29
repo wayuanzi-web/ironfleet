@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "m4a2-1944",
+  "name": "M4A2（塞班，涉水通氣管）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "afv": {"title": "AFV Database：M4 系列", "url": "https://afvdatabase.com/usa/m4sherman.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "tb": {"title": "陸戰隊史期刊 2023 夏：第 4 戰車營在太平洋", "url": "https://www.usmcu.edu/Outreach/Marine-Corps-University-Press/MCH/Marine-Corps-History-Summer-2023/The-4th-Tank-Battalion-in-the-Pacific/", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "mk": {"title": "研究部落格：塞班 1944", "url": "https://mikesresearch.com/2021/06/27/saipan-1944", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "wm": {"title": "戰車史專欄：馬里亞納的戰車", "url": "https://worldoftanks.com/en/news/history/chieftains-hatch-tanks-marianas/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "車長（不含砲、不含側裙）", "value": 5.93, "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "車寬（不含側裙）", "value": 2.62, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "103 吋"},
+    {"item": "車高", "value": 2.74, "unit": "公尺", "src": ["afv"], "conf": "單源", "note": "107.75 吋"},
+    {"item": "戰鬥重", "value": "29.7（56 度車體）或 31.8（47 度車體）", "unit": "公噸", "src": ["afv"], "conf": "單源"},
+    {"item": "履帶", "value": "寬 0.4206、節距 0.152、每邊 79 節、接地長 3.73", "unit": "公尺", "src": ["afv"], "conf": "單源"},
+    {"item": "輪組", "value": "每邊 3 個台車、每個 2 輪，直立渦形彈簧；每個台車後面 1 個托帶輪；前驅動輪 13 齒", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "車側木板", "value": "1 吋（25 公釐）木板，和車身之間灌水泥", "unit": "", "src": ["tb"], "conf": "單源", "note": "馬紹爾是 2 吋（51 公釐）冷杉木板"}
+  ],
+  "yearDiff": [
+    {"state": "塞班 1944-06", "what": "後擋泥板裝電話、引擎蓋上放沙包、車側木板加水泥、車長潛望鏡加長並加護籠", "src": ["tb"], "conf": "單源"},
+    {"state": "砲塔頂", "what": "漆白，加大紅色號碼給飛機看", "src": ["mk"], "conf": "單源", "note": "第 4 戰車營"},
+    {"state": "47 度車體", "what": "1943 年底起：前面一整片 47 度、大艙蓋", "src": ["afv"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "塞班恰蘭卡諾：M4 從登陸艇下來", "url": "https://www.ww2online.org/node/119189", "by": "美國國家二戰博物館", "year": "1944", "license": "查不到（館方頁面沒打開）", "use": "**通氣管的樣子**", "conf": "只在搜尋結果看到標題"},
+    {"title": "AFV Database：M4A2（主頁，裡面連到實車照片）", "url": "https://afvdatabase.com/usa/m4sherman.html", "by": "網站作者（博物館實車照）", "year": "現代", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "use": "實車各角度近照，只看不用", "conf": "只讀了文字，照片沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "車體", "pick": "56 度小艙蓋，照 1943 那一份", "why": "塞班用哪一種車體沒讀到原文，差分越小越好；標「推定」"},
+    {"what": "通氣管", "pick": "前後兩支、可以拋掉，標「推定」", "why": "馬紹爾有高通氣管（tb）；塞班的形狀與支數沒讀到原文"}
+  ],
+  "conflicts": [
+    "陸戰隊史期刊寫塞班每排有一輛 M4 噴火戰車；其他來源都說 1944-06 只有輕戰車改的。推估是摘錄讀錯，不採用。"
+  ],
+  "deviations": [],
+  "todo": [
+    "塞班的 M4A2 是 56 度還是 47 度車體，要看照片",
+    "通氣管的高與形狀",
+    "第 2 戰車營的標誌"
+  ],
+  "forBattle": {"hits": "夜間戰車戰裡第 2 戰車營沒有損失；穿甲彈會直接穿過日軍戰車，改打高爆彈", "src": ["wm"]}
+}

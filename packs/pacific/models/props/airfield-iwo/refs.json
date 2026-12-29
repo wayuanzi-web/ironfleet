@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "airfield-iwo",
+  "name": "硫磺島機場",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "nb": {"title": "英文維基：硫磺島海軍基地", "url": "https://en.wikipedia.org/wiki/Naval_Base_Iwo_Jima", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "cf": {"title": "英文維基：中央機場（硫磺島）", "url": "https://en.wikipedia.org/wiki/Central_Field_(Iwo_Jima)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "第一機場（南）：日軍", "value": "兩條：1,532 與 1,209", "unit": "公尺", "src": ["nb"], "conf": "單源", "note": "5,025 與 3,965 呎；場景檔取約 1,500，相符"},
+    {"item": "第一機場：1945-07", "value": "1,829×61", "unit": "公尺", "src": ["nb"], "conf": "單源", "note": "6,000×200 呎"},
+    {"item": "第二機場（中央）：日軍", "value": "兩條交叉成 X：1,593 與 1,349", "unit": "公尺", "src": ["nb", "cf"], "conf": "兩源一致"},
+    {"item": "第二機場：B-29 跑道", "value": "1945-07-07 鋪到 2,591；07-12 完成 2,987×61", "unit": "公尺", "src": ["nb", "cf"], "conf": "兩源一致", "note": "8,500；9,800×200 呎"},
+    {"item": "第二機場：第二條平行跑道", "value": "後來加長到 2,865×61", "unit": "公尺", "src": ["cf"], "conf": "單源", "note": "8 月 9 日完成沒有要再查"},
+    {"item": "加油坪", "value": "1,829×174，60 個加油口", "unit": "公尺", "src": ["cf"], "conf": "單源"},
+    {"item": "第三機場（北）", "value": "跑道 1,829 整平、1,676 鋪面；戰鬥機停機坪 129", "unit": "公尺", "src": ["cf", "nb"], "conf": "兩源一致"},
+    {"item": "常駐量", "value": "第二機場：P-51 120、B-24 30、B-29 20", "unit": "架", "src": ["cf"], "conf": "單源", "note": "頁面自己標缺來源"}
+  ],
+  "yearDiff": [
+    {"state": "1945-02-19 登陸", "what": "日軍的跑道，滿是彈坑", "src": ["nb"], "conf": "大致單源"},
+    {"state": "1945-03-16", "what": "第二機場啟用", "src": ["cf"], "conf": "單源"},
+    {"state": "1945-08（原子彈任務、護航）", "what": "B-29 跑道已經完成", "src": ["nb", "cf"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "80-G-304729：D 日，機場彈坑、掩體與殘骸", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/iwojima/iwo-3g.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-02-19", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**登陸日的跑道樣子**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "Pacific Wrecks：元山第一機場", "url": "https://img.pacificwrecks.com/airfield/japan/motoyama_no1/index.html", "by": "私人網站", "year": "1945", "license": "查不到", "use": "航照", "conf": "只在搜尋結果看到標題"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "做兩個年份", "pick": "1945-02 的日軍跑道（硫磺島場次）；1945-08 的 2,987×61（護航、原子彈任務）", "why": "差別大：長一倍"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "停機坪排列、塔台與油槽位置與尺寸",
+    "1945-08 第二條平行跑道有沒有完成"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "cave-battery",
+  "name": "洞穴砲台（折缽山、岬角）",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "ihc": {"title": "公報 136-45 照片頁：14 公分砲台", "url": "https://iwojimahistory.com/photo_albums/pages/pict30-2.htm", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "ihd": {"title": "iwojimahistory.com：日軍防禦（引公報 136-45）", "url": "https://iwojimahistory.com/photo_albums/pages/DEFENSE.htm", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "iwoM": {"title": "陸戰隊史專書：硫磺島 第 1 章", "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-IwoJima/USMC-M-IwoJima-1.html", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "wm": {"title": "維基共享資源：硫磺島岸砲射界圖（美國國家檔案館）", "url": "https://commons.wikipedia.com/wiki/File:Arcs_of_Fire_for_Casemated_Coastal_Defense_Guns_on_Iwo_Jima_-_NARA_-_100307402.jpg", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "只在搜尋結果看到標題"}
+  },
+  "dims": [
+    {"item": "混凝土厚", "value": "1.2（14 公分砲台）；其他 1.2 到 1.8", "unit": "公尺", "src": ["ihc", "ihd"], "conf": "兩源一致", "note": "4 呎；4 到 6 呎"},
+    {"item": "砲", "value": "14 公分單裝，見 `gun-coast-mid`；12 到 15.5 公分都有", "unit": "", "src": ["ihc", "ihd"], "conf": "兩源一致"},
+    {"item": "門數", "value": "12 公分以上岸砲 14 門", "unit": "", "src": ["iwoM"], "conf": "單源"},
+    {"item": "朝向", "value": "側射海灘，砲口不朝正海面，艦砲正面看不到", "unit": "", "src": ["ihd"], "conf": "單源"},
+    {"item": "射口：寬×高", "value": null, "unit": "公尺", "src": [], "conf": "待查證", "note": "先取外 3.5×2.0、內 1.5×1.5，標推估（參考塞班碉堡射口的內外比例）"},
+    {"item": "後面", "value": "接坑道；47 公釐掩體那一條長 730，14 個出口", "unit": "公尺", "src": ["ihd"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1945-02-17", "what": "折缽山腳的砲台提早對砲艇開火，露出位置", "src": [], "conf": "待查證", "note": "照戰役設計；來源在 lcig-1945 與場景檔"}
+  ],
+  "images": [
+    {"title": "公報 136-45：折缽山腳的 14 公分砲台（正面）", "url": "https://iwojimahistory.com/photo_albums/pages/pict30-2.htm", "by": "美軍太平洋艦隊情報單位；網站轉載", "year": "1945-06-10", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**砲台正面**", "conf": "只讀了圖說，圖沒打開"},
+    {"title": "硫磺島岸砲射界圖", "url": "https://commons.wikipedia.com/wiki/File:Arcs_of_Fire_for_Casemated_Coastal_Defense_Guns_on_Iwo_Jima_-_NARA_-_100307402.jpg", "by": "美國國家檔案館", "year": "1945", "license": "查不到（檔案頁沒打開；推估公有領域）", "use": "**每一座的位置與射界：第一個打開**", "conf": "只在搜尋結果看到標題"},
+    {"title": "80-G-412537：硫磺島山坡上的陣地殘骸", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/iwojima/iwo-3g.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-03", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "扭曲的鋼筋與碎混凝土", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
+  "decide": [
+    {"what": "壞法", "pick": "射口打進去才算打掉；正面打牆只掉混凝土皮", "why": "牆 1.2 公尺厚，艦砲要很近才打得穿；手冊的「打洞口」成立"},
+    {"what": "本土登陸", "pick": "同一套零件，換岩石貼面", "why": "假想場"}
+  ],
+  "conflicts": [
+    "門口厚 1.2（單張圖說）與 1.2 到 1.8（總述），相容。"
+  ],
+  "deviations": [],
+  "todo": [
+    "射口寬高、砲室深",
+    "每一座的座標（射界圖）",
+    "防爆門有沒有"
+  ]
+}

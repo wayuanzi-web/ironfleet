@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "m4dozer-1945",
+  "name": "M4 推土車",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "ts": {"title": "The Sherman Tank Site：M1、M1A1 推土鏟", "url": "https://www.theshermantank.com/?p=713", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ac": {"title": "armedconflicts.com：M1 推土鏟", "url": "https://www.armedconflicts.com/Bulldozer-Tank-Mounting-M1-t189728", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "afv": {"title": "AFV Database：M4 系列", "url": "https://afvdatabase.com/usa/m4sherman.html", "kind": "二手整理", "license": "頁面寫有版權；只取數字與事實，不抄文句、不用圖", "note": "頁面列出參考書，數字多半來自美國陸軍技術手冊"},
+    "tb": {"title": "陸戰隊史期刊 2023 夏：第 4 戰車營在太平洋", "url": "https://www.usmcu.edu/Outreach/Marine-Corps-University-Press/MCH/Marine-Corps-History-Summer-2023/The-4th-Tank-Battalion-in-the-Pacific/", "kind": "官方戰史", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "tm": {"title": "技術手冊 TM 9-719（掃描檔）", "url": "https://armorama.kitmaker.net/www.theshermantank.com/wp-content/uploads/2015/12/TM9-719-Tank-Mounting-Bulldozer-M1-and-M1A1.pdf", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "note": "只知道有這一份，沒打開"}
+  },
+  "dims": [
+    {"item": "車體尺寸", "value": "照 `m4a3-1945`", "unit": "", "src": ["afv"], "conf": "單源"},
+    {"item": "鏟寬", "value": "M1：3.15；M1A1：3.51", "unit": "公尺", "src": ["ts", "ac"], "conf": "大致兩源一致", "note": "124 與 138 吋；M1A1 只有一個來源"},
+    {"item": "鏟高", "value": 1.22, "unit": "公尺", "src": ["ts", "ac"], "conf": "兩源一致", "note": "48 吋"},
+    {"item": "升降", "value": "從地面下 0.46 到地面上 0.76", "unit": "公尺", "src": ["ts", "ac"], "conf": "兩源一致", "note": "M1A1 到 1.07"},
+    {"item": "增加的重量", "value": "M1 3,220；M1A1 3,357", "unit": "公斤", "src": ["ts", "ac"], "conf": "大致兩源一致"},
+    {"item": "操作", "value": "車裡一支桿，液壓往上抬，放下靠自重；拉鋼索可以整組丟掉", "unit": "", "src": ["ts"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "M1", "what": "只配直立渦形彈簧的車", "src": ["ts", "ac"], "conf": "兩源一致"},
+    {"state": "M1A1", "what": "加墊塊也能配", "src": ["ts"], "conf": "單源"},
+    {"state": "硫磺島", "what": "有一輛推土車改成打雷鏈車", "src": ["tb"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "技術手冊 TM 9-719", "url": "https://armorama.kitmaker.net/www.theshermantank.com/wp-content/uploads/2015/12/TM9-719-Tank-Mounting-Bulldozer-M1-and-M1A1.pdf", "by": "美國陸軍部", "year": "戰時", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品", "use": "**推臂、液壓缸、鏟的線圖：第一個打開**", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "美國海軍、陸戰隊、陸軍的官方照片推估是公有領域，可以標出處核對；技術手冊轉載網站寫有版權，只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "鏟", "pick": "M1，寬 3.15", "why": "硫磺島的車是窄履帶；兩源一致"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "推臂裝在台車哪個位置",
+    "全長（含鏟）"
+  ]
+}

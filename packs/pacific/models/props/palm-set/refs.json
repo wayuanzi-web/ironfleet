@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "palm-set",
+  "name": "椰林與斷木",
+  "year": "—",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "usf": {"title": "林務局樹種手冊：椰子", "url": "https://www3.ctahr.hawaii.edu/gsp/doc/Forestry/Little_Skolmen_CFT/CFT_Cocos_nucifera.pdf", "kind": "官方或官方轉載", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "agf": {"title": "世界農林中心：椰子", "url": "https://apps.worldagroforestry.org/treedb/AFTPDFS/Cocos_nucifera.PDF", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ts": {"title": "本 repo 場景檔：塔南博戈", "url": "https://github.com/wayuanzi-web/ironfleet/blob/main/packs/pacific/models/scene/tanambogo-1942/refs.json", "kind": "本專案的查證", "license": "本專案自己的數字；裡面每一筆有原始來源"}
+  },
+  "dims": [
+    {"item": "樹高", "value": "常見 9 到 18，高的 24 到 30", "unit": "公尺", "src": ["usf", "agf"], "conf": "兩源一致"},
+    {"item": "樹幹直徑", "value": "基部膨大 0.4 到 0.5，往上 0.2 到 0.3", "unit": "公尺", "src": ["usf"], "conf": "大致兩源一致", "note": "agf 胸高 0.3 到 0.4"},
+    {"item": "葉長", "value": "3.7 到 7", "unit": "公尺", "src": ["usf", "agf"], "conf": "兩源一致"},
+    {"item": "葉寬", "value": "1 到 1.5", "unit": "公尺", "src": ["agf"], "conf": "單源"},
+    {"item": "樹冠寬", "value": "約 8 到 12", "unit": "公尺", "src": ["usf"], "conf": "推估", "note": "兩片葉長減下垂"},
+    {"item": "葉數", "value": "一年約長 12 片；樹上同時約 25 到 35", "unit": "片", "src": ["usf"], "conf": "推估", "note": "同時幾片沒寫"},
+    {"item": "種植間距", "value": "7×7 到 10×10", "unit": "公尺", "src": ["agf"], "conf": "單源", "note": "每英畝 48 到 70 棵"},
+    {"item": "樹幹", "value": "灰褐色、有環狀葉痕，常被風吹彎一點", "unit": "", "src": ["usf", "agf"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "完整", "what": "三種高：9、14、20 公尺", "src": ["usf", "agf"], "conf": "大致兩源一致"},
+    {"state": "砲轟後", "what": "折在離地 1 到 6 公尺，樹冠掉光、留短樁", "src": ["ts"], "conf": "大致單源", "note": "場景檔寫塔南博戈「沒有一棵樹」站著；折斷高度是推定"}
+  ],
+  "images": [
+    {"title": "80-G-11899：塔南博戈日軍設施燃燒，加武圖在右", "url": "https://img.pacificwrecks.com/location/solomons_tanambogo.html", "by": "美國國家檔案館（美國海軍）；網站轉載", "year": "1942-08-07", "license": "查不到（轉載頁沒寫）", "use": "樹林密度", "conf": "只讀了文字，圖沒打開"},
+    {"title": "80-G-57405：貝蒂歐海灘", "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1943/tarawa/tarawa-landings.html", "by": "美國國家檔案館（美國海軍）", "year": "1943-11", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "砲轟後的樹幹", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "樹的照片用官方戰場照片；林務資料只取數字。圖不存檔、不散布。",
+  "decide": [
+    {"what": "排列", "pick": "種植園用 8 公尺方格加抖動；野生的不規則", "why": "agf 的間距"},
+    {"what": "細部", "pick": "斷木分三型：高樁、低樁、整棵倒", "why": "玩家開戰車會經過"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "斷口的樣子（纖維狀）近照"
+  ]
+}
