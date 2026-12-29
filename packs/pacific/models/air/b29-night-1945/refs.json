@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "b29-night-1945",
+  "name": "B-29 夜間低空型",
+  "year": "1945-03",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "v20": {"title": "美國陸軍航空隊官方戰史 第五卷第 20 章", "url": "https://www.ibiblio.org/hyperwar/AAF/V/AAF-V-20.html", "kind": "官方戰史（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "en": {"title": "英文維基：B-29", "url": "https://en.wikipedia.org/wiki/Boeing_B-29_Superfortress", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "av": {"title": "AirVectors：B-29", "url": "https://airvectors.net/avb29_1.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "g330": {"title": "330 轟炸大隊隊史頁：飛機", "url": "https://sites.rootsweb.com/~ny330bg/aircraft.htm", "kind": "隊史（二手整理）", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ww": {"title": "WW2DB 照片 174", "url": "https://ww2db.com/image.php?image_id=174", "kind": "二手整理", "license": "頁面標公有領域"}
+  },
+  "dims": [
+    {"item": "尺寸", "value": "和 b29-1944 相同", "unit": "", "src": ["en"], "conf": "單源"},
+    {"item": "每架炸彈", "value": "約 6 短噸", "unit": "", "src": ["v20"], "conf": "單源", "note": "5,400 公斤"},
+    {"item": "先導機掛載", "value": "M47（70 磅級）180 枚", "unit": "", "src": ["v20"], "conf": "單源"},
+    {"item": "其他機掛載", "value": "500 磅 M69 集束彈 24 個", "unit": "", "src": ["v20"], "conf": "單源"},
+    {"item": "投彈高度", "value": "1,490 至 2,800", "unit": "公尺", "src": ["v20"], "conf": "單源", "note": "4,900–9,200 呎"},
+    {"item": "砲塔", "value": "留在機上，不帶彈藥（第一次）", "unit": "", "src": ["v20"], "conf": "打架", "alt": [{"value": "拆掉多數武裝與遙控瞄準設備", "src": "en"}], "note": "第二次尾砲帶 200 發、第三次低空那一聯隊的下方前後砲塔也帶彈"}
+  ],
+  "yearDiff": [
+    {"state": "第一次大規模夜間", "what": "全部槍不帶彈藥，裸鋁機身", "src": ["v20"], "conf": "單源"},
+    {"state": "幾天以後", "what": "尾砲與下方兩座砲塔又帶彈，可見砲塔沒有拆", "src": ["v20"], "conf": "單源"},
+    {"state": "接近終戰", "what": "機腹漆光亮黑；較早批次的飛機也越來越多拆槍", "src": ["g330", "ww", "av"], "conf": "多源一致"}
+  ],
+  "images": [
+    {"title": "黑色機腹的 B-29", "url": "https://ww2db.com/image.php?image_id=174", "by": "美國陸軍航空隊", "year": "1945 至 1946", "license": "頁面標公有領域", "use": "黑漆的分界線", "conf": "只讀到說明"}
+  ],
+  "license": "外形用 b29-1944 的來源。",
+  "decide": [
+    {"what": "砲塔", "pick": "四座都留著，加「不射擊」的設定；另做一組可換的蓋板", "why": "官方戰史寫不帶彈藥，而且同一個月後面的任務下方砲塔有帶彈"},
+    {"what": "塗裝", "pick": "裸鋁；黑腹做成變體，只給 1945 年夏天", "why": "黑腹是接近終戰才有"}
+  ],
+  "conflicts": [
+    "武裝：官方戰史「不帶彈藥」對英文維基「拆掉多數武裝」。手冊寫「拿掉四座砲塔」，照官方戰史不成立。"
+  ],
+  "deviations": [],
+  "todo": [
+    "黑腹開始的月份",
+    "槍手有沒有隨機"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "p51d",
+  "name": "P-51D",
+  "year": "1945-04",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "af": {"title": "美國空軍博物館：P-51D", "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/", "kind": "館藏頁", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "fh": {"title": "飛行手冊 AN 01-60JE-1", "url": "https://avialogs.com/text-versions/an-01-60je-1-pilot-s-handbook-for-models-p-51d-and-k-series-airplanes-text-version", "kind": "官方手冊（轉載文字）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "fo": {"title": "ww2aircraft.net：P-51D 螺旋槳", "url": "https://ww2aircraft.net/forum/threads/24166/", "kind": "論壇", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ah": {"title": "Arma Hobby：硫磺島的 P-51D", "url": "https://armahobbynews.pl/en/blog/2026/09/18/uncle-dog-to-the-rescue-70073/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "en": {"title": "英文維基：P-51", "url": "https://en.wikipedia.org/wiki/North_American_P-51_Mustang", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+  },
+  "dims": [
+    {"item": "全長", "value": 9.83, "unit": "公尺", "src": ["af", "fh"], "conf": "兩源一致", "note": "32 呎 3 吋；手冊 32 呎 2 吋"},
+    {"item": "翼展", "value": 11.28, "unit": "公尺", "src": ["af", "fh"], "conf": "兩源一致", "note": "37 呎"},
+    {"item": "高度（尾輪著地）", "value": 4.17, "unit": "公尺", "src": ["af", "fh"], "conf": "兩源一致", "note": "13 呎 8 吋；史密森尼另有 3.71 與 4.06，量法不同"},
+    {"item": "螺旋槳", "value": "漢彌頓四葉，直徑 3.40", "unit": "公尺", "src": ["fo"], "conf": "單源", "note": "11 呎 2 吋；K 型才是別家"},
+    {"item": "最大重", "value": "5,488", "unit": "公斤", "src": ["af"], "conf": "單源", "note": "12,100 磅"},
+    {"item": "最高速度", "value": 703, "unit": "公里／時", "src": ["af"], "conf": "單源", "note": "437 哩；巡航 443"},
+    {"item": "武裝", "value": "12.7 公釐 6 挺", "unit": "", "src": ["af", "fh"], "conf": "兩源一致"},
+    {"item": "火箭（後期）", "value": "5 吋 10 枚；掛副油箱時 6 枚", "unit": "", "src": ["af", "fh"], "conf": "兩源一致"},
+    {"item": "副油箱（硫磺島）", "value": "每邊 1 個，165 加侖（625 公升）", "unit": "", "src": ["en"], "conf": "打架", "alt": [{"value": "75 加侖", "src": "fh"}], "note": "手冊建議 75 加侖，110 的掛上後只准平飛"},
+    {"item": "尾輪", "value": "桿在中立稍後時鎖定，方向舵可帶 6 度", "unit": "", "src": ["fh"], "conf": "單源"}
+  ],
+  "yearDiff": [
+    {"state": "1945-04-07", "what": "座艙後面還沒有兩根短桅（從 4 月下旬才開始裝推出來的）；一般天線桅在機背", "src": ["ah"], "conf": "推估"},
+    {"state": "1945-04 下旬起", "what": "加歸航器：機背兩根木製短桅，原來的天線桅移到機腹", "src": ["ah"], "conf": "單源"},
+    {"state": "後期機", "what": "尾部警戒雷達、K-14 計算瞄準具、火箭掛點", "src": ["fh"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "史密森尼 P-51D-30-NA", "url": "https://www.si.edu/object/north-american-p-51d-30-na-mustang%3Anasm_A19600300000", "by": "史密森尼學會", "year": "現存", "license": "頁面標 CC0 公有領域", "use": "**最好用**：外形、葉型、輪艙", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "飛行手冊插圖", "url": "https://avialogs.com/text-versions/an-01-60je-1-pilot-s-handbook-for-models-p-51d-and-k-series-airplanes-text-version", "by": "美國陸軍航空隊", "year": "1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "座艙儀表", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "史密森尼的照片標公有領域，可以用；飛行手冊推估是公有領域。",
+  "decide": [
+    {"what": "歸航天線", "pick": "1945-04-07 不裝；做成可換零件給 5 月以後", "why": "唯一有日期的來源寫 4 月下旬才開始"},
+    {"what": "副油箱", "pick": "先做 110 加侖外形", "why": "165 只有維基單源；110 的外形圖最多，手冊也有寫到。航程照遊戲"},
+    {"what": "高度", "pick": "4.17", "why": "手冊寫明尾輪著地"}
+  ],
+  "conflicts": [
+    "高度：4.17、4.06、3.71，姿勢不同。",
+    "副油箱：165、110、75 加侖。"
+  ],
+  "deviations": [],
+  "todo": [
+    "硫磺島部隊的尾翼圖樣（不寫真實飛行員與機名）",
+    "1945-04-07 用哪一種副油箱：找當天照片",
+    "螺旋槳直徑再找一份手冊核對"
+  ]
+}

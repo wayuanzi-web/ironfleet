@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "kyushu-set",
+  "name": "九州地景（稻田、河堤、漁港、松林、農舍）",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "bk": {"title": "文化遺產線上：二階堂家住宅", "url": "https://online.bunka.go.jp/index.php/heritages/detail/177793", "kind": "官方登錄", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "kg": {"title": "鹿兒島縣：縣內民家資料", "url": "https://www.pref.kagoshima.jp/ba08/documents/101223_20221118113000-1.pdf", "kind": "官方資料", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "jn": {"title": "JAANUS：二棟造", "url": "https://projects.mcah.columbia.edu/jaanus/node/4511", "kind": "學術辭典", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "農舍（分棟型）主屋", "value": "8.9 × 7.0", "unit": "公尺", "src": ["bk"], "conf": "單源", "note": "肝付的重要文化財；寄棟、茅草頂"},
+    {"item": "農舍（分棟型）廚房棟", "value": "8.9 × 6.0", "unit": "公尺", "src": ["bk"], "conf": "單源", "note": "和主屋直角相接，中間用雨溝連起來"},
+    {"item": "屋頂高", "value": "約 6", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；茅草頂 45–50 度，照跨度算"},
+    {"item": "稻田一格", "value": "約 30 × 100", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到；整理過的耕地常見大小，海邊舊田更小"},
+    {"item": "田埂高", "value": "約 0.3", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到"},
+    {"item": "河堤", "value": "頂寬約 3、高約 4", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到"},
+    {"item": "松林", "value": "高 10 至 20，間距 3 至 6", "unit": "公尺", "src": [], "conf": "推估", "note": "黑松，現在的樹高，1945 年沒查"},
+    {"item": "漁港防波堤", "value": "長 100 至 200，頂寬約 4", "unit": "公尺", "src": [], "conf": "推估", "note": "查不到"}
+  ],
+  "yearDiff": [
+    {"state": "分棟型農舍", "what": "兩棟寄棟頂並排或直角，中間一條雨溝；熊本、福岡南部也有", "src": ["jn", "kg"], "conf": "兩源一致"},
+    {"state": "1945 秋", "what": "登陸預定在 11 月：稻子已收割，田是乾的（推估）", "src": [], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "二階堂家住宅", "url": "https://online.bunka.go.jp/index.php/heritages/detail/177793", "by": "文化廳", "year": "現存", "license": "查不到；只能看", "use": "二棟造的平面與屋頂", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "房屋有登錄尺寸；其他全是推估，動工時照 1947 年美軍航照校正。",
+  "decide": [
+    {"what": "農舍", "pick": "兩棟直角相接，加瓦頂倉庫一種", "why": "本地特色、有實測"},
+    {"what": "季節", "pick": "稻田做收割後的乾田，另備一份有水的", "why": "假想登陸日是 11 月"}
+  ],
+  "conflicts": [
+    "二階堂家是武家住宅或上層農家兩說；鹿兒島縣資料的那間寫是武士住居，不是農舍。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1947 年美軍航照：田格、松林、堤防的實際大小",
+    "漁港的平面",
+    "地形在 scene/shibushi-1945，不重抄"
+  ]
+}
