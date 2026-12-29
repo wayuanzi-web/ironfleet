@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "coaster-1945",
+  "name": "小型貨船、機帆船（1945）",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "e1": {"title": "戰時標準船 1E 型（引美國戰略轟炸調查）", "url": "https://warshipsresearch.blogspot.com/2024/02/japanese-second-world-war-standard-type_28.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "oni": {"title": "ONI 208-J 補編 3：日本標準型商船", "url": "https://www.ibiblio.org/hyperwar/USN/ref/ONI/ONI-208-J/ONI-208J-S3/index.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "ja": {"title": "日文維基：戰時標準船", "url": "https://ja.wikipedia.org/wiki/戦時標準船", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "jk": {"title": "日文維基：機帆船", "url": "https://ja.wikipedia.org/wiki/機帆船", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "b2e": {"title": "2E 型 1/700 模型說明", "url": "https://booth.pm/ja/items/4570648", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "用模型長換算，誤差約 1 公尺"},
+    "bk": {"title": "機帆船 150 總噸型 1/700 模型說明", "url": "https://dairin-model.booth.pm/items/4665274", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字", "note": "照《日本木船圖集》做的模型；用模型長換算，誤差約 1 公尺"},
+    "dai": {"title": "「機帆船」之戰", "url": "https://daihonnei.com/motorsailer-battle1", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "hk": {"title": "日本戰時木造輔助船", "url": "https://industrialhistoryhk.org/?p=45881", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "us": {"title": "日軍手冊：海上運輸", "url": "https://lonesentry.com/manuals/handbook-japanese-military/sea-transportation.html", "kind": "官方報告（轉載）", "license": "查不到；推估為美國政府作品（公有領域）"},
+    "ad": {"title": "第二次戰時標準木造貨船（海事史研究會摘要）", "url": "https://kaijishi.jp/wp-content/uploads/2021/09/resume202109_adachi.pdf", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+  },
+  "dims": [
+    {"item": "E 型：全長", "value": 65.0, "unit": "公尺", "src": ["e1", "oni", "b2e"], "conf": "多源一致", "note": "垂線間 60.0；ONI 210 呎；模型換算 64.4"},
+    {"item": "E 型：寬", "value": 9.5, "unit": "公尺", "src": ["e1"], "conf": "打架", "alt": [{"value": 11.0, "src": "oni"}]},
+    {"item": "E 型：型深、吃水", "value": "5.0、4.49", "unit": "公尺", "src": ["e1"], "conf": "單源"},
+    {"item": "E 型：總噸", "value": "830（1E）、870（2E）", "unit": "總噸", "src": ["ja", "oni", "e1"], "conf": "多源一致"},
+    {"item": "E 型：航速", "value": "7.5 至 8（2E）、10 至 11（1E）", "unit": "節", "src": ["ja", "e1"], "conf": "兩源一致"},
+    {"item": "機帆船：總噸", "value": "70 到 300，常見 100、150、250", "unit": "總噸", "src": ["jk", "dai", "hk", "ad"], "conf": "多源一致"},
+    {"item": "機帆船 150 噸型：全長", "value": "約 33", "unit": "公尺", "src": ["bk"], "conf": "單源", "note": "模型 4.7 公分 × 700，含船首斜桅"},
+    {"item": "機帆船 150 噸型：寬、深", "value": "約 7、約 3", "unit": "公尺", "src": [], "conf": "推估", "note": "沒有來源，照同大小木船的比例"},
+    {"item": "機帆船：航速", "value": "5 至 6", "unit": "節", "src": ["jk", "dai"], "conf": "兩源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1945", "what": "2E 型造了約 400 艘，多半是焼玉引擎：後甲板室短、煙囪細；蒸汽型甲板室長、煙囪粗", "src": ["b2e", "ja"], "conf": "兩源一致"},
+    {"state": "第一次與第二次標準木船", "what": "第一次是曲線船身；第二次（1943 以後）是直線、折角、沒有舷弧", "src": ["ad"], "conf": "單源"},
+    {"state": "輪機與煙囪位置", "what": "都在船尾", "src": ["us", "b2e"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "ONI 208-J 補編 3：E 型側影", "url": "https://www.ibiblio.org/hyperwar/USN/ref/ONI/ONI-208-J/ONI-208J-S3/img/ONI-208JS3-p2.jpg", "by": "美國海軍情報局", "year": "1944–1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "側影比例", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "ONI 208-J 補編 3：若松量產 E 型的照片", "url": "https://www.ibiblio.org/hyperwar/USN/ref/ONI/ONI-208-J/ONI-208J-S3/img/ONI-208JS3-p9.jpg", "by": "美國海軍情報局", "year": "1944–1945", "license": "查不到；推估為美國政府作品（公有領域）", "use": "甲板與後甲板室", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "ONI 識別手冊推估是美國政府作品，標出處。模型商品頁只取數字，不看圖抄形。",
+  "decide": [
+    {"what": "做兩個", "pick": "2E 型鐵殼（65 公尺）＋150 噸木造機帆船（33 公尺）", "why": "大小差一倍、材質不同，畫面才有變化"},
+    {"what": "E 型的寬", "pick": "9.5", "why": "有垂線間長、型深一起寫的那一份；ONI 是估的"},
+    {"what": "機帆船的帆", "pick": "兩支桅、帆收起來", "why": "來源都說這時以引擎為主、帆是輔助"}
+  ],
+  "conflicts": [
+    "E 型寬 9.5 對 11.0（36 呎）。",
+    "E 型 1E 造了 14 艘，2E 約 400 艘；不要把 1E 當常見的。"
+  ],
+  "deviations": [],
+  "todo": [
+    "機帆船的寬、深、桅高（《日本木船圖集》有圖，沒打開）",
+    "船身顏色（一則說白色，多數查不到）",
+    "1945 年船上有沒有機槍"
+  ]
+}

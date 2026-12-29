@@ -338,6 +338,40 @@
 武09、武10 放在 `models/air/`，和武06 同一個地方；陸用探照燈放在 `models/props/`。
 和手冊不合的地方與建議在 `docs/HANDOFF-06-r10.md`。
 
+## 補查（工作 10-r2，查證日 2026-12-29）：前面幾批漏掉的
+
+把手冊7「全部模型總表」247 列逐列對過，下面這些還沒有查，這次補齊。
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海11 | 瑞鶴號 1944-06 | `packs/pacific/models/sea/zuikaku-1944-06/refs.json` | 船殼照 `shokaku-1942-05`；機砲數打架 | NH 73067 | 1944-06 的塗裝 |
+| 海14 | 陽炎型 1942 | `packs/pacific/models/sea/kagero-1942/refs.json` | 多源一致 | 舞風號 1941-07-15（授權查不到） | 艦橋、桅高 |
+| 海18 | 大鳳號 | `packs/pacific/models/sea/taiho-1944/refs.json` | 一致；甲板離水高有 | NH 111668 識別圖 | 甲板標線 |
+| 海25 | 布魯克林級 | `packs/pacific/models/sea/helena-1941/refs.json` | 兩源一致 | NH 95812、19-N-28993 | 桅、煙囪高 |
+| 海26 | 港內其他艦船（八艘） | `packs/pacific/models/sea/harbor-ships-1941/refs.json` | 每艘一個來源 | NH 71234、80-G-19943 | 四艘輔助艦的側面圖 |
+| 海27 | 其餘停泊艦（七種外形） | `packs/pacific/models/sea/harbor-silhouettes/refs.json` | 長寬夠用 | NH 50933 空拍 | 母艦、修理艦的尺寸 |
+| 海33 | 小型貨船、機帆船 | `packs/pacific/models/sea/coaster-1945/refs.json` | 貨船一致；機帆船由模型換算 | ONI 208-J 補編 3 | 機帆船的寬、桅高 |
+| 海102 | 現代潛艦 | `packs/pacific/models/sea/ssn-modern/refs.json` | 官方資料 | 美國海軍照片 | 帆罩尺寸 |
+| 海103 | 奧馬哈級 | `packs/pacific/models/sea/omaha-1941/refs.json` | 多源一致 | 19-N-30915、19-N-28442 | 煙囪、前桅高 |
+| 海104 | 青葉型與古鷹型 | `packs/pacific/models/sea/aoba-1942/refs.json` | 兩源一致 | NH 97698、NH 97733 識別圖 | 艦橋高、煙囪尺寸 |
+| 海108 | 隼鷹號 | `packs/pacific/models/sea/junyo-1944/refs.json` | 和飛鷹號相同 | 80-G-701429、USMC 150351 | 和飛鷹號的細部差別 |
+| 海109 | 龍鳳號 | `packs/pacific/models/sea/ryuho-1944/refs.json` | 一致；水線長、排水量打架 | 沒有 1944-06 的近照 | 甲板離水高、煙囪位置 |
+| 空03 | 零式水上偵察機 | `packs/pacific/models/air/e13a/refs.json` | 一致；全長有兩說 | 條目照片（只能看） | 螺旋槳直徑、摺翼位置 |
+| 空09 | PBY | `packs/pacific/models/air/pby/refs.json` | 多源一致 | NH 97430、80-G-32943 | 螺旋槳直徑 |
+| 空10 | B-17 | `packs/pacific/models/air/b17/refs.json` | 長寬有；高取 G 型 | SC 127002 | 遙控式機腹砲塔 |
+| 空11 | OS2U | `packs/pacific/models/air/os2u/refs.json` | 博物館實機 | 80-G-K-13592 | 螺旋槳直徑、主浮筒長 |
+| 設05 | 攔阻氣球 | `packs/common/models/props/balloon/refs.json` | 英國的單源；日本的推估 | 沒有授權清楚的照片 | 鋼索粗細、日本氣球大小 |
+| 武01 | 現代航空彈藥 | `packs/common/models/air/ord-modern/refs.json` | 官方資料 | 官方資料頁照片 | F/A-18E 各掛點 |
+| 武02 | 日軍航空彈藥 | `packs/pacific/models/air/ord-jp-air/refs.json` | 魚雷、通常彈有 | OP 1667（還沒打開） | 穿甲彈直徑、木尾翼尺寸 |
+| 武03 | 潛艦魚雷 | `packs/pacific/models/sea/ord-sub-torp/refs.json` | 單源 | 沒找到 | 尾段外形、顏色 |
+| 武04 | 深水炸彈 | `packs/pacific/models/sea/ord-depth/refs.json` | 兩源一致；Mark 7 沒有 | OP 1507（還沒打開） | 日本投射器 |
+| 武05 | 德軍炸彈 | `packs/europe/models/air/ord-eu/refs.json` | SC 250 兩源；其他單源 | 沒找到 | 曳光顏色 |
+| 武11 | 現代線導魚雷 | `packs/pacific/models/sea/ord-torp-modern/refs.json` | 官方資料 | 官方資料頁照片 | 導線線軸的位置 |
+| 武13 | 現代化外掛套件 | `packs/common/models/air/kit-modern/refs.json` | 莢艙與雷達有；其他推估 | 官方資料頁照片 | 熱像鏡盒、干擾彈發射器尺寸 |
+
+沒有另外查的：海01、海03、海08、海09、海10、空01、空02、人01 是經典版直接搬；海13 瑞鶴號 1942-05 已經寫在 `shokaku-1942-05` 那一份；人02、人03、人04 是 24 線的人物，要另外查。
+設05、武01、武13 照手冊7、手冊8 放共用包 `packs/common/`。和手冊不合的地方與建議在 `docs/HANDOFF-06-r10.md` 最後一節，已經寫進 `docs/AMENDMENTS.md`。
+
 ## 查到什麼程度（每一批都一樣）
 
 - 讀的是網頁摘錄，不是原書、原圖。**一張圖都沒有打開，沒有量過比例。** 動工的對話線要自己打開圖核對。
