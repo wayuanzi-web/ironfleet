@@ -3,10 +3,13 @@
 const pw=require('playwright'),fs=require('fs'),path=require('path');
 const url=process.argv[2]||'https://wayuanzi-web.github.io/ironfleet/preview/01-flight/',out=process.argv[3]||'out',kinds=(process.argv[4]||'chromium,webkit').split(',');
 const chrome='/usr/bin/google-chrome',DEV={chromium:'Pixel 7 landscape',webkit:'iPhone 14 landscape'};let bad=0;fs.mkdirSync(out,{recursive:true});
-const say=(ok,s)=>{if(!ok)bad++;console.log((process.env.CI?`::${ok?'notice':'error'}::`:'')+(ok?'通過 ':'失敗 ')+s)};
+const L={ok:[],no:[]};
+const say=(ok,s)=>{if(!ok)bad++;(ok?L.ok:L.no).push(s);console.log((ok?'通過 ':'失敗 ')+s)};
+// GitHub 每一步最多留 10 則註記，所以合成兩則
+const end=()=>{if(process.env.CI){for(const[k,v]of[['notice',L.ok],['error',L.no]])if(v.length)console.log(`::${k}::${v.join('%0A')}`)}process.exit(bad?1:0)};
 async function one(kind){const b=await pw[kind].launch(kind==='chromium'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],...(process.env.CI&&fs.existsSync(chrome)?{executablePath:chrome}:{})}:{});
  try{const cx=await b.newContext({...pw.devices[DEV[kind]]}),p=await cx.newPage(),err=[];
-  p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()==='error')err.push(m.text())});p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))err.push(r.status()+' '+new URL(r.url()).pathname)});
+  p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()==='error')err.push(m.text()+' '+(m.location().url||''))});p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))err.push(r.status()+' '+new URL(r.url()).pathname)});
   const ext=new Set(),host=new URL(url).host;p.on('request',r=>{const u=new URL(r.url());if(/^http/.test(u.protocol)&&u.host!==host)ext.add(u.host)});
   await p.goto(url,{waitUntil:'load',timeout:90000});await p.waitForFunction(()=>window.__G&&__G.model!=='載入中',null,{timeout:120000});
   const tag=`${kind} ${b.version()} ${DEV[kind]}：`,shot=n=>p.screenshot({path:path.join(out,`${kind}-${n}.jpg`),type:'jpeg',quality:82,timeout:90000});
@@ -22,4 +25,4 @@ async function one(kind){const b=await pw[kind].launch(kind==='chromium'?{args:[
   await fly(3);a=await st();await push(0,-1);await fly(3);c=await st();await shot('3-pull');await free();say(c.g>a.g+15&&c.y>a.y,tag+`搖桿往上推 3 秒，機頭抬起：爬升角 ${a.g.toFixed(0)} → ${c.g.toFixed(0)} 度，高度 +${(c.y-a.y).toFixed(0)} 公尺`);
   await p.evaluate(()=>__G.menu(true));await p.click('[data-k=lay][data-v=same]');await p.click('#back');await fly(.5);await shot('4-same');say(await p.evaluate(()=>__G.SET.lay==='same'&&!!document.getElementById('bP3')),tag+'換成「一致」版面');
   say(!err.length,tag+'沒有錯誤 '+err.slice(0,5).join('｜'));say(!ext.size,tag+'沒有連到別的網站 '+[...ext].join(' '))}finally{await b.close()}}
-(async()=>{for(const k of kinds)try{await one(k)}catch(e){say(false,k+'：'+e.message.split('\n')[0])}process.exit(bad?1:0)})();
+(async()=>{for(const k of kinds)try{await one(k)}catch(e){say(false,k+'：'+e.message.split('\n')[0])}end()})();
