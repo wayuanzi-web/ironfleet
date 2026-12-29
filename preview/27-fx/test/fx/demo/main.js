@@ -6,12 +6,12 @@ const ids = Object.entries(names).flatMap(([f, l]) => Object.keys(l).filter(k =>
 /** 會動的：掛在飛機、船，或看不見的一點上，拖尾才看得出來 */
 const MOVE = { 'trail.wake': ['ship', 9], 'smoke.funnel': ['ship', 9], 'splash.deck': ['ship', 9], 'trail.torpedo': ['', 20], 'trail.rocket': ['', 90], 'trail.tracer': ['', 260], 'trail.flare': ['', 40], 'trail.wingtip': ['plane', 70], 'smoke.aircraft': ['plane', 70], 'fire.aircraft': ['plane', 70], 'leak.fluid': ['plane', 70], 'smoke.cough': ['plane', 70], 'break.aircraft': ['plane', 70], 'dust.track': ['', 9] };
 const SHIP = /^(blast\.(turret|mount|hangar|magazine|ordnance)|fire\.(ship|precook|flash)|muzzle\.(main|naval)|leak\.steam|break\.hull|debris\.(spark|steel|ricochet|through|wood)|smoke\.(light|after-blast)|trail\.chain)$/, LAND = /^(blast\.(small|gunpos|cookoff|ammo|bunker|breach|rocket)|dust|collapse|fire\.(building|vehicle|area|jet)|muzzle\.(cannon|gun)|smoke\.knocked|leak\.fumarole)/, AIR = /^(blast\.(flak|beehive|cluster)|break\.balloon|trail\.(chaff|parachute)|glow\.star|smoke\.high-cloud)/;
-let S = null, id = ids.includes(q.get('fx')) ? q.get('fx') : 'blast.he', place = 'auto', size = 0, slow = false, calm = false, night = q.get('night') === '1', tour = 0, now = '', held = [], mover = null, shown = 0, many = false;
+let S = null, id = ids.includes(q.get('fx')) ? q.get('fx') : 'blast.he', place = 'auto', size = 0, slow = false, calm = false, hour = ['day', 'dusk', 'night'].includes(q.get('hour')) ? q.get('hour') : q.get('night') === '1' ? 'night' : 'day', side = q.get('wind') === '-1' ? -1 : 1, tour = 0, now = '', held = [], mover = null, shown = 0, many = false;
 const where = () => place !== 'auto' ? place : MOVE[id] ? (id === 'dust.track' ? 'land' : 'sea') : SHIP.test(id) ? 'ship' : LAND.test(id) ? 'land' : AIR.test(id) ? 'air' : 'sea';
 
 async function ready() {
-  const want = `${where() === 'land'}${night}`; if (S && now === want) return; $('wait').hidden = false; await new Promise(r => setTimeout(r, 30)); const eye = S?.eye; S?.close(); S = null; if (now) { const c = document.createElement('canvas'); c.id = 'c'; $('c').replaceWith(c); hand(c); }
-  S = await stage({ canvas: $('c'), base: BASE, limits, land: where() === 'land', night, calm: () => calm }); if (eye) Object.assign(S.eye, { yaw: eye.yaw, pitch: eye.pitch }); now = want; if (sound) S.base.sound.unlock(); window.demo = { S, play, ids, set }; $('wait').hidden = true;
+  const want = `${where() === 'land'}${hour}${side}`; if (S && now === want) return; $('wait').hidden = false; await new Promise(r => setTimeout(r, 30)); const eye = S?.eye; S?.close(); S = null; if (now) { const c = document.createElement('canvas'); c.id = 'c'; $('c').replaceWith(c); hand(c); }
+  S = await stage({ canvas: $('c'), base: BASE, limits, land: where() === 'land', night: hour === 'night', env: { ...(hour === 'dusk' ? { time: '17:45' } : {}), ...(side < 0 ? { wind: [[0, 1.2 + Math.PI, 7]] } : {}) }, still: () => calm, calm: () => calm }); if (eye) Object.assign(S.eye, { yaw: eye.yaw, pitch: eye.pitch }); now = want; if (sound) S.base.sound.unlock(); window.demo = { S, play, ids, set }; $('wait').hidden = true;
 }
 /** 這個效果照什麼算大小，乘上倍數 */
 function dose() { const d = S.D.table[id].drive ?? {}, k = d.by === 'powder' ? 'chargeKg' : d.by, v = (d.def ?? 1) * 4 ** size; return k && k !== 'fixed' ? { [k]: Math.min(d.max ?? 1e9, Math.max(d.min ?? 0, v)) } : {}; }
@@ -41,8 +41,9 @@ function pull(k) { zoom = Math.max(0.25, Math.min(5, zoom * k)); S.eye.far = bas
 addEventListener('pointerdown', () => { sound = true; S?.base.sound.unlock(); }, true);
 $('family').replaceChildren(...Object.entries(names).map(([k, l]) => new Option(l._, k))); $('family').onchange = e => set(ids.find(i => i.startsWith(`${e.target.value}.`))); $('which').onchange = e => set(e.target.value); $('place').onchange = e => { place = e.target.value; void play(); };
 $('again').onclick = play; $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('small').onclick = () => { size = Math.max(-3, size - 1); void play(); }; $('big').onclick = () => { size = Math.min(3, size + 1); void play(); }; $('many').onclick = crowd;
-const flip = (b, on) => $(b).classList.toggle('on', on); $('night').onclick = () => { night = !night; flip('night', night); void play(); }; $('slow').onclick = () => { slow = !slow; flip('slow', slow); }; $('calm').onclick = () => { calm = !calm; flip('calm', calm); }; $('tour').onclick = () => { tour = tour ? 0 : 1; flip('tour', !!tour); if (tour) void step(1); };
-flip('night', night); hand($('c'));
+const sky = () => { $('hour').textContent = { day: '白天', dusk: '黃昏', night: '夜' }[hour]; $('wind').textContent = side > 0 ? '風 →' : '風 ←'; };
+const flip = (b, on) => $(b).classList.toggle('on', on); $('hour').onclick = () => { hour = { day: 'dusk', dusk: 'night', night: 'day' }[hour]; sky(); void play(); }; $('wind').onclick = () => { side = -side; sky(); void play(); }; $('slow').onclick = () => { slow = !slow; flip('slow', slow); }; $('calm').onclick = () => { calm = !calm; flip('calm', calm); }; $('tour').onclick = () => { tour = tour ? 0 : 1; flip('tour', !!tour); if (tour) void step(1); };
+sky(); hand($('c'));
 
 let last = performance.now(), slowMs = 16, said = 0;
 function frame(t) {
