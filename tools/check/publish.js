@@ -85,6 +85,42 @@ function gpsAt(t) {
   for (let k = 0; k < u16(at); k++) if (u16(at + 2 + k * 12) === 0x8825) return true;
   return false;
 }
+// 模型檔（.glb）裡網格壓縮過的段落（meshopt）。只收說得清楚的：檔頭、段落的位置與開頭那個位元組都對，也沒有和別的段落疊在一起；其他一律當成沒壓縮
+const MESHOPT = ['EXT_meshopt_compression', 'KHR_meshopt_compression'];
+const HEAD = { ATTRIBUTES: 0xa0, TRIANGLES: 0xe0, INDICES: 0xd0 };
+function packed(buf) {
+  try {
+    const n = buf.readUInt32LE(12);
+    const at = 20 + n + 8;
+    if (buf.readUInt32LE(4) !== 2 || buf.toString('latin1', 16, 20) !== 'JSON' || buf.toString('latin1', at - 4, at) !== 'BIN\0') return [];
+    const end = at + buf.readUInt32LE(at - 8);
+    const j = JSON.parse(buf.toString('utf8', 20, 20 + n));
+    if (end > buf.length || j.buffers[0].uri !== undefined) return [];
+    const [small, plain] = [[], []];
+    for (const v of j.bufferViews) {
+      const e = MESHOPT.map((k) => v.extensions?.[k]).find(Boolean);
+      if ((v.buffer || 0) === 0) plain.push([at + (v.byteOffset || 0), v.byteLength]);
+      if (e && (e.buffer || 0) === 0) small.push([at + (e.byteOffset || 0), e.byteLength, HEAD[e.mode], e.count * e.byteStride]);
+    }
+    const all = [...small, ...plain];
+    return small.filter((s) => {
+      const [from, size, head, full] = s;
+      return Number.isInteger(from) && size > 0 && from >= at && from + size <= end && size < full && (buf[from] & 0xf0) === head
+        && !all.some((o) => o !== s && o[0] < from + size && from < o[0] + o[1]);
+    });
+  } catch { return []; }
+}
+// 壓縮過的網格是亂碼，偶爾湊出「幾個字＠兩個字.兩個字」。只有整段落在壓縮段落裡、又短得不像信箱的，才把 @ 換成空白；像樣的信箱照擋
+const MAIL = /([A-Za-z0-9._%+-]+)@((?:[A-Za-z0-9-]+\.)+)([A-Za-z]{2,})/g;
+const mailLike = (all, name, host, tld) => all.length >= 10 && name.replace(/[^A-Za-z0-9]/g, '').length >= 3 && /[A-Za-z0-9]{2}/.test(host) && /^(?:[a-z]{2}|[A-Z]{2}|[A-Z][a-z])/.test(tld);
+function calm(buf) {
+  const out = Buffer.from(buf);
+  for (const [from, size] of packed(buf)) {
+    const t = buf.toString('latin1', from, from + size);
+    for (const m of t.matchAll(MAIL)) if (m.index > 0 && m.index + m[0].length < size && !mailLike(...m)) out[from + m.index + m[1].length] = 0x20;
+  }
+  return out;
+}
 // PNG 裡壓縮過的說明文字
 function pngText(buf) {
   let out = '';
@@ -175,7 +211,8 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
       if (hidden.findNames(t.replace(/[\x00-\x1f\ufffd]+/g, '\n'), wide).length) bad.add(`真實人名：${where}`);
     };
     const textual = (t, re) => (t.match(re) || []).join('\n');
-    const long = textual(seen, /[^\x00-\x08\x0e-\x1f\x7f-\x9f\ufffd]{12,}/g);
+    const READ = /[^\x00-\x08\x0e-\x1f\x7f-\x9f\ufffd]{12,}/g;
+    const long = textual(seen, READ);
     look(seen);
     look(unescape(long));
     for (const t of inner(long)) for (const v of looks(t)) look(v);
@@ -188,7 +225,7 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
       }
     }
     // 其他規則只看夠長的可讀片段，免得二進位的亂碼湊出假的信箱
-    words(long, where, true, false);
+    words(kind === 'glb' ? textual(calm(buf).toString('utf8'), READ) : long, where, true, false);
   }
 
   const walk = (d) => {
@@ -242,7 +279,7 @@ function selfTest(opt = {}) {
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   return missed;
 }
-module.exports = { scanFolder, selfTest, unescape };
+module.exports = { scanFolder, selfTest, unescape, packed };
 
 if (require.main === module) {
   const dir = process.argv[2];
