@@ -18,7 +18,7 @@
     "探照燈用大和的 150 公分型，矢矧實際的口徑沒查到"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.19",
+  "libVersion": "0.1.20",
   "tris": {"LOD0": 46974, "LOD0-own": 35130, "LOD1": 9990, "LOD2": 1886},
   "draws": {"LOD0": 58, "LOD1": 7, "LOD2": 1},
   "nodes": 139,
