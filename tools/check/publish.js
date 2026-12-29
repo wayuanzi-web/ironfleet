@@ -225,7 +225,7 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
       words(buf.toString('utf8'), where, skip);
       return;
     }
-    if (ext === 'ts') bad.add(`看不進去的檔：${where}（.ts 只收程式，影片請換格式）`);
+    if (ext === 'ts') bad.add(`看不進去的檔：${where}（不是文字檔，或沒存成 UTF-8；影片請換格式）`);
     if (hasGps(buf, kind)) bad.add(`個人資料：${where} 帶著拍攝位置`);
     const more = kind === 'png' ? pngText(buf) : '';
     redline.scanBytes(bad, buf, where);
