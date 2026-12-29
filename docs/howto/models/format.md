@@ -69,6 +69,7 @@
 - `meta.json` 的 `joints`：每個轉軸、接點的位置，可動零件與砲座另有長寬高 `size`（順著零件自己的軸量，公尺）。都從**最後出貨的平常版**讀回來量，經典版匯入的和自己做的走同一段。變更判定比的就是這些。
 - `meta.json` 的 `sinkCheck.runs`：一個模型給好幾種船用時，每一筆多一格 `unit`。
 - 近景 `layers.close[]`：自己做的模型由 `detail/5.json` 產生，和平常版同一副骨架，接點逐字相同（建的時候會比）。經典版用 `source-close.glb`。
+- `part_*` 是小砲與細節零件的原型，擺在哪看根節點附加資料的 `mounts`、`placed`。**原型節點自己帶著縮放與位移**（網格壓縮寫進去的），畫每一座時要整個乘上：`擺放的矩陣 × 原型節點的世界矩陣`。漏掉或抵銷掉，每一座都會變成 2 公尺左右、位置也偏。照抄 `gallery/main.js` 的 `load()`。
 - 產物清單 `index/<鑰匙>.json`：`layers.far`、`near`、`close[]`、`wreck` 各一個檔；`tex.half`、`tex.full` 以貼圖名字為鍵。模型檔裡只寫 `tex/<名字>.webp`，載入時照清單換成真的檔。
 - 材質的 `extras.lib` 是共用材質的代號，`extras.from` 是經典版原來的材質名。
 - 頂點顏色：R 接觸陰影、G 髒污、B 磨損。`flags.vertexPaint` 的例外（經典版拿它當漆色）。

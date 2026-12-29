@@ -9,8 +9,17 @@ export function details(repo, e) {
 export function pick(list, level) { const out = new Map(); for (const d of list) if (d.level <= level && !(out.get(d.id)?.level > d.level)) out.set(d.id, d); return [...out.values()]; }
 // 只有較高的層可以換掉同代號的零件；同一層或較低的就是撞名
 function addDetails(out, list, ref) { for (const d of list) { const had = out.details.filter((x) => x.id === d.id); if (had.some((x) => x.level >= d.level)) throw new Error(`${ref} detail/${d.level}.json 的 ${d.id} 和已經有的零件同代號。要換成更細的寫在更高的那一層；差分要換掉母檔的，用 variant.json 的 replace`); if (['mounts', 'turrets'].some((k) => (out.params[k] || []).some((m) => m.id === d.id))) throw new Error(`${ref} detail/${d.level}.json 的 ${d.id} 和砲座同代號`); out.details.push(d); } }
+// 差分與匯入：母檔是從經典版匯入的，差分現在做不到（1-4a 補）；自己有 patch.json 又寫 extends，差分會被忽略。兩種都停下來，不可以默默做錯
+export function noClassicBase(repo, e) {
+  for (const k of ['extends', 'hullFrom']) {
+    if (!e.spec[k]) continue; const m = repo.model(e.spec[k], e.pack); const word = k === 'extends' ? '母檔' : '借船形的對象';
+    if (repo.json(e, 'patch.json')) throw new Error(`${e.ref} 有 patch.json（從經典版匯入），又在 spec.json 寫 ${k}：兩種不能一起用。要借別艘的節點，在 patch.json 用 include`);
+    if (repo.json(m, 'patch.json')) throw new Error(`${e.ref} 的${word} ${m.ref} 是從經典版匯入的，沒有骨架。用匯入的船當母檔做差分還沒做到，由 1-4a 補（2-m1 開工前要好）；在那之前先不要做這一艘，也不要複製一份來改`);
+  }
+}
 // 回傳的 details 是全部層，每一個帶 level；要畫哪幾個由 pick 挑
 export function resolve(repo, e, { depth = 0 } = {}) {
+  noClassicBase(repo, e);
   if (e.spec.extends) {
     if (depth >= 2) throw new Error(`${e.ref}：差分最多疊兩層`);
     const base = resolve(repo, repo.model(e.spec.extends, e.pack), { depth: depth + 1 }); const v = repo.json(e, 'variant.json'); if (!v) throw new Error(`${e.ref} 有 extends，資料夾裡要有 variant.json`);

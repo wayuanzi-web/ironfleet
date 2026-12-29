@@ -8,6 +8,7 @@ import { checkAll } from '../../models/lib/check.mjs';
 import { buildAny } from '../../models/lib/check.mjs';
 import { writeBack } from '../../models/lib/build.mjs';
 import { readJson, writeJson } from '../../models/lib/util.mjs';
+import { classicFile } from './classic/fetch.mjs';
 export const ROOT = path.resolve(new URL('../../..', import.meta.url).pathname);
 const SEED = path.join(os.tmpdir(), `models-seed-${process.pid}`);
 export const git = (dir, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=noreply@anthropic.com', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -25,5 +26,11 @@ let seed; // 建好、提交好的起點只做一次
 export async function sand(t) {
   seed ||= (async () => { fs.rmSync(SEED, { recursive: true, force: true }); fs.mkdirSync(SEED, { recursive: true }); fs.cpSync(path.join(ROOT, 'tools/check/models/fixtures/packs'), path.join(SEED, 'packs'), { recursive: true }); for (const d of ['packs/common/materials', 'packs/pacific/liveries']) fs.cpSync(path.join(ROOT, d), path.join(SEED, d), { recursive: true }); fs.writeFileSync(path.join(SEED, '.gitignore'), 'out/\nnode_modules\n'); fs.cpSync(path.join(ROOT, 'tools/models/lib'), path.join(SEED, 'tools/models/lib'), { recursive: true }); git(SEED, 'init', '-q', '-b', 'main'); const s = new Sand(SEED); await s.write(); s.commit('起點'); await s.check(); })(); // 先跑一次檢查，材質的貼圖就在快取裡
   await seed; const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'models-')); fs.cpSync(SEED, dir, { recursive: true }); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return new Sand(dir).branch();
+}
+const { sha } = readJson(new URL('../../build/classic.json', import.meta.url).pathname); export const now = (f) => classicFile(sha, `assets/${f}.glb`);
+// 搬進一艘經典版的船（不修補），當成已經在主線上
+export async function ship(t, steps = [], { close = false, flags = { vertexPaint: true, bakedParts: true } } = {}) {
+  const s = await sand(t); const d = s.at('models/sea/big'); fs.mkdirSync(d, { recursive: true }); writeJson(`${d}/spec.json`, { id: 'big', schema: 1, level: 3, origin: 'classic', template: null, parts: ['fake-gun'], flags }); writeJson(`${d}/refs.json`, { source: { author: 'x', license: '自己做的', classic: { file: 'x', commit: '0'.repeat(40) } } }); writeJson(`${d}/patch.json`, { schema: 1, from: { file: 'x', commit: sha }, type: 'ship', steps }); fs.copyFileSync(now('yamato'), `${d}/source.glb`); if (close) fs.copyFileSync(now('yamato_cine'), `${d}/source-close.glb`);
+  const build = async () => { const R = s.repo(); return buildAny(R, R.models.get('_fake.big'), { out: s.out }); }; return { s, d, build, only: new Set(['_fake.big']) };
 }
 process.on('exit', () => fs.rmSync(SEED, { recursive: true, force: true }));

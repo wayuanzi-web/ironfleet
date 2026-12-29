@@ -12,7 +12,8 @@ import { validate } from './format.mjs';
 import { modelRules } from './rules.mjs';
 import { buildMaterial } from './textures.mjs';
 import { canon, readJson, sha, writeJson } from './util.mjs';
-export async function buildDoc(repo, e, opts) { const bad = validate('spec', e.spec, `${e.ref} spec.json`); if (bad.length) throw new Error(bad.join('\n')); if (repo.json(e, 'patch.json')) { const { buildClassic } = await import('./classic.mjs'); return buildClassic(repo, e, opts); } return buildOwn(repo, e, opts); }
+import { noClassicBase } from './source.mjs';
+export async function buildDoc(repo, e, opts) { const bad = validate('spec', e.spec, `${e.ref} spec.json`); if (bad.length) throw new Error(bad.join('\n')); noClassicBase(repo, e); if (repo.json(e, 'patch.json')) { const { buildClassic } = await import('./classic.mjs'); return buildClassic(repo, e, opts); } return buildOwn(repo, e, opts); }
 const partInfo = (repo, e) => (id) => { try { const { p } = partOf(repo, id, e.pack); return { arc: p.yaw ? [p.yaw.min, p.yaw.max] : null, elev: elevOf(p) }; } catch { return {}; } };
 // 沉沒資料的來源。差分船沒寫自己的，就往母檔找（手冊7）；有寫就整份用自己的
 export function sinkSrc(repo, u, e) {

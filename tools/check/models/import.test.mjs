@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { git, sand } from './helper.mjs';
+import { git, now, sand, ship } from './helper.mjs';
 import { classicDir, classicFile } from './classic/fetch.mjs';
 import { accept as acceptAll, importClassic } from '../../models/import-classic.mjs';
 import { buildAny } from '../../models/lib/check.mjs';
@@ -27,12 +27,6 @@ test('借另一個模型的節點（瑞鶴借翔鶴那種）：借得到、建�
   const { keys } = await import('../../models/lib/key.mjs'); const k = () => keys(s.repo())('model', '_fake.borrower'); const was = k(); s.edit('models/air/lender/patch.json', (p) => { p.steps[0].why = '改一下'; }); assert.notEqual(k(), was); assert.ok(s.repo().affected('model:_fake.lender').includes('model:_fake.borrower'));
 });
 
-const { sha } = readJson(new URL('../../build/classic.json', import.meta.url).pathname); const now = (f) => classicFile(sha, `assets/${f}.glb`);
-// 搬進一艘經典版的船（不修補），當成已經在主線上
-async function ship(t, steps = [], { close = false, flags = { vertexPaint: true, bakedParts: true } } = {}) {
-  const s = await sand(t); const d = s.at('models/sea/big'); fs.mkdirSync(d, { recursive: true }); writeJson(`${d}/spec.json`, { id: 'big', schema: 1, level: 3, origin: 'classic', template: null, parts: ['fake-gun'], flags }); writeJson(`${d}/refs.json`, { source: { author: 'x', license: '自己做的', classic: { file: 'x', commit: '0'.repeat(40) } } }); writeJson(`${d}/patch.json`, { schema: 1, from: { file: 'x', commit: sha }, type: 'ship', steps }); fs.copyFileSync(now('yamato'), `${d}/source.glb`); if (close) fs.copyFileSync(now('yamato_cine'), `${d}/source-close.glb`);
-  const build = async () => { const R = s.repo(); return buildAny(R, R.models.get('_fake.big'), { out: s.out }); }; return { s, d, build, only: new Set(['_fake.big']) };
-}
 async function grow(file, pick, k) { const d = await io().readBinary(new Uint8Array(fs.readFileSync(file))); for (const { node, name } of [...nodes(d)]) if (pick.test(name)) node.setScale(node.getScale().map((x) => x * k)); fs.writeFileSync(file, await io().writeBinary(d)); }
 test('經典版匯入的船，機砲與高角砲放大 2 倍：約定變更，66 座都量得到', async (t) => {
   const { s, d, only, build } = await ship(t); await s.write(); s.commit(); git(s.dir, 'branch', '-f', 'main', 'HEAD'); const r0 = await s.check({ only }); assert.deepEqual(r0.bad, []); assert.equal(r0.rows[0].kind, 'look'); const j = (await build()).meta.joints; const guns = Object.keys(j).filter((k) => k.startsWith('mount:')); assert.equal(guns.length, 66); assert.ok(guns.every((k) => j[k].size?.every((x) => x > 0.3)));
