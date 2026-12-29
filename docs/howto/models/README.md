@@ -27,6 +27,8 @@ npm run check:models               # 交件前跑：測試＋規則＋重建比�
 | `zones.src.json`、`sink.src.json` | `packs/<包>/units/<代號>/` | 分區的耐久與後果；船的分艙、重量、彈藥庫 |
 | `hull.json`、`sink.json`、`meta.json` | 產生的 | **不手改**，跑 `write` |
 
+只有資料、沒有模型的兵器會擋。例外是測試用的假包：資料夾名稱 `_` 開頭，**而且** `pack.json` 寫 `"fake": true`，兩個都要。
+
 `.glb` 成品、貼圖、截圖不進主線。`source*.glb` 是來源，才放主線。
 
 ## 改一處，處處更新

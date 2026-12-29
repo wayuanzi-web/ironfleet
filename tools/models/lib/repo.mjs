@@ -8,10 +8,10 @@ const dirs = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true 
 
 export class Repo {
   constructor(root) {
-    this.root = path.resolve(root); this.models = new Map(); this.parts = new Map(); this.materials = new Map(); this.units = new Map(); this.campaigns = []; this.moved = {}; this.refsOnly = []; this.palettes = []; this.problems = [];
+    this.root = path.resolve(root); this.models = new Map(); this.parts = new Map(); this.materials = new Map(); this.units = new Map(); this.campaigns = []; this.moved = {}; this.refsOnly = []; this.palettes = []; this.problems = []; this.fake = new Set();
     const P = (...a) => path.join(this.root, 'packs', ...a);
     for (const pack of dirs(P())) {
-      Object.assign(this.moved, readJson(P(pack, 'pack.json'), {}).moved || {});
+      const about = readJson(P(pack, 'pack.json'), {}); Object.assign(this.moved, about.moved || {}); if (pack.startsWith('_') && about.fake === true) this.fake.add(pack); // 測試用的假包：兩個條件都要，真的包寫了也不算
       for (const kind of dirs(P(pack, 'models')).filter((k) => k !== 'scene')) for (const id of dirs(P(pack, 'models', kind))) {
         const dir = P(pack, 'models', kind, id); const spec = readJson(path.join(dir, 'spec.json'), null); const e = { ref: `${pack}.${id}`, pack, id, kind, dir, spec };
         if (!ID.test(id)) this.problems.push(`${pack}/${kind}/${id}：資料夾名稱不是小寫代號`);
@@ -43,7 +43,7 @@ export class Repo {
     const libs = (list) => (list || []).forEach((s) => s.lib && mats.add(s.lib)); if (params) { if (params.dims?.deckLib) mats.add(params.dims.deckLib); libs(params.blocks); libs(params.shapes); (params.guns || []).forEach((g) => libs(g.shapes)); (params.joints || []).forEach((g) => libs(g.shapes)); if (params.recipe) [...RECIPE_LIBS, ...Object.values(params.recipe.look || {})].forEach((m) => mats.add(m)); }
     for (const l of [3, 4, 5]) for (const d of this.json(e, `detail/${l}.json`, [])) addP(d.part);
     const v = this.json(e, 'variant.json'); if (v) { for (const a of v.add || []) if (a.part) addP(a.part); for (const x of Object.values(v.replace || {})) addP(x.replace(/^part:/, '')); }
-    for (const s of this.json(e, 'patch.json')?.steps || []) { if (s.do === 'part') addP(s.part); if (s.do === 'include') models.add(this.full(s.model, e.pack, this.models)); }
+    for (const s of [this.json(e, 'patch.json')?.steps, v?.steps, v?.closeSteps].flatMap((l) => l || [])) { if (s.do === 'part') addP(s.part); if (s.do === 'include') models.add(this.full(s.model, e.pack, this.models)); }
     for (const k of ['extends', 'hullFrom']) if (e.spec[k]) models.add(this.full(e.spec[k], e.pack, this.models));
     return { parts: [...parts].sort(), models: [...models].sort(), materials: [...mats].sort() };
   }
