@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "seat": "bomber",
+  "preset": "simple",
+  "extends": "high",
+  "reticle": ["notch"],
+  "coach": "bomber-simple",
+  "keys": {
+    "W6": "steady"
+  },
+  "views": [
+    {"id":"main","camera":"cockpit"},
+    {"id":"bombsight","camera":"scope","reticle":"notch"},
+    {"id":"gun","camera":"cockpit","aimModel":"view","reticle":"ring","needs":"turret-gun"}
+  ]
+}
