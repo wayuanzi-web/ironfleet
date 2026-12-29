@@ -1,4 +1,4 @@
-# 模型的圖與尺寸查證（06 做，21、22 用）
+# 模型的圖與尺寸查證（06 做，21、22、23 用）
 
 每個模型一份 `refs.json`，放在它自己的模型資料夾。這一頁只放總覽、讀法和要別人決定的事，數字不在這裡重寫。
 
@@ -19,7 +19,49 @@
 
 瑞鶴 1942-05（海13）的外形查證也在翔鶴那一份裡。
 
-## 這一批查到什麼程度
+## 批 3（工作 3-r，查證日 2026-12-29）：珍珠港
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海20 | 內華達 | `packs/pacific/models/sea/nevada-1941/refs.json` | 全長、寬一致 | 同級奧克拉荷馬的官方總圖冊 | 自己的 1941 年總圖 |
+| 海20 | 奧克拉荷馬 | `packs/pacific/models/sea/oklahoma-1941/refs.json` | 全長、寬一致 | 官方總圖冊 1941-02-13（這一批最好的來源） | 圖還沒打開量 |
+| 海22 | 亞利桑那 | `packs/pacific/models/sea/arizona-1941/refs.json` | 長一致；寬、吃水單源 | 官方總圖冊 1941-06-03 | 總圖冊在檔案館的編號 |
+| 海22 | 賓夕法尼亞（乾塢內） | `packs/pacific/models/sea/pennsylvania-1941/refs.json` | 長一致；寬、吃水單源 | 跟亞利桑那，加乾塢照片 | 艦橋、指揮塔的確切差別 |
+| 海23 | 田納西、加利福尼亞 | `packs/pacific/models/sea/tennessee-1941/refs.json` | 一致 | 海上照片 | 籠式桅的尺寸 |
+| 海24 | 西維吉尼亞、馬里蘭 | `packs/pacific/models/sea/colorado-1941/refs.json` | 長一致；兩艘的寬不同 | 馬里蘭 1942-02-09 照片 | 馬里蘭凸出部的剖面 |
+| 空06 | P-40B | `packs/pacific/models/air/p40b/refs.json` | 長、翼展一致；高度打架 | 大修手冊 T.O. 01-25CE-3 | 螺旋槳直徑 |
+| 空06 | P-36A | `packs/pacific/models/air/p36a/refs.json` | 翼展、高度一致；長差 10 公分 | 和 P-40B 的比對資料 | 主輪距、機首進氣口 |
+| 空07 | 九七式艦攻 B5N2 | `packs/pacific/models/air/b5n2/refs.json` | 一致 | 照片 | 折翼後的寬與高 |
+| 空08 | 九九式艦爆 D3A1 | `packs/pacific/models/air/d3a1/refs.json` | 長、翼展一致；高度打架 | 照片 | 翼尖折起後的寬 |
+| 設01 | 珍珠港港區 | `packs/pacific/models/props/port-pearl/refs.json` | 乾塢與多數機庫有官方建物紀錄 | HABS、HAER 紀錄與航照 | 戰艦列繫泊墩、1010 碼頭 |
+| 設02 | 歐胡島機場 | `packs/pacific/models/props/airfield-oahu/refs.json` | 韋勒機庫是推估 | 福特島同類機庫 | 韋勒、希卡姆機庫尺寸 |
+
+地形、海岸線、水深與山形的高度資料不在這一批，來源與授權在 `packs/pacific/models/scene/pearl-harbor-1941/refs.json`（工作 1-gr）。
+
+## 批 4、5（工作 4-r，查證日 2026-12-29）：潛艦與商船隊、不列顛空戰
+
+| 總表 | 模型 | 檔案 | 主尺寸 | 高度與側面靠什麼 | 最大的缺口 |
+|---|---|---|---|---|---|
+| 海28 | 小鯊魚級 1944 | `packs/pacific/models/sea/gato-1944/refs.json` | 一致 | 1943、1944 年船廠照片（美國海軍） | 耐壓艙直徑、艙室長度 |
+| 海29 | 小鯊魚級 1942 | `packs/pacific/models/sea/gato-1942/refs.json` | 同上 | 刺鮁號 1942-08 照片 | 二型艦橋的高度 |
+| 海30 | 1TL 型油船 | `packs/pacific/models/sea/tanker-1tl/refs.json` | 寬、深一致；垂線間長有 153 與 150 | ONI 208-J 側影圖（推估公有領域） | 船橋位置、油槽數 |
+| 海31 | 2A 型貨船 | `packs/pacific/models/sea/cargo-2a/refs.json` | 大致一致（補上 0-8 的缺口） | ONI 208-J 側影圖 | 貨艙數、隔艙壁數 |
+| 海32 | 客貨船、醫院船 | `packs/pacific/models/sea/liner-1942/refs.json` | 寬一致；全長沒有 | 冰川丸現存實船 | 全長、船樓高度 |
+| 海34 | 海防艦丙型 | `packs/pacific/models/sea/escort-c-1944/refs.json` | 一致 | NH 96194、NH 102098 | 投射器的排列 |
+| 海35 | 海防艦乙型 | `packs/pacific/models/sea/escort-b-1944/refs.json` | 寬、吃水一致；全長差 1.1 公尺 | 沒有 | 授權清楚的圖一張都沒有 |
+| 空12 | 一式陸攻一一型 | `packs/pacific/models/air/g4m1/refs.json` | 長、翼展一致；高度是水平姿勢 | 照片 | 停在地上的高度、三面圖 |
+| 空13 | 噴火一型 | `packs/europe/models/air/spitfire-1/refs.json` | 長、翼展一致；高度打架 | CH 740 編隊照 | 德哈維蘭螺旋槳直徑、散熱器 |
+| 空14 | 颶風一型 | `packs/europe/models/air/hurricane-1/refs.json` | 一致 | CH 1500 仰視照 | 授權清楚的三面圖 |
+| 空15 | Bf 109E | `packs/europe/models/air/bf109e/refs.json` | 翼展一致；全長、高度打架 | 原廠報告的螺旋槳直徑 3.10 | 停機姿勢 |
+| 空16 | Do 17Z | `packs/europe/models/air/do17z/refs.json` | 一致 | 1940 年編隊照（公有領域） | 螺旋槳直徑 |
+| 空17 | He 111H | `packs/europe/models/air/he111h/refs.json` | 一致，但推估同一個出處 | 照片 | 螺旋槳直徑 |
+| 空18 | Bf 110C | `packs/europe/models/air/bf110/refs.json` | 翼展一致；全長、高度打架 | 照片（授權沒確認） | 授權清楚的照片 |
+| 設03 | 英國雷達站 | `packs/europe/models/props/radar-chain-home/refs.json` | 塔高、平台高、機房都有官方紀錄 | 史蹟登錄與測繪報告 | 塔底寬 |
+| 設04 | 英國海岸零件 | `packs/europe/models/props/coast-kent/refs.json` | 碼頭、機棚、烘花屋單源 | 當年地圖（授權見景02） | 田塊大小、農舍尺寸 |
+
+岸線、水深、跑道位置、雷達站位置在 `packs/europe/models/scene/kent-1940/refs.json`（工作 1-gr）。
+
+## 查到什麼程度（每一批都一樣）
 
 - 讀的是網頁摘錄，不是原書、原圖。**一張圖都沒有打開，沒有量過比例。** 動工的對話線要自己打開圖核對。
 - 二手網站很可能抄同一份日本海軍要目表，「多源一致」不等於互相獨立。

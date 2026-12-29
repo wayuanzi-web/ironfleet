@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "p36a",
+  "name": "P-36A",
+  "year": "1941-12（夏威夷）",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：P-36", "url": "https://en.wikipedia.org/wiki/Curtiss_P-36_Hawk", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "aero": {"title": "Aero-Web：P-36A", "url": "https://aero-web.org/specs/curtiss/p-36a.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nm": {"title": "美國空軍博物館：P-36A", "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196316/curtiss-p-36a-hawk", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "soy": {"title": "P-36、P-40 原廠圖比對（日本模型研究者的網頁）", "url": "http://soyuyo.main.jp/p40b/p40be-1.html", "kind": "研究網頁（依原廠圖推算）", "license": "查不到（頁面沒寫）；只取數字", "note": "作者註明總長是由分段圖相加推算"},
+    "fsc": {"title": "模型論壇：P-40 塗裝討論（引用專書）", "url": "https://forum.finescale.com/t/p-40-color-scheme-question/250403", "kind": "論壇", "license": "有著作權；只取事實"},
+    "aaf": {"title": "陸軍航空隊戰史：1941-12-07 前的夏威夷", "url": "https://ibiblio.org/hyperwar/AAF/7Dec41/7Dec41-3.html", "kind": "官方戰史（轉載）", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 8.69, "unit": "公尺", "src": ["en", "aero"], "conf": "打架", "alt": [{"value": 8.79, "src": "soy"}], "note": "28 呎 6 吋；差 10 公分，推估量的起點不同"},
+    {"item": "翼展", "value": 11.38, "unit": "公尺", "src": ["en", "aero"], "conf": "兩源一致", "note": "37 呎 4 吋；和 P-40B 差 1 公分，機翼可以共用"},
+    {"item": "高度", "value": 2.57, "unit": "公尺", "src": ["en", "aero"], "conf": "兩源一致", "note": "8 呎 5 吋；姿勢沒寫"},
+    {"item": "翼面積", "value": 21.92, "unit": "平方公尺", "src": ["en"], "conf": "單源"},
+    {"item": "螺旋槳直徑", "value": 3.05, "unit": "公尺", "src": ["soy"], "conf": "單源", "note": "三葉，120 吋"},
+    {"item": "輪胎直徑", "value": "主輪 0.69、尾輪 0.27", "unit": "公尺", "src": ["soy"], "conf": "單源", "note": "27、10.5 吋"},
+    {"item": "武裝", "value": "機首 2 挺", "unit": "", "src": ["nm", "en", "aaf"], "conf": "多源一致", "note": "口徑說法不同，見 conflicts"},
+    {"item": "全備重量", "value": 2563, "unit": "公斤", "src": ["en", "aero", "nm"], "conf": "多源一致", "note": "5,650 磅"},
+    {"item": "最高速度", "value": 504, "unit": "公里／時", "src": ["nm", "aero"], "conf": "兩源一致", "note": "313 哩／時"}
+  ],
+  "yearDiff": [
+    {"state": "P-36A（這一個模型）", "what": "只有機首兩挺槍", "src": ["nm", "en", "aaf"], "conf": "多源一致"},
+    {"state": "P-36C", "what": "每翼加一挺 7.62 公釐，翼下有外露彈箱", "src": ["en"], "conf": "單源", "note": "歐胡島當天是 A 型"},
+    {"state": "和 P-40B 的差別（差分要換的）", "what": "星型引擎機首與防火牆外形、機首槍的位置、主輪較小、輪距較窄、起落架蓋與整流罩、風擋與座艙罩框、尾輪", "src": ["soy"], "conf": "單源", "note": "手冊寫「機翼與尾段共用」成立；起落架與座艙罩不能直接共用"},
+    {"state": "塗裝 1941-12 夏威夷", "what": "正從原色金屬改漆成橄欖綠上、中灰下，兩種都有", "src": ["fsc"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "美國空軍博物館 P-36A，漆成當天升空那一架的樣子", "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196316/curtiss-p-36a-hawk", "by": "美國空軍國家博物館", "year": "現代", "license": "查不到（頁面沒寫）", "use": "實機近景、當天塗裝的一種說法", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-32896：韋勒毀損的陸軍飛機", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-air.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12-07", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "當天塗裝；機型要打開圖認", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "P-36、P-40 比對圖", "url": "http://soyuyo.main.jp/p40b/p40be-1.html", "by": "日本模型研究者", "year": "現代", "license": "查不到（頁面沒寫）", "use": "只看數字與差別，不描", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "授權清楚的三面圖沒找到。海軍官方照片可以標出處核對；其餘只看。",
+  "decide": [
+    {"what": "全長", "pick": "8.69", "why": "兩個來源同意；原廠圖推算的長 10 公分，打開側面照再驗"},
+    {"what": "差分範圍", "pick": "機翼、後機身、尾翼用 P-40B；機首、起落架、座艙罩另做", "why": "查到的差別"},
+    {"what": "塗裝", "pick": "橄欖綠上、中灰下", "why": "和 P-40B 一致；原色金屬留成變體"}
+  ],
+  "conflicts": [
+    "全長：8.69 對 8.79。",
+    "機首槍：一挺 12.7 加一挺 7.62（維基），或兩挺同口徑（空軍博物館）。",
+    "升限：32,700 呎（空軍博物館）對 37,200 呎（Aero-Web）；不影響外形。"
+  ],
+  "deviations": [],
+  "todo": [
+    "主輪距數字",
+    "機首罩直徑與進氣口、排氣管位置",
+    "當天升空那幾架是原色還是已改漆",
+    "有沒有螺旋槳罩"
+  ]
+}

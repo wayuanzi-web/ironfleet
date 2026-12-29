@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "tennessee-1941",
+  "name": "田納西級（田納西 BB-43、加利福尼亞 BB-44）",
+  "year": "1941-12",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "np": {"title": "Navypedia：田納西級", "url": "https://www.navypedia.org/ships/usa/us_bb_tennessee.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：田納西級", "url": "https://en.wikipedia.org/wiki/Tennessee-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：田納西級", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb43cl.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "gun": {"title": "NavWeaps：14 吋 50 倍徑砲", "url": "https://navweaps.com/Weapons/WNUS_14-50_mk4.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "repT": {"title": "艦長戰報：田納西（1941-12）", "url": "https://history.navy.mil/research/archives/digital-exhibits-highlights/action-reports/wwii-pearl-harbor-attack/ships-s-z/uss-tennessee-bb-43-action-report.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "repC": {"title": "艦長戰報：加利福尼亞（1941-12）", "url": "https://history.navy.mil/research/archives/digital-exhibits-highlights/action-reports/wwii-pearl-harbor-attack/ships-a-c/uss-california-bb-44-action-report.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "wd": {"title": "海軍戰損總表 1941-10 至 1942-12", "url": "https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/w/war-damage-reports/summary-of-war-damage-17-oct-1941-to-7-dec-1942.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "cx": {"title": "英文維基：CXAM 雷達", "url": "https://en.wikipedia.org/wiki/CXAM_radar", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "camo": {"title": "戰艦塗裝研究：1941 年美國海軍塗裝規定", "url": "https://cdn.shopify.com/s/files/1/0730/0927/files/USN_Camo_and_Color_Doctrine_1941_1.pdf", "kind": "研究文章（引用當年公文）", "license": "查不到（模型塗料商的檔案，推估有著作權）；只取事實", "note": "作者自己註明部分照片不可靠"}
+  },
+  "dims": [
+    {"item": "全長", "value": 190.2, "unit": "公尺", "src": ["np", "enC", "ib"], "conf": "多源一致", "note": "624 呎"},
+    {"item": "水線長", "value": 182.9, "unit": "公尺", "src": ["np", "enC"], "conf": "兩源一致", "note": "600 呎"},
+    {"item": "最大寬（1941 年，沒有凸出部）", "value": 29.7, "unit": "公尺", "src": ["np", "enC", "ib"], "conf": "多源一致", "note": "97 呎 4 到 5 吋。34.8（114 呎）是 1943–44 年重建後，不可以用"},
+    {"item": "吃水", "value": 9.2, "unit": "公尺", "src": ["np", "enC"], "conf": "兩源一致", "note": "正常；1941 年滿載更深，數字沒查到"},
+    {"item": "排水量（完工）", "value": "正常 32,300，滿載 33,190", "unit": "長噸", "src": ["enC", "np"], "conf": "大致兩源一致"},
+    {"item": "主砲", "value": "14 吋 50 倍徑 12 門，三聯 4 座（3-3-3-3）", "unit": "", "src": ["np", "enC", "ib"], "conf": "多源一致"},
+    {"item": "主砲管全長", "value": 18.14, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "714 吋；比前兩族長 1.8 公尺，看得出來"},
+    {"item": "砲管間距", "value": 1.8, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "71 吋；前兩族只有 1.5"},
+    {"item": "主砲仰角", "value": 30, "unit": "度", "src": ["gun"], "conf": "單源"},
+    {"item": "副砲", "value": "5 吋 51 倍徑，1941 年底 10 或 12 門", "unit": "", "src": ["np", "enC"], "conf": "打架", "note": "1922 年起 12 門；Navypedia 寫 1941 年底再拆 2 門"},
+    {"item": "高射砲", "value": "5 吋 25 倍徑 8 門", "unit": "", "src": ["np", "enC", "ib"], "conf": "多源一致", "note": "維基只對田納西寫明 8 門"},
+    {"item": "3 吋 50 倍徑高射砲", "value": "每艘 4 門", "unit": "", "src": ["np"], "conf": "打架", "alt": [{"value": "田納西 2 門，在艦橋兩翼旁", "src": "enC"}], "note": "兩艘的戰報都提到 3 吋砲，確定當天有"},
+    {"item": "12.7 公釐機槍", "value": 8, "unit": "挺", "src": ["np", "enC"], "conf": "大致兩源一致", "note": "維基列出的位置加起來是 14 挺"},
+    {"item": "桅", "value": "兩座籠式桅，頂上有觀測樓", "unit": "", "src": ["enC"], "conf": "單源", "note": "高度、上下直徑待查證"},
+    {"item": "煙囪", "value": "2 支，都瘦", "unit": "", "src": ["enC"], "conf": "單源"},
+    {"item": "彈射器", "value": "2 座：三號砲塔頂、艦尾；水上機 3 架", "unit": "", "src": ["np", "enC", "repT"], "conf": "多源一致"}
+  ],
+  "yearDiff": [
+    {"state": "1928–30", "what": "3 吋砲換成 5 吋 25 倍徑 8 門、加機槍 8 挺、第二座彈射器", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"state": "1940–41", "what": "3 吋 50 倍徑裝回來；大改裝取消", "src": ["np", "enC"], "conf": "兩源一致", "note": "幾門見上"},
+    {"state": "田納西和加利福尼亞的差別", "what": "加利福尼亞 1940 年 7、8 月裝了 CXAM 雷達（大張的床墊形天線），田納西沒有", "src": ["cx"], "conf": "單源", "note": "天線在哪一座桅頂要看照片"},
+    {"state": "1941-12 塗裝", "what": "田納西海藍 5-S、甲板漆藍；加利福尼亞深灰 5-D；兩艘的戰鬥桅樓都是淺灰 5-L", "src": ["camo"], "conf": "單源"},
+    {"state": "1943–44 重建（海71，獨立骨架）", "what": "籠式桅拆掉、單煙囪、寬 34.8", "src": ["np", "enC", "ib"], "conf": "多源一致"}
+  ],
+  "images": [
+    {"title": "NH 97316、80-G-456336：田納西海上，彈射器上有飛機", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-t/bb43.htm", "by": "美國海軍；原件國家檔案館", "year": "1930 年代後期", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "側面、籠式桅、兩支煙囪、彈射器", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 61483：加利福尼亞海上", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h61000/h61483.jpg", "by": "美國海軍；海軍歷史與遺產司令部", "year": "1930 年代中", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "側面", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 80528：加利福尼亞前方上層與主砲塔", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb43cl.htm", "by": "海軍歷史與遺產司令部", "year": "1938", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "艦橋、籠式桅底部的近景；提供者是私人", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-32463：加利福尼亞左傾", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-ca.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12-07", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "當天的樣子、雷達天線", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 50770：田納西在沉沒的西維吉尼亞旁", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb43cl.htm", "by": "海軍歷史與遺產司令部", "year": "1941-12-10", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "田納西當時的上層；兩艘並排的間距", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "可以標出處核對：官方總圖冊與美國海軍官方照片（推估公有領域，逐張授權頁面沒寫）。照規定圖檔不進 repo。模型店轉售的掃描檔只當線索，不下載、不描。 1941 年的官方總圖沒查到。",
+  "decide": [
+    {"what": "寬", "pick": "29.7", "why": "1941 年還沒裝凸出部"},
+    {"what": "3 吋砲", "pick": "每艘 4 門", "why": "Navypedia 對兩艘寫法一致；維基說田納西 2 門。打開照片再定，位置先放艦橋兩翼旁"},
+    {"what": "一個母檔出兩艘", "pick": "雷達、塗裝做成變體", "why": "查到的外形差別只有這幾項"}
+  ],
+  "conflicts": [
+    "3 吋砲：4 門對 2 門。",
+    "5 吋 51 倍徑：10 門對 12 門（1941 年底）。",
+    "加利福尼亞的魚雷：戰損總表 2 枚（第 52、101 肋位），艦長第二次報告 3 枚（約第 110 肋位 2 枚、第 47 肋位 1 枚）。遊戲照 docs/history 的 2 枚。",
+    "加利福尼亞中彈時刻：09:00 對 08:30。"
+  ],
+  "deviations": [],
+  "todo": [
+    "1941 年的官方總圖或側面圖",
+    "籠式桅的高、上下直徑、桿數",
+    "兩艘艦橋與煙囪帽的差別",
+    "機槍位置",
+    "肋位編號換算成公尺（肋距與零號肋位在哪裡），要從總圖冊第 2 張讀"
+  ],
+  "forBattle": {"hits": "田納西：二號砲塔中間那根砲管一枚、三號砲塔頂一枚，都是砲彈改的穿甲彈；三號砲塔上的彈射器彎了。加利福尼亞：左舷魚雷兩處（前段約第 47 到 52 肋位，破口約 8×10 公尺；後段約第 100 到 110 肋位，破口長約 12 公尺），右舷第 59 肋位炸彈一枚；十個空艙的蓋子開著，慢慢坐底", "src": ["repT", "repC", "wd"]}
+}

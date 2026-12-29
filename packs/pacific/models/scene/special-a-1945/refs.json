@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "special-a-1945",
+  "kind": "scene",
+  "name": "景22",
+  "year": "1945",
+  "checked": "2026-12-29",
+  "method": "網頁用內建的搜尋與讀取查，讀到的是摘錄，不是原書；地圖與照片一張都沒有打開。標「量到」的數字，是把公開高度檔讀進雲端機器算的，量的是現在的地形，不是當年",
+  "source": null,
+  "sources": {
+    "cop": {"title": "Copernicus DEM GLO-30", "url": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html", "kind": "高度資料", "license": "Copernicus DEM 授權：免費，可改作、可再散布；要標來源、要把條款傳給下一手、不可暗示官方背書", "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf", "note": "格距 30 公尺；是表面高度，含樹與房子；海面填 0，沒有水深。用到：N34_00_E132_00。雲端機器讀得到"},
+    "gsi": {"title": "日本國土地理院 基盤地圖資訊、空中寫真", "url": "https://www.gsi.go.jp/LAW/2930-qa.html", "kind": "高度資料與舊航照（只拿來核對）", "license": "網站內容照公共資料利用規約 1.0，要寫出處；高度資料屬測量法的基本測量成果，複製或拿來再出版可能要申請承認。舊航照下載版不用申請、要寫出處（https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html ）", "note": "雲端機器連不到。申請的事沒弄清楚以前，成品的高度一律用 Copernicus，這一份只用來看"},
+    "map": {"title": "L902 城市圖書目", "url": "https://purl.stanford.edu/tg289tg2255", "kind": "館藏地圖", "license": "Public Domain Mark 1.0", "note": "1946 年版"}
+  },
+  "dims": [
+    {"item": "場景原點（建議）", "value": [34.39, 132.45], "unit": "緯度、經度", "src": ["cop"], "conf": "量到", "note": "三角洲北半"},
+    {"item": "三角洲", "value": "從原點往南約 5 公里，幾條河分成幾個沙洲", "unit": "", "src": ["map"], "conf": "單源", "note": "河道照 1946 年圖；高 0–5 公尺"},
+    {"item": "四周的山", "value": [[1121, -24375, 18066], [982, -13083, 10640], [211, 3752, -1407]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到"},
+    {"item": "南邊海上的島", "value": [[548, -2991, -18109], [528, -11984, -11114]], "unit": "公尺：高、東、北", "src": ["cop"], "conf": "量到"},
+    {"item": "水深、潮位", "value": null, "unit": "", "src": [], "conf": "不需要", "note": "從 9 公里高看，海只要一個面；潮位 0"},
+    {"item": "那一場時刻的太陽", "value": "高約 34 度、方位約 92 度（正東）", "unit": "", "src": [], "conf": "推估", "note": "天文程式算；當地時間的時區是推估"}
+  ],
+  "yearDiff": [
+    {"state": "1945", "what": "三角洲以外是海；沒有現在的填土", "src": ["map"], "conf": "單源"},
+    {"state": "現在", "what": "南邊往海裡填了約 2 公里", "src": ["cop"], "conf": "推估"}
+  ],
+  "images": [
+    {"title": "日本城市圖 1:12,500（L902）", "url": "https://purl.stanford.edu/tg289tg2255", "by": "美國陸軍製圖局；史丹佛大學圖書館", "year": "1946", "license": "Public Domain Mark 1.0", "use": "岸線、河道、等高線（10 公尺一條）", "conf": "只讀到書目"}
+  ],
+  "license": "高度資料可以改作後放進公開 repo，Copernicus 要標示。戰時地圖與照片多半是美國政府作品，可以照著描並標出處。圖檔與高度檔不進 repo。",
+  "credits": [
+    "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved（逐字以授權檔第 6 條為準，上架前再對一次）"
+  ],
+  "decide": [
+    {"what": "地表顏色", "pick": "低解析三塊", "why": "手冊規定"}
+  ],
+  "conflicts": [],
+  "deviations": [],
+  "todo": [
+    "打開 L902：河道與岸線"
+  ],
+  "forBattle": []
+}

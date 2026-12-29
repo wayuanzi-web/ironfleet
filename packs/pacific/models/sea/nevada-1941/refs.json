@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "nevada-1941",
+  "name": "內華達（BB-36）",
+  "year": "1941-12",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "np": {"title": "Navypedia：內華達級", "url": "https://www.navypedia.org/ships/usa/us_bb_nevada.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "enC": {"title": "英文維基：內華達級", "url": "https://en.wikipedia.org/wiki/Nevada-class_battleship", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enN": {"title": "英文維基：內華達", "url": "https://en.wikipedia.org/wiki/USS_Nevada_(BB-36)", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ib": {"title": "美國海軍歷史中心圖片目錄（ibiblio 轉載）：內華達級", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/usnshtp/bb/bb36cl.htm", "kind": "館藏目錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "rep": {"title": "艦長戰報：內華達（1941-12）", "url": "https://history.navy.mil/research/archives/digital-exhibits-highlights/action-reports/wwii-pearl-harbor-attack/ships-m-r/uss-nevada-bb-36-action-report.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "wd": {"title": "海軍戰損總表 1941-10 至 1942-12", "url": "https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/w/war-damage-reports/summary-of-war-damage-17-oct-1941-to-7-dec-1942.html", "kind": "戰時官方文件", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"},
+    "gun": {"title": "NavWeaps：14 吋 45 倍徑砲", "url": "https://www.navweaps.com/Weapons/WNUS_14-45_mk1.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "camo": {"title": "戰艦塗裝研究：1941 年美國海軍塗裝規定", "url": "https://cdn.shopify.com/s/files/1/0730/0927/files/USN_Camo_and_Color_Doctrine_1941_1.pdf", "kind": "研究文章（引用當年公文）", "license": "查不到（模型塗料商的檔案，推估有著作權）；只取事實", "note": "作者自己註明部分照片不可靠"}
+  },
+  "dims": [
+    {"item": "全長", "value": 177.7, "unit": "公尺", "src": ["np", "enC", "ib"], "conf": "多源一致", "note": "583 呎"},
+    {"item": "水線長", "value": 175.6, "unit": "公尺", "src": ["np"], "conf": "單源", "note": "改裝後；完工時 175.3（575 呎）"},
+    {"item": "最大寬（1930 年改裝後，加了防雷凸出部）", "value": 32.9, "unit": "公尺", "src": ["np", "enC"], "conf": "兩源一致", "alt": [{"value": "29.0（完工時，95 呎 3 吋）", "src": "enC"}], "note": "107 呎 11 吋＝32.89。1941 年用這一個"},
+    {"item": "吃水", "value": 9.04, "unit": "公尺", "src": ["np"], "conf": "單源", "note": "改裝後滿載；完工時 8.7"},
+    {"item": "排水量（改裝後）", "value": "標準 29,067，滿載 31,706", "unit": "公噸", "src": ["np"], "conf": "打架", "alt": [{"value": "標準 31,000，滿載 34,445", "src": "enC"}], "note": "差到 2,700 公噸；只影響沉沒的浮力，不影響外形"},
+    {"item": "主砲", "value": "14 吋 45 倍徑 10 門：前後最低一座三聯、上面一座雙聯（3-2-2-3）", "unit": "", "src": ["np", "enC"], "conf": "多源一致"},
+    {"item": "主砲管全長", "value": 16.32, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "642.5 吋；看得到的長度要再扣砲塔內的部分"},
+    {"item": "三聯砲塔砲管間距", "value": 1.5, "unit": "公尺", "src": ["gun"], "conf": "單源", "note": "約 59 吋；雙聯的間距頁面沒寫"},
+    {"item": "主砲仰角（改裝後）", "value": 30, "unit": "度", "src": ["np", "enC"], "conf": "兩源一致", "note": "NavWeaps 的 15 度是改裝前"},
+    {"item": "副砲", "value": "5 吋 51 倍徑 12 門單裝，往上移一層", "unit": "", "src": ["np", "enC", "enN"], "conf": "多源一致"},
+    {"item": "高射砲", "value": "5 吋 25 倍徑 8 門單裝", "unit": "", "src": ["np", "enC", "enN"], "conf": "多源一致"},
+    {"item": "彈射器", "value": "2 座：艦尾一座、後面高的那座砲塔頂一座；水上機 3 架", "unit": "", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"item": "桅", "value": "兩座三腳桅（1927–30 年從籠式桅換的）", "unit": "", "src": ["enC", "enN"], "conf": "兩源一致"},
+    {"item": "煙囪", "value": "1 支", "unit": "", "src": ["enN"], "conf": "單源", "note": "高度待查證"},
+    {"item": "12.7 公釐機槍", "value": 8, "unit": "挺", "src": ["enC"], "conf": "單源", "note": "戰報寫前面 2 挺、後面 2 挺整天有人值班；位置待查證"}
+  ],
+  "yearDiff": [
+    {"state": "1916 完工", "what": "籠式桅、寬 29.0、副砲在低一層的砲廓", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"state": "1927-08 至 1930-01 改裝", "what": "三腳桅、防雷凸出部、副砲上移一層、5 吋 25 倍徑 8 門、彈射器 2 座", "src": ["np", "enC"], "conf": "兩源一致"},
+    {"state": "1941-12（這一個模型）", "what": "1930 年的樣子加 1941 年的小改。雷達：級別條目寫 1941 年某時裝了對空雷達；Navypedia 把雷達算在 1942 年重建", "src": ["enC", "np"], "conf": "打架"},
+    {"state": "1941-12 塗裝", "what": "船身深灰 5-D，上層一部分已改海藍 5-S，戰鬥桅樓淺灰 5-L；船艏留著假艏波；甲板漆藍", "src": ["camo"], "conf": "單源", "note": "假艏波另有照片說明佐證（NH 97397）"},
+    {"state": "1942-10 以後（海92 那一副骨架）", "what": "副砲與高射砲全拆，改 5 吋 38 倍徑雙聯 8 座；只有船殼可以沿用", "src": ["np"], "conf": "單源"}
+  ],
+  "images": [
+    {"title": "NH 97397：開過 1010 碼頭外", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-nv.htm", "by": "美國海軍；海軍歷史與遺產司令部", "year": "1941-12-07", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "當天側面、假艏波、桅與煙囪", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "80-G-32894：起火、艦艏下沉", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/pearlhbr/ph-nv.htm", "by": "美國海軍；原件國家檔案館", "year": "1941-12-07", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "主桅桅樓、受損後的樣子", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 97395：海上，主砲轉向左前", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97395.jpg", "by": "美國海軍；海軍歷史與遺產司令部", "year": "1930 年代後期", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "改裝後的側面，定比例", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "NH 50102：珍珠港一號乾塢，漆水線", "url": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h50000/h50102.jpg", "by": "美國海軍；海軍歷史與遺產司令部", "year": "約 1935", "license": "頁面寫美國海軍官方照片，沒寫這一張的授權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "防雷凸出部的輪廓；船底", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
+    {"title": "奧克拉荷馬官方總圖冊（同級，1941-02-13）", "url": "https://www.archives.gov/research/cartographic/ship-plans", "by": "美國國家檔案館", "year": "1941-02", "license": "頁面沒寫授權；推估為美國政府作品", "use": "側視、俯視、各層甲板；同級艦，差別見奧克拉荷馬那一份", "conf": "只看過目錄頁，圖沒打開"}
+  ],
+  "license": "可以標出處核對：官方總圖冊與美國海軍官方照片（推估公有領域，逐張授權頁面沒寫）。照規定圖檔不進 repo。模型店轉售的掃描檔只當線索，不下載、不描。",
+  "decide": [
+    {"what": "全長、寬", "pick": "177.7×32.9", "why": "多源同意；寬要用改裝後的，照完工時的 29.0 做會少將近 4 公尺"},
+    {"what": "側面比例", "pick": "以奧克拉荷馬 1941-02 總圖冊為骨架，用 NH 97395 與 NH 97397 改成內華達", "why": "同級唯一確定上線的官方原圖，年代只差十個月；內華達自己的總圖沒查到"},
+    {"what": "對空雷達", "pick": "預設不裝，打開 1941 年照片再定", "why": "兩個來源不合；裝錯比少裝顯眼"}
+  ],
+  "conflicts": [
+    "1941-12 有沒有對空雷達：級別條目說 1941 年裝了，Navypedia 列在 1942 年重建。",
+    "排水量：標準 29,067 對 31,000 公噸，滿載 31,706 對 34,445 公噸。",
+    "魚雷命中處：第 41 肋位（戰損總表、維基）、約第 42 肋位（戰報）、第 40 肋位（戰艦司令報告）。",
+    "魚雷時刻：戰報 08:02，單艦條目 08:10。遊戲照 docs/history/pearl-harbor-1941.md。",
+    "炸彈：戰損總表 5 枚，戰報至少 6 枚。"
+  ],
+  "deviations": [],
+  "todo": [
+    "內華達自己的 1941 年總圖在檔案館有沒有上線",
+    "煙囪、桅頂、艦橋高",
+    "凸出部的前後長度與剖面",
+    "機槍位置與有沒有護板",
+    "肋位編號換算成公尺（肋距與零號肋位在哪裡），要從總圖冊第 2 張讀",
+    "船身塗裝只有一篇研究文章，要對彩色照片"
+  ],
+  "forBattle": {"hits": "魚雷 1 枚：左舷約第 41 肋位、龍骨上約 4.3 公尺，破口第 38 到 45 肋位、深約 9 公尺。炸彈：艦艏甲板第 15 肋位左右各 1、第 25 肋位 1、可能第 27 肋位 1；舯部第 62 肋位左舷、第 65 肋位、約第 80 肋位各 1。洞多半直徑約 0.3 公尺。艦艏進水後擱淺", "src": ["rep", "wd", "enN"]}
+}
