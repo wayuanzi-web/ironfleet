@@ -255,8 +255,8 @@ export interface EventData {
   hit: { readonly zone?: ZoneId; readonly damage: number };
   blast: { readonly source: "shot" | "timeline" | "cookoff" };
   miss: { readonly distM: number; readonly why: MissWhy };
-  /** `from`＝火從哪一個單位燒過來；自己被打著的不寫 */
-  ignite: { readonly zone: ZoneId; readonly fire: number; readonly from?: UnitId };
+  /** `from`＝火從哪一個單位燒過來；自己被打著的是 null */
+  ignite: { readonly zone: ZoneId; readonly fire: number; readonly from: UnitId | null };
   "fire-level": { readonly zone: ZoneId; readonly fire: number };
   "cookoff-start": { readonly zone: ZoneId; readonly sec: number };
   "cookoff-cancel": { readonly zone: ZoneId };
@@ -269,7 +269,7 @@ export interface EventData {
   // —— 狀態
   zone: { readonly zone: ZoneId; readonly state: ZoneState };
   /** `why` 只有進入 `doomed` 時有：反注水剩多少、往哪邊歪、推算幾秒後開始沉 */
-  life: { readonly life: Life; readonly rest: Rest; readonly manner?: string; readonly why?: { readonly counterFloodLeftM3: number; readonly side: "port" | "starboard" | "even"; readonly etaSec: number } };
+  life: { readonly life: Life; readonly rest: Rest; readonly manner?: string; readonly why?: { readonly counterFloodLeftM3: number; readonly side: "port" | "starboard" | null; readonly etaSec: number } };
   /** `also`＝定案時同時符合的其他沉法；之後才側翻另記 `capsized-late` */
   "sink-verdict": { readonly sinkClass: string; readonly also: readonly string[] };
   "friendly-hit": { readonly damage: number };
@@ -293,7 +293,7 @@ export interface EventData {
   "seat-in": { readonly seat: SeatId; readonly preset: string };
   "seat-out": { readonly seat: SeatId };
   /** 重武器全空、而且沒有彈在飛時發一次 */
-  dry: { readonly weapon: RefId; readonly do: string };
+  dry: { readonly do: string };
   /** 一趟結束 */
   pass: { readonly n: number; readonly hits: number };
   "bounds-warn": { readonly level: "warn" | "return" | "leave" };
@@ -342,6 +342,12 @@ export interface SaveState { readonly engine: string; readonly schema: number; /
 /** 輸入紀錄 【07 第 22 題】 */
 export interface InputLog { readonly head: InputHead; readonly entries: readonly InputEntry[] }
 export interface InputHead {
+  // —— 選了什麼：光靠這些加同一版內容，就組得回同一份 `BattleSetup`；`setupHash` 只拿來核對
+  readonly campaign: RefId; readonly scene: RefId; readonly chain: RefId; readonly seg: RefId; readonly role: RefId;
+  readonly arms: Arms; readonly rampage: RampageLevel; readonly difficulty: Difficulty["level"];
+  readonly loadout: Json; readonly challenges: readonly RefId[];
+  /** 從中間段開始的紀錄要附上一段的結果；第一段是 null */
+  readonly from: BattleResult | null;
   readonly engine: string; readonly content: string; readonly setupHash: string; readonly seed: number; readonly slots: SlotCounts;
   /** 外殼挑到的變化與題目；重播照這裡，不看戰績 */
   readonly variants: readonly RefId[]; readonly pickedOrder: RefId | null;
@@ -349,7 +355,8 @@ export interface InputHead {
 export type InputEntry =
   | { readonly step: Step; readonly kind: "action"; readonly a: ActionId; readonly v?: ActionValue; readonly up?: true }
   | { readonly step: Step; readonly kind: "command"; readonly c: Command }
-  | { readonly step: Step; readonly kind: "sit"; readonly who: SitRequest }
+  /** 坐進去寫 `who`；自動分工換手寫 `auto` */
+  | { readonly step: Step; readonly kind: "seat"; readonly who?: SitRequest; readonly auto?: Readonly<Partial<Record<AutoPart, "player" | "ai">>> }
   | { readonly step: Step; readonly kind: "leave" }
   | { readonly step: Step; readonly kind: "rate"; readonly rate: number; readonly by: RateSource }
   | { readonly step: Step; readonly kind: "choice"; readonly id: string; readonly picked: string }

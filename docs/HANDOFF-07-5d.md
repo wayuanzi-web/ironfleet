@@ -1,6 +1,6 @@
 # 交接：07 戰場核心・0-5d 設計書交叉核對
 
-**做完的**：`docs/plans/07-crosscheck.md`（60 條定案、22 條格式增補、七種類型時間表、五個最可能錯的地方、要補進修正的清單）；`docs/plans/07-skeleton.md` 改好；`engine/public.d.ts` 初稿（只有宣告，TypeScript 嚴格檢查過）。
+**做完的**：`docs/plans/07-crosscheck.md`（61 條定案、22 條格式增補、七種類型時間表、五個最可能錯的地方、要補進修正的清單）；`docs/plans/07-skeleton.md` 改好；`engine/public.d.ts` 初稿（只有宣告，TypeScript 嚴格檢查過）。
 
 **做法簿**：第 0 號，不適用。**引擎能力**：不適用。
 
