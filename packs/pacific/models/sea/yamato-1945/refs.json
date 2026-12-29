@@ -1,0 +1,5 @@
+{
+  "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
+  "year": "1945-04",
+  "deviations": ["沿用經典版的外形；尺寸還沒有逐項對過史料（06 只查了 1944-10 那一份，主尺寸同）", "近景與殘骸還沒匯入"]
+}
