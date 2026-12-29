@@ -11,7 +11,7 @@
   "year": "1945-04",
   "deviations": ["沿用經典版的外形；尺寸還沒有逐項對過史料（06 只查了 1944-10 那一份，主尺寸同）", "近景與殘骸還沒匯入"],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.22",
+  "libVersion": "0.1.23",
   "tris": {"LOD0": 101264, "LOD0-own": 67028, "LOD1": 21992, "LOD2": 4200},
   "draws": {"LOD0": 34, "LOD1": 5, "LOD2": 5},
   "nodes": 89,
