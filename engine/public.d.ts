@@ -693,7 +693,8 @@ export interface QualityKnob {
 export interface Limits {
   readonly view: Json;
   readonly slots: SlotCounts & { readonly autoOpenMax: number; readonly pools: Readonly<Record<string, number>>; readonly world: Readonly<Record<string, number>> };
-  readonly guard: { readonly memoryMB: number; readonly stepMs: number; readonly frameSimMs: number; readonly showEventsPerStep: number; readonly rate: Readonly<Record<RateSource, readonly [number, number]>> };
+  /** `aheadPerStep`＝船往後預跑時每步跑幾小步；算進內容雜湊，每一支手機都一樣，不看裝置 */
+  readonly guard: { readonly memoryMB: number; readonly stepMs: number; readonly frameSimMs: number; readonly showEventsPerStep: number; readonly aheadPerStep: number; readonly rate: Readonly<Record<RateSource, readonly [number, number]>> };
 }
 
 // ════════ 14 爆炸與特效（第 47 題） ════════
