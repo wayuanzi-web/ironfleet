@@ -48,7 +48,7 @@ export function makePool(size, quick = 160) {
     const o = i * F, u = age / d[o + 1], k = d[o + 11], slow = k > 1e-3, e = slow ? (1 - exp(-k * age)) / k : age, fall = slow ? (age - e) / k : age * age / 2;
     if (d[o + 21] * (d[o + 22] > 0 ? min(1, u / d[o + 22]) : 1) * (1 - u) ** d[o + 23] < 0.004 || max(d[o + 15], d[o + 16]) <= 0) return;
     let y = d[o + 3] + d[o + 9] * age + (d[o + 6] - d[o + 9]) * e - d[o + 12] * fall + d[o + 13] * (1 - exp(-d[o + 14] * age)); if (y < d[o + 30] && d[o + 31] < 1.5) { if (!d[o + 31]) return; y = d[o + 30]; }
-    const x = d[o + 2] + d[o + 8] * age + (d[o + 5] - d[o + 8]) * e, z = d[o + 4] + d[o + 10] * age + (d[o + 7] - d[o + 10]) * e, depth = (x - eye[0]) * fwd[0] + (y - eye[1]) * fwd[1] + (z - eye[2]) * fwd[2];
+    const x = d[o + 2] + d[o + 8] * age + (d[o + 5] - d[o + 8]) * e, z = d[o + 4] + d[o + 10] * age + (d[o + 7] - d[o + 10]) * e, depth = (x - eye[0]) * fwd[0] + (y - eye[1]) * fwd[1] + (z - eye[2]) * fwd[2] - (d[o + 17] >= KIND.roll ? d[o + 15] * 0.8 * (1 - u) : 0); // 貼圖序列一片就是整顆球，照靠鏡頭的那一面排，不然會被球裡面的土與煙蓋住
     // 遠的先畫：開根號再切成 65536 格，近處分得細
     a[n] = i; key[i] = 65535 - min(65535, sqrt(max(0, depth)) * 200); n++;
   }

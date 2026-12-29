@@ -17,7 +17,7 @@ function tongue(c, o, d, tall, wide, v) {
  * 一顆貼圖序列的火球：自己長大、往上翻、燒完變煙。`sec` 是算式的火球秒數，`R` 是燒得最大時的半徑
  * @param {Ctx} c @param {'he' | 'fuel' | 'powder'} kind @param {import('../draw/sheets.js').Roll} r @param {number} sec @param {number} R @param {any} o
  */
-export function roll(c, kind, r, sec, R, o) { puff(c, { kind: KIND.roll + ROLLS.indexOf(kind), life: sec * r.sec, s0: R, s1: R, rot: (c.rnd() - 0.5) * (kind === 'he' ? 2.2 : 0.7), spin: (c.rnd() - 0.5) * 0.12 / sec, a: 0.985, in: 0.004, fade: 0.7, heat: 1, cool: 1e6, k: 3 / sec, grip: 0.35, ...o }); }
+export function roll(c, kind, r, sec, R, o) { puff(c, { kind: KIND.roll + ROLLS.indexOf(kind), life: sec * r.sec, s0: R / c.fat, s1: R / c.fat, rot: (c.rnd() - 0.5) * (kind === 'he' ? 2.2 : 0.7), spin: (c.rnd() - 0.5) * 0.12 / sec, a: 0.985, in: 0.004, fade: 0.7, heat: 1, cool: 1e6, k: 3 / sec, grip: 0.35, ...o }); }
 
 /** @type {Readonly<Record<string, Kind>>} */
 export const FIRE = {
@@ -34,10 +34,10 @@ export const FIRE = {
     const kind = /** @type {'he' | 'fuel' | 'powder'} */ (a.kind ?? c.ball ?? 'he'), seq = side ? null : c.roll(kind);
     if (seq) {
       // 一顆大的，旁邊幾顆小的晚一點點、歪一點，前後疊起來才有厚度；往上衝的（`up` 大）多幾顆，一路拉成一柱
-      const tall = R * max(0, up - 0.4) * 2.7, m = (c.near ? 4 : 2) + (tall > R ? 2 : 0);
+      const tall = R * max(0, up - 0.4) * 2.7, m = (c.near ? 4 : 2) + (tall > R ? 2 : 0), base = R * (p[1] - c.floor < R * 0.5 ? 0.4 : 0.1); // 炸在地上的往上半邊鼓
       for (let i = 0; i < m; i++) {
         const g = (i + c.rnd() * 0.7) / (m - 1) * TAU, off = i ? R * (0.42 + 0.2 * c.rnd()) : 0, push = off * 5 / sec, late = i ? 0.05 * sec * c.rnd() : 0;
-        roll(c, kind, seq, sec * (i ? 0.82 + 0.3 * c.rnd() : 1), i ? R * (0.52 + 0.16 * c.rnd()) : R, { t: t + late, x: p[0], y: p[1] + (i ? 0 : R * 0.1), z: p[2], vx: v[0] * 0.3 + Math.cos(g) * push, vy: v[1] * 0.3 + (c.dir[1] * 0.4 + 0.35 * (c.rnd() - 0.3)) * push, vz: v[2] * 0.3 + Math.sin(g) * push, k: 5 / sec, rise: tall * (i ? (i - 0.6) / (m - 1) : 0.75), q: 0.7 / sec, heat: i ? 0.82 + 0.1 * c.rnd() : 1.05, ...rgb(col, 0.85 + 0.3 * c.rnd()) });
+        roll(c, kind, seq, sec * (i ? 0.82 + 0.3 * c.rnd() : 1), i ? R * (0.52 + 0.16 * c.rnd()) : R, { t: t + late, x: p[0], y: p[1] + base * (i ? 0.7 : 1), z: p[2], vx: v[0] * 0.3 + Math.cos(g) * push, vy: v[1] * 0.3 + (c.dir[1] * 0.4 + 0.35 * (c.rnd() - 0.3)) * push, vz: v[2] * 0.3 + Math.sin(g) * push, k: 5 / sec, rise: tall * (i ? (i - 0.6) / (m - 1) : 0.75), q: 0.7 / sec, heat: i ? 0.82 + 0.1 * c.rnd() : 1.05, ...rgb(col, 0.85 + 0.3 * c.rnd()) });
       }
     } else
     for (let i = 0; i < n; i++) {
