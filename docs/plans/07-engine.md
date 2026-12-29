@@ -1029,14 +1029,14 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 |---|---|
 | `a` 動作（類比） | 動作代號、**量化成 −127–127 的整數**；指向圈存方位、俯仰兩個 16 位元整數，一格約 0.005 度（−127–127 會粗到 1.4 度） |
 | `b` 動作（按下／放開） | 代號、0／1 |
-| `c` 命令；`s` 坐進；`l` 離開 | 內容 |
-| `h` 自動分工換手 | 哪一塊換給誰，例如 `{ guns: "ai" }` |
+| `c` 命令；`l` 離開 | 內容 |
+| `s` 座位 | 坐進去寫 `who`；自動分工換手寫 `auto`，例如 `{ guns: "ai" }`。兩格都選填 |
 | `r` 倍率；`o` 選項；`k` 跳過 | 值；跳過另記起訖步 |
 | `t` 航程結算 | 輸入與輸出 |
 | `p` 背景單位互換、運算保護 | 單位、方向 |
 | `n` 備註（不影響結果） | 例如「算不完，掉到 0.8 倍」 |
 
-  對到 `InputEntry` 的 `kind`：`a` `b`＝`action`、`c`＝`command`、`s`＝`sit`、`h`＝`seat` 的 `auto` 格、`l`＝`leave`、`r`＝`rate`、`o`＝`choice`、`k`＝`skip`、`t`＝`transit`、`p`＝`promote`、`n`＝`note`。
+  對到 `InputEntry` 的 `kind`：`a` `b`＝`action`、`c`＝`command`、`s`＝`seat`、`l`＝`leave`、`r`＝`rate`、`o`＝`choice`、`k`＝`skip`、`t`＝`transit`、`p`＝`promote`、`n`＝`note`。
 
 - **先量化、再進模擬**：玩家的搖桿值先變成整數，模擬用的就是那個整數，紀錄和實際才會一模一樣。有變才記。
 - **大小**【推估】：兩軸一直動 60 次/秒、每筆約 3 位元組，5 分鐘約 110 KB，壓縮後約 40 KB；一般按鍵可以忽略。
@@ -1053,7 +1053,7 @@ flood.pose(s)   // { heel, trim, sink, floodT, state, sinkClass }
 **最小範例**
 ```json
 { "head": {"engine": "0.1.0", "seed": 48211, "arms": "breakthrough", "rampage": 0, "slots": {"ship": 12, "air": 24}, "variants": [], "pickedOrder": null},
-  "rows": [[0, "s", {"unit": 12, "seat": "air"}], [34, "a", ["steer", [58, -12]]], [2, "b", ["fire.main", 1]]] }
+  "rows": [[0, "s", {"who": {"unit": 12, "seat": "air", "preset": "fighter", "assists": [], "turnFeel": "arcade"}}], [34, "a", ["steer", [58, -12]]], [2, "b", ["fire.main", 1]]] }
 ```
 
 **怎麼驗**：同一份紀錄跑兩次雜湊相同；兩種版面、左右對調後的動作紀錄重播相同；每秒 20 與 60 張各錄一次，紀錄的動作步號不同也能各自重播；故意改掉一筆，雜湊檢查指得出是哪一段；用 `--expose-gc` 量配置，超過門檻就紅。
@@ -1296,7 +1296,7 @@ export interface EventDataMore {
 export type InputEntryMore =
   | { readonly step: Step; readonly kind: "leave" }
   | { readonly step: Step; readonly kind: "skip"; readonly to: Step }
-  | { readonly step: Step; readonly kind: "seat"; readonly auto: Readonly<Partial<Record<AutoPart, "ai" | "player">>> }
+  | { readonly step: Step; readonly kind: "seat"; readonly who?: SitRequest; readonly auto?: Readonly<Partial<Record<AutoPart, "ai" | "player">>> }
   | { readonly step: Step; readonly kind: "promote"; readonly unit: UnitId; readonly to: "full" | "backdrop" }
   | { readonly step: Step; readonly kind: "note"; readonly text: string };
 export interface InputHead {
