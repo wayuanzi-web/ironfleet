@@ -6,3 +6,8 @@
 |---|---|---|
 | `packs/pacific/models/sea/yamato-1945/source.glb` | `assets/yamato.glb` | A：原檔照搬 |
 | `packs/pacific/units/yamato-1945/sink.src.json` | `tools/phys/yphys.js` 裡大和的預設值 | A：資料拆出來（`fromClassic`） |
+| `packs/pacific/models/sea/shokaku-1944-06/source.glb` | `assets/shokaku.glb` | A：原檔照搬 |
+| `packs/pacific/units/shokaku-1944-06/sink.src.json` | `tools/phys/shokaku.json` | A：資料（`fromClassic`） |
+| `packs/pacific/models/sea/zuikaku-1944-10/source.glb` | `assets/zuikaku.glb` | A：原檔照搬 |
+| `packs/pacific/units/zuikaku-1944-10/sink.src.json` | `tools/phys/shokaku.json`（翔鶴型共用） | A：資料 |
+| `tools/models/patches/zuikaku-1944-10.mjs` | `index.html` 裡姊妹艦差分檔的換貼圖做法 | C：參考重寫 |
