@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "gato-1944",
+  "name": "小鯊魚級潛艦（1944，低艦橋；母檔）",
+  "year": "1944-06",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "en": {"title": "英文維基：小鯊魚級", "url": "https://en.wikipedia.org/wiki/Gato-class_submarine", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "enB": {"title": "英文維基：巴勞級", "url": "https://en.wikipedia.org/wiki/Balao-class_submarine", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "nav": {"title": "NavSource：小鯊魚號 SS-212 照片頁", "url": "https://www.navsource.org/archives/08/08212.htm", "kind": "照片目錄", "license": "各張分開；多數寫美國海軍或國家檔案館照片"},
+    "vg": {"title": "艦隊潛艦外形指南 第 4 篇：小鯊魚級（2024）", "url": "https://pigboats.com/images/3/3b/A_VISUAL_GUIDE_TO_THE_FLEET_SUBMARINES_PART_4_GATO_CLASS_2024.pdf", "kind": "研究文章", "license": "有著作權（2024）；只取事實", "note": "艦橋 1 到 4A 的分法是作者自己取的名字，不是海軍用語"},
+    "vg1": {"title": "艦隊潛艦外形指南（2010 修訂版）", "url": "https://www.submarinemuseums.org/docs/fleetboats1r.pdf", "kind": "研究文章", "license": "查不到（頁面沒有授權說明）；只取事實", "note": "和 vg 同一位作者，不算獨立來源"},
+    "vg5": {"title": "艦隊潛艦外形指南 第 5 篇：巴勞級", "url": "https://pigboats.com/images/2/2d/A_VISUAL_GUIDE_TO_THE_FLEET_SUBMARINES_PART_5_Balao_class.pdf", "kind": "研究文章", "license": "推估和第 4 篇相同，有著作權；只取事實"},
+    "nhl": {"title": "國家史蹟提名表：鱈魚號 SS-224", "url": "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/86000088_text", "kind": "官方史蹟紀錄", "license": "查不到（頁面沒有授權說明）；推估為美國政府作品"}
+  },
+  "dims": [
+    {"item": "全長", "value": 95.0, "unit": "公尺", "src": ["en", "nav", "enB"], "conf": "多源一致", "note": "311 呎 8 吋到 311 呎 10 吋；鱈魚號提名表取整數 312 呎"},
+    {"item": "最大寬", "value": 8.31, "unit": "公尺", "src": ["en", "nav", "nhl"], "conf": "多源一致", "note": "27 呎 3 吋"},
+    {"item": "吃水", "value": 4.65, "unit": "公尺", "src": ["nav", "nhl"], "conf": "兩源一致", "alt": [{"value": 5.2, "src": "en"}], "note": "15 呎 3 吋；鱈魚號 15 呎。5.2 是最大吃水，水線要用 4.65 這一組"},
+    {"item": "排水量", "value": "水上 1,525、水下 2,424", "unit": "長噸", "src": ["en", "nav"], "conf": "兩源一致"},
+    {"item": "速度", "value": "水上 21、水下 9", "unit": "節", "src": ["en"], "conf": "大致單源", "note": "NavSource 寫 20.25 與 8.75"},
+    {"item": "試驗深度", "value": 91, "unit": "公尺", "src": ["en", "nav", "enB"], "conf": "多源一致", "note": "300 呎；巴勞級 400 呎（約 120 公尺）"},
+    {"item": "魚雷管", "value": "艏 6、艉 4；魚雷 24 枚", "unit": "", "src": ["en", "nav", "nhl"], "conf": "多源一致"},
+    {"item": "推進", "value": "柴電，4 主機、2 組各 126 個電池、雙槳", "unit": "", "src": ["en", "nav"], "conf": "兩源一致"},
+    {"item": "耐壓艙直徑、肋距", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "讀到的頁面都沒寫"}
+  ],
+  "yearDiff": [
+    {"state": "艦橋一型：竣工時", "what": "包住的航海艦橋、長而彎的後擋板、潛望鏡座外面包板", "src": ["en", "vg"], "conf": "兩源一致", "note": "1942 年中以前"},
+    {"state": "艦橋二型", "what": "後面機槍平台的擋板拆掉，換成欄杆和鋼索", "src": ["en", "vg"], "conf": "兩源一致", "note": "1942-03-09 批准；約 4 月起出現"},
+    {"state": "艦橋二 A 型", "what": "潛望鏡座的包板也拆掉，看起來像骨架", "src": ["vg"], "conf": "單源", "note": "1942-09-26 批准"},
+    {"state": "艦橋三型", "what": "前面的包覆航海艦橋切掉，前後各一個機砲平台", "src": ["en", "vg"], "conf": "兩源一致", "note": "1942 年底到 1943 年初起"},
+    {"state": "艦橋四型、四 A 型", "what": "艦橋再降低，兩側工字鋼肋條露出來（綽號篷車）；四 A 型兩支雷達桅都在潛望鏡座後面", "src": ["en", "vg"], "conf": "兩源一致", "note": "1944 年初起"},
+    {"state": "造船廠差別：電船公司", "what": "後擋板是彎的；艏水平舵後面一排半圓形流水孔", "src": ["vg"], "conf": "單源"},
+    {"state": "造船廠差別：海軍船廠", "what": "後擋板約 45 度斜；兩排較小的橢圓形流水孔", "src": ["vg"], "conf": "單源"},
+    {"state": "戰時加開流水孔", "what": "多開了幾十個孔，沒有固定樣式", "src": ["vg"], "conf": "單源"},
+    {"state": "甲板砲", "what": "原本 3 吋 50 倍徑，在艦橋後面；三型起多半移到前面；也有裝 4 吋 50 倍徑的；戰爭後期 5 吋 25 倍徑，通常在後面", "src": ["vg"], "conf": "單源", "note": "維基寫 1943 年底起幾乎全部改 5 吋，但小鯊魚號 1944-11-29 的照片圖說是 4 吋"},
+    {"state": "和巴勞級的差別", "what": "巴勞級圍殼更短更小、沒有露出的肋條，潛望鏡座較細", "src": ["vg5", "enB"], "conf": "兩源一致"}
+  ],
+  "images": [
+    {"title": "小鯊魚號：1944-11-23 側面", "url": "https://www.navsource.org/archives/08/08212.htm", "by": "頁面寫轉自一本潛艦史書", "year": "1944-11-23", "license": "查不到；只看不描", "use": "1944 年低艦橋的側影", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "小鯊魚號 7158-44、7262-44、7267-44：艉部俯視、艏、艉", "url": "https://www.navsource.org/archives/08/08212.htm", "by": "美國海軍（梅爾島海軍船廠）", "year": "1944-11", "license": "頁面寫美國海軍照片；推估公有領域", "use": "甲板寬、砲位、水平舵", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "19-N-75565、19-N-75563：右舷艦橋近照、4 吋砲與艙口俯視", "url": "https://www.navsource.org/archives/08/08212.htm", "by": "美國國家檔案館", "year": "1944-11-29", "license": "頁面寫國家檔案館照片；推估公有領域", "use": "艦橋細節、甲板砲與艙口位置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "小鯊魚號 5735-43：正側面", "url": "https://www.navsource.org/archives/08/08212.htm", "by": "美國海軍（梅爾島海軍船廠）", "year": "1943-08-06", "license": "頁面寫美國海軍照片；推估公有領域", "use": "三型艦橋，全艇側面比例", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "小鯊魚號總佈置圖、縱剖面（兩張）", "url": "https://www.navsource.org/archives/08/08212.htm", "by": "頁面只寫提供者", "year": "頁面沒寫", "license": "查不到；只看不描", "use": "艙室、隔艙壁位置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "19-N-33836、33837、33839、33840：刺鮁號（海軍船廠造）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/ss238.htm", "by": "美國海軍船舶局；美國國家檔案館", "year": "1942-08-10", "license": "頁面寫國家檔案館館藏，沒寫授權；推估公有領域", "use": "1942 年艦橋；圈起來的是剛改的地方", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "80-G-395026、80-G-395028：刺鮁號全艇、艏部與甲板砲", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-w/ss238.htm", "by": "美國國家檔案館", "year": "1942-08-02", "license": "頁面沒寫；推估公有領域", "use": "1942 年全艇側影、甲板砲位置", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 74515：咆哮者號", "url": "https://history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-74000/NH-74515.html", "by": "美國海軍歷史與遺產司令部", "year": "頁面空白", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "電船公司造的外形", "conf": "只有標題", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"}
+  ],
+  "license": "照片推估是美國政府作品，可以標出處核對；總佈置圖查不到授權，只看不描。外形指南有著作權，只取事實。",
+  "decide": [
+    {"what": "主尺寸", "pick": "95.0×8.31，水線吃水 4.65", "why": "三個來源一致；5.2 是最大值，拿來當水線會太沉"},
+    {"what": "1944 年艦橋", "pick": "四型：低艦橋、露出肋條", "why": "1944 年初起才有；側影和 1942 年差最多"},
+    {"what": "造船廠", "pick": "照電船公司的樣子做，流水孔與後擋板做成可換的零件", "why": "兩種船廠外形不同；混在一起是最容易犯的錯"},
+    {"what": "甲板砲", "pick": "1944 用 5 吋 25 倍徑、放艦橋後面；砲做成可換的零件", "why": "兩個來源都說後期多半改 5 吋；3 吋、4 吋當時也還有。手冊寫 76 公厘，要主控決定"},
+    {"what": "當巴勞級用時", "pick": "肋條做成可以關掉的零件", "why": "巴勞級沒有肋條，只改兵器資料會看得出來"}
+  ],
+  "conflicts": [
+    "吃水：4.65（NavSource、鱈魚號提名表）對 5.2（維基，最大值）。",
+    "1944 年的甲板砲：維基寫 1943 年底起幾乎全改 5 吋；小鯊魚號 1944-11-29 的照片圖說仍是 4 吋；手冊寫 76 公厘。",
+    "鱈魚號現在甲板上的 5 吋砲，提名表寫是水面艦用的，不是潛艦原裝，不可以照著做。"
+  ],
+  "deviations": [],
+  "todo": [
+    "耐壓艙直徑、艙室長度、肋距",
+    "打開 1943-08-06 正側面照，量艦橋高與潛望鏡高",
+    "兩支潛望鏡與雷達桅的升起高度",
+    "總佈置圖的授權",
+    "水平舵、舵、螺旋槳的尺寸"
+  ]
+}

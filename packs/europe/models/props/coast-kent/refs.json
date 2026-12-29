@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "coast-kent",
+  "name": "設04 英國海岸零件（田塊、農舍、烘花屋、草地機場、倫敦碼頭輪廓）",
+  "year": "1940-09-15",
+  "checked": "2026-12-29",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "source": null,
+  "sources": {
+    "rv": {"title": "英文維基：皇家維多利亞碼頭", "url": "https://en.wikipedia.org/wiki/Royal_Victoria_Dock", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "kg": {"title": "英文維基：喬治五世碼頭", "url": "https://en.wikipedia.org/wiki/King_George_V_Dock,_London", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ra": {"title": "Grace's Guide：皇家艾伯特碼頭", "url": "https://gracesguide.co.uk/Royal_Albert_Dock", "kind": "二手整理", "license": "有著作權；只取數字與事實"},
+    "be": {"title": "英文維基：Bellman 機棚", "url": "https://en.wikipedia.org/wiki/Bellman_hangar", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "ab": {"title": "英國機場保存信託：機棚種類", "url": "https://abct.org.uk/airfield-buildings/hangar-types", "kind": "保存團體", "license": "有著作權；只取數字與事實"},
+    "oa": {"title": "肯特考古學會期刊 第 95 卷：肯特與東薩塞克斯的烘花屋（二）", "url": "https://www.kentarchaeology.org.uk/journal/95/oasts-kent-and-east-sussex-part-ii", "kind": "學會期刊", "license": "有著作權；只取數字與事實"},
+    "hl": {"title": "肯特郡歷史景觀特徵報告 3.1", "url": "https://www.kent.gov.uk/__data/assets/pdf_file/0017/56312/Kent-Historic-Landscape-Character-volume-3.1.pdf", "kind": "地方政府報告", "license": "有著作權；只取數字與事實", "note": "只讀到圖表標籤"}
+  },
+  "dims": [
+    {"item": "維多利亞碼頭：突堤", "value": "4 座，各長 152、寬 43", "unit": "公尺", "src": ["rv"], "conf": "單源", "note": "岸壁總長約 3.6 公里；突堤上是兩層倉庫"},
+    {"item": "喬治五世碼頭：水面", "value": 26, "unit": "公頃", "src": ["kg"], "conf": "單源", "note": "64 英畝；1921 年完工，有自己的船閘與開合橋"},
+    {"item": "艾伯特碼頭：入口船閘", "value": "長 244、寬 24", "unit": "公尺", "src": ["ra"], "conf": "單源", "note": "800×80 呎；1880 年開，33 個泊位"},
+    {"item": "艾伯特碼頭的長與寬", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "從當年地圖量"},
+    {"item": "Bellman 機棚", "value": "長 53.3、寬 29.0、淨高 7.6", "unit": "公尺", "src": ["be"], "conf": "單源", "note": "175×95×25 呎；14 格、每格 3.81"},
+    {"item": "拱形小機棚（blister）", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "1939 年設計，木造或鋼造的小型拱棚；ab 沒寫尺寸"},
+    {"item": "烘花屋：圓窯直徑", "value": 6.1, "unit": "公尺", "src": ["oa"], "conf": "單源", "note": "最大約 20 呎；19 世紀起"},
+    {"item": "烘花屋：方窯", "value": "早期 2.7–4.3，20 世紀初最大 6.1", "unit": "公尺", "src": ["oa"], "conf": "單源", "note": "邊長"},
+    {"item": "烘花屋：錐頂與白色風帽的高度", "value": null, "unit": "", "src": [], "conf": "待查證"},
+    {"item": "田塊大小", "value": null, "unit": "", "src": [], "conf": "待查證", "note": "從當年地圖量，不要猜一個平均值"},
+    {"item": "肯特郡景觀組成", "value": "田地 48.5%、聚落 15.0%、圍墾濕地 9.1%、樹林 8.8%、果園與園藝 4.8%", "unit": "", "src": ["hl"], "conf": "單源", "note": "現代的全郡平均，報告年份沒讀到；1940 年聚落推估較少"}
+  ],
+  "yearDiff": [
+    {"state": "機棚", "what": "Bellman 1938–1940 在英國建約 400 座", "src": ["be", "ab"], "conf": "兩源一致", "note": "格雷夫森、霍恩徹奇當天有哪幾種機棚沒查到"},
+    {"state": "現在有、1940 沒有", "what": "喬治五世碼頭旁的機場（1987）、維多利亞碼頭的展覽館與行人橋（1998–2000）", "src": ["kg", "rv"], "conf": "兩源一致", "note": "照現在的航照做會多出來"},
+    {"state": "現在沒有、1940 有", "what": "維多利亞碼頭的多數倉庫", "src": ["rv"], "conf": "單源", "note": "多數已拆，1990 年代重新開發；麵粉廠還在"},
+    {"state": "1940-09-15", "what": "碼頭區前一週起被轟炸，有燒毀的倉庫與煙", "src": [], "conf": "待查證", "note": "一般說法；沒讀到哪幾棟"}
+  ],
+  "images": [
+    {"title": "皇家碼頭群空照", "url": "https://www.rmg.co.uk/collections/objects/rmgc-object-201842", "by": "格林威治皇家博物館", "year": "1934", "license": "查不到；只看不描", "use": "三座碼頭的輪廓與倉庫排列", "conf": "只有標題"},
+    {"title": "Do 17Z 在伍利奇上空", "url": "https://de.wikipedia.org/wiki/Datei:Two_Do_17Zs_over_Thames_River_1940.jpg", "by": "頁面讀到的部分沒寫", "year": "1940", "license": "查不到（授權欄沒讀到）", "use": "從轟炸機高度看河岸與廠區的樣子", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "倫維爾農場烘花屋", "url": "https://historicengland.org.uk/services-skills/education/educational-images/oast-house-at-renville-farm-dover-road-patrixbourne-5009", "by": "Historic England", "year": "頁面沒讀", "license": "查不到；只看不描", "use": "圓窯、方窯的外形", "conf": "只有標題"}
+  ],
+  "license": "尺寸可以標出處；照片都只看著核對。當年地圖的授權見 kent-1940 的 refs.json。",
+  "decide": [
+    {"what": "海岸", "pick": "只做河口的低岸、灘地、海堤與濕地，不做白堊崖", "why": "A26 已定：海岸指北肯特的河口岸，不含多佛"},
+    {"what": "碼頭輪廓", "pick": "三個長方形水面（維多利亞、艾伯特、喬治五世）加突堤與長排倉庫", "why": "2 到 3 級、從空中看，認得出來就靠水面形狀"},
+    {"what": "田塊", "pick": "從 1930–40 年代地圖描，樹籬當田塊邊線", "why": "尺寸沒有可靠的平均值；地圖授權見景02"},
+    {"what": "農舍零件", "pick": "烘花屋做圓窯、方窯兩種，直徑 6", "why": "肯特的招牌，遠看也認得出"},
+    {"what": "機棚", "pick": "Bellman 一種加拱形小機棚", "why": "兩座草地機場都是戰鬥機場；實際有哪些還沒查到"}
+  ],
+  "conflicts": [
+    "手冊的「英國海岸」容易做成白堊崖；和 A26 不合，照 A26。"
+  ],
+  "deviations": [],
+  "todo": [
+    "艾伯特碼頭的長寬、倉庫高度、起重機",
+    "格雷夫森與霍恩徹奇的機棚、塔台、停機坪",
+    "拱形小機棚尺寸",
+    "田塊大小與樹籬高",
+    "農舍與穀倉尺寸",
+    "9 月 15 日碼頭區的損壞"
+  ],
+  "forBattle": {
+    "note": "跑道位置、岸線、水深、潮位都在 packs/europe/models/scene/kent-1940/refs.json，這裡不重寫"
+  }
+}
