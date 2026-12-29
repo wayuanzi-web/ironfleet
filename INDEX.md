@@ -6,6 +6,7 @@
 
 | 模組 | 做什麼 | 主人 | 匯出 | 測試檔 |
 |---|---|---|---|---|
+| `engine/air/` | 飛行力學、玩家的手感、自動拉起、電腦平飛與轉向；一架一包純資料，不碰畫面，不知道自己是哪一型、誰在開。 | 01 | `feels` `openHand` `level` `fly` `whyStunt` `startStunt` `stunt` `G0` `lerpTo` `numbers` `open` `E` …共 27 個 | 5 |
 | `engine/base/` | 把模擬的快照畫出來、放聲音、下載與釋放模型，手機切出去再回來也接得上；只有外殼叫它。 | 09 | `FAR` `lookQuat` `tallFov` `makeCamera` `fogDepth` `fogGlsl` `makeFog` `placesOf` `makeReader` `poseMovers` `NOCUT` `makeHerd` …共 96 個 | 9 |
 | `engine/core/` | 一場交戰從開到收：時鐘、單位名冊、陣營、命令、座位、會變的世界、條件、時間表、收場、存檔與重播；不碰畫面，在沒有瀏覽器的地方也能跑。 | 07 | `BLEND` `playerRole` `openSim` `carryIn` `howMany` `applyCarry` `MAX` `combine` `makeClock` `encode` `decode` `hashBytes` …共 116 個 | 15 |
 | `engine/fx/` | 收模擬的事件與快照，決定演哪一個效果、多大、多細，交給一批粒子和一批貼花畫出來，順便出聲、震動、給光。只讀模擬，不寫回；拿掉整套，模擬的結果一步都不變。 | 27 | `RECIPES` `SOUNDS` `recipeOf` `loops` `heavy` `SMOKE` `DUST` `CHIP` `LIGHT` `smoke` `onUnit` `pointOf` …共 54 個 | 5 |
