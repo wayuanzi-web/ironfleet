@@ -11,10 +11,11 @@ from lib.geom import MB, TEXM, box, crew, cyl, empty, finish, loft, nodes, revol
 from lib.lod import join
 from lib.materials import _img, mats
 from lib.session import B, Gm, OUT, P, TEXD, load
+from lib.textures import _noise
 
 def build(s):
     """s：做好的船（船殼的高度與寬度函式、主砲尺寸）。做完直接輸出。"""
-    FK, FW, H, M_S, deckY, halfDeck, hb, _noise = s.FK, s.FW, s.H, s.M_S, s.deckY, s.halfDeck, s.hb, s._noise
+    FK, FW, H, M_S, deckY, halfDeck, hb = s.FK, s.FW, s.H, s.M_S, s.deckY, s.halfDeck, s.hb
     T0 = time.time()
     WK = load("wreck.json")
     ZONES = load("zones.json")
