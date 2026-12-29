@@ -21,15 +21,20 @@ function once(t) { // (?<!\\)：只從一串反斜線的最前面開始比，抓
     .replace(/(?:%[0-9a-f]{2})+/gi, (m) => bytes(m.match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16))));
 }
 const HIDE = /[\u00ad\u200b-\u200f\u2060-\u2064\ufeff]/g; // 看不見的字，夾在中間會騙過比對
-function unescape(text) {
+function unescape(text, first = (t) => t) {
   let t = text.replace(HIDE, '');
-  for (let k = 0; k < 5; k++) { const n = once(t).replace(HIDE, ''); if (n === t) break; t = n; }
+  for (let k = 0; k < 5; k++) { const n = once(first(t)).replace(HIDE, ''); if (n === t) break; t = n; }
   return t;
 }
-const looks = (text) => { // 同一段字的幾種看法：原樣、還原跳脫寫法、拿掉標籤（註解裡的字留著、拿掉各看一次）
+// 同一串反斜線加數字有兩種讀法：\100e 是八進位的 @ 加 e，也是 CSS 的一個字。上面先照 CSS 讀，這裡先照八進位（\100、\0100）與 CSS 的短寫法（\40 後面是空白或別的字）讀，兩種都看
+const SHORT = /\\0?(?:[0-3][0-7]{2}|0{0,3}[2-7][0-9a-f])/i;
+const octal = (t) => t.replace(/(?:(?<!\\)\\+0?[0-3][0-7]{2})+/g, (m) => bytes(m.match(/[0-3][0-7]{2}(?=\\|$)/g).map((h) => parseInt(h, 8))))
+  .replace(/(?<!\\)\\+0{0,4}([2-7][0-9a-f])(?:\r\n|[ \t\r\n\f]|(?![0-9a-f]))/gi, (_, h) => cp(h, 16));
+const looks = (text) => { // 同一段字的幾種看法：原樣、還原跳脫寫法（兩種讀法）、拿掉標籤（註解裡的字留著、拿掉各看一次）
   const plain = unescape(text);
+  const both = SHORT.test(plain) || SHORT.test(text) ? [plain, unescape(text, octal)] : [plain];
   const upTo = (t, end, re) => { const k = t.lastIndexOf(end) + end.length; return k < end.length ? t : t.slice(0, k).replace(re, '') + t.slice(k); }; // 後面沒有結尾就不用找，免得一大串 < 會很慢
   const bare = (t) => upTo(t, '>', /<\/?\w[^>]*>/g);
-  return [...new Set([text, plain, ...(/<[\w!]/.test(text) ? [bare(plain.replace(/<!--|-->/g, ' ')), bare(upTo(plain, '-->', /<!--[^]*?-->/g))] : [])])];
+  return [...new Set([text, ...both, ...(/<[\w!/]/.test(text) ? both.flatMap((t) => [bare(t.replace(/<!--|-->/g, ' ')), bare(upTo(t, '-->', /<!--[^]*?-->/g))]) : [])])];
 };
 module.exports = { unescape, looks };
