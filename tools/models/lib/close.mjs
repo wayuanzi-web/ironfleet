@@ -2,7 +2,8 @@
 // 說明在 docs/howto/models/import.md「近景」。
 import { cloneDocument } from '@gltf-transform/functions';
 import { find, nodes, roots } from './doc.mjs';
-import { MATERIALS, kindOf } from './names.mjs';
+import { MATERIALS, anchorKind, kindOf } from './names.mjs';
+import { mountsOf } from './mounts.mjs';
 import { bakeColor, meshOf } from './mesh.mjs';
 const prims = (d) => [...nodes(d)].flatMap(({ node }) => node.getMesh()?.listPrimitives() || []);
 const drop = (n) => { n.listChildren().forEach(drop); n.dispose(); };
@@ -12,6 +13,22 @@ export function copyNear(d) { const x = cloneDocument(d); for (const n of [...ro
 export function finer(x, { protos, turrets }) {
   for (const [name, soups] of protos) find(x, name)?.setMesh(meshOf(x, name, soups()));
   for (const make of turrets) { const box = x.createNode('tmp'); const T = make(x, box); for (const { node, name } of nodes(x, [T])) if (node.getMesh()) find(x, name)?.setMesh(node.getMesh()); drop(box); }
+}
+// 匯入的近景：接點、轉軸、砲座表一律抄平常版，網格留在原地。近景自己量的不算數，兩邊才會逐字相同
+const inv = (m) => { const [a, b, c, , d, e, f, , g, h, i, , x, y, z] = m; const D = a * (e * i - f * h) - d * (b * i - c * h) + g * (b * f - c * e); const n = [(e * i - f * h) / D, (c * h - b * i) / D, (b * f - c * e) / D, 0, (f * g - d * i) / D, (a * i - c * g) / D, (c * d - a * f) / D, 0, (d * h - e * g) / D, (b * g - a * h) / D, (a * e - b * d) / D, 0]; return [...n, -(n[0] * x + n[4] * y + n[8] * z), -(n[1] * x + n[5] * y + n[9] * z), -(n[2] * x + n[6] * y + n[10] * z), 1]; };
+const mul = (p, q) => Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3].reduce((t, k) => t + p[(i % 4) + 4 * k] * q[4 * Math.floor(i / 4) + k], 0));
+const moves = (n) => Boolean(n.getExtras().axis) && Number.isFinite(n.getExtras().min); const still = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
+export function mirror(d, x, { baked = false } = {}) {
+  const bad = []; const L0 = find(d, 'LOD0'); const C = find(x, 'CLOSE'); const want = new Set([...nodes(d, [L0])].map((n) => n.name)); const up = (p) => (p === L0 ? C : p && find(x, p.getName()));
+  for (const { node: n, name } of [...nodes(x, [C])]) { if (want.has(name)) continue; if (anchorKind(name)) drop(n); else if (moves(n)) bad.push(`近景多了會動的 ${name}，平常版沒有`); }
+  for (const { node: n, name, parent } of [...nodes(d, [L0])]) {
+    const mine = find(x, name); const host = up(parent);
+    if (anchorKind(name)) { if (mine) drop(mine); if (!host) { bad.push(`接點 ${name} 掛在 ${parent.getName()} 底下，近景沒有這個節點`); continue; } host.addChild(x.createNode(name).setTranslation(n.getTranslation()).setRotation(n.getRotation()).setScale(n.getScale()).setExtras(structuredClone(n.getExtras()))); continue; }
+    if (!moves(n)) continue; if (!mine) { bad.push(`近景少了會動的 ${name}：在 closeSteps 用 split 從近景的船身切出來，名字寫一樣就好，轉軸自動照平常版`); continue; } if (mine.getParentNode() !== host) { bad.push(`近景的 ${name} 掛在 ${mine.getParentNode()?.getName()} 底下，平常版掛在 ${parent.getName()} 底下`); continue; }
+    const [N, O] = [n.getMatrix(), mine.getMatrix()]; if (mine.getMesh()) { const own = x.createNode(`${name}_m`).setMesh(mine.getMesh()); mine.setMesh(null); mine.addChild(own); } if (!still(N, O)) { const back = mul(inv(N), O); for (const c of mine.listChildren()) if (c.getMesh() || !kindOf(c.getName())) c.setMatrix(mul(back, c.getMatrix())); mine.setMatrix(N); } mine.setExtras(structuredClone(n.getExtras()));
+  }
+  const list = mountsOf(L0.getExtras()); const was = mountsOf(C.getExtras()); const lost = list.filter((q) => !was.some((w) => w.id === q.id)); if (lost.length) bad.push(`近景沒有砲座 ${lost.map((q) => q.id).join('、')}`); const bare = baked ? [] : [...new Set(list.map((q) => q.part))].filter((p) => !find(x, `part_${p}`)); if (bare.length) bad.push(`近景沒有砲的原型 ${bare.map((p) => `part_${p}`).join('、')}`);
+  if (bad.length) throw new Error(`近景和平常版對不上：\n${bad.join('\n')}`); const { chunks } = L0.getExtras(); const e = C.getExtras(); if (list.length || e.mounts || chunks) C.setExtras({ ...e, ...(L0.getExtras().mounts && { mounts: structuredClone(L0.getExtras().mounts) }), ...(chunks && { chunks: structuredClone(chunks) }) });
 }
 // 加在會動的零件底下的新東西（砲塔上的梯子）併進那個零件的 <名字>_m，跟著一起動；直接加在 CLOSE 底下的，建成品時併進 fine
 function tuck(x, old, move) {
