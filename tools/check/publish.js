@@ -10,7 +10,7 @@ const redline = require('./redline.js');
 const hidden = require('./hidden.js');
 const licenses = require('./licenses.js');
 
-const TEXT = new Set('html htm js mjs cjs css json webmanifest xml txt vtt glsl vert frag wgsl svg gltf'.split(' '));
+const TEXT = new Set('html htm js mjs cjs ts css json webmanifest xml txt vtt glsl vert frag wgsl svg gltf'.split(' '));
 const ASSET = new Set('png jpg jpeg webp avif gif ico svg glb gltf bin ktx2 hdr mp3 ogg opus m4a aac wav webm mp4 woff woff2 ttf otf'.split(' '));
 const PLAIN = /^(?:\.nojekyll|(?:LICENSE|NOTICE)(?:[.-][\w.-]+)?)$/;
 const MAGIC = [
@@ -162,6 +162,7 @@ function scanFolder(dir, { root = process.cwd(), list = hidden.load(), names = J
       words(buf.toString('utf8'), where, skip);
       return;
     }
+    if (ext === 'ts') bad.add(`看不進去的檔：${where}（.ts 只收程式，影片請換格式）`);
     if (hasGps(buf, kind)) bad.add(`個人資料：${where} 帶著拍攝位置`);
     const more = kind === 'png' ? pngText(buf) : '';
     redline.scanBytes(bad, buf, where);

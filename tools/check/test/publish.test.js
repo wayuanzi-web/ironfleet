@@ -128,6 +128,15 @@ test('鎖住的場自己的檔可以上線，別的檔提到就擋', () => {
   caught({ 'packs/zone/models/fake-1900.json': own }, '鎖住場次');
   caught({ 'packs/zone/campaigns/fake-1900.json': `{"a":"${BAD.個人信箱}"}` }, '個人信箱');
 });
+test('.ts 與 .d.ts 當文字檔看：乾淨的會過，壞的抓得到，影片改名的不過', () => {
+  clean({ 'a.html': 'x', 'engine/public.d.ts': 'export interface A { n: number }\n', 'b.ts': 'export const b: number = 1;\n' });
+  for (const f of ['engine/public.d.ts', 'b.ts']) {
+    caught({ [f]: `/** ${TITLE} */\nexport type A = 1;\n` }, '鎖住場次');
+    caught({ [f]: '// 甲乙丙\nexport type A = 1;\n' }, '真實人名');
+    caught({ [f]: `// ${BAD.對話網址}\n` }, '');
+    caught({ [f]: Buffer.from([0x47, 0, 0xff, 0xfe, 0x10]) }, '看不進去的檔');
+  }
+});
 test('看不懂的一律不過：不認得的檔、壓縮檔、捷徑、空資料夾、沒有資料夾', () => {
   caught({ 'a.html': 'x', 'a.xyz': 'x' }, '不認得的檔');
   caught({ 'a.html': 'x', '.env': 'x' }, '不認得的檔');

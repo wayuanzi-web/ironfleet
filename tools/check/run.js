@@ -1,7 +1,7 @@
 // npm run check 裡「程式與名單」那一段：字表、依賴方向、鎖住名單、引擎能力。
 // 要多查一項：寫一個匯出 check(root) → { bad, notes } 的檔，加進 run-list.json，再附一個故意寫錯的樣本。
 'use strict';
-const LIST = require('./run-list.json').run; // 只准加；少一項rules.test.js 會紅
+const LIST = require('./run-list.json').run; // 只准加；少一項 rules.test.js 會紅
 
 function finish(what, { bad, notes }) {
   if (notes.length) console.log(`${what}，只列出不擋：\n${notes.join('\n')}`);

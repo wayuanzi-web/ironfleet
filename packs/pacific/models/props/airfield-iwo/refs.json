@@ -23,7 +23,7 @@
   "yearDiff": [
     {"state": "1945-02-19 登陸", "what": "日軍的跑道，滿是彈坑", "src": ["nb"], "conf": "大致單源"},
     {"state": "1945-03-16", "what": "第二機場啟用", "src": ["cf"], "conf": "單源"},
-    {"state": "1945-08（原子彈任務、護航）", "what": "B-29 跑道已經完成", "src": ["nb", "cf"], "conf": "兩源一致"}
+    {"state": "1945-08（八月的長途任務、護航）", "what": "B-29 跑道已經完成", "src": ["nb", "cf"], "conf": "兩源一致"}
   ],
   "images": [
     {"title": "80-G-304729：D 日，機場彈坑、掩體與殘骸", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/iwojima/iwo-3g.htm", "by": "美國國家檔案館（美國海軍）", "year": "1945-02-19", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明在那一張的版權欄", "use": "**登陸日的跑道樣子**", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html"},
@@ -31,7 +31,7 @@
   ],
   "license": "官方照片與戰時情報推估是美國政府作品、公有領域，可以標出處核對；轉載網站自己的照片授權查不到，只看不用。圖不存檔、不散布。",
   "decide": [
-    {"what": "做兩個年份", "pick": "1945-02 的日軍跑道（硫磺島場次）；1945-08 的 2,987×61（護航、原子彈任務）", "why": "差別大：長一倍"}
+    {"what": "做兩個年份", "pick": "1945-02 的日軍跑道（硫磺島場次）；1945-08 的 2,987×61（護航、八月的長途任務）", "why": "差別大：長一倍"}
   ],
   "conflicts": [],
   "deviations": [],
