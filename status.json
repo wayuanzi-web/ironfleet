@@ -16,5 +16,11 @@
   "version": "3c6898f",
   "at": "2026-12-29 09:19",
   "note": "和固定版本相同"
+ },
+ "full": {
+  "result": "success",
+  "version": "2026-12-29 17:18 0aa7bd4",
+  "at": "2026-12-29 09:20",
+  "note": "引擎：chromium、webkit；流程第 1 次"
  }
 }
