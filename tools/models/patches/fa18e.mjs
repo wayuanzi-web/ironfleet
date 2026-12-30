@@ -6,7 +6,6 @@
 // 注意：建置的快取鑰匙只算 <模型代號>.mjs；改這個函式要連另外幾個修補檔一起重建（npm run models -- write）。
 import { ShapeUtils, Triangle, Vector2, Vector3 } from 'three';
 import { find } from '../lib/doc.mjs';
-import { remake } from '../lib/far.mjs';
 import { flatten, slab, cap } from '../lib/cut.mjs';
 import { material } from '../lib/mesh.mjs';
 import { shade } from '../lib/geom.mjs';
@@ -16,6 +15,8 @@ import * as hull from './fa18e-hull.mjs';
 import * as gear from './fa18e-gear.mjs';
 import { cockpit, pilot, radar } from './fa18e-cockpit.mjs';
 import { paint } from './fa18e-paint.mjs';
+import { frame, rib, unplug } from './fa18e-tears.mjs';
+import { distant } from './plane/far.mjs';
 
 export function splitPieces(d, { node, boxes, assign = () => null, slack = 0.3, seam = false }) {
   const n = find(d, node); const par = n.getParentNode(); const tris = [];
@@ -162,35 +163,26 @@ async function skinOf(d) {
 }
 // 每一塊斷開以後，哪些會動的跟著它走
 const OWNS = { nose: [], body: ['canopy', 'cockpit', 'gearN', 'gearML', 'gearMR', 'doorNL', 'doorNR', 'doorML', 'doorMR', 'lexSpL', 'lexSpR', 'hook'], wingL: ['lefIL', 'lefOL', 'flapL', 'ailL'], wingR: ['lefIR', 'lefOR', 'flapR', 'ailR'], tail: ['rudL', 'rudR', 'stabL', 'stabR', 'nozPetL', 'nozPetR'] };
-export function shapes() { // 全部零件：{ fixed: 五塊各自的外殼, ends: 五塊的斷面, moving: 會動的 }
-  const fixed = Object.fromEntries(Object.keys(OWNS).map((k) => [k, new Part()])); const ends = Object.fromEntries(Object.keys(OWNS).map((k) => [k, new Part()])); const moving = {};
+export function shapes(lite = false) { // 全部零件：{ fixed: 五塊各自的外殼, ends: 五塊的斷面, moving: 會動的, plug: 只有整架才有的翼根封板 }。lite＝斷面用粗版（遠距層）
+  const fixed = Object.fromEntries(Object.keys(OWNS).map((k) => [k, new Part()])); const ends = Object.fromEntries(Object.keys(OWNS).map((k) => [k, new Part()])); const moving = {}; const plug = new Part();
   hull.body(fixed); hull.clearDuct(fixed.body); for (const s of [1, -1]) { hull.intake(fixed.body, s); hull.strake(fixed.body, s); } const swing = { gearN: [JOINT.gearN[1], 1.75], gearMR: [JOINT.gearMR[1], -1.55], gearML: [JOINT.gearML[1], 1.55] }; Object.assign(moving, gear.bays([fixed.body], swing)); // 先割輪艙門，再加別的
   fixed.body.take(gear.wells()); gear.belly1(fixed.tail, fixed.body); fixed.body.take(gear.nacelleRails()); hull.bits(fixed); fixed.nose.take(radar()); const main = gear.mainGear(); moving.gearN.take(gear.noseGear()); moving.gearMR.take(main); moving.gearML.mirror(main);
-  for (const [s, k] of [[1, 'R'], [-1, 'L']]) { const { wing, stub, ...rest } = hull.wing(s); fixed[`wing${k}`].take(wing).take(gear.wingPylons(s)); fixed.body.take(stub); for (const n in rest) moving[`${n}${k}`] = rest[n]; const t = hull.tail(s); fixed.tail.take(t.fin); moving[`rud${k}`] = t.rud; moving[`stab${k}`] = t.stab; const z = hull.nozzle(s); fixed.tail.take(z.fix); moving[`nozPet${k}`] = z.pet; moving[`lexSp${k}`] = hull.spoiler(s); hull.rib(ends.body, s, 1); hull.rib(ends[`wing${k}`], s, -1); }
-  const g = hull.glazing(); fixed.body.take(g.shield); moving.canopy = g.lid; moving.hook = gear.hook(); moving.cockpit = cockpit().take(pilot()); hull.frame(ends.body, hull.CUTS.nose, -1); hull.frame(ends.nose, hull.CUTS.nose, 1); hull.frame(ends.body, hull.CUTS.tail, 1); hull.frame(ends.tail, hull.CUTS.tail, -1); return { fixed, ends, moving };
+  for (const [s, k] of [[1, 'R'], [-1, 'L']]) { const { wing, stub, ...rest } = hull.wing(s); const [[w, a], [b, c]] = [unplug(wing), unplug(stub)]; plug.take(a).take(c); fixed[`wing${k}`].take(w).take(gear.wingPylons(s)); fixed.body.take(b); for (const n in rest) moving[`${n}${k}`] = rest[n]; const t = hull.tail(s); fixed.tail.take(t.fin); moving[`rud${k}`] = t.rud; moving[`stab${k}`] = t.stab; const z = hull.nozzle(s); fixed.tail.take(z.fix); moving[`nozPet${k}`] = z.pet; moving[`lexSp${k}`] = hull.spoiler(s); rib(ends.body, s, 1, lite); rib(ends[`wing${k}`], s, -1, lite); }
+  const g = hull.glazing(); fixed.body.take(g.shield); moving.canopy = g.lid; moving.hook = gear.hook(); moving.cockpit = cockpit().take(pilot()); frame(ends.body, hull.CUTS.nose, -1, lite); frame(ends.nose, hull.CUTS.nose, 1, lite); frame(ends.body, hull.CUTS.tail, 1, lite); frame(ends.tail, hull.CUTS.tail, -1, lite); return { fixed, ends, moving, plug };
 }
-// 遠距層由最細那一層減出來。LOD1 也要有五塊（僚機平常畫 LOD1，斷開時要換得過去）；patch.json 的 far 只做整架，所以在這裡做，做法和 plane/make.mjs 一樣。
-// LOD1 沒有關節，舵面、起落架、座艙先併進它所在的那一塊再減。節點名稱全檔不能重複，只有網格層（〈名字〉_m）可以
-const FAR = { lods: [16000, 7000, 4500], piece: 0.2 };
-async function distant(d, L0, { fixed, ends, moving }, mesh) {
-  const scene = d.getRoot().listScenes()[0]; const held = [];
-  for (const k in fixed) {
-    const all = new Part().take(fixed[k]).take(ends[k]); for (const n of OWNS[k]) all.take(moving[n]); const own = mesh(`far-${k}`, all); const n = d.createNode(`cut-${k}`).setMesh(own); scene.addChild(n); const tris = own.listPrimitives().reduce((t, p) => t + (p.getIndices() || p.getAttribute('POSITION')).getCount() / 3, 0);
-    await remake(d, [Math.round(tris * FAR.piece)], { root: `cut-${k}` }); n.dispose(); own.listPrimitives().forEach((p) => p.dispose()); own.dispose(); held.push([k, find(d, 'LOD1').setName(`far-${k}`)]);
-  }
-  await remake(d, FAR.lods, { one: true }); const L1 = find(d, 'LOD1'); const whole = L1.getMesh().setName('intact_m'); L1.setMesh(null).addChild(d.createNode('intact_m').setMesh(whole));
-  for (const [k, n] of held) { scene.removeChild(n); n.getMesh().setName(`${k}_m`); L1.addChild(n.setName(`${k}_m`).setExtras({ piece: true })); }
-  // 這時還沒烤接觸陰影與髒污，減面工具會先填滿白色；拿掉，讓管線對每一層重新烤
-  for (const r of scene.listChildren()) if (/^LOD[1-9]$/.test(r.getName())) r.traverse((n) => { for (const p of n.getMesh()?.listPrimitives() || []) p.setAttribute('COLOR_0', null); });
-}
+// 遠距層的做法在 plane/far.mjs。LOD1 的塊帶著舵面與座艙（它們在 LOD1 不會單獨動）；輪子、艙門、副油箱自己一個節點
+const FAR = { lods: [16000, 7000, 4500], piece: 0.2, keep: [[6.15, 6.4], [-6.4, -6.15]].map((x) => ({ x, y: [-0.05, 0.12], z: [1.3, 4.15] })) }; // keep：翼尖導軌
 export default async function (d) {
-  const L0 = find(d, 'LOD0'); const { fixed, ends, moving } = shapes(); const old = { mat: d.getRoot().listMaterials(), tex: d.getRoot().listTextures(), mesh: d.getRoot().listMeshes() }; const skin = await skinOf(d); const mesh = (name, part, at) => meshOfPart(d, name, part, { at, skin });
+  const L0 = find(d, 'LOD0'); const { fixed, ends, moving, plug } = shapes(); const old = { mat: d.getRoot().listMaterials(), tex: d.getRoot().listTextures(), mesh: d.getRoot().listMeshes() }; const skin = await skinOf(d); const mesh = (name, part, at) => meshOfPart(d, name, part, { at, skin });
   for (const n of d.getRoot().listNodes()) if (/^LOD[1-9]$/.test(n.getName())) n.dispose(); // 遠距層最後照新外形重做（distant）
   for (const [k, part] of Object.entries(moving)) {
     const n = find(d, k); if (!n) throw new Error(`原檔沒有 ${k}`); const J = JOINT[k]; const x = n.getExtras(); if (J && [['pivot', 0], ['axis', 1]].some(([e, i]) => !x[e] || x[e].some((v, q) => Math.abs(v - J[i][q]) > 2e-4))) throw new Error(`${k} 的轉軸和 fa18e-form.mjs 不一樣：patch.json 的 joint 要寫 at ${JSON.stringify(J[0])}、axis ${JSON.stringify(J[1])}，現在是 ${JSON.stringify([x.pivot, x.axis])}`);
     n.setTranslation(J ? J[0] : [0, 0, 0]).setMesh(mesh(k, part, J ? J[0] : [0, 0, 0]));
   }
-  const whole = new Part(); for (const k in fixed) whole.take(fixed[k]); find(d, 'airframe').setName('intact').setMesh(mesh('intact', whole)); for (const k in fixed) L0.addChild(d.createNode(k).setMesh(mesh(k, new Part().take(fixed[k]).take(ends[k]))).setExtras({ piece: true, parts: OWNS[k] }));
+  const whole = new Part().take(plug); for (const k in fixed) whole.take(fixed[k]); find(d, 'airframe').setName('intact').setMesh(mesh('intact', whole)); for (const k in fixed) L0.addChild(d.createNode(k).setMesh(mesh(k, new Part().take(fixed[k]).take(ends[k]))).setExtras({ piece: true, parts: OWNS[k] }));
   for (const m of old.mesh) m.dispose(); for (const m of old.mat) m.dispose(); for (const t of old.tex) t.dispose();
-  await distant(d, L0, { fixed, ends, moving }, mesh);
+  // 遠距層的塊從粗版的斷面減出來，做完再換回細的
+  const fine = Object.keys(fixed).map((k) => [find(d, k), find(d, k).getMesh()]); const rough = shapes(true).ends; for (const [n] of fine) { const k = n.getName(); n.setMesh(mesh(k, new Part().take(fixed[k]).take(rough[k]))); }
+  await distant(d, L0, FAR, (k) => OWNS[k].filter((n) => !/^(gear|door)/.test(n)).map((n) => find(d, n)));
+  for (const [n, m] of fine) { n.getMesh().dispose(); n.setMesh(m); }
 }
