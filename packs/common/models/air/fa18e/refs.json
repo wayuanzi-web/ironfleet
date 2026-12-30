@@ -23,6 +23,18 @@
   "from": "波音標註尺寸比較圖（refs.boeing）；長度是機鼻到平尾尖，翼展含翼尖飛彈，摺翼寬照 refs.fas"
  },
  "refs": {
+  "nasa-controls": {
+   "title": "NASA 技術報告：F-18 飛行控制（表 1：舊型 A–D 的平尾 24 度到 10.5 度、方向舵左右各 30 度）",
+   "url": "https://ntrs.nasa.gov/api/citations/20050212234/downloads/20050212234.pdf",
+   "kind": "官方報告",
+   "license": "只取數字；E 型沒有查到，舵面範圍是照舊型推估"
+  },
+  "umn-controls": {
+   "title": "明尼蘇達大學：F/A-18 線性分析論文（表 2：同一組舵面範圍，拿來互相核對）",
+   "url": "https://dept.aem.umn.edu/~SeilerControl/Papers/2011/ChakrabortyEtAl_11JGCD_LinearF18Analysis.pdf",
+   "kind": "論文",
+   "license": "只取數字"
+  },
   "boeing": {
    "title": "F/A-18C/D 與 E/F 標註尺寸比較圖",
    "url": "https://aerospaceweb.org/aircraft/fighter/f18ef/f18_schem_01.gif",

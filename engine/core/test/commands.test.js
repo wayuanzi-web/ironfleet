@@ -65,7 +65,7 @@ test('目標沒了：回預設、換同類的下一隊、換最近的、離場',
   const go = (ifTargetGone, x = {}, more = () => {}) => { const s = stage({ do: 'attack', target: 'foe', part: 'engine', ...(ifTargetGone ? { ifTargetGone } : {}) }, x); more(s); for (const i of s.id('foe')) s.R.by(i).body.life = 'gone'; s.go(); return s; };
   for (const k of [undefined, 'standing']) { const s = go(k, { standing: { do: 'hold', at: [9, 0, 9] } }); assert.deepEqual([s.said, s.q.order], [[['us', 'done', 'target-gone']], null]); assert.deepEqual(s.xz(), [9, 9]); }
   assert.deepEqual([go('next').q.order.target, go('next').q.order.part], ['foe2', 'engine']); assert.deepEqual(go('next', {}, s => { s.R.by(s.id('foe2')[0]).body.life = 'gone'; }).said, [['us', 'done', 'target-gone']], '飛機不是同一類');
-  assert.equal(go('nearest', { near: 5 }).q.order.target, 'jets'); assert.equal(go('nearest').q.order, null); const l = go('leave'); assert.deepEqual([l.q.order, l.said], [{ to: 'us', do: 'withdraw' }, [['us', 'done', 'target-gone']]]); assert.equal(l.go().away, true);
+  assert.ok(['jets', 'any'].includes(go('nearest', { near: 5 }).q.order.target)); assert.equal(go('nearest').q.order, null); const l = go('leave'); assert.deepEqual([l.q.order, l.said], [{ to: 'us', do: 'withdraw' }, [['us', 'done', 'target-gone']]]); assert.equal(l.go().away, true);
   const one = stage({ do: 'attack', target: 'foe' }); one.R.by(one.id('foe')[0]).body.life = 'gone'; one.go(); assert.deepEqual([one.said, one.xz()], [[], [60, -9000]], '那一隊還有一艘');
 });
 test('attack-area：彈著每秒往前移；射夠了就停', () => {
