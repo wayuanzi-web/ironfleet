@@ -99,7 +99,7 @@ export function makeCore(parts) {
     /** @param {SaveState} save @param {ModeRules} rules @returns {CoreBattle | string} */
     restoreBattle(save, rules) {
       const x = fromSave(save, v); if (typeof x === 'string') return x; const units = /** @type {any} */ (save.setup.tables).units;
-      for (const u of x.S.units) { const b = parts.behaviors[units[u.unit].move?.[0]?.kind] ?? parts.behaviors[units[u.unit].class]; if (b?.restore) u.mind = b.restore(u.mind); }
+      for (const u of x.S.units) { const b = parts.behaviors[units[u.unit].move?.[0]?.kind] ?? parts.behaviors[units[u.unit].class]; if (b?.restore) u.mind = b.restore(u.mind, { spec: units[u.unit], tables: save.setup.tables }); }
       try { return open(structuredClone(save.setup), rules, x); } catch { return 'save-broken'; }
     },
   };

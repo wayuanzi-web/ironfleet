@@ -10,6 +10,8 @@
 | 情報的 `step` | 感測 | 要 |
 | `think` 分隊的 `mates` | 核心每次重填 | 不用 |
 | `create` 的 `id` | 核心 | 行為模組自己存 |
+| `create` 的 `more`（這一隊的 `sink`、`formation`、`hpScale`） | 核心 | 行為模組自己存 |
+| `restore` 的第二個參數 `{ spec, tables }` | 核心，和 `create` 收到的同一份 | 不用：就是為了不把兵器表存進每一艘船 |
 
 **自己決定的**
 | 決定 | 為什麼 | 退回 |
