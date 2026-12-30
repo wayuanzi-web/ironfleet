@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { makeFlood } from '../../engine/ship/flood/index.js';
 import { blast, fleet } from './blast.mjs';
 import { dice, shoot, unit, way } from './shots.mjs';
-const F = makeFlood(); const bb = unit('yamato-1945'); const ca = unit('myoko-1942');
+// 這裡的大和要當「翻過去也不會殉爆的船」，前提寫明，不跟著資料變
+const F = makeFlood(); const bb0 = unit('yamato-1945'); const bb = { ...bb0, magazine: { ...bb0.magazine, capsize: false } }; const ca = unit('myoko-1942');
 /** 照打法打完，走 sec 秒 */
 const run = (sink, tuned, hits, sec, depth = 5000, f = F) => { const s = f.create(sink, tuned); let i = 0; for (let n = 0; n < sec * f.hz && !s.under; n++) { while (i < hits.length && n / f.hz >= hits[i][0]) { shoot(f, s, hits[i][1], hits[i][2]); i++; } f.step(s, depth); } return s; };
 const zigzag = Array.from({ length: 6 }, (_, i) => [i * 4, 'torpedo', [(i % 2 ? 1 : -1) * 18.5, -3, 118 * (-0.6 + 0.24 * i)]]);
