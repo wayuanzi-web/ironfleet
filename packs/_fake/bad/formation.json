@@ -22,6 +22,7 @@
   {"name":"進場點沒寫 offset 卻寫差幾度","of":"campaigns/alpha-1944","patch":[{"set":"segments.single-run.rampage.scale.1.from","to":[{"at":[0,9000],"turnDeg":9}]}],"path":"segments.single-run.rampage.scale.1.from.0.turnDeg","say":"航向寫 hdg"},
   {"name":"進場點相對的隊有兩艘","of":"campaigns/alpha-1944","patch":[{"set":"segments.single-run.rampage.scale.1.from","to":[{"offset":{"of":"ca2","fwdM":800,"rightM":0}}]}],"path":"segments.single-run.rampage.scale.cap1.from.0.offset.of","say":"不知道相對哪一個"},
   {"name":"變化限定的玩法一種都沒有","of":"campaigns/alpha-1944","patch":[{"add":"variants","item":{"id":"mist","arms":["historic"],"rampage":[3],"patch":[]}},{"set":"chains.air-modern.rampageArms","to":["breakthrough"]},{"set":"chains.sea.rampageArms","to":["breakthrough"]}],"path":"variants.mist","say":"一種都沒有"},
-  {"name":"只給一種兵器的變化多了敵人","of":"campaigns/alpha-1944","patch":[{"add":"variants","item":{"id":"more","arms":["historic"],"patch":[{"set":"segments.charge.groups.ca1.count","to":3}]}}],"path":"variants.more.arms","say":"不可以動到敵人"}
+  {"name":"只給一種兵器的變化多了敵人","of":"campaigns/alpha-1944","patch":[{"add":"variants","item":{"id":"more","arms":["historic"],"patch":[{"set":"segments.charge.groups.ca1.count","to":3}]}}],"path":"variants.more.arms","say":"不可以動到敵人"},
+  {"name":"天氣用相對位置把敵人放到戰場外","of":"campaigns/mixed-sea","patch":[{"set":"variants","to":[{"id":"x","set":"weather","by":"player","text":"full-fields.time.moon","brief":"full-fields.time.moon.brief","word":"full-fields.time.moon.word","patch":[{"remove":"segments.day-strike.groups.ring.at"},{"set":"segments.day-strike.groups.ring.offset","to":{"of":"flag","fwdM":90000,"rightM":0}}]}]}],"path":"variants.x.patch","say":"放到戰場外面"}
  ]
 }
