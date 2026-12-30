@@ -72,7 +72,7 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 | `groups[].more.aboard` | 開場就在哪一隊船上（`enter` 寫 `event`）；時間表叫它進場＝把它放出來 |
 | `tables.units[].carries`、`.layout` | 載什麼、怎麼放；從哪裡出去。見 [DAMAGE.md](DAMAGE.md) |
 | `groups[].more.hdgs` | 一串位置各自的航向；沒有的照 `hdg` |
-| `groups[].more.formation` | `type` 與 `spacingM`：只給一個位置時怎麼排，和 `follow` 的 `slot` 站哪裡。現在只有縱隊、橫隊，其他當橫隊（CAP-20） |
+| `groups[].more.formation` | `type` 與 `spacingM`：只給一個位置時怎麼排，和 `follow` 的 `slot` 站哪裡。七種都有，算法只有 `roster.js` 的 `station(隊形, 第幾個, 共幾個)`；圓陣給的位置是圓心、`spacingM` 是半徑，其他的是第 0 個的位置 |
 | `tables.units[].zones` | 分區清單 `[{ zone, kind, … }]`，就是 `hull.json` 的那幾格。船、潛艦、固定目標有寫 `shape` 的，命中照形狀算。核心讀 `kind`：引擎、動力、砲塔、飛行甲板失去了幾個決定算不算「清掉」、條件數哪一種部位。沒有的話只看沉沒與擊落 |
 | `tables.units[].size` | 外殼的方盒 `{ lo, hi }`，單位自己的座標（右、上、後），公尺。命中、最近距離、一趟的進出都用它；沒寫當成 10 公尺見方 |
 | `tables.units[].loadouts`、`.mounts[]` | 掛載 `{ stores: [{ store, count }] }`；砲座 `weapon`（沒寫看 `part`）與 `rounds`，**`null` 或沒寫是用不完**：結果的 `ammo` 不列它，帶到下一段還是用不完 |
@@ -85,7 +85,7 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 **命令裡要注意的**
 | 格 | 意思 |
 |---|---|
-| `follow` 的 `slot` | 整數：帶頭那一隊的隊形裡第幾個位置，第一艘是 0。沒寫、或那個位置本來就是他們自己的，就接在最後一個後面 |
+| `follow` 的 `slot` | 整數：帶頭那一隊的隊形裡第幾個位置，第一艘是 0。沒寫的接在最後一個後面，好幾隊都沒寫就照分隊先後一隊接一隊往後排；寫了他們自己的位置，也算接在後面。自己排圓陣的不用寫：目的地是被跟的那些的正中間 |
 | `follow`、`escort` 指到別方 | 只用這一方情報裡的位置與走向；沒看到就去它開場的位置，跟在它後面 200 公尺 |
 | `convoy` 的 `zigzag` | `{ periodSec, rad }`：每幾秒換邊、偏多少弧度；只寫 `true` 是 90 秒、30 度（預設值，4-3b 再調） |
 

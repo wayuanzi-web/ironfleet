@@ -106,6 +106,8 @@ export function drive(q, x) {
   const chase = () => { const of = [c.target].flat().join(); if (q.hunt.of !== of) { q.hunt = hunt(); q.hunt.of = of; } };
   /** 往右、往後幾公尺，換成往東、往南 @param {number} h 帶頭的航向 @param {readonly number[]} o */
   const beside = (h, [right, back]) => { const s = Math.sin(h), k = Math.cos(h); return [k * right - s * back, s * right + k * back]; };
+  /** 也跟著這一隊、排在我前面的有幾個：沒寫 `slot` 的照分隊先後一隊接一隊往後排，不會疊在一起；圍成圓陣的不排隊 @param {Squad} l */
+  const ahead = l => { let k = 0; for (const s of R.squads) { if (s.index >= q.index) break; const o = current(s); if (s === l || s.side !== q.side || !o || (o.do !== 'follow' && o.do !== 'escort') || o.slot !== undefined || s.more?.formation?.type === 'ring' || !s.members.some(i => R.able(R.by(i)))) continue; if (R.squads[R.ids(o.target).map(R.by).find(u => R.relation(q.side, u.side) === 'ally' && R.able(u))?.group ?? -1] === l) k += s.members.length; } return k; };
   switch (c.do) {
     case 'goto': { const p = spot(c.at, x.world); if (!p) return finish('failed', 'no-place'); at(p.at[0], p.at[2], c.alt ?? p.at[1]); g.hdg = c.hdg ?? NaN; arrive(p.at); if (reach(p.at) && !x.loading?.(q)) finish('done', 'arrived'); return; }
     case 'follow-route': case 'convoy': {
@@ -124,7 +126,12 @@ export function drive(q, x) {
     }
     case 'follow': case 'escort': {
       const all = R.ids(c.target).map(R.by), own = all.find(u => R.relation(q.side, u.side) === 'ally' && R.able(u)), live = all.filter(u => R.relation(q.side, u.side) !== 'ally' && hunted(u)); g.r = c.maxM ?? 0;
-      if (own) { const p = own.body.pos, l = R.squads[own.group], n = l.members.length, i = Math.max(c.slot ?? n, n) - l.members.indexOf(own.id), o = beside(own.body.hdg, station(l.more?.formation, i)); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = own.body.hdg; return; }
+      if (own) {
+        const p = own.body.pos, l = R.squads[own.group], n = l.members.length, f = l.more?.formation, y = me.cls === 'air' ? p[1] : pos[1]; g.hdg = own.body.hdg;
+        // 自己排圓陣的：圍著他們，目的地是他們的正中間
+        if (q.more?.formation?.type === 'ring') { let k = 0, sx = 0, sz = 0; for (const u of all) if (R.relation(q.side, u.side) === 'ally' && R.able(u)) { k++; sx += u.body.pos[0]; sz += u.body.pos[2]; } at(sx / k, sz / k, y); return; }
+        const [r1, b1] = station(f, Math.max(c.slot ?? n + ahead(l), n), n), [r0, b0] = station(f, l.members.indexOf(own.id), n), o = beside(own.body.hdg, [r1 - r0, b1 - b0]); at(p[0] + o[0], p[2] + o[1], y); return;
+      }
       if (!live.length) return gone();
       // 不是自己人的：在哪、往哪走只有情報知道；還沒看到就往它開場的位置去找，和 attack 一樣
       chase(); const there = live.filter(u => x.seen(q.side, u.id)), seen = there.find(u => sure(u.id)) ?? there[0], p = seen ? x.seen(q.side, seen.id) : null; if (!seen || !p || !found(seen.id, p)) return lost(live[0], false, p ? seen.id : 0);

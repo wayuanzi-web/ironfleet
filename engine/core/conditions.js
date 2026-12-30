@@ -133,6 +133,12 @@ export function out(u, kinds, spec, left = 0) {
   let n = 0, ok = 0; for (const z of spec[u.unit].zones ?? []) if (kinds.includes(z.kind)) { n++; if (u.body.zones[z.zone]?.state === 'ok' && !(z.needsPower && !u.body.power)) ok++; }
   return n > 0 && ok <= n * left + 1e-9;
 }
+/** 橫傾到這裡飛機就放不出去（弧度）〔預設值，8 度〕 */
+const DECK_HEEL = 8 * Math.PI / 180;
+/** 現在放不了飛機：飛行甲板全壞、停電、歪超過 8 度。`hold.js` 放飛和條件 `flightdeck-out` 都問這一支 @param {import('./roster.js').Unit} u @param {any} spec */
+export const deckShut = (u, spec) => !u.body.power || Math.abs(u.body.heel) > DECK_HEEL || out(u, ['flightdeck'], spec);
+/** 有飛行甲板的 @param {import('./roster.js').Unit} u @param {any} spec @returns {boolean} */
+export const hasDeck = (u, spec) => (spec[u.unit].zones ?? []).some((/** @type {any} */ z) => z.kind === 'flightdeck');
 /** 船上的砲座：打掉一座，連殺也算一個 @param {import('./roster.js').Unit} u @param {string} kind */
 export const isMount = (u, kind) => slotOf(u.cls) === 'ship' && (kind === 'turret' || kind === 'gun' || kind === 'aa');
 const WHAT = /** @type {Record<string, string[]>} */ ({ power: ['engine', 'power'], rudder: ['rudder'], guns: ['turret', 'gun'], aa: ['aa'] });

@@ -15,8 +15,6 @@ const SEC = 60;
 const OUT_M = 2, STUCK = 5 * SEC, HOME = { air: 400, other: 60 };
 /** 停飛多久，還沒放出來的就算清掉〔預設值〕；修不好的當場算。恢復滿幾秒才算恢復 */
 const SHUT = 60 * SEC, FINE = 10 * SEC;
-/** 甲板斜幾度以上不能放 */
-const HEEL = 8 * Math.PI / 180;
 /** 跳板要離卸載點多近 */
 const LAND_M = 30;
 /** 擱淺在卸載點幾公尺內也算到了；船速幾公尺／秒以下才放跳板 */
@@ -69,7 +67,7 @@ export function openHold(H, x) {
     if (n) { H.next++; H.asks.push({ id, squad: q.index, then: c.then ? structuredClone(c.then) : null, told: [], done: false, quiet: !!c.quiet }); } return n;
   }
   /** 這一格現在放不放得出去 @param {Unit} u @param {Carry} c */
-  const open = (u, c) => R.able(u) && (c.exit === 'ramp' || c.exit === 'drop' || (u.body.power && Math.abs(u.body.heel) <= HEEL && !x.deckOut(u)));
+  const open = (u, c) => R.able(u) && (c.exit === 'ramp' || c.exit === 'drop' || !x.deckOut(u));
   /** 從哪裡出去：`hull.json` 的 `layout` 有寫就用它（`launch` `catapult` `ramp`＝［右，後］，`fdY`＝甲板高），沒寫照外框推 @param {Unit} u @param {Carry} c @param {Unit} v */
   function door(u, c, v) {
     const b = u.body, L = spec[u.unit].layout ?? {}, p = L[c.exit === 'deck' ? 'launch' : c.exit], own = v.body.box, len = own.hi[2], fly = c.exit !== 'ramp';
@@ -122,7 +120,7 @@ export function openHold(H, x) {
     for (const b of h.bays) for (const it of [...b.items]) if (it.state === 'out') { const v = R.by(it.unit), to = R.able(v) ? home(v) : null; if (to) move(v, to); }
   }
   /** 這一艘到卸載點了嗎：隊形裡排在旁邊的，離得遠一點也算 @param {Squad} q @param {Unit} u @param {{ at: number[], r: number }} p */
-  function near(q, u, p) { const [a, b] = station(q.more?.formation, q.members.indexOf(u.id)); return flat(u.body.pos, p.at) <= Math.max(p.r, LAND_M) + Math.hypot(a, b); }
+  function near(q, u, p) { const [a, b] = station(q.more?.formation, q.members.indexOf(u.id), q.members.length); return flat(u.body.pos, p.at) <= Math.max(p.r, LAND_M) + Math.hypot(a, b); }
   return {
     board, near,
     /** 在船上（還沒放出來）嗎 @param {number} id */
