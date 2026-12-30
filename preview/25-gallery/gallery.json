@@ -851,8 +851,8 @@
         "id": "a6m2",
         "key": "953987998b0c77de52a3",
         "layers": {
-          "far": {"file": "954becd1b24c01207f3d.glb", "bytes": 777124, "tris": 18843},
-          "near": {"file": "318cbe35ec65ef3a776e.glb", "bytes": 1729188, "tris": 62730},
+          "far": {"file": "5516fe44aa9f0b44d27b.glb", "bytes": 777124, "tris": 18843},
+          "near": {"file": "5e4788618ad21d3521b1.glb", "bytes": 1729188, "tris": 62730},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -862,16 +862,16 @@
             "a6m2-paint": {"file": "62f87b7d965b2d6d1048.webp", "bytes": 54136},
             "a6m2-normal": {"file": "df5392cb5c0068b9fad0.webp", "bytes": 18172},
             "swatch-paint-0": {"file": "a718319046d22ba06e47.webp", "bytes": 116},
-            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
+            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-paint-3": {"file": "ef2629cc083aaa3105b1.webp", "bytes": 398}
           },
           "full": {
             "a6m2-paint": {"file": "023f409819a23a4a1ebc.webp", "bytes": 241970},
             "a6m2-normal": {"file": "18ead2cb51752eba7057.webp", "bytes": 129708},
             "swatch-paint-0": {"file": "a718319046d22ba06e47.webp", "bytes": 116},
-            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
+            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-paint-3": {"file": "ef2629cc083aaa3105b1.webp", "bytes": 398}
           }
         }
@@ -1220,8 +1220,8 @@
         "id": "a6m5",
         "key": "d7bec1bb0270d4771d10",
         "layers": {
-          "far": {"file": "8ce77214871e2c52289d.glb", "bytes": 768976, "tris": 18803},
-          "near": {"file": "5c7c2c634d2fe0efee5f.glb", "bytes": 1746360, "tris": 62269},
+          "far": {"file": "bc21e32e3e672451f392.glb", "bytes": 768976, "tris": 18803},
+          "near": {"file": "dc34b548dd6c48851a00.glb", "bytes": 1746360, "tris": 62269},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -1231,19 +1231,19 @@
             "a6m5-skin": {"file": "a01eba09aaddf2159b5f.webp", "bytes": 38306},
             "a6m5-paint": {"file": "45a6ab01d69025a6a827.webp", "bytes": 59176},
             "a6m5-normal": {"file": "bca98b4ecca79d6ec47d.webp", "bytes": 17404},
-            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
-            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
-            "swatch-paint-3": {"file": "8bb849363b5dfacd3e64.webp", "bytes": 472}
+            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
+            "swatch-paint-3": {"file": "8bb849363b5dfacd3e64.webp", "bytes": 472},
+            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46}
           },
           "full": {
             "a6m5-skin": {"file": "03e0582a21683f253165.webp", "bytes": 123920},
             "a6m5-paint": {"file": "f56bd8d195a6ba397cc7.webp", "bytes": 270020},
             "a6m5-normal": {"file": "61431fa04f96304a15f1.webp", "bytes": 118796},
-            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
-            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
-            "swatch-paint-3": {"file": "8bb849363b5dfacd3e64.webp", "bytes": 472}
+            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
+            "swatch-paint-3": {"file": "8bb849363b5dfacd3e64.webp", "bytes": 472},
+            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46}
           }
         }
       },
