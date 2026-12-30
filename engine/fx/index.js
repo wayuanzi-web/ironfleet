@@ -7,6 +7,7 @@ import { measure } from './director/size.js';
 import { makeDecals } from './draw/decals.js';
 import { TRIS, makeGpu } from './draw/gpu.js';
 import { makePool } from './draw/pool.js';
+import { makeSheets } from './draw/sheets.js';
 import { SOLID_TRIS, makeLight, makeSolidGpu } from './draw/solidgpu.js';
 import { makeSolids, toss } from './draw/solids.js';
 import { makeSea } from './sea/index.js';
@@ -35,8 +36,9 @@ const SUNK = new Set(['feather', 'patch', 'deep']), DRY = new Set(['flash', 'bal
  *   unit?: (id: string) => any, hull?: (id: string) => any, weapon?: (id: string) => any,
  *   surface?: (x: number, z: number) => number, ground?: (x: number, z: number) => number, wind?: (x: number, y: number, z: number, out: { x: number, y: number, z: number }) => void,
  *   shared?: any, gl?: any, light?: any, lamps?: readonly any[], sound?: any, shake?: (size: number, inSec: number, sec: number) => void, buzz?: (ms: number) => void, calm?: () => { flash?: boolean, shake?: boolean, buzz?: boolean }, marks?: () => boolean,
- *   tier?: { detail: number, particles: number, tris: number, voices?: number }, world?: () => ({ fires?: any, slicks?: any, wrecks?: any } | null), ledger?: import('../public.d.ts').MemoryLedger, note?: (what: string, why: string) => void, stepSec?: number, noise?: any }} FxOptions
- * `table`＝全部的效果檔；`unit`／`hull`／`weapon`＝查那一型的資料檔；`surface`／`ground`＝海面、地面多高；`calm`＝設定裡「閃光少一點」「晃動少一點」（晃動少＝沒有熱浪，鏡頭那一成由底座降）與「手機震動」開著嗎（沒寫＝開）；`buzz`＝手機震幾毫秒；`marks`＝這一場要不要命中提示音（沒寫＝要）；`world`＝持續的火、油、船骸（快照自己帶了 `world` 就用快照的）；`gl`＝底座的 `base.view.renderer`，給了才有互動海面，沒給的水面全部用貼花
+ *   tier?: { detail: number, particles: number, tris: number, voices?: number }, world?: () => ({ fires?: any, slicks?: any, wrecks?: any } | null), ledger?: import('../public.d.ts').MemoryLedger, note?: (what: string, why: string) => void, stepSec?: number, noise?: any,
+ *   sheet?: (file: string) => Promise<ArrayBuffer> }} FxOptions
+ * `table`＝全部的效果檔；`unit`／`hull`／`weapon`＝查那一型的資料檔；`surface`／`ground`＝海面、地面多高；`calm`＝設定裡「閃光少一點」「晃動少一點」（晃動少＝沒有熱浪，鏡頭那一成由底座降）與「手機震動」開著嗎（沒寫＝開）；`buzz`＝手機震幾毫秒；`marks`＝這一場要不要命中提示音（沒寫＝要）；`world`＝持續的火、油、船骸（快照自己帶了 `world` 就用快照的）；`gl`＝底座的 `base.view.renderer`，給了才有互動海面，沒給的水面全部用貼花；`sheet`＝火球貼圖序列的檔名換內容，和 `gl` 兩樣都有才用，沒有就全用團塊
  */
 /** @param {FxOptions} o @returns {FxHost & { clear(): void, warm(): number, light(l: any): void, sea(s: any): void, dispose(): void, detail(t: { detail: number }): void, readonly stat: any, readonly water: import('./sea/index.js').Sea | null }} */
 export function makeFx(o) {
@@ -44,10 +46,11 @@ export function makeFx(o) {
   const none = () => undefined, surface = o.surface ?? (() => 0), ground = o.ground ?? (() => -1e4), W = { x: 0, y: 0, z: 0 }, said = new Set();
   const book = { defaults: D, unit: o.unit ?? none, hull: o.hull ?? none, weapon: o.weapon ?? none, land: (/** @type {number} */ x, /** @type {number} */ z) => ground(x, z) > surface(x, z), stepSec };
   const pool = makePool(tier.particles), decals = makeDecals(Math.max(4, Math.min(96, Math.floor(tier.tris * 0.35 / TRIS.mark))));
+  const sheets = o.gl && o.sheet ? makeSheets({ gl: o.gl, sheet: o.sheet, detail: tier.detail, note }) : null;
   // 雜訊大家共用一張；碎片、柱身的名額跟著片數走；互動海面照預算表三檔：13 萬、3 萬、1.5 萬個三角形，省電檔沒有
   const noise = o.noise ?? makeNoise(), sun = makeLight(), solids = makeSolids({ chips: Math.round(tier.particles / 4), towers: Math.max(8, Math.round(tier.particles / 50)), shells: 16 }), solidGpu = makeSolidGpu({ scene: o.scene, fog: o.fog, light: sun.uniforms, noise: { value: noise }, rows: solids.rows, bytes: Math.round(solids.bytes + (o.noise ? 0 : 256 * 256 * 4 * 4 / 3)), ledger: o.ledger });
   const cells = tier.tris >= 150000 ? [256, 256] : tier.tris >= 40000 ? [256, 122] : tier.tris >= 20000 ? [192, 86] : null, sea = o.gl && o.shared && cells ? makeSea({ scene: o.scene, gl: o.gl, shared: o.shared, noise: { value: noise }, sim: cells[0], mesh: cells[1], k: K.sea, ledger: o.ledger }) : null;
-  const gpu = makeGpu({ scene: o.scene, fog: o.fog, shared: o.shared, pool, marks: decals.rows, ledger: o.ledger, noise }); if (o.shared) gpu.sea(o.shared); if (o.light) { gpu.light(o.light); sun.set(o.light); }
+  const gpu = makeGpu({ sheets, scene: o.scene, fog: o.fog, shared: o.shared, pool, marks: decals.rows, ledger: o.ledger, noise }); if (o.shared) gpu.sea(o.shared); if (o.light) { gpu.light(o.light); sun.set(o.light); }
   const knob = makeKnob(), glare = makeGlare(K.flash); let detail = tier.detail;
   const ears = makeEars({ sound: o.sound, shake: o.shake, buzz: o.buzz, scale: K, voices: tier.voices ?? 32, buzzOn: () => o.calm?.().buzz !== false, marks: o.marks ?? (() => true) }), warm = makeWarm(o.sound);
 
@@ -75,7 +78,7 @@ export function makeFx(o) {
   function context(L, rnd) {
     o.wind?.(L.at[0], Math.max(10, L.at[1]), L.at[2], W); const [n, s] = GRAIN[L.ring], many = n * Math.sqrt(detail / 4) * knob.now().many, fat = s * Math.min(1.5, (n / Math.max(many, 0.02)) ** 0.3), calm = calmOn() ? K.flash.calm : 1, room = L.hand ? 'own' : 'other', level = L.hand ? 3 : L.spec.priority;
     return {
-      z: L.z, q: L.q, rnd, src: t => source(L, t), dir: L.dir, wet: L.wet, floor: L.floor, slope: L.slope, wind: [W.x, W.y, W.z], many, fat, calm, near: L.ring === 0, level, until: L.stop,
+      z: L.z, q: L.q, rnd, src: t => source(L, t), dir: L.dir, wet: L.wet, floor: L.floor, slope: L.slope, wind: [W.x, W.y, W.z], many, fat, calm, near: L.ring === 0, roll: k => L.ring < 2 && sheets ? sheets.roll(k) : null, ball: !L.parts.some(p => p.p === 'ball' && p.along !== 'dir') ? null : L.spec.drive?.by === 'powder' ? 'powder' : L.z.fuel > 0.5 || L.spec.drive?.by === 'fuelKg' || L.parts.some(p => p.p === 'ball' && (p.fuel ?? 0) > 0.5) ? 'fuel' : 'he', level, until: L.stop,
       add: (b, r) => { if (pool.add(b, r && r !== 'own' ? r : room, level)) born++; }, mark: m => { decals.add({ ...m, level: Math.max(m.level, L.hand ? 3 : 1) }); },
       k: K.sea, ground: (x, z) => (L.wet ? surface(x, z) : Math.max(surface(x, z), ground(x, z))),
       sea: p => { if (!sea || !L.wet) return false; const x = p.x ?? L.at[0], z = p.z ?? L.at[2]; return sea.push({ t: now, floor: L.floor, hand: L.hand, seed: rnd(), ...p, x, z }, eye); },
@@ -184,7 +187,7 @@ export function makeFx(o) {
     /** 換一段、還原存檔：全部收掉，下一格照狀態重新長出來 */ clear() { waiting.length = 0; clear(); },
     /** @param {any} l `world.light` */ light(l) { gpu.light(l); sun.set(l); }, /** @param {any} s `world.shared` */ sea: s => gpu.sea(s),
     /** 換畫質檔的細節（片數名額要重開才會變） @param {{ detail: number }} t */ detail(t) { detail = t.detail; },
-    get stat() { return { live: live.length, born, bits: pool.stat, marks: decals.stat, flashes: glare.stat, solids: solids.stat, sea: sea?.win ?? null, sent: gpu.sent, haze: gpu.heat.live, bytes: gpu.bytes + solids.bytes + (sea?.bytes ?? 0), rings: live.map(L => RING_NAMES[L.ring]), white: veil.white, ears: ears.stat }; },
+    get stat() { return { live: live.length, born, bits: pool.stat, marks: decals.stat, flashes: glare.stat, solids: solids.stat, sea: sea?.win ?? null, sent: gpu.sent, rolls: [...(sheets?.ready ?? [])], loading: !!sheets?.busy, haze: gpu.heat.live, bytes: gpu.bytes + solids.bytes + (sea?.bytes ?? 0), rings: live.map(L => RING_NAMES[L.ring]), white: veil.white, ears: ears.stat }; },
     /** 互動海面本身：測試讀數字用，沒有就是 null */ get water() { return sea; },
     dispose() { clear(); gpu.dispose(); solidGpu.dispose(); sea?.dispose(); if (!o.noise) noise.dispose(); },
   };
