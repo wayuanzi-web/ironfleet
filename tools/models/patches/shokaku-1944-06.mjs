@@ -4,5 +4,5 @@ import { detail } from './shokaku-close.mjs';
 import { flags, moving } from './shokaku-moving.mjs';
 export default async function (d) { const { director } = rebuild(d); moving(d, director); mounts(d); bare(d); await flags(d, ['ensign']); }
 // 近景：平常版的複本加細節，走道與砲台換成圓的
-export function close(d) { bare(d); detail(d, (K) => bridge(sides(d, K))); }
-// 共用檔 c63dc8a91d98
+export function close(d) { bare(d); detail(d, (K, fit) => bridge(sides(d, K, fit), fit)); }
+// 共用檔 ba712c6e12fa

@@ -33,3 +33,7 @@ test('合成：不爆音、同一份配方每次一樣、會一直響的頭尾�
   for (const [k, r] of Object.entries(all)) { const w = synth(r, 22050, k); let p = 0, e = 0, step = 0; for (let i = 0; i < w.length; i++) { assert.ok(Number.isFinite(w[i])); p = Math.max(p, Math.abs(w[i])); e += w[i] ** 2; if (i) step = Math.max(step, Math.abs(w[i] - w[i - 1])); } assert.ok(p <= 1 && p > 0.3, `${k} ${p}`); assert.ok(Math.sqrt(e / w.length) > 0.02, k); if (loops(r) && r.kind !== 'beep') assert.ok(Math.abs(w[0] - w[w.length - 1]) <= step, k); }
   assert.deepEqual(synth(BUILTIN['blast.s'], 8000, 'q'), synth(BUILTIN['blast.s'], 8000, 'q')); near(spin(all.p, 1), 1.25, 1e-9); near(spin(all.p, 0), 800 / 2160, 1e-9);
 });
+test('濾波門檻：交了 cut 就用比較低的那一個；沒交的和底座照距離算的一樣', () => {
+  const at = (d, k, o) => { const r = rig(); r.mix.play('a', { at: [d, 0, 0] }, { t: -30, own: 1, ...k }); r.run(1 / 60, o); return r.outs[0].set[2]; };
+  assert.equal(at(900, {}), 10000); assert.equal(at(900, { cut: 700 }), 700); assert.equal(at(900, { cut: 15000 }), 10000); assert.equal(at(900, { cut: 700 }, { water: true }), 700); assert.equal(at(900, { cut: 5000 }, { water: true }), 900); assert.equal(at(900, {}, { water: true }), 900);
+});

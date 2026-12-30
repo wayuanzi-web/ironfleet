@@ -109,9 +109,9 @@ export interface RampageSetup {
   readonly showCombo: boolean;
   /** 玩家沒了，隔幾秒換新的 */
   readonly respawnSec: number;
-  /** 場長上限，秒。從整條鏈開打算起；`usedSec` 加這一段打了幾秒，到了還沒贏就用 `timeout` 收場 */
+  /** 場長上限，秒。從整條鏈開打算起；`usedSec` 加這一段打了幾秒，到了還沒贏就用 `timeout` 收場。這一段自己的收場以後等彈落地的時間不算；「看結算」出來以後按的也算到了收場 */
   readonly failAfterSec: number;
-  /** 前面打完的段一共用掉幾秒（每一段結果的 `step` 換成秒加起來）；第一段是 0。段間的頁面、過場、暫停不算；重來過的只算留著的那一次 */
+  /** 前面打完的段一共用掉幾秒（每一段結果的 `step` 減 `waited`，換成秒加起來；核心 `makeRoute` 的 `playedSec` 算好的）；第一段是 0。段間的頁面、過場、暫停不算；重來過的只算留著的那一次 */
   readonly usedSec: number;
 }
 /** 一個分隊；換好座標的戰役檔欄位（0-5a 第 17 題） */
@@ -191,6 +191,8 @@ export type SegEnd = "won" | "failed" | "over" | "trip" | "lost" | "timeout" | "
 /** 填進整場紀錄這一步的 `result`。中途離開沒有結果 */
 export interface BattleResult {
   readonly outcome: Outcome; readonly step: Step;
+  /** `step` 裡有幾步是這一段自己的收場以後在等彈落地：不算進無雙的場長上限。沒有等是 0；提早按離開以後、收場以前的不算在這裡 */
+  readonly waited: Step;
   readonly ended: SegEnd;
   /** 整條鏈還走不走。`stop`＝鏈到此為止，`nextStep()` 回 `end`；`next`＝往下問。`stop` 的：只有一段的、最後一步、收場是 `failed` `lost` `timeout` `script-lose`、段有自己的任務而 `outcome` 是 `lose`（`trip` 除外） */
   readonly chain: "next" | "stop";
@@ -273,8 +275,25 @@ export interface Snapshot {
   readonly areas: readonly { readonly id: string; readonly kind: "rain" | "cloud-hole" | "smoke" | "dust"; readonly at: Vec3; readonly radiusM: number; readonly topM: number }[];
   /** 這一刻的環境：海況、雲、能見度、風…，格子和 `BattleSetup.env` 一樣，但時間表會在途中改它，所以畫面（天、海、雲）讀這一份，不讀開場那一份。核心一定會給；不是核心給的假快照可以不寫，沒寫就照開場的 */
   readonly env?: Json;
-  /** 會變的世界的版本號；變了畫面才重讀彈坑、建物、油火 */
+  /** 會變的世界的版本號；變了畫面才重讀 `world`。只在同一場裡比：開了新的一場、讀了存檔，一律重讀 */
   readonly worldRev: number;
+  /** 會變的世界：彈坑、建物、著火的地方、海面油火、船骸。直接指到核心那一份，只能讀 */
+  readonly world: WorldView;
+}
+/** 畫面讀的會變的世界（0-5a 第 13 題）。內容變了，`Snapshot.worldRev` 一定跟著變。除了 `props`，`id` 在一場之內不重用 */
+export interface WorldView {
+  /** 建物與佈景物：只列狀態變過的，沒列的照場景原樣。`id` 是場景裡的編號，`hp` 是剩幾成（0–1） */
+  readonly props: readonly { readonly id: number; readonly state: ZoneState; readonly hp: number }[];
+  /** 地上的痕跡。`kind`：`crater` 彈坑；`depthM` 是往下幾公尺，負的是隆起 */
+  readonly marks: readonly { readonly id: number; readonly kind: string; readonly at: Vec3; readonly radiusM: number; readonly depthM: number }[];
+  /** 著火的地方。`until` 是第幾步熄，null 是不會自己熄。船、飛機身上的火不在這裡，讀 `UnitView.zones` */
+  readonly fires: readonly { readonly id: number; readonly at: Vec3; readonly radiusM: number; readonly until?: Step | null }[];
+  /** 海面上的油；`burning` 是正在燒 */
+  readonly slicks: readonly { readonly id: number; readonly at: Vec3; readonly radiusM: number; readonly burning: boolean; readonly until?: Step | null }[];
+  /** 坐底、擱淺、翻覆擱底的船。`type` 兵器代號，`name` 分隊，`rot` 姿態，`hdg` 航向（弧度），`box` 外形盒。
+   *  `unit` 是這一段的單位編號：那一艘還在 `units` 裡的，畫 `units` 那一艘，不要再畫一次；同一艘只有一筆。前一段帶來的是 null，照這裡畫。
+   *  這裡連沒被發現的敵艦也有，只給畫面畫船骸：地圖、標記、提示不准拿它來標敵艦，標敵艦只讀 `intel` */
+  readonly wrecks: readonly { readonly id: number; readonly unit: UnitId | null; readonly type: RefId; readonly name: GroupId; readonly at: Vec3; readonly rot: Quat; readonly hdg: number; readonly box: { readonly lo: Vec3; readonly hi: Vec3 }; readonly rest: Exclude<Rest, "drifting" | null> }[];
 }
 export interface UnitView {
   readonly id: UnitId; readonly unit: RefId; readonly group: GroupId; readonly side: SideId;
@@ -288,8 +307,19 @@ export interface UnitView {
   readonly parts: Readonly<Record<string, number>>;
   /** 依種類的輔助值（0-5a 第 2 題 `aux`）：油門、G、舵、橫傾、深度… */
   readonly aux: Readonly<Record<string, number>>;
-  /** 給沉沒演出的狀態；不是船就沒有 */
-  readonly sink?: Json;
+  /** 給沉沒演出的船況。`life` 是 `dying` 而且行為模組交了才有；沒有就不演，照 `pos`、`rot` 畫 */
+  readonly sink?: SinkView;
+}
+/** 進入沉沒中那一刻的船況。行為模組交一次，之後整包不變，讀檔後還在；只給畫面演沉沒，不准拿來判輸贏或寫回去 */
+export interface SinkView {
+  /** 浮沉模組存出來的那一包（`save()`），拿去錄完整的沉沒。沒有就照 `verdict` 演腳本版 */
+  readonly flood?: Json;
+  /** 水深幾公尺：一個數，或 [船首, 舯, 船尾] */
+  readonly depth: number | readonly [number, number, number];
+  /** 模擬的定案，和事件 `sink-verdict`、`UnitResult` 的 `sinkClass`、`also` 同一個；演出不准和它不同 */
+  readonly verdict: { readonly sinkClass: string; readonly also: readonly string[] };
+  /** 進入沉沒中的時刻，這一段開場起算的秒數（和 `Snapshot.t` 同一個鐘） */
+  readonly at: number;
 }
 export interface ShotView { readonly id: ShotId; readonly weapon: RefId; readonly by: UnitId; readonly pos: Vec3; readonly vel: Vec3; readonly etaSec?: number }
 export interface PlayerView {

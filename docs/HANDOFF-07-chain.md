@@ -1,6 +1,6 @@
 # 交接：07 戰場核心・1-3a 補（好幾段的路線與收場）
 
-**做完的**：好幾段的鏈、打完還有航程或選擇的鏈，核心都走得動、收得了場。中間段離開、被擊落、「看結算」，整條鏈的累計、輸贏、重來、「還贏不贏得了」，存檔與重播都接上。參考程式 `docs/plans/07-chain/` 搬進引擎並刪掉，只留 `chain.mjs` 一行轉出 `engine/core/chain.js`：`test/core/route-one.test.js` 是既有的標準，還在引用它，不能和功能同一筆改。**另開一筆**把那一行引用改成引擎的，再刪這個檔。規則沒有改，正本還是 `docs/plans/07-engine.md` 第 17 題。
+**做完的**：好幾段的鏈、打完還有航程或選擇的鏈，核心都走得動、收得了場。中間段離開、被擊落、「看結算」，整條鏈的累計、輸贏、重來、「還贏不贏得了」，存檔與重播都接上。參考程式 `docs/plans/07-chain/` 搬進引擎並刪掉（`route-one.test.js` 的引用在 #150 單獨改）。規則沒有改，正本還是 `docs/plans/07-engine.md` 第 17 題。
 
 **做法簿**：第 1 號，照 BP-FLOW-001。**引擎能力**：用到 CAP-03，已做好。
 
@@ -40,6 +40,23 @@
 | 合稱兩段指不同隊、沒寫 `segment`：核心丟例外 | 主控定案。只有一段寫、或各段一樣的，沒有第二種意思，不用寫 | `chain.js` 的 `whoIs()` |
 | `protect` 沒寫數量＝全部；`strafe-chain` 要滿 `times`；`close` 照規則的 `hits` | 段裡本來就這樣判，參考程式把沒寫的當 1 | `tally.js` 的 `bounds()` |
 
+### 後續小修（#125 第 3 輪審核的建議，主控定案）
+| 決定 | 為什麼 | 退回 |
+|---|---|---|
+| 收場以後等彈落地的時間不算進無雙的場長上限：當場不判 `timeout`，`BattleResult.waited` 記等了幾步，下一段的 `usedSec` 用 `playedSec()` 扣掉，畫面上剩幾秒停住 | 玩家這時候什麼都不能做，不該因為等而輸 | `end.js` 第 4 點拿掉 `!s0.due`；`waited` 留著給 0 |
+| 提早按離開的照算進上限，到了這一段自己的收場才開始不算 | 不然快到上限時先按離開會比留下來划算；`single.test.js` 本來就這樣定 | 同上 |
+| 中間段停手以後全場停火、不再放新的進場；時間表照跑，寫好的爆炸照算 | 只改計數會自相矛盾：船到下一段已經沉了，卻算有保住 | `battle.js` 的 `truce()` |
+| 等落地只看「敵人射的、重武器」，不再另外查是不是收場以前射的 | 停火以後不會有新的 | `nowIs()` 的 `foe` |
+| 合稱互相包含，開場就丟例外 | 拆不完；合稱裡只該列分隊 | `roster.js` 的 `noLoops()` |
+| 最後一段、只有一段的，「看結算」出來以後按的，等落地也不算進上限 | 和 `endWhen` 收場的一致：同一顆炸彈不該一個贏一個輸 | `end.js` 的 `going()` 與用它的那一行拿掉 |
+| 上面那一條，還在往回飛、開過去的不適用：照舊等它到，照算進上限 | 當成到了收場就不等它飛回家，會少拿「回來」那顆星；等它又不算時間，會比自己飛划算 | 同上 |
+| 等落地的時候，時間表寫死的輸贏不再理會 | 玩家什麼都不能做 | `end.js` 第 1 點拿掉兩個 `!s0.due` |
+| 提早按離開以後，寫死的輸贏照算 | 不然快要被判輸時先按離開就躲得掉 | 改成看 `s0.stopAt` |
+
+存檔格式加到 3（收場狀態多了 `dueAt`），舊存檔照現有規則說不能讀。
+
+還沒定的：「整條鏈幾秒內贏」那種星（`win` 的 `within`）照舊把等落地的時間算進去；從第二段起會吃到前一段等的那幾十秒。灰模量到不公平再改。敵機收場以前就在飛、收場以後才撞下來的，照算。
+
 ## 限制
 - `close`、`strafe-chain`、`streak` 要在同一段裡做滿。同一隊兩段都到同一個地方，`reach` 各算一次。
 - 每段各自有任務的鏈，被擊落可能比留到最後好（0-5e 就列出來的），由 1-2 列出提醒。
@@ -48,13 +65,13 @@
 
 ## 請主控轉給別條線
 - **08（1-2 接好幾段的開場）**：
-  - `goal`、`watch`、`chainState` 直接叫 `taskOf`、`watchList`、`chainState`；`carryIn()` 的 `holds` 給 `holdsBefore(run, campaign)`。不要另寫。寫法照 `test/core/chain-fight.mjs` 的 `setupOf()`。
+  - `goal`、`watch`、`chainState` 直接叫 `taskOf`、`watchList`、`chainState`；`carryIn()` 的 `holds` 給 `holdsBefore(run, campaign)`。無雙的 `usedSec` 叫 `playedSec(前面的整場紀錄)`，不要自己加 `step`。不要另寫。寫法照 `test/core/chain-fight.mjs` 的 `setupOf()`。
   - `checkRoutes`、`fitRun`、`combosOf` 的替身在 `test/core/route-kit.mjs`，做好正式的就讓測試改讀正式的。
   - **合稱的檢查一起搬**：`checkRoutes` 裡「合稱只在自己那一段有效」那一節，用核心 `makeRoute` 給的 `meanings(名字, run, campaign)`，超過一筆又沒寫 `segment` 就擋；錯誤樣本照 `chain.test.js` 最後一節那九種寫法。點名的那一段沒有這個合稱，也擋。`08-content-format.md` 的 `sets` 那一格請補一句「只在自己那一段有效」。
   - 請加一條提醒（不擋）：第一段的隊在第二段寫進 `fresh`、任務又問「保住」它的，第一段沉掉的會不算數，因為只看最後一段。
-  - `docs/plans/08-content-format.md` 有兩處、`docs/HANDOFF-08.md` 一處還寫 `docs/plans/07-chain/`，請改成上面的檔名。
+  - `test/core/goal-of.mjs` 的 `usedSec`（約第 109 行）還是自己加 `step`，沒扣等落地的時間：同一份紀錄它給 100.2 秒、核心給 12.0 秒，上限 60 秒的第二段會一開場就 `timeout`。它是既有的標準，不和功能同一筆改；接 `playedSec` 時單獨一筆改掉，不要照抄。第 1 行註解裡的 `docs/plans/07-chain/` 也一起改。
 - **1-9（組裝）**：`makeRoute({ resolve, goalOf, swap, kinds })` 從 `engine/schema/` 拿零件，做出來的六支就是公開的那六支。中間段離開以後給「快轉」「跳過」，沒有「現在結算」；`end-ask` 出現時 `tmp.result` 會變回按得動。
-- **09**：`docs/plans/09-shell-look.md` 一處還寫 `07-chain/`。**06**：`docs/HANDOFF-06-bomber.md` 的表是當時的紀錄，不用改。
+- **06**：`docs/HANDOFF-06-bomber.md` 的表是當時的紀錄，不用改。
 - **1-3b**：條件多了 `released.countKills`、`tonnage.countDoomed`、`inflight` 的 `from` 與 `by`。新增會跨段的條件時，要在 `tally.js` 選好是相加、看最後、取最差，還是同一段裡做滿，並用 `carried` 不重複算。
 
 ## 坑

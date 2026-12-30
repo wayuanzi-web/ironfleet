@@ -85,7 +85,7 @@ export function gear(P, M, A, W, G) {
   p(M.leg, tube([at(0, -0.055), at(0, 0.055)], 0.034, 12)); p(M.leg, tube([at(J - 0.19, -0.02), at(0.05, -0.06)], 0.016, 8)); p(M.bare, tube([at(0.05, -0.07), at(0.05, -0.045)], 0.02, 8)); for (const [a, b] of [[[J - 0.05, 0.045], [J + 0.07, 0.11]], [[J + 0.07, 0.11], [bend + 0.01, 0.04]]]) p(M.leg, plate([at(a[0], 0.045, a[1]), at(a[0], -0.005, a[1]), at(b[0], 0.005, b[1]), at(b[0], 0.035, b[1])], unit(cross(sub(at(b[0], 0, b[1]), at(a[0], 0, a[1])), out)), 0.012)); p(M.black, tube([at(0.05, 0.02, -0.04), at(J - 0.05, 0.02, -0.048), at(bend + 0.08, off * 0.8, -0.036), at(L - 0.06, off, -0.03)], 0.006, 6));
   wheel(M, p, at(L, 0), out, g.tyre, g.tyreW / 2);
   // 蓋板跟著支柱走，用三根短桿接住
-  for (const [m, t] of G.legDoor) parts.push([m, t]); const lining = G.legDoor.get(M.lining); const near = (s, f) => { const q = at(s, 0.02, f); let best = null; for (const t of lining) for (const v of t) { const d = Math.hypot(v[1] - q[1], v[2] - q[2]); if (!best || d < best[0]) best = [d, v]; } return best[1].slice(0, 3); };
+  for (const [m, t] of G.legDoor) parts.push([m, t]); const lining = G.legDoor.get(M.well); const near = (s, f) => { const q = at(s, 0.02, f); let best = null; for (const t of lining) for (const v of t) { const d = Math.hypot(v[1] - q[1], v[2] - q[2]); if (!best || d < best[0]) best = [d, v]; } return best[1].slice(0, 3); };
   for (const s of [0.12, J - 0.13, bend - 0.12]) for (const f of [-0.07, 0.07]) p(M.leg, tube([at(s, 0.01), add(near(s, f), sub(at(s, 0.01), near(s, f)), 0.12)], 0.008, 6)); 
   const r = G.ang < 0 ? { min: G.ang, max: 0 } : { min: 0, max: G.ang }; A.joint('gearM', { right: { at: G.at, axis: G.axis, ...r, rate: 0.6 }, parts: M1(...parts) });
 }
