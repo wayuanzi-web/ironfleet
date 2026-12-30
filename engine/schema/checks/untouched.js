@@ -104,7 +104,7 @@ function fixedUnit(file, ch, S, id) {
     const loose = COUNTS.includes(k) && !a.part && !a.cargo;
     if (!loose && (meant(a) || (a.group === undefined && 'group' in CONDITIONS[k].args && !COUNTS.includes(k)))) return `輸贏或事件的 ${k} 要看它是哪一型`;
   }
-  if (meant([roles.map((R) => [R.home, R.start?.on, R.onDry]), S.ceaseFire, file.segments.map((X) => X.carry)])) return '返航、起飛、補給或帶入點了它的名';
+  if (meant([roles.map((R) => [R.home, R.start?.on, R.onDry]), S.ceaseFire, segsOf(file, ch).map((X) => X.carry)])) return '返航、起飛、補給或帶入點了它的名';
   if (meant([ch.goal, ...roles.map((R) => R.goal)].flatMap((G) => Object.values(G ?? {})).flatMap((x) => list(x?.orders).map((o) => o.target)))) return '題目點了它的名';
   const told = [byId(S.groups, id)?.order, (S.events ?? []).flatMap(acts).filter((a) => a.order && meant(a.order)).map((a) => a.to)];
   return /"(launch|unload)"/.test(JSON.stringify(told)) ? '它要放飛機、放人下去' : '';
