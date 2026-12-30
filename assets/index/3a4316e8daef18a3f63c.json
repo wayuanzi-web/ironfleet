@@ -1,0 +1,12 @@
+{
+  "id": "taiho-1944",
+  "key": "3a4316e8daef18a3f63c",
+  "layers": {
+    "far": {"file": "e9d1b438d00b115fead6.glb", "bytes": 564900, "tris": 19355},
+    "near": {"file": "afe482e7a7796fdeb785.glb", "bytes": 1752228, "tris": 90764},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {"half": {"swatch-paint-0": {"file": "e9b90f63b908121de5c4.webp", "bytes": 90}}, "full": {"swatch-paint-0": {"file": "e9b90f63b908121de5c4.webp", "bytes": 90}}}
+}

@@ -1,0 +1,12 @@
+{
+  "id": "myoko-1942",
+  "key": "82b8e45081874041b07e",
+  "layers": {
+    "far": {"file": "2c456a6facb34f85bd88.glb", "bytes": 422244, "tris": 12816},
+    "near": {"file": "321366aabe6928166dd4.glb", "bytes": 1908048, "tris": 90088},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {"half": {"swatch-paint-0": {"file": "1276cddea3c679b2e8ae.webp", "bytes": 98}}, "full": {"swatch-paint-0": {"file": "1276cddea3c679b2e8ae.webp", "bytes": 98}}}
+}
