@@ -76,5 +76,6 @@ test('不是五二型換漆：機砲不伸出前緣、下巴有進氣口、排�
   const d = await once; const W = wing(PLAN); const g = PLAN.guns.wing;
   assert.ok(Math.abs(g.z - W.le(g.x)) < 0.05, `砲口離前緣 ${g.z - W.le(g.x)}`); assert.ok(M52.guns.wing.z < g.z - 0.2, '五二型的砲管應該伸得比較前面');
   const low = Math.min(...[...tris(node(d, 'LOD0', 'intact'))].flatMap(({ p }) => p).filter((q) => q[2] < PLAN.chin.z0 + 0.25 && Math.abs(q[0]) < 0.05).map((q) => q[1])); assert.ok(low < -0.6, `下巴最低 ${low}`);
-  assert.equal(PLAN.stubs.length, 1); assert.ok(M52.stubs.length > 1); close(PLAN.cowl.z1, -2.092, 0.01, '引擎罩後緣（量自三視圖）'); assert.ok(PLAN.cowl.z1 < M52.cowl.z1 - 0.05, '引擎罩應該比五二型早收尾');
+  assert.equal(PLAN.stubs.length, 1); assert.ok(M52.stubs.length > 1); assert.ok(PLAN.cowl.z1 < M52.cowl.z1 - 0.05, '引擎罩應該比五二型早收尾');
 });
+test('引擎罩後緣照三視圖量的位置', () => close(PLAN.cowl.z1, -2.092, 0.01, '引擎罩後緣'));
