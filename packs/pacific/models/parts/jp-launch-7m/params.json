@@ -1,0 +1,6 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "note": "自動產生，不要手改：tools/models/patches/ship/dd-parts.mjs。7.5 公尺內火艇，後段蓋帆布，吊在艇柱上用的（沒有艇架）。原點＝龍骨，艏朝 −z",
+ "recipe": {"make":"jp-boat","L":7.5,"cradle":false,"kind":"launch","B":2.1,"D":1.05,"cabin":0.68,"cover":true}
+}

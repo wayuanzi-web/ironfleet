@@ -2,9 +2,9 @@
 // 尺寸：查得到的寫在各零件的 refs.json，其餘是推估。原點與朝向同零件庫：座的中心、砲口朝 −z。
 import fs from 'node:fs';
 import { DARK, METAL, Shapes, tidy } from './kit.mjs';
-const OWN = { author: '本專案（照公開的尺寸數字做的）', license: '自己做的' }; const deg = (d) => Math.round((d * Math.PI / 180) * 1e4) / 1e4; const NAV = '查不到（頁面沒有授權說明）；只取數字';
+const OWN = { author: '本專案（照公開的尺寸數字做的）', license: '自己做的' }; export const deg = (d) => Math.round((d * Math.PI / 180) * 1e4) / 1e4; export const NAV = '查不到（頁面沒有授權說明）；只取數字';
 const LIBS = (shapes) => [...new Set(shapes.map((s) => s.lib))].sort();
-const part = (id, note, refs, more) => ({ id, params: tidy({ schema: 1, type: 'ship', note, ...more }), refs: { source: OWN, checked: '2026-12-30', ...refs }, materials: more.shapes ? LIBS(more.shapes) : ['steel-hull', 'paint-matte', 'metal-bare', 'canvas', 'glass'] });
+export const part = (id, note, refs, more) => ({ id, params: tidy({ schema: 1, type: 'ship', note, ...more }), refs: { source: OWN, checked: '2026-12-30', ...refs }, materials: more.shapes ? LIBS(more.shapes) : ['steel-hull', 'paint-matte', 'metal-bare', 'canvas', 'glass'] });
 
 // 五〇口徑三年式二號 20.3 公分連裝，妙高型以後的重巡共用。旋轉部底面是原點；砲座露出甲板的部分由船身做
 function gun20() {
@@ -45,4 +45,4 @@ function gun12() {
     { shapes: S.list, yaw: { min: deg(-180), max: deg(180), rate: deg(10) }, guns: [{ at: [0, trun, 0], muzzle: [0, 0, -4.55], pitch: { min: deg(-10), max: deg(75), rate: deg(6.5) }, shapes: G.list }] });
 }
 export const PARTS = [gun20, gun12, mg25, mg13, folded, launch];
-export const partFiles = (root) => PARTS.map((f) => f(root)).map(({ id, params, refs, materials }) => ({ dir: `packs/pacific/models/parts/${id}`, files: { 'params.json': { ...params, note: `自動產生，不要手改：tools/models/patches/ship/parts.mjs。${params.note}` }, 'spec.json': { id, schema: 1, level: 5, origin: 'own', materials }, 'refs.json': refs } }));
+export const partFiles = (root, list = PARTS) => list.map((f) => f(root)).map(({ id, params, refs, materials }) => ({ dir: `packs/pacific/models/parts/${id}`, files: { 'params.json': { ...params, note: `自動產生，不要手改：tools/models/patches/ship/${list === PARTS ? 'parts' : 'dd-parts'}.mjs。${params.note}` }, 'spec.json': { id, schema: 1, level: 5, origin: 'own', materials }, 'refs.json': refs } }));
