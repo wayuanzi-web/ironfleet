@@ -2,11 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { open, run, finish, named, hands, BUSY } from './lab.js';
-import { RULES, group, island } from './fakes.js';
+import { RULES, SIT, group, island } from './fakes.js';
 import { add, setProp } from '../world-state.js';
 import { carryIn, applyCarry } from '../carry.js';
 import { replay } from '../replay.js';
 
+/** 熱鬧的那一場裡玩家的那一架 */ const PILOT = { ...SIT, unit: 10 };
 const KINDS = ['props', 'marks', 'fires', 'slicks', 'wrecks'], copy = b => JSON.stringify(b.snapshot().world);
 /** 前一段帶來的：一個彈坑、兩處火（一處 3 秒就熄）、一片油火（6 秒熄）、一棟毀了的、一艘沉的 */
 const OLD = () => ({
@@ -23,11 +24,11 @@ test('快照的 world 就是核心那一份：五樣都在，版本號與下一�
   for (const k of KINDS) { assert.equal(w[k], h.live[k], k); assert.equal(w[k].length, OLD()[k].length, k); } run(b, 8); for (const k of KINDS) assert.equal(b.snapshot().world[k], h.live[k], k + ' 打了一陣子還是同一份');
 });
 test('看不看，模擬都一樣', () => {
-  const go = look => { const b = open({ ...BUSY(), worldState: OLD() }), press = hands(4), out = []; run(b, 40, (x, n) => { press(x, n); if (look) copy(x); if (n % 300 === 0) out.push(x.hash()); }); return [...out, b.hash()]; };
+  const go = look => { const b = open({ ...BUSY(), worldState: OLD() }), press = hands(4, PILOT), out = []; run(b, 40, (x, n) => { press(x, n); if (look) copy(x); if (n % 300 === 0) out.push(x.hash()); }); return [...out, b.hash()]; };
   assert.deepEqual(go(true), go(false));
 });
 test('worldRev 沒變，world 就一模一樣；彈坑、火熄了、建物毀了、船沉在淺水，每一樣都會讓它變', () => {
-  const h = {}, b = open({ ...BUSY(), worldState: OLD() }, spy(h)), press = hands(4); let rev = b.snapshot().worldRev, was = copy(b), turns = 0;
+  const h = {}, b = open({ ...BUSY(), worldState: OLD() }, spy(h)), press = hands(4, PILOT); let rev = b.snapshot().worldRev, was = copy(b), turns = 0;
   const look = () => { const s = b.snapshot(), now = copy(b); if (s.worldRev === rev) assert.equal(now, was, `第 ${s.step} 步：內容變了，版本號沒變`); else { turns++; assert.ok(s.worldRev > rev); } rev = s.worldRev; was = now; };
   run(b, 60, (x, n) => { press(x, n); look(); }); look(); assert.ok(turns >= 2, String(turns)); assert.deepEqual(b.snapshot().world.fires.map(f => f.id), [3], '到時間的那一處熄了'); assert.equal(b.snapshot().world.slicks.length, 0);
   for (const change of [() => setProp(h.live, 7, { state: 'ok', hp: 1 }), () => setProp(h.live, 8, { state: 'suppressed', hp: 0.4 }), () => add(h.live, 'marks', { kind: 'crater', at: [0, 0, 0], radiusM: 3, depthM: 1 }, 64), () => add(h.live, 'slicks', { at: [0, 0, 0], radiusM: 9, burning: true, until: null }, 24)]) {
@@ -43,7 +44,7 @@ test('前一段帶來的船骸，編號是空的：這一段的單位從 1 編�
   const one = open(SHOAL(), { world: island }); run(one, 60); const two = open({ worldState: { ...OLD(), wrecks: structuredClone(one.snapshot().world.wrecks) } }); assert.equal(two.snapshot().world.wrecks.at(-1).type, 'hull'); assert.equal(two.snapshot().world.wrecks.at(-1).unit, null);
 });
 test('存了再讀：world 與 worldRev 都對得上，之後一路相同', () => {
-  const b = open({ ...BUSY(), worldState: OLD() }), press = hands(4); run(b, 30, press); const c = b.core.restoreBattle(b.save(), RULES); assert.ok(!('code' in c), JSON.stringify(c).slice(0, 80));
+  const b = open({ ...BUSY(), worldState: OLD() }), press = hands(4, PILOT); run(b, 30, press); const c = b.core.restoreBattle(b.save(), RULES); assert.ok(!('code' in c), JSON.stringify(c).slice(0, 80));
   assert.deepEqual(c.snapshot().world, b.snapshot().world); assert.equal(c.snapshot().worldRev, b.snapshot().worldRev); assert.notEqual(c.snapshot().world.marks, b.snapshot().world.marks, '讀回來的是另一份');
   for (let i = 0; i < 20; i++) { run(b, 1); run(c, 1); assert.equal(copy(c), copy(b), `再 ${i + 1} 秒`); assert.equal(c.snapshot().worldRev, b.snapshot().worldRev); }
 });
@@ -73,7 +74,7 @@ test('各種航向的船骸，結果與紀錄存了再讀都逐位元相同；�
   assert.ok(tilted >= 5, '兩邊的航向都試到了');
 });
 test('熱鬧的一場：結果、輸入紀錄存了再讀都逐位元相同；命令裡的負零照零記', () => {
-  for (const seed of [1, 2, 3, 4]) { const b = open({ ...BUSY(), endWhen: { t: 60 } }), press = hands(seed); const { r } = finish(b, 120, press); assert.deepStrictEqual(json(r), r); assert.deepStrictEqual(json(b.log()), b.log()); }
+  for (const seed of [1, 2, 3, 4]) { const b = open({ ...BUSY(), endWhen: { t: 60 } }), press = hands(seed, PILOT); const { r } = finish(b, 120, press); assert.deepStrictEqual(json(r), r); assert.deepStrictEqual(json(b.log()), b.log()); }
   const b = open({ groups: [group('mate', 'blue', 'hull', [0, 0, 3000]), group('bb', 'red', 'hull', [0, 0, -30000])] }); assert.equal(b.command({ to: 'mate', do: 'goto', at: [-0, 0, -0] }), ''); b.step(1); assert.deepStrictEqual(json(b.log()), b.log());
 });
 test('先擱淺再沉的船，船骸只留最後那一筆；帶到下一段也只有一艘', () => {
@@ -83,4 +84,13 @@ test('先擱淺再沉的船，船骸只留最後那一筆；帶到下一段也�
 test('開場資料裡有負零：存檔的開場經過 JSON，讀回來接著打，後面才進場的也一樣；傳進來的那一份不被改', () => {
   const late = group('late', 'red', 'hull', [-0, -0, -9000], { hdg: -0, enter: 'event' }), x = { groups: [group('bb', 'red', 'hull', [-0, 0, -20000], { hdg: -0 }), late], events: [{ id: 'in', when: { t: 20 }, do: { spawn: 'late' } }] }, b = open(x); assert.ok(Object.is(x.groups[1].hdg, -0));
   run(b, 5); const s = b.save(), c = b.core.restoreBattle({ ...s, setup: json(s.setup) }, RULES); assert.ok(!('code' in c)); assert.equal(c.log().head.setupHash, b.log().head.setupHash); run(b, 30); run(c, 30); assert.equal(named(b, 'late').length, 1); assert.equal(c.hash(), b.hash());
+});
+test('熱鬧的一場玩家真的坐上去了：有轉向、有投彈，不是只有按了不能用的備註', () => {
+  const b = open({ ...BUSY(), endWhen: { t: 60 } }); finish(b, 120, hands(1, PILOT)); const did = new Set(b.log().entries.filter(e => e.kind === 'action').map(e => e.a)); for (const a of ['steer', 'fire.main', 'drop.main']) assert.ok(did.has(a), a);
+});
+test('動作的數字是負零：紀錄裡記成零，存了再讀逐位元相同', () => {
+  const b = open(BUSY()); b.sit(PILOT); b.step(1); assert.equal(b.act('drop.main', -0), ''); b.step(1); const e = b.log().entries.find(x => x.a === 'drop.main'); assert.ok(e && Object.is(e.v, 0)); assert.deepStrictEqual(json(b.log()), b.log());
+});
+test('打完才存、讀回來再拿結果：和當場拿的一樣，過 JSON 也逐位元相同', () => {
+  for (const hdg of [-0.3, 0.3, -2.5]) { const { r, first } = two(hdg), c = first.core.restoreBattle(first.save(), RULES); assert.ok(!('code' in c)); assert.deepStrictEqual(c.result(), r); assert.deepStrictEqual(json(c.result()), c.result()); }
 });
