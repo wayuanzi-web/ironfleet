@@ -166,10 +166,7 @@
      "speed": 11.3,
      "order": {
       "do": "goto",
-      "at": [
-       -20000,
-       0
-      ],
+      "aheadM": 20000,
       "speed": 11.3
      }
     },
@@ -178,19 +175,10 @@
      "side": "red",
      "unit": "pacific.yahagi-1945",
      "name": "ship.yahagi",
-     "at": [
-      -1500,
-      0
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -21500,
-       0
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": 1500,
+      "rightM": 0
      }
     },
     {
@@ -198,19 +186,10 @@
      "side": "red",
      "unit": "pacific.akizuki-1945",
      "name": "ship.suzutsuki",
-     "at": [
-      -1061,
-      1061
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -21061,
-       1061
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": 1061,
+      "rightM": 1061
      }
     },
     {
@@ -218,19 +197,10 @@
      "side": "red",
      "unit": "pacific.kagero-1945",
      "name": "ship.isokaze",
-     "at": [
-      0,
-      1500
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -20000,
-       1500
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": 0,
+      "rightM": 1500
      }
     },
     {
@@ -238,19 +208,10 @@
      "side": "red",
      "unit": "pacific.kagero-1945",
      "name": "ship.hamakaze",
-     "at": [
-      1061,
-      1061
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -18939,
-       1061
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": -1061,
+      "rightM": 1061
      }
     },
     {
@@ -258,19 +219,10 @@
      "side": "red",
      "unit": "pacific.kagero-1945",
      "name": "ship.yukikaze",
-     "at": [
-      1500,
-      0
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -18500,
-       0
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": -1500,
+      "rightM": 0
      }
     },
     {
@@ -278,19 +230,10 @@
      "side": "red",
      "unit": "pacific.asashio-1945",
      "name": "ship.kasumi",
-     "at": [
-      1061,
-      -1061
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -18939,
-       -1061
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": -1061,
+      "rightM": -1061
      }
     },
     {
@@ -298,19 +241,10 @@
      "side": "red",
      "unit": "pacific.hatsuharu-1945",
      "name": "ship.hatsushimo",
-     "at": [
-      0,
-      -1500
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -20000,
-       -1500
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": 0,
+      "rightM": -1500
      }
     },
     {
@@ -318,19 +252,10 @@
      "side": "red",
      "unit": "pacific.akizuki-1945",
      "name": "ship.fuyutsuki",
-     "at": [
-      -1061,
-      -1061
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -21061,
-       -1061
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": 1061,
+      "rightM": -1061
      }
     },
     {
@@ -338,11 +263,11 @@
      "side": "red",
      "unit": "pacific.yugumo-1945",
      "name": "ship.asashimo",
-     "at": [
-      8660,
-      -5000
-     ],
-     "hdg": 270,
+     "offset": {
+      "of": "yamato",
+      "fwdM": -8660,
+      "rightM": -5000
+     },
      "speed": 0,
      "order": {
       "do": "hold"
@@ -387,7 +312,7 @@
     {
      "id": "zeros-in",
      "when": {
-      "t": 40
+      "t": 60
      },
      "do": {
       "spawn": [
@@ -527,7 +452,27 @@
            }
           }
          ],
-         "first": 1
+         "first": 1,
+         "patch": [
+          {
+           "set": "groups.yamato.hdg",
+           "to": 270
+          },
+          {
+           "set": "areas.cloud-hole.drift",
+           "to": [
+            -11.3,
+            0.0
+           ]
+          },
+          {
+           "set": "areas.squall.at",
+           "to": [
+            -6955,
+            -1863
+           ]
+          }
+         ]
         },
         {
          "id": "cap-right",
@@ -551,6 +496,26 @@
              "part": "mid"
             }
            }
+          }
+         ],
+         "patch": [
+          {
+           "set": "groups.yamato.hdg",
+           "to": 90
+          },
+          {
+           "set": "areas.cloud-hole.drift",
+           "to": [
+            11.3,
+            0.0
+           ]
+          },
+          {
+           "set": "areas.squall.at",
+           "to": [
+            6955,
+            -1863
+           ]
           }
          ]
         },
@@ -1222,10 +1187,7 @@
      "speed": 11.3,
      "order": {
       "do": "goto",
-      "at": [
-       -20000,
-       0
-      ],
+      "aheadM": 20000,
       "speed": 11.3
      }
     },
@@ -1234,19 +1196,10 @@
      "side": "red",
      "unit": "pacific.yahagi-1945",
      "name": "ship.yahagi",
-     "at": [
-      -1500,
-      0
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -21500,
-       0
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": 1500,
+      "rightM": 0
      }
     },
     {
@@ -1254,19 +1207,10 @@
      "side": "red",
      "unit": "pacific.akizuki-1945",
      "name": "ship.suzutsuki",
-     "at": [
-      -1061,
-      1061
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -21061,
-       1061
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": 1061,
+      "rightM": 1061
      }
     },
     {
@@ -1274,19 +1218,10 @@
      "side": "red",
      "unit": "pacific.kagero-1945",
      "name": "ship.isokaze",
-     "at": [
-      0,
-      1500
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -20000,
-       1500
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": 0,
+      "rightM": 1500
      }
     },
     {
@@ -1294,19 +1229,10 @@
      "side": "red",
      "unit": "pacific.kagero-1945",
      "name": "ship.hamakaze",
-     "at": [
-      1061,
-      1061
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -18939,
-       1061
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": -1061,
+      "rightM": 1061
      }
     },
     {
@@ -1314,19 +1240,10 @@
      "side": "red",
      "unit": "pacific.kagero-1945",
      "name": "ship.yukikaze",
-     "at": [
-      1500,
-      0
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -18500,
-       0
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": -1500,
+      "rightM": 0
      }
     },
     {
@@ -1334,19 +1251,10 @@
      "side": "red",
      "unit": "pacific.asashio-1945",
      "name": "ship.kasumi",
-     "at": [
-      1061,
-      -1061
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -18939,
-       -1061
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": -1061,
+      "rightM": -1061
      }
     },
     {
@@ -1354,19 +1262,10 @@
      "side": "red",
      "unit": "pacific.hatsuharu-1945",
      "name": "ship.hatsushimo",
-     "at": [
-      0,
-      -1500
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -20000,
-       -1500
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": 0,
+      "rightM": -1500
      }
     },
     {
@@ -1374,19 +1273,10 @@
      "side": "red",
      "unit": "pacific.akizuki-1945",
      "name": "ship.fuyutsuki",
-     "at": [
-      -1061,
-      -1061
-     ],
-     "hdg": 270,
-     "speed": 11.3,
-     "order": {
-      "do": "goto",
-      "at": [
-       -21061,
-       -1061
-      ],
-      "speed": 11.3
+     "offset": {
+      "of": "yamato",
+      "fwdM": 1061,
+      "rightM": -1061
      }
     },
     {
@@ -1394,11 +1284,11 @@
      "side": "red",
      "unit": "pacific.yugumo-1945",
      "name": "ship.asashimo",
-     "at": [
-      8660,
-      -5000
-     ],
-     "hdg": 270,
+     "offset": {
+      "of": "yamato",
+      "fwdM": -8660,
+      "rightM": -5000
+     },
      "speed": 0,
      "order": {
       "do": "hold"
@@ -1473,6 +1363,9 @@
    "id": "cloud-1500",
    "set": "cloud",
    "first": 1,
+   "arms": [
+    "breakthrough"
+   ],
    "patch": [
     {
      "set": "segments.strike.env.cloud.baseM",
@@ -1501,6 +1394,9 @@
   {
    "id": "cloud-600",
    "set": "cloud",
+   "arms": [
+    "breakthrough"
+   ],
    "patch": [
     {
      "set": "segments.strike.env.cloud.baseM",
@@ -1518,176 +1414,7 @@
    "first": 1,
    "patch": [
     {
-     "set": "segments.strike.groups.yamato.at",
-     "to": [
-      0,
-      0
-     ]
-    },
-    {
      "set": "segments.strike.groups.yamato.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.yamato.order.at",
-     "to": [
-      -20000,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.at",
-     "to": [
-      -1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.yahagi.order.at",
-     "to": [
-      -21500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.at",
-     "to": [
-      -1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.order.at",
-     "to": [
-      -21061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.at",
-     "to": [
-      0,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.isokaze.order.at",
-     "to": [
-      -20000,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.at",
-     "to": [
-      1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.order.at",
-     "to": [
-      -18939,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.at",
-     "to": [
-      1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.order.at",
-     "to": [
-      -18500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.at",
-     "to": [
-      1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.kasumi.order.at",
-     "to": [
-      -18939,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.at",
-     "to": [
-      0,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.order.at",
-     "to": [
-      -20000,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.at",
-     "to": [
-      -1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.order.at",
-     "to": [
-      -21061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.at",
-     "to": [
-      8660,
-      -5000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.hdg",
      "to": 270
     },
     {
@@ -1711,176 +1438,7 @@
    "set": "course",
    "patch": [
     {
-     "set": "segments.strike.groups.yamato.at",
-     "to": [
-      0,
-      0
-     ]
-    },
-    {
      "set": "segments.strike.groups.yamato.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.yamato.order.at",
-     "to": [
-      -20000,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.at",
-     "to": [
-      -1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.yahagi.order.at",
-     "to": [
-      -21500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.at",
-     "to": [
-      -1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.order.at",
-     "to": [
-      -21061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.at",
-     "to": [
-      0,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.isokaze.order.at",
-     "to": [
-      -20000,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.at",
-     "to": [
-      1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.order.at",
-     "to": [
-      -18939,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.at",
-     "to": [
-      1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.order.at",
-     "to": [
-      -18500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.at",
-     "to": [
-      1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.kasumi.order.at",
-     "to": [
-      -18939,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.at",
-     "to": [
-      0,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.order.at",
-     "to": [
-      -20000,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.at",
-     "to": [
-      -1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.hdg",
-     "to": 270
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.order.at",
-     "to": [
-      -21061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.at",
-     "to": [
-      8660,
-      -5000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.hdg",
      "to": 270
     },
     {
@@ -1904,176 +1462,7 @@
    "set": "course",
    "patch": [
     {
-     "set": "segments.strike.groups.yamato.at",
-     "to": [
-      0,
-      0
-     ]
-    },
-    {
      "set": "segments.strike.groups.yamato.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.yamato.order.at",
-     "to": [
-      20000,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.at",
-     "to": [
-      1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.yahagi.order.at",
-     "to": [
-      21500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.at",
-     "to": [
-      1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.order.at",
-     "to": [
-      21061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.at",
-     "to": [
-      0,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.isokaze.order.at",
-     "to": [
-      20000,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.at",
-     "to": [
-      -1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.order.at",
-     "to": [
-      18939,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.at",
-     "to": [
-      -1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.order.at",
-     "to": [
-      18500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.at",
-     "to": [
-      -1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.kasumi.order.at",
-     "to": [
-      18939,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.at",
-     "to": [
-      0,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.order.at",
-     "to": [
-      20000,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.at",
-     "to": [
-      1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.order.at",
-     "to": [
-      21061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.at",
-     "to": [
-      -8660,
-      5000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.hdg",
      "to": 90
     },
     {
@@ -2097,176 +1486,7 @@
    "set": "course",
    "patch": [
     {
-     "set": "segments.strike.groups.yamato.at",
-     "to": [
-      0,
-      0
-     ]
-    },
-    {
      "set": "segments.strike.groups.yamato.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.yamato.order.at",
-     "to": [
-      20000,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.at",
-     "to": [
-      1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.yahagi.order.at",
-     "to": [
-      21500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.at",
-     "to": [
-      1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.order.at",
-     "to": [
-      21061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.at",
-     "to": [
-      0,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.isokaze.order.at",
-     "to": [
-      20000,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.at",
-     "to": [
-      -1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.order.at",
-     "to": [
-      18939,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.at",
-     "to": [
-      -1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.order.at",
-     "to": [
-      18500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.at",
-     "to": [
-      -1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.kasumi.order.at",
-     "to": [
-      18939,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.at",
-     "to": [
-      0,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.order.at",
-     "to": [
-      20000,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.at",
-     "to": [
-      1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.hdg",
-     "to": 90
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.order.at",
-     "to": [
-      21061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.at",
-     "to": [
-      -8660,
-      5000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.hdg",
      "to": 90
     },
     {
@@ -2290,176 +1510,7 @@
    "set": "course",
    "patch": [
     {
-     "set": "segments.strike.groups.yamato.at",
-     "to": [
-      0,
-      0
-     ]
-    },
-    {
      "set": "segments.strike.groups.yamato.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.yamato.order.at",
-     "to": [
-      0,
-      20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.at",
-     "to": [
-      0,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.yahagi.order.at",
-     "to": [
-      0,
-      21500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.at",
-     "to": [
-      1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.order.at",
-     "to": [
-      1061,
-      21061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.at",
-     "to": [
-      1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.isokaze.order.at",
-     "to": [
-      1500,
-      20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.at",
-     "to": [
-      1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.order.at",
-     "to": [
-      1061,
-      18939
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.at",
-     "to": [
-      0,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.order.at",
-     "to": [
-      0,
-      18500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.at",
-     "to": [
-      -1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.kasumi.order.at",
-     "to": [
-      -1061,
-      18939
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.at",
-     "to": [
-      -1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.order.at",
-     "to": [
-      -1500,
-      20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.at",
-     "to": [
-      -1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.order.at",
-     "to": [
-      -1061,
-      21061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.at",
-     "to": [
-      -5000,
-      -8660
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.hdg",
      "to": 0
     },
     {
@@ -2483,176 +1534,7 @@
    "set": "course",
    "patch": [
     {
-     "set": "segments.strike.groups.yamato.at",
-     "to": [
-      0,
-      0
-     ]
-    },
-    {
      "set": "segments.strike.groups.yamato.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.yamato.order.at",
-     "to": [
-      0,
-      20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.at",
-     "to": [
-      0,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.yahagi.order.at",
-     "to": [
-      0,
-      21500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.at",
-     "to": [
-      1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.order.at",
-     "to": [
-      1061,
-      21061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.at",
-     "to": [
-      1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.isokaze.order.at",
-     "to": [
-      1500,
-      20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.at",
-     "to": [
-      1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.order.at",
-     "to": [
-      1061,
-      18939
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.at",
-     "to": [
-      0,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.order.at",
-     "to": [
-      0,
-      18500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.at",
-     "to": [
-      -1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.kasumi.order.at",
-     "to": [
-      -1061,
-      18939
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.at",
-     "to": [
-      -1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.order.at",
-     "to": [
-      -1500,
-      20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.at",
-     "to": [
-      -1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.hdg",
-     "to": 0
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.order.at",
-     "to": [
-      -1061,
-      21061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.at",
-     "to": [
-      -5000,
-      -8660
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.hdg",
      "to": 0
     },
     {
@@ -2676,176 +1558,7 @@
    "set": "course",
    "patch": [
     {
-     "set": "segments.strike.groups.yamato.at",
-     "to": [
-      0,
-      0
-     ]
-    },
-    {
      "set": "segments.strike.groups.yamato.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.yamato.order.at",
-     "to": [
-      0,
-      -20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.at",
-     "to": [
-      0,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.yahagi.order.at",
-     "to": [
-      0,
-      -21500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.at",
-     "to": [
-      -1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.order.at",
-     "to": [
-      -1061,
-      -21061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.at",
-     "to": [
-      -1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.isokaze.order.at",
-     "to": [
-      -1500,
-      -20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.at",
-     "to": [
-      -1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.order.at",
-     "to": [
-      -1061,
-      -18939
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.at",
-     "to": [
-      0,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.order.at",
-     "to": [
-      0,
-      -18500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.at",
-     "to": [
-      1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.kasumi.order.at",
-     "to": [
-      1061,
-      -18939
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.at",
-     "to": [
-      1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.order.at",
-     "to": [
-      1500,
-      -20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.at",
-     "to": [
-      1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.order.at",
-     "to": [
-      1061,
-      -21061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.at",
-     "to": [
-      5000,
-      8660
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.hdg",
      "to": 180
     },
     {
@@ -2869,176 +1582,7 @@
    "set": "course",
    "patch": [
     {
-     "set": "segments.strike.groups.yamato.at",
-     "to": [
-      0,
-      0
-     ]
-    },
-    {
      "set": "segments.strike.groups.yamato.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.yamato.order.at",
-     "to": [
-      0,
-      -20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.at",
-     "to": [
-      0,
-      -1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yahagi.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.yahagi.order.at",
-     "to": [
-      0,
-      -21500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.at",
-     "to": [
-      -1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.suzutsuki.order.at",
-     "to": [
-      -1061,
-      -21061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.at",
-     "to": [
-      -1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.isokaze.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.isokaze.order.at",
-     "to": [
-      -1500,
-      -20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.at",
-     "to": [
-      -1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.hamakaze.order.at",
-     "to": [
-      -1061,
-      -18939
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.at",
-     "to": [
-      0,
-      1500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.yukikaze.order.at",
-     "to": [
-      0,
-      -18500
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.at",
-     "to": [
-      1061,
-      1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.kasumi.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.kasumi.order.at",
-     "to": [
-      1061,
-      -18939
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.at",
-     "to": [
-      1500,
-      0
-     ]
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.hatsushimo.order.at",
-     "to": [
-      1500,
-      -20000
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.at",
-     "to": [
-      1061,
-      -1061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.hdg",
-     "to": 180
-    },
-    {
-     "set": "segments.strike.groups.fuyutsuki.order.at",
-     "to": [
-      1061,
-      -21061
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.at",
-     "to": [
-      5000,
-      8660
-     ]
-    },
-    {
-     "set": "segments.strike.groups.asashimo.hdg",
      "to": 180
     },
     {
@@ -3106,6 +1650,97 @@
     {
      "set": "segments.strike.groups.zeros.hdg",
      "to": 45
+    }
+   ]
+  },
+  {
+   "id": "zeros-60s",
+   "set": "zeros-time",
+   "first": 1,
+   "rampage": [
+    0
+   ],
+   "patch": [
+    {
+     "set": "segments.strike.events.zeros-in.when",
+     "to": {
+      "t": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "zeros-50s",
+   "set": "zeros-time",
+   "rampage": [
+    0
+   ],
+   "patch": [
+    {
+     "set": "segments.strike.events.zeros-in.when",
+     "to": {
+      "t": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "zeros-55s",
+   "set": "zeros-time",
+   "rampage": [
+    0
+   ],
+   "patch": [
+    {
+     "set": "segments.strike.events.zeros-in.when",
+     "to": {
+      "t": 55
+     }
+    }
+   ]
+  },
+  {
+   "id": "zeros-65s",
+   "set": "zeros-time",
+   "rampage": [
+    0
+   ],
+   "patch": [
+    {
+     "set": "segments.strike.events.zeros-in.when",
+     "to": {
+      "t": 65
+     }
+    }
+   ]
+  },
+  {
+   "id": "zeros-70s",
+   "set": "zeros-time",
+   "rampage": [
+    0
+   ],
+   "patch": [
+    {
+     "set": "segments.strike.events.zeros-in.when",
+     "to": {
+      "t": 70
+     }
+    }
+   ]
+  },
+  {
+   "id": "zeros-75s",
+   "set": "zeros-time",
+   "rampage": [
+    0
+   ],
+   "patch": [
+    {
+     "set": "segments.strike.events.zeros-in.when",
+     "to": {
+      "t": 75
+     }
     }
    ]
   }
