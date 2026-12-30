@@ -1,0 +1,29 @@
+{
+ "說明": "時間線的主線：過場卡、終戰卡、支線、終戰以後的、公開名單。",
+ "samples": [
+  {"name":"主線：這一格沒有過場卡","of":"timeline","patch":[{"remove":"mainline.1.card"}],"path":"mainline.1.card","say":"必填"},
+  {"name":"主線：終戰卡沒有過場卡","of":"timeline","patch":[{"remove":"mainline.3.card"}],"path":"mainline.3.card","say":"必填"},
+  {"name":"主線：終戰卡寫了場次","of":"timeline","patch":[{"set":"mainline.3.scene","to":"small-island/98乙"}],"path":"mainline.3.scene","say":"終戰卡只寫 card"},
+  {"name":"主線：終戰卡寫了兵器","of":"timeline","patch":[{"set":"mainline.3.arms","to":"historic"}],"path":"mainline.3.arms","say":"終戰卡只寫 card"},
+  {"name":"主線：沒有終戰卡","of":"timeline","patch":[{"remove":"mainline.4"},{"remove":"mainline.3"}],"path":"mainline","say":"少了終戰卡"},
+  {"name":"主線：兩張終戰卡","of":"timeline","patch":[{"add":"mainline","item":{"card":"line.card.second-end","end":true}}],"path":"mainline.5.end","say":"只有一張"},
+  {"name":"主線：終戰卡後面又是一般的場","of":"timeline","patch":[{"remove":"mainline.4.epilogue"}],"path":"mainline.4","say":"只放 epilogue"},
+  {"name":"主線：終戰以後的放在前面","of":"timeline","patch":[{"set":"mainline.1.epilogue","to":true}],"path":"mainline.1.epilogue","say":"放在終戰卡後面"},
+  {"name":"主線：終戰以後的又是支線","of":"timeline","patch":[{"set":"mainline.4.side","to":"small-island/98丙"}],"path":"mainline.4.side","say":"不可以又是支線"},
+  {"name":"主線：支線掛在沒有的場","of":"timeline","patch":[{"set":"mainline.2.side","to":"small-island/98乙"}],"path":"mainline.2.side","say":"支線掛不上去"},
+  {"name":"主線：支線掛在自己","of":"timeline","patch":[{"set":"mainline.2.side","to":"alpha-1944/1甲"}],"path":"mainline.2.side","say":"支線掛不上去"},
+  {"name":"主線：支線沒有緊接在後面","of":"timeline","patch":[{"set":"mainline.2.side","to":"small-island/98甲"}],"path":"mainline.2.side","say":"緊接在它掛的那一場（第 1 格）後面"},
+  {"name":"主線：同一場兩次","of":"timeline","patch":[{"set":"mainline.1.scene","to":"small-island/98甲"}],"path":"mainline.1.scene","say":"出現兩次"},
+  {"name":"主線：兩格共用一張卡","of":"timeline","patch":[{"set":"mainline.1.card","to":"line.card.first"}],"path":"mainline.1.card","say":"一格一張"},
+  {"name":"主線：過場卡用了別的字","of":"timeline","patch":[{"set":"mainline.1.card","to":"pack.chapter.one"}],"path":"mainline.1.card","say":"開頭是 line.card."},
+  {"name":"主線：過場卡的字沒寫","of":"timeline","patch":[{"set":"mainline.1.card","to":"line.card.nothing"}],"path":"mainline.1.card","say":"line.card.nothing","level":"full"},
+  {"name":"主線：一場主線的都沒有","of":"timeline","patch":[{"set":"mainline","to":[{"card":"line.card.end","end":true}]}],"path":"mainline","say":"一場主線的都沒有"},
+  {"name":"主線：場不在公開名單上","of":"timeline","patch":[{"set":"schema","to":2}],"path":"mainline.0.scene","say":"還不在公開名單上","also":{"pack":[{"remove":"fake"}]}},
+  {"name":"主線：列了鎖住的場","of":"timeline","patch":[{"set":"schema","to":2}],"path":"mainline.0.scene","say":"是鎖住的","also":{"campaigns/small-island":[{"set":"tier","to":"locked"}]}},
+  {"name":"主線：角色在另一種兵器沒有，又沒寫死兵器","of":"timeline","patch":[{"remove":"mainline.0.arms"}],"path":"mainline.0.arms","say":"玩家選了它就開不了","also":{"campaigns/small-island":[{"remove":"arms.breakthrough.units.scout"}]}},
+  {"name":"主線：角色在寫死的那種兵器沒有","of":"timeline","patch":[{"set":"schema","to":2}],"path":"mainline.0.role","say":"換一個角色或兵器","also":{"campaigns/small-island":[{"remove":"arms.historic.units.scout"}]}},
+  {"name":"主線：兵器那一場沒有","of":"timeline","patch":[{"set":"schema","to":2}],"path":"mainline.0.arms","say":"那一場沒有 historic","also":{"campaigns/small-island":[{"set":"chains.0.arms","to":["breakthrough"]}]}},
+  {"name":"主線：過場卡四行","of":"lang/zh-TW/pack","patch":[{"set":"line.card.first","to":"一\n二\n三\n四"}],"path":"line.card.first","say":"最多 3 行"},
+  {"name":"主線：過場卡太長","of":"lang/zh-TW/pack","patch":[{"set":"line.card.first","to":"字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"}],"path":"line.card.first","say":"上限 120"}
+ ]
+}

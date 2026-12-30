@@ -90,8 +90,8 @@ test('總測試・換編號：忘掉以後兩艘對調，煙散了再出現；�
   const a = dark(null, o), b = dark(swap(HIDE + 12), o), c = [...new Set(a.log.filter(x => x[1] === 'spawn' && x[2]).map(x => x[2].id))]; assert.ok(c.length >= 3, `${msg}：編號換過 ${c}`); assert.ok(a.log.some(x => x[1] === 'spawn' && x[0] > (HIDE + LIFT + 3) * 60 && x[2]), '再看到又打'); same(a, b, 50, msg);
 }));
 test('總測試・躲著時沒了：煙裡沉了一艘、兩艘都沉了，電腦還是照記得的打、照樣去找；命令不會當場說目標沒了', () => each((o, msg) => {
-  // 有預設命令的：跟丟以後照預設的走，做完會回報一次，那一次也不可以說溜嘴
-  for (const [order, standing] of [[{}, null], [{ ifTargetGone: 'nearest' }, null], [{}, { to: 'me', do: 'goto', at: [0, 0, 0] }]]) { const x = { ...o, lift: 0, sec: 40, order, standing, far: !standing }, a = dark(null, x), die = n => (l, t) => { if (t === (HIDE + 3) * 60) for (let i = 0; i < n; i++) l[i].life = 'dying'; }; if (standing) assert.ok(a.said.some(v => v[0] > (HIDE + 4) * 60 && v[1].why === 'arrived'), msg); same(a, dark(die(order.ifTargetGone ? 2 : 1), x), 40, msg, false); }
+  // 有預設命令的：跟丟以後再下一次命令，找不到就照預設的走，做完會回報一次，那一次也不可以說溜嘴
+  for (const [order, standing] of [[{}, null], [{ ifTargetGone: 'nearest' }, null], [{}, { to: 'me', do: 'goto', at: [0, 0, 0] }]]) { const x = { ...o, lift: 0, sec: 40, order, standing, far: !standing, ...(standing ? { more: { events: [smoke(), { id: 'again', when: { t: HIDE + 6 }, do: { order: 'me', to: { do: 'attack', target: 'it' } } }] } } : {}) }, a = dark(null, x), die = n => (l, t) => { if (t === (HIDE + 3) * 60) for (let i = 0; i < n; i++) l[i].life = 'dying'; }; if (standing) assert.ok(a.said.some(v => v[0] > (HIDE + 4) * 60 && v[1].why === 'arrived'), msg); same(a, dark(die(order.ifTargetGone ? 2 : 1), x), 40, msg, false); }
 }));
 test('總測試・看著它沒了：看得到的時候沉的，命令當場知道', () => each((o, msg) => { const a = dark((l, t) => { if (t === 8 * 60) for (const s of l) s.life = 'dying'; }, { ...o, sec: 12 }); assert.deepEqual(a.said.filter(x => x[1].why === 'target-gone').length, 1, msg); }));
 test('總測試・雷達的光點：打癱的和好好的對調，換目標、開火都一樣；玩家親手瞄的拿到的是情報的位置', () => each((o, msg) => {

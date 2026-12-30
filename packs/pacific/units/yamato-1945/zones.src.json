@@ -1,5 +1,6 @@
 {
  "schema": 1,
+ "look": {"grime": 0.6, "seams": 0, "deck": "own", "deckTint": [0.655, 0.667, 0.718]},
  "zones": [
   {
    "zone": "bow",
@@ -79,7 +80,25 @@
    ],
    "fire": 0,
    "recoverSec": 0
-  }
+  },
+  {"zone": "turret-1", "kind": "turret", "hp": 180, "effects": ["guns"], "fire": 0.3, "armorMm": {"front": 650, "side": 250, "rear": 190, "top": 270}, "recoverSec": 20, "suppress": 75},
+  {"zone": "turret-2", "kind": "turret", "hp": 180, "effects": ["guns"], "fire": 0.3, "armorMm": {"front": 650, "side": 250, "rear": 190, "top": 270}, "recoverSec": 20, "suppress": 75},
+  {"zone": "turret-3", "kind": "turret", "hp": 180, "effects": ["guns"], "fire": 0.3, "armorMm": {"front": 650, "side": 250, "rear": 190, "top": 270}, "recoverSec": 20, "suppress": 75},
+  {"zone": "secondary-1", "kind": "turret", "hp": 60, "effects": ["guns"], "fire": 0.3, "armorMm": 25, "recoverSec": 20, "suppress": 25},
+  {"zone": "secondary-2", "kind": "turret", "hp": 60, "effects": ["guns"], "fire": 0.3, "armorMm": 25, "recoverSec": 20, "suppress": 25},
+  {"zone": "boiler", "kind": "engine", "hp": 300, "effects": ["power", {"speed": 0.5}], "fire": 0.4, "armorMm": 410, "recoverSec": 0},
+  {"zone": "engine", "kind": "engine", "hp": 300, "effects": ["power"], "fire": 0.3, "armorMm": 410, "recoverSec": 0},
+  {"zone": "funnel", "kind": "funnel", "hp": 90, "effects": [{"speed": 0.8}], "fire": 0.2, "recoverSec": 0},
+  {"zone": "director", "kind": "radar", "hp": 50, "effects": ["firecontrol"], "fire": 0.1, "recoverSec": 20, "suppress": 25},
+  {"zone": "aft-bridge", "kind": "bridge", "hp": 80, "effects": [], "fire": 0.4, "armorMm": 0, "suppress": 25, "recoverSec": 20},
+  {"zone": "radar", "kind": "radar", "hp": 20, "effects": ["radar"], "fire": 0.1, "recoverSec": 0},
+  {"zone": "ha-starboard", "kind": "aa", "hp": 90, "effects": ["guns"], "fire": 0.25, "recoverSec": 15, "suppress": 35},
+  {"zone": "ha-port", "kind": "aa", "hp": 90, "effects": ["guns"], "fire": 0.25, "recoverSec": 15, "suppress": 35},
+  {"zone": "aa-starboard", "kind": "aa", "hp": 60, "effects": ["guns"], "fire": 0.2, "recoverSec": 15, "suppress": 20},
+  {"zone": "aa-port", "kind": "aa", "hp": 60, "effects": ["guns"], "fire": 0.2, "recoverSec": 15, "suppress": 20},
+  {"zone": "aa-bow", "kind": "aa", "hp": 40, "effects": ["guns"], "fire": 0.2, "recoverSec": 15, "suppress": 15},
+  {"zone": "aa-stern", "kind": "aa", "hp": 40, "effects": ["guns"], "fire": 0.2, "recoverSec": 15, "suppress": 15},
+  {"zone": "catapult", "kind": "catapult", "hp": 40, "effects": [], "fire": 0.6, "recoverSec": 0}
  ],
  "estimated": [
   "全部"

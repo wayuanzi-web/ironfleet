@@ -60,6 +60,26 @@
 | 名字不可以是 `constructor` 這類程式語言自己的字 | 查表會查到別的東西 | `tables/types.js`、`shape.js` |
 | 假場景的高度檔與地面圖用算式產生 | 真檔要用建模程式，假包不進模型線 | `format/fake-terrain.js` |
 
+## 11-3a：主線的格式與進度（2026-12-30）
+照 `docs/plans/06-mainline.md` 第 10 節。寫錯的樣本在 `packs/_fake/bad/mainline.json`；怎麼用在 `engine/schema/README.md`「主線」。
+
+| 自己決定的 | 為什麼 | 怎麼退回 |
+|---|---|---|
+| 時間線升到第 2 版，舊檔自動升：沒寫兵器的補「史實」，卡的代號照順序給 | `card` 變必填、`arms` 的預設改了意思，照規矩要升版。現在只有假內容包有時間線 | `migrate/index.js` 拿掉登記 |
+| 主線的場要在 `tools/check/public.json` 上，不在就擋（主控同意） | 「全部在公開名單上」只看 `tier` 不夠；假的包不發佈，不查 | `checks/files.js` 拿掉那一行 |
+| 支線一定緊接在它那一場後面；有主線就一定有一張終戰卡 | 「照順序」只有一種讀法；走完看終戰卡 | `checks/files.js` 的 `mainline()` |
+| 一格一張卡，不共用；最多 3 行 | 每一張看起來要一樣，不然看得出哪裡帶過 | 同上；`tables/lang.js` 的 `LINE_ROWS` |
+| 這一版沒有的場，進度照留 | 下次加回來還在 | `mainline.js` 的 `fitLine()` 濾掉 |
+| 現在這一站不見了，從最後一個有紀錄的往下接 | 插在前面的新場不會把人拉回去 | 同上 |
+| 備份碼合起來時，同一場自己過的優先；「現在這一站」照這支手機的 | 存檔的合併就是這樣，沒有改它 | `engine/save/` |
+
+#212 審核後的小修（主控定案）：
+- 時間線的訊息只寫第幾格，不印代號；寫壞的格子裡有鎖住的場，也遮成「（鎖住的）」。因此兩筆寫錯的樣本（`files.json` 沒有這一場、`mainline.json` 支線沒緊接）比對的字從代號改成第幾格，擋的事沒變。
+- 寫了 `role`、沒寫 `arms`：那個角色要每一種兵器都有，不然擋。
+- 過場卡（`line.card.*`）的字在 `check:content` 就掃鎖住的場，不等推網站。
+
+「歷史上，……」與「你打沉過它」那兩句的代號還沒定：提案說做主線畫面時再做（定案第 16 項）。要的話是加選填格，不用升版。
+
 ## 還沒做，已經知道的
 - **場景外圈超過 60 公里**：檢查與開場都照場景檔的外圈判，已補測試（`format-reach.test.js`）。沒有場景檔的草稿只提醒「要有外圈」，不擋；還沒有真的超過 60 公里的場景可以試，遠處好不好看、跑不跑得動沒驗過。
 - 收檔會漏一種：無雙先拿掉一隊，只在無雙的挑戰卡甲把它加回來，挑戰卡乙換它的機型。乙單獨看時那一隊不在，新機型沒收。檢查會擋，但訊息說「沒有兵器」。補法：`reach.js` 把每一筆補丁自己寫的內容也掃一次。
@@ -74,6 +94,7 @@
 - 鎖住的場，小卡那一句（`card.<場>`）放到別的文字檔不會擋。
 
 ## 請主控轉給別條線
+- **09（11-3b）**：主線那七支函式在 `engine/public.d.ts` 的「主線」。過場頁的字是 `station.card`，`\n` 換行。`linePlay` 的 `why` 有字就要講；`card-only` 是只看卡、直接往下。**重新開始要先存 `{ line: null }`，再存 `startLine` 的那一份**：`setProgress` 是疊上去的，直接存清不掉舊紀錄，重開網頁又回來。進度現在只有一格 `line`，第二個內容包、完整主線要存哪一格由 11-3b 先定。比這一版新的進度 `fitLine` 回 null，不要拿新的蓋掉它；走完以後又加新場時 `at` 是空字串，首頁要自己找還沒打的那一站。
 - **21、22**：掛點的 `kinds` 用兵器表 `class` 那一套字（`gun` `bomb` `rocket` `missile` `torpedo` `depth` `shell` `flak` `store`），副油箱是 `store`。零戰的 `belly` 現在寫 `tank`，掛副油箱會被擋，要改 `store`。F/A-18 的 `aam-short`、`aam-medium`、`agm`、`asm` 也不是那一套字，什麼飛彈都掛不上，要改 `missile`。檢查現在會提醒。艦上放飛機的彈射位（`floatplane`）不掛武器，不受影響。
 - **07**：`attack` 的 `part` 可能是一整類（`aa`、`turret`），不只是一個分區名。
 - **00**：`package.json` 請加 `"draft": "node tools/check/draft.js"`、`"migrate": "node tools/check/format/migrate.js"`；鎖地基時跑 `node tools/check/format/lock.js --write`。
@@ -91,7 +112,9 @@
   1. 時刻：這裡給 `env.timeSec`（當天第幾秒），世界讀 `env.time`（`"08:00"`）。不改會一律當成中午。
   2. `latLon`：這裡是弧度，世界當度用。
   3. `world.anchors`：這裡已經是 `[東, 上, 南]`，`makePlaces` 還當［東, 北］再翻一次。
-- **07（核心）**：命令的 `target` 寫接點（`{"do":"escort","target":"@spawn_x"}`）檢查收，核心說「指到這一場沒有的隊」。要哪一種由 07 定；不收的話，跟這邊說一聲，檢查改成擋。
+- **命令的對象不收接點**（07 定，核心不改）：`target`、`with`、`from`、`releaseWith`、`spotter`、`launch` 的 `group` 只收分隊、角色、合稱，檢查會擋並說對地點要用哪個命令；條件的 `target` 照收。
+- **01（空戰）**：`fixed-wing` 多兩格選填：`alphaMaxDeg`（檔案寫度，載入後是 `alphaMaxRad`）、`flapLift`；沒寫就不給，用 `engine/air/body.js` 的預設。
+- **加第二種語言**：中文有的檔，那種語言每一個都要有，少一整個檔也擋。
 - **09（外殼）**：穿越的掛載頁列得出哪些武器，就把那份清單給 `openCampaign` 的第四個參數；讀存檔時把 `fitRun` 的 `dropped`、開打前把 `roles[].more.missing` 給玩家看。`BattleSetup.skipped` 是代號，只給除錯與回報，不要直接給玩家看。
 - **00**：`engine/public.d.ts` 這一筆加了 `openCampaign`，和 `buildSetup` 第三個參數的三個選填格（`carryIn`、`applyCarry`、`howMany`），主控同意由 08 寫。第 2 輪再加 `openCampaign` 的 `weapons`，`applyCarry` 改成和 #84（`9c1156c`）的寫法接得上。#43 要是動到同一段，以 #43 為準再接上。
 - **檢查工具（1-6b 要的，1-2 不改既有的檢查）**：`tools/check/deps.js` 的 `SIM` 加上 `engine/world/` 這一層的檔，不含 `engine/world/draw/`；`DRAW` 加上 `engine/world/draw/`。等 `line/09-world` 進主線再加，另開一筆。

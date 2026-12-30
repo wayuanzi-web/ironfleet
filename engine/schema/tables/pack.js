@@ -43,9 +43,13 @@ export default {
     first: [str, MAY, '清單第一個', '', '推薦先玩'],
   },
   主線一格: {
-    scene: [str, MUST, '—', ''],
+    scene: [str, '不是終戰卡必', '—', '', '`"<戰役代號>/<場次>"`，只准放公開名單上的，一場一次'],
+    card: [text, MUST, '—', '', '打這一場之前的過場卡，`line.card.…`；一格一張，不共用'],
     role: [code, MAY, '那一場的 `defaults`', ''],
-    arms: [en('historic', 'breakthrough'), MAY, '`"historic"`（有的話）', ''],
+    arms: [en('historic', 'breakthrough'), MAY, '玩家開始主線時選的', '', '寫了就蓋過玩家選的'],
+    side: [str, MAY, '—', '', '支線：掛在主線的哪一場。放在那一場後面，不算在「共幾場」裡'],
+    epilogue: [bool, MAY, '`false`', '', '終戰以後的，放在終戰卡後面，不玩也算走完'],
+    end: [bool, MAY, '`false`', '', '終戰卡：只寫 `card`。有主線就一定有一張，而且只有一張'],
   },
   規則包: {
     id: [code, MUST, '—', 'CAP-09'],

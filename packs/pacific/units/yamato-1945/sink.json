@@ -1,7 +1,7 @@
 {
   "id": "pacific.yamato-1945",
   "schema": 1,
-  "from": {"kind": "own", "hash": "16306d1fd39c5b04"},
+  "from": {"kind": "own", "hash": "111fa8e201460939"},
   "generated": "自動產生，不要手改；來源是 sink.src.json 與模型",
   "estimated": ["compartments", "weights", "openings"],
   "lengthM": 262.99,
@@ -396,11 +396,82 @@
   "counterFloodMaxM3": 2500,
   "innerBreach": 0.2,
   "burnPumpSec": 0,
-  "magazine": {"direct": true, "igniteBy": ["bomb", "missile", "shell-ap"], "directHits": 3, "fuseSec": 40, "fire": true, "burnSec": 100, "capsize": false, "tiltDeg": 120},
+  "magazine": {"direct": true, "igniteBy": ["bomb", "missile", "shell-ap"], "directHits": 3, "fuseSec": 40, "fire": true, "burnSec": 100, "capsize": true, "tiltDeg": 120},
   "classify": {},
   "physics": {"id": "yamato", "zhit": 128, "tp0": 60, "snap": 6.01},
   "knobs": {},
-  "cases": {},
+  "cases": {
+    "hist": {
+      "name": "史實",
+      "label": "史實　坊之岬 1945/4/7（左舷魚雷為主）",
+      "o": {"tc": 120, "v0": 9, "tMax": 200},
+      "clock": [12,32],
+      "hits": [
+        ["tf",540, "bomb",5,9,40],
+        ["tf",545, "bomb",-6,9,52],
+        ["tf",780, "torp",-1,0,-62],
+        ["tf",3900, "torp",-1,0,-20],
+        ["tf",3905, "torp",-1,0,2],
+        ["tf",3912, "torp",-1,0,26],
+        ["tf",4320, "torp",-1,0,40],
+        ["tf",4330, "torp",1,0,74],
+        ["tf",5280, "torp",-1,0,-40],
+        ["tf",5700, "torp",-1,0,10],
+        ["tf",6000, "torp",-1,0,-6],
+        ["tf",6006, "torp",-1,0,55],
+        ["tf",6300, "torp",-1,0,30]
+      ]
+    },
+    "bow2": {
+      "name": "艏兩舷",
+      "label": "艦艏兩舷魚雷（鐵達尼式：艦艏先沉、斷裂、艉段翹起）",
+      "o": {"tc": 80, "v0": 6, "ua": 1, "bab": 34, "te": 0.25, "tMax": 240, "pitchQ": 10, "tearTrim": 56, "tear": 40, "magTilt": 999},
+      "hits": [
+        ["tf",0, "torp",-1,0,-104],
+        ["tf",5, "torp",1,0,-98],
+        ["tf",60, "torp",-1,0,-88],
+        ["tf",65, "torp",1,0,-80],
+        ["tf",120, "torp",-1,0,-70],
+        ["tf",125, "torp",1,0,-64]
+      ]
+    },
+    "stern2": {
+      "name": "艉兩舷",
+      "label": "艦艉兩舷魚雷（艉沉後側翻）",
+      "o": {"tc": 80, "v0": 6, "tMax": 240},
+      "hits": [["tf",0, "torp",-1,0,104],["tf",5, "torp",1,0,98],["tf",60, "torp",-1,0,90],["tf",65, "torp",1,0,84],["tf",120, "torp",-1,0,70],["tf",125, "torp",1,0,62]]
+    },
+    "one": {
+      "name": "單舷",
+      "label": "單舷 9 雷（快速翻覆）",
+      "o": {"tc": 60, "v0": 8, "tMax": 200},
+      "hits": [
+        ["tf",0, "torp",-1,0,-90],
+        ["tf",20, "torp",-1,0,-62],
+        ["tf",40, "torp",-1,0,-38],
+        ["tf",60, "torp",-1,0,-15],
+        ["tf",80, "torp",-1,0,5],
+        ["tf",100, "torp",-1,0,25],
+        ["tf",120, "torp",-1,0,45],
+        ["tf",140, "torp",-1,0,68],
+        ["tf",160, "torp",-1,0,90]
+      ]
+    },
+    "keel1": {"name": "龍骨下 1 發", "label": "龍骨下水中爆炸 1 發（只裂）", "o": {"tc": 20, "v0": 6, "tMax": 70}, "hits": [["t",2, "keel",0,0,-7,{"Q": 300}]]},
+    "keel2": {
+      "name": "龍骨下 2 發",
+      "label": "龍骨下水中爆炸 2 發（V 字斷背）",
+      "o": {"tc": 20, "v0": 6, "tMax": 200},
+      "hits": [["t",2, "keel",0,0,-7,{"Q": 300}],["t",9, "keel",0,0,-9,{"Q": 300}]]
+    },
+    "light": {
+      "name": "輕傷",
+      "label": "輕傷（2 雷 2 彈，反注水扶正、不沉）",
+      "o": {"tc": 30, "v0": 9, "tMax": 75, "torpA": 7},
+      "hits": [["tf",0, "torp",-1,0,-20],["tf",40, "torp",-1,0,30],["tf",80, "bomb",4,9,-60],["tf",90, "bomb",-5,9,40]]
+    },
+    "mag2": {"name": "二番直擊", "label": "二番主砲彈藥庫直擊（瞬間斷成兩段）", "o": {"tc": 20, "v0": 8, "tMax": 200}, "hits": [["t",1.5, "mag",0,10,-27]]}
+  },
   "deckMap": {
     "cellM": 3,
     "x0": -21,
