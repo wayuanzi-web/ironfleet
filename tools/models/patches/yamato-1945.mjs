@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import { apply, find, triangles } from '../lib/doc.mjs';
 import { subset } from '../lib/lumps.mjs';
 import { mountsOf } from '../lib/mounts.mjs';
+import sharp from 'sharp';
 import { read } from '../lib/process.mjs';
+import { pixels, webpRaw } from '../lib/textures.mjs';
 
 // ── 改網格的小工具（座標都是全船座標；砲的原型是原型自己的座標）──
 const own = (n) => { let m = n.getMesh(); if (m.listParents().filter((p) => p.propertyType === 'Node').length > 1) { m = m.clone(); for (const p of m.listPrimitives()) { m.removePrimitive(p); m.addPrimitive(p.clone()); } n.setMesh(m); } return m; };
@@ -118,12 +120,45 @@ function wells(n, seg) {
   });
   q.forEach((l, k) => add(n, 'vc', l, SOOT[k]));
 }
-// 平常版的漆面：經典版的鏽水與髒污貼圖只有近景用，只載一段近景時隔壁那段會乾淨得跳色。這裡讓平常版用同一張，照近景的貼法（6 公尺一格，朝上朝下的面前後拉長 6 倍）
+// 平常版的漆面：經典版的鏽水與髒污貼圖只有近景用，只載一段近景時隔壁那段會乾淨得跳色。這裡讓平常版用同一張，照近景的貼法（6 公尺一格，朝上朝下的面前後拉長 6 倍）；船側另外處理，見 side()
 async function weather(d) {
   const src = await read(fs.readFileSync(new URL('../../../packs/pacific/models/sea/yamato-1945/source-close.glb', import.meta.url))); const from = src.getRoot().listMaterials().find((m) => m.getName() === 'vc').getBaseColorTexture();
-  const tex = d.createTexture(from.getName()).setImage(from.getImage()).setMimeType(from.getMimeType()); const swap = new Map(); const L0 = find(d, 'LOD0'); const done = new Set(); 
+  const tex = d.createTexture(from.getName()).setImage(from.getImage()).setMimeType(from.getMimeType()); const swap = new Map(); const L0 = find(d, 'LOD0'); await side(d, L0, src); lamps(d); const done = new Set(); 
   const go = (n) => { const mesh = n.getMesh(); if (mesh && !done.has(mesh)) { done.add(mesh); for (const p of mesh.listPrimitives()) dirty(d, p, tex, swap); } n.listChildren().forEach(go); }; go(L0);
   for (const n of d.getRoot().listNodes()) if (n.getName().startsWith('part_')) n.traverse((o) => { for (const p of o.getMesh()?.listPrimitives() || []) dim(p, [0.79, 0.78, 0.77]); }); // 小砲遠距層也在用，不貼圖，只調暗到那張圖的平均
+}
+// 船側：平常版原本是另一張乾淨的漆面，和近景接在一起會有一條直的色差。改用近景那一張（上半左舷、下半右舷，縮成一半大）；近景的舷窗是做出來的，貼圖上沒有，把平常版畫的舷窗蓋上去
+const shrink = (img, w, h) => sharp(img).resize(w, h, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
+const nameOf = (p) => p.getMaterial().getExtras().from || p.getMaterial().getName();
+const SIDEPX = [4096, 1024]; const HOLES = 0.47; const DARK = [45, 75]; // 舷窗只在這個比例以上的地方找；亮度低於 45 全蓋、高於 75 不蓋
+async function side(d, L0, src) {
+  const paint = (doc) => doc.getRoot().listMaterials().find((m) => m.getName() === 'hull'); const mat = paint(d); const [W, H] = SIDEPX; const half = H / 2;
+  const [far, near] = await Promise.all([pixels(await shrink(paint(src).getBaseColorTexture().getImage(), W, H)), pixels(await shrink(mat.getBaseColorTexture().getImage(), W, half))]); const out = far.data;
+  for (let y = 0; y < half * HOLES; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const lum = (near.data[i] + near.data[i + 1] + near.data[i + 2]) / 3; const k = Math.min(1, Math.max(0, (DARK[1] - lum) / (DARK[1] - DARK[0]))); if (k) for (const o of [i, i + half * W * 4]) for (let c = 0; c < 3; c++) out[o + c] += (near.data[i + c] - out[o + c]) * k; }
+  mat.getBaseColorTexture().setImage(await webpRaw(out, W, H, 4, 85)).setMimeType('image/webp'); let n = 0;
+  L0.traverse((o) => { for (const p of o.getMesh()?.listPrimitives() || []) if (nameOf(p) === 'hull') { halves(p); n++; } }); if (n !== 3) throw new Error(`平常版的船側有 ${n} 片，預期 3（船身與兩片舵）`);
+}
+// 平常版把探照燈的鏡面、砲塔測距儀的窗畫成近白色，近景是暗的百葉窗與玻璃。調暗到差不多，換段時才不會一排亮點閃一下
+const LAMPS = { super: [7, 9, 20, 22, 16, 31], T1_m: null, T2_m: null, T3_m: null, S1_m: null, S2_m: null }; // 節點: [離中線、高、前後的範圍]；null 是整個節點
+function lamps(d) {
+  for (const [name, box] of Object.entries(LAMPS)) {
+    const node = find(d, name); const m = node.getWorldMatrix(); const v = [0, 0, 0, 0]; let n = 0;
+    for (const p of own(node).listPrimitives()) {
+      if (nameOf(p) !== 'vc') continue; const pos = p.getAttribute('POSITION'); const c = p.getAttribute('COLOR_0').clone();
+      for (let i = 0; i < c.getCount(); i++) { c.getElement(i, v); if (v[1] < 0.3) continue; const [x, y, z] = apply(m, pos.getElement(i, [0, 0, 0])); const q = [Math.abs(x), y, z]; if (box && q.some((w, k) => w < box[k * 2] || w > box[k * 2 + 1])) continue; for (let k = 0; k < 3; k++) v[k] *= 0.22; c.setElement(i, v); n++; }
+      p.setAttribute('COLOR_0', c);
+    }
+    if (n < (box ? 100 : 20)) throw new Error(`${name} 的亮面只找到 ${n} 個點`);
+  }
+}
+function halves(prim) { // 右舷用下半張、左舷用上半張；中線上的點兩邊各一份
+  const c = cornersOf(prim); const pos = prim.getAttribute('POSITION'); const set = `TEXCOORD_${prim.getMaterial().getBaseColorTextureInfo().getTexCoord()}`; const uv = prim.getAttribute(set); const x = c.map((i) => pos.getElement(i, [0, 0, 0])[0]); const seen = new Map(); const pick = []; const t = []; const idx = [];
+  for (let i = 0; i + 2 < c.length; i += 3) { const s = x[i] + x[i + 1] + x[i + 2] > 0 ? 1 : 0; for (let k = 0; k < 3; k++) { const key = c[i + k] * 2 + s; if (!seen.has(key)) { seen.set(key, pick.length); pick.push(c[i + k]); const [u, v] = uv.getElement(c[i + k], [0, 0]); t.push(u, (v + s) / 2); } idx.push(seen.get(key)); } }
+  repick(prim, pick, idx); prim.setAttribute(set, uv.clone().setArray(new Float32Array(t)).setNormalized(false));
+}
+function repick(prim, pick, idx) { // 頂點照清單重排
+  for (const s of prim.listSemantics()) { const A = prim.getAttribute(s); const from = A.getArray(); const w = A.getElementSize(); const o = new from.constructor(pick.length * w); pick.forEach((v, j) => { for (let k = 0; k < w; k++) o[j * w + k] = from[v * w + k]; }); prim.setAttribute(s, A.clone().setArray(o)); }
+  const B = prim.getAttribute('POSITION'); prim.setIndices(B.clone().setType('SCALAR').setArray(pick.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)));
 }
 function dim(p, k) { const a = p.getAttribute('COLOR_0'); if (!a || (p.getMaterial().getExtras().from || p.getMaterial().getName()) !== 'vc') return; const v = [0, 0, 0, 0]; const c = a.clone(); for (let i = 0; i < c.getCount(); i++) { c.getElement(i, v); for (let j = 0; j < 3; j++) v[j] *= k[j]; c.setElement(i, v); } p.setAttribute('COLOR_0', c); }
 const grid = (l) => l.map((v) => Math.round(v * 512) / 512); // 一公分多一點，檔案壓得小
@@ -135,8 +170,7 @@ function dirty(d, prim, tex, swap) {
     const [a, b, e] = [at[i], at[i + 1], at[i + 2]]; const u = b.map((v, k) => v - a[k]); const v = e.map((w, k) => w - a[k]); const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]].map(Math.abs); const ax = n[1] >= n[0] && n[1] >= n[2] ? 1 : n[0] >= n[2] ? 0 : 2;
     for (let k = 0; k < 3; k++) { const key = c[i + k] * 3 + ax; if (!seen.has(key)) { seen.set(key, pick.length); pick.push(c[i + k]); const q = at[i + k]; uv.push(...grid(ax === 0 ? [q[2] / 6, 1 - q[1] / 6] : ax === 1 ? [q[0] / 6, 1 - q[2] / 36] : [q[0] / 6, 1 - q[1] / 6])); } idx.push(seen.get(key)); }
   }
-  const buf = d.getRoot().listBuffers()[0]; for (const s of prim.listSemantics()) { const A = prim.getAttribute(s); const src = A.getArray(); const w = A.getElementSize(); const o = new src.constructor(pick.length * w); pick.forEach((v, j) => { for (let k = 0; k < w; k++) o[j * w + k] = src[v * w + k]; }); prim.setAttribute(s, A.clone().setArray(o)); }
-  prim.setAttribute('TEXCOORD_1', d.createAccessor().setType('VEC2').setArray(new Float32Array(uv)).setBuffer(buf)).setIndices(d.createAccessor().setType('SCALAR').setArray(pick.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)).setBuffer(buf)).setMaterial(swap.get(m));
+  repick(prim, pick, idx); prim.setAttribute('TEXCOORD_1', d.createAccessor().setType('VEC2').setArray(new Float32Array(uv)).setBuffer(d.getRoot().listBuffers()[0])).setMaterial(swap.get(m));
 }
 // 近景的纜線：接在後桅、測距儀上的搬到 flags，和旗一起當成會掉的零件（rig_aft、rig_fore），桅杆倒了才不會有纜線掛在半空。
 // 只碰到前艦橋的留在 fine

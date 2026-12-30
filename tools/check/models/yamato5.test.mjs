@@ -27,3 +27,18 @@ test('沉沒情境 8 種，和經典版完全相同', () => {
   const c = J('sink.src.json').cases; assert.deepEqual(Object.keys(c), ['hist', 'bow2', 'stern2', 'one', 'keel1', 'keel2', 'light', 'mag2']);
   assert.equal(createHash('sha256').update(JSON.stringify(c)).digest('hex').slice(0, 16), '0000dcd6fe2b05ba'); assert.deepEqual(J('sink.json').cases, c);
 });
+// 每一個起火、冒煙、漏油、漏汽的點，離船上最近的面不可以超過 1.5 公尺，不然火會燒在半空。爆炸點（blast_）在彈藥庫裡面，不算。
+// 用原檔的網格量：甲板與塔樓沒有改過，1 秒就好；修補過、加了小件的平常版只會更近（2026-12-30 兩邊都量過）。
+const NEAR = 1.5; const skin = async () => { const { open } = await import('../../models/lib/classic.mjs'); const { flatten } = await import('../../models/lib/inspect/scene.mjs'); return flatten(await open(new URL('../../../packs/pacific/models/sea/yamato-1945/source.glb', import.meta.url).pathname)).p; };
+const floating = async (points, p) => {
+  const { triGap } = await import('../../models/lib/inspect/touch.mjs'); const out = [];
+  for (const [name, { at }] of Object.entries(points)) {
+    if (name.startsWith('blast_')) continue; const q = [...at, ...at, ...at]; let best = Infinity;
+    for (let t = 0; t < p.length / 9; t++) { let far = 0; for (let k = 0; k < 3; k++) { const [a, b, c] = [p[t * 9 + k], p[t * 9 + 3 + k], p[t * 9 + 6 + k]]; far = Math.max(far, Math.min(a, b, c) - at[k], at[k] - Math.max(a, b, c)); } if (far < best) best = Math.min(best, triGap(p, t * 9, q, 0)); }
+    if (best > NEAR) out.push(`${name} 離最近的面 ${best.toFixed(1)} 公尺`);
+  } return out;
+};
+test('起火、冒煙、漏油點都貼著船，沒有懸在半空；懸空的會被抓到', async () => {
+  const p = await skin(); assert.ok(p.length > 9e4); assert.ok(Object.keys(hull.points).length > 40); assert.deepEqual(await floating(hull.points, p), []);
+  assert.deepEqual(await floating({ fire_boiler: { at: [16.8, 33.24, 1] }, smoke_aft_bridge: { at: [0, 29, 40.5] } }, p), ['fire_boiler 離最近的面 10.3 公尺', 'smoke_aft_bridge 離最近的面 2.9 公尺']); // 第 1 輪審核抓到的兩個
+});
