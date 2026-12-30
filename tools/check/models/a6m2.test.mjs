@@ -79,3 +79,20 @@ test('不是五二型換漆：機砲不伸出前緣、下巴有進氣口、排�
   assert.equal(PLAN.stubs.length, 1); assert.ok(M52.stubs.length > 1); assert.ok(PLAN.cowl.z1 < M52.cowl.z1 - 0.05, '引擎罩應該比五二型早收尾');
 });
 test('引擎罩後緣照三視圖量的位置', () => close(PLAN.cowl.z1, -2.092, 0.01, '引擎罩後緣'));
+// 從 a 往 b 打一條線，回傳最近碰到的那一點離 a 多遠
+const ray = (nodes, a, b) => {
+  const d = b.map((x, i) => x - a[i]); const L = Math.hypot(...d); const u = d.map((x) => x / L); let best = Infinity; const cr = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  for (const n of nodes) for (const { p: [A, B, C] } of tris(n)) { const [e, f, s] = [B, C, a].map((q) => q.map((x, i) => x - A[i])); const h = cr(u, f); const k = dot(e, h); if (Math.abs(k) < 1e-9) continue; const v = dot(s, h) / k; const g = cr(s, e); const w = dot(u, g) / k; const t = dot(f, g) / k; if (v >= 0 && w >= 0 && v + w <= 1 && t > 1e-4) best = Math.min(best, t); }
+  return best;
+};
+test('近看不穿幫：下巴的風道有深度、機首機槍的彈道不撞罩子、翼尖摺線裡挖得進去', async () => {
+  const d = await once; const all = [node(d, 'LOD0', 'intact')]; const c = PLAN.chin; const r = (c.open[0] + c.open[1]) / 2; const end = c.duct.at(-1);
+  const deep = ray(all, [0, -r, c.z0 - 0.03], [0, -(end[1] + end[2]) / 2, end[0]]); assert.ok(deep > 0.28, `風道只有 ${deep} 公尺深`);
+  const g = PLAN.guns.nose; for (const s of [-1, 1]) { const hit = ray(all, [s * g.x, g.y, g.z], [s * g.x, g.y, g.z - 3]); assert.ok(hit > 2, `機首機槍往前 ${hit} 公尺就打到自己`); }
+  const f = PLAN.wing.fold; const W = wing(PLAN); const p = W.point(f.x, 0.42, true); const q = W.point(f.x, 0.42, false); const y = (p[1] + q[1]) / 2 + 0.01; const pit = ray(all, [f.x + 0.2, y, p[2]], [f.x - 0.2, y, p[2]]); assert.ok(pit > 0.2 + f.deep - 0.005, `摺線裡只有 ${pit - 0.2} 公尺深`);
+});
+test('起落架收起來不會穿進座艙', async () => {
+  const d = await once; const G = gearTurn(PLAN); const C = PLAN.cockpit; let n = 0;
+  for (const { p } of tris(node(d, 'LOD0', 'gearMR'))) for (const v of p) { const q = at(G.up, v); if (Math.abs(q[0]) < 0.4 && q[1] > C.floor && q[2] > C.walls[0] && q[2] < C.walls[1]) n++; }
+  assert.equal(n, 0, `${n} 個點在座艙裡`);
+});
