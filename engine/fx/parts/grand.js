@@ -1,7 +1,7 @@
 // 最大的那幾種爆炸才用得到的：火柱、煙柱的柱身、蕈狀雲的頂。一片一片都是同一批粒子，只是升得高、留得久。
 // 三樣接在一起：火柱往上竄、冷成黑煙；柱身從底下一直送煙；頂端翻捲、越升越慢。船要看得到，所以底下只有柱身那麼寬。
 import { SMOKE, smoke } from '../director/colors.js';
-import { tongue } from './fire.js';
+import { roll, tongue } from './fire.js';
 import { TAU, cone, cos, count, max, min, puff, rgb, sin, sqrt } from './kit.js';
 /** @typedef {import('../director/parts.js').Kind} Kind */
 
@@ -13,6 +13,9 @@ export const GRAND = {
     const H = a.up ?? c.z.columnM, w = c.z.ballM * (a.size ?? 0.45), { p, v } = c.src(t), sec = 0.9 + H / 260, old = min(1, age / max(a.dur ?? 3, 0.1)), sort = i % 6, core = sort < 2, rim = sort > 3, d = cone(c.rnd, c.dir, core ? 0.05 : 0.1), k = 0.9, vy = H * k * (1 - 0.45 * old) * (core ? 0.72 + 0.34 * c.rnd() : rim ? 0.3 + 0.55 * c.rnd() : 0.55 + 0.45 * c.rnd());
     const g = c.rnd() * TAU, r = w * (core ? 0.3 * sqrt(c.rnd()) : rim ? 0.75 + 0.35 * c.rnd() : 0.4 + 0.35 * c.rnd()), size = core ? 1.05 : rim ? 0.35 + 0.25 * c.rnd() : 0.6 + 0.25 * c.rnd(), out = rim ? w * 0.35 : 0;
     const at = { t, x: p[0] + cos(g) * r, y: p[1] + c.rnd() * vy * (c.every ?? 0), z: p[2] + sin(g) * r, vx: v[0] + d[0] * vy + cos(g) * out, vy: d[1] * vy, vz: v[2] + d[2] * vy + sin(g) * out, k, rise: H * 0.2, q: 0.12 };
+    // 有貼圖序列就用它當火：少幾顆、每顆大，自己翻捲、燒完變黑煙；外圈的黑煙團塊照舊
+    const seq = rim ? null : c.roll('powder');
+    if (seq) { if (i % 3 === 0) roll(c, 'powder', seq, sec * (0.62 + 0.25 * c.rnd()), (w * 1.3 + H * 0.05) * (0.8 + 0.4 * c.rnd()), { ...at, heat: 0.9 + 0.2 * c.rnd() - 0.2 * old, ...rgb(SMOKE.oil) }, 'hold'); if (i % 3 === 1) tongue(c, { t, life: 0.55 + 0.5 * c.rnd(), x: at.x, y: at.y + w, z: at.z, heat: 1.5 }, d, min(vy * 0.6, w * (1.8 + c.rnd())), w * (0.3 + 0.25 * c.rnd()), v); return; }
     puff(c, { ...at, life: sec * (core ? 1.4 + c.rnd() : 2.2 + 1.8 * c.rnd()), s0: w * size, s1: (w * (1.7 + c.rnd()) + H * 0.06) * (core ? 1 : 0.55 + 0.6 * size), spin: (c.rnd() - 0.5) * (rim ? 2.4 : 1), ...rgb(SMOKE.oil, core ? 1 : 1 + 1.4 * c.rnd()), a: core ? 0.9 : 0.96, in: 0.02, fade: 1, heat: (core ? 2 : rim ? 1.2 : 1.5) - 0.4 * old, cool: sec * (core ? 0.55 : rim ? 0.3 : 0.42) * (1 + 0.45 * sin(t * 4.1 + g * 2)), grip: 0.3 }, 'hold');
     if (sort % 3 === 1) tongue(c, { t, life: 0.55 + 0.5 * c.rnd(), x: at.x, y: at.y + w, z: at.z, heat: 1.5 }, d, min(vy * 0.6, w * (1.8 + c.rnd())), w * (0.3 + 0.25 * c.rnd()), v);
   } },

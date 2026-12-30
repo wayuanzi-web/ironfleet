@@ -2,7 +2,8 @@
 import { LIGHT, SMOKE } from '../director/colors.js';
 import { blaze } from '../director/size.js';
 import { KIND, birth } from '../draw/pool.js';
-import { G, any3, cone, count, glow, max, min, puff, rgb, sqrt } from './kit.js';
+import { ROLLS } from '../draw/sheets.js';
+import { G, TAU, any3, cone, count, glow, max, min, puff, rgb, sqrt } from './kit.js';
 /** @typedef {import('../director/parts.js').Kind} Kind */
 /** @typedef {import('../director/parts.js').Ctx} Ctx */
 
@@ -11,6 +12,12 @@ export function tongue(c, o, d, tall, wide, v) {
   const sp = tall * 0.55 / o.life;
   c.add(birth({ kind: KIND.flame, vx: v[0] + d[0] * sp, vy: v[1] + d[1] * sp, vz: v[2] + d[2] * sp, wx: v[0] + d[0] * sp + c.wind[0] * 0.5, wy: v[1] + d[1] * sp, wz: v[2] + d[2] * sp + c.wind[2] * 0.5, k: 1.5, len: max(0.02, (tall * 0.5 - wide) / max(sp, 0.1)), s0: wide * c.fat, s1: wide * 0.8 * c.fat, r: 1, gr: 1, b: 1, a: 0.95, in: 0.18, fade: 0.8, heat: 1.05 + 0.25 * c.rnd(), cool: o.life * 2.5, seed: c.rnd(), ...o }));
 }
+
+/**
+ * 一顆貼圖序列的火球：自己長大、往上翻、燒完變煙。`sec` 是算式的火球秒數，`R` 是燒得最大時的半徑
+ * @param {Ctx} c @param {'he' | 'fuel' | 'powder'} kind @param {import('../draw/sheets.js').Roll} r @param {number} sec @param {number} R @param {any} o @param {import('../draw/pool.js').Room} [room]
+ */
+export function roll(c, kind, r, sec, R, o, room) { puff(c, { kind: KIND.roll + ROLLS.indexOf(kind), life: sec * r.sec, s0: R / c.fat, s1: R / c.fat, rot: (c.rnd() - 0.5) * (kind === 'he' ? 2.2 : 0.7), spin: (c.rnd() - 0.5) * 0.12 / sec, a: 0.985, in: 0.004, fade: 0.7, heat: 1, cool: 1e6, k: 3 / sec, grip: 0.35, ...o }, room); }
 
 /** @type {Readonly<Record<string, Kind>>} */
 export const FIRE = {
@@ -24,6 +31,15 @@ export const FIRE = {
   // 火球：中間幾大團、外面一圈小團往外翻。先白黃、再橘，表面先冷成黑煙，縫裡還紅，最後整團是煙
   ball: { run: 'once', make(c, a, t) {
     const R = c.z.ballM * (a.size ?? 1), sec = max(a.dur ?? c.z.ballSec, 0.12), n = count(c, (a.n ?? 14) * 1.7, 4), fuel = max(a.fuel ?? 0, c.z.fuel), up = a.up ?? 0.4, { p, v } = c.src(t), side = a.along === 'dir', col = fuel > 0.5 ? SMOKE.oil : SMOKE.he, k = 6.5 / sec, heart = max(1, Math.round(n * 0.3));
+    const kind = /** @type {'he' | 'fuel' | 'powder'} */ (a.kind ?? c.ball ?? 'he'), seq = side ? null : c.roll(kind);
+    if (seq) {
+      // 一顆大的，旁邊幾顆小的晚一點點、歪一點，前後疊起來才有厚度；往上衝的（`up` 大）多幾顆，一路拉成一柱；燃料與殉爆再多一顆，燒得比較滿
+      const tall = R * max(0, up - 0.4) * 2.7, more = kind === 'he' ? 0 : 1, m = (c.near ? 4 : 2) + more + (tall > R ? 2 : 0), base = R * (p[1] - c.floor < R * 0.5 ? 0.4 : 0.1); // 炸在地上的往上半邊鼓
+      for (let i = 0; i < m; i++) {
+        const g = (i + c.rnd() * 0.7) / (m - 1) * TAU, off = i ? R * (0.42 + 0.2 * c.rnd()) : 0, push = off * 5 / sec, late = i ? 0.05 * sec * c.rnd() : 0;
+        roll(c, kind, seq, sec * (i ? 0.82 + 0.3 * c.rnd() : 1), i ? R * (0.52 + 0.1 * more + 0.16 * c.rnd()) : R, { t: t + late, x: p[0], y: p[1] + base * (i ? 0.7 : 1), z: p[2], vx: v[0] * 0.3 + Math.cos(g) * push, vy: v[1] * 0.3 + (c.dir[1] * 0.4 + 0.35 * (c.rnd() - 0.3)) * push, vz: v[2] * 0.3 + Math.sin(g) * push, k: 5 / sec, rise: tall * (i ? (i - 0.6) / (m - 1) : 0.75), q: 0.7 / sec, heat: i ? 0.82 + 0.1 * c.rnd() : 1.05, ...rgb(col, 0.85 + 0.3 * c.rnd()) });
+      }
+    } else
     for (let i = 0; i < n; i++) {
       const mid = i < heart, d = side ? cone(c.rnd, c.dir, a.wide ?? 0.35) : cone(c.rnd, c.dir, 2.2), far = R * (side ? (0.3 + 2.1 * c.rnd()) : mid ? 0.28 * c.rnd() : 0.42 + 0.28 * c.rnd()), late = (side ? 0.3 : mid ? 0.02 : 0.08) * sec * c.rnd(), size = R * (mid ? 0.62 + 0.16 * c.rnd() : 0.34 + 0.2 * c.rnd()) * (side ? 1.05 : 1), push = far * k, off = R * 0.06;
       puff(c, { t: t + late, life: sec * (mid ? 1.7 + 0.8 * c.rnd() : 1.3 + 1.1 * c.rnd()), x: p[0] + d[0] * off, y: p[1] + d[1] * off, z: p[2] + d[2] * off, vx: v[0] * 0.3 + d[0] * push, vy: v[1] * 0.3 + d[1] * push, vz: v[2] * 0.3 + d[2] * push, k, rise: R * up * (2.2 + 1.2 * c.rnd()), q: 0.7 / sec, s0: size * 0.45, s1: size * (1.35 + 0.35 * fuel), spin: (c.rnd() - 0.5) * 1.6 / sec, ...rgb(col, 0.8 + 0.5 * c.rnd()), a: 0.97, in: 0.015, fade: 0.9, heat: (1.55 - 0.45 * fuel) * (0.85 + 0.25 * c.rnd()) + (mid ? 0.15 : 0), cool: sec * (0.44 + 0.34 * fuel) * (mid ? 1.25 : 0.75 + 0.5 * c.rnd()), grip: 0.35 });
