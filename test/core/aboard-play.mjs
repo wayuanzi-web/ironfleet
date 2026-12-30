@@ -1,6 +1,6 @@
 // 搭載連打好幾段，另外用最笨的方法數「清掉幾架」：只看事件，一架一架記，和核心的答案比。
 // 要的：同一條條件，同一架在整條鏈最多算一次；以前沒有替這一條數過的照算；寫了 `segment`、`eachSegment` 的只看那一段。戰鬥中（那一段的結果）、`judge()`、結算三處都要對。
-// 沒測到：停飛沒放出來的（沒有事件可以數）；不只一艘母艦。
+// 沒測到：停飛沒放出來的（沒有事件可以數）；不只一艘母艦；`atMost`、幾成、`not`、合稱、兩隊以上、`outlook()`。
 // 用法：node test/core/aboard-play.mjs [幾種，沒寫 300] [從第幾號起，沒寫 0]　平常檢查跑短的（chain-aboard.test.js）
 import { fileURLToPath } from 'node:url';
 import { makeCore, condKey } from '../../engine/core/index.js';

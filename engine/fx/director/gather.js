@@ -15,12 +15,23 @@ export function onUnit(u, p, dirOnly = false) {
   const [x, y, z, w] = u.rot, tx = 2 * (y * p[2] - z * p[1]), ty = 2 * (z * p[0] - x * p[2]), tz = 2 * (x * p[1] - y * p[0]);
   const r = [p[0] + w * tx + y * tz - z * ty, p[1] + w * ty + z * tx - x * tz, p[2] + w * tz + x * ty - y * tx]; return dirOnly ? /** @type {any} */ (r) : [r[0] + u.pos[0], r[1] + u.pos[1], r[2] + u.pos[2]];
 }
+/** 世界 → 單位自己的座標 @param {{ pos: readonly number[], rot: readonly number[] }} u @param {readonly number[]} at @returns {[number, number, number]} */
+export const offUnit = (u, at) => onUnit({ pos: [0, 0, 0], rot: [-u.rot[0], -u.rot[1], -u.rot[2], u.rot[3]] }, [at[0] - u.pos[0], at[1] - u.pos[1], at[2] - u.pos[2]]);
 /** 船身中線那裡的甲板多高；查不到是 null @param {any} hull @param {number} z @returns {number | null} */
 export function deckAt(hull, z) {
   const T = hull?.layout?.deck?.length ? hull.layout.deck : hull?.outline?.rows; if (!T?.length || z < T[0][0] || z > T[T.length - 1][0]) return null; let i = 1; while (i < T.length - 1 && T[i][0] < z) i++; const a = T[i - 1], b = T[i]; return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (z - a[0]) / (b[0] - a[0] || 1)));
 }
 /** 火與煙從甲板上冒：彈藥庫、油艙的點在船身裡面，抬到那裡的甲板 @param {any} hull @param {Point} p @returns {Point} */
 function deckUp(hull, p) { const y = p.dir && p.dir[1] < 0.7 ? null : deckAt(hull, p.at[2]); return y !== null && p.at[1] < y - 0.5 && (hull.layout?.deck?.length || p.at[1] < 2) ? { ...p, at: [p.at[0], y, p.at[2]] } : p; }
+/**
+ * 爆在船裡面時火從哪裡擠出來：附近張開的口（彈藥庫的不算，那是要爆了才用的），最多三個；加上那一段船身多寬、甲板多高
+ * @param {any} hull @param {readonly number[]} at 打在哪，船自己的座標 @param {number} kg
+ */
+export function openings(hull, at, kg) {
+  if (!hull?.size) return {}; const far = 5 * Math.cbrt(Math.max(1, kg)), deck = hull.layout?.deck, row = deck?.length ? deck.reduce((/** @type {any} */ a, /** @type {any} */ b) => Math.abs(b[0] - at[2]) < Math.abs(a[0] - at[2]) ? b : a) : null, long = hull.size.hi[2] - hull.size.lo[2], end = Math.min(1, 3.2 * (0.5 - Math.abs(at[2] - (hull.size.hi[2] + hull.size.lo[2]) / 2) / long) + 0.15);
+  const vents = Object.keys(hull.points ?? {}).filter(n => /^(fire|smoke|blast)_(?!mag)/.test(n)).map(n => deckUp(hull, hull.points[n])).map(p => ({ at: p.at, dir: p.dir ?? [0, 1, 0], sizeM: p.sizeM ?? 3, d: hypot(p.at[0] - at[0], p.at[1] - at[1], p.at[2] - at[2]) })).filter(p => p.d > 3 && p.d < far).sort((a, b) => a.d - b.d).slice(0, 3).map(({ d, ...p }) => p);
+  return { vents, hull: { half: row?.[2] ?? hull.size.hi[0] * Math.max(0.3, end), y: row?.[1] ?? deckAt(hull, at[2]) ?? Math.min(at[1], hull.size.hi[1] * 0.3), x: at[0], z: at[2] } };
+}
 /** 那一區給這一族效果用的點：先找同一區、名稱開頭對的，再找那一區隨便一個點，最後用分區的中央 @param {any} D @param {any} hull @param {string} zone @param {string} id @param {any} [named] 直接點名的點 @returns {Point} */
 export function pointOf(D, hull, zone, id, named) {
   const P = hull?.points ?? {}, names = Object.keys(P), want = [named ?? []].flat(); for (const n of want) if (P[n]) return P[n];
@@ -55,7 +66,9 @@ export function gather(evs, snap, book, lastSeen = () => undefined) {
       if (q.medium === 'surface' && q.mat === 'none') q = { ...q, ...(book.land(q.at[0], q.at[2]) ? { medium: 'ground', mat: 'soil' } : { mat: 'water' }) };
       let id = e.kind === 'crash' ? unitFx(D, kindOf(view(e.who) ?? u), 'crash') ?? 'break.crash' : e.kind === 'collapse' ? 'collapse.building' : e.data?.source === 'cookoff' && !q.fx ? cookoff(D, kindOf(u), q.chargeKg) : impactFx(D, q, w, from); if (!id) continue;
       const speed = hypot(q.vel[0], q.vel[1], q.vel[2]) || 1, how = e.kind === 'crash' ? (-q.vel[1] / speed < 0.36 ? 'flat' : 'steep') : q.weapon === 'torpedo' && q.medium === 'under' && q.normal[1] < -0.5 && u ? 'keel' : undefined;
-      out.push({ id, at: q.at, t, seed: q.seed ?? seedOf(e, id), hand: e.hand, dose: { ...q, calMm: w?.calMm, ownKg: w?.chargeKg, how }, ...(u && q.medium !== 'air' && e.kind === 'hit' && q.result !== 'near-miss' ? { unit: u.id } : {}) });
+      // 打在單位身上的釘在它身上，跟著走；打穿船殼才爆的，模擬只說「打穿了」，這裡當成爆在裡面
+      const on = u && q.medium !== 'air' && e.kind === 'hit' && q.result !== 'near-miss', kind = on ? kindOf(u) : null, ship = on && (kind ? kind.class === 'ship' || kind.class === 'sub' : !!book.hull(u.unit)?.points), local = on ? offUnit(u, q.at) : null, deep = ship && q.medium === 'skin' && q.result === 'pen' && q.chargeKg > 0;
+      out.push({ id, at: q.at, t, seed: q.seed ?? seedOf(e, id), hand: e.hand, dose: { ...q, ...(deep ? { medium: 'inside' } : {}), calMm: w?.calMm, ownKg: w?.chargeKg, how, ...(ship && local ? openings(book.hull(u.unit), local, q.chargeKg) : {}) }, ...(on ? { unit: u.id, local } : {}) });
       continue;
     }
     if (e.kind === 'intercepted') { const at = lastSeen(e.data.shot); if (at) out.push({ id: 'blast.he', at: /** @type {any} */ ([at[0], at[1], at[2]]), t, seed: seedOf(e, 'x'), dose: { chargeKg: book.weapon(e.weapon)?.chargeKg, medium: 'air', mat: 'none' } }); continue; }
