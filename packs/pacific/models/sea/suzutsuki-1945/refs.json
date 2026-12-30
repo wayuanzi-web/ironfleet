@@ -1,0 +1,113 @@
+{
+ "schema": 1,
+ "id": "suzutsuki-1945",
+ "name": "涼月（秋月型）",
+ "year": "1945-04",
+ "checked": "2026-12-30",
+ "method": "和冬月同一份參數，只換不同的地方。共同的尺寸、位置、圖與出處看 akizuki-1945/refs.json，這裡只寫涼月自己的",
+ "source": {
+  "author": "本專案（用驅逐艦樣板、公開的尺寸數字與圖上量到的位置做的）",
+  "license": "自己做的"
+ },
+ "sources": {
+  "enS": {
+   "title": "英文維基：涼月（1942）",
+   "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Suzutsuki_(1942)",
+   "kind": "二手整理",
+   "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"
+  },
+  "enC": {
+   "title": "英文維基：秋月型（1942）",
+   "url": "https://en.wikipedia.org/wiki/Akizuki-class_destroyer_(1942)",
+   "kind": "二手整理",
+   "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"
+  },
+  "jwS": {
+   "title": "大日本帝国海軍艦艇：涼月",
+   "url": "https://japanese-warship.com/destroyer/suzutsuki/",
+   "kind": "二手整理",
+   "license": "查不到（頁面沒有授權說明）；只取數字"
+  },
+  "tromS": {
+   "title": "涼月行動紀錄（combinedfleet）",
+   "url": "http://www.combinedfleet.com/suzuts_t.htm",
+   "kind": "二手整理",
+   "license": "查不到（頁面沒有授權說明）；只取數字"
+  }
+ },
+ "dims": [
+  {
+   "item": "全長 × 寬 × 滿載吃水",
+   "value": "134.2 × 11.6 × 4.51 公尺",
+   "conf": "同 akizuki-1945",
+   "src": [
+    "enC"
+   ]
+  },
+  {
+   "item": "方角艦橋",
+   "value": "1944-01 被魚雷炸掉艦首艦尾，修理後改成方角艦橋、直線艦首",
+   "conf": "兩源一致",
+   "src": [
+    "enS",
+    "tromS"
+   ]
+  },
+  {
+   "item": "艦橋前後位置",
+   "value": "z −23 到 −17.3",
+   "conf": "單圖（1945-04-07 損傷圖，圖上寫不照比例）",
+   "src": [
+    "damage"
+   ]
+  },
+  {
+   "item": "機砲",
+   "value": "三聯裝 7、單裝 20 至 26、另有 13 公釐單裝 3",
+   "conf": "打架",
+   "src": [
+    "enC",
+    "enS",
+    "jwS"
+   ],
+   "note": "先做三聯裝 7、單裝 20，同冬月"
+  },
+  {
+   "item": "電探",
+   "value": "22 號 1、13 號 2",
+   "conf": "多源一致",
+   "src": [
+    "jwS",
+    "enC"
+   ]
+  }
+ ],
+ "images": [
+  {
+   "title": "涼月 1945-04-07 艦首損傷圖（美國海軍訪日技術團 S-06-1 圖 XII）",
+   "url": "https://commons.wikimedia.org/wiki/File:Suzutsuki_damage.JPG",
+   "license": "公有領域（美國海軍）",
+   "use": "艦首隔艙壁、彈藥庫、前面兩座砲與方角艦橋；炸彈打中 2 號砲下面右舷",
+   "conf": "看過圖，只量數字"
+  },
+  {
+   "title": "涼月戰後停在佐世保相浦",
+   "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Suzutsuki_(1942)",
+   "by": "頁面沒寫",
+   "year": "1945 年戰後",
+   "license": "查不到（只讀到圖說）",
+   "use": "方角艦橋；戰後狀態，艦首已毀",
+   "conf": "只有圖說"
+  }
+ ],
+ "deviations": [
+  "艦橋的高度與寬度照冬月，方角外形是推估：沒有戰時的照片",
+  "後部甲板室用早期型那一種（從探照燈台一直到 3 號砲），照識別圖；修理後有沒有改沒查到",
+  "通風筒、碗形進氣口照早期型",
+  "13 公釐單裝 3 座沒有做：位置沒查到"
+ ],
+ "todo": [
+  "方角艦橋的戰時照片",
+  "單裝機砲每一挺的位置"
+ ]
+}
