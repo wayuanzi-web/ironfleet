@@ -7,7 +7,7 @@ import { kindOf } from './checks/anchors.js';
 
 const rad = (d) => d / DEG_PER_RAD;
 /** 留著度的：和投射記錄（diveDeg、aspectDeg）、無雙的 fromDeg 比大小的門檻 */
-const KEEP = { 標準俯衝: ['minDeg'], 投放條件: ['dive'], 條件: ['angleDeg'] };
+const KEEP = { 標準俯衝: ['minDeg'], 投放條件: ['dive'], 條件: ['angleDeg', 'atLeast'] }; // 條件的 atLeast 只有 heel 是角度，核心拿度比
 /** 向左為正的，換成順時針為正；兩端的對調 */
 const FLIP = {
   砲座位置: (o) => ({ ...o, yaw: neg(o.yaw), ...(o.arc && { arc: [neg(o.arc[1]), neg(o.arc[0])] }) }),
