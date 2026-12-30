@@ -99,9 +99,9 @@ export function makeSense() {
   }
   /** 沒再看到：照最後的速度往前推，越來越不準；過一半降一級，到了就刪掉。剛剛還看著它炸了、沉下去、回到船上的，當場就刪 @param {Look} x @param {Track} t @param {any} c @param {boolean} burst @param {boolean} sunk @returns {boolean} 還留著嗎 */
   function fade(x, t, c, burst, sunk) {
-    const age = (x.step - t.seen) / SEC; c.step = x.step; let keep = 0; for (const k of c.by) keep = Math.max(keep, KEEP[/** @type {Kind} */ (k)]); c.ageSec = age;
+    const age = (x.step - t.seen) / SEC; let keep = 0; for (const k of c.by) keep = Math.max(keep, KEEP[/** @type {Kind} */ (k)]); c.ageSec = age;
     if (age > keep || ((burst || sunk) && age <= 1)) { x.intel.list.splice(x.intel.list.indexOf(c), 1); t.contact = 0; t.at = -1; t.level = 0; t.sure = false; t.got = 0; return false; }
-    for (let i = 0; i < 3; i++) c.pos[i] += c.vel[i] * TURN; c.errM += GROW * Math.hypot(c.vel[0], c.vel[1], c.vel[2]) * TURN; if (c.threat) c.threat = { ...c.threat, etaSec: Math.max(0, c.threat.etaSec - TURN) };
+    for (let i = 0; i < 3; i++) c.pos[i] += c.vel[i] * TURN; c.step += ROUND; c.errM += GROW * Math.hypot(c.vel[0], c.vel[1], c.vel[2]) * TURN; if (c.threat) c.threat = { ...c.threat, etaSec: Math.max(0, c.threat.etaSec - TURN) };
     if (!t.faded && age > keep / 2) { t.faded = 1; if (x.intel.who[c.id].uid && t.level > 0) { x.intel.who[c.id].was = t.sure || c.type; t.level--; c.level = LEVELS[t.level]; if (!t.level) { t.sure = false; c.iff = 'unknown'; c.type = ''; } } }
     return true;
   }
