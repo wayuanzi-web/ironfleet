@@ -15,10 +15,12 @@ export async function load(base) {
   return { pads, spec: { ...ready('unit', unit), loadouts: LOAD } };
 }
 export const ME = 1;
+/** 組開場給世界的是弧度、當天第幾秒 */
+const R = Math.PI / 180;
 /** @param {any} all load 的結果 @param {{ at?: number[], hdg?: number, speed?: number, env?: any, assists?: string[], feel?: string }} [o] */
 export function battle(all, { at = [0, 3000, 0], hdg = 0, speed = 230, env = {}, assists = ['pullup.auto'], feel = 'arcade' } = {}) {
   const kit = makeWorld({ terrain: null }), core = makeCore({ behaviors: { 'fixed-wing': fixedWing }, weapons: WEAPONS, world: kit, sense: { step() {} }, engine: '0', content: 'flight', marks: false });
-  const s = setup({ env: { date: '2001-03-20', time: '15:40', sea: 3, visibilityKm: 60, cloud: null, wind: [[0, 1.2, 8]], ...env }, world: { latLon: [15, 165], radiusKm: 400, bounds: {}, anchors: {} }, groups: [], tables: { units: { jet: all.spec }, weapons: ARMS, mode: { strike: {} } }, goal: { win: { t: 86400 }, stars: [{ win: true }, { win: true }, { win: true }], hold: false }, role: { start: { at, hdg, speed } } });
+  const s = setup({ env: { date: '2001-03-20', time: '15:40', timeSec: 56400, sea: 3, visibilityKm: 60, cloud: null, wind: [[0, 1.2, 8]], ...env }, world: { latLon: [15 * R, 165 * R], radiusKm: 400, bounds: {}, anchors: {} }, groups: [], tables: { units: { jet: all.spec }, weapons: ARMS, mode: { strike: {} } }, goal: { win: { t: 86400 }, stars: [{ win: true }, { win: true }, { win: true }], hold: false }, role: { start: { at, hdg, speed } } });
   const b = core.createBattle(s, RULES); b.sit({ unit: ME, seat: 'air', preset: 'modern', assists, turnFeel: feel }); return Object.assign(b, { kit, setup: s });
 }
 /** 接上按鍵 @param {any} all @param {any} b @param {any} o 多的照傳給 openPad */

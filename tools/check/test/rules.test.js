@@ -93,11 +93,13 @@ test('引擎能力：戰役填了還沒做的欄位，設計中只列出，做�
   assert.match(draft.notes.join(), /CAP-02/);
   assert.deepStrictEqual(at('public', {}, 'clear'), { bad: [], notes: [] });
 });
-test('引擎能力：總表寫壞會抓，真的總表有 98 項而且格式對', () => {
+test('引擎能力：總表寫壞會抓，真的總表至少 98 項、編號一個接一個，而且格式對', () => {
   hit({ bad: caps.table({ 'CAP-1': { name: 'x', by: 'y', when: '必做', state: 'todo' }, 'CAP-02': { name: 'x', by: 'y', when: '留欄位', state: '好' } }) }, 'CAP-1', 'state 要是', '沒寫是哪幾個欄位');
   const table = require(path.join(ROOT, 'docs/caps.json')).caps;
   assert.deepStrictEqual(caps.table(table), []);
-  assert.strictEqual(Object.keys(table).length, 98);
+  const ids = Object.keys(table);
+  assert.ok(ids.length >= 98);
+  assert.deepStrictEqual(ids, ids.map((_, i) => `CAP-${String(i + 1).padStart(2, '0')}`));
 });
 
 const PACK = {

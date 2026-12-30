@@ -1,5 +1,5 @@
 // 機身、主翼、尾翼、舵面、襟翼、輪艙與輪蓋、減速板、折翼。全部由參數算出來，左右一起做。
-import { add, clamp, curve, ease, face, grid, mirror, mix, move, plate, punch, range, smooth, spin, split, sub, thick, tube, turned, unit, at, cross, dot } from './kit.mjs';
+import { add, box, circle, clamp, curve, ease, face, grid, mirror, mix, move, plate, punch, range, smooth, spin, split, sub, thick, tube, turned, unit, at, cross, dot } from './kit.mjs';
 import { edgeOf } from './fill.mjs';
 import { fin, fuselage, stab, wing } from './form.mjs';
 const both = (tris, l) => [...tris, ...mirror(tris, l)];
@@ -74,9 +74,29 @@ export function wings(P, M, A, F) {
   return { W, yLow, yUp, gear: G, ch };
 }
 // 折翼：折線兩邊各封一片肋板，外側那一片跟著轉；哪些蒙皮在外側由 air.mjs 照折線分
+// fold.deep：副翼前面那一段往裡挖多深，看得到減重孔、鉸鏈（hinges：在弦長的幾成）、下緣的插銷與推桿；不寫就是一片平的肋板
 function fold(P, M, A, W) {
-  const f = P.wing.fold; const rib = (x, w) => { const cs = range(0, 1, 30).map((t) => t ** 1.5); return smooth(face([...cs.map((c) => W.point(x, c, true)), ...cs.slice(1, -1).reverse().map((c) => W.point(x, c, false))].map((p) => [x, p[1], p[2]]), [w, 0, 0]), 1); }; const z = mix(W.le(f.x), W.te(f.x), 0.35); const y = W.point(f.x, 0.35, true)[1];
-  A.pair(M.lining, rib(f.x - 0.002, 1)); A.joint('fold', { right: { at: [f.x, y, z], axis: [0, 0, 1], min: 0, max: f.max, rate: 0.4 }, parts: new Map([[M.lining, rib(f.x + 0.002, -1)]]) });
+  const f = P.wing.fold; const cs = range(0, 1, 30).map((t) => t ** 1.5); const at0 = (x, c, up) => [x, ...W.point(x, c, up).slice(1, 3)]; const loop = (x, l) => [...l.map((c) => at0(x, c, true)), ...l.slice(1, -1).reverse().map((c) => at0(x, c, false))]; const rib = (x, w) => smooth(face(loop(x, cs), [w, 0, 0]), 1); const z = mix(W.le(f.x), W.te(f.x), 0.35); const y = W.point(f.x, 0.35, true)[1]; const out = new Map(); const put = (m, t) => out.set(m, [...(out.get(m) || []), ...t]);
+  if (!f.deep) { A.pair(M.lining, rib(f.x - 0.002, 1)); put(M.lining, rib(f.x + 0.002, -1)); } else fold2(P, M, A, W, put);
+  A.joint('fold', { right: { at: [f.x, y, z], axis: [0, 0, 1], min: 0, max: f.max, rate: 0.4 }, parts: out });
+}
+function fold2(P, M, A, W, put) {
+  const f = P.wing.fold; const ch = 1 - P.wing.depth(f.x) / (W.te(f.x) - W.le(f.x)) - 0.02; const N = 22; const cs = range(0.012, ch, N); const lip = 0.004; const wall = (x, c, up) => { const p = W.point(x, c, up); return [x, p[1] + (up ? -lip : lip), p[2]]; };
+  const ring = (x) => [...cs.map((c) => wall(x, c, true)), ...cs.slice().reverse().map((c) => wall(x, c, false))]; const mid = (c, x = f.x) => { const [u, d] = [W.point(x, c, true), W.point(x, c, false)]; return [(u[1] + d[1]) / 2, u[2], u[1] - d[1]]; };
+  // s＝1 是翼這一邊（往裡挖、朝外看），−1 是翼尖那一邊
+  for (const [s, deep] of [[1, f.deep], [-1, f.deep * 0.5]]) {
+    const T = []; const [x0, x1] = [f.x - s * 0.002, f.x - s * deep]; const [o, i] = [ring(x0), ring(x1)]; const box0 = grid([[...o, o[0]], [...i, i[0]]]); const n0 = smooth(box0, 30); const inn = n0.reduce((a, t) => a + t[0][6] * (mid(W.frac(f.x, t[0][2]))[0] - t[0][1]), 0) > 0; T.push(...(inn ? n0 : turned(n0)));
+    const holes = s > 0 ? [0.1, 0.15, 0.32, 0.38, 0.44, 0.5].map((c) => { const [y, z, h] = mid(c, x1); return circle([x1, y, z], [0, 1, 0], [0, 0, 1], Math.min(0.022, h * 0.24), 12); }) : []; T.push(...smooth(face(i, [s, 0, 0], holes), 1)); if (holes.length) { const back = x1 - 0.02; (s > 0 ? (t) => A.pair(M.dark, t) : (t) => put(M.dark, t))(face(ring(back), [s, 0, 0])); }
+    { const outer = [...cs.map((c) => [x0, ...W.point(f.x, c, true).slice(1, 3)]), ...cs.slice().reverse().map((c) => [x0, ...W.point(f.x, c, false).slice(1, 3)])]; const rim = grid([[...outer, outer[0]], [...o, o[0]]]); const r = smooth(rim, 1); T.push(...(r[0][0][5] * s > 0 ? r : turned(r))); } // 蒙皮的厚度
+    const nose = [W.point(f.x, 0.012, true), W.point(f.x, 0.006, true), W.point(f.x, 0, true), W.point(f.x, 0.006, false), W.point(f.x, 0.012, false)].map((p) => [x0, p[1], p[2]]); T.push(...smooth(face(nose, [s, 0, 0]), 1)); const t = range(ch, 1, 8); const tail = [...t.map((c) => [x0, ...W.point(f.x, c, true).slice(1, 3)]), ...t.slice(0, -1).reverse().map((c) => [x0, ...W.point(f.x, c, false).slice(1, 3)])]; T.push(...smooth(face(tail, [s, 0, 0]), 1));
+    if (s > 0) A.pair(M.lining, T); else put(M.lining, T);
+  }
+  // 鉸鏈：翼上兩片耳、翼尖一片舌，插銷漆紅；下緣對應兩個鎖孔座與一根推桿
+  const red = M.red || M.lining; for (const c of f.hinges) {
+    const [, z] = mid(c); const top = W.point(f.x, c, true)[1]; const lug = (x0, x1, dz, w) => smooth(box([(x0 + x1) / 2, top - 0.02, z + dz], [Math.abs(x1 - x0), 0.03, w], { bevel: 0.004 }), 30); for (const d of [-0.024, 0.024]) A.pair(M.lining, lug(f.x - f.deep, f.x - 0.003, d, 0.012)); put(M.lining, lug(f.x - 0.024, f.x + f.deep * 0.5, 0, 0.03)); A.pair(red, smooth(tube([[f.x - 0.014, top - 0.018, z - 0.042], [f.x - 0.014, top - 0.018, z + 0.042]], 0.008, 10), 40));
+    const low = W.point(f.x, c, false)[1]; A.pair(M.lining, smooth(box([f.x - f.deep / 2, low + 0.024, z], [f.deep - 0.008, 0.03, 0.04], { bevel: 0.004 }), 30)); A.pair(red, smooth(tube([[f.x - 0.02, low + 0.024, z - 0.03], [f.x - 0.02, low + 0.024, z + 0.03]], 0.009, 10), 40)); put(M.bare, smooth(tube([[f.x + f.deep * 0.5, low + 0.024, z], [f.x + 0.004, low + 0.024, z]], 0.009, 8), 40));
+  }
+  { const p = range(f.hinges[0], f.hinges.at(-1), 6).map((c) => [f.x - f.deep * 0.55, W.point(f.x, c, false)[1] + 0.03, W.point(f.x, c, false)[2]]); A.pair(M.bare, smooth(tube(p, 0.008, 8), 40)); }
 }
 // 俯衝減速板：翼下的一片長條，平常順著氣流，打開轉 90 度
 function brakes(P, M, A, W, yLow) {
