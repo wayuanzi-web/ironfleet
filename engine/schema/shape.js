@@ -223,7 +223,7 @@ export function makeChecker(report, look = {}) {
       if (kind === TIDE) {
         if (only && !only.includes(TIDE)) return report.bad(p, `${v} 是潮位，這一格要 ${only.map((x) => `@${x}`).join('、')}`);
         if (s?.sea) return report.bad(p, '純海面沒有潮位表，直接寫公尺');
-        if (s?.tides && !Object.hasOwn(s.tides, n.slice(TIDE.length))) report.full(p, `場景 ${s.terrain} 沒有潮位 ${v}${near(n.slice(TIDE.length), Object.keys(s.tides))}`);
+        if (s?.tides && !Object.hasOwn(s.tides, n.slice(TIDE.length))) report.lack(p, `場景 ${s.terrain} 沒有潮位 ${v}${near(n.slice(TIDE.length), Object.keys(s.tides))}`);
         return undefined;
       }
       const inSets = Boolean(s?.anchors?.sets && Object.hasOwn(s.anchors.sets, n));
@@ -235,7 +235,7 @@ export function makeChecker(report, look = {}) {
       if (only?.length && !inSets && !only.includes(kind)) return report.bad(p, `${v} 不能用在這一格，要 ${only.map((x) => `@${x}`).join('、')} 開頭的`);
       if (!s) return undefined;
       if (s.sea && !s.anchors.anchors[n]) return report.bad(p, `這一段沒有宣告接點 ${v}，寫進 world.anchors${near(n, Object.keys(s.anchors.anchors))}`);
-      if (!s.sea && s.anchors && !inSets && !s.anchors.anchors?.[n]) return report.full(p, `場景 ${s.terrain} 沒有接點 ${v}${near(n, Object.keys(s.anchors.anchors ?? {}))}`);
+      if (!s.sea && s.anchors && !inSets && !s.anchors.anchors?.[n]) return report.lack(p, `場景 ${s.terrain} 沒有接點 ${v}${near(n, Object.keys(s.anchors.anchors ?? {}))}`);
       return undefined;
     },
     object(n, v, p) {

@@ -370,6 +370,24 @@ test('過關條件換成要找已經拿掉的隊：兩樣疊在一起檢查就�
   gone(j);
   assert.ok(badOf(j).some((x) => x.path === 'challenges.card.patch.0' && /goal/.test(x.say)), JSON.stringify(badOf(j)));
 });
+test('還沒做的條件：戰役檔先寫著，草稿只提醒；和拿掉一隊疊在一起也一樣，開場不會悄悄換回原文的', () => {
+  const later = { pinned: { group: 'bb1', sec: 5 } };
+  const goal = 'segments.single-run.roles.pilot.goal.common.win';
+  // 挑戰卡寫條件、變化拿掉一隊；同一個變化又寫條件又拿掉一隊
+  const two = base();
+  NAMERS.card(two, [{ set: goal, to: later }]);
+  gone(two);
+  const one = base();
+  one.variants = [{ id: 'gone', by: 'player', text: 'choice.next-wave.aa', patch: [{ set: goal, to: later }, { remove: G('x1') }] }];
+  for (const [j, more] of [[two, { challenges: ['card'] }], [one, {}]]) {
+    const l = check(j);
+    assert.deepEqual(l.filter((x) => x.level === 'bad'), []);
+    assert.deepEqual([...new Set(l.filter((x) => x.level === 'full').map((x) => x.say))].map((x) => /條件 pinned 還沒做/.test(x)), [true]); // 完整檢查照樣擋
+    const s = fly(j, 'a', more);
+    assert.equal(s.skipped, undefined);
+    assert.ok(JSON.stringify(s.goal).includes('pinned'));
+  }
+});
 test('兩層各加一隊同名的：後面那一隊略過；自己那一層就寫錯的，檢查擋、開場照開', () => {
   const j = base();
   const twin = { ...clone(seg(j).groups.find((g) => g.id === 'cap1')), id: 'twin' };
@@ -516,9 +534,11 @@ test('設計書的九份樣本、四份假戰役檔：正常的寫法一字不�
   }
   assert.ok(n >= 2600, `只有 ${n} 種`);
 });
-test('再把任何一隊拿掉：沒有會擋的錯，也用不到最後那兩招（平常跑前兩份，每日全套跑九份）', () => {
+test('再把任何一隊拿掉：沒有會擋的錯，也用不到最後那兩招（平常跑前兩份，加一份用到還沒做的條件的；每日全套跑九份）', () => {
   let n = 0;
-  for (const [i, j] of samples().slice(0, FULL ? 9 : 2).entries()) for (const s of j.segments) for (const g of s.groups ?? []) {
+  const later = (j) => JSON.stringify(j).includes('"pinned"');
+  assert.ok(samples().slice(0, 9).some(later));
+  for (const [i, j] of samples().slice(0, 9).entries()) if (FULL || i < 2 || later(j)) for (const s of j.segments) for (const g of s.groups ?? []) {
     const less = { ...j, variants: [...(j.variants ?? []), { id: 'less', set: 'less', patch: [{ remove: `segments.${s.id}.groups.${g.id}` }] }] };
     for (const { pick } of picksOf(j)) {
       const ch = j.chains.find((c) => c.id === pick.chain);

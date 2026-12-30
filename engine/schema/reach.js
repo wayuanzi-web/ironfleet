@@ -9,6 +9,9 @@ import { makeChecker } from './shape.js';
 /** 點名了這一種，要連哪幾個檔一起收 */
 const WITH = { unit: ['unit', 'hull', 'sink'], weapon: ['weapon'], rule: ['rules'] };
 
+/** 少了必填格、寫壞的那一層收不到就算了：哪一格不對由檢查說，這裡不當掉 */
+const attempt = (run) => { try { run(); } catch { /* 檢查會說 */ } };
+
 /** 戰役檔點名的每一樣：{ refs: [{ kind, id }], terrains, modes }。型別寫成兵器、武器、規則包的格子都算，加新的格子不用改這裡 */
 export function named(file) {
   const refs = new Map();
@@ -16,14 +19,16 @@ export function named(file) {
   const see = (D) => {
     const c = makeChecker(makeReport());
     c.refs = refs;
-    try { c.object('戰役檔', D, ''); } catch { /* 寫錯的檔，檢查會說 */ }
-    for (const S of D.segments) {
-      terrains.add(S.world?.terrain);
-      for (const m of [S.play, ...Object.values(S.roles ?? {}).map((R) => R.play)]) if (m) modes.add(m);
-    }
+    attempt(() => c.object('戰役檔', D, ''));
+    attempt(() => {
+      for (const S of D.segments) {
+        terrains.add(S.world?.terrain);
+        for (const m of [S.play, ...Object.values(S.roles ?? {}).map((R) => R.play)]) if (m) modes.add(m);
+      }
+    });
   };
   see(file);
-  for (const { pick } of picksOf(file)) see(expand(file, pick).file);
+  attempt(() => { for (const { pick } of picksOf(file)) attempt(() => see(expand(file, pick).file)); });
   for (const x of file.substitutes ?? []) refs.set(`unit ${x.use}`, { kind: 'unit', id: x.use });
   return { refs: [...refs.values()], terrains: [...terrains], modes: [...modes] };
 }

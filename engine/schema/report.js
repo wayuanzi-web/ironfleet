@@ -17,6 +17,8 @@ export function makeReport() {
     /** 點名的東西不在（一樣會擋）。miss＝那個名字；spot＝名字寫在哪一格，和 path 不同才給 */
     miss: (path, say, miss, spot = path) => report.add('bad', path, say, { miss, spot }),
     full: (path, say, cap) => report.add('full', path, say, cap ? { cap } : undefined),
+    /** 場景沒有這個接點、潮位：和 full 一樣嚴，但開場也組不起來（還沒做的條件、還沒有的字不算這種） */
+    lack: (path, say) => report.add('full', path, say, { lack: true }),
     warn: (path, say) => report.add('warn', path, say),
     info: (path, say) => report.add('info', path, say),
     /** 試一次，不留下痕跡：回傳那一段新增的 */

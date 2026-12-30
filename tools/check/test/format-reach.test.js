@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const S = require('../../../engine/schema/index.js');
 const { open, checkOne } = require('../format/pack.js');
+const { draft } = require('../draft.js');
 const ROOT = path.join(__dirname, '../../..');
 const json = (f) => (fs.existsSync(path.join(ROOT, f)) ? JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')) : undefined);
 const FILE = 'packs/_fake/campaigns/small-island.json';
@@ -99,4 +100,25 @@ test('外圈超過 60 公里的場景：檢查說可以的範圍，開場也照�
   const over100 = go(120);
   assert.match(over100.said.join(), /只到 100 公里/);
   assert.equal(over100.s.world.radiusKm, 10); // 真的超過外圈的照樣退回
+});
+test('少了必填格：草稿說得出缺哪一格，收檔不當掉；補丁把段弄壞的，沒選到它照樣開得了', () => {
+  const LACK = {
+    chains: (j) => { delete j.chains; }, segments: (j) => { delete j.segments; },
+    'chains.drive.arms': (j) => { delete j.chains.find((c) => c.id === 'drive').arms; },
+    'chains.drive.steps': (j) => { delete j.chains.find((c) => c.id === 'drive').steps; },
+    'segments.road.roles': (j) => { delete j.segments.find((s) => s.id === 'road').roles; },
+  };
+  for (const [at, cut] of Object.entries(LACK)) {
+    const j = base();
+    cut(j);
+    const r = draft(ROOT, FILE, { over: over(j) });
+    assert.ok(!r.ok && r.report.list.some((x) => x.level === 'bad' && x.path === at && /必填/.test(x.say)), `${at}\n${r.text}`);
+    assert.ok(bundle(j).files);
+  }
+  for (const patch of [[{ set: 'segments', to: [] }], [{ remove: 'segments' }], [{ set: 'segments.road', to: null }], [{ add: 'segments', item: null }], [null]]) {
+    const j = base();
+    j.variants = [{ id: 'v', by: 'player', text: 'bar.hits', patch }];
+    assert.equal(setup(bundle(j)).skipped, undefined);
+    draft(ROOT, FILE, { over: over(j) });
+  }
 });

@@ -38,8 +38,8 @@ export function wrong(file, chain, look = {}) {
   try { scan(file, byId(file.chains, chain), report, look); } catch (e) { if (!report.count('bad')) report.bad('', `這一份看不下去：${e.message}`); }
   return report.list.filter(stops).map((x) => ({ ...x, spot: x.spot ?? x.path }));
 }
-/** 會擋的：full 是「場景沒有這個接點」這一類，開場一樣組不起來 */
-const stops = (x) => x.level === 'bad' || x.level === 'full';
+/** 開場組不起來的：bad，和場景沒有的接點、潮位。別的 full（條件還沒做…）戰役檔可以先寫，不算 */
+const stops = (x) => x.level === 'bad' || Boolean(x.lack);
 /** 資料室裡只拿查場景的那幾支：別的檔在不在，包裡本來就不全（效果、座位不收） */
 export const sceneOf = ({ terrain, anchors, tides } = {}) => ({ ...(terrain && { terrain }), ...(anchors && { anchors }), ...(tides && { tides }) });
 /** 戰鬥中選項的一筆效果，在這一段有沒有會擋的錯。沒有是 null；name＝點名了不在的；own＝不在的就是要改命令的那一隊 */
