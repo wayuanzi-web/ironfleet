@@ -7,7 +7,7 @@ export const AO = { w: 768, h: 96 };
  * @typedef {{ grime?: number, seams?: number, deck?: 'wood' | 'steel' | 'linoleum' | 'own', deckTint?: number[], windows?: number[][], windowPitch?: [number, number], ports?: { z: [number, number], y: number, every: number, r: number, at?: number, open?: boolean }[], steelEnds?: [number, number], joint?: number, cable?: number, soot?: { top: number, half: number, z: [number, number] } }} LookNotes
  * `grime`＝鏽與髒污 0–1.5；`seams`＝焊縫；`deck`＝甲板鋪什麼（`own`＝貼圖已經畫好）；`deckTint`＝甲板再乘什麼顏色；`windows`＝[低, 高, 前, 後]；`ports`＝一排舷窗
  */
-/** `hull.json` 裡這裡讀的幾格 @typedef {{ size?: { lo: number[], hi: number[] }, zones?: any[], points?: Record<string, any>, layout?: any, outline?: { rows: number[][], levels: number[] }, look?: LookNotes }} Body */
+/** `hull.json` 裡這裡讀的幾格 @typedef {{ size?: { lo: number[], hi: number[] }, zones?: any[], points?: Record<string, any>, layout?: any, outline?: { rows: number[][], levels: number[] }, look?: LookNotes, drops?: Record<string, any> }} Body */
 
 /** 每隔一段的外形：[前後, 甲板高, 甲板半寬, 水線半寬]。不是船就是 null @param {Body | null | undefined} body @returns {number[][] | null} */
 export function rowsOf(body) {
