@@ -15,6 +15,12 @@ export function onUnit(u, p, dirOnly = false) {
   const [x, y, z, w] = u.rot, tx = 2 * (y * p[2] - z * p[1]), ty = 2 * (z * p[0] - x * p[2]), tz = 2 * (x * p[1] - y * p[0]);
   const r = [p[0] + w * tx + y * tz - z * ty, p[1] + w * ty + z * tx - x * tz, p[2] + w * tz + x * ty - y * tx]; return dirOnly ? /** @type {any} */ (r) : [r[0] + u.pos[0], r[1] + u.pos[1], r[2] + u.pos[2]];
 }
+/** 船身中線那裡的甲板多高；查不到是 null @param {any} hull @param {number} z @returns {number | null} */
+export function deckAt(hull, z) {
+  const T = hull?.layout?.deck?.length ? hull.layout.deck : hull?.outline?.rows; if (!T?.length || z < T[0][0] || z > T[T.length - 1][0]) return null; let i = 1; while (i < T.length - 1 && T[i][0] < z) i++; const a = T[i - 1], b = T[i]; return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (z - a[0]) / (b[0] - a[0] || 1)));
+}
+/** 火與煙從甲板上冒：彈藥庫、油艙的點在船身裡面，抬到那裡的甲板 @param {any} hull @param {Point} p @returns {Point} */
+function deckUp(hull, p) { const y = p.dir && p.dir[1] < 0.7 ? null : deckAt(hull, p.at[2]); return y !== null && p.at[1] < y - 0.5 && (hull.layout?.deck?.length || p.at[1] < 2) ? { ...p, at: [p.at[0], y, p.at[2]] } : p; }
 /** 那一區給這一族效果用的點：先找同一區、名稱開頭對的，再找那一區隨便一個點，最後用分區的中央 @param {any} D @param {any} hull @param {string} zone @param {string} id @param {any} [named] 直接點名的點 @returns {Point} */
 export function pointOf(D, hull, zone, id, named) {
   const P = hull?.points ?? {}, names = Object.keys(P), want = [named ?? []].flat(); for (const n of want) if (P[n]) return P[n];
@@ -35,8 +41,10 @@ export function gather(evs, snap, book, lastSeen = () => undefined) {
 
   /** 從單位的一區演 @param {any} e @param {any} u @param {string} zone @param {string} id @param {any} [o] */
   const fromZone = (e, u, zone, id, o = {}) => {
-    const h = book.hull(u.unit), p = pointOf(D, h, zone, id, o.at), air = kindOf(u)?.class === 'air', d = o.delaySec, late = Array.isArray(d) ? d[0] + (d[1] - d[0]) * ((e.id * 0.618) % 1) : d ?? 0;
-    out.push({ id, at: onUnit(u, p.at), t: when(e) + late, seed: seedOf(e, id), unit: u.id, zone, hand: e.hand, sec: o.sec, dose: { sizeM: p.sizeM, chargeKg: o.chargeKg, normal: onUnit(u, p.dir ?? [0, 1, 0], true), vel: u.vel, medium: air ? 'air' : 'skin', mat: 'steel', fire: u.zones[zone]?.fire || undefined, ...o.dose } });
+    const h = book.hull(u.unit), q0 = pointOf(D, h, zone, id, o.at), p = held(id) ? deckUp(h, q0) : q0, air = kindOf(u)?.class === 'air', d = o.delaySec, late = Array.isArray(d) ? d[0] + (d[1] - d[0]) * ((e.id * 0.618) % 1) : d ?? 0;
+    // 翻過來的船：那一區在水下，前兆是水面一閃一閃
+    const at = onUnit(u, p.at); if (o.over) { out.push({ id, at: [at[0], 0, at[2]], t: when(e), seed: seedOf(e, id), zone, sec: o.sec, dose: { sizeM: p.sizeM, medium: 'surface', mat: 'water', how: 'capsized', vel: u.vel } }); return; }
+    out.push({ id, at, t: when(e) + late, seed: seedOf(e, id), unit: u.id, zone, hand: e.hand, sec: o.sec, dose: { sizeM: p.sizeM, chargeKg: o.chargeKg, normal: onUnit(u, p.dir ?? [0, 1, 0], true), vel: u.vel, medium: air ? 'air' : 'skin', mat: 'steel', fire: u.zones[zone]?.fire || undefined, ...o.dose } });
   };
   for (const e of /** @type {any[]} */ (evs)) {
     const u = view(e.target ?? e.who), t = when(e);
@@ -65,16 +73,16 @@ export function gather(evs, snap, book, lastSeen = () => undefined) {
         for (const f of list) if (!held(f.id)) fromZone(e, u, e.data.zone, f.id, f); break;
       }
       case 'chain': for (const f of zoneFx(D, kind, zoneInfo(e.data.to), 'chain')) fromZone(e, u, e.data.to, f.id, f); break;
-      case 'cookoff-start': for (const id of D.events['cookoff-start']) fromZone(e, u, e.data.zone, id, { sec: e.data.sec }); break;
+      case 'cookoff-start': for (const id of D.events['cookoff-start']) fromZone(e, u, e.data.zone, id, { sec: e.data.sec, over: onUnit(u, [0, 1, 0], true)[1] < 0 }); break;
       case 'crack': { const c = hull?.cuts?.[e.data.cut], z = typeof c === 'number' ? c : c?.z ?? c?.at?.[2] ?? 0, wide = (hull?.size?.hi?.[0] ?? 8) * 2; for (const id of D.events.crack) out.push({ id, at: onUnit(u, [0, 1, z]), t, seed: seedOf(e, id), unit: u.id, dose: { sizeM: wide, vel: u.vel, normal: onUnit(u, [1, 0, 0], true), medium: 'skin', mat: 'steel', how: e.data.stage } }); break; }
       case 'capsize': { const wide = hull?.size?.hi?.[0] ?? 8, side = e.data.side === 'port' ? -1 : 1; for (const id of D.events.capsize) out.push({ id, at: onUnit(u, [side * wide, 0, 0]), t, seed: seedOf(e, id), unit: u.id, dose: { sizeM: wide * 2, vel: u.vel, normal: onUnit(u, [side, 0, 0], true), medium: 'surface', mat: 'water' } }); break; }
       case 'submerge': { const lo = hull?.size?.lo?.[2] ?? -40, hi = hull?.size?.hi?.[2] ?? 40, part = e.data.part, z = part === 'bow' ? lo * 0.8 : part === 'stern' ? hi * 0.8 : 0; for (const id of D.events[part === 'whole' ? 'submerge-whole' : 'submerge']) { const p = onUnit(u, [0, 0, z]); out.push({ id, at: [p[0], 0, p[2]], t, seed: seedOf(e, id), dose: { sizeM: part === 'whole' ? (hi - lo) * 0.5 : (hi - lo) * 0.2, medium: 'surface', mat: 'water' } }); } break; }
       case 'collapse': fromZone(e, u, e.data.zone, 'collapse.building'); break;
       case 'life': {
         // 核心現在還不發 crash：飛機沒了的那一刻，在它的位置演一次墜毀
-        if (kind?.class === 'air' && e.data.life === 'gone') { const land = book.land(u.pos[0], u.pos[2]), v = hypot(u.vel[0], u.vel[1], u.vel[2]) || 1, id = unitFx(D, kind, 'crash') ?? 'break.crash'; out.push({ id, at: u.pos, t, seed: seedOf(e, id), dose: { massKg: kind.massKg, vel: u.vel, normal: [0, 1, 0], medium: land ? 'ground' : 'surface', mat: land ? 'soil' : 'water', how: -u.vel[1] / v < 0.36 ? 'flat' : 'steep' } }); }
+        if (kind?.class === 'air' && e.data.life === 'gone') { const land = book.land(u.pos[0], u.pos[2]), v = hypot(u.vel[0], u.vel[1], u.vel[2]) || 1, id = unitFx(D, kind, 'crash') ?? 'break.crash'; out.push({ id, at: u.pos, t, seed: seedOf(e, id), dose: { ...airframe(kind, hull), fuelKg: left(kind, u), vel: u.vel, normal: [0, 1, 0], medium: land ? 'ground' : 'surface', mat: land ? 'soil' : 'water', how: -u.vel[1] / v < 0.36 ? 'flat' : 'steep', who: u.id } }); }
         // 被大的打到、當場散掉
-        else if (kind?.class === 'air' && e.data.life === 'dying' && evs.some((/** @type {any} */ x) => x.kind === 'hit' && x.target === u.id && (x.impact?.chargeKg ?? 0) >= 5 && x.impact.result !== 'near-miss')) { const id = unitFx(D, kind, 'breakup') ?? 'break.aircraft'; out.push({ id, at: u.pos, t, seed: seedOf(e, id), dose: { sizeM: hull?.size ? hull.size.hi[2] - hull.size.lo[2] : undefined, vel: u.vel, normal: [0, 1, 0], medium: 'air', mat: 'steel' } }); }
+        else if (kind?.class === 'air' && e.data.life === 'dying' && evs.some((/** @type {any} */ x) => x.kind === 'hit' && x.target === u.id && (x.impact?.chargeKg ?? 0) >= 5 && x.impact.result !== 'near-miss')) { const id = unitFx(D, kind, 'breakup') ?? 'break.aircraft'; out.push({ id, at: u.pos, t, seed: seedOf(e, id), unit: u.id, local: [0, 0, 0], dose: { ...airframe(kind, hull), who: u.id, vel: u.vel, normal: [0, 1, 0], medium: 'air', mat: 'steel' } }); }
         break;
       }
       default:
@@ -82,6 +90,10 @@ export function gather(evs, snap, book, lastSeen = () => undefined) {
   }
   return out;
 }
+/** 飛機多長多寬、散成幾塊：解體的演出照它縮放 @param {any} kind @param {any} hull */
+const airframe = (kind, hull) => { const s = hull?.size, kg = kind?.massKg ?? kind?.move?.[0]?.params?.massKg, wide = s ? s.hi[0] - s.lo[0] : undefined; return { sizeM: s ? s.hi[2] - s.lo[2] : undefined, spanM: wide, massKg: kg, pieces: kind?.breakParts?.length || (kind?.prop && kind.engines?.length > 1 ? 7 : 5), jet: !kind?.prop }; };
+/** 掉下去的時候還剩多少油（公斤）。快照沒有每一架的油量：有 `aux.fuel` 用它，沒有當剩六成；兵器表沒寫載油的，當全重的一成半（推估） @param {any} kind @param {any} u */
+const left = (kind, u) => (kind?.fuel?.kg ?? (kind?.massKg ?? kind?.move?.[0]?.params?.massKg ?? 3000) * 0.15) * (u.aux?.fuel ?? 0.6);
 /** 殉爆：帶的量大的船是彈藥庫 @param {any} D @param {any} unit @param {number} kg */
 const cookoff = (D, unit, kg) => { const r = D.units[unit?.class ?? 'fixed'] ?? D.units.fixed; return unit?.fx?.cookoff ?? (r.big && kg > r.big.overKg ? r.big.cookoff : r.cookoff ?? 'blast.ordnance'); };
 /** 這一族是不是「撐著」的 @param {string} id */
@@ -95,6 +107,21 @@ export function merge(cues, most) {
   return keep;
 }
 
+/** 這艘現在已經掉了哪幾件（`hull.json` 的 `drops`）：照那一區壞到幾成算 @param {any} hull @param {any} zones @returns {string[]} */
+export const fallen = (hull, zones) => Object.keys(hull?.drops ?? {}).filter(n => { const d = hull.drops[n], z = zones?.[d.zone]; return !!z && hurtOf(z) >= (d.when ?? 1) - 1e-6; });
+/** 壞到幾成 @param {{ hpFrac?: number, state?: string }} z */
+const hurtOf = z => z.state === 'destroyed' ? 1 : 1 - (z.hpFrac ?? 1);
+/**
+ * 燒大了不只一個火點：先從那一區已經張開的破口冒出來，三級以上再沿著甲板多燒幾處，連成一片。位置固定，不用亂數
+ * @param {any} hull @param {string} zone @param {number} fire @param {Point} first @param {{ hpFrac?: number, state?: string }} now @returns {[string, Point, number][]} [記號, 點, 火勢的幾成]
+ */
+export function spread(hull, zone, fire, first, now) {
+  const lv = fireLevel(fire), out = /** @type {[string, Point, number][]} */ ([]); if (lv < 2) return out; const hurt = hurtOf(now), size = first.sizeM ?? 6;
+  for (const n in hull?.breaches ?? {}) { const b = hull.breaches[n]; if (b.zone !== zone || hurt < (b.when ?? 0.7) || out.length >= (lv > 3 ? 2 : 1)) continue; const side = (b.dir?.[1] ?? 0) < 0.7; out.push([`:${n}`, { at: [b.at[0], b.at[1] + (side ? b.size[1] * 0.35 : 0), b.at[2]], dir: side ? [b.dir[0], 0.35, b.dir[2]] : [0, 1, 0], sizeM: Math.min(b.size[0], b.size[1]) * 0.6 }, 0.75]); }
+  const z = (hull?.zones ?? []).find((/** @type {any} */ q) => q.zone === zone); if (z?.z0 === undefined || lv < 3) return out;
+  const long = z.z1 - z.z0, more = Math.min(lv - 2, Math.floor(long / 14)); for (let i = 0; i < more; i++) { const at = Math.max(z.z0 + long * 0.08, Math.min(z.z1 - long * 0.08, first.at[2] + (i % 2 ? -1 : 1) * Math.min(long * 0.36, 26) * (1 + (i >> 1)))), y = deckAt(hull, at); if (y === null || y <= 0.5) continue; out.push([`:${i}`, { at: [first.at[0] * 0.4 + (i % 2 ? -1 : 1) * size * 0.35, y, at], dir: [0, 1, 0], sizeM: size * (0.85 - 0.12 * i) }, 1 - 0.14 * (i + 1)]); }
+  return out;
+}
 /**
  * 會一直冒的，全部從現在的狀態算，不從事件記：存檔還原、快轉之後照樣長得出來
  * @param {Snapshot} snap @param {Book} book @param {{ fires?: any, slicks?: any, wrecks?: any } | null} world 會變的世界：持續的火、油、船骸
@@ -104,7 +131,8 @@ export function standing(snap, book, world) {
   const D = book.defaults, out = new Map();
   for (const u of snap.units.values()) {
     if (u.life === 'gone') continue; const kind = book.unit(u.unit), hull = book.hull(u.unit), zones = /** @type {any} */ (u.zones);
-    const put = (/** @type {string} */ zone, /** @type {string} */ id, /** @type {number | undefined} */ fire) => { const p = pointOf(D, hull, zone, id); out.set(`${u.id}:${zone}:${id}`, { id, unit: u.id, zone, local: p.at, dose: { sizeM: p.sizeM, fire, normal: p.dir ?? [0, 1, 0], medium: kind?.class === 'air' ? 'air' : 'skin', mat: 'steel' } }); };
+    const add = (/** @type {string} */ zone, /** @type {string} */ id, /** @type {number | undefined} */ fire, /** @type {Point} */ p, /** @type {string} */ tag = '') => { if (kind?.class === 'ship' && onUnit(u, p.at)[1] < -0.5) return; /* 沉到水下的不冒 */ out.set(`${u.id}:${zone}:${id}${tag}`, { id, unit: u.id, zone, local: p.at, dose: { sizeM: p.sizeM, fire, hurt: zones[zone]?.hpFrac === undefined ? undefined : 1 - zones[zone].hpFrac, normal: p.dir ?? [0, 1, 0], medium: kind?.class === 'air' ? 'air' : 'skin', mat: 'steel', ...(tag ? { how: 'more' } : {}) } }); };
+    const put = (/** @type {string} */ zone, /** @type {string} */ id, /** @type {number | undefined} */ fire) => { const p = pointOf(D, hull, zone, id); add(zone, id, fire, held(id) ? deckUp(hull, p) : p); if (kind?.class === 'ship' && id.startsWith('fire.') && fire) for (const [tag, q, k] of spread(hull, zone, fire, p, zones[zone])) add(zone, id, fire * k, q, tag); };
     for (const zone in zones) {
       const z = zones[zone], info = (hull?.zones ?? []).find((/** @type {any} */ x) => x.zone === zone) ?? null; if (z.state === 'ok' && !(z.fire > 0)) continue;
       const list = z.state === 'ok' ? [] : zoneFx(D, kind, info, z.state).filter(f => held(f.id)), burning = list.find(f => f.id.startsWith('fire.'))?.id ?? unitFx(D, kind, 'fire');

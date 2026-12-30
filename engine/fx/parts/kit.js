@@ -17,3 +17,5 @@ export const glow = (c, t, p, size, life, color, power, fade = 1) => birth({ kin
 /** 水：白的，吃太陽 @param {Ctx} c @param {any} o */
 export const water = (c, o) => c.add(birth({ kind: KIND.water, k: 0.15, g: G, rot: c.rnd() * TAU, seed: c.rnd(), ...rgb(c.q.mat === 'mud' ? SMOKE.mud : SMOKE.water), wx: c.wind[0] * 0.3, wz: c.wind[2] * 0.3, floor: c.floor - 1, ...o, s0: o.s0 * c.fat, s1: o.s1 * c.fat }), 'water');
 export const slope = (/** @type {Ctx} */ c) => ({ nx: c.slope[0], ny: c.slope[1], nz: c.slope[2] });
+/** 要噴到 `h` 公尺高，出口要多快；`k` 是空氣阻力 @param {number} h @param {number} [k] */
+export function launch(h, k = 0) { let v = sqrt(2 * G * h); if (k > 1e-3) for (let i = 0; i < 6; i++) { const top = v / k - G / (k * k) * Math.log(1 + k * v / G), slope = 1 / k - 1 / (k * (1 + k * v / G)); v += (h - top) / max(slope, 1e-3); } return v; }
