@@ -1,4 +1,5 @@
 // 水面船的行為：核心叫的那幾支都在這裡，每一支只有幾行，真正的算法分在同一個資料夾的幾個檔。狀態是一包純資料，存檔時不帶兵器表。
+import { byHand, lamp, ACTIONS } from './wheel.js';
 import { quat } from '../core/geom.js';
 import { openZones, setZone } from '../core/damage.js';
 import { makeFlood } from './flood/index.js';
@@ -61,11 +62,12 @@ export function makeShip({ flood = makeFlood(), ahead: AHEAD_STEPS = AHEAD } = {
         life: carried?.life ?? 'ok', rest: carried?.rest ?? null, heel: 0, trim: 0, wet: 0, fuel: initial.fuel ?? 1, zones: openZones(spec.zones ?? [], initial, carried, step), flood: F, light: 0,
         tough: more?.hpScale ?? 1, hangar: initial.hangar ?? carried?.hangar ?? spec.hangar ?? 'empty', parked: initial.parked ?? 0, blaze: {}, beat: 0, gut: 0, left: 1, burnt: false, chained: false,
         hits: /** @type {{ side: number, z: number }[]} */ (structuredClone(carried?.flood?.hits ?? [])), lastHit: step, look: 0, calm: false, sunkM: 0, maxHeel: 0, boom: null, boomBy: '', broke: false, turned: '', dips: 0, scene: null, run: null, sink: null, sinkClass: carried?.sinkClass ?? null, also: [...(carried?.also ?? [])], cause: '', why: null, scars: carried?.flood ?? null,
-        keep: openKeep(hdg, step), idle: { hdg, speed }, tail: { x: 0, z: 0, vx: 0, vz: 0, at: -1 }, comb: { hdg, id: 0, until: -1, side: 1 }, dodge: { dh: 0, slow: 1 }, turnOff: /** @type {{ hdg: number, slow: number } | null} */ (null), news: /** @type {any[]} */ ([]) };
+        keep: openKeep(hdg, step), idle: { hdg, speed }, tail: { x: 0, z: 0, vx: 0, vz: 0, at: -1 }, comb: { hdg, id: 0, until: -1, side: 1 }, dodge: { dh: 0, slow: 1 }, hand: /** @type {{ t: number, order: number } | null} */ (null), turnOff: /** @type {{ hdg: number, slow: number } | null} */ (null), news: /** @type {any[]} */ ([]) };
       settle(s); return s;
     },
     think(s, q, intel, _world, skill, _rng, step) { s.t = step; feel(s, s.K.organs, () => dice(s.guns)); s.power = s.on && !s.wetOut && !s.dead; s.blur = sight(s, s.K.organs, BLIND); pick(s, s.K, q, intel, skill, step); return decide(s, s.K, q, intel, step); },
     control: (s, p) => ({ move: { throttle: engine(s, p.speed, s.K.move), rudder: p.hard || steer(s, p.hdg, s.K.move) }, aim: NONE, fire: s.life === 'ok' || s.life === 'doomed' ? shoot(s, s.K, s.t++) : NONE }),
+    fromActions: byHand, actions: ACTIONS, keys: lamp,
     /** 前面太淺就繞；已經擱淺的倒車一分鐘，出不來就留著打 */
     guard(s, c, world, due) {
       if (s.life === 'dying' || s.life === 'gone') return c; if (due) s.turnOff = s.K.move.beachable ? null : deepWater(s, world, s.K.draft + Math.max(0, -s.pos[1]));
