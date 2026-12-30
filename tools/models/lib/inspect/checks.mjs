@@ -99,6 +99,10 @@ const ofOf = (n) => { for (let q = n; q && typeof q.getExtras === 'function'; q 
 const AXIS = ['axis', 'min', 'max', 'base', 'slide'];
 // 一件自己的三角形（全機座標），不含掛在它底下的別件，也不含轉盤
 const own = (top, other) => { const out = []; const go = (n) => { if (spun(n)) return; for (const v of triangles(n, { deep: false })) out.push(v); for (const k of n.listChildren()) if (!other(k)) go(k); }; go(top); return out; };
+// 會掉的零件自己分成幾塊的（drop_x 底下的 drop_x_a、drop_x_m），是同一件
+const inner = (id, n) => n.getName().startsWith(`${id}_`);
+// 零件外面只能是那一層，或別的零件。中間夾著塊、機身或別的節點，引擎不會走進去找，回傳那個節點的名字
+const holder = (n, root) => { for (let q = n.getParentNode(); q && q !== root; q = q.getParentNode()) { const x = q.getExtras(); if (x.of !== undefined && !x.piece) return null; return q.getName(); } return null; };
 // 三個軸各轉到哪、放大幾倍（減掉位置）
 const aim = (n) => n.getWorldMatrix().filter((_, i) => i < 11 && i % 4 < 3);
 // 這一件離機身 20 公分以外的面（取中心點，最多抽 400 個）；整件都貼著機身就是空的。twice＝在別的網格裡同一個地方也有面，就是又畫了一份
@@ -111,8 +115,8 @@ function linked(near, far, cls, hit) {
     const seen = new Set(); const bad = (id, why) => hit({ check: 'of', node: id, n: 1, bad: true, text: `${root.getName()} 的零件 ${id}：${why}` });
     const list = [...nodes(far, [root])].map((x) => x.node); const part = (n) => n.getExtras().of !== undefined || Boolean(n.getExtras().piece); let solid = null; const solids = () => (solid ||= [['機身', own(root, part)], ...list.filter((n) => n.getExtras().piece).map((n) => [`切好的塊 ${n.getExtras().of ?? n.getName()}`, own(n, part)])].filter((x) => x[1].length).map(([a, l]) => [a, tree(l)]));
     for (const node of list) {
-      const x = node.getExtras(); const id = x.of; if (id === undefined) { if (moves(node)) bad(node.getName(), '會動，但沒有寫 of，引擎不知道它是哪一件'); continue; }
-      const to = mine.get(id); if (x.piece) { if (!to?.getExtras().piece) bad(id, '切好的塊寫 of，要指到平常版切好的塊'); else if (seen.has(id)) bad(id, '同一層有兩份指到它'); seen.add(id); continue; }
+      const x = node.getExtras(); const id = x.of ?? (x.piece ? node.getName().replace(/_m$/, '') : undefined); if (id === undefined) { if (moves(node)) bad(node.getName(), '會動，但沒有寫 of，引擎不知道它是哪一件'); continue; }
+      const to = mine.get(id); if (x.piece && x.of === undefined) { if (seen.has(id)) bad(id, '同一層有兩份指到它（沒寫 of 的塊看節點名字）'); seen.add(id); continue; } if (x.piece) { if (!to?.getExtras().piece) bad(id, '切好的塊寫 of，要指到平常版切好的塊'); else if (seen.has(id)) bad(id, '同一層有兩份指到它'); seen.add(id); continue; }
       if (!L.PLANES.includes(cls)) bad(id, '只有飛機的遠距層可以寫 of'); if (seen.has(id)) bad(id, '同一層有兩份指到它'); seen.add(id);
       if (!to) { bad(id, 'of 指到的零件，平常版沒有'); continue; } if (!moves(to) && kindOf(id) !== 'drop') { bad(id, 'of 只能指到有轉軸的零件或 drop_ 開頭的零件'); continue; }
       if (moves(to) || moves(node)) {
@@ -120,7 +124,9 @@ function linked(near, far, cls, hit) {
         const w = aim(to); if (aim(node).some((v, k) => Math.abs(v - w[k]) > 0.01)) bad(id, '節點的方向或大小和平常版不同，會轉歪');
       }
       const [a, b] = [up(node, (q) => (q.getExtras().piece ? null : q.getExtras().of)), up(to, (q) => (moves(q) ? q.getName() : null))]; if ((a || null) !== b) bad(id, `上一層要跟著 ${b || '機身'}，現在是 ${a || '機身'}`);
-      const T = keep(id, () => own(to, alone)); const F = own(node, part); if (!F.length) { bad(id, '底下沒有網格，遠看會整件不見'); continue; } if (!T.length) continue;
+      const box = holder(node, root); if (box) bad(id, `掛在 ${box} 底下，引擎不會畫：要直接掛在那一層，或掛在它跟著的那一件底下`);
+      for (const { node: k, name } of nodes(near, [to])) if (k !== to && !k.getExtras().piece && !spun(k) && (moves(k) || (kindOf(name) === 'drop' && !inner(id, k))) && !list.some((n) => n.getExtras().of === name && !n.getExtras().piece)) bad(id, `平常版底下還掛著 ${name}，這一層沒有寫：${id} 一動，${name} 會留在原地`);
+      const T = keep(id, () => own(to, (k) => alone(k) && (moves(k) || !inner(id, k)))); const F = own(node, part); if (!F.length) { bad(id, '底下沒有網格，遠看會整件不見'); continue; } if (!T.length) continue;
       const [p, q] = [bbox(T), bbox(F)]; const gap = Math.max(...p.lo.map((v, k) => Math.max(Math.abs(v - q.lo[k]), Math.abs(p.hi[k] - q.hi[k])))); const most = Math.max(0.05, Math.min(0.25, Math.max(...p.size) * 0.1)); if (gap > most) bad(id, `網格和平常版的外框差 ${len(gap)}，最多 ${len(most)}：要照放下、還沒掉的樣子畫在原位`);
       const dots = keep(`${id} 外面`, () => apart(T, keep('機身', () => tree(own(L0, alone))))); for (const [what, S] of solids()) if (twice(dots, S)) bad(id, `${what} 裡又畫了一份：收起來、掉了以後那一份還在`);
     }

@@ -128,3 +128,37 @@ test('轉盤：和葉片在同一個地方，不當成機身裡又畫了一份�
   const blades = [1, 2, 3].flatMap((x) => [[[x, 0, 0], [0.6, 0.2, 0.05]], [[-x, 0, 0], [0.6, 0.2, 0.05]]]); const make = (lod, body = []) => { const t = new Toy(); const l = t.root(lod || 'LOD0'); t.add(l, 'all', [BELLY, ...body]); const p = t.add(l, lod ? 'prop_m' : 'prop', [], { at: [0, 0, -6], extras: { ...(lod && { of: 'prop' }), ...SPIN } }); t.add(p, 'blade', blades); t.add(l, 'disc', [[[0, 0, -6], [7, 7, 0.02], 'glass']], { extras: { blur: FAST } }); return t.doc; };
   assert.deepEqual(run('linked', make(), make('LOD3'), 'jet').hits, []); assert.match(run('linked', make(), make('LOD3', blades.map(([c, s]) => [[c[0], c[1], -6], s])), 'jet').bad[0]?.text || '', /機身 裡又畫了一份/);
 });
+// ---------- 遠距層的零件：沒有測試接住的地方 ----------
+// 平常版與遠距層都從一張表做：mk({ 名字: [方塊們, 轉軸？, 上一件？] })；機身是 2×2×12 的方塊，右側面在 x＝1
+const SLAB = [[0, 0, 0], [2, 2, 12]];
+function pair(near, far, { body = [SLAB], pieces = [] } = {}) {
+  const make = (root, list, end) => { const t = new Toy(); const l = t.root(root); t.add(l, end ? 'all' : 'intact', end ? body : [SLAB]); if (!end) t.add(l, 'body', [SLAB], { extras: { piece: true } }); const at = {}; for (const [id, boxes, x = {}, up] of list) { const n = t.add(up ? at[up] : l, end ? `${id}_f` : id, [], { extras: end ? { of: id, ...x } : x }); at[id] = n; if (boxes.length) t.add(n, `${id}_m`, boxes); } if (end) for (const [n, x, boxes] of pieces) t.add(l, n, boxes, { extras: { piece: true, ...x } }); return t.doc; };
+  return run('linked', make('LOD0', near), make('LOD1', far, true), 'jet');
+}
+const why = (h) => h.bad.map((x) => x.text).join('；'); const cubes = (n, x = 2, z0 = 0) => Array.from({ length: n }, (_, i) => [[x, 0, z0 + i * 0.5], [0.2, 0.2, 0.2]]);
+test('抓得到：轉軸的方向、最小、起點、滑動，和節點的大小，任何一格不同', () => {
+  const one = (a, b, more) => { const near = ['gearX', cubes(1), a]; const far = ['gearX', cubes(1), { ...a, ...b }]; return more ? null : why(pair([near], [far])); };
+  assert.equal(one(GEAR, {}), ''); for (const b of [{ axis: [0, 1, 0] }, { min: -1.2 }, { max: 0.3 }, { base: 0.2 }, { slide: true }]) assert.match(one(GEAR, b), /轉軸和平常版不同/, JSON.stringify(b));
+  const far = away([PART('gearML', -1)]); far.getRoot().listNodes().find((n) => n.getExtras().of).setScale([1.02, 1.02, 1.02]); assert.match(why(run('linked', wheels(), far, 'jet')), /方向或大小和平常版不同/);
+});
+test('外框最多差多少：小件 5 公分、中間的是最長邊一成、大件到 25 公分為止', () => {
+  for (const [long, ok, no] of [[0.2, 0.045, 0.06], [1, 0.09, 0.11], [2, 0.19, 0.21], [6, 0.24, 0.27]]) { const go = (d) => why(pair([['drop_x', [[[3, 0, 0], [0.2, 0.2, long]]]]], [['drop_x', [[[3, 0, d], [0.2, 0.2, long]]]]])); assert.equal(go(ok), '', `${long} 公尺差 ${ok}`); assert.match(go(no), /外框差/, `${long} 公尺差 ${no}`); }
+});
+test('又併了一份：三成以上才算、只看離機身 20 公分以外的面、不到 8 面不猜', () => {
+  const go = (boxes, again) => why(pair([['drop_x', boxes]], [['drop_x', boxes]], { body: [SLAB, ...again] })); const ten = cubes(10, 2, -2); assert.equal(go(ten, ten.slice(0, 2)), '', '兩成'); assert.match(go(ten, ten.slice(0, 4)), /又畫了一份/, '四成');
+  const near = [[1.12, 0, 0], [0.04, 1, 1]]; const off = [[1.3, 0, 0], [0.04, 1, 1]]; assert.equal(go([near], [near]), '', '離機身 14 公分以內'); assert.match(go([off], [off]), /又畫了一份/, '離機身 28 公分');
+  const stub = (l) => [[1 + l / 2, 0, 0], [l, 0.1, 0.1]]; assert.equal(go([stub(0.4)], [stub(0.4)]), '', '只有 6 面在外面'); assert.match(go([stub(0.8)], [stub(0.8)]), /又畫了一份/, '10 面在外面');
+});
+test('抓得到：最遠一層同一件零件畫兩次', () => {
+  const far = away([PART('gearML', -1)]); const n = far.getRoot().listNodes().find((q) => q.getExtras().of); n.addChild(far.createNode('again').setMesh(n.listChildren()[0].getMesh())); assert.match(run('crowd', far, 'jet').bad[0]?.text || '', /gearML 要畫 2 次，每件只准 1 次/);
+});
+test('抓得到：零件掛在塊、機身或別的節點底下，引擎不會畫；掛在它跟著的零件底下照過', () => {
+  const list = [['gearX', cubes(1), GEAR]]; const door = ['doorX', cubes(1, 3), { axis: [0, 0, 1], min: 0, max: 1 }, 'gearX']; assert.equal(why(pair([...list, door], [...list, door])), '');
+  for (const [name, extras] of [['body_m', { piece: true, of: 'body' }], ['intact_m', {}], ['group', {}]]) { const t = new Toy(); const l = t.root('LOD1'); const box = t.add(l, name, [SLAB], { extras }); t.add(t.add(box, 'gearX_f', [], { extras: { of: 'gearX', ...GEAR } }), 'm', cubes(1)); const n = new Toy(); const r = n.root('LOD0'); n.add(r, 'intact', [SLAB]); n.add(r, 'body', [SLAB], { extras: { piece: true } }); n.add(n.add(r, 'gearX', [], { extras: GEAR }), 'gearX_m', cubes(1)); assert.match(why(run('linked', n.doc, t.doc, 'jet')), new RegExp(`掛在 ${name} 底下，引擎不會畫`)); }
+});
+test('抓得到：摺翼寫了 of，掛在上面的副翼卻沒寫（摺起來副翼留在半空）；兩件都寫就過', () => {
+  const fold = ['foldR', cubes(3), GEAR]; const ail = ['ailR', cubes(2, 3), { axis: [1, 0, 0], min: -0.3, max: 0.3 }, 'foldR']; assert.match(why(pair([fold, ail], [fold])), /foldR：平常版底下還掛著 ailR，這一層沒有寫：foldR 一動，ailR 會留在原地/); assert.equal(why(pair([fold, ail], [fold, ail])), '');
+});
+test('抓得到：塊沒寫 of 時看節點名字（去掉 _m），撞到同一塊一樣擋', () => {
+  assert.match(why(pair([], [], { pieces: [['nose_m', { of: 'body' }, [SLAB]], ['body_m', {}, [SLAB]]] })), /同一層有兩份指到它/); assert.equal(why(pair([], [], { pieces: [['body_m', {}, [SLAB]]] })), '');
+});
