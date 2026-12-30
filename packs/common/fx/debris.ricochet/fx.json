@@ -2,17 +2,21 @@
  "id": "debris.ricochet",
  "schema": 1,
  "family": "debris",
- "level": 1,
+ "level": 4,
  "targetLevel": 4,
- "flags": {"proxy": true},
- "reads": ["vel", "normal", "mat"],
+ "reads": ["vel", "normal", "mat", "result"],
  "priority": 2,
- "cost": {"near": {"particles": 37, "draws": 0, "tris": 74}, "mid": {"particles": 19, "draws": 0, "tris": 37}, "far": {"particles": 9, "draws": 0, "tris": 17}, "outline": {"particles": 5, "draws": 0, "tris": 10}},
+ "cost": {"near": {"particles": 78, "draws": 0, "tris": 444}, "mid": {"particles": 43, "draws": 0, "tris": 182}, "far": {"particles": 21, "draws": 0, "tris": 138}, "outline": {"particles": 20, "draws": 0, "tris": 134}},
  "lightSec": 0.05,
  "sound": "ricochet",
  "lenM": 8,
  "drive": {"by": "calMm", "def": 76, "min": 20, "max": 460},
+ "looks": {
+  "no-pen": {"when": {"result": ["no-pen"]}, "lightSec": 0.05, "parts": [
+   {"p": "flare", "dur": 0.04, "size": 0.22, "color": "white", "n": 4},
+   {"p": "splat", "n": 52}]}
+ },
  "parts": [
-  {"p": "flash", "dur": 0.05, "size": 0.7, "color": "white"},
-  {"p": "spark", "n": 30, "wide": 0.25, "speed": 38, "life": 0.6, "color": "white"}]
+  {"p": "flare", "dur": 0.05, "size": 0.3, "color": "white", "n": 6},
+  {"p": "deflect", "n": 46}]
 }

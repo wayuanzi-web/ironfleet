@@ -7,7 +7,7 @@
  "flags": {"proxy": true},
  "reads": ["fire", "vel"],
  "priority": 1,
- "cost": {"near": {"particles": 286, "draws": 0, "tris": 571}, "mid": {"particles": 127, "draws": 0, "tris": 253}, "far": {"particles": 45, "draws": 0, "tris": 90}, "outline": {"particles": 37, "draws": 0, "tris": 74}},
+ "cost": {"near": {"particles": 561, "draws": 0, "tris": 1121}, "mid": {"particles": 129, "draws": 0, "tris": 258}, "far": {"particles": 48, "draws": 0, "tris": 95}, "outline": {"particles": 36, "draws": 0, "tris": 72}},
  "sound": "wind",
  "lenM": 120,
  "drive": {"by": "sizeM", "def": 60, "min": 10, "max": 300, "hold": 8},

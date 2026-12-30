@@ -40,7 +40,7 @@ export function checkSegment(file, S, report, look = {}) {
     const T = look.terrain?.(world.terrain);
     const edge = T ? (T.outer?.radiusM ?? T.radiusM) / 1000 : 60;
     if (!world.radiusKm) report.bad(`${p}.world.radiusKm`, '有場景必填');
-    else if (world.radiusKm > edge) report.bad(`${p}.world.radiusKm`, `${T ? `場景 ${T.id} 只到` : '最多'} ${edge} 公里，現在是 ${world.radiusKm}`);
+    else if (look.terrain && world.radiusKm > edge) report.bad(`${p}.world.radiusKm`, `${T ? `場景 ${T.id} 只到` : '最多'} ${edge} 公里，現在是 ${world.radiusKm}`);
     else if (!T && world.radiusKm > 25) report.warn(`${p}.world.radiusKm`, '超過 25：那個場景要有外圈（outer），而且不超過外圈的邊');
     fixedSpots(S, p, report);
   }

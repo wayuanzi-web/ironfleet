@@ -11,21 +11,27 @@ import { ACTS } from './timeline.js';
 /** 操縱量。`fire` 多一格 `contact`：電腦只認得情報的編號，核心換成單位。`jettison`＝提早丟掉的武器 @typedef {{ move: any, aim: readonly any[], fire: readonly { weapon: string, target?: number | null, contact?: number, part?: string | null, count?: number, clean?: boolean, aim?: 'eye' | 'radar' }[], jettison?: string }} Ctl */
 /** 電腦看得到的分隊：命令換好的目的地與目標，沒有真實位置 @typedef {{ id: string, index: number, of: number, alert: string, goal: import('./roster.js').Squad['goal'] & { contact: number }, more: any }} Orders */
 /**
+ * 行為模組自己算出來、核心比對不出來的事：推進 `body.news`，核心當步發成同名的事件，`by`、`credit`、`cause` 由核心補（誘爆算點火的人）。
+ * `zone`＝從哪一區來的；`at`、`chargeKg`、`massKg`、`medium` 給有畫面的那幾種（`blast` `crash` `collapse`）；`hurt`＝這一炸波及別人（`blast` 用），自己那一份自己扣。
+ * `ram`＝撞上了：`data: { target }` 是撞到誰、`hurt` 是給它的那一下；走傷害接口，不另外發事件。兩邊都受傷的，兩邊各報一筆
+ * @typedef {{ kind: 'cookoff-start' | 'cookoff-cancel' | 'chain' | 'crack' | 'capsize' | 'submerge' | 'crash' | 'collapse' | 'blast' | 'ram', data?: any, zone?: string, at?: readonly number[], chargeKg?: number, massKg?: number, medium?: import('../public.d.ts').Medium, hurt?: { power: number, radiusM: number, igniteP?: number, holeM2?: number } }} News
+ */
+/**
  * 一種動法的行為。沒有內部狀態：全部在 `create` 給的那一包純資料裡。`body`＝單位給大家看的那一份，只在 `pose` 裡填
  * @typedef {object} Behavior
- * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[] }) => any} create 一次配齊全部欄位
+ * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[], step: number }) => any} create 一次配齊全部欄位；`step`＝現在第幾步，交給 `openZones()`
  * @property {(s: any, squad: Orders, intel: readonly any[], world: World, skill: import('../public.d.ts').AiSkill, rng: number[], step: number) => any} think
  * @property {(s: any, plan: any, world: World) => Ctl} control
  * @property {(s: any, actions: { held: Record<string, any>, edges: readonly { a: string, v?: any, up?: true }[], target: any, auto: string }, assists: readonly string[], world: World) => Ctl} [fromActions] 沒有座位的不用交。`auto`＝現在開著哪一種駕駛（`level`、`turn`、`waypoint`…，沒開是空字串），操縱由它算；`route`、`helm` 由核心換成電腦照命令開的，不用管
  * @property {(s: any, c: Ctl, world: World, due: boolean) => Ctl} [guard] 每一步都叫；`due`＝這一步要重新看前面，其他步照上一次決定的做
  * @property {(s: any, c: Ctl, world: World, sub: number, subs: number) => void} step
  * @property {(s: any, steps: number, world: World) => void} [float] 船的浮沉，每 3 步一次
- * @property {(s: any, d: Damage, world: World) => DamageResult} hurt
- * @property {(s: any, body: Unit['body']) => void} pose
+ * @property {(s: any, d: Damage, world: World) => DamageResult} hurt 分到哪幾區用 `damage.js` 的 `spread()`，開場用 `openZones()`；恢復（`until`）由核心做
+ * @property {(s: any, body: Unit['body']) => void} pose `body.zones` 直接指到自己那一份，不要抄一份
  * @property {(s: any) => void} [toFine] @property {(s: any) => void} [toCoarse]
  * @property {(s: any) => any} [save] @property {(json: any) => any} [restore] 沒給就照抄
  * @property {readonly string[]} [actions] 這種座位用到的每一種寫法，照座位檔：`zone.next`、`special:stunt`、`auto:level`；同一個動作的兩個參數各一筆 @property {(s: any, ref: string, out: any) => void} [keys] 填 `KeyState`：`why`（`none`＝沒有或輪不到）、`at`、`pick`、`next`、`on`。`out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填
- * @property {(s: any, what: 'power' | 'light' | 'zone', value: any) => void} [set] 時間表叫的
+ * @property {(s: any, what: 'power' | 'light' | 'zone' | 'hangar', value: any, step: number) => void} [set] 時間表叫的；`step`＝恢復從第幾步開始數，分區用 `damage.js` 的 `setZone()` 改；`hangar`＝搭載的那一格變了（`empty` `planes` `armed`）
  */
 /** 一種武器 @typedef {object} Weapon
  * @property {(spec: any, from: Unit, to: Unit | null, world: World) => string} [canFire] `""`＝可以
@@ -56,9 +62,9 @@ export function eachLeaf(c, f) {
   if (!c) return; const l = c.all ?? c.any ?? (Array.isArray(c.of) ? c.of : null); if (l) { for (const x of l) eachLeaf(x, f); return; } if (c.not) return eachLeaf(c.not, f);
   const k = Object.keys(c)[0], a = c[k]; f(k, a); if (k === 'sequence') for (const s of a.steps) eachLeaf(s, f); if (k === 'undetected' && a?.until && a.until !== 'end') eachLeaf(a.until, f);
 }
-/** 這一場所有會用到的條件，先後固定（存檔靠這個先後） @param {any} setup @param {any} role @param {any} mode */
+/** 只看現在這一段的條件，先後固定（存檔靠這個先後）。整條鏈的任務與中間段的不在這裡，由 `across.js` 連前面的段一起看 @param {any} setup @param {any} role @param {any} mode */
 export function conditionsOf(setup, role, mode) {
-  const g = setup.goal ?? {}, lost = role?.onPlayerLost, bars = /** @type {any[]} */ ([]); walk(setup.events, o => { if (o.bar) bars.push(o.bar.show); });
+  const g = setup.goal?.whole || setup.goal?.mid ? {} : setup.goal ?? {}, lost = role?.onPlayerLost, bars = /** @type {any[]} */ ([]); walk(setup.events, o => { if (o.bar) bars.push(o.bar.show); });
   return [g.win, g.lose, ...(g.stars ?? []), ...(g.partial ?? []).map((/** @type {any} */ p) => p.when), setup.endWhen, ...setup.events.map((/** @type {any} */ e) => e.when), setup.bar?.show, ...bars, lost?.needs, lost?.until === 'end' ? null : lost?.until, ...[role?.onDry ?? []].flat().map((/** @type {any} */ d) => d.when), ...highs(role, mode).map(h => h.c.when)].filter(Boolean);
 }
 /** 招牌瞬間與第二高潮 @param {any} role @param {any} mode @returns {{ which: 'highlight' | 'second', c: any }[]} */
@@ -75,6 +81,8 @@ export function notYet(setup, parts, role, mode) {
   walk([setup.groups, setup.events, setup.roles, setup.choices], o => { if (LATER.includes(o.do)) out.push('命令 ' + o.do); });
   for (const e of setup.events) for (const a of [e.do].flat()) if (!Object.keys(a).some(k => ACTS.includes(k))) out.push(`${e.id}：時間表動作 ${Object.keys(a)[0]}`);
   for (const c of setup.choices) for (const o of c.options) for (const e of o.effect ?? []) if (e.set || e.add || e.remove || e.goto) out.push(`${c.id}：戰鬥中的選項只能下命令或做時間表的動作`);
-  for (const c of conditionsOf(setup, role, mode)) eachLeaf(c, (k, a) => { if (NOT_YET[k]) out.push(`條件 ${k}（${NOT_YET[k]}）`); else if (!READY.includes(k)) out.push('不認得的條件 ' + k); if (a?.segment !== undefined || a?.eachSegment !== undefined) if (a.segment !== setup.run.path.at(-1)?.seg) out.push(`條件 ${k} 問別的段（0-5e 定案後做）`); });
+  const g = setup.goal ?? {}, kinds = (/** @type {string} */ k) => { if (NOT_YET[k]) out.push(`條件 ${k}（${NOT_YET[k]}）`); else if (!READY.includes(k)) out.push('不認得的條件 ' + k); };
+  for (const c of [...setup.watch ?? [], g.win, g.lose, ...(g.stars ?? []), ...(g.partial ?? []).map((/** @type {any} */ p) => p.when), ...(g.watch ?? [])]) eachLeaf(c, kinds);
+  for (const c of conditionsOf(setup, role, mode)) eachLeaf(c, (k, a) => { kinds(k); if (a?.segment !== undefined || a?.eachSegment !== undefined) if (a.segment !== setup.run.path.at(-1)?.seg) out.push(`條件 ${k} 問別的段：收場、時間表、段自己的任務只看得到這一段`); });
   return [...new Set(out)];
 }

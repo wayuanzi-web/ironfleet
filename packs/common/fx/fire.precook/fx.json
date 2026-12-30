@@ -2,18 +2,25 @@
  "id": "fire.precook",
  "schema": 1,
  "family": "fire",
- "level": 1,
+ "level": 4,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["fire", "vel"],
  "priority": 3,
- "cost": {"near": {"particles": 65, "draws": 0, "tris": 516}, "mid": {"particles": 32, "draws": 0, "tris": 449}, "far": {"particles": 11, "draws": 0, "tris": 408}, "outline": {"particles": 10, "draws": 0, "tris": 405}},
+ "cost": {"near": {"particles": 150, "draws": 0, "tris": 686}, "mid": {"particles": 65, "draws": 0, "tris": 516}, "far": {"particles": 26, "draws": 0, "tris": 437}, "outline": {"particles": 20, "draws": 0, "tris": 426}},
  "lightSec": 1,
  "sound": "hiss",
  "lenM": 60,
  "drive": {"by": "sizeM", "def": 6, "min": 0.5, "max": 60, "hold": 12},
+ "looks": {
+  "capsized": {"when": {"how": ["capsized"]}, "parts": [
+   {"p": "head", "size": 1.6, "every": 0.62, "power": 3, "color": "fire"},
+   {"p": "boil", "rate": 8, "size": 0.9},
+   {"p": "steam", "rate": 5, "life": 4, "up": 12}]}
+ },
  "parts": [
-  {"p": "ribbon", "rate": 5, "color": "yellow", "life": 7, "up": 18, "wide": 5},
+  {"p": "brew", "rate": 12, "life": 9, "up": 70},
   {"p": "gusts"},
+  {"p": "embers", "rate": 4, "up": 30, "kind": "always"},
+  {"p": "heat"},
   {"p": "lit"}]
 }
