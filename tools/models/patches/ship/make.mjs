@@ -10,7 +10,7 @@ import { partFiles } from './parts.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
 export const TEMPLATES = { 'myoko-1942': cruiser }; // 軍艦（測試在 ship-kit.test.mjs）
 export const MERCHANTS = { 'genyo-1944': merchant }; // 商船（測試在 merchant-kit.test.mjs，多查油艙）
-export const CARRIERS = { 'hiyo-1944': carrier }; // 航空母艦（測試在 carrier-kit.test.mjs，多查升降機與機庫）
+export const CARRIERS = { 'hiyo-1944': carrier, 'taiho-1944': carrier }; // 航空母艦（測試在 carrier-kit.test.mjs，多查升降機與機庫）
 const ALL = { ...TEMPLATES, ...MERCHANTS, ...CARRIERS };
 // 一筆一行：和手寫的資料檔同一個樣子，看差異方便
 const LIMIT = 160;
