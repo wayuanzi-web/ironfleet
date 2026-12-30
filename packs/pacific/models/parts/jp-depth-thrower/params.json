@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "note": "自動產生，不要手改：tools/models/patches/ship/dd-parts.mjs。爆雷投射機（Y 形，左右各投一顆）。固定不轉；原點＝甲板",
+ "shapes": [
+  {"id":"bed","shape":"box","mat":"paint","lib":"steel-hull","at":[0,0,0],"size":[1.5,0.14,1.1]},
+  {"id":"chamber","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0.1,0],"to":[0,0.62,0],"r":0.24,"seg":12},
+  {"id":"tube","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0.05,0.45,0],"to":[0.72,1.12,0],"r":0.15,"seg":10},
+  {"id":"tube-2","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[-0.05,0.45,0],"to":[-0.72,1.12,0],"r":0.15,"seg":10},
+  {"id":"cradle","shape":"box","mat":"metal","lib":"metal-bare","at":[0.8,1.12,0],"size":[0.42,0.1,0.62],"roll":0.78},
+  {"id":"cradle-2","shape":"box","mat":"metal","lib":"metal-bare","at":[-0.8,1.12,0],"size":[0.42,0.1,0.62],"roll":-0.78},
+  {"id":"charge","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[0.98,1.4,-0.39],"to":[0.98,1.4,0.39],"r":0.225,"seg":10},
+  {"id":"charge-2","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[-0.98,1.4,-0.39],"to":[-0.98,1.4,0.39],"r":0.225,"seg":10}
+ ]
+}

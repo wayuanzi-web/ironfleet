@@ -1,0 +1,19 @@
+{
+ "source": {"author":"本專案（照公開的尺寸數字做的）","license":"自己做的"},
+ "checked": "2026-12-30",
+ "year": "1942",
+ "refs": [
+  {"title":"NavWeaps：10 cm/65 Type 98","url":"https://navweaps.com/Weapons/WNJAP_39-65_t98.php","license":"查不到（頁面沒有授權說明）；只取數字"},
+  {"title":"秋月型識別圖（側面加俯視），只看、只量","url":"https://www.historyofwar.org/Pictures/pictures_akizuki_class_destroyer_plans4.html","license":"頁面沒寫；推估為美國政府作品"},
+  {"title":"冬月 1944-05-23 右前方，只看、只量","url":"https://commons.wikimedia.org/wiki/File:Fuyuzuki.jpg","license":"維基共享資源頁面標示公有領域"}
+ ],
+ "dims": [
+  {"item":"砲身全長","value":6.73,"unit":"公尺","conf":"單源"},
+  {"item":"兩砲中心距","value":0.66,"unit":"公尺","conf":"單源"},
+  {"item":"俯仰、轉速","value":"−10 到 90 度；俯仰每秒 16 度、旋轉每秒 11–16 度","unit":"","conf":"單源"},
+  {"item":"初速","value":1000,"unit":"公尺／秒","conf":"單源"},
+  {"item":"砲室寬、長、高","value":"4.6、5.65、3.1","unit":"公尺","conf":"實測，粗略","note":"識別圖量到約 5.0、6.2、3.0 到 3.4；同一張圖的船寬量出來偏大約 6%，所以寬長往下取"},
+  {"item":"砲口離旋轉中心","value":7.05,"unit":"公尺","conf":"實測，粗略","note":"識別圖約 7.5"},
+  {"item":"砲耳高、砲耳在中心前面","value":"1.75、1.25","unit":"公尺","conf":"推估"}
+ ]
+}
