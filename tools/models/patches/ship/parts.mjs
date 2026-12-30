@@ -1,7 +1,6 @@
 // 自製船要用、零件庫原本沒有的零件。只用方塊清單或現成的砲塔做法，不必改建模程式（工具版本不會跟著升）。
 // 尺寸：查得到的寫在各零件的 refs.json，其餘是推估。原點與朝向同零件庫：座的中心、砲口朝 −z。
-import fs from 'node:fs';
-import { CLOTH, DARK, METAL, Shapes, tidy } from './kit.mjs';
+import { CLOTH, DARK, METAL, Shapes, tidy } from './kit.mjs'; import { deck } from '../e13a/deck.mjs'; import { PLAN } from '../e13a/plan.mjs';
 const OWN = { author: '本專案（照公開的尺寸數字做的）', license: '自己做的' }; const deg = (d) => Math.round((d * Math.PI / 180) * 1e4) / 1e4; const NAV = '查不到（頁面沒有授權說明）；只取數字';
 const LIBS = (shapes) => [...new Set(shapes.map((s) => s.lib))].sort();
 const part = (id, note, refs, more) => ({ id, params: tidy({ schema: 1, type: 'ship', note, ...more }), refs: { source: OWN, checked: '2026-12-30', ...refs }, materials: more.shapes ? LIBS(more.shapes) : ['steel-hull', 'paint-matte', 'metal-bare', 'canvas', 'glass'] });
@@ -25,13 +24,10 @@ const barrel = ({ len, cal }) => { const S = new Shapes(); S.cyl('jacket', [0, 0
 const aa = (id, note, refs, o, pitch) => { const S = twin(new Shapes(), o); return part(id, note, refs, { shapes: S.list, yaw: { min: -3.1416, max: 3.1416, rate: deg(o.turn) }, guns: [-o.gap / 2, o.gap / 2].map((x) => ({ at: [x, o.trun, 0], muzzle: [0, 0, -o.len], pitch: { min: deg(pitch[0]), max: deg(pitch[1]), rate: deg(pitch[2]) }, shapes: barrel(o) })) }); };
 const mg25 = () => aa('jp-25mm-twin', '25 公釐連裝機砲。俯仰 −10 到 85 度；轉速 18、俯仰 12 度／秒是有動力的型式，多數靠人力，更慢', { year: '1942', refs: [{ title: 'NavWeaps：25 mm/60 Type 96', url: 'https://www.navweaps.com/Weapons/WNJAP_25mm-60_mg.php', license: NAV }], dims: [{ item: '砲身全長', value: 2.3, unit: '公尺', conf: '單源' }, { item: '其他外形', value: '兩管相距 0.5、砲耳高 1.2 公尺', unit: '', conf: '推估，和三聯裝那一型同一個比例' }] }, { gap: 0.5, trun: 1.2, len: 2.6, cal: 0.055, turn: 18 }, [-10, 85, 12]);
 const mg13 = () => aa('jp-13mm-twin', '13 公釐連裝機槍，開戰初期裝在艦橋前面。轉速與俯仰推估', { year: '1942', refs: [{ title: 'NavWeaps：13.2 mm/76 Type 93', url: 'https://navweaps.com/Weapons/WNJAP_13mm-76_mg.php', license: NAV }], dims: [{ item: '槍身全長', value: 1.41, unit: '公尺', conf: '單源（同頁另一說 1.597）' }, { item: '其他外形', value: '兩管相距 0.36、槍耳高 1.15 公尺', unit: '', conf: '推估' }] }, { gap: 0.36, trun: 1.15, len: 1.45, cal: 0.035, base: 0.38, wide: 0.55, turn: 30 }, [-15, 85, 20]);
-// 折起主翼的零式水偵：機身與浮筒抄 jp-e13a（那一份由 patches/e13a/deck.mjs 產生），外翼換成立起來的一片
-function folded(root) {
-  const base = JSON.parse(fs.readFileSync(`${root}/packs/pacific/models/parts/jp-e13a/params.json`, 'utf8')); const far = (s) => Math.min(...[...(s.pts || []), ...(s.at ? [s.at] : []), ...(s.from ? [s.from, s.to] : [])].map((p) => Math.abs(p[0]))); const wing = (s) => s.shape === 'prism' && far(s) >= 2.7;
-  const S = new Shapes(); const G = ['paint', 'paint-jp-air-green']; const lean = Math.tan(0.14); const rows = [[2.5, 1.4, -0.55], [4.7, 1.12, -0.58], [6, 0.86, -0.61], [6.75, 0.36, -0.62]]; // [高, 半弦長, 前後中心]
-  const cut = ([y, half, z]) => { const x = 2.66 - (y - 2.5) * lean; return [[x - 0.1, z - half * 0.92], [x + 0.1, z - half * 0.92], [x + 0.13, z - half * 0.3], [x + 0.03, z + half], [x - 0.03, z + half], [x - 0.13, z - half * 0.3]]; };
-  S.both(() => { rows.slice(1).forEach((q, i) => S.prism('folded', cut(rows[i]), rows[i][0], q[0], { top: cut(q) }, G)); });
-  return part('jp-e13a-folded', '停放在甲板上、外翼往上折的零式水上偵察機。機身與浮筒同 jp-e13a（從那一份抄，不要手改）；折翼的角度推估。原點＝浮筒底，機首朝 −z', { year: '1942', refs: [{ title: '英文維基：愛知 E13A', url: 'https://en.wikipedia.org/wiki/Aichi_E13A', license: '文字為 CC BY-SA；這裡只取數字' }], dims: [{ item: '翼展（展開）', value: 14.5, unit: '公尺', conf: '多源一致' }, { item: '折起後的寬與折起的角度', value: '5.6 公尺、離垂直 8 度', unit: '', conf: '推估' }] }, { shapes: [...base.shapes.filter((s) => !wing(s)), ...S.list] });
+// 折起主翼的零式水偵：整架由 patches/e13a/deck.mjs 從水偵的參數檔算出來，折線、角度、外翼形狀都跟著那一份，這裡不另外寫尺寸
+function folded() {
+  const { x, max } = PLAN.wing.fold; const { shapes } = deck(PLAN, { folded: true }); const lean = Math.round((max * 180) / Math.PI - 90); const wide = 2 * Math.max(...shapes.flatMap((s) => [...(s.pts || []), ...(s.top || [])]).map((p) => p[0]));
+  return part('jp-e13a-folded', '停放在甲板上、外翼往上折的零式水上偵察機。和 jp-e13a 同一份參數（tools/models/patches/e13a/plan.mjs）。原點＝浮筒底，機首朝 −z', { year: '1942', refs: [{ title: '英文維基：愛知 E13A', url: 'https://en.wikipedia.org/wiki/Aichi_E13A', license: '文字為 CC BY-SA；這裡只取數字' }, { title: '折線與角度的來源：packs/pacific/models/air/e13a/refs.json', url: 'https://archive.org/details/japanese-aircraft-performance-characteristics-taic-manual/page/n102/mode/1up', license: '公有領域' }], dims: [{ item: '翼展（展開）', value: 14.5, unit: '公尺', conf: '多源一致' }, { item: '折起後最寬與折起的角度', value: `${wide.toFixed(1)} 公尺、過了垂直再往內 ${lean} 度；折線離中線 ${x} 公尺`, unit: '', conf: '折線與角度是線圖量的，兩張圖的折線不同' }] }, { shapes });
 }
 // 9 公尺內火艇、後段蓋帆布：和 jp-launch-9m 同一套尺寸；原本那一型後段敞開，舵輪柱沒有接到東西，所以另開一型
 const launch = () => part('jp-launch-9m-covered', '9 公尺內火艇，後段蓋帆布，連艇架。原點＝甲板，艏朝 −z', { year: '1942', refs: [], dims: [{ item: '長、寬、深', value: '9.0、2.4、1.2', unit: '公尺', conf: '推估，同 jp-launch-9m' }] }, { recipe: { make: 'jp-boat', kind: 'launch', L: 9, B: 2.4, D: 1.2, cabin: 0.75, cover: true } });
