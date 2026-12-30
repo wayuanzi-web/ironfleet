@@ -1,0 +1,15 @@
+{
+  "id": "ord-modern",
+  "key": "25747761f70852a13475",
+  "layers": {
+    "far": {"file": "6660f91cb968121fa4ae.glb", "bytes": 371992, "tris": 18578},
+    "near": {"file": "6d418ae5a4ee0cddcd18.glb", "bytes": 1083676, "tris": 32908},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {
+    "half": {"ord-modern-paint": {"file": "1eb8dde69797321e4cd2.webp", "bytes": 64904}},
+    "full": {"ord-modern-paint": {"file": "498c43df6fff7b07fa07.webp", "bytes": 244012}}
+  }
+}

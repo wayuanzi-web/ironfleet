@@ -1,0 +1,12 @@
+{
+  "id": "kagero-1942",
+  "key": "b7e8a8219f2529e1fb9e",
+  "layers": {
+    "far": {"file": "88297174e75127b75bf3.glb", "bytes": 165656, "tris": 6800},
+    "near": {"file": "5dbeda8312794b6c5956.glb", "bytes": 342652, "tris": 19836},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {"half": {}, "full": null}
+}

@@ -3,7 +3,7 @@
   "materials": [
     {
       "id": "bark",
-      "key": "53f63e2a38228540dd47",
+      "key": "db04e4273a608835e13f",
       "name": "樹皮",
       "license": "自己做的，用程式產生",
       "tileM": 1,
@@ -25,7 +25,7 @@
     },
     {
       "id": "canvas",
-      "key": "b2081416d4b9da205ffe",
+      "key": "fefd3af2a17a2c556e30",
       "name": "帆布",
       "license": "自己做的，用程式產生",
       "tileM": 0.5,
@@ -47,7 +47,7 @@
     },
     {
       "id": "concrete",
-      "key": "567f74e6a193fbd2f098",
+      "key": "14e6ffc380d0be2ad56a",
       "name": "混凝土",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -69,7 +69,7 @@
     },
     {
       "id": "glass",
-      "key": "e6dea230e29b0f9557ab",
+      "key": "6b713f6c065d73a35686",
       "name": "玻璃",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -91,7 +91,7 @@
     },
     {
       "id": "grass",
-      "key": "29404d97a1c98868e931",
+      "key": "a877cb0ec19057f602fa",
       "name": "草",
       "license": "自己做的，用程式產生",
       "tileM": 2,
@@ -113,7 +113,7 @@
     },
     {
       "id": "linoleum",
-      "key": "3c93a1b2f30780475011",
+      "key": "51bed9c6a1f11e6015be",
       "name": "油氈甲板",
       "license": "自己做的，用程式產生",
       "tileM": 3.6,
@@ -135,7 +135,7 @@
     },
     {
       "id": "metal-bare",
-      "key": "d274948d51dcb272ede1",
+      "key": "90a8b89c166738e23481",
       "name": "金屬裸面",
       "license": "自己做的，用程式產生",
       "tileM": 1,
@@ -157,7 +157,7 @@
     },
     {
       "id": "mud",
-      "key": "d2f5d957132da49d6c1c",
+      "key": "553392eb96c88c0cbd18",
       "name": "泥",
       "license": "自己做的，用程式產生",
       "tileM": 3,
@@ -179,7 +179,7 @@
     },
     {
       "id": "paint-matte",
-      "key": "7bb23384ca90c8678fa2",
+      "key": "275461d590ff35268642",
       "name": "霧面漆",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -201,7 +201,7 @@
     },
     {
       "id": "rubber",
-      "key": "0833960428fd06149686",
+      "key": "08fc8126c8624cfe2d26",
       "name": "橡膠",
       "license": "自己做的，用程式產生",
       "tileM": 0.5,
@@ -223,7 +223,7 @@
     },
     {
       "id": "sand",
-      "key": "3614fbc025b22d1343d7",
+      "key": "ba69f4f7c0def8894a76",
       "name": "沙",
       "license": "自己做的，用程式產生",
       "tileM": 3,
@@ -245,7 +245,7 @@
     },
     {
       "id": "steel-deck",
-      "key": "15555e2f25d6c6f996cf",
+      "key": "53875111368fce1ba286",
       "name": "防滑鋼甲板",
       "license": "自己做的，用程式產生",
       "tileM": 2,
@@ -267,7 +267,7 @@
     },
     {
       "id": "steel-hull",
-      "key": "278cdffc1868faa520df",
+      "key": "1beb9df33e50ef6f4ade",
       "name": "艦體鋼",
       "license": "自己做的，用程式產生",
       "tileM": 8,
@@ -289,7 +289,7 @@
     },
     {
       "id": "wood-deck",
-      "key": "522ff9153e102f9844c9",
+      "key": "a15ca96f1810504899d9",
       "name": "木甲板",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -311,7 +311,7 @@
     },
     {
       "id": "paint-jp-air-gray",
-      "key": "c58907d2a5a2bd516a73",
+      "key": "62e3dd38b96022af1acd",
       "name": "日軍機下面淡灰漆",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -333,7 +333,7 @@
     },
     {
       "id": "paint-jp-air-green",
-      "key": "8920c30d9ffba18befec",
+      "key": "87def436e959dfd6d887",
       "name": "日軍機濃綠漆",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -355,7 +355,7 @@
     },
     {
       "id": "paint-jp-red",
-      "key": "6f6dabd021ea749be2df",
+      "key": "e1d98a89e509226ef3e9",
       "name": "日之丸紅",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -418,13 +418,13 @@
         "classic": {"file": "assets/fa18e.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 common.fa18e"],
-      "key": "e2101d24edfe2eb427cd",
+      "key": "4b096521c1a78138355c",
       "index": {
         "id": "fa18e",
-        "key": "e2101d24edfe2eb427cd",
+        "key": "4b096521c1a78138355c",
         "layers": {
-          "far": {"file": "d7a021e58e65409f8693.glb", "bytes": 1225696, "tris": 27414},
-          "near": {"file": "2ec9715f4c10c5f071c4.glb", "bytes": 2081832, "tris": 82520},
+          "far": {"file": "613d82bd31508d2447de.glb", "bytes": 1225696, "tris": 27414},
+          "near": {"file": "055b7d2f29da7eed04ef.glb", "bytes": 2081832, "tris": 82520},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -434,22 +434,22 @@
             "fa18e-skin-col": {"file": "b246f75622dc60f0ffff.webp", "bytes": 65134},
             "fa18e-skin-nrm": {"file": "23ef231a0b82e03e832d.webp", "bytes": 20590},
             "fa18e-skin-orm": {"file": "5f81c4f28c56f9bfbc0d.webp", "bytes": 13764},
-            "swatch-metal-2": {"file": "3c81a60c75a168128ea8.webp", "bytes": 42},
-            "swatch-metal-1": {"file": "6fa61713e92534bea79d.webp", "bytes": 74},
             "swatch-paint-0": {"file": "310a29aa3041fd609ec6.webp", "bytes": 114},
-            "swatch-canvas-4": {"file": "c8c2ab1ac35026b88b0b.webp", "bytes": 60},
+            "swatch-metal-1": {"file": "6fa61713e92534bea79d.webp", "bytes": 74},
+            "swatch-metal-2": {"file": "3c81a60c75a168128ea8.webp", "bytes": 42},
             "swatch-rubber-3": {"file": "243c80a9a5712d34ca7e.webp", "bytes": 50},
+            "swatch-canvas-4": {"file": "c8c2ab1ac35026b88b0b.webp", "bytes": 60},
             "swatch-paint-5": {"file": "fd8af562276b4cfba844.webp", "bytes": 430}
           },
           "full": {
             "fa18e-skin-col": {"file": "a127bf854e7234bd5eac.webp", "bytes": 281928},
             "fa18e-skin-nrm": {"file": "42a59e67fa56eec56bac.webp", "bytes": 128082},
             "fa18e-skin-orm": {"file": "2d9b9ed72bc830341bbc.webp", "bytes": 57026},
-            "swatch-metal-2": {"file": "3c81a60c75a168128ea8.webp", "bytes": 42},
-            "swatch-metal-1": {"file": "6fa61713e92534bea79d.webp", "bytes": 74},
             "swatch-paint-0": {"file": "310a29aa3041fd609ec6.webp", "bytes": 114},
-            "swatch-canvas-4": {"file": "c8c2ab1ac35026b88b0b.webp", "bytes": 60},
+            "swatch-metal-1": {"file": "6fa61713e92534bea79d.webp", "bytes": 74},
+            "swatch-metal-2": {"file": "3c81a60c75a168128ea8.webp", "bytes": 42},
             "swatch-rubber-3": {"file": "243c80a9a5712d34ca7e.webp", "bytes": 50},
+            "swatch-canvas-4": {"file": "c8c2ab1ac35026b88b0b.webp", "bytes": 60},
             "swatch-paint-5": {"file": "fd8af562276b4cfba844.webp", "bytes": 430}
           }
         }
@@ -966,10 +966,10 @@
         "classic": {"file": "index.html", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": [],
-      "key": "3618ae1cf2012fd7b661",
+      "key": "25747761f70852a13475",
       "index": {
         "id": "ord-modern",
-        "key": "3618ae1cf2012fd7b661",
+        "key": "25747761f70852a13475",
         "layers": {
           "far": {"file": "6660f91cb968121fa4ae.glb", "bytes": 371992, "tris": 18578},
           "near": {"file": "6d418ae5a4ee0cddcd18.glb", "bytes": 1083676, "tris": 32908},
@@ -1002,10 +1002,10 @@
         "changes": "程式人形烘成四層模型與動作資料；著色器畫的五官、縫線、皺褶烘成貼圖"
       },
       "users": [],
-      "key": "f28226b55408891001d3",
+      "key": "1e80f86ff0a40f683c80",
       "index": {
         "id": "crew-sea",
-        "key": "f28226b55408891001d3",
+        "key": "1e80f86ff0a40f683c80",
         "layers": {
           "far": {"file": "734e6ca9613eeac20dcb.glb", "bytes": 71692, "tris": 3471},
           "near": {"file": "1a868d1766bc5f64282d.glb", "bytes": 99612, "tris": 5802},
@@ -1044,13 +1044,13 @@
       "year": "1941-12 至 1942",
       "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-30 用螺旋槳機樣板做出來（tools/models/patches/a6m2.mjs），沒有經典版的外形；同日照三視圖改機首與翼尖"},
       "users": ["兵器 pacific.a6m2"],
-      "key": "9efb9f976a8906a258c3",
+      "key": "a6571e27244895c9939c",
       "index": {
         "id": "a6m2",
-        "key": "9efb9f976a8906a258c3",
+        "key": "a6571e27244895c9939c",
         "layers": {
-          "far": {"file": "ab732825c0c7de8cc6a3.glb", "bytes": 794428, "tris": 18850},
-          "near": {"file": "58fca52ec1e73e5e2ca9.glb", "bytes": 1847988, "tris": 68643},
+          "far": {"file": "a1bed14f5ee75b6c1b8e.glb", "bytes": 794428, "tris": 18850},
+          "near": {"file": "6174e64ba7552f0d79d5.glb", "bytes": 1847988, "tris": 68643},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -1059,16 +1059,16 @@
           "half": {
             "a6m2-paint": {"file": "a42ebdb269ad41b333b8.webp", "bytes": 54192},
             "a6m2-normal": {"file": "2fcb181fe57400d33d72.webp", "bytes": 19004},
-            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-paint-0": {"file": "a718319046d22ba06e47.webp", "bytes": 116},
+            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
             "swatch-paint-3": {"file": "3211a2f582e58d6dbe36.webp", "bytes": 416}
           },
           "full": {
             "a6m2-paint": {"file": "e113acf0c8676c81b4cd.webp", "bytes": 240944},
             "a6m2-normal": {"file": "3982d6d803c5353e2e24.webp", "bytes": 130124},
-            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-paint-0": {"file": "a718319046d22ba06e47.webp", "bytes": 116},
+            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
             "swatch-paint-3": {"file": "3211a2f582e58d6dbe36.webp", "bytes": 416}
           }
@@ -1413,13 +1413,13 @@
         "classic": {"file": "assets/a6m5.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.a6m5"],
-      "key": "880d51b8507d101813c3",
+      "key": "db63ff8809b6841ff247",
       "index": {
         "id": "a6m5",
-        "key": "880d51b8507d101813c3",
+        "key": "db63ff8809b6841ff247",
         "layers": {
-          "far": {"file": "9ee231d84a6447e1f755.glb", "bytes": 770824, "tris": 18818},
-          "near": {"file": "ee4d7017ecc011a5a90f.glb", "bytes": 1762188, "tris": 63773},
+          "far": {"file": "c488a146554510392c7d.glb", "bytes": 770824, "tris": 18818},
+          "near": {"file": "7975ec4c104a78dde5fe.glb", "bytes": 1762188, "tris": 63773},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -1430,18 +1430,18 @@
             "a6m5-paint": {"file": "45a6ab01d69025a6a827.webp", "bytes": 59176},
             "a6m5-normal": {"file": "bca98b4ecca79d6ec47d.webp", "bytes": 17404},
             "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
+            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
-            "swatch-paint-3": {"file": "49a958393a7641571b7a.webp", "bytes": 482},
-            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84}
+            "swatch-paint-3": {"file": "49a958393a7641571b7a.webp", "bytes": 482}
           },
           "full": {
             "a6m5-skin": {"file": "03e0582a21683f253165.webp", "bytes": 123920},
             "a6m5-paint": {"file": "f56bd8d195a6ba397cc7.webp", "bytes": 270020},
             "a6m5-normal": {"file": "61431fa04f96304a15f1.webp", "bytes": 118796},
             "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
+            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
-            "swatch-paint-3": {"file": "49a958393a7641571b7a.webp", "bytes": 482},
-            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84}
+            "swatch-paint-3": {"file": "49a958393a7641571b7a.webp", "bytes": 482}
           }
         }
       },
@@ -1777,13 +1777,13 @@
       "year": "1941–1945",
       "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-29 照查到的尺寸整架重做（tools/models/patches/e13a.mjs），沒有用經典版的外形"},
       "users": ["兵器 pacific.e13a"],
-      "key": "54d2e8bfdd06d16654ee",
+      "key": "fdcaf08c093f003554aa",
       "index": {
         "id": "e13a",
-        "key": "54d2e8bfdd06d16654ee",
+        "key": "fdcaf08c093f003554aa",
         "layers": {
-          "far": {"file": "436f0ee11970cb5e41f9.glb", "bytes": 768736, "tris": 18757},
-          "near": {"file": "2bb6675205fcd06b7cd2.glb", "bytes": 1659260, "tris": 67012},
+          "far": {"file": "f658dafb8597990a659e.glb", "bytes": 768736, "tris": 18757},
+          "near": {"file": "8bc0fd296e83f279a457.glb", "bytes": 1659260, "tris": 67012},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -1792,16 +1792,16 @@
           "half": {
             "e13a-paint": {"file": "0562cb54bb35922851c4.webp", "bytes": 54946},
             "e13a-normal": {"file": "4a5eac0ae83b430eeb3d.webp", "bytes": 15390},
-            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
+            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
             "swatch-paint-3": {"file": "ece00afae2c97879d1e2.webp", "bytes": 524}
           },
           "full": {
             "e13a-paint": {"file": "433e00b8dfd671fbc13d.webp", "bytes": 261814},
             "e13a-normal": {"file": "5a11ca3938f27b6a3302.webp", "bytes": 99544},
-            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
+            "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
             "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
             "swatch-paint-3": {"file": "ece00afae2c97879d1e2.webp", "bytes": 524}
           }
@@ -2050,10 +2050,10 @@
       "year": "1944-06",
       "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
       "users": ["兵器 pacific.genyo-1944"],
-      "key": "0a3b769d6bdb8abf917e",
+      "key": "75b1bc38661f910c1c63",
       "index": {
         "id": "genyo-1944",
-        "key": "0a3b769d6bdb8abf917e",
+        "key": "75b1bc38661f910c1c63",
         "layers": {
           "far": {"file": "d4ff08f56e8576bdecaf.glb", "bytes": 393712, "tris": 11898},
           "near": {"file": "d23aa6ed7539a14d2e73.glb", "bytes": 1380560, "tris": 58844},
@@ -2707,10 +2707,10 @@
       "year": "1944-06",
       "source": {"author": "本專案（用航母樣板、公開的尺寸數字與照片上量到的位置做的）", "license": "自己做的"},
       "users": ["兵器 pacific.hiyo-1944"],
-      "key": "92cc40b80a49164fb630",
+      "key": "44b6d41beefedb740f9b",
       "index": {
         "id": "hiyo-1944",
-        "key": "92cc40b80a49164fb630",
+        "key": "44b6d41beefedb740f9b",
         "layers": {
           "far": {"file": "9d9053f3560ec2261a52.glb", "bytes": 575064, "tris": 18953},
           "near": {"file": "7c17ae5a4ae96efc625e.glb", "bytes": 1724772, "tris": 83308},
@@ -3821,10 +3821,10 @@
       "year": "1942",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/kagero.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.kagero-1942"],
-      "key": "fbcc4418fc11bafc8dae",
+      "key": "b7e8a8219f2529e1fb9e",
       "index": {
         "id": "kagero-1942",
-        "key": "fbcc4418fc11bafc8dae",
+        "key": "b7e8a8219f2529e1fb9e",
         "layers": {
           "far": {"file": "88297174e75127b75bf3.glb", "bytes": 165656, "tris": 6800},
           "near": {"file": "5dbeda8312794b6c5956.glb", "bytes": 342652, "tris": 19836},
@@ -4071,10 +4071,10 @@
       "year": "1945",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/kagero.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["戰役 pacific.pacific.yamato-1945", "模型 pacific.kagero-1942", "兵器 pacific.kagero-1942", "兵器 pacific.kagero-1945"],
-      "key": "47f8bb1bee9a8887f6ca",
+      "key": "4091423472fea45303ec",
       "index": {
         "id": "kagero-1945",
-        "key": "47f8bb1bee9a8887f6ca",
+        "key": "4091423472fea45303ec",
         "layers": {
           "far": {"file": "4530efe4c02fc715bdee.glb", "bytes": 177492, "tris": 6798},
           "near": {"file": "699e015ee21b90740d3c.glb", "bytes": 386340, "tris": 21204},
@@ -4322,10 +4322,10 @@
       "year": "1942-05",
       "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
       "users": ["兵器 pacific.myoko-1942"],
-      "key": "8e34167e3ffb671d8408",
+      "key": "6862439b839a823aa4fd",
       "index": {
         "id": "myoko-1942",
-        "key": "8e34167e3ffb671d8408",
+        "key": "6862439b839a823aa4fd",
         "layers": {
           "far": {"file": "a6fa5c41db6143ba3623.glb", "bytes": 430016, "tris": 12942},
           "near": {"file": "22e67234badd96e6d813.glb", "bytes": 1908604, "tris": 90502},
@@ -5138,23 +5138,23 @@
       "year": "1942-05",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/shokaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["模型 pacific.zuikaku-1942-05", "兵器 pacific.shokaku-1942-05", "兵器 pacific.zuikaku-1942-05"],
-      "key": "f4545e6a71c4471f7f00",
+      "key": "bc22a2b37c3c05c92a74",
       "index": {
         "id": "shokaku-1942-05",
-        "key": "f4545e6a71c4471f7f00",
+        "key": "bc22a2b37c3c05c92a74",
         "layers": {
           "far": {"file": "4c08368dcda8dfbd867b.glb", "bytes": 556112, "tris": 20179},
           "near": {"file": "bb0bbac1b0530fc7429f.glb", "bytes": 1405424, "tris": 64972},
           "close": [
             {"file": "197ed7adbdd26dc9259e.glb", "bytes": 1939072, "tris": 109992, "z0": -128.9, "z1": -42},
-            {"file": "0a8365f98db3356236df.glb", "bytes": 2591772, "tris": 146728, "z0": -42, "z1": 32},
-            {"file": "0e042cc3bac56fc0515b.glb", "bytes": 2750508, "tris": 152162, "z0": 32, "z1": 129.71}
+            {"file": "603ad237c73e21c70dd1.glb", "bytes": 2593836, "tris": 147144, "z0": -42, "z1": 32},
+            {"file": "c0d8044129b1a2d57c27.glb", "bytes": 2752572, "tris": 152578, "z0": 32, "z1": 129.71}
           ],
           "wreck": null,
           "seat": {},
           "sinking": [
             {"of": "near", "file": "74e86aae7c3a478d7ba6.glb", "bytes": 1386820, "tris": 63984, "draws": 13},
-            {"of": "close", "file": "f26eb284ccc70d72b2b3.glb", "bytes": 6817936, "tris": 406508, "draws": 14}
+            {"of": "close", "file": "298c99e8f71fc759f0a7.glb", "bytes": 6820004, "tris": 407340, "draws": 14}
           ]
         },
         "tex": {
@@ -5174,8 +5174,8 @@
       "uv0": 0.25,
       "size": {"x": 48.94, "y": 42.61, "z": 258.61},
       "center": [0,11.695,0.40500000000000114],
-      "tris": {"LOD0": 64972, "LOD0-own": 58716, "LOD1": 15783, "LOD2": 4396, "CLOSE": 408882, "CLOSE-own": 384754},
-      "bytes": {"far": 556112, "near": 1405424, "close": 7281352, "sinking": 8204756, "texHalf": 169874, "texFull": 468182},
+      "tris": {"LOD0": 64972, "LOD0-own": 58716, "LOD1": 15783, "LOD2": 4396, "CLOSE": 409714, "CLOSE-own": 384754},
+      "bytes": {"far": 556112, "near": 1405424, "close": 7285480, "sinking": 8206824, "texHalf": 169874, "texFull": 468182},
       "hull": {
         "zones": [
           {
@@ -5740,23 +5740,23 @@
         "兵器 pacific.zuikaku-1944-06",
         "兵器 pacific.zuikaku-1944-10"
       ],
-      "key": "e84f7258a2c9ebb7240b",
+      "key": "3a6b61fdf1c95ef6ae77",
       "index": {
         "id": "shokaku-1944-06",
-        "key": "e84f7258a2c9ebb7240b",
+        "key": "3a6b61fdf1c95ef6ae77",
         "layers": {
           "far": {"file": "a517b9476847d4c95478.glb", "bytes": 575012, "tris": 20375},
           "near": {"file": "0c18dd8c280984f29d09.glb", "bytes": 1567936, "tris": 74220},
           "close": [
             {"file": "7be5d76a8b451ae8860d.glb", "bytes": 2076368, "tris": 121156, "z0": -128.9, "z1": -42},
-            {"file": "ed9976756ed0b20100ea.glb", "bytes": 2758400, "tris": 155760, "z0": -42, "z1": 32},
-            {"file": "5ce91b293a11e8cbd69c.glb", "bytes": 2875868, "tris": 162654, "z0": 32, "z1": 129.71}
+            {"file": "dfb5c5ada2a42486ae3c.glb", "bytes": 2760464, "tris": 156176, "z0": -42, "z1": 32},
+            {"file": "745256b7e59d8d0ede55.glb", "bytes": 2877936, "tris": 163070, "z0": 32, "z1": 129.71}
           ],
           "wreck": null,
           "seat": {},
           "sinking": [
             {"of": "near", "file": "7edf50360b6ec3de0636.glb", "bytes": 1538412, "tris": 73232, "draws": 16},
-            {"of": "close", "file": "dab7ff35e43ad14f8c9a.glb", "bytes": 7202132, "tris": 437196, "draws": 17}
+            {"of": "close", "file": "dcda837cb2c36ba20a2a.glb", "bytes": 7204196, "tris": 438028, "draws": 17}
           ]
         },
         "tex": {
@@ -5776,8 +5776,8 @@
       "uv0": 0.25,
       "size": {"x": 48.94, "y": 42.61, "z": 258.61},
       "center": [0,11.695,0.40500000000000114],
-      "tris": {"LOD0": 74220, "LOD0-own": 64292, "LOD1": 15983, "LOD2": 4392, "CLOSE": 439570, "CLOSE-own": 402714},
-      "bytes": {"far": 575012, "near": 1567936, "close": 7710636, "sinking": 8740544, "texHalf": 173404, "texFull": 375048},
+      "tris": {"LOD0": 74220, "LOD0-own": 64292, "LOD1": 15983, "LOD2": 4392, "CLOSE": 440402, "CLOSE-own": 402714},
+      "bytes": {"far": 575012, "near": 1567936, "close": 7714768, "sinking": 8742608, "texHalf": 173404, "texFull": 375048},
       "hull": {
         "zones": [
           {
@@ -6513,10 +6513,10 @@
       "year": "1945-04",
       "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.yahagi-1945"],
-      "key": "585b32ebb72b53aa9da7",
+      "key": "3f0b9e1612b219997e11",
       "index": {
         "id": "yahagi-1945",
-        "key": "585b32ebb72b53aa9da7",
+        "key": "3f0b9e1612b219997e11",
         "layers": {
           "far": {"file": "2194f2a3e7df2fbee4d9.glb", "bytes": 403524, "tris": 11870},
           "near": {"file": "8a4a53d0618b3c1ae39f.glb", "bytes": 917200, "tris": 52810},
@@ -7466,10 +7466,10 @@
       "year": "1945-04",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.yamato-1945"],
-      "key": "7ec25e757783165c74fc",
+      "key": "31b931a86e7635d2cc9a",
       "index": {
         "id": "yamato-1945",
-        "key": "7ec25e757783165c74fc",
+        "key": "31b931a86e7635d2cc9a",
         "layers": {
           "far": {"file": "535e51ff854070cc1c74.glb", "bytes": 1056852, "tris": 34475},
           "near": {"file": "d98d29f770c119886392.glb", "bytes": 1617284, "tris": 105292},
@@ -8257,23 +8257,23 @@
       "year": "1942-05",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/shokaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.zuikaku-1942-05"],
-      "key": "949a6de04bbfb45a62cb",
+      "key": "3db10886beafbb8d1379",
       "index": {
         "id": "zuikaku-1942-05",
-        "key": "949a6de04bbfb45a62cb",
+        "key": "3db10886beafbb8d1379",
         "layers": {
           "far": {"file": "5ed8ac60f9d98382cb56.glb", "bytes": 563092, "tris": 20354},
           "near": {"file": "264457263156fc7ad409.glb", "bytes": 1407764, "tris": 65332},
           "close": [
             {"file": "197ed7adbdd26dc9259e.glb", "bytes": 1939072, "tris": 109992, "z0": -128.9, "z1": -42},
-            {"file": "a3bea29a8309aeb05930.glb", "bytes": 2594108, "tris": 147088, "z0": -42, "z1": 32},
-            {"file": "0e042cc3bac56fc0515b.glb", "bytes": 2750508, "tris": 152162, "z0": 32, "z1": 129.71}
+            {"file": "8d1569ddad2566fa0ec5.glb", "bytes": 2596172, "tris": 147504, "z0": -42, "z1": 32},
+            {"file": "c0d8044129b1a2d57c27.glb", "bytes": 2752572, "tris": 152578, "z0": 32, "z1": 129.71}
           ],
           "wreck": null,
           "seat": {},
           "sinking": [
             {"of": "near", "file": "7c484c212dccebbf7f1a.glb", "bytes": 1389036, "tris": 64344, "draws": 13},
-            {"of": "close", "file": "26bf405a664f0e1de0cd.glb", "bytes": 6820148, "tris": 406868, "draws": 14}
+            {"of": "close", "file": "90ad1c1dd95f107fd9cd.glb", "bytes": 6822216, "tris": 407700, "draws": 14}
           ]
         },
         "tex": {
@@ -8293,8 +8293,8 @@
       "uv0": 0.25,
       "size": {"x": 48.94, "y": 42.61, "z": 258.61},
       "center": [0,11.695,0.40500000000000114],
-      "tris": {"LOD0": 65332, "LOD0-own": 59076, "LOD1": 15962, "LOD2": 4392, "CLOSE": 409242, "CLOSE-own": 385114},
-      "bytes": {"far": 563092, "near": 1407764, "close": 7283688, "sinking": 8209184, "texHalf": 169614, "texFull": 466798},
+      "tris": {"LOD0": 65332, "LOD0-own": 59076, "LOD1": 15962, "LOD2": 4392, "CLOSE": 410074, "CLOSE-own": 385114},
+      "bytes": {"far": 563092, "near": 1407764, "close": 7287816, "sinking": 8211252, "texHalf": 169614, "texFull": 466798},
       "hull": {
         "zones": [
           {
@@ -8849,23 +8849,23 @@
       "year": "1944-06",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/shokaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.zuikaku-1944-06"],
-      "key": "3e7797bf2c6b0746bc16",
+      "key": "40a7753cde8667ecd8f0",
       "index": {
         "id": "zuikaku-1944-06",
-        "key": "3e7797bf2c6b0746bc16",
+        "key": "40a7753cde8667ecd8f0",
         "layers": {
           "far": {"file": "22b1d405d8dfa180373d.glb", "bytes": 576428, "tris": 20386},
           "near": {"file": "e2e713bb08636ac6a9b0.glb", "bytes": 1565700, "tris": 74388},
           "close": [
             {"file": "7be5d76a8b451ae8860d.glb", "bytes": 2076368, "tris": 121156, "z0": -128.9, "z1": -42},
-            {"file": "92e090a1cc15cc64c179.glb", "bytes": 2756172, "tris": 155928, "z0": -42, "z1": 32},
-            {"file": "5ce91b293a11e8cbd69c.glb", "bytes": 2875868, "tris": 162654, "z0": 32, "z1": 129.71}
+            {"file": "62ee0267fe71c098efef.glb", "bytes": 2758236, "tris": 156344, "z0": -42, "z1": 32},
+            {"file": "745256b7e59d8d0ede55.glb", "bytes": 2877936, "tris": 163070, "z0": 32, "z1": 129.71}
           ],
           "wreck": null,
           "seat": {},
           "sinking": [
             {"of": "near", "file": "ac109b06d527c95faf27.glb", "bytes": 1536372, "tris": 73400, "draws": 16},
-            {"of": "close", "file": "6bcb7b3a3c43cec402fb.glb", "bytes": 7200084, "tris": 437364, "draws": 17}
+            {"of": "close", "file": "16184d8448a9e5bf1307.glb", "bytes": 7202156, "tris": 438196, "draws": 17}
           ]
         },
         "tex": {
@@ -8885,8 +8885,8 @@
       "uv0": 0.25,
       "size": {"x": 48.94, "y": 42.61, "z": 258.61},
       "center": [0,11.695,0.40500000000000114],
-      "tris": {"LOD0": 74388, "LOD0-own": 64460, "LOD1": 15999, "LOD2": 4387, "CLOSE": 439738, "CLOSE-own": 402882},
-      "bytes": {"far": 576428, "near": 1565700, "close": 7708408, "sinking": 8736456, "texHalf": 170028, "texFull": 469350},
+      "tris": {"LOD0": 74388, "LOD0-own": 64460, "LOD1": 15999, "LOD2": 4387, "CLOSE": 440570, "CLOSE-own": 402882},
+      "bytes": {"far": 576428, "near": 1565700, "close": 7712540, "sinking": 8738528, "texHalf": 170028, "texFull": 469350},
       "hull": {
         "zones": [
           {
@@ -9622,23 +9622,23 @@
       "year": "1944-10",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/zuikaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.zuikaku-1944-10"],
-      "key": "e455b995efb8f865cd7c",
+      "key": "e132ae7753075a53d35a",
       "index": {
         "id": "zuikaku-1944-10",
-        "key": "e455b995efb8f865cd7c",
+        "key": "e132ae7753075a53d35a",
         "layers": {
           "far": {"file": "13045b6b85b43801cd87.glb", "bytes": 520172, "tris": 20389},
           "near": {"file": "cc367bab59f8b17d0f06.glb", "bytes": 1482684, "tris": 91112},
           "close": [
             {"file": "af9ba45b70b8cb953d4d.glb", "bytes": 1870892, "tris": 136792, "z0": -128.9, "z1": -42},
-            {"file": "89f4440fc53c218abf94.glb", "bytes": 2332452, "tris": 164448, "z0": -42, "z1": 32},
-            {"file": "86aad56004b8790a0bbc.glb", "bytes": 2524864, "tris": 178750, "z0": 32, "z1": 129.71}
+            {"file": "9dc8e90772db090c12f3.glb", "bytes": 2334516, "tris": 164864, "z0": -42, "z1": 32},
+            {"file": "793f5e7ab06702ac7b09.glb", "bytes": 2526932, "tris": 179166, "z0": 32, "z1": 129.71}
           ],
           "wreck": null,
           "seat": {},
           "sinking": [
             {"of": "near", "file": "872b0ed20115c88bfd81.glb", "bytes": 1459332, "tris": 90124, "draws": 19},
-            {"of": "close", "file": "9400f26801041b8db06f.glb", "bytes": 6215320, "tris": 477616, "draws": 20}
+            {"of": "close", "file": "29bc5f05e6a56d81a701.glb", "bytes": 6217388, "tris": 478448, "draws": 20}
           ]
         },
         "tex": {
@@ -9660,8 +9660,8 @@
       "uv0": 0.25,
       "size": {"x": 48.94, "y": 42.61, "z": 258.61},
       "center": [0,11.695,0.40500000000000114],
-      "tris": {"LOD0": 91112, "LOD0-own": 76712, "LOD1": 15998, "LOD2": 4391, "CLOSE": 479990, "CLOSE-own": 436166},
-      "bytes": {"far": 520172, "near": 1482684, "close": 6728208, "sinking": 7674652, "texHalf": 115138, "texFull": 231252},
+      "tris": {"LOD0": 91112, "LOD0-own": 76712, "LOD1": 15998, "LOD2": 4391, "CLOSE": 480822, "CLOSE-own": 436166},
+      "bytes": {"far": 520172, "near": 1482684, "close": 6732340, "sinking": 7676720, "texHalf": 115138, "texFull": 231252},
       "hull": {
         "zones": [
           {

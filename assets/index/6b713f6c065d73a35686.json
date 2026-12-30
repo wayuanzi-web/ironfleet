@@ -1,0 +1,16 @@
+{
+  "id": "glass",
+  "key": "6b713f6c065d73a35686",
+  "tex": {
+    "half": {
+      "glass-col": {"file": "68ca1070af335c7ede2f.webp", "bytes": 206},
+      "glass-nrm": {"file": "aea207548944f994e06c.webp", "bytes": 198},
+      "glass-orm": {"file": "8704ea2cf8ea324394bb.webp", "bytes": 364}
+    },
+    "full": {
+      "glass-col": {"file": "5707c8b2543a0f60089c.webp", "bytes": 584},
+      "glass-nrm": {"file": "f7b568a3c1fd8300775b.webp", "bytes": 548},
+      "glass-orm": {"file": "ccff473f184a0bc18d25.webp", "bytes": 970}
+    }
+  }
+}
