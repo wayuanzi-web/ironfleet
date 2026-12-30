@@ -1,0 +1,20 @@
+{
+ "schema": 1,
+ "estimated": ["全部耐久、起火機率都是預設值"],
+ "zones": [
+  {"zone": "nose", "kind": "engine", "hp": 28, "effects": ["power", "speed"], "mat": "steel", "fire": 0.6},
+  {"zone": "oil", "kind": "engine", "hp": 10, "effects": ["power"], "mat": "steel", "fire": 0.6},
+  {"zone": "cockpit", "kind": "cockpit", "hp": 20, "effects": ["crew"], "mat": "steel"},
+  {"zone": "body", "kind": "fuel", "hp": 28, "effects": ["power"], "mat": "steel", "fire": 0.9},
+  {"zone": "rear", "kind": "hull", "hp": 22, "effects": ["rudder"], "mat": "steel"},
+  {"zone": "fuelL", "kind": "fuel", "hp": 22, "effects": ["power"], "mat": "steel", "fire": 0.9},
+  {"zone": "fuelR", "kind": "fuel", "hp": 22, "effects": ["power"], "mat": "steel", "fire": 0.9},
+  {"zone": "wingL", "kind": "wing", "hp": 35, "effects": ["speed"], "mat": "steel", "fire": 0.8},
+  {"zone": "wingR", "kind": "wing", "hp": 35, "effects": ["speed"], "mat": "steel", "fire": 0.8},
+  {"zone": "wingtipL", "kind": "wing", "hp": 18, "effects": ["speed"], "mat": "steel"},
+  {"zone": "wingtipR", "kind": "wing", "hp": 18, "effects": ["speed"], "mat": "steel"},
+  {"zone": "fin", "kind": "tail", "hp": 18, "effects": ["rudder"], "mat": "steel"},
+  {"zone": "stabL", "kind": "tail", "hp": 16, "effects": ["rudder"], "mat": "steel"},
+  {"zone": "stabR", "kind": "tail", "hp": 16, "effects": ["rudder"], "mat": "steel"}
+ ]
+}
