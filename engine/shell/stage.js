@@ -92,7 +92,7 @@ export function makeStage(o) {
         /** 兩種零件共用的那幾支 @param {'seat' | 'mode'} by */
         const api = (by) => /** @type {import('../public.d.ts').PartApi} */ ({
           setup, get settings() { return settingsNow(); }, scope: seg, text: o.text, prompt: (p) => pad?.prompt(p),
-          widget(kind, params) { if (!pad) throw new Error('座位還沒開'); return /** @type {import('../public.d.ts').Widget} */ (/** @type {unknown} */ (pad.widget(kind, params))); },
+          widget(kind, params) { if (!pad) throw new Error('沒有玩家坐的位子，畫面零件沒地方放'); return /** @type {import('../public.d.ts').Widget} */ (/** @type {unknown} */ (pad.widget(kind, params))); },
           sound: (s, x) => { base.sound.play(s, x); }, project: (p) => base.project(p),
           requestRate(want, forSec) { const f = battle?.requestRate({ by, want, ...(forSec !== undefined && { forSec }) }) ?? (() => {}); rates.add(f); return () => { rates.delete(f); f(); }; },
         });
@@ -101,6 +101,17 @@ export function makeStage(o) {
           goto: (/** @type {string} */ v) => pad?.goto(v), why: (/** @type {string} */ a) => why(a), phase: (/** @type {string | null} */ p) => pad?.phase(p),
         })));
         const why = (/** @type {string} */ ref) => (looks && mine(ref) ? looks.why(ref) : battle?.why(/** @type {any} */ (ref)) ?? 'none');
+        const own = () => (mineId === null ? undefined : snap?.units.get(mineId));
+        const goal = JSON.stringify(/** @type {any} */ (setup.goal)?.win ?? null);
+        /** 主要目標：贏的條件點名的那幾隊 */
+        const mains = () => [...(snap?.units.values() ?? [])].filter((x) => goal.includes(`"${x.group}"`)).map((x) => x.id);
+        // 按鍵層先開好、先藏著：座位包與玩法零件在 `create`、`load` 就能做畫面零件
+        glass.style.cssText = 'position:absolute;inset:0;visibility:hidden'; root.prepend(glass); off.push(() => glass.remove());
+        if (spec && looks) { pad = openPad({
+          root: glass, data: o.pads.data, spec, settings: settingsNow(), port: { act: (a, v, up) => press(a, v, up), why }, resolve: (a, v) => (seat?.resolve ? seat.resolve(/** @type {any} */ (a), /** @type {any} */ (v)) : v),
+          gate: () => { const p = T.units[own()?.unit ?? '']?.move?.[0]?.params; return p?.thrustMaxN > p?.thrustMilN ? 0.85 : null; }, nameOf: (t) => o.text(`unit.${t}`), mains: () => mains(), level: () => setup.difficulty.level,
+          project: (p) => base.project(p), attitude: () => face(own()), viewYaw: () => looks.look.yaw, onPause: o.onPause, onHint: o.onHint, onView: (v) => { try { seat?.viewChanged?.(v); } catch (e) { o.note('seat.viewChanged', e); } }, onLook: (y, p, end) => looks.drag(y, p, end), onMiss: (w) => o.note('pad', w),
+        }); pad.active(false); }
         const list = /** @type {import('./guard.js').Named[]} */ ([]);
         if (me) { const mod = o.seats[me.seat]; if (!mod || !spec) throw new Error(`沒有座位包 ${me.seat}`); seat = mod.create(spec, seatApi()); list.push({ name: `seat.${me.seat}`, part: seat, vital: true }); }
         const mode = o.modes?.[/** @type {string} */ (setup.play)]; if (mode) list.push({ name: `mode.${mode.id}`, part: mode.create(api('mode')) });
@@ -108,7 +119,6 @@ export function makeStage(o) {
         await parts.load(); progress(1);
         while (fx.warm()) await new Promise((r) => setTimeout(r, 0)); // 聲音一份一份先算好，第一次爆炸才不會卡一下
 
-        const own = () => (mineId === null ? undefined : snap?.units.get(mineId));
         /** 畫面那幾件壞了：連著 3 格就關掉，戰鬥照打 */
         const extra = guardParts([{ name: 'fx', part: still((f, ev) => { fx.light(view.light); fx.onEvents(ev, f.snap); fx.frame(f, seen); }) }], { draft: o.draft, note: o.note, broken }), queue = /** @type {import('../public.d.ts').SimEvent[]} */ ([]);
         let seen = /** @type {any} */ (null), awaited = /** @type {number | null} */ (null);
@@ -122,12 +132,7 @@ export function makeStage(o) {
           /** 開打：第一格之前。讀存檔也走這裡 @param {BattlePort} b */
           start(b) {
             battle = b; snap = b.snapshot(); mineId = snap.player.unit;
-            if (spec && looks) pad = openPad({
-              root: glass, data: o.pads.data, spec, settings: settingsNow(), port: { act: (a, v, up) => press(a, v, up), why }, resolve: seat?.resolve ? (a, v) => seat?.resolve?.(/** @type {any} */ (a), /** @type {any} */ (v)) : undefined,
-              gate: () => { const p = T.units[own()?.unit ?? '']?.move?.[0]?.params; return p?.thrustMaxN > p?.thrustMilN ? 0.85 : null; }, nameOf: (t) => o.text(`unit.${t}`), mains: () => mains(), level: () => setup.difficulty.level,
-              project: (p) => base.project(p), attitude: () => face(own()), viewYaw: () => looks.look.yaw, onPause: o.onPause, onHint: o.onHint, onView: (v) => { try { seat?.viewChanged?.(v); } catch (e) { o.note('seat.viewChanged', e); } }, onLook: (y, p, end) => looks.drag(y, p, end), onMiss: (w) => o.note('pad', w),
-            });
-            pad?.active(active); parts.start(snap); base.phase(id, 'fight'); base.tell({ stepSec: b.clock.stepSec }); place.frame([], { snap, dt: 0, alpha: 1 }, true);
+            glass.style.visibility = ''; pad?.active(active); parts.start(snap); base.phase(id, 'fight'); base.tell({ stepSec: b.clock.stepSec }); place.frame([], { snap, dt: 0, alpha: 1 }, true);
           },
           /** 收不收手指 @param {boolean} on */ active(on) { active = on; pad?.active(on); },
           /** 放片子的時候整層收起來 @param {boolean} on */ show(on) { glass.style.visibility = on ? '' : 'hidden'; },
@@ -146,7 +151,6 @@ export function makeStage(o) {
           /** @param {import('../public.d.ts').BattleResult} r */ end(r) { active = false; pad?.active(false); parts.end(r); },
           close: shut,
         };
-        glass.style.cssText = 'position:absolute;inset:0'; root.prepend(glass); off.push(() => glass.remove());
         /** 決定勝負的那一艘沉了：先錄它、錄好就放；等太久就不等，照模擬的樣子結算 @param {readonly import('../public.d.ts').SimEvent[]} events */
         function finale(events) {
           for (const e of events) if (e.kind === 'sink-verdict' && e.who !== undefined && awaited === null && mains().includes(e.who)) { sink.star(e.who); if (sink.show(e.who) === 'wait') awaited = e.who; }
@@ -156,9 +160,6 @@ export function makeStage(o) {
         function camera(f) { try { return seat?.camera(f) ?? null; } catch (e) { if (o.draft) throw e; broken('seat.camera', e); return null; } }
         /** 鍵按下去：外殼的、收場的、其他給模擬 @param {string} a @param {any} [v] @param {true} [up] @returns {string} */
         function press(a, v, up) { base.sound.unlock?.(); if (looks && mine(a)) return looks.act(a, v, up); if (!up && o.act?.(a)) return ''; return battle?.act(/** @type {any} */ (a), v, up) ?? 'none'; }
-        const goal = JSON.stringify(/** @type {any} */ (setup.goal)?.win ?? null);
-        /** 主要目標：贏的條件點名的那幾隊 */
-        const mains = () => [...(snap?.units.values() ?? [])].filter((x) => goal.includes(`"${x.group}"`)).map((x) => x.id);
         return place;
       }
     },

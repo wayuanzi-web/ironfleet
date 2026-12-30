@@ -4,12 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cruiser } from './jp-ca.mjs';
+import { carrier } from './carrier.mjs';
 import { merchant } from './merchant.mjs';
 import { partFiles } from './parts.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
 export const TEMPLATES = { 'myoko-1942': cruiser }; // 軍艦（測試在 ship-kit.test.mjs）
 export const MERCHANTS = { 'genyo-1944': merchant }; // 商船（測試在 merchant-kit.test.mjs，多查油艙）
-const ALL = { ...TEMPLATES, ...MERCHANTS };
+export const CARRIERS = { 'hiyo-1944': carrier }; // 航空母艦（測試在 carrier-kit.test.mjs，多查升降機與機庫）
+const ALL = { ...TEMPLATES, ...MERCHANTS, ...CARRIERS };
 // 一筆一行：和手寫的資料檔同一個樣子，看差異方便
 const LIMIT = 160;
 const show = (v, pad = '') => { const one = JSON.stringify(v); if (v === null || typeof v !== 'object' || (one.length < LIMIT && pad) || (Array.isArray(v) && v.every((x) => typeof x !== 'object'))) return one; const p = `${pad} `; if (Array.isArray(v)) return `[\n${v.map((x) => p + (pad.length >= 1 ? JSON.stringify(x) : show(x, p))).join(',\n')}\n${pad}]`; return `{\n${Object.entries(v).map(([k, x]) => `${p}${JSON.stringify(k)}: ${pad.length >= 1 ? JSON.stringify(x) : show(x, p)}`).join(',\n')}\n${pad}}`; };
