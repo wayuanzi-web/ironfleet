@@ -14,5 +14,5 @@ export function starsOf(campaign, { pick, crew }) {
   for (const s of steps.slice(0, at)) { const q = campaign.choices.find((/** @type {any} */ x) => x.id === s.choices); if (!q || s.when) continue; run = choose(run, { kind: 'choice', step: id(s), choice: q.id, options: [q.default] }, q.default); picked.push([q.id, q.default]); }
   const { file } = expand(campaign, pickOf(run.chain, run.arms, run.rampage, { difficulty: run.difficulty, variants: run.variants, challenges: run.challenges, choices: picked, order: run.pickedOrder }));
   run = enter(run, { kind: 'seg', step: id(steps[at]), seg: steps[at].seg, roles: steps[at].roles }, { role: crew.role, seed: 1, slots: /** @type {any} */ (null) }); // 只問任務，名額用不到
-  try { return goalOf(run, file).goal.stars; } catch { return []; }
+  try { return goalOf(run, file).stars; } catch { return []; }
 }
