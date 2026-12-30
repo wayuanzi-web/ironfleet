@@ -279,3 +279,9 @@ test('合稱互相包含：開場就丟例外，說出是哪幾個；自己和�
   const go = sets => core.createBattle(setup({ groups: [group('aa', 'red', 'post', [0, 0, 0]), group('bb', 'red', 'post', [900, 0, 0])], sets }), RULES);
   assert.throws(() => go({ aa: ['aa', 'bb'], bb: ['aa', 'bb'] }), /合稱互相包含：aa → bb → aa/); assert.throws(() => go({ x: ['aa', 'y'], y: ['z'], z: ['x'] }), /x → y → z → x/); assert.doesNotThrow(() => go({ aa: ['aa', 'bb'], x: ['aa', 'bb'] }));
 });
+test('最後一段也一樣：等落地不算進上限，按「看結算」的和到時間的都贏；中間段等的時候，寫死的收場不會把整條鏈停掉', () => {
+  const role = { start: { at: [0, 900, 3000], hdg: 0, speed: 160 } }, end = x => campaign([part('one', { endWhen: { t: 1 } }), part('two', { groups: [group('bb', 'red', 'post', [0, 0, -987])], pilot: role, fresh: ['bb', 'pilot'], more: { rampage: cap(20) }, ...x })], { win: { destroy: { group: 'bb', segment: 'two' } } });
+  const go = (x, plan) => { const B = end(x), one = battle(enter(start(B), B), B), two2 = battle(enter(one.run, B), B, (b, n) => plan[n]?.(b)); return [RT.settleChain(two2.run, B).outcome, two2.r.ended, two2.r.waited > 700]; }, bomb = { 894: b => assert.equal(b.act('drop.main', 4), '') };
+  assert.deepEqual(go({ endWhen: { t: 15 } }, bomb), ['win', 'over', true]); assert.deepEqual(go({ endWhen: { t: 300 }, events: [ASK(12)] }, { ...bomb, 900: press('tmp.result') }), ['win', 'over', true]);
+  const x = wait({}, { events: [{ id: 'lost', when: { t: 20 }, do: { end: 'lose' } }] }); assert.deepEqual([x.r.ended, x.r.chain], ['over', 'next']); assert.ok(x.sec > 60);
+});
