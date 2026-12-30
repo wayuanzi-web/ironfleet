@@ -17,7 +17,7 @@ function render(all) {
     const r = all[k];
     out.push(r ? `| ${label} | ${ICON[r.result] || r.result} | ${r.version} | ${r.at} | ${r.note} |` : `| ${label} | 還沒跑過 | — | — | — |`);
   }
-  out.push('', '- 每日全套檢查超過 48 小時沒更新，手動跑一次。', '- 試玩頁的版本落後主線、而且最近一次合併超過 1 小時，當成紅燈。', '');
+  out.push('', '- 主線有新的合併、主線檢查卻超過 1 小時沒更新，當成紅燈。', '- 每日全套檢查超過 48 小時沒更新，手動跑一次。', '- 試玩頁的版本落後主線、而且最近一次合併超過 1 小時，當成紅燈。', '');
   return out.join('\n');
 }
 function set(key, result, version, note, opt) {
