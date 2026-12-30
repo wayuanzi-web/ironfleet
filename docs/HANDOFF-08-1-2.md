@@ -60,6 +60,22 @@
 | 名字不可以是 `constructor` 這類程式語言自己的字 | 查表會查到別的東西 | `tables/types.js`、`shape.js` |
 | 假場景的高度檔與地面圖用算式產生 | 真檔要用建模程式，假包不進模型線 | `format/fake-terrain.js` |
 
+## 好幾段的開場（2026-12-30）
+`buildSetup` 以前只收一段的鏈。現在好幾段的也組得出來：任務、要一起數的條件、前面用掉的秒數，由核心 `makeRoute()` 算，零件由 `engine/schema/route.js` 的 `routeParts()` 給。用法在 `engine/schema/README.md`「好幾段的鏈」。樣本 `tools/check/test/two-legs/`，驗收 `format-chain.test.js`：真的樣本、真的組開場、真的核心，換角色打兩段、走到結算、中途存檔接回來結果一樣；單位怎麼動和魚雷是替身。
+
+| 自己決定的 | 為什麼 | 怎麼退回 |
+|---|---|---|
+| 彈剩幾成（`count.ammo`）只看魚雷、炸彈、飛彈、砲彈，幾種加起來；身上只有機槍、高射砲的才看它們 | 機槍幾百發會把一枚魚雷蓋掉 | `setup.js` 的 `leftOf()` |
+| 每段各有任務的鏈，題目只有出題的角色那一段有，別段是 null、不丟例外；換版時坐過的角色有這一題就留著 | 換了角色，第一段的題目不該讓第二段開不起來 | `goal.js` 的 `orderOf()`、`run.js` 的 `keepOrder()` |
+| 檢查把好幾段的每一段都組一次，條件說不清楚是哪一段的誰就擋 | 不然要到玩家打完第一段才壞 | `tools/check/format/tryout.js` |
+| 樣本放在測試旁邊，不放 `packs/_fake/campaigns/` | 既有的測試寫死那裡有四份，不和功能同一筆改 | 搬過去、那個數字另開一筆改 |
+
+**查到一個錯，還沒修**：條件 `heel`（側傾）的 `atLeast`，核心拿度來比，格式這邊卻換成弧度，寫 10 度等於 0.17 度就成立。既有的測試 `engine/schema/ready.test.js` 寫死要換，所以另開一筆由主控決定。現在沒有戰役用到它。
+
+還沒做：合稱互相包含，檢查還沒擋（核心開場會丟例外）；`fresh` 的隊又被問「保住」，還沒提醒；有航程的鏈（CAP-08）；段間進水要 1-7a 的 `settle`；`test/core/goal-of.mjs` 的 `usedSec` 改用 `playedSec`，另開一筆。
+
+請主控轉給 07（1-9）：外殼的 `CORE` 攤開加上 `makeRoute(routeParts())` 那一包，`route` 也給同一份，好幾段的就走得完。驗「兩段、兩個角色」用 `tools/check/test/two-legs/`。`nextStep`、`outlook` 會自己換好條件，不要拿檔案原文的條件叫 `judge()`。
+
 ## 11-3a：主線的格式與進度（2026-12-30）
 照 `docs/plans/06-mainline.md` 第 10 節。寫錯的樣本在 `packs/_fake/bad/mainline.json`；怎麼用在 `engine/schema/README.md`「主線」。
 
@@ -75,20 +91,6 @@
 
 「歷史上，……」與「你打沉過它」那兩句的代號還沒定：提案說做主線畫面時再做（定案第 16 項）。要的話是加選填格，不用升版。
 
-## 好幾段的開場（2026-12-30）
-`buildSetup` 以前只收一段的鏈。現在好幾段的也組得出來：任務、要一起數的條件、前面用掉的秒數，由核心 `makeRoute()` 算，零件由 `engine/schema/route.js` 的 `routeParts()` 給。用法在 `engine/schema/README.md`「好幾段的鏈」。樣本 `tools/check/test/two-legs/`，驗收 `format-chain.test.js`：真的樣本、真的組開場、真的核心，換角色打兩段、走到結算、中途存檔接回來結果一樣；單位怎麼動和魚雷是替身。
-
-| 自己決定的 | 為什麼 | 怎麼退回 |
-|---|---|---|
-| 彈剩幾成（`count.ammo`）只看魚雷、炸彈、飛彈、砲彈，幾種加起來；身上只有機槍、高射砲的才看它們 | 機槍幾百發會把一枚魚雷蓋掉 | `setup.js` 的 `leftOf()` |
-| 每段各有任務的鏈，題目只有出題的角色那一段有，別段是 null、不丟例外；換版時坐過的角色有這一題就留著 | 換了角色，第一段的題目不該讓第二段開不起來 | `goal.js` 的 `orderOf()`、`run.js` 的 `keepOrder()` |
-| 檢查把好幾段的每一段都組一次，條件說不清楚是哪一段的誰就擋 | 不然要到玩家打完第一段才壞 | `tools/check/format/tryout.js` |
-| 樣本放在測試旁邊，不放 `packs/_fake/campaigns/` | 既有的測試寫死那裡有四份，不和功能同一筆改 | 搬過去、那個數字另開一筆改 |
-
-**順便修的一個錯**：條件 `heel`（側傾）的 `atLeast`，核心拿度來比，這裡卻換成弧度，寫 10 度等於 0.17 度就成立。改成留著度。現在沒有戰役用到它。
-
-還沒做：合稱互相包含，檢查還沒擋（核心開場會丟例外）；`fresh` 的隊又被問「保住」，還沒提醒；有航程的鏈（CAP-08）；段間進水要 1-7a 的 `settle`；`test/core/goal-of.mjs` 的 `usedSec` 改用 `playedSec`，另開一筆。
-
 ## 還沒做，已經知道的
 - **場景外圈超過 60 公里**：檢查與開場都照場景檔的外圈判，已補測試（`format-reach.test.js`）。沒有場景檔的草稿只提醒「要有外圈」，不擋；還沒有真的超過 60 公里的場景可以試，遠處好不好看、跑不跑得動沒驗過。
 - 收檔會漏一種：無雙先拿掉一隊，只在無雙的挑戰卡甲把它加回來，挑戰卡乙換它的機型。乙單獨看時那一隊不在，新機型沒收。檢查會擋，但訊息說「沒有兵器」。補法：`reach.js` 把每一筆補丁自己寫的內容也掃一次。
@@ -103,7 +105,6 @@
 - 鎖住的場，小卡那一句（`card.<場>`）放到別的文字檔不會擋。
 
 ## 請主控轉給別條線
-- **07（1-9）**：外殼的 `CORE` 攤開加上 `makeRoute(routeParts())` 那一包，`route` 也給同一份，好幾段的就走得完。驗「兩段、兩個角色」用 `tools/check/test/two-legs/`。`nextStep`、`outlook` 會自己換好條件，不要拿檔案原文的條件叫 `judge()`。
 - **09（11-3b）**：主線那七支函式在 `engine/public.d.ts` 的「主線」。過場頁的字是 `station.card`，`\n` 換行。`linePlay` 的 `why` 有字就要講；`card-only` 是只看卡、直接往下。
 - **21、22**：掛點的 `kinds` 用兵器表 `class` 那一套字（`gun` `bomb` `rocket` `missile` `torpedo` `depth` `shell` `flak` `store`），副油箱是 `store`。零戰的 `belly` 現在寫 `tank`，掛副油箱會被擋，要改 `store`。F/A-18 的 `aam-short`、`aam-medium`、`agm`、`asm` 也不是那一套字，什麼飛彈都掛不上，要改 `missile`。檢查現在會提醒。艦上放飛機的彈射位（`floatplane`）不掛武器，不受影響。
 - **07**：`attack` 的 `part` 可能是一整類（`aa`、`turret`），不只是一個分區名。

@@ -133,14 +133,6 @@ test('兵器 × 無雙 × 兩段 × 兩個角色：都組得出來，交出去�
     assert.equal(b.goal.base, 100);
   }
 });
-test('條件的側傾照度交給核心：只歪 5 度，不算 10 度', () => {
-  assert.deepEqual(S.ready('campaign', json(FILE)).choices[0].options[1].showIf, { heel: { group: 'pair', atLeast: 10 } });
-  const B = open();
-  const run = enter(start(B, { arms: 'breakthrough' }), B, 'pilot');
-  assert.ok(setup(run, B).watch.some((c) => c.heel?.atLeast === 10));
-  const leaning = (deg) => ({ ...run, path: [{ ...run.path[0], result: { outcome: 'done', chain: 'next', ended: 'over', step: 60, waited: 0, tally: { [C.condKey({ heel: { group: 'pair' } })]: { have: deg, of: 1 } }, units: [], stars: null, partialStars: 0 } }] });
-  assert.deepEqual([5, 11].map((d) => route.nextStep(leaning(d), B).options.includes('haze')), [false, true]);
-});
 test('少給路線那一包：說得出少哪幾支', () => {
   const B = open();
   const { taskOf: _t, playedSec: _p, ...less } = core;
