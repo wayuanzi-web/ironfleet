@@ -11,6 +11,7 @@ import { makeQueue } from './queue.js';
 import { rooms } from './rooms.js';
 import { script } from './script.js';
 import { rough, shapeOf } from './shape.js';
+import { makeStir } from './water.js';
 /** @typedef {import('../../public.d.ts').FrameInfo} FrameInfo */
 /** @typedef {import('../../public.d.ts').CameraIntent} CameraIntent */
 /** @typedef {import('../../public.d.ts').UnitView} UnitView */
@@ -36,12 +37,12 @@ export function anchor(rec, u) {
 /**
  * @param {{
  *   base?: any, sinkOf: (unit: string) => any, size?: (unit: string) => readonly number[] | undefined, body?: (unit: string) => any,
- *   file?: (name: string) => Promise<ArrayBuffer>, play?: (id: string, at: any, o?: any) => { stop(): void }, look?: any, solid?: { surface(x: number, z: number): number, ground(x: number, z: number): number }, mode?: () => 'full' | 'brief' | 'off',
+ *   file?: (name: string) => Promise<ArrayBuffer>, play?: (id: string, at: any, o?: any) => { stop(): void }, water?: (p: import('./water.js').Push) => unknown, look?: any, solid?: { surface(x: number, z: number): number, ground(x: number, z: number): number }, mode?: () => 'full' | 'brief' | 'off',
  *   note?: (what: string, why: string) => void, spawn?: () => any, clock?: () => number, stepSec?: number }} o
- * `base`＝`openBase()`；`sinkOf`＝那一型的沉沒檔，沒有回 null；`size`＝[寬, 高, 長]，沒有沉沒檔的船用；`body`＝那一型的 hull.json，用來知道哪一區沉到水下、火該熄；`file`＝讀產物清單裡的一個檔（沉沒版模型用，沒給就用一般模型）；`play`＝`fx.play`；`look`＝`makeLook()`，船上的彈痕焦痕照帶；`mode`＝設定的 `sinkCine`
+ * `base`＝`openBase()`；`sinkOf`＝那一型的沉沒檔，沒有回 null；`size`＝[寬, 高, 長]，沒有沉沒檔的船用；`body`＝那一型的 hull.json，用來知道哪一區沉到水下、火該熄；`file`＝讀產物清單裡的一個檔（沉沒版模型用，沒給就用一般模型）；`play`＝`fx.play`；`water`＝推一下互動海面（`p => fx.water?.push(p, 鏡頭位置)`），沒給就只有水花；`look`＝`makeLook()`，船上的彈痕焦痕照帶；`mode`＝設定的 `sinkCine`
  */
 export function makeSink(o) {
-  const { base = null, play } = o, note = o.note ?? (() => {}), solid = o.solid ?? { surface: () => 0, ground: () => -1e4 }, queue = makeQueue({ spawn: o.spawn, clock: o.clock, note: /** @type {any} */ (note) }), hulks = base ? makeHulks({ base, marked: !!o.look?.marked, file: o.file, note: /** @type {any} */ (note) }) : null, stepSec = o.stepSec ?? 1 / 60;
+  const { base = null, play } = o, note = o.note ?? (() => {}), solid = o.solid ?? { surface: () => 0, ground: () => -1e4 }, queue = makeQueue({ spawn: o.spawn, clock: o.clock, note: /** @type {any} */ (note) }), hulks = base ? makeHulks({ base, marked: !!o.look?.marked, file: o.file, note: /** @type {any} */ (note) }) : null, stepSec = o.stepSec ?? 1 / 60, stir = o.water ? makeStir(o.water) : null;
   /** @typedef {{ id: number, unit: string, sink: any, shape: import('./shape.js').Shape, view: SinkView, u0: { pos: number[], rot: number[] }, t0: number, take: import('./queue.js').Take | null, rec: any, from: '' | 'tape' | 'script', why: string, anchor: ReturnType<typeof anchor> | null, hulk: any, warm: boolean, seen: boolean, last: number, live: { cue: any, h: { stop(): void }, end: number }[], cues: { t: number, cue: any }[], parts: Record<string, number>, matrix: Matrix4, split: boolean, gone: boolean }} Ship */
   /** @type {Map<number, Ship>} */ const ships = new Map(); let film = /** @type {any} */ (null), shift = 0, first = true, ms = 0;
   /** @type {Map<string, any>} */ const guessed = new Map();
@@ -97,7 +98,7 @@ export function makeSink(o) {
      */
     before(f) {
       const { snap } = f, t = snap.t - (1 - f.alpha) * stepSec, t1 = performance.now(); for (const u of snap.units.values()) if (u.life === 'dying' && !ships.has(u.id) && /** @type {any} */ (u).sink) meet(u, t);
-      for (const [id, s] of ships) { if (!snap.units.has(id) && film?.s !== s) { hush(s); s.hulk?.close(); queue.drop(id); ships.delete(id); } else check(s); } let units = null;
+      for (const [id, s] of ships) { if (!snap.units.has(id) && film?.s !== s) { hush(s); s.hulk?.close(); queue.drop(id); ships.delete(id); stir?.drop(id); } else check(s); } let units = null;
       if (film) {
         const s = film.s; if (!s.rec) { if (queue.dead) film = null; } else if (!film.ed) roll(film); if (film?.ed) {
           const was = film.f, r0 = film.r; film.f = Math.min(film.ed.dur, was + (film.hold ? 0 : f.dt)); const r = film.ed.map(film.f), jump = !!film.ed.cutIn(was, film.f); film.r = r; shift += Math.max(0, r - r0); film.since += f.dt; fire(s, was === 0 ? -1 : r0, r, jump); s.last = r;
@@ -105,7 +106,7 @@ export function makeSink(o) {
       }
       for (const s of ships.values()) {
         const mine = film?.ed && film.s === s; if (!s.rec || !(mine || s.seen)) { s.hulk?.hide(); continue; } s.seen = true; ready(s); const u = snap.units.get(s.id) ?? { id: s.id, unit: s.unit, group: '', side: '', pos: s.u0.pos, rot: s.u0.rot, vel: [0, 0, 0], zones: {}, parts: s.parts, aux: {}, life: 'dying', rest: null };
-        const r = mine ? film.r : Math.max(0, t - s.t0); if (!units) { fake.clear(); for (const [k, v] of snap.units) fake.set(k, v); units = fake; } units.set(s.id, stand(s, /** @type {any} */ (u), Math.min(r, s.rec.dur), mine ? film.since : BLEND, true)); s.last = r;
+        const r = mine ? film.r : Math.max(0, t - s.t0); if (!units) { fake.clear(); for (const [k, v] of snap.units) fake.set(k, v); units = fake; } units.set(s.id, stand(s, /** @type {any} */ (u), Math.min(r, s.rec.dur), mine ? film.since : BLEND, true)); s.last = r; stir?.run(s, r, /** @type {any} */ (s.anchor).world(u.pos), snap.t + shift);
       }
       ms = performance.now() - t1; if (!units && !film?.ed) return f; const on = !!film?.ed;
       return { ...f, snap: /** @type {any} */ ({ ...snap, t: snap.t + shift, step: snap.step + Math.round(shift / stepSec), units: units ?? snap.units, ...(on ? { shots: NONE, player: { ...snap.player, unit: null, target: null } } : {}) }) };
@@ -136,7 +137,7 @@ export function makeSink(o) {
     /** @returns {Cine | null} */
     get cine() { if (!film) return null; let say = null; for (const c of film.caps) if (film.f >= c[0] && film.f < c[0] + c[2]) say = c[1]; return { unit: film.s.id, state: film.ed ? 'play' : 'wait', f: film.f, dur: film.ed?.dur ?? 0, brief: film.brief, from: film.s.from, shot: film.name, say }; },
     /** 時鐘要不要停：放映中而且錄好了 */ get stop() { return !!film?.ed; },
-    /** 換一段、還原存檔：全部不要，下一格照快照重來 */ clear() { film = null; shift = 0; for (const s of ships.values()) { hush(s); s.hulk?.close(); } ships.clear(); queue.clear(); },
+    /** 換一段、還原存檔：全部不要，下一格照快照重來 */ clear() { film = null; shift = 0; for (const s of ships.values()) { hush(s); s.hulk?.close(); } ships.clear(); queue.clear(); stir?.clear(); },
     get stat() { let draws = 0; for (const s of ships.values()) if (s.hulk && s.split) draws += s.hulk.draws; return { ships: ships.size, ms, draws, take: [...ships.values()].map(s => ({ id: s.id, from: s.from, why: s.why, ms: s.take?.ms ?? 0, slim: !!s.hulk?.slim })) }; },
     dispose() { this.clear(); hulks?.dispose(); queue.close(); },
   };
