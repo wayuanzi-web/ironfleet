@@ -253,7 +253,8 @@ export function openSim(parts, setup, rules, saved, host) {
     if (a.startsWith('auto') && !actions().includes(a)) { const v = a.slice(5); if (a === 'auto') return whyAuto(); if (v === 'off' || SHARE.includes(v)) return ''; if (!actions().includes('auto')) return v === 'helm' && !pilots().length ? '' : 'none'; }
     const at = entry(a); if (at === null) return 'none';
     if (stopped() && /^(fire|drop)\./.test(a)) return 'ended';
-    keyOut.why = 'none'; keyOut.store = ''; act[u.id - 1].keys?.(u.mind, at, keyOut); return keyOut.why || (keyOut.store && !(u.body.ammo[keyOut.store] > 0) ? 'empty' : '');
+    keyOut.why = 'none'; keyOut.store = ''; act[u.id - 1].keys?.(u.mind, at, keyOut); const w = keyOut.store; if (keyOut.why || !w) return keyOut.why; if (!(u.body.ammo[w] > 0)) return S.me.refill[w] === undefined ? 'empty' : 'reloading';
+    return /^(fire|drop)\./.test(a) && spec['#' + w] && heavy(spec['#' + w].class) && mag.why(spec['#' + w].class, true) ? 'inflight-full' : '';
   }
   /** 清單上的駕駛方式 */
   const pilots = () => actions().filter(x => x.startsWith('auto:'));
