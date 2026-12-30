@@ -53,17 +53,19 @@ export function fillUv(doc, box, scale, { only = null } = {}) {
   }
 }
 // 頂點顏色 R＝接觸陰影、G＝髒污、B＝磨損。同一個根底下的東西互相遮
-// only＝只補這幾片（其餘的照樣擋光）
+// only＝只補這幾片（其餘的照樣擋光）。轉盤（附加資料 blur，連同底下的）不擋光，自己也不烤：全白
 export function bakeColor(doc, root, { rays = 24, reach = 4, only = null } = {}) {
-  if (only && ![...nodes(doc, [root])].some(({ node }) => node.getMesh()?.listPrimitives().some((p) => only.has(p)))) return; const tree = new Rays(triangles(root)); const dirs = Array.from({ length: rays }, (_, i) => { const y = (i + 0.5) / rays; const s = Math.sqrt(1 - y * y); const t = i * 2.399963229728653; return [Math.cos(t) * s, y, Math.sin(t) * s]; });
+  if (only && ![...nodes(doc, [root])].some(({ node }) => node.getMesh()?.listPrimitives().some((p) => only.has(p)))) return; const disc = (n) => n.getExtras().blur !== undefined; const tree = new Rays(triangles(root, { skip: disc })); const dirs = Array.from({ length: rays }, (_, i) => { const y = (i + 0.5) / rays; const s = Math.sqrt(1 - y * y); const t = i * 2.399963229728653; return [Math.cos(t) * s, y, Math.sin(t) * s]; });
   const done = new Set();
-  const go = (node) => {
-    const mesh = node.getMesh(); const m = node.getWorldMatrix();
+  const go = (node, up = false) => {
+    const mesh = node.getMesh(); const m = node.getWorldMatrix(); const clean = up || disc(node);
     if (mesh && !done.has(mesh)) {
       done.add(mesh);
       for (const prim of mesh.listPrimitives()) {
         if (only && !only.has(prim)) continue;
-        const P = prim.getAttribute('POSITION'); const N = prim.getAttribute('NORMAL'); const cnt = P.getCount(); const c = new Uint8Array(cnt * 4); const p = []; const nn = []; const cache = new Map(); const edge = new Map();
+        const P = prim.getAttribute('POSITION'); const N = prim.getAttribute('NORMAL'); const cnt = P.getCount(); const c = new Uint8Array(cnt * 4);
+        if (clean) { for (let i = 0; i < c.length; i += 4) c.set([255, 0, 0, 255], i); prim.setAttribute('COLOR_0', acc(doc, 'VEC4', c).setNormalized(true)); continue; }
+        const p = []; const nn = []; const cache = new Map(); const edge = new Map();
         for (let i = 0; i < cnt; i++) { P.getElement(i, p); const k = p.map((x) => x.toFixed(3)).join(); edge.set(k, (edge.get(k) || 0) + 1); }
         for (let i = 0; i < cnt; i++) {
           P.getElement(i, p); N.getElement(i, nn); const k = p.map((x) => x.toFixed(3)).join(); const kk = `${k}|${nn.map((x) => x.toFixed(2)).join()}`; let ao = cache.get(kk);
@@ -77,7 +79,7 @@ export function bakeColor(doc, root, { rays = 24, reach = 4, only = null } = {})
         prim.setAttribute('COLOR_0', acc(doc, 'VEC4', c).setNormalized(true));
       }
     }
-    node.listChildren().forEach(go);
+    node.listChildren().forEach((n) => go(n, clean));
   };
   go(root);
 }

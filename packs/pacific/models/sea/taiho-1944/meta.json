@@ -18,7 +18,7 @@
     "13 號雷達沒有做：日文維基寫很多人反對有裝的說法，主控定案不做"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.31",
+  "libVersion": "0.1.32",
   "tris": {"LOD0": 90764, "LOD0-own": 73196, "LOD1": 14900, "LOD2": 4455},
   "draws": {"LOD0": 65, "LOD1": 9, "LOD2": 1},
   "nodes": 148,
