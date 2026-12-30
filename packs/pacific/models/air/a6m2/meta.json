@@ -25,12 +25,12 @@
     "各舵面角度、襟翼 60 度、翼尖摺起 90 度、收放速度是推估"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.30",
-  "tris": {"LOD0": 68643, "LOD1": 11965, "LOD2": 4497, "LOD3": 2388},
-  "draws": {"LOD0": 52, "LOD1": 7, "LOD2": 7, "LOD3": 1},
+  "libVersion": "0.1.31",
+  "tris": {"LOD0": 68643, "LOD1": 14633, "LOD2": 5957, "LOD3": 3878},
+  "draws": {"LOD0": 52, "LOD1": 24, "LOD2": 24, "LOD3": 7},
   "nodes": 95,
-  "textures": {"count": 6, "halfMB": 21.3, "fullMB": 85.3},
-  "bytes": {"far": 794428, "near": 1847988, "close": 0, "texHalf": 73858, "texFull": 371730},
+  "textures": {"count": 6, "halfMB": 21.3, "fullMB": 85.4},
+  "bytes": {"far": 1070864, "near": 2402984, "close": 0, "texHalf": 74004, "texFull": 371876},
   "size": {"x": 12, "y": 3.47, "z": 9.06},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {
@@ -104,7 +104,7 @@
     "canopy": {"kind": "joint", "at": [0,0.53,-0.05], "parent": null, "axis": [0,0.0499,0.9988], "slide": true, "min": 0, "max": 0.6, "lenM": 0.74, "size": [0.74,0.51,0.74]}
   },
   "uv1": "5bd5da1d994f",
-  "fingerprint": "6bc8c70423f4",
+  "fingerprint": "e8cacd93fe5e",
   "groundY": 1.71,
   "sinkCheck": null,
   "sceneCheck": null
