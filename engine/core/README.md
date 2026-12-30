@@ -25,11 +25,15 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 | `world` | `create()` 給世界接口十二支 | 1-6a |
 
 - `think` 只拿到情報，沒有名冊、不知道哪一方是玩家。情報的編號不是單位編號，開火時寫 `contact`，由核心換成單位。核心會擋：不是敵人的、不知道是哪一邊的、還是 `unknown` 的不射，除非衝著我方來、20 秒內就到；寫 `target`（真的單位編號）的一律不射，那一格只給玩家親手的。
-- 武器的 `canFire`、`spawn`、`step` 拿到的 `to` 是 `Mark`，內容一律來自情報，不是真的單位：`id`（情報編號）、`type`、`cls`（`ship`、`air`…，看不出來是空字串）、`body.pos`、`body.vel`、`errM`、`bearingOnly`，還有 `from`＝位置怎麼來的（`sight` 肉眼正看得到、`intel` 情報、`seeker` 自己的導引頭、`guess` 往前推的）。要打哪一舷，用 `body.vel` 的方向算。
+- 武器的 `canFire`、`spawn`、`step` 拿到的 `to` 是 `Mark`，內容一律來自情報，不是真的單位：`id`（情報編號）、`type`、`cls`（`ship`、`air`…，看不出來是空字串）、`body.pos`、`body.vel`、`errM`、`bearingOnly`，還有 `from`＝位置怎麼來的（`sight` 肉眼正看得到、`intel` 情報、`seeker` 自己的導引頭、`guess` 往前推的）。要打哪一舷，用 `body.vel` 的方向算。看得出型號時多兩格：`size`（那個型號的外框 `{ lo, hi }`，自己的座標；看錯了就是看錯的那一種）與 `hdg`（照情報的速度推的航向）；看不出來是 null。
 - 會追的彈（`missile`，或 `guidance` 不是 `none`）飛的時候每 6 步更新 `to`：導引頭在視野內（`guidance.fovRad`，沒寫 1.2 弧度）又沒被擋住就看得到；看不到照射的那一方的情報，只認射的時候那一個編號；兩邊都沒有就是**跟丟**，之後一直是 `guess`，不會重新認出原來那一個。`semi`、`wire` 只靠情報，`coord` 不更新，`acoustic` 只聽得到水裡的。
 - 武器拿到的彈是 `Round`，只有怎麼飛要用的：`id weapon cls by side part store born run prev`，和可以改的 `pos vel dies seek on`。射誰、多遠、什麼角度、離誰多近留在核心。`from`（誰射的）也只有 `id unit cls side index body`。只有 `onHit` 的 `to` 是真的碰到的那一個。
 - 讀情報的全部在 `intel.js`：最近的敵人、命令說的那一隊是哪一筆、`by-sensor` 時自己這一隊的樣子。要新加「電腦看得到什麼」，加在這裡，並加進 `engine/sense/test/peek.test.js` 的總測試。
 - 警戒（`squad.alert`）由核心管：看到不明的、8 公里內有爆炸升到 `suspicious`，看到敵人、挨打升到 `alert`；120 秒沒事退一級，警戒過的最低退到 `suspicious`。
+- **自動鎖定**：玩家親手射的也可以寫 `fire: [{ weapon, contact }]`（情報編號），情報裡沒有那一筆就不射。`keys` 填 `out.contact`，過期時核心自己說 `no-target`。寫了 `contact` 就不看玩家點選的 `target`。
+- **彈數**：行為模組有寫 `stores(s, ammo)` 的，開場、開火、丟掉、補彈以後各叫一次。
+- **誘餌**（干擾彈）：武器檔寫 `class: "store"`、`guidance: { type: "none", decoyClass: "flare" }`，用 `fire` 丟，同一次丟的算一組。飛彈的 `guidance.decoyClass` 相同才吃這一套。每枚飛彈對每一組只擲一次（記在 `Shot.tried`，跟著存檔）；騙走以後 `step` 拿到的 `to` 就是那一枚誘餌，燒完是 `guess`，落空原因 `decoyed`。機率＝難度的 `decoy` ×（1 − `decoyResist`），雷達型遇到正橫飛的目標再 ×2.2，最多 0.9。誘餌不打人、不算開了幾槍、燒完不發事件。
+- **近炸**：武器檔寫 `fuzeSpec: { proxM, armSec }`，由核心在離外殼最近的那一刻炸，掃到誰都算，射的人自己除外；模組不用管。`damage.radiusM` 要比 `proxM` 大才傷得到。傷到人就不發 `miss`；傷到的不是原本要打的那一個，`hit` 的 `data.meant` 是原本要打的。
 - 不能用的原因要帶數字，`keys` 填 `out.args`；`too-close`、`too-far` 沒填的，核心拿武器表的最短、最遠補上。
 - 「沒了」由行為模組把 `life` 改成 `dying` 或 `gone`；分區三態、傾斜、進水、沉法也是它填在 `pose` 的 `body`。核心只比對前後、發事件、記歸屬。
 - **怎麼挨打、功勞算誰的、怎麼載別的單位、換座位：一頁說明與最小例子在 [DAMAGE.md](DAMAGE.md)。**

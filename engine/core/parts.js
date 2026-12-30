@@ -8,7 +8,7 @@ import { ACTS } from './timeline.js';
 /** @typedef {import('../public.d.ts').DamageResult} DamageResult */
 /** @typedef {import('./roster.js').Unit} Unit */
 /** @typedef {import('./shots.js').Shot} Shot */
-/** 操縱量。`fire` 多一格 `contact`＝情報的編號：電腦只能用它，寫 `target` 的不會開火；`target` 只給玩家親手的。`jettison`＝提早丟掉的武器 @typedef {{ move: any, aim: readonly any[], fire: readonly { weapon: string, target?: number | null, contact?: number, part?: string | null, count?: number, clean?: boolean, aim?: 'eye' | 'radar' }[], jettison?: string }} Ctl */
+/** 操縱量。`fire` 多一格 `contact`＝情報的編號：電腦只能用它，寫 `target` 的不會開火；`target` 只給玩家親手的。玩家親手的也可以寫 `contact`（自動鎖定用）：情報裡沒有那一筆就不射。`jettison`＝提早丟掉的武器 @typedef {{ move: any, aim: readonly any[], fire: readonly { weapon: string, target?: number | null, contact?: number, part?: string | null, count?: number, clean?: boolean, aim?: 'eye' | 'radar' }[], jettison?: string }} Ctl */
 /** 電腦看得到的分隊：命令換好的目的地與目標（情報編號 `contact`），沒有真實位置，也沒有單位編號 @typedef {{ id: string, index: number, of: number, alert: string, goal: import('./roster.js').Squad['goal'], more: any }} Orders */
 /**
  * 行為模組自己算出來、核心比對不出來的事：推進 `body.news`，核心當步發成同名的事件，`by`、`credit`、`cause` 由核心補（誘爆算點火的人）。
@@ -30,7 +30,8 @@ import { ACTS } from './timeline.js';
  * @property {(s: any, body: Unit['body']) => void} pose `body.zones` 直接指到自己那一份，不要抄一份。多容易被發現也填在這裡：`body.poses`＝現在的姿態（配 `signature.states`），`body.aux.top`＝現在最高的地方離 `pos` 幾公尺（桅桿、潛望鏡），沒填用外框頂
  * @property {(s: any) => void} [toFine] @property {(s: any) => void} [toCoarse]
  * @property {(s: any) => any} [save] @property {(json: any) => any} [restore] 沒給就照抄
- * @property {readonly string[]} [actions] 這種座位用到的每一種寫法，照座位檔：`zone.next`、`special:stunt`、`auto:level`；同一個動作的兩個參數各一筆 @property {(s: any, ref: string, out: any) => void} [keys] 填 `KeyState`：`why`（`none`＝沒有或輪不到）、`at`、`pick`、`next`、`on`。`out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填
+ * @property {readonly string[]} [actions] 這種座位用到的每一種寫法，照座位檔：`zone.next`、`special:stunt`、`auto:level`；同一個動作的兩個參數各一筆 @property {(s: any, ref: string, out: any) => void} [keys] 填 `KeyState`：`why`（`none`＝沒有或輪不到）、`at`、`pick`、`next`、`on`。`out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填；`out.contact`＝要打的是情報的哪一筆，已經不在情報裡的由核心填 `no-target`
+ * @property {(s: any, ammo: Readonly<Record<string, number>>) => void} [stores] 身上剩幾發：開場、開火、丟掉、補彈以後各叫一次，算掛載多重、挑還有的那一種。不要留著那一包，要的數字抄走
  * @property {(s: any, what: 'power' | 'light' | 'zone' | 'hangar', value: any, step: number) => void} [set] 時間表叫的；`step`＝恢復從第幾步開始數，分區用 `damage.js` 的 `setZone()` 改；`hangar`＝搭載的那一格變了（`empty` `planes` `armed`）
  */
 /** 武器拿到的目標：情報裡的位置、速度與看得出來的類別，不是真的單位（電腦射的是情報估計的，玩家親手的肉眼看得到時才準） @typedef {import('./intel.js').Mark} Mark */

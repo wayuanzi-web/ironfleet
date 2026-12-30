@@ -12,7 +12,7 @@ export function sayKeys(sim, keys) {
   keys.step = S.step; keys.seat = me.seated ? me.unit : 0;
   const mine = me.seated ? act[me.unit - 1] : null, list = [...CLOSING, ...(mine ? [...TARGET, ...(mine.actions ?? [])] : [])];
   for (const a of Object.keys(keys)) if (!list.includes(a)) delete keys[a];
-  for (const a of list) { const k = keys[a] ??= { why: '' }; for (const f of Object.keys(k)) delete k[f]; if (mine && !CLOSING.includes(a) && !TARGET.includes(a)) mine.keys?.(sim.R.by(me.unit).mind, a, k); const w = k.store; if (w) { rounds(sim, k, w); delete k.store; } if (a === 'auto' || a.startsWith('auto:')) { k.on = a === 'auto' ? !!me.pilot : me.pilot === a.slice(5); if (k.on) k.next = 'off'; } else flip(a, k); k.why = sim.why(a); const args = k.why ? k.args ?? number(sim.spec['#' + w], k.why) : null; if (args) k.args = args; else delete k.args; }
+  for (const a of list) { const k = keys[a] ??= { why: '' }; for (const f of Object.keys(k)) delete k[f]; if (mine && !CLOSING.includes(a) && !TARGET.includes(a)) mine.keys?.(sim.R.by(me.unit).mind, a, k); const w = k.store; if (w) { rounds(sim, k, w); delete k.store; } delete k.contact; if (a === 'auto' || a.startsWith('auto:')) { k.on = a === 'auto' ? !!me.pilot : me.pilot === a.slice(5); if (k.on) k.next = 'off'; } else flip(a, k); k.why = sim.why(a); const args = k.why ? k.args ?? number(sim.spec['#' + w], k.why) : null; if (args) k.args = args; else delete k.args; }
 }
 /** 太近、太遠是幾公尺：武器表寫的。其他原因的數字由行為模組填 `out.args` @param {any} w @param {string} why */
 function number(w, why) { const min = w?.release?.minRangeM ?? w?.minM, max = w?.release?.maxRangeM ?? w?.maxM; return why === 'too-close' && min > 0 ? { min } : why === 'too-far' && max > 0 ? { max } : null; }

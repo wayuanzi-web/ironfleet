@@ -4,9 +4,13 @@ import { flat } from './geom.js';
 /** @typedef {import('./roster.js').Squad} Squad */
 /**
  * 武器看得到的目標，內容一律來自情報。`id`＝情報編號，不是單位編號；`cls`＝以為是哪一類（`ship` `air` `missile`…，看不出來是空字串）；`errM`＝最多差幾公尺；`bearingOnly`＝只知道方位，距離是猜的。
+ * `size`＝看得出型號才有：那個型號的外框（自己的座標：右、上、後，船頭是負的），看錯了就是看錯的那一種；`hdg`＝照情報的速度推的航向，幾乎不動、看不出來是 null。
  * `from`＝位置怎麼來的：`sight` 正看得到（玩家親手瞄）、`intel` 情報、`seeker` 自己的導引頭、`guess` 都沒有，照最後的往前推
- * @typedef {{ id: number, type: string, cls: string, errM: number, bearingOnly: boolean, from: 'sight' | 'intel' | 'seeker' | 'guess', body: { pos: number[], vel: number[] } }} Mark
+ * @typedef {{ id: number, type: string, cls: string, errM: number, bearingOnly: boolean, size: { lo: number[], hi: number[] } | null, hdg: number | null, from: 'sight' | 'intel' | 'seeker' | 'guess', body: { pos: number[], vel: number[] } }} Mark
  */
+
+/** 照速度推航向；每秒不到半公尺的看不出來 @param {ArrayLike<number>} v */
+export const headOf = v => Math.hypot(v[0], v[2]) < 0.5 ? null : Math.atan2(v[0], -v[2]);
 
 /** @param {{ S: { step: number, intel: Record<string, any>, squads: Squad[] }, R: import('./roster.js').Roster, spec: Record<string, any>, always: boolean }} x `always`＝自己這一方不用看就知道 */
 export function openIntel({ S, R, spec, always }) {
@@ -49,7 +53,9 @@ export function openIntel({ S, R, spec, always }) {
   /** 情報的這一個編號還在不在 @param {string} side @param {number} id */
   const byId = (side, id) => { const I = S.intel[side]; if (I) for (const c of I.list) if (c.id === id) return c; return null; };
   /** 交給武器的樣子 @param {any} c @returns {Mark} */
-  const markOf = c => ({ id: c.id, type: c.type ?? '', cls: spec[c.type]?.class ?? c.type ?? '', errM: c.errM ?? 0, bearingOnly: !!c.bearingOnly, from: 'intel', body: { pos: [...c.pos], vel: [...c.vel] } });
+  const markOf = c => ({ id: c.id, type: c.type ?? '', cls: spec[c.type]?.class ?? c.type ?? '', errM: c.errM ?? 0, bearingOnly: !!c.bearingOnly, size: sizeOf(c), hdg: headOf(c.vel), from: 'intel', body: { pos: [...c.pos], vel: [...c.vel] } });
+  /** 看得出型號才知道多大 @param {any} c */
+  const sizeOf = c => { const z = c.level === 'unknown' ? null : spec[c.type]?.size; return z ? { lo: [...z.lo], hi: [...z.hi] } : null; };
   return { iff, foe, eyed, spent, nearest, find, list, about, byId, markOf, like };
 }
 /** @typedef {ReturnType<typeof openIntel>} IntelView */
