@@ -33,7 +33,7 @@
   "draws": {"LOD0": 88, "LOD1": 45, "LOD2": 35, "LOD3": 9},
   "nodes": 151,
   "textures": {"count": 9, "halfMB": 16, "fullMB": 64},
-  "bytes": {"far": 1473500, "near": 2081828, "close": 0, "texHalf": 100578, "texFull": 468126},
+  "bytes": {"far": 1479468, "near": 2903212, "close": 0, "texHalf": 100600, "texFull": 468148},
   "size": {"x": 12.77, "y": 4.89, "z": 18.37},
   "materials": ["canvas", "emissive", "glass", "metal", "paint", "rubber"],
   "joints": {
@@ -156,7 +156,7 @@
     "cut_tail": {"kind": "cut", "at": [0,0,5], "parent": null, "lenM": 18.37}
   },
   "uv1": "03a610a90977",
-  "fingerprint": "f5de34071a9d",
+  "fingerprint": "6d0a99c1132c",
   "groundY": 2.1,
   "sinkCheck": null,
   "sceneCheck": null
