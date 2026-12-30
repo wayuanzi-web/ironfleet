@@ -14,7 +14,7 @@
  "drive": {"by": "calMm", "def": 406, "min": 210, "max": 460},
  "parts": [
   {"p": "flash", "dur": 0.07, "size": 0.9},
-  {"p": "gunfire", "dur": 0.55, "n": 42, "up": 4.4, "life": 15, "fuel": 1},
+  {"p": "gunfire", "dur": 0.55, "n": 46, "up": 3.8, "life": 17, "wide": 3, "size": 1.35, "fuel": 1},
   {"p": "press", "dur": 2},
   {"p": "heat", "t": 0.1, "dur": 0.9, "size": 1.2, "power": 0.8},
   {"p": "lit", "dur": 0.5}]

@@ -19,5 +19,5 @@
  },
  "parts": [
   {"p": "flash", "dur": 0.05, "size": 0.9},
-  {"p": "airburst", "dur": 20, "n": 8}]
+  {"p": "airburst", "dur": 25, "n": 9, "size": 1.25}]
 }

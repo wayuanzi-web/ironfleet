@@ -14,9 +14,9 @@
  "drive": {"by": "massKg", "def": 4000, "min": 200, "max": 60000, "speed": 110},
  "looks": {
   "flat": {"when": {"how": ["flat"], "medium": ["surface", "under"]}, "parts": [
-   {"p": "skid", "dur": 1.7},
+   {"p": "skid", "dur": 1.7, "up": 1.3},
    {"p": "shatter", "speed": 0.42, "up": 5, "fuel": 0.3},
-   {"p": "wreckage", "dur": 8, "life": 2.5},
+   {"p": "wreckage", "dur": 8, "life": 2.5, "power": 0.4},
    {"p": "chip", "n": 22, "speed": 0.8},
    {"p": "oilfire", "t": 1.2, "dur": 26, "wide": 0.6, "size": 0.8}]},
   "sea": {"when": {"medium": ["surface", "under"]}, "parts": [
