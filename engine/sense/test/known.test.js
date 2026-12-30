@@ -78,7 +78,7 @@ test('別隊進場了，沒看到就不知道：換下一隊的時候不會去�
 
 // ── 事件與光點只准有這幾格：多一格就可能是真的位置、真的身分
 test('情報的一筆、情報的事件、警戒的事件，只准有寫好的那幾格', () => {
-  const GRID = ['ageSec', 'bearingOnly', 'by', 'count', 'errM', 'id', 'iff', 'level', 'pos', 'threat', 'type', 'vel'], DATA = { contact: ['level', 'to'], 'contact-lost': ['contact', 'to'], alert: ['level'] }, seen = new Set(), kinds = new Set();
+  const GRID = ['ageSec', 'bearingOnly', 'by', 'count', 'errM', 'id', 'iff', 'level', 'pos', 'step', 'threat', 'type', 'vel'], DATA = { contact: ['level', 'to'], 'contact-lost': ['contact', 'to'], alert: ['level'] }, seen = new Set(), kinds = new Set();
   for (const friendlyId of ['always', 'by-sensor']) {
     const lists = [], hot = { ...SINK.behaviors, surface: { ...SINK.behaviors.surface, think(s, q, list, ...r) { lists.push(...structuredClone(list)); return BEHAVIORS.surface.think(s, q, list, ...r); } } }, b = open({ weapons: ARM, relations: [['blue', 'red', 'enemy']], rules: { friendlyFire: 'warn', friendlyId }, units: { ship: BOTH, it: { ...IT, sinkAt: 2400 }, jet: JET }, groups: [me({ target: 'a' }, { alert: 'unaware' }), foe('a', [0, 0, -6000]), foe('b', [4000, 0, 6000]), group('n', 'blue', 'jet', [0, 200, -9000], { ...quiet, speed: 150, hdg: Math.PI, order: { to: 'n', do: 'goto', at: [0, 200, 9000] } })], events: [smoke([0, 0, -6000], 30, 60)] }, { behaviors: hot }), ev = run(b, 300);
     for (const c of lists) for (const k of Object.keys(c)) { assert.ok(GRID.includes(k), `情報多了一格 ${k}`); seen.add(k); if (k === 'threat') assert.ok(Object.keys(c.threat).every(q => ['target', 'part', 'etaSec'].includes(q))); }
