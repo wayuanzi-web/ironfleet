@@ -61,12 +61,12 @@ async function one(j, say) {
     const move = (/** @type {number} */ ms) => { s.frame(Math.min(0.1, ms / 1000)); if ((turn += ms) > 250) { turn = 0; pilot.turn(b); } if (s.flow.state !== 'fight') throw new Error(`提早收場：${s.flow.state} ${bad.at(-1) ?? ''}`); };
     // 倒數完、背景下載停了才開始量，最多等 20 秒
     let quiet = 0, waited = 0, halt = /** @type {unknown} */ (null); const guard = (/** @type {(ms: number) => boolean} */ f) => (/** @type {number} */ ms) => { try { return !stop && f(ms); } catch (e) { halt = e; return false; } };
-    await frames(guard((ms) => { move(ms); waited += ms; if (innerHeight > innerWidth) { say('把手機橫過來'); waited = 0; return true; } if (b.snapshot().step > 180) quiet = s.base.stat.download.running || s.base.stat.download.waiting ? 0 : quiet + ms; say('準備'); return quiet < 1000 && waited < 20000; }));
+    await frames(guard((ms) => { move(ms); waited += ms; if (innerHeight > innerWidth) { say('把手機橫過來'); waited = 0; return true; } if (b.snapshot().step > 180) quiet = s.base.stat.download.running || s.base.stat.download.waiting ? 0 : quiet + ms; say('準備'); return quiet < 1000 && waited < (j.wait ?? 20) * 1000; }));
     if (halt) throw halt; if (stop) throw new Error('停下來了');
     sim = draw = worst = step = 0; const gaps = /** @type {number[]} */ ([]); let ran = 0, units = 0, shots = 0, most = 0, draws = 0, tris = 0, top = 0, count = 0, heap = 0;
     await frames(guard((ms) => {
-      move(ms); gaps.push(ms); ran += ms; const st = s.base.stat; draws += st.draws; tris += st.tris; top = Math.max(top, st.memory);
-      if (gaps.length % 30 === 1) { const snap = b.snapshot(); let n = 0; for (const u of snap.units.values()) if (u.life === 'ok' || u.life === 'doomed') n++; units += n; count++; shots += snap.shots.size; most = Math.max(most, snap.shots.size); heap = Math.max(heap, /** @type {any} */ (performance).memory?.usedJSHeapSize ?? 0); say(`${Math.ceil(j.sec - ran / 1000)} 秒`); }
+      move(ms); gaps.push(ms); ran += ms; const st = s.base.stat; draws += st.draws; tris += st.tris; top = Math.max(top, st.memory); most = Math.max(most, b.snapshot().shots.size);
+      if (gaps.length % 30 === 1) { const snap = b.snapshot(); let n = 0; for (const u of snap.units.values()) if (u.life === 'ok' || u.life === 'doomed') n++; units += n; count++; shots += snap.shots.size; heap = Math.max(heap, /** @type {any} */ (performance).memory?.usedJSHeapSize ?? 0); say(`${Math.ceil(j.sec - ran / 1000)} 秒`); }
       return ran < j.sec * 1000;
     }));
     if (halt) throw halt; if (stop) throw new Error('停下來了');
@@ -94,7 +94,7 @@ const button = (/** @type {string} */ key, /** @type {string} */ text, /** @type
 const FAST = { sec: 8, long: false }, WHOLE = { sec: 20, long: true };
 function show() {
   const p = $('p'), order = new Map(jobs(SCENES, FAST).map((j, i) => [keyOf(j), i])), sorted = [...rows].sort((a, b) => (order.get(keyOf(a)) ?? 99) - (order.get(keyOf(b)) ?? 99)), box = el('div', '', { className: 'wrap' }), table = el('table'), out = /** @type {HTMLTextAreaElement} */ (el('textarea', '', { readOnly: true, value: textOf(sorted, device, NAMES), hidden: true }));
-  const said = el('span'); const copy = async () => { try { await navigator.clipboard.writeText(out.value); said.textContent = '複製好了，貼給主控'; } catch { out.hidden = false; out.select(); said.textContent = '這個瀏覽器不給複製，請自己選起來'; } };
+  const said = el('span'); const copy = async () => { try { await navigator.clipboard.writeText(out.value); said.textContent = '複製好了，貼到對話裡就可以'; } catch { out.hidden = false; out.select(); said.textContent = '這個瀏覽器不給複製，請自己選起來'; } };
   p.replaceChildren(el('h1', '壓力測試'), el('p', '手機橫著拿，按一顆就好，它自己開、自己飛、自己量。跑的時候不要切到別的程式。跑完按「複製結果」。'));
   if (died) p.append(el('div', died.full ? '原尺寸放不下：上次跑到「精緻＋原尺寸貼圖」時，頁面被手機關掉了。前面的結果都還在。' : `上次跑到「${nameOf(died, NAMES)}」時，頁面被手機關掉了。前面的結果都還在。`, { className: 'note' }));
   const left = jobs(SCENES, FAST).filter((j) => !rows.some((r) => keyOf(r) === keyOf(j)));

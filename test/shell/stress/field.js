@@ -9,7 +9,7 @@ export const TERRAIN = ['tanambogo-1942', 'pearl-harbor-1941'];
 const LAND = 'packs/pacific/terrain', ABOUT = ['terrain.json', 'anchors.json'];
 /** 真的船體檔、沉沒檔、規則檔、場景的接點 */
 export const FILES = ['packs/common/units/fa18e/unit.json', 'packs/common/units/fa18e/hull.json', ...['score', 'sink', 'ammo', 'ground'].map((r) => `packs/common/rules/${r}.json`), `${P}/a6m2/hull.json`, `${P}/a6m5/hull.json`, ...Object.keys(SHIPS).flatMap((s) => [`${P}/${s}/hull.json`, `${P}/${s}/sink.json`]), ...TERRAIN.flatMap((t) => ABOUT.map((f) => `${LAND}/${t}/${f}`))];
-/** 還沒做的兵器：外框（公尺）、最近一層與第二層的三角形數，照手冊7 的預算表。`draws`＝一層拆成幾塊 */
+/** 還沒做的兵器：外框（公尺）、最近一層與第二層的三角形數，照手冊7 的預算表 */
 export const BLOCKS = /** @type {Record<string, { size: number[], tris: number[], cls: string }>} */ ({
   'post-a': { size: [9, 3, 9], tris: [12000, 1500], cls: 'fixed' }, 'post-b': { size: [6, 2.5, 6], tris: [12000, 1500], cls: 'fixed' }, 'post-c': { size: [7, 4, 7], tris: [12000, 1500], cls: 'fixed' }, 'post-d': { size: [5, 2, 5], tris: [12000, 1500], cls: 'fixed' },
   'car-a': { size: [2.5, 2.4, 5.5], tris: [15000, 3000], cls: 'vehicle' }, 'car-b': { size: [2.8, 2.6, 7.5], tris: [15000, 3000], cls: 'vehicle' },
@@ -105,4 +105,4 @@ export function reader(files) {
 /** 兵器代號 → 產物的名字 */
 export const MODELS = { [JET]: 'fa18e', [OLD]: 'a6m2', [FOE]: 'a6m5', ...Object.fromEntries(Object.keys(SHIPS).map((s) => [cv(s), s])) };
 /** 這一頁要的字：外殼要的先抄試玩頁的，再加這一頁自己的 */
-export const WORDS = { ...SHELL_WORDS, 'stress.title': '壓力測試', 'stress.brief': '名額擺滿，自動飛。', 'stress.goal': '不用操作' };
+export const WORDS = { ...SHELL_WORDS, 'stress.title': '壓力測試', 'unit.fixed': '火點', 'unit.vehicle': '車', 'unit.squad': '隊伍', 'stress.brief': '名額擺滿，自動飛。', 'stress.goal': '不用操作' };

@@ -26,8 +26,8 @@ export async function sim(id, { sec, seed = 7 }) {
     const s = b.snapshot(), now = /** @type {Record<string, number>} */ ({}); for (const u of s.units.values()) if (u.life === 'ok' || u.life === 'doomed') { const k = setup.tables.units[u.unit].class; now[k] = (now[k] ?? 0) + 1; } for (const k in now) most[k] = Math.max(most[k] ?? 0, now[k]);
     const live = s.shots.size; rounds = Math.max(rounds, live); sum += live;
   }
-  const t = performance.now(), kept = b.save(), saveMs = performance.now() - t, again = make().restoreBattle(kept, RULES);
-  return { state: ended ? 'end' : 'fight', why: '', odd: setup.skipped ?? [], most, rounds, mean: Math.round(sum / sec / 4), stepMs: ms / sec / 4, worst, saveMs, bytes: kept.bytes.length, hash: b.hash?.() ?? kept.step, again: again.hash?.() ?? again.save().step, lost };
+  const t = performance.now(), kept = b.save(), saveMs = performance.now() - t, again = make().restoreBattle(kept, RULES).save();
+  return { state: ended ? 'end' : 'fight', why: '', odd: setup.skipped ?? [], most, rounds, mean: Math.round(sum / sec / 4), stepMs: ms / sec / 4, worst, saveMs, bytes: kept.bytes.length, same: again.step === kept.step && Buffer.compare(kept.bytes, again.bytes) === 0, lost };
 }
 if (import.meta.filename === process.argv[1]) for (const s of SCENES.filter((x) => !process.argv[2] || process.argv[2] === 'all' || x.id === process.argv[2])) {
   const x = await sim(s.id, { sec: Number(process.argv[3] ?? 30) }); console.log(`${s.name}：${JSON.stringify(x.most)}，彈最多 ${x.rounds}（平均 ${x.mean}），一步平均 ${x.stepMs.toFixed(2)}、最慢 0.25 秒 ${x.worst.toFixed(2)} 毫秒，存一次 ${x.saveMs.toFixed(1)} 毫秒、${(x.bytes / 1024).toFixed(0)} KB，換 ${x.lost} 架，${x.state}`, x.odd.length ? x.odd : '');

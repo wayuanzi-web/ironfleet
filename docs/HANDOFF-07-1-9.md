@@ -139,3 +139,28 @@ C 沒做的：
 - **09**：上面第 2、3 點已經改在你的檔裡，測試在 `test/padkit/quiet.test.mjs`。
 - **1-7、1-8b、1-8c**：換掉替身時改 `test/shell/arms.js` 引用的那三樣，再跑 `node --test test/shell/*.test.mjs`。
 - **00**：`node test/shell/demo/build.mjs` 打包，合併後 `node tools/build/publish.js 07-shell`。大和現在這一版的模型要先在公開網站上，不然打包會停下來說缺哪一個。
+
+## D 壓力測試頁（`preview/07-stress/`）
+
+用法、四段擺了什麼、每一格怎麼量：`test/shell/stress/README.md`。
+
+| 要驗的 | 在哪裡驗 |
+|---|---|
+| 四段都跑得完，名額真的擺滿 | `test/shell/stress.test.mjs`，每一段 20 秒；另外用 `sim.mjs` 各跑過 200 秒不收場 |
+| 每一段每一檔畫質都有畫面速度與記憶體；無雙兩種兵器各一組 | 同上「要跑的格」；真的跑兩格看有沒有數字：`stress-page.test.mjs` |
+| 「複製結果」有文字與貼圖壓縮格式 | `stress-page.test.mjs` |
+| 重新載入時顯示「原尺寸放不下」和前面的結果 | 同上。測試是在手機上留一筆「正在跑」再重開，**沒有真的把記憶體吃爆** |
+| 存一次幾毫秒（A365） | 每一格都量，在表的「存一次毫秒」 |
+| 出擊前三個選項得到三種開場 | `test/shell/front.test.mjs`、`pick.test.mjs`（A、B 就有） |
+
+D 自己決定的：
+
+| 決定 | 為什麼 | 怎麼退回 |
+|---|---|---|
+| 「只有模擬」每一段只跑一次，不分畫質 | 不畫圖，畫質沒有差別 | `report.js` 的 `jobs()` |
+| 「原尺寸貼圖」只在港灣跑 | 船型最多，還有一整塊地面，最吃記憶體 | `report.js` 的 `FULL_AT` |
+| 地形用現成的小島與港灣，不做假地形 | 場景線已經交了，比面數相同的假地形準 | `field.js` 的 `world` |
+| 自己這一架很耐打、彈很輕 | 量到一半被打下來就收場，數字接不起來 | `arms.js` 的 `hurt`、`field.js` 的 `ARMS` |
+| 打包的共同做法抽成 `test/shell/demo/dist.mjs` | 兩頁各抄一份，以後會改漏 | 併回 `demo/build.mjs` |
+
+**還沒有手機的數字**：雲端是電腦軟體畫圖，每秒一兩格，不能看。模擬與存檔的毫秒是雲端的，手機會慢好幾倍。手機跑過以後，1-9b 照數字改 `limits.json`。

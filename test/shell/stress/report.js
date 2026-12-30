@@ -1,5 +1,5 @@
 // 量到的數字怎麼算、怎麼寫成一段可以貼的字。純函式，不碰畫面。
-/** 要跑哪幾格：每一段先只跑模擬，再兩種畫質各跑「加模型」「加煙與彈」；最後一格是精緻加原尺寸貼圖 @typedef {{ scene: string, load: 'sim' | 'model' | 'fx', tier: 'standard' | 'fine', full: boolean, sec: number }} Job */
+/** 要跑哪幾格：每一段先只跑模擬，再兩種畫質各跑「加模型」「加煙與彈」；最後一格是精緻加原尺寸貼圖 @typedef {{ scene: string, load: 'sim' | 'model' | 'fx', tier: 'standard' | 'fine', full: boolean, sec: number, wait?: number }} Job `wait`＝最多等背景下載幾秒，沒寫 20 */
 /** @typedef {Job & { at: string, frames: number, fps: number, low: number, slow: number, stepMs: number, stepWorst: number, paintMs: number, memoryMB: number, heapMB: number | null, draws: number, tris: number, textures: number, units: number, shots: number, shotsMax: number, saveMs: number, saveWorst: number, keepMs: number, saveKB: number, waited: number, plan: string, error?: string }} Row */
 export const TIERS = { standard: '標準', fine: '精緻' }, LOADS = { sim: '只有模擬', model: '加模型', fx: '加煙與彈' };
 /** 原尺寸貼圖放在哪一段量：船型最多，還有一整塊地面 */ export const FULL_AT = 'harbor';
