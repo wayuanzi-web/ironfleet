@@ -109,7 +109,7 @@
 | 只給一種兵器的變化不可以動到敵人 | 不然「史實無雙的敵人沒有變少」就破了 | `campaign.js` 的 `checkFoes` |
 | `fitRun` 也拿掉史實局裡的挑戰卡、倍數不合的挑戰卡 | 挑戰卡只有穿越能加，原本讀存檔時沒查 | `run.js` 那一行 |
 
-做好的只有格式、檢查、開場怎麼擺。無雙出生點跟著船隊走是 CAP-102（1-3c，07）；在那以前寫了 `offset` 的，草稿提醒、整合會擋。
+進場那一刻才定位置的（無雙進場點、`"enter": "event"` 的分隊），交給核心的寫法照 07 的 `docs/HANDOFF-07-spawn.md`，五格都補好。無雙分批進場本身還是 CAP-95。
 
 ## 還沒做，已經知道的
 - **場景外圈超過 60 公里**：檢查與開場都照場景檔的外圈判，已補測試（`format-reach.test.js`）。沒有場景檔的草稿只提醒「要有外圈」，不擋；還沒有真的超過 60 公里的場景可以試，遠處好不好看、跑不跑得動沒驗過。
@@ -125,7 +125,6 @@
 - 鎖住的場，小卡那一句（`card.<場>`）放到別的文字檔不會擋。
 
 ## 請主控轉給別條線
-- **07（1-3c）**：無雙出生點的 `offset` 怎麼算、那一隊沉了怎麼辦，寫在 `engine/schema/README.md`「相對某一隊的位置」，照那一段做；做完把 `docs/caps.json` 的 CAP-102 改成 `done`。
 - **09（1-9、1-wx3）**：挑變化用 `drawVariants(campaign, { chosen, arms, rampage, times, roll })`，回傳 `{ variants, dropped }`；`variants` 直接寫進整場紀錄，`dropped` 是玩家選了卻用不了的原因。`roll` 用這一局的種子算，例如 `const s = stream(seed, 'variants')`、`() => next(s)`。成績多一格選填的 `RecordEntry.variants`。兩排的格子直接列 `variants` 裡 `set` 是 `weather`、`time` 而且 `by` 是 `player` 的；「照這一場」是同一組裡不寫 `by` 的那幾筆。
 - **03（8-wx6）**：船的 `sway.maxRad`（載入時換成弧度）、`seaAim` 都是第一個＝海況 0，超出長度用最後一個。
 - **09（11-3b）**：主線那七支函式在 `engine/public.d.ts` 的「主線」。過場頁的字是 `station.card`，`\n` 換行。`linePlay` 的 `why` 有字就要講；`card-only` 是只看卡、直接往下。

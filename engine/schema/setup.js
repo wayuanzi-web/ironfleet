@@ -113,6 +113,7 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
   const toughness = (id) => (run.rampage && tough && list(tough.group).flatMap((g) => S.sets[g] ?? [g]).includes(id) ? { hpScale: tough.hpScale } : {});
 
   // 分隊
+  const headingOf = (id) => { const i = raw.groups.findIndex((g) => g.id === id); return S.groups[i].hdg ?? place.hdgOf(raw.groups[i].at).hdg ?? 0; };
   const inLane = new Map(S.lanes.flatMap((l) => l.waves.map((w) => [w.group, l])));
   const groups = raw.groups.map((g, i) => {
     const q = S.groups[i];
@@ -133,6 +134,9 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
         sink: sinkOf(q.id, q.unit), ...toughness(q.id),
       },
     };
+    // 途中才進場、又跟著一隊的：進場那一刻才定位置，at 只是暫放（SpawnPoint）
+    const { offset } = written.groups[i];
+    if (offset && out.enter === 'event') out.from = { offset, turnRad: out.hdg - headingOf(offset.of), alt: first(out.at)[1], speed: out.speed };
     return carry ? core.applyCarry(out, unwalked(carry.groups[q.id])) : out;
   });
 
@@ -297,7 +301,7 @@ function entries(run, raw, S, groups) {
     out.nextAt ??= Math.floor(out.liveMax / 3);
     // 進場點沒寫的，照那一群第一隊的
     const like = groups.find((g) => names.includes(g.id));
-    const fill = (l) => l.map((p) => ({ hdg: like.hdg, speed: like.speed, ...p, at: lift(p.at, p.alt ?? (p.at[1] || first(like.at)[1])) }));
+    const fill = (l) => l.map((p) => (p.offset ? { offset: p.offset, turnRad: p.turnRad ?? 0, alt: p.alt ?? first(like.at)[1], speed: p.speed ?? like.speed } : { hdg: like.hdg, speed: like.speed, ...p, at: lift(p.at, p.alt ?? (p.at[1] || first(like.at)[1])) }));
     if (Array.isArray(out.from)) out.from = fill(out.from);
     out.spots = fill(out.spots);
     return out;

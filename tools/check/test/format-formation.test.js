@@ -70,14 +70,6 @@ test('沒有用到的段，每一隊都是原來那一個', () => {
   stand(s, spot).groups.forEach((g, i) => assert.equal(g, s.groups[i]));
   assert.deepEqual(stand(s, spot), s);
 });
-test('無雙的進場點：開場那一刻的位置算好，offset 留給核心；差幾度照 turnDeg', () => {
-  const from = [{ offset: { of: 'a', fwdM: -2000, rightM: 500 }, turnDeg: 300, alt: 900 }, { at: [1, 2], hdg: 3 }, '@dock'];
-  const S1 = { groups: [{ id: 'a', unit: 'u', at: [0, 0], hdg: 90 }], rampage: { scale: [{ group: 'a', from, spots: [from[0]] }], byArms: { historic: { scale: { a: { from } } } } } };
-  const now = stand(S1, spot).rampage;
-  const want = { at: [-2000, -500], hdg: 30, alt: 900, turnDeg: 300, offset: from[0].offset };
-  for (const l of [now.scale[0].from, now.scale[0].spots, now.byArms.historic.scale.a.from]) assert.deepEqual(l[0], want);
-  assert.deepEqual(now.scale[0].from.slice(1), from.slice(1));
-});
 test('站不站得開：重疊、超出範圍、提早到；沒用到這種寫法的不管', () => {
   const ship = (id, at, more) => ({ id, at, to: null, lengthM: 200, speed: 10, moved: true, ...more });
   const say = (l, o) => standing(l, { edgeM: 5000, ...o }).map((x) => `${x.id}${x.soft ? '?' : ''} ${x.say}`);
@@ -105,6 +97,21 @@ test('組開場：寫相對的和手寫座標、手寫旗艦速度的一模一�
   assert.deepEqual(placed(s, 'dd3').order.at, [16500, 0, -8000]);
   assert.equal(placed(s, 'dd3').hdg, placed(s, 'bb1').hdg);
   assert.deepEqual(bad(follow), []);
+});
+test('進場那一刻才定位置的：照核心 SpawnPoint 的五格交出去，沒寫的補好；寫死的照舊', () => {
+  const offset = { of: 'bb1', fwdM: -2000, rightM: 500 };
+  const from = [{ offset }, { offset, turnDeg: -90, alt: 900, speed: 7 }, { at: [9000, 6000], hdg: 90 }];
+  const s = setup((j) => { seg(j).rampage.scale[0].from = from; seg(j).rampage.scale[1].from = from; }, { rampage: 2 });
+  assert.deepEqual(s.scale[0].from.slice(0, 2), [{ offset, turnRad: 0, alt: 0, speed: s.groups[1].speed }, { offset, turnRad: -Math.PI / 2, alt: 900, speed: 7 }]);
+  assert.deepEqual(s.scale[0].from[2], { at: [9000, 0, -6000], hdg: Math.PI / 2, speed: s.groups[1].speed });
+  assert.deepEqual([s.scale[1].from[0].alt, s.scale[1].from[0].speed], [3000, 125]); // 飛機照那一群的高度、速度
+  // 分隊：開場就在的只有位置；途中才進場的多一格 from，at 是照開場那一刻先擺的
+  const late = (more) => (j) => { follow(j); Object.assign(group(j, 'dd3'), { enter: 'event', offset, ...more }); };
+  const dd3 = (make) => setup(make).groups.find((g) => g.id === 'dd3');
+  assert.equal('from' in dd3(follow), false);
+  assert.deepEqual(dd3(late()).from, { offset, turnRad: 0, alt: 0, speed: 10.4 });
+  assert.deepEqual(dd3(late()).at, [-500, 0, -11000]);
+  assert.deepEqual(dd3(late({ hdg: 270, speed: 9 })).from, { offset, turnRad: Math.PI / 2, alt: 0, speed: 9 });
 });
 test('兩個變化各自沒事、疊起來才撞的，也會被擋', () => {
   const v = (id, to) => ({ id: id.toLowerCase(), patch: [{ set: `segments.single-run.groups.dd3.offset.${id}`, to }] });
