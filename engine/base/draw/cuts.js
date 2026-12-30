@@ -43,7 +43,7 @@ export function cutsOf(level, nodes) {
   const grow = (/** @type {Box3} */ b, /** @type {any} */ g, /** @type {Matrix4} */ m) => { g.boundingBox || g.computeBoundingBox(); return b.union(g.boundingBox.clone().applyMatrix4(m)); };
   const count = (/** @type {any} */ g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
   for (const { node, names } of nodes) {
-    const name = node.name.replace(/_m$/, ''), box = new Box3(), pieces = /** @type {Piece[]} */ ([]);
+    const name = node.userData.of || node.name.replace(/_m$/, ''), box = new Box3(), pieces = /** @type {Piece[]} */ ([]);
     node.traverse((/** @type {any} */ o) => { if (!o.isMesh) return; pieces.push({ geometry: o.geometry, material: o.material, mover: -1, local: o.matrixWorld.clone(), spots: null, names: [...names, node.name] }); grow(box, o.geometry, o.matrixWorld); });
     if (!pieces.length) continue; const c = box.getCenter(V).toArray(); boxes.set(name, box);
     out.set(name, { name: node.name, movers: [], pieces, points: new Map(), hold: new Map(), radius: 0, tris: 0, z0: null, z1: null, cuts: null, at: [c[0], c[1], c[2]], reach: 0 });
