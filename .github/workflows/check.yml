@@ -124,7 +124,7 @@ jobs:
     env:
       MAIN_SHA: ${{ needs.changes.outputs.main }}
       # 合併請求比的是剛併進去的最新主線（merged.js 抓的），不是開分支那時候的
-      BASE: ${{ github.event.pull_request.number && 'origin/main' || github.event.before }}
+      BASE: ${{ github.event.pull_request.number && 'origin/main' || github.event.before || 'origin/main' }}
       NAME: ${{ github.event.pull_request.number && format('models-pr{0}', github.event.pull_request.number) || 'models-main' }}
     steps:
       - uses: actions/checkout@v5
