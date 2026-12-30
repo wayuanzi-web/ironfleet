@@ -8,6 +8,10 @@ const MAGAZINE = Object.freeze({ direct: true, igniteBy: ['bomb', 'missile', 'sh
 /** 一座彈藥庫旁邊的火最多這麼旺，燒 `burnSec` 秒剛好引爆 */
 export const FULL_FIRE = 1.8;
 const STRIPS = 60;
+/** 斷開的殘段多久漏光封住的空氣，遊戲的秒；1.5 倍這個時間灌滿。推估：大船的殘段實際浮幾分鐘到幾小時，這裡取幾分鐘，讓畫面和狀態在同一場裡對得上 */
+export const AIR_SEC = 240;
+/** 整艘沒斷、翻過去或歪著漂的船，進入「沉沒中」幾秒後還看得見，才開始同一套漏氣。推估：正常沉得完的多半在這之前就沉完，不會被它改到。戰役檔不能改 */
+export const HULL_AIR_WAIT_SEC = 300;
 
 const deg = (/** @type {any} */ o, /** @type {string} */ k) => o[k + 'Deg'] ?? (o[k + 'Rad'] === undefined ? undefined : o[k + 'Rad'] * R2D);   // 檔案寫度，組開場換成弧度；兩種都收
 const fail = (/** @type {any} */ sink, /** @type {string} */ why) => { throw Error(`沉沒資料 ${sink?.id ?? '（沒有代號）'}：${why}`); };
@@ -57,7 +61,7 @@ export function tune(s, tuned = {}) {
   for (const k of ['clockScale', 'counterFloodMaxM3', 'innerBreach']) if (v[k] === undefined) fail(s, '少了 ' + k);
   if (!num(s.floodT, 1)) fail(s, '少了 floodT');
   return {
-    o: { lock3: 1, v0: 0, tc: v.clockScale, cfMax: v.counterFloodMaxM3, inner: v.innerBreach, fire: m.fire ? 1 : 0, heatMax: m.burnSec * FULL_FIRE * v.clockScale, tiltMag: m.capsize ? 1 : 0, magTilt: tilt },
+    o: { lock3: 1, v0: 0, tc: v.clockScale, cfMax: v.counterFloodMaxM3, inner: v.innerBreach, fire: m.fire ? 1 : 0, heatMax: m.burnSec * FULL_FIRE * v.clockScale, tiltMag: m.capsize ? 1 : 0, magTilt: tilt, airSec: s.knobs?.airSec ?? AIR_SEC },
     direct: { on: m.direct, by: m.igniteBy, hits: m.directHits, sec: m.fuseSec }, burnSec: m.burnSec, pumpSec: v.burnPumpSec,
     judge: { floodT: s.floodT, capsizeDeg: deg(s, 'capsize') ?? 35, holdSec: s.holdSec ?? 3, crack: .12 },
   };
