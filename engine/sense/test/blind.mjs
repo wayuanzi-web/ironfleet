@@ -18,21 +18,25 @@ const keyOf = at => `${Math.round(at[0])},${Math.round(at[2])}`;
 /** 編一場 @param {number} seed */
 export function story(seed) {
   const r = dice(seed * 6151 + 11), pick = l => l[Math.floor(r() * l.length)], num = (a, b) => Math.round(a + r() * (b - a)), spots = [], place = (lo, hi) => { for (;;) { const a = r() * Math.PI * 2, d = num(lo, hi), p = [Math.round(Math.sin(a) * d), 0, Math.round(-Math.cos(a) * d)]; if (spots.every(q => Math.hypot(q[0] - p[0], q[2] - p[2]) > 900)) { spots.push(p); return p; } } };
-  const ships = [], sets = 'abcd'.slice(0, num(1, 4)).split('');
-  for (const id of sets) { const n = r() < 0.25 ? 2 : 1, at = place(2500, 16000), more = r(); ships.push({ id, side: 'blue', type: pick(['one', 'one', 'two', 'fake']), at: Array.from({ length: n }, (_, i) => [at[0] + i * 400, 0, at[2]]), go: r() < 0.25 ? place(3000, 12000) : null, dead: id !== 'a' && more < 0.12, late: id !== 'a' && more > 0.85 ? num(20, 300) : 0 }); }
+  const ships = [], far = pick([9000, 16000, 26000]), sets = 'abcd'.slice(0, num(1, 4)).split('');
+  for (const id of sets) { const n = r() < 0.25 ? 2 : 1, at = place(2500, far), more = r(); ships.push({ id, side: 'blue', type: pick(['one', 'one', 'two', 'fake']), at: Array.from({ length: n }, (_, i) => [at[0] + i * 400, 0, at[2]]), go: r() < 0.25 ? place(3000, 12000) : null, dead: id !== 'a' && more < 0.12, late: id !== 'a' && more > 0.85 ? num(20, 300) : 0 }); }
   for (let i = 0, n = num(0, 2); i < n; i++) ships.push({ id: 'n' + i, side: 'green', type: pick(['one', 'fake', 'two']), at: [place(2500, 14000)], go: null, dead: false, late: 0 });
   const cv = r() < 0.35 ? { at: place(3000, 9000), launch: r() < 0.5 ? num(10, 200) : 0, sink: r() < 0.6 ? num(20, 260) : 0 } : null, drone = r() < 0.4 ? place(5000, 20000) : null;
   const smokes = []; for (const s of ships) if (r() < 0.45) smokes.push({ at: s.at[0], t: num(1, 200), life: num(25, 260) });
   const target = cv && r() < 0.4 ? 'air' : sets.length > 1 && r() < 0.2 ? ['a', 'b'] : 'a', at = [num(-4000, 4000), 0, num(-4000, 4000)], then = pick([undefined, 'next', 'next', 'nearest', 'standing', 'leave']);
   const order = { do: r() < 0.9 ? 'attack' : 'follow', target, ...(then ? { ifTargetGone: then } : {}) }, standing = pick([null, null, null, { do: 'hold', at }, { do: 'patrol', area: { at, r: 800 } }, { do: 'attack', target: sets.at(-1) }, { do: 'attack', target: 'any' }, { do: 'goto', at }]);
-  return { seed, kind: pick(['ship', 'ship', 'ship', 'fort']), sensors: r() < 0.5 ? 'eye' : 'both', id: r() < 0.7 ? 'always' : 'by-sensor', ships, cv, drone, smokes, order, standing, sinks: ships.flatMap(s => s.at.map(p => ({ key: keyOf(p), t: r() < 0.35 ? num(5, 400) : 0 }))), sec: 420 };
+  return { seed, kind: pick(['ship', 'ship', 'ship', 'fort']), sensors: r() < 0.5 ? 'eye' : 'both', id: r() < 0.7 ? 'always' : 'by-sensor', ships, cv, drone, smokes, order, standing, sinks: ships.flatMap(s => s.at.map(p => ({ key: keyOf(p), t: r() < 0.45 ? num(5, 400) : 0 }))), sec: 420 };
 }
 /** 把真的世界改一改，簡報（隊名、開場位置、命令）不變 @param {ReturnType<typeof story>} s @param {number} n */
 export function twist(s, n) {
   const r = dice(s.seed * 31 + n * 977 + 5), num = (a, b) => Math.round(a + r() * (b - a)), keys = s.ships.filter(k => !k.dead).flatMap(k => k.at.map(keyOf)), any = () => keys[Math.floor(r() * keys.length)], x = structuredClone(s); x.acts = [];
   for (let i = 0, k = num(1, 3); i < k; i++) {
     const what = r(), t = r() < 0.4 ? 0 : num(1, 300);
-    if (what < 0.3) x.acts.push({ t, do: 'swap', a: any(), b: any() }); else if (what < 0.5) x.acts.push({ t, do: 'move', a: any(), to: [num(-15000, 15000), 0, num(-15000, 15000)] });
+    if (what < 0.35) {
+      // 兩艘看起來一樣的，一開場就互換：在哪裡、什麼時候沉都換。遠遠看，兩場一個字都不差
+      const l = s.ships.filter(q => !q.dead && !q.late && !q.go), pool = l.flatMap(q => q.at.map(p => ({ key: keyOf(p), side: q.side, look: q.type === 'fake' ? 'one' : q.type }))), a = pool[Math.floor(r() * pool.length)], b = pool.filter(q => q !== a && q.look === a?.look && q.side === a.side)[0]; if (!a || !b) continue;
+      const [p, q] = [a, b].map(k => x.sinks.find(z => z.key === k.key)); [p.t, q.t] = [q.t, p.t]; x.acts.push({ t: 0, do: 'swap', a: a.key, b: b.key });
+    } else if (what < 0.42) x.acts.push({ t, do: 'swap', a: any(), b: any() }); else if (what < 0.55) x.acts.push({ t, do: 'move', a: any(), to: [num(-15000, 15000), 0, num(-15000, 15000)] });
     else if (what < 0.75) { const k2 = any(), it = x.sinks.find(q => q.key === k2); it.t = it.t && r() < 0.5 ? 0 : num(1, 400); } else if (what < 0.85) { const l = x.ships.find(q => q.late); if (l) l.late = num(5, 400); else x.sinks[0].t = 0; }
     else if (x.cv) { if (r() < 0.5) x.cv.launch = x.cv.launch ? 0 : num(5, 200); else x.cv.sink = num(20, 260); } else x.acts.push({ t: 1, do: 'swap', a: any(), b: any() });
   }
@@ -43,7 +47,7 @@ export function play(s, { stop, each } = {}) {
   const log = [], at = new Map(), born = new Set(), put = (what, x) => log.push([what, typeof x === 'string' ? x : JSON.stringify(x)]); let step = 0;
   const mind = B => ({ ...B, create(d) { const q = B.create(d), k = keyOf(d.at); if (d.spec.tag === 'it' && !born.has(k)) { born.add(k); q.key = k; at.set(k, q); } return q; },
     step(q, c, ...r) {
-      if (q.key) { for (const a of s.acts ?? []) if (a.a === q.key && a.t * SEC === step) { if (a.do === 'move') q.pos = [...a.to]; else { const o = at.get(a.b); if (o && o !== q && q.life === 'ok' && o.life === 'ok') { [q.pos, o.pos] = [o.pos, q.pos]; [q.hdg, o.hdg] = [o.hdg, q.hdg]; [q.speed, o.speed] = [o.speed, q.speed]; } } } const k = s.sinks.find(z => z.key === q.key); if (k?.t && step >= k.t * SEC && q.life === 'ok') q.life = 'dying'; }
+      if (q.key) { for (const a of s.acts ?? []) if (a.a === q.key && Math.max(1, a.t * SEC) === step) { if (a.do === 'move') q.pos = [...a.to]; else { const o = at.get(a.b); if (o && o !== q && q.life === 'ok' && o.life === 'ok') { [q.pos, o.pos] = [o.pos, q.pos]; [q.hdg, o.hdg] = [o.hdg, q.hdg]; [q.speed, o.speed] = [o.speed, q.speed]; } } } const k = s.sinks.find(z => z.key === q.key); if (k?.t && step >= k.t * SEC && q.life === 'ok') q.life = 'dying'; }
       if (q.spec.tag === 'cv' && s.cv.sink && step >= s.cv.sink * SEC && q.life === 'ok') q.life = 'dying'; B.step(q, c, ...r); },
     think(q, o, list, ...r) { const p = B.think(q, o, list, ...r); if (q.spec.tag === 'me') put('do', [step, o, list]); return p; },
     control(q, p, w) { const c = B.control(q, p, w); if (q.spec.tag === 'me') put('do', [step, 'fire', c.fire.map(f => f.contact)]); return c; } });
@@ -67,7 +71,7 @@ const alive = u => u && u.life !== 'dying' && u.life !== 'gone';
 /** 有沒有在打誰、在走。`fired`＝有沒有打過它一定會去打的那一個 @param {ReturnType<typeof story>} s */
 export function busy(s) {
   const fight = s.order.do === 'attack', open = s.ships.filter(k => k.side === 'blue' && !k.dead && !k.late).map(k => k.id), names = [s.order.target].flat(), still = s.kind === 'fort'; let since = 0, from = [0, 0, 0], left = false;
-  return play(s, { each(b, n, log) {
+  return play({ ...s, sec: 700 }, { each(b, n, log) {
     if (n % 30 || !fight || s.standing || still || left) return; const snap = b.snapshot(), me = snap.units.get(1); if (!me) { left = true; return; }
     // 還在找、還可以打的：開打前就知道在場上的同類。命令已經做完的不算
     const doing = log.findLast(l => l[0] === 'do' && l[1].includes('"goal"')), goal = JSON.parse(doing[1])[1].goal; if (goal.kind !== 'attack' || goal.away) { since = n; from = [...me.pos]; return; }
