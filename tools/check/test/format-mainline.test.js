@@ -61,3 +61,44 @@ test('擋下的訊息只寫檔案裡本來就有的代號，不把那一場的�
   assert.ok(unlisted.length >= 4 && unlisted.every((s) => s.includes('公開名單')), unlisted.join('\n'));
   for (const s of [...locked, ...unlisted]) assert.ok(!s.includes(title), s);
 });
+test('重新開始：先存 null 再存新的，舊紀錄才清得掉', () => {
+  const line = plain();
+  const m = new Map();
+  const shelf = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
+  const saveOf = () => openSave({ preview: false, engine: '0.0.0', schema: 1, shelf });
+  const save = saveOf();
+  save.setProgress({ line: S.markLine(S.startLine(line), line, 'small-island/98甲', { passed: true, arms: 'historic', rampage: 0 }) });
+  const won = () => S.lineStatus(S.fitLine(save.progress().line, line), line).won;
+  assert.equal(won(), 1);
+  save.setProgress({ line: S.startLine(line) });
+  assert.equal(won(), 1, '疊上去的清不掉');
+  save.setProgress({ line: null });
+  assert.equal(S.fitLine(save.progress().line, line), null);
+  save.setProgress({ line: S.startLine(line) });
+  assert.equal(won(), 0);
+  assert.equal(S.lineStatus(S.fitLine(saveOf().progress().line, line), line).won, 0, '重開網頁又回來了');
+});
+test('時間線的訊息只寫第幾格：鎖住的場放在哪一格、怎麼寫錯，都不印代號', () => {
+  const w = open(ROOT);
+  const f = 'packs/_fake/campaigns/small-island.json';
+  const hidden = 'small-island';
+  const over = { [f]: { ...JSON.parse(JSON.stringify(w.read(f))), tier: 'locked' } };
+  const said = (make) => { const j = plain(); make(j); return checkOne(open(ROOT, { over: { ...over, [FILE]: j } }), FILE).report.list; };
+  const bad = (make) => { const l = said(make); assert.ok(l.some((x) => x.level === 'bad'), String(make)); for (const x of l) assert.ok(!`${x.path} ${x.say}`.includes(hidden), `${make}：${x.path} ${x.say}`); return l; };
+  assert.deepEqual(bad(() => {}).filter((x) => x.path.startsWith('mainline')).map((x) => x.say), [1, 2, 5].map((n) => `第 ${n} 格是鎖住的，不可以出現`));
+  const S1 = `${hidden}/98甲`;
+  for (const make of [
+    (j) => { j.mainline[1].scene = S1; }, (j) => { j.mainline[2].side = S1; }, (j) => { j.mainline[2].side = `${hidden}/98辛`; }, (j) => { j.mainline[3].scene = S1; }, (j) => { j.mainline[4].side = S1; },
+    (j) => { j.mainline[0].scene = hidden; }, (j) => { j.mainline[0].scene = `${hidden}/98辛`; }, (j) => { j.mainline[0].scene = [S1]; }, (j) => { j.mainline[0].scene = { [S1]: 1 }; }, (j) => { j.mainline[0].role = 'nobody'; }, (j) => { j.mainline[0].arms = S1; },
+    (j) => { j.mainline[0].role = S1; }, (j) => { j.mainline[0].card = S1; }, (j) => { j.mainline[0].card = `line.card.${hidden}`; }, (j) => { j.mainline[0].end = S1; }, (j) => { j.mainline[0].epilogue = S1; }, (j) => { j.mainline[0][hidden] = 1; }, (j) => { j.mainline.push(S1); },
+    (j) => { j.chapters[0].scenes = [S1, S1]; }, (j) => { j.chapters[0].scenes = [hidden]; }, (j) => { j.chapters[0].first = `${hidden}/98辛`; }, (j) => { j.chapters[0].id = hidden; j.chapters[0].scenes = [S1]; }, (j) => { j.chapters[0].text = `${hidden}.title`; },
+  ]) bad(make);
+});
+test('過場卡提到鎖住的場：語言檔就擋，只說名單第幾場', () => {
+  const f = 'packs/_fake/lang/zh-TW/pack.json';
+  const code = Object.keys(require('../hidden.js').load().campaigns)[0].split('.')[1];
+  const said = (more) => checkOne(open(ROOT, { over: { [f]: { ...open(ROOT).read(f), ...more } } }), f).report.list.filter((x) => x.level === 'bad');
+  assert.deepEqual(said({}), []);
+  const got = said({ 'line.card.second': `下一站是 ${code}` });
+  assert.deepEqual(got.map((x) => [x.path, x.say]), [['line.card.second', '這一句露出鎖住的場（名單第 1 場）']]);
+});

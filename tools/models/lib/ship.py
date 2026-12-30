@@ -220,7 +220,8 @@ flags.build(FLAGS, os.path.join(TEXD, "_flag_atlas.png"), LOD0)
 
 # ---------------- 機砲座、高角砲座原型 ----------------
 def proto(name, id):
-    mb = MB(); r = part(id)["recipe"]; SMALL[r["make"]](mb, r); return finish(mb, name, static=False)
+    mb = MB(); r = {**part(id)["recipe"], "joined": False}; SMALL[r["make"]](mb, r);   # joined＝高角砲近景的尾栓接回去：大和照舊不接，重建才和基準相同
+    return finish(mb, name, static=False)
 AAP, AAPS, AAPT = (proto(n, P["parts"]["aa25"][k]) for n, k in (("AA25", "o"), ("AA25s", "s"), ("AA25t", "t"))); AA_PROTO = {"o": AAP, "s": AAPS, "t": AAPT}
 HAP, HAPO = (proto(n, P["parts"]["ha"][k]) for n, k in (("HA127", "s"), ("HA127o", "o")))
 
