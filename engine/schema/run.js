@@ -30,14 +30,15 @@ export const skippedLine = (x) => `${x.path}：${x.say}，${x.plain ? '這一次
 export const lastResort = (line) => /(整個|全部)沒有套$/.test(line);
 /**
  * 照整場紀錄套好補丁、換好代用。lib＝這一包的資料室；layers＝這一次加上去、有套的那幾層（all＝連退掉的）；
- * skipped＝沒套的那幾筆，一筆一句。補丁有錯也不丟例外：檢查工具會擋，玩家照樣開得了。off＝整層不套的，why＝為什麼
+ * skipped＝沒套的那幾筆，一筆一句。補丁有錯也不丟例外：檢查工具會擋，玩家照樣開得了。off＝整層不套的，why＝為什麼；
+ * ahead＝後面還沒走到的段也要看（問路線時）：選項改的命令，每一段可能走到的都改，不只真的走過的第一段
  */
-export function openRun(run, campaign, off, why) {
+export function openRun(run, campaign, off, why, ahead = false) {
   const { files, ...source } = campaign;
   const pick = pickOf(run.chain, run.arms, run.rampage, {
     difficulty: run.difficulty, variants: run.variants, challenges: run.challenges, order: run.pickedOrder,
     choices: run.path.flatMap((s) => { const q = askedBy(campaign, s); return q ? [[q, s.picked]] : []; }),
-    walked: run.path.filter((s) => s.kind === 'seg').map((s) => s.step),
+    ...(!ahead && { walked: run.path.filter((s) => s.kind === 'seg').map((s) => s.step) }),
   });
   const others = [...new Set(Object.keys(files).map((p) => /^packs\/([^/]+)/.exec(p)?.[1]).filter(Boolean))];
   const libOf = (rules) => makeLibrary((p) => files[p], { pack: source.id.split('.')[0], others, rules: rules ?? [] });
@@ -162,10 +163,10 @@ function withNew(path, ch, campaign, dropped) {
   }
   return out;
 }
-/** 題目只問這一步坐的角色有沒有；還沒坐下的，後面任何一個角色有就留著 */
+/** 題目只問坐過的（含這一步）角色有沒有；還沒坐下的，後面任何一個角色有就留著 */
 function keepOrder(run, file, ch, dropped, last) {
   if (!run.pickedOrder) return run;
-  const seats = last ? [[last.seg, last.role]] : ch.steps.filter((s) => s.seg).flatMap((s) => s.roles.map((r) => [s.seg, r]));
+  const seats = last ? run.path.filter((s) => s.kind === 'seg').map((s) => [s.seg, s.role]) : ch.steps.filter((s) => s.seg).flatMap((s) => s.roles.map((r) => [s.seg, r]));
   if (seats.some(([seg, role]) => byId(ordersOf(file, ch, byId(file.segments, seg), role, run.arms), run.pickedOrder))) return run;
   dropped.push(`題目 ${run.pickedOrder}`);
   return { ...run, pickedOrder: null };

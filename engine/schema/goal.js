@@ -1,11 +1,11 @@
 // 這一段的任務與整場無雙：挑好這種兵器的那一套，題目、時間乘數都換好，核心只照做。規則在設計書一第 17 題。
 import { CONDITIONS } from './tables/index.js';
+import { condition } from './ready.js';
 import { isObj, clone } from './shape.js';
 
 const byId = (l, id) => l?.find((x) => x.id === id);
 const parts = (c) => c.all ?? c.any ?? (Array.isArray(c.of) ? c.of : null);
 const nameOf = (c) => Object.keys(c)[0];
-export const STEP_SEC = 1 / 60;
 export function leaves(c, out = []) {
   if (!c) return out;
   const l = parts(c);
@@ -73,32 +73,56 @@ function wordsOf(file, ch, S, role, key) {
 }
 /** 這個角色這一段抽得到的題目 */
 export const ordersOf = (file, ch, S, role, arms) => wordsOf(file, ch, S, role ?? ch.steps.find((s) => s.seg === S.id).roles[0], arms).orders ?? [];
-/** 這一段的任務（角度還是檔案的寫法，由 setup.js 換）。file＝套好補丁的戰役檔 */
-export function goalOf(run, file) {
+/** 現在這一步：哪一段、哪條鏈、哪個角色（沒有玩家的看第一個）、讀哪一格 */
+function here(run, file) {
   const cur = run.path.at(-1);
   const S = byId(file.segments, cur.seg);
   const ch = byId(file.chains, run.chain);
-  const key = run.rampage ? 'rampage' : run.arms;
-  const role = cur.role ?? ch.steps.find((s) => s.seg === S.id).roles[0];
+  return { S, ch, key: run.rampage ? 'rampage' : run.arms, role: cur.role ?? ch.steps.find((s) => s.seg === S.id).roles[0] };
+}
+/** 這次的題目；沒選、這個角色沒有這一題是 null。整條鏈沒有一個角色有的丟例外 */
+export function orderOf(run, file) {
+  if (!run.pickedOrder) return null;
+  const { S, ch, key, role } = here(run, file);
+  const order = byId(wordsOf(file, ch, S, role, key).orders, run.pickedOrder);
+  if (order || run.rampage) return order ?? null;
+  const segs = ch.steps.filter((s) => s.seg);
+  // 好幾段、每段各有任務的：題目是別段那個角色的，這一段就沒有題目
+  if (segs.length > 1 && segs.some((s) => s.roles.some((r) => byId(ordersOf(file, ch, byId(file.segments, s.seg), r, run.arms), run.pickedOrder)))) return null;
+  throw new Error(`沒有這一題 ${run.pickedOrder}`);
+}
+/** 連殺沒寫時限的，讀整場的；寫 "@規則" 的拿掉。任務與路線問的條件要換得一樣，核心照字認是不是同一條 */
+export function tidy(c, file) {
+  const out = plain(c);
+  for (const x of leaves(out)) if (x.streak && x.streak.windowSec === undefined) x.streak.windowSec = file.rampage?.comboSec ?? 10;
+  return out;
+}
+/** 這一段的任務（角度還是檔案的寫法，由 placed 換）。file＝套好補丁的戰役檔 */
+export function goalOf(run, file) {
+  const { S, ch, key, role } = here(run, file);
   const raw = wordsOf(file, ch, S, role, key);
   if (!raw.win || !raw.stars) throw new Error(`${S.id}：${role} 沒有 ${key} 的任務`);
-  const order = run.pickedOrder ? byId(raw.orders, run.pickedOrder) : null;
-  if (run.pickedOrder && !run.rampage && !order) throw new Error(`沒有這一題 ${run.pickedOrder}`);
-  const out = plain(orderIn({ win: raw.win, lose: raw.lose ?? null, stars: raw.stars, partial: raw.partial ?? [] }, order));
+  const order = orderOf(run, file);
+  const out = tidy(orderIn({ win: raw.win, lose: raw.lose ?? null, stars: raw.stars, partial: raw.partial ?? [], ...(raw.hopeless && { hopeless: raw.hopeless }) }, order), file);
   if (run.rampage) {
     const t = times(run, file, S);
     for (const s of out.stars) for (const c of leaves(s)) if (c.win?.within) c.win.within = Math.min(t.cap, c.win.within * t.scale);
   }
-  // 輸的條件沒寫數量的，讀贏的那一套 protect；連殺沒寫時限的，讀整場的
+  // 輸的條件沒寫數量的，讀贏的那一套 protect
   const guard = leaves(out.win).find((c) => c.protect)?.protect;
-  for (const c of [out.win, out.lose, ...out.stars, ...out.partial.map((p) => p.when)].flatMap((x) => leaves(x))) {
+  for (const c of [out.win, out.lose, out.hopeless, ...out.stars, ...out.partial.map((p) => p.when)].flatMap((x) => leaves(x))) {
     if (c['protect-failed'] && c['protect-failed'].atLeast === undefined && guard?.atLeast !== undefined) c['protect-failed'].atLeast = guard.atLeast;
-    if (c.streak && c.streak.windowSec === undefined) c.streak.windowSec = file.rampage.comboSec ?? 10;
   }
-  return { goal: { ...out, partial: out.partial.map((p) => ({ ...p, hold: guarded(p.when) })), hold: guarded(out.win) }, order };
+  return { ...out, partial: out.partial.map((p) => ({ ...p, hold: guarded(p.when) })), hold: guarded(out.win) };
 }
-/** 整場無雙換好的設定；沒開是 null。carried＝玩家這一架帶的：[{ id, class }] */
-export function rampageOf(run, file, carried) {
+/** 任務換成核心用的寫法：角度、接點。x＝位置怎麼換（看 ready.js 的 turn） */
+export const placed = (g, x) => ({
+  win: condition(g.win, x), lose: g.lose && condition(g.lose, x), stars: g.stars.map((s) => condition(s, x)),
+  partial: g.partial.map((p) => ({ when: condition(p.when, x), stars: p.stars, text: p.text, hold: p.hold })), hold: g.hold,
+  ...(g.hopeless && { hopeless: condition(g.hopeless, x) }),
+});
+/** 整場無雙換好的設定；沒開是 null。carried＝玩家這一架帶的：[{ id, class }]；usedSec＝前面打完的段用掉幾秒，核心的 playedSec 算 */
+export function rampageOf(run, file, carried, usedSec = 0) {
   if (!run.rampage) return null;
   const R = file.rampage;
   const sec = R.refillSec ?? 2;
@@ -107,8 +131,7 @@ export function rampageOf(run, file, carried) {
     refillSec: Object.fromEntries(carried.filter((w) => w.class !== 'store' && !R.exempt?.includes(w.id)).map((w) => [w.id, w.class === 'gun' ? 0 : each(w.id)])),
     comboSec: R.comboSec ?? 10, showCombo: R.combo ?? true, respawnSec: R.respawn?.delaySec ?? 3,
     failAfterSec: times(run, file, byId(file.segments, run.path.at(-1).seg)).failAfter,
-    // 前面打完的段加起來；段間、過場、暫停沒有跑步數，本來就不算
-    usedSec: run.path.reduce((n, s) => n + (s.kind === 'seg' && s.result ? s.result.step * STEP_SEC : 0), 0),
+    usedSec,
   };
 }
 const CELLS = { damage: 1, blast: 1, shellSpeed: 1, reload: 1, salvo: 1, aimAssist: 1 };

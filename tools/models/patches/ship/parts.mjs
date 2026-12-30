@@ -1,9 +1,9 @@
 // 自製船要用、零件庫原本沒有的零件。只用方塊清單或現成的砲塔做法，不必改建模程式（工具版本不會跟著升）。
 // 尺寸：查得到的寫在各零件的 refs.json，其餘是推估。原點與朝向同零件庫：座的中心、砲口朝 −z。
 import { CLOTH, DARK, METAL, Shapes, tidy } from './kit.mjs'; import { deck } from '../e13a/deck.mjs'; import { PLAN } from '../e13a/plan.mjs';
-const OWN = { author: '本專案（照公開的尺寸數字做的）', license: '自己做的' }; const deg = (d) => Math.round((d * Math.PI / 180) * 1e4) / 1e4; const NAV = '查不到（頁面沒有授權說明）；只取數字';
+const OWN = { author: '本專案（照公開的尺寸數字做的）', license: '自己做的' }; export const deg = (d) => Math.round((d * Math.PI / 180) * 1e4) / 1e4; export const NAV = '查不到（頁面沒有授權說明）；只取數字';
 const LIBS = (shapes) => [...new Set(shapes.map((s) => s.lib))].sort();
-const part = (id, note, refs, more) => ({ id, params: tidy({ schema: 1, type: 'ship', note, ...more }), refs: { source: OWN, checked: '2026-12-30', ...refs }, materials: more.shapes ? LIBS(more.shapes) : ['steel-hull', 'paint-matte', 'metal-bare', 'canvas', 'glass'] });
+export const part = (id, note, refs, more) => ({ id, params: tidy({ schema: 1, type: 'ship', note, ...more }), refs: { source: OWN, checked: '2026-12-30', ...refs }, materials: more.shapes ? LIBS(more.shapes) : ['steel-hull', 'paint-matte', 'metal-bare', 'canvas', 'glass'] });
 
 // 五〇口徑三年式二號 20.3 公分連裝，妙高型以後的重巡共用。旋轉部底面是原點；砲座露出甲板的部分由船身做
 function gun20() {
@@ -51,4 +51,4 @@ function gun10() {
     { shapes: S.list, yaw: { min: deg(-70), max: deg(70), rate: deg(13) }, guns: [-0.33, 0.33].map((x) => ({ at: [x, ty, tz], muzzle: [0, 0, -6], pitch: { min: deg(-10), max: deg(90), rate: deg(16) }, shapes: gun() })) });
 }
 export const PARTS = [gun20, gun12, gun10, mg25, mg13, folded, launch];
-export const partFiles = (root) => PARTS.map((f) => f(root)).map(({ id, params, refs, materials }) => ({ dir: `packs/pacific/models/parts/${id}`, files: { 'params.json': { ...params, note: `自動產生，不要手改：tools/models/patches/ship/parts.mjs。${params.note}` }, 'spec.json': { id, schema: 1, level: 5, origin: 'own', materials }, 'refs.json': refs } }));
+export const partFiles = (root, list = PARTS) => list.map((f) => f(root)).map(({ id, params, refs, materials }) => ({ dir: `packs/pacific/models/parts/${id}`, files: { 'params.json': { ...params, note: `自動產生，不要手改：tools/models/patches/ship/${list === PARTS ? 'parts' : 'dd-parts'}.mjs。${params.note}` }, 'spec.json': { id, schema: 1, level: 5, origin: 'own', materials }, 'refs.json': refs } }));

@@ -1,7 +1,7 @@
 {
   "id": "pacific.zuikaku-1944-06",
   "schema": 1,
-  "from": {"zonesSrc": "461f77f8298fd7f5", "params": "226fb47f3d0786a2", "zoneList": "a2f4d5d9c48eaad1"},
+  "from": {"zonesSrc": "68063f496a574838", "params": "226fb47f3d0786a2", "zoneList": "a2f4d5d9c48eaad1"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-24.47,-9.61,-128.9], "hi": [24.47,33,129.71]},
   "zones": [
@@ -875,6 +875,7 @@
     "aa11": {"zone": "mid", "mounts": ["aa11"], "at": [16.69,13.64,42.38], "lo": [14.05,12.9,41.16], "hi": [19.32,14.39,43.6], "when": 1},
     "aa12": {"zone": "mid", "mounts": ["aa12"], "at": [-16.69,13.64,43.38], "lo": [-19.32,12.9,42.16], "hi": [-14.05,14.39,44.6], "when": 1}
   },
+  "look": {"grime": 1, "seams": 1, "deck": "wood", "windows": [[20.4,22.2,-37.3,-29.7],[23.8,26.6,-31,-30]]},
   "eyes": {"bridge": {"at": [12.6,21.7,-36.2], "dir": [0,0,-1]}, "lookout": {"at": [12.6,24,-37.4], "dir": [0,0,-1]}, "gunner": {"at": [12.6,26.9,-30.3], "dir": [0,0,-1]}},
   "marks": {},
   "kits": {},

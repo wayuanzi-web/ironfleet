@@ -52,8 +52,9 @@ async function engine() {
   const [{ makeCore }, { parts, RULES }] = await Promise.all([import('../../../engine/core/index.js'), import('../../../engine/core/test/fakes.js')]);
   return (setup) => {
     const core = makeCore(parts());
-    if (!setup.rampage) { const b = core.createBattle(setup, RULES); b.step(42); return; }
-    assert.throws(() => core.createBattle(setup, RULES), (e) => /^這一場用到還沒做的：無雙的進場表 scale（CAP-95）；玩家沒了當場換一架 next-unit（CAP-06 的後半）$/.test(e.message) || assert.fail(e.message));
+    // 無雙：核心做好以前開不起來，而且只准是這兩件還沒做；做好以後和平常一樣要跑得動
+    let b; try { b = core.createBattle(setup, RULES); } catch (e) { if (setup.rampage && /^這一場用到還沒做的：無雙的進場表 scale（CAP-95）；玩家沒了當場換一架 next-unit（CAP-06 的後半）$/.test(e.message)) return; throw e; }
+    b.step(42);
   };
 }
 /** 這一份的那一題（任務寫在角色上或鏈上） */
