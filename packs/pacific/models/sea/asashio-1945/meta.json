@@ -17,7 +17,7 @@
     "小艇與備用魚雷箱的位置推估"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.31",
+  "libVersion": "0.1.32",
   "tris": {"LOD0": 56730, "LOD0-own": 51250, "LOD1": 8934, "LOD2": 2394},
   "draws": {"LOD0": 91, "LOD1": 9, "LOD2": 1},
   "nodes": 135,
