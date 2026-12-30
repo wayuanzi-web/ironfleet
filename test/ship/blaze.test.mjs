@@ -31,3 +31,7 @@ test('傷口帶到下一段：進水、水下命中接著算；開場就歪的�
   const b = boat(Y, { carried: { flood: from } }); assert.equal(b.s.hits.length, 2); assert.ok(Math.abs(b.s.wet - from.floodT) < 5, `${b.s.wet} ${from.floodT}`); b.hit(blow('fish', [-18.5, -3, 33])); b.hit(blow('fish', [-18.5, -3, -60])); b.run(200, x => x.body.sinkClass); assert.equal(b.body.sinkClass, 'cap-left');
   const tilt = boat(Y, { initial: { heelDeg: 6 } }); assert.ok(Math.abs(tilt.s.heel * 57.3 - 6) < 0.6); tilt.run(60); assert.equal(tilt.body.life, 'ok');
 });
+test('艦橋、煙囪被大炸彈炸壞會倒，只報一次；機槍打不倒，砲塔壞了不算倒', () => {
+  const b = boat(Y), z = id => Y.spec.zones.find(q => q.zone === id).at, fell = () => b.news.filter(n => n.kind === 'collapse').map(n => n.data.zone); b.hit(blow('mg', z('funnel'))); assert.equal(fell().length, 0);
+  for (let i = 0; i < 12; i++) b.hit(blow('bomb', z('funnel'))); assert.equal(fell().filter(x => x === 'funnel').length, 1); assert.ok(fell().every(x => /funnel|bridge/.test(x)), fell().join());
+});

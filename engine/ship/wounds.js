@@ -5,6 +5,8 @@ import { dice } from './guns.js';
 /** @typedef {ReturnType<typeof import('./flood/index.js').makeFlood>} FloodKit */
 /** @typedef {import('../public.d.ts').Damage} Damage */
 
+/** 炸壞就會倒下來的分區 */
+const TOPPLE = ['bridge', 'funnel'];
 /** 裝藥幾公斤以上的炸彈、飛彈才會炸穿甲板、燒到彈藥庫〔預設值〕 */
 const HEAVY_KG = 40;
 /** 砲彈打在水線上下幾公尺才算破口〔設計書二 9.7〕；口徑 → 破口幾平方公尺 */
@@ -27,6 +29,7 @@ export function take(flood, s, d) {
   const gap = outside(s.spec, d.local), direct = gap <= TOUCH;
   if (d.kind === 'ram') { if (d.holeM2 > 0) { const p = [d.local[0], Math.min(-1, d.local[1]), d.local[2]]; flood.hole(s.flood, { local: p, areaM2: d.holeM2, kind: 'underwater' }); note(s, p, d.holeM2); } return spread(zones, s.zones, d, { half }); }
   const cold = zones.map((/** @type {any} */ z) => s.zones[z.zone].fire === 0), r = spread(zones, s.zones, d, { half, roll: () => dice(s.guns) });
+  if (d.kind === 'blast' && d.chargeKg >= HEAVY_KG) for (const h of r.zones) if (h.to === 'destroyed' && h.from !== 'destroyed') { const z = zones.find((/** @type {any} */ z) => z.zone === h.zone); if (TOPPLE.includes(z.kind)) s.news.push({ kind: 'collapse', zone: h.zone, local: z.at, data: { zone: h.zone } }); }
   if (!direct) { if (w.nearMiss && d.at[1] <= 3 && gap <= w.nearMiss.withinM) below(flood, s, d, zones, half, w.nearMiss.torpedoFrac * torp); return r; }
   if (r.result === 'no-pen' || r.result === 'ricochet') return r;
   const y = d.local[1], big = (d.cause === 'bomb' || d.cause === 'missile') && d.chargeKg >= HEAVY_KG, shell = d.cause === 'shell' && d.kind === 'pierce';
