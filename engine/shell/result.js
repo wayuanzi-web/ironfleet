@@ -1,6 +1,7 @@
 // 整條鏈的結果 → 結算頁要的那幾格，和要記進戰績的那一筆。輸贏、星星是核心算好的，這裡只換成字的代號與數字，不自己判。
 import { lastSeg } from './run.js';
 import { starIds } from '../schema/index.js';
+import { starLine } from './stars.js';
 /** @typedef {import('../public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../public.d.ts').ChainResult} ChainResult */
 /** @typedef {import('../public.d.ts').BattleResult} BattleResult */
@@ -31,7 +32,7 @@ export const entryOf = (chain, run, { weights, engine, fictional = false, at = '
 /**
  * 結算頁要的。`has`＝語言檔有沒有這一條，拿來挑星星的說明用哪一條
  * @param {ChainResult} chain @param {ChainRun} run
- * @param {{ text: string, weights: Weights, has: (id: string) => boolean, best?: RecordEntry | null, saved?: boolean, fictional?: boolean }} o `text`＝戰役檔的 `text`
+ * @param {{ text: string, weights: Weights, has: (id: string) => boolean, best?: RecordEntry | null, saved?: boolean, fictional?: boolean, goal?: readonly any[] }} o `text`＝戰役檔的 `text`；`goal`＝換好的三顆星
  * @returns {import('../padkit/panels/play.js').Result}
  */
 export function resultOf(chain, run, o) {
@@ -39,7 +40,7 @@ export function resultOf(chain, run, o) {
   const star = (/** @type {number} */ n) => at.flatMap((a) => [slot, 'common'].flatMap((s) => starIds(o.text, a, s, n))).find(o.has) ?? `result.star.${n}`;
   return {
     play: { arms: run.arms, rampage: run.rampage, level: run.difficulty, ...(o.fictional && { fictional: true }) }, outcome: chain.outcome, because: { text: chain.because.text, args: chain.because.args }, total: chain.total,
-    stars: chain.stars.map((s, i) => ({ ok: s.ok, text: star(i + 1), ...(s.have !== undefined && { have: s.have }), ...(s.need !== undefined && { need: s.need }) })),
+    stars: chain.stars.map((s, i) => ({ ok: s.ok, text: starLine(o.goal?.[i], star(i + 1), { rampage: run.rampage, level: run.difficulty }), ...(s.have !== undefined && { have: s.have }), ...(s.need !== undefined && { need: s.need }) })),
     sec: seconds(run), score, ...(o.best && { best: { score: Math.max(score, o.best.score), isNew: score > o.best.score } }), assists: seg?.assists ?? [], ...(o.saved === false && { saved: false }),
   };
 }

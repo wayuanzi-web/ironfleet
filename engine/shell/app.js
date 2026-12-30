@@ -52,7 +52,7 @@ export async function openApp(o) {
     try {
       const p = await unfinished(); if (!p) { front.waiting(null); return; }
       const { run } = await /** @type {any} */ (save).latest(), c = p.campaign;
-      front.waiting({ title: `${c.text ?? String(c.id).split('.').at(-1)}.title`, note: { text: 'ui.as-is', args: { s: playText(shell.panels.kit, { arms: run.arms, rampage: run.rampage, level: run.difficulty, ...(c.fictional && { fictional: true }) }) } }, async go() {
+      const item = items.find((x) => x.campaign === c.id && x.scene === run.scene); front.waiting({ ...(item && { item }), title: `${c.text ?? String(c.id).split('.').at(-1)}.title`, note: { text: 'ui.as-is', args: { s: playText(shell.panels.kit, { arms: run.arms, rampage: run.rampage, level: run.difficulty, ...(c.fictional && { fictional: true }) }) } }, async go() {
         now = p; front.show(false); shell.load(c, p.content); const why = await shell.resume(); if (why) { shell.notes.push(`resume：${why}`); await home(); }
       } });
     } catch (e) { shell.notes.push(`resume：${e}`); front.waiting(null); }

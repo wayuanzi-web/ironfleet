@@ -3,10 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boostOf, change, chainOf, loadsOf, settle, sortie, view, whyNot } from '../../engine/shell/front/pick.js';
 import { assistsOf, seatOf } from '../../engine/shell/assist.js';
-import { fitRun } from '../../engine/schema/index.js';
-import { enter, openRun } from '../../engine/shell/run.js';
+import { buildSetup, fitRun, openCampaign } from '../../engine/schema/index.js';
+import * as core from '../../engine/core/index.js';
+import { CAMPAIGN, campaign, reader } from './content.js';
+import { FILES_READ } from './rig.mjs';
+import { choose, enter, openRun } from '../../engine/shell/run.js';
 import { keyOf } from '../../engine/shell/result.js';
 import { LANG, pack } from './front-page.mjs';
+const raw = campaign();
 const Y = pack('pacific.yamato-1945'), A = pack('_fake.alpha-1944'), unitIn = (c) => (id) => { const [p, n] = id.split('@')[0].split('.'); return c.files[`packs/${p}/units/${n}/unit.json`]; }, has = (id) => id in LANG;
 const see = (c, s, records = []) => view(c, s, { records, unit: unitIn(c), has });
 
@@ -53,4 +57,19 @@ test('輔助：照難度給起始值，玩家改過的優先', () => {
   const ids = ['aim.follow', 'pullup.auto', 'deck.assist', 'flak.friendly'], on = (level, mine = {}) => assistsOf(ids, level, mine).filter((a) => a.on).map((a) => a.id);
   assert.deepEqual(on('easy'), ['pullup.auto', 'deck.assist', 'flak.friendly']); assert.deepEqual(on('normal'), ['pullup.auto', 'deck.assist']); assert.deepEqual(on('hard'), ['deck.assist']); assert.deepEqual(on('hard', { 'aim.follow': true, 'deck.assist': false }), ['aim.follow']);
   assert.equal(seatOf(A, 'single-run', 'pilot', 'historic'), 'air/dive'); assert.equal(seatOf(A, 'single-run', 'pilot', 'breakthrough'), 'air/modern'); assert.equal(seatOf(A, 'charge', 'gunner', 'historic'), 'ship/gunner'); assert.equal(seatOf(A, 'charge', null, 'historic'), null);
+});
+
+test('星星寫的時間和真的判的一樣：無雙 3 倍、史實無雙都乘過', () => {
+  const u = unitIn(Y), line = (rampage) => see(Y, settle(Y, { rampage }, u)).stars[1]; assert.equal(line(0), 'yamato-1945.star.breakthrough.2'); assert.deepEqual(line(2), { text: 'ui.star.within', args: { m: 6 } }); assert.deepEqual(line(3), { text: 'ui.star.within', args: { m: 9 } });
+  const old = { ...Y, arms: { ...Y.arms, historic: { ...Y.arms.historic, wip: [] } } }; assert.deepEqual(see(old, settle(old, { rampage: 2, arms: 'historic' }, u)).stars[1], { text: 'ui.star.within-sec', args: { m: 7, s: 58 } });
+});
+test('畫面寫的分鐘數和核心拿到的任務同一個數字：兩種兵器、2 倍、3 倍', () => {
+  const T = openCampaign(reader(FILES_READ, { roles: { pilot: { ...raw.segments[0].roles.pilot, goal: { ...raw.segments[0].roles.pilot.goal, rampage: { win: { sink: { group: 'flag', atLeast: 1 } }, stars: [{ win: true }, { win: { within: 200 } }, { not: { 'player-lost': true } }] } } }, wing: raw.segments[0].roles.wing } }), CAMPAIGN), c = { ...T, rampage: { ammo: 'infinite', choices: [2, 3], timeCapSec: 900 }, chains: T.chains.map((x) => ({ ...x, rampageArms: ['historic', 'breakthrough'] })) }, u = (id) => c.files[`packs/${id.split('.')[0]}/units/${id.split('.')[1]}/unit.json`];
+  for (const arms of ['historic', 'breakthrough']) for (const rampage of [2, 3]) {
+    const s = settle(c, { scene: 'b', arms, rampage }, u), { pick, crew } = sortie(c, s), run = enter(choose(openRun(pick), { kind: 'choice', step: 'way', choice: 'way', options: ['low'] }, 'low'), { kind: 'seg', step: 'run', seg: 'run', roles: ['pilot', 'wing'] }, { ...crew, seed: 1, slots: core.openSlots(4, core.limits) });
+    const real = buildSetup(run, c, core).goal.stars[1].win.within, at = view(c, s, { records: [], unit: u, has: () => true }).stars[1].args; assert.equal(at.m * 60 + (at.s ?? 0), Math.floor(real + 1e-6), `${arms} ${rampage}`);
+  }
+});
+test('掛載照資料：兵器表還沒寫掛載的說「製作中」，寫了就能選', () => {
+  assert.equal(see(Y, settle(Y, {}, unitIn(Y))).load.wip, !Object.keys(unitIn(Y)('common.fa18e').loadouts ?? {}).length); const u = () => ({ loadouts: { a: [{ store: 'x', count: 2 }], b: [{ store: 'x', count: 4 }] } }), v = view(Y, settle(Y, {}, u), { records: [], unit: u, has }); assert.equal(v.load.wip, false); assert.equal(v.load.options.length, 2);
 });

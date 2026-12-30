@@ -24,6 +24,7 @@ export { SAVE_SCHEMA } from '../core/index.js';
 /** @typedef {import('../padkit/panels/kit.js').Line} Line */
 /** 沒有玩法零件的規則：什麼都不記 @type {import('../public.d.ts').ModeRules} */
 const PLAIN = { id: /** @type {any} */ ('plain'), start: () => ({}), end: () => null };
+
 /** 核心給 `buildSetup` 用的那幾支 */
 const CORE = { chainState: core.chainState, carryIn: core.carryIn, applyCarry: core.applyCarry, howMany: core.howMany };
 
@@ -144,7 +145,7 @@ export function openShell(o) {
       lost: () => new Promise((done) => { panels.lost({ redo: () => done('redo'), go: () => done('go') }); }),
       result(chain, run) {
         leaveBar.close(); const many = run.path.filter((s) => s.kind === 'seg').length > 1;
-        const card = panels.result(resultOf(chain, run, { text: lead(campaign), weights: weights(), has: (id) => id in lang, best: before, saved, fictional: !!campaign.fictional }), {
+        const card = panels.result(resultOf(chain, run, { text: lead(campaign), weights: weights(), has: (id) => id in lang, best: before, saved, fictional: !!campaign.fictional, goal: /** @type {any} */ (flow.place)?.setup.goal?.stars }), {
           again: () => { page = null; flow.again(); }, swap: () => { page = null; if (o.swap) leaveAll({ forget: true, to: o.swap }); else flow.again(); }, home: () => { page = null; leaveAll({ forget: true }); }, ...(many && chain.outcome !== 'win' && { redo: () => { page = null; flow.redo(); } }), report: () => panels.report(report()),
         }); page = card;
       },

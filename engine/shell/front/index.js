@@ -10,7 +10,7 @@ import { bestCell } from '../../padkit/score.js';
 /**
  * @typedef {{
  *   root: HTMLElement, panels: import('../../padkit/panels/index.js').Panels, save: import('../../public.d.ts').SaveStore, list: List, open: (campaign: string) => Promise<any>,
- *   go: (order: Order) => void, resume?: { title: Line, note?: Line, go: () => void } | null, picture?: (item: Item) => HTMLElement | null, task?: (at: { campaign: any, sel: Sel }) => { text: Line, note?: Line, open: () => void } | null, credits?: () => readonly (Line | HTMLElement)[], settings: (at?: { campaign: any, sel: Sel }) => void, note?: (where: string, e: unknown) => void
+ *   go: (order: Order) => void, resume?: { title: Line, note?: Line, item?: Item, go: () => void } | null, picture?: (item: Item) => HTMLElement | null, task?: (at: { campaign: any, sel: Sel }) => { text: Line, note?: Line, open: () => void } | null, credits?: () => readonly (Line | HTMLElement)[], settings: (at?: { campaign: any, sel: Sel }) => void, note?: (where: string, e: unknown) => void
  * }} FrontOptions
  *   `open`＝把那一場的戰役包讀進來（`openCampaign()`）；`go`＝按了出擊；`resume`＝有沒打完的；`settings`＝開設定頁，在戰役頁按的多給選了什麼；`picture`＝那一場的圖，沒有就不放；`task`＝「任務設定」那一顆（劇本、天氣、時間）：給 null 就不出，選完叫 `redraw()`
  */
@@ -39,16 +39,16 @@ export function openFront(o) {
     const top = el('div', 'pf-bar', [el('h1', '', [kit.say('ui.front.title')]), btn({ text: 'pause.settings', key: 'settings', tap: () => o.settings() }), btn({ text: 'ui.front.records', key: 'records', tap: openRecords }), ...(o.credits ? [btn({ text: 'ui.front.credits', key: 'credits', tap: openCredits })] : [])]);
     /** @param {string} key @param {Line} over @param {string} title @param {Line | undefined} small @param {Item | null} item @param {() => void} tap */
     const big = (key, over, title, small, item, tap) => {
-      const e = /** @type {HTMLButtonElement} */ (el('button', 'pf-big', [el('div', '', [el('i', '', [kit.word(over)]), el('b', '', [title]), ...(small ? [el('small', '', [kit.word(small)])] : [])]), ...(item ? [kit.cells({ ...homeCells(item, records), shape: 'grid', room: 220 })] : [])]));
+      const pic = item ? o.picture?.(item) ?? el('div', 'pf-sea') : null, e = /** @type {HTMLButtonElement} */ (el('button', `pf-big${pic ? ' pic' : ''}`, [...(pic ? [el('span', 'pf-back', [pic])] : []), el('div', '', [el('i', '', [kit.word(over)]), el('b', '', [title]), ...(small ? [el('small', '', [kit.word(small)])] : [])]), ...(item ? [kit.cells({ ...homeCells(item, records), shape: 'grid', room: 220 })] : [])]));
       e.type = 'button'; e.dataset.key = key; e.addEventListener('click', tap); return e;
     };
-    const lead = resume ? big('resume', 'ui.front.resume', kit.word(resume.title), resume.note, null, resume.go)
+    const lead = resume ? big('resume', 'ui.front.resume', kit.word(resume.title), resume.note, resume.item ?? null, resume.go)
       : ready ? big('now', 'ui.front.now', name(ready), cardOf(ready), ready, () => void campaign(ready)) : el('div', 'pf-big', [el('div', '', [el('b', '', [kit.say('ui.front.soon')])])]);
     const line = el('div', 'pf-line', items.map((x) => {
       const e = /** @type {HTMLButtonElement} */ (el('button', `pf-card${x.wip ? ' off' : ''}`, [el('div', '', [el('i', '', [x.date ?? '']), ...(x.fictional ? [' ', ...tag('ui.tag.fictional')] : []), el('b', '', [name(x)])]), x.wip ? el('small', '', [kit.say('ui.front.wip')]) : kit.cells({ ...homeCells(x, records), shape: 'grid', room: 184 })]));
       e.type = 'button'; e.dataset.key = `${x.campaign}/${x.scene}`; if (x.wip) e.setAttribute('aria-disabled', 'true'); e.addEventListener('click', () => (x.wip ? tell('ui.front.wip.scene') : void campaign(x))); return e;
     }));
-    show(el('div', 'pf-home', [top, lead, ...(items.length ? [line] : [])]));
+    show(el('div', 'pf-home', [top, lead, ...(items.length > 1 ? [line] : [])]));
   }
   /** 小卡的第一句 @param {Item} x @returns {Line | undefined} */
   const cardOf = (x) => { const [s] = story(x); return s ? { text: 'ui.as-is', args: { s } } : undefined; };
@@ -91,8 +91,8 @@ export function openFront(o) {
         ...(task ? [el('div', 'pf-task', [btn({ text: task.text, ...(task.note && { note: task.note }), key: 'task', tap: task.open })])] : []),
         el('div', 'pf-read', [...tag(v.tag), ...(v.scenes.length ? [el('h2', '', [kit.word(v.title)])] : []), ...(v.brief.length ? v.brief.map((l) => el('p', 'pp-say', [kit.word(l)])) : story(item).slice(0, 1).map((l) => el('p', 'pp-say', [l]))), ...v.notes.map((l) => el('p', 'pp-dim', [`${kit.word(l)}${l === v.notes.at(-1) && v.boost.length ? v.boost.slice(0, 3).map(kit.word).join('・') : ''}`])), ...(v.stars.length ? [el('ul', '', v.stars.map((l) => el('li', '', [kit.word(l)])))] : []), el('p', 'pp-dim', [kit.word(v.level)]), ...story(item).slice(v.brief.length ? 0 : 1).map((l) => el('p', 'pp-dim', [l]))]),
       ]);
-      const load = v.load.options.find((x) => x.id === v.load.now?.name), loadNote = /** @type {Line} */ (load ? { text: 'ui.as-is', args: { s: [loadName(load, v.load.options.indexOf(load)), v.load.endless ? '∞' : v.load.ammo ? kit.say(`ui.load.${v.load.now?.ammo}`) : ''].filter(Boolean).join('・') } } : 'ui.load.fixed');
-      const foot = el('div', 'pf-row pf-go', [btn({ text: 'ui.front.load', note: loadNote, key: 'load', off: v.load.one && !v.load.ammo && !v.load.cards.length, tap: () => (v.load.one && !v.load.ammo && !v.load.cards.length ? tell('ui.load.only') : loads()) }), btn({ text: 'ui.front.go', key: 'go', best: v.ready, off: !v.ready, tap: () => { if (!v.ready) return tell(v.why ?? 'ui.front.none'); save.setProgress(/** @type {any} */ ({ picks: { [c.id]: s } })); o.go(sortie(c, s)); } })]);
+      const load = v.load.options.find((x) => x.id === v.load.now?.name), loadNote = /** @type {Line} */ (v.load.wip ? 'ui.front.wip' : load ? { text: 'ui.as-is', args: { s: [loadName(load, v.load.options.indexOf(load)), v.load.endless ? '∞' : v.load.ammo ? kit.say(`ui.load.${v.load.now?.ammo}`) : ''].filter(Boolean).join('・') } } : 'ui.front.wip');
+      const foot = el('div', 'pf-row pf-go', [btn({ text: 'ui.front.load', note: loadNote, key: 'load', off: v.load.one && !v.load.ammo && !v.load.cards.length, tap: () => (v.load.one && !v.load.ammo && !v.load.cards.length ? tell(v.load.wip ? 'ui.load.wip' : 'ui.load.only') : loads()) }), btn({ text: 'ui.front.go', key: 'go', best: v.ready, off: !v.ready, tap: () => { if (!v.ready) return tell(v.why ?? 'ui.front.none'); save.setProgress(/** @type {any} */ ({ picks: { [c.id]: s } })); o.go(sortie(c, s)); } })]);
       const ramp = el('div', 'pf-ramp', [btn({ text: 'ui.front.rampage', note: 'ui.rampage.sub', key: 'about', tap: () => tell(v.rampage.about) }), pick('rampage', v.rampage.options, String(s.rampage), (n) => set({ rampage: /** @type {any} */ (Number(n)) }))]);
       show(el('div', 'pf-two', [left, el('div', '', [roles, arms, ramp, pick('level', v.levels, s.level, (level) => set({ level: /** @type {any} */ (level) })), foot])]));
     }

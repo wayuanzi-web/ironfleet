@@ -6,6 +6,7 @@ export { expand, picksOf, pickOf, combosOf, stepId } from './expand.js';
 export { ready } from './ready.js';
 export { openCampaign } from './bundle.js';
 export { buildSetup } from './setup.js';
+export { goalOf } from './goal.js';
 export { fitRun, lastResort, RUN_SCHEMA } from './run.js';
 export { checkCampaign, mixesOf } from './campaign.js';
 export { checkFile, unsourced } from './checks/files.js';

@@ -1,6 +1,7 @@
 // 戰役頁的選擇：現在選了什麼、還能選什麼、每一格寫什麼。純函式，不碰畫面；畫面只照 `view()` 給的畫。
 // 選好的那一份 `Sel`：場次、角色、兵器、無雙、難度、掛載、挑戰。換一樣，別的盡量不動；選不到的才換成選得到的。
 import { bestCell } from '../../padkit/score.js';
+import { starLine, starsOf } from '../stars.js';
 /** @typedef {import('../../public.d.ts').Arms} Arms */
 /** @typedef {import('../../public.d.ts').RampageLevel} RampageLevel */
 /** @typedef {import('../../public.d.ts').DifficultyLevel} DifficultyLevel */
@@ -89,7 +90,7 @@ export function view(c, s, o) {
   const T = c.text ?? String(c.id).split('.').at(-1), ch = chainOf(c, s), pick = (/** @type {string[]} */ ...ids) => ids.find(o.has), line = (/** @type {string} */ k) => pick(`${T}.${ch?.id}.${s.role}.${k}`, `${T}.${ch?.id}.${k}`, `${T}.${k}`);
   const roles = rolesOf(c, s.scene), sides = armsOf(c, s.scene), scenes = scenesOf(c), cells = cellsOf(c, o.records, { scene: s.scene, role: s.role, level: s.level }), ramps = rampsOf(c, s.scene, s.role, s.arms), loads = loadsOf(c, s, o.unit), load = s.loads[s.arms], boost = boostOf(c, s);
   const why = (/** @type {Arms} */ a, r = s.role) => ({ '': undefined, none: 'ui.front.none', wip: 'ui.front.wip.why' })[whyNot(c, s.scene, r, a)];
-  const now = whyNot(c, s.scene, s.role, s.arms), ready = !now && !!ch;
+  const now = whyNot(c, s.scene, s.role, s.arms), ready = !now && !!ch, goal = ready && (s.rampage || s.level !== 'normal') ? starsOf(c, sortie(c, s)) : [];
   return {
     title: `${T}.title`, chain: /** @type {string | null} */ (ch?.id ?? null), ready, why: ready ? undefined : now === 'wip' ? 'ui.front.wip.role' : 'ui.front.none',
     ...(c.fictional ? { tag: 'ui.tag.fictional' } : {}),
@@ -100,8 +101,8 @@ export function view(c, s, o) {
     levels: LEVELS.map((id) => ({ id, text: `play.level.${id}` })), level: `ui.level.${s.level}`,
     brief: ['who', 'goal', 'care'].map(line).filter(Boolean).map(String),
     notes: /** @type {Line[]} */ ([...(s.rampage ? [{ text: 'ui.rampage.note', args: { n: s.rampage } }] : []), ...(boost.length ? [{ text: 'ui.boost' }] : [])]), boost,
-    stars: [1, 2, 3].map((n) => pick(...['', `${s.role}.`].flatMap((r) => [`${T}.star.${first(ch)?.seg}.${r}${s.rampage ? 'rampage' : s.arms}.${n}`, `${T}.star.${ch?.id}.${r}${s.rampage ? 'rampage' : s.arms}.${n}`]), `${T}.star.${s.rampage ? 'rampage' : s.arms}.${n}`)).filter(Boolean).map(String),
-    load: { options: loads, now: load ?? null, best: loads.findIndex((x) => x.id === load?.name) < 3, one: loads.length < 2, ammo: s.arms === 'breakthrough' && !s.rampage && (c.arms.breakthrough?.ammo?.length ?? 0) > 1, endless: !!s.rampage, cards: s.arms === 'breakthrough' ? cardsOf(c).map((x) => ({ id: x.id, text: x.text ?? `challenge.${x.id}`, on: s.challenges.includes(x.id) })) : [] },
+    stars: [1, 2, 3].map((n) => pick(...['', `${s.role}.`].flatMap((r) => [`${T}.star.${first(ch)?.seg}.${r}${s.rampage ? 'rampage' : s.arms}.${n}`, `${T}.star.${ch?.id}.${r}${s.rampage ? 'rampage' : s.arms}.${n}`]), `${T}.star.${s.rampage ? 'rampage' : s.arms}.${n}`)).flatMap((t, i) => (t ? [starLine(goal[i], t, { rampage: s.rampage, level: s.level })] : [])),
+    load: { options: loads, now: load ?? null, best: loads.findIndex((x) => x.id === load?.name) < 3, one: loads.length < 2, wip: !loads.length, ammo: s.arms === 'breakthrough' && !s.rampage && (c.arms.breakthrough?.ammo?.length ?? 0) > 1, endless: !!s.rampage, cards: s.arms === 'breakthrough' ? cardsOf(c).map((x) => ({ id: x.id, text: x.text ?? `challenge.${x.id}`, on: s.challenges.includes(x.id) })) : [] },
   };
 }
 /** @typedef {ReturnType<typeof view>} View */
