@@ -5,7 +5,7 @@
   "year": "1942-05",
   "checked": "2026-12-29",
   "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": null,
+  "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
   "sources": {
     "enC": {"title": "英文維基：妙高型", "url": "https://en.wikipedia.org/wiki/Myōkō-class_cruiser", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "enM": {"title": "英文維基：妙高", "url": "https://en.wikipedia.org/wiki/Japanese_cruiser_Myōkō", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
@@ -14,7 +14,11 @@
     "jwM": {"title": "大日本帝国海軍艦艇：妙高", "url": "https://japanese-warship.com/heavy/myoko/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
     "jwH": {"title": "大日本帝国海軍艦艇：羽黑", "url": "https://japanese-warship.com/heavy/haguro/", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
     "tromM": {"title": "妙高行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/myoko_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
-    "tromH": {"title": "羽黑行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/haguro_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+    "tromH": {"title": "羽黑行動紀錄（combinedfleet）", "url": "http://www.combinedfleet.com/haguro_t.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nav20": {"title": "NavWeaps：20 cm/50 3rd Year Type No. 2", "url": "https://www.navweaps.com/Weapons/WNJAP_8-50_3ns.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nav13": {"title": "NavWeaps：13.2 mm/76 Type 93", "url": "https://navweaps.com/Weapons/WNJAP_13mm-76_mg.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "nav25": {"title": "NavWeaps：25 mm/60 Type 96", "url": "https://www.navweaps.com/Weapons/WNJAP_25mm-60_mg.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ne": {"title": "Naval Encyclopedia：那智級（妙高型）", "url": "https://naval-encyclopedia.com/ww2/japan/nachi-class-cruisers-1927.php", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
   },
   "dims": [
     {"item": "全長", "value": 203.76, "unit": "公尺", "src": ["nishi", "jwM"], "conf": "多源一致", "alt": [{"value": 203.8, "src": "navy"}, {"value": 203.8, "src": "enM"}]},
@@ -67,13 +71,30 @@
     "1944 年 22 號電探：1 座或 2 座兩說。",
     "1942 年底加裝：英文維基妙高頁寫 1942-11 加單裝 8 挺到 24，行動紀錄是 1943-11。採行動紀錄；兩者都不影響 1942-05。"
   ],
-  "deviations": [],
+  "deviations": [
+    "只有長、寬、吃水、排水量、各種砲的數量有來源。各層的高度、每樣東西前後幾公尺、煙囪與桅的大小都是推估，沒有和線圖或照片比過（NH 111737 在這個環境打不開）",
+    "20.3 公分砲塔的外框、25 公釐與 13 公釐連裝的底座形狀是推估，見各零件的 refs.json；每座砲塔都先做 6 公尺測距儀",
+    "甲板上放一架折翼的零式水偵：有 3 架是大致多源一致，機種、折翼與停放的位置推估",
+    "小艇的型號、數量、位置都是推估；探照燈用樣板的大小",
+    "舷外的防雷凸出部前後長度與剖面推估；凸出部以上的船身寬 19.5 公尺",
+    "妙高和羽黑先用同一份"
+  ],
   "todo": [
+    "拿到任何一張側面圖：疊一次側影，再改高度與前後位置（合進主線以後再改就是約定變更）",
     "凸出部的剖面與前後長度",
     "平賀讓典藏影像的再利用條件",
     "桅頂高、煙囪高",
     "妙高和羽黑的外形差別",
     "1941-03-31 公試照有沒有公有領域的版本",
     "1942-05 飛機甲板上放幾架、哪一型"
-  ]
+  ],
+  "build": {"from": [
+    {"what": "砲塔的射界、俯仰與轉速", "value": "左右各 120 度；俯仰 −5 到 40 度、每秒 6 度；旋轉每秒 4 度；兩砲相距 1.9 公尺", "src": ["nav20"], "conf": "單源"},
+    {"what": "前後順序", "value": "一、二、三番砲塔 → 艦橋 → 前桅 → 兩支煙囪（兩舷高角砲）→ 後桅 → 彈射器與飛機作業甲板（下面兩舷是魚雷管）→ 四、五番砲塔", "src": ["enC", "ne"], "conf": "高角砲在煙囪兩旁、魚雷管在飛機作業甲板下面有文字；前後幾公尺全部推估"},
+    {"what": "砲塔分前 3 後 2、三番砲塔朝艦艉", "value": "照做", "src": [], "conf": "推估：讀到的摘錄沒寫；三番朝前的話砲管會頂到二番的砲座"},
+    {"what": "缶室六間、每間兩座鍋爐；輪機艙前後分開", "value": "寫進 sink.src.json", "src": ["ne", "enC"], "conf": "單源；左右並排、中間有縱向隔壁與每一道艙壁的位置是推估"},
+    {"what": "水下體積", "value": "14,743 噸時吃水 6.32 公尺（差 2 公分以內）", "src": ["nishi"], "conf": "排水量與吃水單源；線形是推估，調到兩個數字對得上"},
+    {"what": "裝甲", "value": "舷側 102、砲塔 25 公釐，寫進 zones.src.json", "src": ["enC"], "conf": "單源"},
+    {"what": "高度", "value": "乾舷 艏 8.7／舯 5.4／艉 4.5；遮蔽甲板 8.3；艦橋頂約 23.8；煙囪頂 22.6 與 21.8；前桅頂 36.5（公尺，由水線起）", "src": [], "conf": "推估，拿到側面圖要重量"}
+  ]}
 }
