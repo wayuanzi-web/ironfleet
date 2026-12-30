@@ -1,7 +1,7 @@
 {
   "id": "pacific.yamato-1945",
   "schema": 1,
-  "from": {"kind": "own", "hash": "ab2fd9e7f401c4a9"},
+  "from": {"kind": "own", "hash": "7d3f6035f3d81afe"},
   "generated": "自動產生，不要手改；來源是 sink.src.json 與模型",
   "estimated": ["compartments", "weights", "openings"],
   "lengthM": 262.99,

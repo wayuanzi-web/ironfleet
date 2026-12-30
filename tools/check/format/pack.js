@@ -7,12 +7,15 @@ const { checkCampaign } = require('../../../engine/schema/campaign.js');
 const { checkFile, unsourced } = require('../../../engine/schema/checks/files.js');
 const { makeLibrary, applyOverrides, checkOverrides } = require('../../../engine/schema/load.js');
 const { upgrade } = require('../../../engine/schema/migrate.js');
+const hidden = require('../hidden.js');
+const { unitOf } = require('../../../engine/schema/run.js');
 const { blocks, makeReport } = require('../../../engine/schema/report.js');
 const { reach } = require('../../../engine/schema/reach.js');
 const { checkLang, checkPair, checkUsed, unused, starIds, parse } = require('../../../engine/schema/lang.js');
 const { used, ready } = require('../caps.js');
 const { tryout } = require('./tryout.js');
 const SPECIAL = require('./settings.json');
+const { released } = require('../public.json');
 
 const KINDS = [
   [/^packs\/([^/]+)\/campaigns\/([^/]+)\.json$/, 'campaign'], [/^packs\/([^/]+)\/overrides\/([^/]+)\.json$/, 'overrides'],
@@ -64,7 +67,12 @@ function open(root, { over = {} } = {}) {
           const j = read(`packs/${pack}/campaigns/${id}.json`);
           const cs = j?.chains?.filter((c) => c.scene === scene);
           if (!cs?.length) return null;
-          return { tier: j.tier, roles: [...new Set(cs.flatMap((c) => c.steps.flatMap((s) => s.roles ?? [])))], arms: [...new Set(cs.flatMap((c) => c.arms))] };
+          // 假的包不發佈，沒有公開名單可以對
+          const open = read(`packs/${pack}/pack.json`)?.fake ? undefined : released.some((x) => x.startsWith(`${pack}.${id}/${scene}/`));
+          const arms = [...new Set(cs.flatMap((c) => c.arms))];
+          // 第一段選得到、這種兵器也有它的機種的
+          const rolesOf = Object.fromEntries(arms.map((a) => [a, [...new Set(cs.filter((c) => c.arms.includes(a)).flatMap((c) => c.steps.find((s) => s.seg)?.roles ?? []))].filter((r) => fielded(j, cs, a, r))]));
+          return { tier: j.tier, open, roles: [...new Set(cs.flatMap((c) => c.steps.flatMap((s) => s.roles ?? [])))], arms, rolesOf };
         },
       };
     },
@@ -79,6 +87,8 @@ function open(root, { over = {} } = {}) {
   };
   return world;
 }
+/** 這種兵器在這幾條鏈的第一段，有沒有這個角色開的機種 */
+const fielded = (j, cs, a, r) => cs.some((c) => { const S = j.segments?.find((x) => x.id === c.steps.find((s) => s.seg)?.seg); return S && c.arms.includes(a) && unitOf(j, S, a, r); });
 /** 要過完整檢查的：公開的，或有任何一種兵器已經整合、做完。其他的還在寫，full 只提醒 */
 const firm = (j) => j?.tier === 'public' || Object.values(j?.status ?? {}).some((s) => Object.values(s ?? {}).some((x) => x === 'trial' || x === 'done'));
 
@@ -157,6 +167,9 @@ function lang(w, file, k, j, used) {
     const need = x.kind === 'key' ? `key.${x.name}` : x.kind === 'at' ? `ui.at.${x.name}` : null;
     if (need && !files.some((f) => f[need] !== undefined)) report.full(id, `裡面的 {${x.kind}:${x.name}} 找不到 ${need}`);
   }
+  // 過場卡最容易提到旁邊那一場：進 repo 以前就掃，不等到推網站
+  const names = hidden.load();
+  for (const [id, s] of Object.entries(j)) if (id.startsWith('line.card.') && typeof s === 'string') for (const code of new Set([...hidden.findTitles(s, names), ...hidden.findCodes(s, names)])) report.bad(id, `這一句露出鎖住的場（名單第 ${Object.keys(names.campaigns).indexOf(code) + 1} 場）`);
   // 同一句寫在兩個檔：後面改了一邊，另一邊還是舊的
   for (const f of w.files) {
     const o = f < file && kindOf(f);
@@ -172,6 +185,12 @@ function lang(w, file, k, j, used) {
   if (used && k.pack !== 'common') { const l = unused(j, used); if (l.length) report.info('', `沒有人用到：${l.slice(0, 12).join('、')}${l.length > 12 ? `…共 ${l.length} 句` : ''}`); }
   return { report, texts: new Map(), refs: new Map(), firm: true };
 }
+/** 時間線的訊息不印鎖住的場的代號，連寫錯格式、寫在不該寫的格子裡的也遮掉：檢查的紀錄是公開的 */
+function maskLocked(w, pack, report) {
+  const mine = w.files.filter((f) => kindOf(f)?.format === 'campaign' && kindOf(f).pack === pack && w.read(f)?.tier === 'locked').map((f) => kindOf(f).name);
+  const ids = [...new Set([...mine, ...Object.keys(hidden.load().campaigns).filter((x) => x.startsWith(`${pack}.`)).map((x) => x.slice(pack.length + 1))])].sort((a, b) => b.length - a.length);
+  for (const x of report.list) for (const k of ['path', 'say']) x[k] = ids.reduce((s, id) => s.replaceAll(id, '（鎖住的）'), x[k]);
+}
 /** 查一個檔。回傳 { report, texts, refs, firm, … }；不歸這裡管的回傳 null */
 function checkOne(w, file, used) {
   const k = kindOf(file);
@@ -186,6 +205,7 @@ function checkOne(w, file, used) {
   if (['pack', 'timeline'].includes(k.format)) by.name = k.pack;
   const r = checkFile(k.format, upgrade(k.format, j).file, w.library(k.pack === 'modes' ? 'common' : k.pack), by);
   text(w, k, r, []);
+  if (k.format === 'timeline') maskLocked(w, k.pack, r.report);
   return { ...r, firm: true };
 }
 /** 一場戰役（或一個兵器、武器）連同它用得到的檔：檔案路徑。要收哪些和開場的包同一個答案（engine/schema/reach.js） */
