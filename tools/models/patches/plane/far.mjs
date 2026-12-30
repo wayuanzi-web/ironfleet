@@ -1,6 +1,6 @@
 // 飛機的遠距層：由最細那一層減出來。樣板（make.mjs）和 F/A-18E（../fa18e.mjs）共用這一份。
 // 切開的幾塊在 LOD1 也要有（僚機平常畫 LOD1，斷開時要換得過去）：patch.json 的 far 只做整架，所以在這裡做。
-// 能收的輪子、艙門與能掉的副油箱自己一個節點，附加資料寫 of（規則在 docs/howto/models/format.md），遠看也能收、能掉。
+// 能收的輪子、艙門、會轉的螺旋槳與能掉的副油箱自己一個節點，附加資料寫 of（規則在 docs/howto/models/format.md），遠看也能收、能掉。
 // 節點名稱全檔不能重複，只有網格層（〈名字〉_m）可以，所以每一層底下叫 intact_m、body_m、gearMR_m…
 import { extra, find, nodes, triangles } from '../../lib/doc.mjs';
 import { remake } from '../../lib/far.mjs';
@@ -36,8 +36,8 @@ function lost(n, far) {
   const L = lumpsOf(n).map((l) => ({ l, tris: l.tris.map(([k, t]) => at(P, (base[k] + t) * 9)) })).map((x) => ({ ...x, area: x.tris.reduce((s, t) => s + size(t), 0) })); const all = L.reduce((s, x) => s + x.area, 0);
   return L.filter((x) => x.area > all * BIG && x.tris.reduce((s, t) => s + (near([0, 1, 2].map((k) => (t[0][k] + t[1][k] + t[2][k]) / 3)) ? 0 : size(t)), 0) > x.area / 2).map(({ l }) => Object.fromEntries(['x', 'y', 'z'].map((a, k) => [a, [l.lo[k], l.hi[k]]])));
 }
-/** 遠看也要能動、能掉的：起落架與艙門，加上 drops 圈出來會整塊掉的（副油箱、浮筒） */
-export const apart = (root, drops) => [...root.listChildren().filter((n) => moves(n) && /^(gear|door)/.test(n.getName())).map((n) => n.getName()), ...Object.entries(drops).filter(([, x]) => x.pick).map(([id]) => `drop_${id}`)];
+/** 遠看也要能動、能掉的：起落架與艙門、螺旋槳，加上 drops 圈出來會整塊掉的（副油箱、浮筒） */
+export const apart = (root, drops) => [...root.listChildren().filter((n) => moves(n) && /^(gear|door|prop)/.test(n.getName())).map((n) => n.getName()), ...Object.entries(drops).filter(([, x]) => x.pick).map(([id]) => `drop_${id}`)];
 /**
  * lods＝每一層機身的三角形數、piece＝切開的塊留幾成、of＝能單獨動或單獨掉的零件（不寫就照 apart）。
  * keep＝減面時不准碰的小塊（和 drops 的 pick 同一種方塊）：細長的會被減面工具換成一根四角柱，扁的、只露一面的換完就變薄變暗，圈起來照原樣留著。
