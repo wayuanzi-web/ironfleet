@@ -84,17 +84,17 @@ export function makeHerd({ layer, twin, shadowOnly = false, marked = false }) {
     begin() { for (const b of all.values()) { for (const l of b.lanes) l.n = 0; if (b.soft) for (const l of b.soft) l.n = 0; } },
     /**
      * 放一台。`mat`＝相對這一群的原點；`parts`＝會動的部位；`fade`、`cut` 有寫才走溶接那一份
-     * @param {Level} level @param {Matrix4} mat @param {Record<string, number>} parts @param {number} [fade] @param {Cut} [cut] @param {readonly number[]} [mark] 這一台的四個數字，`marked` 才用得到
+     * @param {Level} level @param {Matrix4} mat @param {Record<string, number>} parts @param {number} [fade] @param {Cut} [cut] @param {readonly number[]} [mark] 這一台的四個數字，`marked` 才用得到 @param {ReadonlySet<string> | null} [off] 這一台掉了哪幾件（節點或小砲的名字），不畫
      */
-    put(level, mat, parts, fade = 1, cut = NOCUT, mark = CLEAN) {
+    put(level, mat, parts, fade = 1, cut = NOCUT, mark = CLEAN, off = null) {
       const b = ready(level), soft = fade !== 1 || cut[0] < cut[1];
       if (soft) b.soft ||= level.pieces.map(p => lane(p, p.spots?.length || 1, true));
       const list = /** @type {Lane[]} */ (soft ? b.soft : b.lanes), pose = level.movers.length ? poseMovers(level.movers, parts, b.pose) : b.pose;
       for (let i = 0; i < level.pieces.length; i++) {
-        const p = level.pieces[i]; if (shadowOnly && p.material.userData.flat) continue; const k = p.spots?.length || 1, l = grow(list, i, list[i].n + k), rest = marked ? restOf(level, p) : null;
+        const p = level.pieces[i]; if ((shadowOnly && p.material.userData.flat) || (off && p.names?.some(n => off.has(n)))) continue; const k = p.spots?.length || 1, l = grow(list, i, list[i].n + k), rest = marked ? restOf(level, p) : null;
         M.copy(mat); if (p.mover >= 0) M.multiply(pose[p.mover]);
         for (let j = 0; j < k; j++) {
-          const spot = p.spots?.[j]; S.copy(M);
+          const spot = p.spots?.[j]; if (spot && off?.has(spot.id)) continue; S.copy(M);
           if (spot) { S.multiply(spot.mat); const yaw = parts[spot.id]; if (yaw) S.multiply(TURN.makeRotationY(-yaw)); }
           S.multiply(p.local).toArray(l.mesh.instanceMatrix.array, l.n * 16);
           if (l.fade && l.row && l.cut) {
