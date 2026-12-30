@@ -285,3 +285,15 @@ test('最後一段也一樣：等落地不算進上限，按「看結算」的�
   assert.deepEqual(go({ endWhen: { t: 15 } }, bomb), ['win', 'over', true]); assert.deepEqual(go({ endWhen: { t: 300 }, events: [ASK(12)] }, { ...bomb, 900: press('tmp.result') }), ['win', 'over', true]);
   const x = wait({}, { events: [{ id: 'lost', when: { t: 20 }, do: { end: 'lose' } }] }); assert.deepEqual([x.r.ended, x.r.chain], ['over', 'next']); assert.ok(x.sec > 60);
 });
+test('下一段給選的角色：電腦開的前一段沒了就不列；玩家的沒了、飛走的、這一段是新的都還列', () => {
+  const ace = { side: 'blue', seat: 'air', preset: 'fighter', unit: 'jet', start: { at: [0, 900, 9000], hdg: 0, speed: 160 }, onPlayerLost: { do: 'end' } }, gun = { ...ace, shareWith: 'ace' }, both = ['pilot', 'ace', 'gun'], take = (group, x = {}) => ({ from: 'one', group, fields: ['alive', 'ammo'], ...x });
+  const B = (carry, x = {}) => { const b = campaign([part('one', { roles: { ace, gun } }), part('two', { roles: { ace, gun }, carry, ifSkipped: { ace: {}, pilot: {} }, ...x })], { win: { destroy: { group: 'bb', atLeast: 1 } } }); for (const s of b.chains[0].steps) s.roles = both; return b; };
+  const none = B([]), won = battle(enter(start(none), none), none), was = won.r.units.find(u => u.group === 'pilot');
+  const after = (role, pilot, wing) => ({ ...won.run, path: [{ ...won.run.path[0], role, result: { ...won.r, chain: 'next', units: [...won.r.units.filter(u => u.group !== 'pilot'), { ...was, ...pilot }, { ...was, group: 'ace', ...wing }] } }] }), next = (b, ...a) => { const n = RT.nextStep(after(...a), b); assert.equal(n.kind, 'seg'); return n.roles; };
+  const gone = { life: 'gone' }, all = B([take('pilot'), take('ace')]);
+  assert.deepEqual(next(all, 'pilot', {}, {}), both); assert.deepEqual(next(all, 'pilot', {}, gone), ['pilot'], '共用同一架的也不列'); assert.deepEqual(next(all, 'pilot', {}, { life: 'dying' }), ['pilot']);
+  assert.deepEqual(next(all, 'pilot', gone, {}), both, '玩家的換一架新的'); assert.deepEqual(next(all, 'gun', {}, gone), both, '玩家坐的就是共用的那一架'); assert.deepEqual(next(all, 'pilot', {}, { left: 'withdrawn' }), both, '飛走的人和飛機都還在');
+  assert.deepEqual(next(B([take('pilot')], { fresh: ['ace'] }), 'pilot', {}, gone), both, '這一段是新的一架'); assert.deepEqual(next(B([take('ace', { fields: ['ammo'] })]), 'pilot', {}, gone), both, '沒有帶生死');
+  assert.deepEqual(next(B([take('ace', { from: 'other' })]), 'pilot', {}, gone), both, '帶的那一段沒走過');
+  const alone = structuredClone(all); alone.chains[0].steps[1].roles = ['ace']; assert.deepEqual(next(alone, 'pilot', {}, gone), ['ace'], '一個都不剩就照原本的，不給空的');
+});
