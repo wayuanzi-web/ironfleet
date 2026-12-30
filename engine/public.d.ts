@@ -968,6 +968,8 @@ export interface RecordEntry {
   readonly key: string; readonly arms: Arms; readonly rampage: RampageLevel; readonly stars: 0 | 1 | 2 | 3; readonly score: number;
   readonly ammo: null | "standard" | "plus" | "infinite"; readonly assists: readonly string[]; readonly challenges: readonly string[]; readonly fictional: boolean; readonly engine: string;
   readonly comboMax?: number; readonly at: string;
+  /** 這個最高分用了哪些變化（`ChainRun.variants`），給天氣、時間的小圖示。以前存的沒有這一格 */
+  readonly variants?: readonly RefId[];
 }
 /** 自動存檔兩格輪流寫，加這一段開頭一格。整場紀錄另外一格，不在這裡 */
 export type BattleSlot = "auto-a" | "auto-b" | "seg-start";

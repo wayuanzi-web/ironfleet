@@ -3,6 +3,7 @@ export { makeLibrary, PATHS, splitId, withVariant, applyOverrides, checkOverride
 export { upgrade } from './migrate.js';
 export { VERSIONS } from './migrate/index.js';
 export { expand, picksOf, pickOf, combosOf, stepId } from './expand.js';
+export { drawVariants } from './variants.js';
 export { ready } from './ready.js';
 export { openCampaign } from './bundle.js';
 export { buildSetup } from './setup.js';

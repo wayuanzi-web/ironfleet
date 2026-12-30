@@ -12,6 +12,8 @@ import { checkRampage, checkTimes } from './checks/rampage.js';
 import { checkRoutes } from './checks/routes.js';
 import { checkArrivals, noteSlots } from './checks/numbers.js';
 import { noteLasting } from './checks/lasting.js';
+import { checkClouds, checkPicked, checkUntouched, noteClouds } from './checks/weather.js';
+import { isPicked } from './variants.js';
 import { checkChain, gapOf, hiddenBy, sceneOf, segmentFinder, settle } from './settle.js';
 
 /**
@@ -32,6 +34,7 @@ export function checkCampaign(file, look = {}) {
   const done = { report, slots, texts: c.texts, refs: c.refs };
   const rules = () => {
     checkWhole(file, report, outside);
+    checkPicked(file, report);
     checkGoals(file, report);
     checkRampage(file, report);
     for (const S of file.segments) checkSegment(file, S, report, outside);
@@ -121,7 +124,7 @@ function pairs(file, look) {
 export function* mixesOf(file) {
   const all = picksOf(file);
   for (const ch of file.chains) for (const [arms, x] of combosOf(ch, file.rampage?.choices)) {
-    const mine = all.filter(({ plain, pick }) => !plain && pick.chain === ch.id && pick.arms === arms && pick.rampage === x);
+    const mine = all.filter(({ plain, pair, pick }) => !plain && !pair && pick.chain === ch.id && pick.arms === arms && pick.rampage === x);
     const base = haves(expand(file, pickOf(ch.id, arms, x)).file, ch);
     const less = mine.filter((m) => { const now = new Set(haves(expand(file, m.pick).file, ch)); return base.some((n) => !now.has(n)); });
     const spots = new Map(mine.map((m) => [m, spotsOf(file, m.pick)]));
@@ -181,6 +184,13 @@ function each(file, report, look, slots) {
         if (plain) slots.push({ chain: ch.id, segment: S.id, arms: pick.arms, rampage: pick.rampage, ...noteSlots(D, S, pick.arms, pick.rampage, classOf, report) });
       }
       checkChain(D, ch, c);
+      if (plain) noteClouds(D, ch, look, (path, say) => put('warn', path, say));
+      for (const id of pick.variants) if (isPicked(byId(file.variants, id))) {
+        const { file: before } = expand(file, { ...pick, variants: pick.variants.filter((v) => v !== id) });
+        const o = byId(before.chains, pick.chain);
+        checkUntouched(before, D, o, id, report);
+        checkClouds(before, D, o, id, look, report);
+      }
       for (const x of gone) put('warn', x.path, `沒有 ${x.name}，這一筆不會動它`);
       lostInFight(file, D, ch, put, sceneOf(look));
       if (pick.rampage) checkTimes(D, ch, pick.arms, pick.rampage, report);

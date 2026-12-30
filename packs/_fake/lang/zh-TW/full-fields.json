@@ -8,5 +8,17 @@
  "full-fields.star.breakthrough.3": "沒有被打掉",
  "full-fields.star.rampage.1": "完成任務",
  "full-fields.star.rampage.2": "5 分鐘內完成",
- "full-fields.star.rampage.3": "沒有被打掉"
+ "full-fields.star.rampage.3": "沒有被打掉",
+ "full-fields.weather.plain": "普通",
+ "full-fields.weather.plain.brief": "平靜的海，天上沒有雲",
+ "full-fields.weather.plain.word": "微風",
+ "full-fields.weather.storm": "暴風雨",
+ "full-fields.weather.storm.brief": "外面一圈雲牆，中間放晴，浪很高",
+ "full-fields.weather.storm.word": "暴風雨",
+ "full-fields.time.late": "傍晚",
+ "full-fields.time.late.brief": "太陽快下山了",
+ "full-fields.time.late.word": "傍晚",
+ "full-fields.time.moon": "月光",
+ "full-fields.time.moon.brief": "月亮在東南方，海面有一點光",
+ "full-fields.time.moon.word": "月夜"
 }

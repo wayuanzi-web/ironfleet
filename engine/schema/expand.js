@@ -2,6 +2,7 @@
 // 順序：兵器 → 無雙 → 史實無雙 → 變化 → 出擊前與段間選的 → 這次的題目 → 難度 → 挑戰卡。後面蓋前面。
 import { clone } from './shape.js';
 import { applyLayers, pathOf } from './patch.js';
+import { hardest } from './variants.js';
 
 const byId = (l, id) => (Array.isArray(l) ? l.find((x) => x?.id === id) : undefined);
 export const stepId = (s) => s.id ?? s.seg ?? s.choices ?? s.transit;
@@ -68,14 +69,17 @@ export function expand(file, pick, drop) {
 }
 /**
  * 檢查要展開的每一種：每條鏈 × 每種組合，什麼都不加一次，再一次加一樣（變化、挑戰卡、選項、題目、難度）。
- * 全部互相搭配會多到跑不完，兩樣疊在一起的不查：後面的蓋前面的（covers 只列出單一層以上改同一格的）。
+ * 全部互相搭配會多到跑不完，兩樣疊在一起的只查最難的天氣加最難的時間：後面的蓋前面的（covers 只列出單一層以上改同一格的）。
  */
 export function picksOf(file) {
   const out = [];
+  const worst = hardest(file.variants);
   for (const ch of file.chains) for (const [arms, x] of combosOf(ch, file.rampage?.choices)) {
     const one = (label, more) => out.push({ label: `${ch.id}・${arms}${x ? ` ×${x}` : ''}${label ? `・${label}` : ''}`, plain: !label, pick: pickOf(ch.id, arms, x, more) });
     one('', {});
     for (const v of file.variants ?? []) one(v.id, { variants: [v.id] });
+    // 天氣與時間各取最難的一格，疊起來再查一次；其餘的不互乘
+    if (worst) { one(worst.join('＋'), { variants: worst }); out.at(-1).pair = true; }
     if (arms === 'breakthrough') for (const c of file.challenges ?? []) if ((c.rampage ?? [0, 2, 3]).includes(x)) one(c.id, { challenges: [c.id] });
     for (const s of ch.steps) {
       const q = s.choices ?? byId(file.transits, s.transit)?.options;

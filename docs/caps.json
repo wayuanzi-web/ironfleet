@@ -98,6 +98,9 @@
   "CAP-95": {"name": "無雙開關：敵軍倍增、分批補進、彈藥無限", "when": "必做", "by": "1-9", "state": "todo"},
   "CAP-96": {"name": "戰場場景與接點", "when": "必做", "by": "1-6h", "state": "done"},
   "CAP-97": {"name": "共用的爆炸與特效", "when": "必做", "by": "1-f5", "first": "1-f1：系統、效果編號、替身效果", "state": "part", "ready": ["fx", "impact", "points", "zones.kind", "zones.mat"]},
-  "CAP-98": {"name": "自動調整畫質、放寬預算與名額、記憶體保護", "when": "必做", "by": "1-6i", "first": "1-9：讀 `budget`、開場把名額往上開、記憶體估算", "state": "todo"}
+  "CAP-98": {"name": "自動調整畫質、放寬預算與名額、記憶體保護", "when": "必做", "by": "1-6i", "first": "1-9：讀 `budget`、開場把名額往上開、記憶體估算", "state": "todo"},
+  "CAP-99": {"name": "開戰前選天氣與時間", "when": "留欄位", "by": "1-wx3", "state": "todo", "fields": [["campaign", "variants.set", "=weather"], ["campaign", "variants.set", "=time"], ["campaign", "variants.scoreMul", 1]]},
+  "CAP-100": {"name": "浪影響船：搖擺與準度", "when": "留欄位", "by": "8-wx6", "state": "todo", "fields": [["unit", "sway", null], ["unit", "seaAim", null]]},
+  "CAP-101": {"name": "暴風雨：海況 7、8 與環形雲牆", "when": "留欄位", "by": "8-wx7", "state": "todo", "fields": [["campaign", "env.sea", ">6"], ["campaign", "areas.kind", "=ring"], ["campaign", "area.kind", "=ring"]]}
  }
 }
