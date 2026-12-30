@@ -1,6 +1,6 @@
 # 交接：07 戰場核心・0-5e 一條路線怎麼收尾
 
-> **`docs/plans/07-chain/` 已經搬進引擎並刪掉，只留一行轉出**（1-3a 補）：下面寫到它的，規則看 `engine/core/chain.js`、`tally.js`，測試看 `test/core/chain*.test.js`，`checkRoutes`、`fitRun` 看 `test/core/route-kit.mjs`。做了什麼、和這裡不同的地方在 `docs/HANDOFF-07-chain.md`。
+> **`docs/plans/07-chain/` 已經搬進引擎並刪掉**（1-3a 補）：下面寫到它的，規則看 `engine/core/chain.js`、`tally.js`，測試看 `test/core/chain*.test.js`，`checkRoutes`、`fitRun` 看 `test/core/route-kit.mjs`。做了什麼、和這裡不同的地方在 `docs/HANDOFF-07-chain.md`。
 
 **做完的**：好幾段的鏈、打完還有航程或選擇的鏈，誰輸誰贏、什麼時候往下走、累計怎麼疊，全部定案。規則在 `docs/plans/07-engine.md` 第 17 題「好幾段的路線怎麼判」；可以跑的在 `docs/plans/07-chain/`；理由與退回法在 `docs/plans/07-crosscheck.md` 第 88–97 條、1.3、1.4。順便收了艦砲提案的兩處（夜間亮度、爭到的時間，`docs/plans/07-surface/`）與 `06-pacific-strike.md` 版面那一句（A205）。
 
