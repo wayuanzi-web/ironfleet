@@ -1,7 +1,7 @@
 {
   "id": "pacific.taiho-1944",
   "schema": 1,
-  "from": {"kind": "own", "hash": "b90fc43b509fd99b"},
+  "from": {"kind": "own", "hash": "498e3bce1498b73d"},
   "generated": "自動產生，不要手改；來源是 sink.src.json 與模型",
   "estimated": [
     "compartments（只有「8 座鍋爐、4 組主機、油槽在前後升降機下面」有來源，艙壁位置全部推定）",

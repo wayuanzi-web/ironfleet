@@ -15,7 +15,7 @@
     "單裝機砲 25 座是活動式的，每次位置不同；現在的位置全部推估",
     "水下外形照水線長、寬、吃水與排水量推估；做出來的水下體積約 3.57 萬噸，沉沒資料寫 3.5 萬噸",
     "甲板下兩層機庫沒有做內裝：升降機降到底只看得到井壁",
-    "13 號雷達沒有做：來源互相懷疑"
+    "13 號雷達沒有做：日文維基寫很多人反對有裝的說法，主控定案不做"
   ],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.30",
@@ -23,7 +23,7 @@
   "draws": {"LOD0": 61, "LOD1": 8, "LOD2": 1},
   "nodes": 127,
   "textures": {"count": 1, "halfMB": 0, "fullMB": 0},
-  "bytes": {"far": 480984, "near": 1541796, "close": 0, "texHalf": 88, "texFull": 88},
+  "bytes": {"far": 481004, "near": 1541832, "close": 0, "texHalf": 88, "texFull": 88},
   "size": {"x": 43.79, "y": 45.74, "z": 260.6},
   "materials": ["canvas", "deck", "glass", "hull", "metal", "paint"],
   "joints": {
