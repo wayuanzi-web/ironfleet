@@ -90,7 +90,7 @@ base.paint(f);
 ## 艦上的火與殉爆
 - **火從哪裡冒**：船體檔 `points` 的火點；沒有就用分區中央，埋在船身裡的抬到甲板面。火勢到第 3 級以上，再加開著的破口與甲板上幾處（`gather.js` 的 `spread()`），這幾處演 `more` 那個樣子，比較省。沉到水下的不冒，熄掉那一刻冒一陣白汽。
 - **前兆** `fire.precook`：倒數 `sec` 秒，煙越來越濃、由黑轉黃褐，火舌從縫裡直噴，最後一秒暗一下。收到 `cookoff-cancel` 用 6 秒退回去；收到 `source: 'cookoff'` 的爆炸立刻讓位。零件裡讀 `c.until`（預定幾秒爆）、`c.hot`（1＝照演，往 0 退）。
-- **殉爆** `blast.magazine`：`parts/grand.js` 的 `column` 火柱、`stem` 柱身、`cap` 蕈狀雲頂與頸，都放在 `hold` 那一格名額，不會被碎片擠掉。
+- **殉爆** `blast.magazine`：`parts/grand.js` 的 `column` 火柱、`stem` 柱身、`cap` 蕈狀雲頂與整根煙柱（粗細只看 `girth()`，要改粗細改這一格），都放在 `hold` 那一格名額，不會被碎片擠掉。
 - **會掉的零件**：`drops` 的 `when` 到了就演一次 `debris.steel` 的 `drop`；`fallen(hull, zones)` 回傳現在已經掉了哪幾件。
 
 ## 互動海面
