@@ -38,6 +38,9 @@ const now = stations.find((s) => s.id === p.at);                     // 現在�
 const play = linePlay(now, p, { arms, ready });                      // 用哪種兵器；play.why 有字就要告訴玩家
 p = markLine(p, timeline, now.id, linePassed(result) ? { passed: true, arms, rampage } : { passed: false }); // 玩家按「下一場」或「照史實結果繼續」才叫
 save.setProgress({ line: p });
+// 重新開始：setProgress 是疊上去的，不先清掉，舊的紀錄會留著
+save.setProgress({ line: null });
+save.setProgress({ line: startLine(timeline, { arms, rampage }) });
 ```
 沒過、還沒按「照史實結果繼續」的，不要叫 `markLine`。進度照場次代號記；兩份進度（備份碼）合起來時，同一場自己過的優先。這裡不讀戰績，「這場贏過了，直接往下」由外殼看戰績決定，再用 `passed: true` 叫。
 
