@@ -20,11 +20,11 @@
   ],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.30",
-  "tris": {"LOD0": 89192, "LOD0-own": 83152, "LOD1": 10878, "LOD2": 1945},
-  "draws": {"LOD0": 123, "LOD1": 10, "LOD2": 1},
+  "tris": {"LOD0": 90088, "LOD0-own": 84048, "LOD1": 10875, "LOD2": 1941},
+  "draws": {"LOD0": 124, "LOD1": 10, "LOD2": 1},
   "nodes": 186,
   "textures": {"count": 1, "halfMB": 0, "fullMB": 0},
-  "bytes": {"far": 421892, "near": 1889580, "close": 0, "texHalf": 106, "texFull": 106},
+  "bytes": {"far": 422244, "near": 1908048, "close": 0, "texHalf": 98, "texFull": 98},
   "size": {"x": 23.8, "y": 43.82, "z": 203.84},
   "materials": ["canvas", "deck", "glass", "hull", "metal", "paint"],
   "joints": {
@@ -189,6 +189,6 @@
   "uv1": "80a74fd99c51",
   "fingerprint": "ccb003622d58",
   "groundY": 0,
-  "sinkCheck": null,
+  "sinkCheck": {"sinkHash": "a1b6fff873944990", "runs": []},
   "sceneCheck": null
 }
