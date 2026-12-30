@@ -1,7 +1,7 @@
 {
   "id": "pacific.yamato-1945",
   "schema": 1,
-  "from": {"kind": "own", "hash": "ab2fd9e7f401c4a9"},
+  "from": {"kind": "own", "hash": "2d58cb9167e73175"},
   "generated": "自動產生，不要手改；來源是 sink.src.json 與模型",
   "estimated": ["compartments", "weights", "openings"],
   "lengthM": 262.99,
@@ -396,7 +396,7 @@
   "counterFloodMaxM3": 2500,
   "innerBreach": 0.2,
   "burnPumpSec": 0,
-  "magazine": {"direct": true, "igniteBy": ["bomb", "missile", "shell-ap"], "directHits": 3, "fuseSec": 40, "fire": true, "burnSec": 100, "capsize": false, "tiltDeg": 120},
+  "magazine": {"direct": true, "igniteBy": ["bomb", "missile", "shell-ap"], "directHits": 3, "fuseSec": 40, "fire": true, "burnSec": 100, "capsize": true, "tiltDeg": 120},
   "classify": {},
   "physics": {"id": "yamato", "zhit": 128, "tp0": 60, "snap": 6.01},
   "knobs": {},
