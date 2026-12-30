@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cruiser } from './jp-ca.mjs';
-import { carrier } from './jp-cv.mjs';
+import { carrier } from './carrier.mjs';
 import { merchant } from './merchant.mjs';
 import { partFiles } from './parts.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
