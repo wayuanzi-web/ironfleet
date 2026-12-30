@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "note": "自動產生，不要手改：tools/models/patches/ship/dd-parts.mjs。五〇口徑三年式 12.7 公分連裝砲，D 型，驅逐艦的防盾砲塔。俯仰 -8 到 75 度。船上的射界用 arc 另外寫",
+ "shapes": [
+  {"id":"ring","shape":"cylinder","mat":"paint","lib":"steel-hull","from":[0,0,0],"to":[0,0.24,0],"r":1.95,"seg":28},
+  {"id":"house","shape":"prism","mat":"paint","lib":"steel-hull","y0":0.2,"y1":1.3,"pts":[[1.45,-2.9],[2.2,-2.075],[2.2,2.1],[1.85,2.45],[-1.85,2.45],[-2.2,2.1],[-2.2,-2.075],[-1.45,-2.9]]},
+  {"id":"house-top","shape":"prism","mat":"paint","lib":"steel-hull","y0":1.3,"y1":2.17,"pts":[[1.45,-2.9],[2.2,-2.075],[2.2,2.1],[1.85,2.45],[-1.85,2.45],[-2.2,2.1],[-2.2,-2.075],[-1.45,-2.9]],"top":[[1.32,-2.15],[2.02,-1.38],[2.02,2.02],[1.67,2.37],[-1.67,2.37],[-2.02,2.02],[-2.02,-1.38],[-1.32,-2.15]]},
+  {"id":"roof","shape":"prism","mat":"paint","lib":"steel-hull","y0":2.17,"y1":2.35,"pts":[[1.32,-2.15],[2.02,-1.38],[2.02,2.02],[1.67,2.37],[-1.67,2.37],[-2.02,2.02],[-2.02,-1.38],[-1.32,-2.15]],"top":[[1.18,-1.85],[1.8,-1.168],[1.8,1.8],[1.45,2.15],[-1.45,2.15],[-1.8,1.8],[-1.8,-1.168],[-1.18,-1.85]]},
+  {"id":"house-seam","shape":"wall","mat":"paint","lib":"steel-hull","y0":1.26,"y1":1.33,"t":0.05,"pts":[[1.45,-2.9],[2.2,-2.075],[2.2,2.1],[1.85,2.45],[-1.85,2.45],[-2.2,2.1],[-2.2,-2.075],[-1.45,-2.9]],"closed":true,"lod":0},
+  {"id":"slot","shape":"box","mat":"paint","lib":"paint-matte","at":[0.45,1,-2.48],"size":[0.42,1.12,0.6],"pitch":0.36},
+  {"id":"slot-2","shape":"box","mat":"paint","lib":"paint-matte","at":[-0.45,1,-2.48],"size":[0.42,1.12,0.6],"pitch":0.36},
+  {"id":"sight-hood","shape":"box","mat":"paint","lib":"steel-hull","at":[1.45,2.31,-1.15],"size":[0.46,0.26,0.6]},
+  {"id":"sight-hood-2","shape":"box","mat":"paint","lib":"steel-hull","at":[-1.45,2.31,-1.15],"size":[0.46,0.26,0.6]},
+  {"id":"sight-glass","shape":"box","mat":"paint","lib":"paint-matte","at":[1.45,2.37,-1.46],"size":[0.3,0.13,0.05],"lod":0},
+  {"id":"sight-glass-2","shape":"box","mat":"paint","lib":"paint-matte","at":[-1.45,2.37,-1.46],"size":[0.3,0.13,0.05],"lod":0},
+  {"id":"side-door","shape":"box","mat":"paint","lib":"paint-matte","at":[2.21,0.42,1.3],"size":[0.07,1.45,0.78],"lod":0},
+  {"id":"side-door-2","shape":"box","mat":"paint","lib":"paint-matte","at":[-2.21,0.42,1.3],"size":[0.07,1.45,0.78],"lod":0},
+  {"id":"step","shape":"box","mat":"metal","lib":"metal-bare","at":[2.21,0.5,-1],"size":[0.12,0.05,0.42],"lod":0},
+  {"id":"step-2","shape":"box","mat":"metal","lib":"metal-bare","at":[-2.21,0.5,-1],"size":[0.12,0.05,0.42],"lod":0},
+  {"id":"step-3","shape":"box","mat":"metal","lib":"metal-bare","at":[2.21,0.85,-1],"size":[0.12,0.05,0.42],"lod":0},
+  {"id":"step-4","shape":"box","mat":"metal","lib":"metal-bare","at":[-2.21,0.85,-1],"size":[0.12,0.05,0.42],"lod":0},
+  {"id":"step-5","shape":"box","mat":"metal","lib":"metal-bare","at":[2.21,1.2,-1],"size":[0.12,0.05,0.42],"lod":0},
+  {"id":"step-6","shape":"box","mat":"metal","lib":"metal-bare","at":[-2.21,1.2,-1],"size":[0.12,0.05,0.42],"lod":0},
+  {"id":"step-7","shape":"box","mat":"metal","lib":"metal-bare","at":[2.21,1.55,-1],"size":[0.12,0.05,0.42],"lod":0},
+  {"id":"step-8","shape":"box","mat":"metal","lib":"metal-bare","at":[-2.21,1.55,-1],"size":[0.12,0.05,0.42],"lod":0},
+  {"id":"rib","shape":"box","mat":"paint","lib":"steel-hull","at":[2.2,0.3,0.1],"size":[0.08,1.75,0.07],"lod":0},
+  {"id":"rib-2","shape":"box","mat":"paint","lib":"steel-hull","at":[-2.2,0.3,0.1],"size":[0.08,1.75,0.07],"lod":0},
+  {"id":"vent","shape":"box","mat":"paint","lib":"steel-hull","at":[1,2.32,1.4],"size":[0.5,0.2,0.42]},
+  {"id":"vent-2","shape":"box","mat":"paint","lib":"steel-hull","at":[-1,2.32,1.4],"size":[0.5,0.2,0.42]},
+  {"id":"side-port","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[2.18,1.55,0.75],"to":[2.25,1.55,0.75],"r":0.15,"seg":8,"lod":0},
+  {"id":"side-port-2","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[-2.18,1.55,0.75],"to":[-2.25,1.55,0.75],"r":0.15,"seg":8,"lod":0},
+  {"id":"rear-hatch","shape":"box","mat":"paint","lib":"paint-matte","at":[0.85,0.42,2.45],"size":[0.72,1.3,0.08],"lod":0},
+  {"id":"rear-hatch-2","shape":"box","mat":"paint","lib":"paint-matte","at":[-0.85,0.42,2.45],"size":[0.72,1.3,0.08],"lod":0},
+  {"id":"roof-hatch","shape":"cylinder","mat":"paint","lib":"steel-hull","from":[0,2.32,0.95],"to":[0,2.45,0.95],"r":0.32,"seg":14},
+  {"id":"roof-gutter","shape":"wall","mat":"paint","lib":"steel-hull","y0":2.13,"y1":2.2,"t":0.05,"pts":[[1.36,-2.18],[2.06,-1.41],[2.06,2.05],[1.71,2.4],[-1.71,2.4],[-2.06,2.05],[-2.06,-1.41],[-1.36,-2.18]],"closed":true,"lod":0}
+ ],
+ "yaw": {"min":-3.142,"max":3.142,"rate":0.105},
+ "guns": [
+  {"at":[-0.45,1.35,-1.25],"muzzle":[0,0,-4.91],"pitch":{"min":-0.14,"max":1.309,"rate":0.209},"shapes":[{"id":"breech","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0,0.9],"to":[0,0,-0.5],"r":0.23,"seg":10},{"id":"jacket","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0,-0.45],"to":[0,0,-2.55],"r":0.185,"seg":12,"r1":0.15},{"id":"barrel","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0,-2.53],"to":[0,0,-4.86],"r":0.138,"seg":12,"r1":0.105},{"id":"muzzle","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0,-4.8],"to":[0,0,-4.9],"r":0.118,"seg":12},{"id":"bore","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[0,0,-4.88],"to":[0,0,-4.91],"r":0.064,"seg":8},{"id":"bag","shape":"box","mat":"canvas","lib":"canvas","at":[0,-0.27,-1.75],"size":[0.52,0.54,0.6],"taper":0.24}]},
+  {"at":[0.45,1.35,-1.25],"muzzle":[0,0,-4.91],"pitch":{"min":-0.14,"max":1.309,"rate":0.209},"shapes":[{"id":"breech","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0,0.9],"to":[0,0,-0.5],"r":0.23,"seg":10},{"id":"jacket","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0,-0.45],"to":[0,0,-2.55],"r":0.185,"seg":12,"r1":0.15},{"id":"barrel","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0,-2.53],"to":[0,0,-4.86],"r":0.138,"seg":12,"r1":0.105},{"id":"muzzle","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0,-4.8],"to":[0,0,-4.9],"r":0.118,"seg":12},{"id":"bore","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[0,0,-4.88],"to":[0,0,-4.91],"r":0.064,"seg":8},{"id":"bag","shape":"box","mat":"canvas","lib":"canvas","at":[0,-0.27,-1.75],"size":[0.52,0.54,0.6],"taper":0.24}]}
+ ]
+}
