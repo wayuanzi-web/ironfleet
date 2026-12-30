@@ -22,7 +22,7 @@ export function placesOf(extras) {
 /**
  * `movers`＝會動的部位，爸爸排在前面。`rest` 從上一個會動的到自己；`flip`＝引擎順時針為正、模型繞 y 向左為正
  * @typedef {{ name: string, up: number, rest: Matrix4, axis: Vector3, slide: boolean, flip: number, base: number, z: number }} Mover
- * `names`＝自己和上面每一層節點的名字：那一件掉了，用名字挑出來不畫
+ * `names`＝自己和上面每一層節點的名字：那一件掉了，用名字挑出來不畫。遠層的節點寫了 `of` 就用 `of`（平常版那一件的名字）：同一個檔裡同名的會被載入器改名
  * @typedef {{ geometry: any, material: any, mover: number, local: Matrix4, spots: { id: string, mat: Matrix4, z: number }[] | null, names?: string[] }} Piece
  * @typedef {{ name: string, movers: Mover[], pieces: Piece[], points: Map<string, [number, number, number]>, hold: Map<string, { mover: number, at: Vector3 }>, radius: number, tris: number, z0: number | null, z1: number | null, wires?: any, cuts?: Map<string, import('./cuts.js').Cut> | null }} Level
  * `cuts`＝切好的塊（`cuts.js`），平常不畫；沒有就是 null
@@ -37,14 +37,14 @@ function level(root, parts) {
   const count = (/** @type {any} */ g) => (g.index ? g.index.count : g.attributes.position.count) / 3, cut = /** @type {{ node: any, names: string[] }[]} */ ([]);
   const reach = (/** @type {any} */ g, /** @type {Matrix4} */ m) => { g.boundingSphere || g.computeBoundingSphere(); const s = g.boundingSphere.clone().applyMatrix4(m); radius = Math.max(radius, s.center.length() + s.radius); };
   (function walk(/** @type {any} */ n, /** @type {number} */ up, /** @type {string[]} */ names) {
-    const x = n.userData; if (x.piece) { cut.push({ node: n, names }); return; } // 切好的塊平常不畫，另外收好
+    const x = n.userData, id = x.of || n.name; if (x.piece) { cut.push({ node: n, names }); return; } // 切好的塊平常不畫，另外收好
     if (Array.isArray(x.axis) && Number.isFinite(x.min)) {
       const w = n.matrixWorld.clone(), a = new Vector3().fromArray(x.axis).normalize(), slide = !!x.slide;
-      movers.push({ name: n.name, up, rest: inv(up).multiply(w), axis: a, slide, flip: !slide && Math.abs(a.y) > 0.7 ? -1 : 1, base: x.base || 0, z: w.elements[14] }); worlds.push(w); up = movers.length - 1;
+      movers.push({ name: id, up, rest: inv(up).multiply(w), axis: a, slide, flip: !slide && Math.abs(a.y) > 0.7 ? -1 : 1, base: x.base || 0, z: w.elements[14] }); worlds.push(w); up = movers.length - 1;
     }
-    if (POINT.test(n.name) || (up >= 0 && movers[up].name === n.name)) { const e = n.matrixWorld.elements; points.set(n.name, [e[12], e[13], e[14]]); hold.set(n.name, { mover: up, at: new Vector3(e[12], e[13], e[14]).applyMatrix4(inv(up)) }); }
+    if (POINT.test(id) || (up >= 0 && movers[up].name === id)) { const e = n.matrixWorld.elements; points.set(id, [e[12], e[13], e[14]]); hold.set(id, { mover: up, at: new Vector3(e[12], e[13], e[14]).applyMatrix4(inv(up)) }); }
     if (n.isMesh) { pieces.push({ geometry: n.geometry, material: n.material, mover: up, local: inv(up).multiply(n.matrixWorld), spots: null, names }); reach(n.geometry, n.matrixWorld); tris += count(n.geometry); }
-    for (const c of n.children) walk(c, up, c.name ? [...names, c.name] : names);
+    for (const c of n.children) walk(c, up, c.name ? [...names, c.userData.of || c.name] : names);
   })(root, -1, []);
   /** @type {Map<string, { id: string, mat: Matrix4, z: number }[]>} */ const by = new Map();
   for (const p of placesOf(root.userData)) {
