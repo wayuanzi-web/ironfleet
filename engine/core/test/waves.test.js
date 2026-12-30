@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { open, run, of, finish } from './lab.js';
 import { SPECS, ARMS, BEHAVIORS, SLOTS, RULES, group, setup, parts } from './fakes.js';
-import { lineUp } from '../roster.js';
+import { enlist, lineUp } from '../roster.js';
 import { makeCore } from '../index.js';
 
 /** 會自己沒的：進場幾秒後沉（墜）。時間寫在兵器表，存了再讀、重播都一樣 */
@@ -84,3 +84,7 @@ test('沒開無雙：編號、結果和沒有這一塊時一樣', () => {
   const b = open({ tables }, P); assert.deepEqual([...b.snapshot().units.keys()], [1, 2]); assert.equal(b.snapshot().rampage, null);
 });
 void ARMS;
+test('帶進後一段的：原來的、多出來的都是前一段的同一艘；沒帶到的才是新的', () => {
+  const carried = ['0:7', '0:8', '0:9'].map((same) => ({ same })), made = enlist({ ...setup({ groups: [group('foe', 'red', 'boat', [0, 0, 0], { count: 2, more: { carried } })], scale: [entry('foe', 2)] }), roles: [] }, units), got = made.units.map((u) => u.same);
+  assert.equal(got.length, 4); assert.deepEqual(got.slice(0, 3), ['0:7', '0:8', '0:9']); assert.equal(new Set(got).size, 4);
+});
