@@ -1,0 +1,3282 @@
+{
+ "id": "pacific.yamato-1945",
+ "schema": 1,
+ "version": "0.1.0",
+ "tier": "preview",
+ "date": "1945-04-07",
+ "fictional": false,
+ "status": {
+  "10甲": {
+   "historic": "design",
+   "breakthrough": "design"
+  }
+ },
+ "defaults": {
+  "chain": "main",
+  "role": "pilot",
+  "arms": "breakthrough",
+  "rampage": 0
+ },
+ "sides": [
+  {
+   "id": "blue",
+   "playable": true
+  },
+  {
+   "id": "red"
+  }
+ ],
+ "relations": [
+  [
+   "blue",
+   "red",
+   "enemy"
+  ]
+ ],
+ "arms": {
+  "historic": {
+   "units": {
+    "pilot": "pacific.tbm3"
+   },
+   "wip": [
+    "pilot"
+   ]
+  },
+  "breakthrough": {
+   "units": {
+    "pilot": "common.fa18e"
+   },
+   "ammo": [
+    "standard",
+    "plus"
+   ],
+   "ammoDefault": "plus"
+  }
+ },
+ "rampage": {
+  "ammo": "infinite",
+  "choices": [
+   2,
+   3
+  ],
+  "timeCapSec": 720,
+  "failAfterSec": 900
+ },
+ "chains": [
+  {
+   "id": "main",
+   "scene": "10甲",
+   "arms": [
+    "breakthrough"
+   ],
+   "rampageArms": [
+    "historic",
+    "breakthrough"
+   ],
+   "steps": [
+    {
+     "seg": "strike",
+     "roles": [
+      "pilot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "waves",
+   "scene": "10甲",
+   "arms": [
+    "historic"
+   ],
+   "rampageArms": [],
+   "steps": [
+    {
+     "seg": "waves",
+     "roles": [
+      "pilot"
+     ]
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "id": "strike",
+   "play": "strike",
+   "env": {
+    "time": "12:40",
+    "sea": 3,
+    "visibilityKm": 15,
+    "cloud": {
+     "cover": 0.8,
+     "baseM": 1500,
+     "topM": 2400,
+     "holes": 6
+    }
+   },
+   "world": {
+    "terrain": "open-sea",
+    "latLon": [
+     30.4,
+     128.1
+    ],
+    "radiusKm": 40,
+    "bounds": {
+     "follow": "yamato",
+     "warnKm": 25,
+     "returnKm": 30
+    }
+   },
+   "areas": [
+    {
+     "id": "cloud-hole",
+     "kind": "cloud-hole",
+     "at": [
+      0,
+      0
+     ],
+     "radiusM": 1800,
+     "drift": [
+      -11.3,
+      0.0
+     ]
+    },
+    {
+     "id": "squall",
+     "kind": "rain",
+     "at": [
+      -6955,
+      -1863
+     ],
+     "radiusM": 3000,
+     "topM": 2400
+    }
+   ],
+   "groups": [
+    {
+     "id": "yamato",
+     "side": "red",
+     "unit": "pacific.yamato-1945",
+     "name": "ship.yamato",
+     "at": [
+      0,
+      0
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -20000,
+       0
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "yahagi",
+     "side": "red",
+     "unit": "pacific.yahagi-1945",
+     "name": "ship.yahagi",
+     "at": [
+      -1500,
+      0
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -21500,
+       0
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "suzutsuki",
+     "side": "red",
+     "unit": "pacific.akizuki-1945",
+     "name": "ship.suzutsuki",
+     "at": [
+      -1061,
+      1061
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -21061,
+       1061
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "isokaze",
+     "side": "red",
+     "unit": "pacific.kagero-1945",
+     "name": "ship.isokaze",
+     "at": [
+      0,
+      1500
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -20000,
+       1500
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "hamakaze",
+     "side": "red",
+     "unit": "pacific.kagero-1945",
+     "name": "ship.hamakaze",
+     "at": [
+      1061,
+      1061
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -18939,
+       1061
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "yukikaze",
+     "side": "red",
+     "unit": "pacific.kagero-1945",
+     "name": "ship.yukikaze",
+     "at": [
+      1500,
+      0
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -18500,
+       0
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "kasumi",
+     "side": "red",
+     "unit": "pacific.asashio-1945",
+     "name": "ship.kasumi",
+     "at": [
+      1061,
+      -1061
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -18939,
+       -1061
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "hatsushimo",
+     "side": "red",
+     "unit": "pacific.hatsuharu-1945",
+     "name": "ship.hatsushimo",
+     "at": [
+      0,
+      -1500
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -20000,
+       -1500
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "fuyutsuki",
+     "side": "red",
+     "unit": "pacific.akizuki-1945",
+     "name": "ship.fuyutsuki",
+     "at": [
+      -1061,
+      -1061
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -21061,
+       -1061
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "asashimo",
+     "side": "red",
+     "unit": "pacific.yugumo-1945",
+     "name": "ship.asashimo",
+     "at": [
+      8660,
+      -5000
+     ],
+     "hdg": 270,
+     "speed": 0,
+     "order": {
+      "do": "hold"
+     }
+    },
+    {
+     "id": "zeros",
+     "side": "red",
+     "unit": "pacific.a6m5",
+     "count": 4,
+     "at": [
+      0,
+      7000
+     ],
+     "hdg": 180,
+     "alt": 1800,
+     "formation": {
+      "type": "vee",
+      "spacingM": 80
+     },
+     "enter": "event",
+     "order": {
+      "do": "intercept",
+      "target": "player"
+     }
+    }
+   ],
+   "sets": {
+    "escort": [
+     "yahagi",
+     "suzutsuki",
+     "isokaze",
+     "hamakaze",
+     "yukikaze",
+     "kasumi",
+     "hatsushimo",
+     "fuyutsuki",
+     "asashimo"
+    ]
+   },
+   "events": [
+    {
+     "id": "zeros-in",
+     "when": {
+      "t": 40
+     },
+     "do": {
+      "spawn": [
+       "zeros"
+      ]
+     }
+    },
+    {
+     "id": "rain-warn",
+     "when": {
+      "t": 330
+     },
+     "do": {
+      "report": "report.yamato-rain"
+     }
+    },
+    {
+     "id": "rain-in",
+     "when": {
+      "t": 420
+     },
+     "do": {
+      "env": {
+       "visibilityKm": 5
+      },
+      "overSec": 30
+     }
+    }
+   ],
+   "roles": {
+    "pilot": {
+     "side": "blue",
+     "seat": "air",
+     "preset": {
+      "historic": "torpedo",
+      "breakthrough": "modern"
+     },
+     "start": {
+      "from": "air",
+      "at": [
+       0,
+       -11000
+      ],
+      "hdg": 0,
+      "alt": 1600
+     },
+     "onPlayerLost": {
+      "do": "end"
+     },
+     "onDry": {
+      "breakthrough": [
+       {
+        "when": {
+         "not": {
+          "doomed": {
+           "group": "yamato",
+           "atLeast": 1
+          }
+         }
+        },
+        "do": "resupply",
+        "beyond": {
+         "group": "yamato",
+         "m": 5000
+        },
+        "sec": 5,
+        "times": 1,
+        "text": "dry.yamato-once"
+       },
+       {
+        "do": "other-weapon",
+        "weapon": "common.gun-20",
+        "text": "dry.yamato-guns",
+        "retry": true
+       }
+      ],
+      "historic": {
+       "do": "other-weapon",
+       "weapon": "common.gun-20",
+       "text": "dry.yamato-guns"
+      }
+     },
+     "goal": {
+      "breakthrough": {
+       "win": {
+        "sink": {
+         "group": "yamato"
+        }
+       },
+       "stars": [
+        {
+         "win": true
+        },
+        {
+         "all": [
+          {
+           "close": {
+            "rule": "@passRule"
+           }
+          },
+          {
+           "not": {
+            "player-lost": true
+           }
+          }
+         ]
+        },
+        {
+         "sink-class": {
+          "group": "yamato",
+          "class": "@order"
+         }
+        }
+       ],
+       "orders": [
+        {
+         "id": "cap-left",
+         "text": "order.yamato-cap-left",
+         "kind": "roll",
+         "target": "yamato",
+         "class": "cap-left",
+         "need": {
+          "where": "underwater",
+          "hits": 4
+         },
+         "tips": [
+          {
+           "text": "tip.yamato-port-mid",
+           "done": {
+            "hit": {
+             "group": "yamato",
+             "by": "player",
+             "atLeast": 4,
+             "aspect": "port",
+             "part": "mid"
+            }
+           }
+          }
+         ],
+         "first": 1
+        },
+        {
+         "id": "cap-right",
+         "text": "order.yamato-cap-right",
+         "kind": "roll",
+         "target": "yamato",
+         "class": "cap-right",
+         "need": {
+          "where": "underwater",
+          "hits": 4
+         },
+         "tips": [
+          {
+           "text": "tip.yamato-stbd-mid",
+           "done": {
+            "hit": {
+             "group": "yamato",
+             "by": "player",
+             "atLeast": 4,
+             "aspect": "starboard",
+             "part": "mid"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "id": "stern",
+         "text": "order.yamato-stern",
+         "kind": "flood",
+         "target": "yamato",
+         "class": "stern",
+         "need": {
+          "where": "underwater",
+          "hits": 4
+         },
+         "tips": [
+          {
+           "text": "tip.yamato-stern",
+           "done": {
+            "hit": {
+             "group": "yamato",
+             "by": "player",
+             "atLeast": 4,
+             "part": "stern"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "id": "magazine-1",
+         "text": "order.yamato-magazine-1",
+         "kind": "blast",
+         "target": "yamato",
+         "class": "magazine-1",
+         "need": {
+          "where": "turret",
+          "hits": 3
+         },
+         "tips": [
+          {
+           "text": "tip.yamato-turret-1",
+           "done": {
+            "hit": {
+             "group": "yamato",
+             "by": "player",
+             "atLeast": 3,
+             "part": "magazine-1"
+            }
+           }
+          },
+          {
+           "text": "tip.yamato-fuse"
+          }
+         ],
+         "first": 2
+        },
+        {
+         "id": "magazine-2",
+         "text": "order.yamato-magazine-2",
+         "kind": "blast",
+         "target": "yamato",
+         "class": "magazine-2",
+         "need": {
+          "where": "turret",
+          "hits": 3
+         },
+         "tips": [
+          {
+           "text": "tip.yamato-turret-2",
+           "done": {
+            "hit": {
+             "group": "yamato",
+             "by": "player",
+             "atLeast": 3,
+             "part": "magazine-2"
+            }
+           }
+          },
+          {
+           "text": "tip.yamato-fuse"
+          }
+         ]
+        },
+        {
+         "id": "magazine-3",
+         "text": "order.yamato-magazine-3",
+         "kind": "blast",
+         "target": "yamato",
+         "class": "magazine-3",
+         "need": {
+          "where": "turret",
+          "hits": 3
+         },
+         "tips": [
+          {
+           "text": "tip.yamato-turret-3",
+           "done": {
+            "hit": {
+             "group": "yamato",
+             "by": "player",
+             "atLeast": 3,
+             "part": "magazine-3"
+            }
+           }
+          },
+          {
+           "text": "tip.yamato-fuse"
+          }
+         ]
+        },
+        {
+         "id": "capsize-explode",
+         "text": "order.yamato-capsize-explode",
+         "kind": "roll",
+         "target": "yamato",
+         "class": "capsize-explode",
+         "need": {
+          "where": "underwater",
+          "hits": 6
+         },
+         "tips": [
+          {
+           "text": "tip.yamato-port-bow",
+           "done": {
+            "hit": {
+             "group": "yamato",
+             "by": "player",
+             "atLeast": 1,
+             "aspect": "port",
+             "part": "bow"
+            }
+           }
+          },
+          {
+           "text": "tip.yamato-port-mid",
+           "done": {
+            "hit": {
+             "group": "yamato",
+             "by": "player",
+             "atLeast": 4,
+             "aspect": "port",
+             "part": "mid"
+            }
+           }
+          },
+          {
+           "text": "tip.yamato-stbd-last",
+           "done": {
+            "hit": {
+             "group": "yamato",
+             "by": "player",
+             "atLeast": 1,
+             "aspect": "starboard",
+             "part": "mid"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "id": "even",
+         "text": "order.yamato-even",
+         "kind": "flood",
+         "target": "yamato",
+         "class": "even",
+         "need": {
+          "where": "underwater",
+          "hits": 10
+         },
+         "tips": [
+          {
+           "text": "tip.yamato-even-bow",
+           "done": {
+            "all": [
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 1,
+               "aspect": "port",
+               "part": "bow"
+              }
+             },
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 1,
+               "aspect": "starboard",
+               "part": "bow"
+              }
+             }
+            ]
+           }
+          },
+          {
+           "text": "tip.yamato-even-stern",
+           "done": {
+            "all": [
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 1,
+               "aspect": "port",
+               "part": "stern"
+              }
+             },
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 1,
+               "aspect": "starboard",
+               "part": "stern"
+              }
+             }
+            ]
+           }
+          },
+          {
+           "text": "tip.yamato-even-mid",
+           "done": {
+            "all": [
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 1,
+               "aspect": "port",
+               "part": "mid"
+              }
+             },
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 1,
+               "aspect": "starboard",
+               "part": "mid"
+              }
+             }
+            ]
+           }
+          },
+          {
+           "text": "tip.yamato-even-bow",
+           "done": {
+            "all": [
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 2,
+               "aspect": "port",
+               "part": "bow"
+              }
+             },
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 2,
+               "aspect": "starboard",
+               "part": "bow"
+              }
+             }
+            ]
+           }
+          },
+          {
+           "text": "tip.yamato-even-stern",
+           "done": {
+            "all": [
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 2,
+               "aspect": "port",
+               "part": "stern"
+              }
+             },
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 2,
+               "aspect": "starboard",
+               "part": "stern"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "id": "bow",
+         "text": "order.yamato-bow",
+         "kind": "flood",
+         "target": "yamato",
+         "class": "bow",
+         "need": {
+          "where": "underwater",
+          "hits": 6
+         },
+         "tips": [
+          {
+           "text": "tip.yamato-bow-both",
+           "done": {
+            "all": [
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 3,
+               "aspect": "port",
+               "part": "bow"
+              }
+             },
+             {
+              "hit": {
+               "group": "yamato",
+               "by": "player",
+               "atLeast": 3,
+               "aspect": "starboard",
+               "part": "bow"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "id": "pull-teeth",
+         "text": "order.yamato-pull-teeth",
+         "kind": "strip",
+         "target": "yamato",
+         "when": {
+          "sequence": {
+           "steps": [
+            {
+             "all": [
+              {
+               "disabled": {
+                "group": "yamato",
+                "what": "guns"
+               }
+              },
+              {
+               "disabled": {
+                "group": "yamato",
+                "what": "aa",
+                "leftAtMost": 0.33
+               }
+              }
+             ]
+            },
+            {
+             "sink": {
+              "group": "yamato"
+             }
+            }
+           ]
+          }
+         },
+         "need": {
+          "where": "turret",
+          "hits": 6
+         },
+         "tips": [
+          {
+           "text": "tip.yamato-turrets",
+           "done": {
+            "disabled": {
+             "group": "yamato",
+             "what": "guns"
+            }
+           }
+          },
+          {
+           "text": "tip.yamato-flak",
+           "done": {
+            "disabled": {
+             "group": "yamato",
+             "what": "aa",
+             "leftAtMost": 0.33
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "rampage": {
+       "win": {
+        "all": [
+         {
+          "sink": {
+           "group": "yamato"
+          }
+         },
+         {
+          "cleared": {
+           "group": [
+            "escort",
+            "zeros"
+           ],
+           "atLeastFrac": 0.8
+          }
+         },
+         {
+          "cleared": {
+           "group": [
+            "escort",
+            "zeros"
+           ],
+           "by": "player",
+           "atLeastFrac": 0.34
+          }
+         }
+        ]
+       },
+       "stars": [
+        {
+         "win": true
+        },
+        {
+         "win": {
+          "within": 360
+         }
+        },
+        {
+         "not": {
+          "player-lost": true
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "budget": [
+    {
+     "item": "slots.ship",
+     "to": 13,
+     "why": "無雙的圓陣加外圈一次看得到"
+    },
+    {
+     "item": "inflight.missile",
+     "to": 32,
+     "why": "無雙不要一直等前面的飛完"
+    },
+    {
+     "item": "inflight.bomb",
+     "to": 48,
+     "why": "無雙不要一直等前面的飛完"
+    },
+    {
+     "item": "inflight.torpedo",
+     "to": 12,
+     "why": "四趟扇形的航跡都看得到"
+    },
+    {
+     "item": "closeSegs",
+     "to": 3,
+     "why": "大和是主角，整艘開近景"
+    },
+    {
+     "item": "particles",
+     "to": "unlimited",
+     "when": "cinematic",
+     "minFps": 30,
+     "why": "殉爆與沉沒是招牌瞬間"
+    }
+   ],
+   "rampage": {
+    "patch": [
+     {
+      "set": "events.zeros-in.when",
+      "to": {
+       "t": 20
+      }
+     },
+     {
+      "remove": "events.rain-warn"
+     },
+     {
+      "remove": "events.rain-in"
+     }
+    ],
+    "scale": [
+     {
+      "group": "escort",
+      "base": 9,
+      "batch": 3,
+      "liveMax": 12,
+      "nextAt": 9,
+      "from": [
+       {
+        "at": [
+         -5657,
+         -5657
+        ],
+        "hdg": 270
+       },
+       {
+        "at": [
+         -5657,
+         5657
+        ],
+        "hdg": 270
+       },
+       {
+        "at": [
+         8000,
+         0
+        ],
+        "hdg": 270
+       }
+      ],
+      "queue": [
+       {
+        "unit": "pacific.akizuki-1945"
+       },
+       {
+        "unit": "pacific.kagero-1945"
+       },
+       {
+        "unit": "pacific.kagero-1945"
+       }
+      ]
+     },
+     {
+      "group": "zeros",
+      "base": 8,
+      "batch": 4,
+      "liveMax": 12,
+      "nextAt": 8,
+      "from": [
+       {
+        "at": [
+         0,
+         8000
+        ],
+        "hdg": 180,
+        "alt": 2000
+       },
+       {
+        "at": [
+         8000,
+         0
+        ],
+        "hdg": 270,
+        "alt": 2000
+       },
+       {
+        "at": [
+         -5700,
+         -5700
+        ],
+        "hdg": 45,
+        "alt": 2000
+       }
+      ]
+     }
+    ],
+    "attackersScale": 1.5,
+    "mainTough": {
+     "group": "yamato",
+     "hpScale": 1.5
+    },
+    "byArms": {
+     "historic": {
+      "playerBoost": {
+       "salvo": 3,
+       "damage": 2,
+       "blast": 1.5,
+       "aimAssist": 1.3,
+       "byWeapon": {
+        "gun": {
+         "damage": 3,
+         "shellSpeed": 1.3
+        }
+       }
+      },
+      "timeScale": 1.33,
+      "patch": [
+       {
+        "set": "roles.pilot.start.at",
+        "to": [
+         0,
+         -3000
+        ]
+       },
+       {
+        "set": "roles.pilot.start.alt",
+        "to": 250
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "waves",
+   "play": "strike",
+   "env": {
+    "time": "12:40",
+    "sea": 3,
+    "visibilityKm": 15,
+    "cloud": {
+     "cover": 0.8,
+     "baseM": 900,
+     "topM": 1800,
+     "holes": 6
+    }
+   },
+   "world": {
+    "terrain": "open-sea",
+    "latLon": [
+     30.4,
+     128.1
+    ],
+    "radiusKm": 40,
+    "bounds": {
+     "follow": "yamato",
+     "warnKm": 25,
+     "returnKm": 30
+    }
+   },
+   "areas": [
+    {
+     "id": "cloud-hole",
+     "kind": "cloud-hole",
+     "at": [
+      0,
+      0
+     ],
+     "radiusM": 1800,
+     "drift": [
+      -11.3,
+      0.0
+     ]
+    },
+    {
+     "id": "squall",
+     "kind": "rain",
+     "at": [
+      -6955,
+      -1863
+     ],
+     "radiusM": 3000,
+     "topM": 2400
+    }
+   ],
+   "groups": [
+    {
+     "id": "yamato",
+     "side": "red",
+     "unit": "pacific.yamato-1945",
+     "name": "ship.yamato",
+     "at": [
+      0,
+      0
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -20000,
+       0
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "yahagi",
+     "side": "red",
+     "unit": "pacific.yahagi-1945",
+     "name": "ship.yahagi",
+     "at": [
+      -1500,
+      0
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -21500,
+       0
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "suzutsuki",
+     "side": "red",
+     "unit": "pacific.akizuki-1945",
+     "name": "ship.suzutsuki",
+     "at": [
+      -1061,
+      1061
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -21061,
+       1061
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "isokaze",
+     "side": "red",
+     "unit": "pacific.kagero-1945",
+     "name": "ship.isokaze",
+     "at": [
+      0,
+      1500
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -20000,
+       1500
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "hamakaze",
+     "side": "red",
+     "unit": "pacific.kagero-1945",
+     "name": "ship.hamakaze",
+     "at": [
+      1061,
+      1061
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -18939,
+       1061
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "yukikaze",
+     "side": "red",
+     "unit": "pacific.kagero-1945",
+     "name": "ship.yukikaze",
+     "at": [
+      1500,
+      0
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -18500,
+       0
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "kasumi",
+     "side": "red",
+     "unit": "pacific.asashio-1945",
+     "name": "ship.kasumi",
+     "at": [
+      1061,
+      -1061
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -18939,
+       -1061
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "hatsushimo",
+     "side": "red",
+     "unit": "pacific.hatsuharu-1945",
+     "name": "ship.hatsushimo",
+     "at": [
+      0,
+      -1500
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -20000,
+       -1500
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "fuyutsuki",
+     "side": "red",
+     "unit": "pacific.akizuki-1945",
+     "name": "ship.fuyutsuki",
+     "at": [
+      -1061,
+      -1061
+     ],
+     "hdg": 270,
+     "speed": 11.3,
+     "order": {
+      "do": "goto",
+      "at": [
+       -21061,
+       -1061
+      ],
+      "speed": 11.3
+     }
+    },
+    {
+     "id": "asashimo",
+     "side": "red",
+     "unit": "pacific.yugumo-1945",
+     "name": "ship.asashimo",
+     "at": [
+      8660,
+      -5000
+     ],
+     "hdg": 270,
+     "speed": 0,
+     "order": {
+      "do": "hold"
+     }
+    }
+   ],
+   "roles": {
+    "pilot": {
+     "side": "blue",
+     "seat": "air",
+     "preset": "torpedo",
+     "start": {
+      "from": "air",
+      "at": [
+       0,
+       -4000
+      ],
+      "hdg": 0,
+      "alt": 250
+     },
+     "onPlayerLost": {
+      "do": "end"
+     },
+     "onDry": {
+      "do": "other-weapon",
+      "weapon": "common.gun-20",
+      "text": "dry.yamato-guns"
+     },
+     "goal": {
+      "historic": {
+       "win": {
+        "all": [
+         {
+          "sink": {
+           "group": "yamato"
+          }
+         },
+         {
+          "hit": {
+           "group": "yamato",
+           "by": "player",
+           "atLeast": 1
+          }
+         }
+        ]
+       },
+       "stars": [
+        {
+         "win": true
+        },
+        {
+         "not": {
+          "player-lost": true
+         }
+        },
+        {
+         "hit": {
+          "group": "yamato",
+          "by": "player",
+          "atLeast": 2
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "variants": [
+  {
+   "id": "cloud-1500",
+   "set": "cloud",
+   "first": 1,
+   "patch": [
+    {
+     "set": "segments.strike.env.cloud.baseM",
+     "to": 1500
+    },
+    {
+     "set": "segments.strike.env.cloud.topM",
+     "to": 2400
+    }
+   ]
+  },
+  {
+   "id": "cloud-900",
+   "set": "cloud",
+   "patch": [
+    {
+     "set": "segments.strike.env.cloud.baseM",
+     "to": 900
+    },
+    {
+     "set": "segments.strike.env.cloud.topM",
+     "to": 1800
+    }
+   ]
+  },
+  {
+   "id": "cloud-600",
+   "set": "cloud",
+   "patch": [
+    {
+     "set": "segments.strike.env.cloud.baseM",
+     "to": 600
+    },
+    {
+     "set": "segments.strike.env.cloud.topM",
+     "to": 1500
+    }
+   ]
+  },
+  {
+   "id": "course-west-rain-left",
+   "set": "course",
+   "first": 1,
+   "patch": [
+    {
+     "set": "segments.strike.groups.yamato.at",
+     "to": [
+      0,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yamato.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.yamato.order.at",
+     "to": [
+      -20000,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.at",
+     "to": [
+      -1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.yahagi.order.at",
+     "to": [
+      -21500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.at",
+     "to": [
+      -1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.order.at",
+     "to": [
+      -21061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.at",
+     "to": [
+      0,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.isokaze.order.at",
+     "to": [
+      -20000,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.at",
+     "to": [
+      1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.order.at",
+     "to": [
+      -18939,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.at",
+     "to": [
+      1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.order.at",
+     "to": [
+      -18500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.at",
+     "to": [
+      1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.kasumi.order.at",
+     "to": [
+      -18939,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.at",
+     "to": [
+      0,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.order.at",
+     "to": [
+      -20000,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.at",
+     "to": [
+      -1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.order.at",
+     "to": [
+      -21061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.at",
+     "to": [
+      8660,
+      -5000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.areas.cloud-hole.drift",
+     "to": [
+      -11.3,
+      0.0
+     ]
+    },
+    {
+     "set": "segments.strike.areas.squall.at",
+     "to": [
+      -6955,
+      -1863
+     ]
+    }
+   ]
+  },
+  {
+   "id": "course-west-rain-right",
+   "set": "course",
+   "patch": [
+    {
+     "set": "segments.strike.groups.yamato.at",
+     "to": [
+      0,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yamato.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.yamato.order.at",
+     "to": [
+      -20000,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.at",
+     "to": [
+      -1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.yahagi.order.at",
+     "to": [
+      -21500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.at",
+     "to": [
+      -1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.order.at",
+     "to": [
+      -21061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.at",
+     "to": [
+      0,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.isokaze.order.at",
+     "to": [
+      -20000,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.at",
+     "to": [
+      1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.order.at",
+     "to": [
+      -18939,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.at",
+     "to": [
+      1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.order.at",
+     "to": [
+      -18500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.at",
+     "to": [
+      1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.kasumi.order.at",
+     "to": [
+      -18939,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.at",
+     "to": [
+      0,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.order.at",
+     "to": [
+      -20000,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.at",
+     "to": [
+      -1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.order.at",
+     "to": [
+      -21061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.at",
+     "to": [
+      8660,
+      -5000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.hdg",
+     "to": 270
+    },
+    {
+     "set": "segments.strike.areas.cloud-hole.drift",
+     "to": [
+      -11.3,
+      0.0
+     ]
+    },
+    {
+     "set": "segments.strike.areas.squall.at",
+     "to": [
+      -6955,
+      1863
+     ]
+    }
+   ]
+  },
+  {
+   "id": "course-east-rain-left",
+   "set": "course",
+   "patch": [
+    {
+     "set": "segments.strike.groups.yamato.at",
+     "to": [
+      0,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yamato.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.yamato.order.at",
+     "to": [
+      20000,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.at",
+     "to": [
+      1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.yahagi.order.at",
+     "to": [
+      21500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.at",
+     "to": [
+      1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.order.at",
+     "to": [
+      21061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.at",
+     "to": [
+      0,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.isokaze.order.at",
+     "to": [
+      20000,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.at",
+     "to": [
+      -1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.order.at",
+     "to": [
+      18939,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.at",
+     "to": [
+      -1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.order.at",
+     "to": [
+      18500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.at",
+     "to": [
+      -1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.kasumi.order.at",
+     "to": [
+      18939,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.at",
+     "to": [
+      0,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.order.at",
+     "to": [
+      20000,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.at",
+     "to": [
+      1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.order.at",
+     "to": [
+      21061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.at",
+     "to": [
+      -8660,
+      5000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.areas.cloud-hole.drift",
+     "to": [
+      11.3,
+      0.0
+     ]
+    },
+    {
+     "set": "segments.strike.areas.squall.at",
+     "to": [
+      6955,
+      1863
+     ]
+    }
+   ]
+  },
+  {
+   "id": "course-east-rain-right",
+   "set": "course",
+   "patch": [
+    {
+     "set": "segments.strike.groups.yamato.at",
+     "to": [
+      0,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yamato.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.yamato.order.at",
+     "to": [
+      20000,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.at",
+     "to": [
+      1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.yahagi.order.at",
+     "to": [
+      21500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.at",
+     "to": [
+      1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.order.at",
+     "to": [
+      21061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.at",
+     "to": [
+      0,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.isokaze.order.at",
+     "to": [
+      20000,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.at",
+     "to": [
+      -1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.order.at",
+     "to": [
+      18939,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.at",
+     "to": [
+      -1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.order.at",
+     "to": [
+      18500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.at",
+     "to": [
+      -1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.kasumi.order.at",
+     "to": [
+      18939,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.at",
+     "to": [
+      0,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.order.at",
+     "to": [
+      20000,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.at",
+     "to": [
+      1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.order.at",
+     "to": [
+      21061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.at",
+     "to": [
+      -8660,
+      5000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.hdg",
+     "to": 90
+    },
+    {
+     "set": "segments.strike.areas.cloud-hole.drift",
+     "to": [
+      11.3,
+      0.0
+     ]
+    },
+    {
+     "set": "segments.strike.areas.squall.at",
+     "to": [
+      6955,
+      -1863
+     ]
+    }
+   ]
+  },
+  {
+   "id": "course-north-rain-left",
+   "set": "course",
+   "patch": [
+    {
+     "set": "segments.strike.groups.yamato.at",
+     "to": [
+      0,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yamato.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.yamato.order.at",
+     "to": [
+      0,
+      20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.at",
+     "to": [
+      0,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.yahagi.order.at",
+     "to": [
+      0,
+      21500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.at",
+     "to": [
+      1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.order.at",
+     "to": [
+      1061,
+      21061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.at",
+     "to": [
+      1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.isokaze.order.at",
+     "to": [
+      1500,
+      20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.at",
+     "to": [
+      1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.order.at",
+     "to": [
+      1061,
+      18939
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.at",
+     "to": [
+      0,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.order.at",
+     "to": [
+      0,
+      18500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.at",
+     "to": [
+      -1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.kasumi.order.at",
+     "to": [
+      -1061,
+      18939
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.at",
+     "to": [
+      -1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.order.at",
+     "to": [
+      -1500,
+      20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.at",
+     "to": [
+      -1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.order.at",
+     "to": [
+      -1061,
+      21061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.at",
+     "to": [
+      -5000,
+      -8660
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.areas.cloud-hole.drift",
+     "to": [
+      0.0,
+      11.3
+     ]
+    },
+    {
+     "set": "segments.strike.areas.squall.at",
+     "to": [
+      -1863,
+      6955
+     ]
+    }
+   ]
+  },
+  {
+   "id": "course-north-rain-right",
+   "set": "course",
+   "patch": [
+    {
+     "set": "segments.strike.groups.yamato.at",
+     "to": [
+      0,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yamato.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.yamato.order.at",
+     "to": [
+      0,
+      20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.at",
+     "to": [
+      0,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.yahagi.order.at",
+     "to": [
+      0,
+      21500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.at",
+     "to": [
+      1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.order.at",
+     "to": [
+      1061,
+      21061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.at",
+     "to": [
+      1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.isokaze.order.at",
+     "to": [
+      1500,
+      20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.at",
+     "to": [
+      1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.order.at",
+     "to": [
+      1061,
+      18939
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.at",
+     "to": [
+      0,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.order.at",
+     "to": [
+      0,
+      18500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.at",
+     "to": [
+      -1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.kasumi.order.at",
+     "to": [
+      -1061,
+      18939
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.at",
+     "to": [
+      -1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.order.at",
+     "to": [
+      -1500,
+      20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.at",
+     "to": [
+      -1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.order.at",
+     "to": [
+      -1061,
+      21061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.at",
+     "to": [
+      -5000,
+      -8660
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.hdg",
+     "to": 0
+    },
+    {
+     "set": "segments.strike.areas.cloud-hole.drift",
+     "to": [
+      0.0,
+      11.3
+     ]
+    },
+    {
+     "set": "segments.strike.areas.squall.at",
+     "to": [
+      1863,
+      6955
+     ]
+    }
+   ]
+  },
+  {
+   "id": "course-south-rain-left",
+   "set": "course",
+   "patch": [
+    {
+     "set": "segments.strike.groups.yamato.at",
+     "to": [
+      0,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yamato.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.yamato.order.at",
+     "to": [
+      0,
+      -20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.at",
+     "to": [
+      0,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.yahagi.order.at",
+     "to": [
+      0,
+      -21500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.at",
+     "to": [
+      -1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.order.at",
+     "to": [
+      -1061,
+      -21061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.at",
+     "to": [
+      -1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.isokaze.order.at",
+     "to": [
+      -1500,
+      -20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.at",
+     "to": [
+      -1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.order.at",
+     "to": [
+      -1061,
+      -18939
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.at",
+     "to": [
+      0,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.order.at",
+     "to": [
+      0,
+      -18500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.at",
+     "to": [
+      1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.kasumi.order.at",
+     "to": [
+      1061,
+      -18939
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.at",
+     "to": [
+      1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.order.at",
+     "to": [
+      1500,
+      -20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.at",
+     "to": [
+      1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.order.at",
+     "to": [
+      1061,
+      -21061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.at",
+     "to": [
+      5000,
+      8660
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.areas.cloud-hole.drift",
+     "to": [
+      0.0,
+      -11.3
+     ]
+    },
+    {
+     "set": "segments.strike.areas.squall.at",
+     "to": [
+      1863,
+      -6955
+     ]
+    }
+   ]
+  },
+  {
+   "id": "course-south-rain-right",
+   "set": "course",
+   "patch": [
+    {
+     "set": "segments.strike.groups.yamato.at",
+     "to": [
+      0,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yamato.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.yamato.order.at",
+     "to": [
+      0,
+      -20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.at",
+     "to": [
+      0,
+      -1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yahagi.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.yahagi.order.at",
+     "to": [
+      0,
+      -21500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.at",
+     "to": [
+      -1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.suzutsuki.order.at",
+     "to": [
+      -1061,
+      -21061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.at",
+     "to": [
+      -1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.isokaze.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.isokaze.order.at",
+     "to": [
+      -1500,
+      -20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.at",
+     "to": [
+      -1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.hamakaze.order.at",
+     "to": [
+      -1061,
+      -18939
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.at",
+     "to": [
+      0,
+      1500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.yukikaze.order.at",
+     "to": [
+      0,
+      -18500
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.at",
+     "to": [
+      1061,
+      1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.kasumi.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.kasumi.order.at",
+     "to": [
+      1061,
+      -18939
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.at",
+     "to": [
+      1500,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.hatsushimo.order.at",
+     "to": [
+      1500,
+      -20000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.at",
+     "to": [
+      1061,
+      -1061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.groups.fuyutsuki.order.at",
+     "to": [
+      1061,
+      -21061
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.at",
+     "to": [
+      5000,
+      8660
+     ]
+    },
+    {
+     "set": "segments.strike.groups.asashimo.hdg",
+     "to": 180
+    },
+    {
+     "set": "segments.strike.areas.cloud-hole.drift",
+     "to": [
+      0.0,
+      -11.3
+     ]
+    },
+    {
+     "set": "segments.strike.areas.squall.at",
+     "to": [
+      -1863,
+      -6955
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zeros-north",
+   "set": "zeros",
+   "first": 1,
+   "patch": [
+    {
+     "set": "segments.strike.groups.zeros.at",
+     "to": [
+      0,
+      7000
+     ]
+    },
+    {
+     "set": "segments.strike.groups.zeros.hdg",
+     "to": 180
+    }
+   ]
+  },
+  {
+   "id": "zeros-east",
+   "set": "zeros",
+   "patch": [
+    {
+     "set": "segments.strike.groups.zeros.at",
+     "to": [
+      8000,
+      0
+     ]
+    },
+    {
+     "set": "segments.strike.groups.zeros.hdg",
+     "to": 270
+    }
+   ]
+  },
+  {
+   "id": "zeros-southwest",
+   "set": "zeros",
+   "patch": [
+    {
+     "set": "segments.strike.groups.zeros.at",
+     "to": [
+      -4400,
+      -4400
+     ]
+    },
+    {
+     "set": "segments.strike.groups.zeros.hdg",
+     "to": 45
+    }
+   ]
+  }
+ ],
+ "challenges": [
+  {
+   "id": "low-cloud",
+   "text": "challenge.yamato-low-cloud",
+   "patch": [
+    {
+     "set": "segments.strike.env.cloud.baseM",
+     "to": 600
+    },
+    {
+     "set": "segments.strike.env.cloud.topM",
+     "to": 1500
+    }
+   ]
+  }
+ ],
+ "badges": [
+  {
+   "id": "no-damage",
+   "text": "badge.yamato-no-damage",
+   "arms": [
+    "breakthrough"
+   ],
+   "when": {
+    "hull": {
+     "group": "player",
+     "atLeastFrac": 0.5
+    }
+   }
+  },
+  {
+   "id": "all-ten",
+   "text": "badge.yamato-all-ten",
+   "when": {
+    "sink": {
+     "group": [
+      "yamato",
+      "yahagi",
+      "suzutsuki",
+      "isokaze",
+      "hamakaze",
+      "yukikaze",
+      "kasumi",
+      "hatsushimo",
+      "fuyutsuki",
+      "asashimo"
+     ],
+     "atLeast": "all"
+    }
+   }
+  }
+ ],
+ "sinkTuning": {
+  "historic": {
+   "yamato": {
+    "clockScale": 30,
+    "counterFloodMaxM3": 2500,
+    "innerBreach": 0.2,
+    "magazine": {
+     "direct": false,
+     "fire": false,
+     "capsize": true,
+     "tiltDeg": 120
+    },
+    "burnPumpSec": 60
+   }
+  },
+  "breakthrough": {
+   "yamato": {
+    "clockScale": 30,
+    "counterFloodMaxM3": 2000,
+    "innerBreach": 0.2,
+    "magazine": {
+     "direct": true,
+     "igniteBy": [
+      "bomb",
+      "missile"
+     ],
+     "directHits": 3,
+     "fuseSec": 40,
+     "fire": true,
+     "burnSec": 100,
+     "capsize": true,
+     "tiltDeg": 120
+    },
+    "burnPumpSec": 0
+   }
+  },
+  "rampage": {
+   "yamato": {
+    "clockScale": 30,
+    "counterFloodMaxM3": 2500,
+    "innerBreach": 0.2,
+    "magazine": {
+     "direct": true,
+     "igniteBy": [
+      "bomb",
+      "missile"
+     ],
+     "directHits": 3,
+     "fuseSec": 40,
+     "fire": true,
+     "burnSec": 100,
+     "capsize": true,
+     "tiltDeg": 120
+    },
+    "burnPumpSec": 0
+   }
+  }
+ },
+ "scaleNote": [
+  {
+   "kind": "time",
+   "text": "yamato-1945.scale.time"
+  },
+  {
+   "kind": "tough",
+   "text": "yamato-1945.scale.tough"
+  },
+  {
+   "kind": "behavior",
+   "text": "yamato-1945.scale.near-miss"
+  },
+  {
+   "kind": "count",
+   "text": "yamato-1945.scale.zeros"
+  },
+  {
+   "kind": "distance",
+   "text": "yamato-1945.scale.distance"
+  }
+ ],
+ "substitutes": [
+  {
+   "unit": "pacific.akizuki-1945",
+   "use": "pacific.kagero-1945",
+   "text": "sub.yamato-akizuki"
+  },
+  {
+   "unit": "pacific.yugumo-1945",
+   "use": "pacific.kagero-1945",
+   "text": "sub.yamato-yugumo"
+  },
+  {
+   "unit": "pacific.asashio-1945",
+   "use": "pacific.kagero-1945",
+   "text": "sub.yamato-asashio"
+  },
+  {
+   "unit": "pacific.hatsuharu-1945",
+   "use": "pacific.kagero-1945",
+   "text": "sub.yamato-hatsuharu"
+  }
+ ],
+ "gameAdded": [
+  {
+   "id": "zeros",
+   "arms": [
+    "breakthrough"
+   ],
+   "rampageArms": [
+    "historic",
+    "breakthrough"
+   ],
+   "show": "once"
+  }
+ ],
+ "text": "yamato-1945",
+ "card": "yamato-1945"
+}
