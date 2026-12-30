@@ -1,6 +1,7 @@
 // 母艦在前一段沉了、天上的飛機還活著：下一段這幾架從空中開始。規則在 engine/core/DAMAGE.md「搭載」
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { cleared } from './aboard-play.mjs';
 import { battle, campaign, core, enter, group, part, setupOf, start, SPECS } from './chain-fight.mjs';
 import { RULES, setup } from '../../engine/core/test/fakes.js';
 
