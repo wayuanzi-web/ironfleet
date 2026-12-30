@@ -2,10 +2,11 @@
 /** @typedef {import('../public.d.ts').WorldState} WorldState */
 /** 核心手上的那一份：比公開的多一格版本號 @typedef {{ props: any[], marks: any[], fires: any[], slicks: any[], wrecks: any[], areas: any[], grids: any, networks: any, rev: number, next: number }} Live */
 
-/** 從前一段帶來的接著用；沒有就是空的 @param {any} from @returns {Live} */
+/** 從前一段帶來的接著用；沒有就是空的。帶來的殘骸把 `unit` 清掉：編號每一段從 1 重編，留著會被認成這一段的另一艘 @param {any} from @returns {Live} */
 export function openWorld(from) {
   const f = structuredClone(from ?? {}), l = (/** @type {any} */ x) => Array.isArray(x) ? x : [];
   const w = { props: l(f.props), marks: l(f.marks), fires: l(f.fires), slicks: l(f.slicks), wrecks: l(f.wrecks), areas: l(f.areas), grids: f.grids ?? {}, networks: f.networks ?? {}, rev: 1, next: 1 };
+  for (const x of w.wrecks) x.unit = null;
   for (const k of /** @type {const} */ (['marks', 'fires', 'slicks', 'wrecks'])) for (const x of w[k]) w.next = Math.max(w.next, (x.id ?? 0) + 1);
   return w;
 }

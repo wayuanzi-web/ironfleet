@@ -1,0 +1,17 @@
+{
+ "id": "blast.flak-group",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "radiusM"],
+ "priority": 1,
+ "cost": {"near": {"particles": 508, "draws": 0, "tris": 1015}, "mid": {"particles": 57, "draws": 0, "tris": 113}, "far": {"particles": 43, "draws": 0, "tris": 86}, "outline": {"particles": 43, "draws": 0, "tris": 86}},
+ "lightSec": 0.2,
+ "sound": "flak",
+ "lenM": 200,
+ "drive": {"by": "chargeKg", "def": 3.3, "min": 0.05, "max": 30},
+ "parts": [
+  {"p": "volley", "n": 9, "dur": 2.2, "wide": 120, "kind": "blast.flak"}]
+}

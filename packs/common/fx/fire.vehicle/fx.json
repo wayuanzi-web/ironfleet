@@ -1,0 +1,21 @@
+{
+ "id": "fire.vehicle",
+ "schema": 1,
+ "family": "fire",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 2,
+ "cost": {"near": {"particles": 140, "draws": 0, "tris": 665}, "mid": {"particles": 58, "draws": 0, "tris": 502}, "far": {"particles": 20, "draws": 0, "tris": 426}, "outline": {"particles": 15, "draws": 0, "tris": 417}},
+ "lightSec": 1,
+ "sound": "fire",
+ "lenM": 40,
+ "drive": {"by": "sizeM", "def": 2.4, "min": 0.8, "max": 8, "hold": 10},
+ "parts": [
+  {"p": "flame", "rate": 14},
+  {"p": "pillar", "rate": 2.4, "life": 16, "up": 70},
+  {"p": "embers", "rate": 4},
+  {"p": "heat"},
+  {"p": "lit"}]
+}

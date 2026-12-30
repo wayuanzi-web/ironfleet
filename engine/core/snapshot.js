@@ -5,17 +5,17 @@ import { sayKeys } from './keys.js';
 /** @typedef {import('./battle.js').Sim} Sim */
 
 /** 這一步換了命中、沉沒也不必重建：分區直接指向單位那一份 @param {import('./roster.js').Unit} u */
-const view = u => ({ id: u.id, unit: u.unit, group: u.name, side: u.side, pos: u.body.pos, rot: u.body.rot, vel: u.body.vel, prevPos: u.body.prevPos, prevRot: u.body.prevRot, zones: u.body.zones, life: u.body.life, rest: u.body.rest, parts: u.body.parts, aux: u.body.aux, ...(u.body.sink ? { sink: u.body.sink } : {}) });
+const view = u => ({ id: u.id, unit: u.unit, group: u.name, side: u.side, pos: u.body.pos, rot: u.body.rot, vel: u.body.vel, prevPos: u.body.prevPos, prevRot: u.body.prevRot, zones: u.body.zones, life: u.body.life, rest: u.body.rest, parts: u.body.parts, aux: u.body.aux });
 /** 在場的單位的樣子。快照一份、玩法零件一份，各更新各的：玩法零件看到什麼，不能和畫面有沒有拍有關 @param {readonly import('./roster.js').Unit[]} units */
 export function unitViews(units) {
   const map = /** @type {Map<number, any>} */ (new Map());
-  return { map, refresh() { for (const u of units) { if (!u.entered || u.left !== null) { map.delete(u.id); continue; } let v = map.get(u.id); if (!v) map.set(u.id, v = view(u)); v.life = u.body.life; v.rest = u.body.rest; v.zones = u.body.zones; v.parts = u.body.parts; v.aux = u.body.aux; v.pos = u.body.pos; v.rot = u.body.rot; v.vel = u.body.vel; if (u.body.sink) v.sink = u.body.sink; } } };
+  return { map, refresh() { for (const u of units) { if (!u.entered || u.left !== null) { map.delete(u.id); continue; } let v = map.get(u.id); if (!v) map.set(u.id, v = view(u)); v.life = u.body.life; v.rest = u.body.rest; v.zones = u.body.zones; v.parts = u.body.parts; v.aux = u.body.aux; v.pos = u.body.pos; v.rot = u.body.rot; v.vel = u.body.vel; if (u.body.sink && u.body.life === 'dying') v.sink = u.body.sink; else if (v.sink) delete v.sink; } } };
 }
 /** @param {Sim} sim @param {{ rate: () => number, pausedBy: () => any }} clock @param {boolean} freeze */
 export function makeSnapshot(sim, clock, freeze) {
   const { S, R } = sim, V = unitViews(S.units), units = V.map, shots = new Map(), contacts = /** @type {any[]} */ ([]), views = /** @type {Record<string, any>} */ ({}), keys = /** @type {Record<string, any>} */ ({});
   const player = { unit: /** @type {number | null} */ (null), auto: /** @type {string[]} */ ([]), keys, target: /** @type {any} */ (null), stat: /** @type {Record<string, number>} */ ({}) };
-  const snap = /** @type {any} */ ({ step: 0, t: 0, rate: 1, pausedBy: null, units, shots, player, intel: { contacts }, rampage: null, bar: null, closing: null, areas: [], env: S.env, worldRev: 0 });
+  const snap = /** @type {any} */ ({ step: 0, t: 0, rate: 1, pausedBy: null, units, shots, player, intel: { contacts }, rampage: null, bar: null, closing: null, areas: [], env: S.env, worldRev: 0, world: { props: S.world.props, marks: S.world.marks, fires: S.world.fires, slicks: S.world.slicks, wrecks: S.world.wrecks } });
   function shots1() { shots.clear(); for (const s of S.live) { let v = views[s.id]; if (!v) v = views[s.id] = { id: s.id, weapon: s.weapon, by: s.by, pos: s.pos, vel: s.vel }; shots.set(s.id, v); } for (const id in views) if (!shots.has(Number(id))) delete views[id]; }
   function intel1() {
     contacts.length = 0; const I = R.playerSide ? S.intel[R.playerSide] : null; if (!I) return;
@@ -25,7 +25,7 @@ export function makeSnapshot(sim, clock, freeze) {
     const r = sim.ctx.setup.rampage; if (!r) return null; let left = 0; const by = new Map();
     for (const u of S.units) { if (!R.hostile(u.side) || u.presence !== 'full') continue; if (!u.cleared) left++; const g = by.get(u.name) ?? { group: u.name, total: 0, cleared: 0, entered: 0, batch: 1, batches: 1, state: 'idle', nextSec: null, fromDeg: null }; g.total++; if (u.cleared) g.cleared++; if (u.entered) g.entered++; if (u.wait) g.state = 'standby'; by.set(u.name, g); }
     const ago = S.combo.at < 0 ? Infinity : (S.step - S.combo.at) * STEP, on = ago < r.comboSec;
-    return { left, combo: r.showCombo ? { count: on ? S.combo.n : 0, leftSec: on ? r.comboSec - ago : 0, ofSec: r.comboSec } : null, timeLeftSec: Math.max(0, r.failAfterSec - r.usedSec - S.step * STEP), groups: [...by.values()] };
+    return { left, combo: r.showCombo ? { count: on ? S.combo.n : 0, leftSec: on ? r.comboSec - ago : 0, ofSec: r.comboSec } : null, timeLeftSec: Math.max(0, r.failAfterSec - r.usedSec - (S.end.dueAt ?? S.step * STEP)), groups: [...by.values()] };
   }
   /** @returns {Snapshot} */
   return () => {

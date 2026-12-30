@@ -4,9 +4,9 @@
   "name": "現代航空彈藥",
   "year": "現代",
   "checked": "2026-12-29",
-  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
+  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例。長、徑、翼展照這張表做；翼與接縫的前後位置、色環位置是推估",
   "source": {"author":"怒海雄鷹（經典版 skyhawk）專案","license":"本專案自製","changes":"網頁程式畫的飛彈匯出成模型檔、機頭改朝前、原點移到中心、拆成零件","classic":{"file":"index.html","commit":"3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
-  "basis": "飛彈是經典版 index.html 裡的程式畫出來的（形狀與貼圖都是程式產生），炸彈在 assets/fa18e.glb 的 bomb0；沒有載入外部模型或圖檔。source.glb 由tools/models/patches/ord-modern-export.mjs 產生",
+  "basis": "2026-12-29 外形全部重做：每一種彈與掛架都由 tools/models/patches/ord-modern.mjs 用程式算出來（外形在 ord/form.mjs、整張漆色在 ord/paint.mjs），沒有載入外部模型或圖檔。source.glb 只留檔名與零件代號：飛彈是經典版 index.html 裡的程式畫出來的（形狀與貼圖都是程式產生），炸彈在 assets/fa18e.glb 的 bomb0。source.glb 由 tools/models/patches/ord-modern-export.mjs 產生",
   "sources": {
     "a9": {"title": "美國海軍：AIM-9X", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9-sidewinder-missile", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
     "a120": {"title": "美國海軍：AIM-120", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168352/aim-120-advanced-medium-range-air-to-air-missile-amraam", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
@@ -15,7 +15,11 @@
     "js": {"title": "美國海軍：AGM-154", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2166748/agm-154-joint-standoff-weapon-jsow/", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
     "minot": {"title": "美國空軍邁諾特基地：JDAM", "url": "https://www.minot.af.mil/About-Us/Fact-Sheets/Display/Article/264282/joint-direct-attack-munitions-gbu-313238/", "kind": "官方", "license": "查不到；推估為美國政府作品（公有領域）"},
     "h": {"title": "designation-systems：AGM-84", "url": "https://designation-systems.net/dusrm/m-84.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
-    "m83": {"title": "英文維基：Mk 83 炸彈", "url": "https://en.wikipedia.org/wiki/Mark_83_bomb", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+    "m83": {"title": "英文維基：Mk 83 炸彈", "url": "https://en.wikipedia.org/wiki/Mark_83_bomb", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
+    "j2": {"title": "designation-systems：JDAM", "url": "https://www.designation-systems.net/dusrm/app5/jdam.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "j3": {"title": "designation-systems：AGM-154", "url": "https://www.designation-systems.net/dusrm/m-154.html", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "n1": {"title": "美國海軍教材：航空炸彈（掛耳間距、雙黃環）", "url": "https://navyaviation.tpub.com/14014/", "kind": "官方教材轉載", "license": "查不到；推估為美國政府作品（公有領域）；只取事實"},
+    "rk": {"title": "雙枚智慧掛架資料頁（BRU-55）", "url": "https://www.l3harris.com/all-capabilities/bru-55a-smart-carriage-system", "kind": "廠商", "license": "廠商版權；只取尺寸數字"}
   },
   "dims": [
     {"item": "短程空對空（AIM-9X）：長、徑、翼展、重", "value": "3.02、0.127、0.45、84", "unit": "公尺、公斤", "src": ["a9"], "conf": "單源"},
@@ -25,33 +29,39 @@
     {"item": "1,000 磅炸彈（Mk 83）：長、徑、重", "value": "3.0、0.356、447", "unit": "公尺、公斤", "src": ["m83"], "conf": "單源", "note": "經典版一枚算 450 公斤，就是這一級"},
     {"item": "1,000 磅導引炸彈（GBU-32）：長、尾翼展、重", "value": "3.04、0.498、460", "unit": "公尺、公斤", "src": ["jd", "minot"], "conf": "兩源一致"},
     {"item": "2,000 磅導引炸彈（GBU-31）：長、尾翼展、重", "value": "3.88、0.635、925", "unit": "公尺、公斤", "src": ["jd", "minot"], "conf": "兩源一致"},
-    {"item": "500 磅導引炸彈（GBU-38）：長、重", "value": "2.35、268", "unit": "公尺、公斤", "src": ["jd"], "conf": "單源"},
+    {"item": "500 磅導引炸彈（GBU-38）：長、尾翼展、重", "value": "2.35、0.432、268", "unit": "公尺、公斤", "src": ["jd", "j2"], "conf": "單源", "note": "長與重取美國海軍，尾翼展取 designation-systems；那一頁的重是 253"},
     {"item": "滑翔武器（AGM-154）：長、邊寬、翼展、重", "value": "4.1、0.33、2.69、483", "unit": "公尺、公斤", "src": ["js"], "conf": "單源", "note": "方形截面，翼要做成張開與收起"}
   ],
   "yearDiff": [
     {"state": "掛在機上與飛行中", "what": "反艦飛彈與滑翔武器的翼要收起、張開兩種狀態", "src": ["h", "js"], "conf": "推估"},
-    {"state": "顏色", "what": "灰色；彈頭段黃色環是實彈、火箭馬達段棕色環", "src": [], "conf": "推估"}
+    {"state": "顏色", "what": "飛彈淺灰、導引頭罩與雷達罩分色；彈頭段黃色環是實彈、火箭馬達段棕色環；艦載炸彈是粗糙的灰色防火塗層，兩道黃環", "src": ["j2", "n1"], "conf": "推估", "note": "塗層與兩道黃環有出處；環的位置與灰的深淺是推估"}
   ],
   "images": [
-    {"title": "美國海軍各項武器的資料頁照片", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9-sidewinder-missile", "by": "美國海軍", "year": "現代", "license": "查不到；推估為美國政府作品（公有領域）", "use": "外形與色環", "conf": "頁面看過，圖沒打開"}
+    {"title": "美國海軍各項武器的資料頁照片", "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9-sidewinder-missile", "by": "美國海軍", "year": "現代", "license": "查不到；推估為美國政府作品（公有領域）", "use": "沒有用到圖，只取頁面的數字", "conf": "頁面看過，圖沒打開"}
   ],
   "license": "美國海軍、空軍官方照片推估是公有領域，標出處；廠商照片不用。",
   "decide": [
     {"what": "先做哪幾種", "pick": "AIM-9X、AIM-120、AGM-65、AGM-84D、Mk 83、GBU-32", "why": "對得上經典版的五種武器，再加一種導引炸彈"},
     {"what": "B-25、B-29 彈艙", "pick": "用 GBU-32（3.04 公尺）與 GBU-38（2.35 公尺）", "why": "長度放得進去；GBU-31 太長，只給外掛"},
-    {"what": "從經典版拆出以後", "pick": "照這張表改長度與翼展", "why": "經典版的彈沒有對過尺寸"}
+    {"what": "從經典版拆出以後", "pick": "照這張表改長度與翼展", "why": "經典版的彈沒有對過尺寸"},
+    {"what": "實際做了哪幾種", "pick": "表上九種全做；滑翔武器分翼收起與張開兩件", "why": "掛載全開時每一種都要看得到"},
+    {"what": "三層遠近放哪裡", "pick": "每一種彈三個零件：part_代號、-mid、-far", "why": "每一枚離鏡頭的距離不同，要能各自換"},
+    {"what": "導軌與複掛架", "pick": "八件通用外形，間距照 F/A-18E 5 級的掛載方案", "why": "真的複掛架沒有一種能掛三、四枚這一級的彈，是遊戲為了好玩加的"}
   ],
   "conflicts": [
-    "AGM-65 官方頁一組數字涵蓋全部型號，重量是範圍。"
+    "AGM-65 官方頁一組數字涵蓋全部型號，重量是範圍；模型取 304 公斤那一型。",
+    "AIM-120C 翼展：美國海軍 0.48、designation-systems 0.447，取美國海軍。",
+    "AGM-154 全長：美國海軍 4.1、designation-systems 4.26，取美國海軍。",
+    "GBU-31 尾翼展 0.635 與 0.643、重 925 與 946，取官方頁。"
   ],
   "deviations": [
-    "經典版沒有導引炸彈的外形，這一份沒有",
-    "source.glb 不是經典版裡現成的檔：換經典版版本時跑 tools/models/patches/ord-modern-export.mjs，不要跑 import:classic",
-    "炸彈保留經典版 fa18e.glb 的外形，沒有對原廠尺寸"
+    "翼的前後位置、翼形、接縫、艙蓋、色環位置是推估，沒有對過三視圖",
+    "導軌與複掛架是通用外形；三枚、四枚的掛架真機沒有對應的",
+    "彈體上的字只有型號與通用操作說明，沒有批號與廠名",
+    "source.glb 不是經典版裡現成的檔：換經典版版本時跑 tools/models/patches/ord-modern-export.mjs，不要跑 import:classic"
   ],
   "todo": [
-    "F/A-18E 每個掛點能掛什麼",
-    "各彈的色環位置",
-    "GBU-38 的尾翼展"
+    "對公有領域的側面照核翼與接縫的前後位置（現在雲端看不到圖）",
+    "炸彈防火塗層的灰、黃環、棕環補進共用漆色表（25）"
   ]
 }

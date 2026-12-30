@@ -1,0 +1,23 @@
+{
+ "id": "blast.flak",
+ "schema": 1,
+ "family": "blast",
+ "level": 5,
+ "targetLevel": 5,
+ "reads": ["chargeKg", "medium", "radiusM", "result", "vel"],
+ "priority": 1,
+ "cost": {"near": {"particles": 112, "draws": 0, "tris": 224}, "mid": {"particles": 36, "draws": 0, "tris": 72}, "far": {"particles": 28, "draws": 0, "tris": 56}, "outline": {"particles": 27, "draws": 0, "tris": 53}},
+ "lightSec": 0.15,
+ "sound": "flak",
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 3.3, "min": 0.05, "max": 30},
+ "looks": {
+  "hit": {"when": {"result": ["burst"], "medium": ["skin"]}, "then": ["debris.spark"], "parts": [
+   {"p": "flash", "dur": 0.05},
+   {"p": "spark", "n": 20},
+   {"p": "airburst", "dur": 16, "n": 7}]}
+ },
+ "parts": [
+  {"p": "flash", "dur": 0.05, "size": 0.9},
+  {"p": "airburst", "dur": 25, "n": 9, "size": 1.25}]
+}

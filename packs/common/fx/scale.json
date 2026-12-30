@@ -1,0 +1,32 @@
+{
+ "note": "大小的倍數只寫在這裡。S＝炸藥公斤數（換算成 TNT）的立方根；算式在 engine/fx/director/size.js。要讓全遊戲的爆炸一起變大，改 all 一格",
+ "all": 1,
+ "ball": {"radiusS": 2.2, "sec": 0.35, "secPerS": 0.12, "maxSec": 3},
+ "powder": {"radiusS": 0.6, "sec": 3, "columnR": 16, "columnMaxM": 700},
+ "fuel": {"diameter": 5.8, "sec": 0.45, "burn": {"air": 0.3, "tank": 0.1, "drum": 0.5}},
+ "wave": {"radiusS": 8, "sec": [0.3, 0.5], "seaS": 20},
+ "crater": {"widthS": 0.8, "buried": 2, "buriedM": 1},
+ "smokeTopS": 18,
+ "chips": {"rangeS": 25, "maxM": 600},
+ "medium": {"surface": 0.4, "concrete": 0.6},
+ "water": {
+  "heightM": 52, "rootM": 6.5, "refKg": 300, "heightPow": 0.3,
+  "bubbleR": 3.36, "bubbleT": 2.11, "airM": 10.33,
+  "bands": [
+   {"to": 0.5, "name": "thin", "h": 1.2, "w": 0.7},
+   {"to": 1.5, "name": "crown", "h": 1, "w": 1},
+   {"to": 3, "name": "feather", "h": 0.5, "w": 1.5, "wait": 1},
+   {"to": 8, "name": "patch", "h": 0, "w": 1.5},
+   {"to": 1e9, "name": "deep", "h": 0, "w": 0.6}
+  ]
+ },
+ "falling": {"h": 1.8, "w": 0.6, "mjPerKg": 4.2, "share": 0.5},
+ "sea": {"lift": 0.28, "waveSec": 22, "foamSec": 9, "milkSec": 14, "minM": 0.6, "mostM": 4, "cell": [0.5, 2.4]},
+ "own": 2.5,
+ "calMmPerS": 85,
+ "shakeR": 25,
+ "soundMps": 340,
+ "hear": {"waterMps": 1500, "cutHz": [150, 6000], "cutM": 1500, "dullHz": 250, "tailHz": 700, "zoneM": [300, 2000], "ownBallM": 4, "buzzMs": [20, 40, 80], "buzzGapSec": 0.3},
+ "rings": {"m": [300, 1000, 4000], "refM": 60},
+ "flash": {"perSec": 3, "screen": 0.25, "calm": 0.12}
+}

@@ -1,0 +1,58 @@
+{
+ "id": "blast.missile",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal", "fuelKg"],
+ "priority": 2,
+ "then": ["smoke.after-blast", "debris.steel"],
+ "cost": {"near": {"particles": 276, "draws": 0, "tris": 4833}, "mid": {"particles": 96, "draws": 0, "tris": 2441}, "far": {"particles": 36, "draws": 0, "tris": 1838}, "outline": {"particles": 28, "draws": 0, "tris": 1459}},
+ "lightSec": 1,
+ "sound": "blast",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 100, "min": 0.05, "max": 2000},
+ "looks": {
+  "water": {"when": {"medium": ["surface", "under"]}, "then": [], "parts": [
+   {"p": "flash", "dur": 0.06, "size": 0.6},
+   {"p": "ring"},
+   {"p": "plume", "t": 0.05},
+   {"p": "surge"},
+   {"p": "foam", "t": 0.4}]},
+  "side": {"when": {"medium": ["inside"]}, "then": ["smoke.after-blast"], "parts": [
+   {"p": "flash", "dur": 0.08},
+   {"p": "ball", "dur": 0.7, "n": 14, "along": "dir", "fuel": 0.6},
+   {"p": "ball", "t": 0.12, "dur": 1, "n": 12, "up": 1, "fuel": 0.5},
+   {"p": "spark", "n": 80},
+   {"p": "chip", "t": 0.05, "n": 20, "fuel": 0.5},
+   {"p": "puff", "t": 0.2, "dur": 25, "n": 14},
+   {"p": "lit", "dur": 1}]},
+  "ground": {"when": {"medium": ["ground"]}, "then": [], "parts": [
+   {"p": "flash", "dur": 0.06},
+   {"p": "ball", "t": 0.02, "n": 10, "up": 0.7, "size": 0.8},
+   {"p": "soil", "n": 34},
+   {"p": "dirt", "t": 0.03, "dur": 11, "n": 22},
+   {"p": "chip", "t": 0.02, "n": 26, "kind": "clod"},
+   {"p": "ring"},
+   {"p": "puff", "t": 0.2, "dur": 20, "n": 12, "color": "mat", "size": 1.2},
+   {"p": "scar", "t": 0.05},
+   {"p": "lit", "dur": 0.7}]},
+  "air": {"when": {"medium": ["air"]}, "then": [], "parts": [
+   {"p": "flash", "dur": 0.06},
+   {"p": "wave"},
+   {"p": "ball", "t": 0.02, "dur": 0.6, "n": 12, "up": 0},
+   {"p": "chip", "t": 0.02, "n": 24, "wide": 3},
+   {"p": "puff", "t": 0.1, "dur": 8, "n": 10, "color": "he", "wide": 3}]}
+ },
+ "parts": [
+  {"p": "flash", "dur": 0.08},
+  {"p": "wave"},
+  {"p": "ball", "t": 0.02, "dur": 1, "n": 18, "fuel": 0.4},
+  {"p": "spark", "t": 0.02, "n": 110},
+  {"p": "chip", "t": 0.03, "n": 24, "fuel": 0.5},
+  {"p": "puff", "t": 0.15, "dur": 25, "n": 14},
+  {"p": "scar", "t": 0.1},
+  {"p": "lit", "dur": 1}]
+}

@@ -1,0 +1,19 @@
+{
+ "id": "blast.beehive",
+ "schema": 1,
+ "family": "blast",
+ "level": 5,
+ "targetLevel": 5,
+ "reads": ["chargeKg", "medium", "vel"],
+ "priority": 2,
+ "cost": {"near": {"particles": 825, "draws": 0, "tris": 1650}, "mid": {"particles": 228, "draws": 0, "tris": 456}, "far": {"particles": 89, "draws": 0, "tris": 178}, "outline": {"particles": 37, "draws": 0, "tris": 74}},
+ "lightSec": 1.2,
+ "sound": "blast",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 24, "min": 2, "max": 60},
+ "parts": [
+  {"p": "flash", "dur": 0.1, "size": 0.8},
+  {"p": "shower", "n": 320, "life": 4.8, "wide": 0.4},
+  {"p": "airburst", "dur": 14, "n": 9, "size": 0.7}]
+}

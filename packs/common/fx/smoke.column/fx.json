@@ -1,0 +1,16 @@
+{
+ "id": "smoke.column",
+ "schema": 1,
+ "family": "smoke",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 2,
+ "cost": {"near": {"particles": 80, "draws": 0, "tris": 159}, "mid": {"particles": 52, "draws": 0, "tris": 104}, "far": {"particles": 19, "draws": 0, "tris": 37}, "outline": {"particles": 14, "draws": 0, "tris": 28}},
+ "lenM": 300,
+ "drive": {"by": "sizeM", "def": 14, "min": 2, "max": 80, "hold": 12},
+ "parts": [
+  {"p": "pillar", "rate": 2.6, "up": 480, "life": 40, "power": 0.85},
+  {"p": "flame", "rate": 5, "size": 0.6}]
+}

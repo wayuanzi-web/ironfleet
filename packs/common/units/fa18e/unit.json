@@ -1,7 +1,62 @@
 {
  "id": "fa18e",
- "class": "air",
  "schema": 1,
+ "class": "air",
+ "kind": "fighter",
+ "move": [
+  {
+   "kind": "fixed-wing",
+   "params": {
+    "massKg": 19500,
+    "areaM2": 46.5,
+    "thrustMilN": 124600,
+    "thrustMaxN": 195800,
+    "cd0": 0.029,
+    "maxG": 7.5,
+    "rollRate": 177.617,
+    "cruise": 230
+   }
+  }
+ ],
+ "engines": [
+  {"id": "left", "power": 0.5, "zone": "engineL"},
+  {"id": "right", "power": 0.5, "zone": "engineR"}
+ ],
+ "sensors": [
+  {"kind": "eye", "rangeM": 15000},
+  {"kind": "radar", "rangeM": 110000, "arc": 140}
+ ],
+ "seats": [{"seat": "air", "preset": "modern"}],
+ "assist": {
+  "turnG": 7.3,
+  "turnCurve": 2.3,
+  "bankDeg": 81.933,
+  "rollDeg": 45,
+  "rollPushDeg": 55,
+  "realBankDeg": 75.057,
+  "realRollDeg": 55,
+  "realRollPushDeg": 65,
+  "stickRollDeg": 148.97,
+  "track": 0.85,
+  "strafeSpeed": 180,
+  "pushTurn": 1.15,
+  "pushDrag": 0.45,
+  "pushBurnBelow": 190
+ },
  "model": "fa18e",
- "seats": []
+ "sound": "engine-jet",
+ "sources": [
+  {"field": "move.params.areaM2", "url": "https://aerospaceweb.org/aircraft/fighter/f18ef"},
+  {"field": "move.params.thrustMaxN", "url": "https://aerospaceweb.org/aircraft/fighter/f18ef"}
+ ],
+ "assumed": [
+  "move.params.massKg",
+  "move.params.thrustMilN",
+  "move.params.cd0",
+  "move.params.maxG",
+  "move.params.rollRate",
+  "move.params.cruise",
+  "engines",
+  "sensors"
+ ]
 }
