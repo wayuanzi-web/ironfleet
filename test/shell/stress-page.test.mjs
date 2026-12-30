@@ -15,7 +15,7 @@ test('兩格跑完：只有模擬的、精緻加原尺寸的，都有數字；�
 });
 test('複製結果：有機型、貼圖壓縮格式、每一格的數字', async () => {
   await x.page.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; }); await x.page.click('[data-key=copy]'); const t = await x.page.evaluate(() => window.copied);
-  assert.match(t, /貼圖壓縮格式：\S+/); assert.match(t, /顯示晶片：/); assert.match(t, /港灣｜加煙與彈｜精緻＋原尺寸貼圖\n　每秒幾格 \d+/); assert.match(t, /存一次毫秒/);
+  assert.match(t, /貼圖壓縮格式：\S+/); assert.match(t, /顯示晶片：/); assert.match(t, /是替身/); assert.match(t, /港灣｜加煙與彈｜精緻＋原尺寸貼圖\n　每秒幾格 \d+/); assert.match(t, /存一次毫秒/);
 });
 test('重新載入：結果還在，不會說放不下；真的跑到一半沒了，說「原尺寸放不下」和前面的結果', async () => {
   await x.page.reload(); await x.ready(); assert.match(await text(), /無雙・當年的兵器｜只有模擬/); assert.doesNotMatch(await text(), /放不下/);

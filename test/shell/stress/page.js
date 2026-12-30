@@ -34,7 +34,7 @@ addEventListener('pagehide', () => { trying = null; keep(); }); // 自己關掉�
 // —— 這支手機 ——
 const device = (() => {
   const gl = document.createElement('canvas').getContext('webgl2'), about2 = gl?.getExtension('WEBGL_debug_renderer_info'), has = gl?.getSupportedExtensions() ?? [], kinds = /** @type {[string, string][]} */ ([['astc', 'ASTC'], ['etc1', 'ETC1'], ['compressed_texture_etc', 'ETC2'], ['s3tc', 'S3TC'], ['pvrtc', 'PVRTC'], ['bptc', 'BPTC'], ['rgtc', 'RGTC']]).filter(([k]) => has.some((e) => e.toLowerCase().endsWith(k) || e.includes(`texture_${k}`))).map(([, v]) => v);
-  const out = [`壓力測試 ${about.engine} ${about.content}`, `瀏覽器：${navigator.userAgent}`, `畫面：${screen.width}×${screen.height}，每點 ${devicePixelRatio}`, `顯示晶片：${about2 && gl ? gl.getParameter(about2.UNMASKED_RENDERER_WEBGL) : '問不到'}`, `貼圖壓縮格式：${[...new Set(kinds)].join('、') || '都沒有'}`, `處理器核心：${navigator.hardwareConcurrency ?? '問不到'}`];
+  const out = [`壓力測試 ${about.engine} ${about.content}`, '兵器的行為、武器、偵察是替身，外形與畫面是真的；不是整場驗過', `瀏覽器：${navigator.userAgent}`, `畫面：${screen.width}×${screen.height}，每點 ${devicePixelRatio}`, `顯示晶片：${about2 && gl ? gl.getParameter(about2.UNMASKED_RENDERER_WEBGL) : '問不到'}`, `貼圖壓縮格式：${[...new Set(kinds)].join('、') || '都沒有'}`, `處理器核心：${navigator.hardwareConcurrency ?? '問不到'}`];
   gl?.getExtension('WEBGL_lose_context')?.loseContext(); return out;
 })();
 
