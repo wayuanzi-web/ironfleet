@@ -94,3 +94,20 @@ test('抓得到：最遠一層的零件超過 10 件、用別的材質、機身�
   const many = (n) => Array.from({ length: n }, (_, i) => [`p${i}_m`, { of: `p${i}` }, [i, 0, 0]]); assert.deepEqual(herd(many(10)).bad, []); assert.match(herd(many(11)).bad[0]?.text || '', /能單獨動的零件 11 件，最多 10 件/); assert.match(herd([PART('gearML', -1, {}, 'steel')]).bad[0]?.text || '', /有 2 種材質，只准 1 種/);
   assert.match(herd([TANK], 'jet', { body: [BELLY, [[0, 2, 0], [1, 1, 1], 'deck']] }).bad[0]?.text || '', /機身要畫 2 次，只准 1 次/); assert.match(herd([['gearML_m', {}, [0, 0, 0]]]).bad[0]?.text || '', /要畫 2 次，會大量擺放的只准 1 種、1 次/); assert.match(herd([TANK], 'escort').bad[0]?.text || '', /要畫 2 次，會大量擺放的只准/);
 });
+// ---------- 轉盤（blur） ----------
+// 平常版：一根會轉的軸，底下有槳帽與槳葉，旁邊一片轉盤。lod＝做成遠距層（名字加 _m、寫 of）
+const SPIN = { axis: [0, 0, -1], min: -1e6, max: 1e6 }; const FAST = { of: 'prop', from: 20, full: 60, hide: 'blade' };
+function spinner({ blur = FAST, up = 'root', lod = null, axis = SPIN, more = [] } = {}) { const t = new Toy(); const l = t.root(lod || 'LOD0'); const n = (x) => (lod ? `${x}_m` : x); t.add(l, lod ? 'all' : 'hull', [[[0, 0, 0], [1, 1, 12]]]); const p = t.add(l, n('prop'), [], { at: [0, 0, -6], extras: { ...(lod && { of: 'prop' }), ...axis } }); t.add(p, 'hub', [[[0, 0, 0], [0.3, 0.3, 0.6]]]); t.add(p, lod && blur?.hide ? `blade${lod}` : 'blade', [[[0, 0, 0], [3, 0.2, 0.05]]]); const own = lod && blur?.hide === 'blade' ? { ...blur, hide: `blade${lod}` } : blur; for (const b of [own, ...more]) if (b) t.add(up === 'prop' ? p : l, `disc${b === own ? '' : 2}`, [[[0, 0, -6], [3, 3, 0.02], 'glass']], { extras: { blur: b } }); return t.doc; }
+const spins = (near, far = null, cls = 'single') => run('spinning', near, far, cls);
+test('轉盤：做對的不擋，近層遠層同一種寫法；沒寫的什麼都不說', () => { assert.deepEqual(spins(spinner(), spinner({ lod: 'LOD3' })).hits, []); assert.deepEqual(spins(spinner({ blur: { of: 'prop', from: 0, full: 1 } })).hits, []); assert.deepEqual(spins(spinner({ blur: null }), spinner({ blur: null, lod: 'LOD1' })).hits, []); });
+test('抓得到：轉盤指不到東西、from 不小於 full、掛錯地方、同一根軸兩片、飛機以外', () => {
+  const says = (o, cls) => spins(spinner(o), null, cls).bad.map((h) => h.text).join('\n'); const at = (x) => ({ blur: { ...FAST, ...x } });
+  assert.match(says(at({ of: 'propX' })), /LOD0 的轉盤 propX：of 指不到會動的零件/); assert.match(says(at({ of: 'hull' })), /of 指不到會動的零件/); assert.match(says({ blur: { from: 1, full: 2 } }), /沒有寫 of/); for (const x of [{ from: 60 }, { from: 80 }, { from: -1 }, { full: undefined }, { from: '20' }]) assert.match(says(at(x)), /from 要小於 full/, JSON.stringify(x));
+  assert.match(says(at({ hide: 'hull' })), /hide 指到的 hull，不在這根軸底下/); assert.match(says(at({ hide: 'nope' })), /hide 指到的 nope/); assert.match(says({ up: 'prop' }), /會跟著轉；要掛在外面/); assert.match(says({ more: [{ of: 'prop', from: 1, full: 2 }] }), /同一層有兩片指到它/); assert.match(says({ axis: { ...SPIN, slide: true } }), /滑動的/); for (const cls of ['escort', 'tank']) assert.match(says({}, cls), /先只有飛機可以寫/);
+});
+test('抓得到：近層有轉盤、遠層沒有；反過來；兩邊開始換的轉速不同', () => {
+  const says = (a, b) => spins(spinner(a), spinner({ ...b, lod: 'LOD2' })).bad.map((h) => h.text).join('\n'); assert.match(says({}, { blur: null }), /LOD2 的轉盤 prop：平常版有、這一層沒有/); assert.match(says({ blur: null }, {}), /平常版沒有/); assert.match(says({}, { blur: { ...FAST, from: 30 } }), /轉速和平常版不同/);
+});
+test('轉盤不算進外形：懸空、遠距層側影、最遠一層的次數與材質都和沒有它一樣', () => {
+  const away = { of: 'prop', from: 20, full: 60 }; const both = (o) => [spinner(o), spinner({ ...o, lod: 'LOD3' })]; const [a, b] = both({ blur: away }); const [c, d] = both({ blur: null }); const say = (x) => x.hits.map((h) => h.text); assert.deepEqual(say(run('faraway', a, b, 'single', 5, P)), say(run('faraway', c, d, 'single', 5, P))); assert.deepEqual(say(run('crowd', b, 'single')), say(run('crowd', d, 'single'))); assert.deepEqual(say(run('floating', a, 'LOD0', '', P)), say(run('floating', c, 'LOD0', '', P)));
+});
