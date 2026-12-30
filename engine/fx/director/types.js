@@ -13,7 +13,7 @@
 /** 一個零件。`p` 哪一種、`t` 第幾秒開始、`dur` 幾秒、`size` 照算式大小的幾倍、`n` 幾片（完整版）、`rate` 每秒幾片
  * @typedef {{ p: string, t?: number, dur?: number, size?: number, n?: number, rate?: number, color?: string, up?: number, speed?: number, life?: number, power?: number, wide?: number, fuel?: number, along?: string, kind?: string, wait?: string, every?: number, times?: number }} Part */
 /** @typedef {{ medium?: readonly string[], mat?: readonly string[], result?: readonly string[], weapon?: readonly string[], how?: readonly string[] }} When */
-/** @typedef {{ when?: When, then?: readonly string[], parts: 'default' | readonly Part[] }} Look */
+/** @typedef {{ when?: When, then?: readonly string[], lightSec?: number, parts: 'default' | readonly Part[] }} Look */
 /** 效果檔 fx.json
  * @typedef {{ id: string, family: string, level: number, targetLevel: number, flags?: Readonly<Record<string, boolean>>, reads: readonly string[], priority: 1 | 2 | 3, then?: readonly string[],
  *   cost: Readonly<Record<string, { particles: number, draws: number, tris: number }>>, lightSec?: number, sound?: string, shake?: boolean, moved?: Readonly<Record<string, string>>, lenS?: number, lenM?: number,

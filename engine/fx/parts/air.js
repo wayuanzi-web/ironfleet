@@ -110,7 +110,10 @@ export const AIR = {
   rain: { run: 'once', make(c, a, t) {
     const { p } = c.src(t), v = c.q.vel ?? [0, 0, 0], R = c.z.ballM, n = count(c, a.n ?? 14, 3); for (let i = 0; i < n; i++) {
       const d = cone(c.rnd, [0, -0.25, 0], 1.6), s = R * (0.9 + 1.3 * c.rnd()), from = t + (a.dur ?? 0.4) * c.rnd(), b = birth({ x: p[0] + d[0] * R * 0.5 + v[0] * 0.15, y: p[1] + d[1] * R * 0.4, z: p[2] + d[2] * R * 0.5 + v[2] * 0.15, vx: v[0] * 0.35 + d[0] * s, vy: d[1] * s, vz: v[2] * 0.35 + d[2] * s, k: 0.9, g: G, wx: c.wind[0] * 0.4, wz: c.wind[2] * 0.4 }), life = 2 + 2.2 * c.rnd(), w = R * (0.035 + 0.04 * c.rnd());
-      for (let j = 0, m = c.near ? 15 : 3; j < m; j++) { const age = life * (j + 0.4 * c.rnd()) / m, q = where(b, age); puff(c, { t: from + age, life: 1.6 + 1.4 * c.rnd(), x: q[0], y: q[1], z: q[2], s0: w * 2, s1: w * 5.5, rise: w * 4, q: 0.6, ...rgb(SMOKE.oil), a: 0.42 * (1 - 0.6 * j / m), in: 0.05, fade: 1.4 }); }
+      // 沿著它真的飛過的路排；每一團不小於到上一團的距離，中間再塞一片軟霧，才接成一條
+      for (let j = 0, m = c.near ? 20 : 4, was = where(b, 0); j < m; j++) { const u = (j + 0.6 + 0.4 * c.rnd()) / m, age = life * u ** 1.15, q = where(b, age), gap = hypot(q[0] - was[0], q[1] - was[1], q[2] - was[2]), s0 = max(w * 2, gap * 0.8), thin = 1 - 0.55 * u; was = q;
+        const at = (/** @type {any} */ x) => puff(c, { t: from + age, life: 1.7 + 1.5 * c.rnd(), x: q[0], y: q[1], z: q[2], s0, s1: max(w * 5.5, gap * 1.3) * (0.8 + 0.5 * c.rnd()), rise: w * 4 * c.rnd(), q: 0.6, spin: (c.rnd() - 0.5) * 0.8, ...rgb(SMOKE.oil, 0.7 + 0.6 * c.rnd()), a: 0.6 * thin, in: 0.03, fade: 1.4, ...x });
+        at({}); if (c.near && j % 2) at({ kind: KIND.mist, s0: max(w * 3, gap * 1.5), s1: max(w * 7, gap * 2.2), a: 0.45 * thin }); }
       c.add(birth({ ...b, kind: KIND.flame, t: from, life, s0: w * 1.6 * c.fat, s1: w * 0.9 * c.fat, r: 1, gr: 1, b: 1, a: 0.95, in: 0.02, fade: 0.5, heat: 1.35, cool: life * 1.5, len: 0.05, seed: c.rnd() }));
     }
   } },
@@ -179,9 +182,10 @@ export const AIR = {
   // 熱焰彈：白得刺眼的一點，往後往下掉，忽明忽暗，拖一條白煙
   magnesium: { run: 'hold', make(c, a, t, age) {
     const { p } = fallen(c, t, age, 0.55), w = (c.q.sizeM ?? 0.35) * (a.size ?? 1), left = min(1, max(0, (c.until - t) / 0.6)), k = (0.8 + 0.2 * sin(t * 47 + c.z.S * 5) * sin(t * 71)) * left * min(1, age / 0.08 + 0.3); if (k <= 0) return;
-    c.quick(glow(c, t, p, w * 9, 1, LIGHT.white, 2.2 * k)); c.quick(glow(c, t, p, w * 2.6, 1, LIGHT.white, 14 * k)); c.lamp({ p, color: LIGHT.white, power: 900 * k, radiusM: 400, sizeM: w }); const d = c.near ? 5 : 0; for (let i = 0; i < d; i++) { const g = i / d * TAU + t * 3; c.quick(birth({ kind: KIND.spark, t, life: 1, x: p[0], y: p[1], z: p[2], vx: cos(g), vy: sin(g), vz: 0.2, s0: w * 0.2, s1: w * 0.2, ...rgb(LIGHT.white), a: 0.6 * k, fade: 0, heat: 6, cool: 1e6, len: w * (2 + 2 * sin(t * 40 + i * 9)), seed: 0 })); }
+    c.quick(glow(c, t, p, w * 9, 1, LIGHT.white, 2.2 * k)); c.quick(glow(c, t, p, w * 2.6, 1, LIGHT.white, 14 * k)); c.lamp({ p, color: LIGHT.white, power: 45 * k, radiusM: 60, sizeM: w }); // 只照亮身邊幾公尺的煙，後面的留在夜色裡，才看得出一顆一顆
+    const d = c.near ? 5 : 0; for (let i = 0; i < d; i++) { const g = i / d * TAU + t * 3; c.quick(birth({ kind: KIND.spark, t, life: 1, x: p[0], y: p[1], z: p[2], vx: cos(g), vy: sin(g), vz: 0.2, s0: w * 0.2, s1: w * 0.2, ...rgb(LIGHT.white), a: 0.6 * k, fade: 0, heat: 6, cool: 1e6, len: w * (2 + 2 * sin(t * 40 + i * 9)), seed: 0 })); }
   } },
-  flaresmoke: { run: 'flow', rate: 24, trail: true, make(c, a, t, age) { const { p, v } = fallen(c, t, age, 0.55), w = (c.q.sizeM ?? 0.35) * (a.size ?? 1); wisp(c, t, p, v, { w: w * 0.8, wide: a.wide ?? 7, life: a.life ?? 4, a: a.power ?? 0.6, rgb: SMOKE.steam, up: 0, stir: w * 2 }); if (c.near && c.rnd() < 0.5) { const d = any3(c.rnd); c.add(birth({ kind: KIND.spark, t, life: 0.2 + 0.35 * c.rnd(), x: p[0], y: p[1], z: p[2], vx: v[0] * 0.6 + d[0] * 6, vy: v[1] * 0.6 + d[1] * 6, vz: v[2] * 0.6 + d[2] * 6, k: 1.5, g: G, s0: 0.05, s1: 0.02, ...rgb(LIGHT.white), a: 1, in: 0, fade: 0.8, heat: 6, cool: 0.4, len: 0.03, seed: c.rnd() })); } } },
+  flaresmoke: { run: 'flow', rate: 24, trail: true, make(c, a, t, age) { const { p, v } = fallen(c, t, age, 0.55), w = (c.q.sizeM ?? 0.35) * (a.size ?? 1); wisp(c, t, p, v, { w: w * 0.8, wide: a.wide ?? 7, life: a.life ?? 4, a: a.power ?? 0.6, rgb: SMOKE.steam, up: 0, stir: w * 2, near: 1.1 }); if (c.near && c.rnd() < 0.5) { const d = any3(c.rnd); c.add(birth({ kind: KIND.spark, t, life: 0.2 + 0.35 * c.rnd(), x: p[0], y: p[1], z: p[2], vx: v[0] * 0.6 + d[0] * 6, vy: v[1] * 0.6 + d[1] * 6, vz: v[2] * 0.6 + d[2] * 6, k: 1.5, g: G, s0: 0.05, s1: 0.02, ...rgb(LIGHT.white), a: 1, in: 0, fade: 0.8, heat: 6, cool: 0.4, len: 0.03, seed: c.rnd() })); } } },
 };
 /** 沒給多長時照重量猜 @param {number | undefined} kg */
 function cbrtLen(kg) { return max(7, min(24, 0.66 * Math.cbrt(kg ?? 3000))); }
