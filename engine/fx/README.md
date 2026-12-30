@@ -9,6 +9,7 @@
 | 全部的爆炸一起變大變小 | `packs/common/fx/scale.json` 的 `all` |
 | 改一個效果的樣子 | `packs/common/fx/編號/fx.json` 的 `parts`、`looks`，不用寫程式 |
 | 改完重量用量 | `node tools/fx/cost.mjs --write` |
+| 看飛機、對空、砲口、尾跡的連續圖 | `node test/fx/air.mjs 資料夾 [場面] [day\|dusk\|night] [倍數]`，場面名在檔頭 |
 | 看一眼 | `node test/fx/shoot.mjs 資料夾 編號 秒數 sea|land day|dusk|night 1|-1 倍數`（後兩格：風從哪邊吹、鏡頭拉遠幾倍），或 `node test/fx/demo/build.mjs` 打包展示頁 |
 
 ## 接上去
@@ -26,6 +27,7 @@ const fx = makeFx({
   tier: limits.view.tiers[檔位].fx,                   // 檔位是 auto 時用 unlimited
   world: () => ({ fires, slicks, wrecks }),           // 持續的火、油、船骸，見下面
   ledger: base.ledger, note: base.note,
+  sheet: async 檔名 => (await fetch(`packs/common/fx/tex/${檔名}`)).arrayBuffer(),   // 火球的圖；和 gl 兩樣都有才用，少一樣就全用團塊，不會壞
 });
 // 每一格，照這個順序
 const cam = base.look(f, rig);                        // 鏡頭先定，效果才知道遠近
@@ -62,7 +64,7 @@ base.paint(f);
 - 只聽聲音的試聽頁：`test/fx/demo/sound.html`。加一種聲音：配方寫進 `recipes.js`，名字加進 `SOUNDS` 與 `tools/check/fx/vocab.json`。
 
 ## 檔案
-`director/`：`gather` 事件變清單、`pick` 挑哪一個、`size` 算多大、`parts` 零件總表（只負責收集）、`ration` 名額與閃光、`colors` 顏色。`parts/`：零件本身，一類一個檔——`fire` 閃與火、`smoke` 煙與塵、`light` 光斑與熱浪、`water` 水、`solid` 碎片與土、`kit` 共用的小函式。`draw/`：`gpu` 只把下面幾樣接在一起；`pool` 粒子的資料與排先後、`bits` 粒子畫法、`bake` 載入時算好的團塊明暗圖、`shade/hot` 煙火的著色、`shade/wet` 水與碎片的著色、`decals`＋`marks` 貼在海面地面的、`heat` 熱浪、`glass` 全螢幕那一層、`solids`＋`solidgpu` 碎片・水柱柱身・震波薄殼。`sea/`：互動海面，`steps` 排每一步推哪裡（純計算）、`index` 顯示卡上的水面。`audio/`：`recipes` 每一種聲音的配方、`layers` 這個距離聽到哪幾層、`ears` 排隊晚到、名額、合併、提示音、震動。`rand.js` 自己的亂數。
+`director/`：`gather` 事件變清單、`pick` 挑哪一個、`size` 算多大、`parts` 零件總表（只負責收集）、`ration` 名額與閃光、`colors` 顏色。`parts/`：零件本身，一類一個檔——`fire` 閃與火、`smoke` 煙與塵、`light` 光斑與熱浪、`water` 水、`solid` 碎片與土、`air` 飛機解體與墜海、對空、砲口、尾跡、`kit` 共用的小函式。`draw/`：`gpu` 只把下面幾樣接在一起；`pool` 粒子的資料與排先後、`bits` 粒子畫法、`bake` 載入時算好的團塊明暗圖、`shade/hot` 煙火的著色、`sheets` 火球貼圖序列的下載與位子、`roll`＋`shade/roll` 它的公式與著色、`shade/wet` 水與碎片的著色、`decals`＋`marks` 貼在海面地面的、`heat` 熱浪、`glass` 全螢幕那一層、`solids`＋`solidgpu` 碎片・水柱柱身・震波薄殼。`sea/`：互動海面，`steps` 排每一步推哪裡（純計算）、`index` 顯示卡上的水面。`audio/`：`recipes` 每一種聲音的配方、`layers` 這個距離聽到哪幾層、`ears` 排隊晚到、名額、合併、提示音、震動。`rand.js` 自己的亂數。
 
 ## 粒子怎麼畫
 - 一片出生時寫一次（`birth()` 那 32 個數字，放在一張資料貼圖），之後位置、大小、濃淡、冷熱都由顯示卡照「現在第幾秒」算；每一格只送一串編號，由遠到近。所以 4,000 片也只畫一次，停住、快轉、跳格都不會走樣。
@@ -71,10 +73,26 @@ base.paint(f);
 - `stick` 填 `FLOOR.soft`：靠近海面地面的地方淡掉，不會切出一條直線。`puff()` 已經幫你填好。
 - 在 `onBeforeRender` 裡自己送貼圖以前，要先 `renderer.state.activeTexture(TEXTURE0)`；不切會送進別張貼圖，而且多半看不出來。
 
+## 火球的貼圖序列
+近圈、中圈的球形火球不是一團一團湊的，是先在電腦上把真的流體算好、從六個方向打光拍成 64 格，遊戲裡播那一段。三種：`he` 高爆（很快轉黑煙）、`fuel` 燃料（往上翻、燒得久）、`powder` 殉爆（又亮又大、往上衝）。
+
+- **換哪一種**：效果的 `drive.by` 是 `powder` 用殉爆、燃料的用燃料、其餘高爆；要指定就在零件寫 `{ "p": "ball", "kind": "powder" }`。有方向的（`along: "dir"`，像砲口）、遠圈、圖還沒到的時候照舊用團塊。
+- **零件裡自己要用**：`const r = c.roll('powder')`，拿到 null 就畫團塊；拿到就 `roll(c, 'powder', r, 秒數, 半徑, { t, x, y, z, vx, vy, vz })`（`parts/fire.js`）。一顆＝一個粒子，從最亮一路演到冷煙，`smoke` 零件會自己等它冷了才慢慢接上。
+- **顏色與光**：圖裡只有「多熱、多厚、四個方向各多亮、往哪裡動」，沒有顏色；太陽、天光、旁邊的火都是當場打的，所以白天、黃昏、夜裡用同一份。
+- **記憶體**：開場就把三層位子要好，之後只填內容，不會再增加。細節 2 以上用原尺寸（52 MB），1 以上用一半（13 MB），其餘四分之一（3 MB）。
+- **重算**：改 `tools/fx/fireball/kinds.json` 以後 `node tools/fx/fireball/bake.mjs he --n 192 --pack packs/common/fx/tex`（四個執行緒約 4 分鐘；先用 `--n 96` 看樣子），再用 `node tools/check/licenses.js add packs/common/fx/tex/licenses.json 檔案 …` 重新登記。同一份設定算出來一個位元都不差。
+- **和團塊並排看**：`node test/fx/versus.mjs 輸出.jpg blast.he,blast.fuel 0.1,0.4,1 sea|land|ship|air day|dusk|night`。
+
 ## 水怎麼畫
 - **五種深度五種樣子**：`size.js` 的 `plume()` 照炸藥與深度分成 thin 很淺（一根細高的柱子）、crown 淺（往外翻的水冠）、feather 中（先鼓一個圓丘，隔一個氣泡週期才衝出一叢羽毛）、patch 深（只白一片、湧泡）、deep 很深（幾乎看不到）。後三種水面上看不到火與煙，也沒有閃光。
 - **柱身**是有厚度的網格（`solids.js` 的 tower），外圍一股一股的水與柱腳水花是粒子，頂端與塌下來的霧是 `KIND.mist`。高度照 `plume().heightM`，從畫面量到的差在一成內（`test/fx/water.test.mjs`）。
 - **碎片**（chip）出生時把整趟算好：拋物線、碰到地面或水面的那一刻、彈一下、停在哪。落點的水花與塵就排在那一刻。鋼的沉、木頭浮。
+
+## 艦上的火與殉爆
+- **火從哪裡冒**：船體檔 `points` 的火點；沒有就用分區中央，埋在船身裡的抬到甲板面。火勢到第 3 級以上，再加開著的破口與甲板上幾處（`gather.js` 的 `spread()`），這幾處演 `more` 那個樣子，比較省。沉到水下的不冒，熄掉那一刻冒一陣白汽。
+- **前兆** `fire.precook`：倒數 `sec` 秒，煙越來越濃、由黑轉黃褐，火舌從縫裡直噴，最後一秒暗一下。收到 `cookoff-cancel` 用 6 秒退回去；收到 `source: 'cookoff'` 的爆炸立刻讓位。零件裡讀 `c.until`（預定幾秒爆）、`c.hot`（1＝照演，往 0 退）。
+- **殉爆** `blast.magazine`：`parts/grand.js` 的 `column` 火柱、`stem` 柱身、`cap` 蕈狀雲頂與整根煙柱（粗細只看 `girth()`，要改粗細改這一格），都放在 `hold` 那一格名額，不會被碎片擠掉。
+- **會掉的零件**：`drops` 的 `when` 到了就演一次 `debris.steel` 的 `drop`；`fallen(hull, zones)` 回傳現在已經掉了哪幾件。
 
 ## 互動海面
 整場只有一塊，跟著最要緊的那一下走；浪自己往外走、互相穿過，碰到邊上就吸掉。顯示卡算，固定每秒 60 步，畫面快慢都走一樣的步。只給畫面看，模擬不讀它。
@@ -95,5 +113,13 @@ base.paint(f);
 - 一塊多大由第一下的 `R` 決定（一格＝`R`÷3.2，最小 0.5、最大 2.4 公尺），無上限檔 256 格，最大約 600 公尺見方；大船要第一下就給大的 `R`。
 - 各檔：無上限 256 格算、256 格畫；精緻 256／122；標準 192／86；省電檔沒有，`fx.water` 是 null。倍數在 `scale.json` 的 `sea`。
 - 水面的凹處只用明暗表現，不會真的比原來的海低：它是蓋在海上面的一層。
+
+## 飛機解體與墜海
+- **散成幾塊**照兵器檔 `breakParts` 有幾樣；沒寫的，單引擎與噴射機 5 塊、多引擎螺旋槳機 7 塊（翼再分內外）。塊的外形是程式產生的（`draw/wreckshape.js`），長寬照 `hull.json` 縮放；整趟怎麼飛在出生時算好（`draw/wrecks.js`），同時最多 8 架，全部只畫一次（`draw/wreckgpu.js`）。
+- **機身那一塊跟著模擬的那一架走**，模擬說沒了，墜海、墜地的效果接手。`fx.broken(單位編號)` 是真的時候，**接的人要把原來那一架的模型收起來**，不然會看到兩架。
+- **墜海照入水角度**：陡是又高又窄的水柱、幾乎沒有火；中等往前倒、往前潑；淺的（往下的分量不到全速的 36%）擦著海面犁過去，兩側水幕，機體打滑散開。海面的火照角度和剩油決定多大，從一點火苗慢慢長起來。
+- **沒有火的樣子不要照亮周圍**：效果檔最外層的 `lightSec` 是「照亮幾秒」，每一種樣子可以自己寫 `lightSec` 蓋過去；沒有火的寫 0（墜海就是），不然夜裡水柱會像自己發亮。
+- **機身的煙三級**照那一區剩多少耐久：輕的一縷灰、重的一條粗黑、快不行的黑煙夾火星；著火的另有貼著機身拉長的火。
+- **拖在後面的煙要接成一條**：用 `air.js` 的 `wisp()`。團塊起始半徑不小於兩團間距的 1.35 倍，團塊之間塞一片同色軟霧。零件標 `trail: true`，飛得快就噴得密。
 
 加一種零件：寫進 `parts/` 裡那一類的檔（新的一類就開新檔，在 `director/parts.js` 加一行），名字加進 `tools/check/fx/vocab.json`，兩邊不同測試會紅。加一個效果編號：手冊9 先登記，再加資料夾與名單。

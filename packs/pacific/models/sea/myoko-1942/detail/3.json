@@ -1,0 +1,15 @@
+[
+ {"id":"launch-s","part":"jp-launch-9m-covered","at":[6.1,8.3,-13.4],"why":"右舷的內火艇","src":"同型艦照片說明（圖沒打開）","conf":"有小艇是常識，型號與數量沒查到；位置推估，沒有圖可以對"},
+ {"id":"launch-p","part":"jp-launch-9m-covered","at":[-6.1,8.3,-13.4],"why":"左舷的內火艇","src":"同上","conf":"推估；位置推估，沒有圖可以對"},
+ {"id":"cutter-s","part":"jp-cutter-9m-covered","at":[6.6,"deck",48.4],"why":"右舷的カッター","src":"同上","conf":"推估；位置推估，沒有圖可以對"},
+ {"id":"cutter-p","part":"jp-cutter-9m-covered","at":[-6.6,"deck",48.4],"why":"左舷的カッター","src":"同上","conf":"推估；位置推估，沒有圖可以對"},
+ {
+  "id": "plane-1",
+  "part": "jp-e13a-folded",
+  "at": [0,8.58,37.4],
+  "yaw": 0,
+  "why": "帶三架水上偵察機，甲板上放一架",
+  "src": "refs.json 的 dims「彈射器／水上機」",
+  "conf": "有 3 架是大致多源一致（一說 2 架）；機種用零式水偵、折翼、停在這裡都是推估"
+ }
+]

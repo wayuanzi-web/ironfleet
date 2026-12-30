@@ -1,11 +1,13 @@
 {
- "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "tools/build_ship.py", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}, "changes": "拆成零件"},
+ "source": {"author": "怒海雄鷹計畫", "license": "自己做的", "changes": "2026-12-29 改由 tools/models/patches/e13a/deck.mjs 產生，和會飛的那一架（models/air/e13a）同一份參數；尺寸的出處與推估的地方寫在那一架的 refs.json"},
  "year": "1945",
  "checked": "2026-12-29",
  "refs": [
   {"title": "英文維基：愛知 E13A", "url": "https://en.wikipedia.org/wiki/Aichi_E13A", "license": "文字為 CC BY-SA；這裡只取數字"}
  ],
  "dims": [
-  {"item": "翼展", "value": 14.5, "unit": "公尺", "conf": "多源一致"}
+  {"item": "翼展", "value": 14.5, "unit": "公尺", "conf": "多源一致"},
+  {"item": "全長", "value": 11.3, "unit": "公尺", "conf": "打架", "note": "日文維基 11.49"},
+  {"item": "全高", "value": 4.7, "unit": "公尺", "conf": "多源一致"}
  ]
 }

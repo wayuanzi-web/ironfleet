@@ -2,14 +2,13 @@
  "id": "trail.torpedo",
  "schema": 1,
  "family": "trail",
- "level": 1,
+ "level": 4,
  "targetLevel": 4,
- "flags": {"proxy": true},
  "reads": ["vel"],
  "priority": 2,
- "cost": {"near": {"particles": 34, "draws": 0, "tris": 67}, "mid": {"particles": 15, "draws": 0, "tris": 30}, "far": {"particles": 6, "draws": 0, "tris": 12}, "outline": {"particles": 5, "draws": 0, "tris": 10}},
+ "cost": {"near": {"particles": 120, "draws": 0, "tris": 240}, "mid": {"particles": 55, "draws": 0, "tris": 109}, "far": {"particles": 19, "draws": 0, "tris": 37}, "outline": {"particles": 15, "draws": 0, "tris": 30}},
  "lenM": 30,
  "drive": {"by": "sizeM", "def": 1, "min": 0.5, "max": 2, "hold": 4},
  "parts": [
-  {"p": "streakfoam", "rate": 7, "life": 10}]
+  {"p": "bubbles", "rate": 26, "life": 10}]
 }
