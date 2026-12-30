@@ -184,12 +184,12 @@ function each(file, report, look, slots) {
         if (plain) slots.push({ chain: ch.id, segment: S.id, arms: pick.arms, rampage: pick.rampage, ...noteSlots(D, S, pick.arms, pick.rampage, classOf, report) });
       }
       checkChain(D, ch, c);
-      if (plain) noteClouds(D, ch, look, (path, say) => put('warn', path, say));
+      if (plain) noteClouds(D, ch, pick, look, (path, say) => put('warn', path, say));
       for (const id of pick.variants) if (isPicked(byId(file.variants, id))) {
         const { file: before } = expand(file, { ...pick, variants: pick.variants.filter((v) => v !== id) });
         const o = byId(before.chains, pick.chain);
         checkUntouched(before, D, o, id, report);
-        checkClouds(before, D, o, id, look, report);
+        checkClouds(before, D, o, pick, id, look, report);
       }
       for (const x of gone) put('warn', x.path, `沒有 ${x.name}，這一筆不會動它`);
       lostInFight(file, D, ch, put, sceneOf(look));

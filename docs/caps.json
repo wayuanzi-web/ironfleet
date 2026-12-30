@@ -1,5 +1,5 @@
 {
- "說明": "引擎能力總表（手冊4 第 2 節、手冊2 第 8 節）。state：todo 還沒做、part 做了一部分、done 做完；做完那一件工作的人改 state。part 時 ready 列出已經能用的欄位。fields＝留欄位的格子［哪種檔, 欄位, 沒有這個能力時的值］；「=值」表示填了這個值才算用到，「>1」表示超過一筆才算。欄位照手冊4 第 2.4 節，1-2 照 engine/schema/tables/ 核對過，tools/check/test/format-tables.test.js 會一直對。",
+ "說明": "引擎能力總表（手冊4 第 2 節、手冊2 第 8 節）。state：todo 還沒做、part 做了一部分、done 做完；做完那一件工作的人改 state。part 時 ready 列出已經能用的欄位。fields＝留欄位的格子［哪種檔, 欄位, 沒有這個能力時的值］；「=值」表示填了這個值才算用到，「>1」表示清單超過一筆、或數字大於 1 才算；補丁（set、add）寫進去的也看。欄位照手冊4 第 2.4 節，1-2 照 engine/schema/tables/ 核對過，tools/check/test/format-tables.test.js 會一直對。",
  "caps": {
   "CAP-01": {"name": "每個角色各有段落鏈", "when": "必做", "by": "1-9", "state": "todo"},
   "CAP-02": {"name": "依武器模式各寫一套", "when": "必做", "by": "1-9", "state": "todo"},

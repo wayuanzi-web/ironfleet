@@ -60,6 +60,24 @@
 | 名字不可以是 `constructor` 這類程式語言自己的字 | 查表會查到別的東西 | `tables/types.js`、`shape.js` |
 | 假場景的高度檔與地面圖用算式產生 | 真檔要用建模程式，假包不進模型線 | `format/fake-terrain.js` |
 
+## 1-wx2：天氣與時間的格式（2026-12-30）
+照 `docs/plans/06-weather.md` 第 13 節。全部選填，舊檔一字不改。怎麼寫在 `docs/howto/add-campaign.md`「開戰前給玩家選的天氣與時間」、`add-unit.md`「船在浪裡」。
+
+| 自己決定的 | 為什麼 | 怎麼退回 |
+|---|---|---|
+| 同一組只有一個、玩家選了就不抽，做成一支 `drawVariants`（`engine/schema/variants.js`） | 只寫在外殼的設計裡，沒有程式；兩處各做會不一樣 | 外殼自己抽，刪掉那支 |
+| 每一組都叫一次亂數，用不到也叫 | 換一種天氣重玩，別組抽到的不會跟著變 | 改成抽的時候才叫 |
+| 「不可以動到」是套上去前後各展開一次來比，不看補丁寫哪一格 | 整隊換掉、改合稱、加一個進場事件，看路徑看不出來 | `checks/weather.js` 的 `checkUntouched()` |
+| 自己人增減、敵人換一型、換位置都不擋 | 規定只寫敵人總數、輸贏條件、玩家武器 | 同上，加一格 |
+| 有給玩家選的，就要有一筆「照這一場」（可以什麼都不改） | 沒選的時候，簡報、報紙也要有字 | `checkPicked()` 拿掉那一行 |
+| 種子抽的不可以有倍率 | 沒得選還加減分，等於看運氣 | 同上 |
+| 雲的三條：原本的雲只提醒，天氣換上去的才擋 | 舊樣本有幾場雲較厚，而且數字是預設值；天氣是新寫的 | `campaign.js` 的 `noteClouds`、`checkClouds` 對調 |
+| 洞的位置看開場那一刻，不算後來飄到哪、船開到哪；位置查不到就只看有沒有洞 | 格式檢查不跑模擬 | 機器人量 |
+| 「最難」＝給玩家選的裡面倍率最高的 | 倍率就是量出來的難度；還沒量時取第一格 | `variants.js` 的 `hardest()` |
+| 能力檢查也看補丁寫進去的值 | 海況 7、雲牆幾乎都寫在天氣的補丁裡，原本看不到 | `caps.js` 的 `used()` |
+
+沒做、照提案留給後面：海況 7、8 的浪多高、雲牆怎麼擋視線（8-wx7，現在用了會被 CAP-101 擋）；船怎麼搖、散布怎麼乘（8-wx6，CAP-100）；倍率乘進分數、面板、小圖示（1-wx3，CAP-99）。引擎現在沒有任何程式讀 `scoreMul`，挑戰卡的也還沒有。時間表 `env` 途中換的雲，不看雲的三條。
+
 ## 還沒做，已經知道的
 - **場景外圈超過 60 公里**：檢查與開場都照場景檔的外圈判，已補測試（`format-reach.test.js`）。沒有場景檔的草稿只提醒「要有外圈」，不擋；還沒有真的超過 60 公里的場景可以試，遠處好不好看、跑不跑得動沒驗過。
 - 收檔會漏一種：無雙先拿掉一隊，只在無雙的挑戰卡甲把它加回來，挑戰卡乙換它的機型。乙單獨看時那一隊不在，新機型沒收。檢查會擋，但訊息說「沒有兵器」。補法：`reach.js` 把每一筆補丁自己寫的內容也掃一次。
@@ -74,6 +92,8 @@
 - 鎖住的場，小卡那一句（`card.<場>`）放到別的文字檔不會擋。
 
 ## 請主控轉給別條線
+- **09（1-9、1-wx3）**：挑變化用 `drawVariants(campaign, { chosen, times, roll })`，回傳 `{ variants, dropped }`；`variants` 直接寫進整場紀錄，`dropped` 是玩家選了卻用不了的原因。`roll` 用這一局的種子算，例如 `const s = stream(seed, 'variants')`、`() => next(s)`。成績多一格選填的 `RecordEntry.variants`。兩排的格子直接列 `variants` 裡 `set` 是 `weather`、`time` 而且 `by` 是 `player` 的；「照這一場」是同一組裡不寫 `by` 的那幾筆。
+- **03（8-wx6）**：船的 `sway.maxRad`（載入時換成弧度）、`seaAim` 都是第一個＝海況 0，超出長度用最後一個。
 - **21、22**：掛點的 `kinds` 用兵器表 `class` 那一套字（`gun` `bomb` `rocket` `missile` `torpedo` `depth` `shell` `flak` `store`），副油箱是 `store`。零戰的 `belly` 現在寫 `tank`，掛副油箱會被擋，要改 `store`。F/A-18 的 `aam-short`、`aam-medium`、`agm`、`asm` 也不是那一套字，什麼飛彈都掛不上，要改 `missile`。檢查現在會提醒。艦上放飛機的彈射位（`floatplane`）不掛武器，不受影響。
 - **07**：`attack` 的 `part` 可能是一整類（`aa`、`turret`），不只是一個分區名。
 - **00**：`package.json` 請加 `"draft": "node tools/check/draft.js"`、`"migrate": "node tools/check/format/migrate.js"`；鎖地基時跑 `node tools/check/format/lock.js --write`。

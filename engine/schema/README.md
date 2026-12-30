@@ -19,12 +19,15 @@ const ship = ready('unit', lib.unit('pacific.some-ship@late'));             // �
 ## 開一場
 ```js
 const campaign = openCampaign(read, 'pacific.some-battle', ['common'], weapons); // 打包時做：戰役檔＋它指到的每一個檔，一包純 JSON
+const { variants } = drawVariants(campaign, { chosen, times, roll });   // 簡報以前：這一局用哪幾個變化，寫進整場紀錄；重播、讀檔不再抽
 const { run, dropped } = fitRun(saved, campaign);                       // 讀存檔時：換版後還接不接得上，丟掉、換掉了什麼
 const setup = buildSetup(run, campaign, core);                          // 開打前：run＝整場紀錄，core＝核心的純函式
 ```
 `core` 要 `chainState`；段有寫 `carry` 的還要 `carryIn`、`applyCarry`、`howMany`、`settle`。只有一段、沒有航程的鏈才組得出來，其他的丟例外：0-5e 的規則還沒搬進來。`core.carryIn` 這裡只給它 `settle`；戰役檔寫了 `count.when`、`count.ammo` 的，外殼要先把 `holds`、`full` 包進去再傳。
 
 `weapons`＝穿越自己配掛載時選得到的武器代號。打包看不出玩家會配什麼，所以由外殼給；沒給就只有這一場指到的。自己配的有掛不上的（武器不在包裡、沒有那個掛點、掛點不收這一種）不丟例外：拿掉那一樣，`roles[].more.missing` 寫是哪一樣；一樣都不剩就用預設。超重照掛，只在檢查兵器表時列出。
+
+變化同一組（`set`）只會有一個：玩家選了那一組就不抽。`roll` 由外殼用這一局的種子算，每一組剛好叫一次，所以選了天氣，別組抽到的不變。玩家選的用不了（沒有這一個、不是給玩家選的、同一組選了兩個），當成沒選，原因在 `dropped`。`fitRun` 看到同一組有兩個，留前面那個。
 
 包裡有哪些檔由 `reach.js` 一處決定，檢查工具用同一支：每一層補丁（無雙、變化、選項、難度、挑戰卡）套完的結果都看，原文只是其中一種；兵器帶的武器、載的飛機也跟著收。所以補丁可以加原文沒寫過的兵器、武器、場景。包是整場戰役的；真的開這一場用到的在 `BattleSetup.tables`，沒選到的那一層不會帶進去。
 
@@ -77,6 +80,7 @@ const setup = buildSetup(run, campaign, core);                          // 開�
 | `reach.js` | 一場戰役用得到哪些檔，只在這裡決定；`openCampaign` 與檢查工具共用 |
 | `settle.js` | 補丁疊完以後有沒有會擋的錯，有就退回前一個有效的 |
 | `patch.js`、`expand.js` | 補丁，和補丁的先後：兵器 → 無雙 → 史實無雙 → 變化 → 選項 → 題目 → 難度 → 挑戰卡 |
+| `variants.js` | 變化怎麼挑：`drawVariants`；天氣、時間兩組的格數上限；最難的那一對 |
 | `migrate.js`、`migrate/` | 舊檔一次升一版 |
 | `ready.js`、`place.js` | 補預設、換角度、換座標。**整個遊戲只有這裡換角度** |
 | `bundle.js`、`run.js`、`setup.js`、`goal.js` | 收成一包；整場紀錄對內容；組開場；任務與無雙的換算 |

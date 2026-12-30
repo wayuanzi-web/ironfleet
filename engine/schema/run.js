@@ -107,7 +107,7 @@ export function fitRun(saved, campaign) {
   run.variants = keep(run.variants, campaign.variants, '變化');
   const one = oneEach(run.variants, campaign.variants);
   run.variants = one.variants;
-  dropped.push(...one.dropped.map(([id, kept]) => `變化 ${id}，和 ${kept} 同一組`));
+  dropped.push(...one.dropped);
   run.challenges = keep(run.challenges, campaign.challenges, '挑戰卡');
 
   // 走過的步

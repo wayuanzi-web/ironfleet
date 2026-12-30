@@ -32,6 +32,20 @@
 
 三套星：`goal.historic`、`goal.breakthrough`、`goal.rampage` 各三顆。點名彈種、枚數只准在 `goal.historic`。
 
+## 開戰前給玩家選的天氣與時間
+寫在 `variants`，`set` 用 `"weather"` 或 `"time"`。同一組只會有一個：玩家選了就不抽。
+```json
+{"id": "as-is", "set": "weather", "text": "example.weather.as-is", "brief": "example.weather.as-is.brief", "word": "example.weather.as-is.word", "patch": []},
+{"id": "clear", "set": "weather", "by": "player", "scoreMul": 0.9, "text": "…", "brief": "…", "word": "…", "patch": [{"set": "segments.strike.env.cloud", "to": null}]}
+```
+- 第一筆是「照這一場」：不寫 `by`，什麼都不改就 `"patch": []`。可以放兩三筆，由種子抽；第一次玩要固定的寫 `"first": 1`。
+- 給玩家選的（`"by": "player"`）天氣最多 2 格、時間最多 3 格。
+- 每一格三句字：`text` 短名 4 個字、`word` 短詞 8 個字、`brief` 簡報 24 個字以內。
+- 不可以動到敵人總數、輸贏條件、玩家武器。敵人的位置、警覺、換一型可以。
+- `scoreMul` 照機器人量的填：比較難 1.15、差不多 1、比較簡單 0.9。
+- 雲最厚 900 公尺、雲底最少 500 公尺；雲量八成以上，主要目標 3 公里內放一個半徑 750 公尺以上的 `cloud-hole`。原本的雲不合只提醒，天氣換上去的會擋。
+- 整套要等 1-wx3（CAP-99）做完才能整合；在那以前草稿只提醒。
+
 ## 好幾段
 - 中間那段沒有自己的 `goal`，就要寫 `endWhen`，而且要有一個時間保底。
 - 後面的段還有同名的隊伍：要接著打寫 `carry`，要全新的寫進 `fresh`，不寫會擋。

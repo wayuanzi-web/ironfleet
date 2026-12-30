@@ -2,7 +2,7 @@
 // 不可以動到敵人總數、輸贏條件、玩家武器；雲多厚、多低、目標附近有沒有洞。
 import { PICKED } from '../variants.js';
 import { segsOf } from '../expand.js';
-import { goalOf, mainTargets } from './goals.js';
+import { goalOf, named, taskOf } from './goals.js';
 import { countOf } from './numbers.js';
 
 const byId = (l, id) => l?.find((x) => x.id === id);
@@ -20,10 +20,14 @@ export function checkPicked(file, report) {
   for (const v of file.variants ?? []) if (v.by !== 'player' && (v.scoreMul ?? 1) !== 1) report.bad(`variants.${v.id}.scoreMul`, '種子抽的不加減分，玩家自己選的（by: "player"）才有倍率');
 }
 
+/** 哪一方是玩家的敵人 */
+function foeOf(file, S) {
+  const mine = new Set(Object.values(S.roles).map((r) => r.side).filter(Boolean));
+  return (side) => file.relations.some(([a, b, k]) => k === 'enemy' && ((a === side && mine.has(b)) || (b === side && mine.has(a))));
+}
 /** 一段裡的敵人有幾個：哪一方、是不是真的在場，各加總；連誰會進場。和玩家敵對的才算 */
 function enemies(file, S) {
-  const mine = new Set(Object.values(S.roles).map((r) => r.side).filter(Boolean));
-  const foe = (side) => file.relations.some(([a, b, k]) => k === 'enemy' && ((a === side && mine.has(b)) || (b === side && mine.has(a))));
+  const foe = foeOf(file, S);
   const out = {};
   for (const g of S.groups) if (foe(g.side)) { const k = `${g.side}${(g.presence ?? 'full') === 'full' ? '' : `（${g.presence}）`}`; out[k] = (out[k] ?? 0) + countOf(g); }
   const come = [
@@ -64,7 +68,7 @@ export function checkUntouched(before, after, ch, id, report) {
 
 export const CLOUD = { thickM: 900, baseM: 500, cover: 0.8, holeRadiusM: 750, nearM: 3000, bySec: 30 };
 /** 雲的三條規矩，不合的一條一句：[格子, 說什麼, 比大小用的字]。數字都是預設值，所以只提醒；玩家選的天氣、時間才擋 */
-function clouds(file, S, ch, look) {
+function clouds(file, S, ch, pick, look) {
   const { cloud } = S.env;
   if (!cloud) return [];
   const p = `segments.${S.id}.env.cloud`;
@@ -76,9 +80,13 @@ function clouds(file, S, ch, look) {
   const roles = Object.entries(S.roles).filter(([, R]) => ['strike', 'bombing'].includes(R.play ?? S.play));
   if (!roles.length) return out;
   const at = spotter(S, look);
-  const targets = [...new Set(roles.flatMap(([r]) => mainTargets(file, S, ch.goal ?? goalOf(S, r), r)))].map((g) => at(byId(S.groups, g)?.at)).filter(Boolean);
+  // 這一種玩法要打贏的那幾隊；護著的、自己人不算
+  const slot = pick.rampage ? 'rampage' : pick.arms;
+  const foe = foeOf(file, S);
+  const names = new Set(roles.flatMap(([r]) => named(taskOf(file, S, ch.goal ?? goalOf(S, r), slot, r)?.win)).flatMap((n) => S.sets?.[n] ?? [n]));
+  const targets = [...names].map((n) => byId(S.groups, n)).filter((g) => g && foe(g.side)).map((g) => at(g.at)).filter(Boolean);
   const early = (e) => typeof e.when?.t === 'number' && e.when.t <= CLOUD.bySec;
-  const holes = [...(S.areas ?? []), ...(S.events ?? []).filter(early).flatMap((e) => [e.do].flat()).map((a) => a.area).filter(Boolean)].filter((a) => a.kind === 'cloud-hole' && !((a.radiusM ?? 0) < CLOUD.holeRadiusM));
+  const holes = [...(S.areas ?? []), ...(S.events ?? []).filter(early).flatMap((e) => [e.do].flat()).map((a) => a.area).filter(Boolean)].filter((a) => a.kind === 'cloud-hole' && (a.radiusM ?? 0) >= CLOUD.holeRadiusM);
   // 有一個位置查不到（場景還沒做、跟著走廊進場）就只看有沒有洞
   const near = (a) => { const h = at(a.at); return !h || !targets.length || targets.some((t) => Math.hypot(t[0] - h[0], t[1] - h[1]) <= CLOUD.nearM); };
   if (!holes.some(near)) out.push([p, `雲量 ${cloud.cover}，主要目標 ${CLOUD.nearM / 1000} 公里內要放一個洞（areas 的 cloud-hole，半徑 ${CLOUD.holeRadiusM} 公尺以上；用時間表放的要在 ${CLOUD.bySec} 秒內）`]);
@@ -90,19 +98,18 @@ function spotter(S, look) {
   return (v) => {
     const x = Array.isArray(v) && typeof v[0] !== 'number' ? v[0] : v;
     if (typeof x !== 'string') return Array.isArray(x) ? x : null;
-    const a = A[x.slice(1)];
-    return a?.at ?? a?.line?.[0] ?? null;
+    return A[x.slice(1)]?.at ?? null;
   };
 }
 /** 原文的雲：只提醒 */
-export function noteClouds(file, ch, look, warn) {
-  for (const S of segsOf(file, ch)) for (const [path, say] of clouds(file, S, ch, look)) warn(path, say);
+export function noteClouds(file, ch, pick, look, warn) {
+  for (const S of segsOf(file, ch)) for (const [path, say] of clouds(file, S, ch, pick, look)) warn(path, say);
 }
 /** 天氣、時間換上去的雲：本來就這樣的不算它的，換了才不合的要擋 */
-export function checkClouds(before, after, ch, id, look, report) {
+export function checkClouds(before, after, ch, pick, id, look, report) {
   for (const S of segsOf(after, ch)) {
     const S0 = byId(before.segments, S.id);
-    const had = S0 ? clouds(before, S0, ch, look).map((x) => x.join()) : [];
-    for (const [path, say] of clouds(after, S, ch, look)) if (!had.includes([path, say].join())) report.full(`variants.${id}.patch`, `${path}：${say}`);
+    const had = S0 ? clouds(before, S0, ch, pick, look).map((x) => x.join()) : [];
+    for (const [path, say] of clouds(after, S, ch, pick, look)) if (!had.includes([path, say].join())) report.full(`variants.${id}.patch`, `${path}：${say}`);
   }
 }
