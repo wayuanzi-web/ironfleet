@@ -1,0 +1,27 @@
+{
+ "schema": 1,
+ "zones": [
+  {"zone":"bow","kind":"hull","hp":260,"effects":["speed"],"fire":0.3,"armorMm":45,"recoverSec":0},
+  {"zone":"mid","kind":"hull","hp":480,"effects":["power"],"fire":0.3,"armorMm":55,"recoverSec":0},
+  {"zone":"stern","kind":"hull","hp":260,"effects":["rudder"],"fire":0.3,"armorMm":45,"recoverSec":0},
+  {"zone":"magazine-1","kind":"magazine","hp":160,"effects":[],"fire":1,"armorMm":152},
+  {"zone":"magazine-2","kind":"magazine","hp":160,"effects":[],"fire":1,"armorMm":152},
+  {"zone":"fuel-1","kind":"fuel","hp":100,"effects":[],"fire":1},
+  {"zone":"fuel-2","kind":"fuel","hp":100,"effects":[],"fire":1},
+  {"zone":"boiler","kind":"engine","hp":170,"effects":["power",{"speed":0.5}],"fire":0.4,"armorMm":55,"recoverSec":0},
+  {"zone":"engine","kind":"engine","hp":170,"effects":["power"],"fire":0.3,"armorMm":55,"recoverSec":0},
+  {"zone":"hangar","kind":"hangar","hp":220,"effects":["flightdeck"],"fire":0.8,"recoverSec":0},
+  {"zone":"flightdeck","kind":"flightdeck","hp":260,"effects":["flightdeck"],"fire":0.2,"armorMm":75,"suppress":50,"recoverSec":60},
+  {"zone":"bridge","kind":"bridge","hp":100,"effects":["firecontrol"],"fire":0.5,"suppress":40,"recoverSec":20},
+  {"zone":"radar","kind":"radar","hp":30,"effects":["firecontrol"],"fire":0.1,"suppress":12,"recoverSec":20},
+  {"zone":"funnel","kind":"funnel","hp":80,"effects":[{"speed":0.8}],"fire":0.2,"recoverSec":0},
+  {"zone":"ha-starboard","kind":"aa","hp":60,"effects":["guns"],"fire":0.2,"suppress":18,"recoverSec":15},
+  {"zone":"ha-port","kind":"aa","hp":60,"effects":["guns"],"fire":0.2,"suppress":18,"recoverSec":15},
+  {"zone":"aa-starboard","kind":"aa","hp":45,"effects":["guns"],"fire":0.2,"suppress":14,"recoverSec":15},
+  {"zone":"aa-port","kind":"aa","hp":45,"effects":["guns"],"fire":0.2,"suppress":14,"recoverSec":15},
+  {"zone":"rudder","kind":"rudder","hp":85,"effects":["rudder"],"fire":0,"recoverSec":0}
+ ],
+ "aimCells": {"bow":[-94,-75],"mid":[-31,-9,11],"stern":[72]},
+ "aimScatterM": 7,
+ "estimated": ["全部；裝甲厚度見 refs.json"]
+}

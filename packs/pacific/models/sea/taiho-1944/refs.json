@@ -5,7 +5,7 @@
   "year": "1944-06",
   "checked": "2026-12-29",
   "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": null,
+  "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
   "sources": {
     "en": {"title": "英文維基：大鳳", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Taihō", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "navy": {"title": "Navypedia：大鳳", "url": "https://navypedia.org/ships/japan/jap_cv_taiho.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
