@@ -50,3 +50,9 @@ test('主砲齊射在海面壓出白印：砲口低有、砲口很高沒有', ()
   const go = y => { const r = rig(); r.cam.pos = [80, 30, 80]; r.run(1 / 60); for (const z of [-3, 0, 3]) r.fx.play('muzzle.main', [0, y, z], { seed: 3 + z, dose: { calMm: 406, normal: [0.95, 0.3, 0], vel: [0, 0, 0], medium: 'air', mat: 'steel' } }); r.run(0.5, [], 30); return r.fx.stat.decals?.live ?? r.fx.stat.marks?.live ?? r.fx.stat.decals; };
   assert.ok(go(12) >= 9, `${go(12)}`); assert.ok(!go(200), `${go(200)}`);
 });
+test('沒有火的樣子不照亮周圍：墜海不亮，墜地有火才亮；熱焰彈只照身邊幾公尺', () => {
+  const top = (id, dose, sec = 0.3) => { const r = rig(); r.cam.pos = [90, 15, 0]; r.run(1 / 60); r.fx.play(id, [0, dose.medium === 'air' ? 200 : 0, 0], { seed: 5, dose }); let most = 0, far = 0; for (let i = 0; i < 10; i++) { r.run(sec / 10); const [l] = r.lamps; if (l.intensity > most) { most = l.intensity; far = l.distance; } } return { most, far }; };
+  const fall = { massKg: 2700, normal: [0, 1, 0], fuelKg: 250 }, sea = { ...fall, medium: 'surface', mat: 'water' };
+  assert.equal(top('break.crash', { ...sea, vel: [0, -150, -45], how: 'steep' }).most, 0); assert.equal(top('break.crash', { ...sea, vel: [0, -18, -110], how: 'flat' }).most, 0); assert.ok(top('break.crash', { ...fall, medium: 'ground', mat: 'soil', vel: [0, -100, -45], how: 'steep' }).most > 0);
+  const f = top('trail.flare', { vel: [20, -6, -75], medium: 'air', mat: 'none' }); assert.ok(f.most > 0 && f.far <= 60, JSON.stringify(f));
+});

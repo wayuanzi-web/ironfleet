@@ -48,8 +48,8 @@ export function find(table, id, builtin) {
   const f = familyOf(id), k = Object.keys(table).find(x => familyOf(x) === f) ?? (Object.hasOwn(table, builtin) ? builtin : '');
   return { spec: k ? table[k] : null, id: k, why: `沒有這個效果：${id}` };
 }
-/** 哪一種樣子：第一個條件全符合的；都不符合用最外層 @param {Spec} spec @param {Dose} q */
+/** 哪一種樣子：第一個條件全符合的；都不符合用最外層。那個樣子沒有火的，自己寫 `lightSec: 0` @param {Spec} spec @param {Dose} q */
 export function look(spec, q) {
-  for (const [name, l] of Object.entries(spec.looks ?? {})) if (fits(l.when, q)) return { name, parts: l.parts === 'default' ? spec.parts ?? [] : l.parts, then: l.then ?? spec.then ?? [] };
-  return { name: '', parts: spec.parts ?? [], then: spec.then ?? [] };
+  for (const [name, l] of Object.entries(spec.looks ?? {})) if (fits(l.when, q)) return { name, parts: l.parts === 'default' ? spec.parts ?? [] : l.parts, then: l.then ?? spec.then ?? [], lightSec: l.lightSec ?? spec.lightSec ?? 0 };
+  return { name: '', parts: spec.parts ?? [], then: spec.then ?? [], lightSec: spec.lightSec ?? 0 };
 }

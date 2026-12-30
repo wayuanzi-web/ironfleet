@@ -59,7 +59,7 @@ export function makeFx(o) {
 
   /**
    * 正在演的一個
-   * @typedef {{ spec: Spec, z: Size, q: Dose, parts: readonly Part[], t0: number, end: number, stop: number, at: number[], local: readonly number[] | null, unit: number | null, shot: number | null, vel: number[], dir: number[], seed: number, ring: number, hand: boolean, wet: boolean, floor: number, slope: number[], fed: Map<Part, number>, gone: number, voice: any, deep: number, key: string | null, hold: boolean, seen: { p: number[], v: number[] } }} Live
+   * @typedef {{ spec: Spec, z: Size, q: Dose, parts: readonly Part[], light: number, t0: number, end: number, stop: number, at: number[], local: readonly number[] | null, unit: number | null, shot: number | null, vel: number[], dir: number[], seed: number, ring: number, hand: boolean, wet: boolean, floor: number, slope: number[], fed: Map<Part, number>, gone: number, voice: any, deep: number, key: string | null, hold: boolean, seen: { p: number[], v: number[] } }} Live
    */
   /** @type {Live[]} */ let live = []; /** @type {Map<string, Live>} */ const kept = new Map(), shots = /** @type {Map<number, number[]>} */ (new Map());
   let now = -Infinity, step = -1, eye = [0, 0, 0], fwd = [0, 0, -1], tanHalf = 0.5, real = 0, wide = 16 / 9, /** @type {any} */ snap = null, alpha = 1, born = 0;
@@ -68,8 +68,8 @@ export function makeFx(o) {
   const veil = { white: 0, fog: 0, lens: 0, wide: 1 };
   const dist = (/** @type {readonly number[]} */ p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]), calmOn = () => !!o.calm?.().flash;
 
-  /** 照亮周圍幾秒：開了「閃光少一點」時一樣亮，但慢慢亮、慢慢暗，所以至少 0.8 秒 @param {Spec} s */
-  const lit = s => (s.lightSec ? Math.max(s.lightSec, calmOn() ? 0.8 : 0) : 0);
+  /** 照亮周圍幾秒：開了「閃光少一點」時一樣亮，但慢慢亮、慢慢暗，所以至少 0.8 秒 @param {number} s */
+  const lit = s => (s ? Math.max(s, calmOn() ? 0.8 : 0) : 0);
   /** 那一刻從哪裡噴：釘在單位或彈上的，照它現在的位置往回推 @param {Live} L @param {number} t */
   function source(L, t) {
     const u = L.unit !== null ? snap?.units.get(L.unit) : null, s = L.shot !== null ? snap?.shots.get(L.shot) : null, back = t - now;
@@ -104,15 +104,15 @@ export function makeFx(o) {
     const f = find(table, c.id, D.builtin); if (f.why && !said.has(c.id)) { said.add(c.id); note('效果', f.why + (f.id ? `，先用 ${f.id}` : '')); } const spec = f.spec; if (!spec) return null;
     const q = { ...c.dose }, land = book.land(c.at[0], c.at[2]); if (!q.medium) q.medium = /^(splash|leak\.slick|debris\.float|trail\.torpedo)/.test(spec.id) ? 'surface' : c.at[1] > Math.max(surface(c.at[0], c.at[2]), ground(c.at[0], c.at[2])) + 30 ? 'air' : land ? 'ground' : 'surface';
     if (!q.mat) q.mat = land ? 'soil' : 'water';
-    const { parts: all, then } = look(spec, q), z = measure(spec, q, K), hold = spec.drive?.hold !== undefined, sec = c.sec === null || c.key ? c.sec ?? Infinity : c.sec ?? spec.drive?.hold ?? 0;
+    const { parts: all, then, lightSec } = look(spec, q), z = measure(spec, q, K), hold = spec.drive?.hold !== undefined, sec = c.sec === null || c.key ? c.sec ?? Infinity : c.sec ?? spec.drive?.hold ?? 0;
     const wet = q.medium === 'surface' || q.medium === 'under' || (q.medium !== 'ground' && !land), floor = wet ? surface(c.at[0], c.at[2]) : Math.max(ground(c.at[0], c.at[2]), surface(c.at[0], c.at[2])), nrm = q.normal && Math.hypot(q.normal[0], q.normal[1], q.normal[2]) > 0.5 ? [...q.normal] : [0, 1, 0];
     let dir = wet && q.medium !== 'skin' && q.medium !== 'inside' && !hold && spec.family === 'blast' ? [0, 1, 0] : nrm; if (q.medium === 'ground' && spec.family !== 'muzzle') dir = [nrm[0] * 0.5, 0.5 + nrm[1] * 0.5, nrm[2] * 0.5]; const l = Math.hypot(dir[0], dir[1], dir[2]) || 1; dir = dir.map(v => v / l);
     // 爆在夠深的水裡：火、煙、震波、飛出來的碎片都到不了水面，只剩水的零件
     const parts = sunk(wet, q, z) ? all.filter(p => !DRY.has(p.p)) : all;
-    const unit = c.unit !== undefined && (c.local || hold || spec.family === 'muzzle') ? c.unit : null, u = unit !== null ? snap?.units.get(unit) : null, long = Math.max(0, ...parts.map(p => (p.t ?? 0) + (PARTS[p.p]?.run === 'once' ? 0 : p.dur ?? 0)), !hold ? lit(spec) : 0);
+    const unit = c.unit !== undefined && (c.local || hold || spec.family === 'muzzle') ? c.unit : null, u = unit !== null ? snap?.units.get(unit) : null, long = Math.max(0, ...parts.map(p => (p.t ?? 0) + (PARTS[p.p]?.run === 'once' ? 0 : p.dur ?? 0)), !hold ? lit(lightSec) : 0);
     // 移動中的：打在船上的跟著船走；空中的跟著彈走一小段；其他釘在原地
     const vel = u ? [...u.vel] : spec.family === 'break' && q.medium === 'air' && q.vel ? [...q.vel] : [0, 0, 0], local = c.local ?? (u ? unlocal(u, c.at) : null);
-    const L = /** @type {Live} */ ({ spec, z, q, parts, t0: c.t, end: hold ? c.t + sec : c.t + long, stop: c.t + (hold ? sec : long), at: [...c.at], local, unit, shot: c.shot ?? null, vel, dir, seed: blend(c.seed, hash(spec.id)), ring: 0, hand: !!c.hand, wet, floor, slope: q.medium === 'ground' ? nrm : [0, 1, 0], fed: new Map(), gone: 0, voice: null, deep, key: c.key ?? null, hold, seen: { p: [...c.at], v: vel } });
+    const L = /** @type {Live} */ ({ spec, z, q, parts, light: lightSec, t0: c.t, end: hold ? c.t + sec : c.t + long, stop: c.t + (hold ? sec : long), at: [...c.at], local, unit, shot: c.shot ?? null, vel, dir, seed: blend(c.seed, hash(spec.id)), ring: 0, hand: !!c.hand, wet, floor, slope: q.medium === 'ground' ? nrm : [0, 1, 0], fed: new Map(), gone: 0, voice: null, deep, key: c.key ?? null, hold, seen: { p: [...c.at], v: vel } });
     L.ring = ringOf(dist(c.at), z.L, detail, L.hand || deep === 0 && spec.priority === 3 && z.L >= 300, K.rings, knob.now().reach);
     parts.forEach((p, i) => { const k = PARTS[p.p]; if (!k) { note('效果', `${spec.id} 有不認得的零件 ${p.p}`); return; } if (k.run === 'once') k.make(context(L, stream(blend(L.seed, i + 1))), p, c.t + (p.t ?? 0), 0, i); else L.fed.set(p, c.back ? -c.back : 0); });
     say(L); if (deep < DEEP) for (const id of then) start({ ...c, id, key: null, sec: undefined, seed: blend(L.seed, 77) }, deep + 1);
@@ -149,7 +149,7 @@ export function makeFx(o) {
       // 太久沒畫（切到背景、跳過一段）：看不到的那一截不補
       if (now - from - last > 60) last = now - from - 60; let n = 0; for (; from + last <= Math.min(now, to) && n < 400; n++, last += 1 / rate) { const t = from + last; k.make({ ...context(L, stream(blend(L.seed, Math.round(last * 1000) * 31 + i))), gap, every: 1 / rate }, p, t, last, n); } L.fed.set(p, last);
     });
-    const sec = lit(L.spec); if (!sec || now < L.t0 || sunk(L.wet, L.q, L.z)) return; const age = now - L.t0;
+    const sec = lit(L.light); if (!sec || now < L.t0 || sunk(L.wet, L.q, L.z)) return; const age = now - L.t0;
     if (!L.hold && age < sec) { const k = calmOn() ? Math.min(1, age / 0.3, (sec - age) / 0.4) : (1 - age / sec) ** 1.5; lamps.push({ p: [here[0], here[1] + L.z.ballM * 0.4, here[2]], color: [1, 0.62, 0.3], power: 60 * Math.max(L.z.ballM, 0.5) ** 2 * k, radiusM: Math.min(3000, 60 * L.z.S), sizeM: L.z.ballM * 1.2, far: dist(here) / (L.hand ? 4 : 1) }); }
     else if (L.hold && L.spec.family === 'fire' && (L.q.fire ?? 0.7) > 0.35) { const k = calmOn() ? 0.85 : 0.75 + 0.25 * Math.sin(now * 13 + L.seed % 7) * Math.sin(now * 7.7), r = L.q.sizeM ?? L.z.ballM * 2; lamps.push({ p: [here[0], here[1] + r, here[2]], color: [1, 0.5, 0.18], power: 26 * r * r * k * (L.q.fire ?? 0.7), radiusM: Math.min(1500, r * 40), sizeM: r * 0.8, far: dist(here) }); }
   }
