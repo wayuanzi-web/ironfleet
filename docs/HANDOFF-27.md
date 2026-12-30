@@ -3,7 +3,7 @@
 ## 1-f7 艦上的火與殉爆（2026-12-30）
 - 做到哪：艦上的火五級、機庫與砲塔誘爆、要爆之前的前兆、彈藥庫殉爆、斷裂、翻覆、沒入全部換掉；沉船會推動旁邊的互動海面。大和型彈藥庫那一幕是閃光 → 火柱 → 蕈狀雲 → 帶煙的大塊落海，全程看得到船。
 - 做法簿：第 1 號；照了 BP-FLOW-001、BP-TEST-001。
-- 等級：`blast.magazine hangar turret`、`fire.ship precook`、`break.hull`、`splash.capsize sink` 到 4；`blast.ordnance mount`、`splash.surface`、`debris.steel` 到 3。升 5 還缺火球貼圖序列與短音檔。
+- 等級：`blast.magazine hangar turret`、`fire.ship precook`、`break.hull`、`splash.capsize sink` 到 4；`blast.ordnance mount`、`splash.surface`、`debris.steel` 到 3。升 5 還缺短音檔與三圈逐檔調過。
 
 ### 驗收
 | 條件 | 結果 |
@@ -28,12 +28,12 @@
 ### 給別條線的話
 - **09 沉沒的演出**：`makeSink` 多一格 `water: p => fx.water?.push(p, 鏡頭位置)`，不給就只有水花。`cues.js` 一個字沒改。
 - **09 外觀、1-9**：船體檔 `drops` 的零件掉下來時，這裡演火星、鋼板、煙與落水；**把模型上那個節點藏起來還沒有人做**，要用 `fallen(hull, zones)`（`director/gather.js`）決定藏哪幾件，兩邊才會同一刻。
-- **1-f9 火球**：`parts/grand.js` 的 `column` 可以換成貼圖序列；船上的火球 `ball` 沒有動。
+- **1-f9 火球**：`parts/grand.js` 的 `column` 已用 `powder` 那一種序列；團塊與火舌的顏色另開 `coal()`，`burn()` 沒動。
 - **07**：`cookoff-start`、`cookoff-cancel` 的 `data` 帶 `zone` 與 `sec`；倒數到了的那一下帶 `source: 'cookoff'`，前兆才會立刻讓給爆炸。
 
 ### 還沒做、未驗證
 - 真手機的流暢度與樣子未驗證；軟體畫圖拍的圖，顏色可能和手機有差。
-- 火柱是一團一團的煙疊出來的，近看還看得出團塊；要更真得等貼圖序列。
+- 火柱離鏡頭近時用貼圖序列；圖還沒載到、或很遠時退回一團一團的煙，看得出團塊。
 - 倒塌的煙囪、桅杆只有煙與碎片，沒有倒下來的動作。
 
 ## 1-f9 更真的火球：三種貼圖序列（2026-12-29）

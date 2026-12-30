@@ -7,7 +7,7 @@
  "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
  "priority": 2,
  "then": ["smoke.after-blast"],
- "cost": {"near": {"particles": 264, "draws": 0, "tris": 1479}, "mid": {"particles": 101, "draws": 0, "tris": 884}, "far": {"particles": 36, "draws": 0, "tris": 619}, "outline": {"particles": 23, "draws": 0, "tris": 592}},
+ "cost": {"near": {"particles": 272, "draws": 0, "tris": 1498}, "mid": {"particles": 95, "draws": 0, "tris": 888}, "far": {"particles": 36, "draws": 0, "tris": 619}, "outline": {"particles": 23, "draws": 0, "tris": 592}},
  "lightSec": 1,
  "sound": "blast",
  "shake": true,
