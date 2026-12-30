@@ -189,6 +189,19 @@
   "uv1": "80a74fd99c51",
   "fingerprint": "ccb003622d58",
   "groundY": 0,
-  "sinkCheck": {"sinkHash": "a1b6fff873944990", "runs": []},
+  "sinkCheck": {
+    "sinkHash": "06f86ea0fda47365",
+    "runs": [
+      {
+        "campaign": "—",
+        "scene": "—",
+        "arms": "—",
+        "rampage": 0,
+        "before": {"class": "capsize-port/capsize-port/capsize-starboard/afloat/stern/afloat/cookoff-M1/cookoff-M2/cookoff-M3", "sec": 1437, "tuned": false},
+        "after": {"class": "capsize-port/capsize-port/capsize-starboard/afloat/stern/afloat/cookoff-M1/cookoff-M2/cookoff-M3", "sec": 1435.5, "tuned": false},
+        "same": true
+      }
+    ]
+  },
   "sceneCheck": null
 }

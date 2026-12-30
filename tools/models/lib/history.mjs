@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 const HERE = 'tools/models/lib'; const git = (root, ...a) => execFileSync('git', a, { cwd: root, maxBuffer: 1 << 29, stdio: ['ignore', 'pipe', 'pipe'] });
 export const mergeBase = (root, ref) => git(root, 'merge-base', ref, 'HEAD').toString().trim();
 export function jsonAt(root, ref, file) { try { return JSON.parse(git(root, 'show', `${ref}:${file}`).toString()); } catch { return null; } }
+export function hasAt(root, ref, file) { try { git(root, 'cat-file', '-e', `${ref}:${file}`); return true; } catch { return false; } }
 export function treeAt(root, ref, dir, paths) { // 把某一版的幾個資料夾攤到 dir
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); const have = paths.filter((p) => { try { git(root, 'cat-file', '-e', `${ref}:${p}`); return true; } catch { return false; } }); if (!have.length) return dir; execFileSync('tar', ['x', '-C', dir], { input: git(root, 'archive', '--format=tar', ref, ...have), maxBuffer: 1 << 29 }); return dir;
 }

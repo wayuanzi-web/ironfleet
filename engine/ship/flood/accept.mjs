@@ -34,6 +34,11 @@ function tunings(data, id, arms, rampage) {
   return out.size ? [...out.values()] : [{}];
 }
 
+/** 該有的魚雷打法。和 WAYS 分開寫：打法少了一種，拿這一份一對就知道 */
+const MUST = ['two', 'left', 'right', 'bow', 'stern', 'even'];
+/** 這一格該有哪幾種打法（有幾組沉沒參數就重複幾次）。檢查拿它數 `run` 交出來的 `ways`，少一種就停 @param {{ sink: any, arms: string, rampage: number, data?: any }} q @returns {string[]} */
+export const waysOf = ({ sink, arms, rampage, data }) => tunings(data, sink.id, arms, rampage).flatMap(() => [...MUST, ...sink.magazines.map((/** @type {any} */ m) => `bombs-${m.id}`)]);
+
 /**
  * 一格的結果。`class`＝每一種打法的沉法接起來，`sec`＝各局進入沉沒中的秒數加起來；一種打法變了就看得出來。
  * `data`＝那一場的戰役檔；沒給就只能用沉沒檔自己的參數，`tuned` 會寫 false

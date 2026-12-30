@@ -190,6 +190,100 @@
   "uv1": "b20da50e17aa",
   "fingerprint": "819c62b54f6d",
   "groundY": 0,
-  "sinkCheck": null,
+  "sinkCheck": {
+    "sinkHash": "692fdd2861257a32",
+    "runs": [
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 0,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "heel-port/heel-port/heel-starboard/break/break/break/cookoff-M1/cookoff-M2", "sec": 621.6, "tuned": true},
+        "same": false,
+        "changed": [
+          "two：capsize-port 84.6 秒 → heel-port 104.1 秒",
+          "left：capsize-port 54.2 秒 → heel-port 64.3 秒",
+          "right：break 54.2 秒 → heel-starboard 64.3 秒",
+          "stern：break 389.3 秒 → break 215.6 秒"
+        ]
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 2,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "heel-port/heel-port/heel-starboard/break/break/break/cookoff-M1/cookoff-M2", "sec": 621.6, "tuned": true},
+        "same": false,
+        "changed": [
+          "two：capsize-port 84.6 秒 → heel-port 104.1 秒",
+          "left：capsize-port 54.2 秒 → heel-port 64.3 秒",
+          "right：break 54.2 秒 → heel-starboard 64.3 秒",
+          "stern：break 389.3 秒 → break 215.6 秒"
+        ]
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 3,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "heel-port/heel-port/heel-starboard/break/break/break/cookoff-M1/cookoff-M2", "sec": 621.6, "tuned": true},
+        "same": false,
+        "changed": [
+          "two：capsize-port 84.6 秒 → heel-port 104.1 秒",
+          "left：capsize-port 54.2 秒 → heel-port 64.3 秒",
+          "right：break 54.2 秒 → heel-starboard 64.3 秒",
+          "stern：break 389.3 秒 → break 215.6 秒"
+        ]
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 0,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "heel-port/heel-port/heel-starboard/break/break/break/cookoff-M1/cookoff-M2", "sec": 621.6, "tuned": true},
+        "same": false,
+        "changed": [
+          "two：capsize-port 84.6 秒 → heel-port 104.1 秒",
+          "left：capsize-port 54.2 秒 → heel-port 64.3 秒",
+          "right：break 54.2 秒 → heel-starboard 64.3 秒",
+          "stern：break 389.3 秒 → break 215.6 秒"
+        ]
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 2,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "heel-port/heel-port/heel-starboard/break/break/break/cookoff-M1/cookoff-M2", "sec": 621.6, "tuned": true},
+        "same": false,
+        "changed": [
+          "two：capsize-port 84.6 秒 → heel-port 104.1 秒",
+          "left：capsize-port 54.2 秒 → heel-port 64.3 秒",
+          "right：break 54.2 秒 → heel-starboard 64.3 秒",
+          "stern：break 389.3 秒 → break 215.6 秒"
+        ]
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 3,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "heel-port/heel-port/heel-starboard/break/break/break/cookoff-M1/cookoff-M2", "sec": 621.6, "tuned": true},
+        "same": false,
+        "changed": [
+          "two：capsize-port 84.6 秒 → heel-port 104.1 秒",
+          "left：capsize-port 54.2 秒 → heel-port 64.3 秒",
+          "right：break 54.2 秒 → heel-starboard 64.3 秒",
+          "stern：break 389.3 秒 → break 215.6 秒"
+        ]
+      }
+    ]
+  },
   "sceneCheck": null
 }

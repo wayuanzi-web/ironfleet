@@ -158,6 +158,19 @@
   "uv1": "4129408dea4c",
   "fingerprint": "a7fd1657a9a7",
   "groundY": 0,
-  "sinkCheck": {"sinkHash": "0566050f3225d9ae", "runs": []},
+  "sinkCheck": {
+    "sinkHash": "53e833b20778b564",
+    "runs": [
+      {
+        "campaign": "—",
+        "scene": "—",
+        "arms": "—",
+        "rampage": 0,
+        "before": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO3/cookoff-M2", "sec": 250.7, "tuned": false},
+        "after": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO3/cookoff-M2", "sec": 249.1, "tuned": false},
+        "same": true
+      }
+    ]
+  },
   "sceneCheck": null
 }
