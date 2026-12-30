@@ -21,7 +21,7 @@
 | `part` | 砲座換成零件庫那一份，寫法看下一節 |
 | `include` | 從另一個模型借節點（瑞鶴借翔鶴）。遠距層不用借，自己用 `far` 做 |
 | `far` | 遠距層照 `LOD0` 重做，寫法看下面 |
-| `move` | 整個節點的網格搬幾公尺：`"by": [右, 上, 往艦尾]`，例如 `[0, 0, -0.5]` 往艦首半公尺。接點、砲座不動；要搬其中一塊，先用 `split` 整塊挑出來。不能對著 `part_…` 原型用。和差分最外層的 `move`（搬砲座，砲座位置跟著走）不是同一個 |
+| `move` | 整個節點的網格搬幾公尺：`"by": [右, 上, 往艦尾]`，例如 `[0, 0, -0.5]` 往艦首半公尺。接點、砲座不動；只搬其中幾塊：加 `pick`，寫方塊清單（和 `split` 的 `by: "lump"` 同一種寫法，整塊都在方塊裡才算），搬完還在同一片裡，不多節點、不多畫一次；要變成自己的節點，先用 `split` 整塊挑出來。不能對著 `part_…` 原型用。和差分最外層的 `move`（搬砲座，砲座位置跟著走）不是同一個 |
 
 每一步都要有 `why`（為什麼）和 `expect`（那個節點當時的位置、外框、三角形數）。做不到的寫一支 `tools/models/patches/<代號>.mjs`；它在全部步驟套完以後才跑。
 
@@ -116,6 +116,22 @@ export function close(d, { find, state, expect, from }) {
 - `closeSteps` 先做，接著才換砲、抄接點、跑 `close`、放細節零件。`expect` 先不寫，跑 `npm run import:classic -- 代號 --accept` 會填。
 - 不能寫 `part`、`unmount`、`anchors`、`joint`、`include`、`far`：換砲、接點、轉軸寫在 `steps`，近景自動跟著做。會動的零件的附加資料也一律照平常版。
 - 平常版的 `expect` 先對，全部對上才對近景的，所以兩邊都不合時要修兩次。
+
+### 殘骸跟著修：`wreckSteps`
+殘骸（`source-wreck.glb`）是另一個檔，**不會自動跟著平常版改**。平常版把零件搬走了（大和外側螺旋槳往後 9 公尺），殘骸沒搬，換上殘骸時零件會跳。`steps` 有 `move`、殘骸沒交代，工具會提醒一句；看過不用搬就寫空的 `[]`。
+
+在 `patch.json`（差分寫在 `variant.json`）和 `steps` 同一層寫：
+```json
+"wreckSteps": [
+  { "do": "move", "node": "wreck_D_hull", "by": [0, 0, 9], "why": "外側螺旋槳和平常版一樣往後移",
+    "pick": [ {"x": [7.8, 13.8], "y": [-10.3, -4.9], "z": [98.3, 100.9]}, {"x": [-13.8, -7.8], "y": [-10.3, -4.9], "z": [98.3, 100.9]} ] }
+]
+```
+- 節點與塊用 `look source-wreck.glb`、`look source-wreck.glb --lumps wreck_D_hull --near x,y,z,半徑` 找。斷成幾段的，零件在它那一段的 `wreck_…_hull` 裡。
+- 能寫 `move`、`split`、`merge`、`drop`、`rename`、`material`、`extras`。不能寫 `part`、`unmount`、`anchors`、`joint`、`include`、`far`：殘骸沒有接點、轉軸與擺放表。
+- `expect` 先不寫，跑 `npm run import:classic -- 代號 --accept` 會填。
+- 要**補東西**（槳軸、支架）：在 `tools/models/patches/<代號>.mjs` 匯出 `wreck(d, { state, find, expect })`，在 `wreckSteps` 之後跑。和 `default`、`close` 共用同一組數字，三邊才會一樣。
+- 都沒寫，殘骸和原檔整理出來的一模一樣。
 
 ### 近景分段：`closeCuts`
 ```json
