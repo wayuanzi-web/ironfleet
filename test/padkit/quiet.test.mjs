@@ -15,12 +15,13 @@ before(async () => {
 after(async () => { await browser?.close(); await web?.close(); });
 
 test('搖桿：放手幾乎看不見，按住馬上清楚，永遠在抬頭顯示底下', async () => {
+  // 淡掉要等動畫自己播完，不是等固定的時間：機器忙的時候半秒內可能一格都沒畫。動畫本身多長另外量，不能超過半秒
   const out = await page.evaluate(async () => {
-    const all = () => [...document.querySelectorAll('.pk-st, .pk-kn.low')], see = () => all().map((e) => { const c = getComputedStyle(e); return [Number(c.opacity), Number(c.zIndex)]; }), late = () => new Promise((r) => setTimeout(r, 500));
+    let slow = 0; const all = () => [...document.querySelectorAll('.pk-st, .pk-kn.low')], see = () => all().map((e) => { const c = getComputedStyle(e); return [Number(c.opacity), Number(c.zIndex)]; }), late = async () => { const a = all().flatMap((e) => e.getAnimations()); slow = Math.max(slow, ...a.map((x) => Number(x.effect.getComputedTiming().endTime))); await Promise.all(a.map((x) => x.finished)); };
     await late(); const free = see(), b = document.querySelector('.pk-st').getBoundingClientRect(); window.g.pad.input.down(1, b.x + b.width / 2, b.y + b.height / 2, window.clock); window.run(2); const held = see(); window.g.pad.input.up(1, window.clock); window.run(2); await late();
-    return { free, held, back: see(), up: [...document.querySelectorAll('.pk canvas')].map((e) => getComputedStyle(e).zIndex), own: getComputedStyle(document.querySelector('.pk')).isolation };
+    return { free, held, back: see(), slow, up: [...document.querySelectorAll('.pk canvas')].map((e) => getComputedStyle(e).zIndex), own: getComputedStyle(document.querySelector('.pk')).isolation };
   });
-  assert.equal(out.free.length, 2); assert.ok(out.free.every(([o]) => o < 0.2)); assert.ok(out.held.every(([o]) => o === 1), JSON.stringify(out.held)); assert.deepEqual(out.back, out.free);
+  assert.equal(out.free.length, 2); assert.ok(out.free.every(([o]) => o < 0.2)); assert.ok(out.held.every(([o]) => o === 1), JSON.stringify(out.held)); assert.deepEqual(out.back, out.free); assert.ok(out.slow > 0 && out.slow <= 500, `淡掉要 ${out.slow} 毫秒`);
   assert.ok(out.free.every(([, z]) => z < 0)); assert.ok(out.up.every((z) => z === 'auto')); assert.equal(out.own, 'isolate');
 });
 
