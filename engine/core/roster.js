@@ -42,8 +42,8 @@ function makeUnit(d) {
     /** 上一步的樣子，拿來比對發事件 */ was: { life: 'ok', power: /** @type {boolean | null} */ (null), rest: /** @type {string | null} */ (null), sink: /** @type {string | null} */ (null), also: 0, zones: /** @type {Record<string, string>} */ ({}), fires: /** @type {Record<string, number>} */ ({}) },
   };
 }
-/** 找跟丟的目標：`of` 找誰、`saw` 認得出來地看到過沒有、`x` `z` 去哪裡看、`been` 看過了沒有、`by` 最晚找到第幾步、`from` 第幾步開始看得清那裡（還沒開始都是 −1）；`spots`＝種類對得上、還說不準是不是它就不見了的那幾個：情報編號、在哪、是不是看著它沉的 */
-export const hunt = () => ({ of: '', saw: false, x: 0, z: 0, been: false, by: -1, from: -1, spots: /** @type {{ id: number, x: number, z: number, dead: boolean }[]} */ ([]) });
+/** 找跟丟的目標：`of` 找誰、`saw` 認得出來地看到過沒有、`x` `z` 去哪裡看、`been` 看過了沒有、`by` 最晚找到第幾步、`from` 第幾步開始看得清那裡、`brawl` 第幾步開始先打別的（還沒開始都是 −1）；`spots`＝種類對得上、還說不準是不是它就不見了的那幾個：情報編號、在哪、是不是看著它沉的；`alike`＝去它該在的地方以前，已經去看過哪幾個長得像的 */
+export const hunt = () => ({ of: '', saw: false, x: 0, z: 0, been: false, by: -1, from: -1, brawl: -1, spots: /** @type {{ id: number, x: number, z: number, dead: boolean }[]} */ ([]), alike: /** @type {number[]} */ ([]) });
 /** 一份命令走到哪 @typedef {{ leg: number, fired: number, ran: number, state: 'active' | 'done' | 'late' | 'failed' }} Progress */
 /** @param {{ id: string, index: number, side: string, unit: string, standing: any, order: any, alert: string, more: any }} d */
 function makeSquad(d) {

@@ -23,8 +23,9 @@ const ARRIVE = /** @type {Record<string, number>} */ ({ air: 500, ship: 200, sub
 const ZIGZAG = { periodSec: 90, rad: Math.PI / 6 };
 /** 晚幾秒算趕不上 */
 const LATE_SEC = 5;
-/** 去看一眼〔預設值〕：最多花直直開過去的 `times` 倍時間，再加 `sec` 秒，繞不過去、過不了海的到時候就不去了。看得清那裡（離它不到看得到的距離的 `within`）滿 `stay` 秒，就算看過了。說不準的地方最多記 `keep` 個 */
-export const LOOK = { times: 2, sec: 60, within: 0.3, stay: 10, keep: 4 };
+/** 去看一眼〔預設值〕：最多花直直開過去的 `times` 倍時間，再加 `sec` 秒，繞不過去、過不了海的到時候就不去了。看得清那裡（離它不到看得到的距離的 `within`）滿 `stay` 秒，就算看過了。說不準的地方最多記 `keep` 個。
+ * 還沒去它該在的地方看過以前，長得像的最多先看 `alike` 個；先打別的最多 `fight` 秒，就要去看一眼（看過了以後不限） */
+export const LOOK = { times: 2, sec: 60, within: 0.3, stay: 10, keep: 4, alike: 3, fight: 180 };
 /** 每秒跑不到這麼多公尺的，算不能動 */
 const PACE = 1;
 /** 一走就回不來的：目標只是跟丟的時候，不照這幾種預設命令做 */
@@ -75,8 +76,10 @@ export function drive(q, x, deep = 0) {
   /** 情報裡最像這幾個的：先挑說得準的，再挑近的 @param {readonly number[]} ids */
   const choose = ids => {
     let b = /** @type {{ id: number, p: ArrayLike<number>, k: Look } | null} */ (null), d = Infinity;
-    for (const id of ids) { const p = x.seen(q.side, id); if (!p) continue; const k = x.about?.(q.side, id) ?? { id, grade: 0, clear: true }, m = flat(pos, p); if (given(k.id) || (b && (k.grade > b.k.grade || (k.grade === b.k.grade && m >= d)))) continue; b = { id, p, k }; d = m; } return b;
+    for (const id of ids) { const p = x.seen(q.side, id); if (!p) continue; const k = x.about?.(q.side, id) ?? { id, grade: 0, clear: true }, m = flat(pos, p); if (given(k.id) || (k.grade === 1 && full(k.id)) || (b && (k.grade > b.k.grade || (k.grade === b.k.grade && m >= d)))) continue; b = { id, p, k }; d = m; } return b;
   };
+  /** 長得像的看夠了：先去它該在的地方，不要一艘一艘看下去、看不完 @param {number} id */
+  const full = id => !q.hunt.been && q.hunt.alike.length >= LOOK.alike && !q.hunt.alike.includes(id);
   /** 看不出名堂、不再理它的 @param {number} id */
   const given = id => q.no.some(n => n.id === id);
   const near = ARRIVE[me.cls] ?? 200;
@@ -105,7 +108,7 @@ export function drive(q, x, deep = 0) {
     const a = q.aside?.why === 'next' ? q.aside : null, base = a ? a.order ?? q.standing : c; if ((q.aside && !a) || (c.ifTargetGone !== 'next' && !a && usable(q.order))) return false;
     const tried = [...a?.tried ?? [], ...squadsOf(c.target)], to = nextSquad(base, tried); if (!to && !a) return false;
     if (to) { if (a) a.tried = tried; else q.aside = { why: 'next', order: q.order, hunt: q.hunt, tried, ...progress() }; q.order = { ...base, to: q.id, target: to.id }; q.hunt = hunt(); resume(ZERO); return true; }
-    back(); if (usable(q.order)) rest(); else q.hunt.been = false; return true;
+    back(); if (usable(q.order)) rest(); else { q.hunt.been = false; q.hunt.brawl = -1; } return true;
   };
   // 放在一邊的命令：又看到目標，或以為它沒了，就接回來。正在打下一隊的，要說得準是原來那一個才接
   if (q.no.length) q.no = q.no.filter(n => { const c = x.still?.(q.side, n.id, []); return !!c && c.level <= n.level; });
@@ -146,25 +149,26 @@ export function drive(q, x, deep = 0) {
   };
   /** 看到了，記住在哪裡。說不準的另外記，不蓋掉說得準的 @param {{ p: ArrayLike<number>, k: Look }} s */
   const found = ({ p, k }) => {
-    const h = q.hunt; h.by = h.from = -1; if (!k.grade) { h.saw = true; h.been = false; h.x = p[0]; h.z = p[2]; h.spots.length = 0; return; }
+    const h = q.hunt; h.by = h.from = -1; if (!k.grade) { h.saw = true; h.been = false; h.brawl = -1; h.x = p[0]; h.z = p[2]; h.spots.length = h.alike.length = 0; return; }
+    if (!h.been && !h.alike.includes(k.id)) h.alike.push(k.id);
     h.spots = [{ id: k.id, x: p[0], z: p[2], dead: false }, ...h.spots.filter(s => s.id !== k.id)].slice(0, LOOK.keep);
   };
   /**
-   * 看不到目標。先後：①看到過又跟丟、手上有別的敵人就先打 ②去最後看到的地方看一眼（從來沒看到過的，去它開場的位置） ③去看看不出是誰的光點，一個看一次 ④打下一隊 ⑤照預設命令走 ⑥留在那裡
+   * 看不到目標。先後：①看到過又跟丟、手邊有別的敵人就先打 ②去最後看到的地方看一眼（從來沒看到過的，去它開場的位置） ③去看看不出是誰的光點，一個看一次 ④打下一隊 ⑤照預設命令走 ⑥留在那裡
    * @param {readonly number[]} live 命令說的那幾個 @param {boolean} fight 是不是打人的命令 @param {{ id: number, p: ArrayLike<number>, k: Look } | null} blip 看不出是不是它的光點
    */
   const lost = (live, fight, blip) => {
-    const h = q.hunt; g.target = 0; g.part = ''; g.r = 0;
+    const h = q.hunt, next = q.aside?.why === 'next'; g.target = 0; g.part = ''; g.r = 0;
     // 說不準的那幾個：認出是別的、看太久放棄的就劃掉；看著它沉、已經不見了的，沒有東西可以看
     h.spots = h.spots.filter(s => { if (given(s.id)) return false; const n = x.still?.(q.side, s.id, live); if (!n) return !s.dead; s.x = n.pos[0]; s.z = n.pos[2]; s.dead = n.dead; return n.grade >= 0; });
-    /** 有別的敵人就先打它 */
-    const other = () => { const o = fight ? x.other?.(q.side, pos) ?? 0 : 0, p = o ? x.seen(q.side, o) : null; if (p) { g.target = o; h.by = h.from = -1; at(p[0], p[2], me.cls === 'air' ? Math.max(pos[1], p[1]) : pos[1]); } return !!p; };
-    if ((h.saw || h.been || h.spots.length || q.aside?.why === 'next') && other()) return;
+    /** 有別的敵人就先打它。還沒去看過的有時限，不然打不沉的會把它絆在這裡，真的目標沒人找 */
+    const other = () => { const o = fight ? x.other?.(q.side, pos) ?? 0 : 0, p = o ? x.seen(q.side, o) : null; if (!p) return false; if (!h.been && !stuck && !next) { if (h.brawl < 0) h.brawl = x.step; if (x.step - h.brawl >= LOOK.fight * 60) return false; } g.target = o; h.by = h.from = -1; at(p[0], p[2], me.cls === 'air' ? Math.max(pos[1], p[1]) : pos[1]); return true; };
+    if ((h.saw || h.been || h.spots.length || next) && other()) return;
     while (h.spots.length) { if (visit(h.spots[0].x, h.spots[0].z)) return; h.spots.shift(); }
     if (!h.been) {
       if (!h.saw) { const l = R.squads[R.by(live[0]).group].members, u = R.by(l.find(i => live.includes(i) || x.vague?.(q.side, R.by(i))) ?? live[0]); h.x = u.at[0]; h.z = u.at[2]; }
       const late = h.by >= 0 && x.step >= h.by; if (visit(h.x, h.z)) return;
-      h.been = true; if ((late || stuck) && me.cls !== 'air' && flat(pos, [h.x, 0, h.z]) > near) { h.x = pos[0]; h.z = pos[2]; }                  // 到不了的留在現在這裡
+      h.been = true; h.alike.length = 0; if ((late || stuck) && me.cls !== 'air' && flat(pos, [h.x, 0, h.z]) > near) { h.x = pos[0]; h.z = pos[2]; }                  // 到不了的留在現在這裡
       if (other()) return;
     }
     if (blip && (stuck || patient(blip.k, blip.p))) { if (fight) g.target = blip.id; at(blip.p[0], blip.p[2]); return; }
