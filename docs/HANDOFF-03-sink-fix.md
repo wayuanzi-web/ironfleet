@@ -84,20 +84,20 @@
 | 玄洋丸 | bombs-M1 | cookoff-M1 | 44 | 還浮著 | 290 | 斷 |
 | 玄洋丸 | bombs-T3C | cookoff-T3C | 44 | 還浮著 | 299 | 斷 |
 | 玄洋丸 | bombs-M2 | cookoff-M2 | 44 | 還浮著 | 206 | 斷 |
-| 飛鷹（#205 的資料） | two | capsize-port | 62.3 | 242 | 242 | 沒斷 |
-| 飛鷹（#205 的資料） | left | capsize-port | 41.8 | 226 | 226 | 沒斷 |
-| 飛鷹（#205 的資料） | right | capsize-starboard | 42 | 226 | 226 | 沒斷 |
-| 飛鷹（#205 的資料） | bombs-AV | cookoff-AV | 44 | 440 | 298 | 斷 |
-| 飛鷹（#205 的資料） | bombs-M1 | cookoff-M1 | 44 | 230 | 196 | 斷 |
-| 飛鷹（#205 的資料） | bombs-M2 | cookoff-M2 | 44 | 248 | 202 | 斷 |
-| 飛鷹（#205 的資料） | bombs-AG | cookoff-AG | 44 | 238 | 238 | 沒斷 |
+| 飛鷹 | two | capsize-port | 62.3 | 242 | 242 | 沒斷 |
+| 飛鷹 | left | capsize-port | 41.8 | 226 | 226 | 沒斷 |
+| 飛鷹 | right | capsize-starboard | 42 | 226 | 226 | 沒斷 |
+| 飛鷹 | bombs-AV | cookoff-AV | 44 | 440 | 298 | 斷 |
+| 飛鷹 | bombs-M1 | cookoff-M1 | 44 | 230 | 196 | 斷 |
+| 飛鷹 | bombs-M2 | cookoff-M2 | 44 | 248 | 202 | 斷 |
+| 飛鷹 | bombs-AG | cookoff-AG | 44 | 238 | 238 | 沒斷 |
 
 玄洋丸 `even` 900 秒時才沉沒中不久，還在沉。
 
 ## 測試
 - `test/ship/leak.test.mjs`：每艘每座庫誘爆、每秒 10 步；漏氣、300 秒、淺水留著。約 15 秒。
 - `test/ship/leak.full.test.mjs`：同一組每秒 20、30 步，每日全套跑；自己跑寫 `FULL=1`。
-- 新的船放進內容包就自動測到，不用改測試。飛鷹還沒進主線，用 #205 的資料在本機跑過，12 格都過。
+- 新的船放進內容包就自動測到，不用改測試。飛鷹（#205）進主線後也自動測到，四座庫都過。
 
 ## 給別條線的話
 - **22（大和 `capsize`）**：這一件進主線就可以接著合。
