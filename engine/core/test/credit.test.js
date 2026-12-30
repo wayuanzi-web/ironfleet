@@ -45,6 +45,9 @@ test('水裡的魚雷逼著，後來的機槍不會把功勞搶走；魚雷沒�
 });
 
 // ── 沒了算誰的
+/** 電腦照情報的編號打：記住藍方的情報清單，`ship()`＝裡面那艘船現在是幾號 */
+let sees = /** @type {any[]} */ ([]); const ship = () => sees.find(c => c.type === 'ship')?.id ?? 0;
+const SEES = B => ({ think(s, q, list, ...r) { if (list.some(c => c.type === 'ship')) sees = list; return B.think(s, q, list, ...r); } });
 const foe = (x = {}) => ({ ...alone, groups: [group('a', 'blue', 'post', [900, 0, 0], quiet), group('b', 'blue', 'post', [-900, 0, 0], quiet), group('foe', 'red', 'hull', [0, 0, 0], quiet)], ...x });
 test('自己撞下去、沒有人碰過它：by 是它自己、有原因、沒有功勞，不算擊落', () => {
   const b = open({ ...alone, groups: [group('foe', 'red', 'jet', [0, 500, 0], { speed: 100, ...quiet }), group('us', 'blue', 'post', [30000, 0, 0], quiet)], goal: { win: { 'shoot-down': { group: 'foe', atLeast: 1 } }, stars: [{ win: true }, { win: true }, { win: true }], hold: false }, endWhen: { t: 30 } }, acting('fixed-wing', (s, n) => { if (n === 60) { s.life = 'dying'; s.cause = 'stall'; } }));
@@ -57,7 +60,7 @@ test('被追著打、自己撞下去的：by 是它自己，功勞給逼它的',
 test('讓它沒救的那一個拿功勞，之後再補幾下的不搶；沒爆、打不穿的也不搶', () => {
   let hits = []; const P = acting('surface', (s, n) => { if (n === 100) s.life = 'doomed'; if (n === 300) { s.life = 'dying'; s.sinkClass = 'even'; } }), at = { 40: 1, 200: 2 };
   const gun = { ...direct, spawn(w, a, b, _aim, _r, s) { s.pos = [Math.sign(a.body.pos[0]) * 30, 5, 0]; s.vel = [-Math.sign(a.body.pos[0]) * 900, 0, 0]; s.dies = 60; } }; const B = P.behaviors.static; let step = 0;
-  const post = { ...B, create: d => ({ ...B.create(d), me: Math.sign(d.at[0]) }), control(s, p, w) { const c = B.control(s, p, w); step = s.n = (s.n ?? 0) + 1; const who = at[step]; return { ...c, fire: (who === 1 && s.me > 0) || (who === 2 && s.me < 0) ? [{ weapon: 'gun', target: 3 }] : [] }; } };
+  const post = { ...B, ...SEES(B), create: d => ({ ...B.create(d), me: Math.sign(d.at[0]) }), control(s, p, w) { const c = B.control(s, p, w); step = s.n = (s.n ?? 0) + 1; const who = at[step]; return { ...c, fire: (who === 1 && s.me > 0) || (who === 2 && s.me < 0) ? [{ weapon: 'gun', contact: ship() }] : [] }; } };
   const b = open({ ...foe(), groups: foe().groups.map(g => g.id === 'foe' ? g : { ...g, more: {} }) }, { ...P, behaviors: { ...P.behaviors, static: post }, weapons: { ...P.weapons, gun } }); const ev = run(b, 8); hits = of(ev, 'hit').map(e => e.by); assert.deepEqual(hits, [1, 2]);
   assert.deepEqual([...of(ev, 'life'), ...of(ev, 'sink-verdict')].map(e => [e.by, e.credit]), [[1, 1], [1, 1], [1, 1], [1, 1]].slice(0, of(ev, 'life').length + 1)); assert.equal(named(b, 'foe')[0].life === 'ok', false);
   const c = open({ ...foe({ tables: { ...T, weapons: { ...ARMS, gun: { ...ARMS.gun, dud: 1 } } } }), groups: foe().groups.map(g => g.id === 'foe' ? g : { ...g, more: {} }) }, { ...P, behaviors: { ...P.behaviors, static: post }, weapons: { ...P.weapons, gun } }); step = 0; const cv = run(c, 8); assert.deepEqual(of(cv, 'hit').map(e => [e.impact.result, e.cause]), [['dud', 'dud'], ['dud', 'dud']]); assert.deepEqual(of(cv, 'life').map(e => e.credit === undefined || e.credit === 1), of(cv, 'life').map(() => true));
@@ -65,7 +68,7 @@ test('讓它沒救的那一個拿功勞，之後再補幾下的不搶；沒爆�
 test('先點著、後來燒掉：分區毀了算點火的人；別人在旁邊打別的地方不搶', () => {
   const P = acting('surface', (s, n) => { const z = s.zones.magazine; if (n === 200) { z.hp = 0; z.hpFrac = 0; z.state = 'destroyed'; } if (n === 260) { s.life = 'dying'; s.cause = 'cook-off'; } });
   const gun = { ...direct, spawn(w, a, _b, _aim, _r, s) { const x = Math.sign(a.body.pos[0]); s.pos = [x * 30, 5, x > 0 ? -80 : 60]; s.vel = [-x * 900, 0, 0]; s.dies = 60; }, onHit: (w, s) => ({ kind: 'blast', power: 1, radiusM: 0, igniteP: s.by === 1 ? 1 : 0 }) };
-  const B = P.behaviors.static, post = { ...B, create: d => ({ ...B.create(d), me: Math.sign(d.at[0]), k: 0 }), control(s, p, w) { const c = B.control(s, p, w); s.k++; return { ...c, fire: (s.k === 30 && s.me > 0) || (s.k === 90 && s.me < 0) ? [{ weapon: 'gun', target: 3 }] : [] }; } };
+  const B = P.behaviors.static, post = { ...B, ...SEES(B), create: d => ({ ...B.create(d), me: Math.sign(d.at[0]), k: 0 }), control(s, p, w) { const c = B.control(s, p, w); s.k++; return { ...c, fire: (s.k === 30 && s.me > 0) || (s.k === 90 && s.me < 0) ? [{ weapon: 'gun', contact: ship() }] : [] }; } };
   const b = open({ ...foe(), groups: foe().groups.map(g => g.id === 'foe' ? g : { ...g, more: {} }) }, { ...P, behaviors: { ...P.behaviors, static: post }, weapons: { ...P.weapons, gun } }), ev = run(b, 6);
   assert.deepEqual(of(ev, 'hit').map(e => [e.by, e.data.zone]), [[1, 'magazine'], [2, 'turret-b']]); assert.deepEqual(of(ev, 'ignite').map(e => [e.data.zone, e.credit]), [['magazine', 1]]); const z = of(ev, 'zone').find(e => e.data.zone === 'magazine'); assert.deepEqual([z.data.state, z.by, z.credit], ['destroyed', 1, 1]); const l = of(ev, 'life')[0]; assert.deepEqual([l.by, l.credit, l.cause], [1, 1, 'cook-off']);
 });
@@ -108,7 +111,7 @@ test('連殺：交給自動砲手的不算；一次打掉三個就加三個；�
 
 test('連殺：自動防空打掉的不算，玩家同一時間自己打的照算', () => {
   const kill = { ...direct, canFire: undefined, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0], p[1] + 40, p[2]]; s.vel = [0, -900, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 999, radiusM: 0 }) }, aa = { ...SPECS.jet, weapons: [{ weapon: 'gun', range: 1, ai: false }, { weapon: 'egg', range: 1, ai: false }, { weapon: 'burst', range: 2e4 }] };
-  const b = open({ rampage: RAMPAGE, tables: { ...T, units: { ...SPECS, jet: aa }, weapons: { ...ARMS, burst: { ...ARMS.gun, class: 'flak', rpm: 60 } } }, role: { start: { at: [0, 900, 9000], hdg: 0, speed: 100 }, order: { to: 'pilot', do: 'attack', target: 'p' }, more: { ammo: { gun: 99, burst: 2 } } }, groups: [group('p', 'red', 'post', [0, 0, 0], { count: 4, ...quiet, at: [0, 1, 2, 3].map(i => [i * 300, 0, 0]) })] }, { weapons: { ...parts().weapons, gun: kill, flak: kill } });
+  const b = open({ rampage: RAMPAGE, tables: { ...T, units: { ...SPECS, jet: aa }, weapons: { ...ARMS, burst: { ...ARMS.gun, class: 'flak', rpm: 60 } } }, role: { start: { at: [0, 900, 9000], hdg: 0, speed: 100 }, order: { to: 'pilot', do: 'attack', target: 'p' }, more: { ammo: { gun: 99, burst: 2 } } }, groups: [group('p', 'red', 'post', [0, 0, 0], { count: 4, ...quiet, at: [0, 1, 2, 3].map(i => [i * 300, 0, 0]) })] }, { weapons: { ...parts().weapons, gun: kill, flak: { ...kill, onHit: () => ({ kind: 'blast', power: 999, radiusM: 30 }) } } });   // 自動的照情報估計的位置打，差幾公尺
   b.sit({ ...SIT, unit: 5 }); b.step(1); b.act('auto', 'aa'); const ev = run(b, 4), auto = of(ev, 'life').filter(e => e.weapon === 'burst' && e.data.life === 'dying'); assert.equal(auto.length, 2); assert.ok(auto.every(e => e.by === 5 && e.credit === 5 && !e.hand)); assert.equal(combo(b), 0); shoot(b, named(b, 'p').find(u => u.life === 'ok').id); assert.equal(combo(b), 1);
 });
 
@@ -127,7 +130,7 @@ for (const [f, hurt, told] of [['off', false, 0], ['warn', true, 1], ['penalty',
 /** 每一座火點第幾步開一次火：`{ 分隊: [第幾步, 武器] }`；船在第 `die` 步自己出事 */
 const accident = (plan, die, cause = 'collision', life = 'dying') => {
   const P = acting('surface', (s, n) => { if (n === die) { s.life = life; s.cause = cause; } }), B = BEHAVIORS.static;
-  const post = { ...B, create: d => ({ ...B.create(d), at0: d.at[0], n: 0 }), control(s, p, w) { const c = B.control(s, p, w), [at, weapon] = plan[s.at0 > 0 ? 'a' : 'b'] ?? []; return { ...c, fire: s.n++ === at ? [{ weapon, target: 3 }] : [] }; } };
+  const post = { ...B, ...SEES(B), create: d => ({ ...B.create(d), at0: d.at[0], n: 0 }), control(s, p, w) { const c = B.control(s, p, w), [at, weapon] = plan[s.at0 > 0 ? 'a' : 'b'] ?? []; return { ...c, fire: s.n++ === at ? [{ weapon, contact: ship() }] : [] }; } };
   const gun = { ...direct, canFire: undefined, spawn(_w, a, _b, _aim, _r, s) { const k = Math.sign(a.body.pos[0]); s.pos = [k * 30, 5, 0]; s.vel = [-k * 900, 0, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 1, radiusM: 0 }) }, torpedo = { ...parts().weapons.torpedo, canFire: undefined, spawn(_w, a, _b, _aim, _r, s) { const k = Math.sign(a.body.pos[0]); s.pos = [k * 1000, -3, 130]; s.vel = [-k * 20, 0, 0]; s.dies = 9999; } };
   const b = open({ ...foe(), goal: { win: { sink: { group: 'foe', atLeast: 9 } }, stars: [{ win: true }, { win: true }, { win: true }], hold: false }, endWhen: { t: 60 }, groups: foe().groups.map(g => g.id === 'foe' ? g : { ...g, more: {} }), tables: { ...T, units: { ...SPECS, post: { ...SPECS.post, loadouts: { default: [{ store: 'gun', count: 9 }, { store: 'fish', count: 9 }] } } } } }, { behaviors: { ...P.behaviors, static: post }, weapons: { ...P.weapons, gun, torpedo } });
   const ev = run(b, (die + 60) / 60); return { b, ev, life: of(ev, 'life')[0] };
@@ -172,12 +175,12 @@ test('電腦開火前量到自己人的外殼：長船橫在前面，中心偏�
 });
 test('同一步兩枚彈從旁邊飛過，算誰在逼它：照射的人在哪裡，不看編號', () => {
   const graze = { ...direct, canFire: undefined, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0] + 40, p[1] + 60, p[2]]; s.vel = [0, -900, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 0, radiusM: 0 }) }, P = acting('surface', (s, n) => { if (n === 120) { s.life = 'dying'; s.cause = 'aground'; } });
-  const B = P.behaviors.static, once = { ...B, create: d => ({ ...B.create(d), k: 0 }), control: (s, p, w) => ({ ...B.control(s, p, w), fire: s.k++ === 60 ? [{ weapon: 'gun', target: s.spec.at }] : [] }) };
-  for (const l of [['w', 'e'], ['e', 'w']]) { const b = open({ ...alone, tables: { ...T, units: { ...SPECS, post: { ...SPECS.post, at: 3 } } }, groups: [...l.map(n => group(n, 'blue', 'post', [n === 'e' ? 900 : -900, 0, 0])), group('foe', 'red', 'hull', [0, 0, 0], quiet)] }, { ...P, behaviors: { ...P.behaviors, static: once }, weapons: { ...parts().weapons, gun: graze } }), ev = run(b, 4); assert.equal(of(ev, 'fire').length, 2); assert.equal(of(ev, 'hit').length, 0); assert.equal(unit(b, of(ev, 'life')[0].credit).group, 'e', l.join()); }
+  const B = P.behaviors.static, once = { ...B, ...SEES(B), create: d => ({ ...B.create(d), k: 0 }), control: (s, p, w) => ({ ...B.control(s, p, w), fire: s.k++ === 60 ? [{ weapon: 'gun', contact: ship() }] : [] }) };
+  for (const l of [['w', 'e'], ['e', 'w']]) { const b = open({ ...alone, tables: { ...T, units: SPECS }, groups: [...l.map(n => group(n, 'blue', 'post', [n === 'e' ? 900 : -900, 0, 0])), group('foe', 'red', 'hull', [0, 0, 0], quiet)] }, { ...P, behaviors: { ...P.behaviors, static: once }, weapons: { ...parts().weapons, gun: graze } }), ev = run(b, 4); assert.equal(of(ev, 'fire').length, 2); assert.equal(of(ev, 'hit').length, 0); assert.equal(unit(b, of(ev, 'life')[0].credit).group, 'e', l.join()); }
 });
 test('火蔓延到別區：算最早點火的人，不算後來打到它的', () => {
   const P = acting('surface', (s, n) => { if (n === 60) s.zones['turret-b'].fire = 1; if (n === 180) { s.news.push({ kind: 'chain', zone: 'turret-b', data: { to: 'turret-a' } }); s.zones['turret-a'].fire = 1; } }), shot = { ...direct, canFire: undefined, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0], p[1] + 60, p[2]]; s.vel = [0, -900, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 1, radiusM: 0 }) }, B = P.behaviors.static;
-  const turn = { ...B, create: d => ({ ...B.create(d), k: 0 }), control: (s, p, w) => ({ ...B.control(s, p, w), fire: s.k++ === s.spec.when ? [{ weapon: 'gun', target: 3 }] : [] }) }, post = when => ({ ...SPECS.post, when });
+  const turn = { ...B, ...SEES(B), create: d => ({ ...B.create(d), k: 0 }), control: (s, p, w) => ({ ...B.control(s, p, w), fire: s.k++ === s.spec.when ? [{ weapon: 'gun', contact: ship() }] : [] }) }, post = when => ({ ...SPECS.post, when });
   const ev = run(open({ ...alone, tables: { ...T, units: { ...SPECS, one: post(50), two: post(110) } }, groups: [group('first', 'blue', 'one', [900, 0, 0]), group('second', 'blue', 'two', [-900, 0, 0]), group('foe', 'red', 'hull', [0, 0, 0], quiet)] }, { ...P, behaviors: { ...P.behaviors, static: turn }, weapons: { ...parts().weapons, gun: shot } }), 5);
   assert.deepEqual(of(ev, 'hit').map(e => e.by), [1, 2]); assert.deepEqual(of(ev, 'ignite').map(e => [e.data.zone, e.credit]), [['turret-b', 1], ['turret-a', 1]]);
 });

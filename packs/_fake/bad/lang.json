@@ -12,6 +12,7 @@
   {"name":"句子裡的鍵沒有名字","of":"lang/zh-TW/mixed-sea","patch":[{"set":"tip.more-left","to":"按 {key:fire.nothing}"}],"path":"tip.more-left","say":"key.fire.nothing","level":"full"},
   {"name":"同一句寫在兩個檔","of":"lang/zh-TW/mixed-sea","patch":[{"set":"bar.bb","to":"大船"}],"path":"bar.bb","say":"也寫了"},
   {"name":"另一種語言少一句","of":"lang/en/pack","patch":[{"remove":"pack._fake"}],"path":"pack._fake","say":"缺這一句"},
-  {"name":"另一種語言帶入不同","of":"lang/en/pack","patch":[{"set":"pack._fake","to":"Fake {n}"}],"path":"pack._fake","say":"帶入不同"}
+  {"name":"另一種語言帶入不同","of":"lang/en/pack","patch":[{"set":"pack._fake","to":"Fake {n}"}],"path":"pack._fake","say":"帶入不同"},
+    {"name": "英文少了一整個檔", "of": "lang/zh-TW/mixed-sea", "patch": [], "also": {"lang/en/mixed-sea": null}, "path": "", "say": "en 少了這一整個檔", "level": "full"}
  ]
 }
