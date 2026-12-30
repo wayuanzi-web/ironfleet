@@ -417,7 +417,7 @@
         "changes": "外形、貼圖、座艙、起落架全部由程式重做（tools/models/patches/fa18e*.mjs），只留經典版的節點名稱與動作範圍；切成五塊、加接點",
         "classic": {"file": "assets/fa18e.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
-      "users": ["兵器 common.fa18e"],
+      "users": ["戰役 pacific.pacific.yamato-1945", "兵器 common.fa18e"],
       "key": "e2101d24edfe2eb427cd",
       "index": {
         "id": "fa18e",
@@ -1412,7 +1412,7 @@
         "changes": "外形、座艙、引擎、起落架、舵面、斷面、塗裝全部由修補程式照三視圖重做（tools/models/patches/a6m5.mjs 與同名資料夾）；沿用經典版的分區代號、接點代號與機號",
         "classic": {"file": "assets/a6m5.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
-      "users": ["兵器 pacific.a6m5"],
+      "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.a6m5"],
       "key": "880d51b8507d101813c3",
       "index": {
         "id": "a6m5",
@@ -2956,7 +2956,7 @@
       "targetLevel": 4,
       "year": "1945",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/kagero.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
-      "users": ["模型 pacific.kagero-1942", "兵器 pacific.kagero-1942", "兵器 pacific.kagero-1945"],
+      "users": ["戰役 pacific.pacific.yamato-1945", "模型 pacific.kagero-1942", "兵器 pacific.kagero-1942", "兵器 pacific.kagero-1945"],
       "key": "47f8bb1bee9a8887f6ca",
       "index": {
         "id": "kagero-1945",
@@ -5401,7 +5401,7 @@
       "targetLevel": 5,
       "year": "1945-04",
       "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
-      "users": ["兵器 pacific.yahagi-1945"],
+      "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.yahagi-1945"],
       "key": "90ab3dd0c659a7a3d959",
       "index": {
         "id": "yahagi-1945",
@@ -6357,7 +6357,7 @@
       "targetLevel": 5,
       "year": "1945-04",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
-      "users": ["兵器 pacific.yamato-1945"],
+      "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.yamato-1945"],
       "key": "7ee39dd4411a63ebf23b",
       "index": {
         "id": "yamato-1945",
