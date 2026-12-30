@@ -91,12 +91,12 @@ export function makeSound(o) {
     /** @param {Readonly<Record<SoundBus, number>>} v */
     volume(v) { volume = { ...volume, ...v }; setBus(); },
     /**
-     * 放一個。有 `at` 的會晚到；`blast` 的歸爆炸的名額。沒有這個聲音：不響、記一筆
-     * @param {string} id @param {import('../../public.d.ts').SoundOpts} [opts] @param {{ blast?: boolean, t?: number }} [k]
+     * 放一個。有 `at` 的會晚到；`blast` 的歸爆炸的名額；`cut`＝高於幾赫茲的先濾掉。沒有這個聲音：不響、記一筆
+     * @param {string} id @param {import('../../public.d.ts').SoundOpts} [opts] @param {{ blast?: boolean, t?: number, cut?: number }} [k]
      */
     play(id, opts = {}, k = {}) {
       if (!ctx) return none; const r = recipe(id); if (!r && !files.has(id)) { note('sound', id); return none; }
-      return mix.play(id, opts, { t: k.t ?? t, own, blast: k.blast ?? r?.kind === 'blast', near: r?.near, base: r?.gain, loop: r ? loops(r) : false });
+      return mix.play(id, opts, { t: k.t ?? t, own, blast: k.blast ?? r?.kind === 'blast', near: r?.near, base: r?.gain, loop: r ? loops(r) : false, cut: k.cut });
     },
     /** @param {{ cam: import('../../public.d.ts').CameraView, t: number, rate: number, own: number | null, dt: number, where: (id: number) => { pos: { x: number, y: number, z: number } } | null }} f */
     frame(f) {
