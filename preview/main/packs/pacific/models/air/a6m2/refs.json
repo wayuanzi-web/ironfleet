@@ -3,9 +3,10 @@
   "id": "a6m2",
   "name": "零戰二一型 A6M2",
   "year": "1941-12 至 1942",
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": null,
+  "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-30 用螺旋槳機樣板做出來（tools/models/patches/a6m2.mjs），沒有經典版的外形"},
+  "basis": "用程式照尺寸畫出來，沒有載入外部模型或圖檔。防火牆以後的機身、座艙罩、尾翼、起落架和五二型同一份數字，那一份量自公有領域的 TAIC 手冊第 102D-4 頁（五二型）；機首與翼尖照下面的文字資料與總長、翼展、翼面積推",
   "sources": {
     "nnam": {"title": "美國國家海軍航空博物館：A6M2", "url": "https://history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/a/a6m2-zero0.html", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字"},
     "pham": {"title": "珍珠港航空博物館：A6M2 二一型", "url": "https://jp.pearlharboraviationmuseum.org/?p=11", "kind": "博物館", "license": "查不到（頁面沒有授權說明）；只取數字"},
@@ -14,13 +15,19 @@
     "jaV": {"title": "日文維基：零式艦上戰鬥機的衍生型", "url": "https://ja.wikipedia.org/wiki/%E9%9B%B6%E5%BC%8F%E8%89%A6%E4%B8%8A%E6%88%A6%E9%97%98%E6%A9%9F%E3%81%AE%E6%B4%BE%E7%94%9F%E5%9E%8B", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "enZ": {"title": "英文維基：A6M", "url": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "ttt": {"title": "美國陸軍部 Tactical and Technical Trends 第 5 期，1942-08-13", "url": "https://collection.lonesentry.com/articles/ttt08/zero-fighter.html", "kind": "戰時情報（轉載）", "license": "查不到（轉載網站標自己的版權）；原件推估為美國政府作品", "note": "原件自己註明數字可能不完整、不準"},
+    "first": {"title": "j-aircraft：三菱的一一型與二一型（照殘骸與照片整理）", "url": "https://j-aircraft.com/research/firstzero.htm", "kind": "研究者整理", "license": "查不到（頁面沒有授權說明）；只取事實與數字"},
+    "second": {"title": "j-aircraft：A6M2、A6M3 次要標記", "url": "https://j-aircraft.com/research/ryan/a6m2_and_a6m3_secondary_markings.htm", "kind": "研究者整理", "license": "查不到；只取事實"},
+    "tweak": {"title": "Large Scale Planes：1/32 A6M2 修正清單", "url": "https://largescaleplanes.com/articles/article.php?aid=3339", "kind": "模型製作者整理", "license": "查不到；只取事實"},
+    "wmd": {"title": "War Machines Drawn：三二型、二二型改了什麼", "url": "https://warmachinesdrawn.blogspot.com/2020/05/mitsubishi-a6m-zero-part-five-mid-and.html", "kind": "二手整理", "license": "查不到；只取事實"},
+    "ara": {"title": "Arawasi：各型機首與防火牆", "url": "https://arawasi-wildeagles.blogspot.com/2012/06/mysterious-zero-sen.html", "kind": "二手整理", "license": "查不到；只取事實"},
+    "lone": {"title": "Lone Sentry：The Japanese Zero Fighter", "url": "https://lonesentry.com/blog/?p=9952", "kind": "戰時情報（轉載）", "license": "查不到；原件推估為美國政府作品"},
     "nasm": {"title": "美國國家航空太空博物館：A6M5 五二型", "url": "https://si.edu/object/mitsubishi-a6m5-reisen-zero-fighter-model-52-zeke%3Anasm_A19600335000", "kind": "博物館", "license": "照片標公有領域"}
   },
   "dims": [
     {"item": "全長", "value": 9.06, "unit": "公尺", "src": ["nnam", "pham", "enZ"], "conf": "多源一致", "alt": [{"value": 9.05, "src": "jaZ"}, {"value": 8.79, "src": "kahaku"}], "note": "兩間美國博物館寫 29 呎 8 又 11/16 吋＝9.06；8.79 在日文衍生型表裡是另一欄，推估是早期試製機的長度"},
     {"item": "翼展", "value": 12.0, "unit": "公尺", "src": ["nnam", "pham", "jaZ", "kahaku"], "conf": "多源一致"},
     {"item": "翼尖摺起後翼展", "value": 11.0, "unit": "公尺", "src": ["jaV"], "conf": "推估", "note": "左右各摺 0.5 公尺，相減得到；美方 1942 情報寫每邊約 24 吋（0.61 公尺）"},
-    {"item": "高度", "value": 3.05, "unit": "公尺", "src": ["nnam", "pham", "enZ"], "conf": "打架", "alt": [{"value": 3.53, "src": "jaZ"}, {"value": 3.509, "src": "kahaku"}], "note": "差 0.48 公尺，推估是機身姿勢不同；來源都沒寫是哪一種；五二型在美國航太博物館標 3.50"},
+    {"item": "高度", "value": 3.05, "unit": "公尺", "src": ["nnam", "pham", "enZ"], "conf": "打架", "alt": [{"value": 3.53, "src": "jaZ"}, {"value": 3.509, "src": "kahaku"}], "note": "差 0.48 公尺，推估是機身姿勢不同；來源都沒寫是哪一種；五二型在美國航太博物館標 3.50。這個模型水平姿勢 3.47、三點停放 2.75（都不含螺旋槳），所以推估 3.51～3.53 是水平姿勢"},
     {"item": "翼面積", "value": 22.44, "unit": "平方公尺", "src": ["jaZ", "enZ", "jaV"], "conf": "多源一致"},
     {"item": "螺旋槳", "value": "三葉定速，直徑 2.9", "unit": "公尺", "src": ["kahaku"], "conf": "單源"},
     {"item": "空重", "value": 1680, "unit": "公斤", "src": ["nnam", "kahaku", "enZ"], "conf": "多源一致"},
@@ -28,7 +35,16 @@
     {"item": "最高速度", "value": 533, "unit": "公里／時", "src": ["kahaku", "nnam", "pham"], "conf": "多源一致", "note": "331 哩／時＝533"},
     {"item": "武裝", "value": "機首 7.7 公釐 2 挺、機翼 20 公釐 2 門（每門 60 發）", "unit": "", "src": ["nnam", "jaZ", "enZ", "ttt"], "conf": "多源一致"},
     {"item": "副翼長", "value": 3.3, "unit": "公尺", "src": ["ttt"], "conf": "單源", "note": "130 吋"},
-    {"item": "主輪胎", "value": "600×175", "unit": "公釐", "src": ["ttt"], "conf": "單源"}
+    {"item": "主輪胎", "value": "600×175", "unit": "公釐", "src": ["ttt"], "conf": "單源"},
+    {"item": "化油器進氣口", "value": "下巴一個；滑油冷卻器的進氣口緊接在後面", "unit": "", "src": ["first", "wmd"], "conf": "兩源一致", "note": "三二型起才搬到機首上緣"},
+    {"item": "排氣管", "value": "每邊一根，從第五片（最下面）冷卻風門出來，在滑油冷卻器進氣口兩側", "unit": "", "src": ["first"], "conf": "單源", "note": "第 34 架以前是第四片"},
+    {"item": "防火牆", "value": "三二型起往後 18.5 公分；二一型在前面，機首罩較有稜角", "unit": "", "src": ["wmd", "ara"], "conf": "兩源一致"},
+    {"item": "副翼內端", "value": "比三二型以後多往內一根翼肋", "unit": "", "src": ["wmd"], "conf": "單源"},
+    {"item": "機砲口", "value": "第 326 架以後是前緣上的小圓孔，不凸出", "unit": "", "src": ["first"], "conf": "單源"},
+    {"item": "翼尖折線", "value": 0.5, "unit": "公尺", "src": ["jaV"], "conf": "打架", "alt": [{"value": 0.61, "src": "lone"}], "note": "離翼尖多遠；採 0.5，摺起後翼展 11.0"},
+    {"item": "槳葉", "value": "正面鋁色、背面暗棕（另一來源寫黑）；兩道紅帶各寬 5 公分、相隔 5 公分、離葉尖 5 公分；槳帽鋁漆", "unit": "", "src": ["first", "tweak"], "conf": "大致兩源一致"},
+    {"item": "標誌", "value": "出廠的日之丸沒有白邊", "unit": "", "src": ["first", "second"], "conf": "兩源一致", "note": "中島製 1942 年 7 月前後起機身加白邊"},
+    {"item": "輪艙", "value": "三菱製和機身外面同色", "unit": "", "src": ["tweak"], "conf": "單源"}
   ],
   "yearDiff": [
     {"state": "一一型", "what": "沒有翼尖摺疊、沒有著艦鉤與無線電歸航儀；不上艦", "src": ["jaV"], "conf": "單源"},
@@ -59,12 +75,20 @@
     "機首槍彈數：每挺 500 發（英文維基、1942 情報）對 700 發（日文維基）。",
     "美方 1942 情報的翼展 40 呎、機身約 23 呎，明顯是粗估，不採用。"
   ],
-  "deviations": [],
+  "deviations": [
+    "沒有二一型的側面圖可以疊：機首罩的曲線、槳帽、下巴與滑油冷卻器進氣口的大小、排氣管的粗細、翼尖的弧線是照文字、總長、翼展、翼面積推估的，所以沒有寫 outline.json",
+    "全長 9.06、翼展 12.0、槳徑 2.9 照資料；翼面積算出來 22.5 平方公尺，資料 22.44。從尾燈與槳帽尖量全長",
+    "防火牆以後的機身、座艙罩、尾翼、起落架沿用五二型量到的數字；兩型這一段相同是照「只改防火牆位置與機首」的說法推的，沒有逐項核對",
+    "副翼從 2.13 到 5.42 公尺（長 3.29，資料 3.3）；襟翼跟著短到 2.09；位置照翼肋推",
+    "座艙借五二型的，儀表與開關的小差別沒有改；座艙罩裡的歸航天線環位置是推估",
+    "日之丸的大小、機號的位置照照片常見比例估。機號 AI-108 與後機身一道紅帶是赤城的寫法，機號本身是示意，畫在貼圖裡（flags.bakedMarks）；別艘航母的飛機要換",
+    "蒙布的舵面實機是另一種中性灰，漆色表沒有這個顏色，先和機身同色",
+    "各舵面角度、襟翼 60 度、翼尖摺起 90 度、收放速度是推估"
+  ],
   "todo": [
-    "3.05 和 3.51–3.53 各是什麼姿勢",
-    "授權清楚的三面圖",
+    "看得到的二一型側面圖或俯視圖（公有領域，或只看只量）：量出來寫 outline.json，機首與翼尖改進 plan.mjs，才能登記 4 級",
     "三菱製與中島製的塗裝與標誌差別",
-    "翼尖摺疊線的位置與鉸鏈外形",
+    "翼尖摺疊的鉸鏈外形",
     "落下油箱的長與直徑",
     "各場（珍珠港、珊瑚海、中途島）所屬航母的識別帶與尾碼"
   ]

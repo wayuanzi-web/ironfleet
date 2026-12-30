@@ -1,0 +1,10 @@
+{
+ "id": "myoko-1942",
+ "schema": 1,
+ "level": 3,
+ "targetLevel": 5,
+ "origin": "own",
+ "template": "warship",
+ "parts": ["jp-13mm-twin", "jp-127mm-twin", "jp-20cm-twin", "jp-25mm-twin", "jp-61cm-quad-tubes", "jp-catapult-19m", "jp-cutter-9m-covered", "jp-e13a-folded", "jp-launch-9m-covered"],
+ "materials": ["steel-hull", "linoleum", "metal-bare", "glass", "paint-matte", "canvas"]
+}

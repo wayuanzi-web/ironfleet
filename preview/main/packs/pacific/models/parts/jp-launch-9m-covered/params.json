@@ -1,0 +1,6 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "note": "自動產生，不要手改：tools/models/patches/ship/parts.mjs。9 公尺內火艇，後段蓋帆布，連艇架。原點＝甲板，艏朝 −z",
+ "recipe": {"make":"jp-boat","kind":"launch","L":9,"B":2.4,"D":1.2,"cabin":0.75,"cover":true}
+}
