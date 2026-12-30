@@ -141,6 +141,8 @@
 | `gearDrag` | 係數 | 選 | 0.025 | 0–1 |  |
 | `flapDrag` | 係數 | 選 | 0.045 | 0–1 |  |
 | `brakeDrag` | 係數 | 選 | 0.12 | 0–1 |  |
+| `alphaMaxDeg` | 度 | 選 | 28.07 | 5–60 | 最大攻角。0.49 弧度 |
+| `flapLift` | 係數 | 選 | 0.75 | 0–3 | 放襟翼多出來的升力係數 |
 | `maxG` | G | 必 | — | 1.2–15 |  |
 | `minG` | G | 選 | -3 | -8–0 |  |
 | `rollRate` | 度／秒 | 必 | — | 10–450 | 最多滾多快 |
@@ -332,7 +334,7 @@
 
 找的順序：角色＋武器 → 角色 → 武器 → 整份；找到的那一格直接用，不再相乘。武器的鍵可以寫代號（`pacific.torpedo-mk14`）或種類（`gun` `torpedo` `bomb`…）。`schema/` 展開時算成一張表交給核心，核心不知道有這回事（0-5a 第 17 題的 `boost`）。只給玩家那一架。
 
-**四、掛載**：`loadouts.<名稱>` 的完整寫法是 `{stores, plus, patterns, recommended, text}`，只寫清單等於只寫 `stores`。加量＝有寫 `plus` 用 `plus`，沒寫就 `stores` × 倍率、進位。倍率在 `packs/common/rules/ammo.json`：標準 1、加量 2。選「標準」有分數加成，但用過補給就不給。掛點有 `maxKg` 而加量超重的，列出來、不擋。穿越的戰役檔只准寫 `recommend`：先列哪一到三組，不是限制。挑戰卡每張預設 +15%，一場最多選三張。
+**四、掛載**：`loadouts.<名稱>` 的完整寫法是 `{stores, plus, patterns, recommended, text}`，只寫清單等於只寫 `stores`。加量＝有寫 `plus` 用 `plus`，沒寫就 `stores` × 倍率、進位。倍率在 `packs/common/rules/ammo.json`：標準 1、加量 2。選「標準」有分數加成，但用過補給就不給。掛點有 `maxKg` 而超重的（標準與加量、單一掛點與全部合計），列出來、不擋；掛點不收那一種（`kinds`）的才擋。穿越的戰役檔只准寫 `recommend`：先列哪一到三組，不是限制。挑戰卡每張預設 +15%，一場最多選三張。
 
 **五、代用** `substitutes`：`{unit, use, text}`。戰役檔照樣寫設計上要的 `unit`，展開時才換成 `use`。等真的模型好了，刪掉那一筆就好。`use` 必須和 `unit` 同一個 `class`。結算頁最下面多一行「這一場先用 A 代替 B」。
 
@@ -780,7 +782,7 @@
 
    粗體必填。`@tide_…` 是潮位名稱，寫在 `terrain.json`，不是接點。
 
-**二、哪些欄位收 `"@接點"`**：手冊 3.16 的表，加 `blast`、`fx`、`area` 動作的 `at`、`grids[].at`、`home`、`onDry.at`、命令的 `at` `via` `route` `area`、條件的 `area`、`networks[].nodes[].target`。收什麼種類看欄位：`area` 收 `area_ line_ beach_ rwy_`；`route` `path` 收 `lane_ rwy_`；`tideM` 只收潮位名；其餘收任何有位置的。種類不對就擋。
+**二、哪些欄位收 `"@接點"`**：手冊 3.16 的表，加 `blast`、`fx`、`area` 動作的 `at`、`grids[].at`、`home`、`onDry.at`、命令的 `at` `via` `route` `area`（命令的對象 `target` `with` `from` `releaseWith` `spotter` `group` 不收，只收分隊、角色、合稱）、條件的 `area`、`networks[].nodes[].target`。收什麼種類看欄位：`area` 收 `area_ line_ beach_ rwy_`；`route` `path` 收 `lane_ rwy_`；`tideM` 只收潮位名；其餘收任何有位置的。種類不對就擋。
 
 **三、什麼時候換成座標**：補丁全部套完以後，`schema/` 用世界接口的查表一次換完，才組成 `BattleSetup`。補丁蓋的是名字，不是座標；存檔記換好的座標與名字。
 
@@ -2818,8 +2820,8 @@
 |---|---|---|---|---|---|
 | `at` | `[數字，數字，數字]` | 必 | — | — |  |
 | `dir` | `[數字，數字，數字]` | 選 | 朝前 | — | 方向向量 |
-| `kinds` | 清單［代號］ | 選 | 不限 | 94 | 收哪幾種 |
-| `maxKg` | 數字 ≥0 | 選 | 不限 | 94 | 能掛多重 |
+| `kinds` | 清單［代號］ | 選 | 不限 | 94 | 收哪幾種：用〔武器〕`class` 那一套字；放飛機的彈射位例外 |
+| `maxKg` | 數字 ≥0 | 選 | 不限 | 94 | 能掛多重；超過只列出 |
 
 **〔標記〕**
 
