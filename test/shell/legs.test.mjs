@@ -24,6 +24,9 @@ for (const [i, mix] of FOUR.entries()) test(`${mix.arms} ${mix.rampage ? `無雙
   assert.equal(legs[0].result.chain, 'next'); assert.ok(['win', 'lose'].includes(x.flow.chain.outcome), x.flow.chain.outcome); assert.equal(legs[1].result.outcome, x.flow.chain.outcome);
   if (mix.rampage) assert.equal(x.flow.chain.outcome, 'win', JSON.stringify(x.flow.chain.because)); else assert.ok(x.flow.chain.because, '輸贏都講原因');   // 替身駕駛沒有無雙時會被打下來，輸贏不當標準
   if (mix.rampage) assert.ok(legs[0].result.rampage && legs[1].result.rampage, '每一段都有無雙的帳');
+  if (mix.rampage) { // 護航艦原本 2 艘：第二段的總數照第一段的，不再乘一次；同一艘跨段是同一個，前段沒了的不會再出來
+    const [a, b] = legs.map((l) => l.result.units.filter((u) => u.group === 'dd')), ids = (l) => l.map((u) => u.same).sort(); assert.equal(a.length, 2 * mix.rampage); assert.deepEqual(ids(b), ids(a)); assert.equal(new Set(ids(a)).size, a.length);
+  }
 });
 test('第二段重來：第一段的結果與選的不動，只重打第二段', { timeout: 60000 }, async () => {
   const x = start(FOUR[2], ['pilot', 'wing']); await x.run; await until(() => x.flow.run?.path.length === 3 && x.flow.state === 'fight', x.flow, 60); const was = structuredClone(x.flow.run.path.slice(0, 2)); x.flow.redo(); await settle(); for (let i = 0; i < 50 && x.flow.state !== 'fight'; i++) await settle();
