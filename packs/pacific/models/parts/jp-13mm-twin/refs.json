@@ -1,0 +1,7 @@
+{
+ "source": {"author":"本專案（照公開的尺寸數字做的）","license":"自己做的"},
+ "checked": "2026-12-30",
+ "year": "1942",
+ "refs": [{"title":"NavWeaps：13.2 mm/76 Type 93","url":"https://navweaps.com/Weapons/WNJAP_13mm-76_mg.php","license":"查不到（頁面沒有授權說明）；只取數字"}],
+ "dims": [{"item":"槍身全長","value":1.41,"unit":"公尺","conf":"單源（同頁另一說 1.597）"},{"item":"其他外形","value":"兩管相距 0.36、槍耳高 1.15 公尺","unit":"","conf":"推估"}]
+}
