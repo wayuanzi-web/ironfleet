@@ -31,6 +31,12 @@ for (const n of s.news.splice(0)) 發事件(n);                  // 讀走就清
 
 `s.news` 的種類：`cookoff-start`（`sec` 秒後爆，`why`：`direct`／`fire`）、`cookoff-cancel`、`cookoff`、`capsize`、`crack`、`break`、`submerge`、`power-off`、`bottom`。都不寫是誰打的，由叫的人補。
 
+## 封住的空氣會漏，沉下去的一定看不見
+- 斷開的殘段從斷的那一刻開始漏氣進水，先慢後快；多快看 `flood/data.js` 的 `AIR_SEC`（推估）。先沉到看不見的那一截停在原地不再算，等其他截；`pose().sink` 所以不會一直往下加。
+- 整艘沒斷、翻過去還浮著的，進入沉沒中滿 `HULL_AIR_WAIT_SEC`（推估）還看得見才開始漏。碰到底的（`aground`、`settled`、`capsized`）不漏，照舊留著當障礙。
+- 兩個數字戰役檔都不能改。
+- 每秒 10、20、30 步都穩：步子太大時，斷口鉸鏈與海底那一段自己切細。
+
 ## 沒有專屬沉沒檔的次要船
 ```js
 import { generic } from './engine/ship/flood/generic.js';
