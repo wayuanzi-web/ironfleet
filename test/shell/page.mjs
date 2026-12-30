@@ -17,7 +17,7 @@ export async function open(browser, { plain = false, home = false, bench = false
   page.on('pageerror', (e) => bad.push(e.stack)); page.on('console', (m) => { if (/error|warning/.test(m.type())) bad.push(m.text()); });
   await page.goto(`${web.url}/`); if (bench) return { web, page, bad }; // 外殼由測試自己開，見 bench.js
   await page.waitForFunction(() => window.app, null, { timeout: 60000, polling: 200 }).catch((e) => { bad.push(String(e)); });
-  if (!home) await page.evaluate(async (pick) => { const { campaign, content } = await window.app.pack(pick.campaign); window.app.front.show(false); shell.load(campaign, content); await shell.start(pick); }, PICK); // 測試只看打的那一段時，直接開打
+  if (!home) await page.evaluate((pick) => window.app.play(pick), PICK).catch(async (e) => { await web.close(); await browser.close(); throw e; }); // 測試只看打的那一段時，直接開打
   if (!home) await page.waitForFunction(() => window.shell?.flow.state === 'fight', null, { timeout: 60000, polling: 200 }).catch((e) => { bad.push(String(e)); });
   await page.evaluate(() => { window.frames = async (sec, dt = 0.1) => { const paint = shell.base.paint; try { shell.base.paint = () => {}; for (let n = Math.round(sec / dt); n > 0; n--) { shell.frame(dt); if (n % 10 === 0) await new Promise((r) => setTimeout(r, 0)); } } finally { shell.base.paint = paint; } }; });
   return { web, page, bad, /** 只算不畫，最後畫兩格 */ run: (sec) => page.evaluate(async (sec) => { await window.frames(sec); shell.frame(0.02); shell.frame(0.02); }, sec) };
