@@ -1,0 +1,31 @@
+{
+  "id": "shokaku-1944-06",
+  "key": "e84f7258a2c9ebb7240b",
+  "layers": {
+    "far": {"file": "a517b9476847d4c95478.glb", "bytes": 575012, "tris": 20375},
+    "near": {"file": "0c18dd8c280984f29d09.glb", "bytes": 1567936, "tris": 74220},
+    "close": [
+      {"file": "7be5d76a8b451ae8860d.glb", "bytes": 2076368, "tris": 121156, "z0": -128.9, "z1": -42},
+      {"file": "ed9976756ed0b20100ea.glb", "bytes": 2758400, "tris": 155760, "z0": -42, "z1": 32},
+      {"file": "5ce91b293a11e8cbd69c.glb", "bytes": 2875868, "tris": 162654, "z0": 32, "z1": 129.71}
+    ],
+    "wreck": null,
+    "seat": {},
+    "sinking": [
+      {"of": "near", "file": "7edf50360b6ec3de0636.glb", "bytes": 1538412, "tris": 73232, "draws": 16},
+      {"of": "close", "file": "dab7ff35e43ad14f8c9a.glb", "bytes": 7202132, "tris": 437196, "draws": 17}
+    ]
+  },
+  "tex": {
+    "half": {
+      "shokaku-hull": {"file": "bba07fb65e81f45833b4.webp", "bytes": 14624},
+      "shokaku-deck": {"file": "409c5f96ef09939fa6c5.webp", "bytes": 146258},
+      "flag-atlas": {"file": "f5b5caa5df3f82d542b3.webp", "bytes": 12522}
+    },
+    "full": {
+      "shokaku-hull": {"file": "166625098b8c552cb4ea.webp", "bytes": 37602},
+      "shokaku-deck": {"file": "0dfcbf64b89dce578f47.webp", "bytes": 328546},
+      "flag-atlas": {"file": "736a97192429511858f5.webp", "bytes": 8900}
+    }
+  }
+}

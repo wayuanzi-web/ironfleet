@@ -3179,23 +3179,23 @@
       "year": "1942-05",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/shokaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["模型 pacific.zuikaku-1942-05", "兵器 pacific.shokaku-1942-05", "兵器 pacific.zuikaku-1942-05"],
-      "key": "0ea2587208f9352c1212",
+      "key": "f4545e6a71c4471f7f00",
       "index": {
         "id": "shokaku-1942-05",
-        "key": "0ea2587208f9352c1212",
+        "key": "f4545e6a71c4471f7f00",
         "layers": {
           "far": {"file": "4c08368dcda8dfbd867b.glb", "bytes": 556112, "tris": 20179},
-          "near": {"file": "426d6f93a2e25f06478f.glb", "bytes": 1405424, "tris": 64972},
+          "near": {"file": "bb0bbac1b0530fc7429f.glb", "bytes": 1405424, "tris": 64972},
           "close": [
             {"file": "197ed7adbdd26dc9259e.glb", "bytes": 1939072, "tris": 109992, "z0": -128.9, "z1": -42},
-            {"file": "9eef7beaa25fea13478c.glb", "bytes": 2591768, "tris": 146728, "z0": -42, "z1": 32},
-            {"file": "2c2fd663bfffd9452c13.glb", "bytes": 2750504, "tris": 152162, "z0": 32, "z1": 129.71}
+            {"file": "0a8365f98db3356236df.glb", "bytes": 2591772, "tris": 146728, "z0": -42, "z1": 32},
+            {"file": "0e042cc3bac56fc0515b.glb", "bytes": 2750508, "tris": 152162, "z0": 32, "z1": 129.71}
           ],
           "wreck": null,
           "seat": {},
           "sinking": [
-            {"of": "near", "file": "0bbe6a197c5906644761.glb", "bytes": 1386820, "tris": 63984, "draws": 13},
-            {"of": "close", "file": "1092dac0e6967c7cb575.glb", "bytes": 6817936, "tris": 406508, "draws": 14}
+            {"of": "near", "file": "74e86aae7c3a478d7ba6.glb", "bytes": 1386820, "tris": 63984, "draws": 13},
+            {"of": "close", "file": "f26eb284ccc70d72b2b3.glb", "bytes": 6817936, "tris": 406508, "draws": 14}
           ]
         },
         "tex": {
@@ -3216,7 +3216,7 @@
       "size": {"x": 48.94, "y": 42.61, "z": 258.61},
       "center": [0,11.695,0.40500000000000114],
       "tris": {"LOD0": 64972, "LOD0-own": 58716, "LOD1": 15783, "LOD2": 4396, "CLOSE": 408882, "CLOSE-own": 384754},
-      "bytes": {"far": 556112, "near": 1405424, "close": 7281344, "sinking": 8204756, "texHalf": 169874, "texFull": 468182},
+      "bytes": {"far": 556112, "near": 1405424, "close": 7281352, "sinking": 8204756, "texHalf": 169874, "texFull": 468182},
       "hull": {
         "zones": [
           {
@@ -3437,12 +3437,12 @@
           "fire_bow": {"at": [0,16,-90], "dir": [0,1,0], "sizeM": 6, "zone": "bow"},
           "fire_mid": {"at": [0,16,5], "dir": [0,1,0], "sizeM": 8, "zone": "mid"},
           "fire_stern": {"at": [0,16,85], "dir": [0,1,0], "sizeM": 6, "zone": "stern"},
-          "fire_hangar": {"at": [0,12,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
+          "fire_hangar": {"at": [0,9.3,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
           "fire_flightdeck": {"at": [0,16,30], "dir": [0,1,0], "sizeM": 8, "zone": "flightdeck"},
           "fire_bridge": {"at": [12.6,24,-32.9], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
           "smoke_funnel": {"at": [17,10,0.7], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
           "smoke_funnel_2": {"at": [17,10,14.9], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
-          "smoke_rudder": {"at": [0,1,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
+          "smoke_rudder": {"at": [0,7.5,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
           "blast_magazine_1": {"at": [0,-4,-53], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-1"},
           "blast_magazine_2": {"at": [0,-4,54], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-2"},
           "blast_fuel_1": {"at": [0,-3,-74], "dir": [0,1,0], "sizeM": 18, "zone": "fuel-1"},
@@ -3781,23 +3781,23 @@
         "兵器 pacific.zuikaku-1944-06",
         "兵器 pacific.zuikaku-1944-10"
       ],
-      "key": "d6ebb2be2dbba185d8a7",
+      "key": "e84f7258a2c9ebb7240b",
       "index": {
         "id": "shokaku-1944-06",
-        "key": "d6ebb2be2dbba185d8a7",
+        "key": "e84f7258a2c9ebb7240b",
         "layers": {
           "far": {"file": "a517b9476847d4c95478.glb", "bytes": 575012, "tris": 20375},
-          "near": {"file": "d787356a5a094e54c1c9.glb", "bytes": 1567932, "tris": 74220},
+          "near": {"file": "0c18dd8c280984f29d09.glb", "bytes": 1567936, "tris": 74220},
           "close": [
             {"file": "7be5d76a8b451ae8860d.glb", "bytes": 2076368, "tris": 121156, "z0": -128.9, "z1": -42},
-            {"file": "8b020ff44af4fcb81bc5.glb", "bytes": 2758400, "tris": 155760, "z0": -42, "z1": 32},
-            {"file": "574fba5a08d2b2ec1531.glb", "bytes": 2875864, "tris": 162654, "z0": 32, "z1": 129.71}
+            {"file": "ed9976756ed0b20100ea.glb", "bytes": 2758400, "tris": 155760, "z0": -42, "z1": 32},
+            {"file": "5ce91b293a11e8cbd69c.glb", "bytes": 2875868, "tris": 162654, "z0": 32, "z1": 129.71}
           ],
           "wreck": null,
           "seat": {},
           "sinking": [
-            {"of": "near", "file": "ed68629e9e9f92b252d7.glb", "bytes": 1538412, "tris": 73232, "draws": 16},
-            {"of": "close", "file": "dbeeee9595546155139d.glb", "bytes": 7202128, "tris": 437196, "draws": 17}
+            {"of": "near", "file": "7edf50360b6ec3de0636.glb", "bytes": 1538412, "tris": 73232, "draws": 16},
+            {"of": "close", "file": "dab7ff35e43ad14f8c9a.glb", "bytes": 7202132, "tris": 437196, "draws": 17}
           ]
         },
         "tex": {
@@ -3818,7 +3818,7 @@
       "size": {"x": 48.94, "y": 42.61, "z": 258.61},
       "center": [0,11.695,0.40500000000000114],
       "tris": {"LOD0": 74220, "LOD0-own": 64292, "LOD1": 15983, "LOD2": 4392, "CLOSE": 439570, "CLOSE-own": 402714},
-      "bytes": {"far": 575012, "near": 1567932, "close": 7710632, "sinking": 8740540, "texHalf": 173404, "texFull": 375048},
+      "bytes": {"far": 575012, "near": 1567936, "close": 7710636, "sinking": 8740544, "texHalf": 173404, "texFull": 375048},
       "hull": {
         "zones": [
           {
@@ -4039,12 +4039,12 @@
           "fire_bow": {"at": [0,16,-90], "dir": [0,1,0], "sizeM": 6, "zone": "bow"},
           "fire_mid": {"at": [0,16,5], "dir": [0,1,0], "sizeM": 8, "zone": "mid"},
           "fire_stern": {"at": [0,16,85], "dir": [0,1,0], "sizeM": 6, "zone": "stern"},
-          "fire_hangar": {"at": [0,12,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
+          "fire_hangar": {"at": [0,9.3,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
           "fire_flightdeck": {"at": [0,16,30], "dir": [0,1,0], "sizeM": 8, "zone": "flightdeck"},
           "fire_bridge": {"at": [12.6,24,-32.9], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
           "smoke_funnel": {"at": [17,10,0.7], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
           "smoke_funnel_2": {"at": [17,10,14.9], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
-          "smoke_rudder": {"at": [0,1,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
+          "smoke_rudder": {"at": [0,7.5,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
           "blast_magazine_1": {"at": [0,-4,-53], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-1"},
           "blast_magazine_2": {"at": [0,-4,54], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-2"},
           "blast_fuel_1": {"at": [0,-3,-74], "dir": [0,1,0], "sizeM": 18, "zone": "fuel-1"},
@@ -5802,23 +5802,23 @@
       "year": "1942-05",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/shokaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.zuikaku-1942-05"],
-      "key": "ade96c07768b09ee88ab",
+      "key": "949a6de04bbfb45a62cb",
       "index": {
         "id": "zuikaku-1942-05",
-        "key": "ade96c07768b09ee88ab",
+        "key": "949a6de04bbfb45a62cb",
         "layers": {
           "far": {"file": "5ed8ac60f9d98382cb56.glb", "bytes": 563092, "tris": 20354},
-          "near": {"file": "7beffaca0fa257716901.glb", "bytes": 1407760, "tris": 65332},
+          "near": {"file": "264457263156fc7ad409.glb", "bytes": 1407764, "tris": 65332},
           "close": [
             {"file": "197ed7adbdd26dc9259e.glb", "bytes": 1939072, "tris": 109992, "z0": -128.9, "z1": -42},
-            {"file": "451a0329dc59e3d7b1fa.glb", "bytes": 2594108, "tris": 147088, "z0": -42, "z1": 32},
-            {"file": "2c2fd663bfffd9452c13.glb", "bytes": 2750504, "tris": 152162, "z0": 32, "z1": 129.71}
+            {"file": "a3bea29a8309aeb05930.glb", "bytes": 2594108, "tris": 147088, "z0": -42, "z1": 32},
+            {"file": "0e042cc3bac56fc0515b.glb", "bytes": 2750508, "tris": 152162, "z0": 32, "z1": 129.71}
           ],
           "wreck": null,
           "seat": {},
           "sinking": [
-            {"of": "near", "file": "258bbaa8b5d65851d145.glb", "bytes": 1389032, "tris": 64344, "draws": 13},
-            {"of": "close", "file": "2535d7028155d0a8ef82.glb", "bytes": 6820144, "tris": 406868, "draws": 14}
+            {"of": "near", "file": "7c484c212dccebbf7f1a.glb", "bytes": 1389036, "tris": 64344, "draws": 13},
+            {"of": "close", "file": "26bf405a664f0e1de0cd.glb", "bytes": 6820148, "tris": 406868, "draws": 14}
           ]
         },
         "tex": {
@@ -5839,7 +5839,7 @@
       "size": {"x": 48.94, "y": 42.61, "z": 258.61},
       "center": [0,11.695,0.40500000000000114],
       "tris": {"LOD0": 65332, "LOD0-own": 59076, "LOD1": 15962, "LOD2": 4392, "CLOSE": 409242, "CLOSE-own": 385114},
-      "bytes": {"far": 563092, "near": 1407760, "close": 7283684, "sinking": 8209176, "texHalf": 169614, "texFull": 466798},
+      "bytes": {"far": 563092, "near": 1407764, "close": 7283688, "sinking": 8209184, "texHalf": 169614, "texFull": 466798},
       "hull": {
         "zones": [
           {
@@ -6060,12 +6060,12 @@
           "fire_bow": {"at": [0,16,-90], "dir": [0,1,0], "sizeM": 6, "zone": "bow"},
           "fire_mid": {"at": [0,16,5], "dir": [0,1,0], "sizeM": 8, "zone": "mid"},
           "fire_stern": {"at": [0,16,85], "dir": [0,1,0], "sizeM": 6, "zone": "stern"},
-          "fire_hangar": {"at": [0,12,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
+          "fire_hangar": {"at": [0,9.3,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
           "fire_flightdeck": {"at": [0,16,30], "dir": [0,1,0], "sizeM": 8, "zone": "flightdeck"},
           "fire_bridge": {"at": [12.6,24,-32.9], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
           "smoke_funnel": {"at": [17,10,0.7], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
           "smoke_funnel_2": {"at": [17,10,14.9], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
-          "smoke_rudder": {"at": [0,1,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
+          "smoke_rudder": {"at": [0,7.5,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
           "blast_magazine_1": {"at": [0,-4,-53], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-1"},
           "blast_magazine_2": {"at": [0,-4,54], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-2"},
           "blast_fuel_1": {"at": [0,-3,-74], "dir": [0,1,0], "sizeM": 18, "zone": "fuel-1"},
@@ -6394,23 +6394,23 @@
       "year": "1944-06",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/shokaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.zuikaku-1944-06"],
-      "key": "f174c335aec31056685a",
+      "key": "3e7797bf2c6b0746bc16",
       "index": {
         "id": "zuikaku-1944-06",
-        "key": "f174c335aec31056685a",
+        "key": "3e7797bf2c6b0746bc16",
         "layers": {
           "far": {"file": "22b1d405d8dfa180373d.glb", "bytes": 576428, "tris": 20386},
-          "near": {"file": "cfaf81e7dee662fa4f11.glb", "bytes": 1565700, "tris": 74388},
+          "near": {"file": "e2e713bb08636ac6a9b0.glb", "bytes": 1565700, "tris": 74388},
           "close": [
             {"file": "7be5d76a8b451ae8860d.glb", "bytes": 2076368, "tris": 121156, "z0": -128.9, "z1": -42},
-            {"file": "937f3787055634c7ae6c.glb", "bytes": 2756172, "tris": 155928, "z0": -42, "z1": 32},
-            {"file": "574fba5a08d2b2ec1531.glb", "bytes": 2875864, "tris": 162654, "z0": 32, "z1": 129.71}
+            {"file": "92e090a1cc15cc64c179.glb", "bytes": 2756172, "tris": 155928, "z0": -42, "z1": 32},
+            {"file": "5ce91b293a11e8cbd69c.glb", "bytes": 2875868, "tris": 162654, "z0": 32, "z1": 129.71}
           ],
           "wreck": null,
           "seat": {},
           "sinking": [
-            {"of": "near", "file": "c4574c9288ff590c584c.glb", "bytes": 1536368, "tris": 73400, "draws": 16},
-            {"of": "close", "file": "31d7a4dbbbc3cf2f5a5c.glb", "bytes": 7200084, "tris": 437364, "draws": 17}
+            {"of": "near", "file": "ac109b06d527c95faf27.glb", "bytes": 1536372, "tris": 73400, "draws": 16},
+            {"of": "close", "file": "6bcb7b3a3c43cec402fb.glb", "bytes": 7200084, "tris": 437364, "draws": 17}
           ]
         },
         "tex": {
@@ -6431,7 +6431,7 @@
       "size": {"x": 48.94, "y": 42.61, "z": 258.61},
       "center": [0,11.695,0.40500000000000114],
       "tris": {"LOD0": 74388, "LOD0-own": 64460, "LOD1": 15999, "LOD2": 4387, "CLOSE": 439738, "CLOSE-own": 402882},
-      "bytes": {"far": 576428, "near": 1565700, "close": 7708404, "sinking": 8736452, "texHalf": 170028, "texFull": 469350},
+      "bytes": {"far": 576428, "near": 1565700, "close": 7708408, "sinking": 8736456, "texHalf": 170028, "texFull": 469350},
       "hull": {
         "zones": [
           {
@@ -6652,12 +6652,12 @@
           "fire_bow": {"at": [0,16,-90], "dir": [0,1,0], "sizeM": 6, "zone": "bow"},
           "fire_mid": {"at": [0,16,5], "dir": [0,1,0], "sizeM": 8, "zone": "mid"},
           "fire_stern": {"at": [0,16,85], "dir": [0,1,0], "sizeM": 6, "zone": "stern"},
-          "fire_hangar": {"at": [0,12,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
+          "fire_hangar": {"at": [0,9.3,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
           "fire_flightdeck": {"at": [0,16,30], "dir": [0,1,0], "sizeM": 8, "zone": "flightdeck"},
           "fire_bridge": {"at": [12.6,24,-32.9], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
           "smoke_funnel": {"at": [17,10,0.7], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
           "smoke_funnel_2": {"at": [17,10,14.9], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
-          "smoke_rudder": {"at": [0,1,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
+          "smoke_rudder": {"at": [0,7.5,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
           "blast_magazine_1": {"at": [0,-4,-53], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-1"},
           "blast_magazine_2": {"at": [0,-4,54], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-2"},
           "blast_fuel_1": {"at": [0,-3,-74], "dir": [0,1,0], "sizeM": 18, "zone": "fuel-1"},
@@ -7167,23 +7167,23 @@
       "year": "1944-10",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/zuikaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.zuikaku-1944-10"],
-      "key": "41837dc8df33e12ad924",
+      "key": "e455b995efb8f865cd7c",
       "index": {
         "id": "zuikaku-1944-10",
-        "key": "41837dc8df33e12ad924",
+        "key": "e455b995efb8f865cd7c",
         "layers": {
           "far": {"file": "13045b6b85b43801cd87.glb", "bytes": 520172, "tris": 20389},
-          "near": {"file": "3fec0cfbb7d9ee70f71f.glb", "bytes": 1482684, "tris": 91112},
+          "near": {"file": "cc367bab59f8b17d0f06.glb", "bytes": 1482684, "tris": 91112},
           "close": [
             {"file": "af9ba45b70b8cb953d4d.glb", "bytes": 1870892, "tris": 136792, "z0": -128.9, "z1": -42},
-            {"file": "1acbef10992d92ed6394.glb", "bytes": 2332448, "tris": 164448, "z0": -42, "z1": 32},
-            {"file": "2d509d3057b5a6585157.glb", "bytes": 2524864, "tris": 178750, "z0": 32, "z1": 129.71}
+            {"file": "89f4440fc53c218abf94.glb", "bytes": 2332452, "tris": 164448, "z0": -42, "z1": 32},
+            {"file": "86aad56004b8790a0bbc.glb", "bytes": 2524864, "tris": 178750, "z0": 32, "z1": 129.71}
           ],
           "wreck": null,
           "seat": {},
           "sinking": [
-            {"of": "near", "file": "468776d4587c17b3cc27.glb", "bytes": 1459328, "tris": 90124, "draws": 19},
-            {"of": "close", "file": "a46c0a439f41174f0573.glb", "bytes": 6215316, "tris": 477616, "draws": 20}
+            {"of": "near", "file": "872b0ed20115c88bfd81.glb", "bytes": 1459332, "tris": 90124, "draws": 19},
+            {"of": "close", "file": "9400f26801041b8db06f.glb", "bytes": 6215320, "tris": 477616, "draws": 20}
           ]
         },
         "tex": {
@@ -7206,7 +7206,7 @@
       "size": {"x": 48.94, "y": 42.61, "z": 258.61},
       "center": [0,11.695,0.40500000000000114],
       "tris": {"LOD0": 91112, "LOD0-own": 76712, "LOD1": 15998, "LOD2": 4391, "CLOSE": 479990, "CLOSE-own": 436166},
-      "bytes": {"far": 520172, "near": 1482684, "close": 6728204, "sinking": 7674644, "texHalf": 115138, "texFull": 231252},
+      "bytes": {"far": 520172, "near": 1482684, "close": 6728208, "sinking": 7674652, "texHalf": 115138, "texFull": 231252},
       "hull": {
         "zones": [
           {
@@ -7427,12 +7427,12 @@
           "fire_bow": {"at": [0,16,-90], "dir": [0,1,0], "sizeM": 6, "zone": "bow"},
           "fire_mid": {"at": [0,16,5], "dir": [0,1,0], "sizeM": 8, "zone": "mid"},
           "fire_stern": {"at": [0,16,85], "dir": [0,1,0], "sizeM": 6, "zone": "stern"},
-          "fire_hangar": {"at": [0,12,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
+          "fire_hangar": {"at": [0,9.3,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
           "fire_flightdeck": {"at": [0,16,30], "dir": [0,1,0], "sizeM": 8, "zone": "flightdeck"},
           "fire_bridge": {"at": [12.6,24,-32.9], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
           "smoke_funnel": {"at": [17,10,0.7], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
           "smoke_funnel_2": {"at": [17,10,14.9], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
-          "smoke_rudder": {"at": [0,1,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
+          "smoke_rudder": {"at": [0,7.5,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
           "blast_magazine_1": {"at": [0,-4,-53], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-1"},
           "blast_magazine_2": {"at": [0,-4,54], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-2"},
           "blast_fuel_1": {"at": [0,-3,-74], "dir": [0,1,0], "sizeM": 18, "zone": "fuel-1"},
