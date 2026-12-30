@@ -7,6 +7,7 @@
 | `npm run check:full` | 上面全部，加整段歷史的紅線掃描，再用真的瀏覽器把打包結果開一遍、截圖到 `out/` |
 | `npm run balance` | 電腦大量對局。還沒有模擬，現在跑一定失敗；1-3a、1-10 接上 |
 | `npm run index` | 產生 `engine/INDEX.md`：現在有哪些模組。不進主線 |
+| `node tools/build/parts.js plan` | 合併前檢查分成幾台機器跑時，哪些測試在哪一份、估幾秒。加 `-v` 列出每個檔 |
 | `npm run release` | 正式版首頁：只檢查、只列出會放什麼。真的發要加 `-- --go`，見下面 |
 | `npm run build` | 打包完整內容到 `dist/` |
 
@@ -30,6 +31,15 @@ git fetch origin status && git show origin/status:STATUS.md
 合併請求的 `models`、`content`、`check` 都先跑 `tools/build/merged.js`：把分支併進**當下最新的**主線，再檢查那一份。兩邊各自是綠的、合起來才壞的，在這裡就會紅。
 - 和主線合不起來也會紅，訊息列出衝突的檔。
 - 綠了以後主線又往前走，這個綠燈就是舊的。同一段時間合好幾件時，後面的先重跑一次再合：`gh api -X POST repos/wayuanzi-web/ironfleet/actions/runs/<編號>/rerun`，重跑會抓那時最新的主線。
+
+## 分成幾台機器跑
+`tools/build/parts.js` 把 `npm run check`、`npm run check:models` 分成幾份：
+- **跑什麼只認 `package.json`**。加測試檔、加檢查步驟都不用改這裡，會自動分到。看不懂的測試步驟會停下來變紅，不會默默少跑。
+- `static` 跑不是測試的步驟；`browser-*` 是要開瀏覽器的測試，一台一次只開一個；`node-*` 是其他測試；`models-*` 是模型測試。
+- 最後對一次帳（`parts.js ran`）：不看分法，直接數 repo 裡的 `*.test.*`，有哪個檔沒有任何一台跑到就紅。
+- 開瀏覽器的要分開：瀏覽器用處理器算畫面，和別的測試擠在同一台會慢三到六倍（水柱那一支單獨跑 98 秒，擠在一起 570 秒）。
+- 分法照 `parts.json` 的秒數，沒登記的新檔當 5 秒。每一份跑完會印「秒數 …」；要重新分，把流程紀錄接起來餵給 `node tools/build/parts.js learn`。
+- 一個測試檔裡面是一條一條排隊跑的。單一檔超過 3 分鐘就拆檔，加機器沒有用。
 
 ## 看截圖
 對話線下載不到流程產物，所以全套檢查的截圖另外放進 `shots` 分支（不在公開網站上）：
