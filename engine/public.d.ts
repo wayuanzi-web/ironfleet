@@ -581,19 +581,19 @@ export declare function fitRun(saved: Json, campaign: Json): { readonly run: Cha
 export interface LineStation { readonly id: string; readonly kind: "main" | "side" | "end" | "epilogue"; readonly card: TextId; readonly of: string | null; readonly role: RefId | null; readonly arms: Arms | null; readonly no: number | null }
 /** 主線進度。`at`＝現在這一站，空字串＝沒有下一站了；`ended`＝看過終戰卡，就是走完；`done` 照場次代號記：`won`＝自己過的是哪幾種組合（「兵器/無雙幾倍」），`history`＝照史實結果往下過 */
 export interface LineProgress { readonly schema: number; readonly arms: Arms; readonly rampage: RampageLevel; readonly at: string; readonly ended: boolean; readonly done: Readonly<Record<string, { readonly won?: readonly string[]; readonly history?: true }>> }
-/** 【schema/】主線的每一站，照順序；`total`＝共幾場，只數主線的 */
+/** 【schema/】主線的每一站，照順序；`total`＝共幾場，只數主線的。【何時】都可以，純函式 */
 export declare function lineOf(timeline: Json): { readonly stations: readonly LineStation[]; readonly total: number };
-/** 【schema/】開始主線。沒選＝穿越、無雙關 */
+/** 【schema/】開始主線。沒選＝穿越、無雙關。【何時】`fitLine` 回 null，或玩家重新開始 */
 export declare function startLine(timeline: Json, picks?: { readonly arms?: Arms; readonly rampage?: RampageLevel }): LineProgress;
-/** 【schema/】離開一站，回傳新的一份，不改原本的。`passed: false`＝照史實結果往下（支線＝跳過，終戰以後的＝結束主線），看完終戰卡也用它。離開的是現在這一站才往下走，回頭補打不動位置；過了的不會變回照史實 */
+/** 【schema/】離開一站，回傳新的一份，不改原本的。【何時】過了，或玩家按「照史實結果繼續」；沒過又還沒按的不要叫。`passed: false`＝照史實結果往下（支線＝跳過，終戰以後的＝結束主線），看完終戰卡也用它。離開的是現在這一站才往下走，回頭補打不動位置；過了的不會變回照史實 */
 export declare function markLine(progress: LineProgress, timeline: Json, id: string, how: { readonly passed: true; readonly arms: Arms; readonly rampage: RampageLevel } | { readonly passed: false }): LineProgress;
 /** 【schema/】存著的進度和這一版的主線對一次。【何時】每次從存檔讀出來。【失敗】沒有、看不懂、比這一版新：回傳 null，當作還沒開始 */
 export declare function fitLine(saved: Json, timeline: Json): LineProgress | null;
-/** 【schema/】這一站怎麼打。`scene.arms`＝這一場有哪幾種兵器，`ready`＝其中做好的。`why` 不是空字串就要告訴玩家：`no-such-arms` 這一場沒有選的那一種、`not-ready` 那一種還沒做好，都已經換成另一種；`card-only` 都還沒做好，只看過場卡就往下，`arms` 是 null */
+/** 【schema/】這一站怎麼打。【何時】過場頁打開時。`scene.arms`＝這一場有哪幾種兵器，`ready`＝其中做好的。`why` 不是空字串就要告訴玩家：`no-such-arms` 這一場沒有選的那一種、`not-ready` 那一種還沒做好，都已經換成另一種；`card-only` 都還沒做好，只看過場卡就往下，`arms` 是 null */
 export declare function linePlay(station: LineStation, progress: LineProgress, scene: { readonly arms: readonly Arms[]; readonly ready: readonly Arms[] }): { readonly role: RefId | null; readonly arms: Arms | null; readonly rampage: RampageLevel; readonly why: "" | "no-such-arms" | "not-ready" | "card-only" };
-/** 【schema/】主線怎樣算過：贏，或至少 1 顆星 */
+/** 【schema/】主線怎樣算過：贏，或至少 1 顆星。【何時】`settleChain` 之後 */
 export declare function linePassed(result: ChainResult): boolean;
-/** 【schema/】地圖與徽章。`marks`：站的代號 → `won` 自己過的、`history` 照史實的、`seen` 終戰卡看過了、`none` 還沒；`ended`＝走完；`byHand`＝主線每一場都自己過，支線與終戰以後的不算 */
+/** 【schema/】地圖與徽章。【何時】都可以，純函式。`marks`：站的代號 → `won` 自己過的、`history` 照史實的、`seen` 終戰卡看過了、`none` 還沒；`ended`＝走完；`byHand`＝主線每一場都自己過，支線與終戰以後的不算 */
 export declare function lineStatus(progress: LineProgress, timeline: Json): { readonly marks: Readonly<Record<string, "won" | "history" | "seen" | "none">>; readonly won: number; readonly total: number; readonly ended: boolean; readonly byHand: boolean };
 /** 【何時】外殼組好 `BattleSetup` 之後；同一份可以開好幾場，互不影響。【失敗】`BattleSetup` 是 `schema/` 查過的，缺東西＝程式錯，丟例外；外殼照「失敗表」回載入頁 */
 export declare function createBattle(setup: BattleSetup, rules: ModeRules): BattlePort;
