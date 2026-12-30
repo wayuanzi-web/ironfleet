@@ -1,6 +1,6 @@
 // 船的浮沉：模擬裡唯一的一份。鎖三自由度（下沉、橫傾、縱傾），每秒 20 次；水平怎麼走由船的行為算。用法、量到的耗時見 README.md。
 import { makePhysics } from './phys.js';
-import { toPhys, tune, FULL_FIRE } from './data.js';
+import { toPhys, tune, FULL_FIRE, HULL_AIR_WAIT_SEC } from './data.js';
 
 const D2R = Math.PI / 180, REST = { speed: .2, sec: 10, flow: 1e-4 }, FIRE = { bomb: 1 / 3, missile: 4 / 9 }, WARN = 40;
 /** 破口種類：水線下爆炸、近失、舷側（照寫的高度開洞）、甲板 @typedef {'underwater' | 'near' | 'side' | 'deck'} HoleKind */
@@ -55,16 +55,21 @@ export function makeFlood({ hz: HZ = 20 } = {}) {
   function step(s, depth) {
     s.t += DT; const S = s.S; if (!S || s.rest || s.under) return;
     const P = kind(s.sink); if (typeof depth === 'number' ? !(depth >= 0) : !(depth?.length === 3)) throw Error('浮沉：水深要由世界給'); S.sea = depth; P.step(S);
-    heard(s, S); if (s.dyingAt < 0) judge(s, P, S); lie(s, P, S);
+    heard(s, S); if (s.dyingAt < 0) judge(s, P, S); else if (s.t - s.dyingAt > HULL_AIR_WAIT_SEC) bleed(P, S); lie(s, P, S);
   }
   /** 沉沒中的判定：甲板入水而且進水夠多、或傾斜太多，連續幾秒；斷裂、殉爆當場成立 @param {Flood} s @param {any} P @param {any} S */
   function judge(s, P, S) {
     const j = s.set.judge, b = P.main(S), over = !b || Math.abs(P.roll(b)) > j.capsizeDeg || (P.floodT(S) >= j.floodT && P.deckUnder(S));
     s.hold = over ? s.hold + DT : Math.max(0, s.hold - DT / 2); if (S.magN || S.B.length > 1 || (S.cr && S.cr.c >= j.crack) || s.hold > j.holdSec) s.dyingAt = s.t;
   }
+  /** 整艘沒斷、封著空氣浮很久的，開始漏氣。碰到底的不算，照舊留著當障礙 @param {any} P @param {any} S */
+  function bleed(P, S) { const b = P.main(S); if (b?.kind === 'hull' && b.la < 0 && b.bt <= 0) b.la = S.t; }
   /** 觸底而且停住 10 秒、也不再進水：就擱在那裡，留著當障礙。水還不多的算擱淺（`aground`），照樣能打 @param {Flood} s @param {any} P @param {any} S */
   function lie(s, P, S) {
-    let all = true, deep = true; for (const b of S.B) if (b.alive && b.kind !== 'turret') { if (b.bt <= 0 || Math.hypot(b.V[0], b.V[1], b.V[2]) >= REST.speed || Math.hypot(b.W[0], b.W[1], b.W[2]) >= .02) all = false; if (b.X[1] > -60 - P.D.half * Math.abs(b.R[5]) || b.sub < .995) deep = false; }
+    let all = true, deep = true; for (const b of S.B) if (b.alive === 1 && b.kind !== 'turret') {
+      if (b.bt <= 0 || Math.hypot(b.V[0], b.V[1], b.V[2]) >= REST.speed || Math.hypot(b.W[0], b.W[1], b.W[2]) >= .02) all = false;
+      if (b.X[1] > -60 - P.D.half * Math.abs(b.R[5]) || b.sub < .995) deep = false; else if (S.B.length > 1 && !S.J.length && S.cr?.b !== b.id) b.alive = 2;   // 斷成幾截的，先沉到看不見的那一截停在原地不再算，等其他截
+    }
     if (deep) { s.under = true; return; } if (!all) { s.still = 0; s.was = -1; return; }
     const w = P.floodT(S); if (s.was < 0 || w - s.was > REST.flow * P.D.mass * REST.sec) { s.was = w; s.still = 0; }
     s.still += DT; if (s.still >= REST.sec) { const b = P.main(S); s.rest = b.R[4] < .5 ? 'capsized' : s.dyingAt < 0 && w < s.set.judge.floodT ? 'aground' : 'settled'; s.news.push({ kind: 'bottom', rest: s.rest }); }

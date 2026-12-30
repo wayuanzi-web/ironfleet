@@ -39,8 +39,8 @@ function serve(dir) { // 一律壓縮，量到的檔案大小才是下載的大�
 async function open(dir, size = { width: 844, height: 390 }, scale = 1) {
   const { chromium } = require('playwright');
   const chrome = '/usr/bin/google-chrome';
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], ...(process.env.CI && fs.existsSync(chrome) && { executablePath: chrome }) }); // 先開瀏覽器：開不了就直接丟出去，不會留著伺服器讓測試卡住不結束
   const site = await serve(path.resolve(dir));
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], ...(process.env.CI && fs.existsSync(chrome) && { executablePath: chrome }) });
   const page = await browser.newPage({ viewport: size, deviceScaleFactor: scale });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

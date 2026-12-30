@@ -103,6 +103,9 @@ function run(root, name) {
   const ran = path.join(root, 'out/ran');
   fs.mkdirSync(ran, { recursive: true });
   fs.writeFileSync(path.join(ran, `${name}.json`), JSON.stringify({ files: p.files.filter((f) => !s.none.includes(f)), tests: s.names }));
+  // 要開瀏覽器的測試只准「每日全套才跑」這一種跳過。開不了瀏覽器就跳過的話，流程是綠的，等於沒測（海天雲那 13 條發生過）
+  const quiet = /^browser-/.test(name) ? s.skip.filter((x) => !x.endsWith('（每日全套才跑）')) : [];
+  if (quiet.length) { console.error(`要開瀏覽器的測試不可以跳過：\n${quiet.join('\n')}`); return 1; }
   if (s.none.length) { console.error(`分到這一份、卻一條測試都沒跑：\n${s.none.join('\n')}`); return 1; }
   return r.status ?? 1;
 }
