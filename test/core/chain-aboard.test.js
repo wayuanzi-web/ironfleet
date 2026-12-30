@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { condKey } from '../../engine/core/index.js';
+import { pile } from '../../engine/core/tally.js';
 import { chainOf, check, cleared, count } from './aboard-play.mjs';
 import { battle, campaign, enter, group, part, start, SPECS } from './chain-fight.mjs';
 import { setup } from '../../engine/core/test/fakes.js';
@@ -47,4 +48,10 @@ test('停手等落地的時候，機庫不再放飛機出來：收場以前在�
     const x = battle(enter(start(B), B), B); return { x, out: x.ev.filter(e => e.kind === 'spawn' && e.data.from !== undefined).map(e => Math.round(e.step / 60)) }; };
   assert.deepEqual(go(60).out, [3, 8, 13, 18], '沒收場的話，後面還會一直放'); const { x, out } = go(12);
   assert.ok(x.sec > 60, `魚雷還沒到，要等：${x.sec}`); assert.deepEqual(out, [3, 8]); assert.deepEqual(x.r.units.filter(u => u.group === 'air').map(u => u.left), [null, null, 'not-entered', 'not-entered']);
+});
+
+test('以前的紀錄沒有記數過哪幾架：照加，不當掉；有記的同一架只算一次', () => {
+  const c = cleared({ atLeast: 3 }), old = have => ({ have, of: 4 }), now = (...who) => ({ have: who.length, of: 4, who });
+  assert.deepEqual(pile(c, [old(2), old(1)]), { have: 3, of: 4 }); assert.deepEqual(pile(c, [now('0:2', '0:3'), now('0:3')]), { have: 2, of: 4, who: ['0:2', '0:3'] });
+  assert.deepEqual(pile(c, [old(2), undefined, now('0:3'), now('0:3', '1:4')]), { have: 4, of: 4, who: ['0:3', '1:4'] });
 });

@@ -1,6 +1,6 @@
 // 搭載連打好幾段，另外用最笨的方法數「清掉幾架」：只看事件，一架一架記，和核心的答案比。
 // 要的：同一條條件，同一架在整條鏈最多算一次；以前沒有替這一條數過的照算；寫了 `segment`、`eachSegment` 的只看那一段。戰鬥中（那一段的結果）、`judge()`、結算三處都要對。
-// 沒測到：母艦沉了、天上的飛機還活著，兩樣一起帶到下一段（現在開場會丟例外，另開一筆做，做好把這種加進來）；停飛沒放出來的（沒有事件可以數）；不只一艘母艦。
+// 沒測到：停飛沒放出來的（沒有事件可以數）；不只一艘母艦；`atMost`、幾成、`not`、合稱、兩隊以上、`outlook()`。
 // 用法：node test/core/aboard-play.mjs [幾種，沒寫 300] [從第幾號起，沒寫 0]　平常檢查跑短的（chain-aboard.test.js）
 import { fileURLToPath } from 'node:url';
 import { makeCore, condKey } from '../../engine/core/index.js';
@@ -30,7 +30,7 @@ export function chainOf(segs, conds, count = 2) {
   /** 笨方法記的：第幾段 → 哪幾架清掉了、其中哪幾架是玩家清掉的 */ const book = [], who = [];
   for (const [i, s] of segs.entries()) {
     run = enter(run, B); let b = core.createBattle(setupOf(run, B), RULES), pilot = me(b), ids = Array.from({ length: count }, (_, k) => 2 + k); sit(b);   // 航母是 1，飛機從 2 起，玩家最後
-    const air = new Set(); who[i] = ids.map((_, k) => s.from === undefined ? `${i}-${k}` : who[s.from][k]); const got = { all: new Set(), mine: new Set() }, done = new Set(), hands = s.acts.filter(a => a[1] === 'mine' || a[1] === 'sink');
+    const old = s.from === undefined ? null : fights[s.from].units, air = new Set(old && old[0].life !== 'ok' ? ids.map((_, k) => k).filter(k => old[1 + k].life === 'ok') : []); who[i] = ids.map((_, k) => s.from === undefined ? `${i}-${k}` : who[s.from][k]); const got = { all: new Set(), mine: new Set() }, done = new Set(), hands = s.acts.filter(a => a[1] === 'mine' || a[1] === 'sink');
     const see = () => { for (const e of b.drain()) { const k = ids.indexOf(e.who); if (k < 0) continue; if (e.kind === 'spawn') { done.delete(k); air.add(k); } if ((e.kind === 'leave' || (e.kind === 'life' && ['dying', 'gone'].includes(e.data.life))) && !done.has(k)) { done.add(k); air.delete(k); got.all.add(who[i][k]); if (e.credit === pilot) got.mine.add(who[i][k]); } } };
     while (!b.result() && b.clock.step < s.sec * 60 + 6000) {
       const n = b.clock.step; if (s.cut && n === s.cut * 60) b = core.restoreBattle(b.save(), RULES);
@@ -56,14 +56,14 @@ export function check(segs, conds, count = 2) {
 }
 /** 第幾號的經過 @param {number} seed */
 export function story(seed) {
-  const g = stream(seed, 'aboard'), roll = n => Math.floor(next(g) * n), pick = l => l[roll(l.length)], count = 2 + roll(2), n = 2 + roll(3), segs = /** @type {Seg[]} */ ([]), lost = /** @type {number[]} */ ([]);
+  const g = stream(seed, 'aboard'), roll = n => Math.floor(next(g) * n), pick = l => l[roll(l.length)], count = 2 + roll(2), n = 2 + roll(3), segs = /** @type {Seg[]} */ ([]);
   for (let i = 0; i < n; i++) {
-    const acts = []; let t = 1; const back = roll(6) === 0 ? roll(Math.max(i, 1)) : i - 1, from = i === 0 || roll(8) === 0 || lost.includes(back) ? undefined : back;
+    const acts = []; let t = 1; const back = roll(6) === 0 ? roll(Math.max(i, 1)) : i - 1, from = i === 0 || roll(8) === 0 ? undefined : back;
     for (let k = pick([0, 1, 1, 2]); k > 0; k--) {
       acts.push([t, 'launch']); t += 8; for (let m = 0; m < count; m++) if (roll(5) === 0) acts.push([t += 1, 'mine', m]); if (roll(8) === 0) acts.push([t += 1, 'boom']);
       if (roll(3)) { acts.push([t += 2, 'home']); t += pick([5, 60, 150]); }
     }
-    if (roll(12) === 0) { acts.push([t += 1, 'sink']); lost.push(i); } segs.push({ sec: t + pick([2, 15]), acts, ...(roll(3) ? {} : { cut: 1 + roll(t) }), ...(from === undefined ? {} : { from }) });
+    if (roll(12) === 0) acts.push([t += 1, 'sink']); segs.push({ sec: t + pick([2, 15]), acts, ...(roll(3) ? {} : { cut: 1 + roll(t) }), ...(from === undefined ? {} : { from }) });
   }
   const by = () => roll(2) ? { by: 'player' } : {}, need = () => ({ atLeast: pick([1, 2, 2, count, count + 1, 'all']) }), where = () => pick([{}, {}, { segment: 's' + roll(n) }, { eachSegment: true }]);
   return { segs, count, conds: [cleared({ ...by(), ...need() }), ...[1, 2, 3].map(() => cleared({ ...by(), ...need(), ...where() }))] };

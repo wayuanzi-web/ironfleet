@@ -46,7 +46,7 @@ const OWN = {
   接點檔: (v, x) => ({ ...filled('接點檔', v), anchors: anchors(v.anchors, x) }),
   // 一開始就有的、時間表才放的，都走這裡
   遮蔽區: (v, x) => { const out = fields(filled('遮蔽區', v), typesOf('遮蔽區'), [], x); return x ? x.area(out, v) : out; },
-  動法: (v) => ({ ...v, params: Object.fromEntries(Object.entries(v.params).map(([k, x]) => [k, MOVES[v.kind][k][0] === '度／秒' ? rad(x) : x])) }),
+  動法: (v) => ({ ...v, params: Object.fromEntries(Object.entries(v.params).map(([k, x]) => { const [unit] = MOVES[v.kind][k]; return unit === '度' ? [k.replace(/Deg$/, 'Rad'), rad(x)] : [k, unit === '度／秒' ? rad(x) : x]; })) }),
 };
 function object(n, v, x) {
   if (OWN[n]) return OWN[n](v, x);

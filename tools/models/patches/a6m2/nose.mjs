@@ -1,7 +1,6 @@
-// 二一型和樣板不一樣的零件：下巴的化油器進氣口與風道、機身上兩個機槍開口、每邊一根的集合排氣管、藏在前緣裡的短砲管、座艙罩後段裡的歸航天線環；另外補肩膀與輪艙頂的縫。
+// 二一型和樣板不一樣的零件：下巴的化油器進氣口與風道、機身上兩個機槍開口、每邊一根的集合排氣管、藏在前緣裡的短砲管、座艙罩後段裡的歸航天線環。
 import { add, curve, ease, face, grid, lathe, mix, range, smooth, split, sub, tube, unit } from '../plane/kit.mjs';
-import { cowl as cowl0, gear as gear0, trim as trim0 } from '../plane/parts.mjs';
-import { outside as outside0 } from '../plane/seat.mjs';
+import { cowl as cowl0, trim as trim0 } from '../plane/parts.mjs';
 
 // 引擎罩照樣板；下巴另外貼一個往前開口的扁斗，前面平、後面收進罩裡
 export function cowl(P, M, A) {
@@ -43,14 +42,4 @@ export function trim(P, M, A, W) {
   trim0({ ...P, guns: { ...P.guns, wing: [] } }, M, A, W); const g = P.guns.wing; const z0 = W.le(g.x);
   A.pair(M.skinPlain, smooth(lathe([g.x, g.y, z0 - 0.006], [0, 0, 1], [[0.05, 0.026], [0.002, 0.027], [0, 0.032], [0.004, 0.037], [0.06, 0.046]], 16), 50)); A.pair(M.gun, smooth(lathe([g.x, g.y, g.z + 0.006], [0, 0, 1], [[0.03, 0.011], [0, 0.0115], [0, 0.019], [0.12, 0.02]], 14), 40)); A.pair(M.black, smooth(lathe([g.x, g.y, g.z + 0.03], [0, 0, -1], [[0, 0.0001], [0, 0.027]], 12), 20));
   const { at, r } = P.loop; const ring = range(0, 2 * Math.PI, 24).map((t) => [0, at[1] + Math.sin(t) * r, at[2] + Math.cos(t) * r]); A.air(M.black, smooth(tube(ring, 0.012, 8, { caps: false }), 60), 'body'); A.air(M.black, smooth(tube([[0, at[1] - r, at[2]], [0, P.cockpit.sill - 0.03, at[2]]], 0.02, 10), 40), 'body');
-}
-
-// 飛行員照樣板；手臂上緣多一個肩膀，袖子才接得到身體
-export function outside(P, M, A, F) {
-  outside0(P, M, A, F); const [, dy, dz] = P.cockpit.at; const at = [0.188, 0.565 + dy, 0.02 + dz]; const ball = lathe(at, [0, 1, 0], range(-1, 1, 8).map((t) => [Math.sin((t * Math.PI) / 2) * 0.062, Math.max(0.0002, Math.cos((t * Math.PI) / 2) * 0.067)]), 12); const n = A.node('fine', { view: 'outside' }); for (const s of [1, -1]) n.put(M.canvas, smooth(s > 0 ? ball : lathe([-at[0], at[1], at[2]], [0, 1, 0], range(-1, 1, 8).map((t) => [Math.sin((t * Math.PI) / 2) * 0.062, Math.max(0.0002, Math.cos((t * Math.PI) / 2) * 0.067)]), 12), 70));
-}
-// 起落架照樣板；輪艙頂的後緣有一條 3 公釐的縫會透光，在艙頂上面再蓋一片朝下的
-export function gear(P, M, A, W, G) {
-  gear0(P, M, A, W, G); const [wx, wz] = P.gear.well; const R = P.gear.tyre + 0.055; const root = P.wing.in + 0.03; const up = (x, z) => { const q = Math.max(x, root); return W.point(q, W.frac(q, z), true)[1] - 0.006; };
-  const rows = range(wz - R, wz + R, 12).map((z) => range(wx - R, wx + R, 10).map((x) => [x, up(x, z), z])); const t = smooth(grid(rows), 40); A.pair(M.well, t[0][0][6] < 0 ? t : smooth(grid(rows, { flip: true }), 40));
 }
