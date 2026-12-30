@@ -34,7 +34,7 @@ export function relay(s) {
       const kg = n.tons * 1000; s.news.push({ kind: 'blast', zone, data: { zone }, local: n.local, chargeKg: kg, medium: 'inside', hurt: { power: BOOM.power, radiusM: Math.min(BOOM.far, BOOM.m * Math.cbrt(kg)), igniteP: 0.3 } });
       const a = s.zones[/** @type {string} */ (zone)]; if (a) { a.hp = a.hpFrac = 0; a.state = 'destroyed'; a.until = 0; } if (s.boom === null && (F.dyingAt < 0 || F.t - F.dyingAt < 0.1)) { s.boom = s.chained && n.why !== 'direct' ? 'hangar' : r?.way ?? 'magazine-1'; s.boomBy = n.why; }
     } else if (n.kind === 'crack') s.news.push({ kind: 'crack', data: { stage: 'start', cut: cut(s, n.z) } }); else if (n.kind === 'break') { s.news.push({ kind: 'crack', data: { stage: 'split', cut: cut(s, n.z) } }); if (F.dyingAt < 0 || F.t - F.dyingAt < 0.1) s.broke = true; }
-    else if (n.kind === 'capsize') { s.news.push({ kind: 'capsize', data: { side: n.side } }); s.turned = n.side; } else if (n.kind === 'submerge') s.news.push({ kind: 'submerge', data: { part: 'whole' } });
+    else if (n.kind === 'capsize') { s.news.push({ kind: 'capsize', data: { side: n.side } }); s.turned = n.side; }
     else if (n.kind === 'bottom' && s.life !== 'ok') s.news.push({ kind: 'crash', local: [0, -s.K.draft, 0], massKg: s.spec.tons * 1000, medium: 'ground', data: { into: 'ground' } });
   }
 }

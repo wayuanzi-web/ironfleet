@@ -52,6 +52,7 @@ export function makeShip({ flood = makeFlood(), ahead: AHEAD_STEPS = AHEAD } = {
   function sinkStep(s, world) {
     const depth = flood.seabed(s.flood, world, s.pos, s.hdg); flood.step(s.flood, depth); relay(s); again(s); const p = settle(s);
     if (s.life === 'dying') { if (!s.scene && s.sinkClass === null) begin(flood, s, depth); dip(s); } else if (s.life !== 'gone') worry(flood, s, depth, p);
+    if (p.state === 'under') s.news.push({ kind: 'submerge', data: { part: 'whole' } });   // 斷成幾截的，最後一截看不見才算，只說一次
     if (s.life === 'gone') { hurry(flood, s); if (s.sinkClass === null) now(s); }
   }
   return {

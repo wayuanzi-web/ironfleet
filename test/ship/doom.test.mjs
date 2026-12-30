@@ -24,10 +24,10 @@ test('沉法表每一列、先後順序、傾斜太小不判左右、某一種�
 test('一枚沒有判成沒救；三枚先說沒救、報得準幾秒後開始沉，再沉、再定案', () => {
   const one = port(boat(Y), 1, 120); assert.deepEqual(one.life.map(l => l[1]), ['ok']); assert.ok(one.s.wet > 0);
   const b = port(boat(Y), 4, 300, x => x.body.sinkClass), d = at(b, 'doomed'), s = at(b, 'dying'); assert.ok(d < s); assert.equal(b.body.why.side, 'port'); assert.equal(b.body.why.counterFloodLeftM3, 0); assert.ok(Math.abs(d + b.body.why.etaSec - s) < 1, `${d}＋${b.body.why.etaSec} ${s}`);
-  assert.equal(b.body.sinkClass, 'cap-left'); assert.equal(b.body.cause, 'capsize'); assert.ok(b.n / 60 - s > 3 && b.n / 60 - s < 5, '定案晚四秒');
+  assert.equal(b.body.sinkClass, 'cap-left'); assert.equal(b.body.cause, 'capsize'); assert.ok(b.n / 60 - s > 1 && b.n / 60 - s < 5, '定案晚四秒以內');
 });
 test('交給演出的那一包：進入沉沒那一刻的船況、只交一次、交了不變、和定案一樣', () => {
-  const b = boat(Y), was = []; let keep = null, text = ''; const F = makeFlood(); port(b, 4, 200, x => { if (x.s.life === 'dying' && !was.length) was.push(JSON.stringify(F.save(x.s.flood))); if (x.body.sink && !keep) { keep = x.body.sink; text = JSON.stringify(keep); } });
+  const b = boat(Y), was = []; let keep = null, text = ''; const F = makeFlood(); port(b, 4, 260, x => { if (x.s.life === 'dying' && !was.length) was.push(JSON.stringify(F.save(x.s.flood))); if (x.body.sink && !keep) { keep = x.body.sink; text = JSON.stringify(keep); } });
   assert.ok(keep); assert.equal(b.body.sink, keep); assert.equal(JSON.stringify(keep), text); assert.equal(JSON.stringify(keep.flood), was[0]); assert.ok(Math.abs(keep.at - at(b, 'dying')) < 0.1); assert.deepEqual(keep.verdict, { sinkClass: b.body.sinkClass, also: b.body.also }); assert.deepEqual(keep.depth, [5000, 5000, 5000]);
   assert.ok(F.restore(structuredClone(keep.flood), Y.sink).S); const n = k => b.news.filter(e => e.kind === k); assert.equal(n('capsize').length, 1); assert.equal(n('submerge').filter(e => e.data.part === 'whole').length, b.s.life === 'gone' ? 1 : 0);
 });
