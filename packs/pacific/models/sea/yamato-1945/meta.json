@@ -10,7 +10,7 @@
   "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
   "year": "1945-04",
   "deviations": [
-    "原檔和經典版逐位元相同；修補寫在 patch.json 與修補程式：懸空的小件接回船上、水上機底下補彈射台車、外側螺旋槳往後移 9 公尺並補槳軸（原本槳葉埋在船底裡，新位置是推估）",
+    "原檔和經典版逐位元相同；修補寫在 patch.json 與修補程式：懸空的小件接回船上、水上機換成零件庫的零式水偵、底下補彈射台車、外側螺旋槳往後移 9 公尺並補槳軸（原本槳葉埋在船底裡，新位置是推估）",
     "25 公釐三聯裝機砲：甲板與艦橋 54 座，二、三號主砲塔頂各 2 座，比照片判讀的 52 座多；每一座的位置沒有逐座對過照片",
     "三號主砲塔後緣、後副砲塔後緣和線圖差比較多：線圖的砲塔頂前低後高、頂上有防水布，模型是平的",
     "甲板拱度 0.35 公尺、舵頭的前後位置、舵角與轉舵速度是推估",
@@ -18,11 +18,11 @@
   ],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.31",
-  "tris": {"LOD0": 105292, "LOD0-own": 70480, "LOD1": 21992, "LOD2": 12483, "CLOSE": 455849, "CLOSE-own": 318089},
-  "draws": {"LOD0": 50, "LOD1": 7, "LOD2": 6, "CLOSE": 92},
+  "tris": {"LOD0": 108676, "LOD0-own": 70040, "LOD1": 21975, "LOD2": 12484, "CLOSE": 458577, "CLOSE-own": 316993},
+  "draws": {"LOD0": 53, "LOD1": 10, "LOD2": 8, "CLOSE": 95},
   "nodes": 167,
   "textures": {"count": 20, "halfMB": 44.2, "fullMB": 176.7},
-  "bytes": {"far": 1056852, "near": 1617284, "close": 6332540, "wreck": 8755952, "sinking": 7422148, "texHalf": 476742, "texFull": 1315824},
+  "bytes": {"far": 1067476, "near": 1698704, "close": 6404500, "wreck": 8755952, "sinking": 7586168, "texHalf": 476742, "texFull": 1315824},
   "size": {"x": 38.91, "y": 54.36, "z": 263.19},
   "materials": ["canvas", "deck", "emissive", "glass", "hull", "metal", "paint"],
   "joints": {
@@ -215,8 +215,246 @@
     "mount:ha12": {"kind": "mount", "at": [-7.8,15.8,11.8], "parent": null, "lenM": 9.76, "size": [5.2,3.2,9.76]}
   },
   "uv1": "974351ab3c25",
-  "fingerprint": "b70f9cd3acb6",
+  "fingerprint": "a629b745bebe",
   "groundY": 0,
-  "sinkCheck": null,
+  "sinkCheck": {
+    "sinkHash": "16d4657707e6c90b",
+    "runs": [
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 0,
+        "before": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "after": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "same": true
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 2,
+        "before": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "after": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "same": true
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 3,
+        "before": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "after": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "same": true
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 0,
+        "before": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "after": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "same": true
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 2,
+        "before": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "after": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "same": true
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 3,
+        "before": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "after": {
+          "class": "afloat/capsize-port/capsize-starboard/bow/stern/capsize-port/cookoff-M1/cookoff-M2/cookoff-M3",
+          "sec": 1502,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "afloat", "sec": 420},
+            {"way": "left", "class": "capsize-port", "sec": 250.1},
+            {"way": "right", "class": "capsize-starboard", "sec": 250.4},
+            {"way": "bow", "class": "bow", "sec": 205.4},
+            {"way": "stern", "class": "stern", "sec": 94.3},
+            {"way": "even", "class": "capsize-port", "sec": 149.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-M3", "class": "cookoff-M3", "sec": 44}
+          ]
+        },
+        "same": true
+      }
+    ]
+  },
   "sceneCheck": null
 }
