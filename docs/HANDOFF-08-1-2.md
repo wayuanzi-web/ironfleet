@@ -93,6 +93,24 @@
 
 「歷史上，……」與「你打沉過它」那兩句的代號還沒定：提案說做主線畫面時再做（定案第 16 項）。要的話是加選填格，不用升版。
 
+## 戰役格式補一（2026-12-30）
+來源是大和戰役檔寫的時候記下的「格式寫不出來的」（`docs/HANDOFF-06-1-10a.md`）。全部選填，舊檔一字不改。怎麼寫在 `docs/howto/add-campaign.md`「艦隊隊形與轉向」「只給某一種玩法的變化」；寫錯的樣本在 `packs/_fake/bad/formation.json`。
+
+| 自己決定的 | 為什麼 | 怎麼退回 |
+|---|---|---|
+| 〔相對位置〕全部補丁套完才換算，核心只看到一般的位置 | 改旗艦一格整隊就跟著轉；核心不用多認一種寫法 | `setup.js` 拿掉 `stand()` 那一行 |
+| 只准一層，`of` 要剛好一艘 | 一串接一串，改中間一隊，後面全部跑掉，看不出是誰造成的 | `checks/fleet.js` 的 `checkOffsets()` |
+| 沒寫命令、旗艦是 `goto`，就走到「旗艦的目的地加同樣的位移」；速度也跟旗艦 | 跟著走最常見，十艘不用各寫一次；速度不同隊形會散 | `formation.js` 的 `group()` |
+| 旗艦的命令是別種（巡邏、護航），跟的那一隊要自己寫 | 位移加在範圍上沒有意思 | `checkOffsets()` |
+| 站不站得開只看用到這種寫法的隊和它們旁邊的船；提早到目的地只提醒 | 舊檔不能突然變紅；停下來有時是故意的 | `standing()` |
+| 重疊的門檻＝兩艘船長的一半相加；一隊好幾艘的只看領頭那一艘 | 直排、並排都不會撞；隊裡其他艘由 `formation` 的間隔管 | 同上 |
+| 指定打法多准改 `goto` 的 `at`、`aheadM`，種類不准換 | 左翻、右翻要兩格一起改 | `checks/local.js` 的 `BOUND` |
+| 變化寫了限定以後，某一種玩法整組抽不到，**只列出、不擋**（主控同意，和欄位表不同） | 零戰到場時間那六個都要寫 `rampage: [0]`，擋了就寫不出來 | `campaign.js` 的 `checkLimits()` |
+| 只給一種兵器的變化不可以動到敵人 | 不然「史實無雙的敵人沒有變少」就破了 | `campaign.js` 的 `checkFoes` |
+| `fitRun` 也拿掉史實局裡的挑戰卡、倍數不合的挑戰卡 | 挑戰卡只有穿越能加，原本讀存檔時沒查 | `run.js` 那一行 |
+
+做好的只有格式、檢查、開場怎麼擺。無雙出生點跟著船隊走是 CAP-102（1-3c，07）；在那以前寫了 `offset` 的，草稿提醒、整合會擋。
+
 ## 還沒做，已經知道的
 - **場景外圈超過 60 公里**：檢查與開場都照場景檔的外圈判，已補測試（`format-reach.test.js`）。沒有場景檔的草稿只提醒「要有外圈」，不擋；還沒有真的超過 60 公里的場景可以試，遠處好不好看、跑不跑得動沒驗過。
 - 收檔會漏一種：無雙先拿掉一隊，只在無雙的挑戰卡甲把它加回來，挑戰卡乙換它的機型。乙單獨看時那一隊不在，新機型沒收。檢查會擋，但訊息說「沒有兵器」。補法：`reach.js` 把每一筆補丁自己寫的內容也掃一次。
@@ -107,7 +125,8 @@
 - 鎖住的場，小卡那一句（`card.<場>`）放到別的文字檔不會擋。
 
 ## 請主控轉給別條線
-- **09（1-9、1-wx3）**：挑變化用 `drawVariants(campaign, { chosen, times, roll })`，回傳 `{ variants, dropped }`；`variants` 直接寫進整場紀錄，`dropped` 是玩家選了卻用不了的原因。`roll` 用這一局的種子算，例如 `const s = stream(seed, 'variants')`、`() => next(s)`。成績多一格選填的 `RecordEntry.variants`。兩排的格子直接列 `variants` 裡 `set` 是 `weather`、`time` 而且 `by` 是 `player` 的；「照這一場」是同一組裡不寫 `by` 的那幾筆。
+- **07（1-3c）**：無雙出生點的 `offset` 怎麼算、那一隊沉了怎麼辦，寫在 `engine/schema/README.md`「相對某一隊的位置」，照那一段做；做完把 `docs/caps.json` 的 CAP-102 改成 `done`。
+- **09（1-9、1-wx3）**：挑變化用 `drawVariants(campaign, { chosen, arms, rampage, times, roll })`，回傳 `{ variants, dropped }`；`variants` 直接寫進整場紀錄，`dropped` 是玩家選了卻用不了的原因。`roll` 用這一局的種子算，例如 `const s = stream(seed, 'variants')`、`() => next(s)`。成績多一格選填的 `RecordEntry.variants`。兩排的格子直接列 `variants` 裡 `set` 是 `weather`、`time` 而且 `by` 是 `player` 的；「照這一場」是同一組裡不寫 `by` 的那幾筆。
 - **03（8-wx6）**：船的 `sway.maxRad`（載入時換成弧度）、`seaAim` 都是第一個＝海況 0，超出長度用最後一個。
 - **09（11-3b）**：主線那七支函式在 `engine/public.d.ts` 的「主線」。過場頁的字是 `station.card`，`\n` 換行。`linePlay` 的 `why` 有字就要講；`card-only` 是只看卡、直接往下。
 - **21、22**：掛點的 `kinds` 用兵器表 `class` 那一套字（`gun` `bomb` `rocket` `missile` `torpedo` `depth` `shell` `flak` `store`），副油箱是 `store`。零戰的 `belly` 現在寫 `tank`，掛副油箱會被擋，要改 `store`。F/A-18 的 `aam-short`、`aam-medium`、`agm`、`asm` 也不是那一套字，什麼飛彈都掛不上，要改 `missile`。檢查現在會提醒。艦上放飛機的彈射位（`floatplane`）不掛武器，不受影響。

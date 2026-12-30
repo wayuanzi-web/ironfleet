@@ -343,3 +343,4 @@
 | A337 | 2026-12-29 | 手冊4 1.2「目錄樹」 | 原：`engine/INDEX.md` 列在目錄樹裡；`docs/practices/` 只有目錄與 `VERSION`。改：`engine/INDEX.md` 不進主線，用 `npm run index` 產生或看 `status` 分支；`docs/practices/` 多一個 `MIN`（合併請求最低可寫第幾號） | HANDOFF-00-1-1：每件工作都會動到目錄，一定互撞（退回：讓 `INDEX.md` 進主線） | #43 |
 | A338 | 2026-12-29 | 手冊1 7.2「做法簿」每一條的格式 | 原：生效提交：（40 碼）。改：也可以寫合併請求編號 | HANDOFF-00-1-1：提交編號要合併後才知道，不能寫在自己裡面（退回：合併後另開一筆補 40 碼） | #43 |
 | A339 | 2026-12-29 | 手冊4 1.3「編號與負責的資料夾」 | 原：沒寫 `engine/public.d.ts`、`engine/VERSION` 歸誰。改：`engine/public.d.ts` 歸 07、`engine/VERSION` 歸 00 | HANDOFF-00-1-1：和 `tools/check/owners.json` 一致（退回：改 `owners.json` 與本列） | #43 |
+| A340 | 2026-12-30 | 手冊4 3.3「段」、3.6「變化…無雙」 | 改：變化可以寫 `arms`、`rampage` 限定玩法。某一種玩法整組都抽不到只列出、不擋；一種玩法都用不到的才擋。分隊與無雙進場點可以寫 `offset`（相對某一隊），開場的 `goto` 可以寫 `aheadM` | 大和戰役檔寫的時候寫不出來（HANDOFF-06-1-10a）；零戰到場時間那六個都只給沒開無雙的用，照「剩零個要擋」會被自己擋掉（退回：`checkLimits()` 改成擋） | 戰役格式補一 |
