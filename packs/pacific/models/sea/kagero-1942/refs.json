@@ -4,50 +4,332 @@
   "name": "陽炎型（1942）",
   "year": "1942",
   "checked": "2026-12-29",
-  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": null,
+  "method": "網頁摘錄加上用瀏覽器開公開照片頁對照；只看、沒有下載、圖不進 repo",
+  "source": {
+    "author": "同一個專案的經典版",
+    "license": "自己做的",
+    "classic": {
+      "file": "assets/kagero.glb",
+      "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"
+    }
+  },
   "sources": {
-    "en": {"title": "英文維基：陽炎型", "url": "https://en.wikipedia.org/wiki/Kagerō-class_destroyer", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
-    "navy": {"title": "Navypedia：陽炎型", "url": "https://navypedia.org/ships/japan/jap_dd_kagero.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
-    "ja": {"title": "日文維基：陽炎型驅逐艦", "url": "https://ja.wikipedia.org/wiki/陽炎型駆逐艦", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"}
+    "en": {
+      "title": "英文維基：陽炎型",
+      "url": "https://en.wikipedia.org/wiki/Kagerō-class_destroyer",
+      "kind": "二手整理",
+      "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"
+    },
+    "navy": {
+      "title": "Navypedia：陽炎型",
+      "url": "https://navypedia.org/ships/japan/jap_dd_kagero.htm",
+      "kind": "二手整理",
+      "license": "查不到（頁面沒有授權說明）；只取數字"
+    },
+    "ja": {
+      "title": "日文維基：陽炎型驅逐艦",
+      "url": "https://ja.wikipedia.org/wiki/陽炎型駆逐艦",
+      "kind": "二手整理",
+      "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"
+    },
+    "navyY": {
+      "title": "美國海軍歷史館藏照片：雪風號，1940-01（NH 73052）",
+      "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-xz/yukikaze.htm",
+      "kind": "照片",
+      "license": "館方總說明寫館藏多為公有領域；只看、不進 repo"
+    }
   },
   "dims": [
-    {"item": "全長", "value": 118.5, "unit": "公尺", "src": ["en", "navy", "ja"], "conf": "多源一致"},
-    {"item": "水線長", "value": 116.2, "unit": "公尺", "src": ["en", "navy"], "conf": "兩源一致"},
-    {"item": "垂線間長", "value": 111.0, "unit": "公尺", "src": ["navy", "ja"], "conf": "兩源一致", "note": "110.96"},
-    {"item": "寬", "value": 10.8, "unit": "公尺", "src": ["en", "navy", "ja"], "conf": "多源一致"},
-    {"item": "吃水", "value": 3.76, "unit": "公尺", "src": ["en", "navy"], "conf": "兩源一致"},
-    {"item": "標準排水量", "value": "2,033", "unit": "噸", "src": ["navy", "en"], "conf": "兩源一致", "note": "公試 2,500"},
-    {"item": "12.7 公分主砲（1942）", "value": "連裝 3 座", "unit": "", "src": ["en", "navy"], "conf": "兩源一致"},
-    {"item": "25 公釐機砲（1942）", "value": "連裝 2 座，後煙囪前的砲台上", "unit": "", "src": ["en", "navy", "ja"], "conf": "多源一致"},
-    {"item": "61 公分魚雷管", "value": "四聯裝 2 座，魚雷 16 枚", "unit": "", "src": ["en", "navy"], "conf": "兩源一致"},
-    {"item": "深水炸彈", "value": "16 枚", "unit": "", "src": ["en", "navy"], "conf": "兩源一致", "note": "投射器：Navypedia 寫 2 具"},
-    {"item": "雷達（1942）", "value": "沒有", "unit": "", "src": ["ja", "en"], "conf": "兩源一致", "note": "濱風號 1942 年底才裝 22 號，是第一艘"}
+    {
+      "item": "全長",
+      "value": 118.5,
+      "unit": "公尺",
+      "src": [
+        "en",
+        "navy",
+        "ja"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "item": "水線長",
+      "value": 116.2,
+      "unit": "公尺",
+      "src": [
+        "en",
+        "navy"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "item": "垂線間長",
+      "value": 111.0,
+      "unit": "公尺",
+      "src": [
+        "navy",
+        "ja"
+      ],
+      "conf": "兩源一致",
+      "note": "110.96"
+    },
+    {
+      "item": "寬",
+      "value": 10.8,
+      "unit": "公尺",
+      "src": [
+        "en",
+        "navy",
+        "ja"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "item": "吃水",
+      "value": 3.76,
+      "unit": "公尺",
+      "src": [
+        "en",
+        "navy"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "item": "標準排水量",
+      "value": "2,033",
+      "unit": "噸",
+      "src": [
+        "navy",
+        "en"
+      ],
+      "conf": "兩源一致",
+      "note": "公試 2,500"
+    },
+    {
+      "item": "12.7 公分主砲（1942）",
+      "value": "連裝 3 座",
+      "unit": "",
+      "src": [
+        "en",
+        "navy"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "item": "25 公釐機砲（1942）",
+      "value": "連裝 2 座，後煙囪前的砲台上",
+      "unit": "",
+      "src": [
+        "en",
+        "navy",
+        "ja"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "item": "61 公分魚雷管",
+      "value": "四聯裝 2 座，魚雷 16 枚",
+      "unit": "",
+      "src": [
+        "en",
+        "navy"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "item": "深水炸彈",
+      "value": "16 枚",
+      "unit": "",
+      "src": [
+        "en",
+        "navy"
+      ],
+      "conf": "兩源一致",
+      "note": "投射器：Navypedia 寫 2 具"
+    },
+    {
+      "item": "雷達（1942）",
+      "value": "沒有",
+      "unit": "",
+      "src": [
+        "ja",
+        "en"
+      ],
+      "conf": "兩源一致",
+      "note": "濱風號 1942 年底才裝 22 號，是第一艘"
+    }
   ],
   "yearDiff": [
-    {"state": "1942（這一個模型）", "what": "主砲 3 座 6 門；連裝機砲 2 座；沒有雷達；深水炸彈 16", "src": ["en", "navy", "ja"], "conf": "多源一致"},
-    {"state": "1943", "what": "連裝機砲換三聯裝，艦橋前加連裝 1 座", "src": ["en", "ja", "navy"], "conf": "多源一致"},
-    {"state": "1943 底至 1944", "what": "拆後面第 2 座主砲，換三聯裝 2 座；22 號、13 號雷達；深水炸彈 36", "src": ["en", "navy", "ja"], "conf": "多源一致"},
-    {"state": "母檔 1945", "what": "要拿掉：雷達、加裝的機砲與砲台；要補回：後面第 2 座主砲、第一代機砲台", "src": ["en", "navy"], "conf": "兩源一致"}
+    {
+      "state": "1942（這一個模型）",
+      "what": "主砲 3 座 6 門；連裝機砲 2 座；沒有雷達；深水炸彈 16",
+      "src": [
+        "en",
+        "navy",
+        "ja"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "state": "1943",
+      "what": "連裝機砲換三聯裝，艦橋前加連裝 1 座",
+      "src": [
+        "en",
+        "ja",
+        "navy"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "state": "1943 底至 1944",
+      "what": "拆後面第 2 座主砲，換三聯裝 2 座；22 號、13 號雷達；深水炸彈 36",
+      "src": [
+        "en",
+        "navy",
+        "ja"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "state": "母檔 1945",
+      "what": "要拿掉：雷達、加裝的機砲與砲台；要補回：後面第 2 座主砲、第一代機砲台",
+      "src": [
+        "en",
+        "navy"
+      ],
+      "conf": "兩源一致"
+    }
   ],
   "images": [
-    {"title": "雪風號（美國海軍歷史館藏）", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-xz/yukikaze.htm", "by": "美國海軍歷史與遺產司令部", "year": "頁面沒讀", "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明", "use": "整艦側面；年份要打開看", "conf": "只在搜尋結果看到網址"},
-    {"title": "舞風號，1941-07-15", "url": "https://wikipedia.com/wiki/Kagero-class_destroyer", "by": "不明", "year": "1941-07-15", "license": "查不到（檔案頁讀不到）", "use": "最接近 1942 年的狀態", "conf": "只看到標題"}
+    {
+      "title": "NH 73052：雪風號，1940-01",
+      "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-xz/yukikaze.htm",
+      "by": "美國海軍歷史與遺產司令部",
+      "year": "1940-01",
+      "license": "頁面沒寫這一張的版權；館方總說明寫館藏照片多為公有領域、例外會註明",
+      "use": "整艦側面：前桅、後面兩座主砲、沒有電探",
+      "conf": "用瀏覽器看過（只看，沒有下載）"
+    },
+    {
+      "title": "舞風號，1941-07-15",
+      "url": "https://wikipedia.com/wiki/Kagero-class_destroyer",
+      "by": "不明",
+      "year": "1941-07-15",
+      "license": "查不到（檔案頁讀不到）",
+      "use": "最接近 1942 年的狀態",
+      "conf": "只看到標題"
+    }
   ],
   "license": "沒有授權確定的 1942 年照片。1941 年舞風號那張最對年份，用前先查授權。",
   "decide": [
-    {"what": "做法", "pick": "從母檔 1945 拿掉與補回，船殼不動", "why": "六場共用一份"},
-    {"what": "嵐、萩風、舞風、天津風", "pick": "外形當成一樣，只換艦名", "why": "來源只寫天津風鍋爐不同，看不出來"},
-    {"what": "艦橋前的連裝機砲", "pick": "不裝", "why": "1943 年才加"}
+    {
+      "what": "做法",
+      "pick": "從母檔 1945 拿掉與補回，船殼不動",
+      "why": "六場共用一份"
+    },
+    {
+      "what": "嵐、萩風、舞風、天津風",
+      "pick": "外形當成一樣，只換艦名",
+      "why": "來源只寫天津風鍋爐不同，看不出來"
+    },
+    {
+      "what": "艦橋前的連裝機砲",
+      "pick": "不裝",
+      "why": "1943 年才加"
+    }
   ],
   "conflicts": [
     "機砲換裝的時間：1942 到 1943（英文維基）、1943 年中（Navypedia）、1943 年（日文維基）。",
     "全長：118.5 對 118.0（日文維基註）。"
   ],
-  "deviations": [],
+  "deviations": [
+    "4 級缺砲管俯仰、破口與會掉的零件、側影線圖，母檔也沒有，照實登記 3 級（目標 4 級）",
+    "殘骸與母檔共用（差分做不到）；遠距層照這一份重做",
+    "留下的連裝機砲是母檔的三聯裝拿掉一管，防盾寬度沒改"
+  ],
   "todo": [
     "1942 年底的瓜達康納爾，有沒有哪一艘已經換三聯裝",
     "艦橋與桅的高度",
     "投射器一具還是兩具"
+  ],
+  "features": [
+    {
+      "what": "主砲",
+      "model": "連裝 3 座：T1 艦首、T2 最後一座、T3 甲板室上（高一層）",
+      "basis": "三座是多源一致；照片看得到後面上下兩座。T3 的前後位置照甲板室頂的大小放",
+      "src": [
+        "en",
+        "navy",
+        "navyY"
+      ],
+      "conf": "數量一致；位置推估（約 ±1.5 公尺）"
+    },
+    {
+      "what": "25 公釐機砲",
+      "model": "連裝 2 座（aa3、aa4），在後煙囪前的砲台；沒有單裝、沒有艦橋前那一座",
+      "basis": "多源一致",
+      "src": [
+        "en",
+        "navy",
+        "ja"
+      ],
+      "conf": "多源一致"
+    },
+    {
+      "what": "電探",
+      "model": "沒有：前桅的 22 號與它的平台、後桅的 13 號都拿掉",
+      "basis": "1942 年底才有第一艘裝 22 號；照片的前桅上沒有天線",
+      "src": [
+        "ja",
+        "en",
+        "navyY"
+      ],
+      "conf": "兩源一致"
+    },
+    {
+      "what": "深水炸彈",
+      "model": "艦尾兩排軌道、看得到 10 枚，沿用母檔",
+      "basis": "資料寫 16 枚，沒寫怎麼放",
+      "src": [
+        "en",
+        "navy"
+      ],
+      "conf": "推估"
+    },
+    {
+      "what": "舷窗",
+      "model": "照母檔，只有艦首樓一排",
+      "basis": "照片看得到主甲板下也有舷窗；船身網格凍結，沒有加",
+      "src": [
+        "navyY"
+      ],
+      "conf": "和照片有差"
+    },
+    {
+      "what": "消磁電路",
+      "model": "不畫",
+      "basis": "照片看不出來",
+      "src": [
+        "navyY"
+      ],
+      "conf": "推估"
+    },
+    {
+      "what": "塗裝",
+      "model": "灰色船身、褐色主甲板",
+      "basis": "照片是單一灰色；甲板顏色照母檔",
+      "src": [
+        "navyY"
+      ],
+      "conf": "推估"
+    },
+    {
+      "what": "舷側片假名艦名",
+      "model": "不畫",
+      "basis": "1940 年照片有；戰時塗掉，沒查到日期",
+      "src": [
+        "navyY"
+      ],
+      "conf": "推估"
+    }
   ]
 }
