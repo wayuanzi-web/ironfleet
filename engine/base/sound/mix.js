@@ -3,7 +3,7 @@
 /** @typedef {import('../../public.d.ts').SoundOpts} SoundOpts */
 /** @typedef {{ x: number, y: number, z: number }} P */
 /** 真的在響的那一個 @typedef {{ set(gain: number, pan: number, muffle: number, rate: number): void, stop(fadeSec: number): void }} Out */
-/** 正在響或還在路上的一個 @typedef {{ n: number, id: string, bus: SoundBus, blast: boolean, loop: boolean, keep: boolean, prio: number, gain: number, pitch: number, near: number, follow: number | null, at: P | null, t0: number, out: Out | null, ends: number, loud: number, was: number, dead: boolean, power: number }} Voice */
+/** 正在響或還在路上的一個 @typedef {{ n: number, id: string, bus: SoundBus, blast: boolean, loop: boolean, keep: boolean, prio: number, gain: number, pitch: number, near: number, cut: number, follow: number | null, at: P | null, t0: number, out: Out | null, ends: number, loud: number, was: number, dead: boolean, power: number }} Voice */
 export const VOICES = /** @type {Record<string, readonly [number, number]>} */ ({ unlimited: [64, 32], auto: [64, 32], fine: [48, 24], standard: [32, 16], low: [20, 8] });
 export const AIR = 340, WATER = 1500, LATE_SEC = 30;
 /** 幾公尺外還剩多大聲 @param {number} d @param {number} near */
@@ -36,12 +36,12 @@ export function makeMix({ cap, start, note = () => {} }) {
     get active() { return on.length; }, get blasts() { return on.filter(v => v.blast).length; }, get waiting() { return due.length; }, list: () => on.map(v => v.id),
     /**
      * 發生了一個聲音。`t`＝模擬時間幾秒發生；有位置的要等聲音走到
-     * @param {string} id @param {SoundOpts} o @param {{ t: number, own: number | null, blast?: boolean, near?: number, base?: number, loop?: boolean }} k
+     * @param {string} id @param {SoundOpts} o @param {{ t: number, own: number | null, blast?: boolean, near?: number, base?: number, loop?: boolean, cut?: number }} k `cut`＝高於幾赫茲的先濾掉；和底座照距離算的取比較低的那一個
      */
     play(id, o, k) {
       const bus = o.bus || 'sfx', mine = o.follow !== undefined && o.follow === k.own;
       /** @type {Voice} */
-      const v = { n: n++, id, bus, blast: !!k.blast, loop: !!(o.loop ?? k.loop), keep: bus !== 'sfx' || o.priority === 3 || mine, prio: bus !== 'sfx' ? 9 : mine ? 3 : o.priority ?? 2, gain: (o.gain ?? 1) * (k.base ?? 1), pitch: o.pitch ?? 1, near: k.near ?? 50, follow: o.follow ?? null, at: o.at ? { x: o.at[0], y: o.at[1], z: o.at[2] } : null, t0: k.t, out: null, ends: Infinity, loud: 0, was: -1, dead: false, power: 0.8 };
+      const v = { n: n++, id, bus, blast: !!k.blast, loop: !!(o.loop ?? k.loop), keep: bus !== 'sfx' || o.priority === 3 || mine, prio: bus !== 'sfx' ? 9 : mine ? 3 : o.priority ?? 2, gain: (o.gain ?? 1) * (k.base ?? 1), pitch: o.pitch ?? 1, near: k.near ?? 50, cut: k.cut ?? Infinity, follow: o.follow ?? null, at: o.at ? { x: o.at[0], y: o.at[1], z: o.at[2] } : null, t0: k.t, out: null, ends: Infinity, loud: 0, was: -1, dead: false, power: 0.8 };
       due.push(v);
       return { stop: (sec = 0.15) => stop(v, sec), set: (/** @type {{ gain?: number, pitch?: number, power?: number }} */ p) => { if (p.gain !== undefined) v.gain = p.gain * (k.base ?? 1); if (p.pitch !== undefined) v.pitch = p.pitch; if (p.power !== undefined) v.power = p.power; } };
     },
@@ -70,7 +70,7 @@ export function makeMix({ cap, start, note = () => {} }) {
       }
       due = later;
       if (mergeAt >= 0 && clock >= mergeAt) {
-        if (!only && merge > 0) begin({ n: n++, id: 'rumble', bus: 'sfx', blast: true, loop: false, keep: false, prio: 2, gain: Math.min(1, Math.sqrt(merge)), pitch: 1, near: 1e9, follow: null, at: merged, t0: f.t, out: null, ends: Infinity, loud: Math.sqrt(merge), was: -1, dead: false, power: 1 });
+        if (!only && merge > 0) begin({ n: n++, id: 'rumble', bus: 'sfx', blast: true, loop: false, keep: false, prio: 2, gain: Math.min(1, Math.sqrt(merge)), pitch: 1, near: 1e9, cut: Infinity, follow: null, at: merged, t0: f.t, out: null, ends: Infinity, loud: Math.sqrt(merge), was: -1, dead: false, power: 1 });
         merge = 0; mergeAt = -1; merged = null;
       }
       // 放慢時音高跟著低，最低 0.7；快轉不變調；停住就停在原處
@@ -89,7 +89,7 @@ export function makeMix({ cap, start, note = () => {} }) {
         const pan = p && d > 1 ? Math.max(-1, Math.min(1, ((p.x - f.ear.x) * f.right.x + (p.y - f.ear.y) * f.right.y + (p.z - f.ear.z) * f.right.z) / d)) * 0.8 : 0;
         const rate = calm || ui(v) ? v.pitch : v.pitch * slow * shift * (v.loop ? f.spin(v) : 1);
         if (!v.loop && rate === 0) v.ends += f.dt; // 停住的時間不算
-        v.out?.set(quiet ? 0 : v.loud, pan, f.water && !own ? 900 : 20000 / (1 + d / 900), rate);
+        v.out?.set(quiet ? 0 : v.loud, pan, Math.min(v.cut, f.water && !own ? 900 : 20000 / (1 + d / 900)), rate);
         return true;
       });
       return { alert, voice, mute: only };
