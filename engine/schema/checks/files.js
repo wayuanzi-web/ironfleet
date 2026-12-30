@@ -219,11 +219,39 @@ function timeline(j, c) {
     }
     if (ch.first && !list(ch.scenes).includes(ch.first)) report.bad(`chapters.${ch.id}.first`, `這一章沒有 ${ch.first}`);
   }
+  mainline(list(j.mainline), report);
   list(j.mainline).forEach((m, i) => {
     const s = known(m.scene, `mainline.${i}.scene`);
+    if (s?.open === false && s.tier !== 'locked') report.bad(`mainline.${i}.scene`, `${m.scene} 還不在公開名單上（tools/check/public.json），主線不能放`);
     if (s && m.role && !s.roles.includes(m.role)) report.bad(`mainline.${i}.role`, `那一場沒有角色 ${m.role}${c.near(m.role, s.roles)}`);
     if (s && m.arms && !s.arms.includes(m.arms)) report.bad(`mainline.${i}.arms`, `那一場沒有 ${m.arms}`);
   });
+}
+/** 主線的順序：主線的場（支線跟在它那一場後面）→ 一張終戰卡 → 終戰以後的 */
+function mainline(line, report) {
+  const say = (i, k, s) => report.bad(`mainline.${i}${k && `.${k}`}`, s);
+  const kindOf = (m) => (m.end ? 'end' : m.epilogue ? 'epilogue' : m.side !== undefined ? 'side' : 'main');
+  const first = (k, v) => line.findIndex((m) => m[k] === v);
+  const end = line.findIndex((m) => m.end);
+  let road = null; // 最近一場主線的
+  line.forEach((m, i) => {
+    if (m.scene !== undefined && first('scene', m.scene) < i) say(i, 'scene', `${m.scene} 在主線出現兩次`);
+    if (m.card !== undefined && first('card', m.card) < i) say(i, 'card', `${m.card} 上面用過了，一格一張`);
+    if (typeof m.card === 'string' && !m.card.startsWith('line.card.')) say(i, 'card', '過場卡的代號開頭是 line.card.');
+    if (m.end) {
+      for (const k of ['scene', 'role', 'arms', 'side', 'epilogue']) if (m[k] !== undefined) say(i, k, '終戰卡只寫 card，沒有場可以打');
+      if (i > end) say(i, 'end', '終戰卡只有一張');
+      return;
+    }
+    if (m.scene === undefined) say(i, 'scene', '必填：不是終戰卡就要寫是哪一場');
+    if (m.epilogue && m.side !== undefined) say(i, 'side', '終戰以後的不可以又是支線');
+    if (m.epilogue && (end < 0 || i < end)) say(i, 'epilogue', '終戰以後的要放在終戰卡後面');
+    if (!m.epilogue && end >= 0 && i > end) say(i, '', '終戰卡後面只放 epilogue 的場');
+    if (kindOf(m) === 'side' && m.side !== road) say(i, 'side', line.some((x) => x.scene === m.side && kindOf(x) === 'main') ? `支線要緊接在 ${m.side} 後面` : `主線沒有 ${m.side} 這一場，支線掛不上去`);
+    if (kindOf(m) === 'main') road = m.scene;
+  });
+  if (line.length && end < 0) report.bad('mainline', '少了終戰卡：{"card":"line.card.…","end":true}');
+  if (line.length && !line.some((m) => kindOf(m) === 'main')) report.bad('mainline', '一場主線的都沒有');
 }
 function rules(j, c) {
   const { report, look } = c;
@@ -255,7 +283,7 @@ const MORE = { hull, sink, unit, weapon, terrain, pack, timeline, rules, mode, f
 const NAMED = ['unit', 'weapon', 'hull', 'sink', 'terrain', 'pack', 'rules', 'mode', 'fx', 'overrides'];
 /**
  * 查一份檔。format 是 FORMATS 的名字；戰役檔用 campaign.js 的 checkCampaign。
- * look：和戰役檔的一樣，另外可以有 weapon(代號)、pack(代號)、scene("戰役/場次") → { tier, roles, arms }，沒有就回傳 null
+ * look：和戰役檔的一樣，另外可以有 weapon(代號)、pack(代號)、scene("戰役/場次") → { tier, roles, arms, open }，沒有就回傳 null；open＝在不在公開名單上，不知道就不寫
  * by：旁邊的檔 { name: 資料夾名, unit, hull, sink, terrain, ground, engine }，沒有就不比
  */
 export function checkFile(format, j, look = {}, by = {}) {

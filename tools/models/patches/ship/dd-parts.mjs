@@ -1,6 +1,6 @@
 // 日軍驅逐艦要用、零件庫原本沒有的零件。寫法同 parts.mjs：尺寸查得到的寫在 refs，其餘是推估。原點與朝向：座的中心、砲口朝 −z。
 import { CLOTH, DARK, GLASS, METAL, Shapes } from './kit.mjs';
-import { barrel, deg, NAV, part, twin } from './parts.mjs';
+import { deg, NAV, part } from './parts.mjs';
 const ID = 'https://www.historyofwar.org/Pictures/pictures_akizuki_class_destroyer_plans4.html'; const PHOTO = 'https://commons.wikimedia.org/wiki/File:Fuyuzuki.jpg';
 const SEEN = [{ title: '秋月型識別圖（側面加俯視），只看、只量', url: ID, license: '頁面沒寫；推估為美國政府作品' }, { title: '冬月 1944-05-23 右前方，只看、只量', url: PHOTO, license: '維基共享資源頁面標示公有領域' }];
 // 前面圓、後面兩角斜切的砲室外形：half 半寬、zf 最前、zb 最後、deep 圓弧多深、bev 後角切多少
@@ -60,10 +60,4 @@ function tubes3() {
   S.both(() => { S.box('shield-door', [1.81, 0.62, 0.5], [0.06, 1.1, 0.7], { lod: 0 }, DARK); S.box('sight-hood', [0.75, 2.24, -0.9], [0.45, 0.26, 0.5]); }); S.cyl('hatch', [0, 2.27, 0.6], [0, 2.38, 0.6], 0.3, { seg: 12 });
   return part('jp-61cm-triple-tubes', '九〇式 61 公分三聯裝魚雷發射管，有防盾。放在 turrets，代號 TT1、TT2。轉動範圍要在船上用 arc 限制', { year: '1942', refs: LOOK127.slice(1), dims: [{ item: '九三式魚雷全長、直徑', value: '9.0、0.61', unit: '公尺', conf: '單源，同四聯裝那一座' }, { item: '防盾長、寬、高', value: '4.2、3.6、2.3', unit: '公尺', conf: '實測，粗略', note: '初春型識別圖量到長約 4、寬約 3.7' }, { item: '管長、管距', value: '8.5、0.8', unit: '公尺', conf: '推估' }] }, { shapes: S.list, yaw: { min: deg(-180), max: deg(180), rate: 0.2 }, guns: [-step, 0, step].map((x) => ({ at: [x, y, 0], muzzle: [0, 0, -4.3], fixed: true, shapes: tube() })) });
 }
-// 25 公釐三聯裝，沒有自帶圍板：圍板由船上的機砲台做，小船用
-function triple25() {
-  const o = { gap: 0.64, trun: 1.2, len: 2.6, cal: 0.055, base: 0.6 }; const S = twin(new Shapes(), o);
-  return part('jp-25mm-triple-open', '25 公釐三聯裝機砲，沒有圍板（圍板寫在船上）。俯仰 −10 到 85 度；轉速 18、俯仰 12 度／秒是有動力的型式，多數靠人力，更慢', { year: '1945', refs: [{ title: 'NavWeaps：25 mm/60 Type 96', url: 'https://www.navweaps.com/Weapons/WNJAP_25mm-60_mg.php', license: NAV }], dims: [{ item: '砲身全長', value: 2.3, unit: '公尺', conf: '單源' }, { item: '其他外形', value: '三管相距 0.32、砲耳高 1.2 公尺', unit: '', conf: '推估，和連裝那一型同一個比例' }] },
-    { shapes: S.list, yaw: { min: -3.1416, max: 3.1416, rate: deg(18) }, guns: [-0.32, 0, 0.32].map((x) => ({ at: [x, o.trun, 0], muzzle: [0, 0, -o.len], pitch: { min: deg(-10), max: deg(85), rate: deg(12) }, shapes: barrel(o) })) });
-}
-export const DD_PARTS = [gun10, triple25, gun127('jp-127mm-twin-dd', 'D', -8, 75, -2.9, 2.45), gun127('jp-127mm-twin-dd-b', 'B', -7, 75, -2.75, 2.05), gun127('jp-127mm-twin-dd-c', 'C', -7, 55, -2.8, 2.35), tubes3, thrower, rack, rails, boat('jp-cutter-7m', '7 公尺カッター，蓋帆布', { kind: 'cutter', B: 2, D: 0.75, cover: true }, 7), boat('jp-launch-7m', '7.5 公尺內火艇，後段蓋帆布', { kind: 'launch', B: 2.1, D: 1.05, cabin: 0.68, cover: true }, 7.5)];
+export const DD_PARTS = [gun10, gun127('jp-127mm-twin-dd', 'D', -8, 75, -2.9, 2.45), gun127('jp-127mm-twin-dd-b', 'B', -7, 75, -2.75, 2.05), gun127('jp-127mm-twin-dd-c', 'C', -7, 55, -2.8, 2.35), tubes3, thrower, rack, rails, boat('jp-cutter-7m', '7 公尺カッター，蓋帆布', { kind: 'cutter', B: 2, D: 0.75, cover: true }, 7), boat('jp-launch-7m', '7.5 公尺內火艇，後段蓋帆布', { kind: 'launch', B: 2.1, D: 1.05, cabin: 0.68, cover: true }, 7.5)];

@@ -139,16 +139,16 @@ async function side(d, L0, src) {
   L0.traverse((o) => { for (const p of o.getMesh()?.listPrimitives() || []) if (nameOf(p) === 'hull') { halves(p); n++; } }); if (n !== 3) throw new Error(`平常版的船側有 ${n} 片，預期 3（船身與兩片舵）`);
 }
 // 平常版把探照燈的鏡面、砲塔測距儀的窗畫成近白色，近景是暗的百葉窗與玻璃。調暗到差不多，換段時才不會一排亮點閃一下
-const LAMPS = { super: [7, 9, 20, 22, 16, 31], T1_m: null, T2_m: null, T3_m: null, S1_m: null, S2_m: null }; // 節點: [離中線、高、前後的範圍]；null 是整個節點
+const LAMPS = [['super', [7, 9, 20, 22, 16, 31], 100], ['super', [4.8, 5.8, 25, 27, 39, 41.5], 12], ['T1_m'], ['T2_m'], ['T3_m'], ['S1_m'], ['S2_m']]; // [節點, [離中線、高、前後的範圍], 至少幾個點]：探照燈、後測距儀兩端、砲塔。前測距儀在近景也是亮的，不動
 function lamps(d) {
-  for (const [name, box] of Object.entries(LAMPS)) {
+  for (const [name, box, least = 20] of LAMPS) {
     const node = find(d, name); const m = node.getWorldMatrix(); const v = [0, 0, 0, 0]; let n = 0;
     for (const p of own(node).listPrimitives()) {
       if (nameOf(p) !== 'vc') continue; const pos = p.getAttribute('POSITION'); const c = p.getAttribute('COLOR_0').clone();
       for (let i = 0; i < c.getCount(); i++) { c.getElement(i, v); if (v[1] < 0.3) continue; const [x, y, z] = apply(m, pos.getElement(i, [0, 0, 0])); const q = [Math.abs(x), y, z]; if (box && q.some((w, k) => w < box[k * 2] || w > box[k * 2 + 1])) continue; for (let k = 0; k < 3; k++) v[k] *= 0.22; c.setElement(i, v); n++; }
       p.setAttribute('COLOR_0', c);
     }
-    if (n < (box ? 100 : 20)) throw new Error(`${name} 的亮面只找到 ${n} 個點`);
+    if (n < least) throw new Error(`${name} 的亮面只找到 ${n} 個點`);
   }
 }
 function halves(prim) { // 右舷用下半張、左舷用上半張；中線上的點兩邊各一份

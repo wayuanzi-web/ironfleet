@@ -16,7 +16,7 @@
     "2 號砲前後取 −34.9、1 號砲 −42.6，是兩張圖的範圍裡偏前的那一邊"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.30",
+  "libVersion": "0.1.31",
   "tris": {"LOD0": 62022, "LOD0-own": 52946, "LOD1": 8940, "LOD2": 2400},
   "draws": {"LOD0": 103, "LOD1": 9, "LOD2": 1},
   "nodes": 142,
@@ -163,6 +163,154 @@
   "uv1": "4129408dea4c",
   "fingerprint": "a7fd1657a9a7",
   "groundY": 0,
-  "sinkCheck": null,
+  "sinkCheck": {
+    "sinkHash": "6fe044c2af8fed4e",
+    "runs": [
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 0,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO3/cookoff-M2",
+          "sec": 250.7,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 42.5},
+            {"way": "left", "class": "break", "sec": 22.7},
+            {"way": "right", "class": "break", "sec": 22.7},
+            {"way": "bow", "class": "break", "sec": 12.5},
+            {"way": "stern", "class": "break", "sec": 5.6},
+            {"way": "even", "class": "break", "sec": 12.7},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO3", "class": "cookoff-BO3", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 2,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO3/cookoff-M2",
+          "sec": 250.7,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 42.5},
+            {"way": "left", "class": "break", "sec": 22.7},
+            {"way": "right", "class": "break", "sec": 22.7},
+            {"way": "bow", "class": "break", "sec": 12.5},
+            {"way": "stern", "class": "break", "sec": 5.6},
+            {"way": "even", "class": "break", "sec": 12.7},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO3", "class": "cookoff-BO3", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 3,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO3/cookoff-M2",
+          "sec": 250.7,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 42.5},
+            {"way": "left", "class": "break", "sec": 22.7},
+            {"way": "right", "class": "break", "sec": 22.7},
+            {"way": "bow", "class": "break", "sec": 12.5},
+            {"way": "stern", "class": "break", "sec": 5.6},
+            {"way": "even", "class": "break", "sec": 12.7},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO3", "class": "cookoff-BO3", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 0,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO3/cookoff-M2",
+          "sec": 250.7,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 42.5},
+            {"way": "left", "class": "break", "sec": 22.7},
+            {"way": "right", "class": "break", "sec": 22.7},
+            {"way": "bow", "class": "break", "sec": 12.5},
+            {"way": "stern", "class": "break", "sec": 5.6},
+            {"way": "even", "class": "break", "sec": 12.7},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO3", "class": "cookoff-BO3", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 2,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO3/cookoff-M2",
+          "sec": 250.7,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 42.5},
+            {"way": "left", "class": "break", "sec": 22.7},
+            {"way": "right", "class": "break", "sec": 22.7},
+            {"way": "bow", "class": "break", "sec": 12.5},
+            {"way": "stern", "class": "break", "sec": 5.6},
+            {"way": "even", "class": "break", "sec": 12.7},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO3", "class": "cookoff-BO3", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 3,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO3/cookoff-M2",
+          "sec": 250.7,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 42.5},
+            {"way": "left", "class": "break", "sec": 22.7},
+            {"way": "right", "class": "break", "sec": 22.7},
+            {"way": "bow", "class": "break", "sec": 12.5},
+            {"way": "stern", "class": "break", "sec": 5.6},
+            {"way": "even", "class": "break", "sec": 12.7},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO3", "class": "cookoff-BO3", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      }
+    ]
+  },
   "sceneCheck": null
 }
