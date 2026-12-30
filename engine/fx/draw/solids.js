@@ -10,11 +10,11 @@ export const CHIP_ROW = 16, TOWER_ROW = 16, SHELL_ROW = 8;
 /**
  * 一塊碎片的一整趟：拋出去 → 落地彈一下 → 停住；落水就沉，木頭浮著。
  * `hit` 是第一次碰到地面或水面在第幾秒（沒碰到是 null），`p1` 在哪、`fast` 多快；`p2` 停在哪
- * @typedef {{ t: number, life: number, b: import('./pool.js').Birth, shape: number, size: number, r: number, gr: number, b_: number, heat: number, cool: number, axis: number[], angle: number, spin: number, seed: number, hit: number | null, fast: number, p1: number[], v1: number[], t2: number, p2: number[], wet: boolean, level: number }} Chip
+ * @typedef {{ t: number, life: number, b: import('./pool.js').Birth, shape: number, size: number, r: number, gr: number, b_: number, heat: number, cool: number, axis: number[], angle: number, spin: number, seed: number, hit: number | null, fast: number, p1: number[], v1: number[], t2: number, p2: number[], wet: boolean, level: number, bob?: ((x: number, z: number) => number) | null }} Chip
  */
 /**
  * 算一塊碎片整趟怎麼飛。`level(x, z)`＝那裡的地面或水面多高
- * @param {{ t: number, p: readonly number[], v: readonly number[], wind?: readonly number[], drag?: number, shape: number, size: number, rgb: readonly number[], heat?: number, cool?: number, rest: number, wet: boolean, room: number, level: (x: number, z: number) => number, rnd: () => number, fly?: number }} o `rest`＝停住以後留幾秒；`room`＝擠滿時的重要程度 1–3；`fly`＝最多飛幾秒
+ * @param {{ t: number, p: readonly number[], v: readonly number[], wind?: readonly number[], drag?: number, shape: number, size: number, rgb: readonly number[], heat?: number, cool?: number, rest: number, bob?: boolean, wet: boolean, room: number, level: (x: number, z: number) => number, rnd: () => number, fly?: number }} o `rest`＝停住以後留幾秒；`room`＝擠滿時的重要程度 1–3；`fly`＝最多飛幾秒
  * @returns {Chip}
  */
 export function toss(o) {
@@ -23,7 +23,7 @@ export function toss(o) {
   // 一步一步找碰到的那一段，再對半切到 1 毫秒。剛出生就在地面下的（從坑裡炸出來）要先出來過才算
   let hit = null, out = low(0) > 0.02; for (let s = 0, d = 0.04; s < most; d = min(0.25, d * 1.15)) { const n = s + d, y = low(n); if (out && y <= 0) { let lo = s, hi = n; while (hi - lo > 1e-3) { const m = (lo + hi) / 2; if (low(m) > 0) lo = m; else hi = m; } hit = hi; break; } if (y > 0.02) out = true; else if (!out && n > 0.4) { hit = n; break; } s = n; }
   const a = rnd() * 6.2832, y = rnd() * 2 - 1, h = sqrt(1 - y * y), axis = [cos(a) * h, y, sin(a) * h], angle = rnd() * 6.2832, spin = (rnd() - 0.5) * 2 * (o.shape === 4 || o.shape === 5 ? 9 : 16) / (1 + o.size);
-  const c = /** @type {Chip} */ ({ t: o.t, life: most, b, shape: o.shape, size: o.size, r: o.rgb[0], gr: o.rgb[1], b_: o.rgb[2], heat: o.heat ?? 0, cool: o.cool ?? 1.5, axis, angle, spin, seed: rnd(), hit, fast: 0, p1: [0, 0, 0], v1: [0, 0, 0], t2: 0, p2: [0, 0, 0], wet: o.wet, level: o.room });
+  const c = /** @type {Chip} */ ({ t: o.t, life: most, b, shape: o.shape, size: o.size, r: o.rgb[0], gr: o.rgb[1], b_: o.rgb[2], heat: o.heat ?? 0, cool: o.cool ?? 1.5, axis, angle, spin, seed: rnd(), hit, fast: 0, p1: [0, 0, 0], v1: [0, 0, 0], t2: 0, p2: [0, 0, 0], wet: o.wet, level: o.room, bob: o.bob && FLOATS.has(o.shape) ? o.level : null });
   if (hit === null) return c;
   const p1 = where(b, hit), q = where(b, max(0, hit - 0.02)), v = [0, 1, 2].map(i => (p1[i] - q[i]) / 0.02); p1[1] = o.level(p1[0], p1[2]); c.p1 = p1; c.fast = Math.hypot(v[0], v[1], v[2]);
   if (o.wet) { const up = FLOATS.has(o.shape); c.t2 = hit; c.p2 = p1; c.life = hit + (up ? max(o.rest, 6) : 0.12); return c; }
@@ -63,8 +63,8 @@ export function makeSolids(most) {
       n.chips = n.towers = n.shells = 0;
       chips = chips.filter(c => t < c.t + c.life);
       for (const c of chips) {
-        const age = t - c.t; if (age < 0) continue; const p = chipAt(c, age), rest = c.hit !== null && age >= c.t2, turn = c.angle + c.spin * (c.hit === null ? age : min(age, c.hit) + 0.4 * max(0, min(age, c.t2) - c.hit)), gone = min(1, (c.life - age) / min(0.8, c.life * 0.2));
-        rows.chips.set([p[0] - eye[0], p[1] - eye[1] + (rest && !c.wet ? c.size * 0.12 : 0), p[2] - eye[2], c.size * max(0.02, gone), c.axis[0], c.axis[1], c.axis[2], turn, c.r, c.gr, c.b_, c.heat * exp(-age / c.cool), c.shape, c.seed, rest ? 1 : 0, 0], n.chips++ * CHIP_ROW);
+        const age = t - c.t; if (age < 0) continue; const p = chipAt(c, age), rest = c.hit !== null && age >= c.t2, still = c.angle + c.spin * (c.hit === null ? age : min(age, c.hit) + 0.4 * max(0, min(age, c.t2) - c.hit)), turn = rest && c.bob ? still + 0.16 * sin(t * 1.1 + c.seed * 40) : still, gone = min(1, (c.life - age) / min(0.8, c.life * 0.2));
+        rows.chips.set([p[0] - eye[0], (rest && c.bob ? c.bob(p[0], p[2]) + 0.12 * c.size * sin(t * 1.4 + c.seed * 60) : p[1]) - eye[1] + (rest && !c.wet ? c.size * 0.12 : 0), p[2] - eye[2], c.size * max(0.02, gone), c.axis[0], c.axis[1], c.axis[2], turn, c.r, c.gr, c.b_, c.heat * exp(-age / c.cool), c.shape, c.seed, rest ? 1 : 0, 0], n.chips++ * CHIP_ROW);
       }
       towers = towers.filter(o => t < o.t + towerSec(o.H) * o.long);
       const far = towers.filter(o => t > o.t).map(o => ({ o, d: Math.hypot(o.x - eye[0], o.z - eye[2]) })).sort((a, b) => b.d - a.d);

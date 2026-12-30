@@ -72,9 +72,9 @@ test('切開的五塊在 LOD0 和 LOD1 都有', async () => {
   const d = await once;
   for (const name of ['body', 'wingL', 'wingR', 'tail', 'nose']) { const [a, b] = [node(d, 'LOD0', name), node(d, 'LOD1', `${name}_m`)]; assert.ok(a.getExtras().piece && b.getExtras().piece, name); assert.ok([...tris(b)].length > 20, `${name}_m 是空的`); }
 });
-test('不是五二型換漆：機砲不伸出前緣、下巴有進氣口、排氣管一邊一根、防火牆在前面', async () => {
+test('不是五二型換漆：機砲不伸出前緣、下巴有進氣口、排氣管一邊一根、引擎罩較短', async () => {
   const d = await once; const W = wing(PLAN); const g = PLAN.guns.wing;
   assert.ok(Math.abs(g.z - W.le(g.x)) < 0.05, `砲口離前緣 ${g.z - W.le(g.x)}`); assert.ok(M52.guns.wing.z < g.z - 0.2, '五二型的砲管應該伸得比較前面');
   const low = Math.min(...[...tris(node(d, 'LOD0', 'intact'))].flatMap(({ p }) => p).filter((q) => q[2] < PLAN.chin.z0 + 0.25 && Math.abs(q[0]) < 0.05).map((q) => q[1])); assert.ok(low < -0.6, `下巴最低 ${low}`);
-  assert.equal(PLAN.stubs.length, 1); assert.ok(M52.stubs.length > 1); close(M52.front - PLAN.front, 0.185, 0.01, '防火牆往前');
+  assert.equal(PLAN.stubs.length, 1); assert.ok(M52.stubs.length > 1); assert.ok(PLAN.cowl.z1 < M52.cowl.z1 - 0.05, '引擎罩應該比五二型早收尾');
 });
