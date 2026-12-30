@@ -45,6 +45,14 @@ test('每一艘：靜止不漂不歪；單枚魚雷打在任何一段、任何�
   }
 });
 
+test('每一艘：重量前後對得上浮心，被打醒以後（還沒進水）不會自己俯仰、下沉', async () => {
+  const F = makeFlood({ hz: 10 });
+  for (const [id] of await plans()) {
+    const f = F.create(json(`packs/pacific/units/${id}/sink.json`), {}); F.hole(f, { local: [0, 1e3, 0], kind: 'deck' }); for (let i = 0; i < 600; i++) F.step(f, 5000);
+    const p = F.pose(f); assert.ok(p.floodT < 5 && Math.abs(p.sink) < 0.1 && Math.abs((p.trim * 180) / Math.PI) < 0.25, `${id} 醒著下沉 ${p.sink}、俯仰 ${p.trim}`);
+  }
+});
+
 test('樣板套得到貨船：沒有油艙與貨油甲板，換成一排貨艙口與更多吊桿柱', () => {
   const [gate] = GENYO.posts.filter((p) => p.x); const holds = [-50, -38, -2, 12].map((z) => ({ z, w: 6, l: 8 })); const m = merchant({ ...GENYO, id: 'cargo', cargo: undefined, holds, posts: [...GENYO.posts, { ...gate, id: 'gate-2', z: 18 }], zones: { ...GENYO.zones, tanks: undefined, pump: undefined } });
   assert.deepEqual(validate('params', m.params, 'cargo'), []); const has = (k) => m.params.blocks.filter((b) => b.id.startsWith(k)).length; assert.equal(has('hold-coaming'), holds.length); assert.equal(has('tank-hatch') + has('oil-main') + has('manifold'), 0); assert.equal(m.params.joints.filter((j) => /^crane\d+$/.test(j.id)).length, 8); assert.ok(!m.params.zones.some((z) => /^(tank|pump)/.test(z.zone)));

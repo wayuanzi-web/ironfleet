@@ -24,7 +24,7 @@
   {"zone":"refuel","kind":"building","hp":25,"effects":[],"fire":0.4},
   {"zone":"rudder","kind":"rudder","hp":45,"effects":["rudder"],"fire":0,"recoverSec":0}
  ],
- "aimCells": {"bow":[-43],"mid":[-25,-7,11],"stern":[41,62]},
+ "aimCells": {"bow":[-43],"mid":[-25,-7,11],"stern":[45,62]},
  "aimScatterM": 6,
  "estimated": ["全部"]
 }
