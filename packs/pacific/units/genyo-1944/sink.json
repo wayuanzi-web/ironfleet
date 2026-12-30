@@ -1,7 +1,7 @@
 {
   "id": "pacific.genyo-1944",
   "schema": 1,
-  "from": {"kind": "own", "hash": "a86075c2843669e3"},
+  "from": {"kind": "own", "hash": "f774f7e14ad62267"},
   "generated": "自動產生，不要手改；來源是 sink.src.json 與模型",
   "estimated": [
     "compartments（油艙隔成幾排、艙壁位置全部推定；油艙總容量照同型船的約 16,100 立方公尺）",
