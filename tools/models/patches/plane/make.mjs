@@ -15,16 +15,21 @@ import { textures } from './paint.mjs';
 
 // swap：樣板做不出來的零件，換成那一型自己的函式，例如 { cowl: 我的機首 }；參數與回傳照原本那一個
 export async function make(d, plan, swap = {}) {
-  const P = ready(plan); const root = find(d, 'LOD0'); clear(root); const back = shape(d, root, P, materials(d, await textures(P), P), swap);
+  const P = ready(plan); const root = find(d, 'LOD0'); clear(root); const { back, rough } = build(d, root, P, materials(d, await textures(P), P), swap);
   // 折翼在 LOD0 是一個關節，不在切塊裡；LOD1 的塊沒有關節，減面以前先補回那一塊
+  // 塊的斷面換成粗版再減，減完換回細的
+  const fine = Object.entries(rough()).map(([k, part]) => { const n = find(d, k); const m = n.getMesh(); n.setMesh(mesh(d, k, part)); return [n, m]; });
   await distant(d, root, P.far, (k) => (back[k] ? [mesh(d, `${k}-back`, back[k])] : []));
+  for (const [n, m] of fine) { n.getMesh().dispose(); n.setMesh(m); }
 }
 // 只做外形，不畫貼圖、不做遠距層（檢查用這個比較快）
-export function shape(d, root, P, M, swap = {}) {
+export const shape = (...a) => build(...a).back;
+function build(d, root, P, M, swap = {}) {
   const use = { cowl, engine, prop, stubs, trim, gear, rearGear, bombArm, canopy, cockpit, outside, rearGun, ...swap }; const A = new Air(P); const { F } = hull(P, M, A); const w = wings(P, M, A, F); tails(P, M, A);
   use.cowl(P, M, A); use.engine(P, M, A); use.prop(P, M, A); use.stubs(P, M, A, F); use.trim(P, M, A, w.W); use.gear(P, M, A, w.W, w.gear); use.rearGear(P, M, A); use.bombArm(P, M, A); use.canopy(P, M, A); use.cockpit(P, M, A, F); use.outside(P, M, A, F); use.rearGun(P, M, A);
   breaks(P, M, A, F, w.W); const back = A.write(d, root);
-  if (P.tank) { const part = new Part(); for (const [m, x] of tank(P, M)) part.put(m, x); d.getRoot().listScenes()[0].addChild(d.createNode('part_drop-tank').setMesh(mesh(d, 'part_drop-tank', part)).setExtras({ part: 'drop-tank' })); } return back;
+  if (P.tank) { const part = new Part(); for (const [m, x] of tank(P, M)) part.put(m, x); d.getRoot().listScenes()[0].addChild(d.createNode('part_drop-tank').setMesh(mesh(d, 'part_drop-tank', part)).setExtras({ part: 'drop-tank' })); }
+  return { back, rough: () => { A.caps = []; breaks(P, M, A, F, w.W, true); return A.pieces(); } };
 }
 // 原檔只留接點（分區、槍口、掛點、眼睛…寫在 patch.json），外形全部重做
 function clear(root) {
