@@ -30,7 +30,7 @@
   "draws": {"LOD0": 55, "LOD1": 28, "LOD2": 28, "LOD3": 8},
   "nodes": 97,
   "textures": {"count": 6, "halfMB": 21.3, "fullMB": 85.3},
-  "bytes": {"far": 1149220, "near": 2438960, "close": 0, "texHalf": 73904, "texFull": 371776},
+  "bytes": {"far": 1150560, "near": 2439836, "close": 0, "texHalf": 73904, "texFull": 371776},
   "size": {"x": 12, "y": 3.47, "z": 9.06},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {
