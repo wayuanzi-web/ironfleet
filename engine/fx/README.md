@@ -65,7 +65,7 @@ base.paint(f);
 - 只聽聲音的試聽頁：`test/fx/demo/sound.html`。加一種聲音：配方寫進 `recipes.js`，名字加進 `SOUNDS` 與 `tools/check/fx/vocab.json`。
 
 ## 檔案
-`director/`：`gather` 事件變清單、`pick` 挑哪一個、`size` 算多大、`parts` 零件總表（只負責收集）、`ration` 名額與閃光、`colors` 顏色。`parts/`：零件本身，一類一個檔——`fire` 閃與火、`smoke` 煙與塵、`light` 光斑與熱浪、`water` 水、`solid` 碎片與土、`air` 飛機解體與墜海、對空、砲口、尾跡、`kit` 共用的小函式。`draw/`：`gpu` 只把下面幾樣接在一起；`pool` 粒子的資料與排先後、`bits` 粒子畫法、`bake` 載入時算好的團塊明暗圖、`shade/hot` 煙火的著色、`sheets` 火球貼圖序列的下載與位子、`roll`＋`shade/roll` 它的公式與著色、`shade/wet` 水與碎片的著色、`decals`＋`marks` 貼在海面地面的、`heat` 熱浪、`glass` 全螢幕那一層、`solids`＋`solidgpu` 碎片・水柱柱身・震波薄殼。`sea/`：互動海面，`steps` 排每一步推哪裡（純計算）、`index` 顯示卡上的水面。`audio/`：`recipes` 每一種聲音的配方、`layers` 這個距離聽到哪幾層、`ears` 排隊晚到、名額、合併、提示音、震動。`rand.js` 自己的亂數。
+`director/`：`gather` 事件變清單、`pick` 挑哪一個、`size` 算多大、`parts` 零件總表（只負責收集）、`ration` 名額與閃光、`colors` 顏色。`parts/`：零件本身，一類一個檔——`fire` 閃與火、`smoke` 煙與塵、`light` 光斑與熱浪、`water` 水、`solid` 碎片與土、`air` 飛機解體與墜海、對空、砲口、尾跡、`hit` 彈頭爆炸與命中、`kit` 共用的小函式。`draw/`：`gpu` 只把下面幾樣接在一起；`pool` 粒子的資料與排先後、`bits` 粒子畫法、`bake` 載入時算好的團塊明暗圖、`shade/hot` 煙火的著色、`sheets` 火球貼圖序列的下載與位子、`roll`＋`shade/roll` 它的公式與著色、`shade/wet` 水與碎片的著色、`decals`＋`marks` 貼在海面地面的、`heat` 熱浪、`glass` 全螢幕那一層、`solids`＋`solidgpu` 碎片・水柱柱身・震波薄殼。`sea/`：互動海面，`steps` 排每一步推哪裡（純計算）、`index` 顯示卡上的水面。`audio/`：`recipes` 每一種聲音的配方、`layers` 這個距離聽到哪幾層、`ears` 排隊晚到、名額、合併、提示音、震動。`rand.js` 自己的亂數。
 
 ## 粒子怎麼畫
 - 一片出生時寫一次（`birth()` 那 32 個數字，放在一張資料貼圖），之後位置、大小、濃淡、冷熱都由顯示卡照「現在第幾秒」算；每一格只送一串編號，由遠到近。所以 4,000 片也只畫一次，停住、快轉、跳格都不會走樣。
@@ -88,6 +88,15 @@ base.paint(f);
 - **五種深度五種樣子**：`size.js` 的 `plume()` 照炸藥與深度分成 thin 很淺（一根細高的柱子）、crown 淺（往外翻的水冠）、feather 中（先鼓一個圓丘，隔一個氣泡週期才衝出一叢羽毛）、patch 深（只白一片、湧泡）、deep 很深（幾乎看不到）。後三種水面上看不到火與煙，也沒有閃光。
 - **柱身**是有厚度的網格（`solids.js` 的 tower），外圍一股一股的水與柱腳水花是粒子，頂端與塌下來的霧是 `KIND.mist`。高度照 `plume().heightM`，從畫面量到的差在一成內（`test/fx/water.test.mjs`）。
 - **碎片**（chip）出生時把整趟算好：拋物線、碰到地面或水面的那一刻、彈一下、停在哪。落點的水花與塵就排在那一刻。鋼的沉、木頭浮。
+
+## 彈頭爆炸與命中
+- **打穿改演艙裡面**：模擬回報 `result: 'pen'`、`medium: 'skin'`、有炸藥、打的是船或潛艦，就當成 `medium: 'inside'`（`gather.js`）。模擬自己回報 `inside` 的照它的。
+- **火從哪裡出來**：`gather.js` 的 `openings(hull, at, kg)` 找打中的地方附近張開的口，最多三處（用船體檔 `points` 的 `fire_`、`smoke_`、`blast_`，彈藥庫的不算）。零件裡讀 `c.vents(t)`；另一舷在哪讀 `c.across(t)`，不是打在船上就沒有。
+- **跟著船走**：打在單位上的都帶著 `local`，煙、破口、火跟著那一艘走；同一秒打在不同地方的不併成一個。
+- **「沒用」的訊號**：彈開 `deflect`、打不穿 `splat`、沒爆 `carcass` 不放火也不放黑煙。玩家親手打的那一下，零件裡 `c.px` 是「畫面高的四百分之一在那裡是幾公尺」，用它當最小尺寸，遠看只加長不加粗；別人打的 `c.px` 是 0。
+- **打過看得出來**：`scum` 泡沫與髒水、`breath` 水線上的破口冒汽與煙，魚雷打中後留幾十秒。
+- **一條火柱不要一節一節**：同一條上的團塊高低平均分、大小不一、往尖端變小；貼圖序列的頭幾格是一團死白，接在火舌後面要用 `in` 慢慢浮出來。
+- 拍圖：`node test/fx/hits.mjs 資料夾 [場面] [day|night] [拉遠幾倍] [other]`；`same-.*` 是同一顆彈的五種結果。
 
 ## 艦上的火與殉爆
 - **火從哪裡冒**：船體檔 `points` 的火點；沒有就用分區中央，埋在船身裡的抬到甲板面。火勢到第 3 級以上，再加開著的破口與甲板上幾處（`gather.js` 的 `spread()`），這幾處演 `more` 那個樣子，比較省。沉到水下的不冒，熄掉那一刻冒一陣白汽。
