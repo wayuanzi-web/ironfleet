@@ -1,0 +1,12 @@
+{
+  "id": "suzutsuki-1945",
+  "key": "c5c9d06a8d238027162b",
+  "layers": {
+    "far": {"file": "613c02ec427522efa0ae.glb", "bytes": 380668, "tris": 11280},
+    "near": {"file": "72886b2b204fba5986fb.glb", "bytes": 1325752, "tris": 62014},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {"half": {"swatch-paint-0": {"file": "c7ad4460c85dcba8faa1.webp", "bytes": 88}}, "full": {"swatch-paint-0": {"file": "c7ad4460c85dcba8faa1.webp", "bytes": 88}}}
+}

@@ -1,0 +1,12 @@
+{
+  "id": "akizuki-1945",
+  "key": "906163195cd5a4b70322",
+  "layers": {
+    "far": {"file": "8882ddcd6efb2aacd247.glb", "bytes": 378484, "tris": 11340},
+    "near": {"file": "38353e4d60b9ccabdb31.glb", "bytes": 1327512, "tris": 62022},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {"half": {"swatch-paint-0": {"file": "4e76ad3d6c19a56aed09.webp", "bytes": 92}}, "full": {"swatch-paint-0": {"file": "4e76ad3d6c19a56aed09.webp", "bytes": 92}}}
+}
