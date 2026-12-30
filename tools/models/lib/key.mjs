@@ -21,7 +21,7 @@ function programFiles(file, seen = new Set()) {
   return seen;
 }
 // 甲板底色、材質的底色引用漆色表：那一色改了，用它的要重建
-const deckPaint = (repo, e) => { const dims = [repo.json(e, 'params.json'), repo.json(e, 'variant.json')?.params].map((p) => p?.dims).filter(Boolean); const id = dims.map((d) => d.deckColor).find(Boolean); const low = dims.flatMap((d) => [d.bottom?.color, d.bottom?.line?.color]).filter(Boolean); return [...[id, ...low].filter(Boolean).map((x) => repo.paint(x, e.pack).srgb), ...repo.uses(e).materials.map((m) => repo.materials.get(m)).filter((m) => m?.base).map((m) => [m.id, repo.paint(m.base, m.pack).srgb])]; };
+const deckPaint = (repo, e) => { const dims = [repo.json(e, 'params.json'), repo.json(e, 'variant.json')?.params].map((p) => p?.dims).filter(Boolean); const id = dims.map((d) => d.deckColor).find(Boolean); const low = dims.flatMap((d) => [d.steelColor, d.bottom?.color, d.bottom?.line?.color]).filter(Boolean); return [...[id, ...low].filter(Boolean).map((x) => repo.paint(x, e.pack).srgb), ...repo.uses(e).materials.map((m) => repo.materials.get(m)).filter((m) => m?.base).map((m) => [m.id, repo.paint(m.base, m.pack).srgb])]; };
 export function keys(repo, version = libVersion()) {
   const memo = new Map(); const busy = new Set();
   const of = (kind, ref) => {

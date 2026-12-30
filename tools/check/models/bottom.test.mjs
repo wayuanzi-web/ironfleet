@@ -33,3 +33,12 @@ test('整艘建出來：材質種類和畫的次數都沒多，最遠層還是�
   const a = await go(null); const x = await look(a); const b = await go(BOTTOM); const y = await look(b); assert.deepEqual(b.rules.bad, []); assert.deepEqual(Object.keys(y), Object.keys(x)); for (const k of Object.keys(x)) assert.ok(y[k][0] <= x[k][0] && y[k][1] <= x[k][1], `${k}：${x[k]} → ${y[k]}`); assert.equal(y.LOD2[0], 1);
   const data = (q) => q.units.map((u) => [u.hull, u.sink].map((v) => v && { ...v, from: null })); assert.deepEqual(data(b), data(a)); // from 是來源檔的雜湊 paints([90, 40, 30]); assert.notEqual((await go(BOTTOM)).key, b.key);
 });
+// 真的切鋼板區要 Blender
+test('艏甲板的鋼板區：底色照 steelColor，木甲板不動；整片都是鋼的又寫一次會停', { skip: process.env.MODELS_PYTHON || process.env.CI ? false : '沒有裝 Blender（MODELS_PYTHON）' }, async (t) => {
+  const s = await sand(t); fs.mkdirSync(s.at('liveries'), { recursive: true }); fs.writeFileSync(s.at('liveries/palette.json'), JSON.stringify({ schema: 1, sources: { x: { title: 'x', url: 'x', license: 'x' } }, paints: [['green', [0, 255, 0]], ['blue', [0, 0, 255]]].map(([id, srgb]) => ({ id, name: id, srgb, basis: '測試', src: ['x'], conf: '低', use: '測試' })) }));
+  s.edit('models/sea/fake-ship-a/spec.json', (p) => { p.template = 'warship'; }); s.edit(P, (p) => { p.hull = { camber: 0.1, foredeck: { side: -20, center: -21, half: 5, to: -10 } }; });
+  const go = async (dims) => { s.edit(P, (p) => { delete p.dims.steelColor; delete p.dims.deckColor; Object.assign(p.dims, dims); }); const R = s.repo(); return buildAny(R, R.models.get('_fake.fake-ship-a'), { out: s.out }); };
+  const deck = (b) => Object.fromEntries(b.doc.getRoot().listMaterials().filter((m) => m.getName() === 'deck').map((m) => [m.getExtras().lib, m.getBaseColorFactor().slice(0, 3).map((v) => +v.toFixed(2))]));
+  const a = await go({}); const b = await go({ steelColor: 'green' }); assert.deepEqual(b.rules.bad, []); assert.deepEqual(deck(b), { ...deck(a), 'steel-deck': [0, 1, 0] }); assert.notEqual(a.key, b.key);
+  assert.deepEqual(deck(await go({ steelColor: 'green', deckColor: 'blue' })), { 'wood-deck': [0, 0, 1], 'steel-deck': [0, 1, 0] }); await assert.rejects(go({ deckLib: 'steel-deck', steelColor: 'green' }), /底色寫 deckColor/); await assert.rejects(go({ deckLib: undefined, steelColor: 'no-such' }), /漆色表沒有 no-such/);
+});

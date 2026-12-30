@@ -44,7 +44,8 @@ async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null,
   const L0 = doc.createNode(root); scene.addChild(L0); const tpl = e.spec.template || P.type; const mod = await import(`./templates/${tpl}.mjs`).catch((x) => { throw new Error(`${e.ref} 的樣板 ${tpl} 載不進來：${x.message}`); });
   const body = mod.body(P, { level }); // { 節點名: 湯清單 }
   const bottom = bandsOf(P.dims.bottom, (id) => repo.paint(id, e.pack).srgb); for (const n of Object.keys(body)) body[n] = band(body[n], bottom); // 船底漆與水線帶
-  if (P.dims.deckColor) material(doc, 'deck', P.dims.deckLib || 'wood-deck').setBaseColorFactor([...linear(repo.paint(P.dims.deckColor, e.pack).srgb.map((x) => x / 255)), 1]); // 甲板的底色：漆色表的代號
+  if (P.dims.steelColor && P.dims.deckLib === 'steel-deck') throw new Error(`${e.ref} 整片甲板就是 steel-deck，底色寫 deckColor，不要再寫 steelColor`);
+  for (const [lib, id] of [[P.dims.deckLib || 'wood-deck', P.dims.deckColor], ['steel-deck', P.dims.steelColor]]) if (id) material(doc, 'deck', lib).setBaseColorFactor([...linear(repo.paint(id, e.pack).srgb.map((x) => x / 255)), 1]); // 甲板與鋼板區的底色：漆色表的代號
   const tinted = [...repo.materials.values()].filter((m) => m.base).map((m) => material(doc, m.kind, m.id).setBaseColorFactor([...linear(repo.paint(m.base, m.pack).srgb.map((x) => x / 255)), 1])); // 材質自己指定底色（漆色表的代號）
   const node = (name, parent, soups) => { const n = doc.createNode(name); if (soups?.some((s) => s.p.length)) n.setMesh(meshOf(doc, name, soups)); parent.addChild(n); return n; };
   for (const [name, soups] of Object.entries(body)) node(name, L0, soups);
