@@ -94,20 +94,39 @@ function drawing(near, line, cls, level, hit) {
   if (all.length) { const w = new Mask(...box, cell); for (const ring of line.shape) w.fill(ring); const q = w.open(n); if (L.SHIPS.includes(cls)) { const v = overlap(m, q, { above: 0 }); if (v < 0.85) ok = false; hit({ check: 'outline', node: 'shape', m: 1 - v, n: 1, bad: must && v < 0.85, text: `水線以上的側影重疊 ${r(v * 100, 1)}%${v < 0.85 ? '，要 85%' : ''}` }); } else { const v = contourGap(m, q); const max = L0 * 0.003; if (v > max) ok = false; hit({ check: 'outline', node: 'shape', m: v, n: 1, bad: must && v > max, text: `側影輪廓平均差 ${len(v)}${v > max ? `，最多 ${len(max)}` : ''}` }); } } return ok && all.length ? 'ok' : ok ? 'part' : 'bad';
 }
 // 遠距層裡能單獨動、單獨拿掉的零件：附加資料寫 of，指到平常版（LOD0）的同一件。引擎照那個名字轉它、收掉它，所以要真的有那一件、一層只有一份、轉軸一樣
-const ofOf = (n) => { for (let q = n; q && typeof q.getExtras === 'function'; q = q.getParentNode()) if (q.getExtras().of !== undefined) return q; return null; };
+// 切好的塊（piece）也可以寫 of，指的是平常版的那一塊，不是零件
+const ofOf = (n) => { for (let q = n; q && typeof q.getExtras === 'function'; q = q.getParentNode()) if (q.getExtras().of !== undefined && !q.getExtras().piece) return q; return null; };
 const AXIS = ['axis', 'min', 'max', 'base', 'slide'];
+// 一件自己的三角形（全機座標），不含掛在它底下的別件
+const own = (top, other) => { const out = []; const go = (n) => { for (const v of triangles(n, { deep: false })) out.push(v); for (const k of n.listChildren()) if (!other(k)) go(k); }; go(top); return out; };
+// 三個軸各轉到哪、放大幾倍（減掉位置）
+const aim = (n) => n.getWorldMatrix().filter((_, i) => i < 11 && i % 4 < 3);
+// 這一件離機身 20 公分以外的面（取中心點，最多抽 400 個）；整件都貼著機身就是空的。twice＝在別的網格裡同一個地方也有面，就是又畫了一份
+const apart = (T, body) => { const all = T.length / 9; const step = Math.max(1, Math.floor(all / 400)); const out = []; for (let i = 0; i < all; i += step) { const c = [0, 1, 2].map((k) => (T[i * 9 + k] + T[i * 9 + 3 + k] + T[i * 9 + 6 + k]) / 3); if (body.gap([...c, ...c, ...c], 0, 0.2) >= 0.2) out.push([...c, ...c, ...c]); } return out.length < 8 ? [] : out; };
+const twice = (dots, tree) => dots.length > 0 && dots.filter((c) => tree.gap(c, 0, 0.1) < 0.1).length > dots.length * 0.3;
 function linked(near, far, cls, hit) {
   const L0 = roots(near).find((n) => n.getName() === 'LOD0'); const mine = new Map([...nodes(near, [L0])].map((x) => [x.name, x.node])); const up = (n, name) => { for (let q = n.getParentNode(); q; q = q.getParentNode()) { const x = name(q); if (x) return x; } return null; };
+  const alone = (n) => moves(n) || kindOf(n.getName()) === 'drop' || Boolean(n.getExtras().piece); const once = new Map(); const keep = (id, make) => once.get(id) || once.set(id, make()).get(id); const tree = (list) => new Tree(Float64Array.from(list)); const has = new Map();
   for (const root of roots(far).filter((n) => /^LOD\d$/.test(n.getName()))) {
     const seen = new Set(); const bad = (id, why) => hit({ check: 'of', node: id, n: 1, bad: true, text: `${root.getName()} 的零件 ${id}：${why}` });
-    for (const { node, name } of nodes(far, [root])) {
-      const x = node.getExtras(); const id = x.of; if (id === undefined) { if (moves(node)) bad(name, '會動，但沒有寫 of，引擎不知道它是哪一件'); continue; }
+    const list = [...nodes(far, [root])].map((x) => x.node); const part = (n) => n.getExtras().of !== undefined || Boolean(n.getExtras().piece); let solid = null; const solids = () => (solid ||= [['機身', own(root, part)], ...list.filter((n) => n.getExtras().piece).map((n) => [`切好的塊 ${n.getExtras().of ?? n.getName()}`, own(n, part)])].filter((x) => x[1].length).map(([a, l]) => [a, tree(l)]));
+    for (const node of list) {
+      const x = node.getExtras(); const id = x.of; if (id === undefined) { if (moves(node)) bad(node.getName(), '會動，但沒有寫 of，引擎不知道它是哪一件'); continue; }
+      const to = mine.get(id); if (x.piece) { if (!to?.getExtras().piece) bad(id, '切好的塊寫 of，要指到平常版切好的塊'); else if (seen.has(id)) bad(id, '同一層有兩份指到它'); seen.add(id); continue; }
       if (!L.PLANES.includes(cls)) bad(id, '只有飛機的遠距層可以寫 of'); if (seen.has(id)) bad(id, '同一層有兩份指到它'); seen.add(id);
-      const to = mine.get(id); if (!to) { bad(id, 'of 指到的零件，平常版沒有'); continue; } if (!moves(to) && kindOf(id) !== 'drop') { bad(id, 'of 只能指到有轉軸的零件或 drop_ 開頭的零件'); continue; } if (!moves(to) && !moves(node)) continue;
-      const y = to.getExtras(); const off = Math.hypot(...node.getWorldTranslation().map((v, k) => v - to.getWorldTranslation()[k])); const same = canon(AXIS.map((k) => x[k] ?? null)) === canon(AXIS.map((k) => y[k] ?? null)); const [a, b] = [up(node, (q) => q.getExtras().of), up(to, (q) => (moves(q) ? q.getName() : null))];
-      if (!same || off > 0.01) bad(id, `轉軸和平常版不同${off > 0.01 ? `，位置差 ${len(off)}` : ''}`); if ((a || null) !== b) bad(id, `上一層要跟著 ${b || '機身'}，現在是 ${a || '機身'}`);
+      if (!to) { bad(id, 'of 指到的零件，平常版沒有'); continue; } if (!moves(to) && kindOf(id) !== 'drop') { bad(id, 'of 只能指到有轉軸的零件或 drop_ 開頭的零件'); continue; }
+      if (moves(to) || moves(node)) {
+        const y = to.getExtras(); const off = Math.hypot(...node.getWorldTranslation().map((v, k) => v - to.getWorldTranslation()[k])); const same = canon(AXIS.map((k) => x[k] ?? null)) === canon(AXIS.map((k) => y[k] ?? null)); if (!same || off > 0.01) bad(id, `轉軸和平常版不同${off > 0.01 ? `，位置差 ${len(off)}` : ''}`);
+        const w = aim(to); if (aim(node).some((v, k) => Math.abs(v - w[k]) > 0.01)) bad(id, '節點的方向或大小和平常版不同，會轉歪');
+      }
+      const [a, b] = [up(node, (q) => (q.getExtras().piece ? null : q.getExtras().of)), up(to, (q) => (moves(q) ? q.getName() : null))]; if ((a || null) !== b) bad(id, `上一層要跟著 ${b || '機身'}，現在是 ${a || '機身'}`);
+      const T = keep(id, () => own(to, alone)); const F = own(node, part); if (!F.length) { bad(id, '底下沒有網格，遠看會整件不見'); continue; } if (!T.length) continue;
+      const [p, q] = [bbox(T), bbox(F)]; const gap = Math.max(...p.lo.map((v, k) => Math.max(Math.abs(v - q.lo[k]), Math.abs(p.hi[k] - q.hi[k])))); const most = Math.max(0.05, Math.min(0.25, Math.max(...p.size) * 0.1)); if (gap > most) bad(id, `網格和平常版的外框差 ${len(gap)}，最多 ${len(most)}：要照放下、還沒掉的樣子畫在原位`);
+      const dots = keep(`${id} 外面`, () => apart(T, keep('機身', () => tree(own(L0, alone))))); for (const [what, S] of solids()) if (twice(dots, S)) bad(id, `${what} 裡又畫了一份：收起來、掉了以後那一份還在`);
     }
+    has.set(root.getName(), new Set(list.filter((n) => !n.getExtras().piece).map((n) => n.getExtras().of).filter((id) => id !== undefined)));
   }
+  for (const id of new Set([...has.values()].flatMap((x) => [...x]))) { const no = [...has].filter(([, x]) => !x.has(id)).map(([k]) => k); if (no.length) hit({ check: 'of', node: id, n: no.length, bad: false, text: `零件 ${id}：${no.join('、')} 沒有寫 of，換到那一層會突然冒出來或不見` }); }
 }
 // 24 份一起擺：最遠一層只有一種材質、一片網格，引擎才能一次畫完。飛機寫了 of 的零件要能單獨動，另外算：每件 1 次、同一種材質、最多 10 件
 export const MOST = 10;
