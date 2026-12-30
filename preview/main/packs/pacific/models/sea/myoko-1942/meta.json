@@ -19,7 +19,7 @@
     "妙高和羽黑先用同一份"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.31",
+  "libVersion": "0.1.32",
   "tris": {"LOD0": 90088, "LOD0-own": 84048, "LOD1": 10875, "LOD2": 1941},
   "draws": {"LOD0": 124, "LOD1": 10, "LOD2": 1},
   "nodes": 186,
