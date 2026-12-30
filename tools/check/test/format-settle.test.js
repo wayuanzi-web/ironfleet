@@ -191,17 +191,17 @@ function shuffled(pick, rnd) {
     const two = rnd() < 0.15 && by === 'choice' ? { set: goal, to: sunk(pick(names)) } : pick(Object.entries(SPOTS).filter(([k]) => k !== 'around').map(([, f]) => f))(pick(names));
     return [[...one, two], one, [two]][Math.floor(rnd() * 3)];
   };
-  // 原文別處沒寫過的兵器、武器：多一隊、換一型、任務條點一種武器。who＝可以點誰的名
-  const fresh = (who = [...names, 'bb1']) => pick([
-    { add: 'segments.single-run.groups', item: { ...clone(s.groups.find((g) => g.id === 'cap1')), id: pick(['n1', 'n2']), unit: '_fake.fat-goose', order: order(who) } },
+  // 原文別處沒寫過的兵器、武器：多一隊、換一型、任務條點一種武器。who＝可以點誰的名，ids＝新的那一隊叫什麼
+  const fresh = (who = [...names, 'bb1'], ids = ['n1', 'n2']) => pick([
+    { add: 'segments.single-run.groups', item: { ...clone(s.groups.find((g) => g.id === 'cap1')), id: pick(ids), unit: '_fake.fat-goose', order: order(who) } },
     { set: G(pick(names), '.unit'), to: '_fake.odd-swan' },
     { set: 'segments.single-run.roles.pilot.bar.text', to: 'bar.hits' },
     { set: 'segments.single-run.roles.pilot.bar.show', to: { hit: { group: pick(who), by: 'player', weapon: pick(['_fake.odd-shell', '_fake.strange-crate']), atLeast: 1 } } },
   ]);
   const add = (l, x) => (l.some((y) => touches(pathOf(x), pathOf(y) ?? '')) ? l : [...l, x]);
   for (const by of ['choice', 'variant']) if (rnd() < 0.7) NAMERS[by](j, rnd() < 0.4 ? add(patch(by).filter((x) => !x.group), fresh()) : patch(by));
-  // 無雙自己等一下會拿掉 x1～x3，同一層又點名就是寫錯（檢查會擋），所以只點 bb1
-  if (rnd() < 0.3) { const x = fresh(['bb1']); const k = Object.keys(x).find((y) => y === 'set' || y === 'add'); (s.rampage.patch ??= []).push({ ...x, [k]: x[k].replace('segments.single-run.', '') }); }
+  // 無雙自己等一下會拿掉 x1～x3，同一層又點名就是寫錯（檢查會擋），所以只點 bb1；名字也不和別層撞
+  if (rnd() < 0.3) { const x = fresh(['bb1'], ['n0']); const k = Object.keys(x).find((y) => y === 'set' || y === 'add'); (s.rampage.patch ??= []).push({ ...x, [k]: x[k].replace('segments.single-run.', '') }); }
   // 難度只准動任務的門檻與 hopeless
   if (rnd() < 0.3) j.byDifficulty = { hard: { patch: [rnd() < 0.5 ? { set: goal.replace(/win$/, 'hopeless'), to: { sink: { group: pick(names), atLeast: 1 } } } : { set: goal.replace(/common\.win$/, 'common.hopeless'), to: { hit: { group: 'player', weapon: '_fake.odd-eel', atLeast: 9 } } }] } };
   if (rnd() < 0.3) defang(j).patch = [{ set: `groups.${pick(['dd3', ...names])}.at`, to: '@spawn_x' }]; // 題目只准改環境與位置
