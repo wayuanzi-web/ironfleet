@@ -40,3 +40,6 @@ test('甲板上停的那一架：零件檔就是同一份參數算出來的，�
   assert.equal(fs.readFileSync(FILE, 'utf8'), text(deck(PLAN)), 'plan.mjs 改了：重跑 node tools/models/patches/e13a/deck.mjs'); const p = [...shapes(deck(PLAN).shapes).values()].flatMap((s) => s.p); const [lo, hi] = box(Array.from({ length: p.length / 3 }, (_, i) => p.slice(i * 3, i * 3 + 3)));
   const [a, b] = box(whole()); lo.forEach((v, i) => { const up = i === 1 ? -KEEL : 0; assert.ok(Math.abs(v - a[i] - up) < 0.08 && Math.abs(hi[i] - b[i] - up) < 0.08, `第 ${i} 軸 ${v}～${hi[i]}，會飛的 ${a[i] + up}～${b[i] + up}`); });
 });
+test('照三視圖量的比例：浮筒頭比槳帽尖還前面，槳葉打不到浮筒；停放高度跟著浮筒底', () => {
+  const bow = PLAN.floats.rows[0][0]; assert.ok(PLAN.nose - bow > 0.35 && PLAN.nose - bow < 0.55, `差 ${PLAN.nose - bow}`); const deckAt = PLAN.floats.rows.find((r) => r[0] > PLAN.prop.at[2])[4]; assert.ok(-PLAN.prop.r - deckAt > 0.08, '槳葉碰到浮筒'); assert.ok(Math.abs(PATCH.groundY + KEEL) < 1e-6);
+});
