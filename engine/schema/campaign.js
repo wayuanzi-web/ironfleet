@@ -10,7 +10,7 @@ import { checkSegment, checkAim } from './checks/segments.js';
 import { checkLoadouts, checkOrderPart, checkCalled } from './checks/parts.js';
 import { checkRampage, checkTimes } from './checks/rampage.js';
 import { checkRoutes } from './checks/routes.js';
-import { checkArrivals, noteSlots } from './checks/numbers.js';
+import { checkArrivals, noteSlots, whereIn } from './checks/numbers.js';
 import { noteLasting } from './checks/lasting.js';
 import { checkChain, gapOf, hiddenBy, sceneOf, segmentFinder, settle } from './settle.js';
 
@@ -177,7 +177,8 @@ function each(file, report, look, slots) {
         c.object('段', S, `segments.${S.id}`);
         checkSegment(D, S, report, look);
         const A = S.world?.terrain === 'open-sea' ? S.world.anchors : look.anchors?.(S.world?.terrain)?.anchors;
-        checkArrivals(S, report, look, (name) => { const a = A?.[name.slice(1)]; return a?.line ?? (a?.at ? [a.at] : null); });
+        const spots = (name) => { const a = A?.[name.slice(1)]; return a?.line ?? (a?.at ? [a.at] : null); };
+        checkArrivals(S, report, look, spots, whereIn(S, spots));
         if (plain) slots.push({ chain: ch.id, segment: S.id, arms: pick.arms, rampage: pick.rampage, ...noteSlots(D, S, pick.arms, pick.rampage, classOf, report) });
       }
       checkChain(D, ch, c);

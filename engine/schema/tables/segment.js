@@ -169,11 +169,12 @@ export default {
     id: [code, MUST, '—', 'CAP-11'],
     path: [path, MUST, '—', 'CAP-11'],
     altM: [list(num(0), 1), '飛機必', '接點的 `up`', 'CAP-11', '和 `path` 一樣多，或一個數'],
+    arriveM: [num(1), MAY, '整條走完', 'CAP-11', '`arriveAt` 說的是到離入口幾公尺的地方（投彈點），後面那一段是脫離'],
     waves: [list(o('波'), 1), MUST, '—', 'CAP-11'],
   },
   波: {
     group: [code, MUST, '—', 'CAP-11'],
-    arriveAt: [num(0), MUST, '—', 'CAP-11', '第一架到路徑終點的秒數'],
+    arriveAt: [num(0), MUST, '—', 'CAP-11', '第一架到走廊 `arriveM` 那裡的秒數，沒寫 `arriveM` 就是到終點；從入口進場的時刻由它倒推'],
     spacingM: [num(0), MAY, '`200`', 'CAP-11'],
     targets: [list(grp, 1), MUST, '—', 'CAP-24'],
     ifTargetGone: [en('next', 'standing', 'nearest', 'leave'), MAY, '`"next"`', 'CAP-24', '和命令同一組，照抄'],

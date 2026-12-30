@@ -208,7 +208,7 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
     tables, groups,
     // 併在一起的群有自己的名字，任務會問它
     sets: { ...S.sets, ...Object.fromEntries(scale.filter((x) => !groups.some((g) => g.id === x.id)).map((x) => [x.id, x.groups])) },
-    lanes: S.lanes.map((l) => ({ id: l.id, path: laneAt(raw, S, l), waves: l.waves })), events: S.events,
+    lanes: S.lanes.map((l) => ({ id: l.id, path: laneAt(raw, S, l), ...(l.arriveM !== undefined && { arriveM: l.arriveM }), waves: l.waves })), events: S.events,
     choices: choices.map((c) => readyPart('選擇', c, place)),
     scale, rampage: rampageOf(run, file, mine, long ? core.playedSec({ ...run, path: run.path.slice(0, -1) }) : 0), boost: me ? boostOf(run, file, raw, me.id, mine) : null,
     roles, player: me ? { role: me.id, seat: me.seat, preset: me.preset } : null,

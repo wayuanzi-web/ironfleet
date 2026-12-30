@@ -1,7 +1,8 @@
-// 數字：同場幾個（名額，只列出）、來襲幾秒到（算出來和寫的不合就擋）。
+// 數字：同場幾個（名額，只列出）、來襲幾秒到（飛不到就擋）。
 import { SLOTS, SLOT_OF, MOVES } from '../tables/index.js';
 import { members } from './segments.js';
 import { idOf } from './rampage.js';
+import { marksOf, pointAt, reachOf } from '../lanes.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 export const countOf = (g) => (isObj(g.count) ? Math.max(...g.count.table.map((t) => t[1])) : g.count ?? 1);
@@ -44,25 +45,46 @@ export function noteSlots(file, S, arms, x, classOf, report) {
   return n;
 }
 
-/** 走廊：長度 ÷ 機種的巡航速度，和 arriveAt 差超過一成就擋，並說正確的秒數。spots(接點名)→ 一串點 */
-export function checkArrivals(S, report, look, spots) {
+/**
+ * 走廊：入口到「算到了」那一點的長度（arriveM，沒寫就是整條）÷ 速度。比它早一成以上就擋，因為飛不到，並說最早幾秒；晚到的不擋，晚一點從入口進場。
+ * 寫了 arriveM 的，列出那一點離第一個目標多遠。spots(接點名)→ 一串點；where(名字)→ 開場在哪裡，算不出來是 null
+ */
+export function checkArrivals(S, report, look, spots, where = () => null) {
   for (const l of S.lanes ?? []) {
-    const q = `segments.${S.id}.lanes.${l.id}.altM`;
+    const p = `segments.${S.id}.lanes.${l.id}`;
     // 走廊接點自己帶高度；一點一點寫的沒有
     const flat = Array.isArray(l.path) && !l.path.some((x) => typeof x === 'string' || x.length > 2);
-    if (flat && l.altM === undefined && l.waves.some((w) => look.unit?.(S.groups.find((g) => g.id === w.group)?.unit)?.class === 'air')) report.bad(q, '走的是飛機，路線又是一點一點寫的，要寫每一點多高（或一個數）');
-    if (Array.isArray(l.path) && l.altM && ![1, l.path.length].includes(l.altM.length)) report.bad(q, `要一個數，或和路線一樣 ${l.path.length} 個，現在 ${l.altM.length} 個`);
-    const line = typeof l.path === 'string' ? spots(l.path) : l.path.map((x) => (typeof x === 'string' ? spots(x)?.[0] : x));
-    if (!line || line.some((x) => !x)) continue;
-    const metres = line.slice(1).reduce((n, b, i) => n + Math.hypot(b[0] - line[i][0], b[1] - line[i][1], (b[2] ?? 0) - (line[i][2] ?? 0)), 0);
+    if (flat && l.altM === undefined && l.waves.some((w) => look.unit?.(S.groups.find((g) => g.id === w.group)?.unit)?.class === 'air')) report.bad(`${p}.altM`, '走的是飛機，路線又是一點一點寫的，要寫每一點多高（或一個數）');
+    const flown = typeof l.path === 'string' ? spots(l.path) : l.path.map((x) => (typeof x === 'string' ? spots(x)?.[0] : x));
+    const n = (typeof l.path === 'string' ? flown : l.path)?.length;
+    if (n && l.altM && ![1, n].includes(l.altM.length)) report.bad(`${p}.altM`, `要一個數，或和路線一樣 ${n} 個，現在 ${l.altM.length} 個`);
+    if (!flown || flown.some((x) => !x)) continue;
+    // 另外寫了高度的，開場照寫的飛，長度也照它算
+    const line = l.altM ? flown.map(([x, y], i) => [x, y, l.altM[i] ?? l.altM[0]]) : flown;
+    const all = marksOf(line).at(-1);
+    if (l.arriveM > all + 1) { report.bad(`${p}.arriveM`, `寫離入口 ${l.arriveM} 公尺，走廊全長只有 ${Math.floor(all)} 公尺`); continue; }
+    const metres = reachOf(line, l.arriveM);
+    const what = l.arriveM === undefined ? '走廊長' : '從入口到那裡';
+    const here = l.arriveM === undefined ? null : pointAt(line, metres);
     for (const w of l.waves) {
       const G = S.groups.find((g) => g.id === w.group);
       const speed = G?.speed ?? cruiseOf(look.unit?.(G?.unit));
-      if (!speed) continue;
-      const sec = metres / speed;
-      if (Math.abs(sec - w.arriveAt) > sec * 0.1) report.bad(`segments.${S.id}.lanes.${l.id}.waves`, `${w.group} 寫第 ${w.arriveAt} 秒到，可是走廊長 ${(metres / 1000).toFixed(1)} 公里、每秒 ${Math.round(speed)} 公尺，要 ${Math.round(sec)} 秒`);
+      if (speed) {
+        const sec = metres / speed;
+        if (w.arriveAt < sec * 0.9) report.bad(`${p}.waves`, `${w.group} 寫第 ${w.arriveAt} 秒到，可是${what} ${(metres / 1000).toFixed(1)} 公里、每秒 ${Math.round(speed)} 公尺，最早要 ${Math.round(sec)} 秒`);
+      }
+      const at = here && where(w.targets[0]);
+      if (at) report.info(`${p}.arriveM`, `${w.group} 算到的那一點（離入口 ${l.arriveM} 公尺），離第一個目標 ${w.targets[0]} 開場的位置 ${Math.round(Math.hypot(here[0] - at[0], here[1] - at[1]))} 公尺`);
     }
   }
+}
+/** 一個名字開場在哪裡（[東, 北]）：分隊、角色、場上的一群（看第一隊）。走廊裡的、還沒擺的、角色站在船上的算不出來 */
+export function whereIn(S, spots) {
+  const spot = (v) => { const p = typeof v === 'string' ? spots(v)?.[0] : Array.isArray(v?.[0]) || typeof v?.[0] === 'string' ? spot(v[0]) : v; return Array.isArray(p) ? p : null; };
+  return (name) => {
+    const n = members(S, name)[0];
+    return spot(S.groups.find((g) => g.id === n)?.at ?? S.roles?.[n]?.start?.at);
+  };
 }
 /** 巡航速度：先看動法的 cruise，沒有就用最高速的八成 */
 export function cruiseOf(unit) {
