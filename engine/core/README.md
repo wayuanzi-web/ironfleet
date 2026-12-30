@@ -71,12 +71,13 @@ route.nextStep(run, campaign);                               // nextStep、judge
 | `goalOf(run, campaign)` | 最後一步那一段的任務，換好的：鏈有自己的用鏈的，沒有用這個角色的 |
 | `swap(名字, campaign)`、`kinds` | 條件裡的 `@接點` `@規則` 換成內容；條件表（`docs/plans/08-conditions.json` 的「要守」） |
 
-- **組開場**（`buildSetup`）：`goal` 放 `route.taskOf(run, campaign)`，`watch` 放 `route.watchList(run, campaign)`，`chainState` 放 `route.chainState(run, campaign)`，`carryIn()` 要的 `holds` 用 `route.holdsBefore(run, campaign)`。不要自己拼 `mid`、`ahead`、`names` 那幾格。只有一段的，`taskOf` 原樣給回 `goalOf`。
+- **組開場**（`buildSetup`）：`goal` 放 `route.taskOf(run, campaign)`，`watch` 放 `route.watchList(run, campaign)`，`chainState` 放 `route.chainState(run, campaign)`，`carryIn()` 要的 `holds` 用 `route.holdsBefore(run, campaign)`。`rampage.usedSec` 用 `route.playedSec(前面的整場紀錄)`，不要自己加 `step`（要扣掉等彈落地的）。不要自己拼 `mid`、`ahead`、`names` 那幾格。只有一段的，`taskOf` 原樣給回 `goalOf`。
 - **戰鬥中**：中間段沒有贏的條件，不發 `condition`；整條鏈的任務，任務條與條件事件連前面的段一起算；`endWhen`、時間表、段自己的任務只看這一段。
 - **離開以後電腦怎麼開**：照這一隊的命令；沒有命令，而這一段還有沒做到的 `reach` `returned` `escape`，就往那裡開；都沒有就在原地繞。不開火、不自己離場，被打沉照樣算。
 - **飛出場外是離場，不是沒了**：人和載具都還在，不扣命。鏈的後面還有步的（段、航程、選擇，像投完彈再飛一段航程回家），坐著飛出去等於按了「離開」；這一段就是最後一步的（含只有一段的），坐著飛出去照舊算玩家沒了。帶到下一段（`carryIn()`），玩家開過的、和這一段要開的那個角色照原本的傷與彈接著開；其他單位照實還是離場。真的被擊落的才照命的規則換一架新的。
-- **合稱只在自己那一段有效**：整條路線問的條件用了兩段指不同隊的名字，要寫 `segment`；沒寫就丟例外，說出兩邊各是誰。只有一段寫、或各段寫得一樣的不用。檢查工具用 `route.meanings(名字, run, campaign)` 先擋，超過一筆就是不一樣。
+- **合稱只在自己那一段有效**：整條路線問的條件用了兩段指不同隊的名字，要寫 `segment`；沒寫就丟例外，說出兩邊各是誰。只有一段寫、或各段寫得一樣的不用。合稱互相包含的，開場就丟例外。檢查工具用 `route.meanings(名字, run, campaign)` 先擋，超過一筆就是不一樣。
 - **收場那一刻**：受了致命傷還沒沉的就算沉（玩家自己那艘也是，照 `onPlayerLost` 走）；帶到下一段已經是 `gone`，不會再算一次。已經到收場、只在等東西落地時才被打沉，不算玩家沒了。
+- **等落地的時候全場停火**：中間段停手以後，兩邊都不再射、不再放新的進場（時間表叫的也在外面等），只讓已經射出去的落地，所以等的時候新來的打不沉要保住的。機槍與高射砲的彈不等，但還在飛的照樣算。這段時間記在 `BattleResult.waited`，不算進無雙的場長上限；時間表寫死的 `end` 也不再理會。只有一段的、最後一段的，到了 `endWhen` 或「看結算」出來以後按的，這兩條一樣（不停火）；提早按離開的不適用
 - **跨段數的限制**：`close`、`strafe-chain`、`streak` 要在同一段裡做滿，不跨段湊；同一隊兩段都到同一個地方，`reach` 各算一次。
 
 ## 每一支在做什麼
