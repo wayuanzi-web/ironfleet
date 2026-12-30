@@ -93,8 +93,13 @@ export async function layers(S, lods, len, { last = null } = {}) {
 }
 // 自己做的模型：湯清單 → 每一層的湯清單
 export async function shrink(list, lods, len) {
-  const mats = []; const p = []; const mat = []; for (const s of list) { const k = `${s.kind}|${s.lib || ''}`; let m = mats.findIndex((x) => x.k === k); if (m < 0) m = mats.push({ k, kind: s.kind, lib: s.lib }) - 1; for (const x of s.p) p.push(x); for (let i = 0; i < s.p.length; i += 9) mat.push(m); }
-  return (await layers({ p, c: new Array(p.length).fill(1), uv: new Array((p.length / 3) * 2).fill(0), mat, mats }, lods, len)).map(({ S, ...log }) => ({ ...log, soups: S.mats.map(({ kind, lib }, m) => ({ kind, lib, p: S.mat.flatMap((x, t) => (x === m ? S.p.slice(t * 9, t * 9 + 9) : [])) })).filter((s) => s.p.length) }));
+  const mats = []; const p = []; const mat = []; const of = (s, c) => { const k = `${s.kind}|${s.lib || ''}|${c ? s.tints[c].id : ''}`; const m = mats.findIndex((x) => x.k === k); return m < 0 ? mats.push({ k, kind: s.kind, lib: s.lib, c, tints: s.tints }) - 1 : m; }; for (const s of list) { const m = s.paint ? null : of(s, 0); for (const x of s.p) p.push(x); for (let i = 0; i < s.p.length; i += 9) mat.push(m ?? of(s, s.paint[i / 9])); }
+  return (await layers({ p, c: new Array(p.length).fill(1), uv: new Array((p.length / 3) * 2).fill(0), mat, mats }, lods, len)).map(({ S, ...log }) => ({ ...log, soups: back(S) }));
+}
+// 同一種材質的收回一份湯；有上漆的（船底、水線帶）連著算法線，所以不照顏色分開
+function back(S) {
+  const out = new Map(); S.mats.forEach((q, m) => { const k = `${q.kind}|${q.lib || ''}`; const s = out.get(k) || out.set(k, { kind: q.kind, lib: q.lib, p: [], paint: [], tints: null }).get(k); if (q.tints) s.tints = q.tints; S.mat.forEach((x, t) => { if (x !== m) return; for (let i = 0; i < 9; i++) s.p.push(S.p[t * 9 + i]); s.paint.push(q.c); }); });
+  return [...out.values()].filter((s) => s.p.length).map(({ kind, lib, p, paint, tints }) => (paint.some(Boolean) ? { kind, lib, p, paint, tints } : { kind, lib, p }));
 }
 // 會很多份一起擺的（驅逐艦、飛機），最遠一層只准一種材質：減完面以後，每個三角形到減面前的模型上找最近的面、取平均色，變成一格色票（色票之後由 swatch 併成一張小圖）。頂點顏色不動
 async function plain(doc, S, src) {
