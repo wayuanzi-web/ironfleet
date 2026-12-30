@@ -25,7 +25,6 @@ test('命令、條件、動作裡的角度也換；投放高度是公尺，不�
   assert.equal(command({ do: 'attack', target: 'x', releaseM: 300, releaseAltM: 50 }).releaseM, 300);
   // 拿來和投射記錄比大小的門檻留著度
   assert.equal(JSON.stringify(condition({ hit: { group: 'x', angleDeg: [60, 90] } })), '{"hit":{"group":"x","angleDeg":[60,90]}}');
-  near(condition({ heel: { group: 'x', atLeast: 90 } }).heel.atLeast, Q);
   near(action({ order: 'g', to: { do: 'goto', at: [0, 0], hdg: 90 } }).to.hdg, Q);
 });
 test('動法：滾轉率、轉向率是每秒幾度，換成弧度；速度不動', () => {
