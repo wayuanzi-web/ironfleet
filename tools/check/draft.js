@@ -5,9 +5,9 @@ const { json } = require('./lib.js');
 const { open, checkOne, kindOf, capsOf } = require('./format/pack.js');
 const { lines, blocks } = require('../../engine/schema/report.js');
 
-function draft(root, file, { full = false, all = false } = {}) {
+function draft(root, file, { full = false, all = false, over } = {}) {
   if (!kindOf(file)) throw new Error(`不認得這個位置：${file}。放對資料夾才知道是哪一種檔，位置見 docs/howto/check/format.md`);
-  const w = open(root);
+  const w = open(root, { over });
   const { report } = checkOne(w, file);
   // 用到還沒做的能力：一項一行，連它指到的兵器、武器、場景一起看
   const { caps } = json(root, 'docs/caps.json');

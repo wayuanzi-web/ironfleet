@@ -1,0 +1,12 @@
+{
+ "source": {"author":"本專案（照公開的尺寸數字做的）","license":"自己做的"},
+ "checked": "2026-12-30",
+ "year": "1942",
+ "refs": [{"title":"NavWeaps：12 cm/45 10th Year Type","url":"https://navweaps.com/Weapons/WNJAP_47-45_10ns.php","license":"查不到（頁面沒有授權說明）；只取數字"}],
+ "dims": [
+  {"item":"砲身全長","value":5.604,"unit":"公尺","conf":"單源"},
+  {"item":"單裝砲座重","value":"7.8（B 型）、10.0（B2 型）","unit":"公噸","conf":"單源"},
+  {"item":"俯仰、轉速","value":"−10 到 75 度；俯仰每秒 6.5 度、旋轉每秒 10 度（B2 型）","unit":"","conf":"單源"},
+  {"item":"砲耳高、前盾、底座","value":"砲耳高 1.75、砲口離砲耳 4.55","unit":"公尺","conf":"推估","note":"沒有看過圖；前盾只有「三〇年代起很多單裝砲加了輕便的盾」這一句"}
+ ]
+}

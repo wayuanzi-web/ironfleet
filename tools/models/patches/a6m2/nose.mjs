@@ -5,11 +5,14 @@ import { cowl as cowl0, trim as trim0 } from '../plane/parts.mjs';
 // 引擎罩照樣板；下巴另外貼一個往前開口的扁斗，前面平、後面收進罩裡
 export function cowl(P, M, A) {
   cowl0(P, { ...M, lining: M.black }, A); const c = P.chin; // 罩子裡面和外面一樣黑
-  const R = curve(P.cowl.rows.map((r) => [r[0], r[2]])); const { uv } = P; const deep = (z) => c.drop * (1 - ease((z - mix(c.z0, c.z1, 0.45)) / ((c.z1 - c.z0) * 0.55)));
-  // 一圈的下半：x 從左到右，貼著罩子的邊往裡沉 2 公分，中間往下鼓。k 往內縮（開口的內壁）
-  const row = (z, k = 0) => range(-1, 1, 16).map((t) => { const x = Math.sin((t * Math.PI) / 2) * (c.half - k); const base = -Math.sqrt(R(z) ** 2 - x * x) + 0.02; const u = Math.abs(x) / (c.half - k); return [x, base - (0.02 + deep(z) - k) * (1 - u ** 3.4) ** (1 / 2.4), z]; });
-  const zs = [0.008, 0.02, 0.09, 0.17, 0.25, 0.32, 0.38, 0.44, 0.5].map((d) => c.z0 + d).filter((z) => z < c.z1); const skin = grid([...zs, c.z1].map((z, i) => row(z, i ? 0 : 0.004).map((p) => [...p, ...uv(p[0] >= 0 ? 'fusR' : 'fusL', z, P.under + Math.abs(p[0]) * 0.4)])));
-  A.air(M.skin, smooth(skin, 45), 'nose'); A.air(M.black, smooth(grid([[0.008, 0.004], [0, 0.01], [0.006, 0.017], [0.16, 0.02]].map(([d, k]) => row(c.z0 + d, k)), { flip: true }), 60), 'nose'); A.air(M.dark, face(row(c.z0 + 0.15, 0.018), [0, 0, -1]), 'nose');
+  const R = curve(P.cowl.rows.map((r) => [r[0], r[2]])); const { uv } = P; const deep = curve(c.deep);
+  // 一圈的下半：x 從左到右，貼著罩子的邊往裡沉 2 公分，中間往下鼓
+  const row = (z) => range(-1, 1, 16).map((t) => { const x = Math.sin((t * Math.PI) / 2) * c.half; const base = -Math.sqrt(R(z) ** 2 - x * x) + 0.02; const u = Math.abs(x) / c.half; return [x, base - (0.02 + deep(z)) * (1 - u ** 4) ** (1 / 2.6), z]; });
+  A.air(M.skin, smooth(grid([c.z0, ...range(c.z0 + 0.012, c.z0 + 0.1, 5), ...range(c.z0 + 0.14, c.z1, 9)].map((z) => row(z).map((p) => [...p, ...uv(p[0] >= 0 ? 'fusR' : 'fusL', z, P.under + Math.abs(p[0]) * 0.4)]))), 45), 'nose');
+  // 唇口上的開口：一圈邊、往裡一段風道、底是黑的
+  const [r0, r1] = c.open; const w = c.half - 0.012; const z = c.z0 - 0.012; const arc = (r, k, back) => range(-1, 1, 10).map((t) => { const x = t * (w - k); return [x * back, -Math.sqrt(r * r - x * x), z]; }); const loop = (k) => [...arc(r0 + k, k, 1), ...arc(r1 - k, k, -1)];
+  const ring = [[0.02, 0], [0.002, 0.001], [0, 0.005], [0.003, 0.009], [0.012, 0.011]].map(([d, k]) => loop(k).map((p) => [p[0], p[1], z + d])); A.air(M.black, smooth(grid(ring, { wrap: true }), 60), 'nose'); A.air(M.black, smooth(grid(ring, { wrap: true, flip: true }), 60), 'nose'); A.air(M.dark, face(ring.at(-1), [0, 0, -1]), 'nose');
+  const lip = row(c.z0); A.air(M.black, smooth(grid([lip, lip.map((p) => [p[0] * 0.96, Math.max(p[1], -r1 + 0.004), z + 0.004])]), 60), 'nose');
 }
 
 // 集合排氣管：從最下面那片風門底下出來，貼著機身往後，出口斜切
