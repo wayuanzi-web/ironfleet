@@ -1,0 +1,30 @@
+{
+ "id": "common.bomb",
+ "schema": 1,
+ "class": "bomb",
+ "chargeKg": 202,
+ "massKg": 447,
+ "reloadSec": 0.6,
+ "damage": {
+  "kind": "blast",
+  "power": 400,
+  "radiusM": 45,
+  "igniteP": 0.5
+ },
+ "dragK": 1.5e-05,
+ "sources": [
+  {
+   "field": "chargeKg",
+   "url": "https://en.wikipedia.org/wiki/Mark_83_bomb"
+  },
+  {
+   "field": "massKg",
+   "url": "https://en.wikipedia.org/wiki/Mark_83_bomb"
+  }
+ ],
+ "assumed": [
+  "reloadSec",
+  "damage",
+  "dragK"
+ ]
+}
