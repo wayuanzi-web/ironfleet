@@ -13,6 +13,7 @@ const { checkLang, checkPair, checkUsed, unused, starIds, parse, widthOf } = req
 const { used, ready } = require('../caps.js');
 const { tryout } = require('./tryout.js');
 const SPECIAL = require('./settings.json');
+const { released } = require('../public.json');
 
 const KINDS = [
   [/^packs\/([^/]+)\/campaigns\/([^/]+)\.json$/, 'campaign'], [/^packs\/([^/]+)\/overrides\/([^/]+)\.json$/, 'overrides'],
@@ -64,7 +65,9 @@ function open(root, { over = {} } = {}) {
           const j = read(`packs/${pack}/campaigns/${id}.json`);
           const cs = j?.chains?.filter((c) => c.scene === scene);
           if (!cs?.length) return null;
-          return { tier: j.tier, roles: [...new Set(cs.flatMap((c) => c.steps.flatMap((s) => s.roles ?? [])))], arms: [...new Set(cs.flatMap((c) => c.arms))] };
+          // 假的包不發佈，沒有公開名單可以對
+          const open = read(`packs/${pack}/pack.json`)?.fake ? undefined : released.some((x) => x.startsWith(`${pack}.${id}/${scene}/`));
+          return { tier: j.tier, open, roles: [...new Set(cs.flatMap((c) => c.steps.flatMap((s) => s.roles ?? [])))], arms: [...new Set(cs.flatMap((c) => c.arms))] };
         },
       };
     },

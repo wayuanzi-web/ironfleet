@@ -78,6 +78,21 @@
 
 沒做、照提案留給後面：海況 7、8 的浪多高、雲牆怎麼擋視線（8-wx7，現在用了會被 CAP-101 擋）；船怎麼搖、散布怎麼乘（8-wx6，CAP-100）；倍率乘進分數、面板、小圖示（1-wx3，CAP-99）。引擎現在沒有任何程式讀 `scoreMul`，挑戰卡的也還沒有。時間表 `env` 途中換的雲，不看雲的三條。
 
+## 11-3a：主線的格式與進度（2026-12-30）
+照 `docs/plans/06-mainline.md` 第 10 節。寫錯的樣本在 `packs/_fake/bad/mainline.json`；怎麼用在 `engine/schema/README.md`「主線」。
+
+| 自己決定的 | 為什麼 | 怎麼退回 |
+|---|---|---|
+| 時間線升到第 2 版，舊檔自動升：沒寫兵器的補「史實」，卡的代號照順序給 | `card` 變必填、`arms` 的預設改了意思，照規矩要升版。現在只有假內容包有時間線 | `migrate/index.js` 拿掉登記 |
+| 主線的場要在 `tools/check/public.json` 上，不在就擋（主控同意） | 「全部在公開名單上」只看 `tier` 不夠；假的包不發佈，不查 | `checks/files.js` 拿掉那一行 |
+| 支線一定緊接在它那一場後面；有主線就一定有一張終戰卡 | 「照順序」只有一種讀法；走完看終戰卡 | `checks/files.js` 的 `mainline()` |
+| 一格一張卡，不共用；最多 3 行 | 每一張看起來要一樣，不然看得出哪裡帶過 | 同上；`tables/lang.js` 的 `LINE_ROWS` |
+| 這一版沒有的場，進度照留 | 下次加回來還在 | `mainline.js` 的 `fitLine()` 濾掉 |
+| 現在這一站不見了，從最後一個有紀錄的往下接 | 插在前面的新場不會把人拉回去 | 同上 |
+| 備份碼合起來時，同一場自己過的優先；「現在這一站」照這支手機的 | 存檔的合併就是這樣，沒有改它 | `engine/save/` |
+
+「歷史上，……」與「你打沉過它」那兩句的代號還沒定：提案說做主線畫面時再做（定案第 16 項）。要的話是加選填格，不用升版。
+
 ## 還沒做，已經知道的
 - **場景外圈超過 60 公里**：檢查與開場都照場景檔的外圈判，已補測試（`format-reach.test.js`）。沒有場景檔的草稿只提醒「要有外圈」，不擋；還沒有真的超過 60 公里的場景可以試，遠處好不好看、跑不跑得動沒驗過。
 - 收檔會漏一種：無雙先拿掉一隊，只在無雙的挑戰卡甲把它加回來，挑戰卡乙換它的機型。乙單獨看時那一隊不在，新機型沒收。檢查會擋，但訊息說「沒有兵器」。補法：`reach.js` 把每一筆補丁自己寫的內容也掃一次。
@@ -94,6 +109,7 @@
 ## 請主控轉給別條線
 - **09（1-9、1-wx3）**：挑變化用 `drawVariants(campaign, { chosen, times, roll })`，回傳 `{ variants, dropped }`；`variants` 直接寫進整場紀錄，`dropped` 是玩家選了卻用不了的原因。`roll` 用這一局的種子算，例如 `const s = stream(seed, 'variants')`、`() => next(s)`。成績多一格選填的 `RecordEntry.variants`。兩排的格子直接列 `variants` 裡 `set` 是 `weather`、`time` 而且 `by` 是 `player` 的；「照這一場」是同一組裡不寫 `by` 的那幾筆。
 - **03（8-wx6）**：船的 `sway.maxRad`（載入時換成弧度）、`seaAim` 都是第一個＝海況 0，超出長度用最後一個。
+- **09（11-3b）**：主線那七支函式在 `engine/public.d.ts` 的「主線」。過場頁的字是 `station.card`，`\n` 換行。`linePlay` 的 `why` 有字就要講；`card-only` 是只看卡、直接往下。
 - **21、22**：掛點的 `kinds` 用兵器表 `class` 那一套字（`gun` `bomb` `rocket` `missile` `torpedo` `depth` `shell` `flak` `store`），副油箱是 `store`。零戰的 `belly` 現在寫 `tank`，掛副油箱會被擋，要改 `store`。F/A-18 的 `aam-short`、`aam-medium`、`agm`、`asm` 也不是那一套字，什麼飛彈都掛不上，要改 `missile`。檢查現在會提醒。艦上放飛機的彈射位（`floatplane`）不掛武器，不受影響。
 - **07**：`attack` 的 `part` 可能是一整類（`aa`、`turret`），不只是一個分區名。
 - **00**：`package.json` 請加 `"draft": "node tools/check/draft.js"`、`"migrate": "node tools/check/format/migrate.js"`；鎖地基時跑 `node tools/check/format/lock.js --write`。

@@ -33,6 +33,17 @@ const setup = buildSetup(run, campaign, core);                          // 開�
 
 `fitRun` 說接得上的，`buildSetup` 就組得出來。選項不在了、新版多問了一題，用新版的預設；有條件才問的題不補，條件要核心才判得了。
 
+## 主線
+```js
+const { stations, total } = lineOf(timeline);                       // 每一站與「第 N 場／共幾場」
+let p = fitLine(save.progress().line, timeline) ?? startLine(timeline, { arms, rampage });
+const now = stations.find((s) => s.id === p.at);                     // 現在這一站；p.at 是空字串＝沒有下一站了
+const play = linePlay(now, p, { arms, ready });                      // 用哪種兵器；play.why 有字就要告訴玩家
+p = markLine(p, timeline, now.id, linePassed(result) ? { passed: true, arms, rampage } : { passed: false }); // 玩家按「下一場」或「照史實結果繼續」才叫
+save.setProgress({ line: p });
+```
+沒過、還沒按「照史實結果繼續」的，不要叫 `markLine`。進度照場次代號記；兩份進度（備份碼）合起來時，同一場自己過的優先。這裡不讀戰績，「這場贏過了，直接往下」由外殼看戰績決定，再用 `passed: true` 叫。
+
 ### 補丁疊在一起出了錯
 無雙、變化、選項、挑戰卡單獨都對，疊在一起可能會錯：一樣拿掉了一隊、另一樣去找它；一樣把命令換了種類、另一樣只改舊命令的一格；接點、走廊不見了。不看補丁怎麼寫，全部套完再看結果（`settle.js`，檢查和開場用同一支）：
 
@@ -84,6 +95,7 @@ const setup = buildSetup(run, campaign, core);                          // 開�
 | `migrate.js`、`migrate/` | 舊檔一次升一版 |
 | `ready.js`、`place.js` | 補預設、換角度、換座標。**整個遊戲只有這裡換角度** |
 | `bundle.js`、`run.js`、`setup.js`、`goal.js` | 收成一包；整場紀錄對內容；組開場；任務與無雙的換算 |
+| `mainline.js` | 主線的順序與進度：每一站、往下走、換版後對一次、這一站用哪種兵器、地圖與徽章 |
 | `lang.js` | 取字、單位、假語言、語言檔的檢查 |
 | `report.js` | 訊息：`bad` 一定擋、`full` 完整檢查才擋、`warn` 提醒、`info` 只列出 |
 
