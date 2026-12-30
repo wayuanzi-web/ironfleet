@@ -17,7 +17,7 @@
     "登記 3 級、目標 4 級：4 級只差側影疊圖（outline.json），要有側面圖才能量"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.30",
+  "libVersion": "0.1.31",
   "tris": {"LOD0": 66025, "LOD1": 11873, "LOD2": 4430, "LOD3": 2313},
   "draws": {"LOD0": 37, "LOD1": 6, "LOD2": 5, "LOD3": 1},
   "nodes": 78,
