@@ -2,7 +2,7 @@
 /** @typedef {import('../public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../public.d.ts').UnitResult} UnitResult */
 /** @typedef {import('../public.d.ts').WorldState} WorldState */
-/** 一艘帶進來的樣子；沒寫的格＝用這一段自己的開場狀態。`cap`＝`worst` 裡要看兵器表才換得出來的，最好只到這樣 @typedef {{ zones?: any, flood?: any, heel?: number, fires?: any, ammo?: any, fuel?: number, speed?: number, life?: string, rest?: any, left?: any, cleared?: boolean, cause?: any, cap?: { speedFrac?: number, rudder?: string, power?: 'off', ammo?: number, all?: string } }} Carried */
+/** 一艘帶進來的樣子；沒寫的格＝用這一段自己的開場狀態。`cap`＝`worst` 裡要看兵器表才換得出來的，最好只到這樣 @typedef {{ zones?: any, flood?: any, heel?: number, fires?: any, ammo?: any, fuel?: number, speed?: number, life?: string, rest?: any, left?: any, same?: string, cause?: any, cap?: { speedFrac?: number, rudder?: string, power?: 'off', ammo?: number, all?: string } }} Carried */
 /** 段間只跑浮沉：0-5a 第 17 題的 `settle` @typedef {(ship: any, sec: number, counterFlood: 'finish' | 'none') => any} Settle */
 
 const FIELDS = ['zones', 'flood', 'heel', 'fires', 'ammo', 'fuel', 'speed', 'cause'];
@@ -59,7 +59,7 @@ export function carryIn(run, B, core = {}) {
       out.groups[group] = { skipped: false, initial: null, units: units.map((/** @type {any} */ u, /** @type {number} */ i) => {
         const x = /** @type {any} */ ({ ...old[i] }), between = c.between ?? {}, sec = between.floodSec ?? 0; let ship = u;
         if (sec > 0 && !dead(u)) { if (!core.settle) throw Error('段間進水要有 settle（1-7a）'); ship = { ...u, ...core.settle(structuredClone(u), sec, between.counterFlood ?? 'none') }; }
-        for (const f of c.fields) if (f === 'alive') { x.life = ship.life === 'dying' ? 'gone' : ship.life; x.rest = ship.life === 'dying' ? ship.rest ?? 'settled' : ship.rest; x.left = u.left === 'not-entered' || (seat && u.left === 'withdrawn') ? null : u.left; if (u.cleared && !seat) x.cleared = true; } else if (FIELDS.includes(f)) x[f] = structuredClone(ship[f]);
+        for (const f of c.fields) if (f === 'alive') { x.life = ship.life === 'dying' ? 'gone' : ship.life; x.rest = ship.life === 'dying' ? ship.rest ?? 'settled' : ship.rest; x.left = u.left === 'not-entered' || (seat && u.left === 'withdrawn') ? null : u.left; if (u.same) x.same = u.same; } else if (FIELDS.includes(f)) x[f] = structuredClone(ship[f]);
         // 段間沉了的照實算，就算沒寫要帶生死
         if (sec > 0 && !dead(u) && dead(ship)) { x.life = 'gone'; x.rest = ship.rest ?? 'settled'; }
         return c.worst ? worst(x, c.worst, i) : x;

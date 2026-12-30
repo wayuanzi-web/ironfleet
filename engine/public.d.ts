@@ -137,7 +137,10 @@ export interface ChainState {
   readonly counts: Readonly<Record<string, Tally>>;
 }
 /** 一個條件做到多少。`of`＝總數，`"all"` 與幾成用它算；只問有沒有的，`have` 是 0 或 1、`of` 是 1 */
-export interface Tally { readonly have: number; readonly of: number }
+export interface Tally {
+  readonly have: number; readonly of: number;
+  /** 數過哪幾個（`UnitResult.same`）。只有 `cleared` 寫：同一個收回船上、下一段又放出來打掉，好幾段疊起來只算一次；只問某一段的照那一段的數 */ readonly who?: readonly string[];
+}
 /** 整場紀錄：這條鏈從頭到現在選了什麼、走過哪幾步、每一步的結果。**只有這一份**：下一段的 `BattleSetup`、交戰存檔、輸入紀錄的開頭、換版後重開，都從它取。
  *  開戰前決定、整條鏈不換的放外面；一步一步變的放 `path`。純 JSON，格式會升級（`schema`） */
 export interface ChainRun {
@@ -233,6 +236,7 @@ export interface UnitResult {
   readonly hangar: "empty" | "planes" | "armed" | null;
   readonly sinkClass: string | null; readonly also: readonly string[];
   /** 收場這一刻算不算「清掉」（沒了、打停、隊伍失去戰力、提早丟彈逃走、離場、回到船上、停飛沒放出來）；沒寫＝看 `life` 與 `left`。收回又放出來的是 `false`，和條件 `cleared` 記「曾經清掉的」不同 */ readonly cleared?: boolean;
+  /** 整條鏈裡是哪一個：帶到下一段（有帶 `alive`）的不變，新的一批、換一架新的是新的。只拿來認是不是同一個，不要拆開讀 */ readonly same?: string;
 }
 /** 整條鏈的輸贏與星數；戰績、結算頁、主線只認這一份。只有一段的，每一格照抄那一段的 `BattleResult`；好幾段的怎麼來看 `settleChain()` */
 export interface ChainResult {

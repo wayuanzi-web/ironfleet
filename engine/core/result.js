@@ -11,7 +11,7 @@ export function unitResult(u) {
     pos: [b.pos[0], b.pos[1], b.pos[2]], hdg: b.hdg, speed: b.speed, zones: Object.fromEntries(Object.entries(b.zones).map(([k, z]) => [k, { state: z.state, hp: z.hp }])),
     flood: structuredClone(b.flood ?? null), heel: b.heel, fires: Object.entries(b.zones).filter(([, z]) => z.fire > 0).map(([zone, z]) => ({ zone, size: z.fire })),
     // 用不完的不寫：無限大過不了 JSON
-    ammo: Object.fromEntries(Object.entries(b.ammo).filter(([, n]) => Number.isFinite(n))), fuel: b.fuel, hangar: b.hangar, sinkClass: b.sinkClass, also: [...b.also], cleared: u.cleared };
+    ammo: Object.fromEntries(Object.entries(b.ammo).filter(([, n]) => Number.isFinite(n))), fuel: b.fuel, hangar: b.hangar, sinkClass: b.sinkClass, also: [...b.also], cleared: u.cleared, same: u.same };
 }
 /** 誰輸誰贏的那一句 @param {string} outcome @param {string} ended */
 const line = (outcome, ended) => `result.${outcome}.${ended}`;

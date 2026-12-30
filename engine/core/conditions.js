@@ -34,7 +34,7 @@ import { heavy, above } from './shots.js';
  * @property {{ chose: Record<string, string>, restarts: Record<string, number>, seg: string }} chain
  * @property {() => Record<string, string>} chose 這一段戰鬥中選的
  * @property {(a: { kind?: string, by?: string, from?: string | string[] }) => number} inflight 還在飛的；沒寫 `by`、`from`＝玩家的
- * @property {(uid: number) => { life?: string, left?: any, cleared?: boolean } | null} [carried] 這個單位是從前面的段帶過來的；不是就是 null。沒給＝沒有前面的段
+ * @property {(uid: number) => { life?: string, left?: any } | null} [carried] 這個單位是從前面的段帶過來的；不是就是 null。沒給＝沒有前面的段
  * @property {any} worldSetup
  */
 
@@ -143,8 +143,8 @@ export const LEAVES = {
   destroy: (a, E) => tally(a, E, r => a.part !== undefined ? r.k === 'zone' && (r.state === 'destroyed' || (a.state === 'suppressed' && r.state === 'suppressed')) : r.k === 'kill'),
   'shoot-down': (a, E) => tally(a, E, r => r.k === 'kill' && r.who?.cls === 'air' && r.credit > 0),
   hit: (a, E) => tally(a, E, r => r.k === 'hit' && r.result !== 'near-miss' && (a.exploded === false || r.result !== 'dud')),
-  // 收回船上又再放出來的，同一個只算一次；好幾段加起來看的，前面的段清掉過的也不再算
-  cleared: (a, E, _from, sum) => tally(a, E, r => r.k === 'clear' && !(sum && r.who && brought(r.who.id, E)?.cleared), { weigh: () => 1 }),
+  // 收回船上又再放出來的，同一個只算一次；好幾段加起來看的，記下數過哪幾個，疊的時候同一個不算兩次（tally.js 的 `pile()`）
+  cleared: (a, E) => { const l = tally(a, E, r => r.k === 'clear', { weigh: () => 1 }); return { ...l, sum: () => ({ .../** @type {() => Tally} */ (l.sum)(), who: l.st.seen.map((/** @type {number} */ i) => E.R.by(i).same) }) }; },
   doomed: (a, E) => tally(a, E, r => r.k === 'doomed'),
   'flightdeck-out': (a, E) => tally(a, E, r => r.k === 'deck'),
   'sink-class': (a, E) => tally(a, E, r => r.k === 'verdict' && !!r.who && (r.who.body.sinkClass === a.class || r.who.body.also.includes(a.class))),
