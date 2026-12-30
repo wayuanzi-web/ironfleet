@@ -31,14 +31,18 @@ const setup = buildSetup(run, campaign, core);                          // 開�
 
 變化可以只給某幾種兵器、無雙倍數（`arms`、`rampage`），所以 `drawVariants` 要告訴它這一局是哪一種；沒給，有限定的那幾個一律不用。`fitRun` 看到不合的變化、挑戰卡就拿掉，原因一樣在 `dropped`。
 
-### 相對某一隊的位置
-分隊的 `offset`、開場 `goto` 的 `aheadM`，在 `buildSetup` 裡全部補丁套完以後換成一般的位置（`formation.js` 的 `stand`），核心看不到這兩格。檢查工具用同一支。
-
-無雙進場點的 `offset` 另外**原樣留給核心**（CAP-102）：`{ offset: { of, fwdM, rightM }, turnRad, at, hdg }`。`at`、`hdg` 是照開場那一刻算好的，還沒做跟隨以前照它進場也不會錯。做跟隨的照這句：進場那一刻，拿 `of` 那一隊當時的位置與航向重算，前方 `fwdM`、右邊 `rightM`，航向加 `turnRad`（正＝右，沒寫是 0）；**那一隊沉了，用它最後的位置與航向**。高度與速度照進場點自己寫的。
-
 包裡有哪些檔由 `reach.js` 一處決定，檢查工具用同一支：每一層補丁（無雙、變化、選項、難度、挑戰卡）套完的結果都看，原文只是其中一種；兵器帶的武器、載的飛機也跟著收。所以補丁可以加原文沒寫過的兵器、武器、場景。包是整場戰役的；真的開這一場用到的在 `BattleSetup.tables`，沒選到的那一層不會帶進去。
 
 `fitRun` 說接得上的，`buildSetup` 就組得出來。選項不在了、新版多問了一題，用新版的預設；有條件才問的題不補，條件要核心才判得了。
+
+### 相對某一隊的位置
+分隊的 `offset`、開場 `goto` 的 `aheadM`，在 `buildSetup` 裡全部補丁套完以後換成一般的位置（`formation.js` 的 `stand`），核心看不到這兩格。檢查工具用同一支。
+
+進場那一刻才定位置的，換成核心的 `SpawnPoint`（CAP-102，算式在 `engine/core/spawn.js`）：`{ offset: { of, fwdM, rightM }, turnRad, alt, speed }`，五格都補好，不寫 `at`、`hdg`。
+- 無雙進場表 `scale[]` 的 `from`、`spots`：`turnRad` 沒寫是 0，`alt`、`speed` 沒寫照那一群第一隊的。
+- 分隊寫 `offset` 又是 `"enter": "event"`：多一格 `from`；`at` 是照開場那一刻先擺的。
+
+**`of` 那一隊沉了，用它最後的位置與航向。**
 
 ## 主線
 ```js

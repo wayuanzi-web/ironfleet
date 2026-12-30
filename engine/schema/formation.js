@@ -1,6 +1,5 @@
-// 「相對某一隊」的寫法換成一般的位置：分隊的 offset、開場 goto 的 aheadM、無雙進場點的 offset。
+// 「相對某一隊」的寫法換成一般的位置：分隊的 offset、開場 goto 的 aheadM。無雙進場點的 offset 不在這裡，進場那一刻由核心算（SpawnPoint）。
 // 全部補丁套完才換，所以換掉旗艦的航向，整個隊形就跟著轉。進出都是檔案的寫法：[東, 北]、度、順時針。
-import { isObj } from './shape.js';
 
 const byId = (l, id) => l?.find((x) => x.id === id);
 const rad = (d) => (d * Math.PI) / 180;
@@ -55,21 +54,7 @@ export function stand(S, spot, cruise = () => undefined) {
     const order = g.order ? ahead(g.order, at, hdg) : to ? { ...lead, at: move(to, ...by) } : undefined;
     return { ...rest, at, hdg, ...(speed !== undefined && { speed }), ...(order && { order }) };
   };
-  // 無雙的進場點：先照開場的位置算一份；進場那一刻在哪，由核心照 offset 再算（CAP-102）
-  const come = (p) => {
-    const b = isObj(p) && p.offset && of(p.offset.of);
-    return b ? { ...p, at: move(b.at, ...shift(b.hdg, p.offset.fwdM, p.offset.rightM)), hdg: turned(b.hdg, p.turnDeg ?? 0) } : p;
-  };
-  const wave = (x) => ({ ...x, ...(Array.isArray(x.from) && { from: x.from.map(come) }), ...(Array.isArray(x.spots) && { spots: x.spots.map(come) }) });
-  const R = S.rampage;
-  const own = R?.byArms?.historic?.scale;
-  return {
-    ...S, groups: S.groups.map(group),
-    ...(R && { rampage: {
-      ...R, ...(R.scale && { scale: R.scale.map(wave) }),
-      ...(own && { byArms: { ...R.byArms, historic: { ...R.byArms.historic, scale: Object.fromEntries(Object.entries(own).map(([k, x]) => [k, wave(x)])) } } }),
-    } }),
-  };
+  return { ...S, groups: S.groups.map(group) };
 }
 
 /**
