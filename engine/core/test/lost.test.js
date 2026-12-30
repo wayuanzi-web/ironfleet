@@ -106,3 +106,10 @@ test('換打下一隊、下新命令：舊的位置一起清掉', () => {
   const s = stage({ ...A, ifTargetGone: 'next' }); s.eye[2] = [0, 0, -3000]; s.go(); s.known.add(2); delete s.eye[2]; s.go(1); assert.equal(s.q.order.target, 'b'); assert.deepEqual(s.go(1), [7000, 0, 0]);
   const t = stage(A); t.eye[2] = [0, 0, -3000]; t.go(); delete t.eye[2]; t.go(1); t.q.no.push({ id: 1, level: 1 }); t.q.rest = { leg: 0, fired: 9, ran: 0, state: 'done' }; t.order(A); assert.deepEqual([t.q.no, t.q.rest, t.q.aside, t.q.fired], [[], null, null, 0]); assert.deepEqual(t.go(1), [0, -9000, 0]);
 });
+test('跟丟以後手邊有別的敵人：先打，最多打一段時間就去看一眼；看過了以後不限', () => {
+  const s = stage(A, ONE); s.eye[2] = [0, 0, -3000]; s.go(); delete s.eye[2]; s.eye[4] = [-3000, 0, 0]; assert.deepEqual(s.go(1), [-3000, 0, 4]); assert.deepEqual(s.go(LOOK.fight - 1), [-3000, 0, 4]); assert.deepEqual(s.go(1), [0, -3000, 0]); s.me.pos = [0, 0, -2900]; s.go(1); assert.deepEqual(s.go(LOOK.stay), [-3000, 0, 4]); assert.deepEqual(s.go(LOOK.fight * 3), [-3000, 0, 4]);
+});
+test('長得像的看夠幾個，就先去它該在的地方；看過了以後再一個一個看，記得的地方有上限', () => {
+  const s = stage(A, ONE), like = n => { s.like[2] = { at: [5000, 0, n * 10], is: 10 + n, clear: true }; return s.go(1); }; for (let n = 1; n <= LOOK.alike; n++) assert.equal(like(n)[2], 2, `第 ${n} 個`); assert.equal(like(LOOK.alike + 1)[2], 0); assert.equal(like(1)[2], 2, '看過的那幾個照舊');
+  s.q.hunt.been = true; for (let n = 1; n <= LOOK.keep + 3; n++) assert.equal(like(n)[2], 2); assert.equal(s.q.hunt.spots.length, LOOK.keep); assert.equal(s.q.hunt.spots[0].id, (10 + LOOK.keep + 3) * 10, '留最新的');
+});

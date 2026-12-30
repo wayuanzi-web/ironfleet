@@ -36,6 +36,11 @@ test('同一隊少了一個、看不出是哪一個：接下來去哪裡找，�
   assert.equal(peek(r.log, { ...s, sinks: [{ key: keys[0], t: 0 }, { key: keys[1], t: 8 }], acts: [{ t: 0, do: 'swap', a: keys[0], b: keys[1] }] }), '');
 });
 
+test('看著那一隊少了一個，說不出是哪一個；之後才下命令去打：去哪裡找，和真的少的是哪一個無關', () => {
+  const at = [[-3000, 0, -6000], [3000, 0, -6000]], keys = at.map(p => `${p[0]},${p[2]}`), go = flip => play({ ...story(0), kind: 'ship', sensors: 'eye', id: 'always', drone: null, cv: null, ships: [{ id: 'a', side: 'blue', type: 'one', at, go: null, dead: false, late: 0 }], smokes: [{ at: at[1], t: 15, life: 500 }], order: { do: 'hold', at: [0, 0, 0] }, standing: null, sec: 90, sinks: [{ key: keys[flip ? 1 : 0], t: 8 }], acts: flip ? [{ t: 0, do: 'swap', a: keys[0], b: keys[1] }] : [] }, { each(b, step) { if (step === 2400) assert.equal(b.command({ to: 'me', do: 'attack', target: 'a' }), ''); } });
+  const [x, y] = [go(false), go(true)]; assert.deepEqual(y.log.filter(l => l[0] === 'do'), x.log.filter(l => l[0] === 'do')); assert.ok(unit(x.b, 1).pos[2] < -500, '有去找');
+});
+
 // ── 母艦
 const CV = { ...UNITS.deck, zones: [], sensors: [], carries: [{ what: 'jet', count: 2, intervalSec: 2, exit: 'deck' }] }, JET = { ...UNITS.jet, zones: [], weapons: [], sensors: [] };
 /** 紅方打艦載機。`sinkAt`＝母艦第幾步沉；`up`＝第幾秒放飛；`hide`＝母艦一直在煙裡 */
@@ -60,6 +65,12 @@ test('回到船上、又放出來的：再下命令去打，重新去找，不�
 
 test('打最近的：旁邊是長得一樣的中立船，不會鎖住它，打得到遠一點的敵人', () => {
   for (const d of [5000, 8000]) { const r = play1([me({ target: 'a', ifTargetGone: 'nearest' }), group('a', 'blue', 'sinks', [0, 0, -2500], quiet), group('n', 'green', 'it', [d, 0, 0], quiet), foe('c', [d + 6000, 0, 0])], 900, { units: { sinks: { ...IT, sinkAt: 1200 } } }); assert.ok(r.at('c') > 50, `中立在 ${d}：${r.at('c')} 發`); }
+});
+test('打任何敵人：兩個一直看不出是誰的，近的看夠了就去看遠的，不會守著近的', () => {
+  const blind = { ...SHIP, sensors: [radar()] }; let d = Infinity; const { b } = play1([me({ target: 'any' }), group('n', 'green', 'it', [0, 0, -4000], quiet), group('m', 'green', 'it', [0, 0, 12000], quiet)], 1, { units: { ship: blind } }); run(b, 900, () => { d = Math.min(d, Math.abs(unit(b, 1).pos[2] - 12000)); }); assert.ok(d < 1500, `離遠的最近 ${Math.round(d)} 公尺`);
+});
+test('敵人就在旁邊、可是沒看到的：警戒不會升；只有光點的升一級，不會升到底', () => {
+  const go = sensors => { const { ev } = play1([group('me', 'red', 'ship', [0, 0, 0], { ...quiet, alert: 'unaware' }), foe('a', [0, 0, -3000])], 60, { units: { ship: { ...SHIP, weapons: [], sensors } } }); return of(ev, 'alert').filter(e => e.who === 1).map(e => e.data.level); }; assert.deepEqual(go([]), []); assert.deepEqual(go([radar()]), ['suspicious']); assert.ok(go([eye()]).includes('alert'));
 });
 test('別隊進場了，沒看到就不知道：換下一隊的時候不會去找它', () => {
   const go = t => { const r = play1([me({ target: 'a', ifTargetGone: 'next' }), group('a', 'blue', 'sinks', [0, 0, -2500], quiet), foe('late', [30000, 0, 0], { enter: 'event' })], 120, { units: { sinks: { ...IT, sinkAt: 1800 } }, events: [{ id: 'l', when: { t }, do: { spawn: 'late' } }] }); return [r.said, unit(r.b, 1).pos]; }; assert.deepEqual(go(5), go(100)); assert.equal(go(5)[0].length, 1);
