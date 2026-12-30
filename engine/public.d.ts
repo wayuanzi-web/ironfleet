@@ -124,7 +124,20 @@ export interface GroupSetup {
   readonly presence: "full" | "backdrop" | "decor"; readonly enter: "start" | "event"; readonly alert: "unaware" | "suspicious" | "alert";
   /** 隊形、開場狀態、開火紀律、換成真的…：照 0-5b 附錄 A〔分隊〕 */
   readonly more: Json;
+  /** 進場那一刻才定的位置。寫了，進場時 `at`、`hdg`、`speed` 就照它換掉，每一個各在自己進場的那一步算；沒寫照 `at`。還沒進場的先擺在 `at`。不能和 `more.aboard` 一起寫 */
+  readonly from?: SpawnPoint;
 }
+/** 進場點，二選一：`at` 是寫死的一個地方；`offset` 是跟著某一隊，在 `of` 的前方、右邊幾公尺（負＝後、左），照它那一刻的航向轉。
+ *  跟著的那一隊有好幾個，照第一個還能打的；都沉了、走了，照第一個最後的位置與航向；還沒進場，照它開場擺的地方。
+ *  好幾個一起進場的，從這一點照隊形往旁邊或往後排 */
+export type SpawnPoint =
+  | { readonly at: Vec3; readonly hdg: number; readonly speed: number; readonly offset?: undefined }
+  | {
+    readonly offset: { readonly of: GroupId; readonly fwdM: number; readonly rightM: number };
+    /** 和 `of` 的航向差多少，順時針為正；0＝同向 */ readonly turnRad: number;
+    /** 飛機的高度，離海面幾公尺；下面有山就拉高。船寫 0；地面單位照地面，不看這一格 */ readonly alt: number;
+    readonly speed: number; readonly at?: undefined;
+  };
 /** 整條鏈到目前為止的累計。只有一段的：`restarts` 是這一段重來過幾次、`chose` 是出擊前選的（戰鬥中選的在結果的 `chose`）、`livesLeft` 是 null、開打前 `counts` 是 `{}`。好幾段的怎麼疊看每一格。單位狀態不在這裡，在 `groups`。**只由 `chainState()` 從整場紀錄疊出來**，不另外存；每一段的結果只寫那一段自己的，所以不會重複加 */
 export interface ChainState {
   /** 段的代號 → 重來過幾次（條件 `restarts` 是一段一段問的）；含現在這一段。重來更早的一段時，被清掉的那幾段的次數併進它（`redo()`），所以加起來的總次數只增不減；一段一段問的不保證：重來第一段，第二段的那一筆就跟著清掉了 */

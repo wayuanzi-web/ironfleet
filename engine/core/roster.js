@@ -10,12 +10,13 @@ export const SLOTS = /** @type {readonly Slot[]} */ (['ship', 'air', 'vehicle', 
 export const slotOf = cls => cls === 'sub' ? 'ship' : /** @type {Slot} */ (cls);
 const TEN_SEC = 20;
 
-/** @param {{ id: number, index: number, group: number, name: string, side: string, unit: string, spec: any, at: number[], hdg: number, speed: number, presence: string, seed: number, same: string, initial?: any }} d */
+/** @param {{ id: number, index: number, group: number, name: string, side: string, unit: string, spec: any, at: number[], hdg: number, speed: number, presence: string, seed: number, same: string, initial?: any, from?: import('../public.d.ts').SpawnPoint }} d */
 function makeUnit(d) {
   const size = d.spec.size ?? { lo: [-5, -5, -5], hi: [5, 5, 5] };
   return {
     id: d.id, index: d.index, group: d.group, name: d.name, side: d.side, unit: d.unit, cls: /** @type {string} */ (d.spec.class), presence: d.presence,
     /** 開場擺哪裡；還沒進場的先記著 */ at: d.at, hdg0: d.hdg, speed0: d.speed,
+    /** 進場那一刻才定的位置（`spawn.js`）；沒有是 null。`late`＝進場以前時間表改過它什麼，定了位置再改一次 */ from: d.from ?? null, late: /** @type {[any, any][]} */ ([]),
     /** 進場了沒；`wait`＝排隊等名額 */ entered: false, wait: false, since: 0, /** 進過場沒有：收回船上以後還是真 */ came: false,
     left: /** @type {import('../public.d.ts').Left} */ (null), outWhy: '',
     /** 行為模組填的，核心、世界、快照只讀這一份 */
@@ -115,7 +116,7 @@ export function enlist(setup, units) {
     const now = setup.run.path.length - 1, q = makeSquad({ id: g.id, index: S.squads.length, side: g.side, unit: g.unit, standing: structuredClone(g.standing), order: structuredClone(g.order), alert: g.alert, more: structuredClone(more) });
     S.squads.push(q);
     for (let i = 0; i < g.count; i++) {
-      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: more.hdgs?.[i] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed, same: more.carried?.[i]?.same ?? `${now}:${S.units.length + 1}`, initial: more.initial });
+      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: more.hdgs?.[i] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed, same: more.carried?.[i]?.same ?? `${now}:${S.units.length + 1}`, initial: more.initial, from: structuredClone(/** @type {any} */ (g).from) });
       S.units.push(u); q.members.push(u.id);
     }
   }
