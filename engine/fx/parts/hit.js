@@ -5,6 +5,7 @@ import { MARK, mark } from '../draw/decals.js';
 import { KIND, birth } from '../draw/pool.js';
 import { SHAPE } from '../draw/solids.js';
 import { FIRE, roll, tongue } from './fire.js';
+import { WATER } from './water.js';
 import { G, TAU, any3, cone, cos, count, glow, launch, max, min, puff, rgb, round, sin, sqrt, water } from './kit.js';
 /** @typedef {import('../director/parts.js').Ctx} Ctx */
 /** @typedef {import('../director/parts.js').Kind} Kind */
@@ -47,7 +48,7 @@ export const HIT = {
     // 亮心是幾顆錯開的小團，遠看外緣才是缺角的，不是一顆圓球
     for (let i = 0; i < 4; i++) c.add(glow(c, t + 0.1 * sec * i, off(cone(c.rnd, d0, 1), R * (0.1 + 0.42 * c.rnd())), R * (0.16 + 0.2 * c.rnd()), sec * (0.9 + 0.5 * c.rnd()), LIGHT.white, 3 * power), 'own');
     for (let i = 0, n = c.near ? 7 : 2; i < n; i++) { const d = cone(c.rnd, d0, 1.25), l = R * (0.3 + 0.75 * c.rnd()); c.add(glow(c, t + 0.15 * sec * c.rnd(), off(d, l), R * (0.22 + 0.3 * c.rnd() ** 2), sec * (0.7 + 0.7 * c.rnd()), color, 1.1 * power), 'own'); }
-    for (let i = 0, n = c.near ? a.n ?? 20 : 7; i < n; i++) { const d = cone(c.rnd, d0, 1.15), l = R * (0.9 + 1.7 * c.rnd() ** 1.5), life = sec * (0.9 + 0.8 * c.rnd()), sp = l * 0.6 / life; c.add(birth({ kind: KIND.flame, t, life, x: p[0], y: p[1], z: p[2], vx: d[0] * sp, vy: d[1] * sp, vz: d[2] * sp, wx: d[0] * sp * 0.4, wy: d[1] * sp * 0.4, wz: d[2] * sp * 0.4, k: 6, len: l * 0.42 / sp, s0: R * 0.1, s1: R * (0.17 + 0.16 * c.rnd()), r: 1, gr: 1, b: 1, a: 0.95, in: 0.05, fade: 0.8, heat: 1.9, cool: sec * 2, seed: c.rnd() }), 'own'); }
+    for (let i = 0, n = c.near ? a.n ?? 20 : c.many > 0.3 ? 7 : 3; i < n; i++) { const d = cone(c.rnd, d0, 1.15), l = R * (0.9 + 1.7 * c.rnd() ** 1.5), life = sec * (0.9 + 0.8 * c.rnd()), sp = l * 0.6 / life; c.add(birth({ kind: KIND.flame, t, life, x: p[0], y: p[1], z: p[2], vx: d[0] * sp, vy: d[1] * sp, vz: d[2] * sp, wx: d[0] * sp * 0.4, wy: d[1] * sp * 0.4, wz: d[2] * sp * 0.4, k: 6, len: l * 0.42 / sp, s0: R * 0.1, s1: R * (0.17 + 0.16 * c.rnd()), r: 1, gr: 1, b: 1, a: 0.95, in: 0.05, fade: 0.8, heat: 1.9, cool: sec * 2, seed: c.rnd() }), 'own'); }
   } },
   // 火球：和 ball 同一顆，只是外圈的光換成幾團偏開的，看不出圓邊
   fireball: { run: 'once', make(c, a, t) {
@@ -55,7 +56,7 @@ export const HIT = {
   } },
   // 煙指：破片帶著煙往外衝，根部粗、尖端細，彎下來。爆炸才不會是一團圓的
   fingers: { run: 'once', make(c, a, t) {
-    const { p, v } = c.src(t), R = c.z.ballM * (a.size ?? 1), n = c.near ? a.n ?? 11 : round((a.n ?? 11) * 0.45), each = c.near ? 12 : 4, col = smoke(a.color ?? 'he', c.q.mat), K = 5;
+    const { p, v } = c.src(t), R = c.z.ballM * (a.size ?? 1), n = c.near ? a.n ?? 11 : round((a.n ?? 11) * (c.many > 0.3 ? 0.45 : 0.2)), each = c.near ? 12 : 4, col = smoke(a.color ?? 'he', c.q.mat), K = 5;
     for (let i = 0; i < n; i++) {
       const d = cone(c.rnd, c.dir, a.wide ?? 1.05), L = R * (1.5 + 1.9 * c.rnd() ** 1.3), fat = R * (0.13 + 0.1 * c.rnd()), life = (a.dur ?? 3.2) * (0.6 + 0.6 * c.rnd()), g = 1.5 + 3 * c.rnd(), gap = L / each;
       for (let j = 0; j < each; j++) { // 尖端先薄、先散，不會剩幾顆飄在外面
@@ -81,7 +82,7 @@ export const HIT = {
       // 貼圖序列的火球：大小不一、左右錯開、順著噴的方向拉長（和殉爆的火柱同一個做法），才是一條火舌，不是一節一節
       if (seq) for (let i = 0, k = c.near ? (m.main ? 6 : 4) : 2; i < k; i++) { const h = (i + 0.6 * c.rnd()) / k, u = 0.02 + 0.36 * h, /* 序列裡的火球自己還會往上長 */ s = L * u * K, e = i * 2.4 + c.rnd(), o = R * 0.16 * K * c.rnd(), size = R * (0.26 + 0.2 * u + 0.16 * c.rnd()) * big; roll(c, fuel > 0.5 ? 'fuel' : 'he', seq, c.z.ballSec * (0.5 + 0.4 * c.rnd()), size, { t: wait + 0.09 + 0.05 * i, x: m.p[0], y: m.p[1], z: m.p[2], vx: v[0] + m.d[0] * s + cos(e) * o, vy: v[1] + m.d[1] * s, vz: v[2] + m.d[2] * s + sin(e) * o, k: K, len: size * (0.5 + 0.4 * c.rnd()) / max(s, 1), rise: R * 0.5, q: 0.7, heat: 0.62 + 0.2 * c.rnd(), in: 0.24 /* 序列頭幾格是一團死白，讓它慢慢浮出來，白的只留給噴口的火舌 */, ...rgb(SMOKE.oil, 0.6) }); }
       c.add(glow(c, wait, [m.p[0] + m.d[0] * L * 0.25, m.p[1] + m.d[1] * L * 0.25, m.p[2] + m.d[2] * L * 0.25], L * 0.55, sec * 1.3, LIGHT.fire, 0.1 * c.calm, 1.8));
-      if (c.near && c.px < 0.6) for (let i = 0; i < (m.main ? 16 : 7); i++) { const d = cone(c.rnd, m.d, 0.35), s = R * (3 + 5 * c.rnd()); c.add(birth({ kind: KIND.spark, t: wait + 0.08 * c.rnd(), life: 0.4 + 0.9 * c.rnd(), x: m.p[0], y: m.p[1], z: m.p[2], vx: v[0] + d[0] * s, vy: v[1] + d[1] * s, vz: v[2] + d[2] * s, k: 1.2, g: G, s0: max(0.05, R * 0.012), s1: 0.03, ...rgb(STEEL), a: 1, in: 0, fade: 0.6, heat: 3, cool: 0.35, len: 0.05, floor: c.floor, seed: c.rnd() })); }
+      if (c.near && c.px < 0.6) for (let i = 0; i < (m.main ? 16 : 7); i++) { const d = cone(c.rnd, m.d, 0.35), s = R * (3 + 5 * c.rnd()); c.add(birth({ kind: KIND.spark, t: wait + 0.08 * c.rnd(), life: 0.4 + 0.9 * c.rnd(), x: m.p[0], y: m.p[1], z: m.p[2], vx: v[0] + d[0] * s, vy: v[1] + d[1] * s, vz: v[2] + d[2] * s, k: 1.2, g: G, s0: max(0.05, R * 0.012), s1: 0.03, ...rgb(STEEL), a: 4, in: 0, fade: 0.6, heat: 3, cool: 0.35, len: 0.05, floor: c.floor, seed: c.rnd() })); }
       if (q && c.near) for (let i = 0; i < 4; i++) { const d = cone(c.rnd, m.d, 0.5), s = R * (1 + 1.4 * c.rnd()); c.toss({ t: wait, p: m.p, v: d.map((x, j) => v[j] + x * s), shape: SHAPE.plate, size: R * (0.03 + 0.05 * c.rnd()), rgb: [0.06, 0.06, 0.065], heat: 0.8, cool: 0.8, rest: 4 }); }
     });
   } },
@@ -95,10 +96,12 @@ export const HIT = {
   // 貼著船側衝上去的水柱：沿著船舷攤開，頂端往甲板倒。`along: keel`＝爆在龍骨下面，兩舷同時各一道，隔一個氣泡週期再湧一次
   geyser: { run: 'once', make(c, a, t0) {
     const H = c.z.plumeM * (a.size ?? 1), r = max(0.3, c.z.rootM) * (a.wide ?? 1), n = count(c, a.n ?? 90, 10), { p } = c.src(t0), t = t0 + c.z.waitSec, color = c.q.mat === 'mud' ? SMOKE.mud : SMOKE.water, w = [c.wind[0] * 0.003, c.wind[2] * 0.003];
+    const side = a.along === 'dir' && hypot(c.dir[0], c.dir[2]) > 0.3;
+    if (['feather', 'patch', 'deep'].includes(c.z.band) && a.along !== 'keel' || a.along === 'dir' && !side) { WATER.plume.make(c, { ...a, p: 'plume' }, t0, 0, 0); return; } // 旁邊沒有船、或爆得深：照原來五種深度的樣子
     if (a.along === 'keel') {
       const hull = c.across(t0), out = hull?.half ?? r * 1.6, R = c.right; for (const s of [-1, 1]) for (const [late, k] of [[0, 1], [c.z.periodSec, 0.5]]) { const o = (out + r * 0.55) * s; geyser(c, { t: t + late + 0.05 * c.rnd(), x: p[0] + R[0] * o, z: p[2] + R[2] * o, H: H * k * (0.92 + 0.16 * c.rnd()), r: r * (0.75 + 0.25 * k), n: round(n * 0.5 * k), lean: [R[0] * s * 0.07 + w[0], R[2] * s * 0.07 + w[1]], fan: [-R[2], 0, R[0]], color }); c.sea({ t: t + late, x: p[0] + R[0] * o, z: p[2] + R[2] * o, R: r * 1.7, lift: c.k.lift * r * 2 * k, foam: 0.9, milk: 1, dur: 0.25 }); } return;
     }
-    const side = a.along === 'dir' && hypot(c.dir[0], c.dir[2]) > 0.3, d = side ? unit([c.dir[0], 0, c.dir[2]]) : [0, 0, 0];
+    const d = side ? unit([c.dir[0], 0, c.dir[2]]) : [0, 0, 0];
     geyser(c, { t, x: p[0] + d[0] * r * 0.5, z: p[2] + d[2] * r * 0.5, H, r, n, lean: [w[0] + d[0] * 0.05, w[1] + d[2] * 0.05], fan: side ? along(c) : undefined, color });
     // 爆炸的氣夾在根部衝出來：一點灰、一點紅，很快被水蓋掉
     if (a.fuel) for (let i = 0, m = count(c, 10, 2); i < m; i++) { const q = cone(c.rnd, unit([d[0] * 0.5, 1, d[2] * 0.5]), 0.5), s = r * (2 + 5 * c.rnd()); puff(c, { t: t + 0.12 * c.rnd(), life: 1 + 2.2 * c.rnd(), x: p[0] + d[0] * r * 0.6, y: c.floor + 0.3, z: p[2] + d[2] * r * 0.6, vx: q[0] * s, vy: q[1] * s, vz: q[2] * s, k: 1.6, s0: r * 0.3, s1: r * (0.8 + 0.6 * c.rnd()), ...rgb(SMOKE.grey, 0.6 + 0.5 * c.rnd()), a: 0.5, in: 0.03, fade: 1.5, heat: i % 2 ? 0 : 1.1 * a.fuel, cool: 0.12 }); }
@@ -109,15 +112,15 @@ export const HIT = {
   // 鋼打鋼的火花：剛出來亮黃白，飛的時候轉橙、變細、變暗。遠看只加長，不加粗
   // 彈開：火花集中往反射的方向飛，一條特別亮的是彈自己。沒有火、沒有煙
   deflect: { run: 'once', make(c, a, t) {
-    const { p, v } = c.src(t), h = heading(c), n = c.dir, dot = h[0] * n[0] + h[1] * n[1] + h[2] * n[2], away = dot < 0 ? unit(h.map((x, i) => x - 2 * dot * n[i] * 0.6)) : h, S = max(0.25, c.z.S), m = count(c, a.n ?? 44, 6), sp = max(a.speed ?? 45, c.px * 120), size = max(c.px * 0.36, min(0.16, 0.045 + 0.02 * S));
-    const line = (/** @type {readonly number[]} */ d, /** @type {number} */ s, /** @type {number} */ life, /** @type {number} */ w, /** @type {number} */ heat, len = 0.05) => c.add(birth({ kind: KIND.spark, t, life, x: p[0], y: p[1], z: p[2], vx: v[0] + d[0] * s, vy: v[1] + d[1] * s, vz: v[2] + d[2] * s, k: 0.9, g: G, s0: w, s1: w * 0.3, ...rgb(STEEL), a: 1, in: 0, fade: 0.6, heat, cool: life * 0.32, len: len * (1 + 1.4 * min(1, c.px)), floor: c.floor, seed: c.rnd() }));
+    const { p, v } = c.src(t), h = heading(c), n = c.dir, dot = h[0] * n[0] + h[1] * n[1] + h[2] * n[2], away = dot < 0 ? unit(h.map((x, i) => x - 2 * dot * n[i] * 0.6)) : h, S = max(0.25, c.z.S), m = count(c, a.n ?? 44, 6), sp = max(a.speed ?? 45, c.px * 120), size = max(c.px * 0.28, min(0.16, 0.045 + 0.02 * S));
+    const line = (/** @type {readonly number[]} */ d, /** @type {number} */ s, /** @type {number} */ life, /** @type {number} */ w, /** @type {number} */ heat, len = 0.05) => c.add(birth({ kind: KIND.spark, t, life, x: p[0], y: p[1], z: p[2], vx: v[0] + d[0] * s, vy: v[1] + d[1] * s, vz: v[2] + d[2] * s, k: 0.9, g: G, s0: w, s1: w * 0.3, ...rgb(STEEL), a: 4, in: 0, fade: 0.6, heat, cool: life * 0.32, len: len * (1 + 1.4 * min(1, c.px)), floor: c.floor, seed: c.rnd() }));
     for (let i = 0; i < m; i++) line(cone(c.rnd, away, i % 5 ? 0.16 : 0.5), sp * (0.35 + 0.9 * c.rnd() ** 1.4), 0.25 + 0.55 * c.rnd(), size * (0.6 + 0.7 * c.rnd()), 2.5 + 0.8 * c.rnd());
     line(away, sp * 3.2, 0.9, size * 1.5, 5.5, 0.045); // 彈自己飛走
   } },
   // 打不穿：彈在鋼板上碎掉。火花貼著板面往四面散成一個盤，碎塊失去力氣往下掉。沒有火、沒有煙
   splat: { run: 'once', make(c, a, t) {
-    const { p, v } = c.src(t), n = c.dir, x = unit(Math.abs(n[1]) > 0.8 ? [1, 0, 0] : [n[2], 0, -n[0]]), y = [n[1] * x[2] - n[2] * x[1], n[2] * x[0] - n[0] * x[2], n[0] * x[1] - n[1] * x[0]], m = count(c, a.n ?? 46, 6), sp = max(a.speed ?? 26, c.px * 85), S = max(0.25, c.z.S), size = max(c.px * 0.32, min(0.14, 0.04 + 0.018 * S));
-    for (let i = 0; i < m; i++) { const g = (i + c.rnd()) / m * TAU, lift = 0.06 + (0.3 + min(0.9, c.px)) * c.rnd() ** 2, d = unit([0, 1, 2].map(j => x[j] * cos(g) + y[j] * sin(g) + n[j] * lift)), s = sp * (0.5 + 0.7 * c.rnd()); c.add(birth({ kind: KIND.spark, t, life: 0.16 + 0.34 * c.rnd(), x: p[0], y: p[1], z: p[2], vx: v[0] + d[0] * s, vy: v[1] + d[1] * s, vz: v[2] + d[2] * s, k: 3, g: G, s0: size * (0.6 + 0.7 * c.rnd()), s1: size * 0.25, ...rgb(STEEL), a: 1, in: 0, fade: 0.7, heat: 2.5 + 0.8 * c.rnd(), cool: 0.12, len: 0.035 * (1 + 1.6 * min(1, c.px)), floor: c.floor, seed: c.rnd() })); }
+    const { p, v } = c.src(t), n = c.dir, x = unit(Math.abs(n[1]) > 0.8 ? [1, 0, 0] : [n[2], 0, -n[0]]), y = [n[1] * x[2] - n[2] * x[1], n[2] * x[0] - n[0] * x[2], n[0] * x[1] - n[1] * x[0]], m = count(c, a.n ?? 46, 6), sp = max(a.speed ?? 26, c.px * 85), S = max(0.25, c.z.S), size = max(c.px * 0.25, min(0.14, 0.04 + 0.018 * S));
+    for (let i = 0; i < m; i++) { const g = (i + c.rnd()) / m * TAU, lift = 0.06 + (0.3 + min(0.9, c.px)) * c.rnd() ** 2, d = unit([0, 1, 2].map(j => x[j] * cos(g) + y[j] * sin(g) + n[j] * lift)), s = sp * (0.5 + 0.7 * c.rnd()); c.add(birth({ kind: KIND.spark, t, life: 0.16 + 0.34 * c.rnd(), x: p[0], y: p[1], z: p[2], vx: v[0] + d[0] * s, vy: v[1] + d[1] * s, vz: v[2] + d[2] * s, k: 3, g: G, s0: size * (0.6 + 0.7 * c.rnd()), s1: size * 0.25, ...rgb(STEEL), a: 4, in: 0, fade: 0.7, heat: 2.5 + 0.8 * c.rnd(), cool: 0.12, len: 0.035 * (1 + 1.6 * min(1, c.px)), floor: c.floor, seed: c.rnd() })); }
     for (let i = 0, k = c.near ? 9 : 3; i < k; i++) { const d = cone(c.rnd, n, 0.9); c.toss({ t, p: p.map((q, j) => q + n[j] * 0.1), v: d.map((q, j) => v[j] + q * (2 + 5 * c.rnd()) * (1 + c.px)), shape: i % 3 ? SHAPE.slab : SHAPE.plate, size: max(c.px * 1.2, min(0.5, 0.07 + 0.075 * S)) * (0.5 + 0.8 * c.rnd()), rgb: i % 2 ? [0.16, 0.155, 0.15] : [0.05, 0.05, 0.055], heat: i % 2 ? 0.7 : 0, cool: 0.5, rest: 5 }); }
   } },
   // 沒爆的彈：撞斷成前後兩截，冒一陣漆屑與灰，自己往下掉
@@ -142,12 +145,13 @@ export const HIT = {
   } },
   // 打過的水面：一大片碎泡沫，中間是混著煤灰與油的髒水。留在原地幾十秒，回頭還找得到
   scum: { run: 'once', make(c, a, t) {
-    if (!c.wet) return; const { p } = c.src(t), R = max(2, c.z.rootM * 3.4) * (a.size ?? 1), dur = a.dur ?? 60, d = hypot(c.dir[0], c.dir[2]) > 0.3 ? unit([c.dir[0], 0, c.dir[2]]) : [0, 0, 0], f = along(c), at = (/** @type {number} */ out, /** @type {number} */ side) => ({ x: p[0] + d[0] * out + f[0] * side, z: p[2] + d[2] * out + f[2] * side, y: c.floor });
+    if (!c.wet || c.z.band === 'patch' || c.z.band === 'deep') return; const { p } = c.src(t), R = max(2, c.z.rootM * 3.4) * (a.size ?? 1), dur = a.dur ?? 60, d = hypot(c.dir[0], c.dir[2]) > 0.3 ? unit([c.dir[0], 0, c.dir[2]]) : [0, 0, 0], f = along(c), at = (/** @type {number} */ out, /** @type {number} */ side) => ({ x: p[0] + d[0] * out + f[0] * side, z: p[2] + d[2] * out + f[2] * side, y: c.floor });
     for (let i = 0; i < 3; i++) c.mark(mark({ kind: MARK.oil, t: t + 0.5 * i, dur, ...at(R * (0.9 + 0.5 * c.rnd()), R * 1.1 * (i - 1)), r0: R * 0.5, r1: R * (1.3 + 0.6 * c.rnd()), r: 0.105, gr: 0.092, b: 0.062, a: (a.power ?? 0.5) * (0.7 + 0.3 * c.rnd()), in: 0.05, fade: 0.8, wet: 1, seed: c.rnd(), level: 2 }));
     for (let i = 0, n = c.near ? 11 : 4; i < n; i++) { const r = R * (0.3 + 0.55 * c.rnd()); c.mark(mark({ kind: MARK.foam, t: t + 1.2 * c.rnd(), dur: dur * (0.55 + 0.45 * c.rnd()), ...at(R * (0.3 + 1.1 * c.rnd()), R * 2.6 * (c.rnd() - 0.5)), r0: r * 0.7, r1: r * 1.7, ...rgb(SMOKE.water), a: 0.62, in: 0.04, fade: 0.9, wet: 1, seed: c.rnd(), level: 2 })); }
   } },
   // 船側被炸開的口：水線上冒一陣汽與煙，跟著船走，越來越少
   breath: { run: 'flow', rate: 10, make(c, a, t, age, i) {
+    if (hypot(c.dir[0], c.dir[2]) < 0.3) return; // 旁邊沒有船，沒有破口
     const dur = a.dur ?? 40, old = min(1, age / dur), { p, v } = c.src(t), R = max(c.z.ballM, c.z.rootM * 2) * (a.size ?? 1), y = max(p[1], c.floor + 0.8), dark = i % 5 > 1, g = c.rnd() - 0.5, f = along(c), d = [c.dir[0], 0.8, c.dir[2]];
     puff(c, { ...(i % 3 ? {} : { kind: KIND.mist }), t: t + (c.every ?? 0) * c.rnd(), life: 5 + 4 * c.rnd(), x: p[0] + c.dir[0] * 0.5 + f[0] * g * R * 0.9, y, z: p[2] + c.dir[2] * 0.5 + f[2] * g * R * 0.9, vx: v[0] * 0.7 + d[0] * 2.5, vy: d[1] * 3, vz: v[2] * 0.7 + d[2] * 2.5, k: 0.8, rise: R * (2.2 + 1.8 * c.rnd()), q: 0.25, s0: R * 0.2, s1: R * (0.75 + 0.55 * c.rnd()), spin: (c.rnd() - 0.5) * 0.5, ...rgb(dark ? SMOKE.he : SMOKE.steam, dark ? 1.1 : 0.7), a: (dark ? 0.8 : 0.55) * (1 - old) ** 0.7, in: 0.1, fade: 1.3 });
   } },

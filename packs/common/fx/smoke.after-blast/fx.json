@@ -13,7 +13,7 @@
   "inside": {"when": {"medium": ["inside"]}, "parts": [
    {"p": "smolder", "t": 0.35, "dur": 25, "rate": 14, "along": "vents", "fuel": 0.9}]},
   "hit": {"when": {"medium": ["skin"], "weapon": ["gun", "bomb", "rocket", "missile", "torpedo", "shell", "flak", "ram"]}, "parts": [
-   {"p": "smolder", "t": 0.5, "dur": 12, "fuel": 0.5}]}
+   {"p": "smolder", "t": 0.35, "dur": 12, "fuel": 0.5, "rate": 14}]}
  },
  "parts": [
   {"p": "puff", "t": 0.4, "dur": 12, "n": 9, "color": "he", "size": 1.1}]

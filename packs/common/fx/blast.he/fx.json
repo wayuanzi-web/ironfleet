@@ -7,7 +7,7 @@
  "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
  "priority": 2,
  "then": ["smoke.after-blast", "debris.steel"],
- "cost": {"near": {"particles": 467, "draws": 0, "tris": 7636}, "mid": {"particles": 98, "draws": 0, "tris": 4699}, "far": {"particles": 63, "draws": 0, "tris": 3812}, "outline": {"particles": 55, "draws": 0, "tris": 3784}},
+ "cost": {"near": {"particles": 474, "draws": 0, "tris": 7636}, "mid": {"particles": 102, "draws": 0, "tris": 4699}, "far": {"particles": 41, "draws": 0, "tris": 3812}, "outline": {"particles": 36, "draws": 0, "tris": 3784}},
  "lightSec": 0.8,
  "sound": "blast",
  "shake": true,
@@ -91,7 +91,7 @@
   {"p": "fingers", "t": 0.02, "n": 15},
   {"p": "spark", "t": 0.02, "n": 60},
   {"p": "chip", "t": 0.03, "n": 26, "fuel": 0.4, "dur": 1.6},
-  {"p": "puff", "t": 0.15, "dur": 9, "n": 10, "color": "he"},
+  {"p": "puff", "t": 0.15, "dur": 9, "n": 14, "color": "he"},
   {"p": "heat", "t": 0.1, "dur": 1.6, "size": 1.4, "power": 0.7},
   {"p": "scar", "t": 0.1},
   {"p": "lit", "dur": 0.8}]

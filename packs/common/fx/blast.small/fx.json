@@ -6,7 +6,7 @@
  "targetLevel": 5,
  "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
  "priority": 2,
- "cost": {"near": {"particles": 110, "draws": 0, "tris": 479}, "mid": {"particles": 41, "draws": 0, "tris": 428}, "far": {"particles": 35, "draws": 0, "tris": 412}, "outline": {"particles": 34, "draws": 0, "tris": 412}},
+ "cost": {"near": {"particles": 110, "draws": 0, "tris": 479}, "mid": {"particles": 41, "draws": 0, "tris": 428}, "far": {"particles": 26, "draws": 0, "tris": 412}, "outline": {"particles": 25, "draws": 0, "tris": 412}},
  "lightSec": 0.15,
  "sound": "blast",
  "shake": true,
