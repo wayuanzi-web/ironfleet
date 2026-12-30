@@ -11,7 +11,7 @@ import { makeSheets } from './draw/sheets.js';
 import { SOLID_TRIS, makeLight, makeSolidGpu } from './draw/solidgpu.js';
 import { makeSolids, toss } from './draw/solids.js';
 import { makeWreckGpu } from './draw/wreckgpu.js';
-import { makeWrecks, shatter } from './draw/wrecks.js';
+import { between, kindsOf, makeWrecks, shatter } from './draw/wrecks.js';
 import { makeSea } from './sea/index.js';
 import { makeNoise } from '../base/look/noise.js';
 import { makeEars, makeWarm } from './audio/ears.js';
@@ -40,8 +40,8 @@ const SUNK = new Set(['feather', 'patch', 'deep']), DRY = new Set(['flash', 'bal
  *   surface?: (x: number, z: number) => number, ground?: (x: number, z: number) => number, wind?: (x: number, y: number, z: number, out: { x: number, y: number, z: number }) => void,
  *   shared?: any, gl?: any, light?: any, lamps?: readonly any[], sound?: any, shake?: (size: number, inSec: number, sec: number) => void, buzz?: (ms: number) => void, calm?: () => { flash?: boolean, shake?: boolean, buzz?: boolean }, marks?: () => boolean,
  *   tier?: { detail: number, particles: number, tris: number, voices?: number }, world?: () => ({ fires?: any, slicks?: any, wrecks?: any } | null), ledger?: import('../public.d.ts').MemoryLedger, note?: (what: string, why: string) => void, stepSec?: number, noise?: any,
- *   sheet?: (file: string) => Promise<ArrayBuffer> }} FxOptions
- * `table`＝全部的效果檔；`unit`／`hull`／`weapon`＝查那一型的資料檔；`surface`／`ground`＝海面、地面多高；`calm`＝設定裡「閃光少一點」「晃動少一點」（晃動少＝沒有熱浪，鏡頭那一成由底座降）與「手機震動」開著嗎（沒寫＝開）；`buzz`＝手機震幾毫秒；`marks`＝這一場要不要命中提示音（沒寫＝要）；`world`＝持續的火、油、船骸（快照自己帶了 `world` 就用快照的）；`gl`＝底座的 `base.view.renderer`，給了才有互動海面，沒給的水面全部用貼花；`sheet`＝火球貼圖序列的檔名換內容，和 `gl` 兩樣都有才用，沒有就全用團塊
+ *   sheet?: (file: string) => Promise<ArrayBuffer>, own?: { of(type: string): Readonly<Record<string, readonly number[]>> | null, show(list: readonly import('./draw/wrecks.js').Loose[]): void } }} FxOptions
+ * `table`＝全部的效果檔；`unit`／`hull`／`weapon`＝查那一型的資料檔；`surface`／`ground`＝海面、地面多高；`calm`＝設定裡「閃光少一點」「晃動少一點」（晃動少＝沒有熱浪，鏡頭那一成由底座降）與「手機震動」開著嗎（沒寫＝開）；`buzz`＝手機震幾毫秒；`marks`＝這一場要不要命中提示音（沒寫＝要）；`world`＝持續的火、油、船骸（快照自己帶了 `world` 就用快照的）；`gl`＝底座的 `base.view.renderer`，給了才有互動海面，沒給的水面全部用貼花；`sheet`＝火球貼圖序列的檔名換內容，和 `gl` 兩樣都有才用，沒有就全用團塊；`own`＝底座的 `base.cuts`，給了飛機散開時畫那一架自己切好的塊，沒給、那一型沒切、還沒載到的用通用外形
  */
 /** @param {FxOptions} o @returns {FxHost & { clear(): void, warm(): number, light(l: any): void, sea(s: any): void, dispose(): void, detail(t: { detail: number }): void, broken(unit: number): boolean, readonly stat: any, readonly water: import('./sea/index.js').Sea | null }} */
 export function makeFx(o) {
@@ -90,8 +90,11 @@ export function makeFx(o) {
       tower: t => { solids.tower(t); }, shell: s => { solids.shell(s); }, toss(x) { const b = toss({ room: level, ...x, wet: L.wet, rnd, level: this.ground }); solids.chip(b); return b; },
       wreck(x) {
         const who = L.unit ?? L.q.who; if (who !== undefined && wrecks.list.some(w => w.who === who)) return null; const own = L.unit;
-        const pose = () => { const u = own === null ? null : snap?.units.get(own); return u && u.life !== 'gone' ? { p: [0, 1, 2].map(i => u.prevPos ? u.prevPos[i] + (u.pos[i] - u.prevPos[i]) * alpha : u.pos[i]), q: u.rot } : null; };
-        const w = { ...shatter({ ...x, up: L.q.normal, spanM: L.q.spanM, pieces: L.q.pieces, jet: L.q.jet, wind: this.wind, wet: L.wet, level, rnd, floor: this.ground, follow: own === null ? null : pose }), who }; return wrecks.add(w) ? w : null;
+        const turn = (/** @type {any} */ u) => (u.prevRot ? between(u.prevRot, u.rot, alpha) : u.rot), at = who === undefined ? null : snap?.units.get(who), jet = !!L.q.jet;
+        const pose = (/** @type {number} */ t) => { const u = own === null ? null : snap?.units.get(own); return u && u.life !== 'gone' ? { p: [0, 1, 2].map(i => (u.prevPos ? u.prevPos[i] + (u.pos[i] - u.prevPos[i]) * alpha : u.pos[i]) + u.vel[i] * (t - now)), q: turn(u) } : null; };
+        // 那一架自己切好的塊：記下斷開那一刻的樣子（受損、零件的角度），模擬拿掉它以後還要照著畫
+        const cut = at && o.own ? kindsOf(o.own.of(at.unit), jet) : null, mine = cut && at ? { type: at.unit, names: cut.names, at: cut.at, view: { unit: at.unit, life: 'dying', vel: [0, 0, 0], parts: { ...at.parts }, zones: structuredClone(at.zones ?? {}) } } : null;
+        const w = { ...shatter({ ...x, own: mine, q: at?.rot ? turn(at) : undefined, up: L.q.normal, spanM: L.q.spanM, pieces: cut?.pieces ?? L.q.pieces, jet, wind: this.wind, wet: L.wet, level, rnd, floor: this.ground, follow: own === null ? null : pose }), who }; return wrecks.add(w) ? w : null;
       },
       quick: b => pool.quick(b), quickMark: m => decals.quick(m), lamp: l => { lamps.push({ ...l, far: dist(l.p) }); }, glare: (p, sec) => { if (glare.ask(real)) glare.push(real, p * calm, sec); },
       haze: h => gpu.heat.quick(h),
@@ -155,7 +158,7 @@ export function makeFx(o) {
     if (!L.hold && age < sec) { const k = calmOn() ? Math.min(1, age / 0.3, (sec - age) / 0.4) : (1 - age / sec) ** 1.5; lamps.push({ p: [here[0], here[1] + L.z.ballM * 0.4, here[2]], color: [1, 0.62, 0.3], power: 60 * Math.max(L.z.ballM, 0.5) ** 2 * k, radiusM: Math.min(3000, 60 * L.z.S), sizeM: L.z.ballM * 1.2, far: dist(here) / (L.hand ? 4 : 1) }); }
     else if (L.hold && L.spec.family === 'fire' && (L.q.fire ?? 0.7) > 0.35) { const k = calmOn() ? 0.85 : 0.75 + 0.25 * Math.sin(now * 13 + L.seed % 7) * Math.sin(now * 7.7), r = L.q.sizeM ?? L.z.ballM * 2; lamps.push({ p: [here[0], here[1] + r, here[2]], color: [1, 0.5, 0.18], power: 26 * r * r * k * (L.q.fire ?? 0.7), radiusM: Math.min(1500, r * 40), sizeM: r * 0.8, far: dist(here) }); }
   }
-  function clear() { for (const L of live) L.voice?.stop(0.1); live = []; kept.clear(); shed.clear(); shots.clear(); ears.clear(); pool.clear(); decals.clear(); solids.clear(); wrecks.clear(); sea?.clear(); lamps = []; glare.clear(); now = -Infinity; step = -1; for (const l of o.lamps ?? []) l.intensity = 0; gpu.frame(0, 0, 0, eye, { white: 0, fog: 0, lens: 0, wide }, [], false); solidGpu.frame({ chips: 0, towers: 0, shells: 0 }, eye); wreckGpu.frame(0, eye); }
+  function clear() { for (const L of live) L.voice?.stop(0.1); live = []; kept.clear(); shed.clear(); shots.clear(); ears.clear(); pool.clear(); decals.clear(); solids.clear(); wrecks.clear(); o.own?.show(wrecks.loose); sea?.clear(); lamps = []; glare.clear(); now = -Infinity; step = -1; for (const l of o.lamps ?? []) l.intensity = 0; gpu.frame(0, 0, 0, eye, { white: 0, fog: 0, lens: 0, wide }, [], false); solidGpu.frame({ chips: 0, towers: 0, shells: 0 }, eye); wreckGpu.frame(0, eye); }
 
   /** 這一格收到的開演：等鏡頭定了才開，遠近才算得對。近的先開；同一座幾秒內回報兩次的大爆炸只演一次 */
   function open() {
@@ -193,7 +196,7 @@ export function makeFx(o) {
       const s = f.snap, t = s.t - (1 - f.alpha) * stepSec; if (t < now - 0.5) clear(); snap = s; alpha = f.alpha; now = t; real += f.dt; eye = [cam.pos[0], cam.pos[1], cam.pos[2]]; fwd = onUnit({ pos: [0, 0, 0], rot: /** @type {any} */ (cam.rot) }, [0, 0, -1]); tanHalf = Math.tan(cam.fovDeg * Math.PI / 360); const cv = typeof innerWidth === 'number' ? innerWidth / Math.max(1, innerHeight) : 16 / 9; wide = cv;
       pool.at(now); open(); if (s.step !== step) { settle(s); step = s.step; shots.clear(); for (const x of s.shots.values()) shots.set(x.id, [...x.pos]); }
       lamps = []; veil.white = veil.fog = veil.lens = 0; veil.wide = wide; for (const L of live) run(L); live = live.filter(L => { const on = now < L.end || (L.key !== null && kept.get(L.key) === L); if (!on && L.voice) { L.voice.stop(0.4); L.voice = null; } return on; }); hum(); ears.frame({ now, dt: f.dt, ear: eye, water: cam.medium === 'water', rate: s.rate ?? 1 });
-      for (const m of sea?.frame(now) ?? []) decals.add(m); solidGpu.frame(solids.draw(now, eye), eye); wreckGpu.frame(wrecks.draw(now, eye), eye);
+      for (const m of sea?.frame(now) ?? []) decals.add(m); solidGpu.frame(solids.draw(now, eye), eye); for (const w of wrecks.list) if (w.own && !o.own?.of(w.own.type)) w.own = null; /* 記憶體不夠，那一型的塊被收走：換回通用外形 */ wreckGpu.frame(wrecks.draw(now, eye), eye); o.own?.show(wrecks.loose);
       veil.white = Math.max(veil.white, glare.level(real)); const n = pool.draw(now, eye, fwd), m = decals.draw(now, eye);
       // 會動的光：名額固定，只搬位置與強度
       lamps.sort((a, b) => b.power / (b.far * b.far + 400) - a.power / (a.far * a.far + 400)); gpu.frame(n, m, now, eye, veil, lamps, detail >= 1 && knob.now().many > 0.6 && !o.calm?.().shake); (o.lamps ?? []).forEach((l, i) => { const x = lamps[i]; if (!x) { l.intensity = 0; return; } l.position.set(x.p[0], x.p[1], x.p[2]); l.color.setRGB(x.color[0], x.color[1], x.color[2]); l.intensity = x.power; l.distance = x.radiusM; });
@@ -204,7 +207,7 @@ export function makeFx(o) {
       return { stop() { if (L) { const on = L.stop > now; L.stop = Math.min(L.stop, now); L.end = L.stop; if (on) douse(L); } } };
     },
     /** 這一架散開了嗎：散開以後，原來那一架的模型要收起來，由殘骸接手 @param {number} unit */ broken: unit => wrecks.list.some(w => w.who === unit),
-    knob, get cost() { const c = solids.stat; return { particles: pool.stat.live, tris: pool.stat.live * TRIS.bit + decals.stat.live * TRIS.mark + c.chips * SOLID_TRIS.chip + c.towers * SOLID_TRIS.tower + c.shells * SOLID_TRIS.shell + wrecks.stat.live * wreckGpu.tris + (sea?.tris ?? 0), draws: gpu.draws + solidGpu.draws + wreckGpu.draws + (sea?.draws ?? 0) }; },
+    knob, get cost() { const c = solids.stat; return { particles: pool.stat.live, tris: pool.stat.live * TRIS.bit + decals.stat.live * TRIS.mark + c.chips * SOLID_TRIS.chip + c.towers * SOLID_TRIS.tower + c.shells * SOLID_TRIS.shell + (wrecks.stat.live - wrecks.stat.own) * wreckGpu.tris + (sea?.tris ?? 0), draws: gpu.draws + solidGpu.draws + wreckGpu.draws + (sea?.draws ?? 0) }; },
     /** 載入頁叫到回 0 為止：先把聲音算好，一次一份，第一次爆炸才不會卡 */ warm,
     /** 換一段、還原存檔：全部收掉，下一格照狀態重新長出來 */ clear() { waiting.length = 0; clear(); },
     /** @param {any} l `world.light` */ light(l) { gpu.light(l); sun.set(l); }, /** @param {any} s `world.shared` */ sea: s => gpu.sea(s),
