@@ -59,6 +59,7 @@ export function prop(P, M, A) {
   A.joint('prop', { mid: { at: P.prop.at, axis: [0, 0, -1], min: -1000000, max: 1000000, rate: 120 }, parts: M1(...parts) });
   for (const [m, t] of blades) A.node('propBlade_m', {}, 'prop').put(m, t);
   for (const t of blurDisc(P)) A.node('propDisc_m', { blur: { ...SPIN, hide: 'propBlade_m' } }).put(M.disc, t);
+  for (const [ink, t] of blurTips(P)) A.node('propDisc_m').put(M.tips[ink], t);
 }
 /** 每秒幾弧度開始換、換完（規則在 docs/howto/models/format.md「轉快了換成轉盤」）。三片約 63 以上就看不出方向，葉片越多越早 */
 const SPIN = { of: 'prop', from: 20, full: 60 };
@@ -68,6 +69,13 @@ export function blurDisc(P, far = 0) {
   const [, , zc] = P.prop.at; const R = P.prop.r; const n = [40, 28, 20, 14][far]; const r0 = P.spinner ? P.spinner.at(-1)[1] * 0.96 : 0.09; const out = [];
   for (const [r1, z0, z1] of [[1, -0.055, -0.012], [1, 0.055, 0.012], [0.94, 0.02, 0.004], [0.84, -0.035, -0.01], [0.7, 0.04, 0.01], [0.54, -0.02, -0.004], [0.38, 0.03, 0.01]].slice(0, far === 3 ? 4 : 7)) { const t = lathe([0, 0, zc], [0, 0, 1], [[z0, r0], [z1, R * r1]], n); out.push(smooth(t, 60), smooth(t.map(([a, b, c]) => [a, c, b]), 60)); }
   if (far === 3) { const cap = P.spinner ? lathe([0, 0, 0], [0, 0, 1], [0, 0.4, 1].map((q) => P.spinner[Math.round(q * (P.spinner.length - 1))]).map(([z, r]) => [z, Math.max(r, 0.0002)]), 6) : lathe([0, 0, zc], [0, 0, 1], [[-0.2, 0.0002], [-0.19, 0.06], [0.1, 0.09]], 6); for (let i = 0; i < 12; i++) out.push(smooth(cap, 60)); }
+  return out;
+}
+/** 葉尖色帶轉起來是一圈淡色。色帶寫法同 paint.mjs：[離葉尖多遠開始, 到哪裡, 顏色]；最遠一層細到看不見，不畫 */
+export const TIPS = [[0.145, 0.195, 'yellow']];
+export function blurTips(P, far = 0) {
+  const [, , zc] = P.prop.at; const R = P.prop.r; const n = [40, 28, 20][far]; const out = []; if (!n) return out;
+  for (const [a, b, ink] of P.prop.tips || TIPS) for (const s of [-1, 1]) { const z = (r) => s * (0.016 + 0.043 * (1 - r / R)); const t = lathe([0, 0, zc], [0, 0, 1], [[z(R - b), R - b], [z(R - a), R - a]], n); out.push([ink, smooth(t, 60)], [ink, smooth(t.map(([p, q, r]) => [p, r, q]), 60)]); }
   return out;
 }
 

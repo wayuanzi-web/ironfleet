@@ -7,11 +7,14 @@ import { ready } from './form.mjs';
 import { mesh, Part } from './kit.mjs';
 import { materials } from './materials.mjs';
 import { hull, tails, wings } from './skin.mjs';
-import { bombArm, canopy, cowl, blurDisc, engine, gear, prop, rearGear, stubs, tank, trim } from './parts.mjs';
+import { bombArm, canopy, cowl, blurDisc, blurTips, engine, gear, prop, rearGear, stubs, tank, trim } from './parts.mjs';
 import { cockpit, outside, rearGun } from './seat.mjs';
 import { breaks } from './breaks.mjs';
 import { distant } from './far.mjs';
 import { textures } from './paint.mjs';
+
+// 機身最遠一層：最多多切幾面給標誌、色帶、座艙罩的框；玻璃看起來是暗的（線性色）。那一架要自己的就寫在參數的 far.fine
+const FINE = { add: 700, glass: [0.055, 0.068, 0.073] };
 
 // swap：樣板做不出來的零件，換成那一型自己的函式，例如 { cowl: 我的機首 }；參數與回傳照原本那一個
 export async function make(d, plan, swap = {}) {
@@ -19,7 +22,7 @@ export async function make(d, plan, swap = {}) {
   // 折翼在 LOD0 是一個關節，不在切塊裡；LOD1 的塊沒有關節，減面以前先補回那一塊
   // 塊的斷面換成粗版再減，減完換回細的
   const fine = Object.entries(rough()).map(([k, part]) => { const n = find(d, k); const m = n.getMesh(); n.setMesh(mesh(d, k, part)); return [n, m]; });
-  await distant(d, root, P.far, (k) => (back[k] ? [mesh(d, `${k}-back`, back[k])] : []), (far, name) => { const part = new Part(); for (const t of blurDisc(P, far)) part.put(M.disc, t); return mesh(d, name, part); });
+  await distant(d, root, { fine: FINE, ...P.far }, (k) => (back[k] ? [mesh(d, `${k}-back`, back[k])] : []), (far, name) => { const part = new Part(); for (const t of blurDisc(P, far)) part.put(M.disc, t); for (const [ink, t] of blurTips(P, far)) part.put(M.tips[ink], t); return mesh(d, name, part); });
   for (const [n, m] of fine) { n.getMesh().dispose(); n.setMesh(m); }
 }
 // 只做外形，不畫貼圖、不做遠距層（檢查用這個比較快）

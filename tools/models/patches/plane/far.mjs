@@ -58,10 +58,11 @@ export const apart = (root, drops) => [...root.listChildren().filter((n) => move
 /**
  * lods＝每一層機身的三角形數、piece＝切開的塊留幾成、of＝能單獨動或單獨掉的零件（不寫就照 apart）。
  * keep＝減面時不准碰的小塊（和 drops 的 pick 同一種方塊）：細長的會被減面工具換成一根四角柱，扁的、只露一面的換完就變薄變暗，圈起來照原樣留著。
+ * fine＝機身最遠一層怎麼把標誌、色帶、窗框切清楚（見 lib/far.mjs 的 plain）；標誌和底色對比低的不要開，會切出一塊一塊的
  * discs(第幾層, 名字)＝那一層的轉盤網格（整架的座標）；近層有轉盤才會問
  * more(塊的名字)＝那一塊在 LOD1 還要帶著什麼：節點（照它現在的位置）或網格（整架的座標）
  */
-export async function distant(d, root, { lods, piece, of, keep }, more = () => [], discs = null) {
+export async function distant(d, root, { lods, piece, of, keep, fine = null }, more = () => [], discs = null) {
   const scene = d.getRoot().listScenes()[0]; const src = copy(d, root).setName(SRC); scene.addChild(src); const drops = extra(root, 'drops') || {}; of ??= apart(root, drops); const under = (n) => nodes(d, [n]);
   takeOff(d, SRC, Object.fromEntries(Object.entries(drops).filter(([id, x]) => x.pick && of.includes(`drop_${id}`)))); const inside = new Map([...under(src)].map((x) => [x.name, x.node]));
   const spin = []; for (const n of src.listChildren().filter((c) => c.getExtras().blur)) { spin.push({ name: n.getName(), blur: n.getExtras().blur }); src.removeChild(n); wipe(n); } // 轉盤不減面：每一層另外給
@@ -96,7 +97,7 @@ const kept = lods.map(() => []); for (const [k, box] of (keep || []).entries()) 
     for (const [i, l] of kept.entries()) { const f = find(d, `LOD${i + 1}`); scene.removeChild(f); l.push(f.setName(`far-keep-${k}-${i + 1}`)); } wipe(cut);
   }
   // 機身：能動的零件已經搬走，剩下的併成一片
-  await remake(d, lods, { root: SRC, one: true }); wipe(src);
+  await remake(d, lods, { root: SRC, one: true, fine }); wipe(src);
   for (const [i] of lods.entries()) {
     const L = find(d, `LOD${i + 1}`); const whole = L.getMesh(); whole.setName('intact_m'); for (const n of kept[i]) { for (const p of n.getMesh().listPrimitives()) whole.addPrimitive(p); wipe(n); } L.setMesh(null).addChild(d.createNode('intact_m').setMesh(whole)); const body = triangles(L); if (!i) for (const [name, n] of held) { n.getMesh().setName(`${name}_m`); L.addChild(n.setName(`${name}_m`).setExtras({ piece: true })); }
     for (const { id, at, extras, far, blade } of parts) { const mesh = far[i].getMesh(); const nm = `${id.replace(/^drop_/, '')}_m`; mesh.setName(nm); far[i].dispose(); const n = d.createNode(nm).setExtras(extras); const m = extras.axis ? d.createNode(nm) : n; m.setMesh(mesh); if (m !== n) n.setTranslation(at).addChild(m); L.addChild(n); m.setTranslation(at.map((v) => -v)); const by = gap(triangles(m), body); m.setTranslation(at.map((v, k) => by[k] - v));

@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import { clamp, ease, mix, range, table } from './kit.mjs';
 import { INK } from './materials.mjs';
 import { fin, fuselage, stab, wing } from './form.mjs';
+import { TIPS } from './parts.mjs';
 
 const hash = (x, y, s) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const noise = (x, y, s) => { const [i, j] = [Math.floor(x), Math.floor(y)]; const [u, v] = [ease(x - i), ease(y - j)]; return mix(mix(hash(i, j, s), hash(i + 1, j, s), u), mix(hash(i, j + 1, s), hash(i + 1, j + 1, s), u), v); };
@@ -122,7 +123,7 @@ function dials(p) {
 }
 function stores(P, p, I) {
   const T = P.tank; if (T) { const L = T.long; p.each('tank', (a, b, i) => { const t = 1 + (fbm(a * 3, b * 3, 201) - 0.5) * 0.14; for (let j = 0; j < 3; j++) p.C[i * 3 + j] = I[P.livery.bottom][j] * t; }); for (const a of T.seams) { p.seam('tank', [[a, 0], [a, 1]]); p.rivets('tank', [[a, 0], [a, 1]], { off: 0.012 }); } p.seam('tank', [[0.05, 0.52], [L - 0.05, 0.52]]); p.seam('tank', [[0.05, 0.03], [L - 0.05, 0.03]]); }
-  const R = P.prop.r; const tips = P.prop.tips || [[0.145, 0.195, 'yellow']]; for (const [n, k] of [['blade', 1], ['bladeB', 0.82]]) { p.each(n, (r, x, i) => { const t = (1 + (fbm(r * 5, x * 30, 211) - 0.5) * 0.16) * k; const c = I[(k < 1 && P.prop.back) || P.prop.ink]; for (let j = 0; j < 3; j++) p.C[i * 3 + j] = c[j] * t; for (const [t0, t1, ink] of tips) if (r > R - t1 && r < R - t0) p.ink(i, I[ink], 0.95); const v = fbm(r * 90, x * 90, 213); const top = 0.92 - 0.14 * clamp((r - 0.6) / 0.9) - 0.16 * clamp((x - 0.05) / 0.04); if (r > 0.6 && v > top) p.ink(i, [128, 131, 128], 0.7 * clamp((v - top) * 14)); }); }
+  const R = P.prop.r; const tips = P.prop.tips || TIPS; for (const [n, k] of [['blade', 1], ['bladeB', 0.82]]) { p.each(n, (r, x, i) => { const t = (1 + (fbm(r * 5, x * 30, 211) - 0.5) * 0.16) * k; const c = I[(k < 1 && P.prop.back) || P.prop.ink]; for (let j = 0; j < 3; j++) p.C[i * 3 + j] = c[j] * t; for (const [t0, t1, ink] of tips) if (r > R - t1 && r < R - t0) p.ink(i, I[ink], 0.95); const v = fbm(r * 90, x * 90, 213); const top = 0.92 - 0.14 * clamp((r - 0.6) / 0.9) - 0.16 * clamp((x - 0.05) / 0.04); if (r > 0.6 && v > top) p.ink(i, [128, 131, 128], 0.7 * clamp((v - top) * 14)); }); }
 }
 
 export async function textures(P) {

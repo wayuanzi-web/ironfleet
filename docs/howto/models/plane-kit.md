@@ -17,7 +17,9 @@
 
 遠距層由 `plane/far.mjs` 自動做：`gear…`、`door…`、`prop…` 開頭的關節，和 `drops` 裡有 `pick` 的零件，每一層都各自一個節點，遠看也能收、能轉、能掉（規則見 [format.md](format.md) 的 `of`）。減面丟掉的大塊（艙門蓋板）和伸在最外面的小片（浮筒尾端的水舵）會自動補回來。減面後變薄、變暗的細長零件，用 `distant` 的 `keep` 圈起來照原樣留。不用樣板的飛機也能直接叫 `distant`，F/A-18E 就是。
 
-螺旋槳轉快了自動換成模糊的轉盤（`parts.mjs` 的 `blurDisc()`，格式見 [format.md](format.md) 的 `blur`）：槳葉是 `prop` 底下的 `propBlade_m`，轉盤是 `propDisc_m`，每一層都有，不用另外寫。顏色跟著 `prop.ink`，濃淡在 `materials.mjs` 的 `disc`（一片的）與 `blurDisc()`（疊幾片）。
+螺旋槳轉快了自動換成模糊的轉盤（`parts.mjs` 的 `blurDisc()`，格式見 [format.md](format.md) 的 `blur`）：槳葉是 `prop` 底下的 `propBlade_m`，轉盤是 `propDisc_m`，每一層都有，不用另外寫。顏色跟著 `prop.ink`，濃淡在 `materials.mjs` 的 `disc`（一片的）與 `blurDisc()`（疊幾片）。葉尖色帶照 `prop.tips` 自動轉成一圈（`blurTips()`）。
+
+最遠一層的標誌、色帶、座艙罩會自動切清楚（`make.mjs` 的 `FINE`）；標誌很淡、切了反而髒的那一架，在參數寫 `far: { …, fine: null }` 關掉。
 
 **不改 `plane/`。** 缺零件先用下面的「換掉一個零件」；兩架以上都要的，再加進樣板，並確認零戰五二型的成品沒變。改了 `plane/`，用它的飛機全部會重建。
 
