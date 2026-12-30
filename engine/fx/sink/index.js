@@ -120,7 +120,7 @@ export function makeSink(o) {
     draw(f) {
       if (!base) return; const t1 = performance.now(); for (const s of ships.values()) {
         if (!s.seen || !s.rec || !s.hulk) continue; const p = base.poses.units.get(s.id); if (!p) continue; if (!s.split && !s.gone) { s.hulk.hide(); continue; } p.mat.makeScale(0, 0, 0); if (s.gone) { s.hulk.hide(); continue; }
-        const r = Math.min(s.last, s.rec.dur), follow = f.snap.units.get(s.id), W = /** @type {any} */ (s.anchor).world(film?.s === s ? undefined : follow ? undefined : s.u0.pos); glob(s.rec, r, G6); s.hulk.frame(s.rec, r, W, p.parts, o.look?.mark?.(s.id, follow, f.snap.t), G6[5]);
+        const r = Math.min(s.last, s.rec.dur), follow = f.snap.units.get(s.id), W = /** @type {any} */ (s.anchor).world(film?.s === s ? undefined : follow ? undefined : s.u0.pos); glob(s.rec, r, G6); s.hulk.frame(s.rec, r, W, p.parts, o.look?.mark?.(s.id, follow, f.snap.t), G6[5], follow && o.look?.off?.(s.id, follow));
       } ms += performance.now() - t1;
     },
     /**
