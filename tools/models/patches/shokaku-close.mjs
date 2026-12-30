@@ -5,7 +5,7 @@ import { find, triangles } from '../lib/doc.mjs';
 import { flatten } from '../lib/cut.mjs';
 import { shapes } from '../lib/geom.mjs';
 import { meshOf } from '../lib/mesh.mjs';
-import { CLASS, COLOR, Kit, meshFrom, singles, skin, taken, tilted } from './shokaku-class.mjs';
+import { CLASS, COLOR, Kit, fitOf, meshFrom, singles, skin, taken, tilted } from './shokaku-class.mjs';
 import { MOVING } from './shokaku-moving.mjs';
 
 const { DARK, GREY, PALE, LAMP, BUFF } = COLOR; const WHITE = [0.6, 0.62, 0.6]; const BRASS = [0.45, 0.33, 0.12]; const ROPE = [0.33, 0.27, 0.17]; const GLASS = [0.02, 0.035, 0.045]; const RED = [0.4, 0.03, 0.02]; const GREEN = [0.02, 0.3, 0.1];
@@ -165,7 +165,7 @@ function gunTubs(K) {
   }
 }
 // 崗位人員：每座砲、艦橋、飛行甲板、艦首艦尾。都站在轉動範圍外
-function crew(K, H, D, spots) {
+function crew(K, H, D, spots, fit) {
   const C = CLASS; const out = (s) => -s * 1.571;
   for (const s of [1, -1]) {
     for (const z of C.ha.z) { const y = C.ha.y; person(K, [s * 13.1, y, z - 2.55], out(s), 'load'); person(K, [s * 13.2, y, z + 2.6], out(s), 'load'); person(K, [s * 14.2, y, z - 2.75], out(s) - s * 0.4, 'stand'); person(K, [s * 14.1, y, z + 2.8], out(s) + s * 0.4, 'look'); }
@@ -176,10 +176,10 @@ function crew(K, H, D, spots) {
   for (const { at: [x, y, z], yaw } of spots) person(K, [x + Math.sin(yaw) * 0.72, y, z + Math.cos(yaw) * 0.72], yaw, 'look');
   const top = 22.38; for (const [x, z, yaw] of [[10.95, -36.15, 0.7], [11.8, -36.85, 0.2], [13.4, -36.85, -0.2], [14.25, -36.15, -0.7]]) person(K, [x, top, z], yaw, 'look'); person(K, [12.6, top, -35.4], 0, 'point', { hat: BLUE, top: BLUE }); person(K, [13.5, top, -35.3], -0.3, 'stand', { hat: BLUE, top: BLUE });
   person(K, [12.6, 18.2, -26.85], 3.14, 'look', { hat: WHITE }); person(K, [10.5, 18.2, -37.4], 0.5, 'stand'); person(K, [14.8, 18.2, -37.4], -0.5, 'look');
-  for (const [x, z, yaw, pose] of [[3.1, -117.6, 0.9, 'load'], [-3.1, -117.6, -0.9, 'load'], [6.4, -115.6, -0.6, 'load'], [-6.4, -115.6, 0.6, 'load'], [0.6, -108, 0, 'point']]) person(K, [x, H(x, z, 13), z], yaw, pose); for (const [x, z, yaw, pose] of [[2, 122.2, 3, 'load'], [-2, 122.2, 3.3, 'load'], [6.2, 119.6, 2.4, 'load'], [-6.2, 119.6, -2.4, 'load'], [0, 123.6, 3.14, 'look']]) person(K, [x, H(x, z, 7.4), z], yaw, pose);
+  if (fit.has('aa19')) for (const [x, z, yaw, pose] of [[3.1, -117.6, 0.9, 'load'], [-3.1, -117.6, -0.9, 'load'], [6.4, -115.6, -0.6, 'load'], [-6.4, -115.6, 0.6, 'load'], [0.6, -108, 0, 'point']]) person(K, [x, H(x, z, 13), z], yaw, pose); if (fit.has('aa22')) for (const [x, z, yaw, pose] of [[2, 122.2, 3, 'load'], [-2, 122.2, 3.3, 'load'], [6.2, 119.6, 2.4, 'load'], [-6.2, 119.6, -2.4, 'load'], [0, 123.6, 3.14, 'look']]) person(K, [x, H(x, z, 7.4), z], yaw, pose);
 }
 // 平常版那一批圓角比較粗的舷側走道與砲台，換成圓的。認法：同一支程式用粗的再做一次，三角形一樣的拿掉
-function swap(d, coarse) {
+export function swap(d, coarse) {
   const key = (t, e) => { const c = [0, 1, 2].map((k) => (t[0].POSITION[k] + t[1].POSITION[k] + t[2].POSITION[k]) / 3); return c.map((v, k) => Math.round((v + e[k]) * 200)).join(); }; const E = []; for (const a of [-0.001, 0.001]) for (const b of [-0.001, 0.001]) for (const c of [-0.001, 0.001]) E.push([a, b, c]);
   const gone = new Set(); for (const t of coarse) for (const e of E) gone.add(key(t, e)); let n = 0; for (const name of ['super', 'fine']) { const node = find(d, name); for (const p of node.getMesh().listPrimitives()) { const all = flatten(p, node.getMatrix()); const keep = all.filter((t) => !gone.has(key(t, [0, 0, 0]))); if (keep.length === all.length) continue; n += all.length - keep.length; meshFrom(d, p, keep); node.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); } }
   if (n < coarse.length * 0.97) throw new Error(`近景：平常版的走道與砲台只認出 ${n}／${coarse.length} 片`); return n;
@@ -200,7 +200,7 @@ const LOOSE = {
 // make(K)：這艘船平常版用 Kit 做的那一批，粗的、細的各做一次
 export function detail(d, make, both = false) {
   const X = skin(d); const near = (y, z) => { try { return X(y, z); } catch { return 0; } }; const H = heights(d); const D = halfDeck(d); const S = skin(d, 'super'); const F = (y, z) => { try { return S(y, z); } catch { return null; } };
-  breeches(d); const K = new Fine(); hullSide(K, X); hangarSide(K, near); flightDeck(K, D); forecastle(K, H); quarterdeck(K, H); island(K); funnels(K, F); gunTubs(K); crew(K, H, D, singles(d, both)); if (make) { swap(d, make(new Kit()).tris()); make(K); }
+  breeches(d); const fit = fitOf(d); const K = new Fine(); hullSide(K, X); hangarSide(K, near); flightDeck(K, D); forecastle(K, H); quarterdeck(K, H); island(K); funnels(K, F); gunTubs(K); crew(K, H, D, singles(d, both, fit), fit); if (make) { swap(d, make(new Kit(), fit).tris()); make(K, fit); }
   const paint = find(d, 'super').getMesh().listPrimitives()[0].getMaterial();
   for (const [name, add] of Object.entries(LOOSE)) { const n = find(d, name); if (!n) { add(K); continue; } const k = new Fine(); add(k); const q = d.createPrimitive().setMaterial(paint); meshFrom(d, q, k.tris()); n.getMesh().addPrimitive(q); }
   const p = d.createPrimitive().setMaterial(paint); meshFrom(d, p, K.tris()); find(d, 'CLOSE').addChild(d.createNode('close-detail').setMesh(d.createMesh('close-detail').addPrimitive(p)));
