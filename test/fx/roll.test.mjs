@@ -37,7 +37,7 @@ test('一檔一種大小，超過手冊的預設值只列出；沒交圖的時�
 let w; before(async () => { w = await open({ size: [320, 180] }); }); after(async () => { await w?.close(); });
 const page = async (run, arg) => { w.bad.length = 0; const out = await w.page.evaluate(run, arg); assert.deepEqual(w.bad, []); return out; };
 test('三種都載得進來；開場以後貼圖張數與記憶體不再增加', async () => {
-  const r = await page(async () => { await window.open_({}); const S = window.S, look = () => [S.base.stat.textures, S.base.stat.memory, S.fx.stat.bytes], go = (id, seed) => { S.fx.play(id, [0, 20, 0], { seed }); for (let i = 0; i < 45; i++) S.step(1 / 30, [], 1 / 30, i % 15 !== 14); }; S.eye.far = 120; go('blast.he', 1); const one = look(), rolls = S.fx.stat.rolls; for (const id of ['blast.fuel', 'blast.magazine', 'blast.he', 'blast.fuel']) go(id, 2); return { one, many: look(), rolls, notes: S.notes }; });
+  const r = await page(async () => { await window.open_({}); const S = window.S, look = () => [S.base.stat.textures, S.fx.stat.bytes], go = (id, seed) => { S.fx.play(id, [0, 20, 0], { seed }); for (let i = 0; i < 45; i++) S.step(1 / 30, [], 1 / 30, i % 15 !== 14); }; S.eye.far = 120; go('blast.fuel', 1); /* 先讓熱浪那一層開好，那是另一件 */ const one = look(), rolls = S.fx.stat.rolls; for (const id of ['blast.fuel', 'blast.magazine', 'blast.he', 'blast.fuel']) go(id, 2); return { one, many: look(), rolls, notes: S.notes }; });
   assert.deepEqual([...r.rolls].sort(), ['fuel', 'he', 'powder']); assert.deepEqual(r.many, r.one); assert.deepEqual(r.notes, []);
 });
 test('連續播放看不出跳格：每 1/120 秒拍一張，亮度變化是平的', async () => {

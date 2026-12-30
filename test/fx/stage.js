@@ -44,5 +44,5 @@ export async function stage(o) {
     },
     close() { fx?.dispose(); base.close(); view.dispose(); },
   };
-  S.step(0.001); while (fx?.stat.loading) { await new Promise(r => setTimeout(r, 5)); S.step(1 / 60, [], 0, true); } return S;
+  S.step(0.001); while (fx?.stat.loading) { await new Promise(r => setTimeout(r, 5)); S.step(0, [], 0, true); } return S;
 }
