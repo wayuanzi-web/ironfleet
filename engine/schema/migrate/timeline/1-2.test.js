@@ -17,3 +17,6 @@ test('沒有主線的只換版號', () => {
   assert.deepEqual(upgrade('timeline', { schema: 1, chapters }, { versions: { timeline: 2 } }).file, { schema: 2, chapters });
   assert.deepEqual(upgrade('timeline', { schema: 1, chapters, mainline: [] }, { versions: { timeline: 2 } }).file, { schema: 2, chapters, mainline: [] });
 });
+test('寫壞的一格不當掉，原樣留給檢查說', () => {
+  assert.deepEqual(upgrade('timeline', { schema: 1, chapters, mainline: ['a-1/1甲', null] }, { versions: { timeline: 2 } }).file.mainline, ['a-1/1甲', null, { card: 'line.card.end', end: true }]);
+});
