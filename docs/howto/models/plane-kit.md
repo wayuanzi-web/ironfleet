@@ -45,11 +45,11 @@
 | `thick`、`twist`、`camber` | 厚度比 `[根, 尖]`、扭轉（度）、彎度 |
 | `mount` | `low` 下單翼，機腹與翼下接成一片；`mid` 中單翼，直接插進機身 |
 | `flap` | `kind: 'split'` 分裂式（上表面不動）、`'plain'` 整片往下轉；`at` 範圍、`max` 角度 |
-| `fold` | 折翼：`x` 折線、`max` 角度。折線外的副翼、襟翼會跟著折；折線不能落在副翼中間 |
+| `fold` | 折翼：`x` 折線、`max` 角度。折線外的副翼、襟翼會跟著折；折線不能落在副翼中間。`deep` 往裡挖多深（公尺）、`hinges` 鉸鏈在弦長的幾成：寫了就看得到減重孔、鉸鏈、插銷與推桿；不寫是一片平的肋板 |
 | `brake` | 減速板：`x` 範圍、`back` 離前緣多遠、`drop` 離翼下多遠、`chord` |
 
 ### 有才寫
-`guns.nose`、`guns.wing`（可以是一串）、`scoop` 進氣口、`hook` 尾鉤、`slots` 機尾的收納槽、`tank` 副油箱、`bombArm` 炸彈擺架、`mast` 天線、`pitot`、`lights`、`engine {cyl, rows, k}`（單排汽缸數、幾排、大小；零戰是 7、2、1）。
+`guns.nose`（`long` 是槍管往後多長；`cowl.grooveBack` 讓罩上的槍溝通到後緣）、`guns.wing`（可以是一串）、`scoop` 進氣口、`hook` 尾鉤、`slots` 機尾的收納槽、`tank` 副油箱、`bombArm` 炸彈擺架、`mast` 天線、`pitot`、`lights`、`engine {cyl, rows, k}`（單排汽缸數、幾排、大小；零戰是 7、2、1）。
 
 折翼的飛機切五塊，不能再寫 `cuts.outer`：折線以外已經是單獨的關節。七塊是給多引擎機的。
 

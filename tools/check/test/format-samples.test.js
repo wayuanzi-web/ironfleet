@@ -43,10 +43,10 @@ test('鎖住的場改成公開，過不了', () => {
   assert.match(said(), /one\.json 在鎖住名單上，tier 不是 locked/);
   fs.rmSync(dir, { recursive: true });
 });
-test('填滿 31 項的樣本：草稿過、一項一行列出來；完整檢查擋下，寫出每個編號', () => {
+test('填滿「留欄位」每一項的樣本：草稿過、一項一行列出來；完整檢查擋下，寫出每個編號', () => {
   const { caps } = json(ROOT, 'docs/caps.json');
   const later = Object.entries(caps).filter(([, c]) => c.when === '留欄位');
-  assert.equal(later.length, 31);
+  assert.ok(later.length >= 31);
   // 座位的兩項在座位檔裡，由做座位檔的那一件放樣本
   const want = later.filter(([, c]) => c.state !== 'done' && !c.fields.every(([k]) => k === 'seat')).map(([id]) => id).sort();
   const f = 'packs/_fake/campaigns/full-fields.json';

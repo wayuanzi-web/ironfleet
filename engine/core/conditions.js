@@ -106,7 +106,7 @@ function tally(a, E, pick, o = {}) {
       if (r.k === 'hit' && r.mine && (!a.weapon || r.weapon === a.weapon || r.cls === a.weapon)) st.hits++;
       if (!pick(r) || !r.who || !ids.includes(r.who.id) || !ok(r)) return;
       if ((a.maxShots !== undefined && st.shots > a.maxShots) || (a.maxHits !== undefined && st.hits > a.maxHits)) return;
-      if (one) { const k = r.rel?.[one] ?? 0; if (k !== st.key) { st.key = k; st.n = 0; st.seen = []; } }
+      if (one) { const k = r.rel?.[one]; if (k === undefined) return; if (k !== st.key) { st.key = k; st.n = 0; st.seen = []; } }
       if (a.distinct || o.weigh) { if (st.seen.includes(r.who.id)) return; st.seen.push(r.who.id); }
       st.n += o.weigh ? o.weigh(r) : 1; st.best = Math.max(st.best, st.n);
     },
@@ -132,6 +132,8 @@ export function out(u, kinds, spec, left = 0) {
   let n = 0, ok = 0; for (const z of spec[u.unit].zones ?? []) if (kinds.includes(z.kind)) { n++; if (u.body.zones[z.zone]?.state === 'ok' && !(z.needsPower && !u.body.power)) ok++; }
   return n > 0 && ok <= n * left + 1e-9;
 }
+/** 船上的砲座：打掉一座，連殺也算一個 @param {import('./roster.js').Unit} u @param {string} kind */
+export const isMount = (u, kind) => slotOf(u.cls) === 'ship' && (kind === 'turret' || kind === 'gun' || kind === 'aa');
 const WHAT = /** @type {Record<string, string[]>} */ ({ power: ['engine', 'power'], rudder: ['rudder'], guns: ['turret', 'gun'], aa: ['aa'] });
 
 /** 每一種條件怎麼做。沒列在這裡的＝還沒做 @type {Record<string, (a: any, E: Env, from: () => number, sum?: Sum) => Leaf>} */
@@ -141,7 +143,8 @@ export const LEAVES = {
   destroy: (a, E) => tally(a, E, r => a.part !== undefined ? r.k === 'zone' && (r.state === 'destroyed' || (a.state === 'suppressed' && r.state === 'suppressed')) : r.k === 'kill'),
   'shoot-down': (a, E) => tally(a, E, r => r.k === 'kill' && r.who?.cls === 'air' && r.credit > 0),
   hit: (a, E) => tally(a, E, r => r.k === 'hit' && r.result !== 'near-miss' && (a.exploded === false || r.result !== 'dud')),
-  cleared: (a, E) => tally(a, E, r => r.k === 'clear'),
+  // 收回船上又再放出來的，同一個只算一次；好幾段加起來看的，記下數過哪幾個，疊的時候同一個不算兩次（tally.js 的 `pile()`）
+  cleared: (a, E) => { const l = tally(a, E, r => r.k === 'clear', { weigh: () => 1 }); return { ...l, sum: () => ({ .../** @type {() => Tally} */ (l.sum)(), who: l.st.seen.map((/** @type {number} */ i) => E.R.by(i).same) }) }; },
   doomed: (a, E) => tally(a, E, r => r.k === 'doomed'),
   'flightdeck-out': (a, E) => tally(a, E, r => r.k === 'deck'),
   'sink-class': (a, E) => tally(a, E, r => r.k === 'verdict' && !!r.who && (r.who.body.sinkClass === a.class || r.who.body.also.includes(a.class))),
@@ -194,7 +197,7 @@ export const LEAVES = {
   },
   streak: (a, E) => {
     const ids = E.R.ids(a.group), st = { n: 0, best: 0, at: -1 }, win = (a.windowSec ?? E.role.combo) * SEC;
-    return { st, on(r) { if ((r.k === 'clear' || (r.k === 'zone' && r.kind === 'turret' && r.state === 'destroyed')) && r.hand && r.who && ids.includes(r.who.id)) { st.n = st.at >= 0 && r.step - st.at <= win ? st.n + 1 : 1; st.at = r.step; st.best = Math.max(st.best, st.n); } }, read: () => count(st.best, { min: a.count ?? 2, max: null }) };
+    return { st, on(r) { if ((r.k === 'clear' || (r.k === 'zone' && r.state === 'destroyed' && r.who && isMount(r.who, r.kind))) && r.hand && r.who && ids.includes(r.who.id)) { st.n = st.at >= 0 && r.step - st.at <= win ? st.n + 1 : 1; st.at = r.step; st.best = Math.max(st.best, st.n); } }, read: () => count(st.best, { min: a.count ?? 2, max: null }) };
   },
   // —— 做到就鎖住
   disabled: (a, E, _from, sum) => latch(a, E, u => u.entered && (DEAD.has(u.body.life) || out(u, WHAT[a.what] ?? [a.what], E.spec, a.leftAtMost ?? 0)), undefined, sum),
@@ -223,7 +226,7 @@ export const LEAVES = {
     const ids = E.R.ids(a.group), cap = (a.capSec ?? 60) * SEC, st = { n: 0, by: /** @type {Record<string, { n: number, off: number }>} */ ({}) };
     return { st, poll(steps) {
       for (const i of ids) {
-        const u = E.R.by(i); if (!E.R.able(u) || !u.press || E.R.by(u.press.credit)?.cls === 'air' || (a.by === 'player' && !u.press.mine)) continue;
+        const u = E.R.by(i); if (!E.R.able(u) || !u.press || E.R.by(u.press.credit)?.cls === 'air' || (a.by === 'player' && !u.press.helped)) continue;
         const why = { turned: Math.abs(wrap(u.body.hdg - u.press.hdg)) >= Math.PI / 6, slow: u.body.speed < 7.7, blind: out(u, ['bridge'], E.spec), drawn: u.press.drawn }; let got = false;
         for (const [k, on] of Object.entries(why)) { const s = st.by[i + k] ??= { n: 0, off: 1e9 }; if (on) { if (s.off >= 30 * SEC) s.n = 0; s.off = 0; if (s.n < (k === 'drawn' ? 20 * SEC : cap)) { s.n += steps; got = true; } } else s.off += steps; }
         if (got) st.n += steps;
