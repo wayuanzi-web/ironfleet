@@ -133,3 +133,23 @@ test('亂數：隨便的航向、位移、隊形與海岸，不放到淺灘、�
   }
   assert.ok(n > 100, String(n));
 });
+/** 名單照 `names` 的先後排，跑到大家都進場；回每一艘進場那一刻在哪 */
+const lined = (x, names, world) => { const y = structuredClone(x); y.groups.sort((a, b) => names.indexOf(a.id) - names.indexOf(b.id)); const b = open(y, world ? { world } : {}), at = {}; for (let i = 0; i < 300; i++) { b.step(1); for (const g of names) { const l = named(b, g); if (l.length && !at[g]) at[g] = l.map(u => ({ prevPos: [...u.prevPos], prevRot: [...u.prevRot] })); } } return at; };
+const orders = l => l.length < 2 ? [l] : l.flatMap((x, i) => orders(l.toSpliced(i, 1)).map(r => [x, ...r])), apart = at => { const l = Object.values(at).flat(); let d = Infinity; l.forEach((x, i) => l.slice(i + 1).forEach(y => { d = Math.min(d, hullGap(body(x), body(y))); })); return d; };
+test('岸邊、和跟的那一隊同一刻進場：名單對調，位置相同，也不疊在旗艦身上', () => {
+  const x = SCENE(rel(0, 3000)); x.groups[1].enter = 'start'; x.events = []; const y = SCENE(rel(0, 3000), { t: 2 }); y.groups[0].enter = 'event'; y.events = [{ id: 'in', when: { t: 2 }, do: { spawn: 'fleet' } }, { id: 'in2', when: { t: 2 }, do: { spawn: 'late' } }];
+  for (const s of [x, y]) { const l = orders(['fleet', 'late']).map(o => lined(s, [...o, 'foe'], SEA((_x, z) => z > 50 ? 2 : 500))); for (const at of l) { delete at.foe; assert.ok(at.fleet && at.late); assert.ok(apart(at) >= 99, String(apart(at))); } assert.deepEqual(l[0], l[1]); }
+});
+test('跟的那一隊還沒進場：先把它開場的位置讓出來，它後來進場不會疊上去', () => {
+  const x = SCENE(rel(0, 3000), { t: 1, events: [{ id: 'f', when: { t: 3 }, do: { spawn: 'fleet' } }] }); Object.assign(x.groups[0], { enter: 'event', count: 2, order: null, speed: 0, more: { formation: LINE } }); const at = lined(x, ['fleet', 'late', 'foe'], SEA((_x, z) => z > 50 ? 2 : 500)); delete at.foe; assert.equal(at.fleet.length, 2); assert.ok(apart(at) >= 99, String(apart(at)));
+});
+test('寫死位置的一隊同一步進場到同一點：不管 at 還是 from.at、名單誰先，都讓開', () => {
+  for (const fixed of [{ at: [1500, 0, 0] }, { at: [-9000, 0, -9000], from: { at: [1500, 0, 0], hdg: 90 * D, speed: 0 } }]) {
+    const x = SCENE(rel(1500, 0), { t: 1, events: [{ id: 'g', when: { t: 1 }, do: { spawn: 'post' } }] }); Object.assign(x.groups[0], { order: null, speed: 0 }); const { at, ...more } = fixed; x.groups.push(group('post', 'red', 'hull', at, { hdg: 90 * D, enter: 'event', count: 2, more: { formation: LINE }, ...more }));
+    const l = orders(['fleet', 'late', 'post']).map(o => lined(x, [...o, 'foe'])); for (const p of l) { delete p.foe; assert.ok(p.late && p.post.length === 2); near([p.post[0].prevPos[0], p.post[0].prevPos[2]], [1500, 0]); assert.ok(apart(p) >= 99, String(apart(p))); assert.deepEqual(p, l[0]); }
+  }
+});
+test('兩隊都跟著同一隊、同一刻進場：還不知道會在哪的不算擋路，先排的照寫的點，後排的讓開', () => {
+  const x = SCENE(rel(1500, 0), { t: 1, events: [{ id: 'g', when: { t: 1 }, do: { spawn: 'more' } }] }); Object.assign(x.groups[0], { order: null, speed: 0 }); x.groups.push(group('more', 'red', 'hull', [1500, 0, 0], { enter: 'event', from: rel(1500, 0) }));
+  const at = lined(x, ['fleet', 'late', 'more', 'foe']); delete at.foe; near([at.late[0].prevPos[0], at.late[0].prevPos[2]], [1500, 0]); assert.ok(apart(at) >= 99, String(apart(at)));
+});
