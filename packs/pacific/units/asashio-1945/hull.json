@@ -1,7 +1,7 @@
 {
   "id": "pacific.asashio-1945",
   "schema": 1,
-  "from": {"zonesSrc": "97fce9b467863695", "params": "91908e4730a2c051", "zoneList": "147359f612fdbfdc"},
+  "from": {"zonesSrc": "97fce9b467863695", "params": "83a77049082cbe09", "zoneList": "147359f612fdbfdc"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-5.28,-4.26,-59.13], "hi": [5.28,26.6,59.1]},
   "zones": [

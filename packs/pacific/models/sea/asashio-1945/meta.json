@@ -17,12 +17,12 @@
     "小艇與備用魚雷箱的位置推估"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.31",
-  "tris": {"LOD0": 56730, "LOD0-own": 51250, "LOD1": 8934, "LOD2": 2394},
+  "libVersion": "0.1.32",
+  "tris": {"LOD0": 57342, "LOD0-own": 51862, "LOD1": 8930, "LOD2": 2393},
   "draws": {"LOD0": 91, "LOD1": 9, "LOD2": 1},
   "nodes": 135,
-  "textures": {"count": 1, "halfMB": 0, "fullMB": 0},
-  "bytes": {"far": 390312, "near": 1297472, "close": 0, "texHalf": 98, "texFull": 98},
+  "textures": {"count": 2, "halfMB": 0, "fullMB": 0},
+  "bytes": {"far": 389480, "near": 1295468, "close": 0, "texHalf": 148, "texFull": 148},
   "size": {"x": 10.56, "y": 30.86, "z": 118.23},
   "materials": ["canvas", "deck", "glass", "hull", "metal", "paint", "rubber"],
   "joints": {

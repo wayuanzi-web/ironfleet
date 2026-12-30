@@ -1,7 +1,7 @@
 {
   "id": "pacific.akizuki-1945",
   "schema": 1,
-  "from": {"zonesSrc": "1dc1c65bef6394b6", "params": "068c654fe878e2f1", "zoneList": "0cc2a3bdfc19adcb"},
+  "from": {"zonesSrc": "1dc1c65bef6394b6", "params": "6e645aef860d043a", "zoneList": "0cc2a3bdfc19adcb"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-6.46,-4.83,-67.1], "hi": [6.46,24.71,67.1]},
   "zones": [

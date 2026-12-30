@@ -1,7 +1,7 @@
 {
   "id": "pacific.akizuki-1945",
   "schema": 1,
-  "from": {"kind": "own", "hash": "649083223011c1f5"},
+  "from": {"kind": "own", "hash": "dba74ac80a6819fb"},
   "generated": "自動產生，不要手改；來源是 sink.src.json 與模型",
   "estimated": [
     "compartments（-19.1 以後全部推估；三座鍋爐一字排開、兩舷有油艙是推估）",

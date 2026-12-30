@@ -19,12 +19,12 @@
     "照片都是 1940、1941 年的，1945 年改過的地方（後甲板室上的機砲、艦橋前的機砲台）沒有照片可量"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.31",
-  "tris": {"LOD0": 58934, "LOD0-own": 52422, "LOD1": 8932, "LOD2": 2372},
+  "libVersion": "0.1.32",
+  "tris": {"LOD0": 59538, "LOD0-own": 53026, "LOD1": 8923, "LOD2": 2392},
   "draws": {"LOD0": 92, "LOD1": 9, "LOD2": 1},
   "nodes": 133,
-  "textures": {"count": 1, "halfMB": 0, "fullMB": 0},
-  "bytes": {"far": 393580, "near": 1321496, "close": 0, "texHalf": 98, "texFull": 98},
+  "textures": {"count": 2, "halfMB": 0, "fullMB": 0},
+  "bytes": {"far": 394712, "near": 1319616, "close": 0, "texHalf": 148, "texFull": 148},
   "size": {"x": 10.8, "y": 26.72, "z": 118.51},
   "materials": ["canvas", "deck", "glass", "hull", "metal", "paint", "rubber"],
   "joints": {

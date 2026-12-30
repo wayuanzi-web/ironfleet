@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "type": "ship",
- "dims": {"length":119.17,"beam":10.8,"wlBeam":10.8,"draft":4.03,"deckLib":"linoleum","deckColor":"jp-deck-linoleum"},
+ "dims": {"length":119.17,"beam":10.8,"wlBeam":10.8,"draft":4.03,"deckLib":"linoleum","deckColor":"jp-deck-linoleum","bottom":{"color":"jp-hull-red","to":0.3}},
  "stations": [
   {"z":-59.6,"deck":0.07,"wl":0,"deckY":6.45,"keelY":6.18,"flat":0,"n":2.04},
   {"z":-59,"deck":0.42,"wl":0,"deckY":6.359,"keelY":4.63,"flat":0,"n":2.04},

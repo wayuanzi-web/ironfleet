@@ -1,7 +1,7 @@
 {
   "id": "pacific.yugumo-1945",
   "schema": 1,
-  "from": {"zonesSrc": "49cb5284b136cd69", "params": "1d856aa18697a9aa", "zoneList": "2681ced5b7b3f2c4"},
+  "from": {"zonesSrc": "49cb5284b136cd69", "params": "c194b4a0bda2dcb2", "zoneList": "2681ced5b7b3f2c4"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-5.4,-4.33,-59.63], "hi": [5.4,23.41,59.6]},
   "zones": [

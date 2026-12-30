@@ -1,7 +1,7 @@
 {
   "id": "pacific.hiyo-1944",
   "schema": 1,
-  "from": {"kind": "own", "hash": "8171d64af62b36e7"},
+  "from": {"kind": "own", "hash": "546f222959978575"},
   "generated": "自動產生，不要手改；來源是 sink.src.json 與模型",
   "estimated": [
     "compartments（前後位置都是推估；兩間輪機艙之間有縱向隔壁有來源）",

@@ -1,7 +1,7 @@
 {
   "id": "pacific.kagero-1945",
   "schema": 1,
-  "from": {"kind": "own", "hash": "18e1579f751677a8"},
+  "from": {"kind": "own", "hash": "7d0f9decba1f4fad"},
   "generated": "自動產生，不要手改；來源是 sink.src.json 與模型",
   "estimated": [
     "compartments（照陽炎的艙壁位置依長度縮放，全部推估）",

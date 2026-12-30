@@ -1,7 +1,7 @@
 {
   "id": "pacific.hatsuharu-1945",
   "schema": 1,
-  "from": {"zonesSrc": "e5cadc6499b6ff18", "params": "d75667fa4671d56f", "zoneList": "147359f612fdbfdc"},
+  "from": {"zonesSrc": "e5cadc6499b6ff18", "params": "01a98e332fca4f2c", "zoneList": "147359f612fdbfdc"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-5.03,-4.06,-54.73], "hi": [5.03,23.01,54.8]},
   "zones": [
