@@ -15,7 +15,7 @@ export function unitViews(units) {
 export function makeSnapshot(sim, clock, freeze) {
   const { S, R } = sim, V = unitViews(S.units), units = V.map, shots = new Map(), contacts = /** @type {any[]} */ ([]), views = /** @type {Record<string, any>} */ ({}), keys = /** @type {Record<string, any>} */ ({});
   const player = { unit: /** @type {number | null} */ (null), auto: /** @type {string[]} */ ([]), keys, target: /** @type {any} */ (null), stat: /** @type {Record<string, number>} */ ({}) };
-  const snap = /** @type {any} */ ({ step: 0, t: 0, rate: 1, pausedBy: null, units, shots, player, intel: { contacts }, rampage: null, bar: null, closing: null, areas: [], env: S.env, worldRev: 0 });
+  const snap = /** @type {any} */ ({ step: 0, t: 0, rate: 1, pausedBy: null, units, shots, player, intel: { contacts }, rampage: null, bar: null, closing: null, areas: [], env: S.env, worldRev: 0, world: { props: S.world.props, marks: S.world.marks, fires: S.world.fires, slicks: S.world.slicks, wrecks: S.world.wrecks } });
   function shots1() { shots.clear(); for (const s of S.live) { let v = views[s.id]; if (!v) v = views[s.id] = { id: s.id, weapon: s.weapon, by: s.by, pos: s.pos, vel: s.vel }; shots.set(s.id, v); } for (const id in views) if (!shots.has(Number(id))) delete views[id]; }
   function intel1() {
     contacts.length = 0; const I = R.playerSide ? S.intel[R.playerSide] : null, q = S.me.unit ? S.squads[R.by(S.me.unit).group] : null; if (!I) return;

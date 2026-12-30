@@ -6,7 +6,7 @@
   },
   "scripts": {
     "check": "node tools/check/redline.js && node tools/build/pr-body.js && node tools/check/run.js && node tools/check/standards.js && node tools/check/items.js && node tools/check/public.js && node tools/build/index.js --check && node tools/build/practices.js && node --test \"tools/**/*.test.js\" && node tools/build/index.js --test",
-    "check:full": "npm run check && node tools/check/redline.js --history && node tools/build/pack.js --full && node tools/build/open.js",
+    "check:full": "npm run check && node tools/check/redline.js --history && node tools/build/pack.js --full && node tools/build/open.js && node engine/core/test/chaos.mjs 3000",
     "check:content": "node tools/check/content.js",
     "check:affected": "node tools/check/affected.js",
     "check:publish": "node tools/check/publish.js",

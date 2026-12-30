@@ -1,0 +1,40 @@
+{
+ "id": "blast.ammo",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 3,
+ "cost": {"near": {"particles": 456, "draws": 0, "tris": 14297}, "mid": {"particles": 118, "draws": 0, "tris": 7655}, "far": {"particles": 78, "draws": 0, "tris": 6788}, "outline": {"particles": 71, "draws": 0, "tris": 6772}},
+ "lightSec": 1.5,
+ "sound": "blast",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 500, "min": 10, "max": 20000},
+ "looks": {
+  "sea": {"when": {"medium": ["surface", "under"], "mat": ["water"]}, "parts": [
+   {"p": "flash", "dur": 0.08, "wide": 0.3},
+   {"p": "wave"},
+   {"p": "ball", "t": 0.02, "n": 16},
+   {"p": "spark", "t": 0.02, "n": 60},
+   {"p": "chip", "t": 0.03, "n": 26, "fuel": 0.4},
+   {"p": "ring"},
+   {"p": "plume", "t": 0.05, "size": 0.7},
+   {"p": "again", "t": 0.6, "dur": 3.4, "n": 12, "wide": 20, "size": 0.004, "kind": "blast.small"},
+   {"p": "puff", "t": 0.3, "dur": 40, "n": 18}]}
+ },
+ "parts": [
+  {"p": "flash", "dur": 0.08, "wide": 0.3},
+  {"p": "wave"},
+  {"p": "ball", "t": 0.02, "n": 20, "up": 0.7},
+  {"p": "soil", "n": 34},
+  {"p": "dirt", "t": 0.03, "dur": 40, "n": 30},
+  {"p": "spark", "t": 0.4, "n": 90, "color": "white", "dur": 3, "life": 1.6},
+  {"p": "again", "t": 0.5, "dur": 3.5, "n": 14, "wide": 18, "size": 0.004, "kind": "blast.small"},
+  {"p": "chip", "n": 30, "kind": "crate"},
+  {"p": "puff", "t": 0.3, "dur": 40, "n": 18, "color": "mat"},
+  {"p": "scar"},
+  {"p": "lit", "dur": 1.5}]
+}

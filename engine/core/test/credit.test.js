@@ -45,7 +45,7 @@ test('水裡的魚雷逼著，後來的機槍不會把功勞搶走；魚雷沒�
 });
 
 // ── 沒了算誰的
-/** 電腦只能照情報的編號打：記住藍方的情報清單，`ship()`＝裡面那艘船現在是幾號 */
+/** 電腦照情報的編號打：記住藍方的情報清單，`ship()`＝裡面那艘船現在是幾號 */
 let sees = /** @type {any[]} */ ([]); const ship = () => sees.find(c => c.type === 'ship')?.id ?? 0;
 const SEES = B => ({ think(s, q, list, ...r) { if (list.some(c => c.type === 'ship')) sees = list; return B.think(s, q, list, ...r); } });
 const foe = (x = {}) => ({ ...alone, groups: [group('a', 'blue', 'post', [900, 0, 0], quiet), group('b', 'blue', 'post', [-900, 0, 0], quiet), group('foe', 'red', 'hull', [0, 0, 0], quiet)], ...x });
@@ -172,6 +172,17 @@ test('電腦開火前量到自己人的外殼：長船橫在前面，中心偏�
   const go = (x, order, z = 700) => of(run(open({ ...alone, tables: { ...T, units: { ...SPECS, tall: { ...SPECS.post, size: { lo: [-1, 0, -1], hi: [1, 6, 1] } } } }, groups: [group('us', 'blue', 'tall', [0, 0, 1500], { order: { to: 'us', ...order } }), group('mate', 'blue', 'hull', [x, 0, z], { hdg: Math.PI / 2, ...quiet }), group('foe', 'red', 'post', [0, 0, 0], quiet)] }), 3), 'fire').length;
   const at = { do: 'attack', target: 'foe' }, area = { do: 'attack-area', at: [0, 0, 0] };
   for (const o of [at, area]) { for (const x of [0, 60, 90, 130]) assert.equal(go(x, o), 0, `${o.do} 偏 ${x}`); assert.ok(go(160, o) > 0, `${o.do} 讓開了`); assert.ok(go(0, o, -300) > 0, `${o.do} 在後面`); }
+});
+test('同一步兩枚彈從旁邊飛過，算誰在逼它：照射的人在哪裡，不看編號', () => {
+  const graze = { ...direct, canFire: undefined, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0] + 40, p[1] + 60, p[2]]; s.vel = [0, -900, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 0, radiusM: 0 }) }, P = acting('surface', (s, n) => { if (n === 120) { s.life = 'dying'; s.cause = 'aground'; } });
+  const B = P.behaviors.static, once = { ...B, ...SEES(B), create: d => ({ ...B.create(d), k: 0 }), control: (s, p, w) => ({ ...B.control(s, p, w), fire: s.k++ === 60 ? [{ weapon: 'gun', contact: ship() }] : [] }) };
+  for (const l of [['w', 'e'], ['e', 'w']]) { const b = open({ ...alone, tables: { ...T, units: SPECS }, groups: [...l.map(n => group(n, 'blue', 'post', [n === 'e' ? 900 : -900, 0, 0])), group('foe', 'red', 'hull', [0, 0, 0], quiet)] }, { ...P, behaviors: { ...P.behaviors, static: once }, weapons: { ...parts().weapons, gun: graze } }), ev = run(b, 4); assert.equal(of(ev, 'fire').length, 2); assert.equal(of(ev, 'hit').length, 0); assert.equal(unit(b, of(ev, 'life')[0].credit).group, 'e', l.join()); }
+});
+test('火蔓延到別區：算最早點火的人，不算後來打到它的', () => {
+  const P = acting('surface', (s, n) => { if (n === 60) s.zones['turret-b'].fire = 1; if (n === 180) { s.news.push({ kind: 'chain', zone: 'turret-b', data: { to: 'turret-a' } }); s.zones['turret-a'].fire = 1; } }), shot = { ...direct, canFire: undefined, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0], p[1] + 60, p[2]]; s.vel = [0, -900, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 1, radiusM: 0 }) }, B = P.behaviors.static;
+  const turn = { ...B, ...SEES(B), create: d => ({ ...B.create(d), k: 0 }), control: (s, p, w) => ({ ...B.control(s, p, w), fire: s.k++ === s.spec.when ? [{ weapon: 'gun', contact: ship() }] : [] }) }, post = when => ({ ...SPECS.post, when });
+  const ev = run(open({ ...alone, tables: { ...T, units: { ...SPECS, one: post(50), two: post(110) } }, groups: [group('first', 'blue', 'one', [900, 0, 0]), group('second', 'blue', 'two', [-900, 0, 0]), group('foe', 'red', 'hull', [0, 0, 0], quiet)] }, { ...P, behaviors: { ...P.behaviors, static: turn }, weapons: { ...parts().weapons, gun: shot } }), 5);
+  assert.deepEqual(of(ev, 'hit').map(e => e.by), [1, 2]); assert.deepEqual(of(ev, 'ignite').map(e => [e.data.zone, e.credit]), [['turret-b', 1], ['turret-a', 1]]);
 });
 test('逼退的條件寫了「正在打誰」：核心自己記，行為模組不用交真的單位；打的是別人的不算', () => {
   const go = (attacking, target) => { const b = dodge({ player: setup().player, roles: [{ ...setup().roles[0], start: { at: [9000, 600, 9000], hdg: 2, speed: 160 } }], goal: { win: { 'forced-turn': { group: 'foe', attacking, atLeast: 1 } }, stars: [{ win: true }, { win: true }, { win: true }], hold: false }, endWhen: { t: 60 },

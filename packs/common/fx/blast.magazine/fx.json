@@ -1,0 +1,40 @@
+{
+ "id": "blast.magazine",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 3,
+ "then": ["debris.steel"],
+ "cost": {"near": {"particles": 996, "draws": 0, "tris": 14737}, "mid": {"particles": 526, "draws": 0, "tris": 8096}, "far": {"particles": 527, "draws": 0, "tris": 7370}, "outline": {"particles": 527, "draws": 0, "tris": 7370}},
+ "lightSec": 6,
+ "sound": "blast",
+ "shake": true,
+ "lenM": 700,
+ "drive": {"by": "powder", "def": 230000, "min": 2000, "max": 400000},
+ "looks": {
+  "water": {"when": {"medium": ["under"]}, "parts": [
+   {"p": "flash", "dur": 0.3, "wide": 0.7, "color": "white"},
+   {"p": "ring"},
+   {"p": "plume", "t": 0.05, "n": 120},
+   {"p": "ball", "t": 0.1, "dur": 3, "n": 16, "fuel": 0.6},
+   {"p": "surge"},
+   {"p": "foam", "t": 0.4, "dur": 60},
+   {"p": "column", "t": 0.3, "dur": 3, "rate": 40, "size": 0.4},
+   {"p": "pillar", "t": 2, "dur": 60, "rate": 3.5, "up": 1400, "life": 90, "size": 0.9, "color": "he"}]}
+ },
+ "parts": [
+  {"p": "flash", "dur": 0.3, "wide": 0.7, "color": "white"},
+  {"p": "ring", "dur": 1.2},
+  {"p": "wave"},
+  {"p": "ball", "dur": 3, "n": 30, "fuel": 0.7, "up": 0.5},
+  {"p": "column", "t": 0.05, "dur": 3, "rate": 60},
+  {"p": "spark", "t": 0.1, "n": 160, "speed": 95, "life": 4},
+  {"p": "bits", "t": 0.2, "dur": 14, "n": 7, "size": 0.16, "speed": 60, "fuel": 1, "life": 0.05},
+  {"p": "again", "t": 1, "dur": 5, "n": 5, "wide": 60, "size": 0.012, "kind": "blast.ordnance"},
+  {"p": "puff", "t": 1, "dur": 60, "n": 26, "color": "he", "size": 1.5, "up": 900},
+  {"p": "pillar", "t": 3, "dur": 60, "rate": 4, "up": 1500, "life": 100, "size": 1.1, "color": "he"},
+  {"p": "lit", "dur": 6}]
+}

@@ -1,0 +1,21 @@
+{
+ "id": "blast.depth",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 140, "draws": 0, "tris": 2100}, "mid": {"particles": 64, "draws": 0, "tris": 1949}, "far": {"particles": 23, "draws": 0, "tris": 1468}, "outline": {"particles": 17, "draws": 0, "tris": 1459}},
+ "sound": "thud",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 136, "min": 10, "max": 2000},
+ "parts": [
+  {"p": "ring", "size": 0.6},
+  {"p": "foam", "dur": 25, "size": 1.4},
+  {"p": "plume", "t": 0.05, "n": 80},
+  {"p": "surge"},
+  {"p": "boil", "t": 1.6, "dur": 6, "rate": 26, "size": 1.2}]
+}

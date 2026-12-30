@@ -1,0 +1,37 @@
+{
+ "id": "blast.rocket",
+ "schema": 1,
+ "family": "blast",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 98, "draws": 0, "tris": 2710}, "mid": {"particles": 45, "draws": 0, "tris": 1905}, "far": {"particles": 17, "draws": 0, "tris": 1466}, "outline": {"particles": 15, "draws": 0, "tris": 1459}},
+ "lightSec": 0.4,
+ "sound": "blast",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 3.4, "min": 0.5, "max": 60},
+ "looks": {
+  "water": {"when": {"medium": ["surface", "under"]}, "then": [], "parts": [
+   {"p": "flash", "dur": 0.06, "size": 0.6},
+   {"p": "ring"},
+   {"p": "plume", "t": 0.05},
+   {"p": "surge"},
+   {"p": "foam", "t": 0.4}]},
+  "ground": {"when": {"medium": ["ground"]}, "parts": [
+   {"p": "flash", "dur": 0.05},
+   {"p": "ball", "t": 0.01, "n": 6},
+   {"p": "soil", "n": 16},
+   {"p": "dirt", "t": 0.03, "dur": 7, "n": 10},
+   {"p": "chip", "t": 0.02, "n": 10, "kind": "clod"},
+   {"p": "scar", "t": 0.05}]}
+ },
+ "parts": [
+  {"p": "flash", "dur": 0.05},
+  {"p": "ball", "t": 0.01, "n": 8},
+  {"p": "spark", "n": 24},
+  {"p": "chip", "t": 0.02, "n": 10},
+  {"p": "puff", "t": 0.1, "dur": 10, "n": 7}]
+}

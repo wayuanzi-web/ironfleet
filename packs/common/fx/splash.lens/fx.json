@@ -1,0 +1,16 @@
+{
+ "id": "splash.lens",
+ "schema": 1,
+ "family": "splash",
+ "level": 1,
+ "targetLevel": 4,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium"],
+ "priority": 3,
+ "cost": {"near": {"particles": 0, "draws": 0, "tris": 0}, "mid": {"particles": 0, "draws": 0, "tris": 0}, "far": {"particles": 0, "draws": 0, "tris": 0}, "outline": {"particles": 0, "draws": 0, "tris": 0}},
+ "sound": "splash",
+ "lenM": 1,
+ "drive": {"by": "sizeM", "def": 1, "min": 0.5, "max": 60},
+ "parts": [
+  {"p": "veil", "dur": 1.5, "kind": "lens"}]
+}

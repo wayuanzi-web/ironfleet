@@ -1,0 +1,21 @@
+{
+ "id": "splash.shell",
+ "schema": 1,
+ "family": "splash",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "mat", "vel", "massKg", "depthM", "weapon"],
+ "priority": 2,
+ "cost": {"near": {"particles": 102, "draws": 0, "tris": 2018}, "mid": {"particles": 46, "draws": 0, "tris": 1909}, "far": {"particles": 17, "draws": 0, "tris": 1468}, "outline": {"particles": 15, "draws": 0, "tris": 1466}},
+ "sound": "splash",
+ "shake": true,
+ "lenS": 18,
+ "drive": {"by": "chargeKg", "def": 3.3, "min": 0.2, "max": 200},
+ "parts": [
+  {"p": "ring", "size": 0.6},
+  {"p": "plume", "n": 60},
+  {"p": "crown", "n": 16},
+  {"p": "surge", "n": 14},
+  {"p": "foam", "t": 0.3, "dur": 16}]
+}
