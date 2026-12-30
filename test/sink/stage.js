@@ -33,8 +33,8 @@ export async function stage(o) {
   const look = makeLook({ body: id => o.ships[id]?.hull, lib: id => lib[id], wind: () => ({ x: 6, y: 0, z: -3 }) });
   const base = openBase({ canvas: o.canvas, limits: o.limits, tier: o.tier ?? 'auto', look, catalog: { row: id => o.ships[id]?.row ?? new Promise(() => {}), size: id => o.ships[id]?.size ?? [20, 20, 120] }, asset: o.asset ?? (f => `assets/${f}`), sounds: RECIPES, note });
   const surface = () => 0, ground = () => -(o.depth ?? 400), wind = (x, y, z, out) => world.wind(x, y, z, out); base.world({ object: view.object, light: view.light, shared: view.shared, frame() {}, bytes: view.bytes, restore: async () => {}, dispose: () => view.dispose() }, { surface, ground });
-  const fx = o.fxOff ? null : makeFx({ scene: base.scene, ...D, unit: () => ({ class: 'ship' }), hull: id => o.ships[id]?.hull ?? { size: { lo: [-9, -5, -60], hi: [9, 18, 60] }, points: {}, zones: [] }, surface, ground, wind, fog: base.view.fog, shared: view.shared, gl: base.view.renderer, light: view.light, lamps: base.lamps, sound: base.sound, shake: (s, i, d) => base.camera.shake(s, i, d), tier: o.limits.view.tiers[tier].fx, world: () => null, ledger: base.ledger, note });
-  const flood = makeFlood(), sink = makeSink({ base, look, sinkOf: id => o.ships[id]?.sink ?? null, size: id => o.ships[id]?.size, body: id => o.ships[id]?.hull, play: fx ? (id, at, x) => fx.play(id, at, x) : undefined, solid: { surface, ground }, note, spawn: o.spawn, file: async n => { const r = await fetch((o.asset ?? (f => `assets/${f}`))(n)); if (!r.ok) throw Error(`${n} ${r.status}`); return r.arrayBuffer(); } }); sink.warm();
+  const fx = o.fxOff ? null : makeFx({ scene: base.scene, ...D, unit: () => ({ class: 'ship' }), hull: id => o.ships[id]?.hull ?? { size: { lo: [-9, -5, -60], hi: [9, 18, 60] }, points: {}, zones: [] }, surface, ground, wind, fog: base.view.fog, shared: view.shared, gl: base.view.renderer, light: view.light, lamps: base.lamps, sound: base.sound, shake: (s, i, d) => base.camera.shake(s, i, d), tier: o.limits.view.tiers[tier].fx, world: () => null, ledger: base.ledger, sheet: async f => { const r = await fetch(new URL(`packs/common/fx/tex/${f}`, o.base)); if (!r.ok) throw Error(`拿不到 ${f}`); return r.arrayBuffer(); }, note });
+  const flood = makeFlood(), sink = makeSink({ base, look, sinkOf: id => o.ships[id]?.sink ?? null, size: id => o.ships[id]?.size, body: id => o.ships[id]?.hull, play: fx ? (id, at, x) => fx.play(id, at, x) : undefined, water: o.still ? undefined : p => fx?.water?.push(p, stood), solid: { surface, ground }, note, spawn: o.spawn, file: async n => { const r = await fetch((o.asset ?? (f => `assets/${f}`))(n)); if (!r.ok) throw Error(`${n} ${r.status}`); return r.arrayBuffer(); } }); sink.warm();
   const seg = base.scope.open('chain').open('seg'), live = new Map(); let had = null, stood = [1e9, 0, 0]; base.phase('demo', 'fight');
   const S = {
     free: null, base, fx, sink, look, notes, snap, units, view, flood, live, eye: { at: [0, 8, 0], yaw: 0.9, pitch: -0.12, far: 330, fov: 60 }, seg, frameMs: 0,
@@ -57,5 +57,5 @@ export async function stage(o) {
     get view_() { return had; },
     close() { sink.dispose(); fx?.dispose(); seg.close(); base.close(); view.dispose(); },
   };
-  S.step(0.001); return S;
+  S.step(0.001); for (let i = 0; fx?.stat.loading && i < 2000; i++) { await new Promise(r => setTimeout(r, 5)); S.step(1e-4, true); } return S;
 }

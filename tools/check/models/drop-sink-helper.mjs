@@ -6,7 +6,6 @@ import path from 'node:path';
 import { ROOT } from './helper.mjs';
 import { buildAny } from '../../models/lib/check.mjs';
 import { classify } from '../../models/lib/classify.mjs';
-import { find, triangles } from '../../models/lib/doc.mjs';
 import { inspect } from '../../models/lib/inspect/checks.mjs';
 import { read } from '../../models/lib/process.mjs';
 import { Repo } from '../../models/lib/repo.mjs';

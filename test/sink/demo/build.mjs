@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from 'node:path';
 import { readFx } from '../../../tools/fx/table.mjs';
 import { ROOT, ships } from '../load.mjs';
-const OUT = join(ROOT, 'dist'), TAKE = [...['base', 'fx', 'world', 'ship', 'schema', 'core/limits.json'].map(d => `engine/${d}`), 'engine/world/test/island.js', 'test/fx/stage.js', 'test/sink/stage.js', 'test/sink/verdict.js', 'test/sink/demo/main.js', 'test/sink/demo/words.json'];
+const OUT = join(ROOT, 'dist'), TAKE = [...['base', 'fx', 'world', 'ship', 'schema', 'core/limits.json'].map(d => `engine/${d}`), ...['packs/common/fx/tex'].filter(f => existsSync(join(ROOT, f))), 'engine/world/test/island.js', 'test/fx/stage.js', 'test/sink/stage.js', 'test/sink/verdict.js', 'test/sink/demo/main.js', 'test/sink/demo/words.json'];
 rmSync(OUT, { recursive: true, force: true });
 for (const f of TAKE) { if (!existsSync(join(ROOT, f))) throw new Error(`少了 ${f}`); mkdirSync(dirname(join(OUT, f)), { recursive: true }); cpSync(join(ROOT, f), join(OUT, f), { recursive: true, filter: s => !s.endsWith('.md') && (f.includes('test/') || !/\/test(\/|$)/.test(s)) }); }
 // 外部檔的檔頭有作者的電子郵件，公開前拿掉；授權那一行留著
