@@ -5,7 +5,8 @@ import { cruiseOf, countOf } from './numbers.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const byId = (l, id) => l?.find((x) => x.id === id);
-const anchorsOf = (S, look) => (S.world?.terrain === 'open-sea' ? S.world.anchors : look.anchors?.(S.world?.terrain)?.anchors) ?? null;
+/** 這一段的接點：純海面寫在戰役檔，有地形的在場景檔；沒有是 null */
+export const anchorsOf = (S, look) => (S.world?.terrain === 'open-sea' ? S.world.anchors : look.anchors?.(S.world?.terrain)?.anchors) ?? null;
 /** 一個位置寫了好幾個點 */
 const many = (at) => Array.isArray(at) && typeof at[0] !== 'number';
 
