@@ -23,9 +23,10 @@ export function placesOf(extras) {
  * `movers`＝會動的部位，爸爸排在前面。`rest` 從上一個會動的到自己；`flip`＝引擎順時針為正、模型繞 y 向左為正
  * @typedef {{ name: string, up: number, rest: Matrix4, axis: Vector3, slide: boolean, flip: number, base: number, z: number }} Mover
  * `names`＝自己和上面每一層節點的名字：那一件掉了，用名字挑出來不畫。遠層的節點寫了 `of` 就用 `of`（平常版那一件的名字）：同一個檔裡同名的會被載入器改名
- * @typedef {{ geometry: any, material: any, mover: number, local: Matrix4, spots: { id: string, mat: Matrix4, z: number }[] | null, names?: string[] }} Piece
- * @typedef {{ name: string, movers: Mover[], pieces: Piece[], points: Map<string, [number, number, number]>, hold: Map<string, { mover: number, at: Vector3 }>, radius: number, tris: number, z0: number | null, z1: number | null, wires?: any, cuts?: Map<string, import('./cuts.js').Cut> | null }} Level
- * `cuts`＝切好的塊（`cuts.js`），平常不畫；沒有就是 null
+ * 轉快了換成轉盤的：`of`＝看哪一根軸，每秒 `from` 弧度開始換、`full` 換完；`disc`＝這一片是轉盤，不是的話是要讓開的那一件 @typedef {{ of: string, from: number, full: number, disc: boolean }} Spin
+ * @typedef {{ geometry: any, material: any, mover: number, local: Matrix4, spots: { id: string, mat: Matrix4, z: number }[] | null, names?: string[], spin?: Spin }} Piece
+ * @typedef {{ name: string, movers: Mover[], pieces: Piece[], points: Map<string, [number, number, number]>, hold: Map<string, { mover: number, at: Vector3 }>, radius: number, tris: number, z0: number | null, z1: number | null, wires?: any, cuts?: Map<string, import('./cuts.js').Cut> | null, spins?: ReadonlySet<string> | null }} Level
+ * `cuts`＝切好的塊（`cuts.js`），平常不畫；沒有就是 null。`spins`＝有轉盤的軸，沒有就是 null
  */
 const ZERO = new Vector3(), ONE = new Vector3(1, 1, 1), Y = new Vector3(0, 1, 0);
 
@@ -34,18 +35,20 @@ function level(root, parts) {
   root.updateMatrixWorld(true);
   /** @type {Mover[]} */ const movers = []; /** @type {Piece[]} */ const pieces = []; const points = new Map(), hold = new Map(); let radius = 0, tris = 0;
   const inv = (/** @type {number} */ k) => (k < 0 ? new Matrix4() : worlds[k].clone().invert()), worlds = /** @type {Matrix4[]} */ ([]);
-  const count = (/** @type {any} */ g) => (g.index ? g.index.count : g.attributes.position.count) / 3, cut = /** @type {{ node: any, names: string[] }[]} */ ([]);
+  const count = (/** @type {any} */ g) => (g.index ? g.index.count : g.attributes.position.count) / 3, cut = /** @type {{ node: any, names: string[] }[]} */ ([]), blurs = /** @type {any[]} */ ([]);
   const reach = (/** @type {any} */ g, /** @type {Matrix4} */ m) => { g.boundingSphere || g.computeBoundingSphere(); const s = g.boundingSphere.clone().applyMatrix4(m); radius = Math.max(radius, s.center.length() + s.radius); };
-  (function walk(/** @type {any} */ n, /** @type {number} */ up, /** @type {string[]} */ names) {
+  (function walk(/** @type {any} */ n, /** @type {number} */ up, /** @type {string[]} */ names, /** @type {any} */ blur) {
     const x = n.userData, id = x.of || n.name; if (x.piece) { cut.push({ node: n, names }); return; } // 切好的塊平常不畫，另外收好
+    if (x.blur) blurs.push(blur = x.blur);
     if (Array.isArray(x.axis) && Number.isFinite(x.min)) {
       const w = n.matrixWorld.clone(), a = new Vector3().fromArray(x.axis).normalize(), slide = !!x.slide;
       movers.push({ name: id, up, rest: inv(up).multiply(w), axis: a, slide, flip: !slide && Math.abs(a.y) > 0.7 ? -1 : 1, base: x.base || 0, z: w.elements[14] }); worlds.push(w); up = movers.length - 1;
     }
     if (POINT.test(id) || (up >= 0 && movers[up].name === id)) { const e = n.matrixWorld.elements; points.set(id, [e[12], e[13], e[14]]); hold.set(id, { mover: up, at: new Vector3(e[12], e[13], e[14]).applyMatrix4(inv(up)) }); }
-    if (n.isMesh) { pieces.push({ geometry: n.geometry, material: n.material, mover: up, local: inv(up).multiply(n.matrixWorld), spots: null, names }); reach(n.geometry, n.matrixWorld); tris += count(n.geometry); }
-    for (const c of n.children) walk(c, up, c.name ? [...names, c.userData.of || c.name] : names);
-  })(root, -1, []);
+    if (n.isMesh) { pieces.push({ geometry: n.geometry, material: n.material, mover: up, local: inv(up).multiply(n.matrixWorld), spots: null, names, ...(blur && { spin: { of: blur.of, from: blur.from, full: blur.full, disc: true } }) }); reach(n.geometry, n.matrixWorld); tris += count(n.geometry); }
+    for (const c of n.children) walk(c, up, c.name ? [...names, c.userData.of || c.name] : names, blur);
+  })(root, -1, [], null);
+  for (const b of blurs) for (const p of pieces) if (!p.spin && p.names?.includes(b.hide || b.of)) p.spin = { of: b.of, from: b.from, full: b.full, disc: false };
   /** @type {Map<string, { id: string, mat: Matrix4, z: number }[]>} */ const by = new Map();
   for (const p of placesOf(root.userData)) {
     const l = by.get(p.part) || []; by.set(p.part, l);
@@ -53,7 +56,7 @@ function level(root, parts) {
   }
   // 原型節點自己帶著縮放與位移（網格壓縮寫進去的），要整個乘上，不可以拿掉
   for (const [part, spots] of by) parts.get(part)?.traverse((/** @type {any} */ o) => { if (o.isMesh) { pieces.push({ geometry: o.geometry, material: o.material, mover: -1, local: o.matrixWorld.clone(), spots }); tris += count(o.geometry) * spots.length; } });
-  /** @type {Level} */ const out = { name: root.name, movers, pieces, points, hold, radius, tris, z0: null, z1: null, wires: root.userData.wires, cuts: null }; out.cuts = cutsOf(out, cut); return out;
+  /** @type {Level} */ const out = { name: root.name, movers, pieces, points, hold, radius, tris, z0: null, z1: null, wires: root.userData.wires, cuts: null, spins: blurs.length ? new Set(blurs.map(b => b.of)) : null }; out.cuts = cutsOf(out, cut); return out;
 }
 
 /** @param {{ take: (name: string, look: any) => Promise<any> }} shared 貼圖從哪裡拿；模型檔裡只寫名字 */
