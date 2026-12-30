@@ -80,7 +80,7 @@ test('跳過的測試寫得出條數與名字', () => assert.equal(say({ pass: 3
 const GEAR = { axis: [0, 0, 1], min: -1.5, max: 0 }; const BELLY = [[0, 0, 0], [1, 1, 12]];
 function wheels() { const t = plane(); const l = t.doc.getRoot().listNodes().find((n) => n.getName() === 'LOD0'); for (const [n, x] of [['gearML', -1], ['gearMR', 1]]) t.add(t.add(l, n, [], { at: [x, -0.5, 0], extras: GEAR }), `${n}_m`, [[[0, -0.5, 0], [0.2, 1, 0.2]]]); const g = t.doc.getRoot().listNodes().find((n) => n.getName() === 'gearMR'); t.add(g, 'doorMR', [], { at: [0.2, 0, 0], extras: { axis: [0, 0, 1], min: 0, max: 1 } }); t.add(l, 'drop_tank', [[[0, -0.8, 0], [0.4, 0.4, 2]]]); return t.doc; }
 const PART = (n, x, extras = {}, m) => [`${n}_m`, { of: n, ...GEAR, ...extras }, [x, -0.5, 0], m]; const TANK = ['tank_m', { of: 'drop_tank' }, [0, 0, 0]];
-function away(list, { body = [BELLY], name = 'LOD3' } = {}) { const t = new Toy(); const l = t.root(name); t.add(l, 'all', body); const made = {}; for (const [n, extras, at, m = 'hull', up] of list) { const k = t.add(up ? made[up] : l, n, [], { at, extras }); made[n] = k; t.add(k, `${n}_m`, [[[0, -0.5, 0], [0.2, 1, 0.2], m]]); } return t.doc; }
+function away(list, { body = [BELLY], name = 'LOD3', pieces = [] } = {}) { const t = new Toy(); const l = t.root(name); t.add(l, 'all', body); const made = {}; for (const [n, extras, at, m = 'hull', up, off] of list) { const k = t.add(up ? made[up] : l, n, [], { at, extras }); made[n] = k; const b = extras.of === 'drop_tank' ? [[0, -0.8, 0], [0.4, 0.4, 2]] : [[0, -0.5, 0], [0.2, 1, 0.2]]; if (m) t.add(k, `${n}_m`, [[b[0].map((v, i) => v + (off?.[i] || 0)), b[1], m]]); } for (const [n, extras, boxes] of pieces) t.add(l, n, boxes, { extras: { piece: true, ...extras } }); return t.doc; }
 const link = (list, cls = 'jet', o) => run('linked', wheels(), away(list, o), cls); const herd = (list, cls = 'jet', o) => run('crowd', away(list, o), cls);
 test('遠距層的零件：兩支輪子、門掛在輪子底下、副油箱，做對的不擋；最遠一層只列出畫幾次', () => { const list = [PART('gearML', -1), PART('gearMR', 1), ['doorMR_m', { of: 'doorMR', axis: [0, 0, 1], min: 0, max: 1 }, [0.2, 0, 0], 'hull', 'gearMR_m'], TANK]; assert.deepEqual(link(list).hits, []); const c = herd(list); assert.deepEqual(c.bad, []); assert.match(c.text, /機身 1 次，加上能單獨動的零件 4 件，一共畫 5 次/); });
 test('抓得到：of 指到平常版沒有的零件、指到不會動的、同一層兩份、飛機以外寫了 of', () => {
@@ -94,6 +94,19 @@ test('抓得到：最遠一層的零件超過 10 件、用別的材質、機身�
   const many = (n) => Array.from({ length: n }, (_, i) => [`p${i}_m`, { of: `p${i}` }, [i, 0, 0]]); assert.deepEqual(herd(many(10)).bad, []); assert.match(herd(many(11)).bad[0]?.text || '', /能單獨動的零件 11 件，最多 10 件/); assert.match(herd([PART('gearML', -1, {}, 'steel')]).bad[0]?.text || '', /有 2 種材質，只准 1 種/);
   assert.match(herd([TANK], 'jet', { body: [BELLY, [[0, 2, 0], [1, 1, 1], 'deck']] }).bad[0]?.text || '', /機身要畫 2 次，只准 1 次/); assert.match(herd([['gearML_m', {}, [0, 0, 0]]]).bad[0]?.text || '', /要畫 2 次，會大量擺放的只准 1 種、1 次/); assert.match(herd([TANK], 'escort').bad[0]?.text || '', /要畫 2 次，會大量擺放的只准/);
 });
+test('抓得到：零件的網格沒有畫在原位、底下沒有網格、節點轉了方向；副油箱掛錯地方；把整個機身標成副油箱', () => {
+  const lean = (off) => [[...PART('gearML', -1).slice(0, 3), 'hull', undefined, off]]; assert.deepEqual(link(lean([0, 0, 0.09])).hits, []); assert.match(link(lean([0.3, 0, 0])).bad[0]?.text || '', /外框差 30 公分.*畫在原位/); assert.match(link([PART('gearML', -1, {}, null)]).bad[0]?.text || '', /底下沒有網格/); assert.match(link([[...TANK, 'hull', undefined, [0, 0, 1]]]).bad[0]?.text || '', /外框差 1 公尺/);
+  const far = away([PART('gearML', -1)]); far.getRoot().listNodes().find((n) => n.getExtras().of).setRotation([0, Math.SQRT1_2, 0, Math.SQRT1_2]); assert.match(run('linked', wheels(), far, 'jet').bad[0]?.text || '', /方向或大小和平常版不同/); assert.match(link([PART('gearML', -1), ['tank_m', { of: 'drop_tank' }, [1, 0.5, 0], 'hull', 'gearML_m']]).bad[0]?.text || '', /上一層要跟著 機身，現在是 gearML/);
+  const whole = new Toy(); whole.add(whole.root('LOD3'), 'all', [BELLY], { extras: { of: 'drop_tank' } }); assert.match(run('linked', wheels(), whole.doc, 'jet').bad[0]?.text || '', /外框差/);
+});
+test('切好的塊也可以寫 of，指到平常版的塊，不算在 10 件裡；指錯就擋', () => {
+  const body = ['b_m', { of: 'body' }, [BELLY]]; assert.deepEqual(link([PART('gearML', -1)], 'jet', { name: 'LOD1', pieces: [body, ['wingL_m', {}, [[[-3, 0, -1], [5, 0.2, 2]]]]] }).hits, []); for (const of of ['gearML', 'intact', 'nose']) assert.match(link([], 'jet', { pieces: [['b_m', { of }, [BELLY]]] }).bad[0]?.text || '', /要指到平常版切好的塊/); assert.match(link([], 'jet', { pieces: [body, body] }).bad[0]?.text || '', /同一層有兩份/);
+  const many = Array.from({ length: 10 }, (_, i) => [`p${i}_m`, { of: `p${i}` }, [i, 0, 0]]); assert.match(herd(many, 'jet', { pieces: [body] }).bad.map((h) => h.text).join(), /機身要畫 2 次/);
+});
+test('抓得到：輪子收著的飛機被打斷，塊裡（或機身裡）還併著一組放下的輪子', () => {
+  const down = [[-1, -1, 0], [0.2, 1, 0.2]]; const go = (o) => link([PART('gearML', -1)], 'jet', { name: 'LOD1', ...o }); assert.match(go({ pieces: [['body_m', {}, [BELLY, down]]] }).bad[0]?.text || '', /LOD1 的零件 gearML：切好的塊 body_m 裡又畫了一份/); assert.match(go({ body: [BELLY, down] }).bad[0]?.text || '', /機身 裡又畫了一份/); assert.deepEqual(go({ pieces: [['body_m', {}, [BELLY]]] }).hits, []);
+});
+test('只列出、不擋：某一層有寫 of、別的遠距層沒有', () => { const far = away([PART('gearML', -1)], { name: 'LOD1' }); far.getRoot().listScenes()[0].addChild(far.createNode('LOD2')); const { hits, bad } = run('linked', wheels(), far, 'jet'); assert.equal(bad.length, 0); assert.match(hits[0]?.text || '', /gearML：LOD2 沒有寫 of/); });
 // ---------- 轉盤（blur） ----------
 // 平常版：一根會轉的軸，底下有槳帽與槳葉，旁邊一片轉盤。lod＝做成遠距層（名字加 _m、寫 of）
 const SPIN = { axis: [0, 0, -1], min: -1e6, max: 1e6 }; const FAST = { of: 'prop', from: 20, full: 60, hide: 'blade' };
@@ -110,4 +123,8 @@ test('抓得到：近層有轉盤、遠層沒有；反過來；兩邊開始換�
 });
 test('轉盤不算進外形：懸空、遠距層側影、最遠一層的次數與材質都和沒有它一樣', () => {
   const away = { of: 'prop', from: 20, full: 60 }; const both = (o) => [spinner(o), spinner({ ...o, lod: 'LOD3' })]; const [a, b] = both({ blur: away }); const [c, d] = both({ blur: null }); const say = (x) => x.hits.map((h) => h.text); assert.deepEqual(say(run('faraway', a, b, 'single', 5, P)), say(run('faraway', c, d, 'single', 5, P))); assert.deepEqual(say(run('crowd', b, 'single')), say(run('crowd', d, 'single'))); assert.deepEqual(say(run('floating', a, 'LOD0', '', P)), say(run('floating', c, 'LOD0', '', P)));
+});
+test('轉盤：和葉片在同一個地方，不當成機身裡又畫了一份；真的把葉片併進機身就擋', () => {
+  const blades = [1, 2, 3].flatMap((x) => [[[x, 0, 0], [0.6, 0.2, 0.05]], [[-x, 0, 0], [0.6, 0.2, 0.05]]]); const make = (lod, body = []) => { const t = new Toy(); const l = t.root(lod || 'LOD0'); t.add(l, 'all', [BELLY, ...body]); const p = t.add(l, lod ? 'prop_m' : 'prop', [], { at: [0, 0, -6], extras: { ...(lod && { of: 'prop' }), ...SPIN } }); t.add(p, 'blade', blades); t.add(l, 'disc', [[[0, 0, -6], [7, 7, 0.02], 'glass']], { extras: { blur: FAST } }); return t.doc; };
+  assert.deepEqual(run('linked', make(), make('LOD3'), 'jet').hits, []); assert.match(run('linked', make(), make('LOD3', blades.map(([c, s]) => [[c[0], c[1], -6], s])), 'jet').bad[0]?.text || '', /機身 裡又畫了一份/);
 });

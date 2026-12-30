@@ -5,6 +5,18 @@
    "by": "同一個專案的經典版",
    "license": "自己做的",
    "from": "經典版 assets/yamato.glb（3c6898f）"
+  },
+  "17e32252d223e6f68171ee4c050913f1afdcf21248792315fe7155e121fb8f92": {
+   "file": "source-close.glb",
+   "by": "同一個專案的經典版",
+   "license": "自己做的",
+   "from": "經典版 assets/yamato_cine.glb（3c6898f）"
+  },
+  "c755878f9c76a1071ac9a662a0283907ead8cc7193fa21c78f3baee0c9a76e62": {
+   "file": "source-wreck.glb",
+   "by": "同一個專案的經典版",
+   "license": "自己做的",
+   "from": "經典版 assets/yamato_wreck.glb（3c6898f）"
   }
  }
 }
