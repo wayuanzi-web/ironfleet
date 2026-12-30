@@ -93,8 +93,11 @@ function place(d, list, used) {
   for (const [spots, yaw] of [[list.bow, 0.6], [list.stern, 1.571]]) for (const at of spots) if (typeof at[0] === 'string') hang(...at); else out.push({ at, yaw: at[0] > 0 ? -yaw : yaw }); return out;
 }
 const busy = () => ({ right: taken(1), left: taken(-1) }); const rocketSlots = (used) => { for (const side of ['right', 'left']) for (const z of CLASS.rockets[side]) used[side].push([z - 1.95, z + 1.95]); return used; };
+// 裝備：照擺放表有哪些砲座、有沒有會掉的左舷雷達。年代版本少裝的，砲台、圍板、人員跟著不做；母檔全都有。位置與空位照全部算，少裝時其餘的不會跑掉
+export const FULL = { has: () => true, port: true };
+export function fitOf(d) { const x = (find(d, 'LOD0') || find(d, 'CLOSE')).getExtras(); const ids = new Set(mountsOf(x).map((q) => q.id)); const drops = typeof x.drops === 'string' ? JSON.parse(x.drops) : x.drops; return { has: (id) => ids.has(id), port: Boolean(drops?.radar_port) }; }
 // both＝瑞鶴：翔鶴那幾挺再加 more
-export function singles(d, both = false) { const used = busy(); const out = place(d, CLASS.singles, used); return both ? [...out, ...place(d, CLASS.more, rocketSlots(used))] : out; }
+export function singles(d, both = false, fit = FULL) { const used = busy(); const out = place(d, CLASS.singles, used); return (both ? [...out, ...place(d, CLASS.more, rocketSlots(used))] : out).filter((_, i) => fit.has(`aa${31 + i}`)); }
 function arm(d, K, spots) { const X = skin(d); for (const { s, x, at } of spots) if (s) sponson(K, X, { s, x, y: CLASS.aa.y, z: at[2], r: 1.05, lip: 0.85, foot: 10.6, ribs: 1 }); }
 // 舷側走道：平台、斜撐、外側欄杆。gaps 是砲台佔掉的前後範圍
 function gallery(K, X, s, [z0, z1], y) {
@@ -110,7 +113,7 @@ const holes = (list, z0, z1, min = 1.2) => { const out = []; let at = z0; for (c
 
 // 舷側哪幾段已經有東西（右舷 s＝1）
 export function taken(s) { const C = CLASS; const side = s > 0 ? 'right' : 'left'; const around = (list, r) => list.map((z) => [z - r, z + r]); const f = C.funnels.map((q) => (q.from[0] + q.from[1]) / 2 + q.shift); return [...around(C.ha.z, 3.6), ...around(C.aa[side], 2.5), ...around([...C.directors[side], ...C.light[side]], 1.6), ...around(C.masts[side], 0.8), ...(s > 0 ? [[f[0] - 3.6, f[1] + 3.6]] : [])]; }
-export function sides(d, K = new Kit()) {
+export function sides(d, K = new Kit(), fit = FULL) {
   const X = skin(d); const C = CLASS; const Y = C.aa.y;
   for (const s of [1, -1]) {
     const side = s > 0 ? 'right' : 'left'; const busy = []; const open = [];
@@ -126,7 +129,7 @@ export function sides(d, K = new Kit()) {
     for (const z of C.masts[side]) { K.box(GREY, [s * 15.05, Y - 0.1, z], [0.7, 0.25, 1.3]); for (const q of [-0.5, 0.5]) K.box(GREY, [s * 15.45, Y - 0.1, z + q], [0.36, 0.72, 0.1]); open.push([z - 1.4, z + 1.4]); } // 無線電桅的鉸鏈座；桅杆本身在 shokaku-moving.mjs
     for (const [q, z] of C.boats) if (q === s) { const w = X(8.9, z); K.box(GREY, [s * (w + 1), 8.75, z], [2.7, 0.16, 8.6]); for (const p of [-3, 0, 3]) { K.rod(GREY, [s * (X(7, z + p) - 0.1), 7, z + p], [s * (w + 2.2), 8.78, z + p], 0.09); K.rod(PALE, [s * (w + 2.2), 8.85, z + p], [s * (w + 2.2), Y - 0.1, z + p], 0.09); } boat(K, s, w + 1.15, 9.3, z, 9, s > 0 ? BUFF : GREY); }
     for (const [a, b] of holes(open, -92, 106, 2)) net(K, s, a + 0.1, b - 0.1);
-  } arm(d, K, singles(d)); return K;
+  } arm(d, K, singles(d, false, fit)); return K;
 }
 // 舷外的舊東西：整塊在舷側走道的高度、比機庫外牆更外面
 const outside = (X) => (l) => { const z = Math.min(104, Math.max(-94, l.mid[2])); return l.lo[1] > 4.9 && (l.lo[1] < 15.35 || Math.max(-l.lo[0], l.hi[0]) > 14.62) && l.lo[1] < 15.6 && l.hi[1] < 16.1 && l.mid[2] > -100 && l.mid[2] < 105.4 && l.hi[2] - l.lo[2] < 60 && Math.min(Math.abs(l.lo[0]), Math.abs(l.hi[0]), l.lo[0] * l.hi[0] < 0 ? 0 : 99) > 9 && Math.max(Math.abs(l.lo[0]), Math.abs(l.hi[0])) > X(12.4, z) + 0.28; };
@@ -140,10 +143,10 @@ export function meshFrom(d, prim, tris) { // 換掉一片網格的內容，材�
   const names = ['POSITION', 'NORMAL', 'COLOR_0']; const b = d.getRoot().listBuffers()[0]; const id = new Map(); const v = []; const ix = []; for (const t of tris) for (const p of t) { const k = names.map((n) => p[n].map((x) => x.toFixed(4)).join()).join('|'); let i = id.get(k); if (i === undefined) { i = v.length; id.set(k, i); v.push(p); } ix.push(i); }
   for (const n of prim.listSemantics()) if (!names.includes(n)) prim.setAttribute(n, null); for (const n of names) prim.setAttribute(n, d.createAccessor().setType(n === 'COLOR_0' ? 'VEC4' : 'VEC3').setArray(new Float32Array(v.flatMap((p) => (n === 'COLOR_0' ? [...p[n].slice(0, 3), 1] : p[n])))).setBuffer(b)); prim.setIndices(d.createAccessor().setType('SCALAR').setArray(v.length > 65535 ? new Uint32Array(ix) : new Uint16Array(ix)).setBuffer(b));
 }
-const solid = (l) => { const w = l.hi.map((x, k) => x - l.lo[k]); const [a, b] = [Math.max(...w), Math.min(...w)]; return a > 1.8 && b > 0.12 && a < b * 25; }; // 大件；桿子不算
+export const solid = (l) => { const w = l.hi.map((x, k) => x - l.lo[k]); const [a, b] = [Math.max(...w), Math.min(...w)]; return a > 1.8 && b > 0.12 && a < b * 25; }; // 大件；桿子不算
 
 // 艦橋補的東西：頂上防空指揮所往前伸到照片的位置，原檔沒接到的梯子、望遠鏡、雷達接起來
-export function bridge(K) {
+export function bridge(K, fit = FULL) {
   const y = 22.4; const plan = [[10.1, -34.2], [10.1, -36.9], [11.2, -38.1], [14, -38.1], [15.1, -36.9], [15.1, -34.2]]; K.prism(GREY, { pts: plan, y0: y - 0.18, y1: y }); K.wall(PALE, { pts: plan, y0: y - 0.02, y1: y + 1.25, t: 0.07 });
   for (const x of [11, 14.2]) K.rod(GREY, [x, y - 0.1, -37.3], [x, 20.9, -35.2], 0.08); K.prism(GREY, { pts: [[11.2, -38.12], [14, -38.12], [14, -38.05], [11.2, -38.05]], top: [[11, -38.75], [14.2, -38.75], [14.2, -38.68], [11, -38.68]], y0: y + 1.1, y1: y + 1.75 }); // 導風板
   for (const q of [-0.39, 0.39]) K.rod(DARK, [10.1, 15.36, -28.5 + q], [10.1, 18.1, -28.5 + q], 0.035); for (const h of [15.7, 17.9]) for (const q of [-0.39, 0.39]) K.rod(DARK, [10.1, h, -28.5 + q], [10.1, h, -28.95 + q], 0.03);
@@ -153,13 +156,13 @@ export function bridge(K) {
   const ring = [[10.02, -37.3], [11.2, -38.62], [14, -38.62], [15.2, -37.3], [15.2, -28.5], [14, -27.18], [11.2, -27.18], [10.02, -28.5], [10.02, -37.3]]; K.wall(BUFF, { pts: ring, y0: 18.18, y1: 19.1, t: 0.05 }); // 下層平台欄杆綁的帆布
   K.prism(GREY, { pts: [[11.2, -27.3], [14, -27.3], [13.6, -26.1], [11.6, -26.1]], y0: 18.05, y1: 18.2 }); K.wall(PALE, { pts: [[11.2, -27.2], [11.6, -26.12], [13.6, -26.12], [14, -27.2]], y0: 18.18, y1: 20.2, t: 0.06 }); // 往艦尾伸的瞭望台
   // 甲板上的三聯裝：防彈圍。艦島前後兩座靠艦島、桅杆那一側是開的
-  for (const [at, a0, a1] of [...[...CLASS.bow, ...CLASS.stern].map((q) => [q, 0, 1]), [CLASS.isle.aa23, 0.52, 0.98], [CLASS.isle.aa24, 0.02, 0.48]]) { const n = Math.round(20 * (a1 - a0)); K.wall(PALE, { pts: Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + ((a1 - a0) * i) / n) * Math.PI * 2; return [at[0] + Math.cos(a) * 1.95, at[2] + Math.sin(a) * 1.95]; }), y0: at[1] - 0.12, y1: at[1] + 0.95, t: 0.08 }); }
+  for (const [at, a0, a1] of [...[...CLASS.bow, ...CLASS.stern].map((q, i) => [q, 0, 1, TUBS[i]]), [CLASS.isle.aa23, 0.52, 0.98, 'aa23'], [CLASS.isle.aa24, 0.02, 0.48, 'aa24']].filter((q) => fit.has(q[3]))) { const n = Math.round(20 * (a1 - a0)); K.wall(PALE, { pts: Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + ((a1 - a0) * i) / n) * Math.PI * 2; return [at[0] + Math.cos(a) * 1.95, at[2] + Math.sin(a) * 1.95]; }), y0: at[1] - 0.12, y1: at[1] + 0.95, t: 0.08 }); }
   { const { foot, tip, tie } = CLASS.gaff; K.rod(GREY, foot, tip, 0.07, 6); K.rod(DARK, [tip[0], tip[1] - 0.02, tip[2] - 0.03], tie, 0.015, 3); } // 桅杆後掛軍艦旗的斜桁與旗索
   nose(K);
-  for (const z of [20.6, 23.4]) { K.rod(PALE, [-14.35, C15, z], [-14.35, 16.12, z], 0.1, 6); K.rod(PALE, [-16.4, 16.1, z], [-14.4, 14.7, z], 0.08); } K.box(GREY, [-15.4, 15.96, 22], [1.2, 0.5, 2.9]); // 左舷雷達的平台
+  if (fit.port) { for (const z of [20.6, 23.4]) { K.rod(PALE, [-14.35, C15, z], [-14.35, 16.12, z], 0.1, 6); K.rod(PALE, [-16.4, 16.1, z], [-14.4, 14.7, z], 0.08); } K.box(GREY, [-15.4, 15.96, 22], [1.2, 0.5, 2.9]); } // 左舷雷達的平台
   return K;
 }
-const C15 = 15.25;
+const C15 = 15.25; const TUBS = ['aa19', 'aa20', 'aa21', 'aa22', 'aa17', 'aa18']; // 艦首、艦尾甲板上的三聯裝，和 CLASS.bow、CLASS.stern 同一個順序
 function antenna(K) { // 雷達的振子接到後面的框
   for (let i = 0; i < 7; i++) K.rod(DARK, [11.2 + i * 0.467, 26.5, -30.6], [11.2 + i * 0.467, 27.75, -30.6], 0.03); for (const h of [26.75, 27.6]) K.rod(DARK, [11, h, -30.6], [14.25, h, -30.6], 0.03); K.rod(DARK, [11.63, 24.9, -29.06], [11.63, 25.2, -29.06], 0.04); K.rod(DARK, [11.63, 24.95, -29.06], [12.3, 24.95, -29.95], 0.04); return K;
 }
