@@ -52,7 +52,7 @@ const TORPEDO = { passM: 150, fromM: 3000 };
 
 /** 開場的狀態 @param {BattleSetup} setup @param {Parts} parts */
 function fresh(setup, parts) {
-  /** @typedef {{ list: any[], who: Record<number, { uid: number, eye: boolean, told: string }>, next: number }} Intel */
+  /** @typedef {{ list: any[], who: Record<number, { uid: number, eye: boolean, told: string, was?: string | true }>, next: number }} Intel */
   const tables = /** @type {any} */ (setup.tables), N = enlist(setup, tables.units), env = structuredClone(/** @type {any} */ (setup.env)) ?? {};
   const role = playerRole(setup), mine = role ? N.squads.find(q => q.id === role)?.members[0] ?? 0 : 0;
   return {
@@ -184,7 +184,7 @@ export function openSim(parts, setup, rules, saved, host) {
   const chosen = Object.assign(/** @type {Map<number, any>} */ (new Map()), { q: S.squads[0] });
   /** 命令說的那一個單位，在這一隊的情報裡最像的是哪一筆：認不出來的只挑近的，不會準準地找到真的那一個 @param {number} id */
   function pickFor(id) { if (!chosen.has(id)) { const me = chosen.q.members.map(R.by).find(R.able); chosen.set(id, me ? I.find(chosen.q, [id], me.body.pos) : null); } return chosen.get(id); }
-  const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: (/** @type {string} */ _side, /** @type {number} */ id) => pickFor(id)?.pos ?? null, course: (/** @type {string} */ _side, /** @type {number} */ id) => { const v = pickFor(id)?.vel; return v && Math.hypot(v[0], v[2]) > 0.5 ? Math.atan2(v[0], -v[2]) : NaN; }, nearest: (/** @type {string} */ _side, /** @type {ArrayLike<number>} */ from) => { const c = I.nearest(chosen.q, from); if (!c) return 0; const id = S.intel[chosen.q.side].who[c.id].uid; chosen.set(id, c); return id; }, knows: (/** @type {string} */ side, /** @type {Unit} */ u) => u.knownGone.includes(side), say: told, vmax, launch: H.launch, unload: H.unload, home: H.home, near: H.near, loading: H.loading };
+  const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: (/** @type {string} */ _side, /** @type {number} */ id) => pickFor(id)?.pos ?? null, course: (/** @type {string} */ _side, /** @type {number} */ id) => { const v = pickFor(id)?.vel; return v && Math.hypot(v[0], v[2]) > 0.5 ? Math.atan2(v[0], -v[2]) : NaN; }, nearest: (/** @type {string} */ _side, /** @type {ArrayLike<number>} */ from) => { const c = I.nearest(chosen.q, from); if (!c) return 0; const id = S.intel[chosen.q.side].who[c.id].uid; chosen.set(id, c); return id; }, sure: (/** @type {string} */ _side, /** @type {number} */ id) => { const c = pickFor(id); return !!c && I.like(chosen.q, c, [id]) < 2; }, other: (/** @type {string} */ side, /** @type {ArrayLike<number>} */ from) => { const c = I.nearest(chosen.q, from, true); if (!c) return 0; const id = S.intel[side].who[c.id].uid; chosen.set(id, c); return id; }, knows: (/** @type {string} */ side, /** @type {Unit} */ u) => u.knownGone.includes(side), say: told, vmax, launch: H.launch, unload: H.unload, home: H.home, near: H.near, loading: H.loading };
   /** @param {import('./roster.js').Squad} q */
   function steerSquad(q) {
     driving.step = S.step; chosen.clear(); chosen.q = q; drive(q, driving); const g = q.goal; g.contact = g.target ? chosen.get(g.target)?.id ?? 0 : 0;
@@ -286,7 +286,7 @@ export function openSim(parts, setup, rules, saved, host) {
   function rise() { const me = S.me, u = mine(); if (!me.seated) return; me.seated = false; me.held = {}; me.hold = {}; me.auto = {}; me.pilot = ''; if (u) { u.fine = false; act[u.id - 1].toCoarse?.(u.mind); u.plan = null; emit('seat-out', { seat: me.seat }, { who: u.id }); } }
   /** 按了離開、或開始等結果：停手，電腦把它開去還沒做到的地方（家、終點、甩掉敵人） */
   function goHome() {
-    const u = mine(); rise(); if (!u || !R.able(u)) return; const q = S.squads[u.group], to = (/** @type {any} */ o) => { q.order = { to: q.id, ...o }; q.state = 'active'; q.leg = 0; q.goal.kind = 'none'; };
+    const u = mine(); rise(); if (!u || !R.able(u)) return; const q = S.squads[u.group], to = (/** @type {any} */ o) => { q.order = { to: q.id, ...o }; q.aside = null; q.state = 'active'; q.leg = 0; q.goal.kind = 'none'; };
     const todo = [goal.win, ...goal.stars].flatMap(c => leaves(c)), has = (/** @type {string} */ k) => todo.find(c => c[k] && (k === 'returned' || !seen(c))), area = has('reach')?.reach.area;
     if (area && spot(area, Wd)) to({ do: 'goto', at: area }); else if (has('returned') && base?.home) { const at = spot(base.home, Wd); to(at ? { do: 'goto', at: at.at } : { do: 'follow', target: base.home }); } else if (has('escape')) to({ do: 'retreat' }); else to({ do: 'withdraw' });
   }

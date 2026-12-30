@@ -1,7 +1,8 @@
 // 命令：只下給分隊。每隊兩份：`standing`（預設）與 `order`（現在的）；`order` 做完、做不到、目標沒了又沒寫 `ifTargetGone`，就回到 `standing`。都沒有就只自衛。
+// 目標跟丟只是暫時的：命令還在，先去做別的（打看得到的敵人、照預設命令走），再看到就接回來。自己這一方親眼看到它沒了，才算目標沒了。
 // 這裡把命令換成 `goal`（去哪、打誰），電腦駕駛照它開；敵人在哪只讀共同情報，不看名冊。
 import { bearing, wrap, flat } from './geom.js';
-import { station } from './roster.js';
+import { station, hunt } from './roster.js';
 /** @typedef {import('../public.d.ts').Command} Command */
 /** @typedef {import('./roster.js').Squad} Squad */
 /** @typedef {import('./roster.js').Unit} Unit */
@@ -22,8 +23,10 @@ const ARRIVE = /** @type {Record<string, number>} */ ({ air: 500, ship: 200, sub
 const ZIGZAG = { periodSec: 90, rad: Math.PI / 6 };
 /** 晚幾秒算趕不上 */
 const LATE_SEC = 5;
-/** 跟丟了：到最後看到的地方找幾秒還沒有，就當它沒了 */
-const SEEK_SEC = 60;
+/** 去最後看到的地方看一眼：最多花直直開過去的幾倍時間，再加幾秒。繞不過去、過不了海的到時候就不去了 */
+const LOOK = { times: 2, sec: 60 };
+/** 一走就回不來的：目標只是跟丟的時候，不照這幾種預設命令做 */
+const AWAY = ['withdraw', 'retreat'];
 
 /** 命令能不能收；`""`＝能 @param {any} c @param {import('./roster.js').Roster} R @returns {string} */
 export function why(c, R) {
@@ -53,18 +56,24 @@ export function spot(x, world) {
 /**
  * 每次電腦思考前叫：看命令走到哪、把目的地寫進 `q.goal`。
  * @param {Squad} q
- * @param {{ R: import('./roster.js').Roster, step: number, world: any, center: number[], seen: (side: string, id: number) => ArrayLike<number> | null, course: (side: string, id: number) => number, nearest: (side: string, from: ArrayLike<number>) => number,
+ * @param {{ R: import('./roster.js').Roster, step: number, world: any, center: number[], seen: (side: string, id: number) => ArrayLike<number> | null, sure?: (side: string, id: number) => boolean, other?: (side: string, from: ArrayLike<number>) => number, course: (side: string, id: number) => number, nearest: (side: string, from: ArrayLike<number>) => number,
  *   launch?: (q: Squad, c: any) => string, unload?: (q: Squad, c: any) => 'busy' | 'done' | 'no-hold', home?: (u: Unit) => Unit | null, knows?: (side: string, u: Unit) => boolean, near?: (q: Squad, u: Unit, p: { at: number[], r: number }) => boolean, loading?: (q: Squad) => boolean,
- *   say: (q: Squad, state: 'active' | 'done' | 'late' | 'failed', why: string) => void, vmax: (u: Unit) => number }} x `seen`＝這一方情報裡那個單位在哪，看不到是 null；`knows`＝它沒了，這一方知不知道（沒給＝都知道）；`course`＝情報裡它往哪走，看不出來是 NaN；`nearest`＝最近的敵人編號，沒有是 0；`launch`、`unload`、`home`、`near`、`loading`＝搭載（`hold.js`）；`loading`＝這一隊還有人正在放出來，帶頭的先到也不算整隊到了
+ *   say: (q: Squad, state: 'active' | 'done' | 'late' | 'failed', why: string) => void, vmax: (u: Unit) => number }} x `seen`＝這一方情報裡那個單位在哪，看不到是 null；`sure`＝看得出來是它那一種，不是只有一個光點（沒給＝都是）；`other`＝最近的、認得出是敵人的，沒有是 0（沒給＝沒有）；`knows`＝它沒了，這一方知不知道（沒給＝都知道）；`course`＝情報裡它往哪走，看不出來是 NaN；`nearest`＝最近的敵人編號，沒有是 0；`launch`、`unload`、`home`、`near`、`loading`＝搭載（`hold.js`）；`loading`＝這一隊還有人正在放出來，帶頭的先到也不算整隊到了
  */
 export function drive(q, x) {
   const { R } = x, me = q.members.map(R.by).find(R.able), g = q.goal;
-  if (!me) return;
-  let c = current(q); const pos = me.body.pos, near = ARRIVE[me.cls] ?? 200;
+  if (!me) return; const pos = me.body.pos;
+  /** 別方的這一個還算不算目標：真的沒了，還要這一方看到了才算數 */
+  const hunted = (/** @type {Unit} */ u) => (u.left === null && !u.cleared && u.body.life !== 'dying' && u.body.life !== 'gone') || x.knows?.(q.side, u) === false;
+  /** 看得出來是它，不是只有一個光點 @param {number} id */
+  const sure = id => x.sure?.(q.side, id) ?? true;
+  // 放在一邊的命令：又看到目標，或知道它沒了，就接回來
+  if (q.aside) { const { order, saw } = q.aside, l = R.ids(order.target).filter(i => hunted(R.by(i))); if (!l.length || l.some(i => x.seen(q.side, i) && (!saw || sure(i)))) { q.order = order; q.aside = null; q.state = 'active'; } }
+  const c = current(q), near = ARRIVE[me.cls] ?? 200;
   const at = (/** @type {number} */ px, /** @type {number} */ pz, /** @type {number} */ py = g.y) => { g.x = px; g.z = pz; g.y = py; };
-  const reset = () => { g.kind = 'none'; g.target = 0; g.part = ''; g.away = false; g.hdg = NaN; g.speed = NaN; g.r = 0; q.hunt.saw = false; q.hunt.at = -1; };
+  const reset = () => { g.kind = 'none'; g.target = 0; g.part = ''; g.away = false; g.hdg = NaN; g.speed = NaN; g.r = 0; };
   /** 這份做完了 @param {'done' | 'failed'} state @param {string} why2 */
-  const finish = (state, why2) => { x.say(q, state, why2); if (q.order) { q.order = null; q.state = 'active'; } else q.state = state; q.leg = 0; q.fired = 0; q.since = x.step; reset(); at(pos[0], pos[2], pos[1]); };
+  const finish = (state, why2) => { x.say(q, state, why2); if (q.order) { q.order = null; q.state = 'active'; } else q.state = state; q.leg = 0; q.fired = 0; q.since = x.step; q.hunt = hunt(); reset(); at(pos[0], pos[2], pos[1]); };
   if (!c) { if (g.kind !== 'self') { reset(); g.kind = 'self'; at(pos[0], pos[2], pos[1]); } return; }
   if (g.kind !== c.do) { reset(); g.kind = c.do; g.y = c.alt ?? pos[1]; }
   g.speed = c.speed ?? NaN;
@@ -75,10 +84,26 @@ export function drive(q, x) {
     g.speed = left > 0 ? Math.min(v, Math.max(0.7 * v, d / left)) : v;
     if (q.state === 'active' && d / v > left + LATE_SEC) { q.state = 'late'; x.say(q, 'late', 'too-far'); }
   };
-  /** 別方的這一個還算不算目標：真的沒了，還要這一方看到了才算數 */
-  const hunted = (/** @type {Unit} */ u) => (u.left === null && !u.cleared && u.body.life !== 'dying' && u.body.life !== 'gone') || x.knows?.(q.side, u) === false;
-  /** 看不到目標：沒看到過的往它開場的位置去找；看到過的去最後看到的地方，找一陣子還沒有就當它沒了，回 `true` @param {Unit} u */
-  const search = u => { const h = q.hunt; if (!h.saw) at(u.at[0], u.at[2]); else if (h.at < 0) { if (flat(pos, [g.x, 0, g.z]) <= near) h.at = x.step; } else if (x.step - h.at >= SEEK_SEC * 60) { h.saw = false; h.at = -1; gone(); return true; } return false; };
+  /** 看到目標了，記住在哪裡。只有一個光點、還看不出是不是它的：從來沒認出過它就先過去看；認出過的不算，回 `false` @param {number} id @param {ArrayLike<number>} p */
+  const found = (id, p) => { const h = q.hunt; if (!sure(id)) { if (!h.saw) h.by = -1; return !h.saw; } h.by = -1; h.saw = true; h.been = false; h.x = p[0]; h.z = p[2]; return true; };
+  /**
+   * 看不到目標。先後：看到過又跟丟、手上有別的敵人就先打；沒有就去最後看到的地方（從來沒看到過的，去它開場的位置）看一眼；看過了、去不了，就照預設命令走；沒有預設命令的，去看看不出是誰的光點，也沒有就留在那裡
+   * @param {Unit} u 命令說的那一個 @param {boolean} fight 是不是打人的命令 @param {number} blip 看不出是不是它的光點，沒有是 0
+   */
+  const lost = (u, fight, blip) => {
+    const h = q.hunt, o = fight && (h.saw || h.been) ? x.other?.(q.side, pos) ?? 0 : 0, p = o ? x.seen(q.side, o) : null; g.target = 0; g.part = ''; g.r = 0;
+    if (p) { g.target = o; h.by = -1; at(p[0], p[2], me.cls === 'air' ? Math.max(pos[1], p[1]) : pos[1]); return; }
+    if (!h.saw && !h.been) { h.x = u.at[0]; h.z = u.at[2]; }
+    if (!h.been) {
+      const d = flat(pos, [h.x, 0, h.z]), v = Math.max(0.1, c.speed ?? x.vmax(me) * (c.speedFrac ?? 1)); if (h.by < 0) h.by = x.step + Math.round((d / v * LOOK.times + LOOK.sec) * 60);
+      if (d > near && x.step < h.by && me.cls !== 'fixed') { at(h.x, h.z); return; }
+      h.been = true; if (d > near && me.cls !== 'air') { h.x = pos[0]; h.z = pos[2]; }                  // 到不了的留在現在這裡
+    }
+    if (q.order && q.standing && !AWAY.includes(q.standing.do)) { q.aside = { order: q.order, saw: h.saw }; q.order = null; q.state = 'active'; reset(); drive(q, x); return; }
+    const b = blip ? x.seen(q.side, blip) : null; if (b) { if (fight) g.target = blip; at(b[0], b[2]); } else at(h.x, h.z);
+  };
+  /** 換了目標，舊的位置就不算了 */
+  const chase = () => { const of = [c.target].flat().join(); if (q.hunt.of !== of) { q.hunt = hunt(); q.hunt.of = of; } };
   /** 往右、往後幾公尺，換成往東、往南 @param {number} h 帶頭的航向 @param {readonly number[]} o */
   const beside = (h, [right, back]) => { const s = Math.sin(h), k = Math.cos(h); return [k * right - s * back, s * right + k * back]; };
   switch (c.do) {
@@ -102,17 +127,16 @@ export function drive(q, x) {
       if (own) { const p = own.body.pos, l = R.squads[own.group], n = l.members.length, i = Math.max(c.slot ?? n, n) - l.members.indexOf(own.id), o = beside(own.body.hdg, station(l.more?.formation, i)); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = own.body.hdg; return; }
       if (!live.length) return gone();
       // 不是自己人的：在哪、往哪走只有情報知道；還沒看到就往它開場的位置去找，和 attack 一樣
-      const seen = live.find(u => x.seen(q.side, u.id)), p = seen ? x.seen(q.side, seen.id) : null; if (!seen || !p) { search(live[0]); return; } q.hunt.saw = true; q.hunt.at = -1;
+      chase(); const there = live.filter(u => x.seen(q.side, u.id)), seen = there.find(u => sure(u.id)) ?? there[0], p = seen ? x.seen(q.side, seen.id) : null; if (!seen || !p || !found(seen.id, p)) return lost(live[0], false, p ? seen.id : 0);
       const h = x.course(q.side, seen.id), o = Number.isNaN(h) ? [0, 0] : beside(h, station(TAIL, 1)); at(p[0] + o[0], p[2] + o[1], me.cls === 'air' ? p[1] : pos[1]); g.hdg = h; return;
     }
     case 'attack': case 'intercept': {
       const all = c.target === 'any' ? null : R.ids(c.target), live = all?.filter(i => hunted(R.by(i)));
       if (live && !live.length) return gone();
       let best = 0, d = Infinity; g.part = c.part ?? '';
-      if (!live) best = x.nearest(q.side, pos); else for (const i of live) { const p = x.seen(q.side, i); if (p && flat(pos, p) < d) { d = flat(pos, p); best = i; } }
-      g.target = best; const p = best ? x.seen(q.side, best) : null; if (p) { q.hunt.saw = true; q.hunt.at = -1; }
-      // 還沒看到：往命令給的那一隊開場的位置去找
-      if (p) at(p[0], p[2], me.cls === 'air' ? c.releaseAltM ?? Math.max(pos[1], p[1]) : pos[1]); else if (live) { if (search(R.by(live[0]))) return; } else at(x.center[0], x.center[2]);
+      if (!live) best = x.nearest(q.side, pos); else { const l = live.filter(i => x.seen(q.side, i)), s = l.filter(sure); for (const i of s.length ? s : l) { const p = /** @type {ArrayLike<number>} */ (x.seen(q.side, i)); if (flat(pos, p) < d) { d = flat(pos, p); best = i; } } }
+      g.target = best; const p = best ? x.seen(q.side, best) : null; if (live) { chase(); if (!p || !found(best, p)) return lost(R.by(live[0]), true, best); }
+      if (p) at(p[0], p[2], me.cls === 'air' ? c.releaseAltM ?? Math.max(pos[1], p[1]) : pos[1]); else at(x.center[0], x.center[2]);
       g.r = c.releaseM ?? 0; if (p) arrive(p); return;
     }
     case 'attack-area': {
@@ -154,5 +178,5 @@ export function drive(q, x) {
 }
 /** 收下一份命令：每隊各抄一份 @param {Command} c @param {import('./roster.js').Roster} R @param {number} step @param {(q: Squad, state: 'active', why: string) => void} say */
 export function give(c, R, step, say) {
-  for (const id of [c.to].flat()) { const q = /** @type {Squad} */ (R.squad(/** @type {string} */ (id))); q.order = { ...structuredClone(c), to: q.id }; q.state = 'active'; q.leg = 0; q.fired = 0; q.since = step; q.goal.kind = 'none'; q.goal.hdg = NaN; say(q, 'active', 'given'); }
+  for (const id of [c.to].flat()) { const q = /** @type {Squad} */ (R.squad(/** @type {string} */ (id))); q.order = { ...structuredClone(c), to: q.id }; q.aside = null; q.hunt = hunt(); q.state = 'active'; q.leg = 0; q.fired = 0; q.since = step; q.goal.kind = 'none'; q.goal.hdg = NaN; say(q, 'active', 'given'); }
 }

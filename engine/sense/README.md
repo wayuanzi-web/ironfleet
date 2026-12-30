@@ -48,7 +48,10 @@ const core = makeCore({ behaviors, weapons, world, sense: makeSense(), engine, c
 
 ## 正看得到、跟丟了
 - **正看得到只算肉眼**（`intel.who[編號].eye`），也就是畫面上真的有模型的。雷達、聲納的光點不算：玩家親手瞄拿到的是情報的位置，已經打癱的光點照樣選得到、打得到。
-- **目標沒了，要這一方看著才知道**（`unit.knownGone`）。沒看到的，命令不會說 `target-gone`：電腦先打記得的位置，情報過期就去最後看到的地方，找 60 秒還沒有才當它沒了。從來沒看到過的，照樣往它開場的位置去。
+- **目標沒了，要這一方看著才知道**（`unit.knownGone`）。沒看到的，命令不會說 `target-gone`，`ifTargetGone` 也不會動。整場的輸贏與收場照真的算，不看電腦怎麼想。
+- **跟丟只是暫時的，命令還在**（`engine/core/commands.js` 的 `lost()`）。先後是：①手上有別的、認得出是敵人的，先打它 ②去最後看到的地方看一眼；到不了的有時限（直直開過去的兩倍時間再加 60 秒），固定的不去 ③照預設命令走，原來那一份先放在一邊（`squad.aside`）；預設是離場、撤退的不照做 ④沒有預設命令的，去看看不出是誰的光點，也沒有就留在那裡。**不管做到哪一步，再認出同一個目標就接回來打。**
+- 從來沒看到過的，先往它開場的位置去，路上有別的敵人也不改道；到了沒有，再照上面的先後。
+- 認出過、後來忘到只剩光點的，還記得它是什麼（`intel.who[編號].was`），不會把別的船當成目標追過去。
 - 玩家選的光點過期，就當作沒選；再出現是新的光點，要重新選。
 
 ## 給寫行為模組的人
@@ -62,4 +65,4 @@ const core = makeCore({ behaviors, weapons, world, sense: makeSense(), engine, c
 太陽方向 `sunCone`、剪影、砲口閃光照亮別人、識別燈、管制回報（5-1e）；雷達的雜訊 `clutter`；幾架算一群的 `count`；假陣地；反輻射與導引頭（1-6）。
 
 ## 測試、量測
-`node --test engine/sense/test/sense.test.js`；最小的一場在 `test/kit.js`。**電腦有沒有偷看**看 `test/peek.test.js`：把真實位置、身分、死活、編號換掉，電腦與武器收到的每一格（整枚彈也算）要一樣；兩種 `friendlyId`、敵我兩方、玩家親手開火、存檔還原都跑。導引頭、選目標、找跟丟的目標在 `test/seeker.test.js`。滿名額、接真的世界每步多久：`node --max-semi-space-size=256 engine/sense/test/cost.mjs`。
+`node --test engine/sense/test/sense.test.js`；最小的一場在 `test/kit.js`。**電腦有沒有偷看**看 `test/peek.test.js`：把真實位置、身分、死活、編號換掉，電腦與武器收到的每一格（整枚彈也算）要一樣；兩種 `friendlyId`、敵我兩方、玩家親手開火、存檔還原都跑。導引頭、選目標在 `test/seeker.test.js`。**跟丟與接回**在 `test/lost.test.js`、`engine/core/test/lost.test.js`；亂數的長版是 `node engine/sense/test/lost.mjs [幾種] [從第幾號]`。滿名額、接真的世界每步多久：`node --max-semi-space-size=256 engine/sense/test/cost.mjs`。

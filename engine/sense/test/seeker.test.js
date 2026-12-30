@@ -33,10 +33,10 @@ test('選到的光點過期就當作沒選；再出現也不會自己選回來',
   const b = seatOf([eye()], { events: [{ id: 'x', when: { t: 6 }, do: { area: { id: 's', kind: 'smoke', at: [0, 0, -1500], radiusM: 700, topM: 3000, blocks: ['eye'], lifeSec: 14 } } }] }); b.act('target.next'); b.step(2); const c = picked(b).contact; assert.ok(c > 0); run(b, 8); assert.equal(picked(b).contact, c, '還記得的時候留著'); run(b, 7); assert.equal(picked(b), null); run(b, 8); assert.ok(about(b, 'blue', 1)); assert.equal(picked(b), null);
 });
 
-test('看到過又跟丟的：去最後看到的地方找一陣子，還沒有就當它沒了；從來沒看到過的照樣往開場的位置去', () => {
+test('看到過又跟丟的：去最後看到的地方看一眼，找不到就留在那裡，不說目標沒了；從來沒看到過的往開場的位置去', () => {
   const S = [group('me', 'blue', 'hull', [0, 0, 0], { ...quiet, speed: 10, order: { to: 'me', do: 'attack', target: 'it' } }), group('it', 'red', 'blind', [0, 0, -900], quiet)], cloud = { id: 'x', when: { t: 4 }, do: { area: { id: 's', kind: 'smoke', at: [0, 0, -900], radiusM: 850, topM: 3000, blocks: ['eye'] } } };
   const go = (events, sec, s = eye()) => { const b = open({ units: { hull: { ...UNITS.hull, sensors: [s] } }, groups: S, events }), ev = run(b, sec); return [of(ev, 'order-state').filter(e => e.who === 1 && e.data.why === 'target-gone').map(e => Math.round(e.step / 60)), unit(b, 1).pos[2]]; };
-  const [said, z] = go([cloud], 240); assert.equal(said.length, 1); assert.ok(said[0] > 100 && said[0] < 160, `${said}`); assert.ok(z < -600); assert.deepEqual(go([], 100)[0], []); assert.deepEqual(go([cloud], 300, eye({ rangeM: 10 }))[0], []);
+  const [said, z] = go([cloud], 240); assert.deepEqual(said, []); assert.ok(z < -600 && z > -1300, `${z}`); assert.deepEqual(go([], 100)[0], []); assert.deepEqual(go([cloud], 300, eye({ rangeM: 10 }))[0], []);
 });
 test('目標沒了換下一隊：下一隊在看不到的地方沉了，命令不知道，照樣換過去', () => {
   const S = BEHAVIORS.surface, sink = { ...S, create: d => ({ ...S.create(d), n: 0 }), step(s, c, ...r) { S.step(s, c, ...r); if (++s.n === s.spec.sinkAt) s.life = 'dying'; } };

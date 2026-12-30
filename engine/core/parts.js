@@ -42,7 +42,7 @@ import { ACTS } from './timeline.js';
  * @property {(spec: any, shot: Round, to: Mark | null, world: World) => void} step 改 `pos` `vel`。`to`＝會追的（`guidance`、飛彈）才有：導引頭看得到就準，被擋住照射的那一方的情報，都沒有就照最後的往前推；`to.from` 說是哪一種。跟丟以後一直是 `guess`，不會重新認出原來那一個
  * @property {(spec: any, shot: Round, touch: Omit<import('./shots.js').Touch, 'shot'> & { shot: Round }, to: Unit | null, rng: number[]) => Partial<Damage> & { dud?: boolean }} onHit `to`＝真的碰到的那一個
  */
-/** 感測：填 `intel.list`（情報，沒有單位編號）與 `intel.who`（情報編號 → 真的是誰，只有核心看；`uid` 是 0、`shot` 有值的是飛著的彈）；`tracks` 是感測自己記的 @typedef {{ list: any[], who: Record<string, { uid: number, shot?: number, eye: boolean, told: string }>, next: number, tracks: Record<string, any> }} Side */
+/** 感測：填 `intel.list`（情報，沒有單位編號）與 `intel.who`（情報編號 → 真的是誰，只有核心看；`uid` 是 0、`shot` 有值的是飛著的彈）；`tracks` 是感測自己記的 @typedef {{ list: any[], who: Record<string, { uid: number, shot?: number, eye: boolean, told: string, was?: string | true }>, next: number, tracks: Record<string, any> }} Side */
 /** @typedef {{ step: (x: { side: string, index: number, intel: Side, units: readonly Unit[], hostile: (a: string, b: string) => 'enemy' | 'ally' | 'neutral', spec: any, world: World, env: any, step: number, rng: number[], dice: () => number, friendlyId: string, shots: readonly Shot[], unit: (id: number) => Unit, skill: import('../public.d.ts').AiSkill, alertOf: (u: Unit) => string }) => void }} Sense */
 /**
  * @typedef {object} Parts

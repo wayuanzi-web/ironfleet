@@ -24,12 +24,15 @@ export function openIntel({ S, R, spec, always }) {
   const eyed = (side, c) => S.intel[side].who[c.id]?.eye === true;
   /** 正看著它，而且看得出來已經沒救、沒人了。沒看到、只有光點的不會知道 @param {Squad} q @param {any} c */
   const spent = (q, c) => { const u = /** @type {Unit} */ (unitOf(q, c)); return eyed(q.side, c) && (!R.able(u) || u.cleared); };
-  /** 最近的敵人 @param {Squad} q @param {ArrayLike<number>} from @returns {any} */
-  function nearest(q, from) { let b = null, d = Infinity; for (const c of S.intel[q.side]?.list ?? []) { if (!foe(q, c) || spent(q, c)) continue; const m = flat(from, c.pos); if (m < d) { d = m; b = c; } } return b; }
+  /** 最近的敵人 @param {Squad} q @param {ArrayLike<number>} from @param {boolean} [clear] 只要認得出是敵人的 @returns {any} */
+  function nearest(q, from, clear) { let b = null, d = Infinity; for (const c of S.intel[q.side]?.list ?? []) { if (!foe(q, c) || spent(q, c) || (clear && (c.level === 'unknown' || iff(q, c) !== 'enemy'))) continue; const m = flat(from, c.pos); if (m < d) { d = m; b = c; } } return b; }
+  /** 這個單位看起來是不是那一種 @param {number} i @param {string} type */
+  const named = (i, type) => { const n = R.by(i).unit; return n === type || spec[n].mistakenFor === type; };
   /** 這一筆像不像那幾個單位：0 認清楚就是、1 種類對得上、2 只知道類別或什麼都不知道、−1 不是。兩筆看起來一樣的，答案一定一樣 @param {Squad} q @param {any} c @param {readonly number[]} ids */
   function like(q, c, ids) {
-    const u = unitOf(q, c); if (!u || u.group === q.index) return -1; if (!c.iff || c.level === 'confirmed') return ids.includes(u.id) ? 0 : -1;
-    if (c.level === 'unknown') return !c.type || ids.some(i => R.by(i).cls === c.type) ? 2 : -1; return ids.some(i => { const n = R.by(i).unit; return n === c.type || spec[n].mistakenFor === c.type; }) ? 1 : -1;
+    const u = unitOf(q, c), was = S.intel[q.side].who[c.id].was; if (!u || u.group === q.index) return -1; if (!c.iff || c.level === 'confirmed' || was === true) return ids.includes(u.id) ? 0 : -1;
+    // 認出過、忘到只剩光點的，還記得它不是別的
+    if (c.level === 'unknown') return was ? ids.some(i => named(i, was)) ? 2 : -1 : !c.type || ids.some(i => R.by(i).cls === c.type) ? 2 : -1; return ids.some(i => named(i, c.type)) ? 1 : -1;
   }
   /** 命令說的那幾個單位，在情報裡最像的是哪一筆；一樣像的挑近的 @param {Squad} q @param {readonly number[]} ids @param {ArrayLike<number>} from @returns {any} */
   function find(q, ids, from) {
@@ -47,6 +50,6 @@ export function openIntel({ S, R, spec, always }) {
   const byId = (side, id) => { const I = S.intel[side]; if (I) for (const c of I.list) if (c.id === id) return c; return null; };
   /** 交給武器的樣子 @param {any} c @returns {Mark} */
   const markOf = c => ({ id: c.id, type: c.type ?? '', cls: spec[c.type]?.class ?? c.type ?? '', errM: c.errM ?? 0, bearingOnly: !!c.bearingOnly, from: 'intel', body: { pos: [...c.pos], vel: [...c.vel] } });
-  return { iff, foe, eyed, spent, nearest, find, list, about, byId, markOf };
+  return { iff, foe, eyed, spent, nearest, find, list, about, byId, markOf, like };
 }
 /** @typedef {ReturnType<typeof openIntel>} IntelView */

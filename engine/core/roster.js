@@ -41,11 +41,13 @@ function makeUnit(d) {
     /** 上一步的樣子，拿來比對發事件 */ was: { life: 'ok', power: /** @type {boolean | null} */ (null), rest: /** @type {string | null} */ (null), sink: /** @type {string | null} */ (null), also: 0, zones: /** @type {Record<string, string>} */ ({}), fires: /** @type {Record<string, number>} */ ({}) },
   };
 }
+/** 找跟丟的目標：`of` 找誰、`saw` 認得出來地看到過沒有、`x` `z` 去哪裡看、`been` 看過了沒有、`by` 最晚找到第幾步（還沒開始找是 −1） */
+export const hunt = () => ({ of: '', saw: false, x: 0, z: 0, been: false, by: -1 });
 /** @param {{ id: string, index: number, side: string, unit: string, standing: any, order: any, alert: string, more: any }} d */
 function makeSquad(d) {
   return { id: d.id, index: d.index, side: d.side, unit: d.unit, members: /** @type {number[]} */ ([]), alert: d.alert, /** 最後一次受到刺激是第幾步 */ stirred: 0, /** 警戒過：不會再退回完全沒防備 */ wary: false, more: d.more,
     standing: d.standing, order: d.order,
-    /** 命令走到哪：第幾個轉折點、狀態、從第幾步開始 */ leg: 0, state: /** @type {'active' | 'done' | 'late' | 'failed'} */ ('active'), since: 0, fired: 0, /** 找跟丟的目標：看到過沒有、到最後看到的地方是第幾步（還沒到是 −1） */ hunt: { saw: false, at: -1 },
+    /** 命令走到哪：第幾個轉折點、狀態、從第幾步開始 */ leg: 0, state: /** @type {'active' | 'done' | 'late' | 'failed'} */ ('active'), since: 0, fired: 0, /** 目標跟丟、先放在一邊的命令；`saw`＝認得出來地看到過目標沒有 */ aside: /** @type {{ order: any, saw: boolean } | null} */ (null), hunt: hunt(),
     /** 給電腦駕駛看的：要去哪、打誰。由命令算出來 */ goal: { kind: 'none', x: 0, y: 0, z: 0, hdg: NaN, speed: NaN, target: 0, /** 目標在自己這一方情報裡的編號；看不到是 0 */ contact: 0, part: '', away: false, r: 0 } };
 }
 

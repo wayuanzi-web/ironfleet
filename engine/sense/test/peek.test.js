@@ -7,9 +7,10 @@ import { BEHAVIORS, WEAPONS, SIT } from '../../core/test/fakes.js';
 import { of, unit } from '../../core/test/lab.js';
 
 const T = setup().tables, HOT = { ...T.weapons, gun: { ...T.weapons.gun, maxM: 9000, rpm: 60, damage: { kind: 'pierce', power: 0 } }, dart: { ...T.weapons.dart, damage: { kind: 'blast', power: 0, radiusM: 0 } } };
-const armed = (sensors, more = {}) => ({ ...UNITS.post, zones: [], sensors, weapons: [{ weapon: 'gun', range: 9000 }, { weapon: 'dart', range: 9000 }], loadouts: { default: [{ store: 'gun', count: 900 }, { store: 'dart', count: 40 }] }, ...more });
+const armed = (sensors, more = {}) => ({ ...UNITS.post, zones: [], sensors, weapons: [{ weapon: 'gun', range: 9000 }, { weapon: 'dart', range: 9000 }], loadouts: { default: [{ store: 'gun', count: 900 }, { store: 'dart', count: 30 }] }, ...more });
 const still = u => ({ ...u, move: [{ kind: 'static', params: { maxSpeed: 1, accel: 0, turnRate: 0 } }] });
 
+// 飛彈一人 30 枚：三個人加起來裝不滿天上的名額。滿了的話，打中的先空出來，那是自己的彈，不算偷看
 /** 整份東西的指紋：太大的不整份留著 */
 const sum = x => createHash('md5').update(JSON.stringify(x)).digest('hex');
 /** 飛著的那一筆，武器拿到的目標：`[步, 'fly', 第幾枚, 收到的整份文字]` */
@@ -19,11 +20,13 @@ function tap(side, more = {}) {
   const log = [], sides = new Map(), n = { step: 0 }, put = (what, ...x) => log.push([n.step, what, ...structuredClone(x)]), mine = s => sides.get(s.tag) === side, B = { ...BEHAVIORS, ...more }, W = {};
   const behaviors = Object.fromEntries(Object.entries(B).map(([k, b]) => [k, { ...b, create: d => ({ ...b.create(d), tag: d.spec.tag ?? '' }),
     think(s, q, list, w, skill, rng, step) { const on = mine(s); n.step = step; if (on) put('think', q, list, skill, step); const p = b.think(s, q, list, w, skill, rng, step); if (on) put('plan', p); return p; },
-    control(s, p, w) { const c = b.control(s, p, w); if (mine(s)) put('control', c); return c; } }]));
+    control(s, p, w) { const c = b.control(s, p, w); if (mine(s)) put('control', c); return c; },
+    guard(s, c, w) { if (mine(s)) put('guard', { ...c, fire: c.fire.map(f => ({ ...f, ...(f.target ? { target: 0 } : {}) })) }); return b.guard(s, c, w); },
+    fromActions(s, a) { const { target, ...rest } = a; if (mine(s)) put('hand', rest, target ? { ...target, unit: 0 } : null); return b.fromActions(s, a); } }]));
   for (const [k, w] of Object.entries(WEAPONS)) W[k] = { ...w,
-    canFire(x, from, to, world) { const r = w.canFire?.(x, from, to, world) ?? ''; if (from.side === side) put('canFire', to, r, sum(from)); return r; },
-    spawn(x, from, to, aim, rng, s) { w.spawn(x, from, to, aim, rng, s); if (from.side === side) put('spawn', to, s, aim, from.id, sum(from)); },
-    step(x, s, to, world) { w.step(x, s, to, world); if (s.side === side) log.push([n.step, 'fly', s.id, JSON.stringify([to, s])]); } };
+    canFire(x, from, to, world) { const r = w.canFire?.(x, from, to, world) ?? ''; if (from.side === side) put('canFire', to, r, sum(from), sum(x)); return r; },
+    spawn(x, from, to, aim, rng, s) { w.spawn(x, from, to, aim, rng, s); if (from.side === side) put('spawn', to, s, aim, from.id, sum(from), sum(x)); },
+    step(x, s, to, world) { w.step(x, s, to, world); if (s.side === side) log.push([n.step, 'fly', s.id, JSON.stringify([to, s, x])]); } };
   return { log, parts: { behaviors, weapons: W }, name: (tag, who) => sides.set(tag, who) };
 }
 /** 兩份記錄從第 a 步到第 b 步要一樣 */
@@ -68,17 +71,18 @@ test('總測試・身分：兩個看起來一樣的，敵人和中立對調，�
 //    玩家與電腦收到的、武器收到的整枚彈、開火的那個單位、命令的回報，都要一個字不差。每一種設定、敵我兩方都跑
 const SEATED = { ...UNITS.post, seats: [{ seat: 'air', preset: 'fighter', takeover: true }] }, LIFT = 14, IDS = ['always', 'by-sensor'];
 /** `alt(ships, n)`＝第 n 步換掉真的世界；`ships`＝躲起來的那兩艘自己的狀態。`lift` 沒寫＝煙不散 */
-function dark(alt, { side = 'blue', id = 'always', sec = 50, lift = LIFT, sensors = [eye()], blocks = ['eye', 'radar'], more = {}, cut = 0, order = {}, press = true } = {}) {
+function dark(alt, { side = 'blue', id = 'always', sec = 50, lift = LIFT, sensors = [eye()], blocks = ['eye', 'radar'], more = {}, cut = 0, order = {}, standing = null, far = true, press = true } = {}) {
   const S = BEHAVIORS.surface, t = tap(side, { surface: { ...S, create: d => ({ ...S.create(d), n: 0 }), control: () => ({ move: { turn: 0, climb: 0, throttle: 1 }, aim: [], fire: [] }), step(s, c, ...r) { s.power = true; S.step(s, c, ...r); s.n++; if (s.spec.tag !== 'it') return; pair.push(s); if (pair.length === 2) { alt?.(pair, s.n); real.push(pair.map(p => [...p.pos])); } if (pair.length > 1) pair.length = 0; } } }), pair = [], real = []; t.name('me', side); t.name('it', 'other');
   const x = setup(), foe = side === 'blue' ? 'red' : 'blue', b = open({ player: x.player, roles: [{ ...x.roles[0], side, unit: 'seat', start: { at: [300, 0, 300], hdg: 0, speed: 0 } }], rules: { friendlyFire: 'warn', friendlyId: id }, weapons: { ...HOT, dart: { ...HOT.dart, speed: 120 } }, events: [smoke(blocks, lift ? { lifeSec: lift } : {})],
     units: { seat: { ...SEATED, tag: 'me', zones: [], sensors, weapons: armed([]).weapons, loadouts: armed([]).loadouts }, post: armed(sensors, { tag: 'me' }), hull: { ...UNITS.hull, tag: 'it', sensors: [] } },
-    groups: [group('me', side, 'post', [0, 0, 0], { count: 2, order: { to: 'me', do: 'attack', target: 'it', ...order } }), group('it', foe, 'hull', [-500, 0, -3800], { ...quiet, count: 2, at: [[-500, 0, -3800], [500, 0, -4300]], hdg: Math.PI / 2, speed: 14 }), group('far', foe, 'blind', [3000, 0, 5000], quiet)], ...more }, t.parts);
-  const hands = (g, out) => (_b, n) => { if (!press) return; if (n === 0) g.sit({ ...SIT, unit: 6 }); if (n === 300) g.act('target.next'); if (n % 90 === 10) g.act('fire.main', undefined, n % 180 === 10); if (n % 240 === 30) g.act('drop.main', 1); if (n % 600 === 599) g.act('target.next'); if (n % 30 === 0) { const v = g.snapshot().player.target; out.push([n, v ? [...unit(g, v.unit).pos] : null, v?.contact ?? 0]); } };
-  const at = []; let ev, saved, from; if (cut) { ev = run(b, cut, hands(b, at)); saved = structuredClone(b.save()); from = t.log.length; at.length = 0; } ev = run(b, sec - cut, hands(b, at)); const said = l => of(l, 'order-state').filter(e => e.who === 1).map(e => [e.step, e.data]);
-  const one = { log: t.log.slice(from ?? 0), at, said: said(ev), b, ev, real }; if (!cut) return one; const c = b.core.restoreBattle(saved, b.rules), at2 = [], ev2 = run(c, sec - cut, hands(c, at2)); return [one, { log: t.log.slice(from + one.log.length), at: at2, said: said(ev2), b: c }];
+    groups: [group('me', side, 'post', [0, 0, 0], { count: 2, standing, order: { to: 'me', do: 'attack', target: 'it', ...order } }), group('it', foe, 'hull', [-500, 0, -3800], { ...quiet, count: 2, at: [[-500, 0, -3800], [500, 0, -4300]], hdg: Math.PI / 2, speed: 14 }), ...(far ? [group('far', foe, 'blind', [3000, 0, 5000], quiet)] : [])], ...more }, t.parts);
+  const hands = (g, out) => (_b, n) => { if (!press) return; if (n === 0) g.sit({ ...SIT, unit: 6 }); if (n === 300) g.act('target.next'); if (n % 90 === 10) g.act('fire.main', undefined, n % 180 === 10); if (n % 240 === 30) g.act('drop.main', 1); if (n % 600 === 599) g.act('target.next'); if (n % 30 === 0) { const v = g.snapshot().player.target; out.push([n, v ? [...unit(g, v.unit).pos] : null, v?.contact ?? 0]); const w = g.snapshot(); view.push(JSON.stringify([n, w.intel, w.player.keys], (k, x) => (k === 'unit' || k === 'tmp.skip' ? 0 : x))); /* 可不可以快轉是收場的事，照真的算 */ } };
+  const at = [], view = []; let ev, saved, from; if (cut) { ev = run(b, cut, hands(b, at)); saved = structuredClone(b.save()); from = t.log.length; at.length = 0; } ev = run(b, sec - cut, hands(b, at)); const said = l => of(l, 'order-state').filter(e => e.who === 1).map(({ id: _, ...e }) => [e.step, e.data, e]);
+  const shot = l => of(l, 'fire').filter(e => [1, 2, 6].includes(e.who)).map(e => [e.step, e.who, Object.keys(e).sort().join(), e.data]);
+  const one = { log: t.log.slice(from ?? 0), at, said: said(ev), shot: shot(ev), view: [...view], b, ev, real }; if (!cut) return one; const c = b.core.restoreBattle(saved, b.rules), at2 = [], ev2 = run(c, sec - cut, hands(c, at2)); return [one, { log: t.log.slice(from + one.log.length), at: at2, said: said(ev2), shot: shot(ev2), b: c }];
 }
 /** `where`＝選到的那一艘真的在哪也要一樣；真的已經不一樣的那幾場只比選到哪一個光點 */
-const same = (a, b, sec, msg, where = true) => { alike(a.log, b.log, 0, sec * 60, msg); const at = l => where ? l.at : l.at.map(v => [v[0], v[2]]); assert.deepEqual(at(a), at(b), `${msg}：玩家選到的`); assert.deepEqual(a.said, b.said, `${msg}：命令的回報`); };
+const same = (a, b, sec, msg, where = true) => { alike(a.log, b.log, 0, sec * 60, msg); const at = l => where ? l.at : l.at.map(v => [v[0], v[2]]); assert.deepEqual(at(a), at(b), `${msg}：玩家選到的`); assert.deepEqual(a.said, b.said, `${msg}：命令的回報`); assert.deepEqual(a.shot, b.shot, `${msg}：開火的事件`); if (a.view && b.view) { assert.ok(a.view.length > 10); assert.deepEqual(a.view, b.view, `${msg}：玩家畫面上的情報與按鍵`); } };
 const swap = (n0) => ([p, q], n) => { if (n !== n0 * 60) return; for (const k of ['pos', 'vel']) [p[k], q[k]] = [q[k], p[k]]; for (const k of ['hdg', 'speed']) [p[k], q[k]] = [q[k], p[k]]; };
 const each = f => { for (const id of IDS) for (const side of ['blue', 'red']) f({ id, side }, `${id} ${side}`); };
 
@@ -86,7 +90,8 @@ test('總測試・換編號：忘掉以後兩艘對調，煙散了再出現；�
   const a = dark(null, o), b = dark(swap(HIDE + 12), o), c = [...new Set(a.log.filter(x => x[1] === 'spawn' && x[2]).map(x => x[2].id))]; assert.ok(c.length >= 3, `${msg}：編號換過 ${c}`); assert.ok(a.log.some(x => x[1] === 'spawn' && x[0] > (HIDE + LIFT + 3) * 60 && x[2]), '再看到又打'); same(a, b, 50, msg);
 }));
 test('總測試・躲著時沒了：煙裡沉了一艘、兩艘都沉了，電腦還是照記得的打、照樣去找；命令不會當場說目標沒了', () => each((o, msg) => {
-  for (const order of [{}, { ifTargetGone: 'nearest' }]) { const x = { ...o, lift: 0, sec: 40, order }, a = dark(null, x), die = n => (l, t) => { if (t === (HIDE + 3) * 60) for (let i = 0; i < n; i++) l[i].life = 'dying'; }; same(a, dark(die(order.ifTargetGone ? 2 : 1), x), 40, msg, false); }
+  // 有預設命令的：跟丟以後照預設的走，做完會回報一次，那一次也不可以說溜嘴
+  for (const [order, standing] of [[{}, null], [{ ifTargetGone: 'nearest' }, null], [{}, { to: 'me', do: 'goto', at: [0, 0, 0] }]]) { const x = { ...o, lift: 0, sec: 40, order, standing, far: !standing }, a = dark(null, x), die = n => (l, t) => { if (t === (HIDE + 3) * 60) for (let i = 0; i < n; i++) l[i].life = 'dying'; }; if (standing) assert.ok(a.said.some(v => v[0] > (HIDE + 4) * 60 && v[1].why === 'arrived'), msg); same(a, dark(die(order.ifTargetGone ? 2 : 1), x), 40, msg, false); }
 }));
 test('總測試・看著它沒了：看得到的時候沉的，命令當場知道', () => each((o, msg) => { const a = dark((l, t) => { if (t === 8 * 60) for (const s of l) s.life = 'dying'; }, { ...o, sec: 12 }); assert.deepEqual(a.said.filter(x => x[1].why === 'target-gone').length, 1, msg); }));
 test('總測試・雷達的光點：打癱的和好好的對調，換目標、開火都一樣；玩家親手瞄的拿到的是情報的位置', () => each((o, msg) => {
