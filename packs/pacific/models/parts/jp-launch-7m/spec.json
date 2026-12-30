@@ -1,0 +1,7 @@
+{
+ "id": "jp-launch-7m",
+ "schema": 1,
+ "level": 5,
+ "origin": "own",
+ "materials": ["steel-hull","paint-matte","metal-bare","canvas","glass"]
+}

@@ -53,17 +53,19 @@ export function fillUv(doc, box, scale, { only = null } = {}) {
   }
 }
 // 頂點顏色 R＝接觸陰影、G＝髒污、B＝磨損。同一個根底下的東西互相遮
-// only＝只補這幾片（其餘的照樣擋光）。轉盤（附加資料 blur）不擋光，自己也不烤：全白
+// only＝只補這幾片（其餘的照樣擋光）。轉盤（附加資料 blur，連同底下的）不擋光，自己也不烤：全白
 export function bakeColor(doc, root, { rays = 24, reach = 4, only = null } = {}) {
   if (only && ![...nodes(doc, [root])].some(({ node }) => node.getMesh()?.listPrimitives().some((p) => only.has(p)))) return; const disc = (n) => n.getExtras().blur !== undefined; const tree = new Rays(triangles(root, { skip: disc })); const dirs = Array.from({ length: rays }, (_, i) => { const y = (i + 0.5) / rays; const s = Math.sqrt(1 - y * y); const t = i * 2.399963229728653; return [Math.cos(t) * s, y, Math.sin(t) * s]; });
   const done = new Set();
-  const go = (node) => {
-    const mesh = node.getMesh(); const m = node.getWorldMatrix();
+  const go = (node, up = false) => {
+    const mesh = node.getMesh(); const m = node.getWorldMatrix(); const clean = up || disc(node);
     if (mesh && !done.has(mesh)) {
       done.add(mesh);
       for (const prim of mesh.listPrimitives()) {
         if (only && !only.has(prim)) continue;
-        const P = prim.getAttribute('POSITION'); const N = prim.getAttribute('NORMAL'); const cnt = P.getCount(); const c = new Uint8Array(cnt * 4); if (disc(node)) { prim.setAttribute('COLOR_0', acc(doc, 'VEC4', c.map((_, i) => (i % 4 === 0 || i % 4 === 3 ? 255 : 0))).setNormalized(true)); continue; } const p = []; const nn = []; const cache = new Map(); const edge = new Map();
+        const P = prim.getAttribute('POSITION'); const N = prim.getAttribute('NORMAL'); const cnt = P.getCount(); const c = new Uint8Array(cnt * 4);
+        if (clean) { for (let i = 0; i < c.length; i += 4) c.set([255, 0, 0, 255], i); prim.setAttribute('COLOR_0', acc(doc, 'VEC4', c).setNormalized(true)); continue; }
+        const p = []; const nn = []; const cache = new Map(); const edge = new Map();
         for (let i = 0; i < cnt; i++) { P.getElement(i, p); const k = p.map((x) => x.toFixed(3)).join(); edge.set(k, (edge.get(k) || 0) + 1); }
         for (let i = 0; i < cnt; i++) {
           P.getElement(i, p); N.getElement(i, nn); const k = p.map((x) => x.toFixed(3)).join(); const kk = `${k}|${nn.map((x) => x.toFixed(2)).join()}`; let ao = cache.get(kk);
@@ -77,7 +79,7 @@ export function bakeColor(doc, root, { rays = 24, reach = 4, only = null } = {})
         prim.setAttribute('COLOR_0', acc(doc, 'VEC4', c).setNormalized(true));
       }
     }
-    node.listChildren().forEach(go);
+    node.listChildren().forEach((n) => go(n, clean));
   };
   go(root);
 }
@@ -104,7 +106,8 @@ export function weld(doc, list, mats) { // list：同材質的 primitive；mats�
   return out.setIndices(acc(doc, 'SCALAR', total > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)));
 }
 // 顏色不同、質感相同、沒有貼圖的材質 → 一個材質加一張小色票，UV1 指到自己那一格
-export function swatch(doc, png) {
+// 圖可以同時壓，寫進檔案要照分組的順序：先壓完的先寫，同一份來源每次的檔就不一樣
+export async function swatch(doc, png) {
   const groups = new Map();
   for (const m of doc.getRoot().listMaterials()) {
     if (m.getBaseColorTexture() || m.getNormalTexture() || m.getAlphaMode() !== 'OPAQUE' || m.getName() === 'emissive' || m.getName() === 'glass') continue;
@@ -116,8 +119,8 @@ export function swatch(doc, png) {
     g.forEach((m, i) => { const c = m.getBaseColorFactor(); const e = c.slice(0, 3).map((x) => Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055)));
       for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) data.set([...e, 255], (y * n * px + i * px + x) * 4); });
     const keep = g[0]; const from = g.map((m) => m.getExtras().from).filter(Boolean);
-    const id = no++;
-    jobs.push(png(data, n * px, px).then((image) => {
+    const id = no++; const pending = png(data, n * px, px);
+    jobs.push([pending, (image) => {
       const t = doc.createTexture(`swatch-${keep.getName()}-${id}`).setImage(image).setMimeType('image/webp');
       for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) {
         const i = g.indexOf(p.getMaterial()); if (i < 0) continue; const c = p.getAttribute('POSITION').getCount(); const uv = new Float32Array(c * 2); for (let k = 0; k < c; k++) uv.set([(i + 0.5) / n, 0.5], k * 2);
@@ -125,9 +128,9 @@ export function swatch(doc, png) {
       }
       keep.setBaseColorFactor([1, 1, 1, 1]).setBaseColorTexture(t).setExtras({ ...keep.getExtras(), ...(from.length && { from: from.join('+') }) }); keep.getBaseColorTextureInfo().setTexCoord(1);
       g.slice(1).forEach((m) => m.dispose());
-    }));
+    }]);
   }
-  return Promise.all(jobs);
+  const images = await Promise.all(jobs.map(([p]) => p)); jobs.forEach(([, put], i) => put(images[i]));
 }
 export function mergeStatic(doc, { moving = new Set() } = {}) {
   const merged = {};

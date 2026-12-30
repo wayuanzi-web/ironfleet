@@ -60,7 +60,7 @@ export function makeLibrary(read, { pack = 'common', others = [], rules = [] } =
     rule: (id) => Boolean(get('rules', id)),
     // 還沒有任何效果、任何座位檔以前，沒辦法說誰不在
     fx: (id) => (read('packs/common/fx/defaults.json') === undefined ? undefined : Boolean(get('fx', id))),
-    seat: (id) => (read('engine/schema/pad/vocab.json') === undefined ? undefined : read(`seats/${id}.json`) !== undefined),
+    seat: (id) => (read('engine/schema/pad/vocab.json') === undefined ? undefined : !/(^|\/)package$/.test(id) && read(`seats/${id}.json`) !== undefined),
     terrain: (id) => id === 'open-sea' || Boolean(place('terrain', id)),
   };
   return {

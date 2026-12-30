@@ -1,10 +1,11 @@
-// 測試用：把戰役檔換成核心看的任務（`goal`、`rampage`）。這是 `engine/schema/`（1-2）的工作；它做好以前，核心的測試和 docs/plans/07-chain/ 先用這一份，做好以後改用它的、刪掉這個檔。
+// 測試用：把戰役檔換成核心看的任務（`goal`、`rampage`）。這是 `engine/schema/`（1-2）的工作；它做好以前，核心的測試先用這一份，做好以後改用它的、刪掉這個檔。
 /** @typedef {import('../../engine/public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../../engine/public.d.ts').RampageSetup} RampageSetup */
 /** @typedef {import('../../engine/core/end.js').Goal} Goal */
 /** @typedef {import('../../engine/core/end.js').Kinds} Kinds */
 /** @typedef {any} Campaign */
 import { leaves, guarded } from '../../engine/core/end.js';
+import { playedSec } from '../../engine/core/chain.js';
 
 const clone = (/** @type {any} */ x) => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
 const isObj = (/** @type {any} */ v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -106,6 +107,7 @@ export function rampageOf(run, B0, carried) {
     comboSec: R.comboSec ?? 10, showCombo: R.combo ?? true, respawnSec: R.respawn?.delaySec ?? 3,
     failAfterSec: times(run, B, S).failAfter,
     // 前面打完的段加起來；重來過的只算留著的那一次。段間、過場、暫停沒有跑步數，所以本來就不算
-    usedSec: run.path.reduce((n, s) => n + (s.kind === 'seg' && s.result ? s.result.step * STEP_SEC : 0), 0),
+    // 等彈落地的秒數不算，和核心同一支
+    usedSec: playedSec(run),
   };
 }
