@@ -2,20 +2,26 @@
  "id": "fire.ship",
  "schema": 1,
  "family": "fire",
- "level": 1,
+ "level": 4,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["fire", "vel"],
  "priority": 3,
- "cost": {"near": {"particles": 142, "draws": 0, "tris": 670}, "mid": {"particles": 73, "draws": 0, "tris": 532}, "far": {"particles": 25, "draws": 0, "tris": 435}, "outline": {"particles": 21, "draws": 0, "tris": 428}},
+ "cost": {"near": {"particles": 151, "draws": 0, "tris": 688}, "mid": {"particles": 61, "draws": 0, "tris": 509}, "far": {"particles": 27, "draws": 0, "tris": 440}, "outline": {"particles": 23, "draws": 0, "tris": 433}},
  "lightSec": 1,
  "sound": "fire",
  "lenM": 60,
  "drive": {"by": "sizeM", "def": 6, "min": 0.5, "max": 60, "hold": 10},
+ "looks": {
+  "more": {"when": {"how": ["more"]}, "parts": [
+   {"p": "flame", "rate": 12},
+   {"p": "pillar", "rate": 2, "life": 10, "up": 110, "size": 1.2},
+   {"p": "lit", "size": 0.7}]}
+ },
  "parts": [
   {"p": "flame", "rate": 16},
-  {"p": "pillar", "rate": 3, "life": 20},
+  {"p": "pillar", "rate": 3.4, "life": 20, "size": 1.25},
   {"p": "embers", "rate": 5, "up": 30},
+  {"p": "pops", "rate": 0.6},
   {"p": "heat"},
   {"p": "lit"}]
 }
