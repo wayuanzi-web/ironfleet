@@ -12,7 +12,9 @@ import { shapes } from '../../models/lib/geom.mjs';
 import { meshOf } from '../../models/lib/mesh.mjs';
 import { Document } from '../../models/lib/doc.mjs';
 import { readJson, writeJson } from '../../models/lib/util.mjs';
-const real = () => readJson(`${ROOT}/packs/pacific/models/sea/yamato-1945/patch.json`).steps.filter((s) => s.do !== 'far'); const patch = (s, fn) => { const v = readJson(`${s.d}/patch.json`); fn(v); writeJson(`${s.d}/patch.json`, v); };
+// 拿真的大和當樣本：模型自己切出來會動的（舵、螺旋槳）、破口、會掉的零件先拿掉，比的是「本來沒有、加上去」
+const bare = (steps) => steps.filter((s) => s.do !== 'far' && ![s.node || '', ...Object.keys(s.into || {})].some((n) => /^(rud|prop)\d$/.test(n))).map(({ breaches, drops, ...s }) => s);
+const real = () => bare(readJson(`${ROOT}/packs/pacific/models/sea/yamato-1945/patch.json`).steps); const patch = (s, fn) => { const v = readJson(`${s.d}/patch.json`); fn(v); writeJson(`${s.d}/patch.json`, v); };
 const PROP = { x: [8.6, 13.3], y: [-10.3, -5.8], z: [98.3, 100.9] }; const RUD = { x: [-1, 1], y: [-9, -2], z: [121.6, 127.4] }; const cut = (into) => ({ do: 'split', node: 'hull', by: 'lump', into, why: '舵與螺旋槳要會動' });
 const turn = (node, at, axis) => ({ do: 'joint', node, at, axis, min: -0.6, max: 0.6, rate: 0.06, why: '會動' });
 // 位置、轉軸、射界、掛在哪裡，不含量出來的長度（兩邊的網格本來就不一樣細）

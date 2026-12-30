@@ -53,12 +53,20 @@ base.paint(f);                               // 畫、放聲音、背景下載�
 - 整套外觀已經做好：`openBase({ look: makeLook({ … }) })`，見 [look/README.md](look/README.md)。它除了是函式，還可以帶 `shape`（讀完、登記材質以前）、`marked`＋`mark`（每一台多帶四個數字）、`frame`、`light`、`world`、`lost`、`close`，底座有看到才叫。
 - 頂點顏色是髒污的遮罩，除非清單的 `flags.vertexPaint` 是真的；不是的話底座先把 `vertexColors` 關掉，要用遮罩自己打開讀。
 
+## 切好的塊：飛機散開時
+模型檔裡帶 `extras.piece` 的節點（`draw/cuts.js`）平常不畫，和那一層一起載入、一起放掉。
+- `base.cuts.of(哪一型)`：`{ 塊的名字: 中心在整架的哪裡 }`；沒有切塊、還沒載到是 null。`base.cuts.show(清單)`：每一格整批交來要畫的塊。整個 `base.cuts` 交給 `makeFx({ own })` 就接好了。
+- 材質和整架共用一份，所以塗裝、受損、霧、影子、小窗都一樣；多的只有網格。會動的零件（整串）跟著離它最近的那一塊。
+- 認得出來的條件：整架那一片叫 `intact` 或 `intact_m`；塊叫 `body`、`nose`、`tail`、`wingL`、`wingR`，切七塊的再加外翼 `wingLo`、`wingRo`；遠層的名字可以加 `_m`，或在附加資料寫 `of` 指到平常版的名字。湊不齊就當沒有。
+- 斷口燻黑多寬照 `cut_〈塊的名字〉` 那幾個接點；沒有接點的那個面不燻黑，其他照常。
+
 ## 換掉、加東西
 - 近景多開幾種：改 `base.quality.closeModels`（`null`＝不限）。解析度、小窗頻率、`coarser`（整體退幾層）也在這裡，下一格生效。
 - 最細的那一份給幾個：`base.quality.finest`。固定三檔是 1：貼著地面看就給場景近圈，兵器近景先讓，其他時候給兵器；自動與不限是 2，兩個都給。
 - 別的東西也想在記憶體不夠時讓位：`base.pressure('left-scene-near', need => 放掉幾位元組)`，代號用上限檔 `guard.memory.order` 的。
 - 新的一種要下載的東西：`openBase({ kinds: { terrain: (id, signal) => ({ value, free, solo: true }) } })`，再用 `scope.take('terrain', id)`。要用底座的下載與記帳，`kinds` 給函式：`({ get, ledger }) => ({ … })`。
 - 新聲音：給 `sounds: { 代號: 配方 }`，種類見 `sound/synth.js` 開頭。
+- 要比底座更悶：`base.sound.play(代號, { at }, { cut: 赫茲 })`，和底座照距離算的取比較低的那一個；沒交就照底座的。
 
 ## 測試
 `node --test test/base/*.test.*`。`browser.test.mjs` 會開一個瀏覽器，用軟體畫圖，所以它的速度不代表手機。

@@ -1,0 +1,40 @@
+{
+ "files": {
+  "1b784334e0ed8ee6108d343b7eb673da9999590899251afd07220e745f210ae3": {
+   "file": "roll-fuel-fire.webp",
+   "by": "怒海雄鷹專案",
+   "license": "自己做的，用程式產生",
+   "from": "tools/fx/fireball/bake.mjs 照 tools/fx/fireball/kinds.json 算出來，格數 192"
+  },
+  "950357cc4c917730c6f55c457594a64e710688bee1c900e70a4e78abd5fa805c": {
+   "file": "roll-fuel-light.webp",
+   "by": "怒海雄鷹專案",
+   "license": "自己做的，用程式產生",
+   "from": "tools/fx/fireball/bake.mjs 照 tools/fx/fireball/kinds.json 算出來，格數 192"
+  },
+  "c1c97265f64356ac69ada2eb85658e6d518292b01a100f9723221f45ddbf197a": {
+   "file": "roll-he-fire.webp",
+   "by": "怒海雄鷹專案",
+   "license": "自己做的，用程式產生",
+   "from": "tools/fx/fireball/bake.mjs 照 tools/fx/fireball/kinds.json 算出來，格數 192"
+  },
+  "5bebef8a3e5027f7ddf7cc6fdcb7f8cf067f417c8b1a8c89de675fa92feecff8": {
+   "file": "roll-he-light.webp",
+   "by": "怒海雄鷹專案",
+   "license": "自己做的，用程式產生",
+   "from": "tools/fx/fireball/bake.mjs 照 tools/fx/fireball/kinds.json 算出來，格數 192"
+  },
+  "4e1cc4407ad1bb0994994dd670eeadeb2b44296e502bb4a497c123e8a410e82f": {
+   "file": "roll-powder-fire.webp",
+   "by": "怒海雄鷹專案",
+   "license": "自己做的，用程式產生",
+   "from": "tools/fx/fireball/bake.mjs 照 tools/fx/fireball/kinds.json 算出來，格數 192"
+  },
+  "a33a1b04718d3f7eeac8b4bcfda6e0a26524e678ec78ad80205dbf00fd27b4b0": {
+   "file": "roll-powder-light.webp",
+   "by": "怒海雄鷹專案",
+   "license": "自己做的，用程式產生",
+   "from": "tools/fx/fireball/bake.mjs 照 tools/fx/fireball/kinds.json 算出來，格數 192"
+  }
+ }
+}
