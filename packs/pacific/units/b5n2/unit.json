@@ -1,0 +1,62 @@
+{
+ "id": "pacific.b5n2",
+ "schema": 1,
+ "class": "air",
+ "kind": "bomber",
+ "move": [
+  {
+   "kind": "fixed-wing",
+   "params": {
+    "massKg": 3800,
+    "areaM2": 37.7,
+    "thrustMilN": 10500,
+    "thrustMaxN": 11500,
+    "maxG": 5,
+    "rollRate": 55,
+    "cruise": 72
+   }
+  }
+ ],
+ "prop": {
+  "stall": 33,
+  "ceilingM": 8260
+ },
+ "engines": [
+  {
+   "id": "e1",
+   "power": 1,
+   "zone": "nose"
+  }
+ ],
+ "sensors": [
+  {
+   "kind": "eye",
+   "rangeM": 9000
+  }
+ ],
+ "model": "b5n2",
+ "sound": "engine-a",
+ "sources": [
+  {
+   "field": "move.params.massKg",
+   "url": "https://en.wikipedia.org/wiki/Nakajima_B5N"
+  },
+  {
+   "field": "move.params.areaM2",
+   "url": "https://en.wikipedia.org/wiki/Nakajima_B5N"
+  },
+  {
+   "field": "move.params.cruise",
+   "url": "https://en.wikipedia.org/wiki/Nakajima_B5N"
+  }
+ ],
+ "assumed": [
+  "move.params.thrustMilN",
+  "move.params.thrustMaxN",
+  "move.params.maxG",
+  "move.params.rollRate",
+  "prop",
+  "engines",
+  "sensors"
+ ]
+}
