@@ -10,7 +10,7 @@ export const heavy = cls => cls !== 'gun' && cls !== 'flak' && cls !== 'store';
 const FOR_PLAYER = 0.25;
 
 const blank = () => ({
-  id: 0, weapon: '', cls: '', by: 0, side: '', credit: 0, mine: false, hand: false, target: 0, part: '', store: '',
+  id: 0, weapon: '', cls: '', by: 0, side: '', credit: 0, mine: false, hand: false, /** 加強過的彈（`boost.js`） */ up: false, target: 0, part: '', store: '',
   pos: [0, 0, 0], prev: [0, 0, 0], vel: [0, 0, 0], born: 0, dies: 0, on: false, /** 已經飛了幾公尺；查穿深用 */ run: 0,
   /** 離沒打中的敵人最近幾公尺，落空事件用 */ near: Infinity, passed: /** @type {number[]} */ ([]),
   rel: { step: 0, rangeM: 0, aboveM: 0, aspectDeg: 0, pass: 0, salvo: 0, clean: true, aim: /** @type {'eye' | 'radar'} */ ('eye'), altM: 0, diveDeg: 0 },
