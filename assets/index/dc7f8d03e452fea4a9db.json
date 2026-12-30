@@ -1,0 +1,12 @@
+{
+  "id": "hatsuharu-1945",
+  "key": "dc7f8d03e452fea4a9db",
+  "layers": {
+    "far": {"file": "d0c6b0c391ace822cad3.glb", "bytes": 383796, "tris": 11259},
+    "near": {"file": "d870943125bb04e51287.glb", "bytes": 1233748, "tris": 53242},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {"half": {"swatch-paint-0": {"file": "ff3f309805caae18b66e.webp", "bytes": 96}}, "full": {"swatch-paint-0": {"file": "ff3f309805caae18b66e.webp", "bytes": 96}}}
+}

@@ -1,0 +1,12 @@
+{
+  "id": "yugumo-1945",
+  "key": "4d4a0352d2aa3d88b2cc",
+  "layers": {
+    "far": {"file": "807435b697f4751993bc.glb", "bytes": 400548, "tris": 11399},
+    "near": {"file": "9692ed91339ba11f90b5.glb", "bytes": 1347408, "tris": 60484},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {"half": {"swatch-paint-0": {"file": "1fd9ef007a05a8a2e005.webp", "bytes": 98}}, "full": {"swatch-paint-0": {"file": "1fd9ef007a05a8a2e005.webp", "bytes": 98}}}
+}
