@@ -98,7 +98,7 @@ export function openHold(H, x) {
         // 壞在門口、陷住不動：後面等。甲板過一陣子推開，跳板要它自己離開
         if (dead || v.body.aux.bogged > 0 || n - it.moved > STUCK) { if (it.jam < 0) it.jam = n; if (clear === null ? dead && gap > OUT_M : n - it.jam >= clear * SEC) { it.state = dead ? 'lost' : 'out'; if (dead) where.delete(it.unit); it.jam = -1; continue; } jam = true; } else it.jam = -1;
         busy++;
-      } else if (it.state === 'out') { const v = R.by(it.unit); if (v.left !== null || v.body.life === 'gone') { it.state = 'lost'; where.delete(it.unit); } else back(v, n); }
+      } else if (it.state === 'out') { const v = R.by(it.unit); if (v.left !== null || v.body.life === 'gone') { it.state = 'lost'; where.delete(it.unit); } else if (R.able(v)) back(v, n); }   // 正在墜、正在沉的不收
     }
     if (busy >= (c.parallel ?? 1) || (jam && blocking(c)) || n < b.next || !open(u, c)) return;
     const l = b.items.filter(i => i.state === 'queued'); if (!l.length) return; const it = c.order === 'lifo' ? l[l.length - 1] : l[0], v = R.by(it.unit), slot = slotOf(v.cls);

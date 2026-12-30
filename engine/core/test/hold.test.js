@@ -150,3 +150,9 @@ test('左右晃的船：每次只回來幾秒，不會一直重新數；平穩�
   const sway = go(t => t < 5 ? 0 : 9 + 2 * Math.sin((t - 5) * Math.PI / 6)); assert.equal(sway.outcome, 'win'); assert.ok(Math.abs(sway.step / 60 - 65) < 9, String(sway.step));
   assert.equal(go(t => t % 50 < 35 ? 12 : 0).outcome, 'lose', '每次平穩 15 秒，算恢復，重新數');
 });
+test('正在墜落的飛機不收回船上：照樣墜地、算打掉它的人的，整場收得了', () => {
+  const x = setup(), kill = { ...direct, canFire: undefined, spawn(_w, _a, to, _aim, _r, s) { const p = to.body.pos; s.pos = [p[0], p[1] + 30, p[2]]; s.vel = [0, -900, 0]; s.dies = 60; }, onHit: () => ({ kind: 'blast', power: 999, radiusM: 0 }) };
+  const b = carrier({ intervalSec: 1 }, { cv: { order: null, speed: 0 }, count: 2, setup: { player: x.player, roles: [{ ...x.roles[0], start: { at: [0, 900, 9000], hdg: 0, speed: 100 } }], goal: CLEAR3, endWhen: { t: 30 }, events: [{ id: 'go', when: { t: 1 }, do: { order: 'cv', to: { do: 'launch', group: 'air' } } }, { id: 'home', when: { t: 5.2 }, do: { order: 'air', to: { do: 'withdraw' } } }] } }, { weapons: { ...parts().weapons, gun: kill } });
+  b.sit({ ...SIT, unit: 4 }); const ev = run(b, 5); b.act('target.pick', { unit: 3 }); b.act('fire.main'); ev.push(...run(b, 0.1)); b.act('fire.main', undefined, true); const { ev: tail, r } = finish(b, 120); ev.push(...tail);
+  assert.deepEqual(of(ev, 'life').filter(e => e.who === 3).map(e => [e.data.life, e.credit]), [['dying', 4], ['gone', 4]]); assert.deepEqual(of(ev, 'leave').map(e => [e.who, e.data.why]), [[2, 'aboard']]); assert.equal(r.units[2].life, 'gone');
+});
