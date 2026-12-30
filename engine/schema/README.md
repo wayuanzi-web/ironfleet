@@ -107,8 +107,8 @@ save.setProgress({ line: startLine(timeline, { arms, rampage }) });
 | `load.js` | 從代號找到檔、變體、規則包、替換表 |
 | `reach.js` | 一場戰役用得到哪些檔，只在這裡決定；`openCampaign` 與檢查工具共用 |
 | `settle.js` | 補丁疊完以後有沒有會擋的錯，有就退回前一個有效的 |
-| `patch.js`、`expand.js` | 補丁，和補丁的先後：兵器 → 無雙 → 史實無雙 → 變化 → 選項 → 題目 → 難度 → 挑戰卡 |
-| `checks/untouched.js` | 開戰前選的天氣、時間不可以動到什麼：戰役檔每一格都列在 `KEEP`，欄位表加一格就要在那裡決定，不然測試會紅 |
+| `patch.js`、`expand.js` | 補丁，和補丁的先後：兵器 → 無雙 → 史實無雙 → 變化 → 選項 → 題目 → 開戰前選的天氣與時間 → 難度 → 挑戰卡 |
+| `checks/untouched.js` | 開戰前選的天氣、時間可以改哪些格：戰役檔每一格都列在 `KEEP`，寫 `null` 的才可以；欄位表加一格就要在那裡決定，不然測試會紅 |
 | `variants.js` | 變化怎麼挑：`drawVariants`；天氣、時間兩組的格數上限；最難的那一對 |
 | `migrate.js`、`migrate/` | 舊檔一次升一版 |
 | `ready.js`、`place.js` | 補預設、換角度、換座標。**整個遊戲只有這裡換角度** |

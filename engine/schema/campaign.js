@@ -12,8 +12,8 @@ import { checkRampage, checkTimes } from './checks/rampage.js';
 import { checkRoutes } from './checks/routes.js';
 import { checkArrivals, noteSlots } from './checks/numbers.js';
 import { noteLasting } from './checks/lasting.js';
-import { checkUntouched } from './checks/untouched.js';
-import { checkClouds, checkPicked, noteClouds, spotter } from './checks/weather.js';
+import { badCells, checkUntouched } from './checks/untouched.js';
+import { checkClouds, checkPicked, noteClouds, pointsOf } from './checks/weather.js';
 import { isPicked } from './variants.js';
 import { checkChain, gapOf, hiddenBy, sceneOf, segmentFinder, settle } from './settle.js';
 
@@ -166,6 +166,7 @@ function each(file, report, look, slots) {
   const classOf = look.classOf ?? ((u) => look.unit?.(u)?.class);
   const covers = new Map();
   const lost = new Map();
+  const sky = (file.variants ?? []).filter((v) => isPicked(v) && v.patch?.length && !badCells(file, v).length);
   for (const { label, pick, plain } of picksOf(file)) {
     const { file: D, bad, covers: over, lost: gone } = expand(file, pick);
     const put = (level, path, say) => { const k = `${path} ${say}`; if (!lost.has(k)) lost.set(k, { level, path, say, label }); };
@@ -189,8 +190,15 @@ function each(file, report, look, slots) {
       for (const id of pick.variants) if (isPicked(byId(file.variants, id))) {
         const { file: before } = expand(file, { ...pick, variants: pick.variants.filter((v) => v !== id) });
         const o = byId(before.chains, pick.chain);
-        checkUntouched(before, D, o, pick, id, look, (S, at) => spotter(S, look)(at), report);
+        // 改到不可以改的格子，checkPicked 說過了
+        if (!sky.some((v) => v.id === id)) continue;
+        checkUntouched(before, D, o, pick, id, look, (S, at) => pointsOf(S, look, at), report);
         checkClouds(before, D, o, pick, id, look, report);
+      }
+      // 保險：天氣最後才套，和抽籤、選項、題目疊在一起也不可以少了什麼
+      if (!plain && !pick.variants.some((v) => isPicked(byId(file.variants, v)))) for (const v of sky) {
+        const { file: after, bad: broken } = expand(file, { ...pick, variants: [...pick.variants, v.id] });
+        if (!broken.length) checkUntouched(D, after, ch, pick, v.id, look, (S, at) => pointsOf(S, look, at), report);
       }
       for (const x of gone) put('warn', x.path, `沒有 ${x.name}，這一筆不會動它`);
       lostInFight(file, D, ch, put, sceneOf(look));

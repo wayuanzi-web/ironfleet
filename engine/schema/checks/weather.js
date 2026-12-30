@@ -3,7 +3,7 @@
 import { PICKED } from '../variants.js';
 import { segsOf } from '../expand.js';
 import { goalOf, named, taskOf } from './goals.js';
-import { foeOf } from './untouched.js';
+import { badCells, foeOf } from './untouched.js';
 
 const byId = (l, id) => l?.find((x) => x.id === id);
 
@@ -15,6 +15,7 @@ export function checkPicked(file, report) {
     for (const v of mine.slice(most)) report.bad(`variants.${v.id}`, `${name}（set: "${set}"）給玩家選的最多 ${most} 格，這是第 ${mine.indexOf(v) + 1} 格；「照這一場」不算`);
     if (mine.length && mine.length === all.length) report.full(`variants.${mine[0].id}`, `${name}這一組少了「照這一場」：加一筆不寫 by 的，什麼都不改就寫 "patch": []。玩家沒選時用它，簡報也要它的字`);
     for (const v of all) for (const [k, what] of [['text', '短名'], ['brief', '簡報那一句'], ['word', '天氣短詞']]) if (v[k] === undefined && !(k === 'text' && v.by === 'player')) report.full(`variants.${v.id}.${k}`, `${name}的每一格都要有${what}`);
+    for (const v of all) for (const say of badCells(file, v)) report.bad(`variants.${v.id}.patch`, say);
   }
   for (const v of file.variants ?? []) if (v.by !== 'player' && (v.scoreMul ?? 1) !== 1) report.bad(`variants.${v.id}.scoreMul`, '種子抽的不加減分，玩家自己選的（by: "player"）才有倍率');
 }
@@ -45,9 +46,15 @@ function clouds(file, S, ch, pick, look) {
   if (!holes.some(near)) out.push([p, `雲量 ${cloud.cover}，主要目標 ${CLOUD.nearM / 1000} 公里內要放一個洞（areas 的 cloud-hole，半徑 ${CLOUD.holeRadiusM} 公尺以上；用時間表放的要在 ${CLOUD.bySec} 秒內）`]);
   return out;
 }
+const anchorsOf = (S, look) => (S.world.terrain === 'open-sea' ? S.world.anchors : look.anchors?.(S.world.terrain)?.anchors) ?? {};
+/** 位置、一串位置、線 → 每一點的 [東, 北]；查不到的不算 */
+export function pointsOf(S, look, v) {
+  if (typeof v === 'string') { const a = anchorsOf(S, look)[v.slice(1)]; return a?.line ?? (a?.at ? [a.at] : []); }
+  return !Array.isArray(v) ? [] : typeof v[0] === 'number' ? [v] : v.flatMap((x) => pointsOf(S, look, x));
+}
 /** 位置 → [東, 北]；查不到是 null */
-export function spotter(S, look) {
-  const A = (S.world.terrain === 'open-sea' ? S.world.anchors : look.anchors?.(S.world.terrain)?.anchors) ?? {};
+function spotter(S, look) {
+  const A = anchorsOf(S, look);
   return (v) => {
     const x = Array.isArray(v) && typeof v[0] !== 'number' ? v[0] : v;
     if (typeof x !== 'string') return Array.isArray(x) ? x : null;

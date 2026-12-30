@@ -82,16 +82,16 @@ test('天氣、時間可以動的：環境、遮蔽區、敵人的位置與警�
   const G = 'segments.all.groups';
   assert.deepEqual(put([{ set: 'segments.all.env.visibilityKm', to: 4 }, { set: `${G}.eyes.hdg`, to: 90 }, { set: `${G}.eyes.alert`, to: 'suspicious' }, { add: 'segments.all.areas', item: { id: 'r', kind: 'rain', at: '@area_top', radiusM: 2000 } }]), []);
   for (const [patch, say] of [
-    [[{ set: `${G}.far.count`, to: 7 }], /far（blue・backdrop）從 6 變 7/], [[{ set: `${G}.dummy.presence`, to: 'backdrop' }], /敵人總數/], [[{ set: `${G}.eyes.side`, to: 'red' }], /敵人總數/],
+    [[{ set: `${G}.far.count`, to: 7 }], /敵人總數.*far\.count/], [[{ set: `${G}.dummy.presence`, to: 'backdrop' }], /敵人總數/], [[{ set: `${G}.eyes.side`, to: 'red' }], /敵人總數/],
     [[{ set: 'segments.all.rampage.attackersScale', to: 3 }], /敵人總數：segments\.all\.rampage/],
-    [[{ add: 'segments.all.events', item: { id: 'near', when: { t: 5 }, do: { promote: 'far' } } }], /進場的從 沒有 變 far/], [[{ remove: 'segments.all.roles.pilot' }], /玩家可以選的角色/], [[{ set: 'chains.one.steps', to: [{ seg: 'all', roles: ['pilot'], id: 'again' }] }], /路線與輸贏條件/],
-    [[{ set: `${G}.eyes.enter`, to: 'event' }], /敵人總數.*enter/], [[{ set: `${G}.eyes.decoy`, to: true }], /敵人總數.*decoy/], [[{ set: 'segments.all.sets', to: { all: ['main', 'eyes'] } }], /輸贏條件/],
+    [[{ add: 'segments.all.events', item: { id: 'near', when: { t: 5 }, do: { promote: 'far' } } }], /敵人什麼時候來.*near/], [[{ remove: 'segments.all.roles.pilot' }], /玩家可以選的角色/], [[{ set: 'chains.one.steps', to: [{ seg: 'all', roles: ['pilot'], id: 'again' }] }], /路線與輸贏條件/],
+    [[{ set: `${G}.eyes.enter`, to: 'event' }], /敵人什麼時候來.*enter/], [[{ set: `${G}.eyes.decoy`, to: true }], /敵人總數.*decoy/], [[{ set: 'segments.all.sets', to: { all: ['main', 'eyes'] } }], /輸贏條件/],
     [[{ set: 'segments.all.roles.pilot.initial', to: { ammo: 0.5 } }], /玩家武器/], [[{ set: 'segments.all.ceaseFire', to: null }], /輸贏條件/],
   ]) assert.ok(put(patch).some((x) => say.test(x)), `${JSON.stringify(patch)}：${put(patch)}`);
   // 少了短名只說一次
   assert.equal(said(FULL, (j) => { delete j.variants.find((v) => v.id === 'storm').text; }).filter((x) => x.path === 'variants.storm.text').length, 1);
-  // 自己人不算敵人
-  assert.deepEqual(put([{ set: `${G}.swans.count`, to: 2 }]), []);
+  // 自己人的數量也不在可以改的格子裡
+  assert.equal(put([{ set: `${G}.swans.count`, to: 2 }]).length, 1);
   // 不是這兩組的變化不管
   assert.deepEqual(about(said(FULL, (j) => j.variants.push({ id: 'x', set: 'mood', patch: [{ set: `${G}.far.count`, to: 7 }] })), 'x'), []);
 });
@@ -100,8 +100,8 @@ test('雲：八成以上，主要目標 3 公里內、30 秒內要有夠大的�
   const hole = (at, more) => ({ id: 'gap', kind: 'cloud-hole', at, radiusM: 800, ...more });
   const base = 'segments.day-strike';
   const put = (more, change) => about(said(SEA, (j) => { change?.(j.segments.find((s) => s.id === 'day-strike')); j.variants.push(pick('dark', 'weather', [{ set: `${base}.env.cloud`, to: cloud }, ...more])); }), 'dark').filter((x) => /洞/.test(x));
-  const area = (a) => [{ set: `${base}.areas`, to: [a] }];
-  const event = (sec, a) => [{ set: `${base}.events`, to: [{ id: 'open', when: { t: sec }, do: { area: a } }] }];
+  const area = (a) => [{ add: `${base}.areas`, item: a }];
+  const event = (sec, a) => [{ add: `${base}.events`, item: { id: 'open', when: { t: sec }, do: { area: a } } }];
   // 目標在 [0, 9000]
   assert.equal(put([]).length, 1);
   assert.deepEqual(put(area(hole([0, 11900]))), []);
@@ -127,7 +127,7 @@ test('最難的天氣和最難的時間疊起來再查一次；其他的不互�
   const sets = [...S.mixesOf(j)].map((x) => x.pick.variants.map((id) => j.variants.find((v) => v.id === id).set));
   assert.ok(sets.length && sets.every((l) => new Set(l).size === l.length), JSON.stringify(sets));
   // 各自都對、疊起來才壞：天氣放一塊雨、時間也放一塊同名的
-  const rain = (at) => [{ set: 'segments.all.areas', to: at }];
+  const rain = (at) => at.map((item) => ({ add: 'segments.all.areas', item }));
   const a = (id, ats) => ({ id, kind: 'rain', at: '@area_top', radiusM: ats });
   const list = said(FULL, (x) => {
     x.variants.find((v) => v.id === 'storm').patch = rain([a('one', 900)]);
