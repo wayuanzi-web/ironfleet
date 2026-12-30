@@ -2,7 +2,7 @@
 import { dd127 } from '../dd-127.mjs';
 const PI = Math.PI; const arc = (a) => [-a, a]; const EST = '推估';
 export default dd127({
-  id: 'yugumo-1945', caseId: 'yg', length: 119.17, beam: 10.8, draft: 4.03, massT: 2773, gmM: 1, rollSec: 8.6, kappa: 3.9, propR: 1.65, break: [-30, -24.4],
+  id: 'yugumo-1945', caseId: 'yg', length: 119.17, beam: 10.8, draft: 4.03, massT: 2773, gmM: 1, rollSec: 8.6, kappa: 4, propR: 1.65, break: [-30, -24.4],
   sheer: { fore: [[-59.6, 6.45], [-55, 5.75], [-50, 5.35], [-45, 5.1], [-38, 5], [-30, 5]], main: [[-24.4, 2.95], [0, 2.8], [20, 2.75], [45, 2.85], [53, 3.05], [59.6, 3.2]] },
   walls: { m1: [-47, -34], boiler: [-24, -14, -4, 6], engine: 17, engineAft: 28, m2: 44, a1: 53 },
   // 主砲：1 號在前樓甲板；2 號在後甲板室上；3 號在主甲板
