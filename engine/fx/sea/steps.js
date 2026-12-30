@@ -17,9 +17,9 @@ export const around = (a, b) => { const s = new Map(); for (const [x, y] of [[a,
  * `lift`＝把水面頂多高（負的是壓下去、往下吸）；`foam`、`milk` 0–1＝白沫、水下氣泡的乳青色；`dur`＝分幾秒做完
  * @typedef {{ t: number, x: number, z: number, x2?: number, z2?: number, R: number, lift?: number, foam?: number, milk?: number, dur?: number, seed?: number, floor?: number, hand?: boolean, keepSec?: number, join?: boolean, mark?: any }} Push
  */
-/** 排好的一下 @typedef {{ from: number, n: number, x: number, z: number, x2: number, z2: number, R: number, dv: number, foam: number, milk: number, seed: number }} Hit */
+/** 排好的一下 @typedef {{ from: number, n: number, x: number, z: number, x2: number, z2: number, R: number, dv: number, foam: number, milk: number, seed: number, top: number }} Hit */
 /** @typedef {{ x: number, z: number, cell: number, size: number, floor: number, since: number, until: number, worth: number }} Win 現在開著的那一塊海面：中心、一格幾公尺、整塊多寬 */
-/** @typedef {{ lift: number, waveSec: number, foamSec: number, milkSec: number, minM: number, cell: readonly number[] }} SeaK */
+/** @typedef {{ lift: number, waveSec: number, foamSec: number, milkSec: number, minM: number, mostM?: number, cell: readonly number[] }} SeaK */
 
 /** 要多大的一下才推得出這麼高的水：波越長，同樣的力推得越高 @param {number} lift @param {number} R */
 export const kick = (lift, R) => lift * sqrt(9.8 * 1.5 / max(R, 0.1));
@@ -44,8 +44,8 @@ export function makeSteps({ cells, k }) {
       const inside = win && max(abs(o.x - win.x), abs(o.z - win.z)) + o.R * 2 < win.size * 0.42 && o.R > win.cell * 1.1 && o.R < win.size * 0.14 && abs((o.floor ?? 0) - win.floor) < 1;
       if (!inside && o.join) return false;
       if (!inside) { if (win && o.t < win.until && worth < win.worth * 1.8 * exp(-max(0, o.t - win.since) / 12)) return false; open(o, worth); }
-      const w = /** @type {Win} */ (win), n = max(1, ceil((o.dur ?? STEP) / STEP)); w.worth = max(w.worth, worth); if (!inside) w.since = o.t;
-      hits.push({ from: at(o.t), n, x: o.x, z: o.z, x2: o.x2 ?? o.x, z2: o.z2 ?? o.z, R: o.R, dv: kick(o.lift ?? 0, o.R) / n, foam: (o.foam ?? 0), milk: (o.milk ?? 0), seed: o.seed ?? 0 });
+      const w = /** @type {Win} */ (win), top = k.mostM ?? 12, lift = max(-top, min(top, o.lift ?? 0)), n = max(1, ceil((o.dur ?? STEP) / STEP)); w.worth = max(w.worth, worth); if (!inside) w.since = o.t;
+      hits.push({ from: at(o.t), n, x: o.x, z: o.z, x2: o.x2 ?? o.x, z2: o.z2 ?? o.z, R: o.R, dv: kick(lift, o.R) / n, foam: (o.foam ?? 0), milk: (o.milk ?? 0), seed: o.seed ?? 0, top: max(0.3, abs(lift)) });
       w.until = max(w.until, o.t + (o.dur ?? 0) + (o.keepSec ?? max(k.waveSec, o.foam ? k.foamSec * 3 : 0))); if (o.mark) marks.push({ mark: o.mark, until: o.mark.t + o.mark.dur }); return true;
     },
     /**
