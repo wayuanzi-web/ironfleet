@@ -18,11 +18,11 @@
   ],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.30",
-  "tris": {"LOD0": 63977, "LOD1": 13245, "LOD2": 4937, "LOD3": 2768},
+  "tris": {"LOD0": 66025, "LOD1": 13209, "LOD2": 4924, "LOD3": 2775},
   "draws": {"LOD0": 37, "LOD1": 10, "LOD2": 9, "LOD3": 3},
   "nodes": 78,
   "textures": {"count": 6, "halfMB": 21.3, "fullMB": 85.3},
-  "bytes": {"far": 793124, "near": 1630376, "close": 0, "texHalf": 71764, "texFull": 380096},
+  "bytes": {"far": 791812, "near": 1645776, "close": 0, "texHalf": 71762, "texFull": 380094},
   "size": {"x": 14.5, "y": 4.71, "z": 11.3},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {

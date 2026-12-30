@@ -79,7 +79,11 @@ export function checkParts(file, S, report, look = {}) {
   for (const [n, v] of Object.entries(S.ifSkipped ?? {})) {
     state(v, unitsOf(file, S, n), `${p}.ifSkipped.${n}`, report, look);
     // 這一格什麼都收，別的地方不會講
-    for (const k of ['fires', 'flood']) list(v?.[k]).forEach((x, i) => { if (!isObj(x)) report.bad(`${p}.ifSkipped.${n}.${k}.${i}`, '要寫物件 {"zone": …}'); });
+    for (const k of ['fires', 'flood']) list(v?.[k]).forEach((x, i) => {
+      const q = `${p}.ifSkipped.${n}.${k}.${i}`;
+      if (!isObj(x)) report.bad(q, '要寫物件 {"zone": …}');
+      else if (x.zone === undefined) report.bad(`${q}.zone`, k === 'fires' ? '必填：哪一個分區起火' : '必填：哪一個艙進水');
+    });
   }
   for (const e of S.events ?? []) [e.do].flat().forEach((a, i) => {
     if (a.to) checkOrderPart(file, S, a.to, `${p}.events.${e.id}.to`, report, look);

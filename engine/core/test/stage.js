@@ -12,6 +12,8 @@ export const ORDERS = [[A, B, C, ALLY, OWN], [B, A, C, ALLY, OWN], [OWN, ALLY, C
 /** 甲、乙離玩家一樣遠（250 公尺），隔 500 公尺，魚雷一次只逼得到一艘 */
 const X = [0, 0, 500, 250, 900, -900], ZED = [0, 0, 0, 400, 0, 0];
 const gunner = { ...SPECS.post, loadouts: { default: [{ store: 'gun', count: 99 }, { store: 'fish', count: 99 }] } };
+/** 電腦照情報的編號打：情報裡最靠近那一艘的。南北也要比，玩家和丙在同一條線上 */
+const near = (list, who) => { const far = c => Math.hypot(c.pos[0] - X[who], c.pos[2] - ZED[who]); return [...list].sort((a, b) => far(a) - far(b))[0]?.id ?? 0; };
 /** 會演戲的行為：`plan` 寫第幾秒誰做什麼；`who`＝第幾艘 */
 const actor = (kind, plan, id, wounds, pop) => { const K = BEHAVIORS[kind]; return { ...K, create: d => ({ ...K.create(d), who: d.spec.who, n: 0, news: [], cause: '' }),
   step(s, c, w, i, k) { K.step(s, c, w, i, k); const n = s.n++; for (const [sec, what, x] of plan) if (Math.round(sec * 60) === n) {
@@ -36,7 +38,7 @@ export function act(plan, victim = A, air = false, { more = {}, cut = 0, order =
   const id = who => who === ME ? 6 : order.indexOf(who) + 1, back = n => n === 6 ? ME : n ? order[n - 1] : 0, point = f => { const [, x, z, fire] = f[2], fish = f[1] === 'fish', key = String(plan.indexOf(f)); aims[key] = aims[''] = { x: X[x], z: ZED[x] + (fish ? 0 : z ?? 0), fire: fish ? 0 : fire ?? 0, lead: fish ? z ?? 50 : 50, from: fish ? fire ?? 1 : 1 }; return key; };
   aims = {};
   const fires = plan.filter(p => ['hit', 'fish', 'auto', 'helm'].includes(p[1])), S0 = BEHAVIORS.static, tab = (who, base) => ({ ...base, who });
-  const post = { ...S0, create: d => ({ ...S0.create(d), who: d.spec.who, k: 0 }), control(s, p, w) { const c = S0.control(s, p, w), n = s.k++; return { ...c, fire: fires.filter(f => f[2][0] === s.who && Math.round(f[0] * 60) === n).map(f => { const part = point(f); return { part, weapon: f[1] === 'fish' ? 'fish' : 'gun', target: id(f[2][0] === OWN ? C : f[2][1]) }; }) }; } };
+  const post = { ...S0, create: d => ({ ...S0.create(d), who: d.spec.who, k: 0, list: [] }), think(s, q, list, ...r) { if (list.length) s.list = list; return S0.think(s, q, list, ...r); }, control(s, p, w) { const c = S0.control(s, p, w), n = s.k++; return { ...c, fire: fires.filter(f => f[2][0] === s.who && Math.round(f[0] * 60) === n).map(f => { const part = point(f); return { part, weapon: f[1] === 'fish' ? 'fish' : 'gun', contact: near(s.list, f[2][0] === OWN ? C : f[2][1]) }; }) }; } };
   const units = { ...SPECS, still: tab(ME, still), a: tab(A, air ? still : SPECS.hull), b: tab(B, air ? still : SPECS.hull), c: tab(C, air ? still : SPECS.hull), ally: tab(ALLY, gunner), own: tab(OWN, gunner) }, y = air ? 100 : 0, kind = air ? 'shoot-down' : 'sink', name = ['', 'a', 'b', 'c'][victim];
   const at = air ? [250, 200, 0] : [250, 100, 0], where = (name, side, spec, i, x) => group(name, side, spec, [X[i], i > C ? 0 : y, ZED[i]], x), GROUPS = [null, where('a', 'red', 'a', A, quiet), where('b', 'red', 'b', B, quiet), where('c', 'blue', 'c', C, quiet), where('ally', 'blue', 'ally', ALLY), where('own', 'red', 'own', OWN)], me = { by: 'player', group: name, atLeast: 1 };
   let b = open({ tables: { ...T, units, weapons: { ...ARMS, egg: ARMS.fish } }, env: { sea: 0, visibilityKm: 40, light: 1 }, groups: order.map(i => GROUPS[i]),
