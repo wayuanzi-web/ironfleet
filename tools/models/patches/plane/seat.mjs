@@ -1,6 +1,6 @@
 // 座艙：坐在裡面看到的那一份（cockpit），和從外面看到的簡單一份（fine，含飛行員）。
 // 尺寸照公開照片估（零戰）；別的飛機整組搬到自己的位置（cockpit.at），側壁、地板、隔框照自己的機身重算。儀表板兩層、右下六個、左下六個、中間地平儀與羅盤；九八式射爆照準器在正中間，兩側是七粍七機槍的槍尾。
-import { add, box, circle, cross, face, grid, lathe, move, plate, range, shift, smooth, spin, sub, tube, unit } from './kit.mjs';
+import { add, box, circle, cross, curve, dot, face, grid, lathe, mirror, move, plate, range, shift, smooth, spin, sub, tube, unit } from './kit.mjs';
 const PI = Math.PI; const X = [1, 0, 0]; const Y = [0, 1, 0]; const Z = [0, 0, 1];
 const SEAT = { eye: [0, 0.83, -0.27], panel: { z: -0.83, tilt: 0.12, y: 0.36 }, sight: [0, 0.762, -0.7], stick: [0, -0.24, -0.42], seat: { z: -0.16, y: 0.1 } };
 
@@ -73,14 +73,27 @@ function bucket(M, p, { z, y }) {
 
 // 從外面看的：簡單的內壁、儀表板、照準器、座椅和飛行員
 export function outside(P, M, A, body) {
-  const { C, F, c } = local(P, body, A.node('fine', { view: 'outside' })); const p = (m, t, k = 38) => c.put(m, smooth(t, k)); const wall = (z, y) => F.halfAt(z, y) - 0.014; const zs = [C.z0 - 0.098, ...C.outer, C.z1]; const ys = [-0.12, 0.15, 0.36, C.sill - 0.004]; for (const s of [-1, 1]) p(M.cabin, grid(zs.map((z) => ys.map((y) => [s * wall(z, y), y, z])), { flip: s > 0 }), 60); { const w = zs.map((z) => [wall(z, -0.1), z]); p(M.dark, face([...w.map(([x, z]) => [-x, -0.1, z]), ...w.map(([x, z]) => [x, -0.1, z]).reverse()], Y)); } p(M.black, box([0, 0.3, -0.84], [0.66, 0.5, 0.03], { bevel: 0.02 })); p(M.black, box([0, 0.55, -0.82], [0.4, 0.14, 0.05], { bevel: 0.02 }));
+  const { C, F, c } = local(P, body, A.node('fine', { view: 'outside' })); const p = (m, t, k = 38) => c.put(m, k ? smooth(t, k) : t); const wall = (z, y) => F.halfAt(z, y) - 0.014; const zs = [C.z0 - 0.098, ...C.outer, C.z1]; const ys = [-0.12, 0.15, 0.36, C.sill - 0.004]; for (const s of [-1, 1]) p(M.cabin, grid(zs.map((z) => ys.map((y) => [s * wall(z, y), y, z])), { flip: s > 0 }), 60); { const w = zs.map((z) => [wall(z, -0.1), z]); p(M.dark, face([...w.map(([x, z]) => [-x, -0.1, z]), ...w.map(([x, z]) => [x, -0.1, z]).reverse()], Y)); } p(M.black, box([0, 0.3, -0.84], [0.66, 0.5, 0.03], { bevel: 0.02 })); p(M.black, box([0, 0.55, -0.82], [0.4, 0.14, 0.05], { bevel: 0.02 }));
   { const o = [[0.5, -0.1], [0.45, 0.3], [0.33, C.sill], [0.25, 0.62], [0.1, 0.76]].map(([x, y]) => [Math.min(x, y < C.sill ? wall(C.back, y) : x), y, C.back]); p(M.cabin, plate([...o, ...o.slice().reverse().map((q) => [-q[0], q[1], q[2]])], [0, 0, -1], 0.012)); } if (!C.rear) { deck2(C, M, F, p); p(M.black, box([0, 0.6, 0.6], [0.26, 0.13, 0.22], { bevel: 0.01 })); } p(M.black, box([0, 0.68, -0.7], [0.074, 0.16, 0.14], { bevel: 0.01 })); p(M.glass, box([0, 0.81, -0.72], [0.07, 0.1, 0.006])); if (P.guns.nose) for (const s of [-1, 1]) p(M.gun, box([s * 0.155, 0.54, -0.74], [0.056, 0.084, 0.3], { bevel: 0.008 })); p(M.cabin, box([0, 0.38, 0.27], [0.4, 0.6, 0.16], { bevel: 0.03 })); p(M.leather, box([0, 0.8, C.back + 0.0], [0.17, 0.15, 0.06], { bevel: 0.03 }));
-  pilot(M, p); if (C.rear) { const z = C.rear.z - dz0(P); const turn = about(z); pilot(M, (m, t, k = 38) => c.put(m, turn(shift(smooth(t, k), [0, 0, z + 0.16])))); }
+  pilot(M, p); if (C.rear) { const z = C.rear.z - dz0(P); const turn = about(z); pilot(M, (m, t, k = 38) => c.put(m, turn(shift(k ? smooth(t, k) : t, [0, 0, z + 0.16])))); }
 }
 // 飛行員：飛行帽、風鏡、圍巾、飛行衣
+// 上衣：身體和兩隻袖子是同一片布。袖子的第一圈貼在身體表面上、連法線都照身體的，再順著彎成手臂，肩膀才看不出接縫。k 是 0 表示法線已經算好
+function jacket(M, p) {
+  const C = 0.02; const rows = [[0.2, 0.2, 0.13], [0.38, 0.21, 0.135], [0.5, 0.213, 0.128], [0.57, 0.196, 0.114], [0.615, 0.158, 0.096], [0.645, 0.108, 0.077], [0.668, 0.0002, 0.0002]]; const [A, B] = [1, 2].map((k) => curve(rows.map((r) => [r[0], r[k]])));
+  const on = (y, a) => [Math.cos(a) * A(y), y, C + Math.sin(a) * B(y)]; const nor = (y, a) => { const e = 1e-3; const q = Math.min(y, 0.66); return unit(cross(sub(on(q + e, a), on(q - e, a)), sub(on(q, a + e), on(q, a - e)))); };
+  const ys = [0.2, 0.29, 0.38, 0.44, 0.5, 0.535, 0.57, 0.595, 0.615, 0.632, 0.645, 0.655, 0.662, 0.668]; const at = (y, a) => [...on(y, a), 0, 0, ...(y > 0.665 ? Y : nor(y, a))]; p(M.canvas, grid(ys.map((y) => range(0, 2 * PI, 20).map((a) => at(y, a))), { flip: true }), 0);
+  // 袖子：肩、上臂、手肘、前臂、袖口。每一站是 [中心, 半徑]；N 是一圈幾點
+  const N = 16; const path = [[[0.205, 0.503, 0.016], 0.083], [[0.23, 0.448, 0], 0.071], [[0.248, 0.393, -0.03], 0.062], [[0.253, 0.335, -0.08], 0.056], [[0.236, 0.285, -0.14], 0.051], [[0.2, 0.25, -0.215], 0.045], [[0.15, 0.24, -0.285], 0.04], [[0.1, 0.24, -0.34], 0.036]];
+  const ring = path.map(([c, r], i) => { const d = unit(sub(path[Math.min(i + 1, path.length - 1)][0], path[Math.max(i - 1, 0)][0])); const u = unit(cross(d, Z)); const w = cross(d, u); return range(0, 2 * PI, N).slice(0, -1).map((t) => add(add(c, u, -Math.cos(t) * r), w, Math.sin(t) * r)); });
+  const base = range(0, 2 * PI, N).slice(0, -1).map((t) => { const [y, a] = [0.535 + Math.cos(t) * 0.1, -Math.sin(t) * 0.95]; return { at: on(y, a), n: nor(y, a) }; });
+  const blend = range(0, 1, 5).slice(0, -1).map((t) => base.map(({ at: b, n }, j) => { const e = ring[0][j]; const go = sub(e, b); const L = Math.hypot(...go); const t0 = unit(add(go, n, -dot(go, n))); const t1 = unit(sub(ring[1][j], e)); const [u, w] = [t * t, t * t * t]; return b.map((v, k) => v * (2 * w - 3 * u + 1) + t0[k] * L * (w - 2 * u + t) + e[k] * (3 * u - 2 * w) + t1[k] * L * 0.8 * (w - u)); }));
+  const sleeve = smooth(grid([...blend, ...ring], { wrap: true, flip: true }), 180); const key = (v) => v.slice(0, 3).map((x) => Math.round(x * 1e5)).join(); const own = new Map(base.map((b) => [key(b.at), b.n])); const tris = sleeve.map((t) => t.map((v) => (own.has(key(v)) ? [...v.slice(0, 5), ...own.get(key(v))] : v)));
+  p(M.canvas, tris, 0); p(M.canvas, mirror(tris), 0); for (const s of [1, -1]) { const last = ring.at(-1).map((v) => [v[0] * s, v[1], v[2]]); p(M.canvas, face(last, [-s * 0.6, 0, -0.8]), 30); }
+}
 function pilot(M, p) {
   const h = [0, 0.8, -0.05]; const e = (at, r, n = 14) => lathe(at, Y, range(-1, 1, 10).map((t) => [Math.sin((t * PI) / 2) * r[1], Math.max(0.0002, Math.cos((t * PI) / 2))]), n).map((t) => t.map((v) => [at[0] + (v[0] - at[0]) * r[0], v[1], at[2] + (v[2] - at[2]) * r[2], 0, 0, 0, 0, 0]));
-  p(M.leather, e([h[0], h[1] + 0.012, h[2] + 0.012], [0.094, 0.13, 0.112]), 70); p(M.face, e([h[0], h[1] - 0.025, h[2] - 0.028], [0.07, 0.09, 0.082], 12), 70); for (const s of [-1, 1]) { p(M.gun, box([s * 0.034, h[1] + 0.018, h[2] - 0.094], [0.056, 0.044, 0.03], { bevel: 0.012 })); p(M.leather, e([s * 0.09, h[1] - 0.012, h[2] + 0.01], [0.022, 0.036, 0.034], 8), 70); } p(M.white, lathe([0, 0.65, -0.03], Y, [[0, 0.1], [0.025, 0.098], [0.05, 0.075], [0.055, 0.05]], 14), 60); p(M.canvas, grid([[0.2, 0.2, 0.13], [0.38, 0.21, 0.135], [0.52, 0.215, 0.12], [0.6, 0.18, 0.1], [0.655, 0.1, 0.075], [0.668, 0.0002, 0.0002]].map(([y, a, b]) => circle([0, y, 0.02], X, Z, 1, 14).map((v) => [v[0] * a, y, 0.02 + (v[2] - 0.02) * b])), { wrap: true, flip: true }), 60); for (const s of [-1, 1]) p(M.canvas, tube([[s * 0.19, 0.56, 0.02], [s * 0.255, 0.38, -0.04], [s * 0.22, 0.24, -0.2], [s * 0.1, 0.24, -0.34]], [0.06, 0.055, 0.045, 0.035], 10), 60);
+  p(M.leather, e([h[0], h[1] + 0.012, h[2] + 0.012], [0.094, 0.13, 0.112]), 70); p(M.face, e([h[0], h[1] - 0.025, h[2] - 0.028], [0.07, 0.09, 0.082], 12), 70); for (const s of [-1, 1]) { p(M.gun, box([s * 0.034, h[1] + 0.018, h[2] - 0.094], [0.056, 0.044, 0.03], { bevel: 0.012 })); p(M.leather, e([s * 0.09, h[1] - 0.012, h[2] + 0.01], [0.022, 0.036, 0.034], 8), 70); } p(M.white, lathe([0, 0.65, -0.03], Y, [[0, 0.1], [0.025, 0.098], [0.05, 0.075], [0.055, 0.05]], 14), 60); jacket(M, p);
   p(M.canvas, box([0, 0.12, -0.16], [0.36, 0.14, 0.5], { bevel: 0.05 }), 50);
 }
 

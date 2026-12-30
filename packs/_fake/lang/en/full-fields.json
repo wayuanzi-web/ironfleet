@@ -1,0 +1,12 @@
+{
+ "fields.scale.none": "Every field filled, nothing changed",
+ "full-fields.star.historic.1": "Mission complete",
+ "full-fields.star.historic.2": "Done in 5 min",
+ "full-fields.star.historic.3": "Breach the wall",
+ "full-fields.star.breakthrough.1": "Mission complete",
+ "full-fields.star.breakthrough.2": "Done in 200 s",
+ "full-fields.star.breakthrough.3": "Not shot down",
+ "full-fields.star.rampage.1": "Mission complete",
+ "full-fields.star.rampage.2": "Done in 5 min",
+ "full-fields.star.rampage.3": "Not shot down"
+}
