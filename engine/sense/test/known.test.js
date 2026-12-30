@@ -1,8 +1,9 @@
 // 每一方以為每個單位怎麼了（engine/core/known.js），與找目標的規則，接起來真的打。逐格的在 engine/core/test/lost.test.js，亂數的在 blind.mjs。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { open, run, eye, radar, UNITS, quiet, group, setup, intel } from './kit.js';
-import { BEHAVIORS, SIT } from '../../core/test/fakes.js';
+import { open, run, eye, radar, UNITS, quiet, group, setup } from './kit.js';
+import { BEHAVIORS, SIT, setup as coreSetup } from '../../core/test/fakes.js';
+import { fromSave } from '../../core/save.js';
 import { of, unit, named } from '../../core/test/lab.js';
 import { many, peek, play, story } from './blind.mjs';
 
@@ -68,15 +69,16 @@ test('別隊進場了，沒看到就不知道：換下一隊的時候不會去�
 test('情報的一筆、情報的事件、警戒的事件，只准有寫好的那幾格', () => {
   const GRID = ['ageSec', 'bearingOnly', 'by', 'count', 'errM', 'id', 'iff', 'level', 'pos', 'threat', 'type', 'vel'], DATA = { contact: ['level', 'to'], 'contact-lost': ['contact', 'to'], alert: ['level'] }, seen = new Set(), kinds = new Set();
   for (const friendlyId of ['always', 'by-sensor']) {
-    const lists = [], hot = { ...SINK.behaviors, surface: { ...SINK.behaviors.surface, think(s, q, list, ...r) { lists.push(...list); return BEHAVIORS.surface.think(s, q, list, ...r); } } }, b = open({ weapons: ARM, relations: [['blue', 'red', 'enemy']], rules: { friendlyFire: 'warn', friendlyId }, units: { ship: BOTH, it: { ...IT, sinkAt: 2400 }, jet: JET }, groups: [me({ target: 'a' }, { alert: 'unaware' }), foe('a', [0, 0, -6000]), foe('b', [4000, 0, 6000]), group('n', 'blue', 'jet', [0, 200, -9000], { ...quiet, speed: 150, hdg: Math.PI, order: { to: 'n', do: 'goto', at: [0, 200, 9000] } })], events: [smoke([0, 0, -6000], 30, 60)] }, { behaviors: hot }), ev = run(b, 300);
+    const lists = [], hot = { ...SINK.behaviors, surface: { ...SINK.behaviors.surface, think(s, q, list, ...r) { lists.push(...structuredClone(list)); return BEHAVIORS.surface.think(s, q, list, ...r); } } }, b = open({ weapons: ARM, relations: [['blue', 'red', 'enemy']], rules: { friendlyFire: 'warn', friendlyId }, units: { ship: BOTH, it: { ...IT, sinkAt: 2400 }, jet: JET }, groups: [me({ target: 'a' }, { alert: 'unaware' }), foe('a', [0, 0, -6000]), foe('b', [4000, 0, 6000]), group('n', 'blue', 'jet', [0, 200, -9000], { ...quiet, speed: 150, hdg: Math.PI, order: { to: 'n', do: 'goto', at: [0, 200, 9000] } })], events: [smoke([0, 0, -6000], 30, 60)] }, { behaviors: hot }), ev = run(b, 300);
     for (const c of lists) for (const k of Object.keys(c)) { assert.ok(GRID.includes(k), `情報多了一格 ${k}`); seen.add(k); if (k === 'threat') assert.ok(Object.keys(c.threat).every(q => ['target', 'part', 'etaSec'].includes(q))); }
     for (const e of ev) if (DATA[e.kind]) { kinds.add(e.kind); assert.deepEqual(Object.keys(e.data).sort(), DATA[e.kind], e.kind); }
   }
   assert.deepEqual([kinds.size, seen.has('threat')], [3, true]);
 });
-test('離開座位、電腦接手：放一邊的命令丟掉，不會又回去打；存檔格式只會往上加', () => {
-  const x = setup(), b = open({ weapons: ARM, player: x.player, roles: [{ ...x.roles[0], unit: 'mine', start: { at: [0, 0, 0], hdg: 0, speed: 0 }, order: { to: 'pilot', do: 'attack', target: 'a' }, standing: { to: 'pilot', do: 'hold', at: [0, 0, 0] } }], relations: [['blue', 'red', 'enemy']], units: { mine: { ...SHIP, seats: [{ seat: 'air', preset: 'fighter', takeover: true }] }, it: IT }, groups: [group('a', 'red', 'it', [0, 0, -2500], quiet)], events: [smoke([0, 0, -2500], 5, 200)], goal: { win: { sink: { group: 'a', atLeast: 1 } }, stars: [{ win: true }, { win: true }, { win: true }], hold: false }, endWhen: { t: 900 } }, SINK), id = named(b, 'pilot')[0].id;
-  b.command({ to: 'pilot', do: 'attack', target: 'a' }); b.sit({ ...SIT, unit: id }); run(b, 180); const aside = () => b.core.restoreBattle(structuredClone(b.save()), b.rules); assert.ok(b.save().schema >= 5); assert.equal(typeof aside(), 'object'); b.act('tmp.return'); const ev = run(b, 150); assert.equal(of(ev, 'fire').filter(e => e.who === id).length, 0, '煙散了也不回頭打');
+test('按了離開、電腦開回家：放一邊的命令一起丟掉，再看到原來的目標也不回頭打；存檔格式只會往上加', () => {
+  const base = coreSetup(), b = open({ weapons: ARM, relations: [['blue', 'red', 'enemy']], player: base.player, roles: [{ ...base.roles[0], unit: 'mine', start: { at: [0, 0, 0], hdg: 0, speed: 0 }, home: { at: [9000, 0, 9000], r: 300 } }], units: { mine: { ...SHIP, seats: [{ seat: 'air', preset: 'fighter', takeover: true }] }, it: IT }, groups: [group('a', 'red', 'it', [0, 0, -2500], quiet), group('b', 'red', 'it', [4000, 0, 0], quiet)], events: [smoke([0, 0, -2500], 60, 150)], goal: { win: { returned: true }, stars: [{ win: true }, { win: true }, { win: true }], hold: false }, endWhen: { t: 900 } });
+  const mine = () => { const s = b.save(); return fromSave(s, s).S.squads[2]; }; b.step(2); assert.equal(b.sit({ ...SIT, unit: 3 }), ''); assert.equal(b.command({ to: 'pilot', do: 'attack', target: 'a', ifTargetGone: 'next' }), ''); run(b, 180); assert.deepEqual([mine().order.target, mine().aside.order.target], ['b', 'a'], '煙裡看不到，先打下一隊'); assert.ok(b.save().schema >= 5);
+  assert.equal(b.act('tmp.result'), ''); run(b, 5); assert.deepEqual([mine().order.do, mine().aside], ['goto', null]); run(b, 60); assert.ok(b.intel('blue').some(c => c.unit === 1), '煙散了又看到'); assert.equal(mine().order.do, 'goto');
 });
 test('亂數：同型的、中立的、光點、母艦、前一段沉的、晚進場的混在一起；不偷看、不發呆、有人去', () => { assert.deepEqual(many(0, 14, 2), []); });
 test('這支亂數對局抓得到偷看：把看不到的事告訴它，就說得出是哪一筆', () => {
