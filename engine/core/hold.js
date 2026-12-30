@@ -45,12 +45,12 @@ export function openHold(H, x) {
   const clearSec = (/** @type {Carry} */ c) => c.clearSec === undefined ? c.exit === 'ramp' ? null : 40 : c.clearSec, blocking = (/** @type {Carry} */ c) => c.blocking ?? c.exit === 'ramp';
   /** 這一艘載得下這一種、還有空位的那一格；沒有是 -1 @param {Unit} u @param {string} what */
   function room(u, what) { const h = of.get(u.id); return carries(u).findIndex((c, k) => c.what === what && (h?.bays[k].items.filter(i => i.state !== 'lost').length ?? 0) < c.count); }
-  /** 上船：這一隊還沒進場的，照順序裝進那幾艘；裝不下的回幾個 @param {Squad} q 載人的 @param {Squad} g 被載的 */
+  /** 上船：這一隊還沒進場的，照順序裝進那幾艘；裝不下的回哪幾個 @param {Squad} q 載人的 @param {Squad} g 被載的 @returns {number[]} */
   function board(q, g) {
-    let over = 0;
+    const over = /** @type {number[]} */ ([]);
     for (const i of g.members) {
       const v = R.by(i); if (v.entered || v.wait || v.left !== null || v.body.life === 'gone' || where.has(i)) continue;
-      const u = q.members.map(R.by).find(m => m.left === null && m.body.life !== 'gone' && m.body.life !== 'dying' && room(m, v.unit) >= 0); if (!u) { over++; continue; }
+      const u = q.members.map(R.by).find(m => m.left === null && m.body.life !== 'gone' && m.body.life !== 'dying' && room(m, v.unit) >= 0); if (!u) { over.push(i); continue; }
       let h = of.get(u.id); if (!h) { h = { by: u.id, bays: carries(u).map(() => ({ items: [], next: 0 })), lost: false, hangar: u.body.hangar ?? '', shut: -1, fine: -1 }; H.list.push(h); of.set(u.id, h); }
       put(h, room(u, v.unit), i, 'stowed'); v.at = [...u.at];
     }
@@ -130,7 +130,7 @@ export function openHold(H, x) {
     /** 時間表叫一個還在船上的進場＝把它放出來 @param {Unit} v */
     go(v) { const w = where.get(v.id); if (w?.it.state === 'stowed') ready(w.h, carries(R.by(w.h.by))[w.k], w.it, 0); },
     /** `launch`：把那一隊放出去。不佔用這艘現在的命令，一邊走一邊放 @param {Squad} q @param {any} c @returns {string} 放不了的原因 */
-    launch(q, c) { const g = R.squad(c.group); if (g && R.relation(q.side, g.side) === 'ally') board(q, g); return call(q, c) ? '' : 'no-hold'; },
+    launch(q, c) { const g = R.squad(c.group); if (g && R.relation(q.side, g.side) === 'ally') board(q, g); if (call(q, c)) return ''; if (!g || !c.then || q.members.some(i => R.able(R.by(i))) || !g.members.some(i => R.able(R.by(i)))) return 'no-hold'; x.order({ ...c.then, to: g.id }); return ''; },   // 母艦早就沒了、它們本來就在外面：直接照 `then` 去做
     /** `unload`：到了那裡、停下來的放跳板，全部放完。`"busy"`＝還在放、還沒到 @param {Squad} q @param {any} c @returns {'busy' | 'done' | 'no-hold'} */
     unload(q, c) {
       const p = spot(c.at, x.world), mine = q.members.filter(i => { const h = of.get(i); return h && !h.lost && R.able(R.by(i)); }); if (!p || !mine.length) return 'no-hold';

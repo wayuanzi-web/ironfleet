@@ -25,6 +25,8 @@ import LIMITS from './limits.json' with { type: 'json' };
 /** @typedef {ReturnType<typeof fresh>} State 要存的全部 */
 
 const SEC = 60;
+/** 母艦在前面的段沒了，飛機一開場就在空中：離地面、海面幾公尺〔預設值〕 */
+const ALOFT = 300;
 /** 坐進去以後幾步內從電腦的操縱漸變過來；放手幾步後把自動的部分交還；玩家沒了再演幾步；離開邊界前再給幾步 */
 export const BLEND = 60, HANDBACK = 480, LOST = 180, EDGE = 600;
 /** 收場的鍵：不看有沒有坐在座位上 */
@@ -115,7 +117,7 @@ export function openSim(parts, setup, rules, saved, host) {
   const edges = /** @type {{ a: string, v?: any, up?: true }[]} */ ([]), touches = /** @type {import('./shots.js').Touch[]} */ ([]), ray = { hit: false, t: 1, prop: -1 }, orders = S.squads.map(q => ({ id: q.id, index: 0, of: q.members.length, alert: q.alert, goal: q.goal, more: q.more }));
   const none = Object.freeze({ move: null, aim: Object.freeze([]), fire: Object.freeze([]) }), urgent = { on: false };
   const intelOf = { list: /** @type {any[]} */ ([]) };
-  if (!saved) for (const g of S.squads) { const to = g.more?.aboard; if (!to) continue; const q = R.squad(to); if (!q) throw Error(`${g.id}：aboard 寫的 ${to} 這一場沒有`); const over = H.board(q, g); if (over) throw Error(`${g.id}：${to} 載不下 ${g.unit}，多了 ${over} 個`); }
+  if (!saved) for (const g of S.squads) { const to = g.more?.aboard; if (!to) continue; const q = R.squad(to); if (!q) throw Error(`${g.id}：aboard 寫的 ${to} 這一場沒有`); const over = H.board(q, g); if (!over.length) continue; if (q.members.every(i => R.by(i).left === null && !DOWN.has(R.by(i).body.life))) throw Error(`${g.id}：${to} 載不下 ${g.unit}，多了 ${over.length} 個`); over.forEach(i => aloft(R.by(i), g)); }
   if (!saved) { for (const u of S.units) { const g = setup.groups.find(x => x.id === u.name); if ((!g || g.enter === 'start') && u.body.life !== 'gone' && !H.aboard(u.id)) queue(u); } for (const a of Wd.areas ?? []) setArea(S.world, a, 0, L.slots.world.areas); admit(true); center(); }
 
   // ════════ 小工具 ════════
@@ -151,6 +153,11 @@ export function openSim(parts, setup, rules, saved, host) {
   }
 
   // ════════ ② 進場 ════════
+  /** 母艦在前面的段沒了、自己還活著的：一開場就在外面，沒有母艦，也不佔別艘的位置。飛機從空中開始，寫的高度太低（本來擺在船上）就拉到 ALOFT 公尺 @param {Unit} u @param {import('./roster.js').Squad} q */
+  function aloft(u, q) {
+    if (u.cls === 'air') { const top = Math.max(0, world.height(u.at[0], u.at[2])); if (u.at[1] < top + ALOFT / 2) u.at[1] = top + ALOFT; u.speed0 ||= vmax(u) * 0.6; }
+    born(u, q.members.indexOf(u.id), q); queue(u);
+  }
   /** @param {string} g */
   function enter(g) { for (const i of R.ids(g)) queue(R.by(i)); }
   /** @param {Unit} u */
