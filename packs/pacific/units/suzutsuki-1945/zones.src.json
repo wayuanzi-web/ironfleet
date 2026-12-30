@@ -1,0 +1,30 @@
+{
+ "schema": 1,
+ "zones": [
+  {"zone":"bow","kind":"hull","hp":95,"effects":["speed"],"fire":0.3,"recoverSec":0},
+  {"zone":"mid","kind":"hull","hp":190,"effects":["power"],"fire":0.3,"recoverSec":0},
+  {"zone":"stern","kind":"hull","hp":95,"effects":["rudder"],"fire":0.3,"recoverSec":0},
+  {"zone":"magazine-1","kind":"magazine","hp":65,"effects":["guns"],"fire":0.5,"recoverSec":0},
+  {"zone":"magazine-2","kind":"magazine","hp":65,"effects":["guns"],"fire":0.5,"recoverSec":0},
+  {"zone":"boiler","kind":"engine","hp":90,"effects":["power",{"speed":0.6}],"fire":0.35,"recoverSec":0},
+  {"zone":"engine","kind":"engine","hp":100,"effects":["power"],"fire":0.3,"recoverSec":0},
+  {"zone":"tubes","kind":"magazine","hp":35,"effects":[],"fire":1},
+  {"zone":"charges","kind":"magazine","hp":30,"effects":[],"fire":0.8},
+  {"zone":"turret-1","kind":"turret","hp":45,"effects":["guns"],"fire":0.25,"suppress":22,"recoverSec":20},
+  {"zone":"turret-2","kind":"turret","hp":45,"effects":["guns"],"fire":0.25,"suppress":22,"recoverSec":20},
+  {"zone":"turret-3","kind":"turret","hp":45,"effects":["guns"],"fire":0.25,"suppress":22,"recoverSec":20},
+  {"zone":"turret-4","kind":"turret","hp":45,"effects":["guns"],"fire":0.25,"suppress":22,"recoverSec":20},
+  {"zone":"aa-front","kind":"aa","hp":22,"effects":["guns"],"fire":0.2,"suppress":10,"recoverSec":15},
+  {"zone":"aa-mid","kind":"aa","hp":30,"effects":["guns"],"fire":0.2,"suppress":10,"recoverSec":15},
+  {"zone":"aa-aft","kind":"aa","hp":18,"effects":["guns"],"fire":0.2,"suppress":10,"recoverSec":15},
+  {"zone":"bridge","kind":"bridge","hp":60,"effects":["firecontrol"],"fire":0.35,"suppress":22,"recoverSec":20},
+  {"zone":"director","kind":"radar","hp":24,"effects":["firecontrol"],"fire":0.1,"suppress":12,"recoverSec":20},
+  {"zone":"foremast","kind":"radar","hp":22,"effects":["firecontrol"],"fire":0.1,"suppress":10,"recoverSec":20},
+  {"zone":"mainmast","kind":"radar","hp":18,"effects":[],"fire":0.1,"suppress":8,"recoverSec":20},
+  {"zone":"funnel","kind":"funnel","hp":50,"effects":[{"speed":0.7}],"fire":0.2,"recoverSec":0},
+  {"zone":"rudder","kind":"rudder","hp":40,"effects":["rudder"],"fire":0.1,"recoverSec":0}
+ ],
+ "aimCells": {"bow":[-49.6,-32.2],"mid":[-14.8,2.2,12,22.8],"stern":[36.5,51]},
+ "aimScatterM": 2,
+ "estimated": ["全部；沒有裝甲"]
+}
