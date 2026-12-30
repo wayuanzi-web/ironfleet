@@ -49,6 +49,13 @@ function makeSquad(d) {
     /** 給電腦駕駛看的：要去哪、打誰。由命令算出來 */ goal: { kind: 'none', x: 0, y: 0, z: 0, hdg: NaN, speed: NaN, target: 0, /** 目標在自己這一方情報裡的編號；看不到是 0 */ contact: 0, part: '', away: false, r: 0 } };
 }
 
+/** 又是一架新的：同一個編號、同一條命的亂數接著用，傷、功勞、離場的記號全部歸零；座標、彈、分區由 `born()` 再配 @param {Unit} u @param {any} spec */
+export function renew(u, spec) {
+  const f = makeUnit({ id: u.id, index: u.index, group: u.group, name: u.name, side: u.side, unit: u.unit, spec, at: u.at, hdg: u.hdg0, speed: u.speed0, presence: u.presence, seed: 0, same: u.same, nth: u.nth });
+  for (const k of /** @type {const} */ (['left', 'outWhy', 'idle', 'stopAt', 'kept', 'last', 'foe', 'doom', 'lit', 'press', 'ram', 'shot', 'script', 'cleared', 'deckOut', 'deckBy', 'lick', 'turnedAt', 'fled', 'warned'])) /** @type {any} */ (u)[k] = f[k];
+  for (const k of /** @type {const} */ (['life', 'rest', 'manner', 'cause', 'why', 'sinkClass', 'also', 'power', 'news', 'parts', 'aux', 'sink', 'flood', 'hull', 'fuel'])) /** @type {any} */ (u.body)[k] = f.body[k];
+}
+
 /** 合稱互相包含（甲裡有乙、乙裡又有甲）永遠拆不完，先擋下。合稱裡有一隊和自己同名的可以，那是指那一隊 @param {Readonly<Record<string, readonly string[]>>} sets */
 export function noLoops(sets) {
   const done = new Set();

@@ -77,7 +77,7 @@ export function notYet(setup, parts, role, mode) {
   for (const g of setup.groups) { if (g.presence === 'backdrop' || g.more?.promote) out.push(`${g.id}：背景單位（CAP-17）`); }
   for (const id of new Set([...setup.groups, ...setup.roles.filter((/** @type {any} */ r) => !r.shareWith)].map(g => g.unit))) { const s = units[id]; if (!s) out.push('兵器表沒有 ' + id); else if (!behaviorOf(parts, s)) out.push(`${id}：沒有 ${s.move?.[0]?.kind ?? s.class} 這種行為`); }
   for (const [id, w] of Object.entries(setup.tables.weapons ?? {})) if (/** @type {any} */ (w).class !== 'store' && !parts.weapons[/** @type {any} */ (w).class]) out.push(`${id}：沒有 ${/** @type {any} */ (w).class} 這種武器`);
-  if (role?.onPlayerLost?.do === 'next-unit' && role.onPlayerLost.when === 'now') out.push('玩家沒了當場換一架 next-unit（CAP-06 的後半）');
+  if (role?.onPlayerLost?.do === 'next-unit' && role.onPlayerLost.when === 'now' && role.onPlayerLost.from !== '@same') out.push('玩家沒了當場換一架要寫明從哪裡換：現在只做同一種（`from: "@same"`，CAP-06）');
   walk([setup.groups, setup.events, setup.roles, setup.choices], o => { if (LATER.includes(o.do)) out.push('命令 ' + o.do); });
   for (const e of setup.events) for (const a of [e.do].flat()) if (!Object.keys(a).some(k => ACTS.includes(k))) out.push(`${e.id}：時間表動作 ${Object.keys(a)[0]}`);
   for (const c of setup.choices) for (const o of c.options) for (const e of o.effect ?? []) if (e.set || e.add || e.remove || e.goto) out.push(`${c.id}：戰鬥中的選項只能下命令或做時間表的動作`);

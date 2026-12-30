@@ -28,6 +28,7 @@ import { heavy, above } from './shots.js';
  * @property {any} spec 兵器表
  * @property {() => number} me 玩家現在的單位，沒有是 0
  * @property {() => boolean} lost 玩家沒了過
+ * @property {() => boolean} [fell] 當場換過機（沒有結束，可是被打下來過）
  * @property {(side: string, uid: number, level: number, by?: string) => boolean} spotted 那一方的情報裡有沒有這個單位；`level` 1＝疑似以上
  * @property {(u: import('./roster.js').Unit) => boolean} lit 被照住
  * @property {{ unit: import('./roster.js').Unit | null, home: any, roles: readonly any[], passRule: any, main: any, combo: number }} role
@@ -203,7 +204,7 @@ export const LEAVES = {
   disabled: (a, E, _from, sum) => latch(a, E, u => u.entered && (DEAD.has(u.body.life) || out(u, WHAT[a.what] ?? [a.what], E.spec, a.leftAtMost ?? 0)), undefined, sum),
   reach: (a, E, _from, sum) => latch(a, E, u => E.R.able(u) && E.world.inArea(a.area, u.body.pos[0], u.body.pos[2]), 'player', sum),
   // 被擊落的那一步就要判，等不到下一次每 6 步的數，所以讀的時候也直接問
-  'player-lost': (_a, E) => { const st = { ok: false }; return { st, poll() { st.ok ||= E.lost(); }, read: () => yes(st.ok || E.lost()) }; },
+  'player-lost': (_a, E) => { const st = { ok: false }; return { st, poll() { st.ok ||= E.lost() || !!E.fell?.(); }, read: () => yes(st.ok || E.lost() || !!E.fell?.()) }; },
   released: (a, E, _from, sum) => {
     const mine = a.group === undefined || a.group === 'player', ids = E.R.ids(a.group, 'player'), total = (/** @type {Record<string, number>} */ m) => a.store ? m[a.store] ?? 0 : Object.entries(m).reduce((n, [w, k]) => n + (heavy(E.spec['#' + w]?.class ?? 'gun') ? k : 0), 0);
     /** 玩家的看投了幾枚；一隊的看幾架投完。還沒投就被打掉的，寫了 `countKills` 也算處理完 */
@@ -247,7 +248,7 @@ export const LEAVES = {
     const ids = E.R.ids(a.group, 'player'), st = { bad: /** @type {number[]} */ ([]) }, gone = goneBefore(a, E, ids, sum, t => t.have), w = want({ atLeast: a.atLeast, atLeastFrac: a.atLeastFrac }, ids.length - gone, 'all'), have = () => ids.length - gone - st.bad.length;
     return { st, on: lostIn(a, E, ids, st), read: () => a.atMost !== undefined && a.atLeast === undefined && a.atLeastFrac === undefined ? count(st.bad.length, { min: null, max: a.atMost }) : { ok: have() < /** @type {number} */ (w.min), have: have(), need: /** @type {number} */ (w.min) }, sum: () => ({ have: gone + st.bad.length, of: ids.length }) };
   },
-  survive: (a, E) => { const ids = E.R.ids(a.group, 'player'); return now(() => a.group === undefined && E.lost() ? yes(false) : count(ids.filter(i => alive(E.R.by(i))).length, { min: ids.length, max: null })); },
+  survive: (a, E) => { const ids = E.R.ids(a.group, 'player'); return now(() => (a.group === undefined && E.lost()) || (E.fell?.() && ids.includes(E.me())) ? yes(false) : count(ids.filter(i => alive(E.R.by(i))).length, { min: ids.length, max: null })); },
   hull: (a, E) => { const ids = E.R.ids(a.group, 'player'); return now(() => { const have = Math.min(1, ...ids.map(i => alive(E.R.by(i)) ? E.R.by(i).body.hull : 0)); return { ok: have >= (a.atLeastFrac ?? 1) - 1e-9, have, need: a.atLeastFrac ?? 1 }; }); },
   fuel: (a, E) => now(() => { const u = E.role.unit, have = u ? u.body.fuel : 0, need = a.atLeast ?? 0; return { ok: have >= need, have, need }; }),
   // 跑道、甲板：還通的段數比例。段＝跑道段、放飛甲板那幾種分區；都沒有就看全部分區

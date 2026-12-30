@@ -51,12 +51,12 @@ export function magazine(S, max, inflight) {
     mine(cls) { let c = 0; for (const s of S.live) if (s.on && s.mine && (!cls || s.cls === cls)) c++; return c; },
     /**
      * 這一枚這一步碰到誰、地面還是海面；都沒有回 null。`near`＝經過誰旁邊 50 公尺內（被開火的判定）
-     * @param {Shot} s @param {readonly import('./roster.js').Unit[]} units @param {import('../public.d.ts').World} world @param {(s: Shot, u: import('./roster.js').Unit) => void} near @param {{ hit: boolean, t: number, prop: number }} ray @param {(u: import('./roster.js').Unit) => readonly any[] | null} [body] 照分區的形狀判的，回分區；回 null＝外框就算
+     * @param {Shot} s @param {{ by: (pos: readonly number[], step: number) => readonly import('./roster.js').Unit[] }} units 分格（`grid.js`） @param {import('../public.d.ts').World} world @param {(s: Shot, u: import('./roster.js').Unit) => void} near @param {{ hit: boolean, t: number, prop: number }} ray @param {(u: import('./roster.js').Unit) => readonly any[] | null} [body] 照分區的形狀判的，回分區；回 null＝外框就算
      * @returns {Touch | null}
      */
     touch(s, units, world, near, ray, body) {
       let best = /** @type {Touch | null} */ (null); const step = dist(s.pos, s.prev);
-      for (const u of units) {
+      for (const u of units.by(s.pos, step)) {
         if (!u.entered || u.left !== null || u.id === s.by || u.body.rest === 'settled') continue;
         const b = u.body, r = b.reach + step + 50 + dist(b.pos, b.prevPos), dx = s.pos[0] - b.pos[0], dz = s.pos[2] - b.pos[2]; if (dx > r || dx < -r || dz > r || dz < -r) continue;
         const dy = s.pos[1] - b.pos[1]; if (dx * dx + dy * dy + dz * dz > r * r) continue;

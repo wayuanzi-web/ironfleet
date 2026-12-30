@@ -12,7 +12,7 @@ export { nextStep, judge, chainState, settleChain, outlook, redo } from './route
 export { makeRoute } from './chain.js';
 export { condKey } from './tally.js';
 export { carryIn, applyCarry, howMany } from './carry.js';
-export { overSlots, sayOver, stepCost, openSlots } from './slots.js';
+export { overSlots, sayOver, stepCost, openSlots, grant, trial } from './slots.js';
 export { replay } from './replay.js';
 /** 交戰存檔的格式版本，開存檔（`openSave({ schema })`）時交進去 */
 export { SCHEMA as SAVE_SCHEMA } from './save.js';

@@ -230,7 +230,7 @@ export type Life = "ok" | "danger" | "doomed" | "dying" | "gone";
 export type Rest = "settled" | "capsized" | "drifting" | "aground" | null;
 export type Left = "withdrawn" | "not-entered" | "resting" | null;
 export interface UnitResult {
-  /** `group`：角色的單位寫角色代號，**玩家開或電腦開都一樣**；`shareWith` 的兩個角色是同一個單位，只記一筆，寫被共用的那一個。換過機的（`next-unit`）每一架一筆，最後一架排最後 */
+  /** `group`：角色的單位寫角色代號，**玩家開或電腦開都一樣**；`shareWith` 的兩個角色是同一個單位，只記一筆，寫被共用的那一個。當場換過機的（`next-unit` 的 `now`）還是同一個編號、只有最後那一架一筆，換過幾次看 `livesLeft`、任務條件 `player-lost` 與事件 */
   readonly id: UnitId; readonly group: GroupId; readonly unit: RefId;
   readonly life: Life; readonly rest: Rest; readonly left: Left;
   readonly cause: string | null; readonly by: UnitId | null; readonly credit: UnitId | null;

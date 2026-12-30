@@ -3,10 +3,11 @@ import { STEP, dist, flat, hullGap, toHull, wrap, turn, unturn } from './geom.js
 import { stream } from './rng.js';
 import { eventLog } from './events.js';
 import { unitViews, frozen } from './snapshot.js';
-import { enlist, roster, roleUnit, slotOf } from './roster.js';
+import { enlist, roster, roleUnit, slotOf, renew } from './roster.js';
 import { openWorld, closeWorld, add, setArea, dropArea, drift } from './world-state.js';
 import { why as whyOrder, give, drive, spot } from './commands.js';
 import { booster, harder, shotsOf, spread } from './boost.js';
+import { makeGrid } from './grid.js';
 import { magazine, stamp, around, heavy, INFLIGHT } from './shots.js';
 import { shaped, dueNow, mend } from './damage.js';
 import { beginHold, openHold } from './hold.js';
@@ -57,7 +58,7 @@ function fresh(setup, parts) {
     judge: { marks: /** @type {Record<string, number>} */ ({}), leaves: /** @type {any[]} */ ([]) }, told: /** @type {Record<string, boolean>} */ ({}), time: beginTime(), end: begin(/** @type {any} */ (setup.goal)),
     /** 收場定案的那一步與結果；`at`＝第幾步發 `end` */ done: { at: -1, set: -1, got: /** @type {any} */ (null) },
     me: { unit: mine, seated: false, seat: '', preset: '', assists: /** @type {string[]} */ ([]), feel: 'arcade', since: 0, held: /** @type {Record<string, any>} */ ({}), auto: /** @type {Record<string, boolean>} */ ({}), /** 駕駛方式：`auto:level` 的 `level`；沒開是空的 */ pilot: '', hold: /** @type {Record<string, number>} */ ({}),
-      target: /** @type {{ unit: number, zone?: string } | null} */ (null), key: /** @type {'leave' | 'now' | 'retry' | null} */ (null), left: false, fast: false, lost: -1, kind: /** @type {'end' | 'ai-takeover' | 'trip' | null} */ (null), needs: true, refill: /** @type {Record<string, number>} */ ({}) },
+      target: /** @type {{ unit: number, zone?: string } | null} */ (null), key: /** @type {'leave' | 'now' | 'retry' | null} */ (null), left: false, fast: false, lost: -1, kind: /** @type {'end' | 'ai-takeover' | 'trip' | null} */ (null), needs: true, /** 當場換一架：換過幾次、第幾步回來（沒在等是 -1）、回來坐哪裡 */ fell: 0, back: -1, again: /** @type {{ seat: string, preset: string, assists: string[], feel: string, auto: Record<string, boolean> } | null} */ (null), refill: /** @type {Record<string, number>} */ ({}) },
     pass: { n: 1, on: false, shot: /** @type {number[]} */ ([]), hits: 0 }, dry: false, combo: { n: 0, at: -1 }, high: /** @type {Record<string, number>} */ ({ highlight: 0, second: 0 }),
     bounds: { at: [0, 0, 0], level: 0, since: -1 }, key: /** @type {number[]} */ ([]), mode: /** @type {any} */ (null),
   };
@@ -78,7 +79,7 @@ export function openSim(parts, setup, rules, saved, host) {
   const spec = /** @type {Record<string, any>} */ ({ ...tables.units }); for (const [k, w] of Object.entries(tables.weapons ?? {})) spec['#' + k] = w;
   /** 玩家那一架的加強；坐不坐在上面都算，因為是那一架的兵器 */ const G = booster(setup.boost, tables), gunsOf = (/** @type {number} */ uid, /** @type {string} */ w) => uid === S.me.unit && G?.weapon(w) || spec['#' + w];
   const act = S.units.map(u => behaviorOf(parts, spec[u.unit])), world = parts.world.create({ setup, live: S.world, env: S.env, step: () => S.step }), Wd = /** @type {any} */ (setup.world) ?? {};
-  const mag = magazine(S, L.slots.pools, setup.slots.inflight), log = eventLog(L.guard.showEventsPerStep), ids = { get event() { return S.ids.event; }, set event(v) { S.ids.event = v; }, outside: 1 }, goal = /** @type {any} */ (setup.goal);
+  const grid = makeGrid(), mag = magazine(S, setup.slots.factor > 1 ? Object.fromEntries(Object.entries(L.slots.pools).map(([k, v]) => [k, Math.floor(v * setup.slots.factor)])) : L.slots.pools, setup.slots.inflight), log = eventLog(L.guard.showEventsPerStep), ids = { get event() { return S.ids.event; }, set event(v) { S.ids.event = v; }, outside: 1 }, goal = /** @type {any} */ (setup.goal);
   const sides = Object.keys(S.intel), skill = (/** @type {string} */ side) => R.hostile(side) ? setup.difficulty.enemy : setup.difficulty.ally;
   if (!saved) enlistMinds();
 
@@ -87,7 +88,7 @@ export function openSim(parts, setup, rules, saved, host) {
   const there = n => { try { return R.ids(n).length > 0; } catch { return false; } };
   const asked = conditionsOf(setup, base, mode), ofs = new Set(); for (const c of [...asked, ...setup.watch, ...taskLeaves(goal)]) eachLeaf(c, (_k, a) => { if (typeof a?.of === 'string' && there(a.of)) ofs.add(a.of); });
   const roles = /** @type {string[]} */ ([...ofs]), mainName = base?.main ?? (() => { let m = 'any'; for (const l of goal?.mid ? [...goal.watch ?? []].reverse() : leaves(goal?.win).reverse()) { const a = l[Object.keys(l)[0]]; if (typeof a?.group === 'string' && there(a.group) && R.ids(a.group).some(i => R.hostile(R.by(i).side))) m = a.group; } return m; })();
-  const J = judge({ R, step: () => S.step, world, spec, me: () => S.me.unit, lost: () => S.me.lost >= 0, lit: u => world.light(u.body.pos[0], u.body.pos[1], u.body.pos[2]) >= 0.5, worldSetup: Wd,
+  const J = judge({ R, step: () => S.step, world, spec, me: () => S.me.unit, lost: () => S.me.lost >= 0, fell: () => S.me.fell > 0, lit: u => world.light(u.body.pos[0], u.body.pos[1], u.body.pos[2]) >= 0.5, worldSetup: Wd,
     inflight: a => { if (a.from === undefined && (a.by ?? 'player') === 'player') return mag.mine(a.kind); const from = a.from === undefined ? null : R.ids(a.from); let n = 0; for (const s of S.live) if (s.on && (from ? from.includes(s.by) : !s.mine && !R.hostile(s.side)) && (a.kind ? INFLIGHT[s.cls] === a.kind || s.cls === a.kind : INFLIGHT[s.cls])) n++; return n; },
     carried: uid => { const u = R.by(uid), q = S.squads[u.group]; return q.more?.carried?.[q.members.indexOf(uid)] ?? null; },
     spotted: (side, uid, level, by) => { const I = S.intel[side]; for (const c of I.list) if (I.who[c.id]?.uid === uid && (level === 0 || c.level !== 'unknown') && (!by || c.by.includes(by))) return true; return false; },
@@ -139,9 +140,9 @@ export function openSim(parts, setup, rules, saved, host) {
   function enlistMinds() {
     for (const q of S.squads) q.members.forEach((id, i) => born(S.units[id - 1], i, q));
   }
-  /** 配齊一個單位：開場每個一次；從船上放出來的，放出來那一刻在那裡再配一次（分區帶著上次回來的樣子，彈和油補滿） @param {Unit} u @param {number} i 這一隊的第幾個 @param {import('./roster.js').Squad} q @param {{ pos: number[], hdg: number, speed: number, exit?: string }} [from] */
+  /** 配齊一個單位：開場每個一次；從船上放出來的，放出來那一刻在那裡再配一次（分區帶著上次回來的樣子，彈和油補滿） @param {Unit} u @param {number} i 這一隊的第幾個 @param {import('./roster.js').Squad} q @param {{ pos: number[], hdg: number, speed: number, exit?: string, anew?: boolean }} [from] `anew`＝全新的一架，不帶前面段的傷 */
   function born(u, i, q, from) {
-      const id = u.id, sp = spec[u.unit], more = q.more ?? {}, c = u.kept ?? more.carried?.[i] ?? null, cap = c?.cap ?? {}, own = more.initial ?? {}, bad = own.members ?? {};
+      const id = u.id, sp = spec[u.unit], more = q.more ?? {}, c = from?.anew ? null : u.kept ?? more.carried?.[i] ?? null, cap = c?.cap ?? {}, own = more.initial ?? {}, bad = own.members ?? {};
       // 帶入時 `worst` 壓的，和這一段自己的開場狀態取比較糟的
       const { ammo: capAmmo = 1, ...capped } = cap, initial = { ...own, ...capped, ...(cap.speedFrac === undefined ? {} : { speedFrac: Math.min(cap.speedFrac, own.speedFrac ?? 1) }) }, speed = from?.speed ?? c?.speed ?? u.speed0, at = from?.pos ?? u.at, hdg = from?.hdg ?? u.hdg0;
       const ammo = /** @type {Record<string, number>} */ ({ ...more.ammo });
@@ -271,8 +272,7 @@ export function openSim(parts, setup, rules, saved, host) {
     else if (e.kind === 'leave') rise();
     else if (e.kind === 'seat' && e.who) {
       if (whySit(e.who)) return; if (me.seated) rise();
-      const n = R.by(e.who.unit); Object.assign(me, { unit: n.id, seated: true, seat: e.who.seat, preset: e.who.preset, assists: [...e.who.assists], feel: e.who.turnFeel, since: S.step, held: {}, hold: {}, auto: {}, pilot: '', target: null, fast: false });
-      n.fine = true; act[n.id - 1].toFine?.(n.mind); emit('seat-in', { seat: me.seat, preset: me.preset }, { who: n.id });
+      take(R.by(e.who.unit), e.who.seat, e.who.preset, e.who.assists, e.who.turnFeel);
     } else if (e.kind === 'action') {
       const { a, v } = e;
       if (LEAVE.includes(a)) { if (a === 'tmp.result' && now()) me.key = 'now'; else me.key ??= 'leave'; urgent.on = true; return; }
@@ -287,6 +287,11 @@ export function openSim(parts, setup, rules, saved, host) {
       if (e.up) delete me.held[a]; else me.held[a] = v ?? true;
       edges.push(e.up ? { a, v, up: true } : { a, v });
     }
+  }
+  /** 坐進去 @param {Unit} u @param {string} seat @param {string} preset @param {readonly string[]} assists @param {string} feel */
+  function take(u, seat, preset, assists, feel) {
+    Object.assign(S.me, { unit: u.id, seated: true, seat, preset, assists: [...assists], feel, since: S.step, held: {}, hold: {}, auto: {}, pilot: '', target: null, fast: false });
+    u.fine = true; act[u.id - 1].toFine?.(u.mind); emit('seat-in', { seat, preset }, { who: u.id });
   }
   /** 自動：照送來的值設定，不是反過來切 @param {string | undefined} v */
   function pilot(v) { const me = S.me; if (!v) return; if (SHARE.includes(v)) { me.auto[v] = true; delete me.hold[v]; } else { me.pilot = v === 'off' ? '' : v; me.auto.helm = !!me.pilot; } }
@@ -397,11 +402,11 @@ export function openSim(parts, setup, rules, saved, host) {
   /** 射出去的時候用哪一份，落地就用哪一份 @param {Shot} s */
   const armOf = s => s.up && G?.weapon(s.weapon) || spec['#' + s.weapon];
   function flyShots() {
-    touches.length = 0; const n = S.step;
+    touches.length = 0; const n = S.step; if (S.live.length) grid.fill(S.units, S.live.length);
     for (const s of S.live) {
       if (s.born === n) continue;                                               // 剛射出的那一步不判
       const w = armOf(s), to = s.target ? R.by(s.target) ?? null : null; s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2];
-      parts.weapons[s.cls].step(w, s, to, world); s.run += dist(s.prev, s.pos); const t = mag.touch(s, S.units, world, near, ray, bodyOf); if (t) { touches.push(t); s.on = false; } else if (n >= s.dies) { touches.push({ shot: s, unit: 0, tau: 1, local: [0, 0, 0], normal: [0, 1, 0], at: [...s.pos], into: 'time' }); s.on = false; }
+      parts.weapons[s.cls].step(w, s, to, world); s.run += dist(s.prev, s.pos); const t = mag.touch(s, grid, world, near, ray, bodyOf); if (t) { touches.push(t); s.on = false; } else if (n >= s.dies) { touches.push({ shot: s, unit: 0, tau: 1, local: [0, 0, 0], normal: [0, 1, 0], at: [...s.pos], into: 'time' }); s.on = false; }
     }
     if (grazed.length) { if (grazed.length > 1) grazed.sort((a, b) => before(a.s, b.s)); for (const { s, u } of grazed) { J.feed(rec('near', u, from(s))); press(u, s); } grazed.length = 0; }
     if (n % 30 === 0) chase();
@@ -553,9 +558,26 @@ export function openSim(parts, setup, rules, saved, host) {
   }
   /** 玩家那一架沒了（離開座位以後也算）。中間段已經到了自己的收場、只在等東西落地的，不算 @param {Unit} u @param {boolean} [sure] */
   function lose(u, sure) {
-    const me = S.me; if (u.id !== me.unit || me.lost >= 0 || !setup.player) return; if (goal?.mid && S.end.due && !sure) return rise(); const o = base?.onPlayerLost ?? { do: 'end' }, takes = o.do === 'ai-takeover' || o.do === 'watch', left = o.do === 'next-unit' && o.lives != null ? Math.max(0, (setup.chainState?.livesLeft ?? o.lives) - 1) : null;
+    const me = S.me; if (u.id !== me.unit || me.lost >= 0 || !setup.player) return; if (goal?.mid && S.end.due && !sure) return rise(); const o = base?.onPlayerLost ?? { do: 'end' }, takes = o.do === 'ai-takeover' || o.do === 'watch', left = o.do === 'next-unit' && o.lives != null ? Math.max(0, (setup.chainState?.livesLeft ?? o.lives) - me.fell - 1) : null;
+    if (o.do === 'next-unit' && o.when === 'now' && left !== 0 && !stopped()) return swap(u, left);
     me.lost = S.step; urgent.on = true; me.kind = lostAs(o, left, goal?.ahead); me.needs = false;
-    emit('player-lost', { next: takes ? o.do : me.kind === 'trip' && goal.ahead === 'segs' ? 'next-unit' : 'end', afterSteps: takes ? 0 : LOST, livesLeft: left }, { who: u.id, ...(u.left ? { by: u.id, cause: u.outWhy } : (l => ({ by: l.by, cause: l.how, ...(l.credit ? { credit: l.credit } : {}) }))(lifeBlame(u, S.step))) }); rise();
+    emit('player-lost', { next: takes ? o.do : me.kind === 'trip' && goal.ahead === 'segs' ? 'next-unit' : 'end', afterSteps: takes ? 0 : LOST, livesLeft: left }, { who: u.id, ...culprit(u) }); rise();
+  }
+
+  /** 玩家那架沒了，這一刻起誰打的 @param {Unit} u */
+  const culprit = u => { if (u.left) return { by: u.id, cause: u.outWhy }; const l = lifeBlame(u, S.step); return { by: l.by, cause: l.how, ...(l.credit ? { credit: l.credit } : {}) }; };
+  /** 當場換一架：先離開座位，等幾秒回到開場的地方再坐回去。這一段沒有結束，也不算玩家沒了；「沒被打下來」那一類的條件從這裡起就拿不到了 @param {Unit} u @param {number | null} left */
+  function swap(u, left) {
+    const me = S.me; if (me.back >= 0) return; const wait = Math.max(1, Math.round((setup.rampage?.respawnSec ?? 3) * SEC));
+    me.fell++; me.back = S.step + wait; me.again = me.seated ? { seat: me.seat, preset: me.preset, assists: [...me.assists], feel: me.feel, auto: Object.fromEntries(Object.entries(me.auto).filter(([k]) => k !== 'helm')) } : null; urgent.on = true;
+    emit('player-lost', { next: 'next-unit', afterSteps: wait, livesLeft: left }, { who: u.id, ...culprit(u) }); rise();
+  }
+  /** 時候到了：同一個編號重配一架全新的。追著上一架的彈和情報都丟掉，不會一回來就被打。已經停手等結果的不再換 */
+  function comeBack() {
+    const me = S.me, u = mine(), a = me.again; me.back = -1; me.again = null; if (!u || stopped()) return; const q = S.squads[u.group];
+    for (const s of S.live) if (s.target === u.id) s.target = 0; for (const d of sides) { const I = S.intel[d]; for (let i = I.list.length - 1; i >= 0; i--) if (I.who[I.list[i].id]?.uid === u.id) I.list.splice(i, 1); }
+    renew(u, spec[u.unit]); born(u, q.members.indexOf(u.id), q, { pos: [...u.at], hdg: u.hdg0, speed: u.speed0, anew: true }); u.since = S.step; me.refill = {}; S.dry = false; S.bounds.level = 0; S.bounds.since = -1; S.pass.on = false; S.pass.shot.length = 0; S.pass.hits = 0; q.order = structuredClone(q.standing);
+    emit('spawn', {}, { who: u.id }); if (a) { take(u, a.seat, a.preset, a.assists, a.feel); Object.assign(me.auto, a.auto); }
   }
 
   // ════════ ⑨ 世界、邊界、紀錄 ════════
@@ -639,7 +661,7 @@ export function openSim(parts, setup, rules, saved, host) {
   function step(inputs) {
     const n = S.step; if (S.done.at >= 0 && n > S.done.at) return false; urgent.on = false; edges.length = 0;
     for (const u of S.units) if (u.entered) { const b = u.body, p = b.prevPos, r = b.prevRot; p[0] = b.pos[0]; p[1] = b.pos[1]; p[2] = b.pos[2]; r[0] = b.rot[0]; r[1] = b.rot[1]; r[2] = b.rot[2]; r[3] = b.rot[3]; }
-    for (const e of inputs) input(e);                                                                       // ①
+    if (S.me.back >= 0 && n >= S.me.back) comeBack(); for (const e of inputs) input(e);                                                                       // ①
     T.each(n); if (n % RATES.judge === 0) T.look(n); if (!truce()) { admit(); waves.each(); } H.each(n);                                            // ②
     for (const q of S.squads) if ((n + q.index) % RATES.judge === 0) steerSquad(q);                           // ③
     for (const u of S.units) if (u.entered && u.left === null && u.presence !== 'decor' && u.body.life !== 'gone') { drivePilot(u); act[u.id - 1].pose(u.mind, u.body); }   // ③④

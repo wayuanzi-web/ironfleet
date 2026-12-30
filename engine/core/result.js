@@ -25,5 +25,5 @@ export function battleResult(sim) {
   }
   const o = base?.onPlayerLost, lives = o?.do === 'next-unit' ? (/** @type {any} */ (sim.ctx.setup.chainState)?.livesLeft ?? o.lives) : null, main = S.end.wonAt !== null ? 'win' : got.outcome;
   return { outcome: got.outcome, step: S.done.set, waited: S.end.dueAt ? S.done.set - Math.round(S.end.dueAt * 60) : 0, ended: got.ended, chain: onward(sim.goal, got.ended, got.outcome), because: { text: got.text || line(main, got.ended), args: { sec: Math.round(S.done.set / 60) } }, stars: got.stars, partialStars: got.partialStars, starCap: S.end.cap,
-    units: S.units.map(unitResult), worldState: sim.closeWorld(), counts, tally: got.tally, chose: { ...S.time.chose }, livesLeft: lives === null || lives === undefined ? null : Math.max(0, lives - (S.me.lost >= 0 ? 1 : 0)), mode: got.mode ?? null, key: S.key.slice(-20) };
+    units: S.units.map(unitResult), worldState: sim.closeWorld(), counts, tally: got.tally, chose: { ...S.time.chose }, livesLeft: lives === null || lives === undefined ? null : Math.max(0, lives - S.me.fell - (S.me.lost >= 0 ? 1 : 0)), mode: got.mode ?? null, key: S.key.slice(-20) };
 }
