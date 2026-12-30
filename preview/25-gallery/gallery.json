@@ -395,7 +395,14 @@
     {"id": "us-air-intermediate-blue", "name": "美軍機中間藍 ANA 608", "srgb": [97,112,125]},
     {"id": "us-air-dark-ghost-gray", "name": "現代美軍機深灰 FS 36320", "srgb": [139,150,159]},
     {"id": "us-air-light-ghost-gray", "name": "現代美軍機淺灰 FS 36375", "srgb": [155,163,170]},
-    {"id": "us-ship-haze-gray-modern", "name": "現代美軍艦霧灰 FS 36270", "srgb": [130,136,139]}
+    {"id": "us-ship-haze-gray-modern", "name": "現代美軍艦霧灰 FS 36270", "srgb": [130,136,139]},
+    {"id": "jp-air-fabric-gray", "name": "零戰蒙布中性灰", "srgb": [119,123,111]},
+    {"id": "jp-air-cockpit-mitsubishi", "name": "三菱座艙內綠", "srgb": [82,85,67]},
+    {"id": "jp-air-cockpit-nakajima", "name": "中島座艙內黃綠", "srgb": [131,137,90]},
+    {"id": "jp-air-primer-aotake", "name": "日軍機青竹色防鏽底漆", "srgb": [0,82,54]},
+    {"id": "jp-air-prop-brown", "name": "日軍機螺旋槳茶褐色", "srgb": [113,75,67]},
+    {"id": "us-ord-band-yellow", "name": "美軍彈藥黃環（高爆）", "srgb": [251,172,0]},
+    {"id": "us-ord-band-brown", "name": "美軍彈藥棕環（低爆藥）", "srgb": [125,88,65]}
   ],
   "models": [
     {
