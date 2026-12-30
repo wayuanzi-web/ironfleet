@@ -74,6 +74,6 @@ export const LIST = { chapters: [{ id: 'trial', scenes: [{ campaign: `${PACK}.fi
 export const PICK = { campaign: CAMPAIGN, scene: 'a', chain: 'one', arms: /** @type {const} */ ('breakthrough') };
 /** 這一頁自己的字 */
 export const WORDS = { 'unit.ship': '戰艦', 'trial.title': '試玩：第一次出擊', 'card.trial': '試玩用的一場：一架噴射機、一艘戰艦、一片海。開火、船和雷達是替身，看的是從選擇到結算走不走得順。\n遊戲改了：整場都是假的。',
-  'trial.scene.a': '直接開打', 'trial.scene.b': '先選進場', 'trial.scene.c': '大群來襲', 'unit.escort': '驅逐艦', 'unit.bandit': '敵機', 'trial.role.wing': '僚機', 'trial.who': '你開一架噴射機，掛著反艦飛彈。', 'trial.ways.wing.who': '你是僚機，從西南方較高的地方來。', 'trial.goal': '擊沉前方 8 公里的戰艦。', 'trial.care': '高度低的時候先拉起來再轉彎。',
+  'trial.scene.a': '直接開打', 'trial.scene.b': '先選進場', 'trial.scene.c': '大群來襲', 'unit.air': '飛機', 'trial.role.wing': '僚機', 'trial.who': '你開一架噴射機，掛著反艦飛彈。', 'trial.ways.wing.who': '你是僚機，從西南方較高的地方來。', 'trial.goal': '擊沉前方 8 公里的戰艦。', 'trial.care': '高度低的時候先拉起來再轉彎。',
   'trial.way.title': '從哪裡進場', 'trial.way.low': '貼著海面，正前方 8 公里', 'trial.way.high': '4500 公尺高空，12 公里外', 'trial.way.side': '繞到東邊，貼近艦身', 'trial.way.side-cost': '最近，也最趕',
   'trial.star.historic.1': '擊沉它', 'trial.star.historic.2': '7 分鐘內擊沉', 'trial.star.historic.3': '命中 3 次', 'trial.brief': '一艘戰艦在前方 8 公里。飛過去，投彈，看它沉。', 'trial.star.breakthrough.1': '擊沉它', 'trial.star.breakthrough.2': '5 分鐘內擊沉', 'trial.star.breakthrough.3': '命中 4 次' };
