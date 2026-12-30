@@ -1,0 +1,30 @@
+{
+ "schema": 1,
+ "zones": [
+  {"zone":"bow","kind":"hull","hp":110,"effects":["speed"],"fire":0.3,"recoverSec":0},
+  {"zone":"mid","kind":"hull","hp":220,"effects":["power"],"fire":0.5,"recoverSec":0},
+  {"zone":"stern","kind":"hull","hp":120,"effects":["rudder"],"fire":0.4,"recoverSec":0},
+  {"zone":"tank-1","kind":"fuel","hp":90,"effects":[],"fire":1},
+  {"zone":"tank-2","kind":"fuel","hp":90,"effects":[],"fire":1},
+  {"zone":"tank-3","kind":"fuel","hp":90,"effects":[],"fire":1},
+  {"zone":"tank-4","kind":"fuel","hp":90,"effects":[],"fire":1},
+  {"zone":"pump-room","kind":"engine","hp":60,"effects":[{"speed":0.7}],"fire":0.8,"recoverSec":0},
+  {"zone":"engine","kind":"engine","hp":110,"effects":["power"],"fire":0.6,"recoverSec":0},
+  {"zone":"engine-casing","kind":"engine","hp":60,"effects":[{"speed":0.7}],"fire":0.6,"recoverSec":0},
+  {"zone":"magazine-1","kind":"magazine","hp":45,"effects":[],"fire":1},
+  {"zone":"magazine-2","kind":"magazine","hp":45,"effects":[],"fire":1},
+  {"zone":"gun-forward","kind":"turret","hp":30,"effects":["guns"],"fire":0.2,"suppress":14,"recoverSec":15},
+  {"zone":"gun-aft","kind":"turret","hp":30,"effects":["guns"],"fire":0.2,"suppress":14,"recoverSec":15},
+  {"zone":"aa-forward","kind":"aa","hp":25,"effects":["guns"],"fire":0.2,"suppress":10,"recoverSec":15},
+  {"zone":"aa-aft","kind":"aa","hp":25,"effects":["guns"],"fire":0.2,"suppress":10,"recoverSec":15},
+  {"zone":"bridge","kind":"bridge","hp":55,"effects":["firecontrol"],"fire":0.5,"suppress":20,"recoverSec":20},
+  {"zone":"funnel","kind":"funnel","hp":40,"effects":[{"speed":0.8}],"fire":0.2,"recoverSec":0},
+  {"zone":"foremast","kind":"radar","hp":20,"effects":["firecontrol"],"fire":0.1,"suppress":10,"recoverSec":20},
+  {"zone":"mainmast","kind":"radar","hp":20,"effects":[],"fire":0.1,"suppress":10,"recoverSec":20},
+  {"zone":"refuel","kind":"building","hp":25,"effects":[],"fire":0.4},
+  {"zone":"rudder","kind":"rudder","hp":45,"effects":["rudder"],"fire":0,"recoverSec":0}
+ ],
+ "aimCells": {"bow":[-43],"mid":[-25,-7,11],"stern":[41,62]},
+ "aimScatterM": 6,
+ "estimated": ["全部"]
+}
