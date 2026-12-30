@@ -55,7 +55,7 @@ export const T = {
   pos: { k: 'pos', s: '位置：`[東, 北]` 或 `"@接點"`' },
   poss: { k: 'poss', s: '位置，或位置的清單' },
   path: { k: 'path', s: '一串位置，或 `"@lane_…"`、`"@rwy_…"`' },
-  spots: { k: 'spots', s: '清單［進場點］，或 `"@集合"`' },
+  spots: { k: 'spots', t: { k: 'o', n: '進場點', s: '〔進場點〕' }, s: '清單［進場點］，或 `"@集合"`' },
   anchor: (...p) => ({ k: 'anchor', p, s: p.length ? p.map((x) => `\`"@${x}…"\``).join('／') : '接點' }),
   area: { k: 'anchor', p: ['area_', 'line_', 'beach_', 'rwy_', 'lane_', 'pier_'], s: '`"@area_…"`／`"@line_…"`／`"@beach_…"`／`"@rwy_…"`' },
   // 戰役檔裡互相指

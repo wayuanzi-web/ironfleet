@@ -192,6 +192,6 @@ export const LOCAL = {
   分區: { check(v, p, c) { need(({ box: ['size'], sphere: ['r'], capsule: ['r', 'to'], section: ['z0', 'z1'] })[v.shape] ?? [], `形狀 ${v.shape} `, v, p, c); } },
 };
 /** 只動環境與位置：指定打法、兩種兵器的差別（無雙走得到的段）共用 */
+export const PLACE = /^(env|areas)(\.|$)|^groups\.[^.]+\.(at|offset|hdg|alt|formation)(\.|$)|^roles\.[^.]+\.start(\.(at|hdg|alt))?$|^world\.anchors\./;
 /** 指定打法另外准改的：開場往哪裡走 */
 export const BOUND = /^groups\.[^.]+\.order\.(at|aheadM)$/;
-export const PLACE = /^(env|areas)(\.|$)|^groups\.[^.]+\.(at|offset|hdg|alt|formation)(\.|$)|^roles\.[^.]+\.start(\.(at|hdg|alt))?$|^world\.anchors\./;
