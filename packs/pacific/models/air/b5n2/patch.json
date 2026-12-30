@@ -1,0 +1,123 @@
+{
+ "schema": 1,
+ "from": {
+  "file": "tools/models/patches/plane/seed.mjs",
+  "commit": "自製"
+ },
+ "type": "air",
+ "groundY": 1.96,
+ "steps": [
+  {
+   "do": "anchors",
+   "on": ["airframe"],
+   "why": "分區、槍口、掛點、眼睛、起火冒煙爆點漏油、切面、破口、會掉的零件。代號照零戰二一型的叫法；切面在襟翼外端與折線中間；掛點三組是三選一：魚雷或八十番、兩枚 250 公斤、六枚 60 公斤",
+   "zones": [
+    {"zone": "nose", "shape": "sphere", "at": [0, 0, -2.85], "r": 0.75},
+    {"zone": "oil", "shape": "box", "at": [0, -0.6, -2.2], "size": [0.5, 0.35, 0.8]},
+    {"zone": "cockpit", "shape": "box", "at": [0, 0.65, 0.6], "size": [0.8, 0.95, 3.7]},
+    {"zone": "body", "shape": "capsule", "at": [0, 0, -1.7], "to": [0, 0, 2.4], "r": 0.6},
+    {"zone": "rear", "shape": "capsule", "at": [0, 0.1, 2.8], "to": [0, 0.18, 4.8], "r": 0.36},
+    {"zone": "fuelL", "shape": "box", "at": [-1.3, -0.46, -0.1], "size": [1.4, 0.4, 2.2]},
+    {"zone": "fuelR", "shape": "box", "at": [1.3, -0.46, -0.1], "size": [1.4, 0.4, 2.2]},
+    {"zone": "wingL", "shape": "box", "at": [-2.8, -0.38, -0.15], "size": [1.5, 0.5, 2.7]},
+    {"zone": "wingR", "shape": "box", "at": [2.8, -0.38, -0.15], "size": [1.5, 0.5, 2.7]},
+    {"zone": "wingtipL", "shape": "box", "at": [-5.65, -0.1, -0.25], "size": [4.1, 0.6, 2.5]},
+    {"zone": "wingtipR", "shape": "box", "at": [5.65, -0.1, -0.25], "size": [4.1, 0.6, 2.5]},
+    {"zone": "fin", "shape": "box", "at": [0, 1.05, 5.35], "size": [0.3, 1.5, 1.7]},
+    {"zone": "stabL", "shape": "box", "at": [-1.5, 0.32, 5.0], "size": [2.7, 0.25, 1.6]},
+    {"zone": "stabR", "shape": "box", "at": [1.5, 0.32, 5.0], "size": [2.7, 0.25, 1.6]}
+   ],
+   "points": {
+    "fire_nose": {"at": [0, 0.1, -2.85], "sizeM": 1.3, "zone": "nose"},
+    "smoke_nose": {"at": [0, 0.1, -2.85], "sizeM": 1.3, "zone": "nose"},
+    "smoke_cockpit": {"at": [0, 0.75, 0.3], "sizeM": 0.7, "zone": "cockpit"},
+    "fire_body": {"at": [0, 0.05, -0.8], "sizeM": 1.1, "zone": "body"},
+    "smoke_body": {"at": [0, 0.05, -0.8], "sizeM": 1.1, "zone": "body"},
+    "blast_body": {"at": [0, 0.05, -0.8], "sizeM": 1.1, "zone": "body"},
+    "leak_body": {"at": [0, 0.05, -0.8], "sizeM": 1.1, "zone": "body"},
+    "smoke_rear": {"at": [0, 0.2, 3.2], "sizeM": 0.6, "zone": "rear"},
+    "fire_wingL": {"at": [-2.8, -0.38, -0.2], "sizeM": 1.0, "zone": "wingL"},
+    "smoke_wingL": {"at": [-2.8, -0.38, -0.2], "sizeM": 1.0, "zone": "wingL"},
+    "smoke_wingtipL": {"at": [-5.4, -0.12, -0.3], "sizeM": 0.6, "zone": "wingtipL"},
+    "fire_fuelL": {"at": [-1.3, -0.46, -0.1], "sizeM": 1.4, "zone": "fuelL"},
+    "smoke_fuelL": {"at": [-1.3, -0.46, -0.1], "sizeM": 1.4, "zone": "fuelL"},
+    "blast_fuelL": {"at": [-1.3, -0.46, -0.1], "sizeM": 1.4, "zone": "fuelL"},
+    "leak_fuelL": {"at": [-1.3, -0.46, -0.1], "sizeM": 1.4, "zone": "fuelL"},
+    "smoke_stabL": {"at": [-1.4, 0.32, 5.0], "sizeM": 0.6, "zone": "stabL"},
+    "fire_wingR": {"at": [2.8, -0.38, -0.2], "sizeM": 1.0, "zone": "wingR"},
+    "smoke_wingR": {"at": [2.8, -0.38, -0.2], "sizeM": 1.0, "zone": "wingR"},
+    "smoke_wingtipR": {"at": [5.4, -0.12, -0.3], "sizeM": 0.6, "zone": "wingtipR"},
+    "fire_fuelR": {"at": [1.3, -0.46, -0.1], "sizeM": 1.4, "zone": "fuelR"},
+    "smoke_fuelR": {"at": [1.3, -0.46, -0.1], "sizeM": 1.4, "zone": "fuelR"},
+    "blast_fuelR": {"at": [1.3, -0.46, -0.1], "sizeM": 1.4, "zone": "fuelR"},
+    "leak_fuelR": {"at": [1.3, -0.46, -0.1], "sizeM": 1.4, "zone": "fuelR"},
+    "smoke_stabR": {"at": [1.4, 0.32, 5.0], "sizeM": 0.6, "zone": "stabR"},
+    "smoke_fin": {"at": [0, 1.1, 5.35], "sizeM": 0.5, "zone": "fin"},
+    "smoke_oil": {"at": [0, -0.74, -2.1], "sizeM": 0.6, "zone": "oil"},
+    "leak_oil": {"at": [0, -0.74, -2.1], "sizeM": 0.6, "zone": "oil"}
+   },
+   "muzzles": {"rear": {"at": [0, 0.855, 3.0], "dir": [0, 0, 1]}},
+   "hardpoints": {
+    "belly": {"at": [0.2, -0.745, -0.3], "kinds": ["torpedo", "bomb"], "maxKg": 850},
+    "heavyL": {"at": [-0.32, -0.73, 0], "kinds": ["bomb"], "maxKg": 250},
+    "heavyR": {"at": [0.32, -0.73, 0], "kinds": ["bomb"], "maxKg": 250},
+    "bombFL": {"at": [-0.32, -0.72, -1.05], "kinds": ["bomb"], "maxKg": 60},
+    "bombFR": {"at": [0.32, -0.72, -1.05], "kinds": ["bomb"], "maxKg": 60},
+    "bombML": {"at": [-0.32, -0.72, 0.15], "kinds": ["bomb"], "maxKg": 60},
+    "bombMR": {"at": [0.32, -0.72, 0.15], "kinds": ["bomb"], "maxKg": 60},
+    "bombAL": {"at": [-0.32, -0.65, 1.35], "kinds": ["bomb"], "maxKg": 60},
+    "bombAR": {"at": [0.32, -0.65, 1.35], "kinds": ["bomb"], "maxKg": 60}
+   },
+   "eyes": {
+    "pilot": {"at": [0, 0.93, -0.49]},
+    "observer": {"at": [0, 0.91, 0.54]},
+    "gunner": {"at": [0, 0.91, 1.6], "dir": [0, 0, 1]}
+   },
+   "breaches": {
+    "nose_r": {"zone": "nose", "at": [0.6, 0.12, -2.75], "size": [0.6, 0.45], "look": "tear", "dir": [1, 0, 0], "deepM": 0.35},
+    "nose_l": {"zone": "nose", "at": [-0.59, 0.2, -2.85], "size": [0.4, 0.35], "look": "bullets", "dir": [-1, 0, 0], "when": 0.35},
+    "oil": {"zone": "oil", "at": [0.12, -0.7, -1.9], "size": [0.3, 0.3], "look": "hole", "dir": [0.3, -1, 0]},
+    "cockpit_l": {"zone": "cockpit", "at": [-0.5, 0.38, 0.3], "size": [0.8, 0.3], "look": "bullets", "dir": [-1, 0, 0]},
+    "body_r": {"zone": "body", "at": [0.47, 0.05, 1.5], "size": [0.6, 0.45], "look": "hole", "dir": [1, 0, 0], "deepM": 0.6},
+    "body_l": {"zone": "body", "at": [-0.57, 0.1, -1.3], "size": [0.5, 0.4], "look": "peel", "dir": [-1, 0, 0]},
+    "rear_l": {"zone": "rear", "at": [-0.33, 0.1, 3.35], "size": [0.8, 0.35], "look": "bullets", "dir": [-1, 0, 0]},
+    "fuel_l": {"zone": "fuelL", "at": [-1.35, -0.25, -0.4], "size": [0.7, 0.6], "look": "peel", "dir": [0, 1, 0], "deepM": 0.15},
+    "fuel_r": {"zone": "fuelR", "at": [1.35, -0.25, -0.4], "size": [0.7, 0.6], "look": "peel", "dir": [0, 1, 0], "deepM": 0.15},
+    "wing_l": {"zone": "wingL", "at": [-2.8, -0.22, -0.4], "size": [0.9, 0.7], "look": "bullets", "dir": [0, 1, 0]},
+    "wing_r": {"zone": "wingR", "at": [2.8, -0.22, -0.2], "size": [0.6, 0.5], "look": "tear", "dir": [0, 1, 0], "deepM": 0.12},
+    "wingtip_l": {"zone": "wingtipL", "at": [-5.2, 0.0, -0.5], "size": [0.6, 0.5], "look": "hole", "dir": [0, 1, 0]},
+    "wingtip_r": {"zone": "wingtipR", "at": [5.0, -0.02, -0.5], "size": [0.8, 0.6], "look": "bullets", "dir": [0, 1, 0]},
+    "fin_l": {"zone": "fin", "at": [-0.05, 0.95, 5.1], "size": [0.4, 0.4], "look": "bullets", "dir": [-1, 0, 0]},
+    "fin_r": {"zone": "fin", "at": [0.05, 1.15, 5.2], "size": [0.3, 0.3], "look": "hole", "dir": [1, 0, 0]},
+    "stab_l": {"zone": "stabL", "at": [-1.3, 0.38, 4.8], "size": [0.5, 0.35], "look": "bullets", "dir": [0, 1, 0]},
+    "stab_r": {"zone": "stabR", "at": [1.2, 0.38, 4.8], "size": [0.3, 0.3], "look": "hole", "dir": [0, 1, 0]}
+   },
+   "drops": {
+    "prop": {"zone": "nose", "nodes": ["prop"]},
+    "canopy": {"zone": "cockpit", "nodes": ["canopy"]},
+    "rear_gun": {"zone": "cockpit", "nodes": ["rearGun"]},
+    "door_l": {"zone": "fuelL", "nodes": ["doorML"], "when": 0.7},
+    "door_r": {"zone": "fuelR", "nodes": ["doorMR"], "when": 0.7},
+    "gear_l": {"zone": "wingL", "nodes": ["gearML"]},
+    "gear_r": {"zone": "wingR", "nodes": ["gearMR"]},
+    "aileron_l": {"zone": "wingtipL", "nodes": ["ailL"], "when": 0.7},
+    "flap_l": {"zone": "wingL", "nodes": ["flapL"], "when": 0.7},
+    "elevator_l": {"zone": "stabL", "nodes": ["elevL"], "when": 0.7},
+    "fold_l": {"zone": "wingtipL", "nodes": ["foldL"]},
+    "aileron_r": {"zone": "wingtipR", "nodes": ["ailR"], "when": 0.7},
+    "flap_r": {"zone": "wingR", "nodes": ["flapR"], "when": 0.7},
+    "elevator_r": {"zone": "stabR", "nodes": ["elevR"], "when": 0.7},
+    "fold_r": {"zone": "wingtipR", "nodes": ["foldR"]},
+    "rudder": {"zone": "fin", "nodes": ["rudR"]},
+    "hook": {"zone": "rear", "nodes": ["hook"], "when": 0.7}
+   },
+   "cuts": [
+    {"id": "wingL", "axis": "x", "at": -3.3},
+    {"id": "wingR", "axis": "x", "at": 3.3},
+    {"id": "nose", "axis": "z", "at": -2.3},
+    {"id": "tail", "axis": "z", "at": 3.1}
+   ],
+   "expect": {"tris": 12, "box": [[-7.76, -1.96, -4.1], [7.76, 1.74, 6.2]], "at": [0, 0, 0]}
+  }
+ ]
+}

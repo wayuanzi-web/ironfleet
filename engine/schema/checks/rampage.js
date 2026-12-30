@@ -1,7 +1,7 @@
 // 無雙：倍增的對象、兩種兵器的敵軍要一樣、玩家加強、目標時間和場長上限（規定 31）。
 import { members } from './segments.js';
 import { countOf } from './numbers.js';
-import { rampageArms, pickOf, expand, segsOf } from '../expand.js';
+import { rampageArms, pickOf, expand, segsOf, stepId } from '../expand.js';
 import { goalOf, taskOf, named } from './goals.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -26,6 +26,37 @@ export function checkRampage(file, report) {
   }
   for (const c of file.chains) if (rampageArms(c).length && !segsOf(file, c).some((S) => S.rampage?.scale?.length)) report.bad(`chains.${c.id}`, '開無雙走得到，可是沒有一段有倍增的敵群（scale）');
   sameEnemies(file, report);
+  for (const c of file.chains) for (const a of rampageArms(c)) onward(c, expand(file, pickOf(c.id, a, 2)).file, report);
+}
+/**
+ * 前段倍增過、又帶進後段的：總數照帶進來的，不再乘。後段也要有進場表接著管（不然多出來的沒有地方放），
+ * 而且一筆管的隊要和前段一樣，第幾個是誰才對得上
+ */
+function onward(ch, file, report) {
+  const seg = (s) => file.segments.find((S) => S.id === s.seg);
+  const lineOf = (S, g) => S.rampage?.scale?.find((x) => members(S, x.group).includes(g));
+  ch.steps.forEach((s, i) => {
+    const S = seg(s);
+    for (const c of S?.carry ?? []) {
+      const [g] = c.group ? members(S, c.group) : [];
+      const G = S.groups.find((x) => x.id === g);
+      if (!G) continue;
+      for (const from of ch.steps.slice(0, i).filter((x) => stepId(x) === c.from || x.seg === c.from)) {
+        const B = seg(from);
+        const src = B && members(B, c.group);
+        const was = src && lineOf(B, src[0]);
+        if (!was) continue;
+        const p = `segments.${S.id}.rampage.scale`;
+        const now = lineOf(S, g);
+        if (!now) { report.bad(p, `${g} 在 ${B.id} 倍增過又帶過來，這一段也要有一筆管它（總數照帶進來的，不會再乘）`); continue; }
+        const [a, b] = [members(B, was.group), members(S, now.group)];
+        const same = a.length === b.length && a.every((x) => b.includes(x));
+        if (!same && (b.length > 1 || was.queue?.length)) report.bad(`${p}.${idOf(now)}`, `${g} 在 ${B.id} 倍增過又帶過來，這一筆管的隊要和 ${B.id} 那一筆一樣（${a.join('、')}）${was.queue?.length ? '' : '，或只管它一隊'}`);
+        const n = src.reduce((k, x) => k + countOf(B.groups.find((y) => y.id === x) ?? { count: 0 }), 0);
+        if (typeof G.count !== 'object' && src.every((x) => typeof B.groups.find((y) => y.id === x)?.count !== 'object') && countOf(G) !== n) report.bad(`segments.${S.id}.groups.${g}.count`, `${g} 在 ${B.id} 是 ${n} 個、倍增過又帶過來，這一段也要寫 ${n} 個`);
+      }
+    }
+  });
 }
 function scale(file, S, p, report) {
   const mine = playerSides(S);
