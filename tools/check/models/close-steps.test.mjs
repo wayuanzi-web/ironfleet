@@ -55,3 +55,9 @@ test('近景和平常版不一樣的各種樣子：多了、掛錯地方、少�
 test('兩邊的轉軸位置不同，上一層也不同：轉軸照平常版，網格全部留在原地', () => {
   const c = toy('CLOSE', { T: [0, 7, 1], G: [0, 0, -1] }); const at = (n) => bbox(triangles(find(c, n))); const was = ['T1_m', 'T1g0_m'].map(at); const n = toy('LOD0'); mirror(n, c); ['T1_m', 'T1g0_m'].forEach((k, i) => { for (const e of ['lo', 'hi']) at(k)[e].forEach((v, j) => assert.ok(Math.abs(v - was[i][e][j]) < 1e-5, k)); }); for (const k of ['T1', 'T1g0']) assert.deepEqual(find(c, k).getWorldTranslation(), find(n, k).getWorldTranslation());
 });
+test('closeSteps 和會掉的零件一起寫：切出來的舵、螺旋槳還在，煙囪平常版與近景都搬走，三角形一個不差', async (t) => {
+  const steps = (drops) => [cut({ prop1: [PROP], rud1: [RUD] }), turn('prop1', [10.8, -7.6, 99.6], [0, 0, 1]), turn('rud1', [0, -5.5, 123.5], [0, 1, 0]), ...real().map((s) => (s.do === 'anchors' && drops ? { ...s, drops } : s))]; const FUNNEL = { funnel: { zone: 'mid', pick: [{ x: [-5, 5], y: [16.4, 31.5], z: [14, 31] }], pivot: [0, 17, 22], fall: [1, 0, 0] } };
+  const go = async (drops) => { const x = await ship(t, steps(drops), { close: true }); patch(x, (v) => { v.closeSteps = [cut({ prop1: [PROP], rud1: [RUD] })]; }); await accept(x.s.repo(), x.s.repo().models.get('_fake.big')); const r = await x.build(); return [await open(x.s, r.index.layers.near), await open(x.s, r.index.layers.close[0])]; };
+  const [a, b] = [await go(null), await go(FUNNEL)]; const size = (d, n) => bbox(triangles(find(d, n))); const all = (d, i) => triangles(find(d, i ? 'CLOSE' : 'LOD0')).length;
+  for (const i of [0, 1]) { const name = i ? '近景' : '平常版'; assert.equal(find(a[i], 'drop_funnel'), null); assert.ok(own(find(b[i], 'drop_funnel')) > 1000, `${name}的煙囪沒有搬走`); assert.equal(all(b[i], i), all(a[i], i), `${name}的三角形數變了`); for (const n of ['prop1', 'rud1']) { assert.equal(triangles(find(b[i], n)).length, triangles(find(a[i], n)).length); assert.deepEqual(size(b[i], n), size(a[i], n), `${name}的 ${n}`); } }
+});
