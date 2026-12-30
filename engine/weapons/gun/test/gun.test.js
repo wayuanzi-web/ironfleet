@@ -27,6 +27,13 @@ test('散布：上下左右各自常態，寬度和武器檔寫的一樣', () =>
   const wide = (l) => Math.sqrt(l.reduce((a, v) => a + v * v, 0) / l.length); assert.ok(Math.abs(wide(x) / 0.003 - 1) < 0.05); assert.ok(Math.abs(wide(y) / 0.001 - 1) < 0.05);
 });
 test('太遠的不能射；沒有目標、沒寫最遠的不擋', () => { const far = { ...W, release: { maxRangeM: 900 } }; assert.equal(gun.canFire(far, crew(), mark([0, 1000, -2000]), null), 'too-far'); assert.equal(gun.canFire(far, crew(), mark([0, 1000, -500]), null), ''); assert.equal(gun.canFire(far, crew(), null, null), ''); assert.equal(gun.canFire(W, crew(), mark([0, 1000, -9000]), null), ''); });
+test('逐座開砲：從那座砲口出去、自己算提前點、距離從砲口量；瞄準誤差和彈的散布照平方和加', () => {
+  const at = [30, 20, -60], ship = { ...crew({ pos: [0, 0, 0], vel: [0, 0, -10] }), gun: { id: 'a', at, errRad: 0, rounds: 1 } }, foe = mark([900, 400, -60], [0, 0, 120]), s = shot(); gun.spawn(W, ship, foe, [], stream(1, 'g'), s); assert.deepEqual(s.pos, at);
+  const p = [...foe.body.pos]; let best = 1e9; for (let n = 0; n < 120; n++) { fall(s, 0, null); for (let i = 0; i < 3; i++) p[i] += foe.body.vel[i] / 60; best = Math.min(best, Math.hypot(...s.pos.map((x, i) => x - p[i]))); } assert.ok(best < 11, `最近 ${best}`);
+  gun.spawn(W, ship, mark([0, 0, -100], [0, 0, -3000]), [], stream(1, 'g'), s); assert.ok(Math.abs(s.vel[0]) < 1e-6 && s.vel[2] < -1000, '算不到提前點就不偏');
+  const far = { ...W, release: { maxRangeM: 900 } }; assert.equal(gun.canFire(far, ship, mark([920, 20, -60]), null), ''); assert.equal(gun.canFire(far, { ...ship, gun: null }, mark([920, 20, -60]), null), 'too-far');
+  const rng = stream(5, 'g'), x = []; for (let i = 0; i < 4000; i++) { gun.spawn({ ...W, dispersion: { deflFrac: 0.003, rangeFrac: 0 } }, { ...ship, body: { ...ship.body, vel: [0, 0, 0] }, gun: { ...ship.gun, errRad: 0.004 } }, null, [], rng, s); x.push(s.vel[0] / 1000); } assert.ok(Math.abs(Math.sqrt(x.reduce((a, v) => a + v * v, 0) / x.length) / 0.005 - 1) < 0.05);
+});
 test('在戰場核心裡：兩邊的砲座都打得到對方的飛機，傷害走同一個接口', () => {
   for (const [mine, foe] of [['red', 'blue'], ['blue', 'red']]) {
     const b = open({ groups: [group('bb', 'red', 'hull', [0, 0, -39000]), group('post', mine, 'post', [0, 0, 0], { order: { to: 'post', do: 'attack', target: 'cap' } }), group('cap', foe, 'jet', [0, 500, 900], { speed: 120, order: { to: 'cap', do: 'goto', at: [0, 0, -9000], alt: 500 } })] }, { weapons: { ...WEAPONS, gun } }), ev = run(b, 14), post = [...b.snapshot().units.values()].find((u) => u.group === 'post')?.id;

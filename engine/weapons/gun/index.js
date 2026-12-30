@@ -33,17 +33,19 @@ export const harm = w => ({ kind: w.damage?.kind ?? 'blast', power: w.damage?.po
 /** 飛幾步 @param {any} w */
 const steps = w => Math.round((w.flight?.lifeSec ?? LIFE) / STEP);
 
+/** 逐座開砲的那一座：砲口在世界的哪裡、瞄準誤差（弧度）；沒有就是固定在機頭的 @param {any} from @returns {{ at: ArrayLike<number>, errRad?: number } | null} */
+const mount = from => from.gun ?? null;
 /** @type {Weapon} */
 export const gun = {
-  canFire(w, from, to) { const far = w.release?.maxRangeM; return to && far && Math.hypot(...to.body.pos.map((p, i) => p - from.body.pos[i])) > far ? 'too-far' : ''; },
-  /** 固定在機頭的朝機頭射；`aim[0].lead` 的（會轉的砲座）自己算提前點；`aim[0].dir` 是直接給方向 */
+  canFire(w, from, to) { const far = w.release?.maxRangeM, o = mount(from)?.at ?? from.body.pos; return to && far && Math.hypot(to.body.pos[0] - o[0], to.body.pos[1] - o[1], to.body.pos[2] - o[2]) > far ? 'too-far' : ''; },
+  /** 固定在機頭的朝機頭射；`aim[0].lead` 的（會轉的砲座）自己算提前點；`aim[0].dir` 是直接給方向。有 `from.gun` 的從那座砲口出去，有目標就自己算提前點 */
   spawn(w, from, to, aim, rng, s) {
-    const b = from.body, a = aim?.[0]; turn(b.rot, 0, 0, -1, F); if (a?.dir) for (let i = 0; i < 3; i++) F[i] = a.dir[i];
-    else if (to && a?.lead && lead(b.pos, b.vel, to.body, w.speed, D) > 0) for (let i = 0; i < 3; i++) F[i] = D[i];
-    // 兩個和射向垂直的方向，散布各自常態
+    const b = from.body, a = aim?.[0], g = mount(from), o = g?.at ?? b.pos; turn(b.rot, 0, 0, -1, F); if (a?.dir) for (let i = 0; i < 3; i++) F[i] = a.dir[i];
+    else if (to && (g || a?.lead) && lead(o, b.vel, to.body, w.speed, D) > 0) for (let i = 0; i < 3; i++) F[i] = D[i];
+    // 兩個和射向垂直的方向，散布各自常態；砲座的瞄準誤差和彈的散布是兩回事，照平方和加在一起
     const flat = Math.hypot(F[0], F[2]); if (flat > 1e-6) { R[0] = -F[2] / flat; R[1] = 0; R[2] = F[0] / flat; } else { R[0] = 1; R[1] = 0; R[2] = 0; } U[0] = R[1] * F[2] - R[2] * F[1]; U[1] = R[2] * F[0] - R[0] * F[2]; U[2] = R[0] * F[1] - R[1] * F[0];
-    const x = normal(rng) * (w.dispersion?.deflFrac ?? 0) * w.speed, y = normal(rng) * (w.dispersion?.rangeFrac ?? 0) * w.speed, nose = -(b.box?.lo?.[2] ?? 0);
-    for (let i = 0; i < 3; i++) { s.pos[i] = b.pos[i] + F[i] * nose; s.vel[i] = b.vel[i] + F[i] * w.speed + R[i] * x + U[i] * y; } s.dies = steps(w);
+    const e = g?.errRad ?? 0, wide = (/** @type {number} */ k) => (e ? Math.hypot(k, e) : k), x = normal(rng) * wide(w.dispersion?.deflFrac ?? 0) * w.speed, y = normal(rng) * wide(w.dispersion?.rangeFrac ?? 0) * w.speed, nose = g ? 0 : -(b.box?.lo?.[2] ?? 0);
+    for (let i = 0; i < 3; i++) { s.pos[i] = o[i] + F[i] * nose; s.vel[i] = b.vel[i] + F[i] * w.speed + R[i] * x + U[i] * y; } s.dies = steps(w);
   },
   step(w, s, _to, world) { fall(s, w.dragK ?? 0, world); },
   onHit: harm,
