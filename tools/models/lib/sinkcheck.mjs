@@ -32,7 +32,7 @@ function cellsOf(repo, units) {
 // 物理算回來的要真的是結果：沉法有字、秒數是有限的數字；打法清單不能是空的，也不能少一種（must＝該有的）。不然兩邊都空的、都是 NaN、都少同一種，比起來「相同」，等於沒查就放行
 function real(x, where, must) {
   const ok = (q) => typeof q?.class === 'string' && q.class.trim() && Number.isFinite(q.sec) && q.sec >= 0; const no = (t) => { throw new Error(`${where}沒有算出結果：${t}`); };
-  if (!ok(x)) no(`沉法是 ${x?.class}、秒數是 ${x?.sec}`); if (x.ways === undefined && !must) return x; if (!Array.isArray(x.ways) || !x.ways.length) no('打法清單是空的');
+  if (!ok(x)) no(`沉法是 ${x?.class}、秒數是 ${x?.sec}`); if (x.ways === undefined && !must) return x; if (must && !(Array.isArray(must) && must.length)) no('waysOf 沒有說該有哪些打法'); if (!Array.isArray(x.ways) || !x.ways.length) no('打法清單是空的');
   for (const w of x.ways) if (!w?.way || !ok(w)) no(`打法 ${w?.way} 的沉法是 ${w?.class}、秒數是 ${w?.sec}`);
   const left = x.ways.map((w) => w.way); const miss = (must || []).filter((k) => { const i = left.indexOf(k); if (i >= 0) left.splice(i, 1); return i < 0; }); if (miss.length) no(`少了打法 ${miss.join('、')}`); return x;
 }
@@ -44,15 +44,17 @@ const thenOf = (was, repo, from) => from && (was.campaigns.find((k) => k.ref ===
 export async function sinkRuns(repo, e, before, after, run, was = null, old = run, had = null) {
   const kept = new Map((had?.runs || []).map((x) => [keyOf(x), x.signed])); const of = (x, u) => (Array.isArray(x) ? x.find((y) => !u || y.ref === u) : x); const runs = []; const met = new Set(); const at = (ref, c, u) => [ref, c.scene, c.arms, c.rampage, u || ''].join('|');
   const shown = (R, { ref, ...q }) => { const from = R.campaigns.find((k) => k.ref === ref); return { ...q, ...(from?.locked && { campaign: R.label(`campaign:${ref}`), scene: '—' }) }; };
-  const go = async (by, u, q, on, show, when) => { const ask = { ...q, hull: u.hull, sink: u.sink, ...(on && { data: on.data }) }; return real(await by(ask), `${cellName(show)}的${when}`, by.waysOf?.(ask)); };
+  const go = async (by, u, q, on, show, when) => { const ask = { ...q, hull: u.hull, sink: u.sink, ...(on && { data: on.data }) }; return real(await by(ask), `${cellName(show)}的${when}`, by.waysOf && (by.waysOf(ask) ?? [])); };
+  // 合併前有哪幾格。場在、可是那一場沒有這艘船、沒有這種兵器的，也是「合併前沒有」
+  const olds = was && new Map([before].flat().filter((u) => u?.sink).map((x) => [repo.unitsOf(e).length > 1 ? x.ref : '', cellsOf(was, [x.old ?? x.ref ?? repo.unitsOf(e)[0].ref])])); const was1 = olds && new Set([...olds].flatMap(([u, l]) => l.map((c) => at(c.ref, c, u))));
   for (const c of cells(repo, e)) {
-    const { ref, ...q } = c; const x = of(before, c.unit); const y = of(after, c.unit); if (!y?.sink) continue; const from = repo.campaigns.find((k) => k.ref === ref); const show = shown(repo, c); const then = thenOf(was || repo, repo, from); if (then) met.add(at(then.ref, c, c.unit));
+    const { ref, ...q } = c; const x = of(before, c.unit); const y = of(after, c.unit); if (!y?.sink) continue; const from = repo.campaigns.find((k) => k.ref === ref); const show = shown(repo, c); const there = thenOf(was || repo, repo, from); const cell = there && at(there.ref, c, c.unit); const then = there && (!was1 || was1.has(cell)) ? there : null; if (then) met.add(cell);
     const a = x?.sink ? await go(old, x, q, then, show, '改前') : null; const b = await go(run, y, q, from, show, '改後'); const first = Boolean(a && from && !then); const start = kept.get(keyOf(show)); const changed = a ? compare(a, b) : []; const drift = start ? compare(start, b) : []; const sign = changed.length || drift.length || first;
     const signed = sign ? b : start || a || b; const close = sign ? [] : little(signed, b);
-    runs.push({ ...show, before: brief(a), after: brief(b), same: Boolean(a) && !changed.length && !drift.length && !first, ...(changed.length && { changed }), ...(drift.length && { drift }), ...(first && { first: all(b) }), ...(close.length && { close }), signed: { class: signed.class, sec: signed.sec, ...(signed.ways && { ways: signed.ways.map(({ way, class: c2, sec }) => ({ way, class: c2, sec })) }) } });
+    runs.push({ ...show, before: brief(a), after: brief(b), same: Boolean(a) && !changed.length && !drift.length && !first, ...(changed.length && { changed }), ...(drift.length && { drift }), ...(first && { first: all(b), ...(there && { joined: true }) }), ...(close.length && { close }), signed: { class: signed.class, sec: signed.sec, ...(signed.ways && { ways: signed.ways.map(({ way, class: c2, sec }) => ({ way, class: c2, sec })) }) } });
   }
-  const gone = []; if (was) for (const x of [before].flat().filter((u) => u?.sink)) for (const c of cellsOf(was, [x.old ?? x.ref ?? repo.unitsOf(e)[0].ref])) { // 合併前有、現在不見的場：連那時的結果一起列。改了代號，看得到是從幾秒變幾秒
-    const unit = repo.unitsOf(e).length > 1 ? x.ref : undefined; const from = was.campaigns.find((k) => k.ref === c.ref); if (!from || met.has(at(c.ref, c, unit))) continue; const { ref, ...q } = c; const show = { ...shown(was, c), ...(unit && { unit }) }; gone.push({ ...show, was: all(await go(old, x, q, from, show, '改前')) });
+  const gone = []; for (const [k, l] of olds || []) for (const c of l) { // 合併前有、現在不見的場：連那時的結果一起列。改了代號，看得到是從幾秒變幾秒
+    const unit = k || undefined; const x = of(before, unit); const from = was.campaigns.find((q) => q.ref === c.ref); if (!from || met.has(at(c.ref, c, unit))) continue; const { ref, ...q } = c; const show = { ...shown(was, c), ...(unit && { unit }) }; gone.push({ ...show, was: all(await go(old, x, q, from, show, '改前')) });
   }
   return { sinkHash: hashOf([after].flat()), physics: physicsHash(repo.root) ?? undefined, runs, ...(gone.length && { gone }) };
 }
@@ -71,7 +73,7 @@ function compare(a, b) {
 }
 const cellName = (x) => [x.campaign, x.scene, x.arms, x.rampage ? `無雙 ${x.rampage} 倍` : '', x.unit || ''].filter((v) => v && v !== '—').join('・') || '沉沒檔自己的數字';
 // 重跑的結果用一句話講。沒有改前的不可以說相同；改前沒有用到戰役檔的也講清楚
-export const notes = ({ runs, gone = [] }) => [[runs.filter((x) => x.first).length, '合併前沒有這一場，改前用沉沒檔自己的數字'], [gone.length, '合併前有、現在不見了'], [runs.filter((x) => !x.before).length, '沒有改前可比（合併前沒有這艘船的沉沒資料）']].filter(([n]) => n).map(([n, t]) => `；有 ${n} 格${t}`).join('');
+export const notes = ({ runs, gone = [] }) => [[runs.filter((x) => x.first && !x.joined).length, '合併前沒有這一場，改前用沉沒檔自己的數字'], [runs.filter((x) => x.joined).length, '合併前那一場沒有這艘船或這種兵器，改前用沉沒檔自己的數字'], [gone.length, '合併前有、現在不見了'], [runs.filter((x) => !x.before).length, '沒有改前可比（合併前沒有這艘船的沉沒資料）']].filter(([n]) => n).map(([n, t]) => `；有 ${n} 格${t}`).join('');
 // 差一點的一條一條印出來。數字的左邊是登記時的那一份，沒登記過的是改前。幾格一樣的合成一條
 export const closeText = ({ runs }) => { const by = new Map(); for (const x of runs) if (x.close) by.set(x.close.join('、'), [...(by.get(x.close.join('、')) || []), cellName(x)]); return [...by].map(([t, l]) => `；差一點、不用簽：${t}（${l[0]}${l.length > 1 ? ` 等 ${l.length} 格` : ''}，左邊是登記時的，沒登記過的是改前）`).join(''); };
 export function summary({ runs, gone }) {
@@ -80,7 +82,7 @@ export function summary({ runs, gone }) {
 }
 // 結果和改前不同的，一條一條寫出來。要進約定變更的代碼：主控簽的是這個結果，結果再變就要重看
 // 合併前沒有的場、不見的場也要簽：改代號時，原來那一場調過的參數只看得到這裡
-export const changes = (check) => { const group = (list, k, say) => [...Map.groupBy((list || []).filter((x) => x[k]), (x) => x[k])].map(([t, l]) => `沉沒驗收（${[...new Set(l.map(cellName))].join('、')}）${say}${t}`); return [...new Set([...(check?.runs || []).flatMap((x) => [x.changed && `沉沒驗收（${cellName(x)}）和改前不同：${x.changed.join('；')}`, x.drift && `沉沒驗收（${cellName(x)}）和登記時不同：${x.drift.join('；')}`]).filter(Boolean), ...group(check?.runs, 'first', '合併前沒有這一場，改前用沉沒檔自己的數字；現在是 '), ...group(check?.gone, 'was', '合併前有、現在不見了；合併前是 ')])]; };
+export const changes = (check) => { const group = (list, k, say) => [...Map.groupBy((list || []).filter((x) => x[k]), (x) => x[k])].map(([t, l]) => `沉沒驗收（${[...new Set(l.map(cellName))].join('、')}）${say}${t}`); return [...new Set([...(check?.runs || []).flatMap((x) => [x.changed && `沉沒驗收（${cellName(x)}）和改前不同：${x.changed.join('；')}`, x.drift && `沉沒驗收（${cellName(x)}）和登記時不同：${x.drift.join('；')}`]).filter(Boolean), ...group((check?.runs || []).filter((x) => !x.joined), 'first', '合併前沒有這一場，改前用沉沒檔自己的數字；現在是 '), ...group((check?.runs || []).filter((x) => x.joined), 'first', '合併前那一場沒有這艘船或這種兵器，改前用沉沒檔自己的數字；現在是 '), ...group(check?.gone, 'was', '合併前有、現在不見了；合併前是 ')])]; };
 // 登記的結果是不是真的跑出來的：照同一份資料重跑，每一格的每一個字都要一樣（主控看到、簽的就是這些字）；多出來的格子也不行
 export function recheck(have, now, { after = false } = {}) { // after：只比改後那一邊。以前登記的，改前是那時候的改前，不能拿來比
   const key = keyOf; const by = (c) => { const m = new Map(); for (const x of c.runs) m.set(key(x), [...(m.get(key(x)) || []), x]); return m; }; const [A, B] = [by(have), by(now)]; const pick = (l) => (l && after ? l.map((x) => x.after) : l || null);

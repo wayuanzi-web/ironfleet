@@ -27,11 +27,11 @@ function all(sink, tuned) {
   const out = [...WAYS.map(([way, gap, l]) => ({ way, ...game(sink, tuned, gap, l.map(torpedo)) })), ...sink.magazines.map((/** @type {any} */ m) => ({ way: `bombs-${m.id}`, ...game(sink, tuned, 2, [bomb(m), bomb(m), bomb(m)]) }))];
   memo.set(key, out); return out;
 }
-/** 這一場、這種打法，這艘船在每個分隊各用哪一組十二格；沒有特別寫的就是沉沒檔自己的 @param {any} data 戰役檔 @param {string} id @param {string} arms @param {number} rampage */
+/** 這一場、這種打法，這艘船在每個分隊各用哪一組十二格，一隊一組、照隊名排；沒有特別寫的就是沉沒檔自己的。兩隊一樣也不併：併了，其中一隊換成別隊那一組就看不出來 @param {any} data 戰役檔 @param {string} id @param {string} arms @param {number} rampage */
 function tunings(data, id, arms, rampage) {
-  const T = data?.sinkTuning ?? {}, names = new Set(), out = new Map(); const walk = (/** @type {any} */ x) => { if (!x || typeof x !== 'object') return; if (!Array.isArray(x) && x.id && x.unit && (x.unit === id || id.endsWith('.' + x.unit))) names.add(x.id); Object.values(x).forEach(walk); }; walk(data);
-  for (const n of names) { const a = T[arms]?.[n], b = arms === 'breakthrough' && rampage ? T.rampage?.[n] : undefined, t = { ...a, ...b, ...((a?.magazine || b?.magazine) && { magazine: { ...a?.magazine, ...b?.magazine } }) }; out.set(JSON.stringify(t), t); }
-  return out.size ? [...out.values()] : [{}];
+  const T = data?.sinkTuning ?? {}, names = new Set(), out = []; const walk = (/** @type {any} */ x) => { if (!x || typeof x !== 'object') return; if (!Array.isArray(x) && x.id && x.unit && (x.unit === id || id.endsWith('.' + x.unit))) names.add(x.id); Object.values(x).forEach(walk); }; walk(data);
+  for (const n of [...names].sort()) { const a = T[arms]?.[n], b = arms === 'breakthrough' && rampage ? T.rampage?.[n] : undefined, t = { ...a, ...b, ...((a?.magazine || b?.magazine) && { magazine: { ...a?.magazine, ...b?.magazine } }) }; out.push(t); }
+  return out.length ? out : [{}];
 }
 
 /** 該有的魚雷打法。和 WAYS 分開寫：打法少了一種，拿這一份一對就知道 */
