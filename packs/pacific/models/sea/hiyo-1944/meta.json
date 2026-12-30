@@ -18,7 +18,7 @@
     "左舷後升降機旁的起重機沒做"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.30",
+  "libVersion": "0.1.31",
   "tris": {"LOD0": 83308, "LOD0-own": 70904, "LOD1": 14980, "LOD2": 3973},
   "draws": {"LOD0": 73, "LOD1": 9, "LOD2": 1},
   "nodes": 152,

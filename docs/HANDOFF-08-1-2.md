@@ -89,6 +89,11 @@
 | 現在這一站不見了，從最後一個有紀錄的往下接 | 插在前面的新場不會把人拉回去 | 同上 |
 | 備份碼合起來時，同一場自己過的優先；「現在這一站」照這支手機的 | 存檔的合併就是這樣，沒有改它 | `engine/save/` |
 
+#212 審核後的小修（主控定案）：
+- 時間線的訊息只寫第幾格，不印代號；寫壞的格子裡有鎖住的場，也遮成「（鎖住的）」。因此兩筆寫錯的樣本（`files.json` 沒有這一場、`mainline.json` 支線沒緊接）比對的字從代號改成第幾格，擋的事沒變。
+- 寫了 `role`、沒寫 `arms`：那個角色要每一種兵器都有，不然擋。
+- 過場卡（`line.card.*`）的字在 `check:content` 就掃鎖住的場，不等推網站。
+
 「歷史上，……」與「你打沉過它」那兩句的代號還沒定：提案說做主線畫面時再做（定案第 16 項）。要的話是加選填格，不用升版。
 
 ## 還沒做，已經知道的
@@ -105,7 +110,7 @@
 - 鎖住的場，小卡那一句（`card.<場>`）放到別的文字檔不會擋。
 
 ## 請主控轉給別條線
-- **09（11-3b）**：主線那七支函式在 `engine/public.d.ts` 的「主線」。過場頁的字是 `station.card`，`\n` 換行。`linePlay` 的 `why` 有字就要講；`card-only` 是只看卡、直接往下。
+- **09（11-3b）**：主線那七支函式在 `engine/public.d.ts` 的「主線」。過場頁的字是 `station.card`，`\n` 換行。`linePlay` 的 `why` 有字就要講；`card-only` 是只看卡、直接往下。**重新開始要先存 `{ line: null }`，再存 `startLine` 的那一份**：`setProgress` 是疊上去的，直接存清不掉舊紀錄，重開網頁又回來。進度現在只有一格 `line`，第二個內容包、完整主線要存哪一格由 11-3b 先定。比這一版新的進度 `fitLine` 回 null，不要拿新的蓋掉它；走完以後又加新場時 `at` 是空字串，首頁要自己找還沒打的那一站。
 - **21、22**：掛點的 `kinds` 用兵器表 `class` 那一套字（`gun` `bomb` `rocket` `missile` `torpedo` `depth` `shell` `flak` `store`），副油箱是 `store`。零戰的 `belly` 現在寫 `tank`，掛副油箱會被擋，要改 `store`。F/A-18 的 `aam-short`、`aam-medium`、`agm`、`asm` 也不是那一套字，什麼飛彈都掛不上，要改 `missile`。檢查現在會提醒。艦上放飛機的彈射位（`floatplane`）不掛武器，不受影響。
 - **07**：`attack` 的 `part` 可能是一整類（`aa`、`turret`），不只是一個分區名。
 - **00**：`package.json` 請加 `"draft": "node tools/check/draft.js"`、`"migrate": "node tools/check/format/migrate.js"`；鎖地基時跑 `node tools/check/format/lock.js --write`。
