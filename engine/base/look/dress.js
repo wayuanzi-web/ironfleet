@@ -1,7 +1,7 @@
 // 一片材質穿上它該有的樣子：質感照材質表，紋路用共用材質，細節與受損用著色器片段接上去。模型檔不動。
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshPhysicalMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
 import { BARREL, finishOf } from './materials.js';
-import { FLAG, FRAG, HURT, LIGHTS, PANEL, RELIEF, SKINS, VERT, VERT_MAIN } from './glsl.js';
+import { CHAR, FLAG, FRAG, HURT, LIGHTS, PANEL, RELIEF, SKINS, VERT, VERT_MAIN } from './glsl.js';
 /** 共用材質的一份：配方加三張圖的清單
  * @typedef {{ id: string, tileM: number, color: number[], metal: number, env: number, normalScale?: number, tex: { half?: Record<string, import('../draw/textures.js').FileRow>, full?: Record<string, import('../draw/textures.js').FileRow> } }} Lib */
 const flat = (/** @type {number[]} */ c, srgb = false) => { const t = new DataTexture(new Uint8Array([...c, 255]), 1, 1); if (srgb) t.colorSpace = SRGBColorSpace; t.needsUpdate = true; return t; };
@@ -49,8 +49,9 @@ export function dress(m, { sheet, shared, library, metre, tier }) {
   if (f.color && !own && !libId && (!m.vertexColors || m.name === 'glass')) m.color.setRGB(f.color[0], f.color[1], f.color[2]);
   m.envMapIntensity = f.env ?? .4;
   const see = m.transparent || f.clear; if (see) { m.transparent = tier > 0 || !f.clear; m.opacity = m.transparent ? f.opacity ?? m.opacity : 1; m.depthWrite = !m.transparent; }
+  const char = wear && !see; // 斷口燻黑看頂點色第四格；透明的那一格是模型自己的深淺，不能當燻黑
   if (f.cloth) m.side = 2;
-  const night = { value: new Color(0, 0, 0) }, glow = f.glow ? new Color(f.glow[0], f.glow[1], f.glow[2]) : null, relief = f.relief && own && !libId, panel = f.skin === 'plane' && own, key = [f.skin || 'plain', wear, own, !!tiles, !!f.cloth, !!f.clear, relief, panel, !!glow, !!f.bounce].join();
+  const night = { value: new Color(0, 0, 0) }, glow = f.glow ? new Color(f.glow[0], f.glow[1], f.glow[2]) : null, relief = f.relief && own && !libId, panel = f.skin === 'plane' && own, key = [f.skin || 'plain', wear, own, !!tiles, !!f.cloth, !!f.clear, relief, panel, !!glow, !!f.bounce, char].join();
   const base = m.onBeforeCompile;
   m.onBeforeCompile = (/** @type {any} */ s, /** @type {any} */ r) => {
     base.call(m, s, r); Object.assign(s.uniforms, shared, S, { uRelief: { value: f.relief || 0 }, uGlow: { value: glow || night.value }, uGlowN: { value: f.glowNight || 1 }, uMetre: { value: metre } });
@@ -59,7 +60,7 @@ export function dress(m, { sheet, shared, library, metre, tier }) {
       .replace('#include <common>', `#include <common>${VERT}${tiles ? 'uniform float uRep,uMetre;varying vec2 vTile;' : ''}${wear ? 'attribute vec4 color;varying vec4 vWear;' : ''}${f.cloth ? 'uniform vec3 uWind;uniform float uTime;vec3 flagTo;\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\n' : ''}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${f.cloth ? FLAG : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>${f.cloth ? '\ntransformed+=flagTo;' : ''}${VERT_MAIN}${tiles ? 'vTile=uv*uRep/uMetre;' : ''}${wear ? 'vWear=color;' : ''}`);
-    const marks = `${skin.main}\n${wear ? 'if(uQ>.5){diffuseColor.rgb*=mix(1.,vWear.r,.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.096,.078,.06),vWear.g*.35);}' : ''}${HURT}`;
+    const marks = `${skin.main}\n${wear ? 'if(uQ>.5){diffuseColor.rgb*=mix(1.,vWear.r,.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.096,.078,.06),vWear.g*.35);}' : ''}${HURT}${char ? CHAR : ''}`;
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n#define LOOK_BOUNCE ${f.bounce ? '1.' : '0.'}\n${FRAG}${skin.head || ''}uniform float uRelief,uGlowN;uniform vec3 uGlow;uniform float uNight;${tiles ? 'uniform sampler2D uTile,uTileN,uTileO;uniform vec3 uDiv;varying vec2 vTile;' : ''}${wear ? 'varying vec4 vWear;' : ''}`)
       .replace('#include <map_fragment>', `#include <map_fragment>${tiles ? '\ndiffuseColor.rgb*=texture2D(uTile,vTile).rgb/uDiv;' : ''}`)
