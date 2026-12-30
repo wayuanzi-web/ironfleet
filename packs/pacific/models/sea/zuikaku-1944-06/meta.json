@@ -11,7 +11,7 @@
   "year": "1944-06",
   "deviations": ["殘骸與母檔共用（差分做不到）；遠距層照這一份重做"],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.33",
+  "libVersion": "0.1.34",
   "tris": {"LOD0": 74388, "LOD0-own": 64460, "LOD1": 15999, "LOD2": 4387, "CLOSE": 440570, "CLOSE-own": 402882},
   "draws": {"LOD0": 41, "LOD1": 7, "LOD2": 6, "CLOSE": 67},
   "nodes": 94,

@@ -11,7 +11,7 @@
   "year": "1942-05",
   "deviations": ["殘骸與母檔共用（差分做不到）；遠距層照這一份重做", "船殼、甲板網格、艦橋位置的誤差和母檔相同，見 shokaku-1944-06/refs.json"],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.33",
+  "libVersion": "0.1.34",
   "tris": {"LOD0": 64972, "LOD0-own": 58716, "LOD1": 15783, "LOD2": 4396, "CLOSE": 409714, "CLOSE-own": 384754},
   "draws": {"LOD0": 37, "LOD1": 7, "LOD2": 6, "CLOSE": 57},
   "nodes": 93,
