@@ -69,7 +69,8 @@ function make({ pack, id, scene, date, play, main: target, mains = 1, guards, hi
     substitutes: [], gameAdded: [], scaleNote: [{ kind: 'none', text: `${id}.scale.none` }], text: id, card: id,
   };
   const words = {
-    [`${id}.title`]: `${TODO}這一場叫什麼`, [`card.${id}`]: `${TODO}真實經過，最後一行「遊戲改了：…」`, [`${id}.scale.none`]: `${TODO}遊戲改了什麼；真的沒改才留 none`,
+    [`${id}.title`]: `${TODO}這一場叫什麼`, [`${id}.who`]: `${TODO}戰役頁：你是誰，一行 24 個字以內`, [`${id}.goal`]: `${TODO}戰役頁：要做什麼`, [`${id}.care`]: `${TODO}戰役頁：小心什麼`,
+    [`card.${id}`]: `${TODO}真實經過，最後一行「遊戲改了：…」`, [`${id}.scale.none`]: `${TODO}遊戲改了什麼；真的沒改才留 none`,
     ...Object.fromEntries((historic ? ['historic', 'breakthrough', 'rampage'] : ['breakthrough', 'rampage']).flatMap((k) => goal[k].stars.map((_, i) => [`${id}.star.${k}.${i + 1}`, ['完成任務', `${k === 'breakthrough' ? 4 : 5} 分鐘內完成`, '沒有被打掉'][i]]))),
   };
   return { [`packs/${pack}/campaigns/${id}.json`]: file, [`packs/${pack}/lang/zh-TW/${id}.json`]: words };

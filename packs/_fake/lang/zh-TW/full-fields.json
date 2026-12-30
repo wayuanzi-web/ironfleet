@@ -1,4 +1,7 @@
 {
+ "full-fields.who": "你是假場地的飛行員或艦長",
+ "full-fields.goal": "完成畫面上的任務",
+ "full-fields.care": "別撞山，也別撞海",
  "fields.scale.none": "每一格都寫的樣本，沒有改什麼",
  "full-fields.star.historic.1": "完成任務",
  "full-fields.star.historic.2": "5 分鐘內完成",

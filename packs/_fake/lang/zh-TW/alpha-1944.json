@@ -1,4 +1,7 @@
 {
+ "alpha-1944.who": "你是假場地的飛行員或艦長",
+ "alpha-1944.goal": "完成畫面上的任務",
+ "alpha-1944.care": "別撞山，也別撞海",
  "alpha.scale.time": "時間壓短，飛過去不用等",
  "alpha.scale.count": "船比原來的少，護航還是一圈",
  "bar.hits": "命中 {n} 次",

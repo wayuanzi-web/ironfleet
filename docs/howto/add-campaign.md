@@ -17,6 +17,7 @@
 2. **照設計改數字**：位置、數量、天候、勝負、三顆星。每改一塊就跑 `node tools/check/draft.js <檔>`。
 3. **位置**：有場景的段一律寫 `"@接點"`，不寫死座標。純海面可以寫 `[東, 北]` 公尺，或在 `world.anchors` 宣告。
 4. **補語言檔**：`node tools/new-text.js <檔>` 把缺的句子列進去，再把「（待填）」換掉。鎖住的場標題要另外進雜湊名單：`node tools/check/hidden.js add <包>.<戰役>`。
+   戰役頁要三句，一行、24 個字以內，不用真實人名：`<語言檔名>.who`（你是誰）、`.goal`（要做什麼）、`.care`（小心什麼）。史實、穿越、無雙共用，不要只講一種。缺了只列出、不擋。
 5. **完整檢查**：`node tools/check/draft.js <檔> --full`。還沒做的能力會列出 `CAP` 編號。
 6. `npm run check` 與 `npm run check:content`。
 

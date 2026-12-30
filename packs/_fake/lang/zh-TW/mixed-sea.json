@@ -1,4 +1,7 @@
 {
+ "mixed-sea.who": "你是假場地的飛行員或艦長",
+ "mixed-sea.goal": "完成畫面上的任務",
+ "mixed-sea.care": "別撞山，也別撞海",
  "mixed.scale.time": "夜路壓短，天亮得比較快",
  "bar.flag": "旗艦 {n}／{total}",
  "report.searchlight": "探照燈亮了，在{dir:from}",

@@ -1,4 +1,7 @@
 {
+ "mixed-sea.who": "A made-up pilot or captain",
+ "mixed-sea.goal": "Do what the bar says",
+ "mixed-sea.care": "Mind the hills and the sea",
  "mixed.scale.time": "Shorter night, earlier dawn",
  "bar.flag": "Flagship {n}/{total}",
  "report.searchlight": "Searchlight, {dir:from}",

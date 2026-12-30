@@ -10,6 +10,7 @@ const { upgrade } = require('../../../engine/schema/migrate.js');
 const { blocks, makeReport } = require('../../../engine/schema/report.js');
 const { reach } = require('../../../engine/schema/reach.js');
 const { checkLang, checkPair, checkUsed, unused, starIds, parse, widthOf } = require('../../../engine/schema/lang.js');
+const { TODO } = require('../../../engine/schema/tables/lang.js');
 const { used, ready } = require('../caps.js');
 const { tryout } = require('./tryout.js');
 const SPECIAL = require('./settings.json');
@@ -97,6 +98,7 @@ function campaign(w, file, k, j) {
   const files = text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`]);
   stars(now, files, report);
   pickedWords(now, files, report);
+  pageWords(now, files, r);
   if (now.tier === 'public') facts(w, file, report);
   // 指到的東西都在了，才組得起來
   if (!blocks(report.list).length) for (const x of tryout(now, w.read, `${k.pack}.${k.name}`, w.packs)) report.bad(x.path, x.say);
@@ -138,6 +140,19 @@ function pickedWords(j, files, report) {
   for (const v of j.variants ?? []) if (v.set === 'weather' || v.set === 'time') for (const [k, max] of Object.entries(PICKED_MAX)) {
     const s = files.find((f) => typeof f[v[k]] === 'string')?.[v[k]];
     if (s && widthOf(s) > max) report.bad(`variants.${v.id}.${k}`, `「${s}」太長：約 ${+widthOf(s).toFixed(1)} 個字，上限 ${max}`);
+  }
+}
+/** 戰役頁那三句：<語言檔名>.who、.goal、.care。缺了只列出；寫了就要一行、手機讀得完 */
+const PAGE = { who: '你是誰', goal: '要做什麼', care: '小心什麼' };
+const PAGE_MAX = 24;
+function pageWords(j, files, { report, texts }) {
+  for (const [k, what] of Object.entries(PAGE)) {
+    const id = `${j.text}.${k}`;
+    const s = files.find((f) => typeof f[id] === 'string')?.[id];
+    texts.set(id, 'text');
+    if (s === undefined) report.info('text', `語言檔沒有 ${id}，戰役頁「${what}」那一句`);
+    else if (s.startsWith(TODO)) report.info('text', `${id} 那一句還是「${TODO}」`);
+    else if (s.includes('\n') || widthOf(s) > PAGE_MAX) report.bad('text', `${id} 要一行、${PAGE_MAX} 個字以內，現在約 ${+widthOf(s).toFixed(1)} 個字`);
   }
 }
 /** 每顆星要有一句說明。代號照 starIds，戰役檔不用寫；共用的那一句只有條件都一樣時能用 */
