@@ -49,3 +49,13 @@ test('沉船推海面：推的地方貼著水線，同一刻每次一樣，翻�
 });
 
 function doomedRec(id, way) { const sink = unit(id), d = doomed(sink, way, { unit: 'u' }), { S, step, notes } = theatre([d.u], { sinkOf: () => sink }); step(); S.show(1); step(); const rec = S.ships.get(1).rec; assert.ok(rec, notes.join()); return rec; }
+test('殉爆的柱身是連續的一條：每一截都有煙，粗細慢慢變，靠近雲頂往外張開', async () => {
+  const { GRAND } = await import('../../engine/fx/parts/grand.js'), { where } = await import('../../engine/fx/draw/pool.js'), { measure } = await import('../../engine/fx/director/size.js'), spec = DATA.table['blast.magazine'], z = measure(spec, { chargeKg: 230000 }, DATA.scale), bits = [];
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, c = { z, q: { mat: 'steel' }, rnd, src: () => ({ p: [0, 10, 0], v: [0, 0, 0] }), dir: [0, 1, 0], floor: 0, wind: [6, 0, 0], many: 1, fat: 1, near: true, every: 1 / 7, roll: () => null, add: b => bits.push(b) };
+  for (const p of spec.parts.filter(p => p.p === 'cap' || p.p === 'stem')) if (p.p === 'cap') GRAND.cap.make(c, p, p.t, 0, 0); else for (let a = 0, i = 0; a < p.dur; a += 1 / p.rate) GRAND.stem.make(c, p, p.t + a, a, i++);
+  for (const t of [10, 30]) {
+    const on = bits.filter(b => t > b.t && t < b.t + b.life).map(b => { const u = (t - b.t) / b.life, [x, y] = where(b, t - b.t); return { x, y, r: b.s0 + (b.s1 - b.s0) * (1 - (1 - u) ** 2) }; }), top = Math.max(...on.map(b => b.y)), wide = [];
+    for (let k = 1; k <= 16; k++) { const y = top * k / 20; let lo = Infinity, hi = -Infinity; for (const b of on) { const h = b.r * b.r - (b.y - y) ** 2; if (h > 0) { lo = Math.min(lo, b.x - Math.sqrt(h)); hi = Math.max(hi, b.x + Math.sqrt(h)); } } wide.push(hi - lo); }
+    const show = `${t} 秒：${wide.map(Math.round)}`; assert.ok(wide.every(w => w > 0), show); for (let k = 1; k < 12; k++) assert.ok(wide[k] / wide[k - 1] < 1.6 && wide[k - 1] / wide[k] < 1.6, show); assert.ok(wide[13] > wide[6] * 1.3, show);
+  }
+});
