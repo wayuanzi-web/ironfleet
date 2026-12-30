@@ -53,3 +53,20 @@ test('參數：補過的原樣退回；少了、互相衝突的會說清楚', ()
   assert.equal(ready(D3A1), D3A1); assert.ok(stab(D3A1).point(1, 0, true).every(Number.isFinite)); const { wing: w, ...rest } = A6M5; void w; assert.throws(() => ready({ ...rest, uv: undefined }), /少了：wing/); const bad = (more, why) => assert.throws(() => again(A6M5, more), why);
   bad({ wing: { ...A6M5.wing, fold: { x: 3 } } }, /副翼.*中間/); bad({ wing: { ...A6M5.wing, fold: { x: 2.47 } }, cuts: { ...A6M5.cuts, outer: 3.4 } }, /不能同時用/); bad({ gear: { ...A6M5.gear, kind: 'back' } }, /不會 back/); bad({ wing: { ...A6M5.wing, flap: { kind: 'fowler', at: [1, 2] } } }, /沒有 fowler/); bad({ cuts: { ...A6M5.cuts, outer: 3.4 } }, /兩個斷面/);
 });
+// 從 a 往 u 打一條線，只算面向這邊的面（背面畫不出來，看起來就是破洞）；回傳最近的距離
+const seen = (list, a, u) => {
+  const cr = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2]; let best = Infinity;
+  for (const [A, B, C] of list) { const [e, f, s] = [B, C, a].map((q) => q.map((x, i) => x - A[i])); const h = cr(u, f); const k = dot(e, h); if (k < 1e-9) continue; const v = dot(s, h) / k; const g = cr(s, e); const w = dot(u, g) / k; const t = dot(f, g) / k; if (v >= 0 && w >= 0 && v + w <= 1 && t > 1e-4) best = Math.min(best, t); }
+  return best;
+};
+test('飛行員的肩膀和身體是同一片布：從脖子旁邊到上臂，高度沒有溝也沒有階', () => {
+  for (const [name, P] of [['五二型', A6M5], ['九九艦爆', D3A1]]) {
+    const d = only(P); const cloth = [...tris(find(d, 'fine'), (m) => m.getName() === 'canvas')].map(({ p }) => p); const top = P.cockpit.at[1] + 0.7; const mid = P.cockpit.at[2] + 0.02;
+    for (const s of [-1, 1]) for (const dz of [-0.03, 0, 0.03]) { const y = []; for (let x = 0.12; x < 0.256; x += 0.01) y.push(-seen(cloth, [s * x, top, mid + dz], [0, -1, 0])); y.slice(1).forEach((v, i) => assert.ok(v <= y[i] + 0.002, `${name} 肩膀在 ${(0.13 + i * 0.01).toFixed(2)} 公尺處往上翹`)); for (let i = 1; i + 1 < y.length; i++) assert.ok(Math.abs(y[i - 1] - 2 * y[i] + y[i + 1]) < 0.012, `${name} 肩膀在 ${(0.12 + i * 0.01).toFixed(2)} 公尺處折了一下`); }
+  }
+});
+test('輪艙裡往上看不透光：艙頂和艙壁交接的一圈都看得到東西', () => {
+  const d = only(A6M5); const g = A6M5.gear; const [x, z] = g.well; const W = wing(A6M5); const y = (W.point(x, W.frac(x, z), true)[1] + W.point(x, W.frac(x, z), false)[1]) / 2; const all = ['intact', 'body'].map((n) => find(d, n)).filter(Boolean).flatMap((n) => [...tris(n)].map(({ p }) => p)); const near = all.filter((t) => t.some((v) => Math.hypot(v[0] - x, v[2] - z) < 1)); let miss = 0;
+  for (let i = 0; i < 48; i++) for (let e = 0.02; e < 0.5; e += 0.02) { const a = (i / 48) * Math.PI * 2; if (Math.cos(a) > 0.3) continue; const u = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)]; if (seen(near, [x, y - 0.02, z], u) > 0.7) miss++; }
+  assert.equal(miss, 0, `${miss} 個方向看穿了`);
+});

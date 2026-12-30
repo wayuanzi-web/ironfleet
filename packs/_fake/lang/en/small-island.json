@@ -1,0 +1,15 @@
+{
+ "island.scale.none": "A made-up island, any size",
+ "small-island.star.historic.1": "Mission complete",
+ "small-island.star.historic.2": "Done in 5 min",
+ "small-island.star.breakthrough.1": "Mission complete",
+ "small-island.star.breakthrough.2": "Done in 200 s",
+ "small-island.star.breakthrough.3": "Not shot down",
+ "small-island.star.rampage.1": "Mission complete",
+ "small-island.star.rampage.2": "Done in 5 min",
+ "small-island.star.rampage.3": "Not shot down",
+ "small-island.star.ashore.scout.historic.3": "Clear 2 posts yourself",
+ "small-island.star.road.driver.historic.3": "Kill 2 vehicles yourself",
+ "small-island.star.sky.pilot.historic.3": "Down 2 planes yourself",
+ "small-island.star.field.bomber.historic.3": "Bomb 2 posts yourself"
+}
