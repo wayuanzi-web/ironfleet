@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { open, run, of, named, BUSY, hands } from './lab.js';
-import { flatSea, group, SIT, SLOTS } from './fakes.js';
+import { eyes, flatSea, group, SIT, SLOTS } from './fakes.js';
 import { UNITS, zonedParts, tables } from './zoned.js';
 import { turn } from '../geom.js';
 import { replay } from '../replay.js';
@@ -67,4 +67,8 @@ test('進場前存檔、讀回來再打，和沒存過的一模一樣；整場�
 test('寫錯的開場就擋下，說是哪一隊、錯在哪', () => {
   const bad = (from, re, g = {}) => assert.throws(() => open(SCENE(from, { group: g })), re);
   bad(rel(1, 0, { offset: { of: 'nobody', fwdM: 1, rightM: 0 } }), /late：from 跟著的 nobody/); bad(rel(1, 0, { offset: { of: 'late', fwdM: 1, rightM: 0 } }), /late：from 跟著自己/); bad({ ...rel(1, 0), at: [0, 0, 0] }, /只能寫一個/); bad({}, /只能寫一個/); bad({ ...rel(1, 0), turnRad: undefined }, /turnRad/); bad(rel(1, 0), /aboard/, { more: { aboard: 'fleet' } });
+});
+test('情報不多給：進場的事件和寫死的一樣多，沒說跟著誰、在哪裡；看不到的距離就沒有它的接觸', () => {
+  const go = (from, range) => { const s = BUSY(), b = open({ ...s, groups: [...s.groups, group('late', 'red', 'jet', [0, 900, 0], { enter: 'event', from })], events: [{ id: 'in', when: { t: 5 }, do: { spawn: 'late' } }] }, { sense: eyes(range) }), ev = run(b, 8), l = named(b, 'late')[0]; return { said: of(ev, 'spawn').map(({ id: _, ...e }) => e), seen: b.snapshot().intel.contacts.some(c => c.unit === l.id || Math.hypot(c.pos[0] - l.pos[0], c.pos[2] - l.pos[2]) < 800) }; };
+  const from = { offset: { of: 'bb', fwdM: 1000, rightM: 0 }, turnRad: 0, alt: 900, speed: 150 }, a = go(from, 500), b = go(undefined, 500); assert.equal(a.said.length, 1); assert.deepEqual(a.said, b.said); assert.equal(a.seen, false); assert.equal(go(from, 40000).seen, true, '看得到的距離就照樣看得到');
 });

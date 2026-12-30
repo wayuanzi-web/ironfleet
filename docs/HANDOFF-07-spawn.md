@@ -1,4 +1,4 @@
-# 07 交接：跟著一隊的出生點（CAP-102）
+# 07 交接：跟著一隊的出生點（1-3c，CAP-102）
 
 分隊可以寫 `from`，進場那一刻才算位置：跟著哪一隊、在它前方幾公尺、右邊幾公尺、和它的航向差多少。型別是 `SpawnPoint`，算式在 `engine/core/spawn.js`，用法在 `engine/core/README.md`「進場那一刻才定的位置」。
 
@@ -6,7 +6,7 @@
 - 〔進場點〕的 `offset`、`turnDeg` 換完是：`{ offset: { of, fwdM, rightM }, turnRad, alt, speed }`，五格都要有數字。沒寫的由 `schema/` 補：`turnRad` 0、`alt` 與 `speed` 照那一群第一隊的（船的 `alt` 是 0）。不要補 `at`、`hdg`，兩種都寫核心會擋。
 - 寫死的那一種照現在的 `{ at, hdg, speed }`，多一格 `alt` 沒關係。
 - `of` 有好幾艘，核心跟第一個還能打的，不會擋；格式那邊只准一艘照舊擋。
-- `docs/caps.json` 的 CAP-102 由 08 加；這一筆進主線以後可以寫 `done`。`scale` 本身還是 CAP-95，沒做完以前照樣擋。
+- `docs/caps.json` 的 CAP-102 由 08 加（和 `items.json` 的 1-3c 一起）；這一筆進主線以後可以寫 `done`。`scale` 本身還是 CAP-95，沒做完以前照樣擋。
 
 **給做 CAP-95 的（1-9）**：放一批人時，把選到的那一點 `structuredClone` 填進每個單位的 `from`，再排隊進場。隊形的第幾個現在用「這一隊的第幾個」；一批一批放，要改成「這一批的第幾個」，不然後面的批會排得很遠。
 
