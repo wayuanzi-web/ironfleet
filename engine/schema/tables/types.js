@@ -61,6 +61,9 @@ export const T = {
   // 戰役檔裡互相指
   grp: { k: 'grp', s: '分隊、角色或 `sets` 的代號' },
   grps: { k: 'grps', s: '分隊代號，或清單' },
+  // 命令的對象：同上，不收接點
+  team: { k: 'grp', s: '分隊、角色或 `sets` 的代號', solid: true },
+  teams: { k: 'grps', s: '分隊代號，或清單', solid: true },
   after: { k: 'after', s: '條件代號、`"first-hit"`、`"last-hit"`、`"last-hit-underwater"`、`"first-shot"` 或事件的 `id`' },
   cond: { k: 'cond', s: '條件' },
   order: { k: 'order', s: '命令' },

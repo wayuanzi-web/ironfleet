@@ -21,7 +21,7 @@ const SKILL = {
 /** 沒寫隊形間隔的，照兵器的類別，公尺 */
 const SPACING = { ship: 600, sub: 600, air: 60, vehicle: 30, fixed: 30, squad: 30 };
 /** 只給檢查工具與畫面看的，不進核心 */
-const NOT_SIM = ['variants', 'sources', 'assumed', 'look', 'generated', 'from'];
+const NOT_SIM = ['variants', 'sources', 'assumed', 'look', 'breaches', 'drops', 'generated', 'from'];
 const without = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 
 /** 月亮亮幾成：從一次新月（2000-01-06 18 時）起算 */

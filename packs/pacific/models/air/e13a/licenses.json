@@ -5,6 +5,12 @@
    "by": "怒海雄鷹計畫",
    "license": "本專案自製",
    "from": "tools/models/patches/plane/seed.mjs 產生的空白原檔（只有一個外框方塊）；外形由 tools/models/patches/e13a.mjs 算出來"
+  },
+  "73dcd27f714adcd8001b94945287b3786aad9848a429ea76c3e4019ff166cb28": {
+   "file": "source.glb",
+   "by": "怒海雄鷹計畫",
+   "license": "本專案自製",
+   "from": "tools/models/patches/plane/seed.mjs 產生的空白原檔（只有一個外框方塊）；外形由 tools/models/patches/e13a.mjs 算出來"
   }
  }
 }
