@@ -185,6 +185,36 @@
   "uv1": "156fdf71f153",
   "fingerprint": "4d7145574626",
   "groundY": 0,
-  "sinkCheck": {"sinkHash": "9031f9369a64afdb", "runs": []},
+  "sinkCheck": {
+    "sinkHash": "9031f9369a64afdb",
+    "physics": "66e63b0e6653c084",
+    "runs": [
+      {
+        "campaign": "—",
+        "scene": "—",
+        "arms": "—",
+        "rampage": 0,
+        "before": {"class": "capsize-port/capsize-port/capsize-starboard/afloat/afloat/afloat/cookoff-AV/cookoff-M1/cookoff-M2/cookoff-AG", "sec": 1582.1, "tuned": false},
+        "after": {"class": "capsize-port/capsize-port/capsize-starboard/afloat/afloat/afloat/cookoff-AV/cookoff-M1/cookoff-M2/cookoff-AG", "sec": 1582.1, "tuned": false},
+        "same": true,
+        "signed": {
+          "class": "capsize-port/capsize-port/capsize-starboard/afloat/afloat/afloat/cookoff-AV/cookoff-M1/cookoff-M2/cookoff-AG",
+          "sec": 1582.1,
+          "ways": [
+            {"way": "two", "class": "capsize-port", "sec": 62.3},
+            {"way": "left", "class": "capsize-port", "sec": 41.8},
+            {"way": "right", "class": "capsize-starboard", "sec": 42},
+            {"way": "bow", "class": "afloat", "sec": 420},
+            {"way": "stern", "class": "afloat", "sec": 420},
+            {"way": "even", "class": "afloat", "sec": 420},
+            {"way": "bombs-AV", "class": "cookoff-AV", "sec": 44},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
+            {"way": "bombs-AG", "class": "cookoff-AG", "sec": 44}
+          ]
+        }
+      }
+    ]
+  },
   "sceneCheck": null
 }
