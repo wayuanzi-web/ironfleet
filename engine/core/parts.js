@@ -19,7 +19,7 @@ import { ACTS } from './timeline.js';
 /**
  * 一種動法的行為。沒有內部狀態：全部在 `create` 給的那一包純資料裡。`body`＝單位給大家看的那一份，只在 `pose` 裡填
  * @typedef {object} Behavior
- * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[], step: number, id: number }) => any} create 一次配齊全部欄位；`id`＝自己的單位編號，拿來對情報的 `threat.target`；`step`＝現在第幾步，交給 `openZones()`
+ * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[], step: number, id: number, more: any }) => any} create 一次配齊全部欄位；`more`＝這一隊開場寫的其他格（`sink` 依打法換的沉沒數字、`formation`、`hpScale`…）；`id`＝自己的單位編號，拿來對情報的 `threat.target`；`step`＝現在第幾步，交給 `openZones()`
  * @property {(s: any, squad: Orders, intel: readonly any[], world: World, skill: import('../public.d.ts').AiSkill, rng: number[], step: number) => any} think
  * @property {(s: any, plan: any, world: World) => Ctl} control
  * @property {(s: any, actions: { held: Record<string, any>, edges: readonly { a: string, v?: any, up?: true }[], target: any, auto: string }, assists: readonly string[], world: World) => Ctl} [fromActions] 沒有座位的不用交。`auto`＝現在開著哪一種駕駛（`level`、`turn`、`waypoint`…，沒開是空字串），操縱由它算；`route`、`helm` 由核心換成電腦照命令開的，不用管
@@ -29,7 +29,7 @@ import { ACTS } from './timeline.js';
  * @property {(s: any, d: Damage, world: World) => DamageResult} hurt 分到哪幾區用 `damage.js` 的 `spread()`，開場用 `openZones()`；恢復（`until`）由核心做
  * @property {(s: any, body: Unit['body']) => void} pose `body.zones` 直接指到自己那一份，不要抄一份。多容易被發現也填在這裡：`body.poses`＝現在的姿態（配 `signature.states`），`body.aux.top`＝現在最高的地方離 `pos` 幾公尺（桅桿、潛望鏡），沒填用外框頂
  * @property {(s: any) => void} [toFine] @property {(s: any) => void} [toCoarse]
- * @property {(s: any) => any} [save] @property {(json: any) => any} [restore] 沒給就照抄
+ * @property {(s: any) => any} [save] @property {(json: any, x: { spec: any, tables: any }) => any} [restore] 沒給就照抄。`x`＝和 `create` 收到的同一份兵器表與資料表：不必存進檔的（分區清單、砲座、沉沒檔）還原時從這裡拿
  * @property {readonly string[]} [actions] 這種座位用到的每一種寫法，照座位檔：`zone.next`、`special:stunt`、`auto:level`；同一個動作的兩個參數各一筆 @property {(s: any, ref: string, out: any) => void} [keys] 填 `KeyState`：`why`（`none`＝沒有或輪不到）、`at`、`pick`、`next`、`on`。`out.store`＝這個鍵用哪一種彈，剩幾發、裝填、補彈由核心填
  * @property {(s: any, what: 'power' | 'light' | 'zone' | 'hangar', value: any, step: number) => void} [set] 時間表叫的；`step`＝恢復從第幾步開始數，分區用 `damage.js` 的 `setZone()` 改；`hangar`＝搭載的那一格變了（`empty` `planes` `armed`）
  */
