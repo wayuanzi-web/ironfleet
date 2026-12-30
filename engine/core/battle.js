@@ -73,7 +73,7 @@ export function openSim(parts, setup, rules, saved, host) {
   const role = /** @type {any} */ (setup.roles.find((/** @type {any} */ r) => r.id === setup.player?.role)) ?? null, base = role?.shareWith ? { .../** @type {any} */ (setup.roles.find((/** @type {any} */ r) => r.id === R.playerGroup)), ...role } : role;
   const lacks = notYet(setup, parts, base, mode);
   if (!saved) for (const q of S.squads) for (const c of [q.standing, q.order]) if (c && whyOrder({ ...c, to: q.id }, R) === 'order-no-target') lacks.push(`${q.id}：命令 ${c.do} 指到這一場沒有的隊`);
-  if (!saved) for (const g of setup.groups) { const why = badSpawn(g, n => { try { return R.ids(n).length > 0; } catch { return false; } }); if (why) lacks.push(`${g.id}：${why}`); }
+  if (!saved) for (const g of setup.groups) { const why = badSpawn(g, setup.groups, R); if (why) lacks.push(`${g.id}：${why}`); }
   if (lacks.length) throw Error('這一場用到還沒做的：' + lacks.join('；'));
   const spec = /** @type {Record<string, any>} */ ({ ...tables.units }); for (const [k, w] of Object.entries(tables.weapons ?? {})) spec['#' + k] = w;
   const act = S.units.map(u => behaviorOf(parts, spec[u.unit])), world = parts.world.create({ setup, live: S.world, env: S.env, step: () => S.step }), Wd = /** @type {any} */ (setup.world) ?? {};
@@ -164,9 +164,9 @@ export function openSim(parts, setup, rules, saved, host) {
   function enter(g) { for (const i of R.ids(g)) queue(R.by(i)); }
   /** @param {Unit} u */
   function queue(u) { if (H.aboard(u.id)) return H.go(u); if (!u.entered && u.left === null && u.body.life !== 'gone' && !u.wait) { u.wait = true; S.wait.push(u.id); } }
-  /** 進場那一刻才定位置的：在那裡重新配齊，進場以前時間表改過的再改一次 @param {Unit} u */
+  /** 進場那一刻才定位置的：在那裡重新配齊，進場以前時間表改過的再改一次。`at` 不動：那是開場就知道的地方，電腦還沒看到它時往那裡找，換成真的位置就變成偷看 @param {Unit} u */
   function settleIn(u) {
-    const q = S.squads[u.group], i = q.members.indexOf(u.id), p = spawnAt(/** @type {import('../public.d.ts').SpawnPoint} */ (u.from), u, i, q.more?.formation, R, world); u.at = [...p.pos]; u.hdg0 = p.hdg; u.speed0 = p.speed; born(u, i, q, p);
+    const q = S.squads[u.group]; born(u, q.members.indexOf(u.id), q, spawnAt(/** @type {import('../public.d.ts').SpawnPoint} */ (u.from), u, q, R, world, S.step));
     const a = act[u.id - 1]; for (const [what, v] of u.late) a.set?.(u.mind, what, v, S.step); if (u.late.length) a.pose(u.mind, u.body); u.late.length = 0;
   }
   /** 有名額的進場；同一類滿了就在外面等，空出來的下一步才進 @param {boolean} [first] */
