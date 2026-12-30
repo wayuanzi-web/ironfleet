@@ -17,19 +17,20 @@ export const PLAN = ready({
   bottom: [[-2.06, -0.55], [-1.97, -0.563], [-1.85, -0.573], [-1.73, -0.583], [-1.6, -0.593], ...M52at(bottom, -1.33)],
   half: [[-2.06, 0.546], [-1.7, 0.555], [-1.45, 0.562], ...M52at(half, -1)], wide: [[-2.06, 0], ...M52at(wide, 0)],
   canopy, cockpit, stab, fin, mast, gear, tailWheel, slots, hook, tank,
-  cowl: { z0: cowl0, z1: cowl1, inlet: 0.372, rows: COWL.map(([d, a, b]) => [cowl0 + d, a, b]), flapFrom: -2.302, grooveTo: -2.32, flaps: [1.05, 0.62, 0.19, -0.24, -0.67, -1.08] }, // 每邊五片風門，排氣管從最下面那一片後面出來
+  cowl: { z0: cowl0, z1: cowl1, inlet: 0.372, rows: COWL.map(([d, a, b]) => [cowl0 + d, a, b]), flapFrom: -2.302, grooveTo: -2.09, grooveBack: true, flaps: [1.05, 0.62, 0.19, -0.24, -0.67, -1.08] }, // 每邊五片風門，排氣管從最下面那一片後面出來
   engine: { z: -3.06, k: 0.97, cyl: 7, rows: 2 },
   scoop: { z0: -2.27, z1: -1.59, y: -0.752, half: 0.165, fade: -2.07 }, // 滑油冷卻器的進氣口，緊接在下巴後面
   // 化油器進氣口，在 a6m2/nose.mjs：deep 是 [z, 比罩子低多少]，open 是唇口上那個開口 [上緣、下緣離中心多遠]
-  chin: { z0: -3.022, z1: -2.2, half: 0.145, deep: [[-3.022, 0.032], [-2.971, 0.04], [-2.891, 0.052], [-2.811, 0.061], [-2.75, 0.071], [-2.57, 0.073], [-2.4, 0.079], [-2.3, 0.06], [-2.2, 0.0]], open: [0.392, 0.456] },
+  chin: { z0: -3.022, z1: -2.2, half: 0.145, deep: [[-3.022, 0.032], [-2.971, 0.04], [-2.891, 0.052], [-2.811, 0.061], [-2.75, 0.071], [-2.57, 0.073], [-2.4, 0.079], [-2.3, 0.06], [-2.2, 0.0]], open: [0.392, 0.456], duct: [[-2.98, 0.41, 0.476], [-2.93, 0.44, 0.52], [-2.87, 0.474, 0.57], [-2.8, 0.496, 0.6], [-2.7, 0.51, 0.618]] },
   spinner: [[-3.539, 0], [-3.537, 0.03], [-3.53, 0.062], [-3.499, 0.114], [-3.452, 0.153], [-3.407, 0.174], [-3.365, 0.192], [-3.315, 0.209], [-3.265, 0.221], [-3.218, 0.229], [-3.171, 0.2355], [-3.124, 0.24], [-3.055, 0.244]],
   prop: { at: [0, 0, -3.138], r: 1.45, blades: 3, ink: 'steel', back: 'brown', spin: 'steel', tips: [[0.05, 0.1, 'red'], [0.15, 0.2, 'red']] },
   stubs: [[-0.93, 1.5]], stubZ: -2.165, pipe: { a: -0.93, r: 0.06, from: -2.26, to: -1.9 }, // 每邊一根粗的集合排氣管；stubs 只拿來畫煙灰
   // 主翼：前緣和五二型同一條直線，後緣往前 2 公分，翼尖照二一型三視圖的俯視。圖上量的面積約 22.8，資料 22.44，取中間
   wing: { from: W.from, span: 6, le: W.le, te: [0.77, W.te[1]], tipFrom: 5.3, tipMid: -0.88, tipPow: 2, y0: W.y0, dihedral: W.dihedral, thick: [0.14, 0.085], camber: W.camber, twist: W.twist, ext: W.ext, ail: [2.13, 5.46], tab: [2.3, 2.68], flap: { kind: 'split', at: [0.52, 2.09], depth: [0.515, 0.43], max: 1.05 },
-    in: W.in, under: W.under, belly: W.belly, depth: [[2.13, 0.32], [5.46, 0.19]], spar: W.spar, fold: { x: 5.489, max: 1.57 } },
+    in: W.in, under: W.under, belly: W.belly, depth: [[2.13, 0.32], [5.46, 0.19]], spar: W.spar, fold: { x: 5.489, max: 1.57, deep: 0.06, hinges: [0.23, 0.57] } },
   lights: { tip: 5.86 }, pitot: 4.85,
-  guns: { wing: { x: 2.3, y: -0.15, z: -1.738 }, nose: { x: 0.24, y: 0.515, z: -2.36 } },
+  guns: { wing: { x: 2.3, y: -0.15, z: -1.738 }, nose: { x: 0.23, y: 0.553, z: -2.06, long: 0.1 } },
+  ports: { from: -2.11, to: -1.9, r: 0.042, x: 0.24 }, // 機身上兩個機槍開口，在 a6m2/nose.mjs：前緣蓋到罩子後面一點，後端圓收
   loop: { at: [0, 0.69, 0.56], r: 0.1 }, // 歸航天線環，在座艙罩後段裡面
   breaks: M52.breaks,
   // 塗裝：全機淡橄欖灰、黑引擎罩、日之丸沒有白邊、鋁色槳、葉尖兩道紅帶。機號與後機身一道紅帶是赤城的寫法，換別艘只改這裡
@@ -40,6 +41,6 @@ export const PLAN = ready({
       upper: [...L.wing.upper.filter(([k]) => k !== 'line' && k !== 'text'), ['line', { te: -0.5 }, 0.62, 2.06, 0.004, 'red'], ['text', 'フムナ', [{ te: -0.42 }, 0.95], 0.055, 'red', 0.14, 0.9], ['text', 'フムナ', [{ te: -0.42 }, 1.75], 0.055, 'red', 0.14, 0.9]],
       lower: [...L.wing.lower, ['hatch', [-1.2, 5.3, -1.06, 5.42], { r: 0.02, bolts: 0.06 }]] },
     stab: L.stab, fin: { ...L.fin, signs: [L.fin.signs[0], ['text', 'AI-108', [4.5, 1.12], 0.16, 'red', 0.15, 0.95]] },
-    fus: { ...L.fus, frames: [[-2.11, 1], [-1.86], ...L.fus.frames.slice(1)], long: [-2.11, 4.9, 3.4], mark: { at: [1.72, 0.03], r: 0.38 }, over: [...L.fus.over, ['band', 2.62, 2.8, 'red']], both: L.fus.both.map(([k, [a, ...b], o]) => [k, [a, ...b], ...(o ? [o] : [])]) }, wear: { walk: L.wear.walk, bay: L.wear.bay, smoke: L.wear.smoke },
+    fus: { ...L.fus, frames: [[-2.11, 1], [-1.86], ...L.fus.frames.slice(1)], long: [-2.11, 4.9, 3.4], mark: { at: [1.72, 0.03], r: 0.38 }, over: [...L.fus.over, ['band', 2.62, 2.8, 'red']], both: [['hatch', [-1.86, 0.36, -1.34, 0.565]], ...L.fus.both.slice(1), ['hatch', [-1.425, 0.59, -1.125, 0.8], { r: 0.035 }]], left: [...L.fus.left, ['hatch', [-1.815, 0.794, -1.725, 0.884], { r: 0.044, bolts: 0.3 }]] }, wear: { walk: L.wear.walk, bay: L.wear.bay, smoke: L.wear.smoke },
   },
 });

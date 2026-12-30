@@ -6,8 +6,8 @@ const { str, bool, code, weapon, num, int, deg, en, list, map, or, nul, any, o, 
 const target = grps;
 /** 每個命令都能寫的 */
 export const COMMAND_ALL = {
-  with: list(code), arriveAt: or(num(0), nul), spotter: or(grp, en('drone'), nul), spreadNoSpotter: num(1),
-  releaseWith: or(en('leader'), code, nul), speedFrac: num(0, 1), ifTargetGone: en('next', 'standing', 'nearest', 'leave'),
+  with: list(grp), arriveAt: or(num(0), nul), spotter: or(grp, en('drone'), nul), spreadNoSpotter: num(1),
+  releaseWith: or(en('leader'), grp, nul), speedFrac: num(0, 1), ifTargetGone: en('next', 'standing', 'nearest', 'leave'),
 };
 /** must＝一定要寫的參數 */
 export const COMMANDS = {
