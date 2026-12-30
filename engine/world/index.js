@@ -2,7 +2,7 @@
 import { clamp } from './num.js';
 import { bake, makeClouds, setClouds } from './clouds.js';
 import { calm, lift, scaleOf, shoalAt } from './waves.js';
-import { days, hours, moonFactor, newSky, NIGHT, skyAt } from './sky.js';
+import { days, moonFactor, newSky, NIGHT, skyAt } from './sky.js';
 import { liveGround, makeGround, makePlaces } from './terrain.js';
 import { makeSpots } from './places.js';
 import { makeSight } from './sight.js';
@@ -15,9 +15,10 @@ export const OPEN_SEA = 4000;
 /** 每幾步重算一次太陽月亮 */
 const SKY_STEPS = 60;
 
-/** 這一刻的天。戰役檔寫了 `moon` 就照它亮，而且月亮一定在天上（不低於 30 度） @param {any} env @param {readonly number[]} latLon @param {number} t 秒 @param {import('./sky.js').Sky} out */
+/** 這一刻的天。`env` 是組開場換好的：`date`、`timeSec`（當天第幾秒）；沒給就丟例外，不猜成中午。寫了 `moon` 就照它亮，而且月亮一定在天上（不低於 30 度） @param {any} env @param {readonly number[]} latLon 北緯、東經（弧度） @param {number} t 秒 @param {import('./sky.js').Sky} out */
 export function skyOf(env, latLon, t, out) {
-  skyAt(env.date ? days(env.date) : 171.5, hours(env.time ?? '12:00') + t * (env.clock ?? 1) / 3600, latLon[0], latLon[1], out);
+  if (!Number.isFinite(env.timeSec) || !env.date) throw new Error(`世界：env 要有 timeSec（當天第幾秒）和 date，收到 ${env.timeSec}、${env.date}`);
+  skyAt(days(env.date), (env.timeSec + t * (env.clock ?? 1)) / 3600, latLon[0] * 180 / Math.PI, latLon[1] * 180 / Math.PI, out);
   if (env.moon !== undefined) {
     out.lit = env.moon; const m = out.moon, up = Math.PI / 6;
     if (env.moon > 0 && m.alt < up) { const c = Math.cos(up); m.alt = up; m.dir[0] = Math.sin(m.az) * c; m.dir[1] = Math.sin(up); m.dir[2] = -Math.cos(m.az) * c; }
@@ -40,21 +41,23 @@ export function makeWorld({ terrain = null } = {}) {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) v[j * n + i] = calm(tide - ground.bare(i * step - half, j * step - half));
     shoals.clear(); shoals.set(tide, s = { n, half, step, v }); return s;
   }
-  const latLon = (/** @type {any} */ setup) => setup.world?.latLon ?? ground?.info.latLon ?? [15, 180];
+  /** 這一場的北緯、東經，弧度。場景檔的那一格是度，由組開場換好放進 `setup.world`，這裡不再換 @param {any} setup @returns {readonly number[]} */
+  const latLon = setup => { const l = setup.world?.latLon; if (!(Math.abs(l?.[0]) <= Math.PI / 2 && Math.abs(l?.[1]) <= Math.PI)) throw new Error(`世界：setup.world.latLon 要是 [北緯, 東經]，弧度，收到 ${JSON.stringify(l)}`); return l; };
   /** @param {any} setup */
   const cloudsOf = setup => makeClouds({ map: cloudMap(setup.seed), seed: setup.seed, radiusKm: setup.world?.radiusKm ?? 40, env: setup.env });
 
   /** @param {{ setup: BattleSetup, live: any, env: any, step: () => number }} x @returns {World} */
   function create({ setup, live, env, step }) {
-    const W = /** @type {any} */ (setup.world), tide = typeof W.tideM === 'number' ? W.tideM : 0, at = latLon(setup), first = /** @type {any} */ (setup.env);
+    const W = /** @type {any} */ (setup.world), tide = typeof W.tideM === 'number' ? W.tideM : 0, at = latLon(setup);
     const earth = liveGround(ground, live, OPEN_SEA), place = makePlaces(ground, W.anchors), shallow = shoal(tide), sky = newSky();
     let field = /** @type {import('./clouds.js').Field | null} */ (null), was = '';
     const none = /** @type {any} */ ({ thr: 2 }), now = () => step() / 60;
     const clouds = () => { if (!env.cloud) return none; field ??= cloudsOf(setup); setClouds(field, env.cloud, now()); return field; };
     /** 太陽月亮每秒才動一次；算的是整秒的那一刻，讀檔回來也一樣 */
-    const heaven = () => { const n = Math.floor(step() / SKY_STEPS), k = `${n}|${env.date ?? first.date}|${env.time}|${env.clock}|${env.moon}`; if (k !== was) { was = k; skyOf(env, at, n * SKY_STEPS / 60, sky); } return sky; };
+    const heaven = () => { const n = Math.floor(step() / SKY_STEPS), k = `${n}|${env.date}|${env.timeSec}|${env.clock}|${env.moon}`; if (k !== was) { was = k; skyOf(env, at, n * SKY_STEPS / 60, sky); } return sky; };
     const see = makeSight({ earth, clouds, areas: () => live.areas, visibilityM: () => (env.visibilityKm ?? 20) * 1000 });
     const depth = (/** @type {number} */ x, /** @type {number} */ z) => Math.max(0, tide - earth.height(x, z));
+    skyOf(env, at, 0, sky); // 時刻、日期不對，開場就說，不等有人問；這時還不能問 `step`
     return {
       height: earth.height, depth,
       slope(x, z, out) { const s = earth.span(x, z), a = (earth.height(x + s, z) - earth.height(x - s, z)) / (2 * s), b = (earth.height(x, z + s) - earth.height(x, z - s)) / (2 * s); out.deg = Math.atan(Math.hypot(a, b)) * 180 / Math.PI; out.dir = a || b ? Math.atan2(-a, b) : 0; },

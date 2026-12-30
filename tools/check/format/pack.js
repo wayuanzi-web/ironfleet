@@ -5,11 +5,13 @@ const path = require('path');
 const { walk } = require('../lib.js');
 const { checkCampaign } = require('../../../engine/schema/campaign.js');
 const { checkFile, unsourced } = require('../../../engine/schema/checks/files.js');
-const { PATHS, makeLibrary, applyOverrides, checkOverrides } = require('../../../engine/schema/load.js');
+const { makeLibrary, applyOverrides, checkOverrides } = require('../../../engine/schema/load.js');
 const { upgrade } = require('../../../engine/schema/migrate.js');
-const { makeReport } = require('../../../engine/schema/report.js');
+const { blocks, makeReport } = require('../../../engine/schema/report.js');
+const { reach } = require('../../../engine/schema/reach.js');
 const { checkLang, checkPair, checkUsed, unused, starIds, parse } = require('../../../engine/schema/lang.js');
 const { used, ready } = require('../caps.js');
+const { tryout } = require('./tryout.js');
 const SPECIAL = require('./settings.json');
 
 const KINDS = [
@@ -92,6 +94,8 @@ function campaign(w, file, k, j) {
   const files = text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`]);
   stars(now, files, report);
   if (now.tier === 'public') facts(w, file, report);
+  // 指到的東西都在了，才組得起來
+  if (!blocks(report.list).length) for (const x of tryout(now, w.read, `${k.pack}.${k.name}`, w.packs)) report.bad(x.path, x.say);
   const path2 = `packs/${k.pack}/overrides/${k.name}.json`;
   const table = w.read(path2);
   if (table) {
@@ -158,8 +162,13 @@ function lang(w, file, k, j, used) {
     const o = f < file && kindOf(f);
     if (o && o.format === 'lang' && o.pack === k.pack && o.name === k.name) for (const id of Object.keys(w.read(f) ?? {})) if (Object.hasOwn(j, id)) report.bad(id, `${f} 也寫了這一句`);
   }
-  // 共用句可以分在好幾個檔；別的語言由上面的 checkPair 對
-  if (k.pack === 'common' && k.name === 'zh-TW' && Object.keys(j).some((id) => id.startsWith('why.'))) report.put(checkUsed(new Map(), [j, ...files], { why: true }).list);
+  // 有第二種語言的包，中文有的檔那種語言也要有；檔裡的每一句由上面的 checkPair 對
+  if (k.name === 'zh-TW') for (const other of w.langs(k.pack)) {
+    const twin = file.replace('/zh-TW/', `/${other}/`).replace('text.zh-TW.', `text.${other}.`);
+    if (!w.files.includes(twin)) report.full('', `${other} 少了這一整個檔：${twin}`);
+  }
+  // 共用句可以分在好幾個檔，都在 lang/ 底下；寫在某個兵器自己的文字檔不算
+  if (k.pack === 'common' && k.name === 'zh-TW' && Object.keys(j).some((id) => id.startsWith('why.'))) report.put(checkUsed(new Map(), [j, ...w.files.filter((f) => f.startsWith('packs/common/lang/zh-TW/')).map(w.read)], { why: true }).list);
   if (used && k.pack !== 'common') { const l = unused(j, used); if (l.length) report.info('', `沒有人用到：${l.slice(0, 12).join('、')}${l.length > 12 ? `…共 ${l.length} 句` : ''}`); }
   return { report, texts: new Map(), refs: new Map(), firm: true };
 }
@@ -179,20 +188,12 @@ function checkOne(w, file, used) {
   text(w, k, r, []);
   return { ...r, firm: true };
 }
-/** 一場戰役（或一個兵器）連同它指到的兵器、船體、武器、場景：檔案路徑 */
+/** 一場戰役（或一個兵器、武器）連同它用得到的檔：檔案路徑。要收哪些和開場的包同一個答案（engine/schema/reach.js） */
 function filesOf(w, file) {
-  const seen = new Set();
-  const go = (f) => {
-    if (!f || seen.has(f) || w.read(f) === undefined) return;
-    seen.add(f);
-    const k = kindOf(f);
-    if (!['campaign', 'unit', 'weapon'].includes(k?.format)) return;
-    const { refs } = k.format === 'campaign' ? checkCampaign(w.read(f), w.library(k.pack)) : checkFile(k.format, w.read(f), w.library(k.pack));
-    for (const { kind, id } of refs.values()) for (const x of { unit: ['unit', 'hull'], weapon: ['weapon'] }[kind] ?? []) go(PATHS[x](id));
-    if (k.format === 'campaign') for (const S of w.read(f).segments ?? []) if (S.world?.terrain) go(PATHS.terrain(S.world.terrain, k.pack));
-  };
-  go(file);
-  return [...seen];
+  const k = kindOf(file);
+  const j = w.read(file);
+  if (!k || j === undefined) return [];
+  return [file, ...(['campaign', 'unit', 'weapon'].includes(k.format) ? reach(k.format, upgrade(k.format, j).file, { read: w.read, pack: k.pack, others: w.packs }) : [])].filter((f, i, l) => l.indexOf(f) === i);
 }
 /** 這些檔用了哪些還沒做的能力：[{ id, field, file }] */
 const capsOf = (w, file, caps) => filesOf(w, file).flatMap((f) => {
