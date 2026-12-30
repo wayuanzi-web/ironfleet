@@ -1,7 +1,7 @@
 {
   "id": "pacific.yamato-1945",
   "schema": 1,
-  "from": {"zonesSrc": "ca83d9331e757b6c", "params": "eae437e54528631c", "zoneList": "1801cfceb42457ab"},
+  "from": {"zonesSrc": "ca83d9331e757b6c", "params": "a7ace5d6c09b5945", "zoneList": "1801cfceb42457ab"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-19.45,-10.47,-131.69], "hi": [19.45,43.89,131.5]},
   "zones": [
@@ -710,9 +710,9 @@
     "smoke_engine": {"at": [16.8,9.17,42], "dir": [0,1,0], "sizeM": 5, "zone": "engine"},
     "smoke_funnel": {"at": [0,31.2,25.5], "dir": [0,1,0], "sizeM": 6, "zone": "funnel"},
     "smoke_bridge": {"at": [0,37,2], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
-    "smoke_director": {"at": [0,43.2,4.5], "dir": [0,1,0], "sizeM": 2, "zone": "director"},
-    "smoke_aft_bridge": {"at": [0,25.6,40.5], "dir": [0,1,0], "sizeM": 3, "zone": "aft-bridge"},
-    "smoke_radar": {"at": [0,38,37], "dir": [0,1,0], "sizeM": 2, "zone": "radar"},
+    "smoke_director": {"at": [0,36.6,7.6], "dir": [0,1,0], "sizeM": 2, "zone": "director"},
+    "smoke_aft_bridge": {"at": [2,23.5,40.5], "dir": [0,1,0], "sizeM": 3, "zone": "aft-bridge"},
+    "smoke_radar": {"at": [1,20.1,33], "dir": [0,1,0], "sizeM": 2, "zone": "radar"},
     "smoke_ha_s": {"at": [8,17,23.7], "dir": [0,1,0], "sizeM": 3, "zone": "ha-starboard"},
     "smoke_aa_s": {"at": [11.5,9.27,55], "dir": [0,1,0], "sizeM": 3, "zone": "aa-starboard"},
     "smoke_ha_p": {"at": [-8,17,23.7], "dir": [0,1,0], "sizeM": 3, "zone": "ha-port"},
