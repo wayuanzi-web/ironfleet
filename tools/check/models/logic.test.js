@@ -108,3 +108,10 @@ test('改零件，只有用到它的模型鑰匙變；改材質，模型鑰匙�
   const R = new Repo(dir); const hit = R.affected('part:_fake.fake-locker'); assert.ok(hit.includes('campaign:_fake.fake-two') && !hit.includes('model:_fake.fake-ship-b'));
   assert.doesNotMatch(hit.map((x) => R.label(x)).join(), /fake-two/, '鎖住的場只寫雜湊');
 });
+test('材質微調 look：欄位和引擎的 LookNotes 一樣；畫不下的、寫反的會說；改了算小改，不讓沉沒驗收過期', async () => {
+  const Z = src('units/fake-ship-a/zones.src.json'); const { validate } = await lib('format'); const { classify } = await lib('classify'); const { sinkHash } = await lib('hull'); const K = read(path.join(ROOT, 'packs/pacific/units/kagero-1945/zones.src.json')).look;
+  const names = fs.readFileSync(path.join(ROOT, 'engine/base/look/body.js'), 'utf8').match(/@typedef \{\{ (grime.*) \}\} LookNotes/)[1].replace(/\{[^}]*\}/g, '').match(/(\w+)\?:/g).map((x) => x.slice(0, -2)); assert.ok(names.length >= 10);
+  for (const n of names) assert.doesNotMatch(await bad('zonesSrc', Z, (z) => { z.look = { [n]: 'x' }; }), /不認得/, n); assert.deepEqual(validate('zonesSrc', { ...Z, look: K }), []); const no = (look, re) => assert.match(validate('zonesSrc', { ...Z, look }).join(), re);
+  no({ rust: 1 }, /不認得的欄位 rust/); no({ grime: 2 }, /0 到 1.5/); no({ deck: 'grass' }, /其中一個/); no({ deckTint: [1, 1] }, /三個/); no({ windows: Array(5).fill([1, 2, -4, -3]) }, /最多 4 段/); no({ windows: [[2, 1, -4, -3]] }, /第 1 段/); no({ windowPitch: [0.1, 0.05] }, /窗框/); no({ ports: Array(4).fill(K.ports[0]) }, /最多 3 排/); no({ ports: [{ z: [1, 9], y: 1, every: 0.3, r: 0.2 }] }, /比間隔還大/);
+  const h = read(path.join(ROOT, 'packs/pacific/units/kagero-1945/hull.json')); const s = read(path.join(ROOT, 'packs/pacific/units/kagero-1945/sink.json')); assert.deepEqual(h.look, K); const was = { ...h, look: undefined }; const c = classify({ hull: was, sink: s }, { hull: h, sink: s }); assert.deepEqual(c.items.map((x) => [x.kind, x.what]), [['minor', '材質微調']]); assert.equal(sinkHash(was, s), sinkHash(h, s));
+});

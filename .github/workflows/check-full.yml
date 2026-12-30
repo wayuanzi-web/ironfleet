@@ -1,11 +1,12 @@
-# 每日全套檢查：台灣時間每天凌晨 3:17，改到引擎時也跑，也可以手動跑。結果寫進 status 分支。
+# 每日全套檢查：台灣時間每天凌晨 3:17，改到引擎或模型管線時也跑，也可以手動跑。結果寫進 status 分支。
+# 同時只跑一次，後面只留最新的一筆。
 name: check-full
 on:
   schedule:
     - cron: '17 19 * * *'
   push:
     branches: [main]
-    paths: ['engine/**', 'hub/**', 'tools/build/**', 'package-lock.json', '.github/workflows/check-full.yml']
+    paths: ['engine/**', 'tools/models/**', 'package-lock.json', '.github/workflows/check-full.yml']
   workflow_dispatch:
 permissions:
   contents: write

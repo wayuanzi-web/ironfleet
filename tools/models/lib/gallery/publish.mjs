@@ -17,5 +17,5 @@ export async function stage(repo, out) { // 要推的東西先排成網站的樣
 export async function publish(repo, { out, check } = {}) {
   if (!check && !readJson(path.join(repo.root, 'package.json'), {}).scripts?.['check:publish']) return { note: '主線還沒有 check:publish，先不公開' }; if (!repo.models.size) return { note: '還沒有模型，先不公開' };
   const dir = await stage(repo, out); (check || ((d) => execFileSync('npm', ['run', '-s', 'check:publish', '--', d], { cwd: repo.root, stdio: 'inherit' })))(dir); // 不過會丟錯，後面就不推
-  const r = pushTo('gh-pages', '模型產物與展示頁', (to) => { for (const f of walk(dir)) { const n = path.relative(dir, f); const p = path.join(to, n); if (n.startsWith('assets') && fs.existsSync(p)) continue; fs.mkdirSync(path.dirname(p), { recursive: true }); fs.copyFileSync(f, p); } }, { repo: repo.root }); return { note: r.changed ? '放上去了' : '沒有新東西', ...r };
+  const r = pushTo('gh-pages', '模型產物與展示頁', (to) => { for (const f of walk(dir)) { const n = path.relative(dir, f); const p = path.join(to, n); if (n.startsWith('assets') && fs.existsSync(p)) continue; fs.mkdirSync(path.dirname(p), { recursive: true }); fs.copyFileSync(f, p); } }, { repo: repo.root, stamp: 'preview/25-gallery/from.txt' }); return { note: r.newer ? '網站上已經是更新的主線做的，這次不放' : r.changed ? '放上去了' : '沒有新東西', ...r };
 }

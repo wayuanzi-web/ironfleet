@@ -112,6 +112,18 @@
    "recoverSec": 0
   }
  ],
+ "look": {
+  "grime": 1,
+  "seams": 1,
+  "deck": "linoleum",
+  "steelEnds": [-43.6, 47],
+  "joint": -22.6,
+  "cable": 0.82,
+  "soot": {"top": 13.6, "half": 2.6, "z": [-14, 12]},
+  "windows": [[9.88, 10.72, -30, -25.2]],
+  "windowPitch": [0.56, 0.045],
+  "ports": [{"z": [-48, -24], "y": 3.05, "every": 2.4, "r": 0.2}, {"z": [31, 50], "y": 2.35, "every": 2.4, "r": 0.2}, {"z": [-49.2, -23.6], "y": 4.6, "every": 1.7, "at": 48.3, "r": 0.165, "open": true}]
+ },
  "estimated": [
   "全部"
  ]
