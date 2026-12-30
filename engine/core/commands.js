@@ -31,7 +31,7 @@ export function why(c, R) {
   const to = [c.to].flat(); if (!to.length || to.some(g => !R.squad(g))) return 'order-no-group';
   if (need.some(k => [k].flat().every(x => c[x] === undefined || c[x] === null))) return 'order-bad-param';
   if (c.ifTargetGone && !GONE.includes(c.ifTargetGone)) return 'order-bad-param';
-  for (const t of [c.target, c.with, c.from, c.releaseWith === 'leader' ? null : c.releaseWith].flat()) if (t && t !== 'any') try { R.ids(t); } catch { return 'order-no-target'; }
+  for (const t of [c.target, c.with, c.from, c.releaseWith === 'leader' ? null : c.releaseWith, c.do === 'launch' || c.do === 'unload' ? c.group : null].flat()) if (t && t !== 'any') try { R.ids(t); } catch { return 'order-no-target'; }
   return '';
 }
 /** 現在聽哪一份 @param {Squad} q @returns {any} */
@@ -52,7 +52,8 @@ export function spot(x, world) {
  * 每次電腦思考前叫：看命令走到哪、把目的地寫進 `q.goal`。
  * @param {Squad} q
  * @param {{ R: import('./roster.js').Roster, step: number, world: any, center: number[], seen: (side: string, id: number) => ArrayLike<number> | null, course: (side: string, id: number) => number, nearest: (side: string, from: ArrayLike<number>) => number,
- *   say: (q: Squad, state: 'active' | 'done' | 'late' | 'failed', why: string) => void, vmax: (u: Unit) => number }} x `seen`＝這一方情報裡那個單位在哪，看不到是 null；`course`＝情報裡它往哪走，看不出來是 NaN；`nearest`＝最近的敵人編號，沒有是 0
+ *   launch?: (q: Squad, c: any) => string, unload?: (q: Squad, c: any) => 'busy' | 'done' | 'no-hold', home?: (u: Unit) => Unit | null, near?: (q: Squad, u: Unit, p: { at: number[], r: number }) => boolean, loading?: (q: Squad) => boolean,
+ *   say: (q: Squad, state: 'active' | 'done' | 'late' | 'failed', why: string) => void, vmax: (u: Unit) => number }} x `seen`＝這一方情報裡那個單位在哪，看不到是 null；`course`＝情報裡它往哪走，看不出來是 NaN；`nearest`＝最近的敵人編號，沒有是 0；`launch`、`unload`、`home`、`near`、`loading`＝搭載（`hold.js`）；`loading`＝這一隊還有人正在放出來，帶頭的先到也不算整隊到了
  */
 export function drive(q, x) {
   const { R } = x, me = q.members.map(R.by).find(R.able), g = q.goal;
@@ -77,14 +78,14 @@ export function drive(q, x) {
   /** 往右、往後幾公尺，換成往東、往南 @param {number} h 帶頭的航向 @param {readonly number[]} o */
   const beside = (h, [right, back]) => { const s = Math.sin(h), k = Math.cos(h); return [k * right - s * back, s * right + k * back]; };
   switch (c.do) {
-    case 'goto': { const p = spot(c.at, x.world); if (!p) return finish('failed', 'no-place'); at(p.at[0], p.at[2], c.alt ?? p.at[1]); g.hdg = c.hdg ?? NaN; arrive(p.at); if (reach(p.at)) finish('done', 'arrived'); return; }
+    case 'goto': { const p = spot(c.at, x.world); if (!p) return finish('failed', 'no-place'); at(p.at[0], p.at[2], c.alt ?? p.at[1]); g.hdg = c.hdg ?? NaN; arrive(p.at); if (reach(p.at) && !x.loading?.(q)) finish('done', 'arrived'); return; }
     case 'follow-route': case 'convoy': {
       if (c.do === 'convoy' && c.scatterWhen !== 'never' && q.members.filter(i => (c.scatterWhen === 'lost2' ? !R.able(R.by(i)) : R.by(i).last)).length >= (c.scatterWhen === 'lost2' ? 2 : 1)) { g.away = true; at(pos[0], pos[2]); return; }
       const l = c.route, p = l[q.leg]; if (!p) return finish('done', 'arrived');
       const to = spot(p, x.world); if (!to) return finish('failed', 'no-place');
       at(to.at[0], to.at[2], c.alt ?? (p.length === 3 ? to.at[1] : pos[1]));
       if (c.zigzag) { const Z = c.zigzag === true ? ZIGZAG : c.zigzag, turn = Math.floor(x.step / 60 / Z.periodSec) % 2 ? -1 : 1, b = bearing(pos[0], pos[2], g.x, g.z) + turn * Z.rad, d = Math.max(near * 2, flat(pos, to.at)); at(pos[0] + Math.sin(b) * d, pos[2] - Math.cos(b) * d); }
-      if (reach(to.at)) { q.leg++; if (q.leg >= l.length) { if (c.loop) q.leg = 0; else finish('done', 'arrived'); } }
+      if (reach(to.at) && (c.loop || q.leg < l.length - 1 || !x.loading?.(q))) { q.leg++; if (q.leg >= l.length) { if (c.loop) q.leg = 0; else finish('done', 'arrived'); } }
       return;
     }
     case 'patrol': {
@@ -118,6 +119,8 @@ export function drive(q, x) {
     case 'set-depth': g.x = pos[0] + Math.sin(me.body.hdg) * 1000; g.z = pos[2] - Math.cos(me.body.hdg) * 1000; g.y = -c.depthM; if (Math.abs(pos[1] + c.depthM) < 3) finish('done', 'arrived'); return;
     case 'retreat': case 'withdraw': {
       if (q.members.every(i => R.by(i).left !== null || !R.here(R.by(i)))) return finish('done', 'left');
+      // 從船上放出來的，撤退是回船上，不是離場
+      const back = c.do === 'withdraw' && !c.via ? x.home?.(me) : null; if (back) { g.away = false; at(back.body.pos[0], back.body.pos[2], me.cls === 'air' ? Math.max(150, back.body.box.hi[1] + 100) : pos[1]); g.hdg = NaN; return; }
       const via = spot(c.via, x.world); g.away = true;
       if (via && !reach(via.at)) { at(via.at[0], via.at[2]); return; }
       const e = c.from ? R.ids(c.from).map(i => x.seen(q.side, i)).find(p => p) : c.do === 'retreat' ? (n => n ? x.seen(q.side, n) : null)(x.nearest(q.side, pos)) : null, f = e ?? x.center;
@@ -125,7 +128,13 @@ export function drive(q, x) {
       at(pos[0] + Math.sin(b) * 20000, pos[2] - Math.cos(b) * 20000); return;
     }
     case 'hold': { const p = spot(c.at, x.world); if (p) at(p.at[0], p.at[2], p.at[1] || pos[1]); g.r = c.radiusM ?? 0; return; }
-    default: return finish('failed', c.do === 'launch' || c.do === 'unload' ? 'no-hold' : 'order-not-ready');   // 搭載由 1-3b 接
+    // 寫在分隊開場命令裡的：放完就回到預設。玩家、時間表下的不走這裡，見 `battle.js` 的 `order()`
+    case 'launch': { const w = x.launch?.(q, c) ?? 'no-hold'; if (w) return finish('failed', w); if (q.order) { q.order = null; q.state = 'active'; } else q.state = 'done'; reset(); return; }
+    case 'unload': {
+      const p = spot(c.at, x.world); if (!p) return finish('failed', 'no-place'); at(p.at[0], p.at[2]); g.hdg = c.hdg ?? NaN; if (x.near?.(q, me, p)) g.speed = 0;                // 到了就停船
+      const w = x.unload?.(q, c) ?? 'no-hold'; if (w !== 'busy') finish(w === 'done' ? 'done' : 'failed', w === 'done' ? 'unloaded' : w); return;
+    }
+    default: return finish('failed', 'order-not-ready');
   }
   /** 目標沒了 */
   function gone() {

@@ -10,30 +10,34 @@ export const SLOTS = /** @type {readonly Slot[]} */ (['ship', 'air', 'vehicle', 
 export const slotOf = cls => cls === 'sub' ? 'ship' : /** @type {Slot} */ (cls);
 const TEN_SEC = 20;
 
-/** @param {{ id: number, index: number, group: number, name: string, side: string, unit: string, spec: any, at: number[], hdg: number, speed: number, presence: string, seed: number }} d */
+/** @param {{ id: number, index: number, group: number, name: string, side: string, unit: string, spec: any, at: number[], hdg: number, speed: number, presence: string, seed: number, same: string, initial?: any }} d */
 function makeUnit(d) {
   const size = d.spec.size ?? { lo: [-5, -5, -5], hi: [5, 5, 5] };
   return {
     id: d.id, index: d.index, group: d.group, name: d.name, side: d.side, unit: d.unit, cls: /** @type {string} */ (d.spec.class), presence: d.presence,
     /** 開場擺哪裡；還沒進場的先記著 */ at: d.at, hdg0: d.hdg, speed0: d.speed,
-    /** 進場了沒；`wait`＝排隊等名額 */ entered: false, wait: false, since: 0,
+    /** 進場了沒；`wait`＝排隊等名額 */ entered: false, wait: false, since: 0, /** 進過場沒有：收回船上以後還是真 */ came: false,
     left: /** @type {import('../public.d.ts').Left} */ (null), outWhy: '',
     /** 行為模組填的，核心、世界、快照只讀這一份 */
     body: {
       pos: [...d.at], rot: [0, 0, 0, 1], prevPos: [...d.at], prevRot: [0, 0, 0, 1], vel: [0, 0, 0], hdg: d.hdg, speed: d.speed, heel: 0,
       box: { lo: [...size.lo], hi: [...size.hi] }, reach: Math.hypot(...[0, 1, 2].map(i => Math.max(Math.abs(size.lo[i]), Math.abs(size.hi[i])))),
-      life: /** @type {import('../public.d.ts').Life} */ ('ok'), rest: /** @type {import('../public.d.ts').Rest} */ (null), manner: '', cause: '',
+      life: /** @type {import('../public.d.ts').Life} */ ('ok'), rest: /** @type {import('../public.d.ts').Rest} */ (null), manner: '', cause: '', /** 沒救了的細節（反注水剩多少、往哪邊歪、幾秒後開始沉），進入 `doomed` 那一步填 */ why: /** @type {import('../public.d.ts').EventData['life']['why'] | null} */ (null),
       zones: /** @type {Record<string, { state: import('../public.d.ts').ZoneState, hp: number, hpFrac: number, fire: number }>} */ ({}),
-      /** 機體、船體剩幾成 */ hull: 1, fuel: 1, flood: /** @type {any} */ (null), ammo: /** @type {Record<string, number>} */ ({}), hangar: d.spec.hangar ?? null,
+      /** 機體、船體剩幾成 */ hull: 1, fuel: 1, flood: /** @type {any} */ (null), ammo: /** @type {Record<string, number>} */ ({}), hangar: /** @type {'empty' | 'planes' | 'armed' | null} */ (d.initial?.hangar ?? d.spec.hangar ?? null),
       sinkClass: /** @type {string | null} */ (null), also: /** @type {string[]} */ ([]), power: true,
+      /** 行為模組要報的事（誘爆、斷裂、翻覆、墜地…），核心發成事件、補上功勞就清空 */ news: /** @type {import('./parts.js').News[]} */ ([]),
       parts: /** @type {Record<string, number>} */ ({}), aux: /** @type {Record<string, number>} */ ({}), /** 進入沉沒中那一步交一次，格子看 `SinkView` */ sink: /** @type {import('../public.d.ts').SinkView | null} */ (null),
     },
     /** 行為模組自己的狀態、想法、操縱量 */ mind: /** @type {any} */ (null), plan: /** @type {any} */ (null), ctl: /** @type {any} */ (null), fine: false,
     ai: stream(d.seed, 'ai' + d.id), dice: stream(d.seed, 'weapon' + d.id),
+    /** 回到船上時的分區；再放出來時帶著 */ kept: /** @type {any} */ (null),
     /** 開場帶多少彈 */ carried: /** @type {Record<string, number>} */ ({}), /** 哪一種武器到第幾步才能再射 */ cool: /** @type {Record<string, number>} */ ({}), salvo: 0,
-    /** 最後一次被誰打、被誰逼：功勞記給他 */ last: /** @type {any} */ (null), press: /** @type {any} */ (null),
+    /** 功勞（`credit.js`）：最後打到它的、最後打傷它的敵人、讓它沒救的、每一區是誰點著的、正在逼它的、最後撞到它的、每一個打中過它的人最後那一下多遠；`script`＝時間表哪一步改過它的分區 */
+    last: /** @type {import('./credit.js').Blame | null} */ (null), foe: /** @type {import('./credit.js').Blame | null} */ (null), doom: /** @type {import('./credit.js').Blame | null} */ (null), lit: /** @type {Record<string, import('./credit.js').Blame>} */ ({}), press: /** @type {any} */ (null), ram: /** @type {import('./credit.js').Blame | null} */ (null), shot: /** @type {Record<number, { rel: import('./shots.js').Shot['rel'] | null, ext: import('./shots.js').Shot['ext'] | null }>} */ ({}), script: -1,
     /** 十秒內的高度與俯角，每 30 步一格 */ histAlt: new Float32Array(TEN_SEC).fill(d.at[1]), histDive: new Float32Array(TEN_SEC), histHdg: new Float32Array(TEN_SEC).fill(d.hdg),
-    /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, turnedAt: -1e9, fled: false, warned: 0,
+    /** 整條鏈裡是哪一個：第一次出現在第幾步、那時的編號；帶到下一段不變 */ same: d.same,
+    /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, /** 飛行甲板是誰弄壞的 */ deckBy: /** @type {import('./credit.js').Blame | null} */ (null), /** 最後一次被別艘的爆炸燒到：哪一步、哪一艘 */ lick: { step: -1, from: 0 }, turnedAt: -1e9, fled: false, warned: 0,
     /** 上一步的樣子，拿來比對發事件 */ was: { life: 'ok', power: /** @type {boolean | null} */ (null), rest: /** @type {string | null} */ (null), sink: /** @type {string | null} */ (null), also: 0, zones: /** @type {Record<string, string>} */ ({}), fires: /** @type {Record<string, number>} */ ({}) },
   };
 }
@@ -108,10 +112,10 @@ export function enlist(setup, units) {
   for (const g of all) {
     const spec = units[g.unit], more = /** @type {any} */ (g.more ?? {}); if (!spec) throw Error('兵器表沒有 ' + g.unit);
     if (S.squads.some(q => q.id === g.id)) throw Error('兩隊同名：' + g.id);
-    const q = makeSquad({ id: g.id, index: S.squads.length, side: g.side, unit: g.unit, standing: structuredClone(g.standing), order: structuredClone(g.order), alert: g.alert, more: structuredClone(more) });
+    const now = setup.run.path.length - 1, q = makeSquad({ id: g.id, index: S.squads.length, side: g.side, unit: g.unit, standing: structuredClone(g.standing), order: structuredClone(g.order), alert: g.alert, more: structuredClone(more) });
     S.squads.push(q);
     for (let i = 0; i < g.count; i++) {
-      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: more.hdgs?.[i] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed });
+      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: more.hdgs?.[i] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed, same: more.carried?.[i]?.same ?? `${now}:${S.units.length + 1}`, initial: more.initial });
       S.units.push(u); q.members.push(u.id);
     }
   }
