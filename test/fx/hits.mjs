@@ -1,5 +1,5 @@
 // 拍彈頭爆炸、命中與碎片這一組的連續圖，打的是真的船。用法（在 repo 根目錄，要先有 out/assets）：
-// node test/fx/hits.mjs 輸出資料夾 [場面的正規式] [day|night] [鏡頭拉遠幾倍，逗號隔開]
+// node test/fx/hits.mjs 輸出資料夾 [場面的正規式] [day|night] [鏡頭拉遠幾倍，逗號隔開] [other＝別人打的]
 // 每一下都從事件送進去，和遊戲裡走同一條路；一個場面一張長條圖，每一格是一個時刻。
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,19 +25,21 @@ export const SCENES = {
   ricochet: { secs: QUICK, cam: PLATE, hits: [{ weapon: 'shell', chargeKg: 30, massKg: 100, vel: [-190, -60, -420], mat: 'steel', medium: 'skin', normal: [1, 0, 0], at: [19.3, 3.5, 10], result: 'ricochet' }] },
   nopen: { secs: QUICK, cam: PLATE, hits: [{ weapon: 'shell', chargeKg: 30, massKg: 100, vel: [-480, -60, 0], mat: 'steel', medium: 'skin', normal: [1, 0, 0], at: [19.3, 3.5, 10], result: 'no-pen' }] },
   through: { secs: QUICK, cam: { look: [0, 5, -100], far: 40, yaw: 3.0, pitch: -0.5 }, hits: [{ weapon: 'shell', chargeKg: 30, massKg: 100, vel: [-480, -60, 0], mat: 'steel', medium: 'skin', normal: [1, 0, 0], at: [9.7, 5.5, -100], result: 'through' }] },
+  // 同一顆彈、同一個落點、同一個鏡頭，只換結果：遠看也要一眼分得出（照這樣跑：'same-.*' day 9）
+  ...Object.fromEntries(['burst', 'pen', 'dud', 'ricochet', 'no-pen'].map(result => [`same-${result}`, { secs: [0.06, 0.3, 1, 5], cam: DECK, hits: [{ ...LB1000, vel: result === 'ricochet' ? [150, -90, 60] : LB1000.vel, ...(result === 'dud' ? { chargeKg: 0 } : {}), at: DECK.at, result }] }])),
   float: { secs: [3, 12, 25, 60], cam: { look: [0, 0, 0], far: 70, yaw: 0.85, pitch: -0.32 }, bare: true, hits: [], play: ['debris.float', [0, 0, 0], { dose: { sizeM: 120, medium: 'surface' } }] },
   bullets: { secs: QUICK, cam: { look: [40, 1, 0], far: 22, yaw: 0.6, pitch: -0.2 }, hits: [0, 1, 2, 3, 4, 5].map(i => ({ weapon: 'gun', chargeKg: 0, massKg: i > 3 ? 0.1 : 0.05, vel: [-100, -500, -500], mat: 'water', medium: 'surface', normal: [0, 1, 0], at: [40, 0, 6 - i * 2.4], free: true, result: 'burst' })) },
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [dir = 'out/fx-hits', only = '.', hour = 'day', pulls = '1'] = process.argv.slice(2), size = [720, 405], w = await open({ size, night: hour === 'night' }); mkdirSync(dir, { recursive: true });
+  const [dir = 'out/fx-hits', only = '.', hour = 'day', pulls = '1', whose = 'hand'] = process.argv.slice(2), size = [720, 405], w = await open({ size, night: hour === 'night' }); mkdirSync(dir, { recursive: true });
   try {
     await w.page.evaluate(async ship => { await window.S.load(ship); }, SHIP);
     for (const pull of pulls.split(',').map(Number)) for (const [name, s] of Object.entries(SCENES)) if (new RegExp(`^(${only})$`).test(name) || only === '.') {
-      await w.page.evaluate(({ s, ship, pull, n }) => {
+      await w.page.evaluate(({ s, ship, pull, n, hand }) => {
         const S = window.S; S.drop(); S.put(1, ship, [0, 0, s.bare ? -4000 : 0], 0); Object.assign(S.eye, { at: s.cam.look, yaw: s.cam.yaw, pitch: pull > 4 ? -0.03 : s.cam.pitch, far: s.cam.far * pull, fov: pull > 4 ? 24 : 55 }); for (let i = 0; i < 3; i++) S.step(1 / 60); S.t0 = S.snap.t;
-        if (s.play) S.fx.play(...s.play); S.fx.onEvents(s.hits.map((h, i) => ({ id: n * 10 + i + 1, step: S.snap.step, tau: 1, kind: h.free ? 'miss' : 'hit', who: 9, by: 9, shot: n * 10 + i + 1, hand: true, ...(h.free ? {} : { target: 1 }), data: {}, impact: { depthM: 0, radiusM: 0, result: 'burst', ...h } })), S.snap);
-      }, { s, ship: SHIP, pull, n: Object.keys(SCENES).indexOf(name) + 1 });
+        if (s.play) S.fx.play(...s.play); S.fx.onEvents(s.hits.map((h, i) => ({ id: n * 10 + i + 1, step: S.snap.step, tau: 1, kind: h.free ? 'miss' : 'hit', who: 9, by: 9, shot: n * 10 + i + 1, hand, ...(h.free ? {} : { target: 1 }), data: {}, impact: { depthM: 0, radiusM: 0, result: 'burst', ...h } })), S.snap);
+      }, { s, ship: SHIP, pull, hand: whose !== 'other', n: Object.keys(SCENES).indexOf(name) + 1 });
       const shots = [];
       for (const sec of s.secs) {
         const r = await w.page.evaluate(sec => { const S = window.S; while (S.snap.t < S.t0 + sec - 1e-6) { const left = S.t0 + sec - S.snap.t, d = Math.min(1 / 30, left); S.step(d, left - d > 0.12); } return { ...S.fx.cost, live: S.fx.stat.live, notes: S.notes.slice(-2) }; }, sec);
