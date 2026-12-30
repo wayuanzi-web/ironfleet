@@ -1,0 +1,8 @@
+[
+ {"id":"launch-s","part":"jp-launch-11m","at":[4.6,"deck",110.4],"why":"內火艇，放在飛行甲板後段下面","src":"同時期日軍航艦的一般做法","conf":"推估；位置推估，圖上看不到"},
+ {"id":"launch-p","part":"jp-launch-11m","at":[-4.6,"deck",110.4],"why":"內火艇，放在飛行甲板後段下面","src":"同時期日軍航艦的一般做法","conf":"推估；位置推估，圖上看不到"},
+ {"id":"cutter-s","part":"jp-cutter-9m-covered","at":[4.2,"deck",121.4],"why":"カッター，放在飛行甲板後段下面","src":"同上","conf":"推估；位置推估，圖上看不到"},
+ {"id":"cutter-p","part":"jp-cutter-9m-covered","at":[-4.2,"deck",121.4],"why":"カッター，放在飛行甲板後段下面","src":"同上","conf":"推估；位置推估，圖上看不到"},
+ {"id":"radar-1","part":"jp-radar-21","at":[16.6,23.2,-23.9],"yaw":0,"why":"對空電探（艦橋頂前面）","src":"refs.json 的 dims「雷達」","conf":"裝在艦橋頂前後各一是兩源一致；前後位置量自識別圖"},
+ {"id":"radar-2","part":"jp-radar-21","at":[16.6,17.2,2.4],"yaw":0,"why":"對空電探（艦島後面的低台）","src":"同上","conf":"同上"}
+]
