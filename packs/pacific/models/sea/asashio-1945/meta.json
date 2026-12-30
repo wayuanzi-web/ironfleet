@@ -18,11 +18,11 @@
   ],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.30",
-  "tris": {"LOD0": 57482, "LOD0-own": 51250, "LOD1": 8955, "LOD2": 2396},
+  "tris": {"LOD0": 58362, "LOD0-own": 51250, "LOD1": 8931, "LOD2": 2395},
   "draws": {"LOD0": 91, "LOD1": 9, "LOD2": 1},
   "nodes": 135,
   "textures": {"count": 1, "halfMB": 0, "fullMB": 0},
-  "bytes": {"far": 385736, "near": 1301180, "close": 0, "texHalf": 98, "texFull": 98},
+  "bytes": {"far": 388156, "near": 1305420, "close": 0, "texHalf": 98, "texFull": 98},
   "size": {"x": 10.56, "y": 30.86, "z": 118.23},
   "materials": ["canvas", "deck", "glass", "hull", "metal", "paint", "rubber"],
   "joints": {
@@ -89,7 +89,7 @@
     "smoke_mainmast": {"kind": "smoke", "at": [0,5.1,18.6], "parent": null, "lenM": 2},
     "smoke_aa_front": {"kind": "smoke", "at": [0,6.3,-36.7], "parent": null, "lenM": 1.8},
     "smoke_aa_mid": {"kind": "smoke", "at": [3.65,6.4,-4.9], "parent": null, "lenM": 1.8},
-    "smoke_aa_aft": {"kind": "smoke", "at": [1.85,5.4,23.4], "parent": null, "lenM": 1.8},
+    "smoke_aa_aft": {"kind": "smoke", "at": [1.95,5.4,23.4], "parent": null, "lenM": 1.8},
     "fire_charges": {"kind": "fire", "at": [0,2.65,51.6], "parent": null, "lenM": 3},
     "blast_charges": {"kind": "blast", "at": [0,2.95,54], "parent": null, "lenM": 11},
     "fire_turret1": {"kind": "fire", "at": [0,5.65,-41.6], "parent": null, "lenM": 2.4},
@@ -130,10 +130,10 @@
     "cut_9": {"kind": "cut", "at": [0,0,43.8], "parent": null, "lenM": 118.23},
     "cut_10": {"kind": "cut", "at": [0,0,52.6], "parent": null, "lenM": 118.23},
     "mount:aa1": {"kind": "mount", "at": [0,6.05,-36.7], "parent": null, "lenM": 3.34, "size": [1.76,1.85,3.34]},
-    "mount:aa2s": {"kind": "mount", "at": [3.65,6.2,-4.9], "parent": null, "lenM": 5.8, "size": [4.98,2.39,5.8]},
-    "mount:aa2p": {"kind": "mount", "at": [-3.65,6.2,-4.9], "parent": null, "lenM": 5.8, "size": [4.98,2.39,5.8]},
-    "mount:aa3s": {"kind": "mount", "at": [1.85,5.15,23.4], "parent": null, "lenM": 5.8, "size": [4.98,2.39,5.8]},
-    "mount:aa3p": {"kind": "mount", "at": [-1.85,5.15,23.4], "parent": null, "lenM": 5.8, "size": [4.98,2.39,5.8]},
+    "mount:aa2s": {"kind": "mount", "at": [3.65,6.2,-4.9], "parent": null, "lenM": 3.38, "size": [1.9,1.85,3.38]},
+    "mount:aa2p": {"kind": "mount", "at": [-3.65,6.2,-4.9], "parent": null, "lenM": 3.38, "size": [1.9,1.85,3.38]},
+    "mount:aa3s": {"kind": "mount", "at": [1.95,5.15,23.4], "parent": null, "lenM": 3.38, "size": [1.9,1.85,3.38]},
+    "mount:aa3p": {"kind": "mount", "at": [-1.95,5.15,23.4], "parent": null, "lenM": 3.38, "size": [1.9,1.85,3.38]},
     "mount:mg1s": {"kind": "mount", "at": [2.7,5.49,-49.4], "parent": null, "lenM": 3.15, "size": [0.97,1.6,3.15]},
     "mount:mg1p": {"kind": "mount", "at": [-2.7,5.49,-49.4], "parent": null, "lenM": 3.15, "size": [0.97,1.6,3.15]},
     "mount:mg2s": {"kind": "mount", "at": [4.1,5,-34.4], "parent": null, "lenM": 3.15, "size": [0.97,1.6,3.15]},
@@ -146,6 +146,160 @@
   "uv1": "32339485be34",
   "fingerprint": "ce22e83ceb8c",
   "groundY": 0,
-  "sinkCheck": null,
+  "sinkCheck": {
+    "sinkHash": "2680290ba8dc832c",
+    "runs": [
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 0,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-EO1/cookoff-M2",
+          "sec": 213.6,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 11.8},
+            {"way": "left", "class": "break", "sec": 1.2},
+            {"way": "right", "class": "break", "sec": 1.2},
+            {"way": "bow", "class": "break", "sec": 4.6},
+            {"way": "stern", "class": "break", "sec": 16.2},
+            {"way": "even", "class": "break", "sec": 2.6},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
+            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 2,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-EO1/cookoff-M2",
+          "sec": 213.6,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 11.8},
+            {"way": "left", "class": "break", "sec": 1.2},
+            {"way": "right", "class": "break", "sec": 1.2},
+            {"way": "bow", "class": "break", "sec": 4.6},
+            {"way": "stern", "class": "break", "sec": 16.2},
+            {"way": "even", "class": "break", "sec": 2.6},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
+            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 3,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-EO1/cookoff-M2",
+          "sec": 213.6,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 11.8},
+            {"way": "left", "class": "break", "sec": 1.2},
+            {"way": "right", "class": "break", "sec": 1.2},
+            {"way": "bow", "class": "break", "sec": 4.6},
+            {"way": "stern", "class": "break", "sec": 16.2},
+            {"way": "even", "class": "break", "sec": 2.6},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
+            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 0,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-EO1/cookoff-M2",
+          "sec": 213.6,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 11.8},
+            {"way": "left", "class": "break", "sec": 1.2},
+            {"way": "right", "class": "break", "sec": 1.2},
+            {"way": "bow", "class": "break", "sec": 4.6},
+            {"way": "stern", "class": "break", "sec": 16.2},
+            {"way": "even", "class": "break", "sec": 2.6},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
+            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 2,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-EO1/cookoff-M2",
+          "sec": 213.6,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 11.8},
+            {"way": "left", "class": "break", "sec": 1.2},
+            {"way": "right", "class": "break", "sec": 1.2},
+            {"way": "bow", "class": "break", "sec": 4.6},
+            {"way": "stern", "class": "break", "sec": 16.2},
+            {"way": "even", "class": "break", "sec": 2.6},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
+            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 3,
+        "before": null,
+        "after": {
+          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-EO1/cookoff-M2",
+          "sec": 213.6,
+          "tuned": false,
+          "ways": [
+            {"way": "two", "class": "break", "sec": 11.8},
+            {"way": "left", "class": "break", "sec": 1.2},
+            {"way": "right", "class": "break", "sec": 1.2},
+            {"way": "bow", "class": "break", "sec": 4.6},
+            {"way": "stern", "class": "break", "sec": 16.2},
+            {"way": "even", "class": "break", "sec": 2.6},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
+            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        },
+        "same": false
+      }
+    ]
+  },
   "sceneCheck": null
 }
