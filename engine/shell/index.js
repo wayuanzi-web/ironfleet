@@ -1,5 +1,5 @@
 // 外殼的入口：一頁叫一次 `openShell()`，拿到「開一條鏈」「暫停」「重來」。它把每一件零件接起來：存檔、面板、底座、外觀、場面、核心；規則不在這裡，要打什麼由戰役包決定，單位怎麼動由交進來的行為、武器、感測決定。
-import { buildSetup, fitRun, PATHS } from '../schema/index.js';
+import { buildSetup, fitRun, PATHS, routeParts } from '../schema/index.js';
 import * as core from '../core/index.js';
 import { openBase } from '../base/index.js';
 import { makeLook } from '../base/look/index.js';
@@ -9,7 +9,7 @@ import { expandSeat } from '../padkit/seat.js';
 import { openPanels } from '../padkit/panels/index.js';
 import { assistsOf, seatOf } from './assist.js';
 import { CLOSING } from './cues.js';
-import { ALONE, makeFlow } from './flow.js';
+import { makeFlow } from './flow.js';
 import { boostOf } from './front/pick.js';
 import { guardRules } from './guard.js';
 import { makeHorde } from './horde.js';
@@ -27,7 +27,7 @@ export { SAVE_SCHEMA } from '../core/index.js';
 /** @typedef {import('../padkit/panels/kit.js').Line} Line */
 /** 沒有玩法零件的規則：什麼都不記 @type {import('../public.d.ts').ModeRules} */
 const PLAIN = { id: /** @type {any} */ ('plain'), start: () => ({}), end: () => null };
-/** 核心給 `buildSetup` 用的那幾支；疊前面幾段的那一支看是不是好幾段，跟著 `route` */
+/** 核心給 `buildSetup` 用的那幾支；要看前面幾段的那幾支跟著 `route` */
 const CORE = { carryIn: core.carryIn, applyCarry: core.applyCarry, howMany: core.howMany };
 
 /**
@@ -41,12 +41,12 @@ const CORE = { carryIn: core.carryIn, applyCarry: core.applyCarry, howMany: core
  *   route?: import('./flow.js').Route, crew?: import('./flow.js').FlowOptions['crew'],
  *   home: () => void, swap?: () => void, changed?: () => void, title?: (run: ChainRun) => { title: Line, brief?: readonly Line[], goal?: Line | undefined, tag?: Line }, ready?: () => void, note?: (where: string, detail: unknown) => void, draft?: boolean
  * }} ShellOptions
- *   `campaign`＝`openCampaign()` 給的那一包，可以晚一點用 `shell.load()` 交；`content`＝這一包的雜湊，存檔配不配得上看它；`terrain`＝場景的檔在哪；`route`＝好幾段的鏈才要給，`makeRoute()` 做的；`home`＝「回時間線」去哪，一定要給，不然是空白畫面；`swap`＝結算頁「換武器再打」，沒給就再打一次；`changed`＝玩家改了設定；`draft`＝出錯直接停，測試與草稿用
+ *   `campaign`＝`openCampaign()` 給的那一包，可以晚一點用 `shell.load()` 交；`content`＝這一包的雜湊，存檔配不配得上看它；`terrain`＝場景的檔在哪；`route`＝換掉走鏈的規則，測試用；沒給就用核心的，一段、好幾段都走得完；`home`＝「回時間線」去哪，一定要給，不然是空白畫面；`swap`＝結算頁「換武器再打」，沒給就再打一次；`changed`＝玩家改了設定；`draft`＝出錯直接停，測試與草稿用
  */
 
 /** @param {ShellOptions} o */
 export function openShell(o) {
-  const limits = o.limits ?? core.limits, { save, pads, root } = o, settings = () => save.settings(), lang = pads.data.lang, notes = /** @type {string[]} */ ([]);
+  const limits = o.limits ?? core.limits, route = o.route ?? /** @type {import('./flow.js').Route} */ (core.makeRoute(/** @type {any} */ (routeParts()))), { save, pads, root } = o, settings = () => save.settings(), lang = pads.data.lang, notes = /** @type {string[]} */ ([]);
   const say = (/** @type {any} */ d) => /** @type {string} */ (d?.message ? [d.message, d.id ?? '', d.cause?.message ?? ''].filter(Boolean).join(' ') : typeof d === 'string' ? d : JSON.stringify(d) ?? '');
   const note = (/** @type {string} */ where, /** @type {unknown} */ d) => { notes.push(`${where}：${say(d)}`); if (notes.length > 200) notes.shift(); o.note?.(where, d); };
   const panels = openPanels({ root, data: pads.data, settings, onMiss: (w) => note('text', w) }), kit = panels.kit, text = (/** @type {string} */ id, /** @type {any} */ args) => kit.say(id, args);
@@ -138,9 +138,9 @@ export function openShell(o) {
   const rulesOf = (/** @type {import('../public.d.ts').BattleSetup} */ setup) => guardRules(o.rules?.[setup.play] ?? PLAIN, { draft: o.draft, note });
   /** 戰役檔替這一段放寬的名額 @param {string | undefined} seg */ const budgetOf = (seg) => campaign.segments.find((/** @type {any} */ x) => x.id === seg)?.budget ?? [];
   const flow = makeFlow({
-    get campaign() { return campaign; }, route: o.route, draft: o.draft, note, save, feel: () => settings().control.turnFeel,
+    get campaign() { return campaign; }, route, draft: o.draft, note, save, feel: () => settings().control.turnFeel,
     stage: { open: (setup, x) => (deep() === opened && stage ? stage : boot()).open(setup, x) },
-    build: (run) => { const s = buildSetup(run, campaign, { ...CORE, chainState: (o.route ?? ALONE).chainState }); for (const x of /** @type {any} */ (s).skipped ?? []) note('setup', x); return s; },
+    build: (run) => { const s = buildSetup(run, campaign, /** @type {any} */ ({ ...CORE, ...route })); for (const x of /** @type {any} */ (s).skipped ?? []) note('setup', x); return s; },
     crew: o.crew ?? ((next, run) => {
       const was = lastSeg(run), want = chosen ?? was, role = want?.role && next.roles.includes(want.role) ? want.role : next.roles[0] ?? null;
       return { seed: (Math.random() * 2 ** 31) | 0, slots: core.grant(core.openSlots(limits.guard.stepMs, limits), budgetOf(next.seg)), role, loadout: want?.role === role ? want?.loadout ?? null : null, assists: helped(aids(next.seg, role, run)) };
@@ -199,7 +199,7 @@ export function openShell(o) {
   const shape = new ResizeObserver(() => { const r = root.getBoundingClientRect(); if (r.width && r.height) upright(r.height > r.width); }); shape.observe(root);
 
   const shell = {
-    /** 改畫質會換一份，用的時候現拿 */ get base() { return base; }, get stage() { return stage; }, flow, panels, text, notes, frame, pause, go, report, settings: openSettings,
+    /** 改畫質會換一份，用的時候現拿 */ get base() { return base; }, get stage() { return stage; }, route, flow, panels, text, notes, frame, pause, go, report, settings: openSettings,
     /** 換一包內容：首頁選了另一場時叫，不能正在打 @param {any} next `openCampaign()` 給的 @param {string} hash 這一包內容的雜湊 */
     load(next, hash) { if (flow.run) throw new Error('還在打，不能換內容'); campaign = next; content = hash; },
     /** 開始一條鏈 @param {import('./run.js').Pick} pick @param {Partial<import('./run.js').Crew> | null} [crew] 選好的角色與掛載；沒給用這一段的第一個角色與戰役檔的掛載 */

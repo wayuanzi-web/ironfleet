@@ -1,6 +1,6 @@
 // 一整頁：首頁 → 戰役頁 → 出擊 → 結算 → 回來。把外殼（打一場）和首頁（選一場）接在一起；內容從哪來由頁面給的 `open()` 決定。
 import { fitRun } from '../schema/index.js';
-import { nextStep, SAVE_SCHEMA } from '../core/index.js';
+import { SAVE_SCHEMA } from '../core/index.js';
 import { openSave } from '../save/index.js';
 import { expandSeat } from '../padkit/seat.js';
 import { playText } from '../padkit/panels/play.js';
@@ -48,7 +48,7 @@ export async function openApp(o) {
   async function unfinished() {
     const { run } = await /** @type {any} */ (save).latest(); if (!run || !items.some((x) => x.campaign === run.campaign && x.scene === run.scene && !x.wip)) return null;
     const p = await pack(run.campaign), fit = fitRun(run, p.campaign).run; if (!fit) return null;
-    return openStep(fit) || (o.route?.nextStep ?? nextStep)(fit, p.campaign).kind !== 'end' ? p : null;
+    return openStep(fit) || shell.route.nextStep(fit, p.campaign).kind !== 'end' ? p : null;
   }
   async function waiting() {
     try {

@@ -29,7 +29,7 @@ app.shell.run();
 - `home` 一定要給：「回時間線」按了去哪。沒給會停在空白畫面。
 - `shell.base`、`shell.stage` 用的時候現拿，不要存起來：玩家改畫質會換一份。
 - `modes`、`rules` 沒給就是「沒有玩法零件」：照任務判輸贏，不多記分。
-- 好幾段的鏈要給 `route`：核心的 `makeRoute()` 回傳的那一份整個交進來，外殼用其中五支（`nextStep`、`outlook`、`redo`、`settleChain`，和組開場時疊前面幾段的 `chainState`）；一段的不用給。
+- 一段、好幾段的鏈都走得完：外殼自己做一份核心的 `makeRoute(routeParts())`，走鏈（`nextStep`、`outlook`、`redo`、`settleChain`）和組開場（整包交給 `buildSetup`）用同一份，在 `shell.route`。頁面不用給 `route`。
 
 ## 離開與接著打
 - 打到一半按「回時間線」：進度留著，下次 `resume()` 接得回來。暫停頁、載入失敗、壞掉的卡都一樣。**只有在結算頁離開才清掉。**
