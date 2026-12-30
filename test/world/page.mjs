@@ -1,18 +1,18 @@
 // 開測試小畫面：起一個只給本機的伺服器、開一個瀏覽器。用法（在 repo 根目錄）：node test/world/page.mjs 輸出資料夾 [只拍名字符合的，正規式] [倍率]
-import { createServer } from 'node:http';
-import { mkdirSync, readFileSync } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { launch, serve } from '../base/serve.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url)), TYPE = /** @type {Record<string, string>} */ ({ '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json' });
 const HTML = '<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block}</style><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type="module" src="/engine/world/test/view.js"></script>';
-/** @returns {Promise<{ page: any, close: () => Promise<void> }>} 沒有瀏覽器就丟例外 */
+/** @returns {Promise<{ page: any, close: () => Promise<void> }>} 開不了瀏覽器就丟例外，不要接住再跳過：跳過的話流程是綠的，等於沒測 */
 export async function open({ dpr = 1 } = {}) {
-  const { chromium } = await import('playwright'), browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const server = createServer((q, a) => { const p = normalize(decodeURIComponent((q.url ?? '/').split('?')[0])); if (p === '/') return void a.writeHead(200, { 'content-type': 'text/html' }).end(HTML); try { a.writeHead(200, { 'content-type': TYPE[extname(p)] ?? 'application/octet-stream' }).end(readFileSync(join(root, p))); } catch { a.writeHead(404).end(); } });
-  await new Promise(ok => server.listen(0, '127.0.0.1', () => ok(null))); const page = await browser.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: dpr }); page.setDefaultTimeout(300000);
-  const errors = /** @type {string[]} */ ([]); page.on('pageerror', e => errors.push(String(e))); await page.goto(`http://127.0.0.1:${/** @type {any} */ (server.address()).port}/`); await page.waitForFunction('window.ready', null, { timeout: 30000 }).catch(() => { throw new Error('小畫面沒有起來：' + errors.join('；')); });
-  return { page, close: async () => { await browser.close(); server.close(); } };
+  const web = await serve((/** @type {string} */ p) => p === '/' ? { body: HTML, type: 'text/html; charset=utf-8' } : null), browser = await launch().catch(async (/** @type {any} */ e) => { await web.close(); throw e; }), close = async () => { await browser.close(); await web.close(); };
+  try {
+    const page = await browser.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: dpr }); page.setDefaultTimeout(300000);
+    const errors = /** @type {string[]} */ ([]); page.on('pageerror', (/** @type {any} */ e) => errors.push(String(e))); await page.goto(`${web.url}/`); await page.waitForFunction('window.ready', null, { timeout: 30000 }).catch(() => { throw new Error('小畫面沒有起來：' + errors.join('；')); });
+    return { page, close };
+  } catch (e) { await close(); throw e; }
 }
 const cloud = { cover: .45, baseM: 900, topM: 2300, holes: 0 }, full = { cover: 1, baseM: 1200, topM: 2200, holes: 3 }, rain = { id: 'r', kind: 'rain', at: [900, 0, -3800], radiusM: 1100, topM: 900, drift: [0, 0], blocks: ['eye', 'lock'] }, smoke = { id: 's', kind: 'smoke', at: [-260, 0, -900], radiusM: 170, topM: 170, drift: [0, 0], blocks: ['eye', 'lock'] };
 const E = (/** @type {any} */ x = {}) => ({ date: '2001-03-20', time: '09:30', sea: 3, visibilityKm: 40, cloud, wind: [[0, 1.2, 8]], ...x }), sea = { world: { latLon: [15, 165] } };
