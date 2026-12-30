@@ -8,6 +8,7 @@ import { read, stats } from '../process.mjs';
 import { joints } from '../meta.mjs';
 import { joined } from '../segment.mjs';
 import { mountsOf } from '../mounts.mjs';
+import { kindOf } from '../names.mjs';
 import { meshHash } from '../rules.mjs';
 import { isClassic } from '../source.mjs';
 import { canon, r, readJson, sha, walk } from '../util.mjs';
@@ -16,11 +17,11 @@ import { contourGap, Mask, measure, overlap } from './outline.mjs';
 import { Tree } from './touch.mjs';
 import * as L from './levels.mjs';
 const HERE = new URL('.', import.meta.url).pathname; export const inspectHash = () => sha(walk(HERE).map((f) => fs.readFileSync(f, 'utf8')).join('\n'), 12);
-export const NAMES = { joints: '接點', float: '懸空', pieces: '斷開後懸空', left: '沒有跟著動', drops: '零件掉了以後懸空', points: '起火冒煙點', loose: '轉到底會脫開', clash: '轉的時候穿過別的東西', far: '遠距層', shards: '遠距層碎塊', outline: '線圖疊合', data: '照目標等級的資料', crowd: '大量擺放', guns: '共用的砲', spec: '規格', close: '近景每一段' };
+export const NAMES = { joints: '接點', float: '懸空', pieces: '斷開後懸空', left: '沒有跟著動', drops: '零件掉了以後懸空', points: '起火冒煙點', loose: '轉到底會脫開', clash: '轉的時候穿過別的東西', far: '遠距層', shards: '遠距層碎塊', outline: '線圖疊合', data: '照目標等級的資料', of: '遠距層的零件', crowd: '大量擺放', guns: '共用的砲', spec: '規格', close: '近景每一段' };
 const at = (a) => a.map((x) => r(x, 1)).join('、'); const len = (x) => (x >= 1 ? `${r(x, 1)} 公尺` : `${Math.round(x * 100)} 公分`);
 // 容許的縫：近的只列出，遠的擋。船大，看的距離也遠
 export const GAP = (cls) => (L.SHIPS.includes(cls) ? { near: 0.05, bad: 0.1 } : { near: 0.02, bad: 0.05 });
-const ALLOW = { check: `!${Object.keys(NAMES).join('|')}`, node: 'str', max: 'nn', count: 'int', why: '!text', fix: 'str' };
+const ALLOW = { check: `!${Object.keys(NAMES).filter((k) => k !== 'of').join('|')}`, node: 'str', max: 'nn', count: 'int', why: '!text', fix: 'str' };
 const F = { schema: '!int', class: Object.keys(L.CLASSES).join('|'), allow: [ALLOW], na: { '*': 'text' }, loose: 'text' };
 const OUT = { schema: '!int', view: '!side|side', src: { must: { title: '!text', url: '!text', license: '!text' } }, open: 'nn', cell: 'pos', shape: ['arr'], marks: [{ id: '!text', end: 'bow|stern', top: 'n2', edge: 'fore|aft', y: 'any', z: 'n2', want: '!num', why: 'str' }] };
 const glob = (g, s) => new RegExp(`^${g.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`).test(s);
@@ -35,7 +36,7 @@ async function run(repo, e, res, { out, cfg, line }) {
   const bad = [...(repo.json(e, 'checks.json') ? shape(cfg, F, `${e.ref} checks.json`) : []), ...(line ? shape(line, OUT, `${e.ref} outline.json`) : [])]; if (bad.length) return { bad, list: [], needs: [], reached: null };
   const { meta, index } = res; const cls = cfg.class || L.guess(res.type, meta, res.units[0]?.hull); const target = meta.targetLevel; const level = meta.level; const near = await open(out, index.layers.near); const far = index.layers.far ? await open(out, index.layers.far) : null; const close = await Promise.all(index.layers.close.map((l) => open(out, l))); const whole = close.length ? [joined(close)] : []; const G = { ...GAP(cls), loose: Boolean(cfg.loose) }; const hits = []; const hit = (o) => hits.push(o);
   if (level >= 3 && cls !== 'ordnance' && !cfg.loose) for (const [doc, root, name] of [[near, 'LOD0', ''], ...whole.map((d) => [d, 'CLOSE', '近景的 '])]) floating(doc, root, name, G, hit, level);
-  const pieces = level >= 3 ? broken(near, G, hit) : []; if (level >= 4) moving(near, G, cls, hit); if (res.units[0]?.hull?.drops) dropping(near, res.units[0].hull.drops, G, hit); if (L.SHIPS.includes(cls)) burning(near, res.units[0]?.hull?.points, hit, true); if (far) faraway(near, far, cls, level, G, hit); for (const c of whole) sameJoints(near, c, meta.flags, hit); if (level >= 3) await twoLevels(repo, e, near, meta.flags, hit); const outline = line ? drawing(near, line, cls, level, hit) : 'none'; if (far) crowd(far, cls, hit); guns(repo, e, near, hit); sizes(meta, index, cls, level, close, hit);
+  const pieces = level >= 3 ? broken(near, G, hit) : []; if (level >= 4) moving(near, G, cls, hit); if (res.units[0]?.hull?.drops) dropping(near, res.units[0].hull.drops, G, hit); if (L.SHIPS.includes(cls)) burning(near, res.units[0]?.hull?.points, hit, true); if (far) faraway(near, far, cls, level, G, hit); for (const c of whole) sameJoints(near, c, meta.flags, hit); if (level >= 3) await twoLevels(repo, e, near, meta.flags, hit); const outline = line ? drawing(near, line, cls, level, hit) : 'none'; if (far) linked(near, far, cls, hit); if (far) crowd(far, cls, hit); guns(repo, e, near, hit); sizes(meta, index, cls, level, close, hit);
   const names = new Set([...nodes(near)].map((n) => n.name)); const unit = repo.unitsOf(e)[0]; const sinkSrc = unit && (await import('../build.mjs')).sinkSrc(repo, unit, e); const list = L.needs({ cls, spec: e.spec, meta, hull: res.units[0]?.hull, sink: res.units[0]?.sink, sinkSrc, layers: index.layers, pieces, outline, names, refs: repo.json(e, 'refs.json', {}), details: [3, 4, 5].flatMap((l) => repo.json(e, `detail/${l}.json`, [])), na: cfg.na });
   for (const k of Object.keys(cfg.na || {})) if (!list.some((n) => n.need === k)) bad.push(`${e.ref} checks.json 的 na 寫了「${k}」，清單上沒有這一項`); if (target > level) for (const n of list.filter((q) => q.data && !q.ok && q.level <= target)) hit({ check: 'data', node: n.need, bad: true, text: `目標 ${target} 級，上線前就要有：${n.need}${n.have ? `（現在 ${n.have}）` : ''}` });
   const { stop, said, spare } = judge(hits, cfg.allow || []); const R = L.reached(list); return { cls, guessed: !cfg.class, bad: [...bad, ...stop.map((h) => `${NAMES[h.check]}：${h.text}`)], list: [...said, ...(cfg.loose ? [`整份不查懸空與遠距層碎塊：${cfg.loose}`] : []), ...spare], needs: list, reached: R, level, target, hits: hits.map(({ check, node, m, n, bad: b }) => ({ check, node, m, n, bad: Boolean(b) })) };
@@ -92,9 +93,50 @@ function drawing(near, line, cls, level, hit) {
   if (line.marks?.length) { const d = line.marks.map((k) => { const v = measure(m, k); return { id: k.id, v, d: v === null ? L0 : Math.abs(v - k.want) }; }); const mean = d.reduce((t, x) => t + x.d, 0) / d.length; const max = L0 * 0.002; const worst = [...d].sort((a, b) => b.d - a.d)[0]; if (mean > max) ok = false; hit({ check: 'outline', node: 'marks', m: mean, n: d.length, bad: must && mean > max, text: `${d.length} 個地標平均差 ${len(mean)}${mean > max ? `，最多 ${len(max)}` : ''}；差最多的是 ${worst.id}（${worst.v === null ? '量不到' : len(worst.d)}）` }); }
   if (all.length) { const w = new Mask(...box, cell); for (const ring of line.shape) w.fill(ring); const q = w.open(n); if (L.SHIPS.includes(cls)) { const v = overlap(m, q, { above: 0 }); if (v < 0.85) ok = false; hit({ check: 'outline', node: 'shape', m: 1 - v, n: 1, bad: must && v < 0.85, text: `水線以上的側影重疊 ${r(v * 100, 1)}%${v < 0.85 ? '，要 85%' : ''}` }); } else { const v = contourGap(m, q); const max = L0 * 0.003; if (v > max) ok = false; hit({ check: 'outline', node: 'shape', m: v, n: 1, bad: must && v > max, text: `側影輪廓平均差 ${len(v)}${v > max ? `，最多 ${len(max)}` : ''}` }); } } return ok && all.length ? 'ok' : ok ? 'part' : 'bad';
 }
-// 24 份一起擺：最遠一層只有一種材質、一片網格，引擎才能一次畫完
-export function crowdDraws(far) { const last = roots(far).filter((x) => /^LOD\d$/.test(x.getName())).at(-1); const used = new Set(mountsOf(last.getExtras()).map((m) => m.part)); let one = 0; const mats = new Set(); for (const { node } of nodes(far, [last, ...roots(far).filter((n) => n.getName().startsWith('part_') && used.has(n.getExtras().part || n.getName().slice(5)))])) for (const p of node.getMesh()?.listPrimitives() || []) { one++; mats.add(p.getMaterial()); } return { name: last.getName(), one, mats: mats.size }; }
-function crowd(far, cls, hit) { const c = crowdDraws(far); const mass = L.MASS.includes(cls); if (c.one <= 1 && c.mats <= 1) return; hit({ check: 'crowd', node: c.name, n: c.one, bad: mass, text: `最遠一層 ${c.name} 有 ${c.mats} 種材質、要畫 ${c.one} 次${mass ? '，會大量擺放的只准 1 種、1 次' : ''}` }); }
+// 遠距層裡能單獨動、單獨拿掉的零件：附加資料寫 of，指到平常版（LOD0）的同一件。引擎照那個名字轉它、收掉它，所以要真的有那一件、一層只有一份、轉軸一樣
+// 切好的塊（piece）也可以寫 of，指的是平常版的那一塊，不是零件
+const ofOf = (n) => { for (let q = n; q && typeof q.getExtras === 'function'; q = q.getParentNode()) if (q.getExtras().of !== undefined && !q.getExtras().piece) return q; return null; };
+const AXIS = ['axis', 'min', 'max', 'base', 'slide'];
+// 一件自己的三角形（全機座標），不含掛在它底下的別件
+const own = (top, other) => { const out = []; const go = (n) => { for (const v of triangles(n, { deep: false })) out.push(v); for (const k of n.listChildren()) if (!other(k)) go(k); }; go(top); return out; };
+// 三個軸各轉到哪、放大幾倍（減掉位置）
+const aim = (n) => n.getWorldMatrix().filter((_, i) => i < 11 && i % 4 < 3);
+// 這一件離機身 20 公分以外的面（取中心點，最多抽 400 個）；整件都貼著機身就是空的。twice＝在別的網格裡同一個地方也有面，就是又畫了一份
+const apart = (T, body) => { const all = T.length / 9; const step = Math.max(1, Math.floor(all / 400)); const out = []; for (let i = 0; i < all; i += step) { const c = [0, 1, 2].map((k) => (T[i * 9 + k] + T[i * 9 + 3 + k] + T[i * 9 + 6 + k]) / 3); if (body.gap([...c, ...c, ...c], 0, 0.2) >= 0.2) out.push([...c, ...c, ...c]); } return out.length < 8 ? [] : out; };
+const twice = (dots, tree) => dots.length > 0 && dots.filter((c) => tree.gap(c, 0, 0.1) < 0.1).length > dots.length * 0.3;
+function linked(near, far, cls, hit) {
+  const L0 = roots(near).find((n) => n.getName() === 'LOD0'); const mine = new Map([...nodes(near, [L0])].map((x) => [x.name, x.node])); const up = (n, name) => { for (let q = n.getParentNode(); q; q = q.getParentNode()) { const x = name(q); if (x) return x; } return null; };
+  const alone = (n) => moves(n) || kindOf(n.getName()) === 'drop' || Boolean(n.getExtras().piece); const once = new Map(); const keep = (id, make) => once.get(id) || once.set(id, make()).get(id); const tree = (list) => new Tree(Float64Array.from(list)); const has = new Map();
+  for (const root of roots(far).filter((n) => /^LOD\d$/.test(n.getName()))) {
+    const seen = new Set(); const bad = (id, why) => hit({ check: 'of', node: id, n: 1, bad: true, text: `${root.getName()} 的零件 ${id}：${why}` });
+    const list = [...nodes(far, [root])].map((x) => x.node); const part = (n) => n.getExtras().of !== undefined || Boolean(n.getExtras().piece); let solid = null; const solids = () => (solid ||= [['機身', own(root, part)], ...list.filter((n) => n.getExtras().piece).map((n) => [`切好的塊 ${n.getExtras().of ?? n.getName()}`, own(n, part)])].filter((x) => x[1].length).map(([a, l]) => [a, tree(l)]));
+    for (const node of list) {
+      const x = node.getExtras(); const id = x.of; if (id === undefined) { if (moves(node)) bad(node.getName(), '會動，但沒有寫 of，引擎不知道它是哪一件'); continue; }
+      const to = mine.get(id); if (x.piece) { if (!to?.getExtras().piece) bad(id, '切好的塊寫 of，要指到平常版切好的塊'); else if (seen.has(id)) bad(id, '同一層有兩份指到它'); seen.add(id); continue; }
+      if (!L.PLANES.includes(cls)) bad(id, '只有飛機的遠距層可以寫 of'); if (seen.has(id)) bad(id, '同一層有兩份指到它'); seen.add(id);
+      if (!to) { bad(id, 'of 指到的零件，平常版沒有'); continue; } if (!moves(to) && kindOf(id) !== 'drop') { bad(id, 'of 只能指到有轉軸的零件或 drop_ 開頭的零件'); continue; }
+      if (moves(to) || moves(node)) {
+        const y = to.getExtras(); const off = Math.hypot(...node.getWorldTranslation().map((v, k) => v - to.getWorldTranslation()[k])); const same = canon(AXIS.map((k) => x[k] ?? null)) === canon(AXIS.map((k) => y[k] ?? null)); if (!same || off > 0.01) bad(id, `轉軸和平常版不同${off > 0.01 ? `，位置差 ${len(off)}` : ''}`);
+        const w = aim(to); if (aim(node).some((v, k) => Math.abs(v - w[k]) > 0.01)) bad(id, '節點的方向或大小和平常版不同，會轉歪');
+      }
+      const [a, b] = [up(node, (q) => (q.getExtras().piece ? null : q.getExtras().of)), up(to, (q) => (moves(q) ? q.getName() : null))]; if ((a || null) !== b) bad(id, `上一層要跟著 ${b || '機身'}，現在是 ${a || '機身'}`);
+      const T = keep(id, () => own(to, alone)); const F = own(node, part); if (!F.length) { bad(id, '底下沒有網格，遠看會整件不見'); continue; } if (!T.length) continue;
+      const [p, q] = [bbox(T), bbox(F)]; const gap = Math.max(...p.lo.map((v, k) => Math.max(Math.abs(v - q.lo[k]), Math.abs(p.hi[k] - q.hi[k])))); const most = Math.max(0.05, Math.min(0.25, Math.max(...p.size) * 0.1)); if (gap > most) bad(id, `網格和平常版的外框差 ${len(gap)}，最多 ${len(most)}：要照放下、還沒掉的樣子畫在原位`);
+      const dots = keep(`${id} 外面`, () => apart(T, keep('機身', () => tree(own(L0, alone))))); for (const [what, S] of solids()) if (twice(dots, S)) bad(id, `${what} 裡又畫了一份：收起來、掉了以後那一份還在`);
+    }
+    has.set(root.getName(), new Set(list.filter((n) => !n.getExtras().piece).map((n) => n.getExtras().of).filter((id) => id !== undefined)));
+  }
+  for (const id of new Set([...has.values()].flatMap((x) => [...x]))) { const no = [...has].filter(([, x]) => !x.has(id)).map(([k]) => k); if (no.length) hit({ check: 'of', node: id, n: no.length, bad: false, text: `零件 ${id}：${no.join('、')} 沒有寫 of，換到那一層會突然冒出來或不見` }); }
+}
+// 24 份一起擺：最遠一層只有一種材質、一片網格，引擎才能一次畫完。飛機寫了 of 的零件要能單獨動，另外算：每件 1 次、同一種材質、最多 10 件
+export const MOST = 10;
+export function crowdDraws(far) { const last = roots(far).filter((x) => /^LOD\d$/.test(x.getName())).at(-1); const used = new Set(mountsOf(last.getExtras()).map((m) => m.part)); let one = 0; const mats = new Set(); const parts = new Map(); for (const { node } of nodes(far, [last, ...roots(far).filter((n) => n.getName().startsWith('part_') && used.has(n.getExtras().part || n.getName().slice(5)))])) { const o = ofOf(node); if (o && !parts.has(o)) parts.set(o, 0); for (const p of node.getMesh()?.listPrimitives() || []) { if (o) parts.set(o, parts.get(o) + 1); else one++; mats.add(p.getMaterial()); } } return { name: last.getName(), one, mats: mats.size, parts: [...parts].map(([n, k]) => [n.getExtras().of, k]) }; }
+function crowd(far, cls, hit) {
+  const c = crowdDraws(far); const mass = L.MASS.includes(cls); const n = c.parts.length; const all = c.one + c.parts.reduce((t, [, k]) => t + k, 0); if (all <= 1 && c.mats <= 1) return;
+  if (!n || !L.PLANES.includes(cls)) { hit({ check: 'crowd', node: c.name, n: all, bad: mass, text: `最遠一層 ${c.name} 有 ${c.mats} 種材質、要畫 ${all} 次${mass ? '，會大量擺放的只准 1 種、1 次' : ''}` }); return; }
+  const why = [c.mats > 1 && `有 ${c.mats} 種材質，只准 1 種`, c.one > 1 && `機身要畫 ${c.one} 次，只准 1 次`, ...c.parts.filter(([, k]) => k > 1).map(([id, k]) => `${id} 要畫 ${k} 次，每件只准 1 次`), n > MOST && `能單獨動的零件 ${n} 件，最多 ${MOST} 件`].filter(Boolean);
+  hit({ check: 'crowd', node: c.name, n: all, bad: mass && why.length > 0, text: `最遠一層 ${c.name}：機身 ${c.one} 次，加上能單獨動的零件 ${n} 件，一共畫 ${all} 次${why.length ? `；${why.join('；')}` : ''}` });
+}
 // 換機砲只換一處：小砲與細節零件都要引用零件庫那一份，不可以自己帶一份
 function guns(repo, e, near, hit) {
   const mine = new Map(roots(near).filter((n) => n.getName().startsWith('part_')).map((n) => [n.getExtras().part || n.getName().slice(5), n])); const L0 = roots(near).find((n) => n.getName() === 'LOD0'); const used = new Set(mountsOf(L0.getExtras()).map((m) => m.part)); const own = []; for (const id of mine.keys()) { const has = [...repo.parts.values()].some((p) => p.id === id); if (!has) own.push(id); } if (own.length) hit({ check: 'guns', node: own.sort().join('、'), n: own.length, bad: e.spec.origin !== 'classic', text: `${own.map((id) => `${id}${used.has(id) ? '（砲座在用）' : ''}`).join('、')} 不在零件庫，是這個模型自己帶的：換砲時改零件庫換不到它` });
@@ -117,4 +159,4 @@ export function look(rows) {
 // 到目標等級為止還缺什麼。登記的等級裡少的要先補，或照「少一項記低一級」改登記
 export const missing = (x) => (x.needs || []).filter((n) => !n.ok && n.level <= x.target).sort((a, b) => a.level - b.level).map((n) => `${n.level} 級缺：${n.need}${n.have ? `（現在 ${n.have}）` : ''}${n.level <= x.level ? '。現在登記的等級就要有' : ''}`);
 // 測試用：一項一項單獨跑
-export const each = { floating, broken, moving, faraway, sameJoints, drawing, crowd, guns, sizes };
+export const each = { floating, broken, moving, faraway, sameJoints, drawing, linked, crowd, guns, sizes };
