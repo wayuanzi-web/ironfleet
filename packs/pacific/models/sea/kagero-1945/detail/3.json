@@ -1,0 +1,13 @@
+[
+ {"id":"radar-22","part":"jp-radar-22","at":[0,17.6,-24.5],"why":"前桅的 22 號電探","src":"refs.json 的 yearDiff","conf":"有這一座是來源寫的；高度是推估"},
+ {"id":"thrower-1","part":"jp-depth-thrower","at":[0,"deck",42.9],"why":"爆雷投射機","src":"同型的識別圖與照片","conf":"座數推估"},
+ {"id":"thrower-2","part":"jp-depth-thrower","at":[0,"deck",46.8],"why":"爆雷投射機","src":"同型的識別圖與照片","conf":"座數推估"},
+ {"id":"charges-1","part":"jp-depth-rack","at":[1.65,"deck",44.9],"why":"投射機的預備爆雷","src":"爆雷 36 顆（refs.json）","conf":"推估"},
+ {"id":"charges-2","part":"jp-depth-rack","at":[-1.65,"deck",44.9],"why":"投射機的預備爆雷","src":"爆雷 36 顆（refs.json）","conf":"推估"},
+ {"id":"rails-1","part":"jp-depth-rails","at":[1.25,"deck",54.7],"why":"艦尾投放軌","src":"同上","conf":"推估"},
+ {"id":"rails-2","part":"jp-depth-rails","at":[-1.25,"deck",54.7],"why":"艦尾投放軌","src":"同上","conf":"推估"},
+ {"id":"launch-s","part":"jp-launch-7m","at":[4.35,4.35,-19.4],"yaw":0,"why":"右舷的7.5 公尺內火艇","src":"磯風、舞風側面照：前煙囪旁有小艇","conf":"有小艇是實測；種類與艘數推估"},
+ {"id":"launch-p","part":"jp-launch-7m","at":[-4.35,4.35,-19.4],"yaw":0,"why":"左舷的7.5 公尺內火艇","src":"磯風、舞風側面照：前煙囪旁有小艇","conf":"有小艇是實測；種類與艘數推估"},
+ {"id":"cutter-s","part":"jp-cutter-7m","at":[4.35,4.45,2.2],"yaw":0,"why":"右舷的7 公尺カッター","src":"同上，後煙囪旁","conf":"推估"},
+ {"id":"cutter-p","part":"jp-cutter-7m","at":[-4.35,4.45,2.2],"yaw":0,"why":"左舷的7 公尺カッター","src":"同上，後煙囪旁","conf":"推估"}
+]

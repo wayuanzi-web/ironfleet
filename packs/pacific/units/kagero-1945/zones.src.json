@@ -1,130 +1,31 @@
 {
  "schema": 1,
  "zones": [
-  {
-   "zone": "bow",
-   "kind": "hull",
-   "hp": 90,
-   "effects": [
-    "speed"
-   ],
-   "fire": 0.3,
-   "armorMm": 8,
-   "recoverSec": 0
-  },
-  {
-   "zone": "mid",
-   "kind": "hull",
-   "hp": 180,
-   "effects": [
-    "power"
-   ],
-   "fire": 0.3,
-   "armorMm": 8,
-   "recoverSec": 0
-  },
-  {
-   "zone": "stern",
-   "kind": "hull",
-   "hp": 90,
-   "effects": [
-    "rudder"
-   ],
-   "fire": 0.3,
-   "armorMm": 8,
-   "recoverSec": 0
-  },
-  {
-   "zone": "magazine-1",
-   "kind": "magazine",
-   "hp": 60,
-   "effects": [
-    "guns"
-   ],
-   "fire": 0.5,
-   "armorMm": 8,
-   "recoverSec": 0
-  },
-  {
-   "zone": "magazine-2",
-   "kind": "magazine",
-   "hp": 70,
-   "effects": [
-    "guns"
-   ],
-   "fire": 0.5,
-   "armorMm": 8,
-   "recoverSec": 0
-  },
-  {
-   "zone": "magazine-3",
-   "kind": "magazine",
-   "hp": 40,
-   "effects": [
-    "guns"
-   ],
-   "fire": 0.6,
-   "armorMm": 0,
-   "recoverSec": 0
-  },
-  {
-   "zone": "engine",
-   "kind": "engine",
-   "hp": 120,
-   "effects": [
-    "power"
-   ],
-   "fire": 0.3,
-   "armorMm": 8,
-   "recoverSec": 0
-  },
-  {
-   "zone": "bridge",
-   "kind": "bridge",
-   "hp": 60,
-   "effects": [
-    "firecontrol"
-   ],
-   "fire": 0.3,
-   "armorMm": 0,
-   "recoverSec": 0
-  },
-  {
-   "zone": "funnel",
-   "kind": "funnel",
-   "hp": 50,
-   "effects": [
-    "speed"
-   ],
-   "fire": 0.2,
-   "armorMm": 0,
-   "recoverSec": 0
-  },
-  {
-   "zone": "rudder",
-   "kind": "rudder",
-   "hp": 40,
-   "effects": [
-    "rudder"
-   ],
-   "fire": 0.1,
-   "armorMm": 0,
-   "recoverSec": 0
-  }
+  {"zone":"bow","kind":"hull","hp":90,"effects":["speed"],"fire":0.3,"recoverSec":0,"armorMm":8},
+  {"zone":"mid","kind":"hull","hp":180,"effects":["power"],"fire":0.3,"recoverSec":0,"armorMm":8},
+  {"zone":"stern","kind":"hull","hp":90,"effects":["rudder"],"fire":0.3,"recoverSec":0,"armorMm":8},
+  {"zone":"magazine-1","kind":"magazine","hp":60,"effects":["guns"],"fire":0.5,"recoverSec":0,"armorMm":8},
+  {"zone":"magazine-2","kind":"magazine","hp":70,"effects":["guns"],"fire":0.5,"recoverSec":0,"armorMm":8},
+  {"zone":"boiler","kind":"engine","hp":85,"effects":["power",{"speed":0.6}],"fire":0.35,"recoverSec":0},
+  {"zone":"engine","kind":"engine","hp":120,"effects":["power"],"fire":0.3,"recoverSec":0,"armorMm":8},
+  {"zone":"magazine-3","kind":"magazine","hp":40,"effects":["guns"],"fire":0.6},
+  {"zone":"tubes-2","kind":"magazine","hp":40,"effects":[],"fire":1},
+  {"zone":"charges","kind":"magazine","hp":30,"effects":[],"fire":0.8},
+  {"zone":"turret-1","kind":"turret","hp":42,"effects":["guns"],"fire":0.25,"suppress":22,"recoverSec":20},
+  {"zone":"turret-2","kind":"turret","hp":42,"effects":["guns"],"fire":0.25,"suppress":22,"recoverSec":20},
+  {"zone":"aa-front","kind":"aa","hp":18,"effects":["guns"],"fire":0.2,"suppress":10,"recoverSec":15},
+  {"zone":"aa-mid","kind":"aa","hp":18,"effects":["guns"],"fire":0.2,"suppress":10,"recoverSec":15},
+  {"zone":"aa-aft","kind":"aa","hp":18,"effects":["guns"],"fire":0.2,"suppress":10,"recoverSec":15},
+  {"zone":"bridge","kind":"bridge","hp":60,"effects":["firecontrol"],"fire":0.3,"suppress":22,"recoverSec":20},
+  {"zone":"director","kind":"radar","hp":22,"effects":["firecontrol"],"fire":0.1,"suppress":12,"recoverSec":20},
+  {"zone":"foremast","kind":"radar","hp":22,"effects":["firecontrol"],"fire":0.1,"suppress":10,"recoverSec":20},
+  {"zone":"mainmast","kind":"radar","hp":18,"effects":[],"fire":0.1,"suppress":8,"recoverSec":20},
+  {"zone":"funnel","kind":"funnel","hp":50,"effects":["speed"],"fire":0.2,"recoverSec":0},
+  {"zone":"funnel-2","kind":"funnel","hp":40,"effects":[{"speed":0.8}],"fire":0.2,"recoverSec":0},
+  {"zone":"rudder","kind":"rudder","hp":40,"effects":["rudder"],"fire":0.1,"recoverSec":0}
  ],
- "look": {
-  "grime": 1,
-  "seams": 1,
-  "deck": "linoleum",
-  "steelEnds": [-43.6, 47],
-  "joint": -22.6,
-  "cable": 0.82,
-  "soot": {"top": 13.6, "half": 2.6, "z": [-14, 12]},
-  "windows": [[9.88, 10.72, -30, -25.2]],
-  "windowPitch": [0.56, 0.045],
-  "ports": [{"z": [-48, -24], "y": 3.05, "every": 2.4, "r": 0.2}, {"z": [31, 50], "y": 2.35, "every": 2.4, "r": 0.2}, {"z": [-49.2, -23.6], "y": 4.6, "every": 1.7, "at": 48.3, "r": 0.165, "open": true}]
- },
- "estimated": [
-  "全部"
- ]
+ "look": {"grime":1,"seams":1,"joint":-22.6,"cable":0.82,"soot":{"top":12.4,"half":2.4,"z":[-20,0]}},
+ "aimCells": {"bow":[-51.4,-40.5],"mid":[-19,1,11.5,22.5],"stern":[36,48.5]},
+ "aimScatterM": 2,
+ "estimated": ["全部"]
 }
