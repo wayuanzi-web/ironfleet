@@ -1,0 +1,65 @@
+{
+  "id": "yamato-1945",
+  "key": "7ee39dd4411a63ebf23b",
+  "layers": {
+    "far": {"file": "535e51ff854070cc1c74.glb", "bytes": 1056852, "tris": 34475},
+    "near": {"file": "2e0461e1fdb4003bbdab.glb", "bytes": 1617256, "tris": 105292},
+    "close": [
+      {"file": "67890468e84a30a1a5d3.glb", "bytes": 1722384, "tris": 111806, "z0": -131.69, "z1": -42},
+      {"file": "a0d2990d04fbb9a9a78a.glb", "bytes": 2393324, "tris": 185205, "z0": -42, "z1": 28},
+      {"file": "1110c7da8037ade54451.glb", "bytes": 2216832, "tris": 158838, "z0": 28, "z1": 131.5}
+    ],
+    "wreck": {"file": "a9deb2f7da5f4e9ed875.glb", "bytes": 8755952, "tris": 453967},
+    "seat": {},
+    "sinking": [
+      {"of": "near", "file": "c20d5efa9125b78de9bd.glb", "bytes": 1587092, "tris": 103444, "draws": 15},
+      {"of": "close", "file": "c06aaf130fcac2afad8d.glb", "bytes": 5835028, "tris": 452934, "draws": 34}
+    ]
+  },
+  "tex": {
+    "half": {
+      "flag-atlas": {"file": "aee003001b31f03d1b47.webp", "bytes": 13766},
+      "yamato-hull": {"file": "ff25cb9bcd5e918e9a83.webp", "bytes": 23312},
+      "yamato-deck": {"file": "b23ca0e5fef928aa807b.webp", "bytes": 53976},
+      "yamato-c-vc-grime": {"file": "2663589e9c9fb5d65a74.webp", "bytes": 15020},
+      "yamato-c-vc-nrm": {"file": "f6853c54286e8c7ecb04.webp", "bytes": 5240},
+      "yamato-c-vc-orm": {"file": "3887fa93e13e0c0f2aef.webp", "bytes": 2714},
+      "yamato-c-hull-nrm": {"file": "6e8121852e3fe7f585df.webp", "bytes": 10140},
+      "yamato-c-hull": {"file": "d31335548168f86946c5.webp", "bytes": 34084},
+      "yamato-c-hull-orm": {"file": "e5d79865b97061f75f3d.webp", "bytes": 3480},
+      "yamato-c-deck-nrm": {"file": "824e05baa35d83c8eac7.webp", "bytes": 9302},
+      "close-yamato-deck": {"file": "740c0ac0984f6d054416.webp", "bytes": 54904},
+      "yamato-c-deck-orm": {"file": "d855a5980a4b87dc993f.webp", "bytes": 1256},
+      "yamato-c-decks-nrm": {"file": "ce799caa09ccd59b3de6.webp", "bytes": 169776},
+      "yamato-c-decks-col": {"file": "7fd98ae89f29ea7852a2.webp", "bytes": 6548},
+      "yamato-c-decks-orm": {"file": "0dc0c50ca903dd7eec04.webp", "bytes": 4296},
+      "yamato-c-canvasb-nrm": {"file": "819b6a2f0b5e6e70dd05.webp", "bytes": 11124},
+      "yamato-c-canvasb-orm": {"file": "2459fb404beb911d059f.webp", "bytes": 614},
+      "wreck-ember-em": {"file": "1643da328d52c20343a6.webp", "bytes": 2062},
+      "wreck-ember-col": {"file": "bc8180c694e919492989.webp", "bytes": 224},
+      "wreck-yamato-deck": {"file": "740c0ac0984f6d054416.webp", "bytes": 54904}
+    },
+    "full": {
+      "flag-atlas": {"file": "41754e50fe9979f1c670.webp", "bytes": 27818},
+      "yamato-hull": {"file": "b9eec4183a6068683404.webp", "bytes": 74494},
+      "yamato-deck": {"file": "baf561fb002391fad15f.webp", "bytes": 167440},
+      "yamato-c-vc-grime": {"file": "1e1b9ce3032f840f1965.webp", "bytes": 36790},
+      "yamato-c-vc-nrm": {"file": "b2b113d733dac03baf9f.webp", "bytes": 7106},
+      "yamato-c-vc-orm": {"file": "383e3601ec73122eea8f.webp", "bytes": 5384},
+      "yamato-c-hull-nrm": {"file": "d11036db1537b38b2aad.webp", "bytes": 13260},
+      "yamato-c-hull": {"file": "e6fc930bae83bef99d76.webp", "bytes": 94442},
+      "yamato-c-hull-orm": {"file": "7e381bf81d372b369cc7.webp", "bytes": 12868},
+      "yamato-c-deck-nrm": {"file": "821413403810456c7dcc.webp", "bytes": 16044},
+      "close-yamato-deck": {"file": "d328ef037f83f97fa0a7.webp", "bytes": 169410},
+      "yamato-c-deck-orm": {"file": "0bc09f840f204ccee801.webp", "bytes": 3648},
+      "yamato-c-decks-nrm": {"file": "6dd2dc98ca00adf783ae.webp", "bytes": 324684},
+      "yamato-c-decks-col": {"file": "e7a445ca86186c661a8a.webp", "bytes": 42138},
+      "yamato-c-decks-orm": {"file": "f40e04ef147dd8fedcd7.webp", "bytes": 38866},
+      "yamato-c-canvasb-nrm": {"file": "162121f35e0f24ef9160.webp", "bytes": 105886},
+      "yamato-c-canvasb-orm": {"file": "d07d97e3c1588ac35f6f.webp", "bytes": 1782},
+      "wreck-ember-em": {"file": "51e533f98e90fff63250.webp", "bytes": 3654},
+      "wreck-ember-col": {"file": "2900bf4c79a949f45e14.webp", "bytes": 700},
+      "wreck-yamato-deck": {"file": "d328ef037f83f97fa0a7.webp", "bytes": 169410}
+    }
+  }
+}
