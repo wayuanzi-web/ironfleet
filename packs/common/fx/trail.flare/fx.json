@@ -2,17 +2,16 @@
  "id": "trail.flare",
  "schema": 1,
  "family": "trail",
- "level": 1,
+ "level": 4,
  "targetLevel": 4,
- "flags": {"proxy": true},
  "reads": ["vel"],
  "priority": 2,
- "cost": {"near": {"particles": 115, "draws": 0, "tris": 230}, "mid": {"particles": 55, "draws": 0, "tris": 109}, "far": {"particles": 20, "draws": 0, "tris": 40}, "outline": {"particles": 15, "draws": 0, "tris": 30}},
+ "cost": {"near": {"particles": 276, "draws": 0, "tris": 552}, "mid": {"particles": 104, "draws": 0, "tris": 207}, "far": {"particles": 38, "draws": 0, "tris": 76}, "outline": {"particles": 32, "draws": 0, "tris": 63}},
  "lightSec": 1,
  "sound": "pop",
  "lenM": 30,
  "drive": {"by": "sizeM", "def": 0.35, "min": 0.2, "max": 1, "hold": 4},
  "parts": [
-  {"p": "head", "size": 3, "color": "white", "power": 9, "wide": 0.3, "speed": 14},
-  {"p": "ribbon", "rate": 26, "color": "steam", "life": 4, "wide": 6, "up": -6, "size": 0.8, "power": 0.5}]
+  {"p": "magnesium"},
+  {"p": "flaresmoke", "rate": 44, "life": 3.6, "wide": 6, "power": 0.4}]
 }
