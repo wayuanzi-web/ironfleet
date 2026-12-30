@@ -2,12 +2,11 @@
  "id": "blast.flak",
  "schema": 1,
  "family": "blast",
- "level": 1,
+ "level": 5,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["chargeKg", "medium", "radiusM", "result", "vel"],
  "priority": 1,
- "cost": {"near": {"particles": 69, "draws": 0, "tris": 138}, "mid": {"particles": 30, "draws": 0, "tris": 60}, "far": {"particles": 23, "draws": 0, "tris": 46}, "outline": {"particles": 22, "draws": 0, "tris": 44}},
+ "cost": {"near": {"particles": 112, "draws": 0, "tris": 224}, "mid": {"particles": 36, "draws": 0, "tris": 72}, "far": {"particles": 28, "draws": 0, "tris": 56}, "outline": {"particles": 27, "draws": 0, "tris": 53}},
  "lightSec": 0.15,
  "sound": "flak",
  "lenS": 18,
@@ -15,12 +14,10 @@
  "looks": {
   "hit": {"when": {"result": ["burst"], "medium": ["skin"]}, "then": ["debris.spark"], "parts": [
    {"p": "flash", "dur": 0.05},
-   {"p": "ball", "dur": 0.15, "n": 4},
    {"p": "spark", "n": 20},
-   {"p": "puff", "t": 0.02, "dur": 18, "n": 9, "color": "flak", "size": 1.5}]}
+   {"p": "airburst", "dur": 16, "n": 7}]}
  },
  "parts": [
-  {"p": "flash", "dur": 0.05, "size": 1},
-  {"p": "ball", "dur": 0.15, "n": 4},
-  {"p": "puff", "t": 0.02, "dur": 20, "n": 9, "color": "flak", "size": 1.5, "up": 1}]
+  {"p": "flash", "dur": 0.05, "size": 0.9},
+  {"p": "airburst", "dur": 20, "n": 8}]
 }

@@ -2,21 +2,18 @@
  "id": "blast.beehive",
  "schema": 1,
  "family": "blast",
- "level": 1,
+ "level": 5,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["chargeKg", "medium", "vel"],
  "priority": 2,
- "cost": {"near": {"particles": 332, "draws": 0, "tris": 663}, "mid": {"particles": 150, "draws": 0, "tris": 299}, "far": {"particles": 57, "draws": 0, "tris": 113}, "outline": {"particles": 23, "draws": 0, "tris": 46}},
+ "cost": {"near": {"particles": 819, "draws": 0, "tris": 1638}, "mid": {"particles": 226, "draws": 0, "tris": 451}, "far": {"particles": 87, "draws": 0, "tris": 173}, "outline": {"particles": 35, "draws": 0, "tris": 69}},
  "lightSec": 1.2,
  "sound": "blast",
  "shake": true,
  "lenS": 18,
  "drive": {"by": "chargeKg", "def": 24, "min": 2, "max": 60},
  "parts": [
-  {"p": "flash", "dur": 0.1},
-  {"p": "ball", "dur": 0.4, "n": 8},
-  {"p": "spark", "t": 0.02, "n": 260, "wide": 0.45, "speed": 110, "life": 4.2, "color": "white", "size": 2, "power": 7},
-  {"p": "puff", "t": 0.05, "dur": 12, "n": 9, "color": "flak", "size": 1.2},
-  {"p": "puff", "t": 1.2, "dur": 8, "n": 10, "color": "steam", "size": 3, "power": 0.25, "up": 0}]
+  {"p": "flash", "dur": 0.1, "size": 0.8},
+  {"p": "shower", "n": 320, "life": 4.8, "wide": 0.4},
+  {"p": "airburst", "dur": 14, "n": 9, "size": 0.7}]
 }

@@ -2,12 +2,11 @@
  "id": "blast.fuel",
  "schema": 1,
  "family": "blast",
- "level": 1,
+ "level": 5,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["fuelKg", "chargeKg", "medium", "vel"],
  "priority": 2,
- "cost": {"near": {"particles": 296, "draws": 0, "tris": 812}, "mid": {"particles": 79, "draws": 0, "tris": 502}, "far": {"particles": 32, "draws": 0, "tris": 451}, "outline": {"particles": 25, "draws": 0, "tris": 451}},
+ "cost": {"near": {"particles": 406, "draws": 0, "tris": 1035}, "mid": {"particles": 61, "draws": 0, "tris": 502}, "far": {"particles": 25, "draws": 0, "tris": 451}, "outline": {"particles": 21, "draws": 0, "tris": 451}},
  "lightSec": 1.5,
  "sound": "blast",
  "shake": true,
@@ -31,10 +30,10 @@
    {"p": "lit", "dur": 4}]}
  },
  "parts": [
-  {"p": "flash", "dur": 0.08},
-  {"p": "ball", "n": 24, "fuel": 1},
-  {"p": "chip", "n": 16, "fuel": 0.8},
-  {"p": "bits", "dur": 9, "n": 4, "size": 0.15, "speed": 14, "fuel": 1},
+  {"p": "flash", "dur": 0.06, "size": 0.45},
+  {"p": "fuelball", "n": 26, "fuel": 1},
+  {"p": "rain", "n": 16},
+  {"p": "chip", "n": 22, "fuel": 0.6},
   {"p": "puff", "t": 0.5, "dur": 15, "n": 14, "color": "oil", "fuel": 1},
   {"p": "heat", "t": 0.2, "dur": 2.5, "size": 1.3}]
 }

@@ -18,9 +18,10 @@
  * @typedef {{ id: string, family: string, level: number, targetLevel: number, flags?: Readonly<Record<string, boolean>>, reads: readonly string[], priority: 1 | 2 | 3, then?: readonly string[],
  *   cost: Readonly<Record<string, { particles: number, draws: number, tris: number }>>, lightSec?: number, sound?: string, shake?: boolean, moved?: Readonly<Record<string, string>>, lenS?: number, lenM?: number,
  *   drive?: { by: string, def: number, min?: number, max?: number, burn?: string, speed?: number, hold?: number | null }, looks?: Readonly<Record<string, Look>>, parts?: readonly Part[], note?: string }} Spec */
-/** 演一次要的物理量：和模擬交來的 impact 同名，多出來的是導演自己查的
+/** 演一次要的物理量：和模擬交來的 impact 同名，多出來的是導演自己查的。`hurt` 傷得多重 0–1、`who` 哪一架、`spanM` 翼展、`pieces` 散成 5 或 7 塊、`jet` 噴射機
  * @typedef {{ chargeKg?: number, ownKg?: number, fuelKg?: number, massKg?: number, calMm?: number, sizeM?: number, depthM?: number, radiusM?: number, vel?: readonly number[], normal?: readonly number[],
- *   medium?: string, mat?: string, result?: string, weapon?: string, fire?: number, how?: string }} Dose */
+ *   medium?: string, mat?: string, result?: string, weapon?: string, fire?: number, how?: string,
+ *   hurt?: number, who?: number, spanM?: number, pieces?: number, jet?: boolean }} Dose */
 /** @typedef {{ S: number, kg: number, L: number, ballM: number, ballSec: number, fuel: number, waveM: number, waveSec: number, seaM: number, craterM: number, topM: number, chipM: number, columnM: number, plumeM: number, rootM: number, waitSec: number, periodSec: number, band: string, speed: number }} Size */
 /** 決定好要演的一個
  * @typedef {{ id: string, at: V3, t: number, seed: number, dose: Dose, unit?: number, zone?: string, hand?: boolean, sec?: number | null, why?: string }} Cue */
