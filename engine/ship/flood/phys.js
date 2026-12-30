@@ -158,7 +158,7 @@ function hit(S,w,x,y,z,ex){var o=S.o,M=MD,P=[0,0,0,0,0,0,0];z=Math.max(-ZHT,Math
       if(inn>=0&&w!=='near')S.L[inn].A+=(w==='torp'?o.inner*(ex&&ex.A?Math.min(1,ex.A/o.torpA):1):o.inner*.5)*(nh===1?1:nh===2?3.2:6)}
     if(y>1.5&&w==='hpn')S.F.push({x:xx,y:3,z:z,s:1,tf:S.tf+2400,b:b.id});
     wpt(b,xx,yy,z,WP);e=ev(S,'hit',b,WP,{w:w,side:sd,below:1,r:+Math.sqrt(A/Math.PI).toFixed(2),E:w==='torp'?1.5:w==='near'?.4:1,lp:[+xx.toFixed(2),+yy.toFixed(2),+z.toFixed(2)]});if(w!=='hpn')ring(S,WP[0],WP[2],(w==='torp'?1.2:.5)*SW,50);
-    if(SM&&w==='torp')for(var e3=0;e3<=M.NS;e3++){var d3=Math.abs(M.E[e3]-z);if(d3<11*SR)S.dmg[e3]*=1-o.tdmg*(1-d3/(11*SR))}}   // 小艦：一枚魚雷就會炸斷龍骨與舷側的縱向強度
+    if(SM&&w==='torp')for(var e3=0;e3<=M.NS;e3++){var d3=Math.abs(M.E[e3]-z);if(d3<11*SR)S.dmg[e3]*=1-o.tdmg*(ex&&ex.A?Math.min(1,ex.A/o.torpA):1)*(1-d3/(11*SR))}}   // 小艦：一枚魚雷就會炸斷龍骨與舷側的縱向強度
   else if(w==='bomb'||w==='agm'){var dk=M.YD[tStrip(z)];if(w==='bomb'&&y>dk-1.5){var c2=findComp(S,x,D.bombY||6,z,b.id);if(c2>=0)addHole(S,c2,x,dk-.2,z,ex&&ex.A||3,'deck')}else{var xx2=sd*Math.max(.5,hb(P,y)-.3),c3=findComp(S,xx2,y,z,b.id);if(c3>=0)addHole(S,c3,xx2,y,z,ex&&ex.A||(w==='agm'?2:3),w)}
     if(!(ex&&ex.cold))S.F.push({x:x,y:y,z:z,s:w==='bomb'?1.2:.8,tf:S.tf+3000,b:b.id});wpt(b,x,y,z,WP);ev(S,'hit',b,WP,{w:w,side:sd,below:0,r:w==='bomb'?2:1.2,E:w==='bomb'?1:.7,lp:[x,y,z]})}
   else if(w==='keel'){var Q=ex&&ex.Q||300,dep=ex&&ex.depth||7,y0=M.YK[tStrip(z)]-dep,Tb=2.11*Math.pow(Q,1/3)/Math.pow(-y0+10,5/6);
