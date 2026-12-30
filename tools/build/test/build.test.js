@@ -127,3 +127,45 @@ test('截圖分支：只放圖，各項分開放，沒有圖就不推', () => re
   assert.strictEqual(git(origin, 'ls-tree', '-r', '--name-only', 'shots'), 'full/chromium.jpg\nmodels/chromium.jpg');
   assert.throws(() => shots('../x', { root }), /名字/);
 }));
+test('從哪一筆做的有記：舊的那一次晚推，不可以蓋掉新的；新的蓋得過舊的', () => repo(({ top, root, origin }) => {
+  const get = pages(root, origin);
+  const later = path.join(top, 'later');
+  git(top, 'clone', '-q', origin, later);
+  put(later, 'n', '2');
+  git(later, 'add', '-A');
+  git(later, 'commit', '-q', '-m', '新的一筆');
+  git(later, 'push', '-q', 'origin', 'HEAD:main');
+  const go = (dir, text) => pushTo('gh-pages', '試', (to) => put(to, 'preview/x/a', text), { repo: dir, stamp: 'preview/x/from.txt' });
+  assert.ok(go(root, '舊').changed);
+  assert.ok(go(later, '新').changed);
+  assert.strictEqual(get('preview/x/from.txt'), git(later, 'rev-parse', 'HEAD'));
+  const r = go(root, '舊');
+  assert.deepStrictEqual([r.changed, r.newer, get('preview/x/a')], [false, true, '新']);
+  assert.strictEqual(go(later, '新').changed, false);
+}));
+test('從哪一筆做的有記：推的時候被新的搶先，重試時也會發現', () => repo(({ top, root, origin }) => {
+  const get = pages(root, origin);
+  const later = path.join(top, 'later');
+  git(top, 'clone', '-q', origin, later);
+  put(later, 'n', '2');
+  git(later, 'add', '-A');
+  git(later, 'commit', '-q', '-m', '新的一筆');
+  git(later, 'push', '-q', 'origin', 'HEAD:main');
+  const stamp = 'preview/x/from.txt';
+  let first = true;
+  const r = pushTo('gh-pages', '舊', (to) => {
+    if (first) { first = false; pushTo('gh-pages', '新', (d) => put(d, 'preview/x/a', '新'), { repo: later, stamp }); }
+    put(to, 'preview/x/a', '舊');
+  }, { repo: root, stamp });
+  assert.deepStrictEqual([r.changed, r.newer, r.tries, get('preview/x/a')], [false, true, 2, '新']);
+}));
+test('狀態：舊版本比較晚做完，不蓋掉新版本；同一版本、沒有時間的照寫', () => repo(({ root, origin }) => {
+  const row = (k) => JSON.parse(git(origin, 'show', 'status:status.json'))[k];
+  const set = (k, result, v) => { status.set(k, result, v, '試', { repo: root }); return row(k); };
+  set('main', 'success', '2026-12-30 10:03 aaaaaaa');
+  assert.strictEqual(set('main', 'failure', '2026-12-30 09:59 bbbbbbb').result, 'success');
+  assert.strictEqual(set('main', 'failure', '2026-12-30 10:03 aaaaaaa').result, 'failure');
+  assert.strictEqual(set('main', 'success', '2026-12-31 00:01 ccccccc').result, 'success');
+  set('classic', 'success', '3c6898f');
+  assert.strictEqual(set('classic', 'changed', '1111111').result, 'changed');
+}));
