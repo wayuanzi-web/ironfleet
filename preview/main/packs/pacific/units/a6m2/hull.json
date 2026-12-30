@@ -1,7 +1,7 @@
 {
   "id": "pacific.a6m2",
   "schema": 1,
-  "from": {"zonesSrc": "7287b0eacc9cda9a", "params": "8bc655ccddcdd470", "zoneList": "75e30ab95243aa8e"},
+  "from": {"zonesSrc": "7287b0eacc9cda9a", "params": "4df9730d23966770", "zoneList": "75e30ab95243aa8e"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-6,-1.71,-3.54], "hi": [6,1.76,5.52]},
   "zones": [
@@ -268,8 +268,8 @@
   "muzzles": {
     "wingL": {"at": [-2.3,-0.15,-1.74], "dir": [0,0,-1]},
     "wingR": {"at": [2.3,-0.15,-1.74], "dir": [0,0,-1]},
-    "noseL": {"at": [-0.24,0.52,-2.36], "dir": [0,0,-1]},
-    "noseR": {"at": [0.24,0.52,-2.36], "dir": [0,0,-1]}
+    "noseL": {"at": [-0.23,0.55,-2.06], "dir": [0,0,-1]},
+    "noseR": {"at": [0.23,0.55,-2.06], "dir": [0,0,-1]}
   },
   "stations": {"belly": {"at": [0,-0.6,-0.85], "dir": [0,0,-1], "kinds": ["store"], "maxKg": 250}},
   "mounts": [],
@@ -334,8 +334,8 @@
     "aileron_r": {"zone": "wingtipR", "nodes": ["ailR"], "at": [3.8,0,0], "lo": [2.14,-0.21,-0.41], "hi": [5.45,0.21,0.41], "when": 0.7},
     "elevator_l": {"zone": "stabL", "nodes": ["elevL"], "at": [-1.17,0.16,4.4], "lo": [-2.15,0.12,4.18], "hi": [-0.19,0.2,4.62], "when": 0.7},
     "elevator_r": {"zone": "stabR", "nodes": ["elevR"], "at": [1.17,0.16,4.4], "lo": [0.19,0.12,4.18], "hi": [2.15,0.2,4.62], "when": 0.7},
-    "fold_l": {"zone": "wingtipL", "nodes": ["foldL"], "at": [-5.74,0.23,-0.84], "lo": [-6,0.16,-1.45], "hi": [-5.49,0.29,-0.24], "when": 1},
-    "fold_r": {"zone": "wingtipR", "nodes": ["foldR"], "at": [5.74,0.23,-0.84], "lo": [5.49,0.16,-1.45], "hi": [6,0.29,-0.24], "when": 1},
+    "fold_l": {"zone": "wingtipL", "nodes": ["foldL"], "at": [-5.73,0.23,-0.84], "lo": [-6,0.16,-1.45], "hi": [-5.46,0.29,-0.24], "when": 1},
+    "fold_r": {"zone": "wingtipR", "nodes": ["foldR"], "at": [5.73,0.23,-0.84], "lo": [5.46,0.16,-1.45], "hi": [6,0.29,-0.24], "when": 1},
     "rudder": {"zone": "fin", "nodes": ["rudR"], "at": [0,1.08,4.87], "lo": [-0.05,0.39,4.45], "hi": [0.05,1.76,5.29], "when": 1},
     "hook": {"zone": "rear", "nodes": ["hook"], "at": [0,-0.28,4.05], "lo": [-0.04,-0.35,3.65], "hi": [0.04,-0.21,4.46], "when": 0.7},
     "tailwheel": {"zone": "rear", "nodes": ["gearT"], "at": [0,-0.29,4.9], "lo": [-0.05,-0.5,4.7], "hi": [0.05,-0.09,5.1], "when": 1}
