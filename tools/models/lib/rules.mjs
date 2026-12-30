@@ -12,6 +12,7 @@ import { slab, cap } from './cut.mjs';
 import { NAMES } from './names.mjs';
 import { canon, r, sha } from './util.mjs';
 import { dropParts } from './wear.mjs';
+import { wreckRanges } from './wreck.mjs';
 // 產生程式的雜湊：原檔是用哪一版程式做的
 export const programHash = (root, id) => { const f = path.join(root, 'tools/models/make', `${id}.mjs`); return fs.existsSync(f) ? sha(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), 16) : null; };
 // 網格形狀的雜湊：不管放在哪裡、三角形順序、材質，只看形狀（取到公釐）
@@ -50,6 +51,7 @@ export function modelRules(repo, e, b, hull) {
   // 等級和細節層對不對得上：做少了只列出，不擋
   if (b.src) for (const l of [3, 4, 5]) { const n = b.src.details.filter((d) => d.level === l).length; if (n && l > e.spec.level) warn.push(`${e.ref} 有第 ${l} 級的細節 ${n} 個，但等級寫 ${e.spec.level}，不會畫出來`); if (l === 5 && !n && e.spec.level === 5) warn.push(`${e.ref} 是 5 級，沒有 detail/5.json，所以沒有近景`); }
   if (!b.closeDoc && b.params?.closeCuts?.length) warn.push(`${e.ref} 寫了 closeCuts，還沒有近景可以分段`);
+  if (b.wreckDoc) { const list = wreckRanges(b.wreckDoc); const at = Object.values(hull?.cuts || {}).filter((c) => c.axis === 'z').map((c) => c.at).sort((x, y) => x - y); const own = list?.slice(1).map((q) => q.z0); if (!list) warn.push(`${e.ref} 的殘骸沒有寫分段（WRECK 的附加資料 wreck.segs），只能整份一起載`); else if (at.length && (at.length !== own.length || at.some((z, i) => Math.abs(z - own[i]) > 0.05))) warn.push(`${e.ref} 的殘骸切在 ${own.join('、')}，和 cuts 的 ${at.join('、')} 不同：船斷在沒切的地方就沒有殘骸可載`); }
   return { bad: [...new Set(bad)], warn: [...new Set(warn)] };
 }
 // 船殼封閉，而且切三刀之後每一段仍封閉、體積加起來相同

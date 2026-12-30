@@ -9,6 +9,7 @@ import { placesOf } from './mounts.mjs';
 import { cm, sha } from './util.mjs';
 import { arrange, segments, splitNear } from './segment.mjs';
 import { sinking } from './sinking.mjs';
+import { wreckSegments } from './wreck.mjs';
 
 // 名稱與材質定案之後的整理。回傳 { merged, before }
 export async function tidy(doc, { moving } = {}) {
@@ -58,6 +59,7 @@ export async function finish(doc, { closeDoc = null, wreckDoc = null, closeCuts 
   const one = (l) => (l ? put(l.glb, 'glb', { tris: Object.entries(l.stats.tris).filter(([k]) => !k.endsWith('-own')).reduce((t, [, v]) => t + v, 0) }) : null);
   const index = { layers: { far: one(far), near: one(near), close: close.map((l, i) => ({ ...one(l), z0: cuts ? cuts[i - 1] ?? ends[0] : null, z1: cuts ? cuts[i] ?? ends[1] : null })), wreck: one(wreck), seat: {} }, tex: { half: {}, full: {} } };
   if (sink) { index.layers.sinking = []; for (const [x, root, of] of [[doc, 'LOD0', 'near'], [closeDoc, 'CLOSE', 'close']]) if (x) { const l = await layer(sinking(x, root), LAYER[of], { big }); index.layers.sinking.push({ of, ...one(l), draws: l.stats.draws[root] }); } } // 沉沒時材質合併版，一筆對一層
+  const segs = wreckDoc && wreckSegments(wreckDoc); if (segs) { index.layers.wreckSegs = []; for (const { doc: x, ...q } of segs) index.layers.wreckSegs.push({ seg: q.seg, ...one(await layer(x, () => true, { big })), z0: q.z0, z1: q.z1 }); } // 殘骸一段一個檔；整份的 wreck 先照留
   for (const t of tex) { index.tex.half[t.name] = put(t.half, 'webp'); index.tex.full[t.name] = put(t.full, 'webp'); } if (!tex.length) index.tex.full = null;
   return { index, files, tex, stats: { near: near.stats, far: far?.stats || null, close: total(close.map((l) => l.stats)) } };
 }

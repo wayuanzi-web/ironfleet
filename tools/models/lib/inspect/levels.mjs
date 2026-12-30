@@ -7,7 +7,7 @@ export const SHIPS = ['capital', 'cruiser', 'escort', 'merchant', 'sub', 'craft'
 const DRAWS = (c) => (SHIPS.includes(c) ? [1, 6, 12, 25, 35] : PLANES.includes(c) ? [1, 6, 8, 12, 40] : [1, 4, 6, 10, 20]);
 const BYTES = (c) => [0.05, 0.3, 0.5, c === 'capital' ? 1.2 : PLANES.includes(c) ? 0.6 : 1, c === 'capital' ? 1.5 : PLANES.includes(c) ? 2 : 1].map((x) => x * MB);
 export const LAST = (c) => (c === 'capital' ? 4500 : SHIPS.includes(c) ? 2000 : PLANES.includes(c) ? 600 : null); // 最遠一層
-export const SEGMENTS = (c) => ({ capital: 3, cruiser: 2 })[c] || 1; export const SEGMENT = { tris: 110000, bytes: 2 * MB };
+export const SEGMENTS = (c) => ({ capital: 3, cruiser: 2 })[c] || 1; export const SEGMENT = { tris: 110000, bytes: 2 * MB }; export const WRECK_LOAD = 5 * MB; // 殘骸：斷一刀載的兩段合計
 export const MASS = ['escort', 'single', 'multi', 'jet', 'tank', 'gun', 'craft']; // 會很多份一起擺的
 export const spec = (cls, level) => ({ tris: TRIS[cls][0][level - 1], close: level === 5 ? TRIS[cls][1] : null, draws: DRAWS(cls)[level - 1], bytes: BYTES(cls)[level - 1] });
 // 沒寫類別時照種類與大小猜

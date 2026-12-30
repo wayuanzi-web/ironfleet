@@ -132,6 +132,7 @@ export function close(d, { find, state, expect, from }) {
 - `expect` 先不寫，跑 `npm run import:classic -- 代號 --accept` 會填。
 - 要**補東西**（槳軸、支架）：在 `tools/models/patches/<代號>.mjs` 匯出 `wreck(d, { state, find, expect })`，在 `wreckSteps` 之後跑。和 `default`、`close` 共用同一組數字，三邊才會一樣。
 - 都沒寫，殘骸和原檔整理出來的一模一樣。
+- 殘骸會自動切成一段一個檔（照原檔 `WRECK` 節點自己寫的分段），不用寫什麼；`wreckSteps` 改到哪一段，只有那一段的檔會換。怎麼載看 [format.md](format.md)「產生的檔」的 `wreckSegs`。
 
 ### 近景分段：`closeCuts`
 ```json
