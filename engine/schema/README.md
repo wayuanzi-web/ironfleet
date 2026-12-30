@@ -22,7 +22,21 @@ const campaign = openCampaign(read, 'pacific.some-battle', ['common'], weapons);
 const { run, dropped } = fitRun(saved, campaign);                       // 讀存檔時：換版後還接不接得上，丟掉、換掉了什麼
 const setup = buildSetup(run, campaign, core);                          // 開打前：run＝整場紀錄，core＝核心的純函式
 ```
-`core` 要 `chainState`；段有寫 `carry` 的還要 `carryIn`、`applyCarry`、`howMany`、`settle`。只有一段、沒有航程的鏈才組得出來，其他的丟例外：0-5e 的規則還沒搬進來。`core.carryIn` 這裡只給它 `settle`；戰役檔寫了 `count.when`、`count.ammo` 的，外殼要先把 `holds`、`full` 包進去再傳。
+`core` 要 `chainState`；段有寫 `carry` 的還要 `carryIn`、`applyCarry`、`howMany`、`settle`。
+
+### 好幾段的鏈
+```js
+import { makeRoute, carryIn, applyCarry, howMany } from '../core/index.js';
+const route = makeRoute(routeParts());                                  // 一頁做一次
+const setup = buildSetup(run, campaign, { carryIn, applyCarry, howMany, ...route });
+```
+同一個 `route` 也拿來走鏈（`nextStep`、`outlook`、`redo`、`settleChain`），外殼的 `route` 就給它；只有一段的鏈給了也一樣。寫法照 `tools/check/test/format-chain.test.js`，樣本在旁邊的 `two-legs/`（兩段、兩個角色）。
+
+- 任務、要一起數的條件、前面用掉的秒數，都由核心的 `taskOf`、`watchList`、`playedSec` 算，這裡只放進去。
+- 條件在任務、步驟、選項、帶入、次要戰果裡都由 `route.js` 換成一樣的字（接點去掉 `@`、沒寫的連殺時限補上）。核心照字認是不是同一件事，所以外殼不要拿檔案原文的條件去問 `judge()`。
+- 帶入的 `count.when` 由核心的 `holdsBefore` 判；`count.ammo`（彈剩幾成）在這裡算：剩的除以原本帶的，只看魚雷、炸彈、飛彈、砲彈，身上只有機槍、高射砲的才看它們，好幾種加起來算。
+- 每段各有任務的鏈，題目只有出題的那個角色那一段有；別段 `pickedOrder` 是 null，紀錄照留。
+- 還不會的，丟例外：有航程的鏈（CAP-08）、`between.floodSec` 大於 0 而沒給 `settle`（1-7a）。
 
 `weapons`＝穿越自己配掛載時選得到的武器代號。打包看不出玩家會配什麼，所以由外殼給；沒給就只有這一場指到的。自己配的有掛不上的（武器不在包裡、沒有那個掛點、掛點不收這一種）不丟例外：拿掉那一樣，`roles[].more.missing` 寫是哪一樣；一樣都不剩就用預設。超重照掛，只在檢查兵器表時列出。
 
