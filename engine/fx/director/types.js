@@ -24,5 +24,5 @@
  *   hurt?: number, who?: number, spanM?: number, pieces?: number, jet?: boolean }} Dose */
 /** @typedef {{ S: number, kg: number, L: number, ballM: number, ballSec: number, fuel: number, waveM: number, waveSec: number, seaM: number, craterM: number, topM: number, chipM: number, columnM: number, plumeM: number, rootM: number, waitSec: number, periodSec: number, band: string, speed: number }} Size */
 /** 決定好要演的一個
- * @typedef {{ id: string, at: V3, t: number, seed: number, dose: Dose, unit?: number, zone?: string, hand?: boolean, sec?: number | null, why?: string }} Cue */
+ * @typedef {{ id: string, at: V3, t: number, seed: number, dose: Dose, unit?: number, local?: readonly number[] | null, zone?: string, hand?: boolean, sec?: number | null, why?: string }} Cue */
 export {};

@@ -6,7 +6,7 @@
  "targetLevel": 4,
  "reads": ["vel"],
  "priority": 2,
- "cost": {"near": {"particles": 122, "draws": 0, "tris": 244}, "mid": {"particles": 51, "draws": 0, "tris": 102}, "far": {"particles": 19, "draws": 0, "tris": 37}, "outline": {"particles": 17, "draws": 0, "tris": 33}},
+ "cost": {"near": {"particles": 186, "draws": 0, "tris": 371}, "mid": {"particles": 69, "draws": 0, "tris": 138}, "far": {"particles": 29, "draws": 0, "tris": 58}, "outline": {"particles": 23, "draws": 0, "tris": 46}},
  "lightSec": 1,
  "sound": "pop",
  "lenM": 30,

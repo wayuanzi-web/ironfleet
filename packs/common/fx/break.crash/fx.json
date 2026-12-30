@@ -6,7 +6,7 @@
  "targetLevel": 5,
  "reads": ["chargeKg", "medium", "mat", "vel", "normal", "massKg", "fuelKg"],
  "priority": 3,
- "cost": {"near": {"particles": 953, "draws": 0, "tris": 18138}, "mid": {"particles": 285, "draws": 0, "tris": 12259}, "far": {"particles": 65, "draws": 0, "tris": 7680}, "outline": {"particles": 59, "draws": 0, "tris": 8416}},
+ "cost": {"near": {"particles": 1040, "draws": 0, "tris": 16087}, "mid": {"particles": 324, "draws": 0, "tris": 11954}, "far": {"particles": 78, "draws": 0, "tris": 8860}, "outline": {"particles": 61, "draws": 0, "tris": 9212}},
  "lightSec": 1.5,
  "sound": "blast",
  "shake": true,
@@ -18,11 +18,11 @@
    {"p": "shatter", "speed": 0.42, "up": 5, "fuel": 0.3},
    {"p": "wreckage", "dur": 8, "life": 2.5},
    {"p": "chip", "n": 22, "speed": 0.8},
-   {"p": "oilfire", "t": 2, "wide": 0.6, "size": 0.5}]},
+   {"p": "oilfire", "t": 1.2, "dur": 26, "wide": 0.6, "size": 0.8}]},
   "sea": {"when": {"medium": ["surface", "under"]}, "parts": [
-   {"p": "plunge", "n": 130},
+   {"p": "plunge", "n": 190},
    {"p": "chip", "n": 30},
-   {"p": "oilfire", "t": 2.6, "size": 0.45}]},
+   {"p": "oilfire", "t": 1.8, "dur": 24, "size": 0.8}]},
   "belly": {"when": {"how": ["belly"]}, "parts": [
    {"p": "dirt", "dur": 12, "n": 26, "size": 0.6},
    {"p": "spark", "n": 50, "dur": 2},

@@ -16,10 +16,12 @@ const across = d => { const a = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], x 
 /** 模擬交來的速度；沒有就往上 @param {Ctx} c */
 const heading = c => c.q.vel && hypot(c.q.vel[0], c.q.vel[1], c.q.vel[2]) > 1 ? unit(c.q.vel) : c.dir;
 
-/** 拖在後面的一團煙：補在這一段路上隨便一點，不會一顆一顆排隊；剛出來細、越後面越寬越破 @param {Ctx} c @param {number} t @param {readonly number[]} p @param {readonly number[]} v @param {{ w: number, wide: number, life: number, a: number, rgb: readonly number[], late?: number, up?: number, heat?: number, stir?: number }} o */
+/** 拖在後面的一團煙：補在這一段路上隨便一點，不會一顆一顆排隊；剛出來細、越後面越寬越破 @param {Ctx} c @param {number} t @param {readonly number[]} p @param {readonly number[]} v @param {{ w: number, wide: number, life: number, a: number, rgb: readonly number[], late?: number, up?: number, stir?: number, near?: number }} o `near` 每一團至少是間距的幾倍，越小越細、越大越接得起來 */
 function wisp(c, t, p, v, o) {
-  const sp = hypot(v[0], v[1], v[2]), every = c.every ?? 0.03, gap = sp * every, back = every * 0.4 * c.rnd() - (o.late ?? 0), s = max(o.w, gap * 1.05), d = any3(c.rnd), stir = o.stir ?? o.w * 1.4, off = o.w * 0.45;
-  puff(c, { t: t + max(0, -back), life: o.life * (0.6 + 0.8 * c.rnd()), x: p[0] - v[0] * max(0, back) + d[0] * off, y: p[1] - v[1] * max(0, back) + d[1] * off, z: p[2] - v[2] * max(0, back) + d[2] * off, vx: v[0] * 0.06 + d[0] * stir, vy: v[1] * 0.06 + d[1] * stir, vz: v[2] * 0.06 + d[2] * stir, k: 1.8, rise: (o.up ?? o.w) * (0.4 + 1.2 * c.rnd()), q: 0.45, s0: s * (0.85 + 0.4 * c.rnd()), s1: max(o.w * o.wide, gap * 2.2) * (0.7 + 0.7 * c.rnd()), spin: (c.rnd() - 0.5) * 0.9, ...rgb(o.rgb, 0.7 + 0.6 * c.rnd()), a: o.a * (0.7 + 0.3 * c.rnd()), in: 0.006, fade: 1.5, ...(o.heat ? { heat: o.heat, cool: 0.16 } : {}) });
+  const sp = hypot(v[0], v[1], v[2]), every = c.every ?? 0.03, gap = sp * every, back = every * 0.4 * c.rnd() - (o.late ?? 0), s = max(o.w, gap * (o.near ?? 1.35)), d = any3(c.rnd), stir = o.stir ?? o.w * 1.4, off = o.w * 0.45;
+  const at = (/** @type {any} */ x) => puff(c, { t: t + max(0, -back), life: o.life * (0.6 + 0.8 * c.rnd()), x: p[0] - v[0] * max(0, back) + d[0] * off, y: p[1] - v[1] * max(0, back) + d[1] * off, z: p[2] - v[2] * max(0, back) + d[2] * off, vx: v[0] * 0.06 + d[0] * stir, vy: v[1] * 0.06 + d[1] * stir, vz: v[2] * 0.06 + d[2] * stir, k: 1.8, rise: (o.up ?? o.w) * (0.4 + 1.2 * c.rnd()), q: 0.45, s0: s * (0.85 + 0.4 * c.rnd()), s1: max(o.w * o.wide, gap * 1.4) * (0.7 + 0.7 * c.rnd()), spin: (c.rnd() - 0.5) * 0.9, ...rgb(o.rgb, 0.7 + 0.6 * c.rnd()), a: o.a * (0.7 + 0.3 * c.rnd()), in: 0.006, fade: 1.5, ...x });
+  at({}); // 團塊之間用一片同色的軟霧填起來，遠看才是一條，不是一串
+  if (c.near ? c.rnd() < 0.6 : c.rnd() < 0.35) { const soft = max(s * 1.5, gap * 2.2); at({ kind: KIND.mist, s0: soft, s1: max(o.w * o.wide * 1.25, soft * 1.4), a: o.a * 0.6 }); }
 }
 /** 被風拉在後面的火：貼著機身跑，不會留在原地 @param {Ctx} c @param {number} t @param {readonly number[]} p @param {readonly number[]} v @param {number} w 根部多寬 @param {number} long 多長 */
 function streamer(c, t, p, v, w, long) {
@@ -29,7 +31,9 @@ function streamer(c, t, p, v, w, long) {
   const life = 0.2 + 0.2 * c.rnd(), slip = 0.72 + 0.22 * c.rnd(); puff(c, { t, life, x: p[0] + j() + back[0] * w * 0.5, y: p[1] + j() + back[1] * w * 0.5, z: p[2] + j() + back[2] * w * 0.5, vx: v[0] * slip, vy: v[1] * slip, vz: v[2] * slip, k: 1.5, s0: w * 0.55, s1: w * (0.8 + 0.5 * c.rnd()), spin: (c.rnd() - 0.5) * 9, ...rgb(SMOKE.oil), a: 0.9, in: 0.04, fade: 1.1, heat: 1.4, cool: life * 0.6, grip: 0 });
 }
 /** 一股水：從海面往 `d` 噴，照重力掉回來 @param {Ctx} c @param {number} t @param {readonly number[]} at @param {readonly number[]} d @param {number} v @param {number} size @param {number} [a] */
-const jet = (c, t, at, d, v, size, a = 0.88) => water(c, { t, life: 2.05 * max(0.5, v * d[1]) / G + 0.25, k: 0.12, x: at[0], y: c.floor + 0.1, z: at[2], vx: d[0] * v, vy: d[1] * v, vz: d[2] * v, wx: 0, wz: 0, s0: size * 0.45, s1: size * (1 + 0.7 * c.rnd()), a, in: 0.03, fade: 0.8, len: 0.11 });
+const jet = (c, t, at, d, v, size, a = 0.88) => { const fly = 2.05 * max(0.5, v * d[1]) / G, fog = c.rnd() < 0.5; if (!fog) sliver(c, t, at, d, v, size * (0.3 + 0.4 * c.rnd()), a); else puff(c, { kind: KIND.mist, t, life: fly * (0.75 + 0.5 * c.rnd()), k: 0.35, g: G, x: at[0], y: c.floor + 0.1, z: at[2], vx: d[0] * v, vy: d[1] * v, vz: d[2] * v, s0: size * 0.7, s1: size * (2 + 1.8 * c.rnd()), ...rgb(SMOKE.water), a: a * 0.75, in: 0.03, fade: 1.1 }, 'water'); };
+/** 一條細水絲 @param {Ctx} c @param {number} t @param {readonly number[]} at @param {readonly number[]} d @param {number} v @param {number} size @param {number} a */
+const sliver = (c, t, at, d, v, size, a) => water(c, { t, life: 2.05 * max(0.5, v * d[1]) / G + 0.25, k: 0.12, x: at[0], y: c.floor + 0.1, z: at[2], vx: d[0] * v, vy: d[1] * v, vz: d[2] * v, wx: 0, wz: 0, s0: size * 0.45, s1: size * (1 + 0.7 * c.rnd()), a, in: 0.03, fade: 0.9, len: 0.075 });
 /** 海面上的一片白：有互動海面就推它，沒有就用貼花 @param {Ctx} c @param {number} t @param {number} x @param {number} z @param {number} R @param {{ dur: number, a: number, lift?: number, grow?: number }} o */
 function froth(c, t, x, z, R, o) { const m = mark({ kind: MARK.foam, t, dur: o.dur, x, y: c.floor, z, r0: R * 0.6, r1: R * (o.grow ?? 1.4), ...rgb(SMOKE.water), a: o.a, in: 0.04, fade: 1.2, wet: 1, seed: c.rnd(), level: 1 }); if (!c.sea({ t, x, z, R, lift: o.lift ?? 0, foam: o.a, milk: o.a, dur: 0.2, keepSec: min(o.dur, 12), mark: m, join: true })) c.mark(m); }
 /** 熱焰彈、燃燒的油滴自己怎麼飛：丟出去以後照重力與空氣走；模擬裡真的有那一顆就用模擬的 @param {Ctx} c @param {number} t @param {number} age @param {number} k */
@@ -75,8 +79,12 @@ export const AIR = {
     if (c.rnd() < 0.4 * hop) puff(c, { t, life: 2 + 2.5 * c.rnd(), x, y: c.floor + H * 0.4, z, vx: f[0] * 9 + (c.rnd() - 0.5) * 6, vy: 2.5, vz: f[1] * 9 + (c.rnd() - 0.5) * 6, kind: KIND.mist, k: 0.9, s0: H0 * 0.18, s1: H0 * (0.4 + 0.35 * c.rnd()), ...rgb(SMOKE.water), a: 0.5, in: 0.15, fade: 1.3 }, 'water');
     if (hop === 1 && c.rnd() < 0.22) froth(c, t, x, z, max(1.5, H0 * (0.22 + 0.2 * u)), { dur: 16 + 8 * c.rnd(), a: 0.85, lift: 0.2, grow: 1.7 });
   } },
-  // 沒燒完的油在海面燒一小片：有剩油才有
-  oilfire: { run: 'once', make(c, a, t) { const kg = c.q.fuelKg ?? 0; if (kg < 40 || !c.wet) return; const { p } = c.src(t), v = c.q.vel ?? [0, 0, 0], ahead = a.wide ?? 0.05; c.child('fire.oil', [p[0] + v[0] * ahead, c.floor + 0.2, p[2] + v[2] * ahead], t, { sizeM: min(16, 0.9 * Math.cbrt(kg)) * (a.size ?? 1) }); } },
+  // 沒燒完的油在海面燒一小片：越陡越往下鑽，油帶進水裡，幾乎不燒；越淺灑得越開、燒得越大。從一點火苗慢慢長起來
+  oilfire: { run: 'flow', rate: 16, make(c, a, t, age, i) {
+    const v = c.q.vel ?? [0, -1, 0], sp = hypot(v[0], v[1], v[2]) || 1, kg = (c.q.fuelKg ?? 0) * max(0, 1 + v[1] / sp * 1.35); if (kg < 15 || !c.wet) return; const { p } = c.src(t), ahead = a.wide ?? 0.05, dur = a.dur ?? 24, u = (1 - exp(-age / 3.5)) * min(1, (dur - age) / 5), w = 0.9 * Math.cbrt(kg) * (a.size ?? 1) * (0.2 + 0.8 * u); if (u <= 0.02) return;
+    const x = p[0] + v[0] * ahead, z = p[2] + v[2] * ahead, src = () => ({ p: [x, c.floor + 0.15, z], v: [0, 0, 0] }); FIRE.flame.make({ ...c, src, dir: [0, 1, 0], q: { ...c.q, sizeM: w, fire: 0.15 + 0.45 * u } }, { p: 'flame', rate: 16, up: 0.9 }, t, age, i);
+    const g = c.rnd() * TAU, life = 5 + 5 * c.rnd(), soft = i % 3 === 0, s = w * (0.34 + 0.2 * c.rnd()); puff(c, { t, life: life * (0.5 + 0.5 * u), x: x + cos(g) * w * 0.25, y: c.floor + w * (0.5 + 0.5 * c.rnd()), z: z + sin(g) * w * 0.25, vx: cos(g) * 0.4, vy: 1.5 + w * 0.5, vz: sin(g) * 0.4, k: 0.5, rise: w * (3 + 7 * u) * (0.6 + 0.7 * c.rnd()), q: 0.2, s0: soft ? s * 1.6 : s, s1: w * (1.5 + 1.5 * c.rnd()) * (0.4 + 0.6 * u), spin: (c.rnd() - 0.5) * 0.5, ...rgb(SMOKE.oil, 0.8 + 0.8 * c.rnd()), a: (soft ? 0.45 : 0.62) * (0.35 + 0.65 * u), in: 0.05, fade: 1.3, ...(soft ? { kind: KIND.mist } : {}) }, 'hold');
+  } },
   // ── 機身的火：被風拉長貼著機身。火越旺越長越寬；前面亮、尾端捲成煙
   burn: { run: 'flow', rate: 40, make(c, a, t) {
     const { p, v } = c.src(t), f = c.q.fire ?? 0.7, w = (c.q.sizeM ?? c.z.ballM * 2) * (a.size ?? 1.5) * (0.45 + 0.55 * f), sp = hypot(v[0], v[1], v[2]); streamer(c, t, p, v, w * 0.75, w * (1.2 + 3.2 * f) * (0.7 + min(0.8, sp / 160)));
@@ -145,7 +153,7 @@ export const AIR = {
     for (const [l, s, h] of [[7 * shake, 0.62, 1.25], [3.4, 0.4, 2]]) c.quick(birth({ kind: KIND.flame, t, life: 1, x: p[0] + back[0] * w * l * 0.5, y: p[1] + back[1] * w * l * 0.5, z: p[2] + back[2] * w * l * 0.5, vx: back[0], vy: back[1], vz: back[2], s0: w * s, s1: w * s, r: 1, gr: 1, b: 1, a: 1, fade: 0, heat: h, cool: 1e6, len: w * l * 0.42, seed: (t * 13) % 1 }));
     c.quick(glow(c, t, p, w * 2.6, 1, LIGHT.flash, 4.5)); c.lamp({ p: [p[0], p[1], p[2]], color: LIGHT.flash, power: 240 * w * w, radiusM: 150 * w, sizeM: w });
   } },
-  contrail: { run: 'flow', rate: 34, trail: true, make(c, a, t) { const { p, v } = c.src(t), w = (c.q.sizeM ?? c.z.ballM * 2) * (a.size ?? 1); wisp(c, t, p, v, { w, wide: a.wide ?? 6, life: a.life ?? 5, a: a.power ?? 0.62, rgb: smoke(a.color ?? 'steam', c.q.mat), late: 0.03, up: 0, stir: a.speed ?? w * 2.2, heat: 0.9 }); } },
+  contrail: { run: 'flow', rate: 34, trail: true, make(c, a, t) { const { p, v } = c.src(t), w = (c.q.sizeM ?? c.z.ballM * 2) * (a.size ?? 1); wisp(c, t, p, v, { w, wide: a.wide ?? 6, life: a.life ?? 5, a: a.power ?? 0.62, rgb: smoke(a.color ?? 'steam', c.q.mat), late: 0.012, up: 0, stir: a.speed ?? w * 2.2, near: 0.95 }); } },
   // 魚雷：氣泡浮上來的一條細白線。剛浮上來最白最細，隔幾秒就散成淡淡一條
   bubbles: { run: 'flow', rate: 26, make(c, a, t) {
     if (!c.wet) return; const { p, v } = c.src(t), w = (c.q.sizeM ?? c.z.ballM * 2) * (a.size ?? 1), sp = hypot(v[0], v[2]) || 1, late = max(0, c.floor - p[1]) / 6, back = sp * (c.every ?? 0.04) * c.rnd(), off = (c.rnd() - 0.5) * w * 0.7, x = p[0] - v[0] / sp * back - v[2] / sp * off, z = p[2] - v[2] / sp * back + v[0] / sp * off, side = (c.rnd() - 0.5) * 0.22;
@@ -155,7 +163,7 @@ export const AIR = {
   // 曳光彈：白熱的頭，後面一段橘色的光；遠了還是看得到一個點
   bolt: { run: 'hold', make(c, a, t) {
     const { p, v } = c.src(t), size = max(0.045, c.z.S * 0.13) * (a.size ?? 1), color = LIGHT[a.color ?? 'tracer'] ?? LIGHT.tracer, ray = { kind: KIND.spark, t, life: 1, vx: v[0], vy: v[1], vz: v[2], a: 1, fade: 0, cool: 1e6, seed: 0 }, dur = a.dur ?? 0.03;
-    c.quick(birth({ ...ray, x: p[0] - v[0] * dur * 0.5, y: p[1] - v[1] * dur * 0.5, z: p[2] - v[2] * dur * 0.5, s0: size * 1.7, s1: size * 1.7, ...rgb(color), heat: 3.4, len: dur })); c.quick(birth({ ...ray, x: p[0], y: p[1], z: p[2], s0: size, s1: size, ...rgb(LIGHT.flash), heat: 9, len: dur * 0.3 })); if (c.near) c.quick(glow(c, t, p, size * 7, 1, color, 1.8));
+    c.quick(birth({ ...ray, x: p[0] - v[0] * dur * 0.5, y: p[1] - v[1] * dur * 0.5, z: p[2] - v[2] * dur * 0.5, s0: size * 3.6, s1: size * 3.6, ...rgb(color), heat: 2.6, len: dur })); c.quick(birth({ ...ray, x: p[0], y: p[1], z: p[2], s0: size * 1.6, s1: size * 1.6, ...rgb(LIGHT.flash), heat: 5, len: dur * 0.14 })); if (c.near) c.quick(glow(c, t, p, size * 13, 1, color, 1.6));
   } },
   // 熱焰彈：白得刺眼的一點，往後往下掉，忽明忽暗，拖一條白煙
   magnesium: { run: 'hold', make(c, a, t, age) {
