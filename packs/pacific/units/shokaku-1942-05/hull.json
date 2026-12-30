@@ -1,7 +1,7 @@
 {
   "id": "pacific.shokaku-1942-05",
   "schema": 1,
-  "from": {"zonesSrc": "461f77f8298fd7f5", "params": "0b053700175e1054", "zoneList": "a2f4d5d9c48eaad1"},
+  "from": {"zonesSrc": "461f77f8298fd7f5", "params": "088b4346053bb66c", "zoneList": "a2f4d5d9c48eaad1"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-24.47,-9.61,-128.9], "hi": [24.47,33,129.71]},
   "zones": [
@@ -585,12 +585,12 @@
     "fire_bow": {"at": [0,16,-90], "dir": [0,1,0], "sizeM": 6, "zone": "bow"},
     "fire_mid": {"at": [0,16,5], "dir": [0,1,0], "sizeM": 8, "zone": "mid"},
     "fire_stern": {"at": [0,16,85], "dir": [0,1,0], "sizeM": 6, "zone": "stern"},
-    "fire_hangar": {"at": [0,12,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
+    "fire_hangar": {"at": [0,9.3,-20], "dir": [0,1,0], "sizeM": 8, "zone": "hangar"},
     "fire_flightdeck": {"at": [0,16,30], "dir": [0,1,0], "sizeM": 8, "zone": "flightdeck"},
     "fire_bridge": {"at": [12.6,24,-32.9], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
     "smoke_funnel": {"at": [17,10,0.7], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
     "smoke_funnel_2": {"at": [17,10,14.9], "dir": [0,1,0], "sizeM": 5, "zone": "funnel"},
-    "smoke_rudder": {"at": [0,1,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
+    "smoke_rudder": {"at": [0,7.5,118], "dir": [0,1,0], "sizeM": 4, "zone": "rudder"},
     "blast_magazine_1": {"at": [0,-4,-53], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-1"},
     "blast_magazine_2": {"at": [0,-4,54], "dir": [0,1,0], "sizeM": 20, "zone": "magazine-2"},
     "blast_fuel_1": {"at": [0,-3,-74], "dir": [0,1,0], "sizeM": 18, "zone": "fuel-1"},
