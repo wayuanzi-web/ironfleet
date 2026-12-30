@@ -13,7 +13,7 @@ export function edges(rec, r, k, phase = 0) {
   const N = rec.NS, A = new Float32Array(N * 8), B = new Float32Array(N * 8), out = /** @type {Omit<Push, 't'>[]} */ ([]), each = max(2, Math.ceil(N / SPANS)); surf(rec, max(0, r - BACK), A); surf(rec, r, B);
   const wet = (/** @type {Float32Array} */ W, /** @type {number} */ i) => W[i * 8] === W[i * 8] && W[i * 8 + 6] > 0.5;
   for (let g = 0; g * each < N; g++) {
-    const a = g * each, b = min(N - 1, a + each), now = [], was = []; for (let i = a; i <= b; i++) { if (wet(B, i)) now.push(i); if (wet(A, i)) was.push(i); }
+    const a = g * each, b = min(N - 1, a + each), now = /** @type {number[]} */ ([]), was = /** @type {number[]} */ ([]); for (let i = a; i <= b; i++) { if (wet(B, i)) now.push(i); if (wet(A, i)) was.push(i); }
     // 這一段剛剛整個沒入：水從兩邊蓋上來，留一片白
     if (!now.length && was.length) { const i = was[0] * 8, j = was[was.length - 1] * 8; out.push({ x: (A[i] + A[i + 3]) / 2, z: (A[i + 2] + A[i + 5]) / 2, x2: (A[j] + A[j + 3]) / 2, z2: (A[j + 2] + A[j + 5]) / 2, R: 7 * k + 1, lift: -1.6 * k, foam: 1, milk: 1, dur: 0.7 }); continue; }
     if (now.length < 2 || g % 2 !== phase) continue;
