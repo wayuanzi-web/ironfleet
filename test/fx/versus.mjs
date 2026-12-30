@@ -14,7 +14,7 @@ try {
     }
   }
   if (w.bad.length) console.log(w.bad.slice(0, 3).join('\n'));
-  const rows = ids.split(',').flatMap(id => secs.split(',').map(s => `<tr><td colspan=2>${id}，${s} 秒</td></tr><tr>${[true, false].map(p => `<td><img src="data:image/jpeg;base64,${shots[`${id}|${s}|${p}`]}"></td>`).join('')}</tr>`));
+  const rows = ids.split(',').flatMap(id => secs.split(',').map(s => `<tr><td colspan=2>${{ he: '高爆火球', fuel: '燃料火球', powder: '殉爆火球' }[id.split('+')[1]] ?? id}，${s} 秒</td></tr><tr>${[true, false].map(p => `<td><img src="data:image/jpeg;base64,${shots[`${id}|${s}|${p}`]}"></td>`).join('')}</tr>`));
   await w.page.setContent(`<style>body{margin:0;background:#14171b;color:#fff;font:18px sans-serif;text-align:center;width:1290px}td{padding:2px}img{display:block;width:640px}</style><table cellspacing=0><tr><th>團塊版（1-f2）</th><th>貼圖序列版（1-f9）</th></tr>${rows.join('')}</table>`); mkdirSync(dirname(out), { recursive: true });
   await w.page.setViewportSize({ width: 1290, height: 800 }); await w.page.screenshot({ path: out, fullPage: true, type: 'jpeg', quality: 88 }); console.log(out);
 } finally { await w.close(); }

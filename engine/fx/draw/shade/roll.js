@@ -12,7 +12,8 @@ export const ROLL = /* glsl */`
     // 每一顆各自扭一下：同一段看起來不是同一顆
     q += (vec2(n, no(p * 1.7 + 0.61)) - 0.5) * 0.018 + (vec2(no(vQ * 0.10 + vec2(seed * 31.7, seed * 11.3)), no(vQ * 0.10 + vec2(seed * 17.9, seed * 43.1))) - 0.5) * 0.22 * (1.0 - r * r * 0.5);
     vec2 go = (texture(tMove, vec3(cellOf(f0, q), layer)).rg - 0.502) * 2.0 * uRoll[int(layer)].y; vec2 qa = cellOf(f0, q - go * mixed), qb = cellOf(f0 + 1.0, q + go * (1.0 - mixed));
-    vec2 fire = mix(texture(tFire, vec3(qa, layer)).rg, texture(tFire, vec3(qb, layer)).rg, mixed); vec4 L = mix(texture(tLight, vec3(qa, layer)), texture(tLight, vec3(qb, layer)), mixed);
+    float melt = 3.0 * exp(-u * 12.0); // 剛炸開時看糊一點的那一層：太亮，表面不該有一條一條的線
+    vec2 fire = mix(texture(tFire, vec3(qa, layer), melt).rg, texture(tFire, vec3(qb, layer), melt).rg, mixed); vec4 L = mix(texture(tLight, vec3(qa, layer)), texture(tLight, vec3(qb, layer)), mixed);
     float thick = fire.g * fire.g * ${THICK}.0; cover = (1.0 - exp(-thick * 1.15 * -log(1.0 - min(vRgb.a, 0.985)))) * soft; if (cover < 0.004) discard;
     // 照四個方向拍的；從下面、後面來的光用旁邊的與厚度推
     float side = (L.r + L.g) * 0.5, under = side * 0.75, behind = exp(-thick * 0.6); vec3 s2 = vSun * vSun, t2 = vUp * vUp;
