@@ -1,15 +1,16 @@
-// 什麼時候收場、怎麼判輸贏與星數（0-5a 第 17 題）。每一段都用同一個 `tick`、同樣七個出口；好幾段的只差在任務那一份多寫了哪幾格，誰來填（`route.js`）另外一筆做，現在碰到好幾段的還是丟例外。
+// 什麼時候收場、怎麼判輸贏與星數（0-5a 第 17 題）。每一段都用同一個 `tick`、同樣七個出口；好幾段的只差在任務那一份多寫了哪幾格，由 `chain.js` 的 `taskOf` 填。
 import limits from './limits.json' with { type: 'json' };
 import { STEP } from './geom.js';
 /** @typedef {import('../public.d.ts').RampageSetup} RampageSetup */
 /** @typedef {import('../public.d.ts').SegEnd} SegEnd */
 /** @typedef {import('../public.d.ts').StarResult} StarResult */
 /** 換好的任務：核心在戰鬥中、收場時都只看這一份。`hold`＝贏的條件裡有要守到收場的；`partial` 每一條也有自己的 `hold`。
- * 後面幾格只有好幾段的鏈才有（好幾段的路線做的時候由 route.js 填）：
+ * 後面幾格只有好幾段的鏈才有（`chain.js` 的 `taskOf` 填）：
  * `whole`＝這是整條鏈的任務，在最後一段判：前面做到的也算，所以條件成立不收場，等這一段自己的收場；
  * `mid`＝中間段：沒有輸贏，只收場、只記做到多少。`watch`＝整條鏈會問到的條件；`runs`＝這一段有任務要保住的，收場時連敵人已經射出去的也等它落地；`keep`＝哪幾顆星問到別人的事（保住誰、別人沒挨打、敵人沒走到）：最後一段沒打到收場就走，這幾顆不給；
- * `base`＝前面的段用掉幾秒；`cap`＝前面的段留下來的最多幾顆星
- * @typedef {{ win: any, lose?: any, stars: any[], partial?: any[], hold: boolean, whole?: boolean, mid?: boolean, watch?: any[], runs?: boolean, keep?: boolean[], base?: number, cap?: 1 | 3 }} Goal */
+ * `base`＝前面的段用掉幾秒；`cap`＝前面的段留下來的最多幾顆星；
+ * `ahead`＝這一步後面還有什麼：`segs` 還有段、`steps` 只剩航程或選擇、`none` 這就是最後一步；`names`＝條件點名的合稱是哪幾隊、不在這一段的隊有幾個
+ * @typedef {{ win: any, lose?: any, stars: any[], partial?: any[], hold: boolean, whole?: boolean, mid?: boolean, watch?: any[], runs?: boolean, keep?: boolean[], base?: number, cap?: 1 | 3, ahead?: 'segs' | 'steps' | 'none', names?: { sets: Record<string, string[]>, size: Record<string, number> } }} Goal */
 /** 條件表：每一種條件要不要守到收場 @typedef {Record<string, 'yes' | 'atMost' | 'no'>} Kinds */
 /** 核心對一個條件的判定 @typedef {(leaf: any) => boolean} Seen */
 
@@ -75,11 +76,11 @@ const GUARD = limits.guard;
  */
 /** 到底拿到什麼、或最多還拿得到什麼 @typedef {{ win: boolean, stars: boolean[], part: number }} Hope */
 /**
- * 收場走到哪。`stopAt`＝第幾秒開始停手等結果；`can`＝停手那一步最多還拿得到什麼，之後贏與星星不會再變多；`due`＝這一段自己的收場到了；`gone`＝玩家沒了；`out`＝沒贏就沒了，之後不會再贏；`spent`＝進這一段的時候輸的條件就已經成立
- * @typedef {{ wonAt: number | null, stopAt: number | null, why: SegEnd | null, can: Hope | null, due: boolean, gone: boolean, out: boolean, spent: boolean | null, cap: 1 | 3, ask: number | null, ended: SegEnd | null }} State
+ * 收場走到哪。`stopAt`＝第幾秒開始停手等結果；`can`＝停手那一步最多還拿得到什麼，之後贏與星星不會再變多；`due`＝這一段自己的收場到了，`dueAt`＝第幾秒到的；`gone`＝玩家沒了；`out`＝沒贏就沒了，之後不會再贏；`spent`＝進這一段的時候輸的條件就已經成立
+ * @typedef {{ wonAt: number | null, stopAt: number | null, why: SegEnd | null, can: Hope | null, due: boolean, dueAt?: number | null, gone: boolean, out: boolean, spent: boolean | null, cap: 1 | 3, ask: number | null, ended: SegEnd | null }} State
  */
 /** @param {Goal} [goal] @returns {State} */
-export const begin = goal => ({ wonAt: null, stopAt: null, why: null, can: null, due: false, gone: false, out: false, spent: null, cap: goal?.cap ?? 3, ask: null, ended: null });
+export const begin = goal => ({ wonAt: null, stopAt: null, why: null, can: null, due: false, dueAt: null, gone: false, out: false, spent: null, cap: goal?.cap ?? 3, ask: null, ended: null });
 
 /** 打到這一段自己的收場了沒：時間到了，或「看結算」已經出來（之後按不按、那 90 秒裡有沒有沉，都不收回） @param {State} st */
 export const reached = st => st.due || st.ask !== null;
@@ -123,6 +124,8 @@ export function hope(goal, st, w, best) {
 /** 中間段停手以後，還有沒有會改變「做到多少」的：打出去的、剛打中的；要保住誰的，再加敵人還沒落地的。受了致命傷還沒沉的不等（收場那一刻就算沉）。飛過去的只等任務點名「這一段」要到的 @param {Goal} goal @param {State} st @param {Now} w */
 const still = (goal, st, w) => (goal.watch ?? []).some(c => { const k = nameOf(c); return (AFTER[k] !== 'travel' || (c[k]?.segment === w.seg && !w.seen(c))) && may(c, st, { ...w, sinking: undefined }); })
   || (!!goal.runs && !!w.foe && w.sec - /** @type {number} */ (st.stopAt) < GUARD.settleSec);
+/** 停手以後還在往哪裡去（回家、到哪裡、甩掉）：打出去的、打中的都不算 @param {Goal} goal @param {State} st @param {Now} w */
+const going = (goal, st, w) => [goal.win, ...goal.stars, ...(goal.partial ?? []).map(p => p.when)].flatMap(c => leaves(c)).some(c => !w.seen(c) && may(c, st, { ...w, inflight: false, hitAgo: undefined, sinking: undefined }));
 /** 「重來」鍵現在給不給：還沒贏，而且打出去的不會自己贏；中間段隨時都給 @param {Goal} goal @param {State} st @param {Now} w */
 export const canRetry = (goal, st, w) => st.wonAt === null && (goal.mid || goal.hold || !hope(goal, st, w, true).win);
 /** 「快轉」鍵給不給。**快轉只是跑得快：判法一條都不變**，所以下面的 `tick` 沒有它。這幾種時候玩家不在座位上，「敵人有動作」也不把快轉收回 1 倍 @param {State} st @param {Now} w */
@@ -140,22 +143,23 @@ export function tick(s0, goal, w, afterWin = 0) {
   const end = (/** @type {SegEnd} */ why) => ({ ...st, ended: why });
   /** 停手等結果。要守的不等：當場判 @param {SegEnd} why */
   const stop = why => { st.why ??= why; if (st.stopAt === null) { st.can = goal.mid ? null : hope(goal, st, w, true); st.stopAt = sec; } };
+  const due = () => { st.due = true; st.dueAt ??= sec; };
   /** 沒有東西還會變了 */
   const quiet = () => st.stopAt !== null && (goal.mid ? !still(goal, st, w) : JSON.stringify(hope(goal, st, w, false)) === JSON.stringify(hope(goal, st, w, true)));
   if (st.out) return quiet() ? end('lost') : st;
-  // 1 寫死的
-  if (w.own === 'script-lose') return end('script-lose');
-  if (w.own === 'script-win') { if (!goal.mid) st.wonAt ??= sec; return end('script-win'); }
+  // 1 寫死的。已經到了這一段的收場、只在等彈落地的，不再理會：玩家這時候什麼都不能做。提早按離開的照算，不然先走就躲得掉
+  if (w.own === 'script-lose' && !s0.due) return end('script-lose');
+  if (w.own === 'script-win' && !s0.due) { if (!goal.mid) st.wonAt ??= sec; return end('script-win'); }
   // 2 輸贏。打得到就贏的：同一步都成立算贏。要守的：輸先看，贏等收場。中間段沒有這兩個
   if (st.wonAt === null) { if (!goal.hold && won) st.wonAt = sec; else if (lost && !st.spent) return end('failed'); }
   // 3 這一段自己的收場：`endWhen`、`end`，都沒寫就是整段的時間保底。要守的只有在這一步才會贏
-  if (st.ask === null && !st.due && (w.own || sec >= (w.segSec ?? GUARD.segMaxSec))) { if (goal.hold && won) st.wonAt = sec; if (w.own === 'ask') st.ask = sec; else st.due = true; }
-  if (st.ask !== null && sec - st.ask >= GUARD.askSec) st.due = true;                           // 「看結算」沒按：90 秒後自己收
+  if (st.ask === null && !st.due && (w.own || sec >= (w.segSec ?? GUARD.segMaxSec))) { if (goal.hold && won) st.wonAt = sec; if (w.own === 'ask') st.ask = sec; else due(); }
+  if (st.ask !== null && sec - st.ask >= GUARD.askSec) due();                           // 「看結算」沒按：90 秒後自己收
   if (st.due) { if (goal.hold) return end(st.why ?? 'over'); stop('over'); }
-  // 4 場長上限到了還沒贏
-  if (w.timeUp && st.wonAt === null) return end('timeout');
-  // 5 玩家沒了。離開以後那架還是玩家的，一樣算
-  if (w.lost && !st.gone) {
+  // 4 場長上限到了還沒贏。這一段的收場以前就到了、只在等彈落地的，那段時間不算。提早按離開的照算：不然先走會比留下來划算
+  if (w.timeUp && st.wonAt === null && !s0.due) return end('timeout');
+  // 5 玩家沒了。離開以後那架還是玩家的，一樣算；中間段已經到了自己的收場、只在等東西落地的，之後的事不算
+  if (w.lost && !st.gone && !(goal.mid && s0.due)) {
     st.gone = true;
     if (st.wonAt !== null) { if (goal.hold) return end('lost'); stop('lost'); }
     else if (w.lost === 'end') { st.out = true; st.why = 'lost'; stop('lost'); if (st.can) st.can = { win: false, stars: [false, false, false], part: 0 }; return quiet() ? end('lost') : st; }   // 不會再贏；已經射出去的還會落地，只影響部分達成與做到多少
@@ -165,9 +169,11 @@ export function tick(s0, goal, w, afterWin = 0) {
   // 6 玩家自己走：重來；離開。要守的還沒到收場就走＝沒守到；中間段一律由模擬接著跑到這一段的收場，玩家那架還在場上、被打沉照樣算，所以早走不會比留下來好；「看結算」已經出來才按的，就是到了這一段的收場，馬上停手。離開以後在等結果，還可以按「現在結算」
   if (w.key === 'retry' && canRetry(goal, st, w)) return end('failed');
   if (w.key === 'now' && st.stopAt !== null && !goal.mid) return end(/** @type {SegEnd} */ (st.why));
-  if (w.key === 'leave') { if (goal.mid) { if (st.ask !== null) { st.due = true; stop('over'); } else st.why ??= 'trip'; } else { const why = st.wonAt !== null ? 'won' : 'over'; if (goal.hold) return end(why); stop(why); } }
+  if (w.key === 'leave') { if (goal.mid) { if (st.ask !== null) { due(); stop('over'); } else st.why ??= 'trip'; } else { const why = st.wonAt !== null ? 'won' : 'over'; if (goal.hold) return end(why); stop(why); } }
   // 7 贏了，補戰果的時間用完；玩家已經不在座位上就不用再給。整條鏈的任務不走這裡：前面就做到了也要把這一段演完
   if (st.wonAt !== null && !goal.hold && !goal.whole && st.ask === null && (st.gone || sec - st.wonAt >= afterWin)) stop('won');
+  // 「看結算」出來了、人也停手了，只剩彈還沒落地：和 `endWhen` 到了一樣，算是到了這一段自己的收場。還在往回飛的不算，照舊等它到
+  if (st.ask !== null && st.stopAt !== null && !st.due && !goal.mid && !going(goal, st, w)) due();
   // 停手以後：沒有東西還會變，就收
   return quiet() ? end(/** @type {SegEnd} */ (st.why)) : st;
 }
@@ -185,3 +191,15 @@ export function settleOne(goal, ended, seen, at) {
   // `partial` 寫 0 顆＝還是輸，只換結算那一句
   return { outcome: winSec !== null ? 'win' : partialStars ? 'partial' : 'lose', stars, partialStars, total: winSec !== null ? stars.filter(s => s.ok).length : partialStars, ended, text: part?.text ?? '' };
 }
+/**
+ * 玩家在這一段沒了、而且這一段不再換（`Now.lost`）。`next-seg`：還有命，或後面沒有段要飛了 → `trip`（這一趟結束，剩下的由模擬跑完再判）；還有段要飛、命卻用完了 → `end`。只有一段的沒有下一段，一律 `end`
+ * @param {any} loss 這個角色、這種兵器的 `onPlayerLost` @param {number | null} left 扣掉這一條以後剩幾條命；null＝不限 @param {Goal['ahead']} ahead @returns {'end' | 'trip' | 'ai-takeover'}
+ */
+export function lostAs(loss, left, ahead) {
+  if (loss?.do === 'ai-takeover' || loss?.do === 'watch') return 'ai-takeover'; if (loss?.when !== 'next-seg' || !ahead) return 'end';
+  return (left ?? 1) > 0 || ahead !== 'segs' ? 'trip' : 'end';
+}
+/** 這幾種收場，整條鏈到此為止 @type {readonly SegEnd[]} */
+export const STOP = ['failed', 'lost', 'timeout', 'script-lose'];
+/** 這一段收場以後整條鏈還走不走（`BattleResult.chain`）。段有自己的任務而沒做到，鏈就停；例外只有 `trip`（這一趟結束、還有命） @param {Goal} goal @param {SegEnd} ended @param {string} outcome @returns {'next' | 'stop'} */
+export const onward = (goal, ended, outcome) => !goal.ahead || goal.ahead === 'none' || STOP.includes(ended) || (!goal.mid && !goal.whole && outcome === 'lose' && ended !== 'trip') ? 'stop' : 'next';

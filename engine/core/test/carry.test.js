@@ -102,3 +102,7 @@ test('worst 的邊邊角角：同一區好幾種說法取最糟、用不完的�
   const [u] = cap(ship({ ammo: {}, fires: [{ zone: 'bridge', size: 0.5 }, { zone: 'aa-1', size: 0.1 }] }), { ammo: { shell: 5 }, fires: [{ zone: 'aa-1', size: 0.4 }, { zone: 'engine', size: 0.2 }], members: { suppressed: 1 }, zones: { engine: 'destroyed' }, rudder: 'ok' });
   assert.deepEqual([u.ammo, u.fires, u.zones.engine.state, u.zones.bridge.state], [{ shell: 5 }, [{ zone: 'bridge', size: 0.5 }, { zone: 'aa-1', size: 0.4 }, { zone: 'engine', size: 0.2 }], 'destroyed', 'suppressed']); assert.deepEqual(u.cap, { all: 'suppressed' }); assert.equal('cap' in cap(ship(), { rudder: 'ok', power: 'on', fuel: 0.5 })[0], false); assert.deepEqual(cap(ship(), { speedFrac: 0.5, rudder: 'jam-mid', power: 'off', ammo: 0.2 })[0].cap, { ammo: 0.2, speedFrac: 0.5, rudder: 'jam-mid', power: 'off' });
 });
+test('前一段記的 `cleared` 帶得到下一段：打停的、停飛沒放出來的數得到；收回又放出來的寫 false，不算；沒寫的看死活與離場', () => {
+  const us = [ship({ cleared: true }), ship({ id: 2, cleared: false }), ship({ id: 3, left: 'not-entered', cleared: true }), ship({ id: 4, left: 'withdrawn', cleared: false }), ship({ id: 5, life: 'gone' }), ship({ id: 6 })];
+  assert.equal(carryIn(chain(us), SEGS([{ from: 'a', count: { group: 'bb', state: 'cleared' }, as: 'n' }])).numbers.n, 3);
+});

@@ -3,7 +3,7 @@
 - **做到哪**：`engine/core/` 全部寫好，用假單位、假武器、假的平海與有島的世界測。`createBattle()`、`restoreBattle()` 由 `makeCore(零件)` 給。用法、零件長什麼樣子在 `engine/core/README.md`，型別全文在 `engine/core/parts.js`。
 - **單段怎麼判**搬進 `engine/core/end.js`、`route.js`；原本的核對程式改成 `test/core/single.test.js`，一句都沒少；`docs/plans/07-single/` 刪了。任務怎麼換（難度、題目、無雙那一格）是 `schema/` 的事，先放在 `test/core/goal-of.mjs` 當替身。
 - **0-5e（#71、#107）已經併進來**：最後一段、中間段用的判法（`tick`、`settleOne` 多的那幾格）搬進 `end.js`，`07-single/` 照刪，`07-chain/`、`07-surface/` 改讀 `engine/core/end.js` 與 `test/core/goal-of.mjs`。
-- **好幾段的還沒接**：`nextStep()`、`judge()`、`chainState()`、`settleChain()`、`outlook()`、`redo()` 碰到就丟例外，等 0-5e 線改好 `public.d.ts` 那幾格，再另開一筆照 `07-chain/chain.mjs` 做。
+- **好幾段的已經接上**（1-3a 補，看 `docs/HANDOFF-07-chain.md`）。這一筆當時還沒接：`nextStep()`、`judge()`、`chainState()`、`settleChain()`、`outlook()`、`redo()` 碰到就丟例外，等 0-5e 線改好 `public.d.ts` 那幾格，再另開一筆照 `07-chain/chain.mjs` 做。
 - **能力**：CAP-03、05、10、19 做完；CAP-06 先做結束、電腦接手、看著打完、`onDry`。
 
 ## 第 2 輪改了什麼（2026-12-29）
@@ -113,3 +113,9 @@
 | 5 離開座位後還留著 `helm` | 離開時清掉 |
 
 **看到、這一筆沒改的**：設計書寫 `retreat` 是「人還在場」，現在的 `commands.js` 讓它和 `withdraw` 一樣飛出戰場，而且既有測試就是這樣寫的。要改得先單獨改測試的預期值，歸 1-7 以前的一筆小修，由主控決定。
+
+## 星星最後判錯、等結果時去錯地方（2026-12-29）
+- 收場時每一顆星的 `ok` 會被「裡面那一片葉子」的答案蓋掉：寫 `not` 的相反，沒贏、封頂時也照樣給星。`measure()` 現在只給 `have`、`need`，不給 `ok`。
+- 贏了以後被擊落，「沒被擊落」那顆星照樣給：那一步當場收場，條件還沒輪到數。`player-lost` 讀的時候改成直接問。
+- 等結果時先去做「贏」還差的，等到贏了再看星星：贏要甩掉、星星要回家的，先甩掉、再飛回家，兩個都拿得到。
+- 寫 `not` 的只有一片葉子時，`have`、`need` 是裡面那一片的（沒被擊落＝0／1），畫結算的人（1-9）看 `ok`，不要用 `have ≥ need` 自己算。

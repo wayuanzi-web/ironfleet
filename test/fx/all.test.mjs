@@ -11,6 +11,7 @@ import { PARTS } from '../../engine/fx/director/parts.js';
 import { measure, plume } from '../../engine/fx/director/size.js';
 import { synth } from '../../engine/base/sound/synth.js';
 import { DATA, TIERS, doses, impact, rig } from './rig.mjs';
+import { drawn } from './drawn.mjs';
 import vocab from '../../tools/check/fx/vocab.json' with { type: 'json' };
 const { table, scale: K } = DATA, IDS = Object.keys(table), near = (a, b, tol) => assert.ok(Math.abs(a / b - 1) <= tol, `${a} 和 ${b} 差太多`);
 
@@ -33,16 +34,16 @@ test('有沒有演效果，模擬每一次的雜湊都相同；快照也沒被�
   const a = go(false), b = go(true); assert.deepEqual(b.marks, a.marks); assert.ok(b.drawn > 50, `這一場演了 ${b.drawn} 片`);
 });
 test('同一個種子演兩次，每一片的位置大小顏色一個位元都不差；換種子就不同', () => {
-  const go = seed => { const scene = new Scene(), r = rig({ scene }), rows = []; r.run(0.1, [{ id: 1, kind: 'miss', impact: impact({ seed }) }]); for (let i = 0; i < 4; i++) { r.run(0.4); scene.traverse(m => { if (m.geometry?.attributes.aAt) rows.push(Buffer.from(m.geometry.attributes.aAt.data.array.slice(0, m.geometry.instanceCount * 16).buffer).toString('base64')); }); } assert.ok(rows.join('').length > 5000); return { rows, sounds: r.sounds.map(s => [s.id, s.pitch]) }; };
+  const go = seed => { const scene = new Scene(), r = rig({ scene }), rows = []; r.run(0.1, [{ id: 1, kind: 'miss', impact: impact({ seed }) }]); for (let i = 0; i < 4; i++) { r.run(0.4); rows.push(...drawn(scene)); } assert.ok(rows.join('').length > 5000); return { rows, sounds: r.sounds.map(s => [s.id, s.pitch]) }; };
   assert.deepEqual(go(5), go(5)); assert.notDeepEqual(go(5), go(6));
 });
 test('位置、時刻、大小：照事件給的', () => {
   for (const kg of [10, 121, 1000]) { const z = measure(table['blast.he'], { chargeKg: kg, medium: 'skin' }, K), S = Math.cbrt(kg); near(z.ballM, 2.2 * S, 1e-9); near(z.waveM, 8 * S, 1e-9); near(z.craterM, 0.8 * S, 1e-9); near(z.topM, 18 * S, 1e-9); }
   near(plume(300, 6, K).heightM, 52, 0.25); assert.equal(plume(300, 200, K).heightM, 0);
-  const r = rig(); r.run(1 / 60, [{ id: 1, kind: 'miss', impact: impact({ at: [40, 5, -60] }) }]); assert.deepEqual(r.sounds[0].at, [40, 5, -60]); assert.ok(r.lamps[0].intensity > 0); assert.ok(Math.hypot(r.lamps[0].position.at[0] - 40, r.lamps[0].position.at[2] + 60) < 1);
+  const r = rig(); r.run(1 / 60, [{ id: 1, kind: 'miss', impact: impact({ at: [40, 5, -60] }) }]); assert.ok(r.lamps[0].intensity > 0); assert.ok(Math.hypot(r.lamps[0].position.at[0] - 40, r.lamps[0].position.at[2] + 60) < 1); r.run(2); assert.ok(r.sounds.length >= 1 && r.sounds.every(s => s.at.join() === '40,5,-60'));
 });
 test('有震動的才震，遠的比較小、比較晚；自己那一台中彈立刻震', () => {
-  const at = z => { const r = rig(); r.cam.pos = [0, 5, z]; r.run(1 / 60, [{ id: 1, kind: 'miss', impact: impact() }]); return r.shakes[0]; }, a = at(40), b = at(180); assert.ok(a[0] > b[0] && a[1] < b[1]); assert.equal(at(3000), undefined);
+  const at = z => { const r = rig(); r.cam.pos = [0, 5, z]; r.run(1 / 60, [{ id: 1, kind: 'miss', impact: impact() }]); for (let i = 1; i < 600 && !r.shakes.length; i++) r.run(1 / 60); return r.shakes[0] && [r.shakes[0][0], r.snap.t + r.shakes[0][1]]; }, a = at(40), b = at(180); assert.ok(a[0] > b[0] && a[1] < b[1]); assert.equal(at(3000), undefined);
   const r = rig(); r.units.set(5, { id: 5, unit: 'x', pos: [0, 0, 0], rot: [0, 0, 0, 1], vel: [0, 0, 0], life: 'ok', zones: {} }); r.snap.player.unit = 5; r.cam.pos = [0, 5, 300]; r.run(1 / 60, [{ id: 1, kind: 'hit', target: 5, shot: 3, impact: impact() }]); assert.equal(r.shakes[0][1], 0); assert.equal(r.shakes[0][0], 1);
 });
 test('每一種聲音每一種大小都有配方，算得出波形、不爆音；沒有音檔', () => {

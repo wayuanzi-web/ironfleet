@@ -60,3 +60,7 @@ test('經典版：相同、只改文件、改到模型', () => {
   assert.strictEqual(summarize('x', ['docs/a.md']).result, 'success');
   assert.strictEqual(summarize('x', ['assets/yamato.glb', 'docs/a.md']).result, 'changed');
 });
+test('只動沉沒的物理，也要跑模型檢查', () => {
+  for (const f of ['engine/ship/flood/phys.js', 'engine/ship/flood/accept.mjs']) assert.deepStrictEqual(kinds([f]), { models: true, content: false });
+  assert.deepStrictEqual(kinds(['engine/ship/README.md']), { models: false, content: false });
+});

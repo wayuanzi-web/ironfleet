@@ -2,18 +2,17 @@
  "id": "splash.surface",
  "schema": 1,
  "family": "splash",
- "level": 1,
+ "level": 3,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["chargeKg", "medium", "vel", "massKg", "normal"],
  "priority": 3,
- "cost": {"near": {"particles": 101, "draws": 0, "tris": 587}, "mid": {"particles": 48, "draws": 0, "tris": 481}, "far": {"particles": 17, "draws": 0, "tris": 419}, "outline": {"particles": 12, "draws": 0, "tris": 410}},
+ "cost": {"near": {"particles": 81, "draws": 0, "tris": 548}, "mid": {"particles": 36, "draws": 0, "tris": 458}, "far": {"particles": 12, "draws": 0, "tris": 410}, "outline": {"particles": 10, "draws": 0, "tris": 405}},
  "sound": "splash",
  "shake": true,
  "lenM": 120,
  "drive": {"by": "sizeM", "def": 14, "min": 4, "max": 30},
  "parts": [
-  {"p": "sheet", "n": 60, "wide": 5, "up": 1, "dur": 0.8},
-  {"p": "pour", "t": 0.4, "dur": 3, "rate": 30},
-  {"p": "foam", "dur": 16, "kind": "point", "size": 1}]
+  {"p": "sheet", "n": 56, "wide": 3.2, "up": 0.28, "dur": 0.8},
+  {"p": "pour", "t": 0.4, "dur": 2.4, "rate": 22, "size": 0.5},
+  {"p": "foam", "dur": 16, "kind": "point", "size": 0.8, "power": 0.7}]
 }

@@ -47,7 +47,7 @@
 - 段怎麼結束、結束以後往下走還是停：只看 0-5a 第 17 題的收場表；`endWhen` 必填的條件統一成「角色沒有自己的 `goal`，而且後面還有別的段」。
 - 帶入：電腦開的角色一樣帶；加選填 `segments[].fresh`，前面的段也有、又沒寫 `carry` 的隊伍，沒列進 `fresh` 就擋。6 份樣本照這條補了 `carry` 或 `fresh`。
 - 條件跨好幾段怎麼疊，寫成第 5 題的表。
-- 檢查程式多查路線走不走得完、有沒有人判（`docs/plans/07-chain/chain.mjs` 的 `checkRoutes`；**好幾段的【未定案・0-5e】，1-2 先不要照它做**，看 `07-crosscheck.md` 1.3）。
+- 檢查程式多查路線走不走得完、有沒有人判（`test/core/route-kit.mjs` 的 `checkRoutes`；好幾段的已定案、核心已做好，用法看 `docs/HANDOFF-07-chain.md`）。
 
 **下一個接手的人要知道**
 

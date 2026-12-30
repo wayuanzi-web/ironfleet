@@ -1,11 +1,11 @@
 {
   "id": "shokaku-1944-06",
   "schema": 1,
-  "level": 3,
+  "level": 5,
   "targetLevel": 5,
   "origin": "classic",
   "template": null,
-  "parts": [],
+  "parts": ["jp-127mm-twin", "jp-25mm-single-open", "jp-25mm-triple"],
   "materials": [],
   "flags": {
     "vertexPaint": true,

@@ -2,18 +2,17 @@
  "id": "debris.spark",
  "schema": 1,
  "family": "debris",
- "level": 1,
+ "level": 5,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["vel", "normal", "mat"],
  "priority": 1,
- "cost": {"near": {"particles": 25, "draws": 0, "tris": 49}, "mid": {"particles": 13, "draws": 0, "tris": 26}, "far": {"particles": 7, "draws": 0, "tris": 14}, "outline": {"particles": 7, "draws": 0, "tris": 14}},
+ "cost": {"near": {"particles": 43, "draws": 0, "tris": 86}, "mid": {"particles": 27, "draws": 0, "tris": 53}, "far": {"particles": 17, "draws": 0, "tris": 33}, "outline": {"particles": 15, "draws": 0, "tris": 30}},
  "lightSec": 0.08,
  "sound": "metal",
  "lenM": 8,
  "drive": {"by": "calMm", "def": 20, "min": 12, "max": 60},
  "parts": [
-  {"p": "flash", "dur": 0.04, "size": 1.2},
-  {"p": "spark", "n": 16, "wide": 0.8, "speed": 16, "life": 0.5},
-  {"p": "puff", "t": 0.02, "dur": 0.8, "n": 3, "color": "grey", "size": 1.2, "up": 0.5, "power": 0.4}]
+  {"p": "flare", "dur": 0.04, "size": 0.8, "n": 6},
+  {"p": "spark", "n": 18, "wide": 0.8, "speed": 16, "life": 0.5},
+  {"p": "puff", "t": 0.03, "dur": 0.9, "n": 3, "color": "grey", "size": 0.7, "up": 0.5, "power": 0.3}]
 }

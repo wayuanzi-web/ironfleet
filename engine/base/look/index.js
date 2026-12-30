@@ -9,6 +9,7 @@ import { finishOf, BARREL, TYPES } from './materials.js';
 import { makeMarks } from './marks.js';
 import { makeNoise } from './noise.js';
 import { useTone } from './curve.js';
+import { makeShed, tied } from './shed.js';
 import { linesOf, wirePiece } from './wires.js';
 /** @typedef {import('../draw/gltf.js').Level} Level */
 /** @typedef {import('./body.js').Body} Body */
@@ -22,7 +23,7 @@ export const TIER = /** @type {Record<string, number>} */ ({ low: 0, standard: 1
  * }} [o] `body`＝代號 → `hull.json`；`lib`＝共用材質代號 → 配方加貼圖清單；`notes`＝這一型的外觀設定（蓋過 `hull.json` 的 `look`）；`wind`＝現在的風，公尺／秒；`parts`＝哪一樣改由別人畫
  */
 export function makeLook(o = {}) {
-  const noise = makeNoise(), marks = makeMarks(), eye = new Vector3(), sun = new Vector3(), up = new Vector3(), dn = new Vector3(), dir = new Vector3(0, 1, 0);
+  const noise = makeNoise(), marks = makeMarks(), shed = makeShed(), eye = new Vector3(), sun = new Vector3(), up = new Vector3(), dn = new Vector3(), dir = new Vector3(0, 1, 0);
   const shared = { tNoise: { value: noise }, tHurt: { value: marks.tex }, uQ: { value: 2 }, uTime: { value: 0 }, uWind: { value: new Vector3(-6, 0, 3.6) }, uShSpan: { value: 100 }, uBounce: { value: new Vector3() }, uNight: { value: 0 }, uPx: { value: .001 }, uLit: { value: 1 } };
   /** @type {Map<string, import('./body.js').Sheet>} */ const sheets = new Map(); /** @type {any} */ let base = null; /** @type {ReturnType<typeof makeEnv> | null} */ let env = null; /** @type {ReturnType<typeof makeFleet> | null} */ let fleet = null; /** @type {ReturnType<typeof makeLibrary> | null} */ let library = null; let off = () => {}; const odd = /** @type {Set<string>} */ (new Set()); const booked = /** @type {Map<string, () => void>} */ (new Map());
   /** @param {string} id @param {number} [radius] */
@@ -34,7 +35,7 @@ export function makeLook(o = {}) {
   /** 一片材質穿上樣子。`openBase` 每讀進一片就叫一次 @param {any} m @param {string} id */
   const look = (m, id) => { if (m.userData?.flat || !library) return; const s = sheet(id); dress(m, { sheet: s, shared, library, metre: s.ship ? .25 : 1, tier: shared.uQ.value }); };
   const out = {
-    /** 每一台要多帶兩組資料（位置、受損），實例那邊看到這個才會開 */ marked: true, shared, marks, sheets,
+    /** 每一台要多帶兩組資料（位置、受損），實例那邊看到這個才會開 */ marked: true, shared, marks, shed, sheets,
     get fleet() { return fleet; }, get env() { return env; },
     /** 底座開好以後接上 @param {{ view: any, textures: any, ledger: any, tier: string, note: (what: string, detail: unknown) => void }} b */
     open(b) {
@@ -54,13 +55,14 @@ export function makeLook(o = {}) {
           if (f.coat && shared.uQ.value > 0 && !m.userData.flat) { if (!done.has(m)) done.set(m, coated(m, f.coat)); p.material = done.get(m); }
           else if (s.ship && m.name === 'paint' && p.mover >= 0 && BARREL.name.test(l.movers[p.mover].name)) { if (!guns.has(m)) { const g = m.clone(); g.userData.barrel = true; guns.set(m, g); } p.material = guns.get(m); }
         }
-        const w = l.wires && wirePiece(linesOf(l.wires), shared); if (w) l.pieces.push(w);
+        if (l.wires) for (const g of tied(linesOf(l.wires), s.body?.drops)) { const w = wirePiece(g.lines, shared); if (w) l.pieces.push({ ...w, names: g.names }); }
       }
       if (name === 'near' && s.ship) await shadeDeck(levels[0], s, k => !['deck', 'canvas', 'wire', 'glass'].includes(levels[0].pieces[k].material.name));
       if (s.shaded && !booked.has(id) && base) booked.set(id, base.ledger.add('texture', AO.w * AO.h * 4, '甲板陰影')); // 每一型一張，留到底座關掉
     },
     /** 這一台現在的四個數字，實例那邊照抄 @param {number} id @param {any} u @param {number} now */
     mark(id, u, now) { const s = sheets.get(u.unit); return marks.of(id, u, s ? { body: s.body, box: s.box } : null, now); },
+    /** 這一台掉了、不用再畫的零件 @param {number} id @param {any} u */ off(id, u) { return shed.of(id, u, sheets.get(u.unit)?.body); },
     /** 世界換了 @param {any} w */ world(w) { fleet?.sea(w?.shared); },
     /** 光變了：反射、反彈光、白沫與煙的顏色跟著 @param {any} l `world.light` */
     light(l) {
@@ -75,7 +77,7 @@ export function makeLook(o = {}) {
       list.sort((a, b) => a.d - b.d); fleet?.frame(list, eye, shared.uWind.value, t, shared.uQ.value);
     },
     /** 執行時換檔：0 省、1 標準、2 精緻 @param {number} n */ level(n) { shared.uQ.value = Math.max(0, Math.min(2, n)); },
-    clear() { marks.clear(); fleet?.clear(); },
+    clear() { marks.clear(); shed.clear(); fleet?.clear(); },
     /** @param {boolean} on */ lost(on) { if (on) { env?.lost(); marks.lost(); fleet?.lost(); noise.needsUpdate = true; for (const s of sheets.values()) { s.uniforms.tAo.value.needsUpdate = true; if (s.uniforms.tDk.value) s.uniforms.tDk.value.needsUpdate = true; } } },
     close() { env?.close(); fleet?.close(); marks.close(); noise.dispose(); off(); for (const f of booked.values()) f(); booked.clear(); for (const s of sheets.values()) s.dispose(); sheets.clear(); library = null; },
   };

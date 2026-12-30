@@ -1,6 +1,7 @@
 // 模型：先有方塊，再有遠層，再換平常層，近處再一段一段換近景。哪一層先到就先用哪一層，沒到的在背景慢慢來。
 import { BoxGeometry, Matrix4, MeshStandardMaterial } from 'three';
 import { makeReader } from './gltf.js';
+import { withCuts } from './cuts.js';
 import { closed } from '../load/fetch.js';
 /** @typedef {import('./gltf.js').Level} Level */
 /** @typedef {import('./textures.js').FileRow} FileRow */
@@ -52,8 +53,8 @@ export function makeModels(p) {
     const mats = new Set(), geos = new Set(), users = new Set(); let unbook = () => {};
     const free = () => { for (const l of levels) p.gone(l); for (const t of users) p.textures.leave(t); for (const t of ctx.took) p.textures.drop(t); for (const g of geos) g.dispose(); for (const x of mats) x.dispose(); unbook(); };
     try {
-      levels = await read(buf, ctx); await p.shape?.(levels, m.id, name);
-      for (const l of levels) for (const q of l.pieces) { geos.add(q.geometry); mats.add(q.material); }
+      levels = await read(buf, ctx); await p.shape?.(withCuts(levels), m.id, name);
+      for (const l of withCuts(levels)) for (const q of l.pieces) { geos.add(q.geometry); mats.add(q.material); }
       if (m.dead || signal.aborted) throw closed();
       const sheets = new Set();
       for (const x of mats) { if (x.vertexColors && !m.row?.flags?.vertexPaint) x.vertexColors = false; p.dress(x, m.id); for (const k of MAPS) if (x[k]) { const s = p.textures.use(x[k]); if (s) { users.add(x[k]); sheets.add(s); } } }
@@ -89,7 +90,7 @@ export function makeModels(p) {
   /** 原尺寸的貼圖：平常層有人要的才抓 @param {Model} m */
   function grade(m) {
     if (!m.row || !m.packs.has('near')) return;
-    for (const x of new Set(m.levels.flatMap(l => l.pieces.map(q => q.material)))) for (const k of MAPS) {
+    for (const x of new Set(withCuts(m.levels).flatMap(l => l.pieces.map(q => q.material)))) for (const k of MAPS) {
       const s = x[k] && p.textures.use(x[k]), full = s?.pair.full; if (!s || !full || s.tier === 'full') continue;
       p.background.want(`tex:${s.key}`, full.bytes, () => p.rank(m.id, 'tex', full.file), async sig => { await p.textures.swap(s, 'full', 5, sig); });
     }

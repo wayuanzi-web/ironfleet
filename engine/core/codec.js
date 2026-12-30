@@ -76,5 +76,14 @@ export function hashBytes(b) {
   h = Math.imul(h ^ (h >>> 16), 2246822507) ^ Math.imul(g ^ (g >>> 13), 3266489909); g = Math.imul(g ^ (g >>> 16), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909);
   return (g >>> 0).toString(16).padStart(8, '0') + (h >>> 0).toString(16).padStart(8, '0');
 }
+/**
+ * 把負零換成零，就地改。整場紀錄、輸入紀錄用 JSON 存，負零存完會變成零，而雜湊當它們是兩個值：
+ * 凡是會進紀錄、之後又拿來開場的，交出去以前都先過這裡，讀回來才會一模一樣 @template T @param {T} v @returns {T}
+ */
+export function plusZero(v) {
+  if (typeof v === 'number') return /** @type {any} */ (v + 0);
+  if (v && typeof v === 'object') { const o = /** @type {any} */ (v); for (const k of Object.keys(o)) { const x = o[k]; if (typeof x === 'number') { if (x === 0) o[k] = 0; } else if (x && typeof x === 'object') plusZero(x); } }
+  return v;
+}
 /** 內容的雜湊；和鍵的先後無關 @param {unknown} v */
 export const hash = v => hashBytes(write(v, true));
