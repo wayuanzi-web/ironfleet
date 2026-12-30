@@ -199,32 +199,37 @@ function pack(j, c, by) {
   for (const n of list(j.needs)) if (look.pack?.(n) === false) report.bad('needs', `沒有包 ${n}`);
   if (by.engine && newer(j.engine, by.engine)) report.bad('engine', `要的引擎 ${j.engine} 比現在的 ${by.engine} 新`);
 }
+/** 時間線。訊息只寫第幾格，不印那一格寫的代號：檢查的紀錄是公開的，寫錯的可能是鎖住的場 */
 function timeline(j, c) {
   const { report, look } = c;
-  const seen = new Set();
-  const known = (name, p) => {
+  const known = (name, p, n) => {
     if (typeof name !== 'string') return null;
-    if (!/^[a-z0-9-]+\/.+$/.test(name)) { report.bad(p, `寫成「戰役代號/場次」，現在是 ${name}`); return null; }
+    if (!/^[a-z0-9-]+\/.+$/.test(name)) { report.bad(p, `第 ${n} 格要寫成「戰役代號/場次」`); return null; }
     const s = look.scene?.(name);
-    if (s === null) report.bad(p, `沒有 ${name} 這一場`);
-    // 訊息不寫標題，只寫檔案裡本來就有的代號
-    if (s?.tier === 'locked') report.bad(p, `${name} 是鎖住的，不可以出現`);
+    if (s === null) report.bad(p, `第 ${n} 格寫的，沒有這一場：看戰役代號、場次有沒有打錯`);
+    if (s?.tier === 'locked') report.bad(p, `第 ${n} 格是鎖住的，不可以出現`);
     return s;
   };
+  const seen = new Set();
   for (const ch of list(j.chapters)) {
-    for (const x of list(ch.scenes)) {
-      known(x, `chapters.${ch.id}.scenes`);
-      if (seen.has(x)) report.bad(`chapters.${ch.id}.scenes`, `${x} 出現兩次`);
+    list(ch.scenes).forEach((x, i) => {
+      known(x, `chapters.${ch.id}.scenes`, i + 1);
+      if (seen.has(x)) report.bad(`chapters.${ch.id}.scenes`, `第 ${i + 1} 格的場出現兩次`);
       seen.add(x);
-    }
-    if (ch.first && !list(ch.scenes).includes(ch.first)) report.bad(`chapters.${ch.id}.first`, `這一章沒有 ${ch.first}`);
+    });
+    if (ch.first && !list(ch.scenes).includes(ch.first)) report.bad(`chapters.${ch.id}.first`, '要是這一章 scenes 裡的一場');
   }
-  mainline(list(j.mainline), report);
-  list(j.mainline).forEach((m, i) => {
-    const s = known(m.scene, `mainline.${i}.scene`);
-    if (s?.open === false && s.tier !== 'locked') report.bad(`mainline.${i}.scene`, `${m.scene} 還不在公開名單上（tools/check/public.json），主線不能放`);
-    if (s && m.role && !s.roles.includes(m.role)) report.bad(`mainline.${i}.role`, `那一場沒有角色 ${m.role}${c.near(m.role, s.roles)}`);
-    if (s && m.arms && !s.arms.includes(m.arms)) report.bad(`mainline.${i}.arms`, `那一場沒有 ${m.arms}`);
+  const line = list(j.mainline);
+  mainline(line, report);
+  line.forEach((m, i) => {
+    const s = known(m.scene, `mainline.${i}.scene`, i + 1);
+    if (!s || s.tier === 'locked') return;
+    if (s.open === false) report.bad(`mainline.${i}.scene`, '還不在公開名單上（tools/check/public.json），主線不能放');
+    if (m.role && !s.roles.includes(m.role)) report.bad(`mainline.${i}.role`, `那一場沒有角色 ${m.role}${c.near(m.role, s.roles)}`);
+    if (m.arms && !s.arms.includes(m.arms)) report.bad(`mainline.${i}.arms`, `那一場沒有 ${m.arms}`);
+    // 沒寫兵器就照玩家選的：指定的角色每一種兵器都要有，不然選到另一種就開不了
+    const lack = m.role && s.roles.includes(m.role) ? (m.arms ? [m.arms] : s.arms).filter((a) => s.arms.includes(a) && s.rolesOf && !s.rolesOf[a]?.includes(m.role)) : [];
+    if (lack.length) report.bad(`mainline.${i}.${m.arms ? 'role' : 'arms'}`, `這個角色在那一場沒有 ${lack.join('、')}${m.arms ? '，換一個角色或兵器' : '；玩家選了它就開不了，要寫死 arms 或換一個角色'}`);
   });
 }
 /** 主線的順序：主線的場（支線跟在它那一場後面）→ 一張終戰卡 → 終戰以後的 */
@@ -235,8 +240,8 @@ function mainline(line, report) {
   const end = line.findIndex((m) => m.end);
   let road = null; // 最近一場主線的
   line.forEach((m, i) => {
-    if (m.scene !== undefined && first('scene', m.scene) < i) say(i, 'scene', `${m.scene} 在主線出現兩次`);
-    if (m.card !== undefined && first('card', m.card) < i) say(i, 'card', `${m.card} 上面用過了，一格一張`);
+    if (m.scene !== undefined && first('scene', m.scene) < i) say(i, 'scene', `和第 ${first('scene', m.scene) + 1} 格是同一場，在主線出現兩次`);
+    if (m.card !== undefined && first('card', m.card) < i) say(i, 'card', `和第 ${first('card', m.card) + 1} 格同一張，一格一張`);
     if (typeof m.card === 'string' && !m.card.startsWith('line.card.')) say(i, 'card', '過場卡的代號開頭是 line.card.');
     if (m.end) {
       for (const k of ['scene', 'role', 'arms', 'side', 'epilogue']) if (m[k] !== undefined) say(i, k, '終戰卡只寫 card，沒有場可以打');
@@ -247,7 +252,8 @@ function mainline(line, report) {
     if (m.epilogue && m.side !== undefined) say(i, 'side', '終戰以後的不可以又是支線');
     if (m.epilogue && (end < 0 || i < end)) say(i, 'epilogue', '終戰以後的要放在終戰卡後面');
     if (!m.epilogue && end >= 0 && i > end) say(i, '', '終戰卡後面只放 epilogue 的場');
-    if (kindOf(m) === 'side' && m.side !== road) say(i, 'side', line.some((x) => x.scene === m.side && kindOf(x) === 'main') ? `支線要緊接在 ${m.side} 後面` : `主線沒有 ${m.side} 這一場，支線掛不上去`);
+    const at = line.findIndex((x) => x.scene === m.side && kindOf(x) === 'main');
+    if (kindOf(m) === 'side' && m.side !== road) say(i, 'side', at >= 0 ? `支線要緊接在它掛的那一場（第 ${at + 1} 格）後面` : '主線沒有它寫的那一場，支線掛不上去');
     if (kindOf(m) === 'main') road = m.scene;
   });
   if (line.length && end < 0) report.bad('mainline', '少了終戰卡：{"card":"line.card.…","end":true}');
@@ -283,7 +289,7 @@ const MORE = { hull, sink, unit, weapon, terrain, pack, timeline, rules, mode, f
 const NAMED = ['unit', 'weapon', 'hull', 'sink', 'terrain', 'pack', 'rules', 'mode', 'fx', 'overrides'];
 /**
  * 查一份檔。format 是 FORMATS 的名字；戰役檔用 campaign.js 的 checkCampaign。
- * look：和戰役檔的一樣，另外可以有 weapon(代號)、pack(代號)、scene("戰役/場次") → { tier, roles, arms, open }，沒有就回傳 null；open＝在不在公開名單上，不知道就不寫
+ * look：和戰役檔的一樣，另外可以有 weapon(代號)、pack(代號)、scene("戰役/場次") → { tier, roles, arms, rolesOf, open }，沒有就回傳 null；rolesOf＝兵器 → 有哪幾個角色；open＝在不在公開名單上，不知道就不寫
  * by：旁邊的檔 { name: 資料夾名, unit, hull, sink, terrain, ground, engine }，沒有就不比
  */
 export function checkFile(format, j, look = {}, by = {}) {
