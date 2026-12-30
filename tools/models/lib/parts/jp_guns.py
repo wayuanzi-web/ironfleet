@@ -110,7 +110,12 @@ def shield25(mb, cine, tall=False):
     revolve(mb, [(0, 2.5), (0.32, 2.5), (0.32, 2.38), (0.06, 2.38)], (0, 0, 0), (0, 1, 0), "steel2", 18, False)   # 低圍緣
     cyl(mb, (0, -0.9, 0), (0, -0.02, 0), 2.5 * 0.55, "steel2", 12, False, 2.5)                     # 托座（伸出甲板外的不懸空）
 def aa25(mb, shield=None):
-    """一整座三聯裝：砲＋圍或盾＋彈藥櫃＋砲員。shield：不寫＝圓形防彈圍、box＝箱形防盾、tall＝背較高的遮蔽甲板型。"""
+    """一整座三聯裝：砲＋圍或盾＋彈藥櫃＋砲員。shield：不寫＝圓形防彈圍、box＝箱形防盾、tall＝背較高的遮蔽甲板型、open＝什麼都不圍（船上自己有圍、或地方不夠放 5 公尺圓圍的地方）。"""
+    if shield == "open":
+        mount25(mb, (0, 0, 0), 0.0); box(mb, (0, 0.06, 0.95), (0.5, 0.12, 1.2), "steel2")   # 底座往後伸，接住待用彈藥箱（有圍的型式是圍裡的台面接住）
+        if CINE:   # 沒有圍也就沒有彈藥櫃與吊床，只有砲員
+            crew(mb, (-0.95, 0.0, 0.75), 0.0, 1); crew(mb, (0.95, 0.0, 0.75), 0.0, 1)
+        return
     if not shield: mount25(mb, (0, 0, 0), 0.0); return tub25(mb)
     mount25(mb, (0, 0, 0), 0.0, small=False); shield25(mb, CINE, tall=shield == "tall")
     if CINE:   # 背後的待用彈藥櫃 2 個、射手 2 名（從開放的背面看得到）、裝填手 1 名
@@ -131,8 +136,8 @@ def single25(mb, c, rot, sand=True):
     cyl(mb, xf((0, 1.2, -0.3), c, rot), xf((0, 1.32, -2.6), c, rot), 0.06, "dark", 5)
     box(mb, xf((0, 1.25, -0.5), c, rot), (0.9, 0.7, 0.05), "steel2", rot)
     box(mb, xf((0, 1.42, 0.2), c, rot), (0.18, 0.3, 0.4), "dark", rot)
-def ha127(mb, c, rot):
-    """八九式 12.7 cm 連裝高角砲（A1 型防盾）：圓頂防盾、雙管、旋轉座。"""
+def ha127(mb, c, rot, joined=False):
+    """八九式 12.7 cm 連裝高角砲（A1 型防盾）：圓頂防盾、雙管、旋轉座。joined：近景把尾栓接回砲管（零件庫用；大和的建模腳本照舊，才和基準相同）。"""
     cyl(mb, xf((0, 0, 0), c, rot), xf((0, 0.6, 0), c, rot), 1.5, "steel2", 12)
     prism(mb, c, [(0.6, oct_ring(3.6, 4.6, 1.2)), (2.5, oct_ring(3.3, 4.0, 1.2)), (3.0, oct_ring(2.4, 2.8, 0.9))], "steel", rot)
     for k in (-0.55, 0.55):
@@ -154,6 +159,7 @@ def ha127(mb, c, rot):
             for k in range(3): box(mb, xf((sg * 1.75, 1.2 + k * 0.28, -0.6), c, rot), (0.06, 0.12, 0.8), "dark", rot)
             cyl(mb, xf((sg * 0.9, 3.05, 0.0), c, rot), xf((sg * 0.9, 3.05, -0.9), c, rot), 0.08, "dark", 6)
             box(mb, xf((sg * 0.55, 1.75, 0.9), c, rot), (0.45, 0.45, 0.6), "dark", rot)
+            if joined: cyl(mb, xf((sg * 0.55, 1.7, -1.9), c, rot), xf((sg * 0.55, 1.75, 0.65), c, rot), 0.2, "steel2", 8)   # 砲身後段：接住尾栓（原本尾栓離砲管 2.5 公尺，懸在防盾裡）
             cyl(mb, xf((sg * 1.85, 1.0, 1.3), c, rot), xf((sg * 1.85, 2.3, 1.3), c, rot), 0.03, "dark", 4)
         for k in (-0.55, 0.55):
             for t in (0.35, 0.7): cyl(mb, xf((k, 1.7 + 0.25 * t, -1.9 - 4.7 * t), c, rot), xf((k, 1.71 + 0.25 * t, -2.0 - 4.7 * t), c, rot), 0.18, "steel2", 8)

@@ -49,7 +49,7 @@
   {"name":"玩法：沒有第二個瞬間","of":"modes/strike/mode","patch":[{"remove":"second"}],"path":"second","say":"必填"},
   {"name":"共用表：沉法寫兩次","of":"common/rules/sink","patch":[{"set":"order","to":["magazine","magazine"]}],"path":"order","say":"兩次"},
   {"name":"共用表：加量比 1 小","of":"common/rules/ammo","patch":[{"set":"plus","to":0.5}],"path":"plus","say":"≥1"},
-  {"name":"時間線：空一格的舊寫法","of":"timeline","patch":[{"add":"mainline","item":{"gap":true}}],"path":"mainline.2.gap","say":"沒有這一格"},
+  {"name":"時間線：空一格的舊寫法","of":"timeline","patch":[{"add":"mainline","item":{"gap":true}}],"path":"mainline.5.gap","say":"沒有這一格"},
   {"name":"包：搬家寫錯","of":"pack","patch":[{"set":"moved","to":{"_fake.old":1}}],"path":"moved._fake.old","say":"跨包代號"},
   {"name":"時間線：主線這一格沒寫是哪一場","of":"timeline","patch":[{"remove":"mainline.1.scene"}],"path":"mainline.1.scene","say":"必填"},
   {"name":"兵器：變體裡寫了程式語言自己要用的格名","of":"units/fish/unit","patch":[{"set":"variants.1945.constructor","to":1}],"path":"variants.1945.constructor","say":"沒有這一格"},
