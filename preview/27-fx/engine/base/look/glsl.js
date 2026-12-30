@@ -137,6 +137,11 @@ if(d>.02){vec3 q=p*uScale+seed*17.;float a=texture2D(tNoise,vec2(q.z*.021+seed,q
   h=mix(h,vec3(.13,.115,.10)*(.5+e),lip*.6);h=mix(h,vec3(.002),hole);dG+=vec3(n2.r-.5,n1.r-.5,n2.g-.5)*burn*.7;dR+=.3*burn-.25*lip;diffuseColor.rgb=h;burn=max(burn,hole);
   float fl=.62+.38*sin(uTime*5.+a*30.+seed*9.);vec4 w=texture2D(tNoise,vec2(q.z*.045+seed*3.,q.y*.045+q.x*.037)+.37);float vein=smoothstep(.055,.0,abs(b-.5))*smoothstep(.35,.6,e);glowK=f*fl*max(burn*smoothstep(.58,.72,w.r)*(.012+.34*vein),hole*(.03+.34*smoothstep(.46,.70,w.r*.5+b*.5)))*(uScale<2.?smoothstep(-.3,.8,p.y):1.);}}
 `;
+/** 切開的斷口：`vWear.a`＝離斷面多遠（1＝不靠近，整架永遠是 1）。越近越黑，邊緣一片一片的 */
+export const CHAR = `
+if(vWear.a<.996){vec3 q=p*uScale;float a=texture2D(tNoise,vec2(q.z*.05+q.y*.031,q.x*.05+q.y*.043)).r,e=texture2D(tNoise,vec2(q.z*.23+q.y*.19,q.x*.23-q.y*.17)).g,k=smoothstep(.30,.72,1.-vWear.a+(a*.65+e*.35-.5)*1.1);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.015,.013,.012)*(.6+.9*e),k*.96);burn=max(burn,k);dR+=.35*k;dG+=vec3(e-.5,a-.5,.5-e)*k*.5;}
+`;
 /** 蒙皮的接縫：拿漆色圖自己和它模糊後的差當凹線，不用另外一張法線圖 */
 export const PANEL = `
 if(uQ>.5&&dPx<.05){vec2 t=1./vec2(textureSize(map,0)),u=vMapUv;const vec3 L=vec3(.3,.59,.11);float o=dot(texture2D(map,u,2.6).rgb,L),a=dot(texture2D(map,u).rgb,L),x=dot(texture2D(map,u+vec2(t.x,0.)).rgb,L),y=dot(texture2D(map,u+vec2(0.,t.y)).rgb,L);
