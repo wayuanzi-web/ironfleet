@@ -13,11 +13,13 @@ const F = [0, 0, 0], R = [0, 0, 0], U = [0, 0, 0], D = [0, 0, 0], A = { x: 0, y:
  * @param {ArrayLike<number>} at @param {ArrayLike<number>} mine @param {{ pos: ArrayLike<number>, vel: ArrayLike<number> }} foe @param {number} speed @param {number[]} out
  */
 export function lead(at, mine, foe, speed, out) {
-  let t = 0; const p = [0, 0, 0];
-  for (let k = 0; k < 6; k++) {
+  let t = 0, off = 0; const p = [0, 0, 0];
+  for (let k = 0; k < 8; k++) {
     for (let i = 0; i < 3; i++) p[i] = foe.pos[i] - at[i] + (foe.vel[i] - mine[i]) * t; p[1] += G0 * t * t / 2;
-    const n = Math.hypot(p[0], p[1], p[2]) / speed; if (!(n < 60)) return -1; t = n;
+    const n = Math.hypot(p[0], p[1], p[2]) / speed; if (!(n < 60)) return -1; off = n - t; t = n;
   }
+  // 一次比一次久、收不攏的，就是追不上
+  if (Math.abs(off) > 0.05) return -1;
   const d = Math.hypot(p[0], p[1], p[2]) || 1; for (let i = 0; i < 3; i++) out[i] = p[i] / d; return t;
 }
 /** 空氣阻力與重力走一步。速度照這一步的中間算，沒有阻力時和拋物線逐步相同；風只透過阻力推它 @param {{ pos: number[], vel: number[] }} s @param {number} k @param {import('../../core/parts.js').World | null} world @param {number} [dt] */

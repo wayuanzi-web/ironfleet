@@ -1,0 +1,29 @@
+{
+ "id": "common.agm84",
+ "schema": 1,
+ "class": "missile",
+ "chargeKg": 221,
+ "massKg": 540,
+ "speed": 290,
+ "reloadSec": 0.6,
+ "damage": {
+  "kind": "blast",
+  "power": 900,
+  "radiusM": 12
+ },
+ "sources": [
+  {
+   "field": "chargeKg",
+   "url": "https://en.wikipedia.org/wiki/AGM-84"
+  },
+  {
+   "field": "massKg",
+   "url": "https://designation-systems.net/dusrm/m-84.html"
+  }
+ ],
+ "assumed": [
+  "speed",
+  "reloadSec",
+  "damage"
+ ]
+}

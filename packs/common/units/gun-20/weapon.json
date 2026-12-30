@@ -23,6 +23,7 @@
  "assumed": [
   "chargeKg",
   "massKg",
+  "calMm",
   "speed",
   "rpm",
   "damage",
