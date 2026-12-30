@@ -4,12 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Repo } from './repo.mjs';
 import { buildMaterials, writeBack } from './build.mjs';
-import { buildAny, checkAll, table } from './check.mjs';
+import { buildAny, checkAll, shipsBefore, table } from './check.mjs';
 import { CODE, codeHash, keys, libVersion } from './key.mjs';
 import { pinned } from './rules.mjs';
-import { runner, sinkRuns, RUNNER } from './sinkcheck.mjs';
-import { jsonAt, mergeBase } from './history.mjs';
-import { committed } from './check.mjs';
+import { changes, notes, runner, sinkRuns, RUNNER } from './sinkcheck.mjs';
+import { mergeBase, packsAt } from './history.mjs';
 import { inspect, look, missing } from './inspect/checks.mjs';
 import { readJson, writeJson } from './util.mjs';
 const BOOL = new Set(['fake', 'shots', 'public']); const [cmd, ...rest] = process.argv.slice(2); const flag = (n) => { const i = rest.indexOf(`--${n}`); if (i < 0) return null; const v = BOOL.has(n) ? undefined : rest[i + 1]; rest.splice(i, v && !v.startsWith('--') ? 2 : 1); return v && !v.startsWith('--') ? v : true; }; const root = flag('root') || process.cwd(); const out = path.resolve(root, flag('out') || 'out'); const base = flag('base'); const no = flag('practice-no'); const ids = flag('practice-ids');
@@ -24,7 +23,13 @@ const DO = {
   },
   // 只看外形與資料，不比改前改後。做模型的時候用
   async inspect() { for (const e of pick()) { const r = await buildAny(repo, e, { out }); const x = await inspect(repo, e, r, { out }); console.log([`${e.ref}（${x.cls}）登記 ${e.spec.level} 級，照清單做到 ${x.reached} 級`, ...x.bad.map((b) => `  擋　${b}`), ...x.list.map((b) => `  列出　${b}`), ...missing(x).map((b) => `  ${b}`)].join('\n')); if (x.bad.length) process.exitCode = 1; } },
-  async sinkcheck() { const run = await runner(repo); if (!run) throw new Error(`沉沒物理還沒接上（${RUNNER}，工作 1-7）`); const at = mergeBase(root, base || 'origin/main'); for (const e of pick()) { const f = committed(repo, e); const r = await buildAny(repo, e, { out }); const ships = r.units.filter((x) => x.sink); if (!ships.length) { console.log(`${e.ref} 沒有沉沒資料，不用跑`); continue; } const old = f.units.map((p) => ({ ref: p.ref, hull: jsonAt(root, at, p.hull), sink: jsonAt(root, at, p.sink) })); const sinkCheck = await sinkRuns(repo, e, old, ships, run); const m = path.join(e.dir, 'meta.json'); writeJson(m, { ...readJson(m), sinkCheck }); console.log(`${e.ref}：重跑 ${sinkCheck.runs.length} 格，結果不同 ${sinkCheck.runs.filter((x) => !x.same).length} 格`); } },
+  async sinkcheck() {
+    const run = await runner(repo); if (!run) throw new Error(`沉沒物理還沒接上（${RUNNER}，工作 1-7）`); const at = mergeBase(root, typeof base === 'string' ? base : 'origin/main'); const was = at && new Repo(packsAt(root, at, path.join(out, 'before', at)));
+    for (const e of pick()) {
+      const r = await buildAny(repo, e, { out }); const ships = r.units.filter((x) => x.sink); if (!ships.length) { console.log(`${e.ref} 沒有沉沒資料，不用跑`); continue; }
+      const sinkCheck = await sinkRuns(repo, e, shipsBefore(repo, was, ships), ships, run, was); const m = path.join(e.dir, 'meta.json'); writeJson(m, { ...readJson(m), sinkCheck }); console.log(`${e.ref}：重跑 ${sinkCheck.runs.length} 格，結果和改前不同 ${sinkCheck.runs.filter((x) => x.changed).length} 格${notes(sinkCheck)}${changes(sinkCheck).map((x) => `\n  ${x}`).join('')}`);
+    }
+  },
   // 展示頁放 out/25-gallery/；--base 另外建一份改之前的樣子；--shots 拍圖放 out/shots-models/（有改前的才拍，或寫代號指定）；--public 用公開網站的產物；--fake 用測試的假船
   async gallery() {
     const [fake, shots, pub] = ['fake', 'shots', 'public'].map(flag); let R = repo; let to = out; if (fake) { to = path.join(out, 'fake'); const dir = path.join(to, 'repo'); fs.rmSync(dir, { recursive: true, force: true }); for (const d of ['tools/check/models/fixtures/packs', 'packs']) fs.cpSync(path.join(root, d), path.join(dir, 'packs'), { recursive: true }); R = new Repo(dir); }

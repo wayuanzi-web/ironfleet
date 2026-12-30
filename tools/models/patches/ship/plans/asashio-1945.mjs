@@ -1,0 +1,21 @@
+// 朝潮型驅逐艦（霞的樣子），1945 年 4 月：後甲板室上的主砲拆掉，換成兩座三聯裝機砲。位置與高度的出處在 packs/pacific/models/sea/asashio-1945/refs.json 的 layout（1938 年識別圖，前後誤差約 1 公尺、高度約 0.5 公尺）；沒有來源的都是推估。
+import { dd127 } from '../dd-127.mjs';
+const PI = Math.PI; const arc = (a) => [-a, a];
+export default dd127({
+  id: 'asashio-1945', caseId: 'as', length: 118.26, beam: 10.35, draft: 3.94, massT: 2612, gmM: 0.95, rollSec: 8.5, kappa: 4, propR: 1.65, break: [-30.6, -23.6],
+  sheer: { fore: [[-59.1, 6.3], [-55, 5.9], [-50, 5.5], [-44, 5.2], [-38, 5], [-30.6, 4.95]], main: [[-23.6, 2.75], [0, 2.6], [20, 2.45], [45, 2.35], [59.1, 2.35]] },
+  walls: { m1: [-47, -34], boiler: [-24, -14, -4, 6], engine: 17, engineAft: 28, m2: 43.8, a1: 52.6 },
+  gunPart: 'jp-127mm-twin-dd-c', guns: [{ id: 'T1', z: -41.6, y: 5.25, faces: 1, arc: arc(2.55), magazine: 'magazine-1' }, { id: 'T2', z: 33.3, y: 2.9, faces: -1, arc: arc(2.35), magazine: 'magazine-2' }],
+  // 艦橋：圓筒形，比夕雲型窄、短、高
+  bridge: { y: 4.9, levels: [{ h: 2.55, half: 2.3, zf: -33, zb: -27.2, deep: 2.3, door: -28.4 }, { h: 2.4, half: 2.3, zf: -33, zb: -27.6, deep: 2.3 }, { h: 1.6, half: 2.25, zf: -32.3, zb: -27.9, deep: 2.25, window: -29.6, glass: [10.3, 10.9], lip: 0.25, shield: 0.6 }], wings: [{ level: 2, z: -28.9, in: 2.2, x: 3.5, len: 1.9 }], director: { z: -29.4, y: 12.15, r: 1.1, rf: 3.4, h: 2 }, glasses: [[1.2, -31.4, -0.4], [1.8, -30.2, -0.9]] },
+  houses: [{ id: 'bridge-aft', half: 1.4, zf: -27.6, zb: -26.2, deep: 0.3, y0: 4.2, y1: 6.5, lip: 0.15, rail: true }, { id: 'uptake-house', pts: [[1.5, -26], [2.2, -25], [2.2, -14.8]], zf: -26, zb: -14.8, y1: 5, lip: 0.12, rail: true, doors: [-21], ports: [4.1, -18.4, -15.6, 1.6] }, { id: 'uptake-house-2', half: 1.7, zf: -4.4, zb: -0.4, deep: 0.4, y1: 4.8, lip: 0.1, doors: [-1.2] }, { id: 'light-tower', half: 1.25, zf: -0.1, zb: 3, deep: 0.5, y1: 7.45, lip: 0.3, rail: true, doors: [1.8], ports: [6, 1, 2.4, 1.2] },
+    { id: 'aft-house', half: 2.4, zf: 12.1, zb: 28.2, deep: 1.5, y1: 4.85, lip: 0.15, rail: [21.5, 25.3], doors: [15, 26], ports: [4, 16.4, 24.8, 1.7] }, { id: 'aft-control', half: 0.95, zf: 12.7, zb: 14.6, deep: 0.5, y0: 4.8, y1: 6.7, lip: 0.15, ports: [6, 13.5, 14.2, 0.7] }],
+  aa: [{ id: 'aa1', part: 'jp-25mm-twin', y: 6.05, z: -36.7, block: [2.2, 2.2], arc: [-2.2, 2.2], zone: 'aa-front', r: 1.75, gapYaw: PI }, { id: 'aa2', x: 3.65, y: 6.2, z: -4.9, block: [1.4, 1.5], arc: [-1.3, 1.3], h: 0.85, r: 1.65, gap: 1.2 }, { id: 'aa3', pair: true, x: 1.95, y: 5.15, z: 23.4, block: [1.6, 2], foot: 4.75, arc: [-1.45, 1.45], zone: 'aa-aft', h: 0.8, r: 1.7, gap: 1.2 }], aaBoxes: [['aa-front', [-2, 2, 6, 8.3, -38.5, -34.9]], ['aa-mid', [-5.5, 5.5, 6.1, 8.7, -6.8, -3]], ['aa-aft', [-3.8, 3.8, 5.1, 7.6, 21.5, 25.3]]],
+  singles: [[2.7, -49.4, null, 'bow'], [4.1, -34.4, null, 'bow'], [4.45, 16.4, null, 'mid'], [4.2, 39.4, null, 'stern']],
+  tubes: [{ z: -9.2, arc: arc(1.95), rise: 0.35 }, { z: 7.6, arc: arc(1.95), rise: 0.14 }], tubeTons: 24, lamps: [[0, 7.47, 1.4, 0.58]], fireMid: 4.4, fireBoiler: -10.4, bowls: [[1.5, -21, 0.6, 2.9], [1.45, -15.4, 0.6, 2.9]],
+  boats: [{ id: 'launch', name: '7.5 公尺內火艇', part: 'jp-launch-7m', x: 4.15, y: 4, z: -18.4, len: 7.5, wide: 2.1, deep: 1.05, src: '識別圖俯視：前煙囪旁有小艇', conf: '有小艇是實測；種類與艘數推估' }, { id: 'cutter', name: '7 公尺カッター', part: 'jp-cutter-7m', x: 4.15, y: 4.1, z: 0.7, len: 7, wide: 2, deep: 0.75, src: '同上，後煙囪旁', conf: '推估' }],
+  lockers: [[3.2, 21, 1.2, 1.05, 8.4], [1.6, -34.6, 0.7, 0.85, 1.2]], blocks: [[0, 'deck', 41, 1.3, 2.1, 1.5], [0, 18.3, -24.7, 1.6, 0.16, 2], [0, 4.95, -21.9, 0.9, 0.8, 0.7]], radar22: 18.46,
+  funnels: [{ z: -18.3, y0: 4.85, y1: 13.1, rake: 0.05, w0: 2.6, l0: 4, w1: 2.3, l1: 3.6, flare: 0.3, capSlope: 0.14, whistleT: 0.66, pipes: [-0.55, 0.55] }, { z: -2.9, y0: 4.65, y1: 11.5, rake: 0.05, w0: 2.1, l0: 2.9, w1: 1.85, l1: 2.7, flare: 0.25, capSlope: 0.12, whistleT: 0.66, pipes: [0.45] }],
+  masts: [{ z: -24.1, y0: 2.8, y1: 26.6, zt: -23.9, scale: 0.7, r: 0.32, legX: 1.6, legZ: -3.1, legY: 5, gaff: [8.6, 0.2, 0.9] }, { z: 18.1, y0: 4.8, y1: 17.6, zt: 17.4, scale: 0.56, r: 0.27, legX: 1.6, legZ: 1.8, gaff: [5.8, 1.4, 2], radar13: [0] }],
+  record: ['紀錄', '中彈停住', '推估　霞 1945/4/7（中彈與近失彈後失去動力，後來由友艦處分；確切位置沒查到）', [['tf', 0, 'bomb', 1, 3, -9], ['tf', 5, 'near', 1, 0, 11.5], ['tf', 9, 'bomb', -1, 3, 1]], { date: '1945 年 4 月 7 日　坊之岬沖　霞', tail: '推估：兩枚炸彈、一枚近失彈' }],
+});
