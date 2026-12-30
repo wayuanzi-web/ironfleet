@@ -121,7 +121,7 @@ test('打任何敵人、誰都沒看到：先看戰場中心，再把開打前�
 });
 test('遠遠看過一輪都沒有：第二輪要開到旁邊看，不會停在中間一直換；再看到目標就重新算', () => {
   for (const c of [A, { do: 'attack', target: 'any' }]) {
-    const s = stage(c, { foes: ['a', 'b'] }); s.x.views = () => true; const seen = []; for (let i = 0; i < 12; i++) { const k = s.go(LOOK.stay).slice(0, 2).join(); if (seen.at(-1) !== k) seen.push(k); } const last = seen.at(-1); assert.ok(seen.length >= 3, seen.join(' ')); assert.deepEqual(s.go(60).slice(0, 2).join(), last, '還在往那裡開'); assert.equal(s.q.hunt.close, true);
+    const s = stage(c, { foes: ['a', 'b'] }); s.x.views = () => true; s.me.pos = [0, 0, -8900]; const seen = []; for (let i = 0; i < 12; i++) { const k = s.go(LOOK.stay).slice(0, 2).join(); if (seen.at(-1) !== k) seen.push(k); } const last = seen.at(-1); assert.ok(seen.length >= 3, seen.join(' ')); assert.deepEqual(s.go(60).slice(0, 2).join(), last, '還在往那裡開'); assert.equal(s.q.hunt.close, true);
     s.eye[2] = [100, 0, -3000]; s.x.other = () => 2; s.go(1); assert.equal(s.q.hunt.close, false);
   }
 });
