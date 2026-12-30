@@ -43,12 +43,13 @@ const CORE = { chainState: core.chainState, carryIn: core.carryIn, applyCarry: c
 /** @param {ShellOptions} o */
 export function openShell(o) {
   const limits = o.limits ?? core.limits, { save, campaign, pads, root } = o, settings = () => save.settings(), lang = pads.data.lang, notes = /** @type {string[]} */ ([]);
-  const note = (/** @type {string} */ where, /** @type {unknown} */ d) => { notes.push(`${where}：${/** @type {any} */ (d)?.message ?? (typeof d === 'string' ? d : JSON.stringify(d) ?? '')}`); if (notes.length > 200) notes.shift(); o.note?.(where, d); };
+  const say = (/** @type {any} */ d) => /** @type {string} */ (d?.message ? [d.message, d.id ?? '', d.cause?.message ?? ''].filter(Boolean).join(' ') : typeof d === 'string' ? d : JSON.stringify(d) ?? '');
+  const note = (/** @type {string} */ where, /** @type {unknown} */ d) => { notes.push(`${where}：${say(d)}`); if (notes.length > 200) notes.shift(); o.note?.(where, d); };
   const panels = openPanels({ root, data: pads.data, settings, onMiss: (w) => note('text', w) }), kit = panels.kit, text = (/** @type {string} */ id, /** @type {any} */ args) => kit.say(id, args);
   const raw = (/** @type {'hull' | 'sink'} */ kind, /** @type {string} */ id) => campaign.files[PATHS[kind](id) ?? ''] ?? null, sizeOf = (/** @type {string} */ id) => { const s = raw('hull', id)?.size; return s && s.hi.map((/** @type {number} */ v, /** @type {number} */ i) => v - s.lo[i]); };
   const weights = campaign.files[PATHS.score()] ?? { win: 1000, star: 500 };
   /** 停著的原因：暫停頁、倒數、離開畫面。清空了才走 @type {Set<string>} */ const held = new Set();
-  let stage = /** @type {ReturnType<typeof makeStage> | null} */ (null), stopCount = /** @type {(() => void) | null} */ (null), page = /** @type {{ close(): void } | null} */ (null), raf = 0, last = 0, closed = false, before = /** @type {import('../public.d.ts').RecordEntry | null} */ (null), saved = true;
+  let stage = /** @type {ReturnType<typeof makeStage> | null} */ (null), stopCount = /** @type {(() => void) | null} */ (null), page = /** @type {{ close(): void } | null} */ (null), tick = 0, last = 0, closed = false, before = /** @type {import('../public.d.ts').RecordEntry | null} */ (null), saved = true;
 
   const look = makeLook({ body: (id) => raw('hull', id), lib: o.models.lib, wind: () => stage?.air() ?? null });
   const V = settings().view, calm = () => { const v = settings().access.lessShake; return v === 'system' ? matchMedia('(prefers-reduced-motion: reduce)').matches : v; };
@@ -144,7 +145,7 @@ export function openShell(o) {
     flow.frame(dt); const b = flow.battle; film(/** @type {any} */ (flow.place)?.sink.cine ?? null);
     if (b && flow.state === 'fight' && !flow.place?.stop) { const snap = b.snapshot(); leaveBar.set({ closing: snap.closing, why: (a) => b.why(a), left: flow.left, mid: flow.mid }); }
   }
-  const loop = (/** @type {number} */ t) => { if (closed) return; raf = requestAnimationFrame(loop); const dt = last ? (t - last) / 1000 : 0; last = t; frame(dt); };
+  const loop = (/** @type {number} */ t) => { if (closed) return; tick = requestAnimationFrame(loop); const dt = last ? (t - last) / 1000 : 0; last = t; frame(dt); };
 
   const shell = {
     base, flow, panels, stage, text, notes, frame, pause, go, report,
@@ -156,8 +157,8 @@ export function openShell(o) {
       for (const x of fit.dropped ?? []) note('run', x); await flow.begin(run, got.save); return '';
     },
     /** 存檔說「存不進去」的時候叫（`openSave({ onFail })`）：設定頁、結算頁會寫 */ unsaved() { saved = false; },
-    /** 開始自己每一格走 */ run() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } },
-    /** 這一頁不玩了：全部還回去 */ close() { closed = true; cancelAnimationFrame(raf); shutPage(); void flow.quit(); stage?.close(); leaveBar.close(); panels.close(); base.close(); },
+    /** 開始自己每一格走 */ run() { if (!tick) { last = 0; tick = requestAnimationFrame(loop); } },
+    /** 這一頁不玩了：全部還回去 */ close() { closed = true; cancelAnimationFrame(tick); shutPage(); void flow.quit(); stage?.close(); leaveBar.close(); panels.close(); base.close(); },
   };
   return shell;
 }

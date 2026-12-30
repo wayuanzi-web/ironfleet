@@ -89,7 +89,7 @@ export const seat = {
 
 ## 4. 外殼怎麼開一場
 1. 整場紀錄 `ChainRun` 加一筆 `result: null` 的這一段，存起來。
-2. `buildSetup()` 組出 `BattleSetup`；`createBattle(setup, rules)` 拿到 `BattlePort`。這兩支 `createBattle()`、`restoreBattle()` 由 `engine/core/index.js` 的 `makeCore` 收下零件後給：行為、武器、感測、世界由外殼（`engine/shell/`）交進去，核心自己不引用它們。`engine/shell/` 怎麼收成公開入口、引擎版本從哪拿，由 1-9 寫。
+2. `buildSetup()` 組出 `BattleSetup`；`createBattle(setup, rules)` 拿到 `BattlePort`。這兩支 `createBattle()`、`restoreBattle()` 由 `engine/core/index.js` 的 `makeCore` 收下零件後給：行為、武器、感測、世界由外殼（`engine/shell/`）交進去，核心自己不引用它們。頁面只叫 `engine/shell/index.js` 的入口，不直接碰 `makeCore`；用法在 `engine/shell/README.md`。引擎版本是 `engine/VERSION` 那一行，由打包寫進頁面，外殼與存檔各交一次，兩邊要同一個字串。
 3. 每一格：`BattlePort.advance(realSec)` → `BattlePort.snapshot()` → `BattlePort.drain()` → 零件的 `onEvent`、`frame` → 畫。
 4. 收到 `end` 事件：`BattlePort.result()` 填回整場紀錄 → 先叫 `outlook()`，回 `lost` 就出「已經不可能贏」那張卡 → `nextStep()` 問下一步；回 `end` 就叫 `settleChain()`。**先問下一步，再收舊零件**（`end` → `dispose`）：下一步是選擇時，畫面停在最後一格。照 `docs/plans/09-shell-look.md`「換段」那一節。
 5. 按「重來」：`redo()` 給新的整場紀錄，存起來，從第 2 步再走。
