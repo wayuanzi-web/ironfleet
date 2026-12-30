@@ -14,3 +14,11 @@
 | `test/air/demo/main.js` 的鏡頭距離與高度 | `src/view.js` | C：數字照抄 |
 
 不是搬來的：`engine/air/pilot.js`（電腦駕駛）、`index.js`、試飛頁的圈。模型是 `packs/common/models/air/fa18e` 的產物，出處在它自己的 `licenses.json`。
+
+## 1-8b 機砲、炸彈、武器基準
+| 新檔 | 經典版 `index.html` | 方式 |
+|---|---|---|
+| `engine/weapons/gun/index.js`、`packs/common/units/gun-20` | 機砲的初速、射速、散布、壽命 | C：數字照抄 |
+| `engine/weapons/bomb/index.js`、`packs/common/units/mk83` | `dropBomb()` 與落點 | C：重寫，加上空氣阻力與風 |
+| `test/weapons/classic/baseline.json` | 六種武器與干擾彈各 1,000 次 | A：用經典版跑出來的紀錄，量法在 `measure.mjs` |
+| `seats/air/camera.js` 後上方的距離與看寬 | 跟機鏡頭 | C：數字照外殼替身 |

@@ -1,0 +1,29 @@
+{
+ "id": "common.aim9x",
+ "schema": 1,
+ "class": "missile",
+ "chargeKg": 9.4,
+ "massKg": 84,
+ "speed": 700,
+ "reloadSec": 0.6,
+ "damage": {
+  "kind": "blast",
+  "power": 100,
+  "radiusM": 12
+ },
+ "sources": [
+  {
+   "field": "chargeKg",
+   "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9-sidewinder-missile"
+  },
+  {
+   "field": "massKg",
+   "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168989/aim-9-sidewinder-missile"
+  }
+ ],
+ "assumed": [
+  "speed",
+  "reloadSec",
+  "damage"
+ ]
+}

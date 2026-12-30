@@ -1,0 +1,26 @@
+{
+ "id": "common.aim120c",
+ "schema": 1,
+ "class": "missile",
+ "chargeKg": 18,
+ "massKg": 161,
+ "speed": 900,
+ "reloadSec": 0.6,
+ "damage": {
+  "kind": "blast",
+  "power": 130,
+  "radiusM": 15
+ },
+ "sources": [
+  {
+   "field": "massKg",
+   "url": "https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2168352/aim-120-advanced-medium-range-air-to-air-missile-amraam"
+  }
+ ],
+ "assumed": [
+  "chargeKg",
+  "speed",
+  "reloadSec",
+  "damage"
+ ]
+}

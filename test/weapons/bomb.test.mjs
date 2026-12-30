@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { scene } from './cases.mjs';
 import { flight, sea, weapon } from './rig.mjs';
 import { bomb, impact } from '../../engine/weapons/bomb/index.js';
-const G = 9.81, w = weapon('bomb');
+const G = 9.81, w = weapon('mk83');
 /** 四階龍格－庫塔，每步 1/600 秒：加速度＝重力 − k·|對空速度|·對空速度 */
 function exact(pos, vel, k, wind) {
   let s = [...pos, ...vel], t = 0; const h = 1 / 600, f = (x) => { const a = x[3] - wind[0], b = x[4] - wind[1], c = x[5] - wind[2], m = k * Math.hypot(a, b, c); return [x[3], x[4], x[5], -m * a, -G - m * b, -m * c]; }, add = (x, y, m) => x.map((v, i) => v + y[i] * m);

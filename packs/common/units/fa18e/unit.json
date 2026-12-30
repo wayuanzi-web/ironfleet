@@ -26,6 +26,122 @@
   {"kind": "eye", "rangeM": 15000},
   {"kind": "radar", "rangeM": 110000, "arc": 140}
  ],
+ "loadouts": {
+  "default": {
+   "stores": [
+    {"station": "aim9L", "store": "common.aim9x", "count": 1},
+    {"station": "aim9R", "store": "common.aim9x", "count": 1},
+    {"station": "aim120L", "store": "common.aim120c", "count": 1},
+    {"station": "aim120R", "store": "common.aim120c", "count": 1},
+    {"station": "agmL", "store": "common.agm65", "count": 2},
+    {"station": "agmR", "store": "common.agm65", "count": 2},
+    {"station": "bomb0", "store": "common.agm84", "count": 2},
+    {"station": "bomb1", "store": "common.agm84", "count": 2},
+    {"station": "bomb2", "store": "common.mk83", "count": 2},
+    {"station": "bomb3", "store": "common.mk83", "count": 2}
+   ],
+   "plus": [
+    {"station": "aim9L", "store": "common.aim9x", "count": 3},
+    {"station": "aim9R", "store": "common.aim9x", "count": 3},
+    {"station": "aim120L", "store": "common.aim120c", "count": 4},
+    {"station": "aim120R", "store": "common.aim120c", "count": 4},
+    {"station": "agmL", "store": "common.agm65", "count": 5},
+    {"station": "agmR", "store": "common.agm65", "count": 5},
+    {"station": "bomb0", "store": "common.agm84", "count": 2},
+    {"station": "bomb1", "store": "common.agm84", "count": 2},
+    {"station": "center", "store": "common.agm84", "count": 2},
+    {"station": "bomb2", "store": "common.mk83", "count": 4},
+    {"station": "bomb3", "store": "common.mk83", "count": 4}
+   ],
+   "recommended": true
+  },
+  "anti-ship": {
+   "stores": [
+    {"station": "aim9L", "store": "common.aim9x", "count": 1},
+    {"station": "aim9R", "store": "common.aim9x", "count": 1},
+    {"station": "aim120L", "store": "common.aim120c", "count": 1},
+    {"station": "aim120R", "store": "common.aim120c", "count": 1},
+    {"station": "bomb0", "store": "common.agm84", "count": 2},
+    {"station": "bomb1", "store": "common.agm84", "count": 2},
+    {"station": "bomb2", "store": "common.agm84", "count": 2},
+    {"station": "bomb3", "store": "common.agm84", "count": 2},
+    {"station": "center", "store": "common.agm84", "count": 2},
+    {"station": "agmL", "store": "common.agm65", "count": 1},
+    {"station": "agmR", "store": "common.mk83", "count": 1}
+   ],
+   "plus": [
+    {"station": "aim9L", "store": "common.aim9x", "count": 3},
+    {"station": "aim9R", "store": "common.aim9x", "count": 3},
+    {"station": "aim120L", "store": "common.aim120c", "count": 4},
+    {"station": "aim120R", "store": "common.aim120c", "count": 4},
+    {"station": "agmL", "store": "common.agm65", "count": 3},
+    {"station": "agmR", "store": "common.agm65", "count": 3},
+    {"station": "bomb0", "store": "common.agm84", "count": 4},
+    {"station": "bomb1", "store": "common.agm84", "count": 4},
+    {"station": "center", "store": "common.agm84", "count": 4},
+    {"station": "bomb2", "store": "common.mk83", "count": 3},
+    {"station": "bomb3", "store": "common.mk83", "count": 3}
+   ],
+   "recommended": true
+  },
+  "bombing": {
+   "stores": [
+    {"station": "aim9L", "store": "common.aim9x", "count": 1},
+    {"station": "aim9R", "store": "common.aim9x", "count": 1},
+    {"station": "aim120L", "store": "common.aim120c", "count": 1},
+    {"station": "aim120R", "store": "common.aim120c", "count": 1},
+    {"station": "agmL", "store": "common.agm65", "count": 2},
+    {"station": "agmR", "store": "common.agm65", "count": 2},
+    {"station": "center", "store": "common.agm84", "count": 1},
+    {"station": "bomb0", "store": "common.mk83", "count": 2},
+    {"station": "bomb1", "store": "common.mk83", "count": 2},
+    {"station": "bomb2", "store": "common.mk83", "count": 2},
+    {"station": "bomb3", "store": "common.mk83", "count": 1}
+   ],
+   "plus": [
+    {"station": "aim9L", "store": "common.aim9x", "count": 3},
+    {"station": "aim9R", "store": "common.aim9x", "count": 3},
+    {"station": "aim120L", "store": "common.aim120c", "count": 4},
+    {"station": "aim120R", "store": "common.aim120c", "count": 4},
+    {"station": "agmL", "store": "common.agm65", "count": 4},
+    {"station": "agmR", "store": "common.agm65", "count": 4},
+    {"station": "center", "store": "common.agm84", "count": 2},
+    {"station": "bomb0", "store": "common.mk83", "count": 4},
+    {"station": "bomb1", "store": "common.mk83", "count": 4},
+    {"station": "bomb2", "store": "common.mk83", "count": 3},
+    {"station": "bomb3", "store": "common.mk83", "count": 3}
+   ],
+   "recommended": true
+  },
+  "anti-air": {
+   "stores": [
+    {"station": "aim9L", "store": "common.aim9x", "count": 1},
+    {"station": "aim9R", "store": "common.aim9x", "count": 1},
+    {"station": "aim120L", "store": "common.aim120c", "count": 1},
+    {"station": "aim120R", "store": "common.aim120c", "count": 1},
+    {"station": "agmL", "store": "common.aim120c", "count": 1},
+    {"station": "agmR", "store": "common.aim120c", "count": 1},
+    {"station": "bomb0", "store": "common.aim120c", "count": 1},
+    {"station": "bomb1", "store": "common.aim120c", "count": 1},
+    {"station": "bomb2", "store": "common.aim120c", "count": 1},
+    {"station": "bomb3", "store": "common.aim120c", "count": 1}
+   ],
+   "plus": [
+    {"station": "aim9L", "store": "common.aim9x", "count": 3},
+    {"station": "aim9R", "store": "common.aim9x", "count": 3},
+    {"station": "aim120L", "store": "common.aim120c", "count": 2},
+    {"station": "aim120R", "store": "common.aim120c", "count": 2},
+    {"station": "agmL", "store": "common.aim120c", "count": 2},
+    {"station": "agmR", "store": "common.aim120c", "count": 2},
+    {"station": "bomb0", "store": "common.aim120c", "count": 2},
+    {"station": "bomb1", "store": "common.aim120c", "count": 2},
+    {"station": "bomb2", "store": "common.aim120c", "count": 2},
+    {"station": "bomb3", "store": "common.aim120c", "count": 2}
+   ],
+   "recommended": true
+  }
+ },
+ "mounts": [{"part": "common.gun-20", "zone": "nosebay", "crew": "player", "rounds": 412}],
  "seats": [{"seat": "air", "preset": "modern"}],
  "assist": {
   "turnG": 7.3,
@@ -47,7 +163,8 @@
  "sound": "engine-jet",
  "sources": [
   {"field": "move.params.areaM2", "url": "https://aerospaceweb.org/aircraft/fighter/f18ef"},
-  {"field": "move.params.thrustMaxN", "url": "https://aerospaceweb.org/aircraft/fighter/f18ef"}
+  {"field": "move.params.thrustMaxN", "url": "https://aerospaceweb.org/aircraft/fighter/f18ef"},
+  {"field": "mounts", "url": "https://www.gdots.com/armaments/aircraft-guns-gun-systems/f18-ef/"}
  ],
  "assumed": [
   "move.params.massKg",
@@ -57,6 +174,7 @@
   "move.params.rollRate",
   "move.params.cruise",
   "engines",
-  "sensors"
+  "sensors",
+  "loadouts"
  ]
 }
