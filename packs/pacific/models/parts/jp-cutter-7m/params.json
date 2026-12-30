@@ -1,0 +1,6 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "note": "自動產生，不要手改：tools/models/patches/ship/dd-parts.mjs。7 公尺カッター，蓋帆布，吊在艇柱上用的（沒有艇架）。原點＝龍骨，艏朝 −z",
+ "recipe": {"make":"jp-boat","L":7,"cradle":false,"kind":"cutter","B":2,"D":0.75,"cover":true}
+}

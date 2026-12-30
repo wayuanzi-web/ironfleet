@@ -4,8 +4,8 @@ import { stepId } from './expand.js';
 import { goalOf, orderOf, placed, rampageOf, boostOf } from './goal.js';
 import { placer } from './place.js';
 import { ready, readyPart, readySome } from './ready.js';
-import { asked } from './route.js';
-import { fitStores, openRun, skippedLine, unitOf } from './run.js';
+import { bring, loadoutOf } from './carry.js';
+import { openRun, skippedLine, unitOf } from './run.js';
 import { gapOf, hiddenBy, sceneOf } from './settle.js';
 import { byArms, clone, isObj } from './shape.js';
 import { MOVES } from './tables/index.js';
@@ -72,7 +72,8 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
   const place = known(raw, lib);
   const S = readyPart('段', raw, place);
   const arms = (v) => (byArms(v) ? v[run.arms] : v);
-  const carry = raw.carry?.length ? carried(run, file, campaign, core, lib) : null;
+  const was = bring(run, file, campaign, core, lib);
+  const { carry } = was;
 
   // 用到的兵器與武器
   const tables = { units: {}, weapons: {}, hulls: {}, sinks: {}, terrain: {}, mode: {}, ground: {}, sinkKinds: null };
@@ -123,7 +124,7 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
     const u = unit(q.unit);
     const lane = q.at === undefined ? inLane.get(q.id) : null;
     const { formation = {} } = q;
-    const count = isObj(g.count) ? core.howMany(g.count, carry?.numbers ?? {}) : q.count;
+    const count = was.count(g.id);
     const at = lane ? laneAt(raw, S, lane)[0] : q.at;
     if (!at) throw new Error(`分隊 ${q.id} 沒有位置`);
     const out = {
@@ -183,7 +184,7 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
   if (lib.get('sink-kinds')) tables.sinkKinds = ready('sink-kinds', lib.get('sink-kinds'));
   const land = lib.terrain(raw.world.terrain);
   if (land) tables.terrain[raw.world.terrain] = without(ready('terrain', land), NOT_SIM);
-  const scale = run.rampage ? entries(run, raw, S, groups) : [];
+  const scale = run.rampage ? entries(run, raw, S, groups, was.grown) : [];
   for (const x of scale) for (const q of x.queue) unit(q.unit);
   const asked = new Set(S.events.flatMap((e) => list(e.do)).map((a) => a.choice).filter(Boolean));
 
@@ -244,58 +245,6 @@ function startOf(raw, q, groups, place, cruise) {
     speed: q.speed ?? (q.from === 'air' || q.from === 'sea' ? cruise() : ship?.speed ?? 0),
   };
 }
-/**
- * 玩家與電腦開的角色帶哪一套。加量、自己配的，在兵器表多寫一套（名字＋"+plus"、"custom"），核心照名字拿。
- * 自己配的有掛不上的：拿掉，場照開，missing 說是哪幾樣；一樣都不剩就用預設。
- */
-function loadoutOf(u, run, file, role, chosen, lib, id) {
-  const own = file.arms[run.arms];
-  const names = Object.keys(u.loadouts);
-  const listed = (own.loadouts ?? own.recommend)?.[role]?.[0];
-  const pick = typeof chosen === 'string' ? { name: chosen } : chosen ?? {};
-  const { stores, dropped } = pick.stores ? fitStores(pick.stores, id, lib) : { stores: [], dropped: [] };
-  const missing = dropped.length ? { missing: dropped } : {};
-  let name = pick.name ?? listed ?? (run.arms === 'breakthrough' ? names.find((n) => u.loadouts[n].recommended) : undefined) ?? 'default';
-  if (stores.length) { name = names.includes('custom') ? 'custom+own' : 'custom'; u.loadouts[name] = { stores }; }
-  if (!names.length && !stores.length) return { loadout: 'default', ...missing };
-  if (!Object.hasOwn(u.loadouts, name)) throw new Error(`沒有掛載 ${name}，有的是 ${names.join('、')}`);
-  const l = u.loadouts[name];
-  const more = run.arms === 'breakthrough' ? pick.ammo ?? own.ammoDefault ?? 'plus' : 'standard';
-  if (more !== 'plus') return { loadout: name, ...missing };
-  const k = lib.get('ammo')?.plus ?? 2;
-  u.loadouts[`${name}+plus`] = { ...l, stores: l.plus ?? l.stores.map((s) => ({ ...s, count: Math.ceil(s.count * k) })) };
-  return { loadout: `${name}+plus`, ...missing };
-}
-function carried(run, file, campaign, core, lib) {
-  if (!core.carryIn || !core.applyCarry || !core.howMany) throw new Error('這一段有 carry，要核心的 carryIn、applyCarry、howMany');
-  const holds = core.holdsBefore?.(run, campaign);
-  return core.carryIn(run, file, { settle: core.settle, full: (id, ammo) => leftOf(run, file, lib, id, ammo), ...(holds && { holds: (when) => holds(asked(when, file)) }) });
-}
-/** 彈剩幾成（帶入的 count.ammo）：打完一發少一發的（魚雷、炸彈、飛彈、砲彈）剩的除以原本帶的；只有機槍、高射砲的才看它們 */
-function leftOf(run, file, lib, id, ammo) {
-  const u = lib.unit(id);
-  const table = { loadouts: Object.fromEntries(Object.entries(u.loadouts ?? {}).map(([k, l]) => [k, Array.isArray(l) ? { stores: l } : l])) };
-  const had = {};
-  for (const s of table.loadouts[tookOf(run, file, lib, id, table)]?.stores ?? []) had[s.store] = (had[s.store] ?? 0) + s.count;
-  for (const m of u.mounts ?? []) if (m.rounds) had[m.weapon ?? m.part] = (had[m.weapon ?? m.part] ?? 0) + m.rounds;
-  const some = Object.keys(had).filter((w) => lib.weapon(w)?.class !== 'store');
-  const big = some.filter((w) => !['gun', 'flak'].includes(lib.weapon(w)?.class));
-  const sum = (o) => (big.length ? big : some).reduce((n, w) => n + (o[w] ?? 0), 0);
-  return sum(had) ? Math.min(1, sum(ammo) / sum(had)) : 1;
-}
-/** 這一型最近打過的那一段帶哪一套：玩家選的、電腦開的角色照推薦的、分隊照它自己寫的 */
-function tookOf(run, file, lib, id, table) {
-  for (const s of run.path.slice(0, -1).reverse()) {
-    const S = s.kind === 'seg' && byId(file.segments, s.seg);
-    if (!S) continue;
-    const is = (r) => unitOf(file, S, run.arms, r) === id;
-    const role = s.role && is(s.role) ? s.role : Object.keys(S.roles).find(is);
-    if (role) return loadoutOf(table, run, file, role, role === s.role ? s.loadout : null, lib, id).loadout;
-    const g = S.groups.find((x) => x.unit === id);
-    if (g) return g.loadout ?? 'default';
-  }
-  return 'default';
-}
 /** 沒走過前段、用 ifSkipped 的：那幾格是檔案的寫法，要換 */
 const unwalked = (c) => (c?.skipped ? { ...c, initial: readySome('開場狀態', c.initial ?? {}) } : c);
 const raws = (T, run, group, k) => ({ ...T[run.arms]?.[group]?.[k], ...(run.rampage && run.arms === 'breakthrough' ? T.rampage?.[group]?.[k] : {}) });
@@ -310,8 +259,8 @@ function difficultyOf(run, file, raw, slots) {
   }
   return { level: run.difficulty, enemy, ally: clone(SKILL.normal) };
 }
-/** 無雙的進場表：總數乘好，沒寫的格子補好；史實無雙蓋掉寫得不一樣的 */
-function entries(run, raw, S, groups) {
+/** 無雙的進場表：總數乘好，沒寫的格子補好；史實無雙蓋掉寫得不一樣的。grown＝前段已經乘過的，照帶進來的幾個算，不再乘 */
+function entries(run, raw, S, groups, grown) {
   const own = run.arms === 'historic' ? S.rampage?.byArms?.historic?.scale ?? {} : {};
   return (S.rampage?.scale ?? []).map((x) => {
     const names = list(x.group).flatMap((g) => S.sets[g] ?? [g]);
@@ -321,6 +270,15 @@ function entries(run, raw, S, groups) {
     const out = { ...rest, ...Object.fromEntries(Object.entries(own[id] ?? {}).filter(([k]) => k in wrote)), id, groups: names };
     out.base = x.base ?? groups.filter((g) => names.includes(g.id)).reduce((n, g) => n + g.count, 0);
     out.total = out.base * run.rampage;
+    const kept = names.filter((n) => grown[n]);
+    if (kept.length) {
+      const fresh = groups.filter((g) => names.includes(g.id) && !grown[g.id]).reduce((n, g) => n + g.count * run.rampage, 0);
+      out.total = kept.reduce((n, id) => n + grown[id].total, fresh);
+      out.base = out.total / run.rampage;
+      // 核心照這一筆的隊、比例、先後排出第幾個是誰：和前段排得一樣，帶進來的才對得上
+      const before = grown[kept[0]];
+      if (before.with.length === names.length && before.with.every((n) => names.includes(n))) Object.assign(out, { groups: before.with, queue: before.queue });
+    }
     out.nextAt ??= Math.floor(out.liveMax / 3);
     // 進場點沒寫的，照那一群第一隊的
     const like = groups.find((g) => names.includes(g.id));
