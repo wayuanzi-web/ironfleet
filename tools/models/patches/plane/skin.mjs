@@ -53,10 +53,10 @@ export function wings(P, M, A, F) {
     G = gearTurn(P); const [wx, wz] = g.well; const Rw = g.tyre + 0.035; const x1 = g.x + 0.12; const zs = [g.z - 0.1, g.z + 0.09]; const mouth = zs.map((z) => Math.asin((z - wz) / Rw)); // 輪艙和腿槽交接的兩個角，圓上一定要有這兩點，牆才接得起來
     const disk = [...range(0, Math.PI * 2, 28).slice(0, -1).map((t) => (t > Math.PI ? t - Math.PI * 2 : t)).filter((t) => mouth.every((m) => Math.abs(t - m) > 0.06)), ...mouth].sort((a, b) => a - b).map((t) => [wx + Math.cos(t) * Rw, wz + Math.sin(t) * Rw]); const [xa, xb] = mouth.map((t) => wx + Math.cos(t) * Rw); const xs = Math.max(xa, xb);
     const wheelCut = bay(disk, M.well, { skip: disk.map((_, i) => i).filter((i) => { const [a, b] = [disk[i], disk[(i + 1) % disk.length]]; const z = (a[1] + b[1]) / 2; return a[0] > wx && z > zs[0] && z < zs[1]; }) }); { const Z = range(wz - Rw, wz + Rw, 8); if (g.lid) R.put(M.well, smooth(grid(Z.map((z) => [wx - Rw - 0.01, ...g.lid].map((x) => [x, yUp(wr + 0.03, z) - 0.015, z]))), 30)); } const slot = [[xa, zs[0]], [x1, zs[0]], [x1, zs[1]], [xb, zs[1]]]; const legCut = bay(slot, M.well, { skip: [3] }); const inboard = wx - 0.12; const [outer, innerCut] = split(wheelCut, (p) => p[0] - inboard);
-    const cover = (tris, t, m) => { const k = thick(tris, t); const M2 = new Map([[M.skin, tris], [M.lining, [...k.back, ...k.rim]]]); return new Map([...M2].map(([a, b]) => [a, m ? move(b, m) : b])); };
+    const cover = (tris, t, m) => { const k = thick(tris, t); const M2 = new Map([[M.skin, tris], [M.well, [...k.back, ...k.rim]]]); return new Map([...M2].map(([a, b]) => [a, m ? move(b, m) : b])); };
     G.legDoor = cover([...outer.map((t) => t), ...legCut], 0.012, G.back); const hx = wx - Rw; const hy = yLow(hx, wz) + 0.004; const doorTurn = 1.45; const inDoor = cover(innerCut, 0.012, spin([0, 0, 1], -doorTurn, [hx, hy, wz]));
     A.joint('door', { right: { at: [hx, hy, wz], axis: [0, 0, 1], min: 0, max: doorTurn, rate: 0.8 }, parts: inDoor, name: (s) => `doorM${s}` });
-    for (let i = 0; i < 5; i++) { const x = mix(xs + 0.1, x1 - 0.12, i / 4); const y = yUp(x, g.z) - 0.036; R.put(M.lining, smooth(tube([[x, y, zs[0]], [x, y, zs[1]]], 0.012, 6), 40)); } // 艙頂的橫梁
+    for (let i = 0; i < 5; i++) { const x = mix(xs + 0.1, x1 - 0.12, i / 4); const y = yUp(x, g.z) - 0.036; R.put(M.well, smooth(tube([[x, y, zs[0]], [x, y, zs[1]]], 0.012, 6), 40)); } // 艙頂的橫梁
   }
   A.pair(M.skin, top); A.pair(M.skin, low);
 
