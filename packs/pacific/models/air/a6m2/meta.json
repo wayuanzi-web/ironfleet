@@ -25,7 +25,7 @@
     "各舵面角度、襟翼 60 度、翼尖摺起 90 度、收放速度是推估"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.32",
+  "libVersion": "0.1.33",
   "tris": {"LOD0": 68643, "LOD1": 11965, "LOD2": 4497, "LOD3": 2388},
   "draws": {"LOD0": 52, "LOD1": 7, "LOD2": 7, "LOD3": 1},
   "nodes": 95,
