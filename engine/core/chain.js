@@ -4,6 +4,7 @@
 // 核心不認識戰役檔的補丁與接點，所以由組裝的人把 `engine/schema/` 的那幾支交進來，和 `makeCore` 一樣：`makeRoute(零件)`。沒有零件、只有一段的，用 `route.js`。
 import { leaves, holds, settleOne, guarded } from './end.js';
 import { STEP } from './geom.js';
+import { carryIn } from './carry.js';
 import { nameOf, argsOf, cells, pile, total, ask, enough, capped, gauge, calls, LAST, EVERY } from './tally.js';
 /** @typedef {import('../public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../public.d.ts').RunStep} RunStep */
@@ -209,6 +210,20 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
   const holdsBefore = (run, B) => { const past = { ...run, path: run.path.slice(0, -1) }; return when => judge(when, past, B); };
 
   // ════════ 三、一段收場以後 ════════
+  /**
+   * 這一段選得到的角色。電腦開的在前面的段沒了，下一段不出場（0-5a 第 17 題「接下一段」），所以不給選；玩家的沒了是換一架新的，照樣給。照帶入算，不另外寫一套。
+   * 一個都不剩就照戰役檔原本的，不給空的。段間才沉的看不出來：這裡沒有 `settle` @param {any} s 這一步 @param {string} step @param {ChainRun} run @param {any} D 套好補丁的戰役檔 @returns {string[]}
+   */
+  function seats(s, step, run, D) {
+    const S = byId(D.segments, s.seg), past = fought(run), from = (/** @type {any} */ c) => past.some(p => p.step === c.from || p.seg === c.from);
+    const l = s.roles.filter((/** @type {string} */ r) => {
+      const g = unitOf(S, r), carry = (S.carry ?? []).filter((/** @type {any} */ c) => c.group && unitOf(S, c.group) === g && from(c)).map((/** @type {any} */ c) => ({ from: c.from, group: c.group, fields: c.fields }));
+      if (!carry.length) return true;
+      const at = /** @type {ChainRun} */ ({ ...run, path: [...run.path, { kind: 'seg', step, seg: s.seg, role: r }] });
+      return carryIn(at, { ...D, segments: D.segments.map((/** @type {any} */ x) => x === S ? { ...S, carry, ifSkipped: { [g]: {}, ...S.ifSkipped } } : x) }).groups[g]?.units[0]?.life !== 'gone';
+    });
+    return l.length ? l : s.roles;
+  }
   /** 接下來走哪一步：從最後一步往後找第一個 `when` 成立的；選了帶 `goto` 的就從那一步找起。結果寫了 `stop` 就是走完 @param {ChainRun} run @param {Campaign} B @returns {NextStep} */
   function nextStep(run, B) {
     const ch = chainOf(run, B), D = resolved(run, B), ids = ch.steps.map(stepId), last = run.path.at(-1); let i = 0;
@@ -223,7 +238,7 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
     }
     for (; i < ids.length; i++) {
       const s = ch.steps[i]; if (!judge(s.when, run, B)) continue;
-      if (s.seg) return { kind: 'seg', step: ids[i], seg: s.seg, roles: s.roles };
+      if (s.seg) return { kind: 'seg', step: ids[i], seg: s.seg, roles: seats(s, ids[i], run, D) };
       if (s.transit) return { kind: 'transit', step: ids[i], transit: s.transit };
       return { kind: 'choice', step: ids[i], choice: s.choices, options: byId(D.choices, s.choices).options.filter((/** @type {any} */ o) => judge(o.showIf, run, B)).map((/** @type {any} */ o) => o.id) };
     }

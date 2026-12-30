@@ -88,3 +88,6 @@ test('帶進後一段的：原來的、多出來的都是前一段的同一艘�
   const carried = ['0:7', '0:8', '0:9'].map((same) => ({ same })), made = enlist({ ...setup({ groups: [group('foe', 'red', 'boat', [0, 0, 0], { count: 2, more: { carried } })], scale: [entry('foe', 2)] }), roles: [] }, units), got = made.units.map((u) => u.same);
   assert.equal(got.length, 4); assert.deepEqual(got.slice(0, 3), ['0:7', '0:8', '0:9']); assert.equal(new Set(got).size, 4);
 });
+test('前一段換算出 0 個的隊也在進場表上：不當掉、不會再來，清光別的就贏', () => {
+  const b = play([group('none', 'red', 'boat', [0, 0, 0], { count: 0 }), group('foe', 'red', 'boat', [0, 0, 0], { count: 2 })], [entry('none', 0), entry('foe', 2)]); assert.equal(view(b, 'none').total, 0); assert.equal(of(run(b, 200), 'end')[0]?.data.outcome, 'win');
+});
