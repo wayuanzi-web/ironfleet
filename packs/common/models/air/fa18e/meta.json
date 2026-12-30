@@ -28,7 +28,7 @@
     "機號 201、尾碼 SK 是自編的，沒有照哪一個真實中隊畫；國徽、機號畫在貼圖裡（flags.bakedMarks）"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.32",
+  "libVersion": "0.1.33",
   "tris": {"LOD0": 82520, "LOD1": 21222, "LOD2": 10036, "LOD3": 6901},
   "draws": {"LOD0": 88, "LOD1": 45, "LOD2": 35, "LOD3": 9},
   "nodes": 151,

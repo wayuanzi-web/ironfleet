@@ -17,7 +17,7 @@
     "4 月 7 日出擊時水上機可能已經送上岸；模型保留右舷彈射器上的 1 架，和經典版一樣"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.32",
+  "libVersion": "0.1.33",
   "tris": {"LOD0": 108676, "LOD0-own": 70040, "LOD1": 21975, "LOD2": 12484, "CLOSE": 458577, "CLOSE-own": 316993},
   "draws": {"LOD0": 53, "LOD1": 10, "LOD2": 8, "CLOSE": 95},
   "nodes": 167,

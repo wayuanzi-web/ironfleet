@@ -24,12 +24,12 @@
     "日之丸與機號 601-102 畫在貼圖裡（flags.bakedMarks）"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.32",
-  "tris": {"LOD0": 63773, "LOD1": 14721, "LOD2": 6081, "LOD3": 3911},
-  "draws": {"LOD0": 46, "LOD1": 24, "LOD2": 24, "LOD3": 7},
-  "nodes": 91,
+  "libVersion": "0.1.33",
+  "tris": {"LOD0": 64893, "LOD1": 15505, "LOD2": 6641, "LOD3": 4340},
+  "draws": {"LOD0": 48, "LOD1": 28, "LOD2": 28, "LOD3": 8},
+  "nodes": 93,
   "textures": {"count": 7, "halfMB": 32, "fullMB": 128},
-  "bytes": {"far": 1061120, "near": 2322684, "close": 0, "texHalf": 115826, "texFull": 513676},
+  "bytes": {"far": 1108740, "near": 2347072, "close": 0, "texHalf": 115802, "texFull": 513652},
   "size": {"x": 11, "y": 3.47, "z": 9.12},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {
