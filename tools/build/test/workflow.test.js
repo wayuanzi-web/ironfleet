@@ -36,3 +36,21 @@ test('流程檔：故意弄壞的樣本平常一個都不會動到', () => {
   const used = [...new Set([...Y.matchAll(/inputs\.sample (?:==|!=) '(\w+)'/g)].map((m) => m[1]))].sort();
   assert.deepStrictEqual(used, /options: \[none, (.+)\]/.exec(Y)[1].split(', ').sort());
 });
+test('流程檔：主線一次只跑一個、跑起來的不取消；合併請求每一台只取消自己舊的那一台', () => {
+  const head = Y.slice(0, Y.indexOf('\njobs:\n'));
+  assert.match(head, /\nconcurrency:\n {2}group: \$\{\{ github\.event_name == 'push' && github\.run_attempt == 1 && 'check-main' \|\| github\.run_id \}\}\n {2}cancel-in-progress: false\n/);
+  const own = "${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || github.run_id }}-";
+  const seen = ['changes', 'tests', 'models_tests', 'models', 'content'].map((n) => {
+    const m = /\n {4}concurrency:\n {6}group: (.+)\n {6}cancel-in-progress: true\n/.exec(`\n${jobs[n]}`);
+    assert.ok(m && m[1].startsWith(own), n);
+    // tests 和 models_tests 用各台的名字，兩邊的名字本來就不重複
+    return m[1].slice(own.length).replace('${{ matrix.part }}', `每一台（${n}）`);
+  });
+  assert.strictEqual(new Set(seen).size, seen.length, '兩個工作同名會互相取消');
+  for (const n of ['check', 'models_publish', 'record']) assert.doesNotMatch(jobs[n], /concurrency:/, `${n} 不可以被取消`);
+});
+test('流程檔：主線從上一次跑綠的比起，不是只比前一筆', () => {
+  assert.doesNotMatch(Y, /github\.event\.before/);
+  assert.match(jobs.changes, /if: github\.event_name == 'push'\n[^]*run: node tools\/build\/since\.js "\$HEAD_SHA"\n[^]*BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \|\| steps\.since\.outputs\.sha \}\}/);
+  assert.match(jobs.models, /BASE: .*needs\.changes\.outputs\.since/);
+});
