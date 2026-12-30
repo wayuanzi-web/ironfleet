@@ -33,11 +33,11 @@ export const FIRE = {
     const R = c.z.ballM * (a.size ?? 1), sec = max(a.dur ?? c.z.ballSec, 0.12), n = count(c, (a.n ?? 14) * 1.7, 4), fuel = max(a.fuel ?? 0, c.z.fuel), up = a.up ?? 0.4, { p, v } = c.src(t), side = a.along === 'dir', col = fuel > 0.5 ? SMOKE.oil : SMOKE.he, k = 6.5 / sec, heart = max(1, Math.round(n * 0.3));
     const kind = /** @type {'he' | 'fuel' | 'powder'} */ (a.kind ?? c.ball ?? 'he'), seq = side ? null : c.roll(kind);
     if (seq) {
-      // 一顆大的，旁邊幾顆小的晚一點點、歪一點，前後疊起來才有厚度；往上衝的（`up` 大）多幾顆，一路拉成一柱
-      const tall = R * max(0, up - 0.4) * 2.7, m = (c.near ? 4 : 2) + (tall > R ? 2 : 0), base = R * (p[1] - c.floor < R * 0.5 ? 0.4 : 0.1); // 炸在地上的往上半邊鼓
+      // 一顆大的，旁邊幾顆小的晚一點點、歪一點，前後疊起來才有厚度；往上衝的（`up` 大）多幾顆，一路拉成一柱；燃料與殉爆再多一顆，燒得比較滿
+      const tall = R * max(0, up - 0.4) * 2.7, more = kind === 'he' ? 0 : 1, m = (c.near ? 4 : 2) + more + (tall > R ? 2 : 0), base = R * (p[1] - c.floor < R * 0.5 ? 0.4 : 0.1); // 炸在地上的往上半邊鼓
       for (let i = 0; i < m; i++) {
         const g = (i + c.rnd() * 0.7) / (m - 1) * TAU, off = i ? R * (0.42 + 0.2 * c.rnd()) : 0, push = off * 5 / sec, late = i ? 0.05 * sec * c.rnd() : 0;
-        roll(c, kind, seq, sec * (i ? 0.82 + 0.3 * c.rnd() : 1), i ? R * (0.52 + 0.16 * c.rnd()) : R, { t: t + late, x: p[0], y: p[1] + base * (i ? 0.7 : 1), z: p[2], vx: v[0] * 0.3 + Math.cos(g) * push, vy: v[1] * 0.3 + (c.dir[1] * 0.4 + 0.35 * (c.rnd() - 0.3)) * push, vz: v[2] * 0.3 + Math.sin(g) * push, k: 5 / sec, rise: tall * (i ? (i - 0.6) / (m - 1) : 0.75), q: 0.7 / sec, heat: i ? 0.82 + 0.1 * c.rnd() : 1.05, ...rgb(col, 0.85 + 0.3 * c.rnd()) });
+        roll(c, kind, seq, sec * (i ? 0.82 + 0.3 * c.rnd() : 1), i ? R * (0.52 + 0.1 * more + 0.16 * c.rnd()) : R, { t: t + late, x: p[0], y: p[1] + base * (i ? 0.7 : 1), z: p[2], vx: v[0] * 0.3 + Math.cos(g) * push, vy: v[1] * 0.3 + (c.dir[1] * 0.4 + 0.35 * (c.rnd() - 0.3)) * push, vz: v[2] * 0.3 + Math.sin(g) * push, k: 5 / sec, rise: tall * (i ? (i - 0.6) / (m - 1) : 0.75), q: 0.7 / sec, heat: i ? 0.82 + 0.1 * c.rnd() : 1.05, ...rgb(col, 0.85 + 0.3 * c.rnd()) });
       }
     } else
     for (let i = 0; i < n; i++) {
