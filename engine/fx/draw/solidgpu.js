@@ -2,7 +2,7 @@
 import { AddEquation, CustomBlending, DoubleSide, DynamicDrawUsage, Float32BufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector3 } from 'three';
 import { fogGlsl } from '../../base/draw/fog.js';
 import { CHIP_ROW, SHELL_ROW, TOWER_ROW } from './solids.js';
-const SIDES = 18, STEPS = 8, ROUND = 20, UP = 8;
+const SIDES = 18, STEPS = 8, ROUND = 32, UP = 14;
 /** 各幾個三角形 */
 export const SOLID_TRIS = { chip: 28, tower: SIDES * STEPS * 2, shell: ROUND * UP * 2 };
 export const BLEND = { transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor };

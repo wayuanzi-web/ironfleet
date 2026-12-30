@@ -22,7 +22,7 @@ function fall(c, b) {
 /** 拖在後面的煙：沿著它真的飛過的路排，剛飛出去的那一段最濃；飛得遠就把每一團放大到接得起來 @param {Ctx} c @param {Chip} b @param {{ n: number, s0: number, s1: number, a: number, life: number, heat?: number }} o */
 function smokeTail(c, b, o) {
   const end = min(b.hit ?? b.life, b.life) * 0.92, n = count(c, o.n, 2), q0 = chipAt(b, 0), q1 = chipAt(b, end * 0.5), gap = Math.hypot(q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]) * 2 / n;
-  for (let j = 0; j < n; j++) { const u = (j + 0.6 * c.rnd()) / n, age = end * u, q = chipAt(b, age), thin = 1 - 0.6 * u; puff(c, { t: b.t + age, life: o.life * (0.6 + 0.7 * c.rnd()), x: q[0], y: q[1], z: q[2], s0: max(o.s0, min(gap * 0.6, o.s0 * 4)), s1: max(o.s1 * (1 - 0.5 * u), min(gap, o.s1 * 2.5)), rise: o.s1 * 0.5, q: 0.5, ...rgb(SMOKE.oil, 1 + 2 * c.rnd()), a: o.a * thin, in: 0.04, fade: 1.3, heat: u < 0.35 ? o.heat ?? 0 : 0, cool: 0.3 }); }
+  for (let j = 0; j < n; j++) { const u = (j + 0.4 * c.rnd()) / n, age = end * u, q = chipAt(b, age), thin = 1 - 0.6 * u; puff(c, { t: b.t + age, life: o.life * (0.6 + 0.7 * c.rnd()), x: q[0], y: q[1], z: q[2], s0: max(o.s0, min(gap * 0.95, o.s0 * 7)), s1: max(o.s1 * (1 - 0.5 * u), min(gap * 1.5, o.s1 * 3)), rise: o.s1 * 0.5, q: 0.5, ...rgb(SMOKE.oil, 1 + 2 * c.rnd()), a: o.a * thin * (gap > o.s0 * 7 ? 0.7 : 1), in: 0.008, fade: 1.3, heat: u < 0.35 ? o.heat ?? 0 : 0, cool: 0.3 }); }
 }
 /** 船上飛出來的大塊：厚的、薄的、長的輪著來 */ const WRECK = [SHAPE.slab, SHAPE.plate, SHAPE.beam, SHAPE.plate];
 
@@ -44,7 +44,7 @@ export const SOLID = {
   // 震波：很淡的一層殼。貼著水面的大爆炸，空氣一瞬間結出一片白
   wave: { run: 'once', make(c, a, t) {
     const { p } = c.src(t), R = c.z.waveM * (a.size ?? 1); if (R < 4 || c.many < 0.12) return; const damp = c.wet && c.z.kg > 60 && p[1] - c.floor < R;
-    c.shell({ t, dur: a.dur ?? c.z.waveSec, x: p[0], y: p[1], z: p[2], r0: R * 0.1, r1: R, a: a.power ?? 0.22, floor: c.floor, haze: damp ? 0.16 : 0, seed: c.rnd() });
+    c.shell({ t, dur: a.dur ?? c.z.waveSec, x: p[0], y: p[1], z: p[2], r0: R * 0.1, r1: R, a: a.power ?? 0.16, floor: c.floor, haze: damp ? 0.16 : 0, seed: c.rnd() });
   } },
   chip: { run: 'once', make(c, a, t) {
     const n = count(c, a.n ?? 24, 2), v0 = min(85, sqrt(max(c.z.chipM, 2) * G)) * (a.speed ?? 1), kind = a.kind ?? 'plate', col = CHIP[kind] ?? CHIP.plate, size = max(0.05, min(1.6, 0.075 * c.z.S)) * (a.size ?? 1), { p, v } = c.src(t); let falls = c.near ? 7 : c.many > 0.5 ? 2 : 0, tails = 7;
@@ -58,7 +58,7 @@ export const SOLID = {
     const n = max(1, a.n ?? 6), w = (c.q.sizeM ?? c.z.ballM) * (a.size ?? 0.5), { p, v } = c.src(t), sp = a.speed ?? 12, kind = a.kind ?? 'plate', wreck = kind === 'wreck', col = CHIP[kind] ?? CHIP.plate, life = a.dur ?? 8;
     for (let i = 0; i < n; i++) {
       const d = cone(c.rnd, c.dir, 1.1), s = sp * (0.4 + 0.8 * c.rnd()), b = c.toss({ t: t + (a.wide ?? 0) * i / n, p: [p[0] + (c.rnd() - 0.5) * w, p[1], p[2] + (c.rnd() - 0.5) * w], v: [0, 1, 2].map(j => v[j] * 0.9 + d[j] * s), wind: c.wind.map(q => q * 0.3), drag: a.life ?? 0.12, shape: wreck ? WRECK[i % 4] : SHAPE[kind] ?? 0, size: w * (0.3 + 0.4 * c.rnd()) * (wreck && i % 4 === 0 ? 1.3 : 1), rgb: dim(col, 0.8 + 0.4 * c.rnd()), heat: a.fuel ? 0.9 : 0, cool: 2.5, rest: life, room: max(2, c.level) });
-      if (a.fuel) smokeTail(c, b, { n: wreck ? 30 : 18, s0: w * 0.28, s1: w * (wreck ? 1.1 : 1.6), a: 0.7, life: wreck ? 4.5 : 2.8, heat: a.fuel > 0.5 ? 1 : 0 }); fall(c, b);
+      if (a.fuel) smokeTail(c, b, { n: wreck ? 36 : 18, s0: w * 0.28, s1: w * (wreck ? 1.1 : 1.6), a: 0.7, life: wreck ? 4.5 : 2.8, heat: a.fuel > 0.5 ? 1 : 0 }); fall(c, b);
     }
   } },
   // 漂在水上的木板、箱子、救生筏
