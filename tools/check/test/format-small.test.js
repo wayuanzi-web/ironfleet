@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('path');
 const S = require('../../../engine/schema/index.js');
 const { open, checkOne } = require('../format/pack.js');
+const { draft } = require('../draft.js');
 const { WHY } = require('../../../engine/schema/tables/lang.js');
 const ROOT = path.join(__dirname, '../../..');
 const FILE = 'packs/_fake/campaigns/alpha-1944.json';
@@ -51,4 +52,50 @@ test('開場表不帶船體的破口、會掉的零件：那是畫面的事', ()
   const hulls = Object.values(S.buildSetup(run, B, { chainState: () => ({}) }).tables.hulls);
   assert.ok(hulls.length);
   for (const h of hulls) assert.deepEqual(['breaches', 'drops', 'look'].filter((k) => k in h), []);
+});
+
+// —— 寫壞的檔：說得出是哪一格、哪一筆，不當掉 ——
+const ISLE = 'packs/_fake/campaigns/small-island.json';
+const read = (over) => { const w = open(ROOT, { over }); return (f) => w.read(f); };
+const isle = (make) => { const j = clone(open(ROOT).read(ISLE)); j.segments.find((s) => s.id === 'road').roles.driver.start.at = '@spawn_sea'; make(j); return j; };
+const player = (id, patch) => ({ id, by: 'player', text: 'bar.hits', patch });
+const bad = (j) => draft(ROOT, ISLE, { over: { [ISLE]: j } }).report.list.filter((x) => x.level === 'bad').map((x) => `${x.path} ${x.say}`);
+const pack = (j, over = {}) => S.openCampaign(read({ ...over, [ISLE]: j }), '_fake.small-island', ['common']);
+
+test('代用、規則包寫成別的型別：草稿說得出是哪一格，打包不當掉', () => {
+  for (const [k, v, say] of [['substitutes', [null], /^substitutes\.0 /], ['substitutes', {}, /^substitutes 要寫清單/], ['substitutes', 7, /^substitutes 要寫清單/], ['rules', {}, /^rules 要寫清單/], ['rules', 7, /^rules 要寫清單/]]) {
+    const j = isle((x) => { x[k] = v; });
+    assert.ok(bad(j).some((x) => say.test(x)), `${k} ${JSON.stringify(v)}：${bad(j)}`);
+    assert.ok(pack(j).files);
+  }
+});
+test('補丁把鏈、鏈的步驟或兵器拿掉、寫壞：說得出是哪一筆，不是當掉', () => {
+  const fine = { set: 'segments.road.world.radiusKm', to: 11 };
+  for (const patch of [{ remove: 'chains' }, { set: 'chains', to: null }, { set: 'chains', to: [] }, { remove: 'chains.drive' }, { set: 'chains.drive', to: null }, { remove: 'chains.drive.steps' }, { set: 'chains.drive.steps', to: 7 }, { remove: 'chains.drive.arms' }]) {
+    const a = bad(isle((j) => { j.variants = [player('v', [fine, patch])]; }));
+    assert.deepEqual(a.length && a.filter((x) => !/^variants\.v\.patch\.1 .*走不下去/.test(x)), [], `${JSON.stringify(patch)}：${a}`);
+    const b = bad(isle((j) => { j.challenges = [{ id: 'c', text: 'bar.hits', patch: [patch] }]; }));
+    assert.deepEqual(b.length && b.filter((x) => !/^challenges\.c\.patch\.0 .*走不下去/.test(x)), [], `${JSON.stringify(patch)}：${b}`);
+  }
+});
+test('前一個變化寫壞了，後一個變化帶的新兵器照樣收進包', () => {
+  const item = { id: 'new', side: 'blue', unit: '_fake.peace-boat', at: '@spawn_sea', hdg: 0, order: { do: 'hold' } };
+  const B = pack(isle((j) => { j.variants = [player('broken', [null]), player('v', [{ add: 'segments.road.groups', item }])]; }));
+  assert.ok('packs/_fake/units/peace-boat/unit.json' in B.files);
+});
+test('換到沒有那個潮位的場景：只退那一格，不是整層退掉；檢查只提醒', () => {
+  const at = 'packs/_fake/terrain/odd-dot/terrain.json';
+  const over = { [at]: { ...open(ROOT).read(at), tides: { high: 1.2 } } };
+  const j = isle((x) => {
+    x.variants = [player('v', [{ set: 'segments.road.world.terrain', to: 'odd-dot' }])];
+    x.challenges = [{ id: 'c', text: 'bar.hits', patch: [{ set: 'segments.road.world.tideM', to: '@tide_low' }, { set: 'segments.road.world.radiusKm', to: 11 }] }];
+  });
+  const { list } = checkOne(open(ROOT, { over: { ...over, [ISLE]: j } }), ISLE).report;
+  assert.deepEqual(list.filter((x) => x.level === 'bad' || x.level === 'full'), []);
+  assert.ok(list.some((x) => x.level === 'warn' && x.path === 'challenges.c.patch.0' && /tide_low.*略過/.test(x.say)));
+  const B = pack(j, over);
+  const run = { schema: 1, campaign: B.id, scene: '98乙', chain: 'drive', arms: 'breakthrough', rampage: 0, difficulty: 'normal', challenges: ['c'], variants: ['v'], pickedOrder: null, path: [{ kind: 'seg', step: 'road', seg: 'road', role: 'driver', loadout: null, assists: [], seed: 1, slots: { attackers: { air: 6, ship: 4, fixed: 8, vehicle: 4 } }, restarts: 0, result: null }] };
+  const s = S.buildSetup(run, B, { chainState: () => ({}), howMany: (c) => c.table[0][1] });
+  assert.deepEqual([s.world.radiusKm, s.skipped.length], [11, 1]);
+  assert.match(s.skipped[0], /^challenges\.c\.patch\.0/);
 });
