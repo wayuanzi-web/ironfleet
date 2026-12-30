@@ -192,7 +192,7 @@
   "groundY": 0,
   "sinkCheck": {
     "sinkHash": "e915a712fda7927a",
-    "physics": "66e63b0e6653c084",
+    "physics": "cc3de79339450803",
     "runs": [
       {
         "campaign": "pacific.yamato-1945",
