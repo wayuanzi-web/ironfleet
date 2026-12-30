@@ -19,11 +19,11 @@
   ],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.30",
-  "tris": {"LOD0": 54492, "LOD0-own": 51764, "LOD1": 9988, "LOD2": 1898},
-  "draws": {"LOD0": 90, "LOD1": 8, "LOD2": 1},
+  "tris": {"LOD0": 53948, "LOD0-own": 51220, "LOD1": 9976, "LOD2": 1899},
+  "draws": {"LOD0": 89, "LOD1": 8, "LOD2": 1},
   "nodes": 132,
   "textures": {"count": 1, "halfMB": 0, "fullMB": 0},
-  "bytes": {"far": 383036, "near": 1245148, "close": 0, "texHalf": 88, "texFull": 88},
+  "bytes": {"far": 385596, "near": 1235608, "close": 0, "texHalf": 88, "texFull": 88},
   "size": {"x": 19.86, "y": 38.34, "z": 160.28},
   "materials": ["canvas", "deck", "glass", "hull", "metal", "paint"],
   "joints": {
@@ -140,7 +140,7 @@
     "mount:mg2-p": {"kind": "mount", "at": [-5.6,4.53,66.8], "parent": null, "lenM": 4.38, "size": [3.55,1.6,4.38]}
   },
   "uv1": "e85791e700ed",
-  "fingerprint": "55f1a0caa231",
+  "fingerprint": "a603be18ad99",
   "groundY": 0,
   "sinkCheck": null,
   "sceneCheck": null
