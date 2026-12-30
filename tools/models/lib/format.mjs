@@ -29,7 +29,7 @@ export function check(v, shape, where, bad = []) {
 const must = (s) => ({ must: s });
 const FLAGS = { bakedMarks: 'bool', bakedParts: 'bool', bakedMounts: 'bool', vertexPaint: 'bool', noHull: 'bool', proxy: 'bool' };
 const LOOKS = { grime: 'nn', seams: 'nn', deck: 'wood|steel|linoleum|own', deckTint: ['num'], windows: [['num']], windowPitch: ['num'], ports: [{ z: '!n2', y: '!num', every: '!pos', r: '!pos', at: 'num', open: 'bool' }], steelEnds: 'n2', joint: 'num', cable: 'nn', soot: { top: '!num', half: '!nn', z: '!n2' } };
-const LIMIT = { min: 'num', max: 'num', rate: 'nn' }; const SHAPES = [{ shape: '!box|cylinder|deckhouse|prism|wall', y0: 'num', y1: 'num', pts: ['arr'], top: ['arr'], tops: ['num'], shift: ['num'], round: 'pos', topRound: 'pos', t: 'pos', closed: 'bool', yaw: 'num', pitch: 'num', roll: 'num', mat: 'mat', lib: 'id', at: 'v3', size: 'v3', taper: 'num', from: 'v3', to: 'v3', r: 'pos', r1: 'nn', seg: 'int', lod: 'int', id: 'id' }];
+const LIMIT = { min: 'num', max: 'num', rate: 'nn' }; const SHAPES = [{ shape: '!box|cylinder|deckhouse|prism|wall|loft', rings: ['arr'], mirror: 'bool', y0: 'num', y1: 'num', pts: ['arr'], top: ['arr'], tops: ['num'], shift: ['num'], round: 'pos', topRound: 'pos', t: 'pos', closed: 'bool', yaw: 'num', pitch: 'num', roll: 'num', mat: 'mat', lib: 'id', at: 'v3', size: 'v3', taper: 'num', from: 'v3', to: 'v3', r: 'pos', r1: 'nn', seg: 'int', lod: 'int', id: 'id' }];
 // 上層構造（軍艦樣板）：每一格的意思在 docs/howto/models/format.md
 const LIST = ['arr']; const SUPER = {
   plats: [{ y: '!num', pts: must(['arr']) }], searchlights: { x: '!pos', z: '!arr', y: 'num' }, ladders: LIST, directors: ['v3'],
@@ -84,11 +84,13 @@ export const F = {
 const flat = (l) => Array.isArray(l) && l.every((p) => Array.isArray(p) && p.length === 2 && p.every(isN));
 function shapeErrors(list, where) {
   const bad = []; for (const b of list || []) {
-    const say = (t) => bad.push(`${where}：${{ box: '方塊', cylinder: '圓柱', deckhouse: '甲板室', prism: '柱', wall: '板牆' }[b.shape]} ${b.id ?? ''} ${t}`); const high = isN(b.y0) && (b.tops ? b.tops.length === b.pts?.length && b.tops.every((y) => y > b.y0) : isN(b.y1) && b.y1 > b.y0);
+    const say = (t) => bad.push(`${where}：${{ box: '方塊', cylinder: '圓柱', deckhouse: '甲板室', prism: '柱', wall: '板牆', loft: '放樣' }[b.shape]} ${b.id ?? ''} ${t}`); const high = isN(b.y0) && (b.tops ? b.tops.length === b.pts?.length && b.tops.every((y) => y > b.y0) : isN(b.y1) && b.y1 > b.y0);
     if (b.shape === 'box' && !(b.at && b.size)) say('要寫 at、size'); if (b.shape === 'cylinder' && !(b.from && b.to && b.r)) say('要寫 from、to、r');
     if (b.shape === 'deckhouse' && !(isN(b.y0) && isN(b.y1) && b.y1 > b.y0 && flat(b.pts) && b.pts.length > 1 && b.pts.every((p, i, a) => p[0] >= 0 && (!i || p[1] > a[i - 1][1])))) say('要寫 y0、y1（上面比下面高）與 pts（右舷外形 [x, z]，由前往後，至少兩點）');
     if (b.shape === 'prism' && !(high && flat(b.pts) && b.pts.length > 2 && (!b.top || (flat(b.top) && b.top.length === b.pts.length)))) say('要寫 y0、y1（或 tops：每一點的頂高）與 pts（外形 [x, z]，至少三點）；top 的點數要和 pts 一樣');
     if (b.shape === 'wall' && !(high && b.t && flat(b.pts) && b.pts.length > (b.closed ? 2 : 1))) say('要寫 y0、y1（或 tops：每一點的頂高）、t（板厚）與 pts（[x, z]，至少兩點，圍一圈至少三點）');
+    if (b.shape === 'loft') { const R = b.rings || []; const n = Math.max(0, ...R.map((q) => q.length)); if (R.length < 2 || n < 3 || !R.every((q) => q.every((p) => Array.isArray(p) && p.length === 3 && p.every(isN)))) say('要寫 rings（由頭到尾至少兩圈，每一圈至少三個點 [x, y, z]）'); else if (!R.every((q, i) => q.length === n || (q.length === 1 && (i === 0 || i === R.length - 1)))) say(`每一圈的點數要一樣（最多的有 ${n} 點）；只有頭尾可以只寫一點，收成尖的`); }
+    if (b.shape !== 'loft' && (b.rings || b.mirror !== undefined)) say('不能寫 rings、mirror，只有 loft 用得到');
     if (b.round && b.tops) say('倒圓（round）以後點數會變，不能同時寫 tops'); if (b.shift && b.shift.length !== 2) say('的 shift 要是 [x, z]'); if (b.shape !== 'box' && (b.yaw || b.pitch || b.roll)) say('不能寫 yaw、pitch、roll，只有方塊可以轉');
   } return bad;
 }
