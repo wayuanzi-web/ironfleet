@@ -1,3 +1,4 @@
-import { forms } from './forms.mjs';
+import test from 'node:test';
+import { form, NAME } from './forms.mjs';
 
-forms(['column', 'line', 'ring']);
+for (const type of ['column', 'line', 'ring']) test(NAME(type), () => form(type));
