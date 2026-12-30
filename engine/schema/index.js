@@ -6,11 +6,8 @@ export { expand, picksOf, pickOf, combosOf, stepId } from './expand.js';
 export { ready } from './ready.js';
 export { openCampaign } from './bundle.js';
 export { buildSetup } from './setup.js';
-<<<<<<< HEAD
 export { goalOf } from './goal.js';
-=======
 export { routeParts } from './route.js';
->>>>>>> origin/main
 export { lineOf, startLine, markLine, fitLine, linePlay, linePassed, lineStatus } from './mainline.js';
 export { fitRun, lastResort, RUN_SCHEMA } from './run.js';
 export { checkCampaign, mixesOf } from './campaign.js';
