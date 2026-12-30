@@ -15,6 +15,8 @@
 4. 分區、槍口、掛點、眼睛、切面寫在 `patch.json`。`cuts` 的位置要和 plan 的 `cuts` 一樣。
 5. `npm run models -- build 某型`、`inspect 某型`，再開展示頁看圖。
 
+遠距層由 `plane/far.mjs` 自動做：`gear…`、`door…` 開頭的關節，和 `drops` 裡有 `pick` 的零件，每一層都各自一個節點，遠看也能收、能掉（規則見 [format.md](format.md) 的 `of`）。減面後變薄、變暗的細長零件，用 `distant` 的 `keep` 圈起來照原樣留。不用樣板的飛機也能直接叫 `distant`，F/A-18E 就是。
+
 **不改 `plane/`。** 缺零件先用下面的「換掉一個零件」；兩架以上都要的，再加進樣板，並確認零戰五二型的成品沒變。改了 `plane/`，用它的飛機全部會重建。
 
 ## 參數
