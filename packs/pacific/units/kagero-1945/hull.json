@@ -1,7 +1,7 @@
 {
   "id": "pacific.kagero-1945",
   "schema": 1,
-  "from": {"zonesSrc": "27a4ccf3528525a5", "params": "6de967dd21f37b1d", "zoneList": "60f438604d76387b"},
+  "from": {"zonesSrc": "dce6a698f9868ee7", "params": "6de967dd21f37b1d", "zoneList": "60f438604d76387b"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-6.99,-3.76,-59.25], "hi": [6.99,21.01,59.25]},
   "zones": [
@@ -254,6 +254,22 @@
     "blast_magazine_3": {"at": [0,4.4,-9], "dir": [0,1,0], "sizeM": 8, "zone": "magazine-3"}
   },
   "chunks": {},
+  "look": {
+    "grime": 1,
+    "seams": 1,
+    "deck": "linoleum",
+    "steelEnds": [-43.6,47],
+    "joint": -22.6,
+    "cable": 0.82,
+    "soot": {"top": 13.6, "half": 2.6, "z": [-14,12]},
+    "windows": [[9.88,10.72,-30,-25.2]],
+    "windowPitch": [0.56,0.045],
+    "ports": [
+      {"z": [-48,-24], "y": 3.05, "every": 2.4, "r": 0.2},
+      {"z": [31,50], "y": 2.35, "every": 2.4, "r": 0.2},
+      {"z": [-49.2,-23.6], "y": 4.6, "every": 1.7, "at": 48.3, "r": 0.165, "open": true}
+    ]
+  },
   "eyes": {},
   "marks": {},
   "kits": {},
