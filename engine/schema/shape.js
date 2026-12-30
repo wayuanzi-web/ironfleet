@@ -6,7 +6,14 @@ import { LOCAL } from './checks/local.js';
 export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** 查表一律用這個：名字是 constructor、toString 時，直接查會查到程式語言自己的東西 */
 const own = (table, k) => (table && Object.hasOwn(table, k) ? table[k] : undefined);
-export const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+/** 複製一份純資料。每展開一種玩法就要一份，JSON 那一種寫法慢好幾倍 */
+export const clone = (v) => {
+  if (!v || typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(clone);
+  const o = {};
+  for (const k of Object.keys(v)) if (v[k] !== undefined && k !== '__proto__') o[k] = clone(v[k]);
+  return o;
+};
 const cut = (v, n = 80) => { const s = JSON.stringify(v) ?? '沒寫'; return s.length > n ? `${s.slice(0, n)}…` : s; };
 /** 打錯字時猜一個：大小寫、單複數、差一兩個字 */
 export function near(word, list) {
@@ -98,15 +105,17 @@ export const KINDS = {
     if (typeof v === 'string') { if (v[0] === '@') c.anchor(v, p); else c.want(t, v, p); } else c.check(SPOTS, v, p);
   },
   anchor(t, v, p, c) { if (typeof v !== 'string' || v[0] !== '@') c.want(t, v, p); else c.anchor(v, p, t.p); },
-  grp(t, v, p, c) { c.who(v, p); },
+  grp(t, v, p, c) { c.who(v, p, t.solid); },
   grps(t, v, p, c) {
-    if (!Array.isArray(v)) return c.who(v, p);
+    if (!Array.isArray(v)) return c.who(v, p, t.solid);
     if (!v.length) c.want(t, v, p);
-    v.forEach((x, i) => c.who(x, join(p, i)));
+    v.forEach((x, i) => c.who(x, join(p, i), t.solid));
     return undefined;
   },
   after(t, v, p, c) {
-    if (typeof v !== 'string' || !(AFTER.includes(v) || own(CONDITIONS, v) || !c.scope || c.scope.events.has(v))) c.want({ s: `條件代號、${AFTER.join('、')} 或這一段事件的 id` }, v, p);
+    const want = `條件代號、${AFTER.join('、')} 或這一段事件的 id`;
+    if (typeof v !== 'string') c.want({ s: want }, v, p);
+    else if (!(AFTER.includes(v) || own(CONDITIONS, v) || !c.scope || c.scope.events.has(v))) c.report.miss(p, `要寫${want}，現在是 ${cut(v)}`, v);
   },
   cond(t, v, p, c) { c.condition(v, p); },
   order(t, v, p, c) { c.command(v, p); },
@@ -148,7 +157,7 @@ export function fits(t, v) {
     case 'any': return true;
     case 'str': case 'text': case 'after': return typeof v === 'string';
     case 're': return typeof v === 'string' && t.re.test(v);
-    case 'grp': return typeof v === 'string';
+    case 'grp': return typeof v === 'string' && v[0] !== '@';
     case 'grps': return typeof v === 'string' || (Array.isArray(v) && v.every((x) => typeof x === 'string'));
     case 'bool': return typeof v === 'boolean';
     case 'nul': return v === null;
@@ -200,10 +209,12 @@ export function makeChecker(report, look = {}) {
       if (there === false) report.full(p, `${MISSING[kind] ?? '找不到'}：${id}`);
       else if (typeof there === 'string') report.full(p, `${there}：${id}`);
     },
-    who(v, p) {
+    /** solid＝命令的對象：不收接點 */
+    who(v, p, solid) {
       if (typeof v !== 'string' || !v) return c.want(T.grp, v, p);
+      if (v[0] === '@' && solid) return report.bad(p, `命令的對象只收分隊、角色、集合，不收接點 ${v}：打一塊地用 attack-area 的 area 或 at，守一個地方用 patrol 的 area 或 hold 的 at，去一個地方用 goto 的 at`);
       if (v[0] === '@') return c.anchor(v, p);
-      if (c.scope && !c.scope.names.has(v)) report.bad(p, `這一段沒有叫 ${JSON.stringify(v)} 的分隊、角色或集合${near(v, c.scope.names)}`);
+      if (c.scope && !c.scope.names.has(v)) report.miss(p, `這一段沒有叫 ${JSON.stringify(v)} 的分隊、角色或集合${near(v, c.scope.names)}`, v);
       return undefined;
     },
     anchor(v, p, only) {
@@ -214,7 +225,7 @@ export function makeChecker(report, look = {}) {
       if (kind === TIDE) {
         if (only && !only.includes(TIDE)) return report.bad(p, `${v} 是潮位，這一格要 ${only.map((x) => `@${x}`).join('、')}`);
         if (s?.sea) return report.bad(p, '純海面沒有潮位表，直接寫公尺');
-        if (s?.tides && !Object.hasOwn(s.tides, n.slice(TIDE.length))) report.full(p, `場景 ${s.terrain} 沒有潮位 ${v}${near(n.slice(TIDE.length), Object.keys(s.tides))}`);
+        if (s?.tides && !Object.hasOwn(s.tides, n.slice(TIDE.length))) report.lack(p, `場景 ${s.terrain} 沒有潮位 ${v}${near(n.slice(TIDE.length), Object.keys(s.tides))}`);
         return undefined;
       }
       const inSets = Boolean(s?.anchors?.sets && Object.hasOwn(s.anchors.sets, n));
@@ -226,7 +237,7 @@ export function makeChecker(report, look = {}) {
       if (only?.length && !inSets && !only.includes(kind)) return report.bad(p, `${v} 不能用在這一格，要 ${only.map((x) => `@${x}`).join('、')} 開頭的`);
       if (!s) return undefined;
       if (s.sea && !s.anchors.anchors[n]) return report.bad(p, `這一段沒有宣告接點 ${v}，寫進 world.anchors${near(n, Object.keys(s.anchors.anchors))}`);
-      if (!s.sea && s.anchors && !inSets && !s.anchors.anchors?.[n]) return report.full(p, `場景 ${s.terrain} 沒有接點 ${v}${near(n, Object.keys(s.anchors.anchors ?? {}))}`);
+      if (!s.sea && s.anchors && !inSets && !s.anchors.anchors?.[n]) return report.lack(p, `場景 ${s.terrain} 沒有接點 ${v}${near(n, Object.keys(s.anchors.anchors ?? {}))}`);
       return undefined;
     },
     object(n, v, p) {

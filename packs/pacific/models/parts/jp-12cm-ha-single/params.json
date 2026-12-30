@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "note": "自動產生，不要手改：tools/models/patches/ship/parts.mjs。四五口徑十年式 12 公分高角砲單裝，有輕便前盾。左右能轉一整圈、每秒 10 度；俯仰 −10 到 75 度、每秒 6.5 度，是有動力的型式，人力的更慢。船上的射界用 arc 另外寫",
+ "shapes": [
+  {"id":"base","shape":"cylinder","mat":"paint","lib":"steel-hull","from":[0,0,0],"to":[0,0.18,0],"r":0.95,"seg":18},
+  {"id":"pedestal","shape":"cylinder","mat":"paint","lib":"steel-hull","from":[0,0.16,0],"to":[0,0.95,0],"r":0.72,"seg":14,"r1":0.5},
+  {"id":"carriage","shape":"box","mat":"paint","lib":"steel-hull","at":[0,0.8,0.15],"size":[1.15,0.28,1.5]},
+  {"id":"platform","shape":"box","mat":"paint","lib":"steel-hull","at":[0,0.22,0.75],"size":[2.5,0.08,2]},
+  {"id":"cheek","shape":"box","mat":"paint","lib":"steel-hull","at":[0.42,1,0.1],"size":[0.16,0.95,0.95],"taper":0.25},
+  {"id":"cheek-2","shape":"box","mat":"paint","lib":"steel-hull","at":[-0.42,1,0.1],"size":[0.16,0.95,0.95],"taper":0.25},
+  {"id":"platform-stay","shape":"box","mat":"metal","lib":"metal-bare","at":[0.8,0.28,0.35],"size":[0.1,0.6,0.1]},
+  {"id":"platform-stay-2","shape":"box","mat":"metal","lib":"metal-bare","at":[-0.8,0.28,0.35],"size":[0.1,0.6,0.1]},
+  {"id":"seat","shape":"box","mat":"paint","lib":"paint-matte","at":[1.02,0.85,0.75],"size":[0.4,0.08,0.4]},
+  {"id":"seat-2","shape":"box","mat":"paint","lib":"paint-matte","at":[-1.02,0.85,0.75],"size":[0.4,0.08,0.4]},
+  {"id":"seat-post","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[1.02,0.28,0.75],"to":[1.02,0.86,0.75],"r":0.05,"seg":6},
+  {"id":"seat-post-2","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[-1.02,0.28,0.75],"to":[-1.02,0.86,0.75],"r":0.05,"seg":6},
+  {"id":"gear","shape":"box","mat":"paint","lib":"steel-hull","at":[0.72,1.1,0.2],"size":[0.42,0.4,0.5]},
+  {"id":"gear-2","shape":"box","mat":"paint","lib":"steel-hull","at":[-0.72,1.1,0.2],"size":[0.42,0.4,0.5]},
+  {"id":"wheel","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[0.94,1.35,0.2],"to":[1,1.35,0.2],"r":0.24,"seg":12,"lod":0},
+  {"id":"wheel-2","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[-0.94,1.35,0.2],"to":[-1,1.35,0.2],"r":0.24,"seg":12,"lod":0},
+  {"id":"shield-arm","shape":"box","mat":"metal","lib":"metal-bare","at":[0.52,1.15,-0.55],"size":[0.1,0.12,0.75]},
+  {"id":"shield-arm-2","shape":"box","mat":"metal","lib":"metal-bare","at":[-0.52,1.15,-0.55],"size":[0.1,0.12,0.75]},
+  {"id":"shield","shape":"box","mat":"paint","lib":"steel-hull","at":[0.72,0.75,-0.95],"size":[0.92,1.75,0.06],"pitch":0.12},
+  {"id":"shield-2","shape":"box","mat":"paint","lib":"steel-hull","at":[-0.72,0.75,-0.95],"size":[0.92,1.75,0.06],"pitch":0.12},
+  {"id":"shield-side","shape":"box","mat":"paint","lib":"steel-hull","at":[1.2,0.75,-0.62],"size":[0.06,1.6,0.72],"yaw":-0.18},
+  {"id":"shield-side-2","shape":"box","mat":"paint","lib":"steel-hull","at":[-1.2,0.75,-0.62],"size":[0.06,1.6,0.72],"yaw":0.18},
+  {"id":"sight","shape":"box","mat":"paint","lib":"paint-matte","at":[0.62,1.95,-0.2],"size":[0.12,0.16,0.5],"lod":0},
+  {"id":"sight-2","shape":"box","mat":"paint","lib":"paint-matte","at":[-0.62,1.95,-0.2],"size":[0.12,0.16,0.5],"lod":0},
+  {"id":"sight-arm","shape":"box","mat":"metal","lib":"metal-bare","at":[0.5,1.8,-0.15],"size":[0.3,0.18,0.12],"lod":0},
+  {"id":"sight-arm-2","shape":"box","mat":"metal","lib":"metal-bare","at":[-0.5,1.8,-0.15],"size":[0.3,0.18,0.12],"lod":0}
+ ],
+ "yaw": {"min":-3.142,"max":3.142,"rate":0.175},
+ "guns": [
+  {"at":[0,1.75,0],"muzzle":[0,0,-4.55],"pitch":{"min":-0.174,"max":1.309,"rate":0.113},"shapes":[{"id":"breech","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0,1.05],"to":[0,0,0.2],"r":0.25,"seg":12},{"id":"sleeve","shape":"box","mat":"paint","lib":"steel-hull","at":[0,-0.27,-0.35],"size":[0.5,0.54,1.5]},{"id":"recoil","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0.32,0.5],"to":[0,0.32,-1.25],"r":0.11,"seg":8},{"id":"recoil-low","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,-0.3,0.4],"to":[0,-0.3,-1],"r":0.1,"seg":8},{"id":"barrel","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0,0,-0.3],"to":[0,0,-4.55],"r":0.155,"seg":12,"r1":0.095},{"id":"bore","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[0,0,-4.53],"to":[0,0,-4.56],"r":0.062,"seg":8},{"id":"trunnion","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[0.2,0,0],"to":[0.45,0,0],"r":0.13,"seg":10},{"id":"trunnion-2","shape":"cylinder","mat":"metal","lib":"metal-bare","from":[-0.2,0,0],"to":[-0.45,0,0],"r":0.13,"seg":10}]}
+ ]
+}

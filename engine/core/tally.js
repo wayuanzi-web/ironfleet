@@ -54,6 +54,8 @@ export function pile(c, l) {
   if (EVERY.includes(name)) return has.reduce((a, b) => b.have < a.have ? b : a);
   if (best(c)) return has.reduce((a, b) => b.have > a.have ? b : a);
   const add = (/** @type {'have' | 'of'} */ k) => has.reduce((n, t) => n + t[k], 0);
+  // 記了數過哪幾個的：同一個只算一次。沒記的（以前的紀錄）照加
+  if (has.some(t => t.who)) { const who = [...new Set(has.flatMap(t => t.who ?? []))]; return { have: who.length + has.reduce((n, t) => n + (t.who ? 0 : t.have), 0), of: Math.max(...has.map(t => t.of)), who }; }
   return { have: add('have'), of: name === 'state-time' ? add('of') : Math.max(...has.map(t => t.of)) };
 }
 /** 有上限的：超過了就回不來 @param {any} c */
