@@ -73,7 +73,7 @@ export const seat = {
 ## 3. 生命週期與出錯
 | 順序 | 叫什麼 | 什麼時候 |
 |---|---|---|
-| 1 | `ViewPart.load()` | 載入頁；拒絕就給「重試」，不會叫 `start` |
+| 1 | `ViewPart.load()` | 載入頁；拒絕就給「重試」，不會叫 `start`。`create()` 起就能用 `PartApi.widget`，開打以前先藏著 |
 | 2 | `ViewPart.start(snap)` | 第一格之前；還原存檔也叫 |
 | 3 | `ViewPart.onEvent(ev)`，再 `ViewPart.frame(f)` | 每一格；事件照發生順序 |
 | 4 | `ViewPart.end(result)` | 收到 `end` 事件之後一次；中途離開不叫 |
@@ -86,6 +86,8 @@ export const seat = {
 | `rules.js` | 直接停，印出第幾步 | 這一段不再叫它；結算少那一張圖，輸贏與星星不受影響 |
 | `view.js` | 直接停 | 連續 3 格出錯就關掉它的畫面，繼續打 |
 | 座位包、模擬 | 直接停 | 暫停、存檔、給「重來這一段」 |
+| `buildSetup()`、`createBattle()`、坐進去 | 直接停 | 留在載入頁，給「重試」「回時間線」 |
+| 場面自己（鏡頭、海天、畫） | 直接停 | 連續 3 格出錯就停下來，給「重來這一段」 |
 
 ## 4. 外殼怎麼開一場
 1. 整場紀錄 `ChainRun` 加一筆 `result: null` 的這一段，存起來。

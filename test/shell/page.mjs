@@ -5,16 +5,17 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../base/serve.mjs';
 import { rows as boxes } from '../base/plane-fixture.mjs';
-/** @param {import('playwright').Browser} browser @param {{ plain?: boolean, scale?: number, size?: { width: number, height: number } }} [o] */
-export async function open(browser, { plain = false, scale = 1, size = { width: 844, height: 390 } } = {}) {
+/** @param {import('playwright').Browser} browser @param {{ plain?: boolean, bench?: boolean, scale?: number, size?: { width: number, height: number } }} [o] */
+export async function open(browser, { plain = false, bench = false, scale = 1, size = { width: 844, height: 390 } } = {}) {
   /** `plain`＝全用方塊；不然有下載的就用真的，沒下載的才用方塊 */
   const made = files('out/assets/'), list = JSON.parse(made['model.json']), need = Object.keys(list.rows).filter((id) => plain || !list.rows[id]), box = await boxes(Object.fromEntries(need.map((id) => [id, {}])));
   made['model.json'] = JSON.stringify({ ...list, rows: { ...list.rows, ...box.rows } });
-  const html = readFileSync(join(ROOT, 'test/shell/demo/index.html'), 'utf8').replace('./vendor/three.module.min.js', '/node_modules/three/build/three.module.js').replace('./vendor/addons/', '/node_modules/three/examples/jsm/').replace('<script type="importmap">', '<script>window.requestAnimationFrame=(f)=>0;</script><script type="importmap">');
+  const html = readFileSync(join(ROOT, 'test/shell/demo/index.html'), 'utf8').replace('./vendor/three.module.min.js', '/node_modules/three/build/three.module.js').replace('./vendor/addons/', '/node_modules/three/examples/jsm/').replace('<script type="importmap">', '<script>window.requestAnimationFrame=(f)=>0;</script><script type="importmap">').replace('src="./test/shell/demo/main.js"', bench ? 'src="./test/shell/bench.js"' : '$&');
   const web = await serve((p) => (p === '/' ? { body: html, type: 'text/html; charset=utf-8' } : p.slice(1) in made ? { body: made[p.slice(1)], type: 'application/json' } 
     : box.files.has(p.split('/').pop()) ? { body: box.files.get(p.split('/').pop()) } : null)), page = await browser.newPage({ viewport: size, deviceScaleFactor: scale }), bad = [];
   page.on('pageerror', (e) => bad.push(e.stack)); page.on('console', (m) => { if (/error|warning/.test(m.type())) bad.push(m.text()); });
-  await page.goto(`${web.url}/`); await page.waitForFunction(() => window.shell?.flow.state === 'fight', null, { timeout: 60000, polling: 200 }).catch((e) => { bad.push(String(e)); });
+  await page.goto(`${web.url}/`); if (bench) return { web, page, bad }; // 外殼由測試自己開，見 bench.js
+  await page.waitForFunction(() => window.shell?.flow.state === 'fight', null, { timeout: 60000, polling: 200 }).catch((e) => { bad.push(String(e)); });
   await page.evaluate(() => { window.frames = async (sec, dt = 0.1) => { const paint = shell.base.paint; try { shell.base.paint = () => {}; for (let n = Math.round(sec / dt); n > 0; n--) { shell.frame(dt); if (n % 10 === 0) await new Promise((r) => setTimeout(r, 0)); } } finally { shell.base.paint = paint; } }; });
   return { web, page, bad, /** 只算不畫，最後畫兩格 */ run: (sec) => page.evaluate(async (sec) => { await window.frames(sec); shell.frame(0.02); shell.frame(0.02); }, sec) };
 }

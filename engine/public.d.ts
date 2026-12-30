@@ -798,11 +798,11 @@ export interface PartApi {
   text(id: TextId, args?: TextArgs): string;
   /** 排進提示佇列，照優先序顯示。同一句還在畫面上就不重複 */
   prompt(p: Prompt): void;
-  /** 做一個操控零件。種類與參數照手冊6「共用零件」。【失敗】不認得的種類、參數不合：丟例外（程式錯） */
+  /** 做一個操控零件。種類與參數照手冊6「共用零件」。【何時】`create()` 起隨時都可以；開打以前先藏著。【失敗】不認得的種類、參數不合：丟例外（程式錯） */
   widget(kind: WidgetKind, params: Json): Widget;
   /** 【失敗】還沒載到、載不到、聲道滿：不響、不擋、記一筆 */
   sound(id: string, o?: SoundOpts): void;
-  /** 請求時間倍率。座位包算 `"seat"`，範圍再夾到座位檔的 `timeScale`；玩法零件算 `"mode"`。回傳的函式＝收回；dispose 時自動收回 */
+  /** 請求時間倍率。座位包算 `"seat"`，範圍再夾到座位檔的 `timeScale`；玩法零件算 `"mode"`。回傳的函式＝收回；dispose 時自動收回。【何時】`start()` 以後；開打以前時鐘還沒有，叫了不算 */
   requestRate(want: number, forSec?: number): () => void;
   /** 世界座標 → 螢幕；在背後回傳 null */
   project(p: Vec3): readonly [x: number, y: number] | null;
@@ -985,7 +985,7 @@ export interface SaveStore {
   records(): readonly RecordEntry[];
   /** 【何時】整條鏈打完一次。比原來那一格差就不蓋。【失敗】存不進去：這次開著的仍有效、提示一句 */
   addRecord(r: RecordEntry): void;
-  /** 進度：學過哪些動作、每一場上次選了什麼、圖鑑 */
+  /** 進度：學過哪些動作、每一場上次選了什麼、圖鑑、最後記過戰績的是哪一份結果 */
   progress(): Json;
   /** 【失敗】同 `setSettings` */
   setProgress(patch: Json): void;

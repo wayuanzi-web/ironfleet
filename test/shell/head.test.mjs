@@ -36,7 +36,7 @@ test('存檔版本不合：從這一段的開頭來，不當掉', async () => {
 
 test('按離開：等結果、結算；重來這一段次數加一', async () => {
   const { flow, log } = await start(rig()); for (let i = 0; i < 60; i++) flow.frame(1 / 60);
-  assert.equal(flow.leave(), ''); assert.equal(flow.left, true); for (let i = 0; i < 600 && flow.state === 'fight'; i++) flow.frame(1 / 60); await settle();
+  assert.equal(flow.left, false); assert.equal(flow.leave(), ''); for (let i = 0; i < 600 && flow.state === 'fight'; i++) flow.frame(1 / 60); await settle();
   assert.equal(flow.state, 'result'); assert.ok(log.some((x) => x.startsWith('result:lose')));
   flow.redo(); await settle(); await settle(); assert.equal(flow.state, 'fight'); assert.equal(flow.run.path[0].restarts, 1); assert.equal(flow.left, false);
 });
@@ -65,5 +65,5 @@ test('模擬丟例外：停下來、講是哪裡、選重來就從這一段開�
 
 test('演出要停就停、還要演就等，演完才結算', async () => {
   const place = { stop: false, busy: true }, r = await start(rig({ place })), live = r.flow.place; live.busy = true; await play(r.flow, 90); assert.equal(r.flow.state, 'fight'); assert.ok(r.flow.battle.result());
-  live.busy = false; live.stop = true; r.flow.frame(1 / 60); await settle(); assert.equal(r.flow.state, 'fight'); live.stop = false; r.flow.frame(1 / 60); await settle(); assert.equal(r.flow.state, 'result');
+  live.busy = false; live.stop = true; r.flow.frame(1 / 60); await settle(); assert.equal(r.flow.state, 'fight'); assert.equal(r.flow.battle.snapshot().pausedBy, 'cine'); live.stop = false; r.flow.frame(1 / 60); await settle(); assert.equal(r.flow.state, 'result');
 });

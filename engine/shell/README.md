@@ -9,20 +9,42 @@ import { openCampaign } from '../engine/schema/index.js';
 import { openSave } from '../engine/save/index.js';
 let shell;
 const save = openSave({ engine, schema: SAVE_SCHEMA, content: () => content, onFail: () => shell?.unsaved() });
-shell = openShell({ root, canvas, campaign: openCampaign(讀檔的, '包.場'), engine, content, save, pads, fx, models, behaviors, weapons, sense, seats });
+shell = openShell({ root, canvas, campaign: openCampaign(讀檔的, '包.場'), engine, content, save, pads, fx, models, behaviors, weapons, sense, seats, home: 回首頁 });
 shell.run();                                                          // 自己每一格走；測試可以自己叫 frame(秒)
 await shell.start({ campaign: '包.場', scene, chain, arms });          // 開一條鏈
-await shell.resume();                                                 // 接著打；空字串＝接上了，不然是原因
+await shell.resume();                                                 // 接著打：{ at, why }，見下面
 ```
 會跑的完整例子：`test/shell/demo/main.js`。每一樣要交什麼寫在 `index.js` 的 `ShellOptions`。
 
 - 頁面先把內容讀好再交進來；外殼只在開一段時抓模型、場景與沉沒檔。
 - `engine` 從 `engine/VERSION` 拿，由打包寫進頁面；`content` 是這一包內容的雜湊。兩個都會進存檔，配不上就不接。
+- `home` 一定要給：「回時間線」按了去哪。沒給會停在空白畫面。
+- `shell.base`、`shell.stage` 用的時候現拿，不要存起來：玩家改畫質會換一份。
 - `modes`、`rules` 沒給就是「沒有玩法零件」：照任務判輸贏，不多記分。
-- 好幾段的鏈要給 `route`（核心的 `makeRoute()` 做的）；一段的不用。
+- 好幾段的鏈要給 `route`：核心的 `makeRoute()` 回傳的那一份整個交進來，外殼用其中五支（`nextStep`、`outlook`、`redo`、`settleChain`，和組開場時疊前面幾段的 `chainState`）；一段的不用給。
+
+## 離開與接著打
+- 打到一半按「回時間線」：進度留著，下次 `resume()` 接得回來。暫停頁、載入失敗、壞掉的卡都一樣。**只有在結算頁離開才清掉。**
+- `resume()` 回傳 `{ at, why }`：
+
+| `at` | 意思 | `why` |
+|---|---|---|
+| `here` | 接到同一刻 | 空字串 |
+| `seg` | 從這一段的開頭；或本來就停在段與段之間、結算頁 | 退回開頭的原因：`engine` `schema` `content`（版本不同）、`expired`（放太久）、`broken`；本來就停在那裡的是空字串 |
+| `none` | 沒得接 | `none` 沒有、`gone` 路線不在了、`expired`、`broken` |
+
+  退回開頭而且有原因的，畫面自己會提示一句。內容換過、丟掉了什麼，一樣一筆在 `shell.notes`。
+- 戰績一份結果只記一次：最後記過哪一份存在 `save.progress().recorded`，停在結算頁關掉再接回來不會多記。
+- 戰績的鍵是 `戰役/場次/角色/兵器/r幾倍/難度`，寫進手機與備份碼，**寫法不能改**。
+
+## 什麼時候停
+暫停頁、直的拿、切到背景、畫面中斷，都是把時鐘停住。直的轉回來、畫面救回來以後倒數三秒才走；切到背景回來停在暫停頁。畫面 8 秒救不回來就重新載入；一分鐘內第二次，出一張卡請玩家自己重開。
+
+## 改設定
+字級、色盲、音量、按鍵：馬上變。**畫質、省流量**要重開底座：按「繼續」時先存在記憶體、整套重開、接回同一刻，再倒數；沒在打的時候改的，下一次載入就用新的。
 
 ## 出錯怎麼辦
-照[契約第 3 節](../CONTRACT.md)的失敗表。`guard.js` 一件一件包起來：載入壞了可以再試、每一格連壞 3 次才關掉那一件、收尾一定全部收、規則壞了少那一張圖照樣結算。座位或模擬壞了就停下來，給「重來」和「回首頁」。`draft: true`＝任何錯直接停，測試用。發生過什麼都在 `shell.notes`，按「回報問題」會一起複製。
+照[契約第 3 節](../CONTRACT.md)的失敗表。組開場、載模型、開戰、坐進去、第一格，哪一步壞了都留在載入頁，給「重試」「回時間線」；抓不到檔才說網路，其他的說開不起來。`guard.js` 一件一件包起來：載入壞了可以再試、每一格連壞 3 次才關掉那一件、收尾一定全部收、規則壞了少那一張圖照樣結算。座位或模擬壞了、整個場面連壞 3 格，就停下來，給「重來」和「回首頁」。`draft: true`＝任何錯直接停，測試用。發生過什麼都在 `shell.notes`，按「回報問題」會一起複製。
 
 ## 檔案
 | 檔 | 做什麼 | 碰畫面 |
@@ -33,18 +55,21 @@ await shell.resume();                                                 // 接著�
 | `guard.js` | 失敗表 | 不會 |
 | `stage.js` | 一段的場面：載入、放單位、鏡頭、特效、沉沒片子、收乾淨 | 會 |
 | `looks.js` | 看的鍵：換視角、看後面、看目標 | 不會 |
+| `veil.js` | 片子下緣那一條、「正在恢復畫面」、恢復後的倒數 | 會 |
 | `cues.js` | 事件變成提示 | 不會 |
 | `result.js` | 結算頁的內容、分數、成績 | 不會 |
 
 ## 一定要守的
-- 核心一律 `marks: false`；存檔只在暫停、過段、切到背景。每 10 秒算一次雜湊會讓畫面頓。
+- 核心一律 `marks: false`；每 10 秒算一次雜湊會讓畫面頓。
+- 存檔先只在暫停、過段、切到背景時存。規定是每 12 秒也存一次，等壓力測試頁在手機量到「存一次幾毫秒」再打開。
+- 有沒有按過離開、在不在等結果，每一格問核心（`Snapshot.closing`、`why()`），外殼不自己記。
 - `flow.js` 先問下一步，再收舊的一段；選擇時畫面停在最後一格。
 - 沉沒的片子放映時不推進模擬，按鍵整層收起。
 - 結算看 `ok`，不自己拿 `have`、`need` 比。
 
 ## 測
 ```text
-node --test test/shell/*.test.mjs                一段走到底、存檔接回、失敗表、瀏覽器連換 10 段（約 40 秒）
+node --test test/shell/*.test.mjs                一段走到底、存檔接回、失敗表、瀏覽器連換 10 段（約 3 分鐘）
 node test/shell/step.mjs 船 我方機 敵機            模擬每一步花多久
 node test/shell/demo/build.mjs                   打包試玩頁
 ```

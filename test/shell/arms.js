@@ -4,7 +4,7 @@ import { ship as hull, WEAPONS as FAKE } from '../../engine/core/test/fakes.js';
 import { makeFlood } from '../../engine/ship/flood/index.js';
 const GUN = '_trial.gun', DART = '_trial.dart';
 /** 這架飛機多出來的三格：真的 unit.json 還沒有掛載與機槍 */
-export const fit = { loadouts: { default: { stores: [{ station: 'bomb0', store: DART, count: 4 }, { station: 'bomb1', store: DART, count: 4 }], recommended: true } }, mounts: [{ weapon: GUN, zone: 'nosebay', crew: 'player', rounds: 578 }] };
+export const fit = { loadouts: { default: { stores: [{ station: 'bomb0', store: DART, count: 4 }, { station: 'bomb1', store: DART, count: 4 }], recommended: true }, light: { stores: [{ station: 'bomb0', store: DART, count: 2 }, { station: 'bomb1', store: DART, count: 2 }] } }, mounts: [{ weapon: GUN, zone: 'nosebay', crew: 'player', rounds: 578 }] };
 const KEYS = /** @type {Record<string, string>} */ ({ 'fire.main': GUN, 'drop.main': DART });
 
 /** 飛的部分整個用真的，只多開火 */

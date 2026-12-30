@@ -8,11 +8,12 @@ import { RECIPES } from '../fx/index.js';
 import { expandSeat } from '../padkit/seat.js';
 import { openPanels } from '../padkit/panels/index.js';
 import { CLOSING } from './cues.js';
-import { makeFlow } from './flow.js';
+import { ALONE, makeFlow } from './flow.js';
 import { guardRules } from './guard.js';
 import { entryOf, keyOf, resultOf } from './result.js';
-import { lastSeg, openRun } from './run.js';
+import { lastSeg, open as unfinished, openRun } from './run.js';
 import { makeStage } from './stage.js';
+import { makeFilm, makeRepair } from './veil.js';
 export { makeFlow } from './flow.js';
 export { guardParts, guardRules } from './guard.js';
 export { openRun } from './run.js';
@@ -23,8 +24,8 @@ export { SAVE_SCHEMA } from '../core/index.js';
 /** @typedef {import('../padkit/panels/kit.js').Line} Line */
 /** 沒有玩法零件的規則：什麼都不記 @type {import('../public.d.ts').ModeRules} */
 const PLAIN = { id: /** @type {any} */ ('plain'), start: () => ({}), end: () => null };
-/** 核心給 `buildSetup` 用的那幾支 */
-const CORE = { chainState: core.chainState, carryIn: core.carryIn, applyCarry: core.applyCarry, howMany: core.howMany };
+/** 核心給 `buildSetup` 用的那幾支；疊前面幾段的那一支看是不是好幾段，跟著 `route` */
+const CORE = { carryIn: core.carryIn, applyCarry: core.applyCarry, howMany: core.howMany };
 
 /**
  * 頁面交進來的。內容（戰役包、座位檔、字、特效表、模型清單）先讀好，外殼不自己抓檔
@@ -35,9 +36,9 @@ const CORE = { chainState: core.chainState, carryIn: core.carryIn, applyCarry: c
  *   behaviors: Record<string, import('../core/parts.js').Behavior>, weapons: Record<string, import('../core/parts.js').Weapon>, sense: import('../core/parts.js').Sense,
  *   seats: Readonly<Record<string, import('../public.d.ts').SeatModule>>, modes?: Readonly<Record<string, import('../public.d.ts').ModeViewModule>>, rules?: Readonly<Record<string, import('../public.d.ts').ModeRules>>,
  *   route?: import('./flow.js').Route, crew?: import('./flow.js').FlowOptions['crew'],
- *   home?: () => void, swap?: () => void, title?: (run: ChainRun) => { title: Line, brief?: readonly Line[], tag?: Line }, ready?: () => void, note?: (where: string, detail: unknown) => void, draft?: boolean
+ *   home: () => void, swap?: () => void, title?: (run: ChainRun) => { title: Line, brief?: readonly Line[], tag?: Line }, ready?: () => void, note?: (where: string, detail: unknown) => void, draft?: boolean
  * }} ShellOptions
- *   `campaign`＝`openCampaign()` 給的那一包；`content`＝這一包的雜湊，存檔配不配得上看它；`terrain`＝場景的檔在哪；`route`＝好幾段的鏈才要給，`makeRoute()` 做的；`home`／`swap`＝結算頁「回時間線」「換武器再打」；`draft`＝出錯直接停，測試與草稿用
+ *   `campaign`＝`openCampaign()` 給的那一包；`content`＝這一包的雜湊，存檔配不配得上看它；`terrain`＝場景的檔在哪；`route`＝好幾段的鏈才要給，`makeRoute()` 做的；`home`＝「回時間線」去哪，一定要給，不然是空白畫面；`swap`＝結算頁「換武器再打」，沒給就再打一次；`draft`＝出錯直接停，測試與草稿用
  */
 
 /** @param {ShellOptions} o */
@@ -49,34 +50,38 @@ export function openShell(o) {
   const raw = (/** @type {'hull' | 'sink'} */ kind, /** @type {string} */ id) => campaign.files[PATHS[kind](id) ?? ''] ?? null, sizeOf = (/** @type {string} */ id) => { const s = raw('hull', id)?.size; return s && s.hi.map((/** @type {number} */ v, /** @type {number} */ i) => v - s.lo[i]); };
   const weights = campaign.files[PATHS.score()] ?? { win: 1000, star: 500 };
   /** 停著的原因：暫停頁、倒數、離開畫面。清空了才走 @type {Set<string>} */ const held = new Set();
-  let stage = /** @type {ReturnType<typeof makeStage> | null} */ (null), stopCount = /** @type {(() => void) | null} */ (null), page = /** @type {{ close(): void } | null} */ (null), tick = 0, last = 0, closed = false, before = /** @type {import('../public.d.ts').RecordEntry | null} */ (null), saved = true;
+  let stage = /** @type {ReturnType<typeof makeStage> | null} */ (null), stopCount = /** @type {(() => void) | null} */ (null), page = /** @type {{ close(): void } | null} */ (null), tick = 0, last = 0, closed = false, before = /** @type {import('../public.d.ts').RecordEntry | null | undefined} */ (undefined), saved = true;
 
-  const look = makeLook({ body: (id) => raw('hull', id), lib: o.models.lib, wind: () => stage?.air() ?? null });
-  const V = settings().view, calm = () => { const v = settings().access.lessShake; return v === 'system' ? matchMedia('(prefers-reduced-motion: reduce)').matches : v; };
-  const base = openBase({
-    canvas: o.canvas, limits, tier: V.quality, saver: settings().data.saver, volume: settings().volume, look, sounds: RECIPES, calm, note,
-    catalog: { row: o.models.row, size: sizeOf, points: (id) => { const p = raw('hull', id)?.points; return p && Object.fromEntries(Object.entries(p).map(([k, v]) => [k, /** @type {any} */ (v).at])); } }, asset: o.models.asset,
-    ...(o.terrain && { kinds: (/** @type {any} */ p) => ({ terrain: terrainKind({ ...p, url: o.terrain }) }) }),
-    life: { hold: () => { hold('life', true); return () => hold('life', false); }, save: () => { flow.keep(); }, say: (s) => { if (s === 'away' || s === 'wait') { pause(); base.life.resume(); } else if (s === 'dead') flow.keep(); } },
-    tag: () => (/** @type {any} */ (flow.place))?.pad?.prompt({ text: 'ui.tag.memory', priority: 5 }),
-  });
-  stage = makeStage({
-    base, look, limits, root, pads, seats: o.seats, modes: o.modes, fx: o.fx, settings, text, raw, sinkFile: async (f) => { const r = await fetch(o.models.asset(f)); if (!r.ok) throw new Error(`${f} ${r.status}`); return r.arrayBuffer(); },
-    onPause: () => pause(), act: (a) => { if (!CLOSING.includes(/** @type {any} */ (a))) return false; if (a === 'tmp.retry') flow.redo(); else flow.leave(); return true; }, note, draft: o.draft,
-  });
+  const calm = () => { const v = settings().access.lessShake; return v === 'system' ? matchMedia('(prefers-reduced-motion: reduce)').matches : v; };
+  let base = /** @type {ReturnType<typeof openBase>} */ (/** @type {unknown} */ (null)), opened = '';
+  /** 只有重開底座才換得掉的設定 */ const deep = () => JSON.stringify([settings().view.quality, settings().data.saver]);
+  /** 開底座、外觀、場面。畫質、省流量改了就整套重開一次，模型從瀏覽器的快取再讀 */
+  function boot() {
+    stage?.close(); base?.close(); stage = null; const look = makeLook({ body: (id) => raw('hull', id), lib: o.models.lib, wind: () => stage?.air() ?? null });
+    base = openBase({
+      canvas: o.canvas, limits, tier: settings().view.quality, saver: settings().data.saver, volume: settings().volume, look, sounds: RECIPES, calm, note,
+      catalog: { row: o.models.row, size: sizeOf, points: (id) => { const p = raw('hull', id)?.points; return p && Object.fromEntries(Object.entries(p).map(([k, v]) => [k, /** @type {any} */ (v).at])); } }, asset: o.models.asset,
+      ...(o.terrain && { kinds: (/** @type {any} */ p) => ({ terrain: terrainKind({ ...p, url: o.terrain }) }) }),
+      life: {
+        hold: () => { hold('life', true); return () => hold('life', false); }, save: () => { void flow.keep(); },
+        say: (s, left) => { repair.say(s, left); if (s === 'away' || s === 'wait') { pause(); base.life.resume(); } else if (s === 'dead') void flow.keep(); },
+      },
+      tag: () => (/** @type {any} */ (flow.place))?.pad?.prompt({ text: 'ui.tag.memory', priority: 5 }),
+    });
+    opened = deep();
+    return stage = makeStage({
+      base, look, limits, root, pads, seats: o.seats, modes: o.modes, fx: o.fx, settings, text, raw, sinkFile: async (f) => { const r = await fetch(o.models.asset(f)); if (!r.ok) throw new Error(`${f} ${r.status}`); return r.arrayBuffer(); },
+      onPause: () => pause(), act: (a) => { if (!CLOSING.includes(/** @type {any} */ (a))) return false; if (a === 'tmp.retry') flow.redo(); else flow.leave(); return true; }, note, draft: o.draft,
+    });
+  }
+  const repair = makeRepair(kit, { ask: panels.ask, reload: () => location.reload() });
+  boot();
   const leaveBar = panels.leaving((what) => { if (what === 'fast') flow.fast(true); else if (what === 'skip') flow.skip(); else flow.leave(); });
 
-  /** 放沉沒的片子時下緣那一條：字幕與「跳過」。鍵先收起來 */
-  const film = (() => {
-    const e = kit.el('div', 'pp-low'), say = kit.el('span'), key = kit.btn({ text: 'leave.key.skip', key: 'skip', tap: () => /** @type {any} */ (flow.place)?.sink.skip() }); e.append(say, key); let was = '', on = false;
-    /** 沒有字幕時只留那一顆鍵，不留空框 @param {boolean} v */ const bare = (v) => { say.hidden = v; Object.assign(e.style, v ? { background: 'none', borderColor: 'transparent', boxShadow: 'none', padding: '0' } : { background: '', borderColor: '', boxShadow: '', padding: '' }); };
-    bare(true);
-    return (/** @type {{ state: string, say: { key: string, n?: number } | null } | null} */ cine) => {
-      const play = cine?.state === 'play', now = play && cine.say ? kit.say(`hint.${cine.say.key}`, { n: cine.say.n ?? 0 }) : '';
-      if (play !== on) { on = play; if (on) root.append(e); else e.remove(); const p = /** @type {any} */ (flow.place); leaveBar.close(); p?.show(!on); p?.active(!on && !held.size && flow.state === 'fight'); }
-      if (now !== was) { say.textContent = was = now; bare(!now); }
-    };
-  })();
+  const film = makeFilm(kit, {
+    skip: () => /** @type {any} */ (flow.place)?.sink.skip(),
+    turn(on) { const p = /** @type {any} */ (flow.place); leaveBar.close(); p?.show(!on); p?.active(!on && !held.size && flow.state === 'fight'); },
+  });
 
   // —— 停與走 ——
   /** @param {string} why @param {boolean} on */
@@ -84,8 +89,17 @@ export function openShell(o) {
     if (on) held.add(why); else held.delete(why);
     const stop = held.size > 0; flow.pause(stop); /** @type {any} */ (flow.place)?.active(!stop && flow.state === 'fight'); base.sound.quiet(stop);
   }
-  /** 倒數三秒再走 */
-  function go() { stopCount?.(); hold('page', true); stopCount = panels.countdown(() => { stopCount = null; hold('page', false); }); }
+  /** 倒數三秒再走。暫停時改了要重開底座的設定，先換好、接回同一刻，再倒數 */
+  function go() {
+    if (flow.state === 'fight' && deep() !== opened) { void flow.renew(); return; }
+    if (held.has('turn')) { hold('page', false); return; } // 還直的拿著：等轉回來
+    stopCount?.(); hold('page', true); stopCount = panels.countdown(() => { stopCount = null; hold('page', false); });
+  }
+  /** 直的拿：停著；轉回來倒數再走，有別的頁開著就等那一頁 @param {boolean} on */
+  function upright(on) {
+    if (on === held.has('turn')) return; if (on && stopCount) { stopCount(); stopCount = null; held.delete('page'); }
+    hold('turn', on); if (!on && !page && flow.state === 'fight') go();
+  }
   function shutPage() { stopCount?.(); stopCount = null; const p = page; page = null; p?.close(); }
   const playOf = (/** @type {ChainRun} */ r) => ({ arms: r.arms, rampage: r.rampage, level: r.difficulty, ...(campaign.fictional && { fictional: true }) });
   function pause() {
@@ -94,7 +108,7 @@ export function openShell(o) {
     const seg = lastSeg(run), task = /** @type {any} */ (/** @type {any} */ (flow.place)?.setup.goal)?.text, many = run.path.filter((s) => s.kind === 'seg').length > 1, close = (/** @type {() => void} */ f) => () => { page = null; f(); };
     page = panels.pause({
       play: playOf(run), ...(task && lang[task] ? { goal: task } : about?.brief && { goal: about.brief[0], notes: about.brief.slice(1) }), resume: close(go), restart: close(() => flow.again()), ...(many && seg && { redo: close(() => flow.redo()) }), settings: openSettings,
-      end: close(() => { flow.leave(); hold('page', false); }), ...(o.home && { home: close(leaveAll) }), report: () => panels.report(report()),
+      end: close(() => { flow.leave(); hold('page', false); }), home: close(() => leaveAll()), report: () => panels.report(report()),
     });
   }
   function openSettings() {
@@ -104,34 +118,45 @@ export function openShell(o) {
   /** 改設定：存起來，現在這一場馬上照新的 @param {any} patch */
   function change(patch) { saved = true; save.setSettings(patch); base.sound.volume(settings().volume); /** @type {any} */ (flow.place)?.restyle(); return saved; }
   const report = () => [`${o.engine} ${o.content}`, JSON.stringify({ state: flow.state, run: flow.run, base: base.stat }), ...notes.slice(-30)].join('\n');
-  /** 離開這一場，回首頁 */
-  function leaveAll() { shutPage(); void flow.quit({ forget: true }).then(() => { stage?.close(); held.clear(); leaveBar.close(); o.home?.(); }); }
+  /** 拿掉蓋在場面上的 */
+  const clear = () => { leaveBar.close(); film.close(); repair.close(); };
+  /** 離開這一場。打到一半的留著，下次接著打；`forget`＝打完了、在結算頁離開才清 @param {{ forget?: boolean, to?: (() => void) | undefined }} [x] */
+  function leaveAll({ forget = false, to = o.home } = {}) { shutPage(); clear(); void flow.quit({ forget }).then(() => { stage?.close(); held.delete('page'); base.sound.quiet(false); to?.(); }); }
 
   // —— 走一條鏈 ——
   const flow = makeFlow({
-    campaign, route: o.route, draft: o.draft, note, save, stage, feel: () => settings().control.turnFeel,
-    build: (run) => { const s = buildSetup(run, campaign, CORE); for (const x of /** @type {any} */ (s).skipped ?? []) note('setup', x); return s; },
+    campaign, route: o.route, draft: o.draft, note, save, feel: () => settings().control.turnFeel,
+    stage: { open: (setup, x) => (deep() === opened && stage ? stage : boot()).open(setup, x) },
+    build: (run) => { const s = buildSetup(run, campaign, { ...CORE, chainState: (o.route ?? ALONE).chainState }); for (const x of /** @type {any} */ (s).skipped ?? []) note('setup', x); return s; },
     crew: o.crew ?? (() => ({ seed: (Math.random() * 2 ** 31) | 0, slots: core.openSlots(limits.guard.stepMs, limits) })),
     battle(setup, place, from) {
       const made = core.makeCore({ behaviors: o.behaviors, weapons: o.weapons, sense: o.sense, world: /** @type {any} */ (place).kit, engine: o.engine, content: o.content, limits, marks: false, now: () => performance.now() });
       const rules = guardRules(o.rules?.[setup.play] ?? PLAIN, { draft: o.draft, note }); return from ? made.restoreBattle(from, rules) : made.createBattle(setup, rules);
     },
     autoOf: (setup) => { const p = setup.player, s = p && expandSeat(pads.files, `${p.seat}/${p.preset}`); return s?.auto ?? []; },
-    record(chain, run) { before = save.records().find((r) => r.key === keyOf(run)) ?? null; saved = true; save.addRecord(entryOf(chain, run, { weights, engine: o.engine, fictional: !!campaign.fictional, at: new Date().toISOString() })); },
+    // 「最後記過哪一份」存在進度裡：停在結算頁關掉再接回來，不會再記一次
+    marked: () => /** @type {any} */ (save.progress()).recorded,
+    record(chain, run, id) { before = save.records().find((r) => r.key === keyOf(run)) ?? null; saved = true; save.addRecord(entryOf(chain, run, { weights, engine: o.engine, fictional: !!campaign.fictional, at: new Date().toISOString() })); save.setProgress({ recorded: id }); },
     ui: {
       loading(run) {
-        shutPage(); leaveBar.close(); const t = o.title?.(run) ?? { title: `${lead(campaign)}.title` };
+        shutPage(); clear(); const t = o.title?.(run) ?? { title: `${lead(campaign)}.title` };
         const card = panels.loading({ title: t.title, ...(t.brief && { brief: t.brief }), ...(t.tag && { tag: t.tag }), what: 'load.wait', progress: 0, retry: () => again(true), back: () => { again(false); leaveAll(); } });
         page = asking = card; return { set: (n) => card.set({ progress: n, fail: undefined }), close() { if (page === card) page = null; card.close(); } };
       },
-      failed: () => new Promise((done) => { again = done; asking?.set({ fail: 'load.fail' }); }),
+      /** 抓不到檔才說網路；別的壞法說開不起來，原因在 `notes`、「回報問題」裡 */
+      failed: (e) => new Promise((done) => { again = done; asking?.set({ fail: ['net', 'hash'].includes(/** @type {any} */ (e)?.why) ? 'load.fail' : 'load.broken' }); }),
       ready() { go(); o.ready?.(); },
-      choose: (next, run) => new Promise((done) => { hold('page', true); panels.ask({ title: `choice.${next.choice}.title`, options: next.options.map((id, i) => ({ id, text: `choice.${next.choice}.${id}`, best: i === 0 })), pick: (id) => { hold('page', false); done(id); } }); void run; }),
+      /** 題目、選項、預設、倒數幾秒都照戰役檔；出擊前不倒數 */
+      choose: (next, run) => new Promise((done) => {
+        const q = campaign.choices.find((/** @type {any} */ x) => x.id === next.choice), sec = q.seconds === undefined ? (run.path.length ? 20 : 0) : q.seconds ?? 0; shutPage(); hold('page', true);
+        page = panels.ask({ title: q.title, ...(sec && { sec }), pick: (id) => { page = null; hold('page', false); done(id); }, options: next.options.map((id) => { const x = q.options.find((/** @type {any} */ y) => y.id === id); return { id, text: x.text, ...(x.cost && { note: x.cost }), best: id === q.default }; }) });
+      }),
       lost: () => new Promise((done) => { panels.lost({ redo: () => done('redo'), go: () => done('go') }); }),
       result(chain, run) {
         leaveBar.close(); const many = run.path.filter((s) => s.kind === 'seg').length > 1;
-        const card = panels.result(resultOf(chain, run, { text: lead(campaign), weights, has: (id) => id in lang, best: before, saved, fictional: !!campaign.fictional }), {
-          again: () => { page = null; flow.again(); }, swap: () => { page = null; (o.swap ?? (() => flow.again()))(); }, home: () => { page = null; leaveAll(); }, ...(many && chain.outcome !== 'win' && { redo: () => { page = null; flow.redo(); } }), report: () => panels.report(report()),
+        const best = before === undefined ? save.records().find((r) => r.key === keyOf(run)) ?? null : before; before = undefined; // 接回來的：這一次沒有記，拿存著的那一筆
+        const card = panels.result(resultOf(chain, run, { text: lead(campaign), weights, has: (id) => id in lang, best, saved, fictional: !!campaign.fictional }), {
+          again: () => { page = null; flow.again(); }, swap: () => { page = null; if (o.swap) leaveAll({ forget: true, to: o.swap }); else flow.again(); }, home: () => { page = null; leaveAll({ forget: true }); }, ...(many && chain.outcome !== 'win' && { redo: () => { page = null; flow.redo(); } }), report: () => panels.report(report()),
         }); page = card;
       },
       broken() { shutPage(); hold('page', true); page = panels.ask({ title: 'ask.broken', text: 'ask.broken.text', options: [{ id: 'redo', text: 'lost.redo', best: true }, { id: 'home', text: 'ui.home' }], pick: (id) => { page = null; if (id === 'redo') flow.redo(); else leaveAll(); } }); },
@@ -142,23 +167,34 @@ export function openShell(o) {
   // —— 每一格 ——
   /** 走一格；自己有一支每格叫一次的，測試也可以自己叫 @param {number} dt 真實過了幾秒 */
   function frame(dt) {
-    flow.frame(dt); const b = flow.battle; film(/** @type {any} */ (flow.place)?.sink.cine ?? null);
+    flow.frame(dt); const b = flow.battle; film.frame(/** @type {any} */ (flow.place)?.sink.cine ?? null);
     if (b && flow.state === 'fight' && !flow.place?.stop) { const snap = b.snapshot(); leaveBar.set({ closing: snap.closing, why: (a) => b.why(a), left: flow.left, mid: flow.mid }); }
   }
   const loop = (/** @type {number} */ t) => { if (closed) return; tick = requestAnimationFrame(loop); const dt = last ? (t - last) / 1000 : 0; last = t; frame(dt); };
 
+  // 直的還是橫的看這一塊的長寬，和按鍵層同一個算法
+  const shape = new ResizeObserver(() => { const r = root.getBoundingClientRect(); if (r.width && r.height) upright(r.height > r.width); }); shape.observe(root);
+
   const shell = {
-    base, flow, panels, stage, text, notes, frame, pause, go, report,
+    /** 改畫質會換一份，用的時候現拿 */ get base() { return base; }, get stage() { return stage; }, flow, panels, text, notes, frame, pause, go, report,
     /** 開始一條鏈 @param {import('./run.js').Pick} pick */
     start(pick) { return flow.begin(openRun(pick)); },
-    /** 接著打：回傳空字串＝接上了，不然是原因 */
+    /**
+     * 接著打。`at`＝接到哪裡：`here` 同一刻、`seg` 從這一段的開頭（或段與段之間）、`none` 沒得接。`why`＝為什麼不是同一刻的代號，本來就停在段間、結算的是空字串。
+     * 退回開頭而且有原因的，畫面會提示一句；內容換過、丟掉了什麼，一樣一筆寫進 `notes`
+     * @returns {Promise<{ at: 'here' | 'seg' | 'none', why: string }>}
+     */
     async resume() {
-      const got = await /** @type {any} */ (save).latest(), fit = got.run && fitRun(got.run, campaign), run = fit?.run ?? null; if (!run) return got.why || fit?.why || 'none';
-      for (const x of fit.dropped ?? []) note('run', x); await flow.begin(run, got.save); return '';
+      const got = await /** @type {any} */ (save).latest(); if (!got.run) return { at: 'none', why: got.why || 'none' };
+      const fit = fitRun(got.run, campaign), run = /** @type {ChainRun | null} */ (fit.run); for (const x of fit.dropped) note('run', x);
+      if (!run) return { at: 'none', why: 'gone' };
+      const why = (await flow.begin(run, got.save)) || (got.save || !unfinished(run) || got.why === 'none' ? '' : got.why);
+      if (why) { note('resume', why); /** @type {any} */ (flow.place)?.pad?.prompt({ text: 'hint.resume', priority: 1 }); }
+      return { at: got.save && !why ? 'here' : 'seg', why };
     },
     /** 存檔說「存不進去」的時候叫（`openSave({ onFail })`）：設定頁、結算頁會寫 */ unsaved() { saved = false; },
     /** 開始自己每一格走 */ run() { if (!tick) { last = 0; tick = requestAnimationFrame(loop); } },
-    /** 這一頁不玩了：全部還回去 */ close() { closed = true; cancelAnimationFrame(tick); shutPage(); void flow.quit(); stage?.close(); leaveBar.close(); panels.close(); base.close(); },
+    /** 這一頁不玩了：全部還回去 */ close() { closed = true; cancelAnimationFrame(tick); shape.disconnect(); shutPage(); clear(); void flow.quit(); stage?.close(); panels.close(); base.close(); },
   };
   return shell;
 }
