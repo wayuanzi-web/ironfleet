@@ -6358,23 +6358,23 @@
       "year": "1945-04",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.yamato-1945"],
-      "key": "7ee39dd4411a63ebf23b",
+      "key": "7ec25e757783165c74fc",
       "index": {
         "id": "yamato-1945",
-        "key": "7ee39dd4411a63ebf23b",
+        "key": "7ec25e757783165c74fc",
         "layers": {
           "far": {"file": "535e51ff854070cc1c74.glb", "bytes": 1056852, "tris": 34475},
-          "near": {"file": "2e0461e1fdb4003bbdab.glb", "bytes": 1617256, "tris": 105292},
+          "near": {"file": "d98d29f770c119886392.glb", "bytes": 1617284, "tris": 105292},
           "close": [
             {"file": "67890468e84a30a1a5d3.glb", "bytes": 1722384, "tris": 111806, "z0": -131.69, "z1": -42},
-            {"file": "a0d2990d04fbb9a9a78a.glb", "bytes": 2393324, "tris": 185205, "z0": -42, "z1": 28},
-            {"file": "1110c7da8037ade54451.glb", "bytes": 2216832, "tris": 158838, "z0": 28, "z1": 131.5}
+            {"file": "3a691e46c93a8cb5d6d1.glb", "bytes": 2393324, "tris": 185205, "z0": -42, "z1": 28},
+            {"file": "a5df006601b50401bf5c.glb", "bytes": 2216832, "tris": 158838, "z0": 28, "z1": 131.5}
           ],
           "wreck": {"file": "a9deb2f7da5f4e9ed875.glb", "bytes": 8755952, "tris": 453967},
           "seat": {},
           "sinking": [
-            {"of": "near", "file": "c20d5efa9125b78de9bd.glb", "bytes": 1587092, "tris": 103444, "draws": 15},
-            {"of": "close", "file": "c06aaf130fcac2afad8d.glb", "bytes": 5835028, "tris": 452934, "draws": 34}
+            {"of": "near", "file": "b02cfc11a69eaa83617c.glb", "bytes": 1587116, "tris": 103444, "draws": 15},
+            {"of": "close", "file": "336aaab962f5a7819f34.glb", "bytes": 5835032, "tris": 452934, "draws": 34}
           ]
         },
         "tex": {
@@ -6429,7 +6429,7 @@
       "size": {"x": 38.91, "y": 54.36, "z": 263.19},
       "center": [0,16.71,-0.09499999999999886],
       "tris": {"LOD0": 105292, "LOD0-own": 70480, "LOD1": 21992, "LOD2": 12483, "CLOSE": 455849, "CLOSE-own": 318089},
-      "bytes": {"far": 1056852, "near": 1617256, "close": 6332540, "wreck": 8755952, "sinking": 7422120, "texHalf": 476742, "texFull": 1315824},
+      "bytes": {"far": 1056852, "near": 1617284, "close": 6332540, "wreck": 8755952, "sinking": 7422148, "texHalf": 476742, "texFull": 1315824},
       "hull": {
         "zones": [
           {
@@ -6914,9 +6914,9 @@
           "smoke_engine": {"at": [16.8,9.17,42], "dir": [0,1,0], "sizeM": 5, "zone": "engine"},
           "smoke_funnel": {"at": [0,31.2,25.5], "dir": [0,1,0], "sizeM": 6, "zone": "funnel"},
           "smoke_bridge": {"at": [0,37,2], "dir": [0,1,0], "sizeM": 4, "zone": "bridge"},
-          "smoke_director": {"at": [0,43.2,4.5], "dir": [0,1,0], "sizeM": 2, "zone": "director"},
-          "smoke_aft_bridge": {"at": [0,25.6,40.5], "dir": [0,1,0], "sizeM": 3, "zone": "aft-bridge"},
-          "smoke_radar": {"at": [0,38,37], "dir": [0,1,0], "sizeM": 2, "zone": "radar"},
+          "smoke_director": {"at": [0,36.6,7.6], "dir": [0,1,0], "sizeM": 2, "zone": "director"},
+          "smoke_aft_bridge": {"at": [2,23.5,40.5], "dir": [0,1,0], "sizeM": 3, "zone": "aft-bridge"},
+          "smoke_radar": {"at": [1,20.1,33], "dir": [0,1,0], "sizeM": 2, "zone": "radar"},
           "smoke_ha_s": {"at": [8,17,23.7], "dir": [0,1,0], "sizeM": 3, "zone": "ha-starboard"},
           "smoke_aa_s": {"at": [11.5,9.27,55], "dir": [0,1,0], "sizeM": 3, "zone": "aa-starboard"},
           "smoke_ha_p": {"at": [-8,17,23.7], "dir": [0,1,0], "sizeM": 3, "zone": "ha-port"},
