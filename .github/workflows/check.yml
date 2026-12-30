@@ -103,7 +103,8 @@ jobs:
       - if: inputs.sample == 'models_tests' && matrix.part == 'models-2'
         run: echo "故意失敗的樣本"; exit 1
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps --only-shell chromium
+      # 只拿瀏覽器。它要的程式庫機器上本來就有；--with-deps 另外裝的是字型，遇過下載 6 分多鐘
+      - run: npx playwright install --only-shell chromium
       - run: node tools/build/parts.js run ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         with:
@@ -145,7 +146,8 @@ jobs:
           key: models-${{ hashFiles('tools/models/lib/VERSION.json', 'packs/**') }}
           restore-keys: models-
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps --only-shell chromium
+      # 截圖上的字要字型，所以連同一起裝；裝太久就不等，只拿瀏覽器（截圖上的字可能缺字，檢查不受影響）
+      - run: timeout 120 npx playwright install --with-deps --only-shell chromium || npx playwright install --only-shell chromium
       - env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node tools/build/parts.js steps check:models
