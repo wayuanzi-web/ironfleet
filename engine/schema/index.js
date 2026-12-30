@@ -10,7 +10,7 @@ export { buildSetup } from './setup.js';
 export { fitRun, lastResort, RUN_SCHEMA } from './run.js';
 export { checkCampaign, mixesOf } from './campaign.js';
 export { checkFile, unsourced } from './checks/files.js';
-export { makeText, fakeLang, starIds, parse, checkLang, checkPair, checkUsed, unused } from './lang.js';
+export { makeText, fakeLang, widthOf, starIds, parse, checkLang, checkPair, checkUsed, unused } from './lang.js';
 export { applyOne, look } from './patch.js';
 export { makeReport, lines, blocks } from './report.js';
 export { OBJECTS, FORMATS, CONDITIONS, COMMANDS, ACTIONS, MOVES, MUST, defaultOf } from './tables/index.js';

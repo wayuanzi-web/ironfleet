@@ -93,6 +93,7 @@ function campaign(w, file, k, j) {
   if (report.count('bad')) return { ...r, firm: firm(now), lib, file: now };
   const files = text(w, k, r, [`packs/${k.pack}/lang/zh-TW/${now.text}.json`]);
   stars(now, files, report);
+  pickedWords(now, files, report);
   if (now.tier === 'public') facts(w, file, report);
   // 指到的東西都在了，才組得起來
   if (!blocks(report.list).length) for (const x of tryout(now, w.read, `${k.pack}.${k.name}`, w.packs)) report.bad(x.path, x.say);
@@ -126,6 +127,14 @@ function facts(w, file, report) {
     if (!/\/(unit|weapon)\.json$/.test(f)) continue;
     const { missing } = unsourced(w.read(f));
     if (missing.length) report.full('tier', `公開的場用到 ${f}，還有數字沒標出處，也沒列成假設：${missing.join('、')}`);
+  }
+}
+/** 天氣、時間那三句的長度：按鈕、報紙、簡報的位置是固定的（docs/plans/06-weather.md 第 2.1 節） */
+const PICKED_MAX = { text: 4, word: 8, brief: 24 };
+function pickedWords(j, files, report) {
+  for (const v of j.variants ?? []) if (v.set === 'weather' || v.set === 'time') for (const [k, max] of Object.entries(PICKED_MAX)) {
+    const s = files.find((f) => typeof f[v[k]] === 'string')?.[v[k]];
+    if (s && widthOf(s) > max) report.bad(`variants.${v.id}.${k}`, `「${s}」太長：約 ${+widthOf(s).toFixed(1)} 個字，上限 ${max}`);
   }
 }
 /** 每顆星要有一句說明。代號照 starIds，戰役檔不用寫；共用的那一句只有條件都一樣時能用 */
