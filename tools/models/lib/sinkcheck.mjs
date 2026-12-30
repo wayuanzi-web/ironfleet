@@ -35,36 +35,45 @@ function real(x, where) {
 // 改前那一邊用哪一份戰役檔。用合併前的：同一筆一起改 sinkTuning，改前不會跟著變。合併前沒有這一場（第一場、改了代號）就不交戰役檔，
 // 用沉沒檔自己的數字，不可以拿現在的頂替，不然差別看不見。每一條路都寫在 docs/howto/models/README.md
 const thenOf = (was, from) => from && (was.campaigns.find((k) => k.ref === from.ref) || was.campaigns.find((k) => k.data.id === from.data.id) || null);
-// before、after：一份 { hull, sink }，或每一種船各一份的清單（帶 ref）。was＝合併前的內容包，不寫就是現在這一份（拿同一份內容包比兩份沉沒檔）。old＝合併前的物理，不寫就用現在的
-export async function sinkRuns(repo, e, before, after, run, was = null, old = run) {
-  const of = (x, u) => (Array.isArray(x) ? x.find((y) => !u || y.ref === u) : x); const runs = [];
+// before、after：一份 { hull, sink }，或每一種船各一份的清單（帶 ref）。was＝合併前的內容包，不寫就是現在這一份（拿同一份內容包比兩份沉沒檔）。old＝合併前的物理，不寫就用現在的。had＝合併前登記的 sinkCheck
+// 15 秒跟兩份比：和改前比，也和登記時的那一份（signed）比。每一筆都只慢一點，加起來超過 15 秒一樣要主控看過，不會慢慢漂走
+export async function sinkRuns(repo, e, before, after, run, was = null, old = run, had = null) {
+  const kept = new Map((had?.runs || []).map((x) => [keyOf(x), x.signed])); const of = (x, u) => (Array.isArray(x) ? x.find((y) => !u || y.ref === u) : x); const runs = [];
   for (const c of cells(repo, e)) {
     const { ref, ...q } = c; const x = of(before, c.unit); const y = of(after, c.unit); if (!y?.sink) continue; const from = repo.campaigns.find((k) => k.ref === ref); const show = { ...q, ...(from?.locked && { campaign: repo.label(`campaign:${ref}`), scene: '—' }) };
     const go = async (by, u, on, when) => real(await by({ ...q, hull: u.hull, sink: u.sink, ...(on && { data: on.data }) }), `${cellName(show)}的${when}`);
-    const a = x?.sink ? await go(old, x, thenOf(was || repo, from), '改前') : null; const b = await go(run, y, from, '改後'); const changed = a ? compare(a, b) : []; runs.push({ ...show, before: brief(a), after: brief(b), same: Boolean(a) && !changed.length, ...(changed.length && { changed }) });
+    const a = x?.sink ? await go(old, x, thenOf(was || repo, from), '改前') : null; const b = await go(run, y, from, '改後'); const first = kept.get(keyOf(show)); const changed = a ? compare(a, b) : []; const drift = first ? compare(first, b) : [];
+    const signed = changed.length || drift.length ? b : first || a || b; const close = changed.length || drift.length ? [] : little(signed, b);
+    runs.push({ ...show, before: brief(a), after: brief(b), same: Boolean(a) && !changed.length && !drift.length, ...(changed.length && { changed }), ...(drift.length && { drift }), ...(close.length && { close }), signed: { class: signed.class, sec: signed.sec, ...(signed.ways && { ways: signed.ways.map(({ way, class: c2, sec }) => ({ way, class: c2, sec })) }) } });
   }
   return { sinkHash: hashOf([after].flat()), physics: physicsHash(repo.root) ?? undefined, runs };
 }
 const brief = (x) => x && { class: x.class, sec: x.sec, ...(x.tuned !== undefined && { tuned: x.tuned }) };
 const said = (x) => (x ? `${x.class} ${r(x.sec, 1)} 秒` : '沒有這一組');
+const keyOf = (x) => [x.campaign, x.scene, x.arms, x.rampage, x.unit || ''].join('|');
+const byWay = (l) => { const n = {}; return new Map(l.map((w) => [`${w.way}|${(n[w.way] = (n[w.way] || 0) + 1)}`, w])); };
+// 沒超過 15 秒、但秒數不一樣的，寫出差多少
+const little = (a, b) => { const by = (x) => (x.ways ? byWay(x.ways) : new Map([['全部|1', x]])); const [A, B] = [by(a), by(b)]; return [...B].filter(([k, y]) => A.get(k) && A.get(k).sec !== y.sec).map(([k, y]) => `${k.split('|')[0]} ${r(A.get(k).sec, 1)} → ${r(y.sec, 1)} 秒`); };
 // 一種打法一種打法比：沉法不同，或時間差超過 15 秒，就寫出來。不比加起來的秒數，不然一種變快、一種變慢會抵掉
 function compare(a, b) {
   if (!a.ways || !b.ways) return a.class === b.class && Math.abs(a.sec - b.sec) <= SAME_SEC ? [] : [`${said(a)} → ${said(b)}`];
-  const by = (l) => { const n = {}; return new Map(l.map((w) => [`${w.way}|${(n[w.way] = (n[w.way] || 0) + 1)}`, w])); }; const [A, B] = [by(a.ways), by(b.ways)];
+  const [A, B] = [byWay(a.ways), byWay(b.ways)];
   return [...new Set([...new Set([...A.keys(), ...B.keys()])].filter((k) => { const [x, y] = [A.get(k), B.get(k)]; return !x || !y || x.class !== y.class || Math.abs(x.sec - y.sec) > SAME_SEC; }).map((k) => `${k.split('|')[0]}：${said(A.get(k))} → ${said(B.get(k))}`))];
 }
 const cellName = (x) => [x.campaign, x.scene, x.arms, x.rampage ? `無雙 ${x.rampage} 倍` : '', x.unit || ''].filter((v) => v && v !== '—').join('・') || '沉沒檔自己的數字';
 // 重跑的結果用一句話講。沒有改前的不可以說相同；改前沒有用到戰役檔的也講清楚
-export const notes = ({ runs }) => [[runs.filter((x) => x.same && x.before.sec !== x.after.sec).length, '秒數有一點不同'], [runs.filter((x) => x.before && x.after.tuned && !x.before.tuned).length, '合併前沒有這一場，改前用沉沒檔自己的數字'], [runs.filter((x) => !x.before).length, '沒有改前可比（合併前沒有這艘船的沉沒資料）']].filter(([n]) => n).map(([n, t]) => `；有 ${n} 格${t}`).join('');
+export const notes = ({ runs }) => [[runs.filter((x) => x.before && x.after.tuned && !x.before.tuned).length, '合併前沒有這一場，改前用沉沒檔自己的數字'], [runs.filter((x) => !x.before).length, '沒有改前可比（合併前沒有這艘船的沉沒資料）']].filter(([n]) => n).map(([n, t]) => `；有 ${n} 格${t}`).join('');
+// 差一點的一條一條印出來。數字的左邊是登記時的那一份，沒登記過的是改前。幾格一樣的合成一條
+export const closeText = ({ runs }) => { const by = new Map(); for (const x of runs) if (x.close) by.set(x.close.join('、'), [...(by.get(x.close.join('、')) || []), cellName(x)]); return [...by].map(([t, l]) => `；差一點、不用簽：${t}（${l[0]}${l.length > 1 ? ` 等 ${l.length} 格` : ''}，左邊是登記時的，沒登記過的是改前）`).join(''); };
 export function summary({ runs }) {
-  const same = runs.filter((x) => x.same).length; const diff = runs.filter((x) => x.changed).length; const say = [same && `${same === runs.length ? '' : `${same} 格`}沉法和改前相同、每一種打法的時間差都在 15 秒內`, diff && `${diff} 格和改前不同`].filter(Boolean).join('；');
-  return `沉沒驗收重跑 ${runs.length} 格${say && `，${say}`}${notes({ runs })}`;
+  const same = runs.filter((x) => x.same).length; const diff = runs.filter((x) => x.changed).length; const far = runs.filter((x) => x.drift && !x.changed).length; const say = [same && `${same === runs.length ? '' : `${same} 格`}沉法和改前相同、每一種打法的時間差都在 15 秒內`, diff && `${diff} 格和改前不同`, far && `${far} 格和登記時不同`].filter(Boolean).join('；');
+  return `沉沒驗收重跑 ${runs.length} 格${say && `，${say}`}${notes({ runs })}${closeText({ runs })}`;
 }
 // 結果和改前不同的，一條一條寫出來。要進約定變更的代碼：主控簽的是這個結果，結果再變就要重看
-export const changes = (check) => [...new Set((check?.runs || []).filter((x) => x.changed).map((x) => `沉沒驗收（${cellName(x)}）和改前不同：${x.changed.join('；')}`))];
+export const changes = (check) => [...new Set((check?.runs || []).flatMap((x) => [x.changed && `沉沒驗收（${cellName(x)}）和改前不同：${x.changed.join('；')}`, x.drift && `沉沒驗收（${cellName(x)}）和登記時不同：${x.drift.join('；')}`]).filter(Boolean))];
 // 登記的結果是不是真的跑出來的：照同一份資料重跑，每一格的每一個字都要一樣（主控看到、簽的就是這些字）；多出來的格子也不行
 export function recheck(have, now, { after = false } = {}) { // after：只比改後那一邊。以前登記的，改前是那時候的改前，不能拿來比
-  const key = (x) => [x.campaign, x.scene, x.arms, x.rampage, x.unit || ''].join('|'); const by = (c) => { const m = new Map(); for (const x of c.runs) m.set(key(x), [...(m.get(key(x)) || []), x]); return m; }; const [A, B] = [by(have), by(now)]; const pick = (l) => (l && after ? l.map((x) => x.after) : l || null);
+  const key = keyOf; const by = (c) => { const m = new Map(); for (const x of c.runs) m.set(key(x), [...(m.get(key(x)) || []), x]); return m; }; const [A, B] = [by(have), by(now)]; const pick = (l) => (l && after ? l.map((x) => x.after) : l || null);
   const bad = [...new Set([...B.keys(), ...A.keys()])].filter((k) => canon(pick(A.get(k))) !== canon(pick(B.get(k)))); return bad.length ? [`登記的沉沒驗收和重跑的不同：${bad.slice(0, 4).map((k) => `${cellName((B.get(k) || A.get(k))[0])}${B.has(k) ? '' : '（沒有這一格，不能登記）'}`).join('、')}${bad.length > 4 ? ` 等 ${bad.length} 格` : ''}`] : [];
 }
 // 同一個模型給好幾種船用時，全部船的沉沒資料合成一個雜湊

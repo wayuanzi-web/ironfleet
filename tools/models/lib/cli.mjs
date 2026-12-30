@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Repo } from './repo.mjs';
 import { buildMaterials, writeBack } from './build.mjs';
-import { buildAny, checkAll, shipsBefore, table } from './check.mjs';
+import { buildAny, checkAll, metaBefore, shipsBefore, table } from './check.mjs';
 import { CODE, codeHash, keys, libVersion } from './key.mjs';
 import { pinned } from './rules.mjs';
-import { changes, notes, physics, sinkRuns, RUNNER } from './sinkcheck.mjs';
+import { changes, closeText, notes, physics, sinkRuns, RUNNER } from './sinkcheck.mjs';
 import { mergeBase, packsAt } from './history.mjs';
 import { inspect, look, missing } from './inspect/checks.mjs';
 import { readJson, writeJson } from './util.mjs';
@@ -28,7 +28,7 @@ const DO = {
     const at = mergeBase(root, typeof base === 'string' ? base : 'origin/main'); const P = await physics(repo, at, out); if (!P.run) throw new Error(`沉沒物理還沒接上（${RUNNER}，工作 1-7）`); const was = at && new Repo(packsAt(root, at, path.join(out, 'before', at))); if (P.moved) console.log('沉沒物理改過：改前那一邊用合併前的物理算');
     for (const e of pick()) {
       const r = await buildAny(repo, e, { out }); const ships = r.units.filter((x) => x.sink); if (!ships.length) { console.log(`${e.ref} 沒有沉沒資料，不用跑`); continue; } const m = path.join(e.dir, 'meta.json'); const had = readJson(m);
-      const sinkCheck = await sinkRuns(repo, e, shipsBefore(repo, was, ships), ships, P.run, was, P.old); const keep = rest.length || had.sinkCheck || sinkCheck.runs.some((x) => x.changed); if (keep) writeJson(m, { ...had, sinkCheck }); console.log(`${e.ref}：重跑 ${sinkCheck.runs.length} 格，結果和改前不同 ${sinkCheck.runs.filter((x) => x.changed).length} 格${notes(sinkCheck)}${keep ? '' : '；以前沒有登記，不用補'}${changes(sinkCheck).map((x) => `\n  ${x}`).join('')}`);
+      const sinkCheck = await sinkRuns(repo, e, shipsBefore(repo, was, ships), ships, P.run, was, P.old, metaBefore(repo, was, e)?.sinkCheck); const keep = rest.length || had.sinkCheck || changes(sinkCheck).length; if (keep) writeJson(m, { ...had, sinkCheck }); console.log(`${e.ref}：重跑 ${sinkCheck.runs.length} 格，結果和改前不同 ${sinkCheck.runs.filter((x) => x.changed).length} 格${notes(sinkCheck)}${closeText(sinkCheck)}${keep ? '' : '；以前沒有登記，不用補'}${changes(sinkCheck).map((x) => `\n  ${x}`).join('')}`);
     }
   },
   // 展示頁放 out/25-gallery/；--base 另外建一份改之前的樣子；--shots 拍圖放 out/shots-models/（有改前的才拍，或寫代號指定）；--public 用公開網站的產物；--fake 用測試的假船
