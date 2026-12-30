@@ -8,7 +8,7 @@
  "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
  "priority": 2,
  "then": ["smoke.after-blast", "debris.steel"],
- "cost": {"near": {"particles": 197, "draws": 0, "tris": 1468}, "mid": {"particles": 80, "draws": 0, "tris": 1300}, "far": {"particles": 32, "draws": 0, "tris": 1219}, "outline": {"particles": 28, "draws": 0, "tris": 1215}},
+ "cost": {"near": {"particles": 397, "draws": 0, "tris": 4002}, "mid": {"particles": 75, "draws": 0, "tris": 2510}, "far": {"particles": 33, "draws": 0, "tris": 1942}, "outline": {"particles": 33, "draws": 0, "tris": 1914}},
  "lightSec": 0.8,
  "sound": "blast",
  "shake": true,
@@ -71,9 +71,9 @@
    {"p": "lit", "dur": 0.5}]},
   "ground": {"when": {"medium": ["ground"]}, "then": [], "parts": [
    {"p": "flash", "dur": 0.06},
-   {"p": "ball", "t": 0.02, "n": 10, "up": 0.7, "size": 0.8},
+   {"p": "ball", "t": 0.02, "n": 14, "up": 1, "size": 1},
    {"p": "soil", "n": 34},
-   {"p": "dirt", "t": 0.03, "dur": 11, "n": 22},
+   {"p": "dirt", "t": 0.03, "dur": 11, "n": 22, "size": 0.75},
    {"p": "chip", "t": 0.02, "n": 26, "kind": "clod"},
    {"p": "ring"},
    {"p": "puff", "t": 0.2, "dur": 20, "n": 12, "color": "mat", "size": 1.2},
@@ -88,5 +88,6 @@
   {"p": "chip", "t": 0.03, "n": 26, "fuel": 0.4},
   {"p": "puff", "t": 0.15, "dur": 12, "n": 14, "color": "he"},
   {"p": "scar", "t": 0.1},
+  {"p": "heat", "t": 0.1, "dur": 1.6, "size": 1.4, "power": 0.7},
   {"p": "lit", "dur": 0.8}]
 }

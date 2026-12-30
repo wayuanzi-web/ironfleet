@@ -17,7 +17,9 @@ import { readJson, writeJson } from '../../models/lib/util.mjs';
 import { ROOT, sand, ship } from './helper.mjs';
 import { accept } from '../../models/import-classic.mjs';
 import { level5, open, own } from './close-helper.mjs';
-const real = () => readJson(`${ROOT}/packs/pacific/models/sea/yamato-1945/patch.json`).steps.filter((q) => q.do !== 'far');
+// 拿真的大和當樣本：模型自己切出來會動的（舵、螺旋槳）、破口、會掉的零件先拿掉，比的是「本來沒有、加上去」
+const bare = (steps) => steps.filter((s) => s.do !== 'far' && ![s.node || '', ...Object.keys(s.into || {})].some((n) => /^(rud|prop)\d$/.test(n))).map(({ breaches, drops, ...s }) => s);
+const real = () => bare(readJson(`${ROOT}/packs/pacific/models/sea/yamato-1945/patch.json`).steps);
 const STILL = ['hull', 'deck', 'super', 'fine', 'flags', 'planes'];
 // 船身這些不會動的：每個三角形的世界座標、面積，照段分（平常版看附加資料 seg，近景看在哪個檔）
 function still(root, i = null) { const out = []; for (const { node } of nodes(null, [root])) { if (!STILL.includes(node.getName())) continue; const m = node.getWorldMatrix(); for (const p of node.getMesh().listPrimitives()) { const ix = p.getIndices().getArray(); const P = p.getAttribute('POSITION'); const s = p.getExtras().seg; const [a, b] = i === null ? [0, ix.length] : [s[i], s[i + 1]]; for (let k = a; k < b; k += 3) out.push([0, 1, 2].map((q) => apply(m, P.getElement(ix[k + q], [])))); } } return out; }

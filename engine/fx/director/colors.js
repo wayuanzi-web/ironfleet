@@ -2,7 +2,7 @@
 /** @typedef {readonly [number, number, number]} RGB */
 /** @type {Readonly<Record<string, RGB>>} */
 export const SMOKE = {
-  oil: [0.018, 0.017, 0.016], he: [0.075, 0.072, 0.07], grey: [0.2, 0.2, 0.2], flak: [0.022, 0.021, 0.021], powder: [0.36, 0.32, 0.26], yellow: [0.3, 0.23, 0.12],
+  oil: [0.018, 0.017, 0.016], he: [0.075, 0.072, 0.07], grey: [0.2, 0.2, 0.2], flak: [0.042, 0.04, 0.04], powder: [0.36, 0.32, 0.26], yellow: [0.3, 0.23, 0.12],
   steam: [0.85, 0.87, 0.9], screen: [0.8, 0.82, 0.84], coolant: [0.7, 0.75, 0.82], water: [0.86, 0.9, 0.93], mud: [0.34, 0.31, 0.25], cloud: [0.6, 0.55, 0.56],
 };
 /** 打到什麼，揚起什麼顏色 @type {Readonly<Record<string, RGB>>} */

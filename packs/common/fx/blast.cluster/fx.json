@@ -7,7 +7,7 @@
  "flags": {"proxy": true},
  "reads": ["chargeKg", "medium", "mat"],
  "priority": 2,
- "cost": {"near": {"particles": 501, "draws": 0, "tris": 1001}, "mid": {"particles": 92, "draws": 0, "tris": 184}, "far": {"particles": 37, "draws": 0, "tris": 74}, "outline": {"particles": 36, "draws": 0, "tris": 72}},
+ "cost": {"near": {"particles": 722, "draws": 0, "tris": 1443}, "mid": {"particles": 112, "draws": 0, "tris": 224}, "far": {"particles": 42, "draws": 0, "tris": 83}, "outline": {"particles": 42, "draws": 0, "tris": 83}},
  "lightSec": 2,
  "sound": "crackle",
  "lenM": 150,
