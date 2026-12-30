@@ -1,0 +1,29 @@
+{
+  "id": "b5n2",
+  "key": "d412c2fef10837ab784e",
+  "layers": {
+    "far": {"file": "bfb6645bb8793cfd18bf.glb", "bytes": 1012200, "tris": 23496},
+    "near": {"file": "6da6bf56cdba3324863a.glb", "bytes": 2402380, "tris": 70891},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {
+    "half": {
+      "b5n2-paint": {"file": "fc16cefaab03d3ceb83f.webp", "bytes": 55344},
+      "b5n2-normal": {"file": "dbb597278bc7f3c2fbd3.webp", "bytes": 15282},
+      "swatch-paint-0": {"file": "17f10f65fe0c7524cf1e.webp", "bytes": 120},
+      "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
+      "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
+      "swatch-paint-3": {"file": "9eb8970dd474b57339c3.webp", "bytes": 644}
+    },
+    "full": {
+      "b5n2-paint": {"file": "14ae17038ed3e8b38344.webp", "bytes": 274120},
+      "b5n2-normal": {"file": "148426b95ec14f2f91a9.webp", "bytes": 98608},
+      "swatch-paint-0": {"file": "17f10f65fe0c7524cf1e.webp", "bytes": 120},
+      "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
+      "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
+      "swatch-paint-3": {"file": "9eb8970dd474b57339c3.webp", "bytes": 644}
+    }
+  }
+}

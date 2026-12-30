@@ -1,0 +1,12 @@
+{
+  "id": "yahagi-1945",
+  "key": "e3b7faea68b01fc05516",
+  "layers": {
+    "far": {"file": "2194f2a3e7df2fbee4d9.glb", "bytes": 403524, "tris": 11870},
+    "near": {"file": "8a4a53d0618b3c1ae39f.glb", "bytes": 917200, "tris": 52810},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {"half": {"swatch-paint-0": {"file": "bd68c4639c48d878f1b9.webp", "bytes": 94}}, "full": {"swatch-paint-0": {"file": "bd68c4639c48d878f1b9.webp", "bytes": 94}}}
+}

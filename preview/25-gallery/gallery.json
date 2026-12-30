@@ -3,7 +3,7 @@
   "materials": [
     {
       "id": "bark",
-      "key": "db04e4273a608835e13f",
+      "key": "1c5e8ea8c1bbf2249d40",
       "name": "樹皮",
       "license": "自己做的，用程式產生",
       "tileM": 1,
@@ -25,7 +25,7 @@
     },
     {
       "id": "canvas",
-      "key": "fefd3af2a17a2c556e30",
+      "key": "08e4f024e06dfd3d50bd",
       "name": "帆布",
       "license": "自己做的，用程式產生",
       "tileM": 0.5,
@@ -47,7 +47,7 @@
     },
     {
       "id": "concrete",
-      "key": "14e6ffc380d0be2ad56a",
+      "key": "060c07c1a58a61a1ba19",
       "name": "混凝土",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -69,7 +69,7 @@
     },
     {
       "id": "glass",
-      "key": "6b713f6c065d73a35686",
+      "key": "e7832be55be6318f67d5",
       "name": "玻璃",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -91,7 +91,7 @@
     },
     {
       "id": "grass",
-      "key": "a877cb0ec19057f602fa",
+      "key": "846aa6e3eab440e71ccc",
       "name": "草",
       "license": "自己做的，用程式產生",
       "tileM": 2,
@@ -113,7 +113,7 @@
     },
     {
       "id": "linoleum",
-      "key": "51bed9c6a1f11e6015be",
+      "key": "899accfd84564c203cfe",
       "name": "油氈甲板",
       "license": "自己做的，用程式產生",
       "tileM": 3.6,
@@ -135,7 +135,7 @@
     },
     {
       "id": "metal-bare",
-      "key": "90a8b89c166738e23481",
+      "key": "6f2bc7dd774464b1c710",
       "name": "金屬裸面",
       "license": "自己做的，用程式產生",
       "tileM": 1,
@@ -157,7 +157,7 @@
     },
     {
       "id": "mud",
-      "key": "553392eb96c88c0cbd18",
+      "key": "9d9ecc2ca0b675f23aae",
       "name": "泥",
       "license": "自己做的，用程式產生",
       "tileM": 3,
@@ -179,7 +179,7 @@
     },
     {
       "id": "paint-matte",
-      "key": "275461d590ff35268642",
+      "key": "4eaca811df03e4f4f33f",
       "name": "霧面漆",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -201,7 +201,7 @@
     },
     {
       "id": "rubber",
-      "key": "08fc8126c8624cfe2d26",
+      "key": "d89be6c92de8773ac990",
       "name": "橡膠",
       "license": "自己做的，用程式產生",
       "tileM": 0.5,
@@ -223,7 +223,7 @@
     },
     {
       "id": "sand",
-      "key": "ba69f4f7c0def8894a76",
+      "key": "bdf2ead905d8ccd8aab3",
       "name": "沙",
       "license": "自己做的，用程式產生",
       "tileM": 3,
@@ -245,7 +245,7 @@
     },
     {
       "id": "steel-deck",
-      "key": "53875111368fce1ba286",
+      "key": "35244f33dd9a7c2dbe47",
       "name": "防滑鋼甲板",
       "license": "自己做的，用程式產生",
       "tileM": 2,
@@ -267,7 +267,7 @@
     },
     {
       "id": "steel-hull",
-      "key": "1beb9df33e50ef6f4ade",
+      "key": "ee2ba1567543968d523e",
       "name": "艦體鋼",
       "license": "自己做的，用程式產生",
       "tileM": 8,
@@ -289,7 +289,7 @@
     },
     {
       "id": "wood-deck",
-      "key": "a15ca96f1810504899d9",
+      "key": "db9817c2dd4bf2c9ac96",
       "name": "木甲板",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -311,7 +311,7 @@
     },
     {
       "id": "paint-jp-air-gray",
-      "key": "62e3dd38b96022af1acd",
+      "key": "294129e4ca20c546b76a",
       "name": "日軍機下面淡灰漆",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -333,7 +333,7 @@
     },
     {
       "id": "paint-jp-air-green",
-      "key": "87def436e959dfd6d887",
+      "key": "fa1b7bbd71e25d7cfc72",
       "name": "日軍機濃綠漆",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -355,7 +355,7 @@
     },
     {
       "id": "paint-jp-red",
-      "key": "e1d98a89e509226ef3e9",
+      "key": "4e4d3a85a38333a11350",
       "name": "日之丸紅",
       "license": "自己做的，用程式產生",
       "tileM": 4,
@@ -418,10 +418,10 @@
         "classic": {"file": "assets/fa18e.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 common.fa18e"],
-      "key": "5a35b09fe677d7a18823",
+      "key": "24693e5e50405c095590",
       "index": {
         "id": "fa18e",
-        "key": "5a35b09fe677d7a18823",
+        "key": "24693e5e50405c095590",
         "layers": {
           "far": {"file": "5cbeccd479a948104817.glb", "bytes": 1479468, "tris": 38159},
           "near": {"file": "12b34acfef6fc62b0bb8.glb", "bytes": 2903212, "tris": 82520},
@@ -966,10 +966,10 @@
         "classic": {"file": "index.html", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": [],
-      "key": "25747761f70852a13475",
+      "key": "11b2728c7a755005a397",
       "index": {
         "id": "ord-modern",
-        "key": "25747761f70852a13475",
+        "key": "11b2728c7a755005a397",
         "layers": {
           "far": {"file": "6660f91cb968121fa4ae.glb", "bytes": 371992, "tris": 18578},
           "near": {"file": "6d418ae5a4ee0cddcd18.glb", "bytes": 1083676, "tris": 32908},
@@ -1002,10 +1002,10 @@
         "changes": "程式人形烘成四層模型與動作資料；著色器畫的五官、縫線、皺褶烘成貼圖"
       },
       "users": [],
-      "key": "1e80f86ff0a40f683c80",
+      "key": "1cdfa19e633fe6911b5e",
       "index": {
         "id": "crew-sea",
-        "key": "1e80f86ff0a40f683c80",
+        "key": "1cdfa19e633fe6911b5e",
         "layers": {
           "far": {"file": "734e6ca9613eeac20dcb.glb", "bytes": 71692, "tris": 3471},
           "near": {"file": "1a868d1766bc5f64282d.glb", "bytes": 99612, "tris": 5802},
@@ -1044,13 +1044,13 @@
       "year": "1941-12 至 1942",
       "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-30 用螺旋槳機樣板做出來（tools/models/patches/a6m2.mjs），沒有經典版的外形；同日照三視圖改機首與翼尖"},
       "users": ["兵器 pacific.a6m2"],
-      "key": "04f3fbc9b8c4d5da0bf8",
+      "key": "78f755149925c7e41a82",
       "index": {
         "id": "a6m2",
-        "key": "04f3fbc9b8c4d5da0bf8",
+        "key": "78f755149925c7e41a82",
         "layers": {
           "far": {"file": "32328e497e0c78de5d3f.glb", "bytes": 1070864, "tris": 24468},
-          "near": {"file": "1747b35526da3b55bbf6.glb", "bytes": 2402984, "tris": 68643},
+          "near": {"file": "42daeeb5290362bd15ff.glb", "bytes": 2402996, "tris": 68643},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -1079,7 +1079,7 @@
       "size": {"x": 12, "y": 3.47, "z": 9.06},
       "center": [0,0.025000000000000022,0.9899999999999998],
       "tris": {"LOD0": 68643, "LOD1": 14633, "LOD2": 5957, "LOD3": 3878},
-      "bytes": {"far": 1070864, "near": 2402984, "close": 0, "texHalf": 74004, "texFull": 371876},
+      "bytes": {"far": 1070864, "near": 2402996, "close": 0, "texHalf": 74004, "texFull": 371876},
       "hull": {
         "zones": [
           {
@@ -1413,13 +1413,13 @@
         "classic": {"file": "assets/a6m5.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.a6m5"],
-      "key": "366bccde779c4a1ea3b7",
+      "key": "c769e1aeaef7b4004c49",
       "index": {
         "id": "a6m5",
-        "key": "366bccde779c4a1ea3b7",
+        "key": "c769e1aeaef7b4004c49",
         "layers": {
           "far": {"file": "7a9b1487f088c9df820c.glb", "bytes": 1061120, "tris": 24713},
-          "near": {"file": "4b9623d78d163ad4bae6.glb", "bytes": 2322684, "tris": 63773},
+          "near": {"file": "c9b566cdf661a42b41ef.glb", "bytes": 2322696, "tris": 63773},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -1450,7 +1450,7 @@
       "size": {"x": 11, "y": 3.47, "z": 9.12},
       "center": [0,0.025000000000000022,0.9599999999999997],
       "tris": {"LOD0": 63773, "LOD1": 14721, "LOD2": 6081, "LOD3": 3911},
-      "bytes": {"far": 1061120, "near": 2322684, "close": 0, "texHalf": 115826, "texFull": 513676},
+      "bytes": {"far": 1061120, "near": 2322696, "close": 0, "texHalf": 115826, "texFull": 513676},
       "hull": {
         "zones": [
           {
@@ -1777,10 +1777,10 @@
       "year": "1941-12 至 1942",
       "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-30 用螺旋槳機樣板做出來（tools/models/patches/b5n2.mjs），沒有經典版的外形；位置多半是推估，還沒有對過圖"},
       "users": ["兵器 pacific.b5n2"],
-      "key": "fb5028e169199842da5b",
+      "key": "d412c2fef10837ab784e",
       "index": {
         "id": "b5n2",
-        "key": "fb5028e169199842da5b",
+        "key": "d412c2fef10837ab784e",
         "layers": {
           "far": {"file": "bfb6645bb8793cfd18bf.glb", "bytes": 1012200, "tris": 23496},
           "near": {"file": "6da6bf56cdba3324863a.glb", "bytes": 2402380, "tris": 70891},
@@ -2148,10 +2148,10 @@
       "year": "1941-12 至 1942",
       "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-30 用螺旋槳機樣板做出來（tools/models/patches/d3a1.mjs），沒有經典版的外形；位置多半是推估，還沒有對過圖"},
       "users": ["兵器 pacific.d3a1"],
-      "key": "45924c1608735558fa8b",
+      "key": "4940505e5c23ff815f58",
       "index": {
         "id": "d3a1",
-        "key": "45924c1608735558fa8b",
+        "key": "4940505e5c23ff815f58",
         "layers": {
           "far": {"file": "e22dea5959bfacf957e9.glb", "bytes": 925996, "tris": 21802},
           "near": {"file": "20d2fa13d98bc1ca9347.glb", "bytes": 2207512, "tris": 63513},
@@ -2517,10 +2517,10 @@
       "year": "1941–1945",
       "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-29 照查到的尺寸整架重做（tools/models/patches/e13a.mjs），沒有用經典版的外形"},
       "users": ["兵器 pacific.e13a"],
-      "key": "c7601b37cb981d1e0812",
+      "key": "cf5c6db4be8246c865ac",
       "index": {
         "id": "e13a",
-        "key": "c7601b37cb981d1e0812",
+        "key": "cf5c6db4be8246c865ac",
         "layers": {
           "far": {"file": "5a112f025c0506f7bae4.glb", "bytes": 910908, "tris": 22217},
           "near": {"file": "61cf6c3a73c6d58c0fc4.glb", "bytes": 2202144, "tris": 67012},
@@ -2790,10 +2790,10 @@
       "year": "1945-04",
       "source": {"author": "本專案（用驅逐艦樣板、公開的尺寸數字與圖上量到的位置做的）", "license": "自己做的"},
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.akizuki-1945"],
-      "key": "906163195cd5a4b70322",
+      "key": "29d605007f700bfc5e5a",
       "index": {
         "id": "akizuki-1945",
-        "key": "906163195cd5a4b70322",
+        "key": "29d605007f700bfc5e5a",
         "layers": {
           "far": {"file": "8882ddcd6efb2aacd247.glb", "bytes": 378484, "tris": 11340},
           "near": {"file": "38353e4d60b9ccabdb31.glb", "bytes": 1327512, "tris": 62022},
@@ -3654,10 +3654,10 @@
       "year": "1945-04",
       "source": {"author": "本專案（用驅逐艦樣板、公開的尺寸數字與圖上量到的位置做的）", "license": "自己做的"},
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.asashio-1945"],
-      "key": "eccf995ebe8f3dd2d917",
+      "key": "3f8480a3aec54437353d",
       "index": {
         "id": "asashio-1945",
-        "key": "eccf995ebe8f3dd2d917",
+        "key": "3f8480a3aec54437353d",
         "layers": {
           "far": {"file": "245b5604367231c1916e.glb", "bytes": 390312, "tris": 11328},
           "near": {"file": "7cc23e58722e978a72da.glb", "bytes": 1297472, "tris": 56730},
@@ -4393,10 +4393,10 @@
       "year": "1944-06",
       "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
       "users": ["兵器 pacific.genyo-1944"],
-      "key": "75b1bc38661f910c1c63",
+      "key": "3adce1db5313cd313d21",
       "index": {
         "id": "genyo-1944",
-        "key": "75b1bc38661f910c1c63",
+        "key": "3adce1db5313cd313d21",
         "layers": {
           "far": {"file": "d4ff08f56e8576bdecaf.glb", "bytes": 393712, "tris": 11898},
           "near": {"file": "d23aa6ed7539a14d2e73.glb", "bytes": 1380560, "tris": 58844},
@@ -5050,10 +5050,10 @@
       "year": "1945-04",
       "source": {"author": "本專案（用驅逐艦樣板、公開的尺寸數字與圖上量到的位置做的）", "license": "自己做的"},
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.hatsuharu-1945"],
-      "key": "dc7f8d03e452fea4a9db",
+      "key": "bcbf8ca4070361c687cb",
       "index": {
         "id": "hatsuharu-1945",
-        "key": "dc7f8d03e452fea4a9db",
+        "key": "bcbf8ca4070361c687cb",
         "layers": {
           "far": {"file": "d0c6b0c391ace822cad3.glb", "bytes": 383796, "tris": 11259},
           "near": {"file": "d870943125bb04e51287.glb", "bytes": 1233748, "tris": 53242},
@@ -5838,10 +5838,10 @@
       "year": "1944-06",
       "source": {"author": "本專案（用航母樣板、公開的尺寸數字與照片上量到的位置做的）", "license": "自己做的"},
       "users": ["兵器 pacific.hiyo-1944"],
-      "key": "44b6d41beefedb740f9b",
+      "key": "6bd8ec4f89b806afd325",
       "index": {
         "id": "hiyo-1944",
-        "key": "44b6d41beefedb740f9b",
+        "key": "6bd8ec4f89b806afd325",
         "layers": {
           "far": {"file": "9d9053f3560ec2261a52.glb", "bytes": 575064, "tris": 18953},
           "near": {"file": "7c17ae5a4ae96efc625e.glb", "bytes": 1724772, "tris": 83308},
@@ -6952,10 +6952,10 @@
       "year": "1942",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/kagero.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.kagero-1942"],
-      "key": "b7e8a8219f2529e1fb9e",
+      "key": "1a1c59746e9b7e8553b6",
       "index": {
         "id": "kagero-1942",
-        "key": "b7e8a8219f2529e1fb9e",
+        "key": "1a1c59746e9b7e8553b6",
         "layers": {
           "far": {"file": "88297174e75127b75bf3.glb", "bytes": 165656, "tris": 6800},
           "near": {"file": "5dbeda8312794b6c5956.glb", "bytes": 342652, "tris": 19836},
@@ -7202,10 +7202,10 @@
       "year": "1945",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/kagero.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["戰役 pacific.pacific.yamato-1945", "模型 pacific.kagero-1942", "兵器 pacific.kagero-1942", "兵器 pacific.kagero-1945"],
-      "key": "4091423472fea45303ec",
+      "key": "67cd8c68dad91e1c5544",
       "index": {
         "id": "kagero-1945",
-        "key": "4091423472fea45303ec",
+        "key": "67cd8c68dad91e1c5544",
         "layers": {
           "far": {"file": "4530efe4c02fc715bdee.glb", "bytes": 177492, "tris": 6798},
           "near": {"file": "699e015ee21b90740d3c.glb", "bytes": 386340, "tris": 21204},
@@ -7453,10 +7453,10 @@
       "year": "1942-05",
       "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
       "users": ["兵器 pacific.myoko-1942"],
-      "key": "82b8e45081874041b07e",
+      "key": "fd14c60e041caa38cc73",
       "index": {
         "id": "myoko-1942",
-        "key": "82b8e45081874041b07e",
+        "key": "fd14c60e041caa38cc73",
         "layers": {
           "far": {"file": "2c456a6facb34f85bd88.glb", "bytes": 422244, "tris": 12816},
           "near": {"file": "321366aabe6928166dd4.glb", "bytes": 1908048, "tris": 90088},
@@ -8278,10 +8278,10 @@
       "year": "1942-05",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/shokaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["模型 pacific.zuikaku-1942-05", "兵器 pacific.shokaku-1942-05", "兵器 pacific.zuikaku-1942-05"],
-      "key": "bc22a2b37c3c05c92a74",
+      "key": "d8b11ef92025edf41b63",
       "index": {
         "id": "shokaku-1942-05",
-        "key": "bc22a2b37c3c05c92a74",
+        "key": "d8b11ef92025edf41b63",
         "layers": {
           "far": {"file": "4c08368dcda8dfbd867b.glb", "bytes": 556112, "tris": 20179},
           "near": {"file": "bb0bbac1b0530fc7429f.glb", "bytes": 1405424, "tris": 64972},
@@ -8880,10 +8880,10 @@
         "兵器 pacific.zuikaku-1944-06",
         "兵器 pacific.zuikaku-1944-10"
       ],
-      "key": "3a6b61fdf1c95ef6ae77",
+      "key": "9d78b55f2083f075d5c8",
       "index": {
         "id": "shokaku-1944-06",
-        "key": "3a6b61fdf1c95ef6ae77",
+        "key": "9d78b55f2083f075d5c8",
         "layers": {
           "far": {"file": "a517b9476847d4c95478.glb", "bytes": 575012, "tris": 20375},
           "near": {"file": "0c18dd8c280984f29d09.glb", "bytes": 1567936, "tris": 74220},
@@ -9653,10 +9653,10 @@
       "year": "1945-04",
       "source": {"author": "本專案（用驅逐艦樣板、公開的尺寸數字與圖上量到的位置做的）", "license": "自己做的"},
       "users": ["兵器 pacific.suzutsuki-1945"],
-      "key": "c5c9d06a8d238027162b",
+      "key": "7d8dceeb815f800769a9",
       "index": {
         "id": "suzutsuki-1945",
-        "key": "c5c9d06a8d238027162b",
+        "key": "7d8dceeb815f800769a9",
         "layers": {
           "far": {"file": "613c02ec427522efa0ae.glb", "bytes": 380668, "tris": 11280},
           "near": {"file": "72886b2b204fba5986fb.glb", "bytes": 1325752, "tris": 62014},
@@ -10517,10 +10517,10 @@
       "year": "1944-06",
       "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
       "users": ["兵器 pacific.taiho-1944"],
-      "key": "3a4316e8daef18a3f63c",
+      "key": "2b549c178c2068493576",
       "index": {
         "id": "taiho-1944",
-        "key": "3a4316e8daef18a3f63c",
+        "key": "2b549c178c2068493576",
         "layers": {
           "far": {"file": "e9d1b438d00b115fead6.glb", "bytes": 564900, "tris": 19355},
           "near": {"file": "afe482e7a7796fdeb785.glb", "bytes": 1752228, "tris": 90764},
@@ -11641,10 +11641,10 @@
       "year": "1945-04",
       "source": {"author": "本專案（用船殼樣板與公開的尺寸數字做的）", "license": "自己做的"},
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.yahagi-1945"],
-      "key": "3f0b9e1612b219997e11",
+      "key": "e3b7faea68b01fc05516",
       "index": {
         "id": "yahagi-1945",
-        "key": "3f0b9e1612b219997e11",
+        "key": "e3b7faea68b01fc05516",
         "layers": {
           "far": {"file": "2194f2a3e7df2fbee4d9.glb", "bytes": 403524, "tris": 11870},
           "near": {"file": "8a4a53d0618b3c1ae39f.glb", "bytes": 917200, "tris": 52810},
@@ -12594,10 +12594,10 @@
       "year": "1945-04",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/yamato.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.yamato-1945"],
-      "key": "66519d236c8fdc46a763",
+      "key": "fb21e0aa16cfd97a81d1",
       "index": {
         "id": "yamato-1945",
-        "key": "66519d236c8fdc46a763",
+        "key": "fb21e0aa16cfd97a81d1",
         "layers": {
           "far": {"file": "fca2414075ae06d51bbc.glb", "bytes": 1067476, "tris": 34459},
           "near": {"file": "93786c189cd9ed5841d0.glb", "bytes": 1698704, "tris": 108676},
@@ -13385,10 +13385,10 @@
       "year": "1945-04",
       "source": {"author": "本專案（用驅逐艦樣板、公開的尺寸數字與圖上量到的位置做的）", "license": "自己做的"},
       "users": ["戰役 pacific.pacific.yamato-1945", "兵器 pacific.yugumo-1945"],
-      "key": "4d4a0352d2aa3d88b2cc",
+      "key": "75169b1fc194d98ea97a",
       "index": {
         "id": "yugumo-1945",
-        "key": "4d4a0352d2aa3d88b2cc",
+        "key": "75169b1fc194d98ea97a",
         "layers": {
           "far": {"file": "807435b697f4751993bc.glb", "bytes": 400548, "tris": 11399},
           "near": {"file": "9692ed91339ba11f90b5.glb", "bytes": 1347408, "tris": 60484},
@@ -14198,10 +14198,10 @@
       "year": "1942-05",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/shokaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.zuikaku-1942-05"],
-      "key": "3db10886beafbb8d1379",
+      "key": "777513a3ec0ecab78b3f",
       "index": {
         "id": "zuikaku-1942-05",
-        "key": "3db10886beafbb8d1379",
+        "key": "777513a3ec0ecab78b3f",
         "layers": {
           "far": {"file": "5ed8ac60f9d98382cb56.glb", "bytes": 563092, "tris": 20354},
           "near": {"file": "264457263156fc7ad409.glb", "bytes": 1407764, "tris": 65332},
@@ -14790,10 +14790,10 @@
       "year": "1944-06",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/shokaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.zuikaku-1944-06"],
-      "key": "40a7753cde8667ecd8f0",
+      "key": "edfc4dcc957b298095c9",
       "index": {
         "id": "zuikaku-1944-06",
-        "key": "40a7753cde8667ecd8f0",
+        "key": "edfc4dcc957b298095c9",
         "layers": {
           "far": {"file": "22b1d405d8dfa180373d.glb", "bytes": 576428, "tris": 20386},
           "near": {"file": "e2e713bb08636ac6a9b0.glb", "bytes": 1565700, "tris": 74388},
@@ -15563,10 +15563,10 @@
       "year": "1944-10",
       "source": {"author": "同一個專案的經典版", "license": "自己做的", "classic": {"file": "assets/zuikaku.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
       "users": ["兵器 pacific.zuikaku-1944-10"],
-      "key": "e132ae7753075a53d35a",
+      "key": "5d723b36df156bbba621",
       "index": {
         "id": "zuikaku-1944-10",
-        "key": "e132ae7753075a53d35a",
+        "key": "5d723b36df156bbba621",
         "layers": {
           "far": {"file": "13045b6b85b43801cd87.glb", "bytes": 520172, "tris": 20389},
           "near": {"file": "cc367bab59f8b17d0f06.glb", "bytes": 1482684, "tris": 91112},

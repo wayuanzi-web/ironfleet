@@ -1,0 +1,35 @@
+{
+  "id": "fa18e",
+  "key": "24693e5e50405c095590",
+  "layers": {
+    "far": {"file": "5cbeccd479a948104817.glb", "bytes": 1479468, "tris": 38159},
+    "near": {"file": "12b34acfef6fc62b0bb8.glb", "bytes": 2903212, "tris": 82520},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {
+    "half": {
+      "fa18e-skin-col": {"file": "b246f75622dc60f0ffff.webp", "bytes": 65134},
+      "fa18e-skin-nrm": {"file": "23ef231a0b82e03e832d.webp", "bytes": 20590},
+      "fa18e-skin-orm": {"file": "5f81c4f28c56f9bfbc0d.webp", "bytes": 13764},
+      "swatch-paint-0": {"file": "310a29aa3041fd609ec6.webp", "bytes": 114},
+      "swatch-metal-1": {"file": "6fa61713e92534bea79d.webp", "bytes": 74},
+      "swatch-metal-2": {"file": "19916af1773eeb402607.webp", "bytes": 70},
+      "swatch-rubber-3": {"file": "243c80a9a5712d34ca7e.webp", "bytes": 50},
+      "swatch-canvas-4": {"file": "c8c2ab1ac35026b88b0b.webp", "bytes": 60},
+      "swatch-paint-5": {"file": "a713766c849568fd05f7.webp", "bytes": 744}
+    },
+    "full": {
+      "fa18e-skin-col": {"file": "a127bf854e7234bd5eac.webp", "bytes": 281928},
+      "fa18e-skin-nrm": {"file": "42a59e67fa56eec56bac.webp", "bytes": 128082},
+      "fa18e-skin-orm": {"file": "2d9b9ed72bc830341bbc.webp", "bytes": 57026},
+      "swatch-paint-0": {"file": "310a29aa3041fd609ec6.webp", "bytes": 114},
+      "swatch-metal-1": {"file": "6fa61713e92534bea79d.webp", "bytes": 74},
+      "swatch-metal-2": {"file": "19916af1773eeb402607.webp", "bytes": 70},
+      "swatch-rubber-3": {"file": "243c80a9a5712d34ca7e.webp", "bytes": 50},
+      "swatch-canvas-4": {"file": "c8c2ab1ac35026b88b0b.webp", "bytes": 60},
+      "swatch-paint-5": {"file": "a713766c849568fd05f7.webp", "bytes": 744}
+    }
+  }
+}

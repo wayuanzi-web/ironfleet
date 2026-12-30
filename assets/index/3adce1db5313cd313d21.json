@@ -1,0 +1,12 @@
+{
+  "id": "genyo-1944",
+  "key": "3adce1db5313cd313d21",
+  "layers": {
+    "far": {"file": "d4ff08f56e8576bdecaf.glb", "bytes": 393712, "tris": 11898},
+    "near": {"file": "d23aa6ed7539a14d2e73.glb", "bytes": 1380560, "tris": 58844},
+    "close": [],
+    "wreck": null,
+    "seat": {}
+  },
+  "tex": {"half": {"swatch-paint-0": {"file": "ee35731f1a0fad68bd30.webp", "bytes": 88}}, "full": {"swatch-paint-0": {"file": "ee35731f1a0fad68bd30.webp", "bytes": 88}}}
+}
