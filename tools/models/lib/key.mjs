@@ -4,7 +4,7 @@ import path from 'node:path';
 import { canon, readJson, sha, walk } from './util.mjs';
 const HERE = new URL('.', import.meta.url).pathname;
 // 會影響產物的程式；改到其中一個就要升版（node tools/models/lib/cli.mjs version patch）
-export const CODE = ['names.json', 'names.mjs', 'util.mjs', 'geom.mjs', 'doc.mjs', 'mesh.mjs', 'source.mjs', 'build-own.mjs', 'anchors.mjs', 'wear.mjs', 'blender.mjs', 'classic.mjs', 'close.mjs', 'segment.mjs', 'sinking.mjs', 'far.mjs', 'inspect/touch.mjs', 'cut.mjs', 'lumps.mjs', 'section.mjs', 'tiles.mjs', 'textures.mjs', 'process.mjs', 'mounts.mjs', 'templates', 'recipe.mjs', 'warship.py', 'part.py', 'parts', 'session.py', 'geom.py', 'glass.py', 'materials.py'];
+export const CODE = ['names.json', 'names.mjs', 'util.mjs', 'geom.mjs', 'doc.mjs', 'mesh.mjs', 'band.mjs', 'source.mjs', 'build-own.mjs', 'anchors.mjs', 'wear.mjs', 'blender.mjs', 'classic.mjs', 'close.mjs', 'segment.mjs', 'sinking.mjs', 'far.mjs', 'inspect/touch.mjs', 'cut.mjs', 'lumps.mjs', 'section.mjs', 'tiles.mjs', 'textures.mjs', 'process.mjs', 'mounts.mjs', 'templates', 'recipe.mjs', 'warship.py', 'part.py', 'parts', 'session.py', 'geom.py', 'glass.py', 'materials.py'];
 // 只影響模擬資料、登記檔、規則結果的程式：改了不必升版（分層檔不變），但快取要重算
 export const DATA_CODE = ['hull.mjs', 'sink.mjs', 'meta.mjs', 'build.mjs', 'format.mjs', 'rules.mjs', 'rig.mjs'];
 // 壓縮、減面、貼圖的套件換了版本，產物也會變：一起算進程式的雜湊，換了就要升版
@@ -21,7 +21,7 @@ function programFiles(file, seen = new Set()) {
   return seen;
 }
 // 甲板底色、材質的底色引用漆色表：那一色改了，用它的要重建
-const deckPaint = (repo, e) => { const id = [repo.json(e, 'params.json'), repo.json(e, 'variant.json')?.params].map((p) => p?.dims?.deckColor).find(Boolean); return [...(id ? [repo.paint(id, e.pack).srgb] : []), ...repo.uses(e).materials.map((m) => repo.materials.get(m)).filter((m) => m?.base).map((m) => [m.id, repo.paint(m.base, m.pack).srgb])]; };
+const deckPaint = (repo, e) => { const dims = [repo.json(e, 'params.json'), repo.json(e, 'variant.json')?.params].map((p) => p?.dims).filter(Boolean); const id = dims.map((d) => d.deckColor).find(Boolean); const low = dims.flatMap((d) => [d.bottom?.color, d.bottom?.line?.color]).filter(Boolean); return [...[id, ...low].filter(Boolean).map((x) => repo.paint(x, e.pack).srgb), ...repo.uses(e).materials.map((m) => repo.materials.get(m)).filter((m) => m?.base).map((m) => [m.id, repo.paint(m.base, m.pack).srgb])]; };
 export function keys(repo, version = libVersion()) {
   const memo = new Map(); const busy = new Set();
   const of = (kind, ref) => {

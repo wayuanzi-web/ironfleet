@@ -8,8 +8,14 @@ export const UV0 = { ship: 0.25, sub: 0.25, land: 1, air: 1, fixed: 0.25 }; // 1
 export const linear = (c) => c.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
 const LOOK = { hull: [[0.42, 0.45, 0.47], 0.63, 0], deck: [[0.55, 0.48, 0.38], 0.87, 0], paint: [[0.42, 0.45, 0.47], 0.63, 0], metal: [[0.55, 0.55, 0.55], 0.4, 1],
   glass: [[0.05, 0.06, 0.07], 0.07, 0], rubber: [[0.05, 0.05, 0.05], 0.9, 0], canvas: [[0.6, 0.57, 0.48], 0.9, 0], emissive: [[1, 1, 1], 0.6, 0] };
+// 同一種材質換一個底色（船底漆、水線帶）：先各自一份，整理時 swatch 併回同一種
+const TINT = new WeakMap();
+function tinted(doc, kind, lib, tint) {
+  if (!tint) return material(doc, kind, lib); const have = doc.getRoot().listMaterials().find((m) => m.getName() === kind && (m.getExtras().lib || null) === lib && TINT.get(m) === tint.id); if (have) return have;
+  const base = material(doc, kind, lib); const m = base.clone().setBaseColorFactor([...linear(tint.srgb.map((x) => x / 255)), 1]); TINT.set(m, tint.id); return m;
+}
 export function material(doc, kind, lib = null) {
-  const have = doc.getRoot().listMaterials().find((m) => m.getName() === kind && (m.getExtras().lib || null) === lib && !m.getBaseColorTexture()); if (have) return have;
+  const have = doc.getRoot().listMaterials().find((m) => m.getName() === kind && (m.getExtras().lib || null) === lib && !m.getBaseColorTexture() && !TINT.has(m)); if (have) return have;
   const [c, ro, me] = LOOK[kind]; const m = doc.createMaterial(kind).setBaseColorFactor([...linear(c), 1]).setRoughnessFactor(ro).setMetallicFactor(me);
   if (kind === 'emissive') m.setEmissiveFactor([1, 1, 1]); if (lib) m.setExtras({ lib }); return m;
 }
@@ -31,7 +37,15 @@ export function primitive(doc, s, crease = 40) {
     .setIndices(acc(doc, 'SCALAR', n > 65535 ? new Uint32Array(g.idx) : new Uint16Array(g.idx)));
 }
 export function meshOf(doc, name, list, crease) {
-  const m = doc.createMesh(name); for (const s of list) if (s.p.length) m.addPrimitive(primitive(doc, s, crease)); return m;
+  const m = doc.createMesh(name); for (const s of list) if (s.p.length) for (const p of s.paint ? painted(doc, s, crease) : [primitive(doc, s, crease)]) m.addPrimitive(p); return m;
+}
+// 一片裡有好幾種漆：法線照整片算，再照顏色拆開，接縫才不會看起來有一道折線
+function painted(doc, s, crease = 40) {
+  const g = shade(s.p, crease);
+  return s.tints.flatMap((tint, c) => {
+    const at = new Map(); const pos = []; const nrm = []; const idx = []; s.paint.forEach((x, t) => { if (x !== c) return; for (let k = 0; k < 3; k++) { const i = g.idx[t * 3 + k]; let v = at.get(i); if (v === undefined) { v = pos.length / 3; at.set(i, v); for (let q = 0; q < 3; q++) { pos.push(g.pos[i * 3 + q]); nrm.push(g.nrm[i * 3 + q]); } } idx.push(v); } }); if (!idx.length) return [];
+    return [doc.createPrimitive().setMaterial(tinted(doc, s.kind, s.lib, tint)).setAttribute('POSITION', acc(doc, 'VEC3', new Float32Array(pos))).setAttribute('NORMAL', acc(doc, 'VEC3', new Float32Array(nrm))).setIndices(acc(doc, 'SCALAR', pos.length / 3 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)))];
+  });
 }
 
 // 補上 UV0、UV1（已經有的不動）
