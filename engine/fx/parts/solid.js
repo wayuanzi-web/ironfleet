@@ -19,9 +19,9 @@ function fall(c, b) {
     if (m > 1) c.sea({ t, x, z, R: m * 0.45, lift: m * 0.06, foam: 0.7, milk: 0.5, dur: 0.1, join: true });
   } else for (let i = 0, n = count(c, 2, 1); i < n; i++) puff(c, { t: t + 0.05 * c.rnd(), life: 1.2 + c.rnd(), x, y: y + 0.1, z, vx: (c.rnd() - 0.5) * m, vz: (c.rnd() - 0.5) * m, s0: m * 0.15, s1: m * (0.45 + 0.3 * c.rnd()), rise: m * 0.35, ...rgb(smoke('mat', c.q.mat)), a: 0.55, in: 0.06, fade: 1.3 });
 }
-/** 拖在後面的煙：沿著它真的飛過的路排，剛飛出去的那一段最濃；飛得遠就把每一團放大到接得起來 @param {Ctx} c @param {Chip} b @param {{ n: number, s0: number, s1: number, a: number, life: number, heat?: number }} o */
+/** 拖在後面的煙：沿著它真的飛過的路排，剛飛出去的那一段最濃；飛得遠就把每一團放大到接得起來 @param {Ctx} c @param {Chip} b @param {{ n: number, s0: number, s1: number, a: number, life: number, heat?: number, sec?: number }} o */
 function smokeTail(c, b, o) {
-  const end = min(b.hit ?? b.life, b.life) * 0.92, n = count(c, o.n, 2), q0 = chipAt(b, 0), q1 = chipAt(b, end * 0.5), gap = Math.hypot(q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]) * 2 / n;
+  const end = min(min(b.hit ?? b.life, b.life) * 0.92, o.sec ?? Infinity) /* 只冒頭幾秒的：片飛遠就冷了 */, n = count(c, o.n, 2), q0 = chipAt(b, 0), q1 = chipAt(b, end * 0.5), gap = Math.hypot(q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]) * 2 / n;
   for (let j = 0; j < n; j++) { const u = (j + 0.4 * c.rnd()) / n, age = end * u, q = chipAt(b, age), thin = 1 - 0.6 * u; puff(c, { t: b.t + age, life: o.life * (0.6 + 0.7 * c.rnd()), x: q[0], y: q[1], z: q[2], s0: max(o.s0, min(gap * 0.95, o.s0 * 7)), s1: max(o.s1 * (1 - 0.5 * u), min(gap * 1.5, o.s1 * 3)), rise: o.s1 * 0.5, q: 0.5, ...rgb(SMOKE.oil, 1 + 2 * c.rnd()), a: o.a * thin * (gap > o.s0 * 7 ? 0.7 : 1), in: 0.008, fade: 1.3, heat: u < 0.35 ? o.heat ?? 0 : 0, cool: 0.3 }); }
 }
 /** 船上飛出來的大塊：厚的、薄的、長的輪著來 */ const WRECK = [SHAPE.slab, SHAPE.plate, SHAPE.beam, SHAPE.plate];
@@ -50,7 +50,7 @@ export const SOLID = {
     const n = count(c, a.n ?? 24, 2), v0 = min(85, sqrt(max(c.z.chipM, 2) * G)) * (a.speed ?? 1), kind = a.kind ?? 'plate', col = CHIP[kind] ?? CHIP.plate, size = max(0.05, min(1.6, 0.075 * c.z.S)) * (a.size ?? 1), { p, v } = c.src(t); let falls = c.near ? 7 : c.many > 0.5 ? 2 : 0, tails = 7;
     for (let i = 0; i < n; i++) { // 大塊的飛得慢、少；小的快、多
       const d = cone(c.rnd, c.dir, a.wide ?? 0.9), big = c.rnd() ** 2.2, s = v0 * (0.2 + 0.8 * c.rnd()) * (1.1 - 0.45 * big), hot = c.rnd() < (a.fuel ?? 0), b = c.toss({ t, p, v: [0, 1, 2].map(j => v[j] * 0.5 + d[j] * s), wind: c.wind.map(w => w * 0.3), drag: kind === 'cloth' || kind === 'foil' ? 1.4 : 0.32 - 0.18 * big, shape: SHAPE[kind] ?? 0, size: size * (0.35 + 1.25 * big), rgb: dim(col, 0.7 + 0.6 * c.rnd()), heat: hot ? 0.95 - 0.3 * c.rnd() : 0, cool: 0.7 + 0.8 * c.rnd(), rest: 5 + 6 * c.rnd() });
-      if (hot && c.near && tails-- > 0) smokeTail(c, b, { n: 14, s0: size * 0.8, s1: size * 4, a: 0.4, life: 1.6 }); if (falls > 0 && b.hit !== null && b.hit > 0.3) { falls--; fall(c, b); }
+      if (hot && c.near && tails-- > 0) smokeTail(c, b, { n: 14, s0: size * 0.8, s1: size * 4, a: 0.4, life: 1.6, sec: a.dur }); if (falls > 0 && b.hit !== null && b.hit > 0.3) { falls--; fall(c, b); }
     }
   } },
   // 大塊的：機身、砲塔、屋頂、牆。模型自己切好的塊由模型線演，這裡是沒有切塊時的替代
