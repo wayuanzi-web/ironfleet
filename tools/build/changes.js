@@ -3,7 +3,8 @@
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 const KINDS = {
-  models: /^(tools\/(models|check\/models)\/|packs\/[^/]+\/(models|liveries|materials|terrain|units|campaigns)\/|package(-lock)?\.json$|\.github\/workflows\/check\.yml$)/,
+  // engine/ship/flood/：沉沒驗收用的物理（tools/models/lib/sinkcheck.mjs）
+  models: /^(tools\/(models|check\/models)\/|engine\/ship\/flood\/|packs\/[^/]+\/(models|liveries|materials|terrain|units|campaigns)\/|package(-lock)?\.json$|\.github\/workflows\/check\.yml$)/,
   content: /^(packs\/|engine\/schema\/|\.github\/workflows\/check\.yml$)/,
 };
 const kinds = (files) => Object.fromEntries(Object.entries(KINDS).map(([k, re]) => [k, files.some((f) => re.test(f))]));
