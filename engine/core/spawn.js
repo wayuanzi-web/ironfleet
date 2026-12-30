@@ -11,8 +11,10 @@ import { hullGap, quat, wrap } from './geom.js';
 const CLEAR = 150;
 /** 新進場的船和已經在場的船，船殼至少隔幾公尺〔預設〕 */
 const ROOM = 100;
-/** 整隊往艦隊那邊退，分幾段試；都不行就到艦隊後方排，最多試幾格 */
-const PULL = 20, ASTERN = 24;
+/** 整隊往艦隊那邊退，分幾段試；都不行就在艦隊四周一圈一圈找，最多幾圈 */
+const PULL = 20, RINGS = 24;
+/** 一圈裡先試哪一邊：後方是它剛開過的水，正前方最後 */
+const ROUND = [4, 3, 5, 2, 6, 1, 7, 0].map(k => k * Math.PI / 4);
 
 /** 寫得對不對；對的回空字串。開場前查，不等進場才發現 @param {any} g 分隊的開場資料 @param {readonly any[]} groups 全部分隊 @param {Roster} R */
 export function badSpawn(g, groups, R) {
@@ -48,7 +50,7 @@ function shift(p, hdg, fwd, right) { const s = Math.sin(hdg), c = Math.cos(hdg);
 
 /**
  * 船放哪裡：水要夠深、不貼到在場的船。艦隊開到岸邊時旁邊可能是淺灘，或上一批還停在那裡。
- * 同一批的一起往艦隊那邊退，隊形不變；整隊都放不下，才一艘一艘排到艦隊後方（它剛開過的水）；再不行，挑不疊船的裡面最深的
+ * 同一批的一起往艦隊那邊退，隊形不變；整隊都放不下，才一艘一艘在艦隊四周找，先後方；再不行，挑不疊船的裡面最深的
  * @param {number[]} at @param {Unit} by @param {Unit} u @param {Squad} q @param {Roster} R @param {Ground} world @param {number} step @param {(a: number[], id: number) => number[]} slot @param {number} hdg
  */
 function berth(at, by, u, q, R, world, step, slot, hdg) {
@@ -59,6 +61,6 @@ function berth(at, by, u, q, R, world, step, slot, hdg) {
   const deep = (/** @type {number[]} */ p) => world.depth(p[0], p[2]) > need, gap = (/** @type {number[]} */ p, /** @type {Unit[]} */ l) => { const me = { pos: [p[0], 0, p[2]], rot, box: u.body.box }; let d = Infinity; for (const v of l) d = Math.min(d, hullGap(me, v.body)); return d; };
   for (let k = 0; k <= PULL; k++) { const f = 1 - k / PULL, a = [c[0] + (at[0] - c[0]) * f, 0, c[2] + (at[2] - c[2]) * f], l = batch.map(i => slot(a, i)); if (l.every(p => deep(p) && gap(p, others) >= ROOM)) return slot(a, u.id); }
   let best = slot(at, u.id), most = gap(best, there) >= ROOM ? world.depth(best[0], best[2]) : -Infinity; const each = 2 * u.body.reach + ROOM;
-  for (let k = 0; k < ASTERN; k++) { const p = shift(c, by.body.hdg, -(by.body.reach + u.body.reach + ROOM + k * each), 0); if (gap(p, there) < ROOM) continue; if (deep(p)) return p; const d = world.depth(p[0], p[2]); if (d > most) { most = d; best = p; } }
+  for (let k = 0; k < RINGS; k++) for (const a of ROUND) { const p = shift(c, by.body.hdg + a, by.body.reach + u.body.reach + ROOM + k * each, 0); if (gap(p, there) < ROOM) continue; if (deep(p)) return p; const d = world.depth(p[0], p[2]); if (d > most) { most = d; best = p; } }
   return best;
 }

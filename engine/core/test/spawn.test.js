@@ -8,6 +8,7 @@ import { hullGap, turn } from '../geom.js';
 import { replay } from '../replay.js';
 import { decode } from '../codec.js';
 import { spawnAt } from '../spawn.js';
+import { next, stream } from '../rng.js';
 
 const D = Math.PI / 180, near = (a, b, m = 0.01) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < m, `${a} ≠ ${b}`));
 const rel = (fwdM, rightM, x = {}) => ({ offset: { of: 'fleet', fwdM, rightM }, turnRad: 0, alt: 0, speed: 10, ...x });
@@ -67,6 +68,9 @@ test('艦隊有好幾艘：退回來的不貼到其中任何一艘；同一點�
   const x = SCENE(rel(0, 3000), { group: { count: 3, more: { formation: LINE } } }); Object.assign(x.groups[0], { count: 3, more: { formation: { type: 'line', spacingM: 500 } } }); const b = open(x, { world: SEA((x, z) => z > 1400 ? 2 : 500) }); assert.equal(enter(b).length, 3); assert.ok(tight(b) >= 99, String(tight(b)));
   const y = SCENE(rel(0, 3000, { speed: 15 })); y.groups.push({ ...y.groups[1], id: 'more' }); y.events.push({ id: 'in2', when: { t: 12 }, do: { spawn: 'more' } }); const c = open(y); enter(c); run(c, 2.1); const m = named(c, 'more')[0]; assert.ok(m); assert.ok(tight(c) >= 90, String(tight(c))); assert.ok(seat(m, named(c, 'fleet')[0])[1] > 2000, '只讓開一點');
 });
+test('艦隊往外海開、後方就是岸：後方放不下的改放旁邊，不放到淺灘', () => {
+  const x = SCENE(rel(0, 3000), { group: { count: 4, more: { formation: LINE } } }); x.groups[0].hdg = 0; x.groups[0].order = null; x.groups[0].speed = 0; const b = open(x, { world: SEA((x, z) => z > 520 || x > 700 ? 2 : 500) }), l = enter(b); assert.equal(l.length, 4); for (const u of l) assert.ok(u.prevPos[2] <= 520 && u.prevPos[0] <= 700, String(u.prevPos)); assert.ok(tight(b) >= 99);
+});
 test('怎麼找都不夠深：挑不疊船的裡面最深的', () => {
   const [u] = enter(open(SCENE(rel(0, 3000)), { world: SEA(x => x < -3000 ? 6 : 3) })); assert.ok(u.prevPos[0] < -3000, String(u.prevPos));
 });
@@ -114,4 +118,18 @@ test('潛艦算船：水夠深照寫的深度，太淺就停在不碰底的地�
 test('同一隊裡晚進場的：先到的已經算在場的船，要讓開', () => {
   const x = SCENE(rel(0, 1500, { speed: 0 }), { t: 1, group: { count: 2, more: { formation: { type: 'line', spacingM: 30 } } } }); x.slots = { ...SLOTS, ship: 3 }; Object.assign(x.groups[0], { speed: 0, order: null }); x.groups.push(group('gap', 'red', 'hull', [-9000, 0, 9000], { more: { initial: { flood: [{ zone: 'a', frac: 3.9 }] } } }));
   const b = open(x); run(b, 2); assert.equal(named(b, 'late').length, 1); for (let i = 0; i < 6000 && named(b, 'late').length < 2; i++) run(b, 1 / 60); assert.equal(named(b, 'late').length, 2); assert.ok(tight(b, named(b, 'late')) >= 99, String(tight(b, named(b, 'late'))));
+});
+test('亂數：隨便的航向、位移、隊形與海岸，不放到淺灘、不貼到別隊的船、讀檔後一樣', () => {
+  let n = 0; for (let s = 0; s < 40; s++) {
+    const r = stream(s, 'coast'), v = (a, b) => a + next(r) * (b - a), edge = v(-800, 3000), formation = { type: next(r) < 0.5 ? 'line' : 'column', spacingM: v(230, 600) };
+    const wave = i => group('w' + i, 'red', 'hull', [-9000, 0, 9000], { count: 1 + Math.floor(v(0, 3)), enter: 'event', from: rel(v(-3000, 3000), v(-3000, 3000), { turnRad: v(-3, 3), speed: v(0, 12) }), more: { formation } });
+    const x = { player: null, roles: [], endWhen: { t: 600 }, groups: [group('fleet', 'red', 'hull', [0, 0, 0], { hdg: v(-3, 3), speed: 12, count: 1 + s % 3, more: { formation: { type: 'line', spacingM: 500 } } }), wave(1), wave(2), group('foe', 'blue', 'post', [30000, 0, 30000])], events: [1, 2].map(i => ({ id: 'e' + i, when: { t: i * 2 }, do: { spawn: 'w' + i } })) };
+    const b = open(x, { world: SEA((_x, z) => z > edge ? 3 : 300) }), old = new Set(named(b, 'fleet').map(u => u.id)); let c = null;
+    for (let i = 0; i < 300; i++) {
+      b.step(1); c?.step(1); if (i === 90) c = b.core.restoreBattle(b.save(), b.rules); const l = [...b.snapshot().units.values()].filter(u => u.unit === 'hull');
+      for (const u of l) if (!old.has(u.id)) { old.add(u.id); n++; assert.ok(u.prevPos[2] <= edge, `種子 ${s} 放到淺灘`); for (const w of l) if (w.group !== u.group) assert.ok(hullGap(body(u), body(w)) > 98, `種子 ${s} 貼到 ${w.group}`); }
+    }
+    assert.equal(c.hash(), b.hash(), `種子 ${s}`);
+  }
+  assert.ok(n > 100, String(n));
 });
