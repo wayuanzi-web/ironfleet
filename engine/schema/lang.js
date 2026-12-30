@@ -1,5 +1,5 @@
 // 語言檔：拆句子、取字、假語言、檢查。這裡只有「怎麼找、怎麼換」，字都在 packs/ 的語言檔。
-import { HEADS, LIMIT, CHANGED, KINDS, PLAIN, WHY, PLACED, ARMED, TODO } from './tables/lang.js';
+import { HEADS, LIMIT, LINE_ROWS, CHANGED, KINDS, PLAIN, WHY, PLACED, ARMED, TODO } from './tables/lang.js';
 import { makeReport } from './report.js';
 import { near } from './shape.js';
 
@@ -114,6 +114,7 @@ export function checkLang(file, { known = () => false } = {}) {
     const max = limitOf(id);
     const n = widthOf(lines.join(''));
     if (max !== null && n > max) report.bad(id, `太長：約 ${+n.toFixed(1)} 個字，上限 ${max}`);
+    if (id.startsWith('line.card.') && lines.length > LINE_ROWS) report.bad(id, `過場卡最多 ${LINE_ROWS} 行，這裡 ${lines.length} 行`);
     if (changed && widthOf(changed.slice(CHANGED.length)) > LIMIT.changed) report.bad(id, `「${CHANGED}」後面太長：約 ${Math.round(widthOf(changed.slice(CHANGED.length)))} 個字，上限 ${LIMIT.changed}`);
     if (STAR.test(id) && STAR.exec(id)[1] !== 'historic') { const w = ARMED.exec(plain); if (w) report.bad(id, `穿越、無雙的星星說明不點名武器與幾枚，這裡寫了「${w[0]}」`); }
     if (id.endsWith('@s') && file[id.slice(0, -2)] === undefined) report.bad(id, '有短句，沒有長句');

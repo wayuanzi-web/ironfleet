@@ -67,7 +67,7 @@ node tools/models/ship-compare.mjs packs/pacific/models/sea/yamato-1945 out/ship
 |---|---|---|
 | `jp-46cm-triple`、`jp-155mm-triple` | 三聯裝砲塔，三根砲管各自俯仰 | `turrets` |
 | `jp-127mm-twin`、`jp-127mm-twin-open` | 12.7 cm 連裝高角砲：有防盾、露天 | `mounts` |
-| `jp-25mm-triple`、`-s`、`-t` | 25 mm 三聯裝：圓形防彈圍、箱形防盾、背較高的箱形防盾 | `mounts` |
+| `jp-25mm-triple`、`-s`、`-t`、`-open` | 25 mm 三聯裝：圓形防彈圍（直徑 5 公尺）、箱形防盾、背較高的箱形防盾、只有砲（船上自己有圍，或放不下 5 公尺圓圍的地方） | `mounts` |
 | `jp-25mm-single` | 25 mm 單裝，一圈沙包 | `mounts` |
 
 放在甲板上、不是砲的零件：

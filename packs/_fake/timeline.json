@@ -1,5 +1,11 @@
 {
- "schema": 1,
+ "schema": 2,
  "chapters": [{"id": "one", "text": "pack.chapter.one", "scenes": ["small-island/98甲", "small-island/98乙", "alpha-1944/1甲"], "first": "small-island/98甲"}],
- "mainline": [{"scene": "small-island/98甲", "role": "scout", "arms": "historic"}, {"scene": "small-island/98丙"}]
+ "mainline": [
+  {"scene": "small-island/98甲", "role": "scout", "arms": "historic", "card": "line.card.first"},
+  {"scene": "small-island/98丙", "card": "line.card.second"},
+  {"scene": "alpha-1944/1甲", "side": "small-island/98丙", "card": "line.card.detour"},
+  {"card": "line.card.end", "end": true},
+  {"scene": "small-island/98丁", "epilogue": true, "card": "line.card.after"}
+ ]
 }

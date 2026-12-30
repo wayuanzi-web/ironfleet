@@ -98,3 +98,7 @@ test('晚進場的、時間表叫的、放出來的：壓制與搶修都從那�
   assert.deepEqual(go('start'), [20]); assert.deepEqual(go('event'), [80]); const hit = t => [{ id: 'x', when: { t }, do: { zone: 'g', set: { gun: 'suppressed' } } }]; assert.deepEqual(go('start', hit(30)), [50]); assert.deepEqual(go('event', hit(30)), [80], '還沒進場就改的，進場才開始數');
   const l = [Z('a', { repairSec: 60 }), Z('b', { recoverSec: 5 })], s = openZones(l, null, { zones: { a: { state: 'destroyed', hp: 0 } } }, 9000); assert.deepEqual([s.a.until, s.b.until], [12600, 0]); setZone(l, s, 'b', 'suppressed', 9000); assert.equal(s.b.until, 9300); setZone(l, s, 'a', 'ok', 9000); assert.deepEqual([s.a.state, s.a.hpFrac, s.a.until], ['ok', 1, 0]); setZone(l, s, 'nobody', 'ok', 1);
 });
+test('還沒進場就被壓制的：進場以前存檔、讀回來，恢復的時間一樣', () => {
+  const T = tables({ post: { ...UNITS.post, zones: UNITS.post.zones.map(z => ({ ...z, recoverSec: 5 })) } }), b = open({ ...alone, tables: T, events: [{ id: 'x', when: { t: 2 }, do: { zone: 'g', set: { gun: 'suppressed' } } }, { id: 'in', when: { t: 15 }, do: { spawn: 'g' } }], groups: [group('g', 'red', 'post', [0, 0, 0], { enter: 'event', more: { ammo: {} } })] }, zonedParts());
+  const back = x => of(run(x, 30), 'zone').filter(e => e.data.state === 'ok').map(e => e.step); run(b, 10); const c = b.core.restoreBattle(b.save(), b.rules), want = back(b); assert.equal(want.length, 1); assert.ok(Math.abs(want[0] - 1200) <= 1, String(want)); assert.deepEqual(back(c), want); assert.equal(c.hash(), b.hash());
+});

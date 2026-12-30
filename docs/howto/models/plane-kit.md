@@ -15,6 +15,8 @@
 4. 分區、槍口、掛點、眼睛、切面寫在 `patch.json`。`cuts` 的位置要和 plan 的 `cuts` 一樣。
 5. `npm run models -- build 某型`、`inspect 某型`，再開展示頁看圖。
 
+遠距層由 `plane/far.mjs` 自動做：`gear…`、`door…`、`prop…` 開頭的關節，和 `drops` 裡有 `pick` 的零件，每一層都各自一個節點，遠看也能收、能轉、能掉（規則見 [format.md](format.md) 的 `of`）。減面丟掉的大塊（艙門蓋板）和伸在最外面的小片（浮筒尾端的水舵）會自動補回來。減面後變薄、變暗的細長零件，用 `distant` 的 `keep` 圈起來照原樣留。不用樣板的飛機也能直接叫 `distant`，F/A-18E 就是。
+
 **不改 `plane/`。** 缺零件先用下面的「換掉一個零件」；兩架以上都要的，再加進樣板，並確認零戰五二型的成品沒變。改了 `plane/`，用它的飛機全部會重建。
 
 ## 參數
@@ -52,6 +54,12 @@
 `guns.nose`（`long` 是槍管往後多長；`cowl.grooveBack` 讓罩上的槍溝通到後緣）、`guns.wing`（可以是一串）、`scoop` 進氣口、`hook` 尾鉤、`slots` 機尾的收納槽、`tank` 副油箱、`bombArm` 炸彈擺架、`mast` 天線、`pitot`、`lights`、`engine {cyl, rows, k}`（單排汽缸數、幾排、大小；零戰是 7、2、1）。
 
 折翼的飛機切五塊，不能再寫 `cuts.outer`：折線以外已經是單獨的關節。七塊是給多引擎機的。
+
+### 斷面
+斷開以後才看得到的切口由 `plane/breaks.mjs` 照 `cuts`、`cowl`、`engine` 自己算，不用另外填：翼根、後機身兩側、機首後面的引擎附件與引擎架、防火牆。`breaks`（翼樑 `spars`、減重孔 `holes`、管線 `pipes` 的 z）不寫就照弦長排。
+- 近看用細版，遠層的塊用粗版（`sections(…, true)`）。加東西時兩版都要看圖，粗版不能超過細版的兩成（測試會擋）。
+- 斷面不能伸過折線，也不能落進會掉的零件的 `pick` 方塊：整塊都在方塊裡的話，建模會停下來說「被斷開的切面切過」。水偵的浮筒方塊因此從 y −0.4 收到 −0.5，挑到的東西沒有變。
+- 撕邊、燒痕、斷管在 `plane/tears.mjs`，和 F/A-18E 共用。
 
 ### 塗裝
 - `top`、`bottom`、`cowl` 寫漆色名（`plane/materials.mjs` 的 `INK`），要別的顏色在 `ink` 加，例如 `ink: { blue: [53, 59, 63] }`。輪艙與輪蓋內面預設和內側同色，要別的寫 `ink.well`。**顏色只從 `packs/pacific/liveries/palette.json` 拿。**

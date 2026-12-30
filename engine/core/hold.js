@@ -125,6 +125,8 @@ export function openHold(H, x) {
     board, near,
     /** 在船上（還沒放出來）嗎 @param {number} id */
     aboard(id) { const w = where.get(id); return !!w && ABOARD.has(w.it.state); },
+    /** 在哪一艘上；不在是 0 @param {number} id */
+    ship(id) { const w = where.get(id); return w && ABOARD.has(w.it.state) ? w.h.by : 0; },
     /** 時間表叫一個還在船上的進場＝把它放出來 @param {Unit} v */
     go(v) { const w = where.get(v.id); if (w?.it.state === 'stowed') ready(w.h, carries(R.by(w.h.by))[w.k], w.it, 0); },
     /** `launch`：把那一隊放出去。不佔用這艘現在的命令，一邊走一邊放 @param {Squad} q @param {any} c @returns {string} 放不了的原因 */
