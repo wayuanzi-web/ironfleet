@@ -5,9 +5,10 @@ const path = require('path');
 const { walk } = require('../lib.js');
 const { checkCampaign } = require('../../../engine/schema/campaign.js');
 const { checkFile, unsourced } = require('../../../engine/schema/checks/files.js');
-const { PATHS, makeLibrary, applyOverrides, checkOverrides } = require('../../../engine/schema/load.js');
+const { makeLibrary, applyOverrides, checkOverrides } = require('../../../engine/schema/load.js');
 const { upgrade } = require('../../../engine/schema/migrate.js');
 const { blocks, makeReport } = require('../../../engine/schema/report.js');
+const { reach } = require('../../../engine/schema/reach.js');
 const { checkLang, checkPair, checkUsed, unused, starIds, parse } = require('../../../engine/schema/lang.js');
 const { used, ready } = require('../caps.js');
 const { tryout } = require('./tryout.js');
@@ -182,20 +183,12 @@ function checkOne(w, file, used) {
   text(w, k, r, []);
   return { ...r, firm: true };
 }
-/** 一場戰役（或一個兵器）連同它指到的兵器、船體、武器、場景：檔案路徑 */
+/** 一場戰役（或一個兵器、武器）連同它用得到的檔：檔案路徑。要收哪些和開場的包同一個答案（engine/schema/reach.js） */
 function filesOf(w, file) {
-  const seen = new Set();
-  const go = (f) => {
-    if (!f || seen.has(f) || w.read(f) === undefined) return;
-    seen.add(f);
-    const k = kindOf(f);
-    if (!['campaign', 'unit', 'weapon'].includes(k?.format)) return;
-    const { refs } = k.format === 'campaign' ? checkCampaign(w.read(f), w.library(k.pack)) : checkFile(k.format, w.read(f), w.library(k.pack));
-    for (const { kind, id } of refs.values()) for (const x of { unit: ['unit', 'hull'], weapon: ['weapon'] }[kind] ?? []) go(PATHS[x](id));
-    if (k.format === 'campaign') for (const S of w.read(f).segments ?? []) if (S.world?.terrain) go(PATHS.terrain(S.world.terrain, k.pack));
-  };
-  go(file);
-  return [...seen];
+  const k = kindOf(file);
+  const j = w.read(file);
+  if (!k || j === undefined) return [];
+  return [file, ...(['campaign', 'unit', 'weapon'].includes(k.format) ? reach(k.format, upgrade(k.format, j).file, { read: w.read, pack: k.pack, others: w.packs }) : [])].filter((f, i, l) => l.indexOf(f) === i);
 }
 /** 這些檔用了哪些還沒做的能力：[{ id, field, file }] */
 const capsOf = (w, file, caps) => filesOf(w, file).flatMap((f) => {

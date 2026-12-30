@@ -3,7 +3,7 @@
 import { pickOf, stepId } from './expand.js';
 import { ordersOf } from './goal.js';
 import { makeLibrary } from './load.js';
-import { settle } from './settle.js';
+import { sceneOf, settle } from './settle.js';
 import { clone, isObj } from './shape.js';
 
 export const RUN_SCHEMA = 1;
@@ -38,10 +38,11 @@ export function openRun(run, campaign, off, why) {
     choices: run.path.flatMap((s) => { const q = askedBy(campaign, s); return q ? [[q, s.picked]] : []; }),
     walked: run.path.filter((s) => s.kind === 'seg').map((s) => s.step),
   });
-  const { file, bad, skipped, layers, all } = settle(source, pick, off, why);
-  substitute(file);
   const others = [...new Set(Object.keys(files).map((p) => /^packs\/([^/]+)/.exec(p)?.[1]).filter(Boolean))];
-  return { file, layers, all, skipped: [...bad, ...skipped].map(skippedLine), lib: makeLibrary((p) => files[p], { pack: file.id.split('.')[0], others, rules: file.rules ?? [] }) };
+  const libOf = (rules) => makeLibrary((p) => files[p], { pack: source.id.split('.')[0], others, rules: rules ?? [] });
+  const { file, bad, skipped, layers, all } = settle(source, pick, { off, why, look: sceneOf(libOf()) });
+  substitute(file);
+  return { file, layers, all, skipped: [...bad, ...skipped].map(skippedLine), lib: libOf(file.rules) };
 }
 /** 這個角色這一次開哪一型；沒有是 null。seg＝套好補丁的那一段 */
 export function unitOf(file, seg, arms, role) {

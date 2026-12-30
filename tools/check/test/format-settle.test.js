@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const S = require('../../../engine/schema/index.js');
 const { settle, wrong } = require('../../../engine/schema/settle.js');
+const { pathOf, touches } = require('../../../engine/schema/patch.js');
 const { combosOf, expand, picksOf, pickOf, segsOf } = require('../../../engine/schema/expand.js');
 const ROOT = path.join(__dirname, '../../..');
 /** 每日全套那條流程的名字：在那裡跑就跑完整的 */
@@ -26,7 +27,7 @@ const G = (n, x = '') => `segments.single-run.groups.${n}${x}`;
 
 /** 不靠格式表，自己走一遍：這一場寫著要找誰，誰不在 */
 const KEYS = new Set(['target', 'targets', 'with', 'from', 'releaseWith', 'spotter', 'spawn', 'power', 'light', 'zone', 'promote', 'about', 'of', 'attacking', 'shareWith', 'around', 'group', 'sink', 'survive', 'follow', 'home']);
-const WORDS = new Set(['any', 'player', 'leader', 'wingman', 'drone', 'main', 'end', 'air', 'sea', 'on', 'off']);
+const WORDS = new Set(['any', 'player', 'leader', 'wingman', 'drone', 'main', 'end', 'air', 'ground', 'sea', 'runway', 'deck', 'catapult', 'on', 'off']);
 function dangling(s) {
   const have = new Set([...s.groups.map((g) => g.id), ...s.roles.map((r) => r.id), ...Object.keys(s.sets ?? {})]);
   const out = [];
@@ -64,7 +65,7 @@ function openAll(j, battle, at, want = () => true) {
   const count = { ok: 0, skipped: 0 };
   for (const [arms, x] of [['breakthrough', 0], ['breakthrough', 2], ['historic', 3]]) for (const v of some(j.variants, 'gone')) for (const w of some(j.variants, 'other')) for (const challenges of arms === 'breakthrough' ? some(j.challenges, 'card') : [[]]) for (const o of j.choices.some((c) => c.id === 'plan') ? ['a', 'b'] : [null]) for (const pickedOrder of !x && arms === 'breakthrough' && defang(j).patch ? [null, 'defang'] : [null]) {
     if (!want({ v, w, challenges, o, x })) continue;
-    const run = runOf(B, arms, x, { variants: [...v, ...w], challenges, pickedOrder }, o);
+    const run = runOf(B, arms, x, { variants: [...v, ...w], challenges, pickedOrder, difficulty: j.byDifficulty ? 'hard' : 'normal' }, o);
     const where = () => `${at} ${JSON.stringify([arms, x, v, w, challenges, o, pickedOrder])}`;
     const fit = S.fitRun(run, B);
     assert.ok(fit.run && !fit.dropped.length, `${where()} ${fit.dropped}`);
@@ -177,7 +178,7 @@ function shuffled(pick, rnd) {
   s.world.anchors.spawn_x = { at: [3000, 3000], hdg: 90 };
   if (rnd() < 0.4) onChain(j, rnd() < 0.5 ? sunk(pick(names)) : undefined);
   const goal = j.chains.find((c) => c.id === 'air-modern').goal ? GOAL : 'segments.single-run.roles.pilot.goal.common.win';
-  const order = () => (rnd() < 0.15 ? { do: 'goto', at: '@spawn_x' } : pick(Object.values(ORDERS))(pick([...names, 'bb1'])));
+  const order = (who = [...names, 'bb1']) => (rnd() < 0.15 ? { do: 'goto', at: '@spawn_x' } : pick(Object.values(ORDERS))(pick(who)));
   const STILL = [{ do: 'hold' }, { do: 'patrol' }, { do: 'goto', at: [0, 0] }];
   // 同一層不改同一格兩次：一個命令、一個時間表或條件
   const patch = (by) => {
@@ -190,7 +191,19 @@ function shuffled(pick, rnd) {
     const two = rnd() < 0.15 && by === 'choice' ? { set: goal, to: sunk(pick(names)) } : pick(Object.entries(SPOTS).filter(([k]) => k !== 'around').map(([, f]) => f))(pick(names));
     return [[...one, two], one, [two]][Math.floor(rnd() * 3)];
   };
-  for (const by of ['choice', 'variant']) if (rnd() < 0.7) NAMERS[by](j, patch(by));
+  // 原文別處沒寫過的兵器、武器：多一隊、換一型、任務條點一種武器。who＝可以點誰的名
+  const fresh = (who = [...names, 'bb1']) => pick([
+    { add: 'segments.single-run.groups', item: { ...clone(s.groups.find((g) => g.id === 'cap1')), id: pick(['n1', 'n2']), unit: '_fake.fat-goose', order: order(who) } },
+    { set: G(pick(names), '.unit'), to: '_fake.odd-swan' },
+    { set: 'segments.single-run.roles.pilot.bar.text', to: 'bar.hits' },
+    { set: 'segments.single-run.roles.pilot.bar.show', to: { hit: { group: pick(who), by: 'player', weapon: pick(['_fake.odd-shell', '_fake.strange-crate']), atLeast: 1 } } },
+  ]);
+  const add = (l, x) => (l.some((y) => touches(pathOf(x), pathOf(y) ?? '')) ? l : [...l, x]);
+  for (const by of ['choice', 'variant']) if (rnd() < 0.7) NAMERS[by](j, rnd() < 0.4 ? add(patch(by).filter((x) => !x.group), fresh()) : patch(by));
+  // 無雙自己等一下會拿掉 x1～x3，同一層又點名就是寫錯（檢查會擋），所以只點 bb1
+  if (rnd() < 0.3) { const x = fresh(['bb1']); const k = Object.keys(x).find((y) => y === 'set' || y === 'add'); (s.rampage.patch ??= []).push({ ...x, [k]: x[k].replace('segments.single-run.', '') }); }
+  // 難度只准動任務的門檻與 hopeless
+  if (rnd() < 0.3) j.byDifficulty = { hard: { patch: [rnd() < 0.5 ? { set: goal.replace(/win$/, 'hopeless'), to: { sink: { group: pick(names), atLeast: 1 } } } : { set: goal.replace(/common\.win$/, 'common.hopeless'), to: { hit: { group: 'player', weapon: '_fake.odd-eel', atLeast: 9 } } }] } };
   if (rnd() < 0.3) defang(j).patch = [{ set: `groups.${pick(['dd3', ...names])}.at`, to: '@spawn_x' }]; // 題目只准改環境與位置
   // 沒有人拿掉東西以前，各自都要過得了；過不了的是產生的寫壞了
   assert.deepEqual(badOf(j).filter((x) => !x.at?.includes('＋')), []);
@@ -216,6 +229,71 @@ test('固定種子亂組：好幾層一起拿、一起點名，照樣開得起�
     total.skipped += n.skipped;
   }
   assert.ok(total.ok > rounds * 4 && total.skipped > rounds, JSON.stringify(total));
+});
+
+test('固定種子亂組，換場景的那一份：新場景、新兵器、只有一邊才有的接點、難度，疊起來照樣開得起來', async () => {
+  const battle = await engine();
+  let seed = Number(process.env.SETTLE_SEED ?? 20) + 1;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = (l) => l[Math.floor(rnd() * l.length)];
+  const ISLE = 'packs/_fake/campaigns/small-island.json';
+  const at = 'segments.road.';
+  const ground = () => {
+    const j = json(ISLE);
+    const s = j.segments.find((x) => x.id === 'road');
+    s.roles.driver.start.at = '@spawn_sea';
+    for (const id of ['x1', 'x2']) s.groups.push({ ...clone(s.groups[0]), id });
+    j.choices = [{ id: 'plan', title: 'bar.hits', seconds: 20, default: 'a', options: ['a', 'b'].map((id) => ({ id, text: 'bar.hits', effect: [{ set: `${at}groups.x1.count`, to: 2 }] })) }];
+    j.chains.find((c) => c.id === 'drive').steps.unshift({ choices: 'plan' });
+    return j;
+  };
+  const spot = () => pick(['@spawn_sea', '@spawn_east', '@spawn_west', '@area_top', '@gun_1', '@obs_a', '@spawn_far']);
+  const order = () => pick([{ do: 'hold' }, { do: 'goto', at: spot() }, { do: 'follow', target: pick(['x1', 'x2']) }, { do: 'hold', at: spot() }, { do: 'patrol', area: '@area_top' }]);
+  const pieces = [
+    () => ({ set: 'world.terrain', to: 'odd-dot' }), () => ({ add: 'groups', item: { id: pick(['n1', 'n2']), side: 'blue', unit: pick(['_fake.peace-boat', '_fake.dart']), at: spot(), hdg: 0, order: order() } }),
+    () => ({ set: `groups.${pick(['cars', 'x1'])}.order`, to: order() }), () => ({ set: `groups.${pick(['cars', 'x1'])}.at`, to: spot() }), () => ({ set: `groups.${pick(['x1', 'x2'])}.unit`, to: '_fake.odd-stump' }),
+    () => ({ remove: `groups.${pick(['x1', 'x2'])}` }), () => ({ set: 'roles.driver.bar', to: { text: 'bar.hits', show: { hit: { group: pick(['cars', 'x1']), weapon: '_fake.odd-shell', atLeast: 1 } } } }), () => ({ set: 'play', to: 'strike' }),
+  ];
+  const full = (x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === 'string' && k !== 'to' ? at + v : v]));
+  const put = {
+    rampage: (j, l) => { j.segments.find((s) => s.id === 'road').rampage.patch = l; }, choice: (j, l) => { j.choices[0].options[1].effect = l.map(full); },
+    variant: (j, l) => { j.variants = [{ id: 'v', by: 'player', text: 'bar.hits', patch: l.map(full) }]; }, card: (j, l) => { j.challenges = [{ id: 'c', text: 'bar.hits', patch: l.map(full) }]; },
+    hard: (j) => { j.byDifficulty = { hard: { patch: [{ set: `${at}roles.driver.goal.common.hopeless`, to: { sink: { group: pick(['x1', 'x2']), atLeast: 1 } } }] } }; },
+  };
+  const isle = S.makeLibrary(reader(), { pack: '_fake', others: ['common'] });
+  const stops = (j) => S.checkCampaign(j, isle).report.list.filter((x) => x.level === 'bad' || x.level === 'full');
+  assert.deepEqual(stops(ground()), []);
+  const total = { ok: 0, skipped: 0, moved: 0, fresh: 0 };
+  for (let i = 0; i < (FULL ? 400 : 15); i++) {
+    const j = ground();
+    for (const by of Object.keys(put)) if (rnd() < 0.75) for (let n = 0; n < 20; n++) {
+      // 每一層單獨要過得了檢查，過不了的重抽
+      const l = [pick(pieces)(), pick(pieces)()].filter((x, k, all) => !k || !touches(pathOf(x), pathOf(all[0])));
+      const one = ground();
+      const keep = seed;
+      put[by](one, l);
+      if (stops(one).length) continue;
+      seed = keep; // 難度那一層自己會抽，要抽到同一個
+      put[by](j, l);
+      break;
+    }
+    const B = S.openCampaign(reader({ [ISLE]: j }), '_fake.small-island', ['common']);
+    for (const rampage of [0, 2, 3]) for (const v of j.variants ? [[], ['v']] : [[]]) for (const c of j.challenges ? [[], ['c']] : [[]]) for (const difficulty of j.byDifficulty ? ['normal', 'hard'] : ['normal']) {
+      if (!FULL && rnd() < 0.4) continue;
+      const run = { ...runOf(B, 'breakthrough', rampage, { variants: v, challenges: c, difficulty }), scene: '98乙', chain: 'drive' };
+      run.path = [{ kind: 'choice', step: 'plan', choice: 'plan', picked: 'b' }, { ...run.path[0], step: 'road', seg: 'road', role: 'driver' }];
+      const where = `第 ${i} 種 ${JSON.stringify([rampage, v, c, difficulty])}`;
+      let s;
+      try { s = S.buildSetup(run, B, pure); battle(s); } catch (e) { throw new Error(`${where}：${e.message}`, { cause: e }); }
+      assert.deepEqual(dangling(s), [], where);
+      assert.ok(!s.skipped?.some(S.lastResort), `${where} ${s.skipped}`);
+      total.ok++;
+      if (s.skipped) total.skipped++;
+      if (s.tables.terrain['odd-dot']) total.moved++;
+      if (Object.keys(s.tables.units).some((u) => /peace-boat|dart|odd-stump/.test(u))) total.fresh++;
+    }
+  }
+  assert.ok(Object.values(total).every((n) => n > 10), JSON.stringify(total));
 });
 
 // —— 看得懂的幾種：x1 由變化拿掉，原來的命令是護著 bb1 ——
@@ -272,6 +350,18 @@ test('原文就要找它、沒有前一個可以退：檢查擋；真的開了�
   const s = fly(j);
   assert.ok(s.groups.some((g) => g.id === 'x1'));
   assert.deepEqual(s.skipped, ['variants.gone.patch.0：segments.single-run.groups.dd3.order.target 還要找 x1，這一筆收回來']);
+});
+test('先退的那一筆，後來別的也退了就不用退：放回去，只說真的沒套的', async () => {
+  const battle = await engine();
+  const j = base();
+  seg(j).groups.find((g) => g.id === 'cap1').order = HUNT; // 原文就靠 x1，所以拿掉 x1 的那一筆最後會收回來
+  NAMERS.choice(j, [{ set: G('dd3', '.order'), to: HUNT }]);
+  gone(j);
+  const s = fly(j, 'b');
+  battle(s);
+  assert.equal(dd3(s).target, 'x1');
+  assert.ok(s.groups.some((g) => g.id === 'x1'));
+  assert.deepEqual(s.skipped, ['variants.gone.patch.0：segments.single-run.groups.cap1.order.target 還要找 x1，這一筆收回來']);
 });
 test('過關條件換成要找已經拿掉的隊：兩樣疊在一起檢查就擋', () => {
   const j = base();

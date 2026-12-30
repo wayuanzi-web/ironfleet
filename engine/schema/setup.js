@@ -5,7 +5,7 @@ import { goalOf, rampageOf, boostOf } from './goal.js';
 import { placer } from './place.js';
 import { ready, readyPart, readySome, condition } from './ready.js';
 import { fitStores, openRun, skippedLine, unitOf } from './run.js';
-import { gapOf, hiddenBy } from './settle.js';
+import { gapOf, hiddenBy, sceneOf } from './settle.js';
 import { byArms, clone, isObj } from './shape.js';
 import { MOVES } from './tables/index.js';
 
@@ -183,12 +183,12 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
 
   // 戰鬥中才問的：點名的隊、接點這一次不在，那一筆不交給核心；出不出現要看它的，那個選項就不出現（預設的不准寫 showIf，一定還在）
   const inFight = (c, o) => (o.effect ?? []).filter((e, n) => {
-    const gap = gapOf(raw, e);
+    const gap = gapOf(raw, e, sceneOf(lib));
     if (gap) skipped.push(skippedLine({ path: `choices.${c.id}.options.${o.id}.effect.${n}`, say: gap.say }));
     return !gap;
   });
   const shown = (c, o) => {
-    const gap = hiddenBy(raw, o);
+    const gap = hiddenBy(raw, o, sceneOf(lib));
     if (gap) skipped.push(skippedLine({ path: `choices.${c.id}.options.${o.id}`, say: gap.say }));
     return !gap;
   };

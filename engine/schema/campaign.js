@@ -12,7 +12,7 @@ import { checkRampage, checkTimes } from './checks/rampage.js';
 import { checkRoutes } from './checks/routes.js';
 import { checkArrivals, noteSlots } from './checks/numbers.js';
 import { noteLasting } from './checks/lasting.js';
-import { checkChain, gapOf, hiddenBy, segmentFinder, settle } from './settle.js';
+import { checkChain, gapOf, hiddenBy, sceneOf, segmentFinder, settle } from './settle.js';
 
 /**
  * look：到檔案外面查用的（shape.js 的 has、anchors、tides，加上這幾支，都可以不給）：
@@ -79,17 +79,17 @@ function choiceOrders(file, c) {
   });
 }
 /** 戰鬥中才問的選項，展開以後點名的隊、接點不在了：要改命令的那一隊不在、選項因此不出現，只提醒；去找的、放出來的不在就擋 */
-function lostInFight(file, D, ch, put) {
+function lostInFight(file, D, ch, put, look) {
   for (const S of segsOf(file, ch)) for (const q of asked(S)) for (const o of byId(file.choices, q)?.options ?? []) {
     const now = byId(D.segments, S.id);
     if (!now) continue;
     const at = `choices.${q}.options.${o.id}`;
     // 原文就有的錯，前面查原文時說過了
-    const hidden = hiddenBy(now, o);
-    if (hidden && !hiddenBy(S, o)) put('warn', `${at}.showIf`, `${hidden.say}，這個選項不會出現`);
+    const hidden = hiddenBy(now, o, look);
+    if (hidden && !hiddenBy(S, o, look)) put('warn', `${at}.showIf`, `${hidden.say}，這個選項不會出現`);
     (o.effect ?? []).forEach((e, n) => {
-      const gap = gapOf(now, e);
-      if (!gap || gapOf(S, e)) return;
+      const gap = gapOf(now, e, look);
+      if (!gap || gapOf(S, e, look)) return;
       put(gap.own ? 'warn' : 'bad', `${at}.effect.${n}`, gap.own ? `沒有 ${gap.name}，選了這一項也不會動它` : gap.name === undefined ? gap.say : `沒有 ${gap.name}，這一項去找它或放它`);
     });
   }
@@ -108,9 +108,9 @@ const slotOf = (file, { pick }) => {
  * 要擋的：過關條件點了它的名、沒有前一個可以退的。組開場組到一半才發現的，tools/check/format/tryout.js 真的組一次去看。
  * 只配碰得到的：有一樣讓什麼不見了，或兩樣改到同一隊、同一件事。
  */
-function pairs(file) {
+function pairs(file, look) {
   const out = [];
-  for (const { label, pick } of mixesOf(file)) for (const y of settle(file, pick).skipped) {
+  for (const { label, pick } of mixesOf(file)) for (const y of settle(file, pick, { look }).skipped) {
     const must = y.back || /\.goal\./.test(y.spot ?? '');
     const say = must ? `${y.say}：${y.spot} 沒有它就不能玩，兩樣碰在一起時要各自寫好` : `${y.say}，開場會略過這一筆`;
     if (!out.some((z) => z.path === y.path && z.say === say)) out.push({ level: must ? 'bad' : y.spot ? 'warn' : 'info', path: y.path, say, label });
@@ -135,11 +135,11 @@ export function* mixesOf(file) {
     }
   }
 }
-/** 這一份裡別人靠得到的東西：隊（哪一方、怎麼進場、在哪）、角色、集合、事件、接點、走廊。少了或換了一樣，靠它的就可能壞 */
+/** 這一份裡別人靠得到的東西：場景、隊（哪一方、怎麼進場、在哪）、角色、集合、事件、接點、走廊。少了或換了一樣，靠它的就可能壞 */
 const haves = (D, ch) => segsOf(D, ch).flatMap((S) => {
   const s = scopeOf(S);
   return [
-    ...s.names, ...[...s.events].map((e) => `事件 ${e}`), ...Object.keys(S.world?.anchors ?? {}).map((a) => `@${a}`),
+    `場景 ${s.terrain}`, ...s.names, ...[...s.events].map((e) => `事件 ${e}`), ...Object.keys(S.world?.anchors ?? {}).map((a) => `@${a}`),
     ...S.groups.map((g) => `${g.id} ${g.side} ${g.enter} ${g.at !== undefined}`), ...Object.entries(S.roles).map(([r, R]) => `${r} ${R.side}`),
     ...Object.entries(S.sets ?? {}).flatMap(([k, l]) => l.map((n) => `${k} ${n}`)), ...(S.lanes ?? []).flatMap((l) => l.waves.map((w) => `走廊 ${w.group}`)),
   ].map((n) => `${S.id} ${n}`);
@@ -170,7 +170,7 @@ function each(file, report, look, slots) {
       }
       checkChain(D, ch, c);
       for (const x of gone) put('warn', x.path, `沒有 ${x.name}，這一筆不會動它`);
-      lostInFight(file, D, ch, put);
+      lostInFight(file, D, ch, put, sceneOf(look));
       if (pick.rampage) checkTimes(D, ch, pick.arms, pick.rampage, report);
     };
     // 展開以後少了必填的格子：已經講了，後面看不下去就算了。沒有錯還壞掉，是檢查自己寫錯，照樣丟出去
@@ -178,7 +178,7 @@ function each(file, report, look, slots) {
     report.at = '';
   }
   // 展開就已經有錯的，兩兩疊起來也會錯，先不看
-  if (!report.count('bad')) for (const x of pairs(file)) lost.set(`${x.path} ${x.say}`, x);
+  if (!report.count('bad')) for (const x of pairs(file, sceneOf(look))) lost.set(`${x.path} ${x.say}`, x);
   for (const x of lost.values()) report[x.level](x.path, `展開 ${x.label}：${x.say}`);
   for (const x of covers.values()) report.info(x.path, `${x.by} 蓋掉 ${x.over}`);
 }
