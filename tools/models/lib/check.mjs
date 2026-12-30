@@ -25,7 +25,7 @@ async function proveSink(repo, e, { meta, oldMeta, got, old, before, after, was,
 // 同一個東西改前改後怎麼對：搬到別的包（pack.json 的 moved）算同一個
 function pairs(repo) { const now = (map, x) => map.get(repo.full(x.ref, x.pack, map)) || null; return { now, oldOf: (map, wasMap, x) => wasMap?.get(x.ref) || [...(wasMap?.values() || [])].find((o) => now(map, o) === x) || null }; }
 export function shipsBefore(repo, was, units) {
-  if (!was) return []; const { oldOf } = pairs(repo); return units.flatMap((u) => { const o = oldOf(repo.units, was.units, repo.units.get(u.ref)); if (!o) return []; const [hull, sink] = ['hull', 'sink'].map((k) => readJson(path.join(o.dir, `${k}.json`), null)); return hull || sink ? [{ ref: u.ref, hull, sink }] : []; });
+  if (!was) return []; const { oldOf } = pairs(repo); return units.flatMap((u) => { const o = oldOf(repo.units, was.units, repo.units.get(u.ref)); if (!o) return []; const [hull, sink] = ['hull', 'sink'].map((k) => readJson(path.join(o.dir, `${k}.json`), null)); return hull || sink ? [{ ref: u.ref, old: o.ref, hull, sink }] : []; });
 }
 const bullets = (list) => list.map((x) => `　・${x}`).join('\n');
 const stop = (what, users, items, block) => `${what} 是約定變更，擋下。受影響：${users.length ? users.join('、') : '目前沒有兵器用到'}\n${bullets(items)}\n　要做：\n${bullets(block)}`;
