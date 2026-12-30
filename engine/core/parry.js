@@ -2,7 +2,7 @@
 // 誰能開火、看不看得到，和打單位走同一條路：情報裡有那一筆才射得出去。這裡只管射出去以後真的碰到誰，敵我同一套，不擲骰子。
 /** @typedef {import('./shots.js').Shot} Shot */
 /** @typedef {import('./shots.js').Touch} Touch */
-/** 子彈離飛著的彈幾公尺內算打中〔預設值〕 */
+/** 子彈離飛著的彈幾公尺內算打中；一枚代表好幾發的，掃到的面積跟著發數大（半徑乘發數的平方根）〔預設值〕 */
 export const TOUCH_M = 1.5;
 /** 射出去的這一枚有多耐打；`null`＝打不掉 @param {any} w 武器檔 @returns {number | null} */
 export const toughness = w => w.fuzeSpec?.hp || null;
@@ -25,13 +25,13 @@ export function openParry({ live, hostile, down }) {
     /** 全部的彈這一步都飛完了：哪幾發子彈先碰到飛著的彈，把那一筆換上去 @param {Touch[]} touches @param {number} step */
     find(touches, step) {
       prey.length = 0; for (const s of live()) if (s.hp !== null) prey.push(s); if (!prey.length) return;
-      const all = live(), n = prey.length, far = TOUCH_M + 40;
+      const all = live(), n = prey.length, far = TOUCH_M * 3 + 40;
       for (let j = 0; j < all.length; j++) {
         const s = all[j]; if (s.cls !== 'gun' && s.cls !== 'flak' || s.born === step) continue; const px = s.pos[0], pz = s.pos[2]; let had = -1, tau = 1, best = null;
         for (let i = 0; i < n; i++) {
           const m = prey[i], dx = px - m.pos[0], dz = pz - m.pos[2]; if (dx > far || dx < -far || dz > far || dz < -far || !hostile(s.side, m.side)) continue;
           if (had < 0) { had = s.on ? touches.length : touches.findIndex(t => t.shot === s); tau = touches[had]?.tau ?? 1; }
-          const mine = m.on ? 1 : touches.find(t => t.shot === m)?.tau ?? 1, t = meet(s, m, TOUCH_M, Math.min(tau, mine)); if (t < 0 || (best && t >= tau)) continue; tau = t; best = m;
+          const mine = m.on ? 1 : touches.find(t => t.shot === m)?.tau ?? 1, t = meet(s, m, TOUCH_M * Math.sqrt(s.rounds), Math.min(tau, mine)); if (t < 0 || (best && t >= tau)) continue; tau = t; best = m;
         }
         if (!best) continue; s.on = false;
         touches[had] = { shot: s, unit: 0, prey: best.id, tau, local: [0, 0, 0], normal: [0, 1, 0], at: [0, 1, 2].map(i => s.prev[i] + (s.pos[i] - s.prev[i]) * tau), into: 'shot' };
