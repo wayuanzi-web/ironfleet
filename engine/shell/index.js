@@ -16,6 +16,7 @@ import { makeStage } from './stage.js';
 export { makeFlow } from './flow.js';
 export { guardParts, guardRules } from './guard.js';
 export { openRun } from './run.js';
+export { SAVE_SCHEMA } from '../core/index.js';
 /** @typedef {import('../public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../public.d.ts').SaveState} SaveState */
 /** @typedef {import('../public.d.ts').Settings} Settings */
@@ -67,10 +68,12 @@ export function openShell(o) {
   /** 放沉沒的片子時下緣那一條：字幕與「跳過」。鍵先收起來 */
   const film = (() => {
     const e = kit.el('div', 'pp-low'), say = kit.el('span'), key = kit.btn({ text: 'leave.key.skip', key: 'skip', tap: () => /** @type {any} */ (flow.place)?.sink.skip() }); e.append(say, key); let was = '', on = false;
+    /** 沒有字幕時只留那一顆鍵，不留空框 @param {boolean} v */ const bare = (v) => { say.hidden = v; Object.assign(e.style, v ? { background: 'none', borderColor: 'transparent', boxShadow: 'none', padding: '0' } : { background: '', borderColor: '', boxShadow: '', padding: '' }); };
+    bare(true);
     return (/** @type {{ state: string, say: { key: string, n?: number } | null } | null} */ cine) => {
       const play = cine?.state === 'play', now = play && cine.say ? kit.say(`hint.${cine.say.key}`, { n: cine.say.n ?? 0 }) : '';
       if (play !== on) { on = play; if (on) root.append(e); else e.remove(); const p = /** @type {any} */ (flow.place); leaveBar.close(); p?.show(!on); p?.active(!on && !held.size && flow.state === 'fight'); }
-      if (now !== was) say.textContent = was = now;
+      if (now !== was) { say.textContent = was = now; bare(!now); }
     };
   })();
 
@@ -152,6 +155,7 @@ export function openShell(o) {
       const got = await /** @type {any} */ (save).latest(), fit = got.run && fitRun(got.run, campaign), run = fit?.run ?? null; if (!run) return got.why || fit?.why || 'none';
       for (const x of fit.dropped ?? []) note('run', x); await flow.begin(run, got.save); return '';
     },
+    /** 存檔說「存不進去」的時候叫（`openSave({ onFail })`）：設定頁、結算頁會寫 */ unsaved() { saved = false; },
     /** 開始自己每一格走 */ run() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } },
     /** 這一頁不玩了：全部還回去 */ close() { closed = true; cancelAnimationFrame(raf); shutPage(); void flow.quit(); stage?.close(); leaveBar.close(); panels.close(); base.close(); },
   };

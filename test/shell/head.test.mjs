@@ -1,44 +1,69 @@
-// 不開瀏覽器走一場：開場、打、存、收場、結算、重來。畫面換成空的，模擬是真的核心
-import test from 'node:test';
+// 不開瀏覽器走一場：開場、打、存、接回來、收場、結算、重來；換 10 段收得乾淨；壞掉的時候照失敗表
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { buildSetup, openCampaign, fitRun, RUN_SCHEMA } from '../../engine/schema/index.js';
-import * as core from '../../engine/core/index.js';
-import { makeFlow } from '../../engine/shell/flow.js';
+import { RUN_SCHEMA } from '../../engine/schema/index.js';
 import { openRun, SCHEMA } from '../../engine/shell/run.js';
-import { makeWorld } from '../../engine/world/index.js';
-import { BEHAVIORS, SENSE, WEAPONS } from './arms.js';
-import { CAMPAIGN, FILES, PICK, reader } from './content.js';
-const ROOT = fileURLToPath(new URL('../../', import.meta.url)), files = Object.fromEntries(FILES.map((f) => [f, JSON.parse(readFileSync(join(ROOT, f), 'utf8'))]));
-const RULES = { id: 'plain', start: () => ({}), end: () => null };
-export function rig(over, more = {}) {
-  const campaign = openCampaign(reader(files, over), CAMPAIGN), log = [], shelf = new Map();
-  const flow = makeFlow({
-    campaign, draft: true, build: (run) => buildSetup(run, campaign, core), crew: () => ({ seed: 5, slots: core.openSlots(4, core.limits) }),
-    stage: { async open(setup) { log.push('open'); return { setup, start() { log.push('start'); }, frame(ev) { for (const e of ev) log.push(e.kind); }, end() { log.push('part-end'); }, close() { log.push('close'); } }; } },
-    battle: (setup, _p, saved) => { const made = core.makeCore({ behaviors: BEHAVIORS, weapons: WEAPONS, sense: SENSE, world: makeWorld({ terrain: null }), engine: '0', content: 'c', marks: false }); return saved ? made.restoreBattle(saved, RULES) : made.createBattle(setup, RULES); },
-    save: { async putRun(r) { shelf.set('run', structuredClone(r)); shelf.delete('auto-a'); shelf.delete('auto-b'); return true; }, async putBattle(k, s) { shelf.set(k, s); return true; }, async clearBattle() { shelf.clear(); } },
-    record: (c) => log.push(`record:${c.outcome}`), ui: { result: (c) => log.push(`result:${c.outcome}:${c.total}`) }, ...more,
-  });
-  return { flow, log, shelf, campaign };
-}
-const settle = () => new Promise((r) => setTimeout(r, 0));
-/** 一直往目標飛、鎖定、丟飛彈 */
-export async function play(flow, sec) {
-  for (let i = 0; i < sec * 4 && flow.state === 'fight'; i++) {
-    if (i % 4 === 0) { if (!flow.battle.snapshot().player.target) flow.battle.act('target.next'); else flow.battle.act('drop.main'); }
-    for (let k = 0; k < 15 && flow.state === 'fight'; k++) flow.frame(1 / 60);
-    await settle();
-  }
-}
+import { PICK } from './content.js';
+import { play, rig, settle } from './rig.mjs';
+const count = (log, what) => log.filter((x) => x === what).length, start = async (r) => { await r.flow.begin(openRun(PICK)); await settle(); return r; };
 
-test('打得沉、會結算、再打一次從頭來', { timeout: 60000 }, async () => {
-  assert.equal(SCHEMA, RUN_SCHEMA);
-  const { flow, log, shelf } = rig(); await flow.begin(openRun(PICK)); assert.equal(flow.state, 'fight'); await settle(); assert.ok(shelf.has('seg-start'));
-  const t0 = performance.now(); await play(flow, 400); console.log('ms', performance.now() - t0, flow.state, flow.battle?.snapshot().step, flow.battle?.snapshot().player.stat);
-  console.log(Object.entries(log.reduce((a,x)=>(a[x]=(a[x]??0)+1,a),{})).join(' '), JSON.stringify(flow.run.path[0].result).slice(0,600));
-  assert.equal(flow.state, 'result'); assert.ok(log.some((x) => x.startsWith('result:win'))); assert.equal(log.filter((x) => x.startsWith('record')).length, 1);
-  flow.again(); await settle(); await settle(); assert.equal(flow.state, 'fight'); assert.equal(flow.run.path.length, 1); assert.equal(flow.chain, null);
+test('整場紀錄的版本和格式那邊同一個數字', () => assert.equal(SCHEMA, RUN_SCHEMA));
+
+test('打得沉、會結算、只記一次戰績、再打一次從頭來', async () => {
+  const { flow, log, shelf } = await start(rig()); assert.equal(flow.state, 'fight'); assert.ok(shelf.has('seg-start'), '一開打就存一份');
+  await play(flow, 400); assert.equal(flow.state, 'result'); assert.deepEqual(log.filter((x) => x.startsWith('result')), ['result:win:3']);
+  assert.equal(log.filter((x) => x.startsWith('record')).length, 1); assert.equal(count(log, 'part-end'), 1); assert.equal(count(log, 'close'), 0, '結算時畫面停在最後一格');
+  flow.again(); await settle(); await settle(); assert.equal(flow.state, 'fight'); assert.equal(flow.run.path.length, 1); assert.equal(flow.run.path[0].restarts, 0); assert.equal(flow.chain, null); assert.equal(count(log, 'close'), 1);
+});
+
+test('暫停時模擬不走，放開才走；暫停會存一份', async () => {
+  const { flow, shelf } = await start(rig()); for (let i = 0; i < 30; i++) flow.frame(1 / 60); const at = flow.battle.snapshot().step; assert.ok(at > 20);
+  flow.pause(true); for (let i = 0; i < 60; i++) flow.frame(1 / 60); assert.equal(flow.battle.snapshot().step, at); assert.ok(shelf.has('auto-a') || shelf.has('auto-b'));
+  flow.pause(false); for (let i = 0; i < 30; i++) flow.frame(1 / 60); assert.ok(flow.battle.snapshot().step > at);
+});
+
+test('存檔接回來，接著打的結果和沒中斷的一模一樣', async () => {
+  const drive = (b, n) => { for (let i = 0; i < n; i++) { if (i % 120 === 0) b.act(b.snapshot().player.target ? 'drop.main' : 'target.next'); b.step(1); } };
+  const a = await start(rig()); drive(a.flow.battle, 1200); const saved = structuredClone(a.flow.battle.save()), run = structuredClone(a.flow.run); drive(a.flow.battle, 1200);
+  const b = rig(); await b.flow.begin(run, saved); assert.equal(b.flow.state, 'fight'); assert.equal(b.flow.battle.snapshot().step, saved.step); drive(b.flow.battle, 1200);
+  assert.equal(b.flow.battle.hash(), a.flow.battle.hash());
+});
+
+test('存檔版本不合：從這一段的開頭來，不當掉', async () => {
+  const a = await start(rig()), saved = { ...a.flow.battle.save(), engine: 'old' }, notes = [], b = rig({ draft: false, note: (w, e) => notes.push(`${w} ${e}`) });
+  await b.flow.begin(a.flow.run, saved); assert.equal(b.flow.state, 'fight'); assert.ok(b.flow.battle.snapshot().step <= 1); assert.deepEqual(notes, ['save save-engine']);
+});
+
+test('按離開：等結果、結算；重來這一段次數加一', async () => {
+  const { flow, log } = await start(rig()); for (let i = 0; i < 60; i++) flow.frame(1 / 60);
+  assert.equal(flow.leave(), ''); assert.equal(flow.left, true); for (let i = 0; i < 600 && flow.state === 'fight'; i++) flow.frame(1 / 60); await settle();
+  assert.equal(flow.state, 'result'); assert.ok(log.some((x) => x.startsWith('result:lose')));
+  flow.redo(); await settle(); await settle(); assert.equal(flow.state, 'fight'); assert.equal(flow.run.path[0].restarts, 1); assert.equal(flow.left, false);
+});
+
+test('連換 10 段：開幾個就收幾個，先收舊的再開新的', async () => {
+  const r = await start(rig()); for (let i = 0; i < 10; i++) { for (let k = 0; k < 5; k++) r.flow.frame(1 / 60); r.flow.redo(); await settle(); await settle(); }
+  const order = r.log.filter((x) => x === 'open' || x === 'close'); assert.equal(order.join(' '), `open${' close open'.repeat(10)}`); await r.flow.quit({ forget: true }); assert.equal(count(r.log, 'close'), 11); assert.equal(r.shelf.size, 0); assert.equal(r.flow.state, 'idle');
+});
+
+test('載入到一半又重開：先前那一份到了就收掉，不會兩份一起在', async () => {
+  const gate = [], log = [], r = rig({ stage: { open: (setup) => new Promise((done) => { const n = gate.length; gate.push(() => done({ setup, start() { log.push(`start ${n}`); }, frame() {}, end() {}, close() { log.push(`close ${n}`); } })); }) } });
+  const a = r.flow.begin(openRun(PICK)); await settle(); const b = r.flow.begin(openRun(PICK)); await settle(); gate[1](); await b; gate[0](); await a; assert.deepEqual(log, ['start 1', 'close 0']); assert.equal(r.flow.state, 'fight');
+});
+
+test('載不下來：問要不要重試；重試成功照開，不重試就停在沒開', async () => {
+  for (const yes of [true, false]) {
+    let n = 0; const notes = [], r = rig({ draft: false, note: (w) => notes.push(w), stage: { async open(setup) { if (!n++) throw new Error('斷線'); return { setup, start() {}, frame() {}, end() {}, close() {} }; } }, ui: { failed: async () => yes } });
+    await r.flow.begin(openRun(PICK)); assert.equal(r.flow.state, yes ? 'fight' : 'idle'); assert.deepEqual(notes, ['stage.open']);
+  }
+});
+
+test('模擬丟例外：停下來、講是哪裡、選重來就從這一段開頭', async () => {
+  const told = [], r = await start(rig({ draft: false, ui: { broken: (w) => told.push(w) } })); r.flow.battle.advance = () => { throw new Error('壞了'); };
+  r.flow.frame(1 / 60); r.flow.frame(1 / 60); assert.deepEqual(told, ['sim']); assert.equal(r.flow.state, 'broken'); r.flow.redo(); await settle(); await settle(); assert.equal(r.flow.state, 'fight');
+});
+
+test('演出要停就停、還要演就等，演完才結算', async () => {
+  const place = { stop: false, busy: true }, r = await start(rig({ place })), live = r.flow.place; live.busy = true; await play(r.flow, 90); assert.equal(r.flow.state, 'fight'); assert.ok(r.flow.battle.result());
+  live.busy = false; live.stop = true; r.flow.frame(1 / 60); await settle(); assert.equal(r.flow.state, 'fight'); live.stop = false; r.flow.frame(1 / 60); await settle(); assert.equal(r.flow.state, 'result');
 });

@@ -14,5 +14,5 @@ export function files(assets, key) {
   const dir = join(ROOT, 'out/assets/index'), have = existsSync(dir) ? readdirSync(dir).map((f) => ({ key: f.slice(0, -5), ...json(`out/assets/index/${f}`) })) : [];
   const rows = Object.fromEntries(Object.entries(MODELS).map(([id, [name, meta]]) => { const want = key?.(name), r = have.find((x) => x.id === name && (!want || x.key === want)); return [id, r ? { id, flags: json(meta).flags, layers: r.layers, tex: r.tex } : null]; }));
   const content = createHash('sha256').update(FILES.map(read).join('\0')).update(read('test/shell/content.js')).digest('hex').slice(0, 16);
-  return { 'model.json': JSON.stringify({ assets, rows }), 'about.json': JSON.stringify({ engine: read('engine/VERSION').trim(), save: json('engine/core/rates.json').save ?? 0, content }), 'fx-table.json': JSON.stringify(readFx(ROOT)) };
+  return { 'model.json': JSON.stringify({ assets, rows }), 'about.json': JSON.stringify({ engine: read('engine/VERSION').trim(), content }), 'fx-table.json': JSON.stringify(readFx(ROOT)) };
 }

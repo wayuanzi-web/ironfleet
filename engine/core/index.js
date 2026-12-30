@@ -14,6 +14,8 @@ export { condKey } from './tally.js';
 export { carryIn, applyCarry, howMany } from './carry.js';
 export { overSlots, sayOver, stepCost, openSlots } from './slots.js';
 export { replay } from './replay.js';
+/** 交戰存檔的格式版本，開存檔（`openSave({ schema })`）時交進去 */
+export { SCHEMA as SAVE_SCHEMA } from './save.js';
 /** @typedef {import('../public.d.ts').BattlePort} BattlePort */
 /** @typedef {import('../public.d.ts').BattleSetup} BattleSetup */
 /** @typedef {import('../public.d.ts').ModeRules} ModeRules */
