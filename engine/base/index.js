@@ -159,10 +159,10 @@ export function openBase(o) {
       const t = f.snap.t, own = f.snap.player.unit;
       if (!view.lost) {
         if (world) { view.light(world.light); o.look?.light?.(world.light); }
-        o.look?.marks?.begin(); const mark = o.look?.mark && ((/** @type {number} */ id) => { const u = f.snap.units.get(id); return u && o.look?.mark ? o.look.mark(id, u, t) : undefined; });
-        view.fill({ poses: poses.units, shots: poses.shots, models: models.all, ownId: own, inside, hideOwn, target: targetId, dt: f.dt, near: models.match, mark, close: sceneFirst() ? 0 : quality.closeModels });
+        o.look?.marks?.begin(); o.look?.shed?.begin(); const off = o.look?.off && ((/** @type {number} */ id) => { const u = f.snap.units.get(id); return u && o.look?.off ? o.look.off(id, u) : null; }), mark = o.look?.mark && ((/** @type {number} */ id) => { const u = f.snap.units.get(id); return u && o.look?.mark ? o.look.mark(id, u, t) : undefined; });
+        view.fill({ poses: poses.units, shots: poses.shots, models: models.all, ownId: own, inside, hideOwn, target: targetId, dt: f.dt, near: models.match, mark, off, close: sceneFirst() ? 0 : quality.closeModels });
         o.look?.frame?.({ snap: f.snap, poses: poses.units, dt: f.dt }, view.cam);
-        view.paint({ poses: poses.units, shots: poses.shots, models: models.all, inside, t, mark, now: { env: f.snap.env, areas: f.snap.areas, world: /** @type {any} */ (f.snap).world, worldRev: f.snap.worldRev, finest: (quality.finest ?? 1) > 1 || sceneFirst() }, pip: pip && { view: pipCamera.run(pip.intent, around, f.dt, { calm: true }), rect: pip.rect } }, world); o.look?.marks?.end();
+        view.paint({ poses: poses.units, shots: poses.shots, models: models.all, inside, t, mark, off, now: { env: f.snap.env, areas: f.snap.areas, world: /** @type {any} */ (f.snap).world, worldRev: f.snap.worldRev, finest: (quality.finest ?? 1) > 1 || sceneFirst() }, pip: pip && { view: pipCamera.run(pip.intent, around, f.dt, { calm: true }), rect: pip.rect } }, world); o.look?.marks?.end(); o.look?.shed?.end();
       }
       sound.frame({ cam: camera.view, t, rate: f.snap.rate, own, where: id => poses.units.get(id) || null, dt: f.dt });
       if ((asked += f.dt) > 0.5) { asked = 0; book(); if (!ledger.room(0)) noClose = true; else if (ledger.idle()) { noClose = false; for (const m of models.all.values()) models.match(m); } background.pump(); }

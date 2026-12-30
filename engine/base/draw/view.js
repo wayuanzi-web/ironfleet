@@ -109,7 +109,7 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
 
   /**
    * 把每一台放進畫面。只讀，不改模擬
-   * @param {{ poses: ReadonlyMap<number, Pose>, shots: ReadonlyMap<number, { pos: Vector3, vel: Vector3, weapon: string }>, models: ReadonlyMap<string, Model>, ownId: number | null, inside: boolean, hideOwn: boolean, target: number | null, dt: number, near: (m: Model) => void, close?: number | null, mark?: (id: number, unit: string) => readonly number[] }} f
+   * @param {{ poses: ReadonlyMap<number, Pose>, shots: ReadonlyMap<number, { pos: Vector3, vel: Vector3, weapon: string }>, models: ReadonlyMap<string, Model>, ownId: number | null, inside: boolean, hideOwn: boolean, target: number | null, dt: number, near: (m: Model) => void, close?: number | null, mark?: (id: number, unit: string) => readonly number[], off?: (id: number) => ReadonlySet<string> | null }} f
    */
   function fill(f) {
     tick++; now += f.dt; origin.copy(camPos); boxes = 0; drawnUnits = 0;
@@ -135,8 +135,8 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
     }
     shadowBox(list, f.ownId);
     for (const u of list) {
-      const { m, s, p } = u, mat = relative(p.mat, M2);
-      if (f.hideOwn && u.id === f.ownId && !(u.inside && m.seat.length)) { cast(u, mat); continue; }
+      const { m, s, p } = u, mat = relative(p.mat, M2), off = f.off?.(u.id) ?? null;
+      if (f.hideOwn && u.id === f.ownId && !(u.inside && m.seat.length)) { cast(u, mat, off); continue; }
       const levels = u.wear?.wreck && m.wreck.length ? m.wreck : u.inside && m.seat.length ? m.seat : m.levels;
       const want = choose(levels, u.px, s.level) || m.box;
       if (want === m.box) boxes++;
@@ -148,14 +148,14 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
         if (!c.level) continue; const on = close.has(u.id), was = s.segs.get(c.level) ?? 0, t = Math.max(0, Math.min(1, was + (on ? 1 : -1) * f.dt / FADE));
         if (t > 0) s.segs.set(c.level, t); else s.segs.delete(c.level); if (t >= 1) done.push(c);
       } else s.segs.clear();
-      cast(u, mat);
+      cast(u, mat, off);
       if (!u.seen) continue;
       drawnUnits++;
       const herd = u.inside ? own : main, cut = done.length ? cutsOf(done) : NOCUT;
       const mark = f.mark?.(u.id, u.unit);
-      herd.put(s.level, mat, p.parts, s.from ? s.t : 1, cut, mark);
-      if (s.from) main.put(s.from, mat, p.parts, 2 + s.t, NOCUT, mark);
-      for (const [l, t] of s.segs) main.put(l, mat, p.parts, t, NOCUT, mark);
+      herd.put(s.level, mat, p.parts, s.from ? s.t : 1, cut, mark, off);
+      if (s.from) main.put(s.from, mat, p.parts, 2 + s.t, NOCUT, mark, off);
+      for (const [l, t] of s.segs) main.put(l, mat, p.parts, t, NOCUT, mark, off);
     }
     for (const s of f.shots.values()) {
       const m = f.models.get(s.weapon); if (!m) continue;
@@ -188,7 +188,7 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
     sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(sunDir, half * 3);
   }
   const ZERO = new Vector3(), UP = new Vector3(0, 1, 0);
-  const cast = (/** @type {any} */ u, /** @type {Matrix4} */ mat) => { if (!shadowOn.has(u.id)) return; const l = u.m.levels; dark.put(l[Math.min(1, l.length - 1)] || u.m.box, mat, u.p.parts); };
+  const cast = (/** @type {any} */ u, /** @type {Matrix4} */ mat, /** @type {ReadonlySet<string> | null} */ off) => { if (!shadowOn.has(u.id)) return; const l = u.m.levels; dark.put(l[Math.min(1, l.length - 1)] || u.m.box, mat, u.p.parts, 1, NOCUT, undefined, off); };
 
   // —— 小窗 ——
   /** @type {{ target: WebGLRenderTarget, off: () => void, at: number, rect: { x: number, y: number, w: number, h: number } } | null} */
@@ -213,7 +213,7 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
       for (const [id, p] of f.poses) {
         const m = f.models.get(p.unit); if (!m || wears.get(id)?.hide) continue;
         const far = m.levels.length > 1 ? m.levels.slice(1) : m.levels, r = (far[0] || m.box).radius; A.subVectors(p.pos, eye);
-        if (frustum.intersectsSphere(BALL.set(A, r))) small.put(choose(far, pixels(r, A.length(), pxPerRad), null) || m.box, relative(p.mat, M2), p.parts, 1, NOCUT, f.mark?.(id, p.unit));
+        if (frustum.intersectsSphere(BALL.set(A, r))) small.put(choose(far, pixels(r, A.length(), pxPerRad), null) || m.box, relative(p.mat, M2), p.parts, 1, NOCUT, f.mark?.(id, p.unit), f.off?.(id));
       }
       for (const s of f.shots.values()) { const m = f.models.get(s.weapon); if (m) { aimAlong(s.vel, Q); M2.compose(s.pos, Q, B.set(1, 1, 1)); small.put(m.levels[m.levels.length - 1] || m.box, relative(M2, M2), NOPARTS); } }
       small.end(); fog.eye(eye.y); world?.frame(f.t, pipCam, { ...f.now, finest: false });
