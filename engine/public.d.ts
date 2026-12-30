@@ -137,7 +137,10 @@ export interface ChainState {
   readonly counts: Readonly<Record<string, Tally>>;
 }
 /** 一個條件做到多少。`of`＝總數，`"all"` 與幾成用它算；只問有沒有的，`have` 是 0 或 1、`of` 是 1 */
-export interface Tally { readonly have: number; readonly of: number }
+export interface Tally {
+  readonly have: number; readonly of: number;
+  /** 數過哪幾個（`UnitResult.same`）。只有 `cleared` 寫：同一個收回船上、下一段又放出來打掉，好幾段疊起來只算一次；只問某一段的照那一段的數 */ readonly who?: readonly string[];
+}
 /** 整場紀錄：這條鏈從頭到現在選了什麼、走過哪幾步、每一步的結果。**只有這一份**：下一段的 `BattleSetup`、交戰存檔、輸入紀錄的開頭、換版後重開，都從它取。
  *  開戰前決定、整條鏈不換的放外面；一步一步變的放 `path`。純 JSON，格式會升級（`schema`） */
 export interface ChainRun {
@@ -234,6 +237,8 @@ export interface UnitResult {
   readonly flood: Json; readonly heel: number; readonly fires: Json; readonly ammo: Readonly<Record<RefId, number>>; readonly fuel: number;
   readonly hangar: "empty" | "planes" | "armed" | null;
   readonly sinkClass: string | null; readonly also: readonly string[];
+  /** 收場這一刻算不算「清掉」（沒了、打停、隊伍失去戰力、提早丟彈逃走、離場、回到船上、停飛沒放出來）；沒寫＝看 `life` 與 `left`。收回又放出來的是 `false`，和條件 `cleared` 記「曾經清掉的」不同 */ readonly cleared?: boolean;
+  /** 整條鏈裡是哪一個：帶到下一段（有帶 `alive`）的不變，新的一批、換一架新的是新的。只拿來認是不是同一個，不要拆開讀 */ readonly same?: string;
 }
 /** 整條鏈的輸贏與星數；戰績、結算頁、主線只認這一份。只有一段的，每一格照抄那一段的 `BattleResult`；好幾段的怎麼來看 `settleChain()` */
 export interface ChainResult {
@@ -379,7 +384,8 @@ export interface EventBase {
   readonly id: number; readonly step: Step;
   /** 這一步之內的時刻 0–1 */ readonly tau: number;
   readonly class: "score" | "show";
-  readonly who?: UnitId; readonly target?: UnitId; readonly by?: UnitId;
+  readonly who?: UnitId; readonly target?: UnitId;
+  /** 誰打的。沒有人打的（自己撞的、燒掉的、時間表安排的）寫它自己，這時沒有 `credit` */ readonly by?: UnitId;
   readonly weapon?: RefId; readonly shot?: ShotId;
   /** 為什麼 */ readonly cause?: string;
   /** 算誰的功勞 */ readonly credit?: UnitId;
@@ -416,8 +422,10 @@ export interface EventData {
   "sink-verdict": { readonly sinkClass: string; readonly also: readonly string[] };
   "friendly-hit": { readonly damage: number };
   intercepted: { readonly shot: ShotId };
-  spawn: { readonly batch?: number };
-  leave: { readonly why: "withdraw" | "backdrop" | "out-of-bounds" };
+  /** `from`＝從哪一艘放出來的 */
+  spawn: { readonly batch?: number; readonly from?: UnitId };
+  /** `aboard`＝回到母艦上：和離場一樣算清掉，但之後還可能再放出來 */
+  leave: { readonly why: "withdraw" | "backdrop" | "out-of-bounds" | "aboard" };
   contact: { readonly level: Contact["level"]; readonly to: SideId };
   "contact-lost": { readonly contact: number; readonly to: SideId };
   alert: { readonly level: "unaware" | "suspicious" | "alert" };
@@ -1059,7 +1067,9 @@ export interface Release {
 }
 export interface Damage {
   readonly step: Step; readonly tau: number; readonly target: UnitId;
-  readonly at: Vec3; readonly local: Vec3; readonly dir: Vec3; readonly normal: Vec3;
+  /** 世界座標：打在哪、彈往哪走、打到的那一面 */ readonly at: Vec3; readonly dir: Vec3; readonly normal: Vec3;
+  /** 目標自己的座標（右、上、後）：打在哪、彈往哪走、打到的那一面。分到哪一區看這三格。被波及的，`local` 是爆點，`localDir` 朝它中心 */
+  readonly local: Vec3; readonly localDir?: Vec3; readonly localNormal?: Vec3;
   readonly kind: DamageKind; readonly power: number; readonly radiusM: number; /** 命中時照飛行距離內插；null＝不看裝甲 */ readonly penMm: number | null; readonly holeM2: number; readonly igniteP: number;
   readonly chargeKg: number; readonly massKg: number; readonly fuelKg: number;
   readonly by: UnitId; readonly side: SideId; readonly weapon: RefId; readonly shot: ShotId;

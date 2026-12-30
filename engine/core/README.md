@@ -26,6 +26,7 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 
 - `think` 只拿到情報，沒有名冊、不知道哪一方是玩家。情報的編號不是單位編號，開火時寫 `contact`，由核心換成單位。
 - 「沒了」由行為模組把 `life` 改成 `dying` 或 `gone`；分區三態、傾斜、進水、沉法也是它填在 `pose` 的 `body`。核心只比對前後、發事件、記歸屬。
+- **怎麼挨打、功勞算誰的、怎麼載別的單位、換座位：一頁說明與最小例子在 [DAMAGE.md](DAMAGE.md)。**
 - 船進入沉沒中那一步，在 `pose` 填一次 `body.sink`（`SinkView`：`flood`＝浮沉模組 `save()` 的複本、`depth`、`verdict`、`at`），之後不要再填、也不要改裡面。`verdict` 要和 `body.sinkClass`、`body.also` 一樣；定案還沒出來就先不交，出來那一步再交，`at` 照寫進入沉沒中的時刻。核心不看內容，`life` 是 `dying` 時原樣帶到快照的 `UnitView.sink`，存檔也帶著。沒交，沉沒的演出就不演。
 - `actions` 照座位檔的寫法列，一種一筆：`zone.next`、`special:deck`、`special:stunt`、`auto:level`。快照的 `player.keys` 就是這幾筆，加收場的鍵與換目標。
 - `keys(狀態, 寫法, out)` 填那一筆：`why`（沒有或輪不到是 `none`）、`at`、`pick`、`next`、`on`。填 `out.store` 的，剩幾發、裝填、補彈還要幾秒由核心填；開關只填 `on` 就好，`next` 由核心補。填漏了用 `keys.js` 的 `lacks(player.keys, 動作清單)` 查，寫進行為模組自己的測試。
@@ -39,9 +40,11 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 | `tables.mode[玩法]` | `afterWinSec`（贏了以後的補刀秒數）、`passRule`、`highlight`、`second` |
 | `groups[].more.loadout`、`.ammo` | 掛哪一套；直接寫幾發的蓋過它 |
 | `groups[].more.initial`、`.carried[]` | 開場狀態；前段帶來的，每個單位一筆（`applyCarry()` 寫）。`carried[].cap` 是 `worst` 裡要看兵器表才換得出來的幾格（幾成速度、舵、電、彈的幾成），核心和 `initial` 取比較糟的，合成一份交給行為模組的 `create` |
+| `groups[].more.aboard` | 開場就在哪一隊船上（`enter` 寫 `event`）；時間表叫它進場＝把它放出來 |
+| `tables.units[].carries`、`.layout` | 載什麼、怎麼放；從哪裡出去。見 [DAMAGE.md](DAMAGE.md) |
 | `groups[].more.hdgs` | 一串位置各自的航向；沒有的照 `hdg` |
 | `groups[].more.formation` | `type` 與 `spacingM`：只給一個位置時怎麼排，和 `follow` 的 `slot` 站哪裡。現在只有縱隊、橫隊，其他當橫隊（CAP-20） |
-| `tables.units[].zones` | 分區清單 `[{ zone, kind, … }]`。核心讀 `kind`：引擎、動力、砲塔、飛行甲板失去了幾個決定算不算「清掉」、條件數哪一種部位。沒有的話只看沉沒與擊落 |
+| `tables.units[].zones` | 分區清單 `[{ zone, kind, … }]`，就是 `hull.json` 的那幾格。船、潛艦、固定目標有寫 `shape` 的，命中照形狀算。核心讀 `kind`：引擎、動力、砲塔、飛行甲板失去了幾個決定算不算「清掉」、條件數哪一種部位。沒有的話只看沉沒與擊落 |
 | `tables.units[].size` | 外殼的方盒 `{ lo, hi }`，單位自己的座標（右、上、後），公尺。命中、最近距離、一趟的進出都用它；沒寫當成 10 公尺見方 |
 | `tables.units[].loadouts`、`.mounts[]` | 掛載 `{ stores: [{ store, count }] }`；砲座 `weapon`（沒寫看 `part`）與 `rounds`，**`null` 或沒寫是用不完**：結果的 `ammo` 不列它，帶到下一段還是用不完 |
 | `tables.units[].move[0]` | 動法 `kind` 與 `params`；最高速讀 `maxSpeed`、`vMax`、`speed`，有哪個用哪個 |
@@ -86,6 +89,7 @@ route.nextStep(run, campaign);                               // nextStep、judge
 | `index.js`、`battle.js` | 入口；一步的十二個順序 |
 | `clock.js` | 真實時間 → 幾步、倍率合併、算不完怎麼辦 |
 | `roster.js`、`commands.js`、`shots.js` | 名冊與陣營、命令、彈的池子與命中配對 |
+| `damage.js`、`credit.js`、`hold.js` | 一筆傷害分到哪幾區；`by`、`credit`、`cause` 怎麼定；搭載 |
 | `conditions.js`、`timeline.js` | 45 種條件（還有 11 種在 `NOT_YET`，寫明等哪一件）、時間表的 14 種動作 |
 | `end.js`、`route.js`、`carry.js` | 什麼時候收、怎麼判；走一條鏈（只有一段的）；帶到下一段 |
 | `chain.js`、`tally.js`、`across.js` | 走一條鏈（幾段都行）：任務、累計、還贏不贏得了、重來、整條鏈的輸贏；一個條件數到多少、怎麼疊；戰鬥中連前面的段一起看 |
@@ -93,7 +97,7 @@ route.nextStep(run, campaign);                               // nextStep、judge
 | `slots.js`、`limits.json`、`rates.json` | 名額與硬保護；上限檔；每一件事隔幾步做 |
 
 ## 還沒做、碰到會丟例外的
-段間浮沉與往後預跑（1-7a）、航程結算（CAP-08）、搭載（1-3b）、背景單位（CAP-17）、來襲走廊（CAP-11）、無雙的分批進場（CAP-95）與當場換一架（1-9）。開場時一次列出來，不會打到一半才壞。
+段間浮沉與往後預跑（1-7a）、航程結算（CAP-08）、背景單位（CAP-17）、來襲走廊（CAP-11）、無雙的分批進場（CAP-95）與當場換一架（1-9）。開場時一次列出來，不會打到一半才壞。
 
 ## 量到的
-滿名額（84 個假單位）每步約 0.1 毫秒，全部開打約 0.2 到 0.3，上限 4；配置每步不到 1 KB，上限 4。雲端量的，假單位很輕，真的行為接上後要重量：`node --expose-gc --max-semi-space-size=256 engine/core/test/cost.mjs`。
+滿名額（84 個假單位）每步約 0.1 毫秒，全部開打約 0.2 到 0.3，上限 4；配置每步不到 4 KB。雲端量的，假單位很輕，真的行為接上後要重量：`node --expose-gc --max-semi-space-size=256 engine/core/test/cost.mjs`。
