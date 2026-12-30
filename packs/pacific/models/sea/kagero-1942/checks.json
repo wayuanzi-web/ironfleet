@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "class": "escort",
+  "allow": [
+    {
+      "check": "float",
+      "node": "LOD*_m",
+      "max": 1.6,
+      "count": 23,
+      "why": "經典版原檔就是分開的小件（整艘一片網格），搬進來時沒有動",
+      "fix": "22"
+    }
+  ]
+}

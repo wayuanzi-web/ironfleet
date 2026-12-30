@@ -2,38 +2,49 @@
 import { LIGHT, SMOKE } from '../director/colors.js';
 import { blaze } from '../director/size.js';
 import { KIND, birth } from '../draw/pool.js';
-import { G, any3, cone, count, glow, max, min, puff, rgb, sqrt } from './kit.js';
+import { ROLLS } from '../draw/sheets.js';
+import { G, TAU, any3, cone, count, glow, max, min, puff, rgb, sqrt } from './kit.js';
 /** @typedef {import('../director/parts.js').Kind} Kind */
 /** @typedef {import('../director/parts.js').Ctx} Ctx */
 
 /** 一條火舌：往 `d` 竄，`tall` 多高、`wide` 多寬 @param {Ctx} c @param {any} o @param {readonly number[]} d @param {number} tall @param {number} wide @param {readonly number[]} v */
-function tongue(c, o, d, tall, wide, v) {
+export function tongue(c, o, d, tall, wide, v) {
   const sp = tall * 0.55 / o.life;
   c.add(birth({ kind: KIND.flame, vx: v[0] + d[0] * sp, vy: v[1] + d[1] * sp, vz: v[2] + d[2] * sp, wx: v[0] + d[0] * sp + c.wind[0] * 0.5, wy: v[1] + d[1] * sp, wz: v[2] + d[2] * sp + c.wind[2] * 0.5, k: 1.5, len: max(0.02, (tall * 0.5 - wide) / max(sp, 0.1)), s0: wide * c.fat, s1: wide * 0.8 * c.fat, r: 1, gr: 1, b: 1, a: 0.95, in: 0.18, fade: 0.8, heat: 1.05 + 0.25 * c.rnd(), cool: o.life * 2.5, seed: c.rnd(), ...o }));
 }
+
+/**
+ * 一顆貼圖序列的火球：自己長大、往上翻、燒完變煙。`sec` 是算式的火球秒數，`R` 是燒得最大時的半徑
+ * @param {Ctx} c @param {'he' | 'fuel' | 'powder'} kind @param {import('../draw/sheets.js').Roll} r @param {number} sec @param {number} R @param {any} o @param {import('../draw/pool.js').Room} [room]
+ */
+export function roll(c, kind, r, sec, R, o, room) { puff(c, { kind: KIND.roll + ROLLS.indexOf(kind), life: sec * r.sec, s0: R / c.fat, s1: R / c.fat, rot: (c.rnd() - 0.5) * (kind === 'he' ? 2.2 : 0.7), spin: (c.rnd() - 0.5) * 0.12 / sec, a: 0.985, in: 0.004, fade: 0.7, heat: 1, cool: 1e6, k: 3 / sec, grip: 0.35, ...o }, room); }
 
 /** @type {Readonly<Record<string, Kind>>} */
 export const FIRE = {
   // 爆炸的第一瞬間：一個刺眼的亮心、一圈光暈，加上幾條不規則的亮刺，不是一個圓盤
   flash: { run: 'once', make(c, a, t) {
     const { p } = c.src(t), size = 2.6 * max(c.z.ballM / 2.2, 0.15) * (a.size ?? 1) * 1.6, sec = a.dur ?? 0.08, calm = c.calmFlash(size), color = a.color === 'white' ? LIGHT.white : LIGHT.flash;
-    c.add(glow(c, t, p, size * (calm < 1 ? 0.6 : 1.15), sec, color, (a.power ?? 5) * calm), 'own'); c.add(glow(c, t, p, size * 0.42, sec * 1.6, LIGHT.white, 11 * calm), 'own');
+    c.add(glow(c, t, p, size * (calm < 1 ? 0.6 : 1.4), sec, color, (a.power ?? 5) * calm), 'own'); c.add(glow(c, t, p, size * 0.42, sec * 1.6, LIGHT.white, 11 * calm), 'own');
     if (calm === 1) for (let i = 0, n = c.near ? 5 : 2; i < n; i++) { const d = cone(c.rnd, c.dir, 1.5), l = size * (0.25 + 0.35 * c.rnd()), s = l / max(sec, 0.04); c.add(birth({ kind: KIND.spark, t, life: sec * 1.2, x: p[0], y: p[1], z: p[2], vx: d[0] * s, vy: d[1] * s, vz: d[2] * s, k: 2, s0: size * 0.05, s1: size * 0.02, ...rgb(color), a: 0.7, in: 0, fade: 1, heat: 7, cool: 1, len: sec * 0.8, seed: c.rnd() }), 'own'); }
     if (a.wide && calm === 1) c.glare(a.wide, 0.25);
   } },
   // 火球：中間幾大團、外面一圈小團往外翻。先白黃、再橘，表面先冷成黑煙，縫裡還紅，最後整團是煙
   ball: { run: 'once', make(c, a, t) {
     const R = c.z.ballM * (a.size ?? 1), sec = max(a.dur ?? c.z.ballSec, 0.12), n = count(c, (a.n ?? 14) * 1.7, 4), fuel = max(a.fuel ?? 0, c.z.fuel), up = a.up ?? 0.4, { p, v } = c.src(t), side = a.along === 'dir', col = fuel > 0.5 ? SMOKE.oil : SMOKE.he, k = 6.5 / sec, heart = max(1, Math.round(n * 0.3));
+    const kind = /** @type {'he' | 'fuel' | 'powder'} */ (a.kind ?? c.ball ?? 'he'), seq = side ? null : c.roll(kind);
+    if (seq) {
+      // 一顆大的，旁邊幾顆小的晚一點點、歪一點，前後疊起來才有厚度；往上衝的（`up` 大）多幾顆，一路拉成一柱；燃料與殉爆再多一顆，燒得比較滿
+      const tall = R * max(0, up - 0.4) * 2.7, more = kind === 'he' ? 0 : 1, m = (c.near ? 4 : 2) + more + (tall > R ? 2 : 0), base = R * (p[1] - c.floor < R * 0.5 ? 0.4 : 0.1); // 炸在地上的往上半邊鼓
+      for (let i = 0; i < m; i++) {
+        const g = (i + c.rnd() * 0.7) / (m - 1) * TAU, off = i ? R * (0.42 + 0.2 * c.rnd()) : 0, push = off * 5 / sec, late = i ? 0.05 * sec * c.rnd() : 0;
+        roll(c, kind, seq, sec * (i ? 0.82 + 0.3 * c.rnd() : 1), i ? R * (0.52 + 0.1 * more + 0.16 * c.rnd()) : R, { t: t + late, x: p[0], y: p[1] + base * (i ? 0.7 : 1), z: p[2], vx: v[0] * 0.3 + Math.cos(g) * push, vy: v[1] * 0.3 + (c.dir[1] * 0.4 + 0.35 * (c.rnd() - 0.3)) * push, vz: v[2] * 0.3 + Math.sin(g) * push, k: 5 / sec, rise: tall * (i ? (i - 0.6) / (m - 1) : 0.75), q: 0.7 / sec, heat: i ? 0.82 + 0.1 * c.rnd() : 1.05, ...rgb(col, 0.85 + 0.3 * c.rnd()) });
+      }
+    } else
     for (let i = 0; i < n; i++) {
       const mid = i < heart, d = side ? cone(c.rnd, c.dir, a.wide ?? 0.35) : cone(c.rnd, c.dir, 2.2), far = R * (side ? (0.3 + 2.1 * c.rnd()) : mid ? 0.28 * c.rnd() : 0.42 + 0.28 * c.rnd()), late = (side ? 0.3 : mid ? 0.02 : 0.08) * sec * c.rnd(), size = R * (mid ? 0.62 + 0.16 * c.rnd() : 0.34 + 0.2 * c.rnd()) * (side ? 1.05 : 1), push = far * k, off = R * 0.06;
       puff(c, { t: t + late, life: sec * (mid ? 1.7 + 0.8 * c.rnd() : 1.3 + 1.1 * c.rnd()), x: p[0] + d[0] * off, y: p[1] + d[1] * off, z: p[2] + d[2] * off, vx: v[0] * 0.3 + d[0] * push, vy: v[1] * 0.3 + d[1] * push, vz: v[2] * 0.3 + d[2] * push, k, rise: R * up * (2.2 + 1.2 * c.rnd()), q: 0.7 / sec, s0: size * 0.45, s1: size * (1.35 + 0.35 * fuel), spin: (c.rnd() - 0.5) * 1.6 / sec, ...rgb(col, 0.8 + 0.5 * c.rnd()), a: 0.97, in: 0.015, fade: 0.9, heat: (1.55 - 0.45 * fuel) * (0.85 + 0.25 * c.rnd()) + (mid ? 0.15 : 0), cool: sec * (0.44 + 0.34 * fuel) * (mid ? 1.25 : 0.75 + 0.5 * c.rnd()), grip: 0.35 });
     }
     c.add(glow(c, t, [p[0] + c.dir[0] * R * 0.3, p[1] + c.dir[1] * R * 0.3, p[2] + c.dir[2] * R * 0.3], R * 2.3, sec * 0.9, LIGHT.fire, 1.1 * c.calm, 1.8));
-  } },
-  // 火柱：往上竄（彈藥庫、快燒）
-  column: { run: 'flow', make(c, a, t, age) {
-    const H = a.up ?? c.z.columnM, w = c.z.ballM * (a.size ?? 0.45), { p, v } = c.src(t), sec = 0.9 + H / 260, vy = H / sec * 1.5, d = cone(c.rnd, c.dir, 0.12), fresh = max(0.25, 1 - age / max(a.dur ?? 3, 0.1) * 0.6);
-    puff(c, { t, life: sec * (1.2 + c.rnd()), x: p[0] + (c.rnd() - 0.5) * w, y: p[1], z: p[2] + (c.rnd() - 0.5) * w, vx: v[0] + d[0] * vy, vy: d[1] * vy * fresh, vz: v[2] + d[2] * vy, k: 1.3, s0: w * 0.65, s1: w * (1.7 + c.rnd()) + H * 0.05, spin: (c.rnd() - 0.5) * 1.2, ...rgb(SMOKE.oil), a: 0.96, in: 0.02, fade: 1, heat: 1.6, cool: sec * 0.62, grip: 0.3 });
   } },
   // 持續的火：底下一排火舌（看得穿），大火再加一團一團往上翻、翻完變黑煙的
   flame: { run: 'flow', make(c, a, t, _age, i) {
@@ -44,7 +55,8 @@ export const FIRE = {
   } },
   // 噴出去的火：從縫裡、火焰戰車、快燒的火舌
   jet: { run: 'flow', make(c, a, t) {
-    const { p, v } = c.src(t), far = (a.size ?? 1) * c.z.ballM * 3.2, life = 0.35 + 0.5 * c.rnd(), d = cone(c.rnd, c.dir, a.wide ?? 0.16), sp = far / 0.55, w = c.z.ballM * 0.3;
+    const { p, v } = c.src(t), far = (a.size ?? 1) * c.z.ballM * 3.2, life = 0.35 + 0.5 * c.rnd(), w = c.z.ballM * 0.3, k = c.rnd() < 0.5 ? -1 : 1, both = a.along === 'sides', d = cone(c.rnd, both ? [c.right[0] * k, 0.18, c.right[2] * k] : c.dir, a.wide ?? 0.16), sp = far / 0.55;
+    if (both) for (const j of [0, 2]) p[j] += d[j] * w * 2 + (c.rnd() - 0.5) * w; // 船的兩側一起噴
     puff(c, { t, life, x: p[0], y: p[1], z: p[2], vx: v[0] + d[0] * sp, vy: v[1] + d[1] * sp, vz: v[2] + d[2] * sp, k: 1.6, g: a.speed ?? 0, s0: w * 0.45, s1: w * (1.7 + 1.2 * c.rnd()), spin: (c.rnd() - 0.5) * 4, ...rgb(SMOKE.oil), a: 0.95, in: 0.02, fade: 1.1, heat: 1.7, cool: life * 0.7, grip: 0.3 });
     if (c.near) tongue(c, { t, life: 0.25 + 0.2 * c.rnd(), x: p[0], y: p[1], z: p[2], stick: 0, floor: -1e6 }, d, far * (0.35 + 0.3 * c.rnd()), w * 0.6, v);
   } },
