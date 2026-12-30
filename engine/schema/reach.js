@@ -19,7 +19,7 @@ export function named(file) {
   const see = (D) => {
     const c = makeChecker(makeReport());
     c.refs = refs;
-    attempt(() => c.object('戰役檔', D, ''));
+    c.object('戰役檔', D, '');
     attempt(() => {
       for (const S of D.segments) {
         terrains.add(S.world?.terrain);
@@ -29,7 +29,7 @@ export function named(file) {
   };
   see(file);
   attempt(() => { for (const { pick } of picksOf(file)) attempt(() => see(expand(file, pick).file)); });
-  for (const x of file.substitutes ?? []) refs.set(`unit ${x.use}`, { kind: 'unit', id: x.use });
+  attempt(() => { for (const x of file.substitutes ?? []) refs.set(`unit ${x.use}`, { kind: 'unit', id: x.use }); });
   return { refs: [...refs.values()], terrains: [...terrains], modes: [...modes] };
 }
 /**
@@ -37,7 +37,7 @@ export function named(file) {
  * read(路徑) → 內容；pack＝自己的包；others＝其他的包（場景找不到時照這個順序找）；weapons＝原文沒寫、玩家自己配得到的武器
  */
 export function reach(format, file, { read, pack, others = [], weapons = [] }) {
-  const lib = makeLibrary(read, { pack, others, rules: format === 'campaign' ? file.rules ?? [] : [] });
+  const lib = makeLibrary(read, { pack, others, rules: format === 'campaign' && Array.isArray(file.rules) ? file.rules : [] });
   const seen = new Set();
   const go = (path, kind) => {
     if (!path || seen.has(path) || read(path) === undefined) return;
