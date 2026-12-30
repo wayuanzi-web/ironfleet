@@ -25,19 +25,23 @@ function foeOf(file, S) {
   const mine = new Set(Object.values(S.roles).map((r) => r.side).filter(Boolean));
   return (side) => file.relations.some(([a, b, k]) => k === 'enemy' && ((a === side && mine.has(b)) || (b === side && mine.has(a))));
 }
+/** 開場不算真的在場的，分開數：背景、佈景、等事件叫的、假目標 */
+const kindOf = (g) => [(g.presence ?? 'full') !== 'full' && g.presence, g.enter === 'event' && '等事件', g.decoy && '假目標'].filter(Boolean).join('、');
 /** 一段裡的敵人有幾個：哪一方、是不是真的在場，各加總；連誰會進場。和玩家敵對的才算 */
 function enemies(file, S) {
   const foe = foeOf(file, S);
   const out = {};
-  for (const g of S.groups) if (foe(g.side)) { const k = `${g.side}${(g.presence ?? 'full') === 'full' ? '' : `（${g.presence}）`}`; out[k] = (out[k] ?? 0) + countOf(g); }
+  for (const g of S.groups) if (foe(g.side)) { const k = `${g.side}${kindOf(g) && `（${kindOf(g)}）`}`; out[k] = (out[k] ?? 0) + countOf(g); }
   const come = [
     ...(S.lanes ?? []).flatMap((l) => l.waves.map((w) => w.group)),
     ...(S.events ?? []).flatMap((e) => [e.do].flat()).flatMap((a) => [a.spawn ?? [], a.promote ?? []].flat()),
   ].filter((n) => foe(byId(S.groups, n)?.side) || S.sets?.[n]).sort();
+  // 數量要看前面那一段的：整張換算表一起比
+  for (const g of S.groups) if (foe(g.side) && typeof g.count === 'object') come.push(`${g.id} ${JSON.stringify(g.count)}`);
   return { count: out, come };
 }
-/** 怎樣算贏、算輸、什麼時候收場 */
-const ending = (S) => [S.endWhen, S.ceaseFire, (S.events ?? []).filter((e) => [e.do].flat().some((a) => a.end !== undefined)).map((e) => [e.when, e.do])];
+/** 怎樣算贏、算輸、什麼時候收場；條件點名的合稱、前一段帶進來的也算 */
+const ending = (S) => [S.endWhen, S.ceaseFire, S.sets, S.carry, S.ifSkipped, S.fresh, (S.events ?? []).filter((e) => [e.do].flat().some((a) => a.end !== undefined)).map((e) => [e.when, e.do])];
 /** 玩家開什麼、帶什麼、打完怎麼辦 */
 const GEAR = ['seat', 'preset', 'unit', 'shareWith', 'initial', 'onDry', 'support'];
 /** 天氣、時間套上去前後比一次。before＝同一種玩法沒有這一格的 */
@@ -47,7 +51,7 @@ export function checkUntouched(before, after, ch, id, report) {
   const no = (where, thing) => report.bad(p, `${what}不可以動到${thing}：${where}`);
   const [c0, c1] = [before, after].map((D) => byId(D.chains, ch.id));
   if (!same(c0, c1)) no(`chains.${ch.id}`, '路線與輸贏條件');
-  for (const [k, thing] of [['rampage', '無雙的規則'], ['relations', '誰是敵人'], ['result', '輸贏條件'], ['arms', '玩家武器'], ['substitutes', '玩家武器'], ['rules', '規則包']]) if (!same(before[k], after[k])) no(k, thing);
+  for (const [k, thing] of [['rampage', '無雙的規則'], ['relations', '誰是敵人'], ['result', '輸贏條件'], ['choices', '選擇'], ['transits', '路線'], ['arms', '玩家武器'], ['substitutes', '玩家武器'], ['rules', '規則包']]) if (!same(before[k], after[k])) no(k, thing);
   for (const S0 of segsOf(before, ch)) {
     const S = byId(after.segments, S0.id);
     const q = `segments.${S0.id}`;

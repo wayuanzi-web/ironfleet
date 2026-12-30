@@ -85,6 +85,7 @@ test('天氣、時間可以動的：環境、遮蔽區、敵人的位置與警�
     [[{ set: `${G}.far.count`, to: 7 }], /blue（backdrop） 從 6 變 7/], [[{ set: `${G}.dummy.presence`, to: 'backdrop' }], /敵人總數/], [[{ set: `${G}.eyes.side`, to: 'red' }], /敵人總數/],
     [[{ set: 'segments.all.rampage.attackersScale', to: 3 }], /敵人總數：segments\.all\.rampage/],
     [[{ add: 'segments.all.events', item: { id: 'near', when: { t: 5 }, do: { promote: 'far' } } }], /進場的從 沒有 變 far/], [[{ remove: 'segments.all.roles.pilot' }], /玩家可以選的角色/], [[{ set: 'chains.one.steps', to: [{ seg: 'all', roles: ['pilot'], id: 'again' }] }], /路線與輸贏條件/],
+    [[{ set: `${G}.eyes.enter`, to: 'event' }], /等事件/], [[{ set: `${G}.eyes.decoy`, to: true }], /假目標/], [[{ set: 'segments.all.sets', to: { all: ['main', 'eyes'] } }], /輸贏條件/],
     [[{ set: 'segments.all.roles.pilot.initial', to: { ammo: 0.5 } }], /玩家武器/], [[{ set: 'segments.all.ceaseFire', to: null }], /輸贏條件/],
   ]) assert.ok(put(patch).some((x) => say.test(x)), `${JSON.stringify(patch)}：${put(patch)}`);
   // 少了短名只說一次
