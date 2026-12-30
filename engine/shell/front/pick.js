@@ -66,8 +66,8 @@ const cardsOf = (c) => (c.challenges ?? []).slice(0, 3);
 export function boostOf(c, s) {
   if (s.arms !== 'historic' || !s.rampage) return []; const ch = chainOf(c, s), seg = c.segments.find((/** @type {any} */ x) => x.id === first(ch)?.seg), at = (/** @type {any} */ x) => x?.byArms?.historic?.playerBoost, b = { ...at(c.rampage), ...at(seg?.rampage), ...at(seg?.rampage)?.byRole?.[s.role] };
   const out = /** @type {Line[]} */ ([]);
-  for (const k of ['damage', 'blast', 'shellSpeed', 'reload']) if (b[k] > 1) out.push({ text: `ui.boost.${k}`, args: { n: b[k] } });
-  if (b.salvo > 1) out.push({ text: 'ui.boost.salvo', args: { n: b.salvo } }); if (b.aimAssist) out.push('ui.boost.aimAssist');
+  for (const k of ['damage', 'blast', 'shellSpeed', 'reload']) if (b[k] > 1) out.push({ text: `ui.boost.${k === 'shellSpeed' ? 'shell-speed' : k}`, args: { n: b[k] } });
+  if (b.salvo > 1) out.push({ text: 'ui.boost.salvo', args: { n: b.salvo } }); if (b.aimAssist) out.push('ui.boost.aim-assist');
   return out;
 }
 

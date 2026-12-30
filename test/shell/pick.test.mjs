@@ -40,7 +40,7 @@ test('還在做的兵器標出來，按了有原因；沒有的打法不出現',
 test('無雙開著：彈藥無限、不能選武器量；史實無雙照戰役檔寫出加強了什麼', () => {
   const u = unitIn(A), s = settle(A, { scene: '1甲', arms: 'historic', rampage: 3 }, u), v = see(A, s); assert.equal(s.rampage, 3); assert.equal(v.load.ammo, false); assert.equal(v.load.endless, true); assert.equal(sortie(A, s).crew.loadout?.ammo, undefined);
   const c = { ...A, rampage: { ...A.rampage, byArms: { historic: { playerBoost: { damage: 2, reload: 1.5, blast: 1, salvo: 1, aimAssist: true } } } }, segments: A.segments.map((x) => ({ ...x, rampage: undefined })) };
-  assert.deepEqual(boostOf(c, s), [{ text: 'ui.boost.damage', args: { n: 2 } }, { text: 'ui.boost.reload', args: { n: 1.5 } }, 'ui.boost.aimAssist']); assert.deepEqual(boostOf(c, { ...s, arms: 'breakthrough' }), []); assert.deepEqual(boostOf(c, { ...s, rampage: 0 }), []);
+  assert.deepEqual(boostOf(c, s), [{ text: 'ui.boost.damage', args: { n: 2 } }, { text: 'ui.boost.reload', args: { n: 1.5 } }, 'ui.boost.aim-assist']); assert.deepEqual(boostOf(c, { ...s, arms: 'breakthrough' }), []); assert.deepEqual(boostOf(c, { ...s, rampage: 0 }), []);
 });
 
 test('四格成績：打完記的那一筆，戰役頁讀得回來，而且只亮那一格', () => {
