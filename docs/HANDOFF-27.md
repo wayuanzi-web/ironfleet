@@ -119,10 +119,12 @@
 | 火點埋在船身裡就抬到甲板面 | 煙從船底冒出來 | `gather.js` 的 `deckUp()` |
 | 沉到水下的火熄掉，那一刻冒一陣白汽 | 手冊 9 火勢表最後一列 | `index.js` 的 `douse()` |
 | 光暈、還在燒的團塊，邊緣改成散的；火色調深 | 閃光外圈像泡泡、火球一顆一顆分開 | `draw/shade/hot.js`、`base.js` 的 `burn()` |
+| 遠看的柱身（補修）：煙柱整根由 `cap` 一起拉長，`stem` 只送下半截，兩段同一個高度一樣粗；火柱每顆大小不一、錯開、順著往上的方向拉長 | 遠看是一節一節的珠子，接雲頂的地方突然變細 | `parts/grand.js` 的 `girth()`、`column`、`stem`、`cap` |
+| 殉爆以後船上三處大火的火勢 1 改 0.65（補修） | 大火的煙在 10 秒時把柱腰鼓成一大團 | `sink/cues.js` 的 `boom()` |
 | 會掉的零件第一次看到、讀存檔後只記下來，不補演 | 不然一讀檔全部再掉一次 | `index.js` 的 `drops()` |
 
 ### 給別條線的話
-- **09 沉沒的演出**：`makeSink` 多一格 `water: p => fx.water?.push(p, 鏡頭位置)`，不給就只有水花。`cues.js` 一個字沒改。
+- **09 沉沒的演出**：`makeSink` 多一格 `water: p => fx.water?.push(p, 鏡頭位置)`，不給就只有水花。`cues.js` 只改了殉爆後三處大火的火勢。
 - **09 外觀、1-9**：船體檔 `drops` 的零件掉下來時，這裡演火星、鋼板、煙與落水；**把模型上那個節點藏起來還沒有人做**，要用 `fallen(hull, zones)`（`director/gather.js`）決定藏哪幾件，兩邊才會同一刻。
 - **1-f9 火球**：`parts/grand.js` 的 `column` 已用 `powder` 那一種序列；團塊與火舌的顏色另開 `coal()`，`burn()` 沒動。
 - **07**：`cookoff-start`、`cookoff-cancel` 的 `data` 帶 `zone` 與 `sec`；倒數到了的那一下帶 `source: 'cookoff'`，前兆才會立刻讓給爆炸。
