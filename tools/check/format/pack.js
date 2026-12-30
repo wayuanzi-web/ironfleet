@@ -162,8 +162,13 @@ function lang(w, file, k, j, used) {
     const o = f < file && kindOf(f);
     if (o && o.format === 'lang' && o.pack === k.pack && o.name === k.name) for (const id of Object.keys(w.read(f) ?? {})) if (Object.hasOwn(j, id)) report.bad(id, `${f} 也寫了這一句`);
   }
-  // 共用句可以分在好幾個檔；別的語言由上面的 checkPair 對
-  if (k.pack === 'common' && k.name === 'zh-TW' && Object.keys(j).some((id) => id.startsWith('why.'))) report.put(checkUsed(new Map(), [j, ...files], { why: true }).list);
+  // 有第二種語言的包，中文有的檔那種語言也要有；檔裡的每一句由上面的 checkPair 對
+  if (k.name === 'zh-TW') for (const other of w.langs(k.pack)) {
+    const twin = file.replace('/zh-TW/', `/${other}/`).replace('text.zh-TW.', `text.${other}.`);
+    if (!w.files.includes(twin)) report.full('', `${other} 少了這一整個檔：${twin}`);
+  }
+  // 共用句可以分在好幾個檔，都在 lang/ 底下；寫在某個兵器自己的文字檔不算
+  if (k.pack === 'common' && k.name === 'zh-TW' && Object.keys(j).some((id) => id.startsWith('why.'))) report.put(checkUsed(new Map(), [j, ...w.files.filter((f) => f.startsWith('packs/common/lang/zh-TW/')).map(w.read)], { why: true }).list);
   if (used && k.pack !== 'common') { const l = unused(j, used); if (l.length) report.info('', `沒有人用到：${l.slice(0, 12).join('、')}${l.length > 12 ? `…共 ${l.length} 句` : ''}`); }
   return { report, texts: new Map(), refs: new Map(), firm: true };
 }

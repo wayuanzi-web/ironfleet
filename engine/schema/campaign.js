@@ -146,6 +146,17 @@ const haves = (D, ch) => segsOf(D, ch).flatMap((S) => {
 });
 /** 這一種玩法另外加的，改到哪幾隊、哪幾件事 */
 const spotsOf = (file, pick) => layersOf(file, pick).filter((l) => !l.own).flatMap((l) => l.patch.map((x) => `${l.base}${pathOf(x)}`.split('.').slice(0, 4).join('.')));
+/** 每一條鏈都還在，都走得下去 */
+const whole = (file, D) => Array.isArray(D.chains) && file.chains.every((o) => {
+  const ch = D.chains.find((x) => x?.id === o.id);
+  return ch && Array.isArray(ch.steps) && ch.steps.every((s) => s && typeof s === 'object') && ch.arms && typeof ch.arms === 'object';
+});
+/** 把鏈弄壞的是哪一筆：少了它就好的那一筆；不只一筆的，說那一層 */
+function breaker(file, pick) {
+  const layers = layersOf(file, pick);
+  const keys = layers.flatMap((l) => l.patch.map((x, n) => `${l.name}.${x?.n ?? n}`));
+  return keys.find((k) => whole(file, expand(file, pick, new Set([k])).file)) ?? layers.at(-1)?.name ?? '';
+}
 /** 每一種玩法展開以後再查一次 */
 function each(file, report, look, slots) {
   const classOf = look.classOf ?? ((u) => look.unit?.(u)?.class);
@@ -157,6 +168,7 @@ function each(file, report, look, slots) {
     for (const x of bad) report.bad(x.path, x.say);
     for (const x of over) covers.set(`${x.path} ${x.by}`, x);
     if (bad.length) continue;
+    if (!whole(file, D)) { report.bad(breaker(file, pick), `這一筆把整條鏈，或鏈的步驟、兵器拿掉或寫壞了，這一場走不下去`); continue; }
     report.at = `展開 ${label}`;
     const rest = () => {
       const ch = D.chains.find((x) => x.id === pick.chain);
