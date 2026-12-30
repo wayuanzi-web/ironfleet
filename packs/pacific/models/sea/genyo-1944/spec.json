@@ -1,0 +1,10 @@
+{
+ "id": "genyo-1944",
+ "schema": 1,
+ "level": 4,
+ "targetLevel": 5,
+ "origin": "own",
+ "template": "warship",
+ "parts": ["jp-12cm-ha-single", "jp-25mm-single", "jp-25mm-single-open", "jp-25mm-triple", "jp-cutter-9m-covered"],
+ "materials": ["steel-hull", "steel-deck", "metal-bare", "glass", "paint-matte", "canvas"]
+}
