@@ -9,6 +9,7 @@ const sink = makeSink({
   sinkOf: unit => sinks[unit] ?? null,          // 沉沒檔；沒有就照長寬高給通用分艙
   size: unit => [寬, 高, 長], body: unit => hull[unit],
   play: (id, at, x) => fx.play(id, at, x),      // 爆炸與水火走全遊戲同一套
+  water: p => fx.water?.push(p, 鏡頭位置),        // 船身推動旁邊的海；沒有互動海面的檔位可以不給
   file: name => 抓產物(name),                    // 沉沒版模型；不給就用一般模型
   solid: { surface, ground }, mode: () => 設定.sinkCine, note,
 });
@@ -50,6 +51,7 @@ sink: { flood: flood.save(s), depth: 水深公尺, verdict: { sinkClass, also },
 | `edit.js` | 剪接：要緊的放慢、沒事的快轉或跳過 |
 | `cams.js` | 八種鏡位與排鏡頭 |
 | `cues.js` | 錄製的事件 → 效果編號與劑量。換正式的效果改 `packs/common/fx/`，這裡不用動 |
+| `water.js` | 照錄製的水線推互動海面：船身往外推的一側鼓起來、退開的一側凹下去，沒入的那一段留一片白 |
 | `shape.js` `rooms.js` | 船殼的形狀；程式產生的甲板、隔艙、肋骨、鍋爐、彈藥架、艙裡的水 |
 | `hulk.js` `merged.js` | 一個模型切成幾截、咬出鋸齒的斷口；沉沒版模型 |
 
