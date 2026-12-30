@@ -6,7 +6,7 @@ import { repoRules } from './rules.mjs';
 import { buildModel, buildMaterials } from './build.mjs';
 import { classify, codeOf, dangling, find, NAME } from './classify.mjs';
 import { sameMeta } from './meta.mjs';
-import { stale, cells, changes, recheck, runner, sinkRuns, summary, RUNNER } from './sinkcheck.mjs';
+import { stale, cells, changes, physics, recheck, sinkRuns, summary, RUNNER } from './sinkcheck.mjs';
 import { keys, libVersion, codeHash } from './key.mjs';
 import { hasAt, libAt, mergeBase, packsAt } from './history.mjs';
 import { canon, readJson, r } from './util.mjs';
@@ -16,11 +16,13 @@ export async function buildAny(repo, e, opt) { // 鎖版的模型用它那一版
   const pin = e.spec.libPin; if (!pin || pin === (opt.version || libVersion())) return buildModel(repo, e, opt); const old = await libAt(repo, pin, opt.out); const R = new old.repo.Repo(repo.root); const res = await old.build.buildModel(R, R.models.get(e.ref), { ...opt, version: pin }); return { ...res, pinned: pin };
 }
 export function committed(repo, e) { const rel = (d, n) => path.relative(repo.root, path.join(d, n)).split(path.sep).join('/'); return { meta: rel(e.dir, 'meta.json'), units: repo.unitsOf(e).map((u) => ({ ref: u.ref, hull: rel(u.dir, 'hull.json'), sink: rel(u.dir, 'sink.json') })) }; }
-// 這一筆新登記的沉沒驗收：當場重跑一次，一字不差才算。列給主控看、算進代碼的都是重跑出來的那一份，不是登記的
-async function proveSink(repo, e, { meta, oldMeta, got, old, before, after, was, at }) {
-  const c = meta?.sinkCheck; if (!c || old.bad.length || !(got.sink || canon(c) !== canon(oldMeta?.sinkCheck ?? null))) return; let now = null;
-  try { const run = await runner(repo); if (run) { now = await sinkRuns(repo, e, before, after.filter((u) => u.sink), run, was); old.bad.push(...recheck(c, now)); } else if (at && hasAt(repo.root, at, RUNNER)) old.bad.push(`合併前有沉沒物理（${RUNNER}），現在不見了，沒辦法重跑`); else old.warn.push('沉沒驗收沒有重跑：沉沒物理還沒接上，登記的結果沒有核對'); } catch (x) { old.bad.push(`沉沒驗收跑不完：${x.message}`); }
-  const extra = changes(now || c).map((text) => ({ kind: 'contract', what: '沉沒驗收', text, sink: true })); if (extra.length) { got.items.unshift(...extra); got.kind = 'contract'; got.sink = true; got.code = codeOf(got.items); } if (now && !old.bad.length) old.warn.push(summary(now));
+// 沉沒驗收什麼時候重跑：①這一筆新登記的，一字不差才算 ②沉沒物理改了，每一艘船都跑，資料沒改也跑 ③以前登記的是別版物理跑的。
+// 看結果、不看字：物理只改註解或排版，跑出來相同就過，不用重新登記、不用簽。登記過的只差一點也要重新登記（不用簽），不然下一筆不相干的合併請求會被擋。列給主控看、算進代碼的都是重跑出來的那一份，不是登記的
+async function proveSink(repo, e, { meta, oldMeta, got, old, before, after, was, at, phys }) {
+  const c = meta?.sinkCheck; const ships = after.filter((u) => u.sink); if (!ships.length || old.bad.length) return; const fresh = Boolean(c) && (got.sink || canon(c) !== canon(oldMeta?.sinkCheck ?? null)); let now = null; let P = null;
+  try { P = await phys(); const behind = c && P.run && c.physics !== P.now; if (!fresh && !P.moved && !behind) return; if (P.run) { now = await sinkRuns(repo, e, before, ships, P.run, was, P.old); if (fresh) old.bad.push(...recheck(c, now)); else if (behind) { const odd = recheck(c, now, { after: true }); if (odd.length) old.bad.push(`登記的是別版沉沒物理跑的，${odd[0]}`); } } else if (!fresh) return; else if (at && hasAt(repo.root, at, RUNNER)) old.bad.push(`合併前有沉沒物理（${RUNNER}），現在不見了，沒辦法重跑`); else old.warn.push('沉沒驗收沒有重跑：沉沒物理還沒接上，登記的結果沒有核對'); } catch (x) { old.bad.push(`沉沒驗收跑不完：${x.message}`); }
+  const extra = changes(now || (fresh ? c : null)).map((text) => ({ kind: 'contract', what: '沉沒驗收', text, sink: true })); if (extra.length) { got.items.unshift(...extra); got.kind = 'contract'; got.sink = true; got.code = codeOf(got.items); if (!fresh) old.bad.push('沉沒物理改了，結果和改前不同，還沒有登記'); }
+  if (now && !old.bad.length) old.warn.push(`${summary(now)}${P.moved ? '。沉沒物理這一筆改過，改前用合併前的物理' : ''}${c && c.physics !== P.now ? `。登記的是別版物理跑的，結果相同，不擋；跑 npm run models -- sinkcheck ${e.id} 會更新` : ''}`);
 }
 // 同一個東西改前改後怎麼對：搬到別的包（pack.json 的 moved）算同一個
 function pairs(repo) { const now = (map, x) => map.get(repo.full(x.ref, x.pack, map)) || null; return { now, oldOf: (map, wasMap, x) => wasMap?.get(x.ref) || [...(wasMap?.values() || [])].find((o) => now(map, o) === x) || null }; }
@@ -33,7 +35,7 @@ const sign = (code) => `主控看過比對結果之後，在合併請求內文�
 export async function checkAll(root, { out, base = null, body = '', version, only = null, inspect = false } = {}) {
   const looks = inspect && (await import('./inspect/checks.mjs')); const seenBy = []; const repo = new Repo(root); const rules = repoRules(repo); const bad = [...rules.bad]; const warn = [...rules.warn]; const rows = []; const at = base && mergeBase(repo.root, base); const v = version || libVersion(); if (!version) { const now = readJson(new URL('./VERSION.json', import.meta.url).pathname).code; if (now !== codeHash()) bad.push('建模工具的程式改過，版本沒有跟著升：跑 npm run models -- version'); }
   const of = keys(repo, v); const users = repo.index(); if (!only) try { await buildMaterials(repo, { out, version: v }); } catch (x) { bad.push(x.message); }
-  const was = at && new Repo(packsAt(repo.root, at, path.join(out, 'before', at))); const { now, oldOf } = pairs(repo); const seen = new Set();
+  const was = at && new Repo(packsAt(repo.root, at, path.join(out, 'before', at))); const { now, oldOf } = pairs(repo); const seen = new Set(); let engine = null; const phys = () => (engine ||= physics(repo, at, out));
   for (const e of repo.models.values()) {
     if (only && !only.has(e.ref)) continue; for (const u of repo.unitsOf(e)) seen.add(u.ref); let res; try { res = await buildAny(repo, e, { out, version: v, key: e.spec.libPin ? undefined : of('model', e.ref) }); } catch (x) { bad.push(x.message.startsWith(e.ref) ? x.message : `${e.ref}：${x.message}`); continue; }
     if (res.rules) { bad.push(...res.rules.bad); warn.push(...res.rules.warn); } // 用快取的也照樣報
@@ -42,7 +44,7 @@ export async function checkAll(root, { out, base = null, body = '', version, onl
     const row = { ref: e.ref, key: res.key, level: e.spec.level, tris: res.meta.tris, bytes: res.meta.bytes, cached: res.cached, pinned: e.spec.libPin || null, kind: 'new', items: [], users: repo.affected(`model:${e.ref}`, users).map((w) => repo.label(w)) }; rows.push(row); if (looks) { const x = await looks.inspect(repo, e, res, { out }); row.look = x; seenBy.push({ e, res }); bad.push(...x.bad.map((b) => `${e.ref}：${b}`)); if (x.reached !== null && x.reached < e.spec.level) warn.push(`${e.ref} 登記 ${e.spec.level} 級，照清單只做到 ${x.reached} 級；少一項就記低一級`); }
     const oldE = oldOf(repo.models, was?.models, e); const oldMeta = oldE && was.json(oldE, 'meta.json'); const got = classify({ meta: oldMeta }, { meta: res.meta }, { renames: e.spec.renames }); let known = Boolean(oldMeta); const oldShips = shipsBefore(repo, was, res.units);
     for (const u of res.units) { const o = oldShips.find((x) => x.ref === u.ref); if (!o) continue; known = true; merge(got, classify({ hull: o.hull, sink: o.sink, meta: oldMeta }, { hull: u.hull, sink: u.sink, meta: res.meta }, { renames: e.spec.renames })); }
-    const old = stale(repo, e, meta, res.units, { must: got.sink, was: oldMeta?.sinkCheck }); await proveSink(repo, e, { meta, oldMeta, got, old, before: oldShips, after: res.units, was, at }); warn.push(...old.warn.map((x) => `${e.ref} 的${x}`)); if (old.bad.length) old.bad.push(fs.existsSync(path.join(repo.root, RUNNER)) ? `跑 npm run models -- sinkcheck ${e.id}` : `沉沒物理還沒接上（${RUNNER}，工作 1-7），現在不能放行動到沉沒資料的改動；要重跑 ${cells(repo, e).length} 格`);
+    const old = stale(repo, e, meta, res.units, { must: got.sink, was: oldMeta?.sinkCheck }); await proveSink(repo, e, { meta, oldMeta, got, old, before: oldShips, after: res.units, was, at, phys }); warn.push(...old.warn.map((x) => `${e.ref} 的${x}`)); if (old.bad.length) old.bad.push(fs.existsSync(path.join(repo.root, RUNNER)) ? `跑 npm run models -- sinkcheck ${e.id}` : `沉沒物理還沒接上（${RUNNER}，工作 1-7），現在不能放行動到沉沒資料的改動；要重跑 ${cells(repo, e).length} 格`);
     if (known) { row.before = { tris: oldMeta?.tris, bytes: oldMeta?.bytes }; row.kind = got.kind; row.items = got.items.map((i) => i.text); row.code = got.code; }
     if (!known || got.kind !== 'contract') { if (old.bad.length) { row.blocked = old.bad; bad.push(...old.bad.map((x) => `${e.ref}：${x}`)); } continue; }
     const block = []; for (const d of dangling(repo, e, got.items)) (d.maybe ? warn : block).push(`${repo.label(d.who)} ${d.maybe ? '有部位' : '還寫著'} ${d.old}${d.maybe ? '，如果指的是分區要改' : ''}${d.to ? `（改名成 ${d.to}）` : '（已經不見，要決定改用哪個）'}：${d.at.join('、')}`);
