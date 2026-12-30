@@ -20,11 +20,11 @@ export function makeSink(doc, src, { ref, flags, hash } = {}) {
   const tris = skin(doc, SKIN, flags); const box = bbox(tris); const [z0, z1] = [cm(box.lo[2]), cm(box.hi[2])]; const L = z1 - z0; const eps = 0.02 * L;
   for (const c of src.compartments) if (c.z0 < z0 - eps || c.z1 > z1 + eps) throw new Error(`${ref} 的艙 ${c.id}（${c.z0}～${c.z1}）超出船身 ${z0}～${z1}`);
   for (const c of src.cuts) if (c <= z0 || c >= z1) throw new Error(`${ref} 的切面 ${c} 不在船身裡`); if (src.cuts.length < 3) throw new Error(`${ref} 可切斷的位置至少 3 個`);
-  const line = src.sections ? null : lineOf(doc, flags, ref); const levels = src.levels || autoLevels(box.lo[1], topOf(box, line)); const must = [...src.cuts, ...src.compartments.flatMap((c) => [c.z0, c.z1])]; let stations = src.sections;
+  const line = src.sections ? null : lineOf(doc, flags, ref); const levels = src.levels || autoLevels(box.lo[1], topOf(box, line), src.sections); const must = [...src.cuts, ...src.compartments.flatMap((c) => [c.z0, c.z1])]; let stations = src.sections;
   if (!stations) stations = sections(tris, src.sectionsAt || stationsAt(z0, z1, must), levels, line).map((s) => ({ ...s, flat: 0, n: 2 }));
   const wide = Math.max(...stations.map((s) => s.wl)); const draft = src.draftM ?? cm(-Math.min(...stations.map((s) => s.keelY))); const byId = new Map(src.compartments.map((c) => [c.id, c]));
   const vol = (c) => c.volM3 ?? cm(boxVolume(stations, levels, c));
-  const compartments = src.compartments.map((c) => { const v = vol(c); return { id: c.id, name: c.name ?? c.id, z0: c.z0, z1: c.z1, side: c.side, y0: c.y0, y1: c.y1, volM3: v, perm: c.perm, xM: c.xM ?? (c.side === 'C' ? 0 : cm((c.side === 'S' ? 1 : -1) * wide * 0.5)), capT: c.capT ?? r(v * c.perm * 1.025, 1), to: [...c.to] }; });
+  const compartments = src.compartments.map((c) => { const v = vol(c); return { id: c.id, name: c.name ?? c.id, z0: c.z0, z1: c.z1, side: c.side, y0: c.y0, y1: c.y1, volM3: v, perm: c.perm, xM: c.xM ?? (c.side === 'C' ? 0 : (c.side === 'S' ? 1 : -1) * cm(wide * 0.5)), capT: c.capT ?? r(v * c.perm * 1.025, 1), to: [...c.to] }; });
   for (const m of src.magazines) if (!byId.has(m.id)) throw new Error(`${ref} 的彈藥庫 ${m.id} 要和一個艙同名`); for (const k of Object.keys(src.openings)) if (k !== '*' && !byId.has(k)) throw new Error(`${ref} 的開口寫了沒有的艙 ${k}`);
   for (const t of src.turrets || []) if (t.node && !find(doc, t.node)) throw new Error(`${ref} 的砲塔 ${t.node} 不在模型裡`);
   return { id: ref, schema: 1, from: { kind: src.kind || 'own', hash }, generated: '自動產生，不要手改；來源是 sink.src.json 與模型', estimated: src.estimated, lengthM: cm(L), z0, z1, beamWlM: cm(2 * wide), draftM: draft, massT: src.massT, gmM: src.gmM, rollSec: src.rollSec,
@@ -34,7 +34,8 @@ export function makeSink(doc, src, { ref, flags, hash } = {}) {
     deckMap: deckMap(skin(doc, TOP, flags), src.deckCellM || deckCell(L)) };
 }
 const deckCell = (L) => [0.5, 1, 1.5, 2, 3].find((c) => L / c <= 130) || 3;
-const autoLevels = (k, d) => { return [k, k * 0.85, k * 0.6, k * 0.35, k * 0.15, 0, d * 0.35, d * 0.7, d].map(cm).filter((v, i, a) => i === 0 || v > a[i - 1]); };
+// 水線上大約每 1 公尺一格（最多 10 格）：太疏的話，乾舷低的船少算浮力。自己填站位的（given）物理用不到這幾格，照舊
+const autoLevels = (k, d, given) => { const n = Math.min(10, Math.max(3, Math.ceil(d))); const up = given ? [d * 0.35, d * 0.7, d] : Array.from({ length: n }, (_, i) => (d * (i + 1)) / n); return [k, k * 0.85, k * 0.6, k * 0.35, k * 0.15, 0, ...up].map(cm).filter((v, i, a) => i === 0 || v > a[i - 1]); };
 const autoSegments = (z0, z1, cuts) => { const e = [z0, ...cuts, z1]; return e.slice(1).map((z, i) => ({ id: String.fromCharCode(65 + i), z0: e[i], z1: z })); };
 // 艙的容積：站位半寬在前後、上下積分。左右艙各算一半
 function boxVolume(st, levels, c) {

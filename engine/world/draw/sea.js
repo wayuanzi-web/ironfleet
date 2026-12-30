@@ -59,12 +59,12 @@ export function makeSea(U, eye) {
         // 光：太陽被雲和船擋掉的一起算
         float open=min(shade(vP),getShadowMask());vec3 sun=uSunC*open;
         // 水的顏色：深水照天光那一列；淺的看得到底，先青再沙
+        vec2 rim=abs(vP.xz+uShoal.zw-.5*(uShoal.x-1.)*uShoal.y)-.5*(uShoal.x-1.)*uShoal.y;sh.y=mix(sh.y,1.,smoothstep(0.,1200.,max(rim.x,rim.y))); // 出了場景的邊就慢慢變成深海
         float deep=sh.y*sh.y*40.;vec3 body=uDeep*(.74+.52*h0);if(uShoal.x>1.&&sh.y<1.){float lum=max(uDeep.y/.014,.3);body=mix(mix(vec3(.30,.27,.19),vec3(.035,.115,.105),1.-exp(-deep*.55)),body/lum,1.-exp(-deep*.13))*lum;}
-        // 白浪：浪越大越多，浪峰上多一點；岸邊一條
+        // 白浪：浪越大越多，浪峰上多一點。岸邊的碎浪由地面那一邊畫（ground.js），它才知道一格一格真的多深
         // 兩層細紋把一大片切成一絲一絲；門檻由 foamTable 換算，所以白浪占海面幾成就是幾成。太遠看不清楚的地方改成平均的淡白
         float crest=sw.x/max(uSea.x*sh.x,.05),lace=texture2D(tRip,vec2(37.*w.x-11.*w.y,11.*w.x+37.*w.y)/2048.+wp*1.7+uT*.004).a,fine=texture2D(tRip,vec2(-90.*w.x+141.*w.y,-141.*w.x-90.*w.y)/2048.-uT*.006).a;
         float fv=lace*${FOAM.lace}+fine*${FOAM.fine}+big.a*${FOAM.big}+crest*${FOAM.crest},blur=smoothstep(.6,2.6,fp),fm=mix(smoothstep(uSea.z,uSea.z+.13,fv),uSea.w*.55*(.3+1.4*big.a),blur);
-        if(uShoal.x>1.){float edge=1.-smoothstep(.08,.30,sh.y+.10*(h0-.5)+.05*sin(uT*.7+sh.y*40.+big.a*6.));fm=max(fm,edge*smoothstep(.42,.75,lace+.30*edge)*.85);}
         vec3 c=mix(body,vec3(.48),fm)*(sun*max(dot(n,uSunL),0.)+uUp);
         // 天空倒影：斜看才亮，波面互相遮住所以有上限；反射到雲就是雲的顏色
         float nv=clamp(dot(n,V),0.,1.),f1=1.-nv,f2=f1*f1,gH=1.-smoothstep(.004,.035,V.y);vec3 r=reflect(-V,n);r.y=abs(r.y)+.08*(1.-.6*gH);r=normalize(r);

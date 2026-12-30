@@ -1,0 +1,7 @@
+{
+ "id": "jp-20cm-twin",
+ "schema": 1,
+ "level": 5,
+ "origin": "own",
+ "materials": ["steel-hull","paint-matte","metal-bare","canvas","glass"]
+}

@@ -1,0 +1,16 @@
+{
+ "id": "splash.bullet",
+ "schema": 1,
+ "family": "splash",
+ "level": 5,
+ "targetLevel": 5,
+ "reads": ["chargeKg", "medium", "mat", "vel", "massKg"],
+ "priority": 1,
+ "cost": {"near": {"particles": 30, "draws": 0, "tris": 447}, "mid": {"particles": 14, "draws": 0, "tris": 414}, "far": {"particles": 10, "draws": 0, "tris": 405}, "outline": {"particles": 10, "draws": 0, "tris": 405}},
+ "sound": "splash",
+ "lenM": 8,
+ "drive": {"by": "calMm", "def": 12.7, "min": 7, "max": 60},
+ "parts": [
+  {"p": "spurt", "n": 20, "size": 1.5},
+  {"p": "foam", "t": 0.05, "dur": 2, "size": 0.8}]
+}

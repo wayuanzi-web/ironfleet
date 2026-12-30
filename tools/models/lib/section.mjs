@@ -24,7 +24,8 @@ function below(s, top) { const out = []; for (let i = 0; i < s.length; i += 4) {
 export function sections(tris, zs, levels, line = null) {
   let lo = Infinity; let hi = -Infinity; for (let i = 2; i < tris.length; i += 3) { if (tris[i] < lo) lo = tris[i]; if (tris[i] > hi) hi = tris[i]; }
   return zs.map((z) => { const all = slice(tris, Math.min(hi - 0.02, Math.max(lo + 0.02, z)) + 1e-4); const s = line ? below(all, line(z)) : all; if (!s.length) throw new Error(`在 ${z} 公尺切不到船殼`); let top = -Infinity; let bot = Infinity; for (let i = 1; i < s.length; i += 2) { if (s[i] > top) top = s[i]; if (s[i] < bot) bot = s[i]; } if (line) top = line(z);
-    return { z: cm(z), deckY: cm(top), keelY: cm(bot), deck: cm(line ? edgeAt(s, top) : halfAt(s, top - 0.03)), wl: bot < 0 ? cm(halfAt(s, 0)) : 0, half: levels.map((y) => (y > top || y < bot ? 0 : cm(halfAt(s, y)))) }; });
+    const deck = cm(line ? edgeAt(s, top) : halfAt(s, top - 0.03)); // 比這一站的甲板高的格子填甲板的寬度：填 0 的話，物理在甲板下面那一段會一路縮到 0，少算浮力
+    return { z: cm(z), deckY: cm(top), keelY: cm(bot), deck, wl: bot < 0 ? cm(halfAt(s, 0)) : 0, half: levels.map((y) => (y > top ? deck : y < bot ? 0 : cm(halfAt(s, y)))) }; });
 }
 export const stationsAt = (z0, z1, must = [], n = 24) => { const all = [...must]; for (let i = 0; i <= n; i++) all.push(z0 + ((z1 - z0) * i) / n); const s = all.map((z) => cm(Math.min(z1, Math.max(z0, z)))).sort((a, b) => a - b); const keep = new Set(must.map(cm)); const out = []; for (const z of s) { const p = out.at(-1); if (p === undefined || z - p > (z1 - z0) / n / 3 || (keep.has(z) && z !== p && !(keep.has(p) && z - p < 0.01))) { if (p !== undefined && z - p < 0.01) continue; if (p !== undefined && keep.has(z) && !keep.has(p) && out.length > 1 && z - p < (z1 - z0) / n / 3) out.pop(); out.push(z); } } return out; };
 // 甲板高度圖：每一格最高的一面在哪裡（0.1 公尺）；沒有東西的格子是 null

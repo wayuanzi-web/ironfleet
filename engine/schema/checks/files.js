@@ -2,6 +2,7 @@
 import { FORMATS } from '../tables/index.js';
 import { makeReport } from '../report.js';
 import { makeChecker, isObj } from '../shape.js';
+import { WEAPON_CLASS } from '../tables/types.js';
 import { selfCross, checkAnchorFile } from './anchors.js';
 
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -39,6 +40,8 @@ function facts(j, report) {
 }
 
 // ── 船體 ──
+/** 掛點 `kinds` 裡不是武器的：艦上放飛機的彈射位 */
+const LAUNCH = ['floatplane'];
 const EFFECTS = ['power', 'rudder', 'firecontrol', 'flightdeck', 'radar', 'speed', 'guns', 'crew', 'flood'];
 const STATES = ['hangar', 'parked', 'cargo', 'power'];
 const SHIPS = ['ship', 'sub'];
@@ -67,6 +70,7 @@ function hull(j, c, by) {
     joint(x.parent, `joints.${n}.parent`);
     if (x.min > x.max) report.bad(`joints.${n}`, `min 比 max 大：${x.min} → ${x.max}`);
   }
+  for (const [n, x] of Object.entries(j.stations ?? {})) for (const k of list(x?.kinds)) if (![...WEAPON_CLASS, ...LAUNCH].includes(k)) report.warn(`stations.${n}.kinds`, `不認得 ${k}，什麼都掛不上；武器只有 ${WEAPON_CLASS.join('、')}，放飛機的彈射位寫 ${LAUNCH.join('、')}`);
   for (const [n, x] of Object.entries(j.muzzles ?? {})) joint(x.joint, `muzzles.${n}.joint`);
   const drops = Object.keys(j.drops ?? {});
   for (const [n, x] of Object.entries(j.breaches ?? {})) {
@@ -136,18 +140,27 @@ function unit(j, c, by) {
   list(j.emits).forEach((x) => known(x.zone, `emits.${x.id}.zone`));
   list(j.mounts).forEach((x, i) => known(x.zone, `mounts.${i}.zone`));
   if (SHIPS.includes(j.class) && !by.sink) report.full('', '船要有 sink.json');
-  for (const [n, l] of Object.entries(j.loadouts ?? {})) for (const [part, stores] of Array.isArray(l) ? [['', l]] : [['stores', l.stores], ['plus', l.plus]]) {
+  for (const [n, l] of Object.entries(j.loadouts ?? {})) hang(n, l, h, c);
+}
+/** 一套掛載：掛點在不在、收不收這一種，擋；多重只列出（設計書二第 4 節之四），標準與加量、單一掛點與合計都算 */
+function hang(n, l, h, c) {
+  const { report } = c;
+  const one = Array.isArray(l);
+  const at = (part, i) => ['loadouts', n, part, i].filter((x) => x !== '').join('.');
+  const stores = list(one ? l : l.stores);
+  for (const [part, all] of [[one ? '' : 'stores', stores], ['plus', list(l.plus)]]) all.forEach((s, i) => {
+    const st = h.stations?.[s.station];
+    if (!st) { report.bad(`${at(part, i)}.station`, `船體檔沒有掛點 ${s.station}${c.near(s.station, Object.keys(h.stations ?? {}))}`); return; }
+    const w = c.look.weapon?.(s.store);
+    if (w && st.kinds?.length && !st.kinds.includes(w.class)) report.bad(`${at(part, i)}.store`, `掛點 ${s.station} 只收 ${st.kinds.join('、')}，${s.store} 是 ${w.class}`);
+  });
+  const k = c.look.get?.('ammo')?.plus ?? 2;
+  for (const [name, all] of [['標準', stores], ['加量', l.plus ?? stores.map((s) => ({ ...s, count: Math.ceil(s.count * k) }))]]) {
     const load = new Map();
-    list(stores).forEach((s, i) => {
-      const p = ['loadouts', n, part, i].filter((x) => x !== '').join('.');
-      const st = h.stations?.[s.station];
-      if (!st) { report.bad(`${p}.station`, `船體檔沒有掛點 ${s.station}${c.near(s.station, Object.keys(h.stations ?? {}))}`); return; }
-      const w = c.look.weapon?.(s.store);
-      if (!w) return;
-      if (st.kinds?.length && !st.kinds.includes(w.class)) report.bad(`${p}.store`, `掛點 ${s.station} 只收 ${st.kinds.join('、')}，${s.store} 是 ${w.class}`);
-      load.set(s.station, (load.get(s.station) ?? 0) + (w.massKg ?? 0) * s.count);
-      if (load.get(s.station) > st.maxKg) report.bad(p, `掛點 ${s.station} 最多 ${st.maxKg} 公斤，現在 ${load.get(s.station)}`);
-    });
+    for (const s of all) if (h.stations?.[s.station]) load.set(s.station, (load.get(s.station) ?? 0) + (c.look.weapon?.(s.store)?.massKg ?? 0) * s.count);
+    const over = (kg, max, who) => { if (kg > max + 1e-6) report.info(`loadouts.${n}`, `${name}：${who}最多 ${Math.round(max)} 公斤，現在 ${Math.round(kg)}`); };
+    for (const [id, kg] of load) over(kg, h.stations[id].maxKg ?? Infinity, `掛點 ${id} `);
+    over([...load.values()].reduce((x, y) => x + y, 0), Object.values(h.stations ?? {}).reduce((x, st) => x + (st.maxKg ?? Infinity), 0), '全部掛點合計');
   }
 }
 const GRID = { minM: 'maxM', minRangeM: 'maxRangeM' };
@@ -206,11 +219,39 @@ function timeline(j, c) {
     }
     if (ch.first && !list(ch.scenes).includes(ch.first)) report.bad(`chapters.${ch.id}.first`, `這一章沒有 ${ch.first}`);
   }
+  mainline(list(j.mainline), report);
   list(j.mainline).forEach((m, i) => {
     const s = known(m.scene, `mainline.${i}.scene`);
+    if (s?.open === false && s.tier !== 'locked') report.bad(`mainline.${i}.scene`, `${m.scene} 還不在公開名單上（tools/check/public.json），主線不能放`);
     if (s && m.role && !s.roles.includes(m.role)) report.bad(`mainline.${i}.role`, `那一場沒有角色 ${m.role}${c.near(m.role, s.roles)}`);
     if (s && m.arms && !s.arms.includes(m.arms)) report.bad(`mainline.${i}.arms`, `那一場沒有 ${m.arms}`);
   });
+}
+/** 主線的順序：主線的場（支線跟在它那一場後面）→ 一張終戰卡 → 終戰以後的 */
+function mainline(line, report) {
+  const say = (i, k, s) => report.bad(`mainline.${i}${k && `.${k}`}`, s);
+  const kindOf = (m) => (m.end ? 'end' : m.epilogue ? 'epilogue' : m.side !== undefined ? 'side' : 'main');
+  const first = (k, v) => line.findIndex((m) => m[k] === v);
+  const end = line.findIndex((m) => m.end);
+  let road = null; // 最近一場主線的
+  line.forEach((m, i) => {
+    if (m.scene !== undefined && first('scene', m.scene) < i) say(i, 'scene', `${m.scene} 在主線出現兩次`);
+    if (m.card !== undefined && first('card', m.card) < i) say(i, 'card', `${m.card} 上面用過了，一格一張`);
+    if (typeof m.card === 'string' && !m.card.startsWith('line.card.')) say(i, 'card', '過場卡的代號開頭是 line.card.');
+    if (m.end) {
+      for (const k of ['scene', 'role', 'arms', 'side', 'epilogue']) if (m[k] !== undefined) say(i, k, '終戰卡只寫 card，沒有場可以打');
+      if (i > end) say(i, 'end', '終戰卡只有一張');
+      return;
+    }
+    if (m.scene === undefined) say(i, 'scene', '必填：不是終戰卡就要寫是哪一場');
+    if (m.epilogue && m.side !== undefined) say(i, 'side', '終戰以後的不可以又是支線');
+    if (m.epilogue && (end < 0 || i < end)) say(i, 'epilogue', '終戰以後的要放在終戰卡後面');
+    if (!m.epilogue && end >= 0 && i > end) say(i, '', '終戰卡後面只放 epilogue 的場');
+    if (kindOf(m) === 'side' && m.side !== road) say(i, 'side', line.some((x) => x.scene === m.side && kindOf(x) === 'main') ? `支線要緊接在 ${m.side} 後面` : `主線沒有 ${m.side} 這一場，支線掛不上去`);
+    if (kindOf(m) === 'main') road = m.scene;
+  });
+  if (line.length && end < 0) report.bad('mainline', '少了終戰卡：{"card":"line.card.…","end":true}');
+  if (line.length && !line.some((m) => kindOf(m) === 'main')) report.bad('mainline', '一場主線的都沒有');
 }
 function rules(j, c) {
   const { report, look } = c;
@@ -242,7 +283,7 @@ const MORE = { hull, sink, unit, weapon, terrain, pack, timeline, rules, mode, f
 const NAMED = ['unit', 'weapon', 'hull', 'sink', 'terrain', 'pack', 'rules', 'mode', 'fx', 'overrides'];
 /**
  * 查一份檔。format 是 FORMATS 的名字；戰役檔用 campaign.js 的 checkCampaign。
- * look：和戰役檔的一樣，另外可以有 weapon(代號)、pack(代號)、scene("戰役/場次") → { tier, roles, arms }，沒有就回傳 null
+ * look：和戰役檔的一樣，另外可以有 weapon(代號)、pack(代號)、scene("戰役/場次") → { tier, roles, arms, open }，沒有就回傳 null；open＝在不在公開名單上，不知道就不寫
  * by：旁邊的檔 { name: 資料夾名, unit, hull, sink, terrain, ground, engine }，沒有就不比
  */
 export function checkFile(format, j, look = {}, by = {}) {

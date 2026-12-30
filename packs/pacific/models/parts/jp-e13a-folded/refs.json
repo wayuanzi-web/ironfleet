@@ -1,0 +1,13 @@
+{
+ "source": {"author":"本專案（照公開的尺寸數字做的）","license":"自己做的"},
+ "checked": "2026-12-30",
+ "year": "1942",
+ "refs": [
+  {"title":"英文維基：愛知 E13A","url":"https://en.wikipedia.org/wiki/Aichi_E13A","license":"文字為 CC BY-SA；這裡只取數字"},
+  {"title":"折線與角度的來源：packs/pacific/models/air/e13a/refs.json","url":"https://archive.org/details/japanese-aircraft-performance-characteristics-taic-manual/page/n102/mode/1up","license":"公有領域"}
+ ],
+ "dims": [
+  {"item":"翼展（展開）","value":14.5,"unit":"公尺","conf":"多源一致"},
+  {"item":"折起後最寬與折起的角度","value":"7.4 公尺、過了垂直再往內 19 度；折線離中線 3.43 公尺","unit":"","conf":"折線與角度是線圖量的，兩張圖的折線不同"}
+ ]
+}

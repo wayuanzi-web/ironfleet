@@ -19,12 +19,12 @@
     "探照燈用大和的 150 公分型，矢矧實際的口徑沒查到"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.31",
-  "tris": {"LOD0": 49438, "LOD0-own": 35562, "LOD1": 10000, "LOD2": 1862},
-  "draws": {"LOD0": 80, "LOD1": 9, "LOD2": 1},
+  "libVersion": "0.1.33",
+  "tris": {"LOD0": 52810, "LOD0-own": 35562, "LOD1": 9995, "LOD2": 1875},
+  "draws": {"LOD0": 81, "LOD1": 11, "LOD2": 1},
   "nodes": 148,
   "textures": {"count": 1, "halfMB": 0, "fullMB": 0},
-  "bytes": {"far": 399916, "near": 840584, "close": 0, "texHalf": 100, "texFull": 100},
+  "bytes": {"far": 403524, "near": 917200, "close": 0, "texHalf": 94, "texFull": 94},
   "size": {"x": 15.25, "y": 38.63, "z": 174.5},
   "materials": ["canvas", "deck", "glass", "hull", "metal", "paint"],
   "joints": {

@@ -1,0 +1,17 @@
+{
+ "id": "smoke.cough",
+ "schema": 1,
+ "family": "smoke",
+ "level": 1,
+ "targetLevel": 4,
+ "flags": {"proxy": true},
+ "reads": ["fire", "vel"],
+ "priority": 1,
+ "cost": {"near": {"particles": 17, "draws": 0, "tris": 33}, "mid": {"particles": 11, "draws": 0, "tris": 21}, "far": {"particles": 10, "draws": 0, "tris": 19}, "outline": {"particles": 10, "draws": 0, "tris": 19}},
+ "sound": "pop",
+ "lenM": 15,
+ "drive": {"by": "sizeM", "def": 0.6, "min": 0.3, "max": 2},
+ "parts": [
+  {"p": "puff", "dur": 0.5, "n": 6, "color": "oil", "size": 1.2, "up": 0.2},
+  {"p": "ball", "dur": 0.15, "n": 3, "along": "dir", "size": 0.6}]
+}

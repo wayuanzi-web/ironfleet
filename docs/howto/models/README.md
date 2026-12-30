@@ -13,7 +13,7 @@ npm run check:models               # 交件前跑：測試＋規則＋重建比�
 ```
 沒有模型可以看時，加 `--fake` 用測試的假船。展示頁要用小伺服器開（例如 `npx http-server out/25-gallery`），直接點檔案打不開。
 
-用 Blender 腳本建的船（大和）看 [ship-script.md](ship-script.md)。
+用 Blender 腳本建的船（大和）看 [ship-script.md](ship-script.md)。螺旋槳機用樣板、只填參數，看 [plane-kit.md](plane-kit.md)。 日軍重巡（妙高型起）也是只填參數，看 [ship-kit.md](ship-kit.md)。 航空母艦（飛鷹起）看 [ship-carrier.md](ship-carrier.md)。
 
 ## 檔案放哪裡
 | 要寫的 | 放哪 | 內容 |

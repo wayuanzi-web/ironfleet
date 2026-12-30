@@ -1,10 +1,10 @@
 {
  "id": "e13a",
  "schema": 1,
- "level": 1,
+ "level": 4,
  "targetLevel": 4,
- "origin": "classic",
+ "origin": "own",
  "flags": {
-  "vertexPaint": true
+  "bakedMarks": true
  }
 }

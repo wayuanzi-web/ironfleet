@@ -1,0 +1,19 @@
+{
+ "id": "leak.interior",
+ "schema": 1,
+ "family": "leak",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["fire", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 83, "draws": 0, "tris": 166}, "mid": {"particles": 37, "draws": 0, "tris": 74}, "far": {"particles": 13, "draws": 0, "tris": 26}, "outline": {"particles": 11, "draws": 0, "tris": 21}},
+ "sound": "steam",
+ "shake": true,
+ "lenM": 6,
+ "drive": {"by": "sizeM", "def": 0.6, "min": 0.2, "max": 2, "hold": 10},
+ "parts": [
+  {"p": "pour", "rate": 40, "speed": 6, "kind": "inside"},
+  {"p": "steam", "rate": 8, "color": "water", "life": 1.6},
+  {"p": "spark", "n": 12, "dur": 2, "speed": 3, "life": 0.5}]
+}

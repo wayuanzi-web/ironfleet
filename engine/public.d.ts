@@ -4,7 +4,7 @@
 //   【07】＝由 0-5a（docs/plans/07-engine.md）定案的段落；其餘由 0-5c（09-shell-look.md）定案。
 //   【何時】＝什麼時候可以叫；【失敗】＝叫錯或做不到時會怎樣。【何時】寫在那一段介面的開頭是通則，某個函式不一樣才在它上面另外寫。沒寫【失敗】＝照【何時】叫就不會失敗，沒有的東西回傳空的或什麼都不做。
 //   不在【何時】說的時候叫，是程式錯：開發版直接停並印出來；正式版不做、記一筆。
-//   「好幾段的」＝鏈上有兩段以上，或打完還有航程與選擇：誰輸誰贏、累計怎麼疊、什麼時候往下走，正本是 0-5a 第 17 題「好幾段的路線怎麼判」（0-5e 定案），可以跑的在 docs/plans/07-chain/；這裡只寫每一格放什麼。各工作做到哪裡看〈07-crosscheck〉1.3。
+//   「好幾段的」＝鏈上有兩段以上，或打完還有航程與選擇：誰輸誰贏、累計怎麼疊、什麼時候往下走，正本是 0-5a 第 17 題「好幾段的路線怎麼判」（0-5e 定案），程式在 `engine/core/chain.js`、`tally.js`、`across.js`；這裡只寫每一格放什麼。各工作做到哪裡看〈07-crosscheck〉1.3。
 // 不在這裡的：戰役檔、兵器表等檔案格式（正本是 engine/schema/tables/，0-5b）；只在引擎裡用的 Behavior、Weapon（0-5a 第 23 節）。
 // 通則：
 //   1. modes/、seats/ 只准引用這個檔，彼此不引用。
@@ -54,7 +54,7 @@ export type ModeId = "strike" | "air" | "sub" | "gunnery" | "landing" | "bombing
 
 /** `schema/` 把補丁、接點、`@arms` 全部換好才組成這一包；核心看到的只有數字、座標與代號 */
 export interface BattleSetup {
-  /** 這一份是從哪一份整場紀錄組出來的（最後一步就是這一段）。只抄進存檔、輸入紀錄與戰績，核心不拿來判斷 */
+  /** 這一份是從哪一份整場紀錄組出來的（最後一步就是這一段）。抄進存檔、輸入紀錄與戰績；核心只拿來知道現在是哪一段、前面每一段數到多少（最後一段的任務條要連前面的一起算），不拿來改任務 */
   readonly run: ChainRun;
   // —— 怎麼跑
   readonly play: ModeId; readonly seed: number; readonly difficulty: Difficulty;
@@ -68,7 +68,7 @@ export interface BattleSetup {
   /** 用到的兵器、武器、hull、sink（已套參數）、種類表：代號 → 內容 */
   readonly tables: Readonly<Record<string, Readonly<Record<RefId, Json>>>>;
   readonly groups: readonly GroupSetup[];
-  /** 幾個分隊合起來叫一個名字：代號 → 分隊 */
+  /** 幾個分隊合起來叫一個名字：代號 → 分隊。只在這一段有效（好幾段的看 `goal` 的 `names`） */
   readonly sets: Readonly<Record<string, readonly GroupId[]>>;
   readonly lanes: readonly Json[]; readonly events: readonly Json[]; readonly choices: readonly Json[];
   /** 無雙的進場表；沒開是 [] */
@@ -85,7 +85,11 @@ export interface BattleSetup {
    *  好幾段的（0-5a 第 17 題「好幾段的路線怎麼判」第 1 點）：鏈有自己的任務，而且這一段是最後一步，放整條鏈的任務；鏈沒有自己的任務，放這個角色在這一段的；其他是中間段，沒有輸贏（最後一段後面還有航程或選擇的也是）。這時多幾格，只有一段的不用寫：
    *  `whole` 真＝這是整條鏈的任務，前面的段做到的也算；`mid` 真＝中間段，`win` 是 null、`stars` 是 `[]`；`runs` 真＝中間段裡有要保住的，收場時連敵人已經射出去的也等落地；
    *  `keep` 只跟著 `whole`，三顆星一顆一格：真＝問到別人的事（保住誰、友艦沒沉、敵人沒到），沒打到這一段的收場就走、或才被擊落，這一顆不給；`base` 前面的段用掉幾秒；`cap` 前面留下來的，最多幾顆星；
-   *  `hopeless` 選填，戰役檔寫的「已經不可能贏」的條件，只給 `outlook()` 用，不影響輸贏 */
+   *  `hopeless` 選填，戰役檔寫的「已經不可能贏」的條件，只給 `outlook()` 用，不影響輸贏；
+   *  `ahead` 這一段後面還有什麼：`"segs"`＝還有段要打、`"steps"`＝只剩航程或選擇、`"none"`＝最後一步。決定 `BattleResult.chain`，和命用完是停還是跑完；沒寫＝`"none"`；
+   *  `names` 條件點名的是誰：`sets` 分隊的合稱 → 哪幾隊，這一段自己有的也在（條件寫了 `segment` 的，鍵是 `段:合稱`）；`size` 不在這一段的隊 → 幾個。沒寫＝都在這一段。
+   *  合稱只在自己那一段有效。整條路線問的條件（任務、星、題目、步驟的 `when`、選項的 `showIf`、帶入的 `count.when`）用了兩段指不同隊的合稱，一定要寫 `segment`；沒寫的檢查工具擋，核心收到就丟例外，不挑一個。
+   *  好幾段的這一整份由核心的 `taskOf` 填好，`schema/` 直接放進來（`engine/core/README.md`「好幾段的鏈」） */
   readonly goal: Json; readonly bar: Json;
   /** 這一段什麼時候收場；一定含時間保底。戰役檔沒寫是 null（什麼時候必填看 0-5b 第 1 題第 4 點）。有沒有自己的 goal、是不是最後一段都可以寫 */
   readonly endWhen: Json;
@@ -94,6 +98,8 @@ export interface BattleSetup {
   /** 除了這一段的收場以外，之後還會問到的條件，核心一起數，數到多少放進結果的 `tally`。只有一段的：次要戰果與這次的題目問的，都沒有才是 `[]`。好幾段的再加：整條鏈的任務（含 `hopeless`）、步驟的 `when`、選項的 `showIf`、`carry` 的 `count.when`，每一段都列同樣的 */
   readonly watch: readonly Json[];
   readonly chainState: ChainState;
+  /** 組開場時沒有套的補丁與選項，一筆一句；沒有就沒有這一格。單獨都對、疊在一起會錯的（它點名的隊、要改的東西被別的補丁拿掉了，命令換了種類還留著舊的格子…），那一格退回前一個有效的寫法；所以補丁不會讓 `buildSetup` 丟例外。戰鬥中才問的題，還沒問到也會先列在這裡。寫的是代號，給除錯與回報用，不直接給玩家看；核心不讀 */
+  readonly skipped?: readonly string[];
 }
 /** 整場無雙裡要由核心做的（0-5a 第 17 題有每一格換到哪裡的表）。其他的開打前就換進別格：倍數在 `scale`，換機在角色的 `onPlayerLost`，不算油在 `fuelRule`，支援次數在 `support` */
 export interface RampageSetup {
@@ -105,9 +111,9 @@ export interface RampageSetup {
   readonly showCombo: boolean;
   /** 玩家沒了，隔幾秒換新的 */
   readonly respawnSec: number;
-  /** 場長上限，秒。從整條鏈開打算起；`usedSec` 加這一段打了幾秒，到了還沒贏就用 `timeout` 收場 */
+  /** 場長上限，秒。從整條鏈開打算起；`usedSec` 加這一段打了幾秒，到了還沒贏就用 `timeout` 收場。這一段自己的收場以後等彈落地的時間不算；「看結算」出來以後按的也算到了收場 */
   readonly failAfterSec: number;
-  /** 前面打完的段一共用掉幾秒（每一段結果的 `step` 換成秒加起來）；第一段是 0。段間的頁面、過場、暫停不算；重來過的只算留著的那一次 */
+  /** 前面打完的段一共用掉幾秒（每一段結果的 `step` 減 `waited`，換成秒加起來；核心 `makeRoute` 的 `playedSec` 算好的）；第一段是 0。段間的頁面、過場、暫停不算；重來過的只算留著的那一次 */
   readonly usedSec: number;
 }
 /** 一個分隊；換好座標的戰役檔欄位（0-5a 第 17 題） */
@@ -121,7 +127,7 @@ export interface GroupSetup {
 }
 /** 整條鏈到目前為止的累計。只有一段的：`restarts` 是這一段重來過幾次、`chose` 是出擊前選的（戰鬥中選的在結果的 `chose`）、`livesLeft` 是 null、開打前 `counts` 是 `{}`。好幾段的怎麼疊看每一格。單位狀態不在這裡，在 `groups`。**只由 `chainState()` 從整場紀錄疊出來**，不另外存；每一段的結果只寫那一段自己的，所以不會重複加 */
 export interface ChainState {
-  /** 段的代號 → 重來過幾次（條件 `restarts` 是一段一段問的）；含現在這一段。重來更早的一段時，被清掉的那幾段的次數併進它（`redo()`），所以加起來的總次數只增不減 */
+  /** 段的代號 → 重來過幾次（條件 `restarts` 是一段一段問的）；含現在這一段。重來更早的一段時，被清掉的那幾段的次數併進它（`redo()`），所以加起來的總次數只增不減；一段一段問的不保證：重來第一段，第二段的那一筆就跟著清掉了 */
   readonly restarts: Readonly<Record<RefId, number>>;
   /** 玩家還剩幾條，跨段用（`onPlayerLost` 的 `next-seg`）；null＝不限 */
   readonly livesLeft: number | null;
@@ -133,7 +139,10 @@ export interface ChainState {
   readonly counts: Readonly<Record<string, Tally>>;
 }
 /** 一個條件做到多少。`of`＝總數，`"all"` 與幾成用它算；只問有沒有的，`have` 是 0 或 1、`of` 是 1 */
-export interface Tally { readonly have: number; readonly of: number }
+export interface Tally {
+  readonly have: number; readonly of: number;
+  /** 數過哪幾個（`UnitResult.same`）。只有 `cleared` 寫：同一個收回船上、下一段又放出來打掉，好幾段疊起來只算一次；只問某一段的照那一段的數 */ readonly who?: readonly string[];
+}
 /** 整場紀錄：這條鏈從頭到現在選了什麼、走過哪幾步、每一步的結果。**只有這一份**：下一段的 `BattleSetup`、交戰存檔、輸入紀錄的開頭、換版後重開，都從它取。
  *  開戰前決定、整條鏈不換的放外面；一步一步變的放 `path`。純 JSON，格式會升級（`schema`） */
 export interface ChainRun {
@@ -182,11 +191,13 @@ export interface SlotCounts {
 export type Outcome = "win" | "lose" | "partial" | "done";
 /** 這一段是怎麼收場的（0-5a 第 17 題；往不往下走看 `BattleResult.chain`）：
  *  `won` 達成；`failed` 輸的條件成立，或玩家按了「重來」；`over` 打完了（`endWhen`、時間表的 `end: true`、時間保底，或還沒贏玩家就按「返航」「結算」「看結算」）。中間段（`goal` 的 `mid`）提早按的是 `trip`，「看結算」已經出來才按的才是 `over`。彈藥打光、敵人清光都不是收場，只給鍵；
- *  `trip` 這一趟結束：中間段提早按「返航」「結算」，或任何一段還沒贏就被擊落而寫 `next-seg`、還有命（後面沒有段要飛的也是）。中間段與要守到收場的，由模擬接著跑到這一段自己的收場才結束；其他的停手等結果，照條件判輸贏。中間段離開以後那架還是玩家的，被打沉而不再換就改成 `lost`；`lost` 玩家沒了、不再換；`timeout` 無雙的場長上限到了；`script-win`、`script-lose` 時間表寫死的 */
+ *  `trip` 這一趟結束：中間段提早按「返航」「結算」，或任何一段還沒贏就被擊落而寫 `next-seg`、還有命（後面沒有段要飛的也是）。中間段與要守到收場的，由模擬接著跑到這一段自己的收場才結束；其他的停手等結果，照條件判輸贏。中間段離開以後那架還是玩家的，被打沉而不再換就改成 `lost`；後面還有步（段、航程、選擇），坐著飛出場外和按「返航」一樣（離場，人和載具都還在，不扣命，下一段接著開），不是玩家沒了；先離開、後來才出現「看結算」再按的，還是 `trip`；中間段已經到了自己的收場、只在等東西落地的，之後才被打沉不算，照原本那一種收；`lost` 玩家沒了、不再換；`timeout` 無雙的場長上限到了；`script-win`、`script-lose` 時間表寫死的 */
 export type SegEnd = "won" | "failed" | "over" | "trip" | "lost" | "timeout" | "script-win" | "script-lose";
 /** 填進整場紀錄這一步的 `result`。中途離開沒有結果 */
 export interface BattleResult {
   readonly outcome: Outcome; readonly step: Step;
+  /** `step` 裡有幾步是這一段自己的收場以後在等彈落地：不算進無雙的場長上限。沒有等是 0；提早按離開以後、收場以前的不算在這裡 */
+  readonly waited: Step;
   readonly ended: SegEnd;
   /** 整條鏈還走不走。`stop`＝鏈到此為止，`nextStep()` 回 `end`；`next`＝往下問。`stop` 的：只有一段的、最後一步、收場是 `failed` `lost` `timeout` `script-lose`、段有自己的任務而 `outcome` 是 `lose`（`trip` 除外） */
   readonly chain: "next" | "stop";
@@ -228,6 +239,8 @@ export interface UnitResult {
   readonly flood: Json; readonly heel: number; readonly fires: Json; readonly ammo: Readonly<Record<RefId, number>>; readonly fuel: number;
   readonly hangar: "empty" | "planes" | "armed" | null;
   readonly sinkClass: string | null; readonly also: readonly string[];
+  /** 收場這一刻算不算「清掉」（沒了、打停、隊伍失去戰力、提早丟彈逃走、離場、回到船上、停飛沒放出來）；沒寫＝看 `life` 與 `left`。收回又放出來的是 `false`，和條件 `cleared` 記「曾經清掉的」不同 */ readonly cleared?: boolean;
+  /** 整條鏈裡是哪一個：帶到下一段（有帶 `alive`）的不變，新的一批、換一架新的是新的。只拿來認是不是同一個，不要拆開讀 */ readonly same?: string;
 }
 /** 整條鏈的輸贏與星數；戰績、結算頁、主線只認這一份。只有一段的，每一格照抄那一段的 `BattleResult`；好幾段的怎麼來看 `settleChain()` */
 export interface ChainResult {
@@ -262,15 +275,32 @@ export interface Snapshot {
   /** 停手等結果中（按了離開、贏了補完戰果、打到這一段自己的收場、玩家沒了）：`why`＝等完會是哪一種收場，`since`＝第幾步開始等；沒在等是 null。離開不能取消，開始等了就等到收場，不會變回 null；外殼還是每一格照讀、不自己記。
    *  兩顆鍵的 `why()`：
    *  還沒按過離開就在等的（贏了、補戰果的時間用完）：兩顆都是空字串，先按一次是離開。離開以後在等的：`tmp.result` 是空字串，再按一次＝「現在結算」，當場照現在的判；`tmp.return` 是 `leaving`。
-   *  還沒贏自己就先沒了、只在等落地的：兩顆都是 `leaving`。輸贏已定、還在播最後幾秒的：這一格有值，兩顆都是 `ended`。
-   *  中間段沒有「現在結算」：離開以後兩顆都是 `leaving`，跑到這一段自己的收場才開始等，在那以前這一格是 null。只有一種例外：離開以後才出現「看結算」（`end-ask`），`tmp.result` 變回空字串，按了就是到了這一段的收場，馬上停手 */
+   *  玩家沒了、不會再贏（`lost`），只在等落地的：兩顆都是 `leaving`。輸贏已定、還在播最後幾秒的：這一格有值，兩顆都是 `ended`。
+   *  中間段沒有「現在結算」：離開以後，或被擊落而還有命（`trip`）的，兩顆都是 `leaving`，跑到這一段自己的收場才開始等，在那以前這一格是 null。只有一種例外：這之後才出現「看結算」（`end-ask`），`tmp.result` 變回空字串，按了就是到了這一段的收場，馬上停手 */
   readonly closing: { readonly why: SegEnd; readonly since: Step } | null;
   /** 會動的遮蔽區：雲洞、雨、煙。`at` 是漂到現在的位置 */
   readonly areas: readonly { readonly id: string; readonly kind: "rain" | "cloud-hole" | "smoke" | "dust"; readonly at: Vec3; readonly radiusM: number; readonly topM: number }[];
   /** 這一刻的環境：海況、雲、能見度、風…，格子和 `BattleSetup.env` 一樣，但時間表會在途中改它，所以畫面（天、海、雲）讀這一份，不讀開場那一份。核心一定會給；不是核心給的假快照可以不寫，沒寫就照開場的 */
   readonly env?: Json;
-  /** 會變的世界的版本號；變了畫面才重讀彈坑、建物、油火 */
+  /** 會變的世界的版本號；變了畫面才重讀 `world`。只在同一場裡比：開了新的一場、讀了存檔，一律重讀 */
   readonly worldRev: number;
+  /** 會變的世界：彈坑、建物、著火的地方、海面油火、船骸。直接指到核心那一份，只能讀 */
+  readonly world: WorldView;
+}
+/** 畫面讀的會變的世界（0-5a 第 13 題）。內容變了，`Snapshot.worldRev` 一定跟著變。除了 `props`，`id` 在一場之內不重用 */
+export interface WorldView {
+  /** 建物與佈景物：只列狀態變過的，沒列的照場景原樣。`id` 是場景裡的編號，`hp` 是剩幾成（0–1） */
+  readonly props: readonly { readonly id: number; readonly state: ZoneState; readonly hp: number }[];
+  /** 地上的痕跡。`kind`：`crater` 彈坑；`depthM` 是往下幾公尺，負的是隆起 */
+  readonly marks: readonly { readonly id: number; readonly kind: string; readonly at: Vec3; readonly radiusM: number; readonly depthM: number }[];
+  /** 著火的地方。`until` 是第幾步熄，null 是不會自己熄。船、飛機身上的火不在這裡，讀 `UnitView.zones` */
+  readonly fires: readonly { readonly id: number; readonly at: Vec3; readonly radiusM: number; readonly until?: Step | null }[];
+  /** 海面上的油；`burning` 是正在燒 */
+  readonly slicks: readonly { readonly id: number; readonly at: Vec3; readonly radiusM: number; readonly burning: boolean; readonly until?: Step | null }[];
+  /** 坐底、擱淺、翻覆擱底的船。`type` 兵器代號，`name` 分隊，`rot` 姿態，`hdg` 航向（弧度），`box` 外形盒。
+   *  `unit` 是這一段的單位編號：那一艘還在 `units` 裡的，畫 `units` 那一艘，不要再畫一次；同一艘只有一筆。前一段帶來的是 null，照這裡畫。
+   *  這裡連沒被發現的敵艦也有，只給畫面畫船骸：地圖、標記、提示不准拿它來標敵艦，標敵艦只讀 `intel` */
+  readonly wrecks: readonly { readonly id: number; readonly unit: UnitId | null; readonly type: RefId; readonly name: GroupId; readonly at: Vec3; readonly rot: Quat; readonly hdg: number; readonly box: { readonly lo: Vec3; readonly hi: Vec3 }; readonly rest: Exclude<Rest, "drifting" | null> }[];
 }
 export interface UnitView {
   readonly id: UnitId; readonly unit: RefId; readonly group: GroupId; readonly side: SideId;
@@ -284,8 +314,19 @@ export interface UnitView {
   readonly parts: Readonly<Record<string, number>>;
   /** 依種類的輔助值（0-5a 第 2 題 `aux`）：油門、G、舵、橫傾、深度… */
   readonly aux: Readonly<Record<string, number>>;
-  /** 給沉沒演出的狀態；不是船就沒有 */
-  readonly sink?: Json;
+  /** 給沉沒演出的船況。`life` 是 `dying` 而且行為模組交了才有；沒有就不演，照 `pos`、`rot` 畫 */
+  readonly sink?: SinkView;
+}
+/** 進入沉沒中那一刻的船況。行為模組交一次，之後整包不變，讀檔後還在；只給畫面演沉沒，不准拿來判輸贏或寫回去 */
+export interface SinkView {
+  /** 浮沉模組存出來的那一包（`save()`），拿去錄完整的沉沒。沒有就照 `verdict` 演腳本版 */
+  readonly flood?: Json;
+  /** 水深幾公尺：一個數，或 [船首, 舯, 船尾] */
+  readonly depth: number | readonly [number, number, number];
+  /** 模擬的定案，和事件 `sink-verdict`、`UnitResult` 的 `sinkClass`、`also` 同一個；演出不准和它不同 */
+  readonly verdict: { readonly sinkClass: string; readonly also: readonly string[] };
+  /** 進入沉沒中的時刻，這一段開場起算的秒數（和 `Snapshot.t` 同一個鐘） */
+  readonly at: number;
 }
 export interface ShotView { readonly id: ShotId; readonly weapon: RefId; readonly by: UnitId; readonly pos: Vec3; readonly vel: Vec3; readonly etaSec?: number }
 export interface PlayerView {
@@ -345,7 +386,8 @@ export interface EventBase {
   readonly id: number; readonly step: Step;
   /** 這一步之內的時刻 0–1 */ readonly tau: number;
   readonly class: "score" | "show";
-  readonly who?: UnitId; readonly target?: UnitId; readonly by?: UnitId;
+  readonly who?: UnitId; readonly target?: UnitId;
+  /** 誰打的。沒有人打的（自己撞的、燒掉的、時間表安排的）寫它自己，這時沒有 `credit` */ readonly by?: UnitId;
   readonly weapon?: RefId; readonly shot?: ShotId;
   /** 為什麼 */ readonly cause?: string;
   /** 算誰的功勞 */ readonly credit?: UnitId;
@@ -382,8 +424,10 @@ export interface EventData {
   "sink-verdict": { readonly sinkClass: string; readonly also: readonly string[] };
   "friendly-hit": { readonly damage: number };
   intercepted: { readonly shot: ShotId };
-  spawn: { readonly batch?: number };
-  leave: { readonly why: "withdraw" | "backdrop" | "out-of-bounds" };
+  /** `from`＝從哪一艘放出來的 */
+  spawn: { readonly batch?: number; readonly from?: UnitId };
+  /** `aboard`＝回到母艦上：和離場一樣算清掉，但之後還可能再放出來 */
+  leave: { readonly why: "withdraw" | "backdrop" | "out-of-bounds" | "aboard" };
   contact: { readonly level: Contact["level"]; readonly to: SideId };
   "contact-lost": { readonly contact: number; readonly to: SideId };
   alert: { readonly level: "unaware" | "suspicious" | "alert" };
@@ -480,7 +524,7 @@ export interface BattlePort {
   drain(): readonly SimEvent[];
   /** 動作排進下一步。暫停頁的「結束這一場」也走這裡，和 `tmp.result` 同一件事；同一顆可以再按一次，意思由核心定。`v` 是 `ActionDef.values` 裡的字時，能不能用看 `why("動作:v")` 那一種，沒列出來的看 `why("動作")`。【失敗】不能用：不排、回傳原因；仍記一筆「按了但不能用」給教學與測試，不進重播 */
   act(a: ActionId, v?: ActionValue, up?: true): WhyCode;
-  /** 現在能不能用這個動作。`"動作:參數"` 問的是那一種參數（`"special:deck"` 和 `"special:stunt"` 各有答案）；沒帶參數問的是現在按下去會做的那一種。座位檔只寫了 `"zone.next"`、沒有單獨寫那一種參數的，問 `"zone.next:bow"` 等於問 `"zone.next"`，不因為沒有自己那一筆就回 "none"；`act` 收不收也照這個答案。收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）不看有沒有坐在座位上：離開以後、玩家沒了以後照樣問得到、按得到。【失敗】其他的沒有坐在座位上、座位沒有這個動作：回傳 "none" */
+  /** 現在能不能用這個動作。`"動作:參數"` 問的是那一種參數（`"special:deck"` 和 `"special:stunt"` 各有答案）；沒帶參數問的是現在按下去會做的那一種。座位檔只寫了 `"zone.next"`、沒有單獨寫那一種參數的，問 `"zone.next:bow"` 等於問 `"zone.next"`，不因為沒有自己那一筆就回 "none"；只單獨寫了別種參數、沒有寫那個動作本身的才是 "none"；`act` 收不收也照這個答案。收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）不看有沒有坐在座位上：離開以後、玩家沒了以後照樣問得到、按得到。【失敗】其他的沒有坐在座位上、座位沒有這個動作：回傳 "none" */
   why(a: ActionRef): WhyCode;
   /** 【失敗】超出那一種來源的範圍：夾到範圍內。回傳的函式叫一次＝收回；重複叫沒事 */
   requestRate(r: RateRequest): () => void;
@@ -505,7 +549,8 @@ export interface BattlePort {
   /** 【何時】換段、離開。之後其他函式都不准再叫；重複叫沒事 */
   close(): void;
 }
-// —— 走一條鏈：**只有一段的（鏈只有一個 `seg`，而且是最後一步）全部定案**，可以跑的在 `engine/core/end.js` 與 `test/core/single.test.js`。**好幾段的也定案了**（0-5e）：規則在 0-5a 第 17 題「好幾段的路線怎麼判」，可以跑的在 `docs/plans/07-chain/`。`engine/core/` 做好好幾段的以前，這幾支碰到好幾段的鏈一律丟例外「還沒做」，不自己猜一種走法。
+// —— 走一條鏈：規則在 0-5a 第 17 題（只有一段的，和「好幾段的路線怎麼判」）；「只有一段」＝鏈只有一個 `seg`，而且是最後一步。每一種情形的答案在 `test/core/single.test.js`、`chain.test.js`、`chain-battle.test.js`。
+// 好幾段的要先把補丁、接點換成內容，那是 `schema/` 的事，所以這六支（`nextStep` `judge` `settleChain` `chainState` `outlook` `redo`）由組裝的人（`shell/`）用核心的 `makeRoute(零件)` 做出來再公開，名稱與簽名照下面；外殼不用管。沒有接零件的那幾支只走得動只有一段的，碰到好幾段的丟例外，不自己猜一種走法。
 // 外殼照這個順序叫，全是純函式，同樣的輸入得到同樣的輸出。`campaign`＝打包好的戰役檔與它用到的資料檔
 /** 【core/】【何時】一場剛開始（`path` 是空的），或最後一步已經做完。只有一段的：照順序問出擊前的選擇（`when` 不成立的跳過，選項有 `goto` 就跳到那一步）→ 那一段 → 有結果了就是 `end`。好幾段的：從最後一步往後找第一個 `when` 成立的；選了帶 `goto` 的就從那一步找起，`goto` 寫 `end` 就是走完。最後一段的結果寫 `chain: "stop"`，或後面沒有成立的步了，就是 `end`。回 `end` 就叫 `settleChain`。【失敗】最後一段還沒有結果：程式錯，丟例外 */
 export declare function nextStep(run: ChainRun, campaign: Json): NextStep;
@@ -515,7 +560,7 @@ export declare function judge(when: Json, run: ChainRun, campaign: Json): boolea
 export declare function settleChain(run: ChainRun, campaign: Json): ChainResult;
 /** 【core/】把整場紀錄疊成累計。怎麼疊看 `ChainState` 每一格的說明。【何時】`buildSetup` 裡、判段間條件與整條鏈時。純函式，疊幾次都一樣 */
 export declare function chainState(run: ChainRun, campaign: Json): ChainState;
-/** 【core/】條件的鍵：條件本身的文字，參數照字母排，拿掉要多少（`atLeast` `atMost` `atLeastFrac` `atMostFrac`）與看哪一段（`segment` `eachSegment`）。同一件事問不同數量，只數一次。照隊分開數的（擊沉、命中、保住這一類，名單是 `docs/plans/07-chain/chain.mjs` 的 `BY_GROUP`）點名好幾隊、或寫分隊的合稱（`BattleSetup.sets`）時，先拆成一隊一條再各叫一次，一隊一個鍵；要在同一段裡做到的與寫了 `maxRun` 的不拆。【何時】數 `tally` 與讀 `tally` 時 */
+/** 【core/】條件的鍵：條件本身的文字，參數照字母排，拿掉要多少（`atLeast` `atMost` `atLeastFrac` `atMostFrac`）與看哪一段（`segment` `eachSegment`）。同一件事問不同數量，只數一次。照隊分開數的（擊沉、命中、保住這一類，名單是 `engine/core/tally.js` 的 `BY_GROUP`）點名好幾隊、或寫分隊的合稱（`BattleSetup.sets`）時，先拆成一隊一條再各叫一次，一隊一個鍵；要在同一段裡做到的與寫了 `maxRun` 的不拆。【何時】數 `tally` 與讀 `tally` 時 */
 export declare function condKey(cond: Json): string;
 /** 【core/】後面還有段時，整條鏈還贏不贏得了。`lost`＝已經不可能，外殼立刻講，並問「重來這一段（建議）／繼續打完」；`open`＝還有機會、看不出來，或後面沒有段了，什麼都不出。寧可少說，不可以說錯；只影響這一句話，不影響輸贏。【何時】一段的結果填進整場紀錄之後、`nextStep` 之前 */
 export declare function outlook(run: ChainRun, campaign: Json): "open" | "lost";
@@ -525,10 +570,31 @@ export declare function redo(run: ChainRun, step: RefId): ChainRun;
 export declare function transit(input: Json): Json;
 /** 【core/】段與段之間只跑浮沉：一艘船過了 `sec` 秒變成怎樣。`finish`＝損管把還能注的反注水注完；`none`＝不注。【何時】`buildSetup` 裡，`carry[].between.floodSec` 有寫時 */
 export declare function settle(ship: Json, sec: number, counterFlood: "finish" | "none"): Json;
-/** 【schema/】組出最後一步的 `BattleSetup`。帶入照 `carry` 指的段，找最近走過的那一步。`core` 是核心的純函式，由外殼傳進去：`settle` 只跑段間的浮沉（`between.floodSec`）。【何時】最後一筆是 `seg`、`result` 是 null。【失敗】內容缺東西：丟例外，外殼照「失敗表」回載入頁 */
-export declare function buildSetup(run: ChainRun, campaign: Json, core: { readonly judge: typeof judge; readonly chainState: typeof chainState; readonly settle: typeof settle }): BattleSetup;
-/** 【schema/】把存著的整場紀錄升到這一版，再和這一版內容對一次。【何時】每次從存檔讀出來。`dropped`＝丟掉了什麼（變化、題目、選擇、走過的步）。【失敗】升不上來，或場次、場景、鏈、最後一步、它的段或角色已經不在：`run` 是 null，回到該場開頭 */
+/** 【schema/】一場戰役連同它指到的兵器、武器、場景、規則，收成一包：戰役檔多一格 `files`（路徑 → 內容）。`read`＝路徑 → 內容，沒有這個檔回 `undefined`；`others`＝還要找哪幾個包。`weapons`＝穿越自己配掛載時選得到的武器代號，由外殼給；沒給就只有這一場指到的。清單裡不存在的略過，不丟例外。【何時】打包內容時做一次，開打時只讀這一包。【失敗】沒有這一場：丟例外 */
+export declare function openCampaign(read: (path: string) => Json | undefined, id: string, others?: readonly string[], weapons?: readonly string[]): Json;
+/** 【schema/】組出最後一步的 `BattleSetup`。帶入照 `carry` 指的段，找最近走過的那一步。`core` 是核心的純函式，由外殼傳進去：`settle` 只跑段間的浮沉（`between.floodSec`）；段有寫 `carry` 的才要 `carryIn`、`applyCarry`、`howMany`。`carryIn` 收到的 `campaign` 是套好補丁的戰役檔，沒有 `files`；要回傳 `{ groups, world, numbers }`：分隊或角色 → 帶進來的（沒走過前段的 `skipped` 是真，這一個是真假值，和 `BattleSetup.skipped` 那一串字同名不同事；`initial` 是檔案的寫法，這裡會換成弧度再交給 `applyCarry`）、`WorldState` 的幾格、`count` 的 `as` → 數字。自己配的掛載有掛不上的（武器不在包裡、沒有那個掛點、掛點不收這一種），不丟例外：拿掉，寫在 `roles[].more.missing`，一樣一句。`campaign` 是 `openCampaign` 給的那一包，不是單獨的戰役檔。【何時】最後一筆是 `seg`、`result` 是 null。【失敗】內容缺東西：丟例外，外殼照「失敗表」回載入頁 */
+export declare function buildSetup(run: ChainRun, campaign: Json, core: { readonly judge: typeof judge; readonly chainState: typeof chainState; readonly settle: typeof settle; readonly carryIn?: (run: ChainRun, campaign: Json, core: { readonly settle?: typeof settle }) => Json; readonly applyCarry?: <G extends { readonly id: string; more: any }>(group: G, carried: any) => G; readonly howMany?: (count: Json, numbers: Readonly<Record<string, number>>) => number }): BattleSetup;
+/** 【schema/】把存著的整場紀錄升到這一版，再和這一版內容對一次。【何時】每次從存檔讀出來。`campaign`＝`openCampaign` 給的那一包。`dropped`＝丟掉、換掉了什麼（變化、挑戰卡、題目、選項、走過的步、掛載、武器），一樣一句。選項不在了、新版多問了一題：用新版的預設；掛載、題目不在了：改成 null。`run` 不是 null 的，`buildSetup` 就組得出來；好幾段、有航程的鏈例外，現在還不會接。【失敗】紀錄壞掉、升不上來，或場次、場景、鏈、最後一步、它的段或角色已經不在：`run` 是 null，回到該場開頭 */
 export declare function fitRun(saved: Json, campaign: Json): { readonly run: ChainRun | null; readonly dropped: readonly string[] };
+// —— 主線：核心不知道有主線。`timeline`＝那一包的 `timeline.json`（升到現在這一版的）。進度是普通的 JSON，外殼放在 `SaveStore.setProgress({ line })`，讀出來先過 `fitLine`
+/** 主線的一站。`id`＝「戰役/場次」，終戰卡是 `end`；`of`＝支線掛在哪一場；`no`＝第幾場，只有 `main` 有；`arms` 是 null＝用玩家開始主線時選的，`role` 是 null＝那一場的預設 */
+export interface LineStation { readonly id: string; readonly kind: "main" | "side" | "end" | "epilogue"; readonly card: TextId; readonly of: string | null; readonly role: RefId | null; readonly arms: Arms | null; readonly no: number | null }
+/** 主線進度。`at`＝現在這一站，空字串＝沒有下一站了；`ended`＝看過終戰卡，就是走完；`done` 照場次代號記：`won`＝自己過的是哪幾種組合（「兵器/無雙幾倍」），`history`＝照史實結果往下過 */
+export interface LineProgress { readonly schema: number; readonly arms: Arms; readonly rampage: RampageLevel; readonly at: string; readonly ended: boolean; readonly done: Readonly<Record<string, { readonly won?: readonly string[]; readonly history?: true }>> }
+/** 【schema/】主線的每一站，照順序；`total`＝共幾場，只數主線的。【何時】都可以，純函式 */
+export declare function lineOf(timeline: Json): { readonly stations: readonly LineStation[]; readonly total: number };
+/** 【schema/】開始主線。沒選＝穿越、無雙關。【何時】`fitLine` 回 null，或玩家重新開始 */
+export declare function startLine(timeline: Json, picks?: { readonly arms?: Arms; readonly rampage?: RampageLevel }): LineProgress;
+/** 【schema/】離開一站，回傳新的一份，不改原本的。【何時】過了，或玩家按「照史實結果繼續」；沒過又還沒按的不要叫。`passed: false`＝照史實結果往下（支線＝跳過，終戰以後的＝結束主線），看完終戰卡也用它。離開的是現在這一站才往下走，回頭補打不動位置；過了的不會變回照史實 */
+export declare function markLine(progress: LineProgress, timeline: Json, id: string, how: { readonly passed: true; readonly arms: Arms; readonly rampage: RampageLevel } | { readonly passed: false }): LineProgress;
+/** 【schema/】存著的進度和這一版的主線對一次。【何時】每次從存檔讀出來。【失敗】沒有、看不懂、比這一版新：回傳 null，當作還沒開始 */
+export declare function fitLine(saved: Json, timeline: Json): LineProgress | null;
+/** 【schema/】這一站怎麼打。【何時】過場頁打開時。`scene.arms`＝這一場有哪幾種兵器，`ready`＝其中做好的。`why` 不是空字串就要告訴玩家：`no-such-arms` 這一場沒有選的那一種、`not-ready` 那一種還沒做好，都已經換成另一種；`card-only` 都還沒做好，只看過場卡就往下，`arms` 是 null */
+export declare function linePlay(station: LineStation, progress: LineProgress, scene: { readonly arms: readonly Arms[]; readonly ready: readonly Arms[] }): { readonly role: RefId | null; readonly arms: Arms | null; readonly rampage: RampageLevel; readonly why: "" | "no-such-arms" | "not-ready" | "card-only" };
+/** 【schema/】主線怎樣算過：贏，或至少 1 顆星。【何時】`settleChain` 之後 */
+export declare function linePassed(result: ChainResult): boolean;
+/** 【schema/】地圖與徽章。【何時】都可以，純函式。`marks`：站的代號 → `won` 自己過的、`history` 照史實的、`seen` 終戰卡看過了、`none` 還沒；`ended`＝走完；`byHand`＝主線每一場都自己過，支線與終戰以後的不算 */
+export declare function lineStatus(progress: LineProgress, timeline: Json): { readonly marks: Readonly<Record<string, "won" | "history" | "seen" | "none">>; readonly won: number; readonly total: number; readonly ended: boolean; readonly byHand: boolean };
 /** 【何時】外殼組好 `BattleSetup` 之後；同一份可以開好幾場，互不影響。【失敗】`BattleSetup` 是 `schema/` 查過的，缺東西＝程式錯，丟例外；外殼照「失敗表」回載入頁 */
 export declare function createBattle(setup: BattleSetup, rules: ModeRules): BattlePort;
 /** 【何時】接著打、背景快跑、測試。【失敗】引擎、格式或內容版本不合，或存檔壞掉：回傳原因，不丟例外 */
@@ -1024,7 +1090,9 @@ export interface Release {
 }
 export interface Damage {
   readonly step: Step; readonly tau: number; readonly target: UnitId;
-  readonly at: Vec3; readonly local: Vec3; readonly dir: Vec3; readonly normal: Vec3;
+  /** 世界座標：打在哪、彈往哪走、打到的那一面 */ readonly at: Vec3; readonly dir: Vec3; readonly normal: Vec3;
+  /** 目標自己的座標（右、上、後）：打在哪、彈往哪走、打到的那一面。分到哪一區看這三格。被波及的，`local` 是爆點，`localDir` 朝它中心 */
+  readonly local: Vec3; readonly localDir?: Vec3; readonly localNormal?: Vec3;
   readonly kind: DamageKind; readonly power: number; readonly radiusM: number; /** 命中時照飛行距離內插；null＝不看裝甲 */ readonly penMm: number | null; readonly holeM2: number; readonly igniteP: number;
   readonly chargeKg: number; readonly massKg: number; readonly fuelKg: number;
   readonly by: UnitId; readonly side: SideId; readonly weapon: RefId; readonly shot: ShotId;

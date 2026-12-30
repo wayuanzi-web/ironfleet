@@ -13,10 +13,11 @@
 展示頁照這個畫；引擎畫材質的那一段要一樣。只拿共用貼圖蓋上去，整架會變白，因為有貼圖的材質漆色是白的。
 
 **甲板**：`params.json` 的 `dims.deckLib` 選材質（`wood-deck`、`steel-deck`、`linoleum`），`dims.deckColor` 選底色（漆色表的代號，不寫就是木頭色）。日本巡洋艦、驅逐艦寫 `"deckLib": "linoleum", "deckColor": "jp-deck-linoleum"`。
+**鋼甲板區**：艏甲板只有一段是鋼板（`hull.foredeck`）時，那一段的底色用 `dims.steelColor` 選（漆色表的代號，通常就是船殼那一色）；不寫會是木頭色。整片都是鋼板的（`deckLib` 就寫 `steel-deck`）用 `deckColor`，兩個一起寫會停。
 油氈的黃銅壓條每 1.8 公尺一道、橫過船身：有壓條、寬約 1 公分是查到的，間距沒有查到，是推估，改 `linoleum.json` 的 `grid` 就好。
 
 ## 漆色表
-`packs/pacific/liveries/palette.json`，19 種。只能從這裡選，不自己調。每一種寫依據、來源、可信度；可信度「低」的先用，查到再改。顏色是 sRGB。
+`packs/pacific/liveries/palette.json`，26 種。只能從這裡選，不自己調。每一種寫依據、來源、可信度；可信度「低」的先用，查到再改。顏色是 sRGB。
 
 ## 貼圖兩份尺寸
 原尺寸與一半，都是 webp（漆色品質 80，法線 90）。經典版本來就是 webp 的原尺寸不重壓。
