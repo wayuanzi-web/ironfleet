@@ -26,6 +26,7 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 
 - `think` 只拿到情報，沒有名冊、不知道哪一方是玩家。情報的編號不是單位編號，開火時寫 `contact`，由核心換成單位。
 - 「沒了」由行為模組把 `life` 改成 `dying` 或 `gone`；分區三態、傾斜、進水、沉法也是它填在 `pose` 的 `body`。核心只比對前後、發事件、記歸屬。
+- 船進入沉沒中那一步，在 `pose` 填一次 `body.sink`（`SinkView`：`flood`＝浮沉模組 `save()` 的複本、`depth`、`verdict`、`at`），之後不要再填、也不要改裡面。`verdict` 要和 `body.sinkClass`、`body.also` 一樣；定案還沒出來就先不交，出來那一步再交，`at` 照寫進入沉沒中的時刻。核心不看內容，`life` 是 `dying` 時原樣帶到快照的 `UnitView.sink`，存檔也帶著。沒交，沉沒的演出就不演。
 - `actions` 照座位檔的寫法列，一種一筆：`zone.next`、`special:deck`、`special:stunt`、`auto:level`。快照的 `player.keys` 就是這幾筆，加收場的鍵與換目標。
 - `keys(狀態, 寫法, out)` 填那一筆：`why`（沒有或輪不到是 `none`）、`at`、`pick`、`next`、`on`。填 `out.store` 的，剩幾發、裝填、補彈還要幾秒由核心填；開關只填 `on` 就好，`next` 由核心補。填漏了用 `keys.js` 的 `lacks(player.keys, 動作清單)` 查，寫進行為模組自己的測試。
 - `why("動作:參數")`、`act(動作, 參數)` 先找那一種；清單只寫動作的就問那個動作；清單只有別的參數就是 `none`。只寫動作問的是第一個輪得到的。

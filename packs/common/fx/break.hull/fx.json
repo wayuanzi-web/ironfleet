@@ -2,12 +2,11 @@
  "id": "break.hull",
  "schema": 1,
  "family": "break",
- "level": 1,
+ "level": 4,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["normal", "vel"],
  "priority": 3,
- "cost": {"near": {"particles": 178, "draws": 0, "tris": 741}, "mid": {"particles": 84, "draws": 0, "tris": 555}, "far": {"particles": 30, "draws": 0, "tris": 447}, "outline": {"particles": 22, "draws": 0, "tris": 431}},
+ "cost": {"near": {"particles": 157, "draws": 0, "tris": 1479}, "mid": {"particles": 72, "draws": 0, "tris": 902}, "far": {"particles": 33, "draws": 0, "tris": 562}, "outline": {"particles": 23, "draws": 0, "tris": 493}},
  "lightSec": 1,
  "sound": "creak",
  "shake": true,
@@ -15,16 +14,19 @@
  "drive": {"by": "sizeM", "def": 20, "min": 4, "max": 60},
  "looks": {
   "split": {"when": {"how": ["split"]}, "parts": [
-   {"p": "sheet", "n": 60, "up": 1, "wide": 3},
-   {"p": "sheet", "t": 0.6, "n": 40, "up": 0.6, "wide": 3},
-   {"p": "spark", "n": 60, "dur": 3, "color": "white"},
-   {"p": "foam", "t": 0.5, "dur": 40, "kind": "point"},
-   {"p": "pour", "t": 0.5, "dur": 10, "rate": 20},
-   {"p": "puff", "t": 0.3, "dur": 20, "n": 12, "color": "steam"}]}
+   {"p": "sheet", "n": 46, "up": 0.24, "wide": 2.2},
+   {"p": "sheet", "t": 0.7, "n": 30, "up": 0.15, "wide": 2.6},
+   {"p": "spark", "n": 70, "dur": 3.5, "color": "white", "speed": 26, "life": 1.4},
+   {"p": "spark", "t": 0.4, "n": 40, "dur": 4},
+   {"p": "chip", "t": 0.1, "n": 26, "size": 0.8},
+   {"p": "foam", "t": 0.5, "dur": 40, "kind": "point", "power": 0.6},
+   {"p": "pour", "t": 0.3, "dur": 11, "rate": 46, "size": 0.26, "up": 0.5, "speed": 5},
+   {"p": "steam", "t": 0.4, "dur": 5, "rate": 7, "life": 4, "size": 0.12, "up": 14}]}
  },
  "parts": [
-  {"p": "spark", "n": 70, "dur": 2.5},
-  {"p": "steam", "dur": 5, "rate": 8, "color": "he", "life": 8, "size": 0.5},
+  {"p": "spark", "n": 60, "dur": 2.5, "color": "white", "speed": 22, "life": 1.2},
+  {"p": "spark", "n": 40, "dur": 3},
+  {"p": "steam", "dur": 5, "rate": 10, "color": "he", "life": 6, "size": 0.22, "speed": 12},
   {"p": "chip", "t": 0.2, "n": 20},
-  {"p": "pour", "t": 0.5, "dur": 6, "rate": 12, "size": 0.6}]
+  {"p": "pour", "t": 0.5, "dur": 6, "rate": 16, "size": 0.25}]
 }

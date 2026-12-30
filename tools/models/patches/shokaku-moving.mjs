@@ -61,12 +61,12 @@ export function moving(d, director) {
 }
 // 旗：節點 flags、材質 canvas（來自 flag），和大和同一種寫法，引擎的外觀照材質名稱讓它飄。靜止時從旗桿側往艦尾平展。
 // uv0＝圖集（左半軍艦旗、右半中將旗）；uv1＝（沿旗長 0–1，1 − 旗長公尺）。旗掛桅杆後的斜桁：來源沒有寫高度，位置是推估。
-const FLAG = { ensign: { slot: 0, at: [12.6, 29.95, -19.95], size: [4.32, 2.88] }, vadm: { slot: 1, at: [12.6, 32.95, -22.64], size: [2.7, 1.8] } };
-function sheet(n = 512, m = 4) { // 兩面旗畫在一張圖上，每格取 m×m 點平均，邊緣才平滑
+const FLAG = { radm: { slot: 1, hue: 2, at: [12.6, 32.95, -22.64], size: [2.7, 1.8] }, ensign: { slot: 0, at: [12.6, 29.95, -19.95], size: [4.32, 2.88] }, vadm: { slot: 1, at: [12.6, 32.95, -22.64], size: [2.7, 1.8] } };
+function sheet(hues = [0, 1], n = 512, m = 4) { // 兩面旗畫在一張圖上，每格取 m×m 點平均，邊緣才平滑
   const RED = [190, 0, 28]; const WHITE = [250, 250, 246]; const out = new Uint8Array(n * 2 * n * 4);
   const rays = (x, y, cx, r, k) => { const q = Math.hypot(x - cx[0], y - cx[1]); if (q < r) return true; const t = ((Math.atan2(y - cx[1], x - cx[0]) / (2 * Math.PI)) * k + k + 0.25) % 1; return t < 0.5; };
-  const hue = [(x, y) => rays(x, y, [0.5, 0.5], 0.25, 16), (x, y) => y < 0.125 || rays(x, y, [0.75, 0.5625], 0.227, 8)]; // 旗高 1、旗長 1.5。軍艦旗：日章直徑半個旗高、偏旗桿側、16 條；中將旗：8 條、上緣紅帶
-  for (let s = 0; s < 2; s++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let c = 0; for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) c += hue[s](((i + (a + 0.5) / m) / n) * 1.5, (j + (b + 0.5) / m) / n) ? 1 : 0; c /= m * m; const o = (j * n * 2 + s * n + i) * 4; for (let k = 0; k < 3; k++) out[o + k] = Math.round(RED[k] * c + WHITE[k] * (1 - c)); out[o + 3] = 255; }
+  const hue = [(x, y) => rays(x, y, [0.5, 0.5], 0.25, 16), (x, y) => y < 0.125 || rays(x, y, [0.75, 0.5625], 0.227, 8), (x, y) => y < 0.125 || y > 0.875 || rays(x, y, [0.75, 0.5], 0.2, 8)]; // 旗高 1、旗長 1.5。軍艦旗：日章直徑半個旗高、偏旗桿側、16 條；中將旗：8 條、上緣紅帶；少將旗：上下緣都有紅帶
+  for (let s = 0; s < 2; s++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let c = 0; for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) c += hue[hues[s]](((i + (a + 0.5) / m) / n) * 1.5, (j + (b + 0.5) / m) / n) ? 1 : 0; c /= m * m; const o = (j * n * 2 + s * n + i) * 4; for (let k = 0; k < 3; k++) out[o + k] = Math.round(RED[k] * c + WHITE[k] * (1 - c)); out[o + 3] = 255; }
   return lossless(out, n * 2, n);
 }
 export async function flags(d, names) {
@@ -74,7 +74,7 @@ export async function flags(d, names) {
   for (const name of names) { const { slot, at: [x, y, z], size: [L, H] } = FLAG[name]; const base = P.length / 3; for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const [u, v] = [i / NU, j / NV]; P.push(x, y - H * v, z + L * u); N.push(1, 0, 0); A.push((slot + u) / 2, v); B.push(u, 1 - L); }
     for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = base + i * (NV + 1) + j; const b = a + NV + 1; I.push(a, b, a + 1, b, b + 1, a + 1); } }
   const b = d.getRoot().listBuffers()[0]; const acc = (t, v) => d.createAccessor().setType(t).setArray(v).setBuffer(b);
-  const tex = d.createTexture('flag_atlas').setMimeType('image/webp').setImage(await sheet()); const mat = d.createMaterial('canvas').setExtras({ from: 'flag' }).setBaseColorTexture(tex).setMetallicFactor(0).setRoughnessFactor(0.92).setDoubleSided(true);
+  const tex = d.createTexture('flag_atlas').setMimeType('image/webp').setImage(await sheet([0, ...names.map((k) => FLAG[k].hue).filter(Boolean), 1].slice(0, 2))); const mat = d.createMaterial('canvas').setExtras({ from: 'flag' }).setBaseColorTexture(tex).setMetallicFactor(0).setRoughnessFactor(0.92).setDoubleSided(true);
   const p = d.createPrimitive().setMaterial(mat).setIndices(acc('SCALAR', new Uint32Array(I))).setAttribute('POSITION', acc('VEC3', new Float32Array(P))).setAttribute('NORMAL', acc('VEC3', new Float32Array(N))).setAttribute('TEXCOORD_0', acc('VEC2', new Float32Array(A))).setAttribute('TEXCOORD_1', acc('VEC2', new Float32Array(B)));
   find(d, 'LOD0').addChild(d.createNode('flags').setMesh(d.createMesh('flags').addPrimitive(p)));
 }
