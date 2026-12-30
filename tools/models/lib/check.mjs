@@ -30,7 +30,7 @@ async function proveSink(repo, e, { meta, oldMeta, got, old, before, after, was,
 function pairs(repo) { const now = (map, x) => map.get(repo.full(x.ref, x.pack, map)) || null; return { now, oldOf: (map, wasMap, x) => wasMap?.get(x.ref) || [...(wasMap?.values() || [])].find((o) => now(map, o) === x) || null }; }
 export const metaBefore = (repo, was, e) => { const o = was && pairs(repo).oldOf(repo.models, was.models, e); return o ? was.json(o, 'meta.json') : null; };
 export function shipsBefore(repo, was, units) {
-  if (!was) return []; const { oldOf } = pairs(repo); return units.flatMap((u) => { const o = oldOf(repo.units, was.units, repo.units.get(u.ref)); if (!o) return []; const [hull, sink] = ['hull', 'sink'].map((k) => readJson(path.join(o.dir, `${k}.json`), null)); return hull || sink ? [{ ref: u.ref, hull, sink }] : []; });
+  if (!was) return []; const { oldOf } = pairs(repo); return units.flatMap((u) => { const o = oldOf(repo.units, was.units, repo.units.get(u.ref)); if (!o) return []; const [hull, sink] = ['hull', 'sink'].map((k) => readJson(path.join(o.dir, `${k}.json`), null)); return hull || sink ? [{ ref: u.ref, old: o.ref, hull, sink }] : []; });
 }
 const bullets = (list) => list.map((x) => `　・${x}`).join('\n');
 const stop = (what, users, items, block) => `${what} 是約定變更，擋下。受影響：${users.length ? users.join('、') : '目前沒有兵器用到'}\n${bullets(items)}\n　要做：\n${bullets(block)}`;

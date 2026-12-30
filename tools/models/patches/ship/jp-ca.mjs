@@ -1,12 +1,11 @@
 // 日軍重巡樣板：一份參數（plan）→ params.json、detail/3.json、zones.src.json、sink.src.json。
 // 加一艘只寫 plans/<代號>.mjs，再跑 make.mjs。每一格的意思寫在 docs/howto/models/ship-kit.md。
 // 固定的做法：平甲板船身；一整條遮蔽甲板從艦橋前面接到飛機作業甲板；魚雷管在遮蔽甲板下面兩舷；煙囪、桅、彈射器在上面。
+import { ladder, propeller, sinkOf } from './common.mjs';
 import { bow, DECK, GLASS, lerp, METAL, mirrored, range, Shapes, tidy } from './kit.mjs';
 const PI = Math.PI; const SIDES = [['s', 1], ['p', -1]];
 // 船身線形：[艦艏起幾成, 甲板半寬比, 水線半寬比, 龍骨深比（正的＝在水線上，公尺）, 平底半寬（公尺）, 船底多方]
 export const LINES = [[0, 0.06, 0, 6.9, 0, 2], [0.0026, 0.15, 0, 5.2, 0, 2], [0.0054, 0.21, 0, 3.3, 0, 2], [0.0089, 0.263, 0, 1.4, 0, 2], [0.0117, 0.296, 0.003, -0.07, 0, 2], [0.0163, 0.342, 0.018, -0.45, 0, 1.7], [0.0244, 0.4, 0.045, -0.8, 0, 1.62], [0.0415, 0.493, 0.098, -0.975, 0, 1.58], [0.0645, 0.592, 0.163, -1, 0, 1.58], [0.0989, 0.704, 0.262, -1, 0.05, 1.64], [0.1447, 0.809, 0.395, -1, 0.2, 1.72], [0.1905, 0.882, 0.53, -1, 0.45, 1.84], [0.2479, 0.941, 0.7, -1, 0.9, 1.98], [0.3166, 0.98, 0.865, -1, 1.5, 2.2], [0.3854, 0.997, 0.955, -1, 2, 2.4], [0.4656, 1, 0.995, -1, 2.3, 2.55], [0.5573, 1, 1, -1, 2.3, 2.5], [0.6375, 1, 0.98, -0.995, 1.9, 2.3], [0.7063, 0.993, 0.91, -0.97, 1.4, 2.1], [0.7751, 0.961, 0.79, -0.905, 0.9, 1.95], [0.8438, 0.895, 0.64, -0.78, 0.5, 1.85], [0.8897, 0.816, 0.525, -0.64, 0.3, 1.8], [0.9298, 0.704, 0.404, -0.455, 0.12, 1.8], [0.9585, 0.579, 0.294, -0.285, 0, 1.8], [0.9814, 0.421, 0.175, -0.125, 0, 2], [0.9946, 0.257, 0.054, -0.014, 0, 2], [1, 0.118, 0, 0.9, 0, 2]];
-// 斜梯：兩根側板加踏板，從 [y, z] 到 [y, z]
-const ladder = (S, x, [y0, z0], [y1, z1]) => { const n = Math.max(3, Math.round(Math.abs(y1 - y0) / 0.42)); for (const d of [-0.36, 0.36]) S.cyl('ladder-side', [x + d, y0 - 0.05, z0], [x + d, y1 + 0.02, z1], 0.06, { seg: 4 }); for (let i = 1; i < n; i++) S.box('ladder-step', [x, y0 + ((y1 - y0) * i) / n - 0.02, z0 + ((z1 - z0) * i) / n], [0.74, 0.05, 0.28], { lod: 0 }); };
 const flat = (p) => p.map(([x, z]) => [x, z]);
 
 export function cruiser(P) {
@@ -54,7 +53,7 @@ export function cruiser(P) {
   S.edge('deck-rail', deckHalf, sheer, P.rail.z0, P.rail.z1, { gaps: P.rail.gaps });
   { const z = L - 1.2; S.cyl('ensign-staff', [0, sheer(z) - 0.1, z], [0, sheer(z) + 5, z + 0.9], 0.05, { seg: 6 }, METAL); if (!P.bow) { const q = -L + 0.9; S.cyl('jackstaff', [0, sheer(q) - 0.1, q], [0, sheer(q) + 4.3, q - 0.2], 0.05, { seg: 6 }, METAL); } }
   // ---- 軸、螺旋槳、舵 ----
-  P.shafts.forEach((q, i) => { S.both(() => { S.cyl('shaft', q.from, q.at, 0.27, { seg: 10 }, METAL); const [x, yy, z] = q.at; const zz = z - 1.3; S.cyl('strut', [x, yy, zz], [q.strut[0], q.strut[1], zz], 0.15, { seg: 8 }, METAL); S.cyl('strut-up', [x, yy, zz], [q.strut[2], q.strut[3], zz], 0.15, { seg: 8 }, METAL); }); for (const s of [1, -1]) out.joints.push({ id: `prop${2 * i + (s > 0 ? 1 : 2)}`, at: [s * q.at[0], q.at[1], q.at[2]], axis: [0, 0, 1], min: -1e6, max: 1e6, rate: 15, shapes: propeller(q.r) }); });
+  P.shafts.forEach((q, i) => { S.both(() => { S.cyl('shaft', q.from, q.at, 0.27, { seg: 10 }, METAL); const [x, yy, z] = q.at; const zz = z - 1.3; S.cyl('strut', [x, yy, zz], [q.strut[0], q.strut[1], zz], 0.15, { seg: 8 }, METAL); S.cyl('strut-up', [x, yy, zz], [q.strut[2], q.strut[3], zz], 0.15, { seg: 8 }, METAL); }); for (const s of [1, -1]) out.joints.push({ id: `prop${2 * i + (s > 0 ? 1 : 2)}`, at: [s * q.at[0], q.at[1], q.at[2]], axis: [0, 0, 1], min: -1e6, max: 1e6, rate: 15, shapes: propeller(q.r, 3, s) }); });
   { const R = P.rudder; const s = new Shapes(); s.cyl('stock', [0, -R.h - 0.1, 0], [0, 0.9, 0], 0.24, { seg: 10 }, METAL); s.box('blade', [0, -R.h, R.l * 0.16], [0.46, R.h - 0.1, R.l]); out.joints.push({ id: 'rud1', at: R.at, axis: [0, 1, 0], min: -0.61, max: 0.61, rate: 0.06, shapes: s.list.map(({ id, ...x }) => (void id, x)) }); }
 
   // ---- 分區 ----
@@ -80,12 +79,4 @@ export function cruiser(P) {
     layout: { deckY: sheer(0), funnel: tip(fn[0]), catapult: [P.catapults[0].x, Y + 0.04, P.catapults[0].z], flyingDeckY: Y, deckTable: range(0, 8, 1).map((i) => { const z = -L + 0.6 + ((2 * L - 1.2) * i) / 8; return [z, sheer(z)]; }), turretSeats: Object.fromEntries(P.guns.map((t) => [t.id, [0, t.y, t.z]])), tubeSeats: Object.fromEntries(out.turrets.filter((t) => t.id.startsWith('TT')).map((t) => [t.id, t.at])), haSeats: Object.fromEntries(out.mounts.filter((m) => m.part === P.haPart).map((m, i) => [`HA${i + 1}`, m.at])) }, lods: P.lods || [11000, 1950] };
   const detail = [...P.detail, ...out.detail];
   return { params: tidy(params), detail: tidy(detail), zones: tidy({ schema: 1, zones: P.damage, aimCells: P.aimCells, aimScatterM: P.aimScatterM ?? 6, estimated: ['全部；裝甲厚度見 refs.json'] }), sink: tidy(sinkOf(P)) };
-}
-// 三葉螺旋槳（和其他自製船同一個做法）
-export const propeller = (R) => { const s = new Shapes(); s.cyl('hub', [0, 0, -0.35], [0, 0, 0.45], R * 0.19, { r1: 0.14, seg: 12 }, METAL); for (let k = 0; k < 3; k++) { const a = (k * 2 * PI) / 3; s.cyl('blade', [0, 0, 0], [Math.sin(a) * R, Math.cos(a) * R, 0], 0.16, { r1: 0.32, seg: 6 }, METAL); } return s.list.map(({ id, ...x }) => (void id, x)); };
-// 沉沒資料：砲塔重心照模型的位置，其他由 plan 給。相通的艙互相登記；左右兩排離中線一樣遠（讓工具自己算會差 1 公分，左右中雷的結果就不一樣）
-function sinkOf(P) {
-  const { physics, compartments, ...s } = P.sink; const X = Math.round(P.hull.wl * 5.45) / 10; const L = P.length / 2;
-  const rooms = compartments.map((c) => ({ ...c, ...(c.side !== 'C' && { xM: c.side === 'S' ? X : -X }), to: compartments.filter((q) => q !== c && (c.to.includes(q.id) || q.to.includes(c.id))).map((q) => q.id) }));
-  return { schema: 1, kind: 'own', draftM: P.draft, ...s, compartments: rooms, turrets: P.guns.map((t) => ({ id: t.id, at: [0, t.y, t.z], tons: P.gunTons, r: t.r || 2.85 })), physics: { ...physics, zhit: L - 3 } };
 }

@@ -13,9 +13,10 @@ import { isClassic } from '../source.mjs';
 import { canon, r, readJson, sha, walk } from '../util.mjs';
 import { describe, flatten, graph, islands, moves, pick, sweep } from './scene.mjs';
 import { contourGap, Mask, measure, overlap } from './outline.mjs';
+import { Tree } from './touch.mjs';
 import * as L from './levels.mjs';
 const HERE = new URL('.', import.meta.url).pathname; export const inspectHash = () => sha(walk(HERE).map((f) => fs.readFileSync(f, 'utf8')).join('\n'), 12);
-export const NAMES = { joints: '接點', float: '懸空', pieces: '斷開後懸空', left: '沒有跟著動', drops: '零件掉了以後懸空', loose: '轉到底會脫開', clash: '轉的時候穿過別的東西', far: '遠距層', shards: '遠距層碎塊', outline: '線圖疊合', data: '照目標等級的資料', crowd: '大量擺放', guns: '共用的砲', spec: '規格', close: '近景每一段' };
+export const NAMES = { joints: '接點', float: '懸空', pieces: '斷開後懸空', left: '沒有跟著動', drops: '零件掉了以後懸空', points: '起火冒煙點', loose: '轉到底會脫開', clash: '轉的時候穿過別的東西', far: '遠距層', shards: '遠距層碎塊', outline: '線圖疊合', data: '照目標等級的資料', crowd: '大量擺放', guns: '共用的砲', spec: '規格', close: '近景每一段' };
 const at = (a) => a.map((x) => r(x, 1)).join('、'); const len = (x) => (x >= 1 ? `${r(x, 1)} 公尺` : `${Math.round(x * 100)} 公分`);
 // 容許的縫：近的只列出，遠的擋。船大，看的距離也遠
 export const GAP = (cls) => (L.SHIPS.includes(cls) ? { near: 0.05, bad: 0.1 } : { near: 0.02, bad: 0.05 });
@@ -34,7 +35,7 @@ async function run(repo, e, res, { out, cfg, line }) {
   const bad = [...(repo.json(e, 'checks.json') ? shape(cfg, F, `${e.ref} checks.json`) : []), ...(line ? shape(line, OUT, `${e.ref} outline.json`) : [])]; if (bad.length) return { bad, list: [], needs: [], reached: null };
   const { meta, index } = res; const cls = cfg.class || L.guess(res.type, meta, res.units[0]?.hull); const target = meta.targetLevel; const level = meta.level; const near = await open(out, index.layers.near); const far = index.layers.far ? await open(out, index.layers.far) : null; const close = await Promise.all(index.layers.close.map((l) => open(out, l))); const whole = close.length ? [joined(close)] : []; const G = { ...GAP(cls), loose: Boolean(cfg.loose) }; const hits = []; const hit = (o) => hits.push(o);
   if (level >= 3 && cls !== 'ordnance' && !cfg.loose) for (const [doc, root, name] of [[near, 'LOD0', ''], ...whole.map((d) => [d, 'CLOSE', '近景的 '])]) floating(doc, root, name, G, hit, level);
-  const pieces = level >= 3 ? broken(near, G, hit) : []; if (level >= 4) moving(near, G, cls, hit); if (res.units[0]?.hull?.drops) dropping(near, res.units[0].hull.drops, G, hit); if (far) faraway(near, far, cls, level, G, hit); for (const c of whole) sameJoints(near, c, meta.flags, hit); if (level >= 3) await twoLevels(repo, e, near, meta.flags, hit); const outline = line ? drawing(near, line, cls, level, hit) : 'none'; if (far) crowd(far, cls, hit); guns(repo, e, near, hit); sizes(meta, index, cls, level, close, hit);
+  const pieces = level >= 3 ? broken(near, G, hit) : []; if (level >= 4) moving(near, G, cls, hit); if (res.units[0]?.hull?.drops) dropping(near, res.units[0].hull.drops, G, hit); if (L.SHIPS.includes(cls)) burning(near, res.units[0]?.hull?.points, hit); if (far) faraway(near, far, cls, level, G, hit); for (const c of whole) sameJoints(near, c, meta.flags, hit); if (level >= 3) await twoLevels(repo, e, near, meta.flags, hit); const outline = line ? drawing(near, line, cls, level, hit) : 'none'; if (far) crowd(far, cls, hit); guns(repo, e, near, hit); sizes(meta, index, cls, level, close, hit);
   const names = new Set([...nodes(near)].map((n) => n.name)); const unit = repo.unitsOf(e)[0]; const sinkSrc = unit && (await import('../build.mjs')).sinkSrc(repo, unit, e); const list = L.needs({ cls, spec: e.spec, meta, hull: res.units[0]?.hull, sink: res.units[0]?.sink, sinkSrc, layers: index.layers, pieces, outline, names, refs: repo.json(e, 'refs.json', {}), details: [3, 4, 5].flatMap((l) => repo.json(e, `detail/${l}.json`, [])), na: cfg.na });
   for (const k of Object.keys(cfg.na || {})) if (!list.some((n) => n.need === k)) bad.push(`${e.ref} checks.json 的 na 寫了「${k}」，清單上沒有這一項`); if (target > level) for (const n of list.filter((q) => q.data && !q.ok && q.level <= target)) hit({ check: 'data', node: n.need, bad: true, text: `目標 ${target} 級，上線前就要有：${n.need}${n.have ? `（現在 ${n.have}）` : ''}` });
   const { stop, said, spare } = judge(hits, cfg.allow || []); const R = L.reached(list); return { cls, guessed: !cfg.class, bad: [...bad, ...stop.map((h) => `${NAMES[h.check]}：${h.text}`)], list: [...said, ...(cfg.loose ? [`整份不查懸空與遠距層碎塊：${cfg.loose}`] : []), ...spare], needs: list, reached: R, level, target, hits: hits.map(({ check, node, m, n, bad: b }) => ({ check, node, m, n, bad: Boolean(b) })) };
@@ -53,6 +54,12 @@ function floating(doc, root, name, G, hit) { const S = flatten(doc, root); if (!
 function broken(doc, G, hit) {
   const S = flatten(doc); const P = S.groups.filter((g) => g.piece); if (!P.length) return []; for (const g of P) for (const [k, l] of group(isles(pick(S, (x) => x === g), G))) { const big = l.filter((x) => x.gap > G.bad); if (big.length) hit({ check: 'pieces', node: k, m: big[0].gap, n: big.length, bad: true, text: `${k} 斷開以後有 ${big.length} 塊懸在半空，最遠差 ${len(big[0].gap)}（在 ${at(big[0].at)}）` }); }
   const whole = S.groups.filter((g) => !g.piece && (g.chain.length || !['intact', 'airframe'].includes(g.name))); const list = isles(pick(S, (g) => g.piece || whole.includes(g)), G, (x) => x.names.some((n) => whole.some((g) => g.name === n)) && x.gap > G.bad); for (const x of list) hit({ check: 'pieces', node: x.names.join('、'), m: x.gap, n: 1, bad: true, text: `${x.names.join('、')} 和斷開的每一塊都沒接到，差 ${len(x.gap)}` }); return P.map((g) => g.name);
+}
+// 起火、冒煙、漏油漏汽的點要貼著船，不然火燒在半空、煙從空氣裡冒出來。爆點（blast_）在彈藥庫裡面，不算。先只列出
+export const FIRE_GAP = 1.5; const AFAR = 50;
+export function burning(doc, points, hit, bad = false) {
+  const list = Object.entries(points || {}).filter(([n]) => /^(fire|smoke|leak)_/.test(n)); if (!list.length) return; const S = pick(flatten(doc), (g) => !g.piece); const tree = new Tree(S.p);
+  for (const [name, { at: q }] of list) { const m = [FIRE_GAP * 2, AFAR].reduce((x, far, i) => (i && x < FIRE_GAP * 2 ? x : tree.gap([...q, ...q, ...q], 0, far)), 0); if (m > FIRE_GAP) hit({ check: 'points', node: name, m, n: 1, bad, text: `${name} 離最近的面 ${m >= AFAR ? `超過 ${AFAR} 公尺` : m < FIRE_GAP + 0.05 ? `${m.toFixed(2)} 公尺` : len(m)}（在 ${at(q)}），最多 ${len(FIRE_GAP)}` }); }
 }
 // 每個轉軸從最小轉到最大。留在原地、脫開的擋；穿過去的只列出（砲管本來就會壓到甲板、起落架本來就收進機翼），看圖決定
 function moving(doc, G, cls, hit) {

@@ -1,7 +1,7 @@
 // 自製船要用、零件庫原本沒有的零件。只用方塊清單或現成的砲塔做法，不必改建模程式（工具版本不會跟著升）。
 // 尺寸：查得到的寫在各零件的 refs.json，其餘是推估。原點與朝向同零件庫：座的中心、砲口朝 −z。
 import fs from 'node:fs';
-import { DARK, METAL, Shapes, tidy } from './kit.mjs';
+import { CLOTH, DARK, METAL, Shapes, tidy } from './kit.mjs';
 const OWN = { author: '本專案（照公開的尺寸數字做的）', license: '自己做的' }; const deg = (d) => Math.round((d * Math.PI / 180) * 1e4) / 1e4; const NAV = '查不到（頁面沒有授權說明）；只取數字';
 const LIBS = (shapes) => [...new Set(shapes.map((s) => s.lib))].sort();
 const part = (id, note, refs, more) => ({ id, params: tidy({ schema: 1, type: 'ship', note, ...more }), refs: { source: OWN, checked: '2026-12-30', ...refs }, materials: more.shapes ? LIBS(more.shapes) : ['steel-hull', 'paint-matte', 'metal-bare', 'canvas', 'glass'] });
@@ -35,5 +35,24 @@ function folded(root) {
 }
 // 9 公尺內火艇、後段蓋帆布：和 jp-launch-9m 同一套尺寸；原本那一型後段敞開，舵輪柱沒有接到東西，所以另開一型
 const launch = () => part('jp-launch-9m-covered', '9 公尺內火艇，後段蓋帆布，連艇架。原點＝甲板，艏朝 −z', { year: '1942', refs: [], dims: [{ item: '長、寬、深', value: '9.0、2.4、1.2', unit: '公尺', conf: '推估，同 jp-launch-9m' }] }, { recipe: { make: 'jp-boat', kind: 'launch', L: 9, B: 2.4, D: 1.2, cabin: 0.75, cover: true } });
-export const PARTS = [gun20, mg25, mg13, folded, launch];
+// 四五口徑十年式 12 公分高角砲單裝：油船、貨船、海防艦共用。有輕便的前盾
+function gun12() {
+  const S = new Shapes(); const trun = 1.75; const base = 0.95; S.cyl('base', [0, 0, 0], [0, 0.18, 0], base, { seg: 18 }); S.cyl('pedestal', [0, 0.16, 0], [0, 0.95, 0], 0.72, { r1: 0.5, seg: 14 }); S.box('carriage', [0, 0.8, 0.15], [1.15, 0.28, 1.5]); S.box('platform', [0, 0.22, 0.75], [2.5, 0.08, 2]);
+  S.both(() => { S.box('cheek', [0.42, 1, 0.1], [0.16, 0.95, 0.95], { taper: 0.25 }); S.box('platform-stay', [0.8, 0.28, 0.35], [0.1, 0.6, 0.1], {}, METAL); S.box('seat', [1.02, 0.85, 0.75], [0.4, 0.08, 0.4], {}, DARK); S.cyl('seat-post', [1.02, 0.28, 0.75], [1.02, 0.86, 0.75], 0.05, { seg: 6 }, METAL); S.box('gear', [0.72, 1.1, 0.2], [0.42, 0.4, 0.5]); S.cyl('wheel', [0.94, 1.35, 0.2], [1, 1.35, 0.2], 0.24, { seg: 12, lod: 0 }, DARK); S.box('shield-arm', [0.52, 1.15, -0.55], [0.1, 0.12, 0.75], {}, METAL); S.box('shield', [0.72, 0.75, -0.95], [0.92, 1.75, 0.06], { pitch: 0.12 }); S.box('shield-side', [1.2, 0.75, -0.62], [0.06, 1.6, 0.72], { yaw: -0.18 }); S.box('sight', [0.62, 1.95, -0.2], [0.12, 0.16, 0.5], { lod: 0 }, DARK).box('sight-arm', [0.5, 1.8, -0.15], [0.3, 0.18, 0.12], { lod: 0 }, METAL); });
+  const G = new Shapes(); G.cyl('breech', [0, 0, 1.05], [0, 0, 0.2], 0.25, { seg: 12 }, METAL); G.box('sleeve', [0, -0.27, -0.35], [0.5, 0.54, 1.5]); G.cyl('recoil', [0, 0.32, 0.5], [0, 0.32, -1.25], 0.11, { seg: 8 }, METAL); G.cyl('recoil-low', [0, -0.3, 0.4], [0, -0.3, -1], 0.1, { seg: 8 }, METAL); G.cyl('barrel', [0, 0, -0.3], [0, 0, -4.55], 0.155, { r1: 0.095, seg: 12 }, METAL); G.cyl('bore', [0, 0, -4.53], [0, 0, -4.56], 0.062, { seg: 8 }, DARK); G.both(() => G.cyl('trunnion', [0.2, 0, 0], [0.45, 0, 0], 0.13, { seg: 10 }, METAL));
+  return part('jp-12cm-ha-single', '四五口徑十年式 12 公分高角砲單裝，有輕便前盾。左右能轉一整圈、每秒 10 度；俯仰 −10 到 75 度、每秒 6.5 度，是有動力的型式，人力的更慢。船上的射界用 arc 另外寫',
+    { year: '1942', refs: [{ title: 'NavWeaps：12 cm/45 10th Year Type', url: 'https://navweaps.com/Weapons/WNJAP_47-45_10ns.php', license: NAV }], dims: [{ item: '砲身全長', value: 5.604, unit: '公尺', conf: '單源' }, { item: '單裝砲座重', value: '7.8（B 型）、10.0（B2 型）', unit: '公噸', conf: '單源' }, { item: '俯仰、轉速', value: '−10 到 75 度；俯仰每秒 6.5 度、旋轉每秒 10 度（B2 型）', unit: '', conf: '單源' }, { item: '砲耳高、前盾、底座', value: '砲耳高 1.75、砲口離砲耳 4.55', unit: '公尺', conf: '推估', note: '沒有看過圖；前盾只有「三〇年代起很多單裝砲加了輕便的盾」這一句' }] },
+    { shapes: S.list, yaw: { min: deg(-180), max: deg(180), rate: deg(10) }, guns: [{ at: [0, trun, 0], muzzle: [0, 0, -4.55], pitch: { min: deg(-10), max: deg(75), rate: deg(6.5) }, shapes: G.list }] });
+}
+// 六五口徑九八式 10 公分連裝高角砲（航艦用的 A2 型），有整座包住的砲室。原點＝座圈頂面中心
+function gun10() {
+  const S = new Shapes(); const [tz, ty] = [-0.55, 1.85]; const ring = [[-1.7, 2.2], [1.7, 2.2], [1.7, -1.15], [1.1, -2.05], [-1.1, -2.05], [-1.7, -1.15]]; const up = [[-1.45, 2], [1.45, 2], [1.45, -0.75], [0.95, -1.15], [-0.95, -1.15], [-1.45, -0.75]];
+  S.cyl('ring', [0, 0, 0], [0, 0.3, 0], 1.55, { seg: 24 }); S.prism('house', ring, 0.26, 1.45); S.prism('house-top', ring, 1.43, 2.72, { top: up }); S.box('roof-hood', [-0.95, 2.68, 0.55], [0.7, 0.24, 0.9]); S.box('roof-vent', [0.8, 2.68, 1.15], [0.5, 0.2, 0.5]); S.box('rear-door', [0, 0.45, 2.18], [1.5, 1.6, 0.1], { lod: 0 }, DARK);
+  S.both(() => { S.box('sight-port', [1.05, 2.02, -1.52], [0.36, 0.34, 0.12], { lod: 0 }, DARK); S.box('slot', [0.33, 1.5, -1.72], [0.3, 1.05, 0.5], { pitch: 0.55 }, DARK); S.box('step', [1.74, 0.5, 0.9], [0.14, 0.06, 0.5], { lod: 0 }, METAL); S.box('step', [1.74, 0.95, 0.9], [0.14, 0.06, 0.5], { lod: 0 }, METAL); });
+  const gun = () => { const G = new Shapes(); G.cyl('breech', [0, 0, 0.72], [0, 0, -0.5], 0.21, { seg: 10 }, METAL); G.cyl('jacket', [0, 0, -0.45], [0, 0, -2.4], 0.15, { r1: 0.12, seg: 12 }, METAL); G.cyl('barrel', [0, 0, -2.38], [0, 0, -5.95], 0.115, { r1: 0.082, seg: 12 }, METAL); G.cyl('muzzle', [0, 0, -5.88], [0, 0, -5.99], 0.1, { seg: 12 }, METAL); G.cyl('bore', [0, 0, -5.97], [0, 0, -6], 0.052, { seg: 8 }, DARK); G.box('bag', [0, -0.2, -1.42], [0.44, 0.42, 0.5], { taper: 0.2 }, CLOTH); return G.list; };
+  return part('jp-100mm-twin', '九八式 10 公分連裝高角砲（A2 型），有砲室。左右各 70 度、每秒 11–16 度；俯仰 −10 到 90 度、每秒 16 度。船上的射界用 arc 另外寫',
+    { year: '1944', refs: [{ title: 'NavWeaps：10 cm/65 Type 98', url: 'https://navweaps.com/Weapons/WNJAP_39-65_t98.php', license: NAV }], dims: [{ item: '砲身全長', value: 6.73, unit: '公尺', conf: '單源' }, { item: '兩砲中心距', value: 0.66, unit: '公尺', conf: '單源' }, { item: '連裝砲座重', value: 34.5, unit: '公噸', conf: '單源' }, { item: '俯仰、轉速', value: '−10 到 90 度；俯仰每秒 16 度、旋轉每秒 11–16 度；左右各約 70 度', unit: '', conf: '單源' }, { item: '初速', value: 1000, unit: '公尺／秒', conf: '單源' }, { item: '砲室寬、長、高', value: '3.4、4.25、2.7', unit: '公尺', conf: '推估', note: '沒有查到數字；這一型在航艦上的砲室外形也沒有看過圖，照同型砲在驅逐艦上整座包住的樣子做' }, { item: '砲耳高、砲口離砲耳', value: '1.85、6.0', unit: '公尺', conf: '推估' }] },
+    { shapes: S.list, yaw: { min: deg(-70), max: deg(70), rate: deg(13) }, guns: [-0.33, 0.33].map((x) => ({ at: [x, ty, tz], muzzle: [0, 0, -6], pitch: { min: deg(-10), max: deg(90), rate: deg(16) }, shapes: gun() })) });
+}
+export const PARTS = [gun20, gun12, gun10, mg25, mg13, folded, launch];
 export const partFiles = (root) => PARTS.map((f) => f(root)).map(({ id, params, refs, materials }) => ({ dir: `packs/pacific/models/parts/${id}`, files: { 'params.json': { ...params, note: `自動產生，不要手改：tools/models/patches/ship/parts.mjs。${params.note}` }, 'spec.json': { id, schema: 1, level: 5, origin: 'own', materials }, 'refs.json': refs } }));

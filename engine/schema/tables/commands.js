@@ -1,13 +1,14 @@
 // 命令、時間表的動作、接點的開頭字、名額。
 // 命令：{"do": 名稱, 參數…}。動作：{"名稱": 值, 旁邊還能寫…}。
 import { T } from './types.js';
-const { str, bool, code, weapon, num, int, deg, en, list, map, or, nul, any, o, pos, path, fx, text, grp, grps, area, anchor, order } = T;
+const { str, bool, code, weapon, num, int, deg, en, list, map, or, nul, any, o, pos, path, fx, text, grp, grps, team, teams, area, anchor, order } = T;
 
-const target = grps;
+/** 命令的對象只收分隊、角色、合稱，不收接點：對地點下的命令用 area、at、via、route */
+const target = teams;
 /** 每個命令都能寫的 */
 export const COMMAND_ALL = {
-  with: list(code), arriveAt: or(num(0), nul), spotter: or(grp, en('drone'), nul), spreadNoSpotter: num(1),
-  releaseWith: or(en('leader'), code, nul), speedFrac: num(0, 1), ifTargetGone: en('next', 'standing', 'nearest', 'leave'),
+  with: list(team), arriveAt: or(num(0), nul), spotter: or(team, en('drone'), nul), spreadNoSpotter: num(1),
+  releaseWith: or(en('leader'), team, nul), speedFrac: num(0, 1), ifTargetGone: en('next', 'standing', 'nearest', 'leave'),
 };
 /** must＝一定要寫的參數 */
 export const COMMANDS = {
@@ -19,13 +20,13 @@ export const COMMANDS = {
   // releaseM、releaseAltM：在多遠、多高投，公尺。沒寫由電腦駕駛自己決定
   attack: { args: { target, part: or(str, list(str, 1)), side: en('left', 'right', 'any'), weapon, releaseM: num(0), releaseAltM: num(0) }, must: ['target'], foe: true },
   'attack-area': { args: { area, at: pos, rounds: int(1), creep: num(0) } },
-  intercept: { args: { target: or(grps, en('any')), within: num(0) }, must: ['target'], foe: true },
+  intercept: { args: { target: or(teams, en('any')), within: num(0) }, must: ['target'], foe: true },
   'set-depth': { args: { depthM: num(0) } },
   convoy: { args: { route: path, zigzag: or(bool, o('之字')), scatterWhen: en('hit', 'lost2', 'never') } },
-  retreat: { args: { from: grps } },
+  retreat: { args: { from: teams } },
   withdraw: { args: { via: pos } },
   hold: { args: { at: pos, radiusM: num(0) } },
-  launch: { args: { group: grps, count: int(1), then: order } },
+  launch: { args: { group: teams, count: int(1), then: order } },
   unload: { args: { at: pos, then: order } },
   ram: { args: { target }, must: ['target'], foe: true, cap: 'CAP-68' },
   lure: { args: { target }, must: ['target'] },
