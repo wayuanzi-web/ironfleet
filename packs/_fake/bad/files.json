@@ -34,7 +34,7 @@
   {"name":"包：引擎太舊","of":"pack","patch":[{"set":"engine","to":"9.0.0"}],"path":"engine","say":"比現在的"},
   {"name":"包：要的包沒有","of":"pack","patch":[{"set":"needs","to":["comon"]}],"path":"needs","say":"沒有包"},
   {"name":"包：別的包寫 fake","of":"pack","patch":[{"set":"id","to":"pacific"}],"path":"fake","say":"只有 _fake","as":"pacific/pack"},
-  {"name":"時間線：沒有這一場","of":"timeline","patch":[{"set":"chapters.one.scenes","to":["small-island/98辛"]}],"path":"chapters.one.scenes","say":"沒有 small-island/98辛"},
+  {"name":"時間線：沒有這一場","of":"timeline","patch":[{"set":"chapters.one.scenes","to":["small-island/98辛"]}],"path":"chapters.one.scenes","say":"第 1 格寫的，沒有這一場"},
   {"name":"時間線：同一場兩次","of":"timeline","patch":[{"set":"chapters.one.scenes","to":["small-island/98甲","small-island/98甲"]}],"path":"chapters.one.scenes","say":"出現兩次"},
   {"name":"時間線：列了鎖住的場","of":"timeline","patch":[],"path":"chapters.one.scenes","say":"是鎖住的","also":{"campaigns/small-island":[{"set":"tier","to":"locked"}]}},
   {"name":"時間線：主線的角色沒有","of":"timeline","patch":[{"set":"mainline.0.role","to":"pilot"}],"path":"mainline.0.role","say":"沒有角色"},

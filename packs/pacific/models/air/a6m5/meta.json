@@ -24,12 +24,12 @@
     "日之丸與機號 601-102 畫在貼圖裡（flags.bakedMarks）"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.30",
-  "tris": {"LOD0": 63773, "LOD1": 11988, "LOD2": 4470, "LOD3": 2360},
-  "draws": {"LOD0": 46, "LOD1": 7, "LOD2": 7, "LOD3": 1},
+  "libVersion": "0.1.31",
+  "tris": {"LOD0": 63773, "LOD1": 14721, "LOD2": 6081, "LOD3": 3911},
+  "draws": {"LOD0": 46, "LOD1": 24, "LOD2": 24, "LOD3": 7},
   "nodes": 91,
   "textures": {"count": 7, "halfMB": 32, "fullMB": 128},
-  "bytes": {"far": 770824, "near": 1762188, "close": 0, "texHalf": 115620, "texFull": 513470},
+  "bytes": {"far": 1061120, "near": 2322684, "close": 0, "texHalf": 115826, "texFull": 513676},
   "size": {"x": 11, "y": 3.47, "z": 9.12},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {
@@ -101,7 +101,7 @@
     "canopy": {"kind": "joint", "at": [0,0.53,-0.05], "parent": null, "axis": [0,0.0499,0.9988], "slide": true, "min": 0, "max": 0.6, "lenM": 0.74, "size": [0.74,0.51,0.74]}
   },
   "uv1": "707bdabd6710",
-  "fingerprint": "df489fad33ba",
+  "fingerprint": "fa753f7a273d",
   "groundY": 1.71,
   "sinkCheck": null,
   "sceneCheck": null
