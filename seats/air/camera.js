@@ -20,7 +20,7 @@ export function makeCamera() {
   let tilt = 0;
   /** @param {FrameInfo} f @param {number | null} me 坐在哪一架 @param {string} view @param {SeatLook} look @returns {CameraIntent} */
   return (f, me, view, look) => {
-    const u = me === null ? undefined : f.snap.units.get(/** @type {any} */ (me)), side = SIDE[look.key ?? ''];
+    const u = me === null ? undefined : f.snap.units.get(me), side = SIDE[look.key ?? ''];
     if (!u) return { mode: 'orbit', on: { at: [0, 200, 0] }, offset: [0, 10, 90], look: { yaw: 0, pitch: -0.2 }, up: 'world', fovDeg: 75, lagSec: 0 };
     if (view === 'cockpit') return { mode: 'cockpit', on: { unit: u.id, node: 'eye_pilot' }, offset: [0, 0, 0], look: { yaw: look.yaw + (side ?? 0), pitch: look.pitch - LOWER }, up: 'body', fovDeg: WIDE, lagSec: 0 };
     const V = Math.hypot(u.vel[0], u.vel[1], u.vel[2]), own = angle(u.vel); tilt += (own.pitch - tilt) * (1 - Math.exp(-4 * f.dt));

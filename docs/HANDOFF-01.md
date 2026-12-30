@@ -12,7 +12,7 @@
 | 炸彈、投放條件、落點圈 | [engine/weapons/bomb/README.md](../engine/weapons/bomb/README.md) |
 | 武器檔 | `packs/common/units/` 的 `gun-20`、`mk83`（一千磅炸彈）是完整的；`aim9x`、`aim120c`、`agm65`、`agm84` **只有重量、裝藥、傷害與速度**，給掛載頁算重量，沒有 `lock`、`guidance`、`flight` |
 | 掛載 | `fa18e/unit.json` 的 `loadouts`：`default`（均衡）、`anti-ship`、`bombing`（俯衝）、`anti-air`；每套有標準與加量。枚數照設計書 `06-pacific-strike.md` 1.7；對空那套是自己排的 |
-| 座艙視角 | [seats/air/README.md](../seats/air/README.md)：頭低 9 度、看寬 100 度 |
+| 飛機座位包的入口與座艙視角 | [seats/air/README.md](../seats/air/README.md)：頭低 9 度、看寬 100 度 |
 
 **驗收**
 | 條件 | 結果 |
@@ -25,7 +25,7 @@
 
 **給別條線**
 - **1-9、灰模**：F/A-18E 的掛載現在有 `missile`，核心沒有收到那一種零件就開不了場。飛彈做好以前，開場用 `more.ammo` 只給機砲與炸彈，或把 `missile` 放替身。
-- 1-9：外殼的替身座位可以改用 `seats/air/camera.js` 的 `makeCamera()`，數字和替身一樣（頭低 9 度，替身是 9.2 度）。
+- 1-9：外殼的替身座位可以換成 `seats/air/index.js` 的 `seat`，數字和替身一樣（頭低 9 度，替身是 9.2 度）。
 - 1-9、09：炸彈的武器代號是 `common.mk83`，模型零件代號還是 `bomb`（`part_bomb`），掛上去時要對一次。代號不能叫 `bomb`：檢查會把內容包的代號當成引擎不能出現的字。
 - 08：`docs/caps.json` 沒有動。CAP-37 炸彈受風做好了，飛機受風還沒；CAP-58 投放條件有四種原因與 `blocked`、`dud`，`stuck`、`wide`、水深、`signatureDive` 還沒。
 - 掛載頁：加量超過掛點上限的只列出、不擋（憲法 3）；一個掛點的枚數可能比掛架擺得下的多，畫面只畫擺得下的。
