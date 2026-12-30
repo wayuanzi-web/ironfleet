@@ -2,18 +2,16 @@
  "id": "debris.through",
  "schema": 1,
  "family": "debris",
- "level": 1,
+ "level": 5,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["vel", "normal", "mat"],
  "priority": 2,
- "cost": {"near": {"particles": 33, "draws": 0, "tris": 65}, "mid": {"particles": 17, "draws": 0, "tris": 33}, "far": {"particles": 10, "draws": 0, "tris": 19}, "outline": {"particles": 10, "draws": 0, "tris": 19}},
+ "cost": {"near": {"particles": 61, "draws": 0, "tris": 573}, "mid": {"particles": 34, "draws": 0, "tris": 196}, "far": {"particles": 20, "draws": 0, "tris": 168}, "outline": {"particles": 20, "draws": 0, "tris": 168}},
  "sound": "metal",
  "lenM": 8,
  "drive": {"by": "calMm", "def": 76, "min": 20, "max": 460},
  "parts": [
-  {"p": "flash", "dur": 0.04, "size": 0.4},
+  {"p": "flare", "dur": 0.04, "size": 0.2, "n": 4},
   {"p": "spark", "n": 14, "wide": 0.4, "speed": 20, "life": 0.4},
-  {"p": "chip", "t": 0.02, "n": 9, "wide": 0.4},
-  {"p": "puff", "t": 0.02, "dur": 1, "n": 3, "color": "grey", "size": 0.6, "up": 0.5}]
+  {"p": "exit", "t": 0.01, "n": 24}]
 }

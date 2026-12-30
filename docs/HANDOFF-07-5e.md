@@ -1,5 +1,7 @@
 # 交接：07 戰場核心・0-5e 一條路線怎麼收尾
 
+> **`docs/plans/07-chain/` 已經搬進引擎並刪掉**（1-3a 補）：下面寫到它的，規則看 `engine/core/chain.js`、`tally.js`，測試看 `test/core/chain*.test.js`，`checkRoutes`、`fitRun` 看 `test/core/route-kit.mjs`。做了什麼、和這裡不同的地方在 `docs/HANDOFF-07-chain.md`。
+
 **做完的**：好幾段的鏈、打完還有航程或選擇的鏈，誰輸誰贏、什麼時候往下走、累計怎麼疊，全部定案。規則在 `docs/plans/07-engine.md` 第 17 題「好幾段的路線怎麼判」；可以跑的在 `docs/plans/07-chain/`；理由與退回法在 `docs/plans/07-crosscheck.md` 第 88–97 條、1.3、1.4。順便收了艦砲提案的兩處（夜間亮度、爭到的時間，`docs/plans/07-surface/`）與 `06-pacific-strike.md` 版面那一句（A205）。
 
 **做法簿**：第 1 號，照 BP-FLOW-001。**引擎能力**：不適用。
@@ -12,8 +14,8 @@
 
 ```
 node --test test/core/single.test.js                         # 只有一段的（1-3a 從 07-single/ 搬過去的），幾秒
-node docs/plans/07-chain/check.mjs                          # 點名 180 項、寫壞 24 份、按離開 15,162 次，約 30 秒
-node docs/plans/07-chain/walk.mjs docs/plans/08-samples hard  # 每一條路線；easy、normal、hard，約 40 秒
+node --test test/core/chain.test.js test/core/chain-leave.test.js  # 點名的情形、寫壞 24 份、每一刻按離開，約 30 秒
+node --test test/core/chain-walk-hard.test.js                 # 每一條路線；easy、normal、hard 各一檔，約 40 秒
 node docs/plans/07-surface/check.mjs                        # 夜間亮度、爭到的時間、艦砲與防空每一場怎麼收，59 項
 ```
 

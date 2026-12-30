@@ -8,7 +8,12 @@
   "fs595": {"title": "FED-STD-595C 量測值整理", "url": "https://people.csail.mit.edu/jaffer/Color/FED-STD-595C.txt", "license": "整理檔要求保留版權聲明；這裡只取個別數值再換算，不抄整份檔"},
   "zeroclr": {"title": "Zero Camouflage Schemes（j-aircraft.com）", "url": "https://j-aircraft.com/research/zeroclr.htm", "license": "查不到（頁面沒有授權說明）；只取數字"},
   "ships2": {"title": "SHIPS-2（1942 年 6 月修訂）塗料一節", "url": "https://www.shipcamouflage.com/ships2_6_42_paints.htm", "license": "原件是美國政府文件；網站本身查不到授權，只取數字"},
-  "ijnset": {"title": "Imperial Japanese Navy Set（shipcamouflage.com）", "url": "https://shipcamouflage.com/ijn.htm", "license": "查不到；只取「四個工廠的灰不同」這個說法"}
+  "ijnset": {"title": "Imperial Japanese Navy Set（shipcamouflage.com）", "url": "https://shipcamouflage.com/ijn.htm", "license": "查不到；只取「四個工廠的灰不同」這個說法"},
+  "jafint": {"title": "FAQ：Interior colors（j-aircraft.com）", "url": "https://j-aircraft.com/faq/interior_colors.htm", "license": "查不到（頁面沒有授權說明）；只取色號"},
+  "ijnaf1": {"title": "FAQ：IJNAF Colors（j-aircraft.com）", "url": "https://j-aircraft.com/faq/IJNAF_Colors.htm", "license": "查不到（頁面沒有授權說明）；只取色號"},
+  "ijnaf2": {"title": "FAQ：IJNAF Colors Part 2（j-aircraft.com）", "url": "https://j-aircraft.com/faq/IJNAF_Colors_pt2.htm", "license": "查不到（頁面沒有授權說明）；只取色號"},
+  "hsraiden": {"title": "雷電二一型模型製作文（HyperScale）", "url": "https://hyperscale.com/features/2000/raidends_1.htm", "license": "查不到；只取一個色號"},
+  "std709": {"title": "MIL-STD-709C 彈藥顏色標示", "url": "https://www.bulletpicker.com/pdf/MIL-STD-709C.pdf", "license": "原件是美國政府文件；只取色號與意思"}
  },
  "paints": [
   {"id": "jp-ship-gray-kure", "name": "日本海軍艦艇灰（吳工廠）", "srgb": [110, 117, 122], "basis": "沿用經典版大和的艦體灰。四個工廠的灰深淺不同是查到的說法，但沒有查到任何色號或反射率，數值是推估", "src": ["classic", "ijnset"], "conf": "低", "use": "大和等在吳塗裝的艦艇船殼與上層"},
@@ -29,6 +34,13 @@
   {"id": "us-air-intermediate-blue", "name": "美軍機中間藍 ANA 608", "srgb": [97, 112, 125], "basis": "FS 35164，同一來源註明等於 ANA 608；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["fs595"], "conf": "高", "use": "艦載機三色塗裝的側面（年份待 21 查證）"},
   {"id": "us-air-dark-ghost-gray", "name": "現代美軍機深灰 FS 36320", "srgb": [139, 150, 159], "basis": "FS 36320；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB。用在哪一型、哪個部位待 21 查證", "src": ["fs595"], "conf": "中", "use": "F/A-18 上面"},
   {"id": "us-air-light-ghost-gray", "name": "現代美軍機淺灰 FS 36375", "srgb": [155, 163, 170], "basis": "FS 36375；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB。用在哪一型、哪個部位待 21 查證", "src": ["fs595"], "conf": "中", "use": "F/A-18 下面"},
-  {"id": "us-ship-haze-gray-modern", "name": "現代美軍艦霧灰 FS 36270", "srgb": [130, 136, 139], "basis": "FS 36270，來源註明 Haze Gray；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["fs595"], "conf": "高", "use": "現代驅逐艦、航空母艦船殼與上層"}
+  {"id": "us-ship-haze-gray-modern", "name": "現代美軍艦霧灰 FS 36270", "srgb": [130, 136, 139], "basis": "FS 36270，來源註明 Haze Gray；由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["fs595"], "conf": "高", "use": "現代驅逐艦、航空母艦船殼與上層"},
+  {"id": "jp-air-fabric-gray", "name": "零戰蒙布中性灰", "srgb": [119, 123, 111], "basis": "三菱製零戰殘骸的蒙布比對：芒塞爾 5 GY 5/1，亮面的中灰；研究者說 FS 沒有完全相同的，在 16314 與 16251 之間。芒塞爾用重新標定表（光源 C）換算成 sRGB。同一篇另有幾片蒙布比到較淺的 16357、26357，可能褪色，屬推估", "src": ["zeroclr"], "conf": "中", "use": "零戰的方向舵、升降舵、副翼（塗裝沒有把蒙布蓋掉的時候）"},
+  {"id": "jp-air-cockpit-mitsubishi", "name": "三菱座艙內綠", "srgb": [82, 85, 67], "basis": "聖地牙哥那架 A6M7 沒曬到光的地方比到 FS 34096，另有人拿它和三菱內漆的模型漆比也相同；別人說接近 34102（84, 89, 65）或較暗的 34151，三個都是暗黃綠。由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["jafint", "ijnaf2", "fs595"], "conf": "中", "use": "三菱製飛機的座艙內"},
+  {"id": "jp-air-cockpit-nakajima", "name": "中島座艙內黃綠", "srgb": [131, 137, 90], "basis": "兩處都寫接近 FS 34258，是比模型漆或通稱，沒有看到殘骸比對。由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["jafint", "ijnaf2", "fs595"], "conf": "低", "use": "中島製飛機的座艙內"},
+  {"id": "jp-air-primer-aotake", "name": "日軍機青竹色防鏽底漆", "srgb": [0, 82, 54], "basis": "有人拿手上的殘片比，FS 14109 大致接近，並註明它有金屬感，色號只能粗略參考。畫在金屬底上會比這個數字亮。由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["ijnaf1", "fs595"], "conf": "低", "use": "輪艙、機身內部；底下要有金屬光澤"},
+  {"id": "jp-air-prop-brown", "name": "日軍機螺旋槳茶褐色", "srgb": [113, 75, 67], "basis": "兩處都寫 FS 30111（其中一處並列 30075）；沒有看到殘骸比對。由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["ijnaf2", "hsraiden", "fs595"], "conf": "中", "use": "螺旋槳與槳轂罩（哪一年起、哪一型待 21 查證）"},
+  {"id": "us-ord-band-yellow", "name": "美軍彈藥黃環（高爆）", "srgb": [251, 172, 0], "basis": "彈藥標示規範：黃色是 FS 33538，代表高爆。由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB，藍色那一格超出 sRGB 範圍，取 0", "src": ["std709", "fs595"], "conf": "高", "use": "炸彈、飛彈戰鬥部的黃環"},
+  {"id": "us-ord-band-brown", "name": "美軍彈藥棕環（低爆藥）", "srgb": [125, 88, 65], "basis": "彈藥標示規範：棕色是 FS 30117 或 30140，代表低爆藥（火箭馬達）；取 30117。由聯邦標準 595C 的量測值（三刺激值，光源當作 C）換算成 sRGB", "src": ["std709", "fs595"], "conf": "高", "use": "飛彈火箭馬達的棕環"}
  ]
 }

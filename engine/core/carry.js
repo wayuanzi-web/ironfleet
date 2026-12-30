@@ -2,7 +2,7 @@
 /** @typedef {import('../public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../public.d.ts').UnitResult} UnitResult */
 /** @typedef {import('../public.d.ts').WorldState} WorldState */
-/** 一艘帶進來的樣子；沒寫的格＝用這一段自己的開場狀態。`cap`＝`worst` 裡要看兵器表才換得出來的，最好只到這樣 @typedef {{ zones?: any, flood?: any, heel?: number, fires?: any, ammo?: any, fuel?: number, speed?: number, life?: string, rest?: any, left?: any, cause?: any, cap?: { speedFrac?: number, rudder?: string, power?: 'off', ammo?: number, all?: string } }} Carried */
+/** 一艘帶進來的樣子；沒寫的格＝用這一段自己的開場狀態。`cap`＝`worst` 裡要看兵器表才換得出來的，最好只到這樣 @typedef {{ zones?: any, flood?: any, heel?: number, fires?: any, ammo?: any, fuel?: number, speed?: number, life?: string, rest?: any, left?: any, same?: string, cause?: any, cap?: { speedFrac?: number, rudder?: string, power?: 'off', ammo?: number, all?: string } }} Carried */
 /** 段間只跑浮沉：0-5a 第 17 題的 `settle` @typedef {(ship: any, sec: number, counterFlood: 'finish' | 'none') => any} Settle */
 
 const FIELDS = ['zones', 'flood', 'heel', 'fires', 'ammo', 'fuel', 'speed', 'cause'];
@@ -24,7 +24,7 @@ function is(u, state) {
     case 'destroyed': return dead(u) || (z.length > 0 && z.every(x => x.state === 'destroyed'));
     case 'sunk': return dead(u);
     case 'withdrawn': return u.left === 'withdrawn';
-    case 'cleared': return dead(u) || u.left === 'withdrawn';
+    case 'cleared': return u.cleared ?? (dead(u) || u.left === 'withdrawn');
     default: throw Error('carry 不認得的 state ' + state);
   }
 }
@@ -55,10 +55,11 @@ export function carryIn(run, B, core = {}) {
       const role = S.roles?.[group], units = role ? [src.at(-1)] : src, old = out.groups[group]?.skipped === false ? out.groups[group].units : [];
       const mine = role && names(from, /** @type {any} */ (hit.s).role)[0] === units[0].group;
       if (mine && dead(units[0])) { out.groups[group] = { units: [{}], skipped: false, initial: null }; out.from[group] = hit.s.step; continue; }   // 玩家的換一架新的，不帶殘骸
+      const seat = role && (mine || group === names(S, now.role ?? '')[0]);                       // 飛出場外是離場，人和飛機都還在：玩家開過的、這一段要開的，下一段照原本的傷與彈接著開
       out.groups[group] = { skipped: false, initial: null, units: units.map((/** @type {any} */ u, /** @type {number} */ i) => {
         const x = /** @type {any} */ ({ ...old[i] }), between = c.between ?? {}, sec = between.floodSec ?? 0; let ship = u;
         if (sec > 0 && !dead(u)) { if (!core.settle) throw Error('段間進水要有 settle（1-7a）'); ship = { ...u, ...core.settle(structuredClone(u), sec, between.counterFlood ?? 'none') }; }
-        for (const f of c.fields) if (f === 'alive') { x.life = ship.life === 'dying' ? 'gone' : ship.life; x.rest = ship.life === 'dying' ? ship.rest ?? 'settled' : ship.rest; x.left = u.left === 'not-entered' ? null : u.left; } else if (FIELDS.includes(f)) x[f] = structuredClone(ship[f]);
+        for (const f of c.fields) if (f === 'alive') { x.life = ship.life === 'dying' ? 'gone' : ship.life; x.rest = ship.life === 'dying' ? ship.rest ?? 'settled' : ship.rest; x.left = u.left === 'not-entered' || (seat && u.left === 'withdrawn') ? null : u.left; if (u.same) x.same = u.same; } else if (FIELDS.includes(f)) x[f] = structuredClone(ship[f]);
         // 段間沉了的照實算，就算沒寫要帶生死
         if (sec > 0 && !dead(u) && dead(ship)) { x.life = 'gone'; x.rest = ship.rest ?? 'settled'; }
         return c.worst ? worst(x, c.worst, i) : x;
@@ -70,7 +71,7 @@ export function carryIn(run, B, core = {}) {
       out.from[c.world.join('+')] = hit.s.step;
     } else if (c.count) {
       if (!res) { if (!(c.as in out.numbers)) out.numbers[c.as] = Number(skip(c.as)); continue; }
-      const q = c.count; if (q.ammo && !core.full) throw Error(`${S.id}：帶入 ${c.as} 要知道彈剩幾成，要有 full`); if (q.when && !core.holds) throw Error(`${S.id}：帶入 ${c.as} 要判前段的條件，要有 holds（0-5e）`);
+      const q = c.count; if (q.ammo && !core.full) throw Error(`${S.id}：帶入 ${c.as} 要知道彈剩幾成，要有 full`); if (q.when && !core.holds) throw Error(`${S.id}：帶入 ${c.as} 要判前段的條件，要有 holds`);
       const us = (/** @type {any} */ n) => res.units.filter((/** @type {UnitResult} */ u) => names(from, n).includes(u.group));
       out.numbers[c.as] = q.group ? us(q.group).filter((/** @type {UnitResult} */ u) => is(u, q.state ?? 'alive')).length : q.ammo ? (u => u ? /** @type {any} */ (core).full(u.unit, u.ammo) : 0)(us(q.ammo).at(-1)) : /** @type {any} */ (core).holds(q.when, res) ? 1 : 0;
       out.from[c.as] = hit.s.step;

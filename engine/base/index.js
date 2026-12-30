@@ -159,15 +159,21 @@ export function openBase(o) {
       const t = f.snap.t, own = f.snap.player.unit;
       if (!view.lost) {
         if (world) { view.light(world.light); o.look?.light?.(world.light); }
-        o.look?.marks?.begin(); const mark = o.look?.mark && ((/** @type {number} */ id) => { const u = f.snap.units.get(id); return u && o.look?.mark ? o.look.mark(id, u, t) : undefined; });
-        view.fill({ poses: poses.units, shots: poses.shots, models: models.all, ownId: own, inside, hideOwn, target: targetId, dt: f.dt, near: models.match, mark, close: sceneFirst() ? 0 : quality.closeModels });
+        o.look?.marks?.begin(); o.look?.shed?.begin(); const off = o.look?.off && ((/** @type {number} */ id, /** @type {any} */ seen) => { const u = f.snap.units.get(id) ?? seen; return u && o.look?.off ? o.look.off(id, u) : null; }), mark = o.look?.mark && ((/** @type {number} */ id, /** @type {string} */ _unit, /** @type {any} */ seen) => { const u = f.snap.units.get(id) ?? seen; return u && o.look?.mark ? o.look.mark(id, u, t) : undefined; });
+        view.fill({ poses: poses.units, shots: poses.shots, models: models.all, ownId: own, inside, hideOwn, target: targetId, dt: f.dt, near: models.match, mark, off, close: sceneFirst() ? 0 : quality.closeModels });
         o.look?.frame?.({ snap: f.snap, poses: poses.units, dt: f.dt }, view.cam);
-        view.paint({ poses: poses.units, shots: poses.shots, models: models.all, inside, t, mark, now: { env: f.snap.env, areas: f.snap.areas, world: /** @type {any} */ (f.snap).world, worldRev: f.snap.worldRev, finest: (quality.finest ?? 1) > 1 || sceneFirst() }, pip: pip && { view: pipCamera.run(pip.intent, around, f.dt, { calm: true }), rect: pip.rect } }, world); o.look?.marks?.end();
+        view.paint({ poses: poses.units, shots: poses.shots, models: models.all, inside, t, mark, off, now: { env: f.snap.env, areas: f.snap.areas, world: /** @type {any} */ (f.snap).world, worldRev: f.snap.worldRev, finest: (quality.finest ?? 1) > 1 || sceneFirst() }, pip: pip && { view: pipCamera.run(pip.intent, around, f.dt, { calm: true }), rect: pip.rect } }, world); o.look?.marks?.end(); o.look?.shed?.end();
       }
       sound.frame({ cam: camera.view, t, rate: f.snap.rate, own, where: id => poses.units.get(id) || null, dt: f.dt });
       if ((asked += f.dt) > 0.5) { asked = 0; book(); if (!ledger.room(0)) noClose = true; else if (ledger.idle()) { noClose = false; for (const m of models.all.values()) models.match(m); } background.pump(); }
     },
     nodeAt,
+    /** 切好的塊：散開的飛機由這裡畫它自己的塊。整個交給 `makeFx({ own })` */
+    cuts: {
+      /** 這一型現在有哪幾塊、中心在整架的哪裡（公尺）；沒有切塊、還沒載到就是 null @param {string} type @returns {Record<string, readonly number[]> | null} */
+      of(type) { const c = models.all.get(type)?.levels.find(l => l.cuts)?.cuts; return c ? Object.fromEntries([...c].map(([k, v]) => [k, v.at])) : null; },
+      /** 這一格散開的塊，整批交來 @param {readonly import('./draw/cuts.js').Loose[]} list */ show: list => view.scatter(list),
+    },
     /** 世界座標 → 螢幕（畫面左上角起算的點）；在背後回傳 null @param {readonly number[]} p @returns {[number, number] | null} */
     project(p) { const c = view.cam; DIR.fromArray(p).applyMatrix4(c.matrixWorldInverse); if (DIR.z > -0.01) return null; DIR.applyMatrix4(c.projectionMatrix); return [(DIR.x + 1) / 2 * o.canvas.clientWidth, (1 - DIR.y) / 2 * o.canvas.clientHeight]; },
     /** 記憶體不夠時，別人也有東西可以放（場景、效果貼圖）：掛在同一份順序裡 @param {string} id @param {(need: number) => number} free */

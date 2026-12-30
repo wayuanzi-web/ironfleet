@@ -7,13 +7,14 @@
 | `npm run check:full` | 上面全部，加整段歷史的紅線掃描，再用真的瀏覽器把打包結果開一遍、截圖到 `out/` |
 | `npm run balance` | 電腦大量對局。還沒有模擬，現在跑一定失敗；1-3a、1-10 接上 |
 | `npm run index` | 產生 `engine/INDEX.md`：現在有哪些模組。不進主線 |
+| `node tools/build/parts.js plan` | 合併前檢查分成幾台機器跑時，哪些測試在哪一份、估幾秒。加 `-v` 列出每個檔 |
 | `npm run release` | 正式版首頁：只檢查、只列出會放什麼。真的發要加 `-- --go`，見下面 |
 | `npm run build` | 打包完整內容到 `dist/` |
 
 ## 流程
 | 流程 | 什麼時候跑 | 紅了代表 |
 |---|---|---|
-| `check` | 每個合併請求、每次推到主線 | 不能合併。前置的 `models`、`content` 沒動到就略過，失敗就跟著紅 |
+| `check` | 每個合併請求、每次推到主線 | 不能合併。打開那一次，紅的那一台就是原因；`models`、`models_tests`、`content` 沒動到會略過 |
 | `preview` | 每次合併後；兩次之間至少隔 8 分鐘，只做最新的一筆 | 網站留著舊版 |
 | `check-full` | 每天台灣時間 03:17；改到引擎、首頁、打包工具、鎖定的套件時；也可以手動 | 主線有快檢查抓不到的問題 |
 | `classic-watch` | 每天台灣時間 02:47 | 經典版有沒有變只寫進狀態，不算紅燈 |
@@ -27,9 +28,21 @@ git fetch origin status && git show origin/status:STATUS.md
 流程把結果寫進 `status` 分支：主線檢查、每日全套、試玩頁的版本、模型有沒有放上公開網站、經典版。同一個分支的 `INDEX.md` 是引擎現在有哪些模組。只要讀得到公開的 git 就看得到，不需要 GitHub 權限。這個分支由流程產生，不手改，也不在公開網站上。
 
 ## 檢查的是合併後的樣子
-合併請求的 `models`、`content`、`check` 都先跑 `tools/build/merged.js`：把分支併進**當下最新的**主線，再檢查那一份。兩邊各自是綠的、合起來才壞的，在這裡就會紅。
+合併請求的每一台都先跑 `tools/build/merged.js`：把分支併進主線，再檢查那一份。併哪一筆主線由 `changes` 在開頭認定一次（當下最新的），每一台都一樣。兩邊各自是綠的、合起來才壞的，在這裡就會紅。
 - 和主線合不起來也會紅，訊息列出衝突的檔。
-- 綠了以後主線又往前走，這個綠燈就是舊的。同一段時間合好幾件時，後面的先重跑一次再合：`gh api -X POST repos/wayuanzi-web/ironfleet/actions/runs/<編號>/rerun`，重跑會抓那時最新的主線。
+- 綠了以後主線又往前走，這個綠燈就是舊的。同一段時間合好幾件時，後面的先重跑一次再合：`gh api -X POST repos/wayuanzi-web/ironfleet/actions/runs/<編號>/rerun`，重跑會抓那時最新的主線。只重跑失敗的那幾台（`rerun-failed-jobs`）用的還是原本那一筆。
+
+## 分成幾台機器跑
+合併前檢查（`.github/workflows/check.yml`）用 `tools/build/parts.js` 把 `npm run check`、`npm run check:models` 分成幾份，每份一台、同時跑。自己在本機還是跑 `npm run check`，內容一樣：
+- **跑什麼只認 `package.json`**。加測試檔、加檢查步驟都不用改這裡，會自動分到。看不懂的測試步驟會停下來變紅，不會默默少跑。
+- `static` 跑不是測試的步驟；`browser-*` 是要開瀏覽器的測試，一台一次只開一個；`node-*` 是其他測試；`models-*` 是模型測試。
+- 最後對一次帳（`parts.js ran`）：不看分法，直接數 repo 裡的 `*.test.*`，有哪個檔沒有任何一台跑到就紅。
+- `check` 自己不跑測試，等每一台做完才把關（`gate.js`）：失敗、取消、逾時、不該略過卻略過，都紅。
+- 要多一台：改 `parts.json` 的 `machines`，再改 `check.yml` 的 `part: […]`。兩邊對不起來 `workflow.test.js` 會紅。
+- 整個帳號同時最多 20 台（一個合併請求用 4 到 8 台），超過就排隊。加機器以前先看是不是在排隊。
+- 開瀏覽器的要分開：瀏覽器用處理器算畫面，和別的測試擠在同一台會慢三到六倍（水柱那一支單獨跑 98 秒，擠在一起 570 秒）。
+- 分法照 `parts.json` 的秒數，沒登記的新檔當 5 秒。每一份跑完會印「秒數 …」；要重新分，把流程紀錄接起來餵給 `node tools/build/parts.js learn`。
+- 一個測試檔裡面是一條一條排隊跑的。單一檔超過 3 分鐘就拆檔，加機器沒有用。
 
 ## 看截圖
 對話線下載不到流程產物，所以全套檢查的截圖另外放進 `shots` 分支（不在公開網站上）：
@@ -67,7 +80,7 @@ git fetch --depth 1 origin shots && git archive FETCH_HEAD full | tar x -C <暫�
 - 25：在 `package.json` 加 `check:models`；08：加 `check:content`、`check:publish`。流程檔不用改。
 - 測試檔取名 `*.test.js`，放 `tools/`、`engine/`、`modes/`、`seats/`、`test/` 都會跑。
 - `balance`（大量對局）等有模擬再接在 `tools/build/balance.js`。
-- 證明前置工作失敗時 `check` 會紅：手動跑 `check`，`sample` 選 `models` 或 `content`。
+- 證明壞掉時 `check` 會紅：手動跑 `check`，`sample` 選要弄壞哪一台；`timeout` 是逾時、`skip` 是整組被略過、`lost` 是有一份沒交紀錄。
 
 ## 紅線掃描看不到的
 壓縮過的內容：圖片裡的字、壓縮檔裡的檔。命中時只印位置，不把內容印進公開的紀錄。

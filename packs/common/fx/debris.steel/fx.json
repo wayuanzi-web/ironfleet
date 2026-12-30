@@ -2,16 +2,22 @@
  "id": "debris.steel",
  "schema": 1,
  "family": "debris",
- "level": 1,
+ "level": 5,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["vel", "normal", "mat", "medium", "chargeKg"],
  "priority": 2,
- "cost": {"near": {"particles": 81, "draws": 0, "tris": 161}, "mid": {"particles": 21, "draws": 0, "tris": 42}, "far": {"particles": 9, "draws": 0, "tris": 17}, "outline": {"particles": 6, "draws": 0, "tris": 12}},
+ "cost": {"near": {"particles": 172, "draws": 0, "tris": 1385}, "mid": {"particles": 37, "draws": 0, "tris": 617}, "far": {"particles": 14, "draws": 0, "tris": 309}, "outline": {"particles": 14, "draws": 0, "tris": 210}},
  "sound": "crackle",
  "lenS": 18,
  "drive": {"by": "chargeKg", "def": 121, "min": 0.05, "max": 2000},
+ "looks": {
+  "drop": {"when": {"how": ["drop"]}, "parts": [
+   {"p": "spark", "n": 26, "dur": 0.5, "speed": 14, "life": 0.8},
+   {"p": "bits", "dur": 6, "n": 1, "size": 0.7, "speed": 3.5, "kind": "slab"},
+   {"p": "bits", "t": 0.1, "dur": 6, "n": 3, "size": 0.3, "speed": 7, "kind": "wreck"},
+   {"p": "puff", "t": 0.05, "dur": 3.5, "n": 4, "color": "oil", "size": 0.4, "up": 8, "power": 0.5}]}
+ },
  "parts": [
-  {"p": "chip", "n": 26, "fuel": 0.5, "size": 1.3},
-  {"p": "bits", "dur": 9, "n": 3, "size": 0.12, "speed": 26, "fuel": 0.6}]
+  {"p": "chip", "n": 30, "fuel": 0.5, "dur": 1.6, "size": 1.3},
+  {"p": "bits", "dur": 9, "n": 4, "size": 0.12, "speed": 26, "fuel": 0.6}]
 }
