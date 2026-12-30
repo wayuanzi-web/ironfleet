@@ -1,0 +1,10 @@
+{
+ "files": {
+  "5587114a6dd1e001ba8a0d21a6c03765373bf3573ed274aa683ab8e860ff76c6": {
+   "file": "source.glb",
+   "by": "怒海雄鷹計畫",
+   "license": "本專案自製",
+   "from": "tools/models/patches/plane/seed.mjs 產生的空白原檔（只有一個外框方塊）；外形由 tools/models/patches/b5n2.mjs 算出來"
+  }
+ }
+}
