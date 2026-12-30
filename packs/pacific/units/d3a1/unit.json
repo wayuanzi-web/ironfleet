@@ -36,9 +36,22 @@
  ],
  "model": "d3a1",
  "sound": "engine-a",
- "sources": [],
+ "sources": [
+  {
+   "field": "move.params.areaM2",
+   "url": "https://en.wikipedia.org/wiki/Aichi_D3A"
+  },
+  {
+   "field": "move.params.cruise",
+   "url": "https://www.armedconflicts.com/Aichi-D3A1-t1252"
+  }
+ ],
  "assumed": [
-  "move",
+  "move.params.massKg",
+  "move.params.thrustMilN",
+  "move.params.thrustMaxN",
+  "move.params.maxG",
+  "move.params.rollRate",
   "prop",
   "engines",
   "sensors"

@@ -1,6 +1,6 @@
 # 螺旋槳機樣板：加一架只填參數
 
-給 21 用。程式在 `tools/models/patches/plane/`，一份參數（plan）就算出整架：機身、翼、舵面、引擎、螺旋槳、起落架、座艙、後座、塗裝貼圖、切塊、`LOD0`～`LOD3`。零戰五二型（`patches/a6m5/plan.mjs`）是填滿的範例，九九艦爆（`patches/d3a1/plan.mjs`）是只填必要格的範例。
+給 21 用。程式在 `tools/models/patches/plane/`，一份參數（plan）就算出整架：機身、翼、舵面、引擎、螺旋槳、起落架、座艙、後座、塗裝貼圖、切塊、`LOD0`～`LOD3`。零戰五二型（`patches/a6m5/plan.mjs`）是填滿的範例，九九艦爆（`patches/d3a1/plan.mjs`）是參數填得少的範例，固定腳加圓尾輪罩看 `patches/d3a1/spat.mjs`。
 
 ## 加一架
 1. 量圖，把數字寫進 `patches/某型/plan.mjs`：`export const PLAN = ready({ … })`。**先對側影與俯視，再填細部**；只對側面，機翼會差二、三十公分。
