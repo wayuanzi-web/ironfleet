@@ -18,24 +18,42 @@ on:
         default: none
 permissions:
   contents: read
+# 主線：同時只跑一次，後面只留最新的一筆，跑起來的一定跑完（公開模型也在裡面，不會做到一半被取消）。連續合併也一直有跑完的結果。
+# 合併請求、手動、重跑：各跑各的。合併請求推了新的，由每個工作自己的 concurrency 取消舊的那一台；寫在這裡的話，新的要等舊的收完尾才開始。
+concurrency:
+  group: ${{ github.event_name == 'push' && github.run_attempt == 1 && 'check-main' || github.run_id }}
+  cancel-in-progress: false
 env:
   HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 jobs:
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: ${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || github.run_id }}-changes
+      cancel-in-progress: true
     outputs:
       models: ${{ steps.kinds.outputs.models }}
       content: ${{ steps.kinds.outputs.content }}
       main: ${{ steps.main.outputs.sha }}
+      since: ${{ steps.since.outputs.sha }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           ref: ${{ env.HEAD_SHA }}
+      # 主線從上一次整個跑綠的那一筆比起，中間略過的提交才不會漏查
+      - id: since
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/build/since.js "$HEAD_SHA"
       - id: kinds
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || steps.since.outputs.sha }}
         run: node tools/build/changes.js "$BASE_SHA" "$HEAD_SHA"
       # 後面每一台都併這一筆主線，才會檢查同一份
       - id: main
@@ -46,6 +64,9 @@ jobs:
     needs: changes
     if: inputs.sample != 'skip'
     runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || github.run_id }}-${{ matrix.part }}
+      cancel-in-progress: true
     timeout-minutes: ${{ inputs.sample == 'timeout' && matrix.part == 'static' && 1 || 20 }}
     strategy:
       fail-fast: false
@@ -85,6 +106,9 @@ jobs:
     if: needs.changes.outputs.models == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    concurrency:
+      group: ${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || github.run_id }}-${{ matrix.part }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -119,13 +143,16 @@ jobs:
     if: needs.changes.outputs.models == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    concurrency:
+      group: ${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || github.run_id }}-models
+      cancel-in-progress: true
     permissions:
       contents: write
       pull-requests: write
     env:
       MAIN_SHA: ${{ needs.changes.outputs.main }}
       # 合併請求比的是剛併進去的最新主線（merged.js 抓的），不是開分支那時候的
-      BASE: ${{ github.event.pull_request.number && 'origin/main' || github.event.before || 'origin/main' }}
+      BASE: ${{ github.event.pull_request.number && 'origin/main' || needs.changes.outputs.since || 'origin/main' }}
       NAME: ${{ github.event.pull_request.number && format('models-pr{0}', github.event.pull_request.number) || 'models-main' }}
     steps:
       - uses: actions/checkout@v5
@@ -218,6 +245,9 @@ jobs:
     if: needs.changes.outputs.content == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    concurrency:
+      group: ${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || github.run_id }}-content
+      cancel-in-progress: true
     env:
       MAIN_SHA: ${{ needs.changes.outputs.main }}
     steps:
