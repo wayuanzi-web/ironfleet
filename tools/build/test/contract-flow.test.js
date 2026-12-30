@@ -112,17 +112,17 @@ test('檢查合併後的樣子：自己是綠的、合起來才壞的看得到�
     assert.throws(() => merge(root, '0'.repeat(40)), (e) => !/合不起來/.test(e.message));
   } finally { fs.rmSync(top, { recursive: true, force: true }); }
 });
-test('流程檔：三個工作都檢查合併後的樣子，合併請求門的名字固定叫 check、等前置工作', () => {
+test('流程檔：每個工作都檢查合併後的樣子，合併請求門的名字固定叫 check、等前置工作', () => {
   const y = fs.readFileSync(path.resolve(__dirname, '../../../.github/workflows/check.yml'), 'utf8');
   const job = (n) => new RegExp(`\\n  ${n}:\\n([^]*?)(?=\\n  \\w+:\\n|$)`).exec(y)[1];
-  for (const n of ['models', 'content', 'check']) {
+  for (const n of ['tests', 'models_tests', 'models', 'content', 'check']) {
     assert.match(job(n), /fetch-depth: 0/);
     assert.match(job(n), /node tools\/build\/merged\.js/);
     assert.doesNotMatch(job(n), /ref:/, `${n} 不可以只抓分支自己那一筆`);
   }
   assert.match(job('changes'), /fetch-depth: 0\n {10}ref: \$\{\{ env\.HEAD_SHA \}\}[^]*run: node tools\/build\/changes\.js "\$BASE_SHA" "\$HEAD_SHA"/);
   assert.match(y, /\n {2}HEAD_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
-  assert.match(job('check'), /^ {4}name: check\n {4}needs: \[changes, models, content\]\n {4}if: always\(\)/);
+  assert.match(job('check'), /^ {4}name: check\n {4}needs: \[changes, tests, models, models_tests, content\]\n {4}if: always\(\)/);
   assert.match(job('check'), /if: always\(\)\n {8}env:\n {10}NEEDS: \$\{\{ toJSON\(needs\) \}\}\n {8}run: node tools\/build\/gate\.js/);
 });
 test('推共用分支：每次都被別人搶先就放棄，不強制推、別人的提交都還在', () => {
