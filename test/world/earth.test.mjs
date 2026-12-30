@@ -23,11 +23,20 @@ test('畫的地面高＝模擬問的高，彈坑裡也是；離原點遠也是',
   await show({ env: clear, at: [-60, 0, 90], up: 30, hdg: 34, pitch: -22, live: { marks: pits() } }); const a = await call('heights', 150); assert.ok(a.n > 3000 && a.dug > 100, JSON.stringify(a)); assert.ok(a.mid < .03 && a.p99 < .3, JSON.stringify(a));
   await show({ lift: 100, env: clear, at: [5600, 180, 5600], hdg: 320, pitch: -30 }); const b = await call('heights', 300); assert.ok(b.n > 1000 && b.mid < .02 && b.p99 < .1, JSON.stringify(b));
 });
-test('打滿彈坑：記憶體一個位元組都沒多；存檔再讀，畫面一個像素都不差', { skip }, async () => {
-  const at = { env: clear, at: [-60, 0, 90], up: 30, hdg: 34, pitch: -22, size: [422, 195] }; const r = await show(at), shot = () => page.evaluate(() => { const w = /** @type {any} */ (window), g = w.r.getContext(), p = new Uint8Array(422 * 195 * 4); w.draw(9); g.readPixels(0, 0, 422, 195, g.RGBA, g.UNSIGNED_BYTE, p); let h = 5381; for (const v of p) h = Math.imul(h, 33) ^ v; return h; }), flat = await shot();
-  const o = await page.evaluate((/** @type {any} */ m) => { const w = /** @type {any} */ (window), was = { ...w.r.info.memory }; for (const p of m) { w.b.live.marks.push(p); w.b.live.rev++; w.idle(0); } let n = 0; for (; n < 200 && w.view.ground.stat.waiting + (w.last === w.view.ground.stat.baked ? 0 : 1); n++) { w.last = w.view.ground.stat.baked; w.idle(1); } w.draw(1); return { bytes: w.view.bytes(), was, now: { ...w.r.info.memory }, n }; }, pits());
-  assert.equal(o.bytes, r.bytes); assert.deepEqual(o.now, o.was); assert.ok(o.n < 200, '補得完'); const dug = await shot(); assert.notEqual(dug, flat);
-  await show({ ...at, live: { marks: JSON.parse(JSON.stringify(pits())) } }); await page.evaluate(() => { for (let i = 0; i < 60; i++) /** @type {any} */ (window).idle(1); }); assert.equal(await shot(), dug);
+/** 一格一格補到完。補圖每一格有時間上限，真的時鐘會讓結果跟著機器快慢變，所以時鐘由測試給：`still`＝時間不走（最快的機器）、`late`＝每看一次就過了一秒（最慢的機器）。回報補了幾格、共幾塊、一格最多與最少幾塊 */
+const settle = (/** @type {'still' | 'late'} */ clock, /** @type {any[]} */ add = []) => page.evaluate((/** @type {any} */ [clock, add]) => {
+  const w = /** @type {any} */ (window), s = w.view.ground.stat, was = { ...w.r.info.memory }; let k = 0, n = 0, sum = 0, most = 0, least = Infinity, done = false; performance.now = () => clock === 'late' ? k += 1000 : 0;
+  try { for (const p of add) { w.b.live.marks.push(p); w.b.live.rev++; w.idle(0); } for (; n < 1000 && !done; n++) { const b = s.baked; w.idle(1); const did = s.baked - b; sum += did; most = Math.max(most, did); done = !did && !s.waiting; if (!done) least = Math.min(least, did); } } finally { delete (/** @type {any} */ (performance).now); }
+  w.draw(1); return { done, n, sum, most, least, slots: s.slots, bytes: w.view.bytes(), was, now: { ...w.r.info.memory } };
+}, [clock, add]);
+test('打滿彈坑：記憶體一個位元組都沒多；機器再慢也每格補一塊、一塊最多算一次；存檔再讀，畫面一個像素都不差', { skip }, async t => {
+  const at = { env: clear, at: [-60, 0, 90], up: 30, hdg: 34, pitch: -22, size: [422, 195] }, shot = () => page.evaluate(() => { const w = /** @type {any} */ (window), g = w.r.getContext(), p = new Uint8Array(422 * 195 * 4); w.draw(9); g.readPixels(0, 0, 422, 195, g.RGBA, g.UNSIGNED_BYTE, p); let h = 5381; for (const v of p) h = Math.imul(h, 33) ^ v; return h; });
+  await show({ ...at, live: { marks: JSON.parse(JSON.stringify(pits())) } }); assert.ok((await settle('still')).done); const saved = await shot();
+  for (const [clock, most] of /** @type {const} */ ([['still', 4], ['late', 1]])) {
+    const r = await show(at), flat = await shot(), o = await settle(clock, pits()); t.diagnostic(`${clock}：${o.n} 格補完，共 ${o.sum} 塊，一格 ${o.least}～${o.most} 塊，手上 ${o.slots} 塊`);
+    assert.equal(o.bytes, r.bytes); assert.deepEqual(o.now, o.was); assert.ok(o.done, '補得完'); assert.ok(o.least >= 1 && o.most <= most, `一格補 ${o.least}～${o.most} 塊`); assert.ok(o.sum <= o.slots, `${o.sum} 塊，手上才 ${o.slots} 塊`); if (clock === 'still') assert.ok(o.n < 200, `${o.n} 格`);
+    const dug = await shot(); assert.notEqual(dug, flat); assert.equal(dug, saved, clock);
+  }
 });
 test('同一頁載入、畫、釋放 10 次：網格、貼圖、著色器回到起點', { skip }, async () => {
   await show({ env: clear, at: [-300, 60, 300], hdg: 30, pitch: -10 });
