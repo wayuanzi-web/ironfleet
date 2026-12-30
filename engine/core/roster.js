@@ -10,7 +10,7 @@ export const SLOTS = /** @type {readonly Slot[]} */ (['ship', 'air', 'vehicle', 
 export const slotOf = cls => cls === 'sub' ? 'ship' : /** @type {Slot} */ (cls);
 const TEN_SEC = 20;
 
-/** @param {{ id: number, index: number, group: number, name: string, side: string, unit: string, spec: any, at: number[], hdg: number, speed: number, presence: string, seed: number, initial?: any }} d */
+/** @param {{ id: number, index: number, group: number, name: string, side: string, unit: string, spec: any, at: number[], hdg: number, speed: number, presence: string, seed: number, same: string, initial?: any }} d */
 function makeUnit(d) {
   const size = d.spec.size ?? { lo: [-5, -5, -5], hi: [5, 5, 5] };
   return {
@@ -28,7 +28,7 @@ function makeUnit(d) {
       /** 現在的姿態（`periscope`、`surfaced`、`fast`…），配兵器表 `signature.states` */ poses: /** @type {string[]} */ ([]),
       sinkClass: /** @type {string | null} */ (null), also: /** @type {string[]} */ ([]), power: true,
       /** 行為模組要報的事（誘爆、斷裂、翻覆、墜地…），核心發成事件、補上功勞就清空 */ news: /** @type {import('./parts.js').News[]} */ ([]),
-      parts: /** @type {Record<string, number>} */ ({}), aux: /** @type {Record<string, number>} */ ({}), sink: /** @type {any} */ (null),
+      parts: /** @type {Record<string, number>} */ ({}), aux: /** @type {Record<string, number>} */ ({}), /** 進入沉沒中那一步交一次，格子看 `SinkView` */ sink: /** @type {import('../public.d.ts').SinkView | null} */ (null),
     },
     /** 行為模組自己的狀態、想法、操縱量 */ mind: /** @type {any} */ (null), plan: /** @type {any} */ (null), ctl: /** @type {any} */ (null), fine: false,
     ai: stream(d.seed, 'ai' + d.id), dice: stream(d.seed, 'weapon' + d.id),
@@ -37,6 +37,7 @@ function makeUnit(d) {
     /** 功勞（`credit.js`）：最後打到它的、最後打傷它的敵人、讓它沒救的、每一區是誰點著的、正在逼它的、最後撞到它的、每一個打中過它的人最後那一下多遠；`script`＝時間表哪一步改過它的分區 */
     last: /** @type {import('./credit.js').Blame | null} */ (null), foe: /** @type {import('./credit.js').Blame | null} */ (null), doom: /** @type {import('./credit.js').Blame | null} */ (null), lit: /** @type {Record<string, import('./credit.js').Blame>} */ ({}), press: /** @type {any} */ (null), ram: /** @type {import('./credit.js').Blame | null} */ (null), shot: /** @type {Record<number, { rel: import('./shots.js').Shot['rel'] | null, ext: import('./shots.js').Shot['ext'] | null }>} */ ({}), script: -1,
     /** 十秒內的高度與俯角，每 30 步一格 */ histAlt: new Float32Array(TEN_SEC).fill(d.at[1]), histDive: new Float32Array(TEN_SEC), histHdg: new Float32Array(TEN_SEC).fill(d.hdg),
+    /** 整條鏈裡是哪一個：第一次出現在第幾步、那時的編號；帶到下一段不變 */ same: d.same,
     /** 核心記的：清掉了沒、放飛不了、轉過了、丟彈逃了、打停多久 */ cleared: false, deckOut: false, /** 哪幾方看著它沒了、停了；沒看到的那一方還當它在 */ knownGone: /** @type {string[]} */ ([]), /** 飛行甲板是誰弄壞的 */ deckBy: /** @type {import('./credit.js').Blame | null} */ (null), /** 最後一次被別艘的爆炸燒到：哪一步、哪一艘 */ lick: { step: -1, from: 0 }, turnedAt: -1e9, fled: false, warned: 0,
     /** 上一步的樣子，拿來比對發事件 */ was: { life: 'ok', power: /** @type {boolean | null} */ (null), rest: /** @type {string | null} */ (null), sink: /** @type {string | null} */ (null), also: 0, zones: /** @type {Record<string, string>} */ ({}), fires: /** @type {Record<string, number>} */ ({}) },
   };
@@ -51,8 +52,20 @@ function makeSquad(d) {
     /** 給電腦駕駛看的：要去哪、打誰。由命令算出來 */ goal: { kind: 'none', x: 0, y: 0, z: 0, hdg: NaN, speed: NaN, target: 0, /** 目標在自己這一方情報裡的編號；看不到是 0 */ contact: 0, part: '', away: false, r: 0 } };
 }
 
+/** 合稱互相包含（甲裡有乙、乙裡又有甲）永遠拆不完，先擋下。合稱裡有一隊和自己同名的可以，那是指那一隊 @param {Readonly<Record<string, readonly string[]>>} sets */
+export function noLoops(sets) {
+  const done = new Set();
+  /** @param {string} n @param {string[]} path */
+  const walk = (n, path) => {
+    if (path.includes(n)) throw Error(`合稱互相包含：${[...path.slice(path.indexOf(n)), n].join(' → ')}。合稱裡只能列分隊`);
+    if (!sets[n] || done.has(n)) return; for (const x of sets[n]) if (x !== n) walk(x, [...path, n]); done.add(n);
+  };
+  for (const n of Object.keys(sets)) walk(n, []);
+}
+
 /** 名冊。`S`＝存檔裡的那一塊 `{ units, squads }`；對照表每次從它重建 @param {BattleSetup} setup @param {{ units: Unit[], squads: Squad[] }} S */
 export function roster(setup, S) {
+  noLoops(setup.sets);
   const squad = new Map(S.squads.map(q => [q.id, q])), cache = /** @type {Map<string, readonly number[]>} */ (new Map());
   const pair = new Map(setup.relations.flatMap(([a, b, r]) => [[a + '|' + b, r], [b + '|' + a, r]]));
   /** 誰是誰的敵人。沒寫的：自己人是盟友，其他是中立 @param {string} a @param {string} b @returns {'enemy' | 'ally' | 'neutral'} */
@@ -102,10 +115,10 @@ export function enlist(setup, units) {
   for (const g of all) {
     const spec = units[g.unit], more = /** @type {any} */ (g.more ?? {}); if (!spec) throw Error('兵器表沒有 ' + g.unit);
     if (S.squads.some(q => q.id === g.id)) throw Error('兩隊同名：' + g.id);
-    const q = makeSquad({ id: g.id, index: S.squads.length, side: g.side, unit: g.unit, standing: structuredClone(g.standing), order: structuredClone(g.order), alert: g.alert, more: structuredClone(more) });
+    const now = setup.run.path.length - 1, q = makeSquad({ id: g.id, index: S.squads.length, side: g.side, unit: g.unit, standing: structuredClone(g.standing), order: structuredClone(g.order), alert: g.alert, more: structuredClone(more) });
     S.squads.push(q);
     for (let i = 0; i < g.count; i++) {
-      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: more.hdgs?.[i] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed, initial: more.initial });
+      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: more.hdgs?.[i] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed, same: more.carried?.[i]?.same ?? `${now}:${S.units.length + 1}`, initial: more.initial });
       S.units.push(u); q.members.push(u.id);
     }
   }

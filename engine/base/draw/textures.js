@@ -4,7 +4,7 @@ import { textureBytes } from '../ledger.js';
 /** 清單裡的一格 @typedef {{ file: string, bytes: number, tris?: number, z0?: number | null, z1?: number | null }} FileRow */
 /** @typedef {{ half: FileRow | null, full: FileRow | null }} Pair */
 /** `refs`＝幾個模型檔要它；`users`＝材質真的用到的那幾份；`open`＝解開的圖還在手上；`spaces`＝傳過哪幾種顏色空間
- * @typedef {{ key: string, pair: Pair, refs: number, source: Source, users: Set<Texture>, tier: 'half' | 'full', busy: Promise<void> | null, unbook: () => void, open: boolean, spaces: Set<string>, sent: WeakSet<Texture>, warming: Promise<void> | null, stamp: number }} Sheet */
+ * @typedef {{ key: string, pair: Pair, refs: number, source: Source, users: Set<Texture>, tier: 'half' | 'full', busy: Promise<void> | null, unbook: () => void, open: boolean, spaces: Set<string>, sent: WeakSet<Texture>, warming: Promise<void> | null }} Sheet */
 
 /** 解圖在背景執行緒做；舊的瀏覽器退回一般的圖片元素 @param {ArrayBuffer} buf */
 async function decode(buf) {
@@ -14,6 +14,8 @@ async function decode(buf) {
     try { const i = new Image(); i.src = url; await i.decode(); return i; } finally { URL.revokeObjectURL(url); }
   }
 }
+/** 只有 `put` 換內容時才算新的一版。讀檔的人抄一份貼圖，會順手把共用的來源標成「要重傳」；別的檔這時候正好在登記，就會拿已經丟掉的圖再傳一次。所以從外面標的一律不理 */
+function ownSource() { const s = new Source(null); Object.defineProperty(s, 'needsUpdate', { set() {} }); return s; }
 const shutImage = (/** @type {any} */ img) => img?.close?.();
 
 /** `upload`：排進「每格最多 2 毫秒」那一隊，傳上顯示卡才算好 @param {{ get: (file: string, rank: number, signal?: AbortSignal) => Promise<ArrayBuffer>, ledger: import('../../public.d.ts').MemoryLedger, upload: (t: Texture) => Promise<void> }} parts */
@@ -30,7 +32,7 @@ export function makeTextures({ get, ledger, upload }) {
     const book = ledger.add('texture', textureBytes(img.width, img.height), row.file), old = s.open ? s.source.data : null;
     // 尺寸變了，顯示卡上那一塊要重開：先放舊的，再換內容
     for (const t of s.users) t.dispose();
-    s.unbook(); s.unbook = book; s.source.data = img; s.source.needsUpdate = true; s.stamp = s.source.version; s.tier = tier; s.open = true; s.spaces.clear(); s.sent = new WeakSet();
+    s.unbook(); s.unbook = book; s.source.data = img; s.source.version++; s.tier = tier; s.open = true; s.spaces.clear(); s.sent = new WeakSet();
     shutImage(old);
     for (const t of s.users) t.version++;
     if (!inside) await warm(s);
@@ -60,7 +62,7 @@ export function makeTextures({ get, ledger, upload }) {
       const row = pair.half || pair.full; if (!row) throw Error('這張貼圖兩種尺寸都沒有');
       const key = `${row.file}|${look.wrapS}|${look.wrapT}|${look.magFilter}|${look.minFilter}`;
       let s = all.get(key);
-      if (!s) { all.set(key, s = { key, pair, refs: 0, source: new Source(null), users: new Set(), tier: 'half', busy: null, unbook: () => {}, open: false, spaces: new Set(), sent: new WeakSet(), warming: null, stamp: 0 }); bySource.set(s.source, s); }
+      if (!s) { all.set(key, s = { key, pair, refs: 0, source: ownSource(), users: new Set(), tier: 'half', busy: null, unbook: () => {}, open: false, spaces: new Set(), sent: new WeakSet(), warming: null }); bySource.set(s.source, s); }
       const me = s; me.refs++; if (!me.pair.full && pair.full) me.pair = pair;
       const t = new Texture();
       t.source = me.source; t.flipY = false; t.wrapS = /** @type {any} */ (look.wrapS ?? RepeatWrapping); t.wrapT = /** @type {any} */ (look.wrapT ?? RepeatWrapping);
@@ -69,8 +71,8 @@ export function makeTextures({ get, ledger, upload }) {
       if (signal?.aborted) { self.drop(t); signal.throwIfAborted(); }
       return t;
     },
-    /** 材質真的用到的那一份要登記，換圖時才會一起換。讀檔的人抄一份時會順手把來源標成「要重傳」，但圖早就丟了，所以改回來 @param {Texture} t @returns {Sheet | undefined} */
-    use(t) { const s = bySource.get(t.source); if (s && !s.users.has(t)) { s.users.add(t); t.version++; s.source.version = s.stamp; } return s; },
+    /** 材質真的用到的那一份要登記，換圖時才會一起換 @param {Texture} t @returns {Sheet | undefined} */
+    use(t) { const s = bySource.get(t.source); if (s && !s.users.has(t)) { s.users.add(t); t.version++; } return s; },
     /** 材質不用了 @param {Texture} t */
     leave(t) { const s = bySource.get(t.source); if (s?.users.delete(t)) t.dispose(); },
     /** 還 `take` 那一次 @param {Texture} t */

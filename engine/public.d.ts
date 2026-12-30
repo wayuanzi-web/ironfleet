@@ -109,9 +109,9 @@ export interface RampageSetup {
   readonly showCombo: boolean;
   /** 玩家沒了，隔幾秒換新的 */
   readonly respawnSec: number;
-  /** 場長上限，秒。從整條鏈開打算起；`usedSec` 加這一段打了幾秒，到了還沒贏就用 `timeout` 收場 */
+  /** 場長上限，秒。從整條鏈開打算起；`usedSec` 加這一段打了幾秒，到了還沒贏就用 `timeout` 收場。這一段自己的收場以後等彈落地的時間不算；「看結算」出來以後按的也算到了收場 */
   readonly failAfterSec: number;
-  /** 前面打完的段一共用掉幾秒（每一段結果的 `step` 換成秒加起來）；第一段是 0。段間的頁面、過場、暫停不算；重來過的只算留著的那一次 */
+  /** 前面打完的段一共用掉幾秒（每一段結果的 `step` 減 `waited`，換成秒加起來；核心 `makeRoute` 的 `playedSec` 算好的）；第一段是 0。段間的頁面、過場、暫停不算；重來過的只算留著的那一次 */
   readonly usedSec: number;
 }
 /** 一個分隊；換好座標的戰役檔欄位（0-5a 第 17 題） */
@@ -137,7 +137,10 @@ export interface ChainState {
   readonly counts: Readonly<Record<string, Tally>>;
 }
 /** 一個條件做到多少。`of`＝總數，`"all"` 與幾成用它算；只問有沒有的，`have` 是 0 或 1、`of` 是 1 */
-export interface Tally { readonly have: number; readonly of: number }
+export interface Tally {
+  readonly have: number; readonly of: number;
+  /** 數過哪幾個（`UnitResult.same`）。只有 `cleared` 寫：同一個收回船上、下一段又放出來打掉，好幾段疊起來只算一次；只問某一段的照那一段的數 */ readonly who?: readonly string[];
+}
 /** 整場紀錄：這條鏈從頭到現在選了什麼、走過哪幾步、每一步的結果。**只有這一份**：下一段的 `BattleSetup`、交戰存檔、輸入紀錄的開頭、換版後重開，都從它取。
  *  開戰前決定、整條鏈不換的放外面；一步一步變的放 `path`。純 JSON，格式會升級（`schema`） */
 export interface ChainRun {
@@ -191,6 +194,8 @@ export type SegEnd = "won" | "failed" | "over" | "trip" | "lost" | "timeout" | "
 /** 填進整場紀錄這一步的 `result`。中途離開沒有結果 */
 export interface BattleResult {
   readonly outcome: Outcome; readonly step: Step;
+  /** `step` 裡有幾步是這一段自己的收場以後在等彈落地：不算進無雙的場長上限。沒有等是 0；提早按離開以後、收場以前的不算在這裡 */
+  readonly waited: Step;
   readonly ended: SegEnd;
   /** 整條鏈還走不走。`stop`＝鏈到此為止，`nextStep()` 回 `end`；`next`＝往下問。`stop` 的：只有一段的、最後一步、收場是 `failed` `lost` `timeout` `script-lose`、段有自己的任務而 `outcome` 是 `lose`（`trip` 除外） */
   readonly chain: "next" | "stop";
@@ -233,6 +238,7 @@ export interface UnitResult {
   readonly hangar: "empty" | "planes" | "armed" | null;
   readonly sinkClass: string | null; readonly also: readonly string[];
   /** 收場這一刻算不算「清掉」（沒了、打停、隊伍失去戰力、提早丟彈逃走、離場、回到船上、停飛沒放出來）；沒寫＝看 `life` 與 `left`。收回又放出來的是 `false`，和條件 `cleared` 記「曾經清掉的」不同 */ readonly cleared?: boolean;
+  /** 整條鏈裡是哪一個：帶到下一段（有帶 `alive`）的不變，新的一批、換一架新的是新的。只拿來認是不是同一個，不要拆開讀 */ readonly same?: string;
 }
 /** 整條鏈的輸贏與星數；戰績、結算頁、主線只認這一份。只有一段的，每一格照抄那一段的 `BattleResult`；好幾段的怎麼來看 `settleChain()` */
 export interface ChainResult {
@@ -306,8 +312,19 @@ export interface UnitView {
   readonly parts: Readonly<Record<string, number>>;
   /** 依種類的輔助值（0-5a 第 2 題 `aux`）：油門、G、舵、橫傾、深度… */
   readonly aux: Readonly<Record<string, number>>;
-  /** 給沉沒演出的狀態；不是船就沒有 */
-  readonly sink?: Json;
+  /** 給沉沒演出的船況。`life` 是 `dying` 而且行為模組交了才有；沒有就不演，照 `pos`、`rot` 畫 */
+  readonly sink?: SinkView;
+}
+/** 進入沉沒中那一刻的船況。行為模組交一次，之後整包不變，讀檔後還在；只給畫面演沉沒，不准拿來判輸贏或寫回去 */
+export interface SinkView {
+  /** 浮沉模組存出來的那一包（`save()`），拿去錄完整的沉沒。沒有就照 `verdict` 演腳本版 */
+  readonly flood?: Json;
+  /** 水深幾公尺：一個數，或 [船首, 舯, 船尾] */
+  readonly depth: number | readonly [number, number, number];
+  /** 模擬的定案，和事件 `sink-verdict`、`UnitResult` 的 `sinkClass`、`also` 同一個；演出不准和它不同 */
+  readonly verdict: { readonly sinkClass: string; readonly also: readonly string[] };
+  /** 進入沉沒中的時刻，這一段開場起算的秒數（和 `Snapshot.t` 同一個鐘） */
+  readonly at: number;
 }
 export interface ShotView { readonly id: ShotId; readonly weapon: RefId; readonly by: UnitId; readonly pos: Vec3; readonly vel: Vec3; readonly etaSec?: number }
 export interface PlayerView {

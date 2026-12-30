@@ -27,6 +27,8 @@ import LIMITS from './limits.json' with { type: 'json' };
 /** @typedef {ReturnType<typeof fresh>} State 要存的全部 */
 
 const SEC = 60;
+/** 母艦在前面的段沒了，飛機一開場就在空中：離地面、海面幾公尺〔預設值〕 */
+const ALOFT = 300;
 /** 坐進去以後幾步內從電腦的操縱漸變過來；放手幾步後把自動的部分交還；玩家沒了再演幾步；離開邊界前再給幾步 */
 export const BLEND = 60, HANDBACK = 480, LOST = 180, EDGE = 600;
 /** 收場的鍵：不看有沒有坐在座位上 */
@@ -101,7 +103,7 @@ export function openSim(parts, setup, rules, saved, host) {
   for (const e of setup.events) J.event(/** @type {any} */ (e).id);
   for (const s of goal?.stars ?? []) for (const l of leaves(s)) if (l.win?.after && (!goal.whole || J.knows(l.win.after))) J.need(l.win.after);
   for (const c of asked) J.add(c); const A = across({ setup, J, R, picked: () => S.time.chose }); J.done();
-  const H = openHold(S.hold, { R, spec, world: Wd, slots: setup.slots, step: () => S.step, order: c => order(c), say: (q, state, w) => told(q, state, w), deckOut: u => outOf(u, ['flightdeck'], spec), deckDead: u => { const dead = (/** @type {string[]} */ kinds) => { const l = (spec[u.unit].zones ?? []).filter((/** @type {any} */ z) => kinds.includes(z.kind)).map((/** @type {any} */ z) => /** @type {any} */ (u.body.zones[z.zone])); return l.length > 0 && l.every((/** @type {any} */ z) => z?.state === 'destroyed' && !(z.until > 0)); }; return dead(['flightdeck']) || (!u.body.power && dead(['engine', 'power'])); }, manned: u => u.id === S.me.unit && (S.me.seated || S.me.left),
+  const H = openHold(S.hold, { R, spec, world: Wd, slots: setup.slots, step: () => S.step, order: c => order(c), say: (q, state, w) => told(q, state, w), truce: () => truce(), deckOut: u => outOf(u, ['flightdeck'], spec), deckDead: u => { const dead = (/** @type {string[]} */ kinds) => { const l = (spec[u.unit].zones ?? []).filter((/** @type {any} */ z) => kinds.includes(z.kind)).map((/** @type {any} */ z) => /** @type {any} */ (u.body.zones[z.zone])); return l.length > 0 && l.every((/** @type {any} */ z) => z?.state === 'destroyed' && !(z.until > 0)); }; return dead(['flightdeck']) || (!u.body.power && dead(['engine', 'power'])); }, manned: u => u.id === S.me.unit && (S.me.seated || S.me.left),
     release(u, d) { const q = S.squads[u.group]; born(u, q.members.indexOf(u.id), q, d); u.entered = u.came = true; u.since = S.step; emit('spawn', { from: d.by }, { who: u.id }); },
     stow(u) { keep(u); u.entered = false; emit('leave', { why: 'aboard' }, { who: u.id, ...pressTag(u, S.step) }); fled(u); const q = S.squads[u.group]; if (q.order?.do === 'withdraw' && !q.members.some(i => R.able(R.by(i)) && R.by(i).entered)) { q.order = null; told(q, 'done', 'aboard'); } },
     sink(u, by) { const l = { ...lifeBlame(by, S.step), how: 'lost-with-carrier' }; u.last = u.doom = l; u.body.life = u.was.life = 'gone'; u.body.cause = l.how; emit('life', { life: 'gone', rest: null }, tagOf(u, l)); swept(u, l); },
@@ -124,7 +126,7 @@ export function openSim(parts, setup, rules, saved, host) {
   // 這幾個在步進裡重複用，不每步新建
   const edges = /** @type {{ a: string, v?: any, up?: true }[]} */ ([]), touches = /** @type {import('./shots.js').Touch[]} */ ([]), ray = { hit: false, t: 1, prop: -1 }, orders = S.squads.map(q => ({ id: q.id, index: 0, of: q.members.length, alert: q.alert, goal: { ...q.goal }, more: q.more })), always = setup.rules.friendlyId !== 'by-sensor', I = openIntel({ S, R, spec, always });
   const none = Object.freeze({ move: null, aim: Object.freeze([]), fire: Object.freeze([]) }), urgent = { on: false };
-  if (!saved) for (const g of S.squads) { const to = g.more?.aboard; if (!to) continue; const q = R.squad(to); if (!q) throw Error(`${g.id}：aboard 寫的 ${to} 這一場沒有`); const over = H.board(q, g); if (over) throw Error(`${g.id}：${to} 載不下 ${g.unit}，多了 ${over} 個`); }
+  if (!saved) for (const g of S.squads) { const to = g.more?.aboard; if (!to) continue; const q = R.squad(to); if (!q) throw Error(`${g.id}：aboard 寫的 ${to} 這一場沒有`); const over = H.board(q, g); if (!over.length) continue; if (q.members.every(i => R.by(i).left === null && !DOWN.has(R.by(i).body.life))) throw Error(`${g.id}：${to} 載不下 ${g.unit}，多了 ${over.length} 個`); over.forEach(i => aloft(R.by(i), g)); }
   if (!saved) { for (const u of S.units) { const g = setup.groups.find(x => x.id === u.name); if ((!g || g.enter === 'start') && u.body.life !== 'gone' && !H.aboard(u.id)) queue(u); } for (const a of Wd.areas ?? []) setArea(S.world, a, 0, L.slots.world.areas); admit(true); center(); }
 
   // ════════ 小工具 ════════
@@ -160,6 +162,11 @@ export function openSim(parts, setup, rules, saved, host) {
   }
 
   // ════════ ② 進場 ════════
+  /** 母艦在前面的段沒了、自己還活著的：一開場就在外面，沒有母艦，也不佔別艘的位置。飛機從空中開始，寫的高度太低（本來擺在船上）就拉到 ALOFT 公尺 @param {Unit} u @param {import('./roster.js').Squad} q */
+  function aloft(u, q) {
+    if (u.cls === 'air') { const top = Math.max(0, world.height(u.at[0], u.at[2])); if (u.at[1] < top + ALOFT / 2) u.at[1] = top + ALOFT; u.speed0 ||= vmax(u) * 0.6; }
+    born(u, q.members.indexOf(u.id), q); queue(u);
+  }
   /** @param {string} g */
   function enter(g) { for (const i of R.ids(g)) queue(R.by(i)); }
   /** @param {Unit} u */
@@ -203,11 +210,13 @@ export function openSim(parts, setup, rules, saved, host) {
 
   // ════════ ① 玩家 ════════
   const mine = () => R.by(S.me.unit) ?? null, stopped = () => S.end.stopAt !== null || S.me.left || S.done.set >= 0;
+  /** 中間段停手以後全場停火、不再放新的進場：只讓已經射出去的落地，等的時候不會多沉一艘 */
+  const truce = () => !!goal?.mid && S.end.stopAt !== null;
   /** 這一刻的樣子，收場那一支看的 */
   function nowIs() {
     const m = J.marks['last-hit'], u = S.me;
     return { sec: S.step * STEP, seen, since, own: S.time.end ?? (closes(setup.endWhen, S.end, S.step * STEP, seen, mode.afterWinSec ?? 0) || (u.lost >= 0 && base?.onPlayerLost?.until && base.onPlayerLost.until !== 'end' && when(base.onPlayerLost.until)) ? /** @type {const} */ ('end') : null), key: u.key, lost: u.kind, needs: u.needs,
-      timeUp: timeUp(setup.rampage, S.step), segSec, enemies: foes(), inflight: mag.mine() > 0, away: !!mine()?.left, seg: here, foe: !!goal?.runs && S.live.some(s => s.on && R.hostile(s.side) && heavy(s.cls) && s.born * STEP <= (S.end.stopAt ?? S.step * STEP)), hitAgo: m === undefined ? undefined : (S.step - m) * STEP, sinking };
+      timeUp: timeUp(setup.rampage, S.step), segSec, enemies: foes(), inflight: mag.mine() > 0, away: !!mine()?.left, seg: here, foe: !!goal?.runs && S.live.some(s => s.on && R.hostile(s.side) && heavy(s.cls)), hitAgo: m === undefined ? undefined : (S.step - m) * STEP, sinking };
   }
   /** 還有能動、能開火的敵人，或還會再來 */
   function foes() {
@@ -330,7 +339,7 @@ export function openSim(parts, setup, rules, saved, host) {
   /** @param {Unit} u */
   function shoot(u) {
     const c = u.ctl, me = u.id === S.me.unit, on = me && S.me.seated; if (c.jettison && u.body.ammo[c.jettison] > 0) { u.body.ammo[c.jettison] = 0; u.fled = true; emit('jettison', { store: c.jettison }, { who: u.id, ...pressTag(u, S.step) }); fled(u); }
-    if (!c.fire?.length || (me && (stopped() || (S.me.fast && !on)))) return;
+    if (!c.fire?.length || truce() || (me && (stopped() || (S.me.fast && !on)))) return;
     const salvo = S.ids.salvo; let used = false;
     for (const f of c.fire) {
       const w = spec['#' + f.weapon], W = w && parts.weapons[w.class]; if (!W || !(u.body.ammo[f.weapon] > 0) || (u.cool[f.weapon] ?? 0) > S.step || !u.body.power && w.needsPower) continue;
@@ -661,7 +670,7 @@ export function openSim(parts, setup, rules, saved, host) {
     const n = S.step; if (S.done.at >= 0 && n > S.done.at) return false; urgent.on = false; edges.length = 0;
     for (const u of S.units) if (u.entered) { const b = u.body, p = b.prevPos, r = b.prevRot; p[0] = b.pos[0]; p[1] = b.pos[1]; p[2] = b.pos[2]; r[0] = b.rot[0]; r[1] = b.rot[1]; r[2] = b.rot[2]; r[3] = b.rot[3]; }
     for (const e of inputs) input(e);                                                                       // ①
-    T.each(n); if (n % RATES.judge === 0) T.look(n); admit(); H.each(n);                                                // ②
+    T.each(n); if (n % RATES.judge === 0) T.look(n); if (!truce()) admit(); H.each(n);                                            // ②
     for (const q of S.squads) if ((n + q.index) % RATES.judge === 0) steerSquad(q);                           // ③
     for (const u of S.units) if (u.entered && u.left === null && u.presence !== 'decor' && u.body.life !== 'gone') { drivePilot(u); act[u.id - 1].pose(u.mind, u.body); }   // ③④
     for (const u of S.units) { const F = act[u.id - 1].float; if (F && u.entered && u.left === null && (n + u.index) % RATES.float === 0) { F(u.mind, RATES.float, world); act[u.id - 1].pose(u.mind, u.body); } }   // ⑤

@@ -2,19 +2,17 @@
  "id": "splash.sink",
  "schema": 1,
  "family": "splash",
- "level": 1,
+ "level": 4,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["chargeKg", "medium", "vel", "massKg", "normal"],
  "priority": 3,
- "cost": {"near": {"particles": 95, "draws": 0, "tris": 575}, "mid": {"particles": 44, "draws": 0, "tris": 474}, "far": {"particles": 15, "draws": 0, "tris": 417}, "outline": {"particles": 12, "draws": 0, "tris": 410}},
+ "cost": {"near": {"particles": 110, "draws": 0, "tris": 605}, "mid": {"particles": 49, "draws": 0, "tris": 483}, "far": {"particles": 17, "draws": 0, "tris": 419}, "outline": {"particles": 15, "draws": 0, "tris": 417}},
  "sound": "boil",
  "shake": true,
  "lenM": 120,
  "drive": {"by": "sizeM", "def": 40, "min": 5, "max": 260},
  "parts": [
-  {"p": "foam", "dur": 90, "kind": "point", "size": 0.7},
-  {"p": "boil", "dur": 40, "rate": 30},
-  {"p": "steam", "dur": 10, "rate": 6, "life": 8, "size": 0.4, "up": 14},
-  {"p": "crown", "t": 2, "n": 30}]
+  {"p": "gulp", "dur": 44, "rate": 40},
+  {"p": "foam", "t": 1.5, "dur": 90, "kind": "point", "size": 0.5, "power": 0.8},
+  {"p": "steam", "dur": 7, "rate": 8, "life": 6, "size": 0.06, "up": 18}]
 }
