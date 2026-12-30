@@ -1,0 +1,58 @@
+{
+ "id": "air",
+ "schema": 1,
+ "seats": [
+  "air"
+ ],
+ "needs": [
+  "sky"
+ ],
+ "conditions": [
+  "win",
+  "protect",
+  "protect-failed",
+  "shoot-down",
+  "cleared",
+  "strafe-chain",
+  "damage-taken",
+  "sink-class",
+  "reach",
+  "hull",
+  "player-lost",
+  "forced-turn",
+  "state-time",
+  "released",
+  "inflight",
+  "enemy-withdraw",
+  "chose",
+  "t"
+ ],
+ "afterWinSec": 3,
+ "highlight": {
+  "id": "one-pass",
+  "when": {
+   "strafe-chain": {
+    "by": "player",
+    "count": 2,
+    "times": 1
+   }
+  }
+ },
+ "second": {
+  "id": "first-kill",
+  "when": {
+   "shoot-down": {
+    "by": "player",
+    "atLeast": 1
+   }
+  },
+  "min": 0
+ },
+ "nextContact": [
+  "attack",
+  "intercept"
+ ],
+ "onPlayerLost": {
+  "do": "end"
+ }
+}
