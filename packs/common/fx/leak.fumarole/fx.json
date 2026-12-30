@@ -1,0 +1,16 @@
+{
+ "id": "leak.fumarole",
+ "schema": 1,
+ "family": "leak",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["vel", "normal"],
+ "priority": 1,
+ "cost": {"near": {"particles": 38, "draws": 0, "tris": 76}, "mid": {"particles": 18, "draws": 0, "tris": 35}, "far": {"particles": 7, "draws": 0, "tris": 14}, "outline": {"particles": 6, "draws": 0, "tris": 12}},
+ "sound": "steam",
+ "lenM": 50,
+ "drive": {"by": "sizeM", "def": 4, "min": 1, "max": 20, "hold": 10},
+ "parts": [
+  {"p": "steam", "rate": 4, "life": 9, "up": 8, "power": 0.35, "wide": 0.6, "speed": 1.5}]
+}

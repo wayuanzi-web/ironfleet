@@ -3,7 +3,7 @@ import { encode, decode, hash, hashBytes } from './codec.js';
 /** @typedef {import('../public.d.ts').SaveState} SaveState */
 /** @typedef {import('./battle.js').Sim} Sim */
 /** 交戰存檔的格式版本。`S` 多一格、少一格、意思變了，就加 1 */
-export const SCHEMA = 2;
+export const SCHEMA = 4;
 
 /** 只有模擬那一半；倍率、張數、還沒取走的事件不在裡面 @param {Sim} sim */
 export function pack(sim) {

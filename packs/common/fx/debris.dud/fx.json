@@ -1,0 +1,27 @@
+{
+ "id": "debris.dud",
+ "schema": 1,
+ "family": "debris",
+ "level": 4,
+ "targetLevel": 4,
+ "reads": ["vel", "normal", "mat", "massKg", "medium"],
+ "priority": 2,
+ "cost": {"near": {"particles": 69, "draws": 0, "tris": 911}, "mid": {"particles": 33, "draws": 0, "tris": 838}, "far": {"particles": 15, "draws": 0, "tris": 803}, "outline": {"particles": 13, "draws": 0, "tris": 799}},
+ "sound": "clang",
+ "lenM": 8,
+ "drive": {"by": "massKg", "def": 450, "min": 5, "max": 3000, "speed": 120},
+ "looks": {
+  "water": {"when": {"medium": ["surface", "under"]}, "parts": [
+   {"p": "crown", "n": 30},
+   {"p": "spurt", "n": 24, "size": 1.2},
+   {"p": "ring", "size": 0.3},
+   {"p": "foam", "t": 0.2, "dur": 6}]},
+  "ground": {"when": {"medium": ["ground"]}, "parts": [
+   {"p": "soil", "n": 14, "size": 0.6},
+   {"p": "puff", "dur": 3, "n": 5, "color": "mat", "size": 0.5},
+   {"p": "bits", "dur": 6, "n": 2, "size": 0.35, "speed": 5}]}
+ },
+ "parts": [
+  {"p": "spark", "n": 26, "speed": 12, "life": 0.45},
+  {"p": "carcass"}]
+}

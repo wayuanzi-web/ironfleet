@@ -1,0 +1,21 @@
+{
+ "id": "break.aircraft",
+ "schema": 1,
+ "family": "break",
+ "level": 5,
+ "targetLevel": 5,
+ "reads": ["vel", "normal", "massKg"],
+ "priority": 3,
+ "cost": {"near": {"particles": 588, "draws": 0, "tris": 8839}, "mid": {"particles": 227, "draws": 0, "tris": 7588}, "far": {"particles": 91, "draws": 0, "tris": 7124}, "outline": {"particles": 66, "draws": 0, "tris": 6907}},
+ "lightSec": 0.5,
+ "sound": "creak",
+ "shake": true,
+ "lenM": 60,
+ "drive": {"by": "sizeM", "def": 8, "min": 3, "max": 30},
+ "parts": [
+  {"p": "shatter", "fuel": 1},
+  {"p": "gush", "n": 18, "dur": 2.6, "fuel": 0.5},
+  {"p": "wreckage", "dur": 26, "life": 5},
+  {"p": "chip", "n": 34, "speed": 0.7},
+  {"p": "spark", "n": 18, "size": 0.7}]
+}

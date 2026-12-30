@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>沉沒的演出</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#173446;overscroll-behavior:none;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#top,#bar{position:fixed;left:env(safe-area-inset-left);right:env(safe-area-inset-right);display:flex;flex-wrap:wrap;gap:6px;padding:8px;pointer-events:none}
+#top{top:env(safe-area-inset-top)}#bar{bottom:env(safe-area-inset-bottom);justify-content:center;align-items:center}
+#top>:not(#say),#bar>*{pointer-events:auto}
+button,select{font:inherit;color:#fff;background:#0b1a24cc;border:1px solid #ffffff40;border-radius:10px;min-height:44px;padding:0 13px}
+button.on{background:#c96a1c;border-color:#ffb46b}button.go{background:#c0392b;border-color:#ff9a8b;font-weight:700}select{max-width:46vw}option{color:#000}
+#seek{flex:1 1 160px;max-width:420px;height:44px;margin:0}
+#say{flex-basis:100%;padding:0 4px;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none;white-space:pre-line}
+#cap{position:fixed;left:0;right:0;bottom:22%;text-align:center;font-size:22px;font-weight:700;letter-spacing:.06em;text-shadow:0 2px 6px #000,0 0 2px #000;pointer-events:none}
+.film #top>:not(#say){display:none}
+#wait{position:fixed;inset:0;display:grid;place-items:center;background:#173446;font-size:18px}#wait[hidden]{display:none}
+</style>
+<canvas id="c"></canvas>
+<div id="cap"></div>
+<div id="top"><select id="ship" aria-label="哪一艘"></select><select id="way" aria-label="怎麼打"></select><select id="fire" aria-label="燒多大"></select><button id="hour">白天</button><button id="brief">完整版</button><div id="say"></div></div>
+<div id="bar"><button id="go" class="go">擊沉</button><select id="eye" aria-label="鏡位"></select><button id="pause">暫停</button><button id="skip">跳過</button><input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="片子放到哪"></div>
+<div id="wait">載入中…</div>
+<script type="module" src="./main.js"></script>
+</html>

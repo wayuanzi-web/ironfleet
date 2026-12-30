@@ -1,0 +1,26 @@
+{
+ "note": "登記的效果編號（手冊9 全部）、效果檔可以用的零件與聲音。零件與聲音要和 engine/fx/ 一樣，由 test/fx/vocab.test.mjs 對",
+ "ids": [
+  "blast.ammo", "blast.beehive", "blast.breach", "blast.bunker", "blast.cluster", "blast.cookoff", "blast.depth", "blast.flak",
+  "blast.flak-group", "blast.fuel", "blast.gunpos", "blast.hangar", "blast.he", "blast.magazine", "blast.mine", "blast.missile",
+  "blast.mount", "blast.ordnance", "blast.rocket", "blast.small", "blast.torpedo", "blast.turret", "blast.vapor", "break.aircraft",
+  "break.balloon", "break.crash", "break.crush", "break.hull", "collapse.building", "collapse.cave", "collapse.cradle", "debris.dud",
+  "debris.float", "debris.ricochet", "debris.spark", "debris.steel", "debris.through", "debris.wood", "dust.bullet", "dust.concrete",
+  "dust.shelling", "dust.track", "dust.updraft", "fire.aircraft", "fire.area", "fire.building", "fire.flash", "fire.jet", "fire.oil",
+  "fire.precook", "fire.ship", "fire.vehicle", "glow.beam", "glow.far", "glow.star", "glow.white-out", "leak.flood", "leak.fluid",
+  "leak.fumarole", "leak.interior", "leak.slick", "leak.steam", "muzzle.cannon", "muzzle.gun", "muzzle.main", "muzzle.naval",
+  "smoke.after-blast", "smoke.aircraft", "smoke.canopy-fog", "smoke.column", "smoke.cough", "smoke.funnel", "smoke.high-cloud",
+  "smoke.knocked", "smoke.light", "smoke.screen", "smoke.shock-ring", "splash.bullet", "splash.capsize", "splash.deck", "splash.inert",
+  "splash.lens", "splash.shell", "splash.sink", "splash.slam", "splash.surface", "trail.chaff", "trail.chain", "trail.flare",
+  "trail.parachute", "trail.rocket", "trail.torpedo", "trail.tracer", "trail.wake", "trail.wingtip"],
+ "parts": [
+  "flash", "ball", "column", "stem", "cap", "brew", "pops", "gulp", "flame", "jet", "spark", "embers", "puff", "pillar", "ribbon", "lick", "steam", "dirt", "soil", "plume",
+  "crown", "surge", "boil", "sheet", "pour", "ring", "foam", "streakfoam", "slick", "scar", "wave", "chip", "bits", "float", "volley",
+  "again", "run", "gusts", "head", "dart", "beam", "lit", "heat", "veil",
+  "shatter", "wreckage", "gush", "plunge", "skid", "oilfire", "burn", "trailing", "fuelball", "rain", "airburst", "shower", "gunfire", "press", "star",
+  "motor", "contrail", "bubbles", "bolt", "magnesium", "flaresmoke",
+  "flare", "fireball", "fingers", "smolder", "blowout", "portholes", "geyser", "deflect", "splat", "carcass", "exit", "spurt", "scum", "breath", "flotsam"],
+ "sounds": [
+  "blast", "gun", "splash", "flak", "thud", "pop", "boil", "metal", "clang", "ricochet", "wood", "dirt", "crackle", "fire", "steam",
+  "hiss", "wind", "whoosh", "creak", "collapse", "rumble", "flap"]
+}

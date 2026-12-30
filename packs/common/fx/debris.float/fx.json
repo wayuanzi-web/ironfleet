@@ -1,0 +1,16 @@
+{
+ "id": "debris.float",
+ "schema": 1,
+ "family": "debris",
+ "level": 5,
+ "targetLevel": 5,
+ "reads": ["massKg", "vel"],
+ "priority": 1,
+ "cost": {"near": {"particles": 3, "draws": 0, "tris": 4251}, "mid": {"particles": 0, "draws": 0, "tris": 3961}, "far": {"particles": 0, "draws": 0, "tris": 3639}, "outline": {"particles": 0, "draws": 0, "tris": 3639}},
+ "sound": "splash",
+ "lenM": 60,
+ "drive": {"by": "sizeM", "def": 30, "min": 5, "max": 250},
+ "parts": [
+  {"p": "flotsam", "dur": 300, "n": 34},
+  {"p": "foam", "dur": 40, "kind": "point", "size": 0.16, "power": 0.35}]
+}

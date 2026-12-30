@@ -5,17 +5,20 @@ import { makeFog } from './fog.js';
 import { NOCUT, makeHerd } from './herd.js';
 import { FAR, tallFov } from './camera.js';
 import { choose, cutsOf, pixels, rankClose, rankSegs } from './pick.js';
+import { withCuts } from './cuts.js';
 /** @typedef {import('./gltf.js').Level} Level */
 /** @typedef {import('./models.js').Model} Model */
 /** @typedef {import('./pose.js').Pose} Pose */
 /** 畫質表的一列，加上近景名額。1-6i 照順序改這幾格；`null`＝不限
- * @typedef {{ closeModels: number | null, closeSegs: number | null, tex: 'half' | 'full', res: number, shadow: 'none' | 'own+nearest' | 'full', lights: number, pipHz: number, coarser: number }} Quality */
-/** 海、天、地面交過來的東西（`world/`） @typedef {{ object: any, light: { sunDir: any, sunColor: any, sunPower: number, skyUp: any, skyDown: any, fog: import('./fog.js').Fog, night: number }, frame(t: number, camera: any): void, bytes(): number, restore(): void | Promise<void>, dispose(): void }} WorldView */
+ * @typedef {{ closeModels: number | null, closeSegs: number | null, tex: 'half' | 'full', res: number, shadow: 'none' | 'own+nearest' | 'full', lights: number, pipHz: number, coarser: number, finest?: number }} Quality */
+/** 海、天、地面交過來的東西（`world/`）。`now`＝這一刻的環境、遮蔽區、會變的世界；`near`＝現在是不是貼著地面看；`shed`＝記憶體不夠，放掉離開的近處 @typedef {{ object: any, light: { sunDir: any, sunColor: any, sunPower: number, skyUp: any, skyDown: any, fog: import('./fog.js').Fog, night: number }, frame(t: number, camera: any, now?: any): void, bytes(): number, shed?(need: number): number, near?(): boolean, restore(): void | Promise<void>, dispose(): void }} WorldView */
 /** 別人要求一台怎麼畫：藏起來、改畫殘骸 @typedef {{ hide?: boolean, wreck?: boolean }} Wear */
 /** 圖層：0 世界與效果、1 自己的座艙、2 小窗的模型、3 主畫面的模型、30 預熱 */
 const OWN = 1, PIP = 2, HERD = 3, WARM = 30;
 /** 換層溶接幾秒；多大以內的機身才需要另外畫一次座艙 */
 const FADE = 0.2, SMALL = 30;
+/** 散開的塊晚幾倍才換粗的：遠距層的塊沒有螺旋槳與輪子，太早換會看到它們不見 */
+const CUT_FINE = 8;
 const A = new Vector3(), B = new Vector3(), M = new Matrix4(), BALL = new Sphere();
 const vec = (/** @type {any} */ v, /** @type {Vector3} */ out) => (Array.isArray(v) ? out.fromArray(v) : v.isColor ? out.set(v.r, v.g, v.b) : out.copy(v));
 
@@ -79,21 +82,22 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
   });
   /** 一層準備好才換上去：著色器編好、網格傳完 @param {Level[]} levels @param {AbortSignal} signal */
   async function finish(levels, signal) {
-    for (const l of levels) {
-      main.ready(l); const hard = main.meshes(l), melt = main.soften(l);
+    for (const l of withCuts(levels)) {
+      main.ready(l); const hard = main.meshes(l), melt = levels.includes(l) ? main.soften(l) : []; // 切好的塊不溶接
       await compile([...hard, ...melt], signal);
       for (const m of hard) { if (signal.aborted) return; await warm(m); }
       if (melt[0]) await warm(melt[0]);
     }
   }
   /** @param {Level} level */
-  function gone(level) { for (const h of [main, own, small, dark]) h.forget(level); for (const s of state.values()) { if (s.level === level) s.level = null; if (s.from === level) s.from = null; s.segs.delete(level); } }
+  function gone(level) { for (const h of [main, own, small, dark]) for (const l of withCuts([level])) h.forget(l); for (const s of state.values()) { if (s.level === level) s.level = null; if (s.from === level) s.from = null; s.segs.delete(level); } }
 
   // —— 每一台現在的樣子 ——
   /** `segs`＝近景那幾段各出現多久了 @type {Map<number, { level: Level | null, from: Level | null, t: number, segs: Map<Level, number>, hit: number, seen: number }>} */
   const state = new Map();
   /** @type {Map<number, Wear>} */ const wears = new Map();
   let tick = 0, now = 0, boxes = 0, drawnUnits = 0;
+  /** 散開的塊，外面每一格交來 @type {readonly import('./cuts.js').Loose[]} */ let loose = [];
   const frustum = new Frustum(), camPos = new Vector3(), camRot = new Quaternion(), origin = new Vector3();
   const box = { w: 0, h: 0, px: 0 };
   let unbookScreen = () => {}, booked = '';
@@ -109,7 +113,7 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
 
   /**
    * 把每一台放進畫面。只讀，不改模擬
-   * @param {{ poses: ReadonlyMap<number, Pose>, shots: ReadonlyMap<number, { pos: Vector3, vel: Vector3, weapon: string }>, models: ReadonlyMap<string, Model>, ownId: number | null, inside: boolean, hideOwn: boolean, target: number | null, dt: number, near: (m: Model) => void, mark?: (id: number, unit: string) => readonly number[] }} f
+   * @param {{ poses: ReadonlyMap<number, Pose>, shots: ReadonlyMap<number, { pos: Vector3, vel: Vector3, weapon: string }>, models: ReadonlyMap<string, Model>, ownId: number | null, inside: boolean, hideOwn: boolean, target: number | null, dt: number, near: (m: Model) => void, close?: number | null, mark?: (id: number, unit: string, seen?: any) => readonly number[] | undefined, off?: (id: number, seen?: any) => ReadonlySet<string> | null }} f `seen`＝模擬裡已經沒有那一架時，拿最後看到的樣子
    */
   function fill(f) {
     tick++; now += f.dt; origin.copy(camPos); boxes = 0; drawnUnits = 0;
@@ -126,17 +130,19 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
     }
     for (const u of list) u.big = u.seen && !u.inside && u.m.close.length > 0 && u.px / 6 > (u.m.levels[0]?.tris || Infinity);
     // 近景的名額：排得到的才去抓、才畫
-    const close = new Set(rankClose(list, q.closeModels).map(u => u.id));
+    const close = new Set(rankClose(list, f.close === undefined ? q.closeModels : f.close).map(u => u.id));
     for (const m of f.models.values()) m.closeUp.clear();
     if (close.size && q.closeSegs !== 0) for (const u of list) if (close.has(u.id)) {
       const z = A.subVectors(origin, u.p.pos).applyQuaternion(inverse(u.p.rot)).z;
       for (const k of rankSegs(u.m.close, z, q.closeSegs)) u.m.closeUp.add(k);
       f.near(u.m);
     }
-    shadowBox(list, f.ownId);
+    // 散開的也算一台：影子不能在斷開那一刻突然不見
+    const broken = loose.flatMap(x => { const m = f.models.get(x.type), r = m?.levels[0]?.radius; return x.name === 'body' && r ? [{ id: `cut${x.id}`, p: { pos: new Vector3().fromArray(x.p) }, dist: A.fromArray(x.p).distanceTo(origin), radius: r }] : []; });
+    shadowBox(broken.length ? [...list, ...broken] : list, f.ownId);
     for (const u of list) {
-      const { m, s, p } = u, mat = relative(p.mat, M2);
-      if (f.hideOwn && u.id === f.ownId && !(u.inside && m.seat.length)) { cast(u, mat); continue; }
+      const { m, s, p } = u, mat = relative(p.mat, M2), off = f.off?.(u.id) ?? null;
+      if (f.hideOwn && u.id === f.ownId && !(u.inside && m.seat.length)) { cast(u, mat, off); continue; }
       const levels = u.wear?.wreck && m.wreck.length ? m.wreck : u.inside && m.seat.length ? m.seat : m.levels;
       const want = choose(levels, u.px, s.level) || m.box;
       if (want === m.box) boxes++;
@@ -148,14 +154,20 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
         if (!c.level) continue; const on = close.has(u.id), was = s.segs.get(c.level) ?? 0, t = Math.max(0, Math.min(1, was + (on ? 1 : -1) * f.dt / FADE));
         if (t > 0) s.segs.set(c.level, t); else s.segs.delete(c.level); if (t >= 1) done.push(c);
       } else s.segs.clear();
-      cast(u, mat);
+      cast(u, mat, off);
       if (!u.seen) continue;
       drawnUnits++;
       const herd = u.inside ? own : main, cut = done.length ? cutsOf(done) : NOCUT;
       const mark = f.mark?.(u.id, u.unit);
-      herd.put(s.level, mat, p.parts, s.from ? s.t : 1, cut, mark);
-      if (s.from) main.put(s.from, mat, p.parts, 2 + s.t, NOCUT, mark);
-      for (const [l, t] of s.segs) main.put(l, mat, p.parts, t, NOCUT, mark);
+      herd.put(s.level, mat, p.parts, s.from ? s.t : 1, cut, mark, off);
+      if (s.from) main.put(s.from, mat, p.parts, 2 + s.t, NOCUT, mark, off);
+      for (const [l, t] of s.segs) main.put(l, mat, p.parts, t, NOCUT, mark, off);
+    }
+    for (const x of loose) {
+      const m = f.models.get(x.type), lv = m?.levels.filter(l => l.cuts?.has(x.name)); if (!m || !lv?.length) continue;
+      const rel = A.fromArray(x.p).sub(origin), dist = rel.length(); x.on = choose(lv, pixels(lv[0].radius, dist, pxPerRad) * CUT_FINE, x.on ?? null); const c = x.on?.cuts?.get(x.name); if (!c) continue;
+      const mat = put(x, M2), off = f.off?.(x.id, x.view) ?? null; if (half > 0 && B.fromArray(x.p).distanceTo(mid) < half + c.reach) dark.put(lv[lv.length - 1].cuts?.get(x.name) ?? c, mat, x.view.parts, 1, NOCUT, undefined, off);
+      if (frustum.intersectsSphere(BALL.set(A.fromArray(x.p).sub(origin), c.reach))) main.put(c, mat, x.view.parts, 1, NOCUT, f.mark?.(x.id, x.type, x.view), off);
     }
     for (const s of f.shots.values()) {
       const m = f.models.get(s.weapon); if (!m) continue;
@@ -168,6 +180,8 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
     const n = main.bytes() + own.bytes() + small.bytes() + dark.bytes(); if (Math.abs(n - unbookInst.n) > 65536) { unbookInst.off(); unbookInst.n = n; unbookInst.off = ledger.add('mesh', n, '實例'); }
   }
   const M2 = new Matrix4(), Q = new Quaternion(), Qi = new Quaternion(), NOPARTS = {};
+  /** 散開的一塊 → 相對鏡頭的矩陣：頂點在整架的座標裡，先把那一塊的中心搬到原點再轉 @param {import('./cuts.js').Loose} x @param {Matrix4} out */
+  const put = (x, out) => relative(out.compose(B.fromArray(x.p), Q.fromArray(x.q), A.setScalar(x.scale)).multiply(M.makeTranslation(-x.about[0], -x.about[1], -x.about[2])), out);
   const inverse = (/** @type {Quaternion} */ r) => Qi.copy(r).invert();
   const FWD = new Vector3(0, 0, -1), DIR = new Vector3();
   const aimAlong = (/** @type {Vector3} */ v, /** @type {Quaternion} */ out) => out.setFromUnitVectors(FWD, DIR.copy(v).normalize().lengthSq() ? DIR : FWD);
@@ -188,7 +202,7 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
     sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(sunDir, half * 3);
   }
   const ZERO = new Vector3(), UP = new Vector3(0, 1, 0);
-  const cast = (/** @type {any} */ u, /** @type {Matrix4} */ mat) => { if (!shadowOn.has(u.id)) return; const l = u.m.levels; dark.put(l[Math.min(1, l.length - 1)] || u.m.box, mat, u.p.parts); };
+  const cast = (/** @type {any} */ u, /** @type {Matrix4} */ mat, /** @type {ReadonlySet<string> | null} */ off) => { if (!shadowOn.has(u.id)) return; const l = u.m.levels; dark.put(l[Math.min(1, l.length - 1)] || u.m.box, mat, u.p.parts, 1, NOCUT, undefined, off); };
 
   // —— 小窗 ——
   /** @type {{ target: WebGLRenderTarget, off: () => void, at: number, rect: { x: number, y: number, w: number, h: number } } | null} */
@@ -213,10 +227,11 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
       for (const [id, p] of f.poses) {
         const m = f.models.get(p.unit); if (!m || wears.get(id)?.hide) continue;
         const far = m.levels.length > 1 ? m.levels.slice(1) : m.levels, r = (far[0] || m.box).radius; A.subVectors(p.pos, eye);
-        if (frustum.intersectsSphere(BALL.set(A, r))) small.put(choose(far, pixels(r, A.length(), pxPerRad), null) || m.box, relative(p.mat, M2), p.parts, 1, NOCUT, f.mark?.(id, p.unit));
+        if (frustum.intersectsSphere(BALL.set(A, r))) small.put(choose(far, pixels(r, A.length(), pxPerRad), null) || m.box, relative(p.mat, M2), p.parts, 1, NOCUT, f.mark?.(id, p.unit), f.off?.(id));
       }
       for (const s of f.shots.values()) { const m = f.models.get(s.weapon); if (m) { aimAlong(s.vel, Q); M2.compose(s.pos, Q, B.set(1, 1, 1)); small.put(m.levels[m.levels.length - 1] || m.box, relative(M2, M2), NOPARTS); } }
-      small.end(); fog.eye(eye.y); world?.frame(f.t, pipCam);
+      for (const x of loose) { const lv = f.models.get(x.type)?.levels.filter((/** @type {Level} */ l) => l.cuts?.has(x.name)), c = lv?.at(-1)?.cuts.get(x.name); if (c && frustum.intersectsSphere(BALL.set(A.fromArray(x.p).sub(eye), c.reach))) small.put(c, put(x, M2), x.view.parts, 1, NOCUT, f.mark?.(x.id, x.type, x.view), f.off?.(x.id, x.view)); }
+      small.end(); fog.eye(eye.y); world?.frame(f.t, pipCam, { ...f.now, finest: false });
       renderer.setRenderTarget(pip.target); renderer.clear(); renderer.render(scene, pipCam); renderer.setRenderTarget(null);
     }
     plate.material.uniforms.t.value = pip.target.texture;
@@ -237,11 +252,11 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
     /** 鏡頭定了以後先告訴這裡，後面的挑層、裁切才算得對 @param {import('../../public.d.ts').CameraView} v */
     look(v) { size(); aim(cam, v, box.w / box.h); cam.near = v.nearM; cam.updateProjectionMatrix(); camPos.copy(cam.position); camRot.copy(cam.quaternion); },
     fill,
-    /** @param {{ poses: ReadonlyMap<number, Pose>, shots: ReadonlyMap<number, any>, models: ReadonlyMap<string, Model>, inside: boolean, t: number, pip?: { view: import('../../public.d.ts').CameraView, rect: { x: number, y: number, w: number, h: number } } | null }} f @param {WorldView | null} world */
+    /** @param {{ poses: ReadonlyMap<number, Pose>, shots: ReadonlyMap<number, any>, models: ReadonlyMap<string, Model>, inside: boolean, t: number, now?: any, pip?: { view: import('../../public.d.ts').CameraView, rect: { x: number, y: number, w: number, h: number } } | null }} f @param {WorldView | null} world */
     paint(f, world) {
       if (lost) return;
       lastPaint = performance.now(); renderer.info.reset();
-      fog.eye(camPos.y); world?.frame(f.t, cam);
+      fog.eye(camPos.y); world?.frame(f.t, cam, f.now);
       renderer.setRenderTarget(null); renderer.clear();
       renderer.shadowMap.needsUpdate = half > 0; renderer.render(scene, cam);
       if (f.inside && own.stat.draws) { renderer.clearDepth(); inCam.position.copy(cam.position); inCam.quaternion.copy(cam.quaternion); inCam.fov = cam.fov; inCam.aspect = cam.aspect; inCam.updateProjectionMatrix(); renderer.render(scene, inCam); }
@@ -252,8 +267,10 @@ export function makeView({ canvas, ledger, quality, uploadMs, shadowSize = 2048,
     hit(id) { const s = state.get(id); if (s) s.hit = now; },
     /** @param {number} id @param {Wear | null} w */
     wear(id, w) { if (w) wears.set(id, w); else wears.delete(id); },
+    /** 這一格散開的塊，要整批交來；沒有就交空的 @param {readonly import('./cuts.js').Loose[]} list */
+    scatter(list) { loose = list; },
     /** 換一段：每一台的狀態都不留 */
-    clear() { state.clear(); wears.clear(); closePip(); for (const h of [main, own, small, dark]) { h.begin(); h.end(); } },
+    clear() { loose = []; state.clear(); wears.clear(); closePip(); for (const h of [main, own, small, dark]) { h.begin(); h.end(); } },
     /** 這一格的數字：給畫質調整、測試、回報 */
     get stat() { const i = renderer.info; return { draws: i.render.calls, tris: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs?.length || 0, boxes, units: drawnUnits, jobs: jobs.length, worstJobMs: worst }; },
     dispose() {

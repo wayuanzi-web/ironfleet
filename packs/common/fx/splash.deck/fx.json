@@ -1,0 +1,18 @@
+{
+ "id": "splash.deck",
+ "schema": 1,
+ "family": "splash",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg", "medium", "vel", "massKg", "normal"],
+ "priority": 2,
+ "cost": {"near": {"particles": 107, "draws": 0, "tris": 214}, "mid": {"particles": 53, "draws": 0, "tris": 106}, "far": {"particles": 20, "draws": 0, "tris": 40}, "outline": {"particles": 15, "draws": 0, "tris": 30}},
+ "sound": "splash",
+ "lenM": 120,
+ "drive": {"by": "sizeM", "def": 16, "min": 4, "max": 40},
+ "parts": [
+  {"p": "sheet", "n": 60, "wide": 3, "up": 1, "dur": 0.4},
+  {"p": "pour", "t": 0.6, "dur": 4, "rate": 26, "size": 1.2},
+  {"p": "puff", "t": 0.3, "dur": 4, "n": 8, "color": "water", "size": 0.5, "up": 2, "power": 0.45}]
+}

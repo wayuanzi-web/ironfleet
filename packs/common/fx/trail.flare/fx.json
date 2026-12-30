@@ -1,0 +1,17 @@
+{
+ "id": "trail.flare",
+ "schema": 1,
+ "family": "trail",
+ "level": 4,
+ "targetLevel": 4,
+ "reads": ["vel"],
+ "priority": 2,
+ "cost": {"near": {"particles": 276, "draws": 0, "tris": 552}, "mid": {"particles": 104, "draws": 0, "tris": 207}, "far": {"particles": 38, "draws": 0, "tris": 76}, "outline": {"particles": 32, "draws": 0, "tris": 63}},
+ "lightSec": 1,
+ "sound": "pop",
+ "lenM": 30,
+ "drive": {"by": "sizeM", "def": 0.35, "min": 0.2, "max": 1, "hold": 4},
+ "parts": [
+  {"p": "magnesium"},
+  {"p": "flaresmoke", "rate": 44, "life": 3.6, "wide": 6, "power": 0.4}]
+}

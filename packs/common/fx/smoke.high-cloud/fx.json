@@ -1,0 +1,16 @@
+{
+ "id": "smoke.high-cloud",
+ "schema": 1,
+ "family": "smoke",
+ "level": 1,
+ "targetLevel": 5,
+ "flags": {"proxy": true},
+ "reads": ["chargeKg"],
+ "priority": 3,
+ "cost": {"near": {"particles": 69, "draws": 0, "tris": 138}, "mid": {"particles": 55, "draws": 0, "tris": 109}, "far": {"particles": 40, "draws": 0, "tris": 79}, "outline": {"particles": 40, "draws": 0, "tris": 79}},
+ "lenM": 9000,
+ "drive": {"by": "sizeM", "def": 900, "min": 300, "max": 3000, "hold": 30},
+ "parts": [
+  {"p": "pillar", "rate": 0.9, "up": 9000, "life": 90, "size": 0.7, "color": "cloud", "power": 0.85},
+  {"p": "puff", "dur": 120, "n": 14, "color": "cloud", "size": 1.8, "up": 8800}]
+}
