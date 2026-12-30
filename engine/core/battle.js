@@ -187,7 +187,7 @@ export function openSim(parts, setup, rules, saved, host) {
   }
 
   /** 進場那一刻要記的。開場就配好、現在才進來的，壓制到第幾步要往後延 @param {Unit} u @param {boolean} [old] */
-  function land1(u, old = true) { u.entered = u.came = true; u.since = S.step; if (old) for (const z in u.body.zones) { const s = /** @type {any} */ (u.body.zones[z]); if (s.until > 0) s.until += S.step; } }
+  function land1(u, old = true) { u.entered = u.came = true; u.since = S.step; if (!old) return; /** 讀檔後 `body` 和行為模組各有一份分區，先接回同一份再加時間 */ act[u.id - 1].pose(u.mind, u.body); for (const z in u.body.zones) { const s = /** @type {any} */ (u.body.zones[z]); if (s.until > 0) s.until += S.step; } }
 
   // ════════ 命令 ════════
   /** @param {import('./roster.js').Squad} q @param {string} state @param {string} why */
