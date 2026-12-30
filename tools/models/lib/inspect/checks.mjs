@@ -59,7 +59,7 @@ function broken(doc, G, hit) {
 export const FIRE_GAP = 1.5; const AFAR = 50;
 export function burning(doc, points, hit, bad = false) {
   const list = Object.entries(points || {}).filter(([n]) => /^(fire|smoke|leak)_/.test(n)); if (!list.length) return; const S = pick(flatten(doc), (g) => !g.piece); const tree = new Tree(S.p);
-  for (const [name, { at: q }] of list) { const m = [FIRE_GAP * 2, AFAR].reduce((x, far, i) => (i && x < FIRE_GAP * 2 ? x : tree.gap([...q, ...q, ...q], 0, far)), 0); if (m > FIRE_GAP) hit({ check: 'points', node: name, m, n: 1, bad, text: `${name} 離最近的面 ${m >= AFAR ? `超過 ${AFAR} 公尺` : len(m)}（在 ${at(q)}），最多 ${len(FIRE_GAP)}` }); }
+  for (const [name, { at: q }] of list) { const m = [FIRE_GAP * 2, AFAR].reduce((x, far, i) => (i && x < FIRE_GAP * 2 ? x : tree.gap([...q, ...q, ...q], 0, far)), 0); if (m > FIRE_GAP) hit({ check: 'points', node: name, m, n: 1, bad, text: `${name} 離最近的面 ${m >= AFAR ? `超過 ${AFAR} 公尺` : m < FIRE_GAP + 0.05 ? `${m.toFixed(2)} 公尺` : len(m)}（在 ${at(q)}），最多 ${len(FIRE_GAP)}` }); }
 }
 // 每個轉軸從最小轉到最大。留在原地、脫開的擋；穿過去的只列出（砲管本來就會壓到甲板、起落架本來就收進機翼），看圖決定
 function moving(doc, G, cls, hit) {
