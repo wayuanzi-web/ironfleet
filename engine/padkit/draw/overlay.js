@@ -164,7 +164,13 @@ export function tape(s, heading, list) {
   g.beginPath();
   for (let d = Math.ceil((heading - SPAN / 2) / 10) * 10; d <= heading + SPAN / 2; d += 10) { const x = mid + (d - heading) * k; g.moveTo(x, b.y + b.h); g.lineTo(x, b.y + b.h - (d % 30 ? 4 : 7)); }
   g.lineWidth = 1.4; g.strokeStyle = cx.pal.ink; g.stroke();
-  for (let d = Math.ceil((heading - SPAN / 2) / 30) * 30; d <= heading + SPAN / 2; d += 30) { const v = ((d % 360) + 360) % 360; pen.text(v % 90 ? String(v).padStart(3, '0') : cx.say(`hud.compass.${v}`), mid + (d - heading) * k, b.y + 3, px, v % 90 ? cx.pal.dim : cx.pal.ink, 'center'); }
+  for (let d = Math.ceil((heading - SPAN / 2) / 30) * 30; d <= heading + SPAN / 2; d += 30) {
+    const v = ((d % 360) + 360) % 360, word = v % 90 ? String(v).padStart(3, '0') : cx.say(`hud.compass.${v}`), x = mid + (d - heading) * k;
+    // 快碰到框邊就淡掉，不畫半個字
+    const near = Math.min(1, (Math.min(x - b.x, b.x + b.w - x) - pen.width(word, px) / 2 - 2) / 10); if (near <= 0) continue;
+    g.globalAlpha = near; pen.text(word, x, b.y + 3, px, v % 90 ? cx.pal.dim : cx.pal.ink, 'center');
+  }
+  g.globalAlpha = 1;
   for (const m of list) {
     if (m.blink && !cx.calm && Math.sin(s.t * 3) < -0.3) continue;
     const d = m.deg - heading - 360 * Math.round((m.deg - heading) / 360), x = Math.min(b.x + b.w - 7, Math.max(b.x + 7, mid + d * k));
