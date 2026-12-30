@@ -1,12 +1,12 @@
 {
  "files": {
-  "e3b9bf127b2053259d013c63fdfe3717e2b68d65869903c12323824303be2b04": {
+  "1b784334e0ed8ee6108d343b7eb673da9999590899251afd07220e745f210ae3": {
    "file": "roll-fuel-fire.webp",
    "by": "怒海雄鷹專案",
    "license": "自己做的，用程式產生",
    "from": "tools/fx/fireball/bake.mjs 照 tools/fx/fireball/kinds.json 算出來，格數 192"
   },
-  "2289687b9d4e491ad384dbe947d587b07e820c9748aa405db4383d6e89f57e90": {
+  "950357cc4c917730c6f55c457594a64e710688bee1c900e70a4e78abd5fa805c": {
    "file": "roll-fuel-light.webp",
    "by": "怒海雄鷹專案",
    "license": "自己做的，用程式產生",
