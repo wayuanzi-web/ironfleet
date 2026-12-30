@@ -73,7 +73,7 @@ test('分機器：分到了卻一條都沒跑到的要說；寫在共用檔裡�
   const e = (file, name = '甲', ms = 1000) => ({ file: path.join(d, file), name, ms, skip: false });
   const s = parts.sum(d, ['test/b.test.js', 'test/c.test.js'], [e('test/lib.js'), e('test/c.test.js', path.join(d, 'test/c.test.js'))]);
   assert.deepStrictEqual(s.none, ['test/c.test.js']);
-  assert.deepStrictEqual(parts.sum(d, ['test/c.test.js'], [e('test/c.test.js'), { ...e('test/c.test.js', '乙', 2000), skip: '沒有裝' }]), { time: [['test/c.test.js', 3]], n: 2, skip: ['乙（沒有裝）'], none: [], other: [] });
+  assert.deepStrictEqual(parts.sum(d, ['test/c.test.js'], [e('test/c.test.js'), { ...e('test/c.test.js', '乙', 2000), skip: '沒有裝' }]), { time: [['test/c.test.js', 3]], n: 2, skip: ['乙（沒有裝）'], none: [], other: [], names: ['乙', '甲'] });
 }));
 test('分機器：用流程紀錄更新秒數，刪掉的檔拿掉，同一個檔取最大的', () => repo({ 'tools/build/parts.json': { kinds, seconds: { 'test/gone.test.js': 9, 'test/b.test.js': 7 } } }, (d) => {
   assert.deepStrictEqual(parts.learn(d, 'x 秒數 30 test/c.test.js\nx 秒數 20 test/c.test.js\nx 秒數 8 test/nope.test.js\n').seconds, { 'test/b.test.js': 7, 'test/c.test.js': 30 });
@@ -110,4 +110,27 @@ test('幾台機器併的是同一筆主線：中途主線往前走，後面那�
     assert.strictEqual(git(root, 'rev-parse', 'origin/main'), pin);
     assert.throws(() => merge(root, head, 'f'.repeat(40)));
   } finally { fs.rmSync(top, { recursive: true, force: true }); }
+});
+test('對帳：repo 裡有測試檔沒有任何一份跑到、跑了兩次、少收一份，都紅', () => {
+  const one = { 'tools/build/parts.json': { kinds: { ...kinds, node: { machines: 1, together: 2 } }, seconds: {} }, 'tools/check/models/m.test.mjs': '' };
+  repo(one, (d) => {
+    assert.strictEqual(go(d, 'run', 'node-1').status, 0);
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(d, 'out/ran/node-1.json'), 'utf8')), { files: ['test/b.test.js', 'test/c.test.js', 'tools/x/a.test.js'], tests: ['甲', '甲', '甲'] });
+    const ran = (...a) => go(d, 'ran', 'out/ran', ...a);
+    assert.strictEqual(ran('false').status, 0);
+    // 這次要驗模型，卻沒有模型那幾份；沒說要不要，當作要
+    for (const a of [['true'], []]) assert.match(ran(...a).stderr, /models\/m\.test\.mjs 沒有任何一台跑到/);
+    // 放在沒有人會跑的地方
+    fs.mkdirSync(path.join(d, 'packs/x'), { recursive: true });
+    fs.writeFileSync(path.join(d, 'packs/x/new.test.js'), T(true));
+    const r = ran('false');
+    assert.strictEqual(r.status, 1);
+    assert.match(r.stderr, /packs\/x\/new\.test\.js 沒有任何一台跑到/);
+    fs.rmSync(path.join(d, 'packs'), { recursive: true });
+    fs.copyFileSync(path.join(d, 'out/ran/node-1.json'), path.join(d, 'out/ran/again.json'));
+    assert.match(ran('false').stderr, /跑了 2 次/);
+    fs.rmSync(path.join(d, 'out/ran'), { recursive: true });
+    fs.mkdirSync(path.join(d, 'out/ran'));
+    assert.strictEqual(ran('false').status, 1);
+  });
 });

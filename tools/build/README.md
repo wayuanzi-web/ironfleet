@@ -36,6 +36,7 @@ git fetch origin status && git show origin/status:STATUS.md
 `tools/build/parts.js` 把 `npm run check`、`npm run check:models` 分成幾份：
 - **跑什麼只認 `package.json`**。加測試檔、加檢查步驟都不用改這裡，會自動分到。看不懂的測試步驟會停下來變紅，不會默默少跑。
 - `static` 跑不是測試的步驟；`browser-*` 是要開瀏覽器的測試，一台一次只開一個；`node-*` 是其他測試；`models-*` 是模型測試。
+- 最後對一次帳（`parts.js ran`）：不看分法，直接數 repo 裡的 `*.test.*`，有哪個檔沒有任何一台跑到就紅。
 - 開瀏覽器的要分開：瀏覽器用處理器算畫面，和別的測試擠在同一台會慢三到六倍（水柱那一支單獨跑 98 秒，擠在一起 570 秒）。
 - 分法照 `parts.json` 的秒數，沒登記的新檔當 5 秒。每一份跑完會印「秒數 …」；要重新分，把流程紀錄接起來餵給 `node tools/build/parts.js learn`。
 - 一個測試檔裡面是一條一條排隊跑的。單一檔超過 3 分鐘就拆檔，加機器沒有用。
