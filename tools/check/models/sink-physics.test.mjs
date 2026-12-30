@@ -10,7 +10,7 @@ import { readJson } from '../../models/lib/util.mjs';
 import { ROOT, Sand, sand } from './helper.mjs';
 const S = 'units/fake-ship-a/sink.src.json'; const M = 'models/sea/fake-ship-a/meta.json'; const REF = '_fake.fake-ship-a'; const base = 'work'; const PHYS = 'engine/ship/flood/phys.js';
 // 假物理：秒數＝反注水上限＋plus
-const fake = (s, plus = 0, more = '') => { const f = path.join(s.dir, RUNNER); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, `${more}export const run = (q) => { const v = q.sink.counterFloodMaxM3 + ${plus}; return { class: 'x', sec: v, tuned: !!q.data, ways: [{ way: 'left', class: 'x', sec: v }] }; };\n`); };
+const fake = (s, plus = 0, more = '') => { const f = path.join(s.dir, RUNNER); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, `${more}export const run = (q) => { const v = q.sink.counterFloodMaxM3 + ${plus}; return { class: 'x', sec: v, tuned: !!q.data, ways: [{ way: 'left', class: 'x', sec: v }] }; };\nexport const waysOf = () => ['left'];\n`); };
 // 換一支物理要換一個資料夾：同一個檔 Node 只讀一次
 const twin = (s, t) => { const dir = `${s.dir}-${twin.n = (twin.n || 0) + 1}`; fs.cpSync(s.dir, dir, { recursive: true }); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return new Sand(dir); };
 const cli = (s, ...ids) => execFileSync(process.execPath, [path.join(ROOT, 'tools/models/lib/cli.mjs'), 'sinkcheck', ...ids, '--root', s.dir, '--base', base], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });

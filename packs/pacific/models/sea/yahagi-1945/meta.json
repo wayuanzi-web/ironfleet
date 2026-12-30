@@ -192,15 +192,130 @@
   "groundY": 0,
   "sinkCheck": {
     "sinkHash": "e915a712fda7927a",
-    "physics": "0373a1b4189e26c0",
+    "physics": "403335a317b95580",
     "runs": [
       {
-        "campaign": "—",
-        "scene": "—",
-        "arms": "—",
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
         "rampage": 0,
-        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": false},
-        "after": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": false},
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "same": true,
+        "signed": {
+          "class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2",
+          "sec": 755.1,
+          "ways": [
+            {"way": "two", "class": "capsize-port", "sec": 84.6},
+            {"way": "left", "class": "capsize-port", "sec": 54.2},
+            {"way": "right", "class": "break", "sec": 54.2},
+            {"way": "bow", "class": "break", "sec": 25},
+            {"way": "stern", "class": "break", "sec": 389.3},
+            {"way": "even", "class": "break", "sec": 59.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        }
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 2,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "same": true,
+        "signed": {
+          "class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2",
+          "sec": 755.1,
+          "ways": [
+            {"way": "two", "class": "capsize-port", "sec": 84.6},
+            {"way": "left", "class": "capsize-port", "sec": 54.2},
+            {"way": "right", "class": "break", "sec": 54.2},
+            {"way": "bow", "class": "break", "sec": 25},
+            {"way": "stern", "class": "break", "sec": 389.3},
+            {"way": "even", "class": "break", "sec": 59.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        }
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "breakthrough",
+        "rampage": 3,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "same": true,
+        "signed": {
+          "class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2",
+          "sec": 755.1,
+          "ways": [
+            {"way": "two", "class": "capsize-port", "sec": 84.6},
+            {"way": "left", "class": "capsize-port", "sec": 54.2},
+            {"way": "right", "class": "break", "sec": 54.2},
+            {"way": "bow", "class": "break", "sec": 25},
+            {"way": "stern", "class": "break", "sec": 389.3},
+            {"way": "even", "class": "break", "sec": 59.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        }
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 0,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "same": true,
+        "signed": {
+          "class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2",
+          "sec": 755.1,
+          "ways": [
+            {"way": "two", "class": "capsize-port", "sec": 84.6},
+            {"way": "left", "class": "capsize-port", "sec": 54.2},
+            {"way": "right", "class": "break", "sec": 54.2},
+            {"way": "bow", "class": "break", "sec": 25},
+            {"way": "stern", "class": "break", "sec": 389.3},
+            {"way": "even", "class": "break", "sec": 59.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        }
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 2,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "same": true,
+        "signed": {
+          "class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2",
+          "sec": 755.1,
+          "ways": [
+            {"way": "two", "class": "capsize-port", "sec": 84.6},
+            {"way": "left", "class": "capsize-port", "sec": 54.2},
+            {"way": "right", "class": "break", "sec": 54.2},
+            {"way": "bow", "class": "break", "sec": 25},
+            {"way": "stern", "class": "break", "sec": 389.3},
+            {"way": "even", "class": "break", "sec": 59.8},
+            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
+            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
+          ]
+        }
+      },
+      {
+        "campaign": "pacific.yamato-1945",
+        "scene": "10甲",
+        "arms": "historic",
+        "rampage": 3,
+        "before": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
+        "after": {"class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2", "sec": 755.1, "tuned": true},
         "same": true,
         "signed": {
           "class": "capsize-port/capsize-port/break/break/break/break/cookoff-M1/cookoff-M2",
