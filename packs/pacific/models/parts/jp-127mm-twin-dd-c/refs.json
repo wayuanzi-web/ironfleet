@@ -1,0 +1,18 @@
+{
+ "source": {"author":"本專案（照公開的尺寸數字做的）","license":"自己做的"},
+ "checked": "2026-12-30",
+ "year": "1942",
+ "refs": [
+  {"title":"NavWeaps：12.7 cm/50 3rd Year Type","url":"https://www.navweaps.com/Weapons/WNJAP_5-50_3ns.php","license":"查不到（頁面沒有授權說明）；只取數字"},
+  {"title":"朝霜 1943-11 右舷、長波 1942-06 左舷，只看、只量","url":"https://commons.wikimedia.org/wiki/File:Asashimo.jpg","license":"維基共享資源頁面標示公有領域"},
+  {"title":"朝潮型、初春型識別圖（1938），只看、只量","url":"https://commons.wikimedia.org/wiki/File:Lot-2406-21_(26699365500).jpg","license":"公有領域（美國海軍）"}
+ ],
+ "dims": [
+  {"item":"砲身全長","value":6.48,"unit":"公尺","conf":"單源","note":"來源寫 6.483 公尺"},
+  {"item":"砲室寬、長、高","value":"4.4、5.2、2.35","unit":"公尺","conf":"實測，粗略","note":"識別圖量到長 4.4 到 4.9、寬 4.6；照片量到長約 6（有斜）、高 2.2 到 2.6"},
+  {"item":"俯仰範圍","value":"-7～55","unit":"度","conf":"單源","note":"同一頁把 B、C、D 型分開列"},
+  {"item":"俯仰、轉速","value":"俯仰每秒 6～12 度、旋轉每秒 4～6 度","unit":"","conf":"單源","note":"取上限"},
+  {"item":"旋轉部分重","value":34,"unit":"公噸","conf":"單源，來源自己註明各型不要太當真"},
+  {"item":"兩砲中心距、砲耳高","value":"0.9、1.35","unit":"公尺","conf":"推估"}
+ ]
+}
