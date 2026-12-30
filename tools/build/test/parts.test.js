@@ -134,3 +134,13 @@ test('對帳：repo 裡有測試檔沒有任何一份跑到、跑了兩次、少
     assert.strictEqual(ran('false').status, 1);
   });
 });
+test('分機器：要開瀏覽器的測試跳過就紅，只有「每日全套才跑」可以；其他測試照舊只列出', () => {
+  const S = (why) => `const test = require('node:test');\ntest('甲', () => {});\ntest('乙', { skip: '${why}' }, () => {});\n`;
+  const run = (why, lib, name) => repo({ 'test/b.test.js': `${lib}${S(why)}`, 'node_modules/playwright/index.js': '' }, (d) => go(d, 'run', name));
+  const B = "require('playwright');\n";
+  const r = run('這裡開不了瀏覽器', B, 'browser-1');
+  assert.strictEqual(r.status, 1);
+  assert.match(r.stderr, /要開瀏覽器的測試不可以跳過：\n乙（這裡開不了瀏覽器）/);
+  assert.strictEqual(run('每日全套才跑', B, 'browser-1').status, 0);
+  assert.strictEqual(run('這裡開不了瀏覽器', '', 'node-1').status, 0);
+});
