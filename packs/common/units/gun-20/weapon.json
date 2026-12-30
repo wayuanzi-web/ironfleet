@@ -1,0 +1,32 @@
+{
+ "id": "common.gun-20",
+ "schema": 1,
+ "class": "gun",
+ "chargeKg": 0.01,
+ "massKg": 0.1,
+ "calMm": 20,
+ "speed": 1030,
+ "rpm": 1800,
+ "damage": {
+  "kind": "pierce",
+  "power": 12
+ },
+ "flight": {
+  "thrust": 0,
+  "lifeSec": 1.7
+ },
+ "dispersion": {
+  "rangeFrac": 0.0022,
+  "deflFrac": 0.0022
+ },
+ "sources": [],
+ "assumed": [
+  "chargeKg",
+  "massKg",
+  "speed",
+  "rpm",
+  "damage",
+  "flight",
+  "dispersion"
+ ]
+}
