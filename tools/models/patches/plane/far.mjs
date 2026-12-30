@@ -1,0 +1,64 @@
+// 飛機的遠距層：由最細那一層減出來。樣板（make.mjs）和 F/A-18E（../fa18e.mjs）共用這一份。
+// 切開的幾塊在 LOD1 也要有（僚機平常畫 LOD1，斷開時要換得過去）：patch.json 的 far 只做整架，所以在這裡做。
+// 能收的輪子、艙門與能掉的副油箱自己一個節點，附加資料寫 of（規則在 docs/howto/models/format.md），遠看也能收、能掉。
+// 節點名稱全檔不能重複，只有網格層（〈名字〉_m）可以，所以每一層底下叫 intact_m、body_m、gearMR_m…
+import { extra, find, nodes, triangles } from '../../lib/doc.mjs';
+import { remake } from '../../lib/far.mjs';
+import { closest, takeOff } from '../../lib/wear.mjs';
+
+const SRC = 'far-src'; const AXIS = ['pivot', 'axis', 'min', 'max', 'rate', 'base', 'slide'];
+/** 每一件最少幾個三角形（LOD1、LOD2、LOD3）：再少，輪子就看不出是輪子 */
+const LEAST = [320, 200, 150];
+const moves = (n) => { const x = n.getExtras(); return Boolean(x.axis && Number.isFinite(x.min)); };
+const count = (n) => triangles(n).length / 9;
+// 照樣抄一份：網格重建一個（裡面的片共用），拿掉東西才不會動到本尊
+function copy(d, n) {
+  const c = d.createNode(n.getName()).setExtras({ ...n.getExtras() }).setTranslation(n.getTranslation()).setRotation(n.getRotation()).setScale(n.getScale());
+  if (n.getMesh()) { const m = d.createMesh(n.getMesh().getName()); for (const p of n.getMesh().listPrimitives()) m.addPrimitive(p); c.setMesh(m); } for (const k of n.listChildren()) c.addChild(copy(d, k)); return c;
+}
+const wipe = (n) => { n.listChildren().forEach(wipe); n.getMesh()?.dispose(); n.dispose(); };
+
+// 減面以後零件頂端和機身會差幾公分（輪艙縮掉了）：差超過 near 就整件搬回去貼著，和 lib/far.mjs 的 settle 同一個道理。回傳要搬多少
+const NEAR = 0.04;
+function gap(a, b) {
+  let best = Infinity; let to = [0, 0, 0]; const one = (p, q, k) => { // p 的每個角到 q 的每一面
+    const F = []; for (let i = 0; i < q.length; i += 9) F.push([0, 3, 6].map((j) => [q[i + j], q[i + j + 1], q[i + j + 2]]));
+    for (let i = 0; i < p.length; i += 3) { const v = [p[i], p[i + 1], p[i + 2]]; for (const f of F) { let low = 0; for (let j = 0; j < 3; j++) { const c = [f[0][j], f[1][j], f[2][j]]; low = Math.max(low, Math.min(...c) - v[j], v[j] - Math.max(...c)); } if (low >= best) continue; const h = closest(v, ...f); const l = Math.hypot(h[0] - v[0], h[1] - v[1], h[2] - v[2]); if (l < best) { best = l; to = h.map((x, j) => k * (x - v[j])); } } }
+  }; one(a, b, 1); one(b, a, -1); return best > NEAR ? to : [0, 0, 0];
+}
+/** 遠看也要能動、能掉的：起落架與艙門，加上 drops 圈出來會整塊掉的（副油箱、浮筒） */
+export const apart = (root, drops) => [...root.listChildren().filter((n) => moves(n) && /^(gear|door)/.test(n.getName())).map((n) => n.getName()), ...Object.entries(drops).filter(([, x]) => x.pick).map(([id]) => `drop_${id}`)];
+/**
+ * lods＝每一層機身的三角形數、piece＝切開的塊留幾成、of＝能單獨動或單獨掉的零件（不寫就照 apart）。
+ * keep＝減面時不准碰的小塊（和 drops 的 pick 同一種方塊）：細長的會被減面工具換成一根四角柱，扁的、只露一面的換完就變薄變暗，圈起來照原樣留著。
+ * more(塊的名字)＝那一塊在 LOD1 還要帶著什麼：節點（照它現在的位置）或網格（整架的座標）
+ */
+export async function distant(d, root, { lods, piece, of, keep }, more = () => []) {
+  const scene = d.getRoot().listScenes()[0]; const src = copy(d, root).setName(SRC); scene.addChild(src); const drops = extra(root, 'drops') || {}; of ??= apart(root, drops); const under = (n) => nodes(d, [n]);
+  takeOff(d, SRC, Object.fromEntries(Object.entries(drops).filter(([id, x]) => x.pick && of.includes(`drop_${id}`)))); const inside = new Map([...under(src)].map((x) => [x.name, x.node]));
+  const all = [...under(src)].reduce((t, { node }) => t + (node.getExtras().piece || !node.getMesh() ? 0 : triangles(node, { deep: false }).length / 9), 0);
+  // 能動的零件：各減三層，先收著
+  const parts = []; for (const id of of) {
+    const n = inside.get(id); if (!n) throw new Error(`遠距層要單獨動的零件 ${id}，平常版沒有`); if (n.getParentNode() !== src) throw new Error(`遠距層的零件 ${id} 掛在 ${n.getParentNode().getName()} 底下，這裡只會做直接掛在機身上的`);
+    const tris = count(n); const want = lods.map((t, i) => Math.round(Math.min(tris, Math.max(LEAST[i], (tris * t) / all)))); src.removeChild(n); const x = n.getExtras(); const at = moves(n) ? n.getTranslation() : [0, 0, 0]; const cut = d.createNode(`cut-${id}`).addChild(n); scene.addChild(cut); await remake(d, want, { root: `cut-${id}`, one: true });
+    parts.push({ id, at, extras: { of: id, ...(moves(n) && Object.fromEntries(AXIS.filter((k) => x[k] !== undefined).map((k) => [k, x[k]]))) }, far: lods.map((_, i) => { const f = find(d, `LOD${i + 1}`); scene.removeChild(f); return f.setName(`far-${id}-${i + 1}`); }) }); wipe(cut);
+  }
+  // 切開的塊
+  const held = []; for (const n of [...src.listChildren()].filter((c) => c.getExtras().piece)) {
+    const name = n.getName(); src.removeChild(n); const cut = d.createNode(`cut-${name}`).addChild(n.setExtras({})); scene.addChild(cut); for (const m of more(name)) cut.addChild(typeof m.listPrimitives === 'function' ? d.createNode(`cut-${name}-more`).setMesh(m) : copy(d, m));
+    await remake(d, [Math.round(count(cut) * piece)], { root: `cut-${name}` }); const f = find(d, 'LOD1'); scene.removeChild(f); held.push([name, f.setName(`far-${name}`)]); wipe(cut);
+  }
+  // 照原樣留著的小塊，最後併回機身那一片
+const kept = lods.map(() => []); for (const [k, box] of (keep || []).entries()) { // 一塊一塊做：減面工具會把離最大那一塊太遠的當碎塊丟掉
+    takeOff(d, SRC, { [`keep_${k}`]: { pick: [box] } }); const n = [...under(src)].find((x) => x.name === `drop_keep_${k}`).node; n.getParentNode().removeChild(n); const cut = d.createNode(`cut-keep-${k}`).addChild(n); scene.addChild(cut); await remake(d, lods.map(() => count(n) + 1), { root: `cut-keep-${k}`, one: true });
+    for (const [i, l] of kept.entries()) { const f = find(d, `LOD${i + 1}`); scene.removeChild(f); l.push(f.setName(`far-keep-${k}-${i + 1}`)); } wipe(cut);
+  }
+  // 機身：能動的零件已經搬走，剩下的併成一片
+  await remake(d, lods, { root: SRC, one: true }); wipe(src);
+  for (const [i] of lods.entries()) {
+    const L = find(d, `LOD${i + 1}`); const whole = L.getMesh(); whole.setName('intact_m'); for (const n of kept[i]) { for (const p of n.getMesh().listPrimitives()) whole.addPrimitive(p); wipe(n); } L.setMesh(null).addChild(d.createNode('intact_m').setMesh(whole)); const body = triangles(L); if (!i) for (const [name, n] of held) { n.getMesh().setName(`${name}_m`); L.addChild(n.setName(`${name}_m`).setExtras({ piece: true })); }
+    for (const { id, at, extras, far } of parts) { const mesh = far[i].getMesh(); const nm = `${id.replace(/^drop_/, '')}_m`; mesh.setName(nm); far[i].dispose(); const n = d.createNode(nm).setExtras(extras); const m = extras.axis ? d.createNode(nm) : n; m.setMesh(mesh); if (m !== n) n.setTranslation(at).addChild(m); L.addChild(n); m.setTranslation(at.map((v) => -v)); const by = gap(triangles(m), body); m.setTranslation(at.map((v, k) => by[k] - v)); }
+  }
+  // 這時還沒烤接觸陰影與髒污，減面工具會先填滿白色（＝全髒）；拿掉，讓管線對每一層重新烤
+  for (const r of scene.listChildren()) if (/^LOD[1-9]$/.test(r.getName())) r.traverse((n) => { for (const p of n.getMesh()?.listPrimitives() || []) p.setAttribute('COLOR_0', null); });
+}
