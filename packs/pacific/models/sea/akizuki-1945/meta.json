@@ -16,7 +16,7 @@
     "2 號砲前後取 −34.9、1 號砲 −42.6，是兩張圖的範圍裡偏前的那一邊"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.30",
+  "libVersion": "0.1.31",
   "tris": {"LOD0": 62022, "LOD0-own": 52946, "LOD1": 8940, "LOD2": 2400},
   "draws": {"LOD0": 103, "LOD1": 9, "LOD2": 1},
   "nodes": 142,
