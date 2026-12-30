@@ -4,7 +4,7 @@
   "name": "零戰二一型 A6M2",
   "year": "1941-12 至 1942",
   "checked": "2026-12-30",
-  "method": "尺寸用網頁文字查；外形在使用者的瀏覽器打開兩張公開三視圖，在畫面上量像素、用翼展 12 公尺與全長 9.06 公尺換算。只看只量，圖沒有存檔，不進 repo",
+  "method": "尺寸用網頁文字查；外形在使用者的瀏覽器打開公開的三視圖與照片，在畫面上量像素、用翼展 12 公尺與全長 9.06 公尺換算。只看只量，圖沒有存檔，不進 repo",
   "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-30 用螺旋槳機樣板做出來（tools/models/patches/a6m2.mjs），沒有經典版的外形；同日照三視圖改機首與翼尖"},
   "basis": "用程式照尺寸畫出來，沒有載入外部模型或圖檔。機首、下巴、槳帽、翼尖量自二一型的三視圖（kab），用美國海軍 1943 年的水上型三視圖（oni）核對；防火牆以後的機身、座艙罩、尾翼、起落架和五二型同一份數字，那一份量自公有領域的 TAIC 手冊第 102D-4 頁",
   "sources": {
@@ -24,7 +24,9 @@
     "nasm": {"title": "美國國家航空太空博物館：A6M5 五二型", "url": "https://si.edu/object/mitsubishi-a6m5-reisen-zero-fighter-model-52-zeke%3Anasm_A19600335000", "kind": "博物館", "license": "照片標公有領域"},
     "kab": {"title": "Wikimedia Commons：Mitsubishi A6M Zero drawing（二一型三視圖）", "url": "https://commons.wikimedia.org/wiki/File:Mitsubishi_A6M_Zero_drawing.svg", "kind": "後人繪圖", "license": "CC BY-SA 3.0；只量數字，圖不進 repo", "note": "機首、下巴、槳帽、翼尖以這一份為準"},
     "oni": {"title": "Wikimedia Commons：Nakajima A6M2-N 3-view line drawing（美國海軍情報局，1943）", "url": "https://commons.wikimedia.org/wiki/File:Nakajima_A6M2-N_3-view_line_drawing.png", "kind": "當年官方線圖", "license": "公有領域（美國政府作品）", "note": "水上型，機首與主翼和二一型相同；座艙罩與機背比另外兩份高約 10 公分，只拿來核對下巴寬度、排氣管位置、翼尖"},
-    "taic": {"title": "TAIC Manual No. 1（1945）第 102D-4 頁，ZEKE 52", "url": "https://archive.org/details/japanese-aircraft-performance-characteristics-taic-manual/page/n28/mode/1up", "kind": "當年官方手冊（掃描）", "license": "Public Domain Mark 1.0", "note": "防火牆以後照這一份。手冊有三二型（102C）與五二型，沒有二一型"}
+    "taic": {"title": "TAIC Manual No. 1（1945）第 102D-4 頁，ZEKE 52", "url": "https://archive.org/details/japanese-aircraft-performance-characteristics-taic-manual/page/n28/mode/1up", "kind": "當年官方手冊（掃描）", "license": "Public Domain Mark 1.0", "note": "防火牆以後照這一份。手冊有三二型（102C）與五二型，沒有二一型"},
+    "tip": {"title": "Wikimedia Commons：A6M2 翼尖摺起的細部照片（美國空軍博物館展示機）", "url": "https://commons.wikimedia.org/wiki/File:Mitsubishi_A6M2_Zero_folding_wingtip_detail,_National_Museum_of_the_US_Air_Force,_Dayton,_Ohio,_USA._(44865661162).jpg", "kind": "博物館實機照片", "license": "CC BY-SA 2.0；只看，圖不進 repo", "note": "兩個鉸鏈在上緣、兩個鎖孔與一根推桿在下緣、肋板有減重孔、插銷漆紅。展示機修復過，顏色不當依據"},
+    "naca": {"title": "Wikimedia Commons：A6M2 Zero at NACA Langley 1943（擄獲機）", "url": "https://commons.wikimedia.org/wiki/File:A6M2_Zero_at_NACA_Langley_1943.jpeg", "kind": "當年照片", "license": "公有領域（美國政府作品）；只看，圖不進 repo", "note": "機身上的機槍開口、罩上的溝通到後緣、滑油冷卻器進氣口"}
   },
   "dims": [
     {"item": "全長", "value": 9.06, "unit": "公尺", "src": ["nnam", "pham", "enZ"], "conf": "多源一致", "alt": [{"value": 9.05, "src": "jaZ"}, {"value": 8.79, "src": "kahaku"}], "note": "兩間美國博物館寫 29 呎 8 又 11/16 吋＝9.06；8.79 在日文衍生型表裡是另一欄，推估是早期試製機的長度"},
@@ -87,7 +89,10 @@
     "翼尖和 kab 俯視平均差約 2 公分；摺線 5.489 公尺（副翼外端），摺起後連翼厚約 11.2 公尺",
     "副翼從 2.13 到 5.46 公尺（長 3.33，資料 3.3）；襟翼到 2.09",
     "kab 畫的機翼砲管伸出前緣，是第 326 架以前的樣子；這裡照後來不凸出的小圓孔做",
-    "機首機槍只在罩上的溝裡露出一小段，機身上那兩個橢圓開口沒有做；下巴開口的風道做到 1 公分深，裡面塗黑",
+    "機身上兩個機槍開口照 kab 的俯視量（z −2.11 到 −1.90，離中線 0.24，半寬 4 公分），形狀照 naca 照片；槍管藏在開口裡，槍口位置 z −2.06 是推估",
+    "下巴風道往裡 33 公分、往下彎，走向是推估，底是黑的，沒有接到化油器",
+    "翼尖鉸鏈與插銷的位置（弦長的 23%、57%）、挖多深（6 公分）照 tip 照片目測；翼尖後緣繞過副翼端的缺角沒有做",
+    "風擋兩旁的蓋板與機背左邊的圓蓋位置照 kab 俯視量，用途沒查證",
     "座艙借五二型的，儀表與開關的小差別沒有改；座艙罩裡的歸航天線環位置是推估",
     "日之丸的大小、機號的位置照照片常見比例估。機號 AI-108 與後機身一道紅帶是赤城的寫法，機號本身是示意，畫在貼圖裡（flags.bakedMarks）；別艘航母的飛機要換",
     "蒙布的舵面實機是另一種中性灰，漆色表沒有這個顏色，先和機身同色",
@@ -95,7 +100,6 @@
   ],
   "todo": [
     "三菱製與中島製的塗裝與標誌差別",
-    "翼尖摺疊的鉸鏈外形",
     "落下油箱的長與直徑",
     "各場（珍珠港、珊瑚海、中途島）所屬航母的識別帶與尾碼"
   ]
