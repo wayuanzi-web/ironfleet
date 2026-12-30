@@ -1,0 +1,10 @@
+{
+ "id": "taiho-1944",
+ "schema": 1,
+ "level": 4,
+ "targetLevel": 5,
+ "origin": "own",
+ "template": "warship",
+ "parts": ["jp-100mm-twin", "jp-25mm-single-open", "jp-25mm-triple", "jp-cutter-9m-covered", "jp-launch-11m", "jp-radar-21"],
+ "materials": ["steel-hull", "steel-deck", "wood-deck", "metal-bare", "glass", "paint-matte", "canvas"]
+}

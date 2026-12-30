@@ -1,5 +1,6 @@
 {
  "schema": 1,
+ "look": {"grime": 0.6, "seams": 0, "deck": "own", "deckTint": [0.655, 0.667, 0.718]},
  "zones": [
   {
    "zone": "bow",
