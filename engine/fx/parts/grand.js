@@ -43,7 +43,7 @@ export const GRAND = {
       puff(c, { t: t + late, life: life * (0.65 + 0.6 * c.rnd()), x: p[0] + cos(g) * out * 0.12, y: p[1] + y0, z: p[2] + sin(g) * out * 0.12, vx: cos(g) * out * k, vy: max(20, 1010 * top - y0) * k * 0.9, vz: sin(g) * out * k, wx: c.wind[0] + cos(g) * rim * 9 * up, wz: c.wind[2] + sin(g) * rim * 9 * up, k, rise: 2500 * top, q: 0.025, s0: size, s1: size * (4.6 + 1.6 * c.rnd()), spin: (c.rnd() - 0.5) * 0.12, ...rgb(col, 0.45 + 0.8 * c.rnd()), a: 0.97, in: 0.004, fade: 0.8, heat: 1.55 - 0.45 * rim, cool: (1.5 + 0.9 * c.rnd()) * (1.1 - 0.5 * rim) }, 'hold');
     }
     // 頸：從船上一路接到頂，跟著一起拉長，頂才不會自己飄在天上
-    for (let i = 0, m = count(c, (a.n ?? 64) * 0.6, 6), w = c.z.ballM * 0.55; i < m; i++) {
+    for (let i = 0, m = count(c, (a.n ?? 64) * 0.7, 6), w = c.z.ballM * 0.78; i < m; i++) {
       const u = 0.12 + 0.8 * (i + c.rnd()) / m, late = 0.9 + 2.4 * c.rnd(), top = u * up, y0 = (300 + 170 * late) * top, g = c.rnd() * TAU, r = w * 0.6 * sqrt(c.rnd()), wide = 1 + 1.3 * max(0, u - 0.55) + 0.7 * max(0, 0.4 - u);
       puff(c, { t: t + late, life: life * (0.55 + 0.5 * c.rnd()), x: p[0] + cos(g) * r, y: p[1] + y0, z: p[2] + sin(g) * r, vx: cos(g) * w * 0.3, vy: max(5, 1010 * top - y0) * k * 0.9, vz: sin(g) * w * 0.3, k, rise: 2500 * top, q: 0.025, s0: w * wide * (0.9 + 0.4 * c.rnd()), s1: (w * 3.4 + 90 * up) * wide * (0.8 + 0.5 * c.rnd()), spin: (c.rnd() - 0.5) * 0.14, ...rgb(col, 0.4 + 0.7 * c.rnd()), a: 0.96, in: 0.006, fade: 0.8, heat: 1.2, cool: 0.8 + 0.5 * c.rnd() }, 'hold');
     }
