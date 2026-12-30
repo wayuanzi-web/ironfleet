@@ -109,9 +109,9 @@ export interface RampageSetup {
   readonly showCombo: boolean;
   /** 玩家沒了，隔幾秒換新的 */
   readonly respawnSec: number;
-  /** 場長上限，秒。從整條鏈開打算起；`usedSec` 加這一段打了幾秒，到了還沒贏就用 `timeout` 收場 */
+  /** 場長上限，秒。從整條鏈開打算起；`usedSec` 加這一段打了幾秒，到了還沒贏就用 `timeout` 收場。這一段自己的收場以後等彈落地的時間不算；「看結算」出來以後按的也算到了收場 */
   readonly failAfterSec: number;
-  /** 前面打完的段一共用掉幾秒（每一段結果的 `step` 換成秒加起來）；第一段是 0。段間的頁面、過場、暫停不算；重來過的只算留著的那一次 */
+  /** 前面打完的段一共用掉幾秒（每一段結果的 `step` 減 `waited`，換成秒加起來；核心 `makeRoute` 的 `playedSec` 算好的）；第一段是 0。段間的頁面、過場、暫停不算；重來過的只算留著的那一次 */
   readonly usedSec: number;
 }
 /** 一個分隊；換好座標的戰役檔欄位（0-5a 第 17 題） */
@@ -191,6 +191,8 @@ export type SegEnd = "won" | "failed" | "over" | "trip" | "lost" | "timeout" | "
 /** 填進整場紀錄這一步的 `result`。中途離開沒有結果 */
 export interface BattleResult {
   readonly outcome: Outcome; readonly step: Step;
+  /** `step` 裡有幾步是這一段自己的收場以後在等彈落地：不算進無雙的場長上限。沒有等是 0；提早按離開以後、收場以前的不算在這裡 */
+  readonly waited: Step;
   readonly ended: SegEnd;
   /** 整條鏈還走不走。`stop`＝鏈到此為止，`nextStep()` 回 `end`；`next`＝往下問。`stop` 的：只有一段的、最後一步、收場是 `failed` `lost` `timeout` `script-lose`、段有自己的任務而 `outcome` 是 `lose`（`trip` 除外） */
   readonly chain: "next" | "stop";
