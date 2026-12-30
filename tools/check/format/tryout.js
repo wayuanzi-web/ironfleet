@@ -1,32 +1,52 @@
 // 真的組一次開場：每一種玩法、每一個角色，加上兩樣疊在一起可能互相影響的。組不起來、或用到最後那兩招（整個不套、全部不套），就是檔案要修。
-// 只有一段的鏈才組得出來；好幾段的規則還沒搬進來（engine/schema/setup.js），先不看。
+// 好幾段的鏈每一段都組：前面的段當成打完了、什麼都沒數到，選擇用預設的。有航程的還組不出來（CAP-08），先不看。
 'use strict';
-const { buildSetup, lastResort, mixesOf, openCampaign, picksOf, stepId } = require('../../../engine/schema/index.js');
+const { buildSetup, lastResort, mixesOf, openCampaign, picksOf, routeParts, stepId } = require('../../../engine/schema/index.js');
+const { makeRoute } = require('../../../engine/core/index.js');
 
 const ROOMY = { factor: 1, ship: 99, air: 99, vehicle: 99, fixed: 99, squad: 99, attackers: { air: 9, ship: 9, fixed: 9, vehicle: 9 }, inflight: { missile: 99, bomb: 99, torpedo: 99 } };
-/** 核心那幾支純函式的替身：只看組不組得起來，不看數字 */
-const CORE = { chainState: () => ({ restarts: {}, livesLeft: null, chose: {}, counts: {} }), howMany: (c) => c.table[0][1], carryIn: () => ({ groups: {}, world: {}, numbers: {} }), applyCarry: (g) => g };
-const optionsOf = (file, s) => file.choices?.find((c) => c.id === s.choices);
+/** 帶入的替身：只看組不組得起來，不看數字。路線那幾支用核心真的：條件說不清楚是哪一段的誰，它會丟例外 */
+const CARRY = { howMany: (c) => c.table[0][1], carryIn: () => ({ groups: {}, world: {}, numbers: {} }), applyCarry: (g) => g };
+/** 打完了、什麼都沒發生的一段 */
+const DONE = { outcome: 'done', step: 0, waited: 0, ended: 'over', chain: 'next', units: [], tally: {}, stars: null, partialStars: 0 };
+const byId = (l, id) => l?.find((x) => x.id === id);
 
+/** 這條鏈走得到的每一段，和走到那裡以前的步 */
+function* stops(file, ch, pick) {
+  const path = [];
+  let to = null;
+  for (const s of ch.steps) {
+    if (to !== null && stepId(s) !== to) continue;
+    to = null;
+    if (s.seg) {
+      yield { s, path: [...path] };
+      path.push({ kind: 'seg', step: stepId(s), seg: s.seg, role: s.roles[0], loadout: null, assists: [], seed: 1, slots: ROOMY, restarts: 0, result: DONE });
+      continue;
+    }
+    const q = byId(file.choices, s.choices);
+    const picked = pick.choices.find(([x]) => x === s.choices)?.[1] ?? q.default;
+    path.push({ kind: 'choice', step: stepId(s), choice: s.choices, picked });
+    to = byId(q.options, picked)?.effect?.find((e) => e.goto)?.goto ?? null;
+  }
+}
 /** file＝已經過了格式檢查的戰役檔；read＝讀檔的那一支；others＝其他的包。回傳 [{ path, say }] */
 function tryout(file, read, id, others) {
   const own = `packs/${id.split('.')[0]}/campaigns/${id.split('.')[1]}.json`;
-  const ready = file.chains.filter((ch) => ch.steps.filter((s) => s.seg).length === 1 && ch.steps.at(-1).seg && !ch.steps.some((s) => s.transit));
+  const ready = file.chains.filter((ch) => !ch.steps.some((s) => s.transit));
   if (!ready.length) return [];
   const bundle = openCampaign((f) => (f === own ? file : read(f)), id, others);
+  const core = { ...CARRY, ...makeRoute(routeParts()) };
   const out = new Map();
   for (const { label, pick } of [...picksOf(file), ...mixesOf(file)]) {
-    const ch = ready.find((c) => c.id === pick.chain);
+    const ch = byId(ready, pick.chain);
     if (!ch) continue;
-    const last = ch.steps.at(-1);
-    const asked = ch.steps.slice(0, -1).map((s) => ({ kind: 'choice', step: stepId(s), choice: s.choices, picked: pick.choices.find(([q]) => q === s.choices)?.[1] ?? optionsOf(file, s).default }));
-    for (const role of last.roles) {
+    for (const { s, path } of stops(file, ch, pick)) for (const role of s.roles) {
       const run = {
         schema: 1, campaign: file.id, scene: ch.scene, chain: ch.id, arms: pick.arms, rampage: pick.rampage, difficulty: pick.difficulty, challenges: pick.challenges, variants: pick.variants, pickedOrder: pick.order,
-        path: [...asked, { kind: 'seg', step: stepId(last), seg: last.seg, role, loadout: null, assists: [], seed: 1, slots: ROOMY, restarts: 0, result: null }],
+        path: [...path, { kind: 'seg', step: stepId(s), seg: s.seg, role, loadout: null, assists: [], seed: 1, slots: ROOMY, restarts: 0, result: null }],
       };
-      const put = (path, say) => { if (!out.has(`${path} ${say}`)) out.set(`${path} ${say}`, { path, say: `組開場 ${label}・${role}：${say}` }); };
-      try { for (const l of buildSetup(run, bundle, CORE).skipped ?? []) if (lastResort(l)) put(l.slice(0, l.indexOf('：')), l.slice(l.indexOf('：') + 1)); } catch (e) { put(`chains.${ch.id}`, `組不起來，${e.message}`); }
+      const put = (at, say) => { if (!out.has(`${at} ${say}`)) out.set(`${at} ${say}`, { path: at, say: `組開場 ${label}・${stepId(s)}・${role}：${say}` }); };
+      try { for (const l of buildSetup(run, bundle, core).skipped ?? []) if (lastResort(l)) put(l.slice(0, l.indexOf('：')), l.slice(l.indexOf('：') + 1)); } catch (e) { put(`chains.${ch.id}`, `組不起來，${e.message}`); }
     }
   }
   return [...out.values()];
