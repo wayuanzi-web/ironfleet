@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFx } from '../../../tools/fx/table.mjs';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), DEMO = 'test/fx/demo', FILES = readdirSync(join(ROOT, DEMO)), OUT = join(ROOT, 'dist'), ENGINE = ['base', 'fx', 'world', 'schema', 'core/limits.json'];
-const TAKE = [...ENGINE.map(d => `engine/${d}`), 'engine/world/test/island.js', ...readdirSync(join(ROOT, 'test/fx')).filter(f => f.endsWith('.js')).map(f => `test/fx/${f}`), ...FILES.filter(f => /\.js(on)?$/.test(f)).map(f => `${DEMO}/${f}`)];
+const TAKE = [...ENGINE.map(d => `engine/${d}`), ...['packs/common/fx/tex'].filter(f => existsSync(join(ROOT, f))), 'engine/world/test/island.js', ...readdirSync(join(ROOT, 'test/fx')).filter(f => f.endsWith('.js')).map(f => `test/fx/${f}`), ...FILES.filter(f => /\.js(on)?$/.test(f)).map(f => `${DEMO}/${f}`)];
 rmSync(OUT, { recursive: true, force: true });
 for (const f of TAKE) { if (!existsSync(join(ROOT, f))) throw new Error(`少了 ${f}`); mkdirSync(dirname(join(OUT, f)), { recursive: true }); cpSync(join(ROOT, f), join(OUT, f), { recursive: true, filter: s => !s.endsWith('.md') && (f.includes('test/') || !/\/test(\/|$)/.test(s)) }); }
 // 外部檔的檔頭有作者的電子郵件，公開前拿掉；授權那一行留著
