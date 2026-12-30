@@ -14,7 +14,7 @@
 | `engine/save/` | 設定、戰績、進度、打到一半的存檔與備份碼；存不進去也照玩，一律不丟例外。 | 09 | `makeVault` `memoryVault` `KEEP_DAYS` `openSave` `DEFAULTS` `UP` `lift` `mend` `complete` `crc` `to64` `from64` …共 20 個 | 1 |
 | `engine/schema/` | 把內容包的檔（戰役、兵器、場景、語言檔…）查過、升到現在的版本、展開成要打的那一種，再換成引擎用的寫法。 | 08 | `openCampaign` `checkCampaign` `mixesOf` `selfCross` `kindOf` `reachOf` `checkAnchor` `checkAnchorFile` `frozenDiff` `newer` `isBlank` `unsourced` …共 170 個 | 4 |
 | `engine/ship/` | 算一艘船中彈以後怎麼進水、傾斜、扶正、翻覆、斷裂、殉爆，直到沉或擱淺；模擬裡只有這一份。 | 03 | `run` `TUNABLE` `FULL_FIRE` `toPhys` `tune` `generic` `makeFlood` `KNOBS` `makePhysics` `recorder` `record` `sample` …共 16 個 | 9 |
-| `engine/world/` | 回答「這裡地面多高、浪多高、看不看得到、多亮、風往哪吹」，再把同一份資料畫出來。 | 09 | `EDGE` `RAIN_RADAR` `dense` `veil` `groundCells` `N` `SOFT` `THICK` `bake` `HOLES` `punch` `makeClouds` …共 94 個 | 14 |
+| `engine/world/` | 回答「這裡地面多高、浪多高、看不看得到、多亮、風往哪吹」，再把同一份資料畫出來。 | 09 | `EDGE` `RAIN_RADAR` `dense` `veil` `groundCells` `N` `SOFT` `THICK` `bake` `HOLES` `punch` `makeClouds` …共 94 個 | 15 |
 | `seats/air/` | （沒有說明） | 01 | — | 0 |
 | `seats/bomber/` | （沒有說明） | 01 | — | 0 |
 | `seats/infantry/` | （沒有說明） | 04 | — | 0 |
