@@ -40,7 +40,7 @@ export function turretNode(doc, L0, t, p, close) {
 }
 const baseOf = (repo, m) => [...linear(repo.paint(m.base, m.pack).srgb.map((x) => x / 255)), 1];
 // 匯入的模型放了零件庫的零件：材質檔自己指定底色（base）的，照漆色表上色。沒有這一步，水上機會變成船的灰色
-export function tintBase(doc, repo) { for (const x of doc.getRoot().listMaterials()) { const m = repo?.materials.get(x.getExtras().lib); if (m?.base && !x.getBaseColorTexture()) x.setBaseColorFactor(baseOf(repo, m)); } }
+export function tintBase(doc, repo) { for (const x of doc.getRoot().listMaterials()) { const m = repo?.materials?.get(x.getExtras().lib); if (m?.base && !x.getBaseColorTexture()) x.setBaseColorFactor(baseOf(repo, m)); } }
 async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null, farDetails = [], known = details }) {
   const doc = new Document(); doc.createBuffer(); const scene = doc.createScene('scene'); doc.getRoot().setDefaultScene(scene);
   const L0 = doc.createNode(root); scene.addChild(L0); const tpl = e.spec.template || P.type; const mod = await import(`./templates/${tpl}.mjs`).catch((x) => { throw new Error(`${e.ref} 的樣板 ${tpl} 載不進來：${x.message}`); });
