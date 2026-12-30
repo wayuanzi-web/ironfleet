@@ -76,11 +76,11 @@ const GUARD = limits.guard;
  */
 /** 到底拿到什麼、或最多還拿得到什麼 @typedef {{ win: boolean, stars: boolean[], part: number }} Hope */
 /**
- * 收場走到哪。`stopAt`＝第幾秒開始停手等結果；`can`＝停手那一步最多還拿得到什麼，之後贏與星星不會再變多；`due`＝這一段自己的收場到了；`gone`＝玩家沒了；`out`＝沒贏就沒了，之後不會再贏；`spent`＝進這一段的時候輸的條件就已經成立
- * @typedef {{ wonAt: number | null, stopAt: number | null, why: SegEnd | null, can: Hope | null, due: boolean, gone: boolean, out: boolean, spent: boolean | null, cap: 1 | 3, ask: number | null, ended: SegEnd | null }} State
+ * 收場走到哪。`stopAt`＝第幾秒開始停手等結果；`can`＝停手那一步最多還拿得到什麼，之後贏與星星不會再變多；`due`＝這一段自己的收場到了，`dueAt`＝第幾秒到的；`gone`＝玩家沒了；`out`＝沒贏就沒了，之後不會再贏；`spent`＝進這一段的時候輸的條件就已經成立
+ * @typedef {{ wonAt: number | null, stopAt: number | null, why: SegEnd | null, can: Hope | null, due: boolean, dueAt?: number | null, gone: boolean, out: boolean, spent: boolean | null, cap: 1 | 3, ask: number | null, ended: SegEnd | null }} State
  */
 /** @param {Goal} [goal] @returns {State} */
-export const begin = goal => ({ wonAt: null, stopAt: null, why: null, can: null, due: false, gone: false, out: false, spent: null, cap: goal?.cap ?? 3, ask: null, ended: null });
+export const begin = goal => ({ wonAt: null, stopAt: null, why: null, can: null, due: false, dueAt: null, gone: false, out: false, spent: null, cap: goal?.cap ?? 3, ask: null, ended: null });
 
 /** 打到這一段自己的收場了沒：時間到了，或「看結算」已經出來（之後按不按、那 90 秒裡有沒有沉，都不收回） @param {State} st */
 export const reached = st => st.due || st.ask !== null;
@@ -124,6 +124,8 @@ export function hope(goal, st, w, best) {
 /** 中間段停手以後，還有沒有會改變「做到多少」的：打出去的、剛打中的；要保住誰的，再加敵人還沒落地的。受了致命傷還沒沉的不等（收場那一刻就算沉）。飛過去的只等任務點名「這一段」要到的 @param {Goal} goal @param {State} st @param {Now} w */
 const still = (goal, st, w) => (goal.watch ?? []).some(c => { const k = nameOf(c); return (AFTER[k] !== 'travel' || (c[k]?.segment === w.seg && !w.seen(c))) && may(c, st, { ...w, sinking: undefined }); })
   || (!!goal.runs && !!w.foe && w.sec - /** @type {number} */ (st.stopAt) < GUARD.settleSec);
+/** 停手以後還在往哪裡去（回家、到哪裡、甩掉）：打出去的、打中的都不算 @param {Goal} goal @param {State} st @param {Now} w */
+const going = (goal, st, w) => [goal.win, ...goal.stars, ...(goal.partial ?? []).map(p => p.when)].flatMap(c => leaves(c)).some(c => !w.seen(c) && may(c, st, { ...w, inflight: false, hitAgo: undefined, sinking: undefined }));
 /** 「重來」鍵現在給不給：還沒贏，而且打出去的不會自己贏；中間段隨時都給 @param {Goal} goal @param {State} st @param {Now} w */
 export const canRetry = (goal, st, w) => st.wonAt === null && (goal.mid || goal.hold || !hope(goal, st, w, true).win);
 /** 「快轉」鍵給不給。**快轉只是跑得快：判法一條都不變**，所以下面的 `tick` 沒有它。這幾種時候玩家不在座位上，「敵人有動作」也不把快轉收回 1 倍 @param {State} st @param {Now} w */
@@ -141,20 +143,21 @@ export function tick(s0, goal, w, afterWin = 0) {
   const end = (/** @type {SegEnd} */ why) => ({ ...st, ended: why });
   /** 停手等結果。要守的不等：當場判 @param {SegEnd} why */
   const stop = why => { st.why ??= why; if (st.stopAt === null) { st.can = goal.mid ? null : hope(goal, st, w, true); st.stopAt = sec; } };
+  const due = () => { st.due = true; st.dueAt ??= sec; };
   /** 沒有東西還會變了 */
   const quiet = () => st.stopAt !== null && (goal.mid ? !still(goal, st, w) : JSON.stringify(hope(goal, st, w, false)) === JSON.stringify(hope(goal, st, w, true)));
   if (st.out) return quiet() ? end('lost') : st;
-  // 1 寫死的
-  if (w.own === 'script-lose') return end('script-lose');
-  if (w.own === 'script-win') { if (!goal.mid) st.wonAt ??= sec; return end('script-win'); }
+  // 1 寫死的。已經到了這一段的收場、只在等彈落地的，不再理會：玩家這時候什麼都不能做。提早按離開的照算，不然先走就躲得掉
+  if (w.own === 'script-lose' && !s0.due) return end('script-lose');
+  if (w.own === 'script-win' && !s0.due) { if (!goal.mid) st.wonAt ??= sec; return end('script-win'); }
   // 2 輸贏。打得到就贏的：同一步都成立算贏。要守的：輸先看，贏等收場。中間段沒有這兩個
   if (st.wonAt === null) { if (!goal.hold && won) st.wonAt = sec; else if (lost && !st.spent) return end('failed'); }
   // 3 這一段自己的收場：`endWhen`、`end`，都沒寫就是整段的時間保底。要守的只有在這一步才會贏
-  if (st.ask === null && !st.due && (w.own || sec >= (w.segSec ?? GUARD.segMaxSec))) { if (goal.hold && won) st.wonAt = sec; if (w.own === 'ask') st.ask = sec; else st.due = true; }
-  if (st.ask !== null && sec - st.ask >= GUARD.askSec) st.due = true;                           // 「看結算」沒按：90 秒後自己收
+  if (st.ask === null && !st.due && (w.own || sec >= (w.segSec ?? GUARD.segMaxSec))) { if (goal.hold && won) st.wonAt = sec; if (w.own === 'ask') st.ask = sec; else due(); }
+  if (st.ask !== null && sec - st.ask >= GUARD.askSec) due();                           // 「看結算」沒按：90 秒後自己收
   if (st.due) { if (goal.hold) return end(st.why ?? 'over'); stop('over'); }
-  // 4 場長上限到了還沒贏
-  if (w.timeUp && st.wonAt === null) return end('timeout');
+  // 4 場長上限到了還沒贏。這一段的收場以前就到了、只在等彈落地的，那段時間不算。提早按離開的照算：不然先走會比留下來划算
+  if (w.timeUp && st.wonAt === null && !s0.due) return end('timeout');
   // 5 玩家沒了。離開以後那架還是玩家的，一樣算；中間段已經到了自己的收場、只在等東西落地的，之後的事不算
   if (w.lost && !st.gone && !(goal.mid && s0.due)) {
     st.gone = true;
@@ -166,9 +169,11 @@ export function tick(s0, goal, w, afterWin = 0) {
   // 6 玩家自己走：重來；離開。要守的還沒到收場就走＝沒守到；中間段一律由模擬接著跑到這一段的收場，玩家那架還在場上、被打沉照樣算，所以早走不會比留下來好；「看結算」已經出來才按的，就是到了這一段的收場，馬上停手。離開以後在等結果，還可以按「現在結算」
   if (w.key === 'retry' && canRetry(goal, st, w)) return end('failed');
   if (w.key === 'now' && st.stopAt !== null && !goal.mid) return end(/** @type {SegEnd} */ (st.why));
-  if (w.key === 'leave') { if (goal.mid) { if (st.ask !== null) { st.due = true; stop('over'); } else st.why ??= 'trip'; } else { const why = st.wonAt !== null ? 'won' : 'over'; if (goal.hold) return end(why); stop(why); } }
+  if (w.key === 'leave') { if (goal.mid) { if (st.ask !== null) { due(); stop('over'); } else st.why ??= 'trip'; } else { const why = st.wonAt !== null ? 'won' : 'over'; if (goal.hold) return end(why); stop(why); } }
   // 7 贏了，補戰果的時間用完；玩家已經不在座位上就不用再給。整條鏈的任務不走這裡：前面就做到了也要把這一段演完
   if (st.wonAt !== null && !goal.hold && !goal.whole && st.ask === null && (st.gone || sec - st.wonAt >= afterWin)) stop('won');
+  // 「看結算」出來了、人也停手了，只剩彈還沒落地：和 `endWhen` 到了一樣，算是到了這一段自己的收場。還在往回飛的不算，照舊等它到
+  if (st.ask !== null && st.stopAt !== null && !st.due && !goal.mid && !going(goal, st, w)) due();
   // 停手以後：沒有東西還會變，就收
   return quiet() ? end(/** @type {SegEnd} */ (st.why)) : st;
 }

@@ -30,7 +30,7 @@
 | `canopy` | `front` 風擋前緣、`arch` 風擋後框、`slide` 滑罩的後緣、`end` 尾端；`top`、`half`、`sill` 是頂、半寬、底框。`aft` 是後面固定的幾段 `[[前, 後]…]` |
 | `cockpit` | 開口 `z0`～`z1`、開口邊緣高 `sill`、`at` 是整組座艙相對零戰搬多少 `[0, y, z]`。`sight`：`reflector` 反射式、`tube` 管式。雙座加 `rear: {z, gun: [x, y, z]}` |
 | `cowl` | 引擎罩：`z0`、`z1`、進氣口半徑 `inlet`、`rows` 是 `[z, 上半徑, 下半徑]` |
-| `prop` | `at`、半徑 `r`、`blades`、漆色 `ink`。有槳帽另寫 `spinner: [[z, 半徑]…]` |
+| `prop` | `at`、半徑 `r`、`blades`、漆色 `ink`（正面）。有槳帽另寫 `spinner: [[z, 半徑]…]`。可以另寫 `back` 背面的漆色、`spin` 槳帽的漆色、`tips` 葉尖色帶 `[[離葉尖多遠, 到多遠, 漆色]…]`（不寫就是一道黃） |
 | `stubs` | 排氣管 `[從水平往上幾弧度, 大小]`，每邊一列 |
 | `wing` | `span` 半翼展、`le`、`te` 前後緣、`ail` 副翼的範圍。其他看下一張表 |
 | `stab`、`fin` | 平尾、垂尾：前後緣、`hinge` 舵軸的 z、`elev` 升降舵範圍、`horn` 方向舵上段往前凸的角 `[y, z]`、`foot` 方向舵底、`top` |
@@ -45,16 +45,16 @@
 | `thick`、`twist`、`camber` | 厚度比 `[根, 尖]`、扭轉（度）、彎度 |
 | `mount` | `low` 下單翼，機腹與翼下接成一片；`mid` 中單翼，直接插進機身 |
 | `flap` | `kind: 'split'` 分裂式（上表面不動）、`'plain'` 整片往下轉；`at` 範圍、`max` 角度 |
-| `fold` | 折翼：`x` 折線、`max` 角度。折線外的副翼、襟翼會跟著折；折線不能落在副翼中間 |
+| `fold` | 折翼：`x` 折線、`max` 角度。折線外的副翼、襟翼會跟著折；折線不能落在副翼中間。`deep` 往裡挖多深（公尺）、`hinges` 鉸鏈在弦長的幾成：寫了就看得到減重孔、鉸鏈、插銷與推桿；不寫是一片平的肋板 |
 | `brake` | 減速板：`x` 範圍、`back` 離前緣多遠、`drop` 離翼下多遠、`chord` |
 
 ### 有才寫
-`guns.nose`、`guns.wing`（可以是一串）、`scoop` 進氣口、`hook` 尾鉤、`slots` 機尾的收納槽、`tank` 副油箱、`bombArm` 炸彈擺架、`mast` 天線、`pitot`、`lights`、`engine {cyl, rows, k}`（單排汽缸數、幾排、大小；零戰是 7、2、1）。
+`guns.nose`（`long` 是槍管往後多長；`cowl.grooveBack` 讓罩上的槍溝通到後緣）、`guns.wing`（可以是一串）、`scoop` 進氣口、`hook` 尾鉤、`slots` 機尾的收納槽、`tank` 副油箱、`bombArm` 炸彈擺架、`mast` 天線、`pitot`、`lights`、`engine {cyl, rows, k}`（單排汽缸數、幾排、大小；零戰是 7、2、1）。
 
 折翼的飛機切五塊，不能再寫 `cuts.outer`：折線以外已經是單獨的關節。七塊是給多引擎機的。
 
 ### 塗裝
-- `top`、`bottom`、`cowl` 寫漆色名（`plane/materials.mjs` 的 `INK`），要別的顏色在 `ink` 加，例如 `ink: { blue: [53, 59, 63] }`。**顏色只從 `packs/pacific/liveries/palette.json` 拿。**
+- `top`、`bottom`、`cowl` 寫漆色名（`plane/materials.mjs` 的 `INK`），要別的顏色在 `ink` 加，例如 `ink: { blue: [53, 59, 63] }`。輪艙與輪蓋內面預設和內側同色，要別的寫 `ink.well`。**顏色只從 `packs/pacific/liveries/palette.json` 拿。**
 - `edge` 上下兩色的分界 `[z, y]`；`mark.kind`：`disc` 紅圓（`rim` 白邊）、`star` 藍圓白星（`core` 中間紅心）。位置與大小寫在 `wing.mark`、`fus.mark`。
 - `ribs`、`frames`、`stringers` 是接縫與鉚釘的位置，不寫就照間距排。
 - 圖樣清單 `wing.upper`、`wing.lower`、`fus.left`、`fus.right`、`fus.both`、`fin.signs`…：`hatch` 檢修蓋、`cap` 油箱口蓋、`line`、`band` 色帶、`dot`、`text`、`plate`。左右的文字方向自動相反。z 可以寫 `{ te: -0.5 }`，從後緣算起。

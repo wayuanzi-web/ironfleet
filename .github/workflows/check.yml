@@ -1,5 +1,7 @@
 # 每次推送的快檢查。主線保護只認「check」這個工作名稱，不要改名。
-# models、content 是前置工作：沒動到就略過，失敗或取消時 check 跟著紅。models 由 25 接上；check:content 由 08 之後接上。
+# npm run check、check:models 的內容分到幾台同時跑（tools/build/parts.js，說明在 tools/build/README.md「分成幾台機器跑」）。跑什麼只認 package.json。
+# check 自己不跑測試，只等前面全部做完再把關：有一台失敗、取消、逾時、不該略過卻略過，或有測試檔沒人跑到，都是紅的。
+# models、models_tests、content 沒動到就略過。models 由 25 接上；check:content 由 08 之後接上。
 # 合併請求檢查的是「併進最新主線之後的樣子」（tools/build/merged.js），不是分支自己。主線又往前走了，舊的綠燈就過期，合併前重跑一次。
 name: check
 on:
@@ -10,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       sample:
-        description: 故意失敗的樣本，用來證明前置工作失敗時 check 會跟著紅
+        description: 故意弄壞的樣本，用來證明任何一台失敗、逾時、被略過、漏跑時 check 都會紅
         type: choice
-        options: [none, models, content]
+        options: [none, models, content, static, node, browser, models_tests, timeout, skip, lost]
         default: none
 permissions:
   contents: read
@@ -25,6 +27,7 @@ jobs:
     outputs:
       models: ${{ steps.kinds.outputs.models }}
       content: ${{ steps.kinds.outputs.content }}
+      main: ${{ steps.main.outputs.sha }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -34,6 +37,81 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node tools/build/changes.js "$BASE_SHA" "$HEAD_SHA"
+      # 後面每一台都併這一筆主線，才會檢查同一份
+      - id: main
+        run: git fetch -q origin main && echo "sha=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+
+  # 不是模型的檢查與測試，每一台跑一份
+  tests:
+    needs: changes
+    if: inputs.sample != 'skip'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.sample == 'timeout' && matrix.part == 'static' && 1 || 20 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [static, browser-1, browser-2, node-1]
+    env:
+      MAIN_SHA: ${{ needs.changes.outputs.main }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: node tools/build/merged.js
+      - run: npm ci --ignore-scripts
+      - if: inputs.sample == 'static' && matrix.part == 'static' || inputs.sample == 'node' && matrix.part == 'node-1' || inputs.sample == 'browser' && matrix.part == 'browser-2'
+        run: echo "故意失敗的樣本"; exit 1
+      - if: inputs.sample == 'timeout' && matrix.part == 'static'
+        run: sleep 300
+      - if: matrix.part == 'static'
+        run: node tools/build/parts.js steps check
+      - if: matrix.part != 'static'
+        run: node tools/build/parts.js run ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: matrix.part != 'static' && !(inputs.sample == 'lost' && matrix.part == 'browser-2')
+        with:
+          name: ran-${{ matrix.part }}
+          path: out/ran
+          retention-days: 7
+          overwrite: true
+
+  # 模型自己的測試。和 models 同時跑
+  models_tests:
+    needs: changes
+    if: needs.changes.outputs.models == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [models-1, models-2]
+    env:
+      MAIN_SHA: ${{ needs.changes.outputs.main }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: node tools/build/merged.js
+      - if: inputs.sample == 'models_tests' && matrix.part == 'models-2'
+        run: echo "故意失敗的樣本"; exit 1
+      - run: npm ci --ignore-scripts
+      # 只拿瀏覽器。它要的程式庫機器上本來就有；--with-deps 另外裝的是字型，遇過下載 6 分多鐘
+      - run: npx playwright install --only-shell chromium
+      - run: node tools/build/parts.js run ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ran-${{ matrix.part }}
+          path: out/ran
+          retention-days: 7
+          overwrite: true
 
   # 重建受影響的模型、判定變更、比畫面。由 25 維護；說明在 docs/howto/models/README.md
   models:
@@ -45,8 +123,9 @@ jobs:
       contents: write
       pull-requests: write
     env:
+      MAIN_SHA: ${{ needs.changes.outputs.main }}
       # 合併請求比的是剛併進去的最新主線（merged.js 抓的），不是開分支那時候的
-      BASE: ${{ github.event.pull_request.number && 'origin/main' || github.event.before }}
+      BASE: ${{ github.event.pull_request.number && 'origin/main' || github.event.before || 'origin/main' }}
       NAME: ${{ github.event.pull_request.number && format('models-pr{0}', github.event.pull_request.number) || 'models-main' }}
     steps:
       - uses: actions/checkout@v5
@@ -67,12 +146,11 @@ jobs:
           key: models-${{ hashFiles('tools/models/lib/VERSION.json', 'packs/**') }}
           restore-keys: models-
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps --only-shell chromium
+      # 截圖上的字要字型，所以連同一起裝；裝太久就不等，只拿瀏覽器（截圖上的字可能缺字，檢查不受影響）
+      - run: timeout 120 npx playwright install --with-deps --only-shell chromium || npx playwright install --only-shell chromium
       - env:
           PR_BODY: ${{ github.event.pull_request.body }}
-          # 測試結束時多寫一段「過幾條、跳過幾條、跳過誰」到結果頁
-          NODE_OPTIONS: --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/check/models/tally.mjs --test-reporter-destination=stdout
-        run: npm run check:models
+        run: node tools/build/parts.js steps check:models
       - name: 展示頁與截圖（改前改後）
         run: npm run models -- gallery --base "$BASE" --shots
       - uses: actions/upload-artifact@v4
@@ -87,6 +165,43 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: node tools/models/lib/report.mjs "$NAME" "$NUMBER"
+      # 公開要等模型測試也過，在下一個工作做；做好的東西先交過去
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: models-out
+          path: |
+            out/assets
+            out/models
+          retention-days: 1
+          overwrite: true
+          if-no-files-found: error
+
+  # 模型測試與模型檢查都過了才公開。不在 check 的前置工作裡：沒推成不擋合併，但會寫進狀態
+  models_publish:
+    needs: [changes, models, models_tests]
+    if: always() && github.event_name == 'push' && needs.changes.outputs.models == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: 前面有沒過的就停在這裡，不推
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node tools/build/gate.js models models_tests
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v5
+        with:
+          name: models-out
+          path: out
       - name: 模型產物與展示頁放上公開網站（check:publish 沒過就不推，也不讓主線變紅）
         id: publish
         if: github.event_name == 'push'
@@ -103,6 +218,8 @@ jobs:
     if: needs.changes.outputs.content == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      MAIN_SHA: ${{ needs.changes.outputs.main }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -119,10 +236,12 @@ jobs:
 
   check:
     name: check
-    needs: [changes, models, content]
+    needs: [changes, tests, models, models_tests, content]
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    env:
+      MAIN_SHA: ${{ needs.changes.outputs.main }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -130,15 +249,20 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
       - run: node tools/build/merged.js
-      - run: npm ci --ignore-scripts
-      - run: npm run check
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: ran-*
+          path: out/ran-all
+      - name: 每一個測試檔都有一台跑到
+        run: node tools/build/parts.js ran out/ran-all "$MODELS"
+        env:
+          MODELS: ${{ needs.changes.outputs.models }}
       - name: 前置工作有沒有失敗
         if: always()
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: node tools/build/gate.js
+        run: node tools/build/gate.js tests
 
   record:
     name: 記下主線顏色

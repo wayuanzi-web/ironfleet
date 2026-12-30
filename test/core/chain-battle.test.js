@@ -241,3 +241,47 @@ test('同一份開場、同一份輸入重播兩段：雜湊與結果相同；�
 test('重來第一段：後面的結果都清掉，重打一次和第一次一樣', () => {
   const B = BUSY(), x = campaignRun(B, [hands, hands]), again = RT.redo(x.run, 'one'); assert.deepEqual([again.path.length, again.path[0].restarts, again.path[0].result], [1, 1, null]); const y = battle(again, B, hands); assert.deepEqual(y.r, x.fights[0].r); assert.equal(RT.chainState(y.run, B).restarts.one, 1);
 });
+
+// ════ 停手以後等落地（#125 審核留的） ════
+/** 一架敵機對自己的船放魚雷、同時一直開機砲；`x` 給那一隊多寫的，`seg` 給那一段多寫的 */
+const FISH = { speed: 160, more: { loadout: 'fish' }, order: { to: 'raid', do: 'attack', target: 'ours', releaseM: 2500 } }, OURS = group('ours', 'blue', 'hull', [0, 0, 0]), GUARD_ALL = { protect: { group: 'ours' } };
+const wait = (x = {}, seg = {}, win = GUARD_ALL) => { const B = campaign([part('one', { endWhen: { t: 12 }, ...seg, groups: [OURS, group('raid', 'red', 'jet', [0, 500, 3000], { ...FISH, ...x }), ...(seg.groups ?? [])] }), part('two', { fresh: ['bb', 'pilot'] })], { win }); return battle(enter(start(B), B), B); };
+/** 無雙那一格，場長上限 `sec` 秒 */
+const cap = (sec, usedSec = 0) => ({ failAfterSec: sec, usedSec, refillSec: {}, respawnSec: 3, comboSec: 10, showCombo: true });
+test('等落地的時候全場停火：不射新的，也不等新的，最後一枚魚雷落地就收', () => {
+  const free = wait({}, { endWhen: { t: 60 } }), x = wait(), late = e => e.step > 12 * 60; assert.ok(of(free.ev, 'fire').some(late), '沒收場的話，後面還會一直射'); assert.equal(of(x.ev, 'fire').filter(late).length, 0);
+  const last = Math.max(...of(x.ev, 'hit').filter(e => e.weapon === 'fish').map(e => e.step)); assert.ok(last > 60 * 60, `魚雷第 ${last} 步才到`); assert.ok(x.r.step - last <= 6, `最後一枚 ${last}，收場 ${x.r.step}`); assert.ok(Math.abs(x.r.waited - (x.r.step - 12 * 60)) <= 6, `等了 ${x.r.waited} 步`);
+});
+test('等落地只等敵人射的、只等重武器：自己人的魚雷不等，機砲不等', () => {
+  const ally = wait({}, { groups: [group('bb', 'red', 'hull', [0, 0, 9000])] }), own = battle(...(B => [enter(start(B), B), B])(campaign([part('one', { groups: [OURS, group('bb', 'red', 'hull', [0, 0, 7000]), group('wing', 'blue', 'jet', [-800, 500, 9000], { ...FISH, order: { to: 'wing', do: 'attack', target: 'bb', releaseM: 2500 } })], endWhen: { t: 12 } }), part('two', { fresh: ['bb', 'pilot'] })], { win: GUARD_ALL })));
+  assert.ok(ally.sec > 60); assert.ok(of(own.ev, 'fire').some(e => e.weapon === 'fish'), '自己人射了'); assert.ok(own.sec < 12.3, `自己人的不等：${own.sec}`);
+  const gun = wait({ more: {} }); assert.ok(of(gun.ev, 'fire').some(e => e.weapon === 'gun' && e.step > 11.5 * 60), '收場前半秒還在射'); assert.ok(gun.sec < 12.3, `機砲不等：${gun.sec}`);
+});
+test('等落地的時候才叫進來的不進場，打不到要保住的；帶到下一段是還沒進場', () => {
+  const post = group('ours2', 'blue', 'hull', [0, 0, 400]), x = wait({}, { groups: [post, group('late', 'red', 'jet', [0, 500, 1500], { speed: 160, enter: 'late', order: { to: 'late', do: 'attack', target: 'ours' } })], events: [{ id: 'in', when: { t: 20 }, do: { spawn: 'late' } }] });
+  assert.ok(x.sec > 60); const u = x.r.units.find(q => q.group === 'late'); assert.equal(u.left, 'not-entered'); assert.equal(of(x.ev, 'spawn').length, 0); assert.equal(x.r.counts.late.entered, 0);
+});
+test('等落地的時間不算進無雙的場長上限：這一段正常接下一段，剩幾秒停住不走，前面用掉的也扣掉', () => {
+  const x = wait({}, { more: { rampage: cap(20) } }); assert.ok(x.sec > 60); assert.deepEqual([x.r.ended, x.r.chain], ['over', 'next']); assert.ok(Math.abs(x.b.snapshot().rampage.timeLeftSec - 8) < 0.2, `${x.b.snapshot().rampage.timeLeftSec}`);
+  assert.ok(Math.abs(RT.playedSec(x.run) - 12.1) < 0.1, `${RT.playedSec(x.run)}`); const y = wait({}, { more: { rampage: cap(10) } }); assert.deepEqual([y.r.ended, y.r.chain, y.r.waited], ['timeout', 'stop', 0], '收場以前就到了的照樣是時間到'); assert.ok(y.sec < 10.3);
+  const no = wait({ order: undefined, more: { loadout: 'none' }, at: [0, 500, 20000] }); assert.equal(no.r.waited, 0, '沒有要等的是 0');
+  assert.equal(RT.playedSec({ ...x.run, path: x.run.path.map(s => ({ ...s, result: { ...s.result, waited: undefined } })) }), x.r.step / 60, '舊的結果沒有這一格：當成沒有等');
+});
+test('提早按離開的照算進上限：先走不會比留下來划算；到了收場才開始不算', () => {
+  const B = campaign([part('one', { groups: [group('bb', 'red', 'hull', [0, 0, 8000])], endWhen: { t: 30 }, more: { rampage: cap(10) } }), part('two', { fresh: ['bb', 'pilot'] })], SINK), x = battle(enter(start(B), B), B, at({ 3: press('tmp.return') }));
+  assert.deepEqual([x.r.ended, x.r.chain, x.r.waited], ['timeout', 'stop', 0]); assert.ok(Math.abs(x.sec - 10) < 0.3);
+});
+test('等落地的途中存檔、還原：一樣停火，收在同一步，雜湊與結果相同', () => {
+  const B = campaign([part('one', { groups: [OURS, group('raid', 'red', 'jet', [0, 500, 3000], FISH)], endWhen: { t: 12 }, more: { rampage: cap(20) } }), part('two', { fresh: ['bb', 'pilot'] })], { win: GUARD_ALL }), set = setupOf(enter(start(B), B), B), b = core.createBattle(set, RULES); sit(b); b.step(40 * 60); assert.equal(b.snapshot().closing.why, 'over');
+  const c = core.restoreBattle(structuredClone(b.save()), RULES); assert.notEqual(typeof c, 'string', String(c)); while (!b.result()) { b.step(1); c.step(1); } assert.equal(c.hash(), b.hash()); assert.deepEqual(c.result(), b.result()); assert.ok(b.result().waited > 40 * 60);
+});
+test('合稱互相包含：開場就丟例外，說出是哪幾個；自己和隊同名的照樣可以', () => {
+  const go = sets => core.createBattle(setup({ groups: [group('aa', 'red', 'post', [0, 0, 0]), group('bb', 'red', 'post', [900, 0, 0])], sets }), RULES);
+  assert.throws(() => go({ aa: ['aa', 'bb'], bb: ['aa', 'bb'] }), /合稱互相包含：aa → bb → aa/); assert.throws(() => go({ x: ['aa', 'y'], y: ['z'], z: ['x'] }), /x → y → z → x/); assert.doesNotThrow(() => go({ aa: ['aa', 'bb'], x: ['aa', 'bb'] }));
+});
+test('最後一段也一樣：等落地不算進上限，按「看結算」的和到時間的都贏；中間段等的時候，寫死的收場不會把整條鏈停掉', () => {
+  const role = { start: { at: [0, 900, 3000], hdg: 0, speed: 160 } }, end = x => campaign([part('one', { endWhen: { t: 1 } }), part('two', { groups: [group('bb', 'red', 'post', [0, 0, -987])], pilot: role, fresh: ['bb', 'pilot'], more: { rampage: cap(20) }, ...x })], { win: { destroy: { group: 'bb', segment: 'two' } } });
+  const go = (x, plan) => { const B = end(x), one = battle(enter(start(B), B), B), two2 = battle(enter(one.run, B), B, (b, n) => plan[n]?.(b)); return [RT.settleChain(two2.run, B).outcome, two2.r.ended, two2.r.waited > 700]; }, bomb = { 894: b => assert.equal(b.act('drop.main', 4), '') };
+  assert.deepEqual(go({ endWhen: { t: 15 } }, bomb), ['win', 'over', true]); assert.deepEqual(go({ endWhen: { t: 300 }, events: [ASK(12)] }, { ...bomb, 900: press('tmp.result') }), ['win', 'over', true]);
+  const x = wait({}, { events: [{ id: 'lost', when: { t: 20 }, do: { end: 'lose' } }] }); assert.deepEqual([x.r.ended, x.r.chain], ['over', 'next']); assert.ok(x.sec > 60);
+});
