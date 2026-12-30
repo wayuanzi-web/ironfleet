@@ -8,7 +8,7 @@ const count = (l) => l.reduce((o, x) => { const k = x.store.replace('common.', '
 /** 設計書 1.7：反艦、對地、炸彈 */
 const PLAN = { default: [[4, 4, 4], [6, 10, 8]], 'anti-ship': [[10, 1, 1], [12, 6, 6]], bombing: [[1, 4, 7], [2, 8, 14]] };
 test('三套推薦的枚數和設計書一樣，都帶空對空：標準 2、2，加量 6、8', () => {
-  for (const [id, both] of Object.entries(PLAN)) both.forEach(([ship, ground, bombs], i) => assert.deepEqual(count(unit.loadouts[id][i ? 'plus' : 'stores']), { aim9x: i ? 6 : 2, aim120c: i ? 8 : 2, agm65: ground, agm84: ship, bomb: bombs }, `${id} ${i ? '加量' : '標準'}`));
+  for (const [id, both] of Object.entries(PLAN)) both.forEach(([ship, ground, bombs], i) => assert.deepEqual(count(unit.loadouts[id][i ? 'plus' : 'stores']), { aim9x: i ? 6 : 2, aim120c: i ? 8 : 2, agm65: ground, agm84: ship, mk83: bombs }, `${id} ${i ? '加量' : '標準'}`));
   assert.deepEqual(count(unit.loadouts['anti-air'].stores), { aim9x: 2, aim120c: 8 }); assert.ok(unit.mounts.some((m) => m.part === 'common.gun-20' && m.rounds === 412));
 });
 test('掛點都在、收這一種；左右的重量差不超過一枚炸彈；每一套多重列出來', (t) => {

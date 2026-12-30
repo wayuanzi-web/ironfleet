@@ -37,8 +37,8 @@
     {"station": "agmR", "store": "common.agm65", "count": 2},
     {"station": "bomb0", "store": "common.agm84", "count": 2},
     {"station": "bomb1", "store": "common.agm84", "count": 2},
-    {"station": "bomb2", "store": "common.bomb", "count": 2},
-    {"station": "bomb3", "store": "common.bomb", "count": 2}
+    {"station": "bomb2", "store": "common.mk83", "count": 2},
+    {"station": "bomb3", "store": "common.mk83", "count": 2}
    ],
    "plus": [
     {"station": "aim9L", "store": "common.aim9x", "count": 3},
@@ -50,8 +50,8 @@
     {"station": "bomb0", "store": "common.agm84", "count": 2},
     {"station": "bomb1", "store": "common.agm84", "count": 2},
     {"station": "center", "store": "common.agm84", "count": 2},
-    {"station": "bomb2", "store": "common.bomb", "count": 4},
-    {"station": "bomb3", "store": "common.bomb", "count": 4}
+    {"station": "bomb2", "store": "common.mk83", "count": 4},
+    {"station": "bomb3", "store": "common.mk83", "count": 4}
    ],
    "recommended": true
   },
@@ -67,7 +67,7 @@
     {"station": "bomb3", "store": "common.agm84", "count": 2},
     {"station": "center", "store": "common.agm84", "count": 2},
     {"station": "agmL", "store": "common.agm65", "count": 1},
-    {"station": "agmR", "store": "common.bomb", "count": 1}
+    {"station": "agmR", "store": "common.mk83", "count": 1}
    ],
    "plus": [
     {"station": "aim9L", "store": "common.aim9x", "count": 3},
@@ -79,8 +79,8 @@
     {"station": "bomb0", "store": "common.agm84", "count": 4},
     {"station": "bomb1", "store": "common.agm84", "count": 4},
     {"station": "center", "store": "common.agm84", "count": 4},
-    {"station": "bomb2", "store": "common.bomb", "count": 3},
-    {"station": "bomb3", "store": "common.bomb", "count": 3}
+    {"station": "bomb2", "store": "common.mk83", "count": 3},
+    {"station": "bomb3", "store": "common.mk83", "count": 3}
    ],
    "recommended": true
   },
@@ -93,10 +93,10 @@
     {"station": "agmL", "store": "common.agm65", "count": 2},
     {"station": "agmR", "store": "common.agm65", "count": 2},
     {"station": "center", "store": "common.agm84", "count": 1},
-    {"station": "bomb0", "store": "common.bomb", "count": 2},
-    {"station": "bomb1", "store": "common.bomb", "count": 2},
-    {"station": "bomb2", "store": "common.bomb", "count": 2},
-    {"station": "bomb3", "store": "common.bomb", "count": 1}
+    {"station": "bomb0", "store": "common.mk83", "count": 2},
+    {"station": "bomb1", "store": "common.mk83", "count": 2},
+    {"station": "bomb2", "store": "common.mk83", "count": 2},
+    {"station": "bomb3", "store": "common.mk83", "count": 1}
    ],
    "plus": [
     {"station": "aim9L", "store": "common.aim9x", "count": 3},
@@ -106,10 +106,10 @@
     {"station": "agmL", "store": "common.agm65", "count": 4},
     {"station": "agmR", "store": "common.agm65", "count": 4},
     {"station": "center", "store": "common.agm84", "count": 2},
-    {"station": "bomb0", "store": "common.bomb", "count": 4},
-    {"station": "bomb1", "store": "common.bomb", "count": 4},
-    {"station": "bomb2", "store": "common.bomb", "count": 3},
-    {"station": "bomb3", "store": "common.bomb", "count": 3}
+    {"station": "bomb0", "store": "common.mk83", "count": 4},
+    {"station": "bomb1", "store": "common.mk83", "count": 4},
+    {"station": "bomb2", "store": "common.mk83", "count": 3},
+    {"station": "bomb3", "store": "common.mk83", "count": 3}
    ],
    "recommended": true
   },

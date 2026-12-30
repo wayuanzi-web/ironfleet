@@ -17,7 +17,7 @@ const all = (kind, one) => sum(Array.from({ length: N }, (_, i) => { const s = s
 
 test('機砲 1,000 次', (t) => { const w = weapon('gun-20'); close(t, 'gun', all('gun', (s) => flight(gun, w, s))); });
 test('炸彈 1,000 次：瞄的是經典版算的落點，落在 15 公尺內算中', (t) => {
-  const w = weapon('bomb'), plain = { ...w, dragK: 0 }, world = sea();
+  const w = weapon('mk83'), plain = { ...w, dragK: 0 }, world = sea();
   const go = (x) => all('bomb', (s) => { const a = flight(bomb, x, s, { world }), z = flight(bomb, plain, s, { world }); return { hit: Math.hypot(...s.aim) < RING, sec: a.sec, m: Math.hypot(a.at[0], a.at[2]), off: far(a.at, z.at) }; });
   close(t, 'bomb', go(plain)); close(t, 'bomb', go(w));
 });
