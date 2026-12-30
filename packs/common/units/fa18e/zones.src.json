@@ -146,6 +146,74 @@
     "rudder"
    ],
    "mat": "steel"
+  },
+  {
+   "zone": "lexL",
+   "kind": "wing",
+   "hp": 30,
+   "effects": [
+    "speed"
+   ],
+   "mat": "steel",
+   "fire": 0.2
+  },
+  {
+   "zone": "lexR",
+   "kind": "wing",
+   "hp": 30,
+   "effects": [
+    "speed"
+   ],
+   "mat": "steel",
+   "fire": 0.2
+  },
+  {
+   "zone": "flapL",
+   "kind": "wing",
+   "hp": 30,
+   "effects": [
+    "rudder"
+   ],
+   "mat": "steel",
+   "fire": 0.3
+  },
+  {
+   "zone": "flapR",
+   "kind": "wing",
+   "hp": 30,
+   "effects": [
+    "rudder"
+   ],
+   "mat": "steel",
+   "fire": 0.3
+  },
+  {
+   "zone": "spine",
+   "kind": "hull",
+   "hp": 35,
+   "effects": [
+    "rudder"
+   ],
+   "mat": "steel",
+   "fire": 0.3
+  },
+  {
+   "zone": "avionics",
+   "kind": "hull",
+   "hp": 30,
+   "effects": [
+    "firecontrol"
+   ],
+   "mat": "steel",
+   "fire": 0.3
+  },
+  {
+   "zone": "tank",
+   "kind": "fuel",
+   "hp": 20,
+   "effects": [],
+   "mat": "steel",
+   "fire": 0.7
   }
  ],
  "estimated": [
