@@ -1,0 +1,7 @@
+{
+ "id": "jp-127mm-twin-dd",
+ "schema": 1,
+ "level": 5,
+ "origin": "own",
+ "materials": ["metal-bare","paint-matte","steel-hull"]
+}
