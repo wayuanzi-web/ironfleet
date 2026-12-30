@@ -14,13 +14,22 @@ export function cells(repo, e) {
     for (const ch of c.data.chains || []) { const on = [...(ch.arms || []).map((a) => [a, 0]), ...(ch.rampageArms || ch.arms || []).flatMap((a) => (c.data.rampage?.choices || [2, 3]).map((n) => [a, n]))]; for (const [arms, rampage] of on) { const k = `${ch.scene}|${arms}|${rampage}`; if (!seen.has(k)) { seen.add(k); out.push({ campaign: c.data.id, ref: c.ref, scene: ch.scene, arms, rampage, ...(units.length > 1 && { unit: u }) }); } } } } if (out.length === had) out.push({ ...OWN, ...(units.length > 1 && { unit: u }) }); }
   return out.sort((a, b) => (a.campaign + a.scene + a.arms + a.rampage < b.campaign + b.scene + b.arms + b.rampage ? -1 : 1));
 }
-// before、after：一份 { hull, sink }，或每一種船各一份的清單（帶 ref）。was＝合併前的內容包：改前那一邊用那時候的戰役檔，
-// 不然同一筆一起改 sinkTuning，改前會跟著變，差別就看不見了。那時還沒有這一場的，才用現在的
+// 物理算回來的要真的是結果：沉法有字、秒數是有限的數字；有寫打法清單就不能是空的，每一種也都要有。不然兩邊都空的、都是 NaN，比起來「相同」，等於沒查就放行
+function real(x, where) {
+  const ok = (q) => typeof q?.class === 'string' && q.class.trim() && Number.isFinite(q.sec) && q.sec >= 0; const no = (t) => { throw new Error(`${where}沒有算出結果：${t}`); };
+  if (!ok(x)) no(`沉法是 ${x?.class}、秒數是 ${x?.sec}`); if (x.ways === undefined) return x; if (!Array.isArray(x.ways) || !x.ways.length) no('打法清單是空的');
+  for (const w of x.ways) if (!w?.way || !ok(w)) no(`打法 ${w?.way} 的沉法是 ${w?.class}、秒數是 ${w?.sec}`); return x;
+}
+// 改前那一邊用哪一份戰役檔。用合併前的：同一筆一起改 sinkTuning，改前不會跟著變。合併前沒有這一場（第一場、改了代號）就不交戰役檔，
+// 用沉沒檔自己的數字，不可以拿現在的頂替，不然差別看不見。每一條路都寫在 docs/howto/models/README.md
+const thenOf = (was, from) => from && (was.campaigns.find((k) => k.ref === from.ref) || was.campaigns.find((k) => k.data.id === from.data.id) || null);
+// before、after：一份 { hull, sink }，或每一種船各一份的清單（帶 ref）。was＝合併前的內容包，不寫就是現在這一份（拿同一份內容包比兩份沉沒檔）
 export async function sinkRuns(repo, e, before, after, run, was = null) {
   const of = (x, u) => (Array.isArray(x) ? x.find((y) => !u || y.ref === u) : x); const runs = [];
   for (const c of cells(repo, e)) {
-    const { ref, ...q } = c; const x = of(before, c.unit); const y = of(after, c.unit); if (!y?.sink) continue; const from = repo.campaigns.find((k) => k.ref === ref); const then = from && (was?.campaigns.find((k) => k.ref === ref) || was?.campaigns.find((k) => k.data.id === from.data.id) || from); const go = (u, on) => run({ ...q, hull: u.hull, sink: u.sink, ...(on && { data: on.data }) });
-    const a = x?.sink ? await go(x, then) : null; const b = await go(y, from); const changed = a ? compare(a, b) : []; runs.push({ ...q, ...(from?.locked && { campaign: repo.label(`campaign:${ref}`), scene: '—' }), before: brief(a), after: brief(b), same: Boolean(a) && !changed.length, ...(changed.length && { changed }) });
+    const { ref, ...q } = c; const x = of(before, c.unit); const y = of(after, c.unit); if (!y?.sink) continue; const from = repo.campaigns.find((k) => k.ref === ref); const show = { ...q, ...(from?.locked && { campaign: repo.label(`campaign:${ref}`), scene: '—' }) };
+    const go = async (u, on, when) => real(await run({ ...q, hull: u.hull, sink: u.sink, ...(on && { data: on.data }) }), `${cellName(show)}的${when}`);
+    const a = x?.sink ? await go(x, thenOf(was || repo, from), '改前') : null; const b = await go(y, from, '改後'); const changed = a ? compare(a, b) : []; runs.push({ ...show, before: brief(a), after: brief(b), same: Boolean(a) && !changed.length, ...(changed.length && { changed }) });
   }
   return { sinkHash: hashOf([after].flat()), runs };
 }
@@ -33,6 +42,12 @@ function compare(a, b) {
   return [...new Set([...new Set([...A.keys(), ...B.keys()])].filter((k) => { const [x, y] = [A.get(k), B.get(k)]; return !x || !y || x.class !== y.class || Math.abs(x.sec - y.sec) > SAME_SEC; }).map((k) => `${k.split('|')[0]}：${said(A.get(k))} → ${said(B.get(k))}`))];
 }
 const cellName = (x) => [x.campaign, x.scene, x.arms, x.rampage ? `無雙 ${x.rampage} 倍` : '', x.unit || ''].filter((v) => v && v !== '—').join('・') || '沉沒檔自己的數字';
+// 重跑的結果用一句話講。沒有改前的不可以說相同；改前沒有用到戰役檔的也講清楚
+export const notes = ({ runs }) => [[runs.filter((x) => x.before && x.after.tuned && !x.before.tuned).length, '合併前沒有這一場，改前用沉沒檔自己的數字'], [runs.filter((x) => !x.before).length, '沒有改前可比（合併前沒有這艘船的沉沒資料）']].filter(([n]) => n).map(([n, t]) => `；有 ${n} 格${t}`).join('');
+export function summary({ runs }) {
+  const same = runs.filter((x) => x.same).length; const diff = runs.filter((x) => x.changed).length; const say = [same && `${same === runs.length ? '' : `${same} 格`}沉法和改前相同、每一種打法的時間差都在 15 秒內`, diff && `${diff} 格和改前不同`].filter(Boolean).join('；');
+  return `沉沒驗收重跑 ${runs.length} 格${say && `，${say}`}${notes({ runs })}`;
+}
 // 結果和改前不同的，一條一條寫出來。要進約定變更的代碼：主控簽的是這個結果，結果再變就要重看
 export const changes = (check) => [...new Set((check?.runs || []).filter((x) => x.changed).map((x) => `沉沒驗收（${cellName(x)}）和改前不同：${x.changed.join('；')}`))];
 // 登記的結果是不是真的跑出來的：照同一份資料重跑，每一格的每一個字都要一樣（主控看到、簽的就是這些字）；多出來的格子也不行

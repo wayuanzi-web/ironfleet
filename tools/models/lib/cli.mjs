@@ -7,7 +7,7 @@ import { buildMaterials, writeBack } from './build.mjs';
 import { buildAny, checkAll, shipsBefore, table } from './check.mjs';
 import { CODE, codeHash, keys, libVersion } from './key.mjs';
 import { pinned } from './rules.mjs';
-import { changes, runner, sinkRuns, RUNNER } from './sinkcheck.mjs';
+import { changes, notes, runner, sinkRuns, RUNNER } from './sinkcheck.mjs';
 import { mergeBase, packsAt } from './history.mjs';
 import { inspect, look, missing } from './inspect/checks.mjs';
 import { readJson, writeJson } from './util.mjs';
@@ -27,7 +27,7 @@ const DO = {
     const run = await runner(repo); if (!run) throw new Error(`沉沒物理還沒接上（${RUNNER}，工作 1-7）`); const at = mergeBase(root, typeof base === 'string' ? base : 'origin/main'); const was = at && new Repo(packsAt(root, at, path.join(out, 'before', at)));
     for (const e of pick()) {
       const r = await buildAny(repo, e, { out }); const ships = r.units.filter((x) => x.sink); if (!ships.length) { console.log(`${e.ref} 沒有沉沒資料，不用跑`); continue; }
-      const sinkCheck = await sinkRuns(repo, e, shipsBefore(repo, was, ships), ships, run, was); const m = path.join(e.dir, 'meta.json'); writeJson(m, { ...readJson(m), sinkCheck }); console.log(`${e.ref}：重跑 ${sinkCheck.runs.length} 格，結果和改前不同 ${sinkCheck.runs.filter((x) => x.changed).length} 格${changes(sinkCheck).map((x) => `\n  ${x}`).join('')}`);
+      const sinkCheck = await sinkRuns(repo, e, shipsBefore(repo, was, ships), ships, run, was); const m = path.join(e.dir, 'meta.json'); writeJson(m, { ...readJson(m), sinkCheck }); console.log(`${e.ref}：重跑 ${sinkCheck.runs.length} 格，結果和改前不同 ${sinkCheck.runs.filter((x) => x.changed).length} 格${notes(sinkCheck)}${changes(sinkCheck).map((x) => `\n  ${x}`).join('')}`);
     }
   },
   // 展示頁放 out/25-gallery/；--base 另外建一份改之前的樣子；--shots 拍圖放 out/shots-models/（有改前的才拍，或寫代號指定）；--public 用公開網站的產物；--fake 用測試的假船

@@ -6,7 +6,7 @@ import { repoRules } from './rules.mjs';
 import { buildModel, buildMaterials } from './build.mjs';
 import { classify, codeOf, dangling, find, NAME } from './classify.mjs';
 import { sameMeta } from './meta.mjs';
-import { stale, cells, changes, recheck, runner, sinkRuns, RUNNER } from './sinkcheck.mjs';
+import { stale, cells, changes, recheck, runner, sinkRuns, summary, RUNNER } from './sinkcheck.mjs';
 import { keys, libVersion, codeHash } from './key.mjs';
 import { hasAt, libAt, mergeBase, packsAt } from './history.mjs';
 import { canon, readJson, r } from './util.mjs';
@@ -20,7 +20,7 @@ export function committed(repo, e) { const rel = (d, n) => path.relative(repo.ro
 async function proveSink(repo, e, { meta, oldMeta, got, old, before, after, was, at }) {
   const c = meta?.sinkCheck; if (!c || old.bad.length || !(got.sink || canon(c) !== canon(oldMeta?.sinkCheck ?? null))) return; let now = null;
   try { const run = await runner(repo); if (run) { now = await sinkRuns(repo, e, before, after.filter((u) => u.sink), run, was); old.bad.push(...recheck(c, now)); } else if (at && hasAt(repo.root, at, RUNNER)) old.bad.push(`合併前有沉沒物理（${RUNNER}），現在不見了，沒辦法重跑`); else old.warn.push('沉沒驗收沒有重跑：沉沒物理還沒接上，登記的結果沒有核對'); } catch (x) { old.bad.push(`沉沒驗收跑不完：${x.message}`); }
-  const extra = changes(now || c).map((text) => ({ kind: 'contract', what: '沉沒驗收', text, sink: true })); if (extra.length) { got.items.unshift(...extra); got.kind = 'contract'; got.sink = true; got.code = codeOf(got.items); } else if (now && !old.bad.length) old.warn.push(`沉沒驗收重跑 ${now.runs.length} 格，沉法和改前相同、每一種打法的時間差都在 15 秒內`);
+  const extra = changes(now || c).map((text) => ({ kind: 'contract', what: '沉沒驗收', text, sink: true })); if (extra.length) { got.items.unshift(...extra); got.kind = 'contract'; got.sink = true; got.code = codeOf(got.items); } if (now && !old.bad.length) old.warn.push(summary(now));
 }
 // 同一個東西改前改後怎麼對：搬到別的包（pack.json 的 moved）算同一個
 function pairs(repo) { const now = (map, x) => map.get(repo.full(x.ref, x.pack, map)) || null; return { now, oldOf: (map, wasMap, x) => wasMap?.get(x.ref) || [...(wasMap?.values() || [])].find((o) => now(map, o) === x) || null }; }

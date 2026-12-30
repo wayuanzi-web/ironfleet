@@ -5,9 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { Repo } from '../../models/lib/repo.mjs';
-import { runner, sinkRuns, stale, RUNNER } from '../../models/lib/sinkcheck.mjs';
+import { runner, sinkRuns, stale, summary, RUNNER } from '../../models/lib/sinkcheck.mjs';
 import { readJson } from '../../models/lib/util.mjs';
-import { ROOT, sand } from './helper.mjs';
+import { ROOT, Sand, sand } from './helper.mjs';
 const A = 'models/sea/fake-ship-a/params.json'; const S = 'units/fake-ship-a/sink.src.json'; const M = 'models/sea/fake-ship-a/meta.json'; const REF = '_fake.fake-ship-a';
 const engine = (s) => fs.cpSync(path.join(ROOT, 'engine/ship'), path.join(s.dir, 'engine/ship'), { recursive: true });
 const fake = (s, body) => { const f = path.join(s.dir, RUNNER); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, `export const run = (q) => { ${body} };\n`); };
@@ -52,4 +52,41 @@ test('還沒有戰役用到的船：用沉沒檔自己的數字跑一格，不�
 test('repo 裡的五艘船都跑得完：沒改就和自己一樣', async () => {
   const R = new Repo(ROOT); const run = await runner(R); const ships = [...R.models.values()].map((e) => [e, R.unitsOf(e).flatMap((u) => { const [hull, sink] = ['hull', 'sink'].map((k) => readJson(path.join(u.dir, `${k}.json`), null)); return sink ? [{ ref: u.ref, hull, sink }] : []; })]).filter(([, l]) => l.length); assert.ok(ships.length >= 5);
   for (const [e, l] of ships) { const c = await sinkRuns(R, e, l, l, run); assert.ok(c.runs.length >= 1 && c.runs.every((x) => x.same && !x.changed), e.ref); }
+});
+// ---------- 物理沒有算出東西 ----------
+// 換一支物理要換一個資料夾：同一個檔 Node 只讀一次，原地改寫讀到的還是舊的
+const twin = (s, t) => { const dir = `${s.dir}-${twin.n = (twin.n || 0) + 1}`; fs.cpSync(s.dir, dir, { recursive: true }); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return new Sand(dir); };
+test('沉沒物理回來的不是結果：空的、沒有沉法、秒數不是數字、打法清單是空的，登記不了也放行不了，不會說和改前相同', async (t) => {
+  const s = await sand(t); engine(s); cut(s, 0.5); await s.write(); cli(s); const body = signed(await s.check()); assert.deepEqual((await s.check({ body })).bad, []); const good = "{ class: 'x', sec: 5, ways: [{ way: 'left', class: 'x', sec: 5 }] }"; const R = s.repo(); const e = R.models.get(REF); const x = { hull: {}, sink: {} };
+  for (const [say, back] of [['undefined', 'undefined'], ['null', 'null'], ['空物件', '{}'], ['空的打法清單', "{ class: '', sec: 0, ways: [] }"], ['空清單、其他像樣', "{ class: 'x', sec: 5, ways: [] }"], ['NaN', "{ class: 'x', sec: NaN }"], ['沒有時間', "{ class: 'x' }"], ['沒有沉法', '{ sec: 5 }'], ['時間是字', "{ class: 'x', sec: '5' }"], ['有一種打法是 NaN', "{ class: 'x', sec: 5, ways: [{ way: 'left', class: 'x', sec: 5 }, { way: 'right', class: 'x', sec: NaN }] }"], ['有一種打法沒有沉法', "{ class: 'x', sec: 5, ways: [{ way: 'left', sec: 5 }] }"]]) {
+    const run = new Function(`return ${back}`); await assert.rejects(sinkRuns(R, e, x, x, run), /沒有算出結果/, say); assert.ok((await sinkRuns(R, e, x, x, new Function(`return ${good}`))).runs.every((q) => q.same));
+  }
+  for (const back of ['undefined', "{ class: 'x', sec: 5, ways: [] }", "{ class: 'x', sec: NaN }"]) { const b = twin(s, t); fake(b, `return ${back};`); const r = await b.check({ body }); assert.match(r.bad.join(), /沉沒驗收跑不完：.*沒有算出結果/, back); assert.doesNotMatch(r.warn.join(), /沉沒驗收重跑/); assert.throws(() => cli(b), /沒有算出結果/); }
+});
+test('只有一艘船壞掉也擋：別艘照跑，壞的那艘不放行', async (t) => {
+  const s = await sand(t); engine(s); cut(s, 0.5); await s.write(); cli(s); const body = signed(await s.check()); assert.deepEqual((await s.check({ body })).bad, []); const b = twin(s, t); const f = path.join(b.dir, RUNNER); fs.renameSync(f, path.join(path.dirname(f), 'whole.mjs')); fs.writeFileSync(f, "import { run as whole } from './whole.mjs';\nexport const run = (q) => (q.sink.id.endsWith('fake-ship-a') ? { ...whole(q), ways: [] } : whole(q));\n");
+  const r = await b.check({ body }); assert.match(r.bad.join(), /fake-ship-a：?.*沉沒驗收跑不完：.*打法清單是空的/s); const run = await runner(b.repo()); const own = (id) => { const sink = readJson(s.at(`units/${id}/sink.json`)); return run({ sink, arms: '—', rampage: 0 }); }; assert.equal(own('fake-ship-a').ways.length, 0); const other = s.repo().models.values().map((e) => e.id).filter((id) => id !== 'fake-ship-a' && fs.existsSync(s.at(`units/${id}/sink.json`))).toArray(); assert.ok(other.length); for (const id of other) assert.ok(own(id).ways.length > 5, id);
+});
+// ---------- 改前從哪裡來：README 那張表一列一條。「同代號」是上面「改前用合併前的戰役檔」那一條 ----------
+const TUNED = "const v = q.data?.sinkTuning?.[q.arms]?.a?.counterFloodMaxM3 ?? q.sink.counterFloodMaxM3; return { class: 'x', sec: v, tuned: !!q.data, ways: [{ way: 'left', class: 'x', sec: v }] };"; const tune = (v) => ({ sinkTuning: Object.fromEntries(['historic', 'breakthrough'].map((k) => [k, { a: { counterFloodMaxM3: v } }])) });
+const from = (s) => { const c = readJson(s.at(M)).sinkCheck; return [...new Set(c.runs.map((x) => `${x.before?.sec ?? '沒有'} → ${x.after.sec}`))]; };
+test('改前從哪裡來・改代號：同一筆把沉沒檔、那一場的參數、那一場的代號一起改，差別還是看得到（真的大和、真的物理）', async () => {
+  const R = new Repo(ROOT); const e = R.models.get('pacific.yamato-1945'); const dir = R.unitsOf(e)[0].dir; const [hull, sink] = ['hull', 'sink'].map((k) => readJson(path.join(dir, `${k}.json`))); const run = await runner(R); const less = { ...sink, counterFloodMaxM3: 2000 }; assert.equal(sink.counterFloodMaxM3, 2500);
+  const battle = (id, v) => ({ ref: `pacific.${id}`, pack: 'pacific', data: { id, chains: [{ id: 'a', scene: '1甲', arms: ['historic'] }], rampage: { choices: [2] }, segments: [{ id: 's', spawns: [{ id: 'main', unit: 'yamato-1945' }] }], ...(v && { sinkTuning: { historic: { main: { counterFloodMaxM3: v } } } }) } });
+  const go = async (old) => { R.campaigns = [battle('new-name', 2000)]; return sinkRuns(R, e, { hull, sink }, { hull, sink: less }, run, { campaigns: old }); }; const same = await go([battle('new-name', 0)]); const c = await go([battle('old-name', 0)]);
+  assert.equal(c.runs.length, 2); for (const x of c.runs) { assert.ok(!x.same && x.changed.some((l) => /^left：capsize-port [\d.]+ 秒 → capsize-port [\d.]+ 秒$/.test(l)), JSON.stringify(x)); assert.equal(x.before.tuned, false); assert.equal(x.after.tuned, true); } assert.deepEqual(c.runs.map((x) => x.changed), same.runs.map((x) => x.changed)); assert.match(summary(c), /^沉沒驗收重跑 2 格，2 格和改前不同；有 2 格合併前沒有這一場，改前用沉沒檔自己的數字$/);
+});
+test('改前從哪裡來・第一場：以前沒有戰役，這一筆才加，改前用沉沒檔自己的數字，要連差別一起簽；沒有差別的也講清楚改前是什麼', async (t) => {
+  const s = await sand(t); fake(s, TUNED); const keep = fs.readdirSync(s.at('campaigns')).map((f) => [f, readJson(s.at(`campaigns/${f}`))]); noShips(s); s.commit('還沒有戰役'); s.branch('first'); const base = 'work'; const go = () => execFileSync(process.execPath, [path.join(ROOT, 'tools/models/lib/cli.mjs'), 'sinkcheck', REF, '--root', s.dir, '--base', base], { encoding: 'utf8' });
+  const put = (v) => { for (const [f, c] of keep) fs.writeFileSync(s.at(`campaigns/${f}`), JSON.stringify({ ...c, ...tune(v) })); }; fs.mkdirSync(s.at('campaigns'), { recursive: true }); put(100); s.edit(S, (p) => { p.counterFloodMaxM3 = 100; }); await s.write(); assert.match(go(), /結果和改前不同 9 格；有 9 格合併前沒有這一場/); assert.deepEqual(from(s), ['200 → 100']); let r = await s.check({ base }); assert.match(row(r).items.join(), /和改前不同：left：x 200 秒 → x 100 秒/); assert.deepEqual((await s.check({ base, body: signed(r) })).bad, []);
+  put(195); await s.write(); go(); r = await s.check({ base }); r = await s.check({ base, body: signed(r) }); assert.deepEqual(r.bad, []); assert.match(r.warn.join('\n'), /重跑 9 格，沉法和改前相同.*；有 9 格合併前沒有這一場，改前用沉沒檔自己的數字/);
+});
+test('改前從哪裡來・新船：合併前沒有它的沉沒資料，寫「沒有改前可比」，不寫相同', async (t) => {
+  const s = await sand(t); fake(s, TUNED); const hold = fs.mkdtempSync(path.join(s.dir, 'hold-')); for (const d of ['models/sea/fake-ship-a', 'units/fake-ship-a']) { fs.cpSync(s.at(d), path.join(hold, d), { recursive: true }); fs.rmSync(s.at(d), { recursive: true }); } const kept = path.join(path.dirname(s.dir), path.basename(hold)); fs.renameSync(hold, kept); t.after(() => fs.rmSync(kept, { recursive: true, force: true })); s.commit('還沒有這艘船'); s.branch('new-ship'); fs.cpSync(kept, s.at('.'), { recursive: true });
+  const say = execFileSync(process.execPath, [path.join(ROOT, 'tools/models/lib/cli.mjs'), 'sinkcheck', REF, '--root', s.dir, '--base', 'work'], { encoding: 'utf8' }); assert.match(say, /9 格沒有改前可比/); assert.doesNotMatch(say, /相同/); assert.deepEqual(from(s), ['沒有 → 200']); assert.ok(readJson(s.at(M)).sinkCheck.runs.every((x) => x.before === null && x.same === false));
+  const r = await s.check({ base: 'work' }); const w = r.warn.filter((x) => /fake-ship-a 的沉沒驗收/.test(x)).join(); assert.match(w, /重跑 9 格；有 9 格沒有改前可比/); assert.doesNotMatch(w, /相同/); assert.deepEqual(r.bad.filter((x) => /沉沒/.test(x)), []);
+});
+test('改前從哪裡來・讀不到：合併前的戰役檔或沉沒檔壞掉、找不到合併前的版本，都停下來，不當成沒有', async (t) => {
+  for (const f of ['campaigns/fake-one.json', 'units/fake-ship-a/sink.json']) { const s = await sand(t); fake(s, TUNED); const good = fs.readFileSync(s.at(f)); fs.writeFileSync(s.at(f), '{ 壞掉'); s.commit('壞的'); s.branch('next'); fs.writeFileSync(s.at(f), good); s.edit(S, (p) => { p.counterFloodMaxM3 = 100; }); await s.write(); const at = { base: 'work' }; await assert.rejects(s.check(at), /不是正確的 JSON/, f); assert.throws(() => execFileSync(process.execPath, [path.join(ROOT, 'tools/models/lib/cli.mjs'), 'sinkcheck', REF, '--root', s.dir, '--base', 'work'], { stdio: 'pipe' }), /不是正確的 JSON/, f); }
+  const s = await sand(t); fake(s, TUNED); await assert.rejects(s.check({ base: 'nowhere' })); assert.throws(() => execFileSync(process.execPath, [path.join(ROOT, 'tools/models/lib/cli.mjs'), 'sinkcheck', REF, '--root', s.dir, '--base', 'nowhere'], { stdio: 'pipe' }));
 });
