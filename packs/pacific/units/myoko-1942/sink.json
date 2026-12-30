@@ -1,7 +1,7 @@
 {
   "id": "pacific.myoko-1942",
   "schema": 1,
-  "from": {"kind": "own", "hash": "cfb5d45746d65740"},
+  "from": {"kind": "own", "hash": "b811c0d733e63625"},
   "generated": "自動產生，不要手改；來源是 sink.src.json 與模型",
   "estimated": [
     "compartments（只有「缶室六間、每間兩座鍋爐」「前後輪機艙分開」有來源，艙壁位置全部推定）",
