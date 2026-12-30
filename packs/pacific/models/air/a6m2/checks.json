@@ -1,6 +1,0 @@
-{
-  "schema": 1,
-  "allow": [
-    { "check": "guns", "node": "drop-tank", "count": 1, "why": "這是副油箱，不是砲：和五二型用同一支樣板算出來，沒有兩份外形。掛載照 part_drop-tank 這個名字畫在 belly", "fix": "25：零件庫能放樣板算出來的零件以後搬過去" }
-  ]
-}

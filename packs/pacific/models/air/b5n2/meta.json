@@ -24,7 +24,7 @@
     "槳帽、葉尖兩道紅帶、排氣管、進氣口、天線桿、尾鉤的位置是推估"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.31",
+  "libVersion": "0.1.32",
   "tris": {"LOD0": 70891, "LOD1": 14196, "LOD2": 5687, "LOD3": 3613},
   "draws": {"LOD0": 48, "LOD1": 22, "LOD2": 20, "LOD3": 6},
   "nodes": 101,

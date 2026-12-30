@@ -25,7 +25,7 @@
     "發動機排氣管的位置、機腹進氣口、天線桿、尾鉤的位置是推估"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.31",
+  "libVersion": "0.1.32",
   "tris": {"LOD0": 63513, "LOD1": 13375, "LOD2": 5291, "LOD3": 3136},
   "draws": {"LOD0": 41, "LOD1": 13, "LOD2": 11, "LOD3": 4},
   "nodes": 96,

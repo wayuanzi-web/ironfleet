@@ -28,7 +28,7 @@ function build(d, root, P, M, swap = {}) {
   const use = { cowl, engine, prop, stubs, trim, gear, rearGear, bombArm, canopy, cockpit, outside, rearGun, ...swap }; const A = new Air(P); const { F } = hull(P, M, A); const w = wings(P, M, A, F); tails(P, M, A);
   use.cowl(P, M, A); use.engine(P, M, A); use.prop(P, M, A); use.stubs(P, M, A, F); use.trim(P, M, A, w.W); use.gear(P, M, A, w.W, w.gear); use.rearGear(P, M, A); use.bombArm(P, M, A); use.canopy(P, M, A); use.cockpit(P, M, A, F); use.outside(P, M, A, F); use.rearGun(P, M, A);
   breaks(P, M, A, F, w.W); const back = A.write(d, root);
-  if (P.tank) { const part = new Part(); for (const [m, x] of tank(P, M)) part.put(m, x); d.getRoot().listScenes()[0].addChild(d.createNode('part_drop-tank').setMesh(mesh(d, 'part_drop-tank', part)).setExtras({ part: 'drop-tank' })); }
+  if (P.tank) { const part = new Part(); for (const [m, x] of tank(P, M)) part.put(m, x); d.getRoot().listScenes()[0].addChild(d.createNode('part_drop-tank').setMesh(mesh(d, 'part_drop-tank', part)).setExtras({ part: 'drop-tank', store: true })); }
   return { back, rough: () => { A.caps = []; breaks(P, M, A, F, w.W, true); return A.pieces(); } };
 }
 // 原檔只留接點（分區、槍口、掛點、眼睛…寫在 patch.json），外形全部重做

@@ -20,6 +20,13 @@ export function pickLumps(node, into) {
   }
   return out;
 }
+// 把挑到的那幾塊搬開（by 是全船座標的公尺），其餘的、三角形、片數都不動。塊與塊沒有共用的點，所以搬的只有它們自己的頂點
+export function shiftLumps(node, boxes, by) {
+  const m = node.getWorldMatrix(); const s = [0, 1, 2].map((k) => m[k * 4] ** 2 + m[k * 4 + 1] ** 2 + m[k * 4 + 2] ** 2); const own = [0, 1, 2].map((k) => (m[k * 4] * by[0] + m[k * 4 + 1] * by[1] + m[k * 4 + 2] * by[2]) / s[k]); // 節點可能轉過、縮放過
+  const [list] = Object.values(pickLumps(node, { 要搬的: boxes })); if (node.getMesh().listParents().filter((p) => p.propertyType === 'Node').length > 1) throw new Error(`${node.getName()} 的網格和別的節點共用，只搬一塊會兩邊一起動`); const prims = node.getMesh().listPrimitives(); const hit = new Map(); for (const [n, i] of list.flatMap((l) => l.tris)) { const ix = prims[n].getIndices(); const set = hit.get(n) || hit.set(n, new Set()).get(n); for (let k = 0; k < 3; k++) set.add(ix ? ix.getScalar(i * 3 + k) : i * 3 + k); }
+  for (const [n, set] of hit) { const A = prims[n].getAttribute('POSITION'); const a = new Float32Array(A.getCount() * 3); const v = []; for (let i = 0; i < A.getCount(); i++) { A.getElement(i, v); for (let k = 0; k < 3; k++) a[i * 3 + k] = v[k] + (set.has(i) ? own[k] : 0); } prims[n].setAttribute('POSITION', A.clone().setNormalized(false).setArray(a)); }
+  return list.length;
+}
 // 只留指定的三角形，頂點原封不動搬過去（不重算、不合併）
 export function subset(d, prim, tris) {
   const ix = prim.getIndices(); const map = new Map(); const idx = []; for (const t of tris) for (let k = 0; k < 3; k++) { const v = ix ? ix.getScalar(t * 3 + k) : t * 3 + k; if (!map.has(v)) map.set(v, map.size); idx.push(map.get(v)); }

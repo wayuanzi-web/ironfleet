@@ -51,6 +51,18 @@ export function prism(s, f) {
   const lo = R.map(([x, z]) => [x, f.y0, z]); const hi = T.map(([x, z], i) => [x, H[i], z]); for (let i = 0; i < n; i++) { const j = (i + 1) % n; quad(s, lo[i], lo[j], hi[j], hi[i]); }
   for (const [a, b, c] of earclip(R)) tri(s, lo[a], lo[b], lo[c]); for (const [a, b, c] of earclip(T)) tri(s, hi[c], hi[b], hi[a]);
 }
+// 放樣：一圈一圈的斷面沿長度接起來（機翼、尾翼、浮筒、機身）。每一圈是 [x, y, z] 的點，點數相同、同一個方向繞、從同一個位置起頭；頭尾可以只寫一點，收成尖的。mirror＝左右各一份
+const turnOf = (R) => R.reduce((t, a, i) => { const b = R[(i + 1) % R.length]; return cross(a, b).map((v, k) => t[k] + v); }, [0, 0, 0]);
+const twice = (p) => { let v = 0; for (let i = 0; i < p.length; i += 9) { const c = cross(p.slice(i + 3, i + 6), p.slice(i + 6, i + 9)); v += p[i] * c[0] + p[i + 1] * c[1] + p[i + 2] * c[2]; } return v; }; // 體積的六倍，正＝面朝外
+export function rings(s, f) {
+  const name = f.id || '放樣'; const n = Math.max(...f.rings.map((R) => R.length)); const full = f.rings.map((R) => (R.length === 1 ? Array.from({ length: n }, () => R[0]) : R)); const turns = f.rings.map((R) => (R.length > 1 ? turnOf(R) : null)); let was = null;
+  for (const [i, t] of turns.entries()) { if (!t) continue; if (len(t) < 1e-9) throw new Error(`${name} 第 ${i + 1} 圈沒有面積`); if (was && was[0] * t[0] + was[1] * t[1] + was[2] * t[2] <= 0) throw new Error(`${name} 第 ${i + 1} 圈繞的方向和前一圈相反`); was = t; }
+  const out = soup(s.kind, s.lib); loft(out, full, { capStart: false, capEnd: false });
+  for (const [i, back] of [[0, true], [full.length - 1, false]]) { const t = turns[i]; if (!t) continue; const a = t.map(Math.abs); const k = a.indexOf(Math.max(...a)); const [u, v] = [(k + 1) % 3, (k + 2) % 3]; const R = full[i]; const same = t[k] > 0 !== back; // 蓋子：投影到最正的那一面再切，凹的也行。earclip 給的方向固定，照這一圈繞的方向翻
+    for (const [p, q, w] of earclip(R.map((o) => [o[u], o[v]]))) if (same) tri(out, R[p], R[q], R[w]); else tri(out, R[w], R[q], R[p]); }
+  const vol = twice(out.p); const put = (p, flip) => { for (let i = 0; i < p.length; i += 9) { const [a, b, c] = [0, 3, 6].map((k) => [p[i + k], p[i + k + 1], p[i + k + 2]]); if (flip) tri(s, a, c, b); else tri(s, a, b, c); } };
+  put(out.p, vol < 0); if (f.mirror) put(out.p.map((v, i) => (i % 3 ? v : -v)), vol >= 0);
+}
 // 板牆：沿折線立一道厚 t 的板（防波板、擋板、圍欄）。closed 圍成一圈；厚度往兩側各一半
 export function wall(s, f) {
   const R = f.round ? rounded(f.pts, f.round, f.seg, !f.closed) : f.pts; const n = R.length; const h = f.t / 2; const dir = (a, b) => { const d = [b[0] - a[0], b[1] - a[1]]; const l = Math.hypot(...d); return [d[0] / l, d[1] / l]; };
@@ -86,6 +98,7 @@ export function shapes(list, out = new Map()) {
     if (f.shape === 'box') { const from = s.p.length; box(s, f.at, f.size, f); tilt(s, from, f.at, f); }
     else if (f.shape === 'prism') prism(s, f);
     else if (f.shape === 'wall') wall(s, f);
+    else if (f.shape === 'loft') rings(s, f);
     else if (f.shape === 'cylinder') cylinder(s, f.from, f.to, f.r, { r1: f.r1 ?? f.r, seg: f.seg || 12 });
     else if (f.shape === 'deckhouse') { const R = [...f.pts, ...f.pts.map(([x, z]) => [-x, z]).reverse()].reverse(); loft(s, [f.y0, f.y1].map((y) => R.map(([x, z]) => [x, y, z]))); } // 右舷外形鏡射成一圈；軍艦樣板另外做有欄杆、舷窗的
     else throw new Error(`不認得的形狀 ${f.shape}`);

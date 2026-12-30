@@ -38,7 +38,7 @@ export function resolve(repo, e, { depth = 0 } = {}) {
   noClassicBase(repo, e);
   if (e.spec.extends) {
     if (depth >= DEPTH) throw new Error(`${e.ref}：差分最多疊兩層`);
-    const base = resolve(repo, repo.model(e.spec.extends, e.pack), { depth: depth + 1 }); const v = readVariant(repo, e); for (const k of ['steps', 'closeSteps']) if (v[k]) throw new Error(`${e.ref} 的 variant.json 寫了 ${k}：只有母檔是匯入的才用得到，自己做的改 params`);
+    const base = resolve(repo, repo.model(e.spec.extends, e.pack), { depth: depth + 1 }); const v = readVariant(repo, e); for (const k of ['steps', 'closeSteps', 'wreckSteps']) if (v[k]) throw new Error(`${e.ref} 的 variant.json 寫了 ${k}：只有母檔是匯入的才用得到，自己做的改 params`);
     const out = variant(base, v, e.ref); const odd = validate('params', bare(out.params), `${e.ref} 套完差分之後的骨架`); if (odd.length) throw new Error(odd.join('\n')); addDetails(out, details(repo, e), e.ref); out.chain = [...base.chain, e.ref]; return out;
   }
   const params = clone(repo.json(e, 'params.json')); if (!params) throw new Error(`${e.ref} 沒有 params.json`); const bad = validate('params', params, `${e.ref} params.json`); if (bad.length) throw new Error(bad.join('\n'));
