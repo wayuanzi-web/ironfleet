@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "class": "ordnance",
+  "loose": "一整盤分開的彈與掛架排成三列，本來就不相連",
+  "allow": [
+    { "check": "shards", "node": "LOD1", "max": 5.4, "count": 17, "why": "十件彈與八件掛架分開陳列，不是碎塊：每一件都是完整的一枚，和 LOD0 的側影重疊 99.9%", "fix": "25：這一項照 loose 一起不查" },
+    { "check": "shards", "node": "LOD2", "max": 5.4, "count": 17, "why": "同上，側影重疊 99.1%", "fix": "25：這一項照 loose 一起不查" }
+  ]
+}
