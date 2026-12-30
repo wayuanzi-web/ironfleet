@@ -38,7 +38,7 @@ export class Air {
   hinge() {
     const f = this.P.wing.fold; const back = {}; if (!f) return back; const keep = [];
     for (const q of this.frame) { if (q.piece && !/^wing/.test(q.piece)) { keep.push(q); continue; } let rest = q.tris; for (const [s, k] of [['R', 1], ['L', -1]]) { const [out, o] = split(rest, (p) => k * p[0] - f.x); rest = o; if (out.length) this.joints.get(`fold${s}`).part.put(q.mat, out); } if (rest.length) keep.push({ ...q, tris: rest }); } this.frame = keep;
-    for (const [n, j] of this.joints) if (!n.startsWith('fold') && j.part.tris.every((t) => t.every((p) => Math.abs(p[0]) > f.x - 1e-6)) && /^(ail|flap|brake)/.test(n)) j.parent = `fold${n.at(-1)}`;
+    for (const [n, j] of this.joints) if (!n.startsWith('fold') && j.part.tris.every((t) => t.every((p) => Math.abs(p[0]) > f.x - 1e-6)) && /^(ail|flap|brake)/.test(n)) j.parent = `fold${n.match(/[LR](?=o?$)/)[0]}`;
     for (const s of ['L', 'R']) back[`wing${s}`] = this.joints.get(`fold${s}`).part; return back;
   }
   write(doc, root) {
