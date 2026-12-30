@@ -1,6 +1,7 @@
 // 一大群一起畫：同一個模型的同一層，不管來幾台，每一片網格只交一次。正在換層的另外一份，會點狀溶接、會挖掉近景那一段。
 import { BufferGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere } from 'three';
 import { poseMovers } from './gltf.js';
+import { spinKey } from './pose.js';
 /** @typedef {import('./gltf.js').Level} Level */
 /** @typedef {import('./gltf.js').Piece} Piece */
 /** 兩段前後範圍（模型的 z），不畫 @typedef {readonly [number, number, number, number]} Cut */
@@ -11,6 +12,8 @@ const CLEAN = [-1, 0, 0, 0];
 /** 裁切自己算；不給一顆現成的，它會想從已經丟掉的網格重算 */
 const NOWHERE = new Sphere();
 const M = new Matrix4(), S = new Matrix4(), TURN = new Matrix4();
+/** 轉盤與讓開的槳葉各出現幾成。沒有人給轉速就是停著；還不知道（`NaN`）兩個都不畫 @param {NonNullable<Piece['spin']>} s @param {Record<string, number>} parts */
+export function shown(s, parts) { const v = parts[spinKey(s.of)] ?? 0; if (Number.isNaN(v)) return 0; const w = Math.min(1, Math.max(0, (v - s.from) / (s.full - s.from))); return s.disc ? w : 1 - w; }
 /** 這兩種網格不准自己收：網格是模型的，這裡只是借 @param {BufferGeometry} g */
 function letGo(g) { for (const k of Object.keys(g.attributes)) if (!/^a(Fade|Row|Cut|Mark|Body[XYZ])$/.test(k)) g.deleteAttribute(k); g.setIndex(null); g.dispose(); }
 
@@ -87,18 +90,20 @@ export function makeHerd({ layer, twin, shadowOnly = false, marked = false }) {
      * @param {Level} level @param {Matrix4} mat @param {Record<string, number>} parts @param {number} [fade] @param {Cut} [cut] @param {readonly number[]} [mark] 這一台的四個數字，`marked` 才用得到 @param {ReadonlySet<string> | null} [off] 這一台掉了哪幾件（節點或小砲的名字），不畫
      */
     put(level, mat, parts, fade = 1, cut = NOCUT, mark = CLEAN, off = null) {
-      const b = ready(level), soft = fade !== 1 || cut[0] < cut[1];
-      if (soft) b.soft ||= level.pieces.map(p => lane(p, p.spots?.length || 1, true));
-      const list = /** @type {Lane[]} */ (soft ? b.soft : b.lanes), pose = level.movers.length ? poseMovers(level.movers, parts, b.pose) : b.pose;
+      const b = ready(level), whole = fade !== 1 || cut[0] < cut[1], pose = level.movers.length ? poseMovers(level.movers, parts, b.pose) : b.pose;
       for (let i = 0; i < level.pieces.length; i++) {
-        const p = level.pieces[i]; if ((shadowOnly && p.material.userData.flat) || (off && p.names?.some(n => off.has(n)))) continue; const k = p.spots?.length || 1, l = grow(list, i, list[i].n + k), rest = marked ? restOf(level, p) : null;
+        const p = level.pieces[i]; if ((shadowOnly && p.material.userData.flat) || (off && p.names?.some(n => off.has(n)))) continue;
+        // 換到一半的轉盤與槳葉點狀溶接，兩邊剛好互補；影子、正在換層的那一台只挑一邊畫，轉盤沒有影子
+        let part = p.spin ? shown(p.spin, parts) : 1; if (p.spin && (whole || shadowOnly)) part = part > 0.5 || (part === 0.5 && p.spin.disc) ? 1 : 0; if (part <= 0 || (shadowOnly && p.spin?.disc)) continue;
+        const soft = whole || part < 1, much = part < 1 ? (p.spin?.disc ? part : 3 - part) : fade; if (soft) b.soft ||= level.pieces.map(q => lane(q, q.spots?.length || 1, true));
+        const list = /** @type {Lane[]} */ (soft ? b.soft : b.lanes), k = p.spots?.length || 1, l = grow(list, i, list[i].n + k), rest = marked ? restOf(level, p) : null;
         M.copy(mat); if (p.mover >= 0) M.multiply(pose[p.mover]);
         for (let j = 0; j < k; j++) {
           const spot = p.spots?.[j]; if (spot && off?.has(spot.id)) continue; S.copy(M);
           if (spot) { S.multiply(spot.mat); const yaw = parts[spot.id]; if (yaw) S.multiply(TURN.makeRotationY(-yaw)); }
           S.multiply(p.local).toArray(l.mesh.instanceMatrix.array, l.n * 16);
           if (l.fade && l.row && l.cut) {
-            l.fade.array[l.n] = fade; l.cut.array.set(cut, l.n * 4);
+            l.fade.array[l.n] = much; l.cut.array.set(cut, l.n * 4);
             const e = p.local.elements, z = spot ? spot.z : p.mover >= 0 ? level.movers[p.mover].z : 0;
             l.row.array.set(spot || p.mover >= 0 ? [0, 0, 0, z] : [e[2], e[6], e[10], e[14]], l.n * 4);
           }

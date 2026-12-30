@@ -133,6 +133,8 @@ export function openBase(o) {
       await models.restore(first, async () => { await world?.restore(); }); await o.life?.rebuild?.();
     } });
 
+  /** 這一型有哪幾根軸轉快了要換成轉盤 @param {string} unit */
+  const spins = unit => models.all.get(unit)?.levels.find(l => l.spins)?.spins || null;
   const root = store.root();
   return {
     ledger, background, store, scope: root, view, scene: view.scene, lamps: view.lamps, sound, life, models, poses, camera, quality,
@@ -148,7 +150,7 @@ export function openBase(o) {
     pip(v) { if (!v) pipCamera.reset(); pip = v; },
     /** 一格的前半：內插、鏡頭。回傳真正的鏡頭，效果拿它算完再叫 `paint` @param {FrameInfo} f @param {CameraIntent} intent @param {{ steady?: boolean }} [s] */
     look(f, intent, s) {
-      last = f; poses.update(f.snap, f.alpha, stepSec);
+      last = f; poses.update(f.snap, f.alpha, stepSec, spins);
       const own = f.snap.player.unit; if (f.snap.player.target) targetId = f.snap.player.target.unit;
       inside = (intent.mode === 'cockpit' || intent.mode === 'scope') && 'unit' in intent.on && intent.on.unit === own; hideOwn = !!intent.hideOwn;
       const v = camera.run(intent, around, f.dt, { calm: o.calm?.(), steady: s?.steady });

@@ -3,11 +3,13 @@ import { apply, bbox, find, nodes, roots, triangles } from '../doc.mjs';
 import { mountsOf, placesOf } from '../mounts.mjs';
 import { contacts, crosses, lumpIds, Sets, Tree, triGap } from './touch.mjs';
 export const moves = (n) => { const x = n.getExtras(); return Boolean(x.axis && Number.isFinite(x.min)); };
+/** 轉盤（附加資料 blur）：轉快了才畫，和槳葉不會同時在，外形、懸空、側影都不算它 */
+export const spun = (n) => n.getExtras().blur !== undefined;
 export function placeMatrix([, at, yaw, s]) { const [c, n] = [Math.cos(yaw) * s, Math.sin(yaw) * s]; return [c, 0, -n, 0, 0, s, 0, 0, n, 0, c, 0, ...at, 1]; }
 // 回傳 { p 座標, own 每個三角形屬於第幾組, groups: [{ name, chain: 帶著它動的轉軸（近的在前）, piece, place }] }
 export function flatten(doc, root = 'LOD0') {
   const R = roots(doc).find((n) => n.getName() === root); if (!R) return null; const bits = []; const own = []; const groups = []; const add = (g, t) => { const i = groups.push({ ...g, tris: t.length / 9 }) - 1; bits.push(t); for (let k = 0; k < t.length / 9; k++) own.push(i); };
-  const go = (n, chain, piece) => { const c = moves(n) ? [n.getName(), ...chain] : chain; const x = piece || Boolean(n.getExtras().piece); const t = triangles(n, { deep: false }); if (t.length) add({ name: n.getName(), chain: c, piece: x, place: null }, t); for (const k of n.listChildren()) go(k, c, x); }; go(R, [], false);
+  const go = (n, chain, piece) => { if (spun(n)) return; const c = moves(n) ? [n.getName(), ...chain] : chain; const x = piece || Boolean(n.getExtras().piece); const t = triangles(n, { deep: false }); if (t.length) add({ name: n.getName(), chain: c, piece: x, place: null }, t); for (const k of n.listChildren()) go(k, c, x); }; go(R, [], false);
   const ids = mountsOf(R.getExtras()).map((m) => m.id); const proto = new Map(); for (const [i, q] of placesOf(R.getExtras()).entries()) { const n = find(doc, `part_${q[0]}`); if (!n) continue; const t = proto.get(q[0]) || proto.set(q[0], triangles(n)).get(q[0]); const m = placeMatrix(q); const w = new Array(t.length); for (let k = 0; k < t.length; k += 3) [w[k], w[k + 1], w[k + 2]] = apply(m, [t[k], t[k + 1], t[k + 2]]); add({ name: ids[i] || `${q[0]}#${i - ids.length + 1}`, chain: [], piece: false, place: q[0] }, w); }
   const p = new Float64Array(own.length * 9); let at = 0; for (const b of bits) { p.set(b, at); at += b.length; } return { p, own: Int32Array.from(own), groups, root: R, doc };
 }

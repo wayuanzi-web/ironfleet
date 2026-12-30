@@ -21,7 +21,7 @@
     "source.glb 不是經典版裡現成的檔：換經典版版本時跑 tools/models/patches/ord-modern-export.mjs，不要跑 import:classic"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.31",
+  "libVersion": "0.1.32",
   "tris": {"LOD0": 32908, "LOD1": 11790, "LOD2": 6788},
   "draws": {"LOD0": 38, "LOD1": 1, "LOD2": 1},
   "nodes": 73,
