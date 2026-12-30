@@ -10,7 +10,7 @@
 
 產生出來的檔不要手改；`make.mjs --check` 會比對，測試 `tools/check/models/ship-kit.test.mjs` 也會擋。
 
-航空母艦用另一個樣板，看 [ship-carrier.md](ship-carrier.md)。
+航空母艦用另一個樣板，看 [ship-carrier.md](ship-carrier.md)。驅逐艦看 [ship-destroyer.md](ship-destroyer.md)。
 
 ## 參數
 座標：公尺，x 右舷、y 上（0 是水線）、z 往艦艉，船中央是 0。角度是弧度，向左為正。

@@ -148,7 +148,7 @@ export function enlist(setup, units) {
       const g = /** @type {any} */ (setup.groups.find(y => y.id === x.group)), q = /** @type {Squad} */ (S.squads.find(y => y.id === x.group));
       if (!x.extra) { const u = S.units[q.members[next[x.group] = (next[x.group] ?? -1) + 1] - 1]; if (!g.more?.aboard) { u.pool = true; pool.push(u.id); } continue; }
       const spec = units[x.unit]; if (!spec) throw Error('兵器表沒有 ' + x.unit); const i = q.members.length, id = S.units.length + 1;
-      const u = makeUnit({ id, index: id - 1, group: q.index, name: g.id, side: g.side, unit: x.unit, spec, at: place(g, i % (Array.isArray(g.at[0]) ? g.at.length : Infinity)), hdg: g.more?.hdgs?.[i % g.more.hdgs.length] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed, same: `${now}:${id}`, initial: g.more?.initial, nth: i, extra: true });
+      const u = makeUnit({ id, index: id - 1, group: q.index, name: g.id, side: g.side, unit: x.unit, spec, at: place(g, i % (Array.isArray(g.at[0]) ? g.at.length : Infinity)), hdg: g.more?.hdgs?.[i % g.more.hdgs.length] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed, same: g.more?.carried?.[i]?.same ?? `${now}:${id}`, initial: g.more?.initial, nth: i, extra: true });
       u.pool = true; S.units.push(u); q.members.push(id); pool.push(id);
     }
     S.pools.push(pool);
