@@ -5,7 +5,7 @@
   "targetLevel": 5,
   "origin": "classic",
   "template": null,
-  "parts": [],
+  "parts": ["jp-e13a"],
   "materials": [],
   "flags": {
     "vertexPaint": true,

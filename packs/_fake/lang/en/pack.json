@@ -1,4 +1,9 @@
 {
  "pack._fake": "Fake pack",
- "pack.chapter.one": "Chapter one"
+ "pack.chapter.one": "Chapter one",
+ "line.card.first": "Day one.\nBoth sides reach the island.",
+ "line.card.second": "Day two.\nTake off at dawn.",
+ "line.card.detour": "The same day.\nThere is another fight at sea.",
+ "line.card.end": "The war is over.",
+ "line.card.after": "What if it were not over."
 }

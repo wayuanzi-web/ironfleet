@@ -1,0 +1,16 @@
+{
+ "legs.scale.none": "兩段都是假的，數字隨便定的",
+ "choice.next-leg.title": "第一段打完了，接下來？",
+ "choice.next-leg.wait": "照原來的時間打第二段",
+ "choice.next-leg.haze": "趁起霧再打",
+ "choice.next-leg.home": "不打了，回去",
+ "two-legs.star.historic.1": "完成任務",
+ "two-legs.star.historic.2": "第一段親手打中一次",
+ "two-legs.star.historic.3": "驅逐艦開進閘口",
+ "two-legs.star.breakthrough.1": "完成任務",
+ "two-legs.star.breakthrough.2": "200 秒內完成",
+ "two-legs.star.breakthrough.3": "打到船側傾 10 度",
+ "two-legs.star.rampage.1": "完成任務",
+ "two-legs.star.rampage.2": "5 分鐘內完成",
+ "two-legs.star.rampage.3": "沒有被打掉"
+}

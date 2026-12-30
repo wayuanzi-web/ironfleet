@@ -1,0 +1,206 @@
+{
+ "id": "_fake.two-legs",
+ "schema": 1,
+ "version": "0.1.0",
+ "tier": "preview",
+ "date": "1944-06-02",
+ "fictional": false,
+ "status": {"97甲": {"historic": "design", "breakthrough": "design"}},
+ "sides": [{"id": "blue", "playable": true}, {"id": "red"}],
+ "relations": [["blue", "red", "enemy"]],
+ "arms": {
+  "historic": {"units": {"pilot": "_fake.old-swan", "captain": "_fake.dart"}},
+  "breakthrough": {"units": {"pilot": "_fake.dash", "captain": "_fake.dart"}}
+ },
+ "rampage": {"ammo": "infinite", "failAfterSec": {"x2": 600, "x3": 900}},
+ "chains": [
+  {
+   "id": "legs",
+   "scene": "97甲",
+   "arms": ["historic", "breakthrough"],
+   "steps": [{"seg": "first", "roles": ["pilot", "captain"]}, {"id": "between", "choices": "next"}, {"seg": "second", "roles": ["captain", "pilot"]}],
+   "goal": {
+    "common": {"win": {"sink": {"group": "pair", "atLeast": 2}}, "lose": {"sink": {"group": "captain", "atLeast": 1}}},
+    "historic": {
+     "stars": [
+      {"win": true},
+      {"hit": {"group": "foes", "by": "player", "segment": "first", "atLeast": 1}},
+      {"reach": {"group": "captain", "area": "@area_gate", "atLeast": 1}}
+     ]
+    },
+    "breakthrough": {"stars": [{"win": true}, {"win": {"within": 200}}, {"heel": {"group": "pair", "atLeast": 10}}]},
+    "rampage": {
+     "win": {"all": [{"cleared": {"group": "pair", "atLeastFrac": 0.8}}, {"cleared": {"group": "pair", "by": "player", "atLeastFrac": 0.34}}]},
+     "stars": [{"win": true}, {"win": {"within": 300}}, {"not": {"player-lost": true}}]
+    }
+   }
+  }
+ ],
+ "segments": [
+  {
+   "id": "first",
+   "play": "strike",
+   "env": {"time": "08:00", "sea": 1, "visibilityKm": 15},
+   "world": {"terrain": "open-sea", "latLon": [10, 130], "radiusKm": 20, "anchors": {"area_gate": {"at": [0, 3000], "r": 2500}}},
+   "groups": [
+    {
+     "id": "pair",
+     "side": "red",
+     "unit": "_fake.dart",
+     "count": 2,
+     "at": [0, 0],
+     "hdg": 90,
+     "speed": 6,
+     "formation": {"type": "column", "spacingM": 800},
+     "order": {"do": "goto", "at": [9000, 0]}
+    }
+   ],
+   "sets": {"foes": ["pair"]},
+   "roles": {
+    "pilot": {
+     "side": "blue",
+     "seat": "air",
+     "preset": {"historic": "torpedo", "breakthrough": "modern"},
+     "ifNotChosen": "ai",
+     "order": {"do": "attack", "target": "pair"},
+     "start": {"from": "air", "at": [0, -7000], "hdg": 0, "alt": 600, "speed": 90},
+     "onPlayerLost": {"do": "end"},
+     "onDry": {"do": "finish"},
+     "bar": {"text": "bar.hits", "show": {"hit": {"group": "pair", "by": "player", "atLeast": 3}}, "ticks": [1]}
+    },
+    "captain": {
+     "side": "blue",
+     "seat": "ship",
+     "preset": "captain",
+     "ifNotChosen": "ai",
+     "order": {"do": "attack", "target": "pair"},
+     "start": {"from": "sea", "at": [1500, -3000], "hdg": 0, "speed": 10},
+     "onPlayerLost": {"do": "end"},
+     "onDry": {"do": "finish"}
+    }
+   },
+   "endWhen": {"any": [{"sink": {"group": "pair", "atLeast": 1}}, {"t": 240}]},
+   "rampage": {
+    "scale": [
+     {
+      "group": "pair",
+      "batch": 1,
+      "liveMax": 4,
+      "nextAt": 1,
+      "maxWaitSec": 30,
+      "from": [{"at": [-4000, 4000], "hdg": 120}, {"at": [4000, 4000], "hdg": 240}]
+     }
+    ],
+    "attackersScale": 1.5,
+    "byArms": {"historic": {"playerBoost": {"damage": 2}, "timeScale": 1.5}}
+   }
+  },
+  {
+   "id": "second",
+   "play": "strike",
+   "env": {"time": "09:00", "sea": 1, "visibilityKm": 15},
+   "world": {"terrain": "open-sea", "latLon": [10, 130], "radiusKm": 20, "anchors": {"area_gate": {"at": [0, 3000], "r": 2500}}},
+   "groups": [
+    {
+     "id": "pair",
+     "side": "red",
+     "unit": "_fake.dart",
+     "count": 2,
+     "at": [0, 0],
+     "hdg": 90,
+     "speed": 6,
+     "formation": {"type": "column", "spacingM": 800},
+     "order": {"do": "goto", "at": [9000, 0]}
+    },
+    {
+     "id": "late",
+     "side": "red",
+     "unit": "_fake.dart",
+     "count": {"by": "stung", "table": [[0, 2], [1, 1]]},
+     "at": [-3000, 6000],
+     "hdg": 90,
+     "order": {"do": "hold"}
+    },
+    {
+     "id": "tug",
+     "side": "blue",
+     "unit": "_fake.peace-boat",
+     "count": {"by": "stock", "table": [[0, 2], [0.5, 1]]},
+     "at": [0, -9000],
+     "hdg": 0,
+     "order": {"do": "hold"}
+    }
+   ],
+   "sets": {"foes": ["pair", "late"]},
+   "roles": {
+    "pilot": {
+     "side": "blue",
+     "seat": "air",
+     "preset": {"historic": "torpedo", "breakthrough": "modern"},
+     "ifNotChosen": "ai",
+     "order": {"do": "attack", "target": "pair"},
+     "start": {"from": "air", "at": [0, -7000], "hdg": 0, "alt": 600, "speed": 90},
+     "onPlayerLost": {"do": "end"},
+     "onDry": {"do": "finish"},
+     "bar": {"text": "bar.hits", "show": {"hit": {"group": "pair", "by": "player", "atLeast": 3}}, "ticks": [1]}
+    },
+    "captain": {
+     "side": "blue",
+     "seat": "ship",
+     "preset": "captain",
+     "ifNotChosen": "ai",
+     "order": {"do": "attack", "target": "pair"},
+     "start": {"from": "sea", "at": [1500, -2000], "hdg": 0, "speed": 10},
+     "onPlayerLost": {"do": "end"},
+     "onDry": {"do": "finish"}
+    }
+   },
+   "carry": [
+    {"from": "first", "group": "pair", "fields": ["zones", "flood", "heel", "alive"]},
+    {"from": "first", "group": "pilot", "fields": ["zones", "ammo", "fuel", "alive"]},
+    {"from": "first", "group": "captain", "fields": ["zones", "flood", "heel", "alive"]},
+    {"from": "first", "count": {"when": {"hit": {"group": "pair", "by": "player", "atLeast": 1}}}, "as": "stung"},
+    {"from": "first", "count": {"ammo": "pilot"}, "as": "stock"}
+   ],
+   "ifSkipped": {"pair": {}, "pilot": {}, "captain": {}, "stung": 0, "stock": 1},
+   "endWhen": {"any": [{"win": true}, {"t": 240}]},
+   "rampage": {
+    "scale": [
+     {
+      "group": "pair",
+      "batch": 1,
+      "liveMax": 4,
+      "nextAt": 1,
+      "maxWaitSec": 30,
+      "from": [{"at": [-4000, 4000], "hdg": 120}, {"at": [4000, 4000], "hdg": 240}]
+     }
+    ],
+    "attackersScale": 1.5,
+    "byArms": {"historic": {"playerBoost": {"damage": 2}, "timeScale": 1.5}}
+   }
+  }
+ ],
+ "choices": [
+  {
+   "id": "next",
+   "title": "choice.next-leg.title",
+   "seconds": 20,
+   "default": "wait",
+   "options": [
+    {"id": "wait", "text": "choice.next-leg.wait"},
+    {
+     "id": "haze",
+     "text": "choice.next-leg.haze",
+     "showIf": {"heel": {"group": "pair", "atLeast": 10}},
+     "effect": [{"set": "segments.second.env.visibilityKm", "to": 8}, {"group": "tug", "order": {"do": "goto", "at": [0, -2000]}}]
+    },
+    {"id": "home", "text": "choice.next-leg.home", "effect": [{"goto": "end"}]}
+   ]
+  }
+ ],
+ "substitutes": [],
+ "gameAdded": [],
+ "scaleNote": [{"kind": "none", "text": "legs.scale.none"}],
+ "text": "two-legs",
+ "card": "two-legs"
+}

@@ -1,0 +1,16 @@
+{
+ "legs.scale.none": "Both legs are made up",
+ "choice.next-leg.title": "First leg done. What next?",
+ "choice.next-leg.wait": "Fight the second leg on time",
+ "choice.next-leg.haze": "Go in with the haze",
+ "choice.next-leg.home": "Head home",
+ "two-legs.star.historic.1": "Complete the mission",
+ "two-legs.star.historic.2": "Score a hit yourself in the first leg",
+ "two-legs.star.historic.3": "Bring the destroyer into the gate",
+ "two-legs.star.breakthrough.1": "Complete the mission",
+ "two-legs.star.breakthrough.2": "Finish within 200 seconds",
+ "two-legs.star.breakthrough.3": "Heel a ship by 10 degrees",
+ "two-legs.star.rampage.1": "Complete the mission",
+ "two-legs.star.rampage.2": "Finish within 5 minutes",
+ "two-legs.star.rampage.3": "Never get shot down"
+}

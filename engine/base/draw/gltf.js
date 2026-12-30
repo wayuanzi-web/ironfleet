@@ -35,11 +35,11 @@ function level(root, parts) {
   root.updateMatrixWorld(true);
   /** @type {Mover[]} */ const movers = []; /** @type {Piece[]} */ const pieces = []; const points = new Map(), hold = new Map(); let radius = 0, tris = 0;
   const inv = (/** @type {number} */ k) => (k < 0 ? new Matrix4() : worlds[k].clone().invert()), worlds = /** @type {Matrix4[]} */ ([]);
-  const count = (/** @type {any} */ g) => (g.index ? g.index.count : g.attributes.position.count) / 3, cut = /** @type {{ node: any, names: string[] }[]} */ ([]), blurs = /** @type {any[]} */ ([]);
+  const count = (/** @type {any} */ g) => (g.index ? g.index.count : g.attributes.position.count) / 3, cut = /** @type {{ node: any, names: string[] }[]} */ ([]), blurs = /** @type {any[]} */ ([]), above = /** @type {Map<string, string[]>} */ (new Map());
   const reach = (/** @type {any} */ g, /** @type {Matrix4} */ m) => { g.boundingSphere || g.computeBoundingSphere(); const s = g.boundingSphere.clone().applyMatrix4(m); radius = Math.max(radius, s.center.length() + s.radius); };
   (function walk(/** @type {any} */ n, /** @type {number} */ up, /** @type {string[]} */ names, /** @type {any} */ blur) {
     const x = n.userData, id = x.of || n.name; if (x.piece) { cut.push({ node: n, names }); return; } // 切好的塊平常不畫，另外收好
-    if (x.blur) blurs.push(blur = x.blur);
+    if (x.blur) blurs.push(blur = x.blur); if (!above.has(id)) above.set(id, names);
     if (Array.isArray(x.axis) && Number.isFinite(x.min)) {
       const w = n.matrixWorld.clone(), a = new Vector3().fromArray(x.axis).normalize(), slide = !!x.slide;
       movers.push({ name: id, up, rest: inv(up).multiply(w), axis: a, slide, flip: !slide && Math.abs(a.y) > 0.7 ? -1 : 1, base: x.base || 0, z: w.elements[14] }); worlds.push(w); up = movers.length - 1;
@@ -49,6 +49,8 @@ function level(root, parts) {
     for (const c of n.children) walk(c, up, c.name ? [...names, c.userData.of || c.name] : names, blur);
   })(root, -1, [], null);
   for (const b of blurs) for (const p of pieces) if (!p.spin && p.names?.includes(b.hide || b.of)) p.spin = { of: b.of, from: b.from, full: b.full, disc: false };
+  // 轉盤掛在軸的外面，卻是代替那根軸畫的：軸、要讓開的那一件、或它們上面任何一層掉了，轉盤也跟著不畫
+  for (const p of pieces) if (p.spin?.disc) { const b = blurs.find(q => q.of === p.spin?.of); p.names = [...new Set([...p.names || [], ...above.get(b.of) || [], ...above.get(b.hide) || []])]; }
   /** @type {Map<string, { id: string, mat: Matrix4, z: number }[]>} */ const by = new Map();
   for (const p of placesOf(root.userData)) {
     const l = by.get(p.part) || []; by.set(p.part, l);
