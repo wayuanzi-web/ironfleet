@@ -72,7 +72,7 @@ export function makeSense() {
       const on = q > 1 && (u ? here(u) : !!s);
       if (on) { t.got = Math.min(1, t.got + (q - 1) * TURN * GAIN); if (t.got >= 1 && t.at < 0) t.at = n + Math.round((s ? 0 : x.skill.reactSec) * t.react * SEC); } else { t.got = Math.max(0, t.got - LOSE * TURN); if (!t.contact) t.at = -1; }
       let c = t.contact ? x.intel.list.find(k => k.id === t.contact) ?? null : null;
-      if (on && !c && t.at >= 0 && n >= t.at) { c = { id: x.intel.next++, type: '', level: 'unknown', iff: 'unknown', pos: [0, 0, 0], vel: [0, 0, 0], errM: 0, ageSec: 0, bearingOnly: false, by: [], count: 1 }; t.contact = c.id; t.level = 0; t.fresh = -1e9; x.intel.list.push(c); x.intel.who[c.id] = { uid: u?.id ?? 0, shot: s?.id ?? 0, eye: false, told: '' }; }
+      if (on && !c && t.at >= 0 && n >= t.at) { c = { id: x.intel.next++, type: '', level: 'unknown', iff: 'unknown', pos: [0, 0, 0], vel: [0, 0, 0], errM: 0, ageSec: 0, bearingOnly: false, by: [], count: 1, step: n }; t.contact = c.id; t.level = 0; t.fresh = -1e9; x.intel.list.push(c); x.intel.who[c.id] = { uid: u?.id ?? 0, shot: s?.id ?? 0, eye: false, told: '' }; }
       if (c) { if (on) { t.seen = n; t.faded = 0; refresh(x, t, c, u, s); } else if (!fade(x, t, c, !u && !s, !!u && !here(u))) c = null; if (c) x.intel.who[c.id].eye = on && t.eye > 1; }
       if (!c && t.got <= 0 && !on) delete T[key]; else { t.eye = t.radar = t.sonar = 0; t.sensor = -1; t.react = 0; }
     }
@@ -81,7 +81,7 @@ export function makeSense() {
   function refresh(x, t, c, u, s) {
     const v = /** @type {Unit} */ (x.unit(t.best)), k = /** @type {Sensor} */ (x.spec[v.unit].sensors[t.sensor]), kinds = KINDS.filter(i => t[i] > 1);
     const level = s ? 2 : t.eye >= 1 / KNOW.who ? 2 : t.eye >= 1 / KNOW.type || kinds.length > 1 ? 1 : 0; t.level = Math.max(t.level, level); c.by = kinds; name(x, t, c, u, s);
-    if (x.step - t.fresh < (k.updateSec ?? 0) * SEC) return; t.fresh = x.step; c.ageSec = 0;
+    if (x.step - t.fresh < (k.updateSec ?? 0) * SEC) return; t.fresh = x.step; c.step = x.step; c.ageSec = 0;
     for (const i of /** @type {const} */ ([0, 1])) t.e[i] = Math.max(-1, Math.min(1, t.e[i] + (x.dice() - 0.5) * DRIFT));
     const p = u ? u.body.pos : /** @type {Shot} */ (s).pos, vel = u ? u.body.vel : /** @type {Shot} */ (s).vel, a = v.body.pos, dx = p[0] - a[0], dz = p[2] - a[2], d = Math.hypot(dx, dz) || 1, blind = k.kind === 'sonar' && k.mode !== 'active', err = x.skill.intelErr;
     // 被動聲納只有方位：距離一律猜在聽得到的一半，不會洩漏真的多遠
@@ -99,7 +99,7 @@ export function makeSense() {
   }
   /** 沒再看到：照最後的速度往前推，越來越不準；過一半降一級，到了就刪掉。剛剛還看著它炸了、沉下去、回到船上的，當場就刪 @param {Look} x @param {Track} t @param {any} c @param {boolean} burst @param {boolean} sunk @returns {boolean} 還留著嗎 */
   function fade(x, t, c, burst, sunk) {
-    const age = (x.step - t.seen) / SEC; let keep = 0; for (const k of c.by) keep = Math.max(keep, KEEP[/** @type {Kind} */ (k)]); c.ageSec = age;
+    const age = (x.step - t.seen) / SEC; c.step = x.step; let keep = 0; for (const k of c.by) keep = Math.max(keep, KEEP[/** @type {Kind} */ (k)]); c.ageSec = age;
     if (age > keep || ((burst || sunk) && age <= 1)) { x.intel.list.splice(x.intel.list.indexOf(c), 1); t.contact = 0; t.at = -1; t.level = 0; t.sure = false; t.got = 0; return false; }
     for (let i = 0; i < 3; i++) c.pos[i] += c.vel[i] * TURN; c.errM += GROW * Math.hypot(c.vel[0], c.vel[1], c.vel[2]) * TURN; if (c.threat) c.threat = { ...c.threat, etaSec: Math.max(0, c.threat.etaSec - TURN) };
     if (!t.faded && age > keep / 2) { t.faded = 1; if (x.intel.who[c.id].uid && t.level > 0) { x.intel.who[c.id].was = t.sure || c.type; t.level--; c.level = LEVELS[t.level]; if (!t.level) { t.sure = false; c.iff = 'unknown'; c.type = ''; } } }
@@ -111,8 +111,8 @@ export function makeSense() {
     for (const u of x.units) {
       if (!known(x, u.side)) continue; const key = u.id; let t = I.tracks[key], c = t?.contact ? I.list.find(k => k.id === t.contact) : null;
       if (!here(u)) { if (c) I.list.splice(I.list.indexOf(c), 1); delete I.tracks[key]; continue; }
-      if (!t) t = I.tracks[key] = track(); if (!c) { c = { id: I.next++, type: u.unit, level: 'confirmed', iff: 'friend', pos: [0, 0, 0], vel: [0, 0, 0], errM: 0, ageSec: 0, bearingOnly: false, by: ['eye'], count: 1 }; t.contact = c.id; I.list.push(c); I.who[c.id] = { uid: u.id, shot: 0, eye: true, told: '' }; }
-      for (let i = 0; i < 3; i++) { c.pos[i] = u.body.pos[i]; c.vel[i] = u.body.vel[i]; }
+      if (!t) t = I.tracks[key] = track(); if (!c) { c = { id: I.next++, type: u.unit, level: 'confirmed', iff: 'friend', pos: [0, 0, 0], vel: [0, 0, 0], errM: 0, ageSec: 0, bearingOnly: false, by: ['eye'], count: 1, step: 0 }; t.contact = c.id; I.list.push(c); I.who[c.id] = { uid: u.id, shot: 0, eye: true, told: '' }; }
+      for (let i = 0; i < 3; i++) { c.pos[i] = u.body.pos[i]; c.vel[i] = u.body.vel[i]; } c.step = x.step;
     }
   }
   return {

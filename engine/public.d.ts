@@ -384,6 +384,7 @@ export interface Contact {
   readonly iff?: "friend" | "enemy" | "neutral" | "unknown";
   readonly pos: Vec3; readonly vel?: Vec3; readonly errM: number; readonly ageSec: number;
   readonly bearingOnly: boolean; readonly by: readonly ("eye" | "radar" | "sonar")[]; readonly count: number;
+  /** `pos` 是第幾步的樣子。要畫得順就照 `vel` 往前推，最多 2 秒；沒寫就當現在 */ readonly step?: Step;
   readonly threat?: { readonly target: UnitId; readonly part?: ZoneId; readonly etaSec: number };
 }
 
