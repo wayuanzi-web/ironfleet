@@ -2,6 +2,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { cutsOf } from './cuts.js';
 const FILTER = /** @type {Record<number, number>} */ ({ 9728: 1003, 9729: 1006, 9984: 1004, 9985: 1007, 9986: 1005, 9987: 1008 }), WRAP = /** @type {Record<number, number>} */ ({ 33071: 1001, 33648: 1002, 10497: 1000 });
 const POINT = /^(?:zone|muzzle|station|mount|fire|smoke|blast|leak|chunk|eye|mark|cut|kit)_/;
 let workers = false;
@@ -23,7 +24,8 @@ export function placesOf(extras) {
  * @typedef {{ name: string, up: number, rest: Matrix4, axis: Vector3, slide: boolean, flip: number, base: number, z: number }} Mover
  * `names`＝自己和上面每一層節點的名字：那一件掉了，用名字挑出來不畫
  * @typedef {{ geometry: any, material: any, mover: number, local: Matrix4, spots: { id: string, mat: Matrix4, z: number }[] | null, names?: string[] }} Piece
- * @typedef {{ name: string, movers: Mover[], pieces: Piece[], points: Map<string, [number, number, number]>, hold: Map<string, { mover: number, at: Vector3 }>, radius: number, tris: number, z0: number | null, z1: number | null, wires?: any }} Level
+ * @typedef {{ name: string, movers: Mover[], pieces: Piece[], points: Map<string, [number, number, number]>, hold: Map<string, { mover: number, at: Vector3 }>, radius: number, tris: number, z0: number | null, z1: number | null, wires?: any, cuts?: Map<string, import('./cuts.js').Cut> | null }} Level
+ * `cuts`＝切好的塊（`cuts.js`），平常不畫；沒有就是 null
  */
 const ZERO = new Vector3(), ONE = new Vector3(1, 1, 1), Y = new Vector3(0, 1, 0);
 
@@ -32,10 +34,10 @@ function level(root, parts) {
   root.updateMatrixWorld(true);
   /** @type {Mover[]} */ const movers = []; /** @type {Piece[]} */ const pieces = []; const points = new Map(), hold = new Map(); let radius = 0, tris = 0;
   const inv = (/** @type {number} */ k) => (k < 0 ? new Matrix4() : worlds[k].clone().invert()), worlds = /** @type {Matrix4[]} */ ([]);
-  const count = (/** @type {any} */ g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
+  const count = (/** @type {any} */ g) => (g.index ? g.index.count : g.attributes.position.count) / 3, cut = /** @type {{ node: any, names: string[] }[]} */ ([]);
   const reach = (/** @type {any} */ g, /** @type {Matrix4} */ m) => { g.boundingSphere || g.computeBoundingSphere(); const s = g.boundingSphere.clone().applyMatrix4(m); radius = Math.max(radius, s.center.length() + s.radius); };
   (function walk(/** @type {any} */ n, /** @type {number} */ up, /** @type {string[]} */ names) {
-    const x = n.userData; if (x.piece) return; // 切好的塊平常不畫
+    const x = n.userData; if (x.piece) { cut.push({ node: n, names }); return; } // 切好的塊平常不畫，另外收好
     if (Array.isArray(x.axis) && Number.isFinite(x.min)) {
       const w = n.matrixWorld.clone(), a = new Vector3().fromArray(x.axis).normalize(), slide = !!x.slide;
       movers.push({ name: n.name, up, rest: inv(up).multiply(w), axis: a, slide, flip: !slide && Math.abs(a.y) > 0.7 ? -1 : 1, base: x.base || 0, z: w.elements[14] }); worlds.push(w); up = movers.length - 1;
@@ -51,7 +53,7 @@ function level(root, parts) {
   }
   // 原型節點自己帶著縮放與位移（網格壓縮寫進去的），要整個乘上，不可以拿掉
   for (const [part, spots] of by) parts.get(part)?.traverse((/** @type {any} */ o) => { if (o.isMesh) { pieces.push({ geometry: o.geometry, material: o.material, mover: -1, local: o.matrixWorld.clone(), spots }); tris += count(o.geometry) * spots.length; } });
-  return { name: root.name, movers, pieces, points, hold, radius, tris, z0: null, z1: null, wires: root.userData.wires };
+  /** @type {Level} */ const out = { name: root.name, movers, pieces, points, hold, radius, tris, z0: null, z1: null, wires: root.userData.wires, cuts: null }; out.cuts = cutsOf(out, cut); return out;
 }
 
 /** @param {{ take: (name: string, look: any) => Promise<any> }} shared 貼圖從哪裡拿；模型檔裡只寫名字 */
