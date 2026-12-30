@@ -21,10 +21,16 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 |---|---|---|
 | `behaviors` | 動法 → 行為模組。`create`、`think`（情報 → 打算）、`control`（打算 → 操縱量）、`step`、`hurt`、`pose` 一定要有；`guard`、`float`（船的浮沉）、`fromActions`（玩家的動作 → 操縱量）、`keys`、`set`、`toFine`、`toCoarse`、`save`、`restore` 要用才寫 | 1-6、1-7、1-8 |
 | `weapons` | 種類 → `spawn`、`step`、`onHit`；`canFire` 選填，回空字串＝能射 | 1-6 |
-| `sense` | `step()` 更新一方的共同情報。沒給就誰都看不到誰 | 1-3b |
+| `sense` | `step()` 更新一方的共同情報。正式的是 [engine/sense/](../sense/README.md) 的 `makeSense()`；沒給就誰都看不到誰 | 1-3b |
 | `world` | `create()` 給世界接口十二支 | 1-6a |
 
-- `think` 只拿到情報，沒有名冊、不知道哪一方是玩家。情報的編號不是單位編號，開火時寫 `contact`，由核心換成單位。
+- `think` 只拿到情報，沒有名冊、不知道哪一方是玩家。情報的編號不是單位編號，開火時寫 `contact`，由核心換成單位。核心會擋：不是敵人的、不知道是哪一邊的、還是 `unknown` 的不射，除非衝著我方來、20 秒內就到；寫 `target`（真的單位編號）的一律不射，那一格只給玩家親手的。
+- 武器的 `canFire`、`spawn`、`step` 拿到的 `to` 是 `Mark`，內容一律來自情報，不是真的單位：`id`（情報編號）、`type`、`cls`（`ship`、`air`…，看不出來是空字串）、`body.pos`、`body.vel`、`errM`、`bearingOnly`，還有 `from`＝位置怎麼來的（`sight` 肉眼正看得到、`intel` 情報、`seeker` 自己的導引頭、`guess` 往前推的）。要打哪一舷，用 `body.vel` 的方向算。
+- 會追的彈（`missile`，或 `guidance` 不是 `none`）飛的時候每 6 步更新 `to`：導引頭在視野內（`guidance.fovRad`，沒寫 1.2 弧度）又沒被擋住就看得到；看不到照射的那一方的情報，只認射的時候那一個編號；兩邊都沒有就是**跟丟**，之後一直是 `guess`，不會重新認出原來那一個。`semi`、`wire` 只靠情報，`coord` 不更新，`acoustic` 只聽得到水裡的。
+- 武器拿到的彈是 `Round`，只有怎麼飛要用的：`id weapon cls by side part store born run prev`，和可以改的 `pos vel dies seek on`。射誰、多遠、什麼角度、離誰多近留在核心。`from`（誰射的）也只有 `id unit cls side index body`。只有 `onHit` 的 `to` 是真的碰到的那一個。
+- 讀情報的全部在 `intel.js`：最近的敵人、命令說的那一隊是哪一筆、`by-sensor` 時自己這一隊的樣子。要新加「電腦看得到什麼」，加在這裡，並加進 `engine/sense/test/peek.test.js` 的總測試。
+- 警戒（`squad.alert`）由核心管：看到不明的、8 公里內有爆炸升到 `suspicious`，看到敵人、挨打升到 `alert`；120 秒沒事退一級，警戒過的最低退到 `suspicious`。
+- 不能用的原因要帶數字，`keys` 填 `out.args`；`too-close`、`too-far` 沒填的，核心拿武器表的最短、最遠補上。
 - 「沒了」由行為模組把 `life` 改成 `dying` 或 `gone`；分區三態、傾斜、進水、沉法也是它填在 `pose` 的 `body`。核心只比對前後、發事件、記歸屬。
 - **怎麼挨打、功勞算誰的、怎麼載別的單位、換座位：一頁說明與最小例子在 [DAMAGE.md](DAMAGE.md)。**
 - 船進入沉沒中那一步，在 `pose` 填一次 `body.sink`（`SinkView`：`flood`＝浮沉模組 `save()` 的複本、`depth`、`verdict`、`at`），之後不要再填、也不要改裡面。`verdict` 要和 `body.sinkClass`、`body.also` 一樣；定案還沒出來就先不交，出來那一步再交，`at` 照寫進入沉沒中的時刻。核心不看內容，`life` 是 `dying` 時原樣帶到快照的 `UnitView.sink`，存檔也帶著。沒交，沉沒的演出就不演。
@@ -89,7 +95,7 @@ route.nextStep(run, campaign);                               // nextStep、judge
 | `index.js`、`battle.js` | 入口；一步的十二個順序 |
 | `clock.js` | 真實時間 → 幾步、倍率合併、算不完怎麼辦 |
 | `roster.js`、`commands.js`、`shots.js` | 名冊與陣營、命令、彈的池子與命中配對 |
-| `damage.js`、`credit.js`、`hold.js` | 一筆傷害分到哪幾區；`by`、`credit`、`cause` 怎麼定；搭載 |
+| `damage.js`、`credit.js`、`hold.js`、`alert.js` | 一筆傷害分到哪幾區；`by`、`credit`、`cause` 怎麼定；搭載；警戒 |
 | `conditions.js`、`timeline.js` | 45 種條件（還有 11 種在 `NOT_YET`，寫明等哪一件）、時間表的 14 種動作 |
 | `end.js`、`route.js`、`carry.js` | 什麼時候收、怎麼判；走一條鏈（只有一段的）；帶到下一段 |
 | `chain.js`、`tally.js`、`across.js` | 走一條鏈（幾段都行）：任務、累計、還贏不贏得了、重來、整條鏈的輸贏；一個條件數到多少、怎麼疊；戰鬥中連前面的段一起看 |

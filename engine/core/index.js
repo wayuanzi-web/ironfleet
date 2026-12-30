@@ -19,7 +19,7 @@ export { replay } from './replay.js';
 /** @typedef {import('../public.d.ts').ModeRules} ModeRules */
 /** @typedef {import('../public.d.ts').SaveState} SaveState */
 /** @typedef {import('./parts.js').Parts} Parts */
-/** 核心多給的三支，除錯與測試用：這一步的雜湊、每 600 步記的雜湊（`marks: false` 時是空的）、一艘的搭載走到哪 @typedef {BattlePort & { hold: (unit: number) => readonly { what: string, items: readonly { unit: number, state: string }[] }[], hash: () => string, hashes: () => readonly (readonly [number, string])[] }} CoreBattle */
+/** 核心多給的四支，除錯與測試用：這一步的雜湊、每 600 步記的雜湊（`marks: false` 時是空的）、一艘的搭載走到哪、一方的情報（多寫 `unit` 是真的哪一個，遊戲裡不准用） @typedef {BattlePort & { intel: (side: string) => readonly any[], hold: (unit: number) => readonly { what: string, items: readonly { unit: number, state: string }[] }[], hash: () => string, hashes: () => readonly (readonly [number, string])[] }} CoreBattle */
 
 const later = (/** @type {string} */ what) => () => { throw Error(what); };
 /** 還沒做的兩支：叫到就丟例外，不給假的答案 */
@@ -90,7 +90,7 @@ export function makeCore(parts) {
       result: () => done,
       memoryBytes: () => encode(sim.S).length * 4,
       close() { closed = true; done = null; sim.log.forget(); },
-      hash: () => fingerprint(sim), hashes: () => marks, hold: id => sim.H.see(id),
+      hash: () => fingerprint(sim), hashes: () => marks, hold: id => sim.H.see(id), intel: side => sim.S.intel[side].list.map(c => ({ ...c, pos: [...c.pos], unit: sim.S.intel[side].who[c.id].uid })),
     };
   }
   return {

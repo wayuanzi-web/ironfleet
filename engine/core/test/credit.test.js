@@ -184,3 +184,8 @@ test('火蔓延到別區：算最早點火的人，不算後來打到它的', ()
   const ev = run(open({ ...alone, tables: { ...T, units: { ...SPECS, one: post(50), two: post(110) } }, groups: [group('first', 'blue', 'one', [900, 0, 0]), group('second', 'blue', 'two', [-900, 0, 0]), group('foe', 'red', 'hull', [0, 0, 0], quiet)] }, { ...P, behaviors: { ...P.behaviors, static: turn }, weapons: { ...parts().weapons, gun: shot } }), 5);
   assert.deepEqual(of(ev, 'hit').map(e => e.by), [1, 2]); assert.deepEqual(of(ev, 'ignite').map(e => [e.data.zone, e.credit]), [['turret-b', 1], ['turret-a', 1]]);
 });
+test('逼退的條件寫了「正在打誰」：核心自己記，行為模組不用交真的單位；打的是別人的不算', () => {
+  const go = (attacking, target) => { const b = dodge({ player: setup().player, roles: [{ ...setup().roles[0], start: { at: [9000, 600, 9000], hdg: 2, speed: 160 } }], goal: { win: { 'forced-turn': { group: 'foe', attacking, atLeast: 1 } }, stars: [{ win: true }, { win: true }, { win: true }], hold: false }, endWhen: { t: 60 },
+    groups: [group('us', 'blue', 'jet', [0, 100, 2600], { hdg: 0, speed: 100, more: { ammo: { fish: 1 } }, order: { to: 'us', do: 'attack', target: 'foe' } }), group('foe', 'red', 'swift', [0, 0, 0], { speed: 15, hdg: 1.2, ...(target ? { order: { to: 'foe', do: 'attack', target } } : {}) }), group('cv', 'blue', 'deck', [0, 0, -4000], quiet), group('dd', 'blue', 'deck', [-1500, 0, -4000], quiet)] }), { ev, r } = finish(b, 90), t = of(ev, 'forced-turn').filter(e => e.who === 2); assert.ok(t.length); return [r.outcome, t[0].data.attacking ?? 0]; };
+  assert.deepEqual([go('cv', 'cv'), go('cv', 'dd'), go('dd', 'dd'), go('cv', null)], [['win', 3], ['lose', 4], ['win', 4], ['lose', 0]]);
+});

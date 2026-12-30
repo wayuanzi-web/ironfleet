@@ -14,6 +14,7 @@ import { heavy, above } from './shots.js';
  * @property {number} by @property {number} credit @property {boolean} mine @property {boolean} hand
  * @property {import('./shots.js').Shot['rel'] | null} rel @property {import('./shots.js').Shot['ext'] | null} ext
  * @property {string} weapon @property {string} cls 武器類別 @property {string} part @property {string} kind 分區種類 @property {string} state
+ * @property {number} target 那時候正在打誰（`turn` 用），沒有是 0
  * @property {string} result 命中的結果 @property {number} missM @property {string} how 怎麼沒的 @property {number[] | null} at
  */
 /** @typedef {{ ok: boolean, have: number, need: number }} Read */
@@ -152,7 +153,7 @@ export const LEAVES = {
   'enemy-withdraw': (a, E) => tally(a, E, r => r.k === 'flee' || (!!a.countKills && r.k === 'kill'), { weigh: () => 1 }),
   'forced-turn': (a, E) => {
     const after = a.attacking === undefined ? null : E.R.ids(a.attacking);
-    return tally(a, E, r => (r.k === 'turn' && (!after || after.includes(r.who?.plan?.target ?? r.who?.last?.target ?? 0))) || (!!a.countKills && r.k === 'kill'), { weigh: () => 1 });
+    return tally(a, E, r => (r.k === 'turn' && (!after || after.includes(r.target))) || (!!a.countKills && r.k === 'kill'), { weigh: () => 1 });
   },
   'no-friendly-fire': (a, E) => { const st = { n: 0 }; return { st, on(r) { if (r.k === 'friendly' && r.mine) st.n++; }, read: () => count(st.n, { min: null, max: a.atMost ?? 0 }) }; },
   // 只看第一個接觸點：直接打中的那一點、或落點；波及到的不算

@@ -335,13 +335,16 @@ export interface PlayerView {
   readonly auto: readonly AutoPart[];
   /** 座位檔用到的每一種寫法，加上長按的那幾個（`ActionDef.hold`）與收場的三顆（`tmp.return`、`tmp.result`、`tmp.retry`）現在的樣子。**名字照座位檔原本的寫法**：寫 `"special:stunt"` 就有 `"special:stunt"` 這一筆，寫 `"zone.next"` 就是 `"zone.next"`；同一個動作的兩個參數各一筆，各有各的 `why`。由行為模組與武器算，按鍵零件照畫，不自己猜。每 6 步更新一次，按下那一刻另算 */
   readonly keys: Readonly<Partial<Record<ActionRef, KeyState>>>;
-  readonly target: { readonly unit: UnitId; readonly zone?: ZoneId } | null;
+  /** `contact`＝它在情報裡是哪一筆，光點照這個對；情報裡沒有就不寫。那一筆過期（太久沒看到）就變回 `null`，再出現要重新選 */
+  readonly target: { readonly unit: UnitId; readonly zone?: ZoneId; readonly contact?: number } | null;
   readonly stat: Readonly<Record<string, number>>;
 }
 /** 一顆鍵現在的樣子。按下去送出 `act(動作, 值)`，值照這個順序拿第一個有的：這一種寫法自己那一筆的 `next` → 寫法裡的參數 → 動作那一筆的 `next` → `pick`。都沒有就不帶值，或由座位的 `resolve` 補（方向、目標） */
 export interface KeyState {
   /** 和 `BattlePort.why()` 同一個值 */
   readonly why: WhyCode;
+  /** 原因那一句要印的數字，名字和語言檔的 `{…}` 相同：`too-close` 是 `min`、`too-far` 是 `max`（公尺）。沒有數字就不寫，介面用短的那一句 */
+  readonly args?: Readonly<Record<string, number>>;
   /** 語言檔 `key.<動作>@<變體>` 的變體；沒寫用沒有 @ 的那一條。`ActionDef.text` 是 `at` 的動作沒有那一條，一定要填 */
   readonly at?: string;
   /** 鍵的第二行。無雙會自己補的、本來就用不完的：`inf` 是 true；打空等補彈時 `sec` 是還要幾秒、`reload` 是圓環 */
@@ -374,8 +377,11 @@ export interface Intel {
 }
 /** 位置是估計值，帶誤差、會過期。`unit` 只有玩家這一方現在親眼看得到時才有 */
 export interface Contact {
-  readonly id: number; readonly unit?: UnitId; readonly type?: string;
+  readonly id: number; readonly unit?: UnitId;
+  /** 這一方以為它是什麼。`unknown` 只有兵器的類別（`air` `ship`…），雷達、聲納看到的可能連類別都沒有；`suspect` 以上是兵器代號，`suspect` 時可能認錯。飛著的彈是武器的類別（`torpedo` `missile`） */ readonly type?: string;
   readonly level: "unknown" | "suspect" | "confirmed";
+  /** 這一方以為它是哪一邊，跟著 `level` 走：`unknown` 一律不明；`suspect` 是照種類猜的，可能猜錯，兩邊都有那一種時是不明；`confirmed` 才是真的，認清楚過的忘到一半也不改口。介面的顏色看這一格，不拿 `unit` 去查 */
+  readonly iff?: "friend" | "enemy" | "neutral" | "unknown";
   readonly pos: Vec3; readonly vel?: Vec3; readonly errM: number; readonly ageSec: number;
   readonly bearingOnly: boolean; readonly by: readonly ("eye" | "radar" | "sonar")[]; readonly count: number;
   readonly threat?: { readonly target: UnitId; readonly part?: ZoneId; readonly etaSec: number };
@@ -636,8 +642,8 @@ export type ActionId =
   // gesture
   | "look" | "aim.drag" | "target.pick" | "course.set"
   ;
-/** 記進輸入紀錄的值：選到哪一個、連續值、或世界裡的一個方向或位置。不含螢幕座標 */
-export type ActionValue = number | string | readonly number[] | SteerValue | { readonly unit: UnitId; readonly zone?: ZoneId } | { readonly shot: ShotId; readonly dir?: Vec3; readonly as?: WeaponCamStyle };
+/** 記進輸入紀錄的值：選到哪一個（點模型給 `unit`，點光點給情報編號 `contact`）、連續值、或世界裡的一個方向或位置。不含螢幕座標 */
+export type ActionValue = number | string | readonly number[] | SteerValue | { readonly unit: UnitId; readonly zone?: ZoneId } | { readonly contact: number; readonly zone?: ZoneId } | { readonly shot: ShotId; readonly dir?: Vec3; readonly as?: WeaponCamStyle };
 /** 轉向的值：已經過死區、曲線、靈敏度與反轉，而且量化過（搖桿 −127–127，方向是兩個 16 位元整數）。x 右為正、y 抬頭為正；`circle` 用 dir（世界方向） */
 export interface SteerValue { readonly as: "stick" | "direct" | "tilt" | "circle" | "helm"; readonly x: number; readonly y: number; readonly dir?: Vec3 }
 /** 座位檔裡的寫法：`"動作"` 或 `"動作:參數"` */
@@ -1064,7 +1070,8 @@ export interface SquadMove { readonly to: Vec3; readonly posture: "move" | "fire
 export interface Controls {
   readonly move: AirMove | ShipMove | SubMove | LandMove | SquadMove;
   readonly aim: readonly { readonly mounts: string; readonly at: Vec3; readonly lead: boolean }[];
-  readonly fire: readonly { readonly weapon: RefId; readonly target: UnitId | null; readonly part: ZoneId | null }[];
+  /** 電腦駕駛寫 `contact`（情報的編號），寫 `target` 的不會開火；`target` 只給玩家親手的 */
+  readonly fire: readonly { readonly weapon: RefId; readonly target: UnitId | null; readonly contact?: number; readonly part: ZoneId | null }[];
 }
 export type CommandKind =
   | "goto" | "follow-route" | "follow" | "patrol" | "escort" | "attack" | "attack-area" | "intercept" | "set-depth" | "convoy"

@@ -18,9 +18,11 @@ export function makeSnapshot(sim, clock, freeze) {
   const snap = /** @type {any} */ ({ step: 0, t: 0, rate: 1, pausedBy: null, units, shots, player, intel: { contacts }, rampage: null, bar: null, closing: null, areas: [], env: S.env, worldRev: 0, world: { props: S.world.props, marks: S.world.marks, fires: S.world.fires, slicks: S.world.slicks, wrecks: S.world.wrecks } });
   function shots1() { shots.clear(); for (const s of S.live) { let v = views[s.id]; if (!v) v = views[s.id] = { id: s.id, weapon: s.weapon, by: s.by, pos: s.pos, vel: s.vel }; shots.set(s.id, v); } for (const id in views) if (!shots.has(Number(id))) delete views[id]; }
   function intel1() {
-    contacts.length = 0; const I = R.playerSide ? S.intel[R.playerSide] : null; if (!I) return;
-    for (const c of I.list) { const w = I.who[c.id]; contacts.push(w?.eye && R.here(R.by(w.uid)) ? { ...c, unit: w.uid } : c); }
+    contacts.length = 0; const I = R.playerSide ? S.intel[R.playerSide] : null, q = S.me.unit ? S.squads[R.by(S.me.unit).group] : null; if (!I) return;
+    for (const c of q && q.side === R.playerSide ? sim.I.list(q) : I.list) { if (c.id < 0) { contacts.push({ ...c, unit: -c.id }); continue; } const w = I.who[c.id]; contacts.push(w?.eye && w.uid && R.here(R.by(w.uid)) ? { ...c, unit: w.uid } : c); }
   }
+  /** 選到的目標，加上它在情報裡是哪一筆 @param {{ unit: number, contact: number, zone?: string }} t */
+  function aimAt(t) { const c = R.playerSide ? sim.I.about(R.playerSide, t.unit) : null; const { contact: _, ...x } = t; return c ? { ...x, contact: c.id } : x; }
   function rampage1() {
     const r = sim.ctx.setup.rampage; if (!r) return null; let left = 0; const by = new Map();
     for (const u of S.units) { if (!R.hostile(u.side) || u.presence !== 'full') continue; if (!u.cleared) left++; const g = by.get(u.name) ?? { group: u.name, total: 0, cleared: 0, entered: 0, batch: 1, batches: 1, state: 'idle', nextSec: null, fromDeg: null }; g.total++; if (u.cleared) g.cleared++; if (u.came) g.entered++; if (u.wait) g.state = 'standby'; by.set(u.name, g); }
@@ -31,7 +33,7 @@ export function makeSnapshot(sim, clock, freeze) {
   return () => {
     V.refresh(); shots1(); intel1(); const me = S.me, u = R.by(me.unit);
     snap.step = S.step; snap.t = S.step * STEP; snap.rate = clock.rate(); snap.pausedBy = clock.pausedBy();
-    player.unit = me.unit || null; player.auto = Object.keys(me.auto).filter(k => me.auto[k] && !(me.hold[k] > S.step)); player.target = me.target; sayKeys(sim, keys);
+    player.unit = me.unit || null; player.auto = Object.keys(me.auto).filter(k => me.auto[k] && !(me.hold[k] > S.step)); player.target = me.target && aimAt(me.target); sayKeys(sim, keys);
     if (u) { player.stat = { ...u.body.aux, speed: u.body.speed, hdg: wrap(u.body.hdg), alt: u.body.pos[1], fuel: u.body.fuel, hull: u.body.hull }; }
     const bar = S.time.bar === undefined ? /** @type {any} */ (sim.ctx.setup.bar) : S.time.bar; snap.bar = bar ? { text: bar.text, args: bar.args ?? {}, ...sim.measure(bar.show), ticks: bar.ticks ?? [] } : null;
     snap.rampage = rampage1(); snap.closing = S.end.stopAt !== null && S.done.at < 0 ? { why: S.end.why, since: Math.round(S.end.stopAt / STEP) } : S.done.set >= 0 && S.done.at >= S.step ? { why: S.end.ended, since: S.done.set } : null;
