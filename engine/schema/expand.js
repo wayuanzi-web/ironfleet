@@ -1,8 +1,8 @@
 // 展開：把一種玩法（哪條鏈、哪種兵器、無雙幾倍、哪些變化…）的補丁照順序套上去，得到真正要打的那一份。
-// 順序：兵器 → 無雙 → 史實無雙 → 變化 → 出擊前與段間選的 → 這次的題目 → 難度 → 挑戰卡。後面蓋前面。
+// 順序：兵器 → 無雙 → 史實無雙 → 變化 → 出擊前與段間選的 → 這次的題目 → 開戰前選的天氣與時間 → 難度 → 挑戰卡。後面蓋前面。
 import { clone } from './shape.js';
 import { applyLayers, pathOf } from './patch.js';
-import { hardest } from './variants.js';
+import { hardest, isPicked } from './variants.js';
 
 const byId = (l, id) => (Array.isArray(l) ? l.find((x) => x?.id === id) : undefined);
 export const stepId = (s) => s.id ?? s.seg ?? s.choices ?? s.transit;
@@ -42,7 +42,9 @@ export function layersOf(file, pick) {
     add(`${name}.rampage.patch`, S.rampage?.patch, base, true);
     if (pick.arms === 'historic') add(`${name}.rampage.byArms.historic.patch`, S.rampage?.byArms?.historic?.patch, base, true);
   }
-  for (const v of pick.variants) add(`variants.${v}.patch`, byId(file.variants, v)?.patch);
+  // 開戰前選的天氣、時間留到抽籤的都套完：玩家選了什麼雲就是什麼雲，和寫在檔案的哪裡無關
+  const [sky, drawn] = [true, false].map((is) => pick.variants.filter((v) => isPicked(byId(file.variants, v) ?? {}) === is));
+  for (const v of drawn) add(`variants.${v}.patch`, byId(file.variants, v)?.patch);
   const asked = pick.choices.map(([q, o]) => [q, o, ch.steps.findIndex((s) => (s.choices ?? byId(file.transits, s.transit)?.options) === q)]).sort((x, y) => x[2] - y[2]);
   for (const [q, o, i] of asked) {
     // 改命令的換成一般的補丁，先後才對：後面的難度、挑戰卡照樣蓋得過它
@@ -53,6 +55,7 @@ export function layersOf(file, pick) {
     if (ch.goal) for (const S of segs) add(`chains.${ch.id}.goal.${pick.arms}.orders.${pick.order}.patch`, byId(ch.goal[pick.arms]?.orders, pick.order)?.patch, `segments.${S.id}.`);
     else for (const S of segs) for (const [r, R] of Object.entries(S.roles)) add(`segments.${S.id}.roles.${r}.goal.${pick.arms}.orders.${pick.order}.patch`, byId(R.goal?.[pick.arms]?.orders, pick.order)?.patch, `segments.${S.id}.`);
   }
+  for (const v of sky) add(`variants.${v}.patch`, byId(file.variants, v)?.patch);
   add(`byDifficulty.${pick.difficulty}.patch`, file.byDifficulty?.[pick.difficulty]?.patch);
   for (const c of pick.challenges) add(`challenges.${c}.patch`, byId(file.challenges, c)?.patch);
   return out;

@@ -12,7 +12,8 @@ import { checkRampage, checkTimes } from './checks/rampage.js';
 import { checkRoutes } from './checks/routes.js';
 import { checkArrivals, noteSlots } from './checks/numbers.js';
 import { noteLasting } from './checks/lasting.js';
-import { checkClouds, checkPicked, checkUntouched, noteClouds } from './checks/weather.js';
+import { checkUntouched } from './checks/untouched.js';
+import { checkClouds, checkPicked, noteClouds, spotter } from './checks/weather.js';
 import { isPicked } from './variants.js';
 import { checkChain, gapOf, hiddenBy, sceneOf, segmentFinder, settle } from './settle.js';
 
@@ -188,7 +189,7 @@ function each(file, report, look, slots) {
       for (const id of pick.variants) if (isPicked(byId(file.variants, id))) {
         const { file: before } = expand(file, { ...pick, variants: pick.variants.filter((v) => v !== id) });
         const o = byId(before.chains, pick.chain);
-        checkUntouched(before, D, o, id, report);
+        checkUntouched(before, D, o, pick, id, look, (S, at) => spotter(S, look)(at), report);
         checkClouds(before, D, o, pick, id, look, report);
       }
       for (const x of gone) put('warn', x.path, `沒有 ${x.name}，這一筆不會動它`);
