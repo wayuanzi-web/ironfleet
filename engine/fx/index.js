@@ -106,7 +106,7 @@ export function makeFx(o) {
     const f = find(table, c.id, D.builtin); if (f.why && !said.has(c.id)) { said.add(c.id); note('效果', f.why + (f.id ? `，先用 ${f.id}` : '')); } const spec = f.spec; if (!spec) return null;
     const q = { ...c.dose }, land = book.land(c.at[0], c.at[2]); if (!q.medium) q.medium = /^(splash|leak\.slick|debris\.float|trail\.torpedo)/.test(spec.id) ? 'surface' : c.at[1] > Math.max(surface(c.at[0], c.at[2]), ground(c.at[0], c.at[2])) + 30 ? 'air' : land ? 'ground' : 'surface';
     if (!q.mat) q.mat = land ? 'soil' : 'water';
-    const { parts: all, then, lightSec } = look(spec, q), z = measure(spec, q, K), hold = spec.drive?.hold !== undefined, sec = c.sec === null || c.key ? c.sec ?? Infinity : c.sec ?? spec.drive?.hold ?? 0;
+    const { name, parts: all, then } = look(spec, q), /* 那個樣子沒有火的，自己寫 lightSec: 0 */ lightSec = spec.looks?.[name]?.lightSec ?? spec.lightSec ?? 0, z = measure(spec, q, K), hold = spec.drive?.hold !== undefined, sec = c.sec === null || c.key ? c.sec ?? Infinity : c.sec ?? spec.drive?.hold ?? 0;
     const wet = q.medium === 'surface' || q.medium === 'under' || (q.medium !== 'ground' && !land), floor = wet ? surface(c.at[0], c.at[2]) : Math.max(ground(c.at[0], c.at[2]), surface(c.at[0], c.at[2])), nrm = q.normal && Math.hypot(q.normal[0], q.normal[1], q.normal[2]) > 0.5 ? [...q.normal] : [0, 1, 0];
     let dir = wet && q.medium !== 'skin' && q.medium !== 'inside' && !hold && spec.family === 'blast' ? [0, 1, 0] : nrm; if (q.medium === 'ground' && spec.family !== 'muzzle') dir = [nrm[0] * 0.5, 0.5 + nrm[1] * 0.5, nrm[2] * 0.5]; const l = Math.hypot(dir[0], dir[1], dir[2]) || 1; dir = dir.map(v => v / l);
     // 爆在夠深的水裡：火、煙、震波、飛出來的碎片都到不了水面，只剩水的零件
