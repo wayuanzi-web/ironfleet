@@ -5,7 +5,7 @@
   "year": "1941-12 至 1942",
   "checked": "2026-12-29",
   "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": null,
+  "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-30 用螺旋槳機樣板做出來（tools/models/patches/d3a1.mjs），沒有經典版的外形；位置多半是推估，還沒有對過圖"},
   "sources": {
     "en": {"title": "英文維基：D3A", "url": "https://en.wikipedia.org/wiki/Aichi_D3A", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "ja": {"title": "日文維基：九九式艦上爆擊機", "url": "https://ja.wikipedia.org/wiki/九九式艦上爆撃機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},

@@ -1,0 +1,46 @@
+{
+ "id": "pacific.d3a1",
+ "schema": 1,
+ "class": "air",
+ "kind": "bomber",
+ "move": [
+  {
+   "kind": "fixed-wing",
+   "params": {
+    "massKg": 3650,
+    "areaM2": 34.97,
+    "thrustMilN": 11000,
+    "thrustMaxN": 12000,
+    "maxG": 6,
+    "rollRate": 70,
+    "cruise": 82
+   }
+  }
+ ],
+ "prop": {
+  "stall": 36,
+  "ceilingM": 9500
+ },
+ "engines": [
+  {
+   "id": "e1",
+   "power": 1,
+   "zone": "nose"
+  }
+ ],
+ "sensors": [
+  {
+   "kind": "eye",
+   "rangeM": 9000
+  }
+ ],
+ "model": "d3a1",
+ "sound": "engine-a",
+ "sources": [],
+ "assumed": [
+  "move",
+  "prop",
+  "engines",
+  "sensors"
+ ]
+}
