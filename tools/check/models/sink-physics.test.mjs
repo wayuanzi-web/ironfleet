@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { physicsHash, RUNNER } from '../../models/lib/sinkcheck.mjs';
+import { Repo } from '../../models/lib/repo.mjs';
 import { readJson } from '../../models/lib/util.mjs';
 import { ROOT, Sand, sand } from './helper.mjs';
 const S = 'units/fake-ship-a/sink.src.json'; const M = 'models/sea/fake-ship-a/meta.json'; const REF = '_fake.fake-ship-a'; const base = 'work'; const PHYS = 'engine/ship/flood/phys.js';
@@ -22,7 +23,7 @@ test('物理的雜湊：驗收檔引用到的每一支都算，沒引用到的�
   fs.writeFileSync(f, was.replace(/\n/g, '\r\n')); assert.equal(h(), a); fs.writeFileSync(f, `${was}// x\n`); assert.notEqual(h(), a); fs.writeFileSync(f, was); fs.writeFileSync(path.join(s.dir, 'engine/ship/flood/other.js'), 'export const x = 1;\n'); assert.equal(h(), a); fs.rmSync(path.join(s.dir, RUNNER)); assert.equal(h(), null);
 });
 test('物理只改註解：每一艘都重跑、結果相同，不用登記也不用簽；以前登記過的照樣算數，再跑一次 sinkcheck 只換雜湊', async (t) => {
-  const s = await start(t); fake(s, 0, '// 只多一句註解\n'); let r = await s.check({ base }); assert.deepEqual(r.bad, []); assert.match(says(r), /重跑 9 格，沉法和改前相同.*沉沒物理這一筆改過，改前用合併前的物理/); assert.equal(row(r).kind === 'contract', false); assert.match(cli(s), /以前沒有登記，不用補/); assert.equal(reg(s), null);
+  const s = await start(t); fake(s, 0, '// 只多一句註解\n'); let r = await s.check({ base }); assert.deepEqual(r.bad, []); assert.match(says(r), /重跑 9 格，沉法和改前相同.*沉沒物理這一筆改過，改前用合併前的物理/); assert.equal(row(r).kind === 'contract', false); assert.match(cli(s), /結果和改前不同 0 格/); assert.equal(reg(s).physics, physicsHash(s.dir)); assert.deepEqual((await s.check({ base })).bad, []);
   const b = await start(t); b.edit(S, (p) => { p.counterFloodMaxM3 = 100; }); await b.write(); cli(b, REF); const first = reg(b); assert.deepEqual((await b.check({ base, body: signed(await b.check({ base })) })).bad, []); b.commit('登記過'); b.branch('after'); const c = twin(b, t); fake(c, 0, '// 註解\n'); r = await c.check({ base: 'next' }); assert.deepEqual(r.bad, []); assert.match(says(r), /登記的是別版物理跑的，結果相同，不擋/);
   execFileSync(process.execPath, [path.join(ROOT, 'tools/models/lib/cli.mjs'), 'sinkcheck', '--root', c.dir, '--base', 'next'], { stdio: 'pipe' }); assert.notEqual(reg(c).physics, first.physics); assert.equal(reg(c).physics, physicsHash(c.dir)); assert.ok(reg(c).runs.every((x) => x.same)); const d = await c.check({ base: 'next' }); assert.deepEqual(d.bad, []); assert.doesNotMatch(says(d), /別版物理/); assert.notEqual(row(d).kind, 'contract');
 });
@@ -42,11 +43,16 @@ test('資料和物理同一筆一起改：改前用合併前的物理，差別�
 test('漏跑也補得回來：登記的是別版物理跑的、結果已經不同，下一筆模型的合併請求會擋', async (t) => {
   const s = await start(t); s.edit(S, (p) => { p.counterFloodMaxM3 = 100; }); await s.write(); cli(s, REF); const c = twin(s, t); fake(c, 50); c.commit('物理改了、沒有重跑就進了主線'); c.branch('later'); const r = await c.check({ base: 'next' }); assert.match(r.bad.join(), /登記的是別版沉沒物理跑的，登記的沉沒驗收和重跑的不同/); assert.match(r.bad.join(), /sinkcheck fake-ship-a/);
 });
-test('15 秒和登記時的那一份比，不是和上一筆比：每一筆各慢 8 秒，加起來超過 15 秒的那一筆就要主控看過；看過的那一份變成新的起點', async (t) => {
+test('15 秒和登記時的那一份比，不是和上一筆比：每一筆各慢 7 秒，加起來超過 15 秒的那一筆就要主控看過；看過的那一份變成新的起點', async (t) => {
   let s = await start(t); s.edit(S, (p) => { p.counterFloodMaxM3 = 195; }); await s.write(); cli(s, REF); assert.equal(reg(s).runs[0].signed.sec, 200); s.commit('登記過');
   const step = async (sec, name) => { const from = name; s.branch(from); s = twin(s, t); fake(s, sec); execFileSync(process.execPath, [path.join(ROOT, 'tools/models/lib/cli.mjs'), 'sinkcheck', '--root', s.dir, '--base', from], { stdio: 'pipe' }); return (body = '') => s.check({ base: from, body }); };
-  let go = await step(8, 'one'); let r = await go(); assert.deepEqual(r.bad, []); assert.match(says(r), /差一點、不用簽：left 200 → 203 秒/); assert.equal(reg(s).runs[0].signed.sec, 200); s.commit('一');
-  go = await step(16, 'two'); r = await go(); assert.deepEqual(r.bad, []); assert.match(says(r), /left 200 → 211 秒/); s.commit('二');
-  go = await step(24, 'three'); r = await go(); assert.match(row(r).items.join('\n'), /和登記時不同：left：x 200 秒 → x 219 秒/); assert.doesNotMatch(row(r).items.join('\n'), /和改前不同/); assert.match(r.bad.join(), /主控看過比對結果/); assert.deepEqual((await go(signed(r))).bad, []); assert.equal(reg(s).runs[0].signed.sec, 219); s.edit(M, (m) => { m.sinkCheck.runs[0].signed.ways[0].sec = 200; }); assert.match((await go(signed(r))).bad.join(), /登記的沉沒驗收和重跑的不同/);
-  s.edit(M, (m) => { m.sinkCheck.runs[0].signed.ways[0].sec = 219; }); s.commit('三'); go = await step(32, 'four'); r = await go(); assert.deepEqual(r.bad, []); assert.match(says(r), /left 219 → 227 秒/);
+  let go = await step(7, 'one'); let r = await go(); assert.deepEqual(r.bad, []); assert.match(says(r), /差一點、不用簽：left 200 → 202 秒/); assert.equal(reg(s).runs[0].signed.sec, 200); s.commit('一');
+  go = await step(14, 'two'); r = await go(); assert.deepEqual(r.bad, []); assert.match(says(r), /left 200 → 209 秒/); s.commit('二');
+  go = await step(21, 'three'); r = await go(); assert.match(row(r).items.join('\n'), /和登記時不同：left：x 200 秒 → x 216 秒/); assert.doesNotMatch(row(r).items.join('\n'), /和改前不同/); assert.match(r.bad.join(), /主控看過比對結果/); assert.deepEqual((await go(signed(r))).bad, []); assert.equal(reg(s).runs[0].signed.sec, 216); s.edit(M, (m) => { m.sinkCheck.runs[0].signed.ways[0].sec = 200; }); assert.match((await go(signed(r))).bad.join(), /登記的沉沒驗收和重跑的不同/);
+  s.edit(M, (m) => { m.sinkCheck.runs[0].signed.ways[0].sec = 216; }); s.commit('三'); go = await step(28, 'four'); r = await go(); assert.deepEqual(r.bad, []); assert.match(says(r), /left 216 → 223 秒/);
+});
+test('每一艘船都要登記：新船沒登記就擋，登記了就過；repo 裡的每一艘都登記過、都有起點', async (t) => {
+  const s = await start(t); fs.cpSync(s.at('models/sea/fake-ship-a'), s.at('models/sea/fake-new'), { recursive: true }); fs.cpSync(s.at('units/fake-ship-a'), s.at('units/fake-new'), { recursive: true }); for (const f of ['models/sea/fake-new/spec.json', 'units/fake-new/unit.json']) if (fs.existsSync(s.at(f))) s.edit(f, (p) => JSON.parse(JSON.stringify(p).replaceAll('fake-ship-a', 'fake-new'))); fs.rmSync(s.at('models/sea/fake-new/meta.json'), { force: true });
+  await s.write(); const r = await s.check({ base }); assert.match(r.bad.join('\n'), /fake-new：這艘船還沒有登記沉沒驗收/); assert.doesNotMatch(r.bad.join('\n'), /fake-ship-a：這艘船/); cli(s, '_fake.fake-new'); assert.deepEqual((await s.check({ base })).bad.filter((x) => /沉沒驗收/.test(x)), []);
+  const R = new Repo(ROOT); for (const e of R.models.values()) if (R.unitsOf(e).some((u) => fs.existsSync(path.join(u.dir, 'sink.json')))) { const c = R.json(e, 'meta.json').sinkCheck; assert.ok(c, `${e.ref} 沒有登記沉沒驗收：跑 npm run models -- sinkcheck ${e.id}`); assert.ok(c.runs.every((x) => x.signed), e.ref); }
 });

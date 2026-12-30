@@ -23,12 +23,12 @@ const DO = {
   },
   // 只看外形與資料，不比改前改後。做模型的時候用
   async inspect() { for (const e of pick()) { const r = await buildAny(repo, e, { out }); const x = await inspect(repo, e, r, { out }); console.log([`${e.ref}（${x.cls}）登記 ${e.spec.level} 級，照清單做到 ${x.reached} 級`, ...x.bad.map((b) => `  擋　${b}`), ...x.list.map((b) => `  列出　${b}`), ...missing(x).map((b) => `  ${b}`)].join('\n')); if (x.bad.length) process.exitCode = 1; } },
-  // 寫代號：重跑並登記。不寫代號：每一艘都重跑，只更新以前登記過的、和結果有變的（改沉沒物理時用這個）
+  // 重跑並登記。不寫代號＝每一艘（改沉沒物理時用這個）
   async sinkcheck() {
     const at = mergeBase(root, typeof base === 'string' ? base : 'origin/main'); const P = await physics(repo, at, out); if (!P.run) throw new Error(`沉沒物理還沒接上（${RUNNER}，工作 1-7）`); const was = at && new Repo(packsAt(root, at, path.join(out, 'before', at))); if (P.moved) console.log('沉沒物理改過：改前那一邊用合併前的物理算');
     for (const e of pick()) {
       const r = await buildAny(repo, e, { out }); const ships = r.units.filter((x) => x.sink); if (!ships.length) { console.log(`${e.ref} 沒有沉沒資料，不用跑`); continue; } const m = path.join(e.dir, 'meta.json'); const had = readJson(m);
-      const sinkCheck = await sinkRuns(repo, e, shipsBefore(repo, was, ships), ships, P.run, was, P.old, metaBefore(repo, was, e)?.sinkCheck); const keep = rest.length || had.sinkCheck || changes(sinkCheck).length; if (keep) writeJson(m, { ...had, sinkCheck }); console.log(`${e.ref}：重跑 ${sinkCheck.runs.length} 格，結果和改前不同 ${sinkCheck.runs.filter((x) => x.changed).length} 格${notes(sinkCheck)}${closeText(sinkCheck)}${keep ? '' : '；以前沒有登記，不用補'}${changes(sinkCheck).map((x) => `\n  ${x}`).join('')}`);
+      const sinkCheck = await sinkRuns(repo, e, shipsBefore(repo, was, ships), ships, P.run, was, P.old, metaBefore(repo, was, e)?.sinkCheck); writeJson(m, { ...had, sinkCheck }); console.log(`${e.ref}：重跑 ${sinkCheck.runs.length} 格，結果和改前不同 ${sinkCheck.runs.filter((x) => x.changed).length} 格${notes(sinkCheck)}${closeText(sinkCheck)}${changes(sinkCheck).map((x) => `\n  ${x}`).join('')}`);
     }
   },
   // 展示頁放 out/25-gallery/；--base 另外建一份改之前的樣子；--shots 拍圖放 out/shots-models/（有改前的才拍，或寫代號指定）；--public 用公開網站的產物；--fake 用測試的假船
