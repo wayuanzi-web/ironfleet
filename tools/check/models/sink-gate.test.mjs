@@ -24,6 +24,22 @@ test('結果和改前不同：每一種打法寫出來，代碼跟著變，只�
   const s = await sand(t); engine(s); s.edit(S, (p) => { p.weights[0].tons *= 2; }); await s.write(); const before = await s.check(); assert.match(cli(s), /和改前不同 [1-9]\d* 格\n.*沉沒驗收（.*）和改前不同：/); const r = await s.check({ body: signed(before) });
   assert.notEqual(row(r).code, row(before).code); assert.match(row(r).items.join('\n'), /沉沒驗收（.*）和改前不同：.*秒 → .*秒/); assert.match(r.bad.join(), new RegExp(`主控看過：${row(r).code}`)); assert.deepEqual((await s.check({ body: signed(r) })).bad, []);
 });
+test('給主控看的字也要是真的：改登記裡的字、多登記一場不存在的戰役、同一格登記兩次，都擋；列出來的是重跑的那一份', async (t) => {
+  const s = await sand(t); engine(s); s.edit(S, (p) => { p.weights[0].tons *= 2; }); await s.write(); cli(s); const good = await s.check(); const body = signed(good); assert.deepEqual((await s.check({ body })).bad, []); const c = readJson(s.at(M)).sinkCheck; const real = row(good).items.filter((x) => /^沉沒驗收/.test(x)); assert.ok(real.length);
+  for (const [say, fn, re = /登記的沉沒驗收和重跑的不同/] of [['字', (x) => { for (const q of x.runs) if (q.changed) q.changed = q.changed.map((v) => v.replace(/→ .*/, '→ afloat 419.9 秒')); }], ['不存在的戰役', (x) => { x.runs.push({ ...x.runs[0], campaign: 'nowhere' }); }, /nowhere.*沒有這一格/], ['登記兩次', (x) => { x.runs.push(structuredClone(x.runs[0])); }], ['多一格欄位', (x) => { x.runs[0].note = '沒事'; }], ['差一點點', (x) => { x.runs[0].after.sec += 0.1; }]]) {
+    s.edit(M, (m) => { m.sinkCheck = structuredClone(c); fn(m.sinkCheck); }); const r = await s.check(); assert.deepEqual(row(r).items.filter((x) => /^沉沒驗收/.test(x)), real, `${say}：列出來的要是重跑的`); assert.equal(row(r).code, row(good).code); assert.match((await s.check({ body })).bad.join(), re, say);
+  }
+});
+test('改前用合併前的戰役檔：沉沒檔和那一場的 sinkTuning 同一筆一起改，差別還是看得到', async (t) => {
+  const s = await sand(t); fake(s, `const v = q.data?.sinkTuning?.[q.arms]?.a?.counterFloodMaxM3 ?? q.sink.counterFloodMaxM3; return { class: 'x', sec: v, tuned: !!q.data, ways: [{ way: 'left', class: 'x', sec: v }] };`); const was = s.repo(); s.edit(S, (p) => { p.counterFloodMaxM3 = 100; }); const tune = { sinkTuning: Object.fromEntries(['historic', 'breakthrough'].map((k) => [k, { a: { counterFloodMaxM3: 100 } }])) };
+  for (const f of fs.readdirSync(s.at('campaigns'))) s.edit(`campaigns/${f}`, (c) => ({ ...c, ...tune })); await s.write(); assert.match(cli(s), /結果和改前不同 9 格/); const c = readJson(s.at(M)).sinkCheck; assert.ok(was.campaigns.every((x) => !x.data.sinkTuning)); assert.deepEqual([...new Set(c.runs.map((x) => `${x.before.sec} → ${x.after.sec}`))], ['200 → 100']);
+  const r = await s.check(); assert.match(row(r).items[0], /和改前不同：left：x 200 秒 → x 100 秒/); assert.deepEqual((await s.check({ body: signed(r) })).bad, []);
+});
+test('沉沒物理被拿掉、壞掉：擋下，不寫「重跑過」', async (t) => {
+  const s = await sand(t); engine(s); s.commit('有沉沒物理'); s.branch('next'); const base = 'work'; cut(s, 0.5); await s.write(); execFileSync(process.execPath, [path.join(ROOT, 'tools/models/lib/cli.mjs'), 'sinkcheck', REF, '--root', s.dir, '--base', base], { stdio: 'ignore' }); const body = signed(await s.check({ base })); assert.deepEqual((await s.check({ base, body })).bad, []);
+  fs.rmSync(path.join(s.dir, RUNNER)); const r = await s.check({ base, body }); assert.match(r.bad.join(), /合併前有沉沒物理.*現在不見了/); assert.doesNotMatch(r.warn.join(), /沉沒驗收重跑/);
+  const b = await sand(t); fs.mkdirSync(path.dirname(path.join(b.dir, RUNNER)), { recursive: true }); fs.writeFileSync(path.join(b.dir, RUNNER), 'export const go = 1;\n'); await assert.rejects(runner(b.repo()), /沒有交出 run/);
+});
 test('一種打法一種打法比：一種快 20 秒、一種慢 20 秒，加起來一樣也算不同；那一場的戰役檔有交進去', async (t) => {
   const s = await sand(t); fake(s, `if (!q.data || q.data.id !== q.campaign) throw Error('沒有戰役檔'); const d = q.sink.cuts[0] > -22.4 ? 20 : 0; return { class: 'x/y', sec: 200, tuned: true, ways: [{ way: 'left', class: 'x', sec: 100 + d }, { way: 'right', class: 'y', sec: 100 - d }] };`); cut(s, 0.5); await s.write(); cli(s);
   const c = readJson(s.at(M)).sinkCheck; assert.deepEqual(c.runs[0].changed, ['left：x 100 秒 → x 120 秒', 'right：y 100 秒 → y 80 秒']); assert.ok(c.runs.every((x) => !x.same)); const r = await s.check(); assert.match(row(r).items.join(), /和改前不同：left/);

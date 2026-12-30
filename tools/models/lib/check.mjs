@@ -8,7 +8,7 @@ import { classify, codeOf, dangling, find, NAME } from './classify.mjs';
 import { sameMeta } from './meta.mjs';
 import { stale, cells, changes, recheck, runner, sinkRuns, RUNNER } from './sinkcheck.mjs';
 import { keys, libVersion, codeHash } from './key.mjs';
-import { libAt, mergeBase, packsAt } from './history.mjs';
+import { hasAt, libAt, mergeBase, packsAt } from './history.mjs';
 import { canon, readJson, r } from './util.mjs';
 // 合併請求內文裡主控的簽收：「主控看過：C-xxxxxxxx」。代碼跟著這次的改動算出來，改動再變就要重看
 export const approved = (body, code) => new RegExp(`主控看過：[^\\n]*${code}`).test(body || '');
@@ -16,10 +16,11 @@ export async function buildAny(repo, e, opt) { // 鎖版的模型用它那一版
   const pin = e.spec.libPin; if (!pin || pin === (opt.version || libVersion())) return buildModel(repo, e, opt); const old = await libAt(repo, pin, opt.out); const R = new old.repo.Repo(repo.root); const res = await old.build.buildModel(R, R.models.get(e.ref), { ...opt, version: pin }); return { ...res, pinned: pin };
 }
 export function committed(repo, e) { const rel = (d, n) => path.relative(repo.root, path.join(d, n)).split(path.sep).join('/'); return { meta: rel(e.dir, 'meta.json'), units: repo.unitsOf(e).map((u) => ({ ref: u.ref, hull: rel(u.dir, 'hull.json'), sink: rel(u.dir, 'sink.json') })) }; }
-// 這一筆新登記的沉沒驗收：當場重跑一次，對得上才算；和改前不同的那幾種打法寫進約定變更，主控連結果一起簽
-async function proveSink(repo, e, { meta, oldMeta, got, old, before, after }) {
-  const c = meta?.sinkCheck; if (!c || old.bad.length || !(got.sink || canon(c) !== canon(oldMeta?.sinkCheck ?? null))) return; const run = await runner(repo); if (run) try { old.bad.push(...recheck(c, await sinkRuns(repo, e, before, after.filter((u) => u.sink), run))); } catch (x) { old.bad.push(`沉沒驗收跑不完：${x.message}`); }
-  const extra = changes(c).map((text) => ({ kind: 'contract', what: '沉沒驗收', text, sink: true })); if (extra.length) { got.items.unshift(...extra); got.kind = 'contract'; got.sink = true; got.code = codeOf(got.items); } else if (!old.bad.length) old.warn.push(`沉沒驗收重跑 ${c.runs.length} 格，沉法和改前相同、每一種打法的時間差都在 15 秒內`);
+// 這一筆新登記的沉沒驗收：當場重跑一次，一字不差才算。列給主控看、算進代碼的都是重跑出來的那一份，不是登記的
+async function proveSink(repo, e, { meta, oldMeta, got, old, before, after, was, at }) {
+  const c = meta?.sinkCheck; if (!c || old.bad.length || !(got.sink || canon(c) !== canon(oldMeta?.sinkCheck ?? null))) return; let now = null;
+  try { const run = await runner(repo); if (run) { now = await sinkRuns(repo, e, before, after.filter((u) => u.sink), run, was); old.bad.push(...recheck(c, now)); } else if (at && hasAt(repo.root, at, RUNNER)) old.bad.push(`合併前有沉沒物理（${RUNNER}），現在不見了，沒辦法重跑`); else old.warn.push('沉沒驗收沒有重跑：沉沒物理還沒接上，登記的結果沒有核對'); } catch (x) { old.bad.push(`沉沒驗收跑不完：${x.message}`); }
+  const extra = changes(now || c).map((text) => ({ kind: 'contract', what: '沉沒驗收', text, sink: true })); if (extra.length) { got.items.unshift(...extra); got.kind = 'contract'; got.sink = true; got.code = codeOf(got.items); } else if (now && !old.bad.length) old.warn.push(`沉沒驗收重跑 ${now.runs.length} 格，沉法和改前相同、每一種打法的時間差都在 15 秒內`);
 }
 // 同一個東西改前改後怎麼對：搬到別的包（pack.json 的 moved）算同一個
 function pairs(repo) { const now = (map, x) => map.get(repo.full(x.ref, x.pack, map)) || null; return { now, oldOf: (map, wasMap, x) => wasMap?.get(x.ref) || [...(wasMap?.values() || [])].find((o) => now(map, o) === x) || null }; }
@@ -41,7 +42,7 @@ export async function checkAll(root, { out, base = null, body = '', version, onl
     const row = { ref: e.ref, key: res.key, level: e.spec.level, tris: res.meta.tris, bytes: res.meta.bytes, cached: res.cached, pinned: e.spec.libPin || null, kind: 'new', items: [], users: repo.affected(`model:${e.ref}`, users).map((w) => repo.label(w)) }; rows.push(row); if (looks) { const x = await looks.inspect(repo, e, res, { out }); row.look = x; seenBy.push({ e, res }); bad.push(...x.bad.map((b) => `${e.ref}：${b}`)); if (x.reached !== null && x.reached < e.spec.level) warn.push(`${e.ref} 登記 ${e.spec.level} 級，照清單只做到 ${x.reached} 級；少一項就記低一級`); }
     const oldE = oldOf(repo.models, was?.models, e); const oldMeta = oldE && was.json(oldE, 'meta.json'); const got = classify({ meta: oldMeta }, { meta: res.meta }, { renames: e.spec.renames }); let known = Boolean(oldMeta); const oldShips = shipsBefore(repo, was, res.units);
     for (const u of res.units) { const o = oldShips.find((x) => x.ref === u.ref); if (!o) continue; known = true; merge(got, classify({ hull: o.hull, sink: o.sink, meta: oldMeta }, { hull: u.hull, sink: u.sink, meta: res.meta }, { renames: e.spec.renames })); }
-    const old = stale(repo, e, meta, res.units, { must: got.sink, was: oldMeta?.sinkCheck }); await proveSink(repo, e, { meta, oldMeta, got, old, before: oldShips, after: res.units }); warn.push(...old.warn.map((x) => `${e.ref} 的${x}`)); if (old.bad.length) old.bad.push((await runner(repo)) ? `跑 npm run models -- sinkcheck ${e.id}` : `沉沒物理還沒接上（${RUNNER}，工作 1-7），現在不能放行動到沉沒資料的改動；要重跑 ${cells(repo, e).length} 格`);
+    const old = stale(repo, e, meta, res.units, { must: got.sink, was: oldMeta?.sinkCheck }); await proveSink(repo, e, { meta, oldMeta, got, old, before: oldShips, after: res.units, was, at }); warn.push(...old.warn.map((x) => `${e.ref} 的${x}`)); if (old.bad.length) old.bad.push(fs.existsSync(path.join(repo.root, RUNNER)) ? `跑 npm run models -- sinkcheck ${e.id}` : `沉沒物理還沒接上（${RUNNER}，工作 1-7），現在不能放行動到沉沒資料的改動；要重跑 ${cells(repo, e).length} 格`);
     if (known) { row.before = { tris: oldMeta?.tris, bytes: oldMeta?.bytes }; row.kind = got.kind; row.items = got.items.map((i) => i.text); row.code = got.code; }
     if (!known || got.kind !== 'contract') { if (old.bad.length) { row.blocked = old.bad; bad.push(...old.bad.map((x) => `${e.ref}：${x}`)); } continue; }
     const block = []; for (const d of dangling(repo, e, got.items)) (d.maybe ? warn : block).push(`${repo.label(d.who)} ${d.maybe ? '有部位' : '還寫著'} ${d.old}${d.maybe ? '，如果指的是分區要改' : ''}${d.to ? `（改名成 ${d.to}）` : '（已經不見，要決定改用哪個）'}：${d.at.join('、')}`);
