@@ -5,13 +5,14 @@
   "year": "1941–1945",
   "checked": "2026-12-29",
   "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": {"author":"怒海雄鷹（經典版 skyhawk）專案","license":"本專案自製","changes":"從大和模型的 planes 節點拆出、轉正、原點移到機身、拆出螺旋槳、切成五塊、加接點。經典版只把這架水偵做在大和模型裡；source.glb 只留 planes 節點（tools/models/patches/e13a-export.mjs 產生），不放第二份大和","classic":{"file":"assets/yamato.glb","commit":"3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}},
-  "basis": "經典版 tools/build_ship.py 的 e13a() 用程式畫出來（和大和同一支程式），沒有載入外部模型或圖檔",
+  "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-29 照查到的尺寸整架重做（tools/models/patches/e13a.mjs），沒有用經典版的外形"},
+  "basis": "用程式照查到的全長、翼展、全高、翼面積畫出來（螺旋槳機樣板 tools/models/patches/plane/ 加自己的浮筒與三人座艙），沒有載入外部模型或圖檔",
   "sources": {
     "en": {"title": "英文維基：愛知 E13A", "url": "https://en.wikipedia.org/wiki/Aichi_E13A", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "ja": {"title": "日文維基：零式水上偵察機", "url": "https://ja.wikipedia.org/wiki/零式水上偵察機", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "air": {"title": "Airpages：E13A", "url": "https://airpages.ru/eng/jp/aichi_e13a.shtml", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
-    "ja2": {"title": "j-aircraft：E13A 說明", "url": "https://j-aircraft.com/main/newkits/e13adesc.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"}
+    "ja2": {"title": "j-aircraft：E13A 說明", "url": "https://j-aircraft.com/main/newkits/e13adesc.htm", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字"},
+    "ac": {"title": "Armed Conflicts：Aichi E13A", "url": "https://www.armedconflicts.com/15081-", "kind": "二手整理", "license": "查不到（頁面沒有授權說明）；只取數字與事實"}
   },
   "dims": [
     {"item": "全長", "value": 11.3, "unit": "公尺", "src": ["en", "air", "ja2"], "conf": "打架", "alt": [{"value": 11.49, "src": "ja"}], "note": "日文維基的可能含浮筒或另一型"},
@@ -23,8 +24,10 @@
     {"item": "引擎", "value": "金星 43 型 14 缸氣冷，1,060 至 1,080 馬力", "unit": "", "src": ["en", "air"], "conf": "兩源一致"},
     {"item": "螺旋槳", "value": "三葉；直徑查不到", "unit": "", "src": ["en"], "conf": "單源"},
     {"item": "後座機槍", "value": "7.7 公釐 1 挺", "unit": "", "src": ["en", "ja", "air"], "conf": "多源一致"},
-    {"item": "炸彈", "value": "250 公斤 1 枚，或 60 公斤 4 枚", "unit": "", "src": ["ja", "air"], "conf": "兩源一致"},
-    {"item": "乘員", "value": "3 人，長座艙罩", "unit": "", "src": [], "conf": "推估", "note": "通用說法，讀到的摘錄沒寫"}
+    {"item": "炸彈", "value": "250 公斤 1 枚，或 60 公斤 4 枚", "unit": "", "src": ["ja", "air", "ja2", "ac"], "conf": "多源一致"},
+    {"item": "掛在哪裡", "value": "機身下面、兩個浮筒中間；4 枚怎麼排查不到", "unit": "", "src": ["ac"], "conf": "單源"},
+    {"item": "乘員", "value": "3 人，前後坐在同一個長座艙罩裡；後座是機槍", "unit": "", "src": ["ja2", "ac"], "conf": "兩源一致"},
+    {"item": "舵面", "value": "蒙布，其餘全金屬", "unit": "", "src": ["ja2"], "conf": "單源"}
   ],
   "yearDiff": [
     {"state": "1941–1943（這一個模型）", "what": "浮筒用硬支柱撐", "src": ["air"], "conf": "單源"},
@@ -47,13 +50,15 @@
     "全長 11.30 對 11.49；空重 2,642 對 2,524。"
   ],
   "deviations": [
-    "機身長 10.3 公尺，比資料的 11.3 公尺短約 1 公尺（9%）；翼展 14.5 公尺相符。照經典版原樣沒有拉長，升到 4 級時重做",
-    "source.glb 是產生的：換經典版版本時跑 e13a-export.mjs，不要跑 import:classic", "沒有用經典版近景版（1108 個三角形，有汽缸頭與槳轂）：匯入器一次只能讀平常版"
+    "沒有看到任何側面圖、俯視圖：雲端連不到放圖的網站。機身剖面、座艙罩、翼的前後位置與平面形狀、尾翼、浮筒的長（7.75 公尺）與間距（中心相距 3.8 公尺）、支柱的排法、折線（離中線 2.72 公尺）、槳徑（3.10 公尺）、槳帽、天線、排氣管、塗裝的分界都是推估",
+    "全長 11.30、翼展 14.5、全高 4.7 公尺照資料；翼面積算出來 36.3 平方公尺，資料 36.0（日文維基 36.2）。全高從浮筒底量到垂尾頂",
+    "四枚 60 公斤的掛點排成兩排兩列是推估；沒有做炸彈艙",
+    "座艙、儀表、後座機槍借螺旋槳機樣板的，不是這一型的配置；中間的圖板、方位儀、無線電是示意",
+    "登記 3 級、目標 4 級：4 級只差側影疊圖（outline.json），要有側面圖才能量"
   ],
   "todo": [
-    "螺旋槳直徑",
-    "浮筒的長與間距",
-    "摺翼的位置與摺後寬",
-    "各艦的塗裝（1942 深綠或灰）"
+    "拿到公有領域的側面圖與俯視圖後，改 tools/models/patches/e13a/plan.mjs，補 outline.json，升 4 級",
+    "螺旋槳直徑、浮筒的長與間距、摺翼的位置與摺後寬",
+    "各艦的塗裝（1942 深綠或灰）與機號"
   ]
 }
