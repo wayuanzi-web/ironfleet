@@ -2,7 +2,7 @@
 // 不碰網頁：測試不開瀏覽器就能從頭走到尾。順序照 `engine/CONTRACT.md` 第 4 節。
 import { chainState, nextStep, outlook, redo, settleChain } from '../core/index.js';
 import { STRIKES } from './guard.js';
-import { choose, enter, fill, lastSeg, mark, open, openRun } from './run.js';
+import { choose, enter, fill, lastSeg, mark, open, openRun, sized } from './run.js';
 /** @typedef {import('../public.d.ts').ChainRun} ChainRun */
 /** @typedef {import('../public.d.ts').ChainResult} ChainResult */
 /** @typedef {import('../public.d.ts').NextStep} NextStep */
@@ -31,15 +31,15 @@ export const ALONE = /** @type {Route} */ ({ nextStep, outlook, redo, settleChai
 /**
  * @typedef {{ readonly campaign: any, build: (run: ChainRun) => BattleSetup, crew: (next: Extract<NextStep, { kind: 'seg' }>, run: ChainRun) => import('./run.js').Crew,
  *   stage: { open(setup: BattleSetup, o: { run: ChainRun, progress: (n: number) => void, broken: (where: string, error: unknown) => void }): Promise<Place> }, battle: (setup: BattleSetup, place: Place, save: SaveState | null) => BattlePort | string,
- *   route?: Route, feel?: () => 'arcade' | 'real', autoOf?: (setup: BattleSetup) => readonly string[], fresh?: (run: ChainRun) => ChainRun, save?: Pick<import('../public.d.ts').SaveStore, 'putRun' | 'putBattle' | 'clearBattle'>, marked?: () => unknown, record?: (chain: ChainResult, run: ChainRun, id: string) => void, ui?: Ui, note?: (where: string, error: unknown) => void, draft?: boolean }} FlowOptions
- *   `build`＝`buildSetup()` 包好；`crew`＝這一段誰去、帶什麼；`battle`＝開一場或從存檔接（回傳字串＝接不上的原因）；`autoOf`＝座位檔的 `auto`；`record`＝記戰績，同一份結果只叫一次；`marked`＝上一次記的是哪一份（`record` 收到的 `id`），存在手機裡，重開頁面才不會再記；`fresh`＝重來這一段以前，把打到一半改過的設定（輔助）寫進紀錄；`draft`＝出錯直接停
+ *   room?: (setup: BattleSetup, place: Place, run: ChainRun) => import('../public.d.ts').SlotCounts | null, route?: Route, feel?: () => 'arcade' | 'real', autoOf?: (setup: BattleSetup) => readonly string[], fresh?: (run: ChainRun) => ChainRun, save?: Pick<import('../public.d.ts').SaveStore, 'putRun' | 'putBattle' | 'clearBattle'>, marked?: () => unknown, record?: (chain: ChainResult, run: ChainRun, id: string) => void, ui?: Ui, note?: (where: string, error: unknown) => void, draft?: boolean }} FlowOptions
+ *   `build`＝`buildSetup()` 包好；`crew`＝這一段誰去、帶什麼；`battle`＝開一場或從存檔接（回傳字串＝接不上的原因）；`room`＝開場量速度，回這一段的名額，沒有要改回 null，重來與接存檔都不再量；`autoOf`＝座位檔的 `auto`；`record`＝記戰績，同一份結果只叫一次；`marked`＝上一次記的是哪一份（`record` 收到的 `id`），存在手機裡，重開頁面才不會再記；`fresh`＝重來這一段以前，把打到一半改過的設定（輔助）寫進紀錄；`draft`＝出錯直接停
  */
 /** @param {FlowOptions} o */
 export function makeFlow(o) {
   const route = o.route ?? ALONE, ui = o.ui ?? {}, note = o.note ?? (() => {});
   let run = /** @type {ChainRun | null} */ (null), state = /** @type {FlowState} */ ('idle'), battle = /** @type {BattlePort | null} */ (null), place = /** @type {Place | null} */ (null), chain = /** @type {ChainResult | null} */ (null);
   /** 換了一輪，還在等的那一輪就作廢 */ let turn = 0;
-  let setup = /** @type {BattleSetup | null} */ (null), skipping = false, slot = 0, recorded = /** @type {unknown} */ (''), /** 畫面連著壞了幾格 */ bad = 0, /** 存檔為什麼沒接上 */ fell = '';
+  let setup = /** @type {BattleSetup | null} */ (null), skipping = false, slot = 0, recorded = /** @type {unknown} */ (''), /** 畫面連著壞了幾格 */ bad = 0, /** 存檔為什麼沒接上 */ fell = '', /** 沒了一架，等換好 */ swapped = false;
   /** 誰讓時鐘停住 @type {Map<'pause' | 'cine' | 'seat', () => void>} */ const holds = new Map();
 
   /** @param {'pause' | 'cine' | 'seat'} by @param {number | null} want null＝收回 */
@@ -50,7 +50,7 @@ export function makeFlow(o) {
   const keep = async () => { if (run) await o.save?.putRun(run); };
   /** 收掉現在這一段的畫面與模擬 */
   function shut() {
-    holds.clear(); skipping = false; bad = 0;
+    holds.clear(); skipping = false; swapped = false; bad = 0;
     const p = place, b = battle; place = null; battle = null;
     try { p?.close(); } catch (e) { note('stage.close', e); if (o.draft) throw e; } finally { b?.close(); }
   }
@@ -80,16 +80,18 @@ export function makeFlow(o) {
   /** 打最後那一段。先收舊的再載新的：兩份地形不同時在。哪一步壞了都一樣：留在載入頁，給「重試」「回時間線」 @param {number} my @param {SaveState | null} saved */
   async function play(my, saved) {
     if (!run) return;
-    const now = run, card = ui.loading?.(run); let from = saved, where = /** @type {Parameters<NonNullable<Ui['failed']>>[1]} */ ('setup');
+    let now = run; const card = ui.loading?.(run); let from = saved, where = /** @type {Parameters<NonNullable<Ui['failed']>>[1]} */ ('setup');
     try {
       for (;;) {
         shut(); state = 'load';
         try {
-          where = 'setup'; const S = setup = from?.setup ?? o.build(now);
+          where = 'setup'; let S = setup = from?.setup ?? o.build(now);
           where = 'stage.open'; const scene = await o.stage.open(S, { run: now, progress: (n) => card?.set(n), broken });
           if (my !== turn) { scene.close(); return; }
           place = scene;
-          where = 'battle'; const got = o.battle(S, scene, from);
+          where = 'battle'; const wide = from || open(now)?.restarts ? null : o.room?.(S, scene, now) ?? null;
+          if (wide) { run = now = sized(now, wide); await keep(); if (my !== turn) return; S = setup = o.build(now); }
+          const got = o.battle(S, scene, from);
           if (typeof got === 'string') { fell = got; note('save', got); from = null; continue; } // 接不上：從這一段的開頭
           battle = got;
           where = 'sit'; if (!from) sit(S);
@@ -157,6 +159,8 @@ export function makeFlow(o) {
         if (++bad === 1) note('stage.frame', e); // 一格一筆會把前面的擠掉，只記頭一次
         if (bad === STRIKES && state === 'fight') { broken('stage.frame', e); return; }
       }
+      // 換了一架、坐回去了：存一次
+      if (state === 'fight') { if (events.some((e) => e.kind === 'player-lost' && e.data.next === 'next-unit')) swapped = true; if (swapped && b.snapshot().player.unit !== null) { swapped = false; void flow.keep(); } }
       const r = state === 'fight' && !p.stop && !p.busy ? b.result() : null; if (r) void guard(over(r));
     },
     /** 暫停：時鐘歸零，順便存一份 @param {boolean} on */

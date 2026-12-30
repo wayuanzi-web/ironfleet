@@ -16,6 +16,16 @@ export const jet = {
     for (const e of x.edges) if (e.a === 'drop.main' && !e.up) fire.push({ weapon: DART, target, count: 1 });
     return { ...c, fire };
   },
+  /** 反艦飛彈打到飛機一樣炸掉 */
+  hurt: (/** @type {any} */ s, /** @type {any} */ d, /** @type {any} */ w) => /** @type {any} */ (fixedWing).hurt(s, d.kind === 'underwater' ? { ...d, power: 400 } : d, w),
+  /** 電腦開的：正前方看得到敵人就開槍 */
+  think(/** @type {any} */ s, /** @type {any} */ q, /** @type {any} */ intel, /** @type {any} */ world, /** @type {any} */ ...rest) {
+    const b = s.body, d = nose(b.rot ?? [0, 0, 0, 1]); s.shoot = 0;
+    for (const c of intel) { const v = c.pos.map((/** @type {number} */ p, /** @type {number} */ i) => p - b.pos[i]), l = Math.hypot(...v); if (c.iff === 'enemy' && l < 1100 && (v[0] * d[0] + v[1] * d[1] + v[2] * d[2]) / (l || 1) > 0.99) s.shoot = c.id; }
+    return /** @type {any} */ (fixedWing).think(s, q, intel, world, ...rest);
+  },
+  control(/** @type {any} */ s, /** @type {any} */ p, /** @type {any} */ w) { const c = /** @type {any} */ (fixedWing).control(s, p, w); return s.shoot && s.foe ? { ...c, fire: [{ weapon: s.foe, contact: s.shoot }] } : c; },
+  create(/** @type {any} */ d) { return Object.assign(/** @type {any} */ (fixedWing).create(d), { foe: d.spec.mounts?.find((/** @type {any} */ m) => m.crew === 'ai')?.weapon ?? '', shoot: 0 }); },
   keys(/** @type {any} */ s, /** @type {string} */ a, /** @type {any} */ out) { if (KEYS[a]) { out.why = ''; if (a === 'fire.main') out.at = 'cannon'; out.store = KEYS[a]; } else /** @type {any} */ (fixedWing).keys(s, a, out); },
 };
 
@@ -50,9 +60,9 @@ const nose = (/** @type {readonly number[]} */ [x, y, z, w]) => [-2 * (x * z + w
 const from = (/** @type {number} */ out, /** @type {number} */ down, /** @type {(w: any) => number} */ speed, /** @type {number} */ dies) => (/** @type {any} */ w, /** @type {any} */ a, /** @type {any} */ b, /** @type {any} */ _aim, /** @type {any} */ _rng, /** @type {any} */ s) => { const d = nose(a.body.rot); for (let i = 0; i < 3; i++) { s.pos[i] = a.body.pos[i] + d[i] * out; s.vel[i] = a.body.vel[i] + d[i] * speed(w); } s.pos[1] -= down; s.dies = dies; if (b) s.seek = { t: b.id }; };
 const dart = {
   ...FAKE.missile, canFire: () => '', spawn: from(4, 1.6, () => 60, 60 * 70),
-  /** 先掉一下、點火、轉向目標；最後壓到水線打 */
+  /** 先掉一下、點火、轉向目標；打船的最後壓到水線打 */
   step(/** @type {any} */ w, /** @type {any} */ s, /** @type {any} */ to) {
-    const v = Math.hypot(...s.vel) || 1, want = to ? to.body.pos.map((/** @type {number} */ p, /** @type {number} */ i) => p + (i === 1 ? 4 - to.body.pos[1] : 0) - s.pos[i]) : s.vel, d = Math.hypot(...want) || 1, next = Math.min(w.speed, v + 5), k = to ? 0.05 : 0;
+    const v = Math.hypot(...s.vel) || 1, want = to ? to.body.pos.map((/** @type {number} */ p, /** @type {number} */ i) => p + (i === 1 && to.cls !== 'air' ? 4 - to.body.pos[1] : 0) - s.pos[i]) : s.vel, d = Math.hypot(...want) || 1, next = Math.min(w.speed, v + 5), k = to ? 0.05 : 0;
     if (to && d > 2500) want[1] += Math.min(400, d * 0.06); // 遠的時候平飛過去
     const m = Math.hypot(...want) || 1, n = s.vel.map((/** @type {number} */ x, /** @type {number} */ i) => x / v * (1 - k) + want[i] / m * k), l = Math.hypot(...n) || 1; for (let i = 0; i < 3; i++) { s.vel[i] = n[i] / l * next; s.pos[i] += s.vel[i] / 60; }
   },

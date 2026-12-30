@@ -10,7 +10,9 @@ import { openPanels } from '../padkit/panels/index.js';
 import { assistsOf, seatOf } from './assist.js';
 import { CLOSING } from './cues.js';
 import { ALONE, makeFlow } from './flow.js';
+import { boostOf } from './front/pick.js';
 import { guardRules } from './guard.js';
+import { makeHorde } from './horde.js';
 import { entryOf, keyOf, resultOf } from './result.js';
 import { aided, lastSeg, open as unfinished, openRun } from './run.js';
 import { makeStage } from './stage.js';
@@ -85,6 +87,8 @@ export function openShell(o) {
     turn(on) { const p = /** @type {any} */ (flow.place); leaveBar.close(); p?.show(!on); p?.active(!on && !held.size && flow.state === 'fight'); },
   });
 
+  /** 無雙那一條 */ const horde = makeHorde(kit);
+
   // —— 停與走 ——
   /** @param {string} why @param {boolean} on */
   function hold(why, on) {
@@ -125,23 +129,28 @@ export function openShell(o) {
   function change(patch) { saved = true; save.setSettings(patch); base.sound.volume(settings().volume); /** @type {any} */ (flow.place)?.restyle(); o.changed?.(); return saved; }
   const report = () => [`${o.engine} ${content}`, JSON.stringify({ state: flow.state, run: flow.run, base: base.stat }), ...notes.slice(-30)].join('\n');
   /** 拿掉蓋在場面上的 */
-  const clear = () => { leaveBar.close(); film.close(); repair.close(); };
+  const clear = () => { leaveBar.close(); film.close(); repair.close(); horde.close(); };
   /** 離開這一場。打到一半的留著，下次接著打；`forget`＝打完了、在結算頁離開才清 @param {{ forget?: boolean, to?: (() => void) | undefined }} [x] */
   function leaveAll({ forget = false, to = o.home } = {}) { shutPage(); clear(); void flow.quit({ forget }).then(() => { stage?.close(); held.delete('page'); base.sound.quiet(false); to?.(); }); }
 
   // —— 走一條鏈 ——
+  const makeOne = (/** @type {unknown} */ place) => core.makeCore({ behaviors: o.behaviors, weapons: o.weapons, sense: o.sense, world: /** @type {any} */ (place).kit, engine: o.engine, content, limits, marks: false, now: () => performance.now() });
+  const rulesOf = (/** @type {import('../public.d.ts').BattleSetup} */ setup) => guardRules(o.rules?.[setup.play] ?? PLAIN, { draft: o.draft, note });
+  /** 戰役檔替這一段放寬的名額 @param {string | undefined} seg */ const budgetOf = (seg) => campaign.segments.find((/** @type {any} */ x) => x.id === seg)?.budget ?? [];
   const flow = makeFlow({
     get campaign() { return campaign; }, route: o.route, draft: o.draft, note, save, feel: () => settings().control.turnFeel,
     stage: { open: (setup, x) => (deep() === opened && stage ? stage : boot()).open(setup, x) },
     build: (run) => { const s = buildSetup(run, campaign, { ...CORE, chainState: (o.route ?? ALONE).chainState }); for (const x of /** @type {any} */ (s).skipped ?? []) note('setup', x); return s; },
     crew: o.crew ?? ((next, run) => {
       const was = lastSeg(run), want = chosen ?? was, role = want?.role && next.roles.includes(want.role) ? want.role : next.roles[0] ?? null;
-      return { seed: (Math.random() * 2 ** 31) | 0, slots: core.openSlots(limits.guard.stepMs, limits), role, loadout: want?.role === role ? want?.loadout ?? null : null, assists: helped(aids(next.seg, role, run)) };
+      return { seed: (Math.random() * 2 ** 31) | 0, slots: core.grant(core.openSlots(limits.guard.stepMs, limits), budgetOf(next.seg)), role, loadout: want?.role === role ? want?.loadout ?? null : null, assists: helped(aids(next.seg, role, run)) };
     }),
     fresh: (run) => { const s = unfinished(run); return s ? aided(run, helped(aids(s.seg, s.role, run))) : run; },
+    room(setup, place, run) {
+      try { const b = makeOne(place).createBattle(setup, rulesOf(setup)); try { return core.grant(core.openSlots(core.trial(b, () => performance.now()), limits), budgetOf(lastSeg(run)?.seg)); } finally { b.close(); } } catch (e) { note('room', e); if (o.draft) throw e; return null; }
+    },
     battle(setup, place, from) {
-      const made = core.makeCore({ behaviors: o.behaviors, weapons: o.weapons, sense: o.sense, world: /** @type {any} */ (place).kit, engine: o.engine, content, limits, marks: false, now: () => performance.now() });
-      const rules = guardRules(o.rules?.[setup.play] ?? PLAIN, { draft: o.draft, note }); return from ? made.restoreBattle(from, rules) : made.createBattle(setup, rules);
+      const made = makeOne(place), rules = rulesOf(setup); return from ? made.restoreBattle(from, rules) : made.createBattle(setup, rules);
     },
     autoOf: (setup) => { const p = setup.player, s = p && expandSeat(pads.files, `${p.seat}/${p.preset}`); return s?.auto ?? []; },
     // 「最後記過哪一份」存在進度裡：停在結算頁關掉再接回來，不會再記一次
@@ -163,9 +172,9 @@ export function openShell(o) {
       }),
       lost: () => new Promise((done) => { panels.lost({ redo: () => done('redo'), go: () => done('go') }); }),
       result(chain, run) {
-        leaveBar.close(); const many = run.path.filter((s) => s.kind === 'seg').length > 1;
+        leaveBar.close(); horde.close(); const many = run.path.filter((s) => s.kind === 'seg').length > 1;
         const best = before === undefined ? save.records().find((r) => r.key === keyOf(run)) ?? null : before; before = undefined; // 接回來的：這一次沒有記，拿存著的那一筆
-        const card = panels.result(resultOf(chain, run, { text: lead(campaign), weights: weights(), has: (id) => id in lang, best, saved, fictional: !!campaign.fictional, goal: /** @type {any} */ (flow.place)?.setup.goal?.stars }), {
+        const card = panels.result(resultOf(chain, run, { text: lead(campaign), weights: weights(), has: (id) => id in lang, best, saved, fictional: !!campaign.fictional, goal: /** @type {any} */ (flow.place)?.setup.goal?.stars, boost: boostLine(run) }), {
           again: () => { page = null; flow.again(); }, swap: () => { page = null; if (o.swap) leaveAll({ forget: true, to: o.swap }); else flow.again(); }, home: () => { page = null; leaveAll({ forget: true }); }, ...(many && chain.outcome !== 'win' && { redo: () => { page = null; flow.redo(); } }), report: () => panels.report(report()),
         }); page = card;
       },
@@ -174,11 +183,15 @@ export function openShell(o) {
   });
   let again = (/** @type {boolean} */ _v) => {}, asking = /** @type {{ set(x: any): void, close(): void } | null} */ (null);
 
+  /** 無雙加成那一句，照最後打的那一段 @param {ChainRun} run */
+  function boostLine(run) { const s = lastSeg(run); return s?.role ? boostOf(campaign, /** @type {any} */ ({ scene: run.scene, role: s.role, arms: run.arms, rampage: run.rampage })).map((l) => kit.word(l)).join('、') : ''; }
+
   // —— 每一格 ——
   /** 走一格；自己有一支每格叫一次的，測試也可以自己叫 @param {number} dt 真實過了幾秒 */
   function frame(dt) {
     flow.frame(dt); const b = flow.battle; film.frame(/** @type {any} */ (flow.place)?.sink.cine ?? null);
-    if (b && flow.state === 'fight' && !flow.place?.stop) { const snap = b.snapshot(); leaveBar.set({ closing: snap.closing, why: (a) => b.why(a), left: flow.left, mid: flow.mid }); }
+    if (b && flow.state === 'fight' && !flow.place?.stop) { const snap = b.snapshot(); leaveBar.set({ closing: snap.closing, why: (a) => b.why(a), left: flow.left, mid: flow.mid }); horde.frame(snap.closing ? null : snap); }
+    else horde.frame(null);
   }
   const loop = (/** @type {number} */ t) => { if (closed) return; tick = requestAnimationFrame(loop); const dt = last ? (t - last) / 1000 : 0; last = t; frame(dt); };
 

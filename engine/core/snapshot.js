@@ -31,7 +31,7 @@ export function makeSnapshot(sim, clock, freeze) {
   return () => {
     V.refresh(); shots1(); intel1(); const me = S.me, u = R.by(me.unit);
     snap.step = S.step; snap.t = S.step * STEP; snap.rate = clock.rate(); snap.pausedBy = clock.pausedBy();
-    player.unit = me.unit || null; player.auto = Object.keys(me.auto).filter(k => me.auto[k] && !(me.hold[k] > S.step)); player.target = me.target; sayKeys(sim, keys);
+    player.unit = me.back >= 0 ? null : me.unit || null; player.auto = Object.keys(me.auto).filter(k => me.auto[k] && !(me.hold[k] > S.step)); player.target = me.target; sayKeys(sim, keys);
     if (u) { player.stat = { ...u.body.aux, speed: u.body.speed, hdg: wrap(u.body.hdg), alt: u.body.pos[1], fuel: u.body.fuel, hull: u.body.hull }; }
     const bar = S.time.bar === undefined ? /** @type {any} */ (sim.ctx.setup.bar) : S.time.bar; snap.bar = bar ? { text: bar.text, args: bar.args ?? {}, ...sim.measure(bar.show), ticks: bar.ticks ?? [] } : null;
     snap.rampage = rampage1(); snap.closing = S.end.stopAt !== null && S.done.at < 0 ? { why: S.end.why, since: Math.round(S.end.stopAt / STEP) } : S.done.set >= 0 && S.done.at >= S.step ? { why: S.end.ended, since: S.done.set } : null;

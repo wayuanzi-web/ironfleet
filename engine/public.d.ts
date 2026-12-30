@@ -224,6 +224,8 @@ export interface BattleResult {
   readonly mode: Json;
   /** 關鍵一發、命中時間線要的事件編號 */
   readonly key: readonly number[];
+  /** 開著無雙才有：這一段最長連殺幾個（不顯示連殺的場是 null）；清掉幾批、一共幾批（照清掉的數量折算，全部清光兩個數才一樣） */
+  readonly rampage?: { readonly combo: number | null; readonly batches: readonly [number, number] };
 }
 /** 活得如何；停在哪種樣子；還在不在場。三格各自獨立（0-5a 第 28 節） */
 export type Life = "ok" | "danger" | "doomed" | "dying" | "gone";
@@ -330,6 +332,7 @@ export interface SinkView {
 }
 export interface ShotView { readonly id: ShotId; readonly weapon: RefId; readonly by: UnitId; readonly pos: Vec3; readonly vel: Vec3; readonly etaSec?: number }
 export interface PlayerView {
+  /** 玩家的單位；還沒選、被打掉在等換下一架的那幾秒是 null（換好了還是同一個編號） */
   readonly unit: UnitId | null;
   /** 哪幾件事目前由電腦管 */
   readonly auto: readonly AutoPart[];

@@ -8,7 +8,8 @@ import { FILES } from '../content.js';
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const read = (f) => readFileSync(join(ROOT, f), 'utf8'), json = (f) => JSON.parse(read(f));
 /** 兵器代號 → 產物的名字、登記檔 */
-const MODELS = { 'common.fa18e': ['fa18e', 'packs/common/models/air/fa18e/meta.json'], 'pacific.yamato-1945': ['yamato-1945', 'packs/pacific/models/sea/yamato-1945/meta.json'] };
+const MODELS = { 'common.fa18e': ['fa18e', 'packs/common/models/air/fa18e/meta.json'], 'pacific.yamato-1945': ['yamato-1945', 'packs/pacific/models/sea/yamato-1945/meta.json'],
+  'pacific.kagero-1945': ['kagero-1945', 'packs/pacific/models/sea/kagero-1945/meta.json'], 'pacific.a6m5': ['a6m5', 'packs/pacific/models/air/a6m5/meta.json'] };
 /** @param {string} assets 產物放在哪，相對於頁面 @param {(id: string) => string | undefined} [key] 要哪一份；沒給用資料夾裡有的 */
 export function files(assets, key) {
   const dir = join(ROOT, 'out/assets/index'), have = existsSync(dir) ? readdirSync(dir).map((f) => ({ key: f.slice(0, -5), ...json(`out/assets/index/${f}`) })) : [];

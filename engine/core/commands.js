@@ -74,7 +74,7 @@ export function drive(q, x) {
     if (q.state === 'active' && d / v > left + LATE_SEC) { q.state = 'late'; x.say(q, 'late', 'too-far'); }
   };
   /** 別方的這一個還算不算目標 */
-  const hunted = (/** @type {Unit} */ u) => u.left === null && !u.cleared && u.body.life !== 'dying' && u.body.life !== 'gone';
+  const hunted = (/** @type {Unit} */ u) => x.soon?.(u.id) || u.left === null && !u.cleared && u.body.life !== 'dying' && u.body.life !== 'gone';
   /** 往右、往後幾公尺，換成往東、往南 @param {number} h 帶頭的航向 @param {readonly number[]} o */
   const beside = (h, [right, back]) => { const s = Math.sin(h), k = Math.cos(h); return [k * right - s * back, s * right + k * back]; };
   switch (c.do) {

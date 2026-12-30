@@ -29,10 +29,15 @@ export const entryOf = (chain, run, { weights, engine, fictional = false, at = '
   key: keyOf(run), arms: run.arms, rampage: run.rampage, stars: chain.total, score: scoreOf(chain, run, weights), ammo: ammoOf(run), assists: [...(lastSeg(run)?.assists ?? [])], challenges: [...run.challenges], fictional, engine, at,
 });
 
+/** 無雙的兩行：最長連殺取各段最好的，批數各段加起來 @param {ChainRun} run @returns {{ combo?: number, waves?: readonly [number, number] }} */
+function hordeFacts(run) {
+  const list = run.path.flatMap((s) => (s.kind === 'seg' && s.result?.rampage ? [s.result.rampage] : [])), all = list.map((r) => r.combo).filter((n) => n !== null); if (!list.length) return {};
+  return { ...(all.length && { combo: Math.max(...all) }), waves: [list.reduce((n, r) => n + r.batches[0], 0), list.reduce((n, r) => n + r.batches[1], 0)] };
+}
 /**
  * 結算頁要的。`has`＝語言檔有沒有這一條，拿來挑星星的說明用哪一條
  * @param {ChainResult} chain @param {ChainRun} run
- * @param {{ text: string, weights: Weights, has: (id: string) => boolean, best?: RecordEntry | null, saved?: boolean, fictional?: boolean, goal?: readonly any[] }} o `text`＝戰役檔的 `text`；`goal`＝換好的三顆星
+ * @param {{ text: string, weights: Weights, has: (id: string) => boolean, best?: RecordEntry | null, saved?: boolean, fictional?: boolean, goal?: readonly any[], boost?: string }} o `text`＝戰役檔的 `text`；`goal`＝換好的三顆星；`boost`＝無雙加成寫好的那一句，沒有是空的
  * @returns {import('../padkit/panels/play.js').Result}
  */
 export function resultOf(chain, run, o) {
@@ -41,6 +46,6 @@ export function resultOf(chain, run, o) {
   return {
     play: { arms: run.arms, rampage: run.rampage, level: run.difficulty, ...(o.fictional && { fictional: true }) }, outcome: chain.outcome, because: { text: chain.because.text, args: chain.because.args }, total: chain.total,
     stars: chain.stars.map((s, i) => ({ ok: s.ok, text: starLine(o.goal?.[i], star(i + 1), { rampage: run.rampage, level: run.difficulty }), ...(s.have !== undefined && { have: s.have }), ...(s.need !== undefined && { need: s.need }) })),
-    sec: seconds(run), score, ...(o.best && { best: { score: Math.max(score, o.best.score), isNew: score > o.best.score } }), assists: seg?.assists ?? [], ...(o.saved === false && { saved: false }),
+    sec: seconds(run), score, ...hordeFacts(run), ...(o.boost && { boost: { text: 'ui.as-is', args: { s: o.boost } } }), ...(o.best && { best: { score: Math.max(score, o.best.score), isNew: score > o.best.score } }), assists: seg?.assists ?? [], ...(o.saved === false && { saved: false }),
   };
 }

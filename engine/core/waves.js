@@ -114,6 +114,8 @@ export function openWaves(W, x) {
     },
     /** 這一方的敵人還會再來 @param {(side: string) => boolean} foe */
     more: foe => W.some((w, i) => w.open.length > 0 && w.due.length + w.pool.length > 0 && foe(/** @type {Squad} */ (R.squad(list[i].groups[0])).side)),
+    /** 結算用：清掉幾批、一共幾批。照清掉的數量折算，全清光才會等於總批數 @returns {[number, number]} */
+    done() { let n = 0, of = 0; for (const v of this.view([0, 0, 0])) { const b = Math.max(1, v.batches); of += b; n += v.total ? Math.floor(v.cleared * b / v.total) : b; } return [n, of]; },
     /** 給畫面：每一群一筆 @param {ArrayLike<number>} eye 從哪裡看方向 */
     view: eye => W.map((w, i) => {
       const e = list[i], n = x.step(), units = all[i], came = units.filter(u => u.came).length, left = w.pool.length, waits = w.due.length > 0, to = waits ? R.by(w.due[0].unit) : null, d = to && (to.cls === 'fixed' ? null : door(i, to));

@@ -11,7 +11,7 @@ const units = { ...SPECS, frail: { ...SPECS.jet, fuse: true } };
 const play = (x = {}, sec = 10) => { const b = open({ tables: { ...setup().tables, units }, rampage: R, groups: [group('bb', 'red', 'hull', [0, 0, -9000], { more: { ammo: {} } })], ...x, role: { unit: 'frail', onPlayerLost: NOW, ...x.role } }, { behaviors: { ...BEHAVIORS, 'fixed-wing': frail(sec) } }); b.sit({ ...SIT, assists: ['aim'] }); return b; };
 
 test('被打掉：3 秒後回到開場的地方，全新的一架，座位、輔助、自動分工都還在；照樣能打', () => {
-  const b = play(); run(b, 0.5); b.act('auto', 'guns'); b.act('drop.main', 1); const ev = run(b, 9.6), lost = of(ev, 'player-lost'); assert.equal(lost.length, 1); assert.deepEqual(lost[0].data, { next: 'next-unit', afterSteps: 180, livesLeft: null }); assert.equal(of(ev, 'seat-out').length, 1);
+  const b = play(); run(b, 0.5); b.act('auto', 'guns'); b.act('drop.main', 1); const ev = run(b, 9.6), lost = of(ev, 'player-lost'); assert.equal(lost.length, 1); assert.deepEqual(lost[0].data, { next: 'next-unit', afterSteps: 180, livesLeft: null }); assert.equal(of(ev, 'seat-out').length, 1); assert.equal(b.snapshot().player.unit, null, '等換機的時候沒有單位');
   const back = run(b, 3), u = unit(b, 2); assert.equal(of(back, 'spawn')[0].who, 2); assert.equal(of(back, 'spawn')[0].step - lost[0].step, 180); assert.equal(of(back, 'seat-in')[0].data.seat, 'air'); assert.equal(u.life, 'ok'); assert.equal(u.zones.wing.state, 'ok'); assert.ok(u.pos[2] > 5900 && u.pos[2] <= 6000, String(u.pos[2]));
   assert.deepEqual(b.snapshot().player.auto, ['guns']); assert.equal(b.snapshot().player.keys['drop.main'].sub.n, 4); b.act('steer', { as: 'stick', x: 127, y: 0 }); run(b, 1.5); assert.ok(Math.abs(unit(b, 2).vel[0]) > 5, '坐回去以後搖桿有用'); assert.equal(of(back, 'end').length, 0);
 });
@@ -35,4 +35,8 @@ test('等換機的那幾秒存檔，讀回來接著一樣', () => {
 });
 test('沒寫從哪裡換、或要換到別的單位：開場就擋下', () => {
   assert.throws(() => play({ role: { onPlayerLost: { do: 'next-unit', when: 'now', from: 'bb', lives: null } } }), /@same/);
+});
+test('奉命打玩家的敵人：等他換機的時候不算目標沒了，換好了接著打', () => {
+  const b = play({ groups: [group('foe', 'red', 'jet', [200, 700, 3000], { count: 2, speed: 160, order: { to: 'foe', do: 'attack', target: 'pilot', ifTargetGone: 'leave' } })] }), ev = run(b, 60); assert.ok(of(ev, 'player-lost').length > 2);
+  assert.equal(ev.filter(e => /^order/.test(e.kind) && e.data.why === 'target-gone').length, 0); assert.equal(of(ev, 'withdraw').length, 0);
 });

@@ -53,7 +53,7 @@ function makeSquad(d) {
 export function renew(u, spec) {
   const f = makeUnit({ id: u.id, index: u.index, group: u.group, name: u.name, side: u.side, unit: u.unit, spec, at: u.at, hdg: u.hdg0, speed: u.speed0, presence: u.presence, seed: 0, same: u.same, nth: u.nth });
   for (const k of /** @type {const} */ (['left', 'outWhy', 'idle', 'stopAt', 'kept', 'last', 'foe', 'doom', 'lit', 'press', 'ram', 'shot', 'script', 'cleared', 'deckOut', 'deckBy', 'lick', 'turnedAt', 'fled', 'warned'])) /** @type {any} */ (u)[k] = f[k];
-  for (const k of /** @type {const} */ (['life', 'rest', 'manner', 'cause', 'why', 'sinkClass', 'also', 'power', 'news', 'parts', 'aux', 'sink', 'flood', 'hull', 'fuel'])) /** @type {any} */ (u.body)[k] = f.body[k];
+  for (const k of /** @type {const} */ (['life', 'rest', 'manner', 'cause', 'why', 'sinkClass', 'also', 'power', 'news', 'parts', 'aux', 'sink', 'flood', 'hull', 'fuel', 'speed', 'hdg', 'heel'])) /** @type {any} */ (u.body)[k] = f.body[k];
 }
 
 /** 合稱互相包含（甲裡有乙、乙裡又有甲）永遠拆不完，先擋下。合稱裡有一隊和自己同名的可以，那是指那一隊 @param {Readonly<Record<string, readonly string[]>>} sets */
