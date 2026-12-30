@@ -7,7 +7,7 @@ import { check as shape } from '../format.mjs';
 import { read, stats } from '../process.mjs';
 import { joints } from '../meta.mjs';
 import { joined } from '../segment.mjs';
-import { mountsOf } from '../mounts.mjs';
+import { mountsOf, placesOf } from '../mounts.mjs';
 import { kindOf } from '../names.mjs';
 import { meshHash } from '../rules.mjs';
 import { isClassic } from '../source.mjs';
@@ -17,11 +17,11 @@ import { contourGap, Mask, measure, overlap } from './outline.mjs';
 import { Tree } from './touch.mjs';
 import * as L from './levels.mjs';
 const HERE = new URL('.', import.meta.url).pathname; export const inspectHash = () => sha(walk(HERE).map((f) => fs.readFileSync(f, 'utf8')).join('\n'), 12);
-export const NAMES = { joints: '接點', float: '懸空', pieces: '斷開後懸空', left: '沒有跟著動', drops: '零件掉了以後懸空', points: '起火冒煙點', loose: '轉到底會脫開', clash: '轉的時候穿過別的東西', far: '遠距層', shards: '遠距層碎塊', outline: '線圖疊合', data: '照目標等級的資料', of: '遠距層的零件', crowd: '大量擺放', guns: '共用的砲', spec: '規格', close: '近景每一段' };
+export const NAMES = { joints: '接點', float: '懸空', pieces: '斷開後懸空', left: '沒有跟著動', drops: '零件掉了以後懸空', points: '起火冒煙點', loose: '轉到底會脫開', clash: '轉的時候穿過別的東西', far: '遠距層', shards: '遠距層碎塊', outline: '線圖疊合', data: '照目標等級的資料', of: '遠距層的零件', crowd: '大量擺放', guns: '共用的砲', store: '掛載物', spec: '規格', close: '近景每一段' };
 const at = (a) => a.map((x) => r(x, 1)).join('、'); const len = (x) => (x >= 1 ? `${r(x, 1)} 公尺` : `${Math.round(x * 100)} 公分`);
 // 容許的縫：近的只列出，遠的擋。船大，看的距離也遠
 export const GAP = (cls) => (L.SHIPS.includes(cls) ? { near: 0.05, bad: 0.1 } : { near: 0.02, bad: 0.05 });
-const ALLOW = { check: `!${Object.keys(NAMES).filter((k) => k !== 'of').join('|')}`, node: 'str', max: 'nn', count: 'int', why: '!text', fix: 'str' };
+const ALLOW = { check: `!${Object.keys(NAMES).filter((k) => !['of', 'store'].includes(k)).join('|')}`, node: 'str', max: 'nn', count: 'int', why: '!text', fix: 'str' };
 const F = { schema: '!int', class: Object.keys(L.CLASSES).join('|'), allow: [ALLOW], na: { '*': 'text' }, loose: 'text' };
 const OUT = { schema: '!int', view: '!side|side', src: { must: { title: '!text', url: '!text', license: '!text' } }, open: 'nn', cell: 'pos', shape: ['arr'], marks: [{ id: '!text', end: 'bow|stern', top: 'n2', edge: 'fore|aft', y: 'any', z: 'n2', want: '!num', why: 'str' }] };
 const glob = (g, s) => new RegExp(`^${g.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`).test(s);
@@ -36,7 +36,7 @@ async function run(repo, e, res, { out, cfg, line }) {
   const bad = [...(repo.json(e, 'checks.json') ? shape(cfg, F, `${e.ref} checks.json`) : []), ...(line ? shape(line, OUT, `${e.ref} outline.json`) : [])]; if (bad.length) return { bad, list: [], needs: [], reached: null };
   const { meta, index } = res; const cls = cfg.class || L.guess(res.type, meta, res.units[0]?.hull); const target = meta.targetLevel; const level = meta.level; const near = await open(out, index.layers.near); const far = index.layers.far ? await open(out, index.layers.far) : null; const close = await Promise.all(index.layers.close.map((l) => open(out, l))); const whole = close.length ? [joined(close)] : []; const G = { ...GAP(cls), loose: Boolean(cfg.loose) }; const hits = []; const hit = (o) => hits.push(o);
   if (level >= 3 && cls !== 'ordnance' && !cfg.loose) for (const [doc, root, name] of [[near, 'LOD0', ''], ...whole.map((d) => [d, 'CLOSE', '近景的 '])]) floating(doc, root, name, G, hit, level);
-  const pieces = level >= 3 ? broken(near, G, hit) : []; if (level >= 4) moving(near, G, cls, hit); if (res.units[0]?.hull?.drops) dropping(near, res.units[0].hull.drops, G, hit); if (L.SHIPS.includes(cls)) burning(near, res.units[0]?.hull?.points, hit, true); if (far) faraway(near, far, cls, level, G, hit); for (const c of whole) sameJoints(near, c, meta.flags, hit); if (level >= 3) await twoLevels(repo, e, near, meta.flags, hit); const outline = line ? drawing(near, line, cls, level, hit) : 'none'; if (far) linked(near, far, cls, hit); if (far) crowd(far, cls, hit); guns(repo, e, near, hit); sizes(meta, index, cls, level, close, hit);
+  const pieces = level >= 3 ? broken(near, G, hit) : []; if (level >= 4) moving(near, G, cls, hit); if (res.units[0]?.hull?.drops) dropping(near, res.units[0].hull.drops, G, hit); if (L.SHIPS.includes(cls)) burning(near, res.units[0]?.hull?.points, hit, true); if (far) faraway(near, far, cls, level, G, hit); for (const c of whole) sameJoints(near, c, meta.flags, hit); if (level >= 3) await twoLevels(repo, e, near, meta.flags, hit); const outline = line ? drawing(near, line, cls, level, hit) : 'none'; if (far) linked(near, far, cls, hit); if (far) crowd(far, cls, hit); guns(repo, e, near, hit, res.units[0]?.hull); sizes(meta, index, cls, level, close, hit);
   const names = new Set([...nodes(near)].map((n) => n.name)); const unit = repo.unitsOf(e)[0]; const sinkSrc = unit && (await import('../build.mjs')).sinkSrc(repo, unit, e); const list = L.needs({ cls, spec: e.spec, meta, hull: res.units[0]?.hull, sink: res.units[0]?.sink, sinkSrc, layers: index.layers, pieces, outline, names, refs: repo.json(e, 'refs.json', {}), details: [3, 4, 5].flatMap((l) => repo.json(e, `detail/${l}.json`, [])), na: cfg.na });
   for (const k of Object.keys(cfg.na || {})) if (!list.some((n) => n.need === k)) bad.push(`${e.ref} checks.json 的 na 寫了「${k}」，清單上沒有這一項`); if (target > level) for (const n of list.filter((q) => q.data && !q.ok && q.level <= target)) hit({ check: 'data', node: n.need, bad: true, text: `目標 ${target} 級，上線前就要有：${n.need}${n.have ? `（現在 ${n.have}）` : ''}` });
   const { stop, said, spare } = judge(hits, cfg.allow || []); const R = L.reached(list); return { cls, guessed: !cfg.class, bad: [...bad, ...stop.map((h) => `${NAMES[h.check]}：${h.text}`)], list: [...said, ...(cfg.loose ? [`整份不查懸空與遠距層碎塊：${cfg.loose}`] : []), ...spare], needs: list, reached: R, level, target, hits: hits.map(({ check, node, m, n, bad: b }) => ({ check, node, m, n, bad: Boolean(b) })) };
@@ -138,12 +138,24 @@ function crowd(far, cls, hit) {
   hit({ check: 'crowd', node: c.name, n: all, bad: mass && why.length > 0, text: `最遠一層 ${c.name}：機身 ${c.one} 次，加上能單獨動的零件 ${n} 件，一共畫 ${all} 次${why.length ? `；${why.join('；')}` : ''}` });
 }
 // 換機砲只換一處：小砲與細節零件都要引用零件庫那一份，不可以自己帶一份
-function guns(repo, e, near, hit) {
-  const mine = new Map(roots(near).filter((n) => n.getName().startsWith('part_')).map((n) => [n.getExtras().part || n.getName().slice(5), n])); const L0 = roots(near).find((n) => n.getName() === 'LOD0'); const used = new Set(mountsOf(L0.getExtras()).map((m) => m.part)); const own = []; for (const id of mine.keys()) { const has = [...repo.parts.values()].some((p) => p.id === id); if (!has) own.push(id); } if (own.length) hit({ check: 'guns', node: own.sort().join('、'), n: own.length, bad: e.spec.origin !== 'classic', text: `${own.map((id) => `${id}${used.has(id) ? '（砲座在用）' : ''}`).join('、')} 不在零件庫，是這個模型自己帶的：換砲時改零件庫換不到它` });
+// 掛在掛點底下、丟得掉的東西（副油箱）：part_ 原型節點寫 store: true，外形留在樣板裡，不用搬進零件庫。不能拿來裝砲
+function stores(near, hull, hit) {
+  const top = new Set(roots(near)); const L0 = roots(near).find((n) => n.getName() === 'LOD0'); const guns = new Set([...mountsOf(L0.getExtras()).map((m) => m.part), ...(hull?.mounts || []).map((m) => m.part)]); const placed = new Set(placesOf(L0.getExtras()).map(([id]) => id)); const racks = Object.values(hull?.stations || {}).filter((q) => (q.kinds || []).includes('store'));
+  for (const { node, name } of nodes(near)) {
+    const x = node.getExtras(); if (x.store === undefined) continue; const id = x.part || name.replace(/^part_/, ''); const bad = (why) => hit({ check: 'store', node: name, n: 1, bad: true, text: `${name} 寫了 store，${why}` });
+    if (x.store !== true) bad('只能寫 true'); if (!top.has(node) || !name.startsWith('part_')) { bad('只有 part_ 開頭的原型節點可以寫'); continue; }
+    if (guns.has(id)) bad('可是登記成砲座：是砲就放零件庫'); else if (placed.has(id)) bad('可是固定擺在船上、機身上：掛載物平常不畫，選了才掛'); const mouth = [node, ...under(node)].map((n) => n.getName()).filter((n) => n.startsWith('muzzle_')); const aim = [node, ...under(node)].some((n) => moves(n)); if (mouth.length || aim) bad(`底下有${mouth.length ? `砲口 ${mouth.join('、')}` : '會轉的零件'}：是砲就放零件庫`);
+    if (!racks.length) bad('這個模型沒有掛得了它的掛點（kinds 要有 store）');
+  }
+}
+const under = (n) => n.listChildren().flatMap((k) => [k, ...under(k)]);
+function guns(repo, e, near, hit, hull) {
+  stores(near, hull, hit);
+  const mine = new Map(roots(near).filter((n) => n.getName().startsWith('part_')).map((n) => [n.getExtras().part || n.getName().slice(5), n])); const L0 = roots(near).find((n) => n.getName() === 'LOD0'); const used = new Set(mountsOf(L0.getExtras()).map((m) => m.part)); const own = []; for (const id of mine.keys()) { const has = [...repo.parts.values()].some((p) => p.id === id); if (!has && mine.get(id).getExtras().store !== true) own.push(id); } if (own.length) hit({ check: 'guns', node: own.sort().join('、'), n: own.length, bad: e.spec.origin !== 'classic', text: `${own.map((id) => `${id}${used.has(id) ? '（砲座在用）' : ''}`).join('、')} 不在零件庫，是這個模型自己帶的：換砲時改零件庫換不到它` });
 }
 // 兩個模型的同一種零件要是同一個形狀；形狀一樣卻用兩個名字也不行
 export async function sharedGuns(repo, list, { out }) {
-  const by = new Map(); const shapes = new Map(); const bad = []; const say = []; for (const { e, res } of list) { const d = await open(out, res.index.layers.near); for (const n of roots(d)) if (n.getName().startsWith('part_')) { const id = n.getExtras().part || n.getName().slice(5); const t = triangles(n); if (!t.length) continue; const b = bbox(t); const q = { ref: e.ref, own: e.spec.origin !== 'classic', tris: t.length / 9, size: b.size.map((x) => r(x, 1)), id }; const k = `${q.tris}|${q.size.join()}`; for (const o of by.get(id) || []) if (`${o.tris}|${o.size.join()}` !== k) (q.own && o.own ? bad : say).push(`共用的砲：${id} 在 ${o.ref}（${o.tris} 面）和 ${q.ref}（${q.tris} 面）不是同一份`); (by.get(id) || by.set(id, []).get(id)).push(q); const o = shapes.get(k); if (o && o.id !== id && meshHash(o.t)?.hash === meshHash(t)?.hash) (q.own && o.own ? bad : say).push(`共用的砲：${o.ref} 的 ${o.id} 和 ${q.ref} 的 ${id} 形狀一模一樣，名字不同：只留一份`); else if (!o) shapes.set(k, { ...q, t }); } } return { bad: [...new Set(bad)], list: [...new Set(say)] };
+  const by = new Map(); const shapes = new Map(); const bad = []; const say = []; for (const { e, res } of list) { const d = await open(out, res.index.layers.near); for (const n of roots(d)) if (n.getName().startsWith('part_')) { const id = n.getExtras().part || n.getName().slice(5); const t = triangles(n); if (!t.length) continue; const b = bbox(t); const q = { ref: e.ref, own: e.spec.origin !== 'classic', store: n.getExtras().store === true, tris: t.length / 9, size: b.size.map((x) => r(x, 1)), id }; const k = `${q.tris}|${q.size.join()}`; for (const o of by.get(id) || []) if (`${o.tris}|${o.size.join()}` !== k) ((q.own && o.own) || q.store || o.store ? bad : say).push(`共用的${q.store || o.store ? '掛載物' : '砲'}：${id} 在 ${o.ref}（${o.tris} 面）和 ${q.ref}（${q.tris} 面）不是同一份`); (by.get(id) || by.set(id, []).get(id)).push(q); const o = shapes.get(k); if (o && o.id !== id && meshHash(o.t)?.hash === meshHash(t)?.hash) (q.own && o.own ? bad : say).push(`共用的砲：${o.ref} 的 ${o.id} 和 ${q.ref} 的 ${id} 形狀一模一樣，名字不同：只留一份`); else if (!o) shapes.set(k, { ...q, t }); } } return { bad: [...new Set(bad)], list: [...new Set(say)] };
 }
 // 規格只列出，不擋。超過一成、不到六成都列
 function sizes(meta, index, cls, level, close, hit) {
