@@ -1,0 +1,7 @@
+{
+ "id": "jp-depth-rails",
+ "schema": 1,
+ "level": 5,
+ "origin": "own",
+ "materials": ["metal-bare","paint-matte"]
+}

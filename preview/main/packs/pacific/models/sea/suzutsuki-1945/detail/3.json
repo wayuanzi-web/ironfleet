@@ -1,0 +1,13 @@
+[
+ {"id":"radar-22","part":"jp-radar-22","at":[0,18.68,-17.6],"why":"1944 年底到 1945 年 2 月前桅換上 22 號電探","src":"refs.json 的 yearDiff","conf":"有這一座是多源一致；裝在前桅哪個高度是推估"},
+ {"id":"thrower-1","part":"jp-depth-thrower","at":[0,"deck",49.6],"why":"爆雷投射機","src":"識別圖艦尾看得到兩處","conf":"後期 2 座或 6 座兩說，先做 2 座"},
+ {"id":"thrower-2","part":"jp-depth-thrower","at":[0,"deck",54],"why":"爆雷投射機","src":"識別圖艦尾看得到兩處","conf":"後期 2 座或 6 座兩說，先做 2 座"},
+ {"id":"charges-1","part":"jp-depth-rack","at":[1.75,"deck",51.8],"why":"投射機的預備爆雷","src":"爆雷 72 顆（refs.json）","conf":"推估"},
+ {"id":"charges-2","part":"jp-depth-rack","at":[-1.75,"deck",51.8],"why":"投射機的預備爆雷","src":"爆雷 72 顆（refs.json）","conf":"推估"},
+ {"id":"rails-1","part":"jp-depth-rails","at":[1.35,"deck",62.3],"why":"艦尾投放軌","src":"同上","conf":"推估"},
+ {"id":"rails-2","part":"jp-depth-rails","at":[-1.35,"deck",62.3],"why":"艦尾投放軌","src":"同上","conf":"推估"},
+ {"id":"cutter-s","part":"jp-cutter-7m","at":[4.75,4.1,-14.7],"yaw":0,"why":"右舷的7 公尺カッター","src":"識別圖（俯視圖兩舷各一艘）","conf":"有小艇是實測；1945 年還剩幾艘沒查到"},
+ {"id":"cutter-p","part":"jp-cutter-7m","at":[-4.75,4.1,-14.7],"yaw":0,"why":"左舷的7 公尺カッター","src":"識別圖（俯視圖兩舷各一艘）","conf":"有小艇是實測；1945 年還剩幾艘沒查到"},
+ {"id":"launch-s","part":"jp-launch-7m","at":[4.75,3.9,-3.65],"yaw":0,"why":"右舷的7.5 公尺內火艇","src":"同上","conf":"同上"},
+ {"id":"launch-p","part":"jp-launch-7m","at":[-4.75,3.9,-3.65],"yaw":0,"why":"左舷的7.5 公尺內火艇","src":"同上","conf":"同上"}
+]

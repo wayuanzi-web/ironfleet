@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "type": "ship",
+ "note": "自動產生，不要手改：tools/models/patches/ship/dd-parts.mjs。預備爆雷架，七顆。原點＝甲板，長邊沿前後",
+ "shapes": [
+  {"id":"frame","shape":"box","mat":"metal","lib":"metal-bare","at":[0,0,-0.95],"size":[0.9,1.05,0.08]},
+  {"id":"frame-2","shape":"box","mat":"metal","lib":"metal-bare","at":[0,0,0.95],"size":[0.9,1.05,0.08]},
+  {"id":"beam","shape":"box","mat":"metal","lib":"metal-bare","at":[-0.4,0.08,0],"size":[0.08,0.08,1.9]},
+  {"id":"beam-2","shape":"box","mat":"metal","lib":"metal-bare","at":[0.4,0.08,0],"size":[0.08,0.08,1.9]},
+  {"id":"charge","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[-0.39,0.36,-0.72],"to":[0.39,0.36,-0.72],"r":0.225,"seg":10},
+  {"id":"charge-2","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[-0.39,0.36,-0.24],"to":[0.39,0.36,-0.24],"r":0.225,"seg":10},
+  {"id":"charge-3","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[-0.39,0.36,0.24],"to":[0.39,0.36,0.24],"r":0.225,"seg":10},
+  {"id":"charge-4","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[-0.39,0.36,0.72],"to":[0.39,0.36,0.72],"r":0.225,"seg":10},
+  {"id":"charge-5","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[-0.39,0.735,-0.48],"to":[0.39,0.735,-0.48],"r":0.225,"seg":10},
+  {"id":"charge-6","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[-0.39,0.735,0],"to":[0.39,0.735,0],"r":0.225,"seg":10},
+  {"id":"charge-7","shape":"cylinder","mat":"paint","lib":"paint-matte","from":[-0.39,0.735,0.48],"to":[0.39,0.735,0.48],"r":0.225,"seg":10}
+ ]
+}
