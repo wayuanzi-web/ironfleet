@@ -34,7 +34,7 @@ void main() {
   float cover = o.y * (o.z > 0.0 ? min(1.0, u / o.z) : 1.0) * pow(1.0 - u, o.w); vec3 go = e.y > 0.0 ? (wind + (v0 - wind) * dv + vec3(0.0, m.z * up - m.x * s, 0.0)) * e.y : vec3(0.0);
   vRgb = vec4(n.zw, o.x, cover); vKind = vec4(kind, e.x, h.x * exp(-age / max(h.y, 1e-3)), u);
 
-  vec4 mv = modelViewMatrix * vec4(at, 1.0); float l = length(go); vec2 q = position.xy; vLong = 1.0; vec3 X = vec3(1.0, 0.0, 0.0), Y = vec3(0.0, 1.0, 0.0); mat3 eye3 = mat3(viewMatrix);
+  vec4 mv = modelViewMatrix * vec4(at, 1.0); float l = length(go); vec2 q = position.xy * (kind > 8.5 ? 1.3 : 1.0); vLong = 1.0; vec3 X = vec3(1.0, 0.0, 0.0), Y = vec3(0.0, 1.0, 0.0); mat3 eye3 = mat3(viewMatrix);
   if (l > 1e-4) { // 沿著飛的方向拉長：永遠面向鏡頭
     vec3 d = eye3 * (go / l), side = cross(d, normalize(mv.xyz)); float sl = length(side); Y = sl > 0.05 ? d : normalize(vec3(d.xy + vec2(0.0, 1e-3), 0.0)); X = sl > 0.05 ? side / sl : vec3(Y.y, -Y.x, 0.0);
     float far = kind > 1.5 && kind < 2.5 ? max(size, -mv.z * 0.0011) : size; vLong = (l + far) / far; size = far; mv.xyz += X * q.x * size + Y * q.y * (l + size);
@@ -50,7 +50,7 @@ void main() {
   vGlowDir = vec3(dot(from, X), dot(from, Y), dot(from, Z));
   vQ = q; vRay = mv.xyz * eye3; bool cloud = kind < 0.5 || kind > 4.5;
   // 太靠近鏡頭的淡掉；貼著海面地面的逐點淡掉（在這裡算會沿對角線切出一條線，所以只傳高度）
-  vSoft = vec4(cloud ? smoothstep(size * 0.35, size * 1.8, length(mv.xyz)) : 1.0, e.w > 1.5 ? e.z - uEye.y : -1e6, max(size * 0.75, 0.05), 0.0);
+  vSoft = vec4(cloud ? smoothstep(size * 0.35, size * 1.15, length(mv.xyz)) : 1.0, e.w > 1.5 ? e.z - uEye.y : -1e6, max(size * 0.75, 0.05), 0.0);
   // 光暈是照進眼睛的光，不該被海面切掉一半：畫面上的位置不變，深度往鏡頭拉近三個半徑
   if (kind > 0.5 && kind < 1.5) mv.xyz *= 1.0 - min(0.95, 3.0 * size / max(length(mv.xyz), 1e-3));
   gl_Position = projectionMatrix * mv;

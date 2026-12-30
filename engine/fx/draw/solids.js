@@ -1,8 +1,8 @@
 // 有厚度的三樣：碎片、水柱的柱身、衝擊波的薄殼。和粒子一樣，出生時算好一整趟，之後照「現在第幾秒」取位置，停住、快轉、跳格都一樣。純計算，不碰畫面。
 import { birth, where } from './pool.js';
 const { cos, exp, max, min, sin, sqrt } = Math, G = 9.8;
-/** 碎片的外形：鋼板、木條、石塊、土塊、布、箔片、箱子 */
-export const SHAPE = /** @type {Readonly<Record<string, number>>} */ ({ plate: 0, wood: 1, stone: 2, clod: 3, cloth: 4, foil: 5, crate: 6 });
+/** 碎片的外形：鋼板、木條、石塊、土塊、布、箔片、箱子、厚的鋼塊（砲塔、裝甲）、鋼梁（桅、砲管） */
+export const SHAPE = /** @type {Readonly<Record<string, number>>} */ ({ plate: 0, wood: 1, stone: 2, clod: 3, cloth: 4, foil: 5, crate: 6, slab: 7, beam: 8 });
 /** 掉進水裡會浮著的 */
 const FLOATS = new Set([1, 6]);
 export const CHIP_ROW = 16, TOWER_ROW = 16, SHELL_ROW = 8;

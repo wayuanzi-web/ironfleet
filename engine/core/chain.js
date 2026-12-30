@@ -36,6 +36,8 @@ export const stepId = s => s.id ?? s.seg ?? s.choices ?? s.transit;
 const fought = run => /** @type {any} */ (run.path.filter(s => s.kind === 'seg' && s.result));
 /** 前面的段一共用掉幾秒 @param {ChainRun} run */
 const usedSec = run => fought(run).reduce((n, s) => n + s.result.step * STEP, 0);
+/** 無雙的場長上限已經用掉幾秒（`BattleSetup.rampage.usedSec` 填這個）：每一段收場以後等彈落地的不算 @param {ChainRun} run */
+export const playedSec = run => fought(run).reduce((n, s) => n + (s.result.step - (s.result.waited ?? 0)) * STEP, 0);
 /** 最多幾顆星：前面有一段是 1，後面都是 1 @param {ChainRun} run */
 const capOf = run => /** @type {1 | 3} */ (Math.min(3, ...fought(run).map(s => s.result.starCap ?? 3)));
 /** 各段數到的 @param {ChainRun} run @returns {Count[]} */
@@ -289,5 +291,5 @@ export function makeRoute({ resolve, goalOf, swap, kinds }) {
     }
     return out(r.outcome, stars, r.partialStars, r.because);
   }
-  return { nextStep, judge, settleChain, chainState, outlook, redo, taskOf, watchList, holdsBefore, resolved, wholeGoal, known, meanings };
+  return { nextStep, judge, settleChain, chainState, outlook, redo, taskOf, watchList, holdsBefore, resolved, wholeGoal, known, meanings, playedSec };
 }

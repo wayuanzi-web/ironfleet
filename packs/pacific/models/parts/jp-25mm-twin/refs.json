@@ -1,0 +1,7 @@
+{
+ "source": {"author":"本專案（照公開的尺寸數字做的）","license":"自己做的"},
+ "checked": "2026-12-30",
+ "year": "1942",
+ "refs": [{"title":"NavWeaps：25 mm/60 Type 96","url":"https://www.navweaps.com/Weapons/WNJAP_25mm-60_mg.php","license":"查不到（頁面沒有授權說明）；只取數字"}],
+ "dims": [{"item":"砲身全長","value":2.3,"unit":"公尺","conf":"單源"},{"item":"其他外形","value":"兩管相距 0.5、砲耳高 1.2 公尺","unit":"","conf":"推估，和三聯裝那一型同一個比例"}]
+}
