@@ -2,19 +2,25 @@
  "id": "blast.ordnance",
  "schema": 1,
  "family": "blast",
- "level": 1,
+ "level": 3,
  "targetLevel": 5,
- "flags": {"proxy": true},
  "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
  "priority": 3,
  "then": ["smoke.after-blast", "debris.steel"],
- "cost": {"near": {"particles": 304, "draws": 0, "tris": 1231}, "mid": {"particles": 66, "draws": 0, "tris": 904}, "far": {"particles": 32, "draws": 0, "tris": 835}, "outline": {"particles": 27, "draws": 0, "tris": 826}},
+ "cost": {"near": {"particles": 314, "draws": 0, "tris": 4985}, "mid": {"particles": 63, "draws": 0, "tris": 3370}, "far": {"particles": 36, "draws": 0, "tris": 2869}, "outline": {"particles": 36, "draws": 0, "tris": 1716}},
  "lightSec": 1.2,
  "sound": "blast",
  "shake": true,
  "lenS": 18,
  "drive": {"by": "chargeKg", "def": 300, "min": 20, "max": 5000},
  "looks": {
+  "again": {"when": {"how": ["again"], "medium": ["skin", "inside", "air"]}, "then": [], "parts": [
+   {"p": "flash", "dur": 0.1, "size": 0.4},
+   {"p": "ball", "t": 0.02, "dur": 1.2, "n": 14, "fuel": 0.5, "up": 0.9},
+   {"p": "spark", "n": 30, "life": 2.5},
+   {"p": "chip", "t": 0.03, "n": 16, "fuel": 0.5, "size": 0.8},
+   {"p": "puff", "t": 0.5, "dur": 9, "n": 5, "color": "oil", "size": 0.8, "up": 260, "power": 0.6},
+   {"p": "lit", "dur": 1.2}]},
   "water": {"when": {"medium": ["under"]}, "parts": [
    {"p": "flash", "dur": 0.06, "size": 0.6},
    {"p": "ring"},
@@ -29,6 +35,6 @@
   {"p": "ball", "t": 0.02, "dur": 1.2, "n": 20, "fuel": 0.3},
   {"p": "plume", "t": 0.1, "size": 0.5, "n": 30},
   {"p": "chip", "t": 0.03, "n": 40, "fuel": 0.6},
-  {"p": "puff", "t": 0.3, "dur": 40, "n": 14},
+  {"p": "puff", "t": 0.3, "dur": 40, "n": 9, "color": "oil"},
   {"p": "lit", "dur": 1.2}]
 }
