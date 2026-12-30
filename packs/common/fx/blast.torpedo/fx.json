@@ -7,7 +7,7 @@
  "flags": {"proxy": true},
  "reads": ["chargeKg", "medium", "mat", "depthM", "result", "weapon", "vel", "normal"],
  "priority": 2,
- "cost": {"near": {"particles": 322, "draws": 0, "tris": 7103}, "mid": {"particles": 145, "draws": 0, "tris": 6749}, "far": {"particles": 52, "draws": 0, "tris": 5790}, "outline": {"particles": 27, "draws": 0, "tris": 5739}},
+ "cost": {"near": {"particles": 322, "draws": 0, "tris": 12512}, "mid": {"particles": 145, "draws": 0, "tris": 9444}, "far": {"particles": 52, "draws": 0, "tris": 8494}, "outline": {"particles": 27, "draws": 0, "tris": 8444}},
  "lightSec": 0.3,
  "sound": "thud",
  "shake": true,
@@ -18,10 +18,12 @@
    {"p": "ring"},
    {"p": "geyser", "t": 0.1, "n": 150, "along": "keel"},
    {"p": "foam", "t": 0.4, "dur": 30},
+   {"p": "scum", "t": 2, "dur": 60, "size": 1.3},
    {"p": "surge"}]},
-  "far": {"when": {"result": ["near-miss"]}, "parts": [
+  "far": {"when": {"result": ["near-miss"]}, "lightSec": 0, "parts": [
    {"p": "ring"},
-   {"p": "plume", "t": 0.1, "n": 60},
+   {"p": "geyser", "t": 0.1, "n": 120},
+   {"p": "surge"},
    {"p": "foam", "t": 0.4}]}
  },
  "parts": [
@@ -29,6 +31,8 @@
   {"p": "ring"},
   {"p": "geyser", "t": 0.05, "n": 190, "along": "dir", "fuel": 0.8, "wide": 1.45},
   {"p": "surge", "n": 34, "size": 1.3},
-  {"p": "foam", "t": 0.4, "dur": 30, "size": 1.7},
+  {"p": "foam", "t": 0.4, "dur": 20, "size": 1.5},
+  {"p": "scum", "t": 1.5, "dur": 70},
+  {"p": "breath", "t": 3, "dur": 40},
   {"p": "chip", "t": 0.05, "n": 10}]
 }

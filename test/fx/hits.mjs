@@ -8,13 +8,14 @@ import sharp from 'sharp';
 import { open } from '../sink/shoot.mjs';
 
 const SHIP = 'yamato-1945', LB1000 = { weapon: 'bomb', chargeKg: 240, massKg: 460, vel: [25, -230, 60], mat: 'steel', medium: 'skin', normal: [0, 1, 0] };
-const FAST = [0.04, 0.2, 0.7, 2, 5, 10], WATER = [0.1, 0.5, 1.5, 3.5, 6, 10], QUICK = [0.03, 0.12, 0.4, 1.2];
+const FAST = [0.04, 0.2, 0.7, 2, 5, 10], WATER = [0.1, 0.5, 1.5, 3.5, 6, 12], QUICK = [0.03, 0.12, 0.4, 1.2];
 const DECK = { at: [2, 6.9, -78], look: [0, 16, -78], far: 120, yaw: 0.85, pitch: -0.14 }, SIDE = { look: [20, 18, 0], far: 190, yaw: 1.05, pitch: -0.09 }, PLATE = { look: [18.6, 3.5, 10], far: 26, yaw: 1.25, pitch: -0.08 };
 /** 場面：`hits` 打在船自己的哪裡（`free` 是世界座標）、`cam` 鏡頭看哪裡 */
 export const SCENES = {
   deck: { secs: FAST, cam: DECK, hits: [{ ...LB1000, at: DECK.at, result: 'burst' }] },
   inside: { secs: [0.03, 0.12, 0.3, 0.8, 2.5, 8], cam: DECK, hits: [{ ...LB1000, at: DECK.at, result: 'pen' }] },
   torpedo: { secs: WATER, cam: SIDE, hits: [{ weapon: 'torpedo', chargeKg: 270, massKg: 1000, vel: [-18, 0, 0], mat: 'steel', medium: 'under', depthM: 4, normal: [1, 0, 0], at: [19, -4, 0], result: 'pen' }] },
+  after: { secs: [4, 8, 15, 30], cam: { look: [22, 2, 0], far: 130, yaw: 1.05, pitch: -0.42 }, hits: [{ weapon: 'torpedo', chargeKg: 270, massKg: 1000, vel: [-18, 0, 0], mat: 'steel', medium: 'under', depthM: 4, normal: [1, 0, 0], at: [19, -4, 0], result: 'pen' }] },
   keel: { secs: WATER, cam: SIDE, hits: [{ weapon: 'torpedo', chargeKg: 490, massKg: 1600, vel: [-25, 0, 0], mat: 'steel', medium: 'under', depthM: 12, normal: [0, -1, 0], at: [0, -12, 0], result: 'burst' }] },
   near: { secs: WATER, cam: SIDE, hits: [{ ...LB1000, mat: 'water', medium: 'surface', at: [34, 0, 6], free: true }] },
   missile: { secs: FAST, cam: SIDE, hits: [{ weapon: 'missile', chargeKg: 220, massKg: 520, fuelKg: 40, vel: [-280, 0, 0], mat: 'steel', medium: 'skin', normal: [1, 0, 0], at: [18.9, 5, 4], result: 'pen' }] },
@@ -23,7 +24,8 @@ export const SCENES = {
   dud: { secs: QUICK, cam: PLATE, hits: [{ weapon: 'bomb', chargeKg: 0, massKg: 460, vel: [-160, -120, 0], mat: 'steel', medium: 'skin', normal: [1, 0, 0], at: [19.3, 3.5, 10], result: 'dud' }] },
   ricochet: { secs: QUICK, cam: PLATE, hits: [{ weapon: 'shell', chargeKg: 30, massKg: 100, vel: [-190, -60, -420], mat: 'steel', medium: 'skin', normal: [1, 0, 0], at: [19.3, 3.5, 10], result: 'ricochet' }] },
   nopen: { secs: QUICK, cam: PLATE, hits: [{ weapon: 'shell', chargeKg: 30, massKg: 100, vel: [-480, -60, 0], mat: 'steel', medium: 'skin', normal: [1, 0, 0], at: [19.3, 3.5, 10], result: 'no-pen' }] },
-  through: { secs: QUICK, cam: PLATE, hits: [{ weapon: 'shell', chargeKg: 30, massKg: 100, vel: [-480, -60, 0], mat: 'steel', medium: 'skin', normal: [1, 0, 0], at: [19.3, 3.5, 10], result: 'through' }] },
+  through: { secs: QUICK, cam: { look: [0, 5, -100], far: 40, yaw: 3.0, pitch: -0.5 }, hits: [{ weapon: 'shell', chargeKg: 30, massKg: 100, vel: [-480, -60, 0], mat: 'steel', medium: 'skin', normal: [1, 0, 0], at: [9.7, 5.5, -100], result: 'through' }] },
+  float: { secs: [3, 12, 25, 60], cam: { look: [0, 0, 0], far: 70, yaw: 0.85, pitch: -0.32 }, bare: true, hits: [], play: ['debris.float', [0, 0, 0], { dose: { sizeM: 120, medium: 'surface' } }] },
   bullets: { secs: QUICK, cam: { look: [40, 1, 0], far: 22, yaw: 0.6, pitch: -0.2 }, hits: [0, 1, 2, 3, 4, 5].map(i => ({ weapon: 'gun', chargeKg: 0, massKg: i > 3 ? 0.1 : 0.05, vel: [-100, -500, -500], mat: 'water', medium: 'surface', normal: [0, 1, 0], at: [40, 0, 6 - i * 2.4], free: true, result: 'burst' })) },
 };
 
@@ -33,8 +35,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await w.page.evaluate(async ship => { await window.S.load(ship); }, SHIP);
     for (const pull of pulls.split(',').map(Number)) for (const [name, s] of Object.entries(SCENES)) if (new RegExp(`^(${only})$`).test(name) || only === '.') {
       await w.page.evaluate(({ s, ship, pull, n }) => {
-        const S = window.S; S.drop(); S.put(1, ship, [0, 0, 0], 0); Object.assign(S.eye, { at: s.cam.look, yaw: s.cam.yaw, pitch: pull > 4 ? -0.03 : s.cam.pitch, far: s.cam.far * pull, fov: pull > 4 ? 24 : 55 }); for (let i = 0; i < 3; i++) S.step(1 / 60); S.t0 = S.snap.t;
-        S.fx.onEvents(s.hits.map((h, i) => ({ id: n * 10 + i + 1, step: S.snap.step, tau: 1, kind: h.free ? 'miss' : 'hit', who: 9, by: 9, shot: n * 10 + i + 1, hand: true, ...(h.free ? {} : { target: 1 }), data: {}, impact: { depthM: 0, radiusM: 0, result: 'burst', ...h } })), S.snap);
+        const S = window.S; S.drop(); S.put(1, ship, [0, 0, s.bare ? -4000 : 0], 0); Object.assign(S.eye, { at: s.cam.look, yaw: s.cam.yaw, pitch: pull > 4 ? -0.03 : s.cam.pitch, far: s.cam.far * pull, fov: pull > 4 ? 24 : 55 }); for (let i = 0; i < 3; i++) S.step(1 / 60); S.t0 = S.snap.t;
+        if (s.play) S.fx.play(...s.play); S.fx.onEvents(s.hits.map((h, i) => ({ id: n * 10 + i + 1, step: S.snap.step, tau: 1, kind: h.free ? 'miss' : 'hit', who: 9, by: 9, shot: n * 10 + i + 1, hand: true, ...(h.free ? {} : { target: 1 }), data: {}, impact: { depthM: 0, radiusM: 0, result: 'burst', ...h } })), S.snap);
       }, { s, ship: SHIP, pull, n: Object.keys(SCENES).indexOf(name) + 1 });
       const shots = [];
       for (const sec of s.secs) {

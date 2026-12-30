@@ -7,14 +7,14 @@
  "flags": {"proxy": true},
  "reads": ["vel", "normal", "mat", "massKg", "medium"],
  "priority": 2,
- "cost": {"near": {"particles": 59, "draws": 0, "tris": 1553}, "mid": {"particles": 28, "draws": 0, "tris": 1489}, "far": {"particles": 18, "draws": 0, "tris": 1468}, "outline": {"particles": 17, "draws": 0, "tris": 1466}},
+ "cost": {"near": {"particles": 69, "draws": 0, "tris": 911}, "mid": {"particles": 33, "draws": 0, "tris": 838}, "far": {"particles": 15, "draws": 0, "tris": 803}, "outline": {"particles": 13, "draws": 0, "tris": 799}},
  "sound": "clang",
  "lenM": 8,
  "drive": {"by": "massKg", "def": 450, "min": 5, "max": 3000, "speed": 120},
  "looks": {
   "water": {"when": {"medium": ["surface", "under"]}, "parts": [
-   {"p": "crown", "n": 26},
-   {"p": "plume", "n": 20, "size": 0.8},
+   {"p": "crown", "n": 30},
+   {"p": "spurt", "n": 24, "size": 1.2},
    {"p": "ring", "size": 0.3},
    {"p": "foam", "t": 0.2, "dur": 6}]},
   "ground": {"when": {"medium": ["ground"]}, "parts": [
@@ -23,7 +23,6 @@
    {"p": "bits", "dur": 6, "n": 2, "size": 0.35, "speed": 5}]}
  },
  "parts": [
-  {"p": "spark", "n": 30, "speed": 14, "life": 0.5},
-  {"p": "bits", "dur": 6, "n": 2, "size": 0.35, "speed": 7},
-  {"p": "puff", "dur": 1, "n": 2, "color": "grey", "size": 0.3, "up": 0.3}]
+  {"p": "spark", "n": 26, "speed": 12, "life": 0.45},
+  {"p": "carcass"}]
 }

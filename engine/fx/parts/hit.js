@@ -1,6 +1,7 @@
 // 彈頭爆炸與命中的零件：不圓的閃、往外伸的煙指、留在原地冒的煙、從開口噴出來的火舌、舷窗透光、貼著船側的水柱、彈開與打不穿的火花、子彈打在水面。
 // 打在船上的，開口與另一側的位置由導演查好（`c.vents`、`c.across`），這裡只照著噴。
-import { LIGHT, SMOKE, smoke } from '../director/colors.js';
+import { CHIP, LIGHT, SMOKE, smoke } from '../director/colors.js';
+import { MARK, mark } from '../draw/decals.js';
 import { KIND, birth } from '../draw/pool.js';
 import { SHAPE } from '../draw/solids.js';
 import { FIRE, roll, tongue } from './fire.js';
@@ -24,7 +25,7 @@ function mouths(c, t, both) {
 /** 一根水柱：中間是厚的水，外面一圈水絲與霧，頂端打散，柱腳一直往外翻。邊緣全靠霧，沒有硬邊 @param {Ctx} c @param {{ t: number, x: number, z: number, H: number, r: number, n: number, lean?: readonly number[], fan?: readonly number[], color?: readonly number[], a?: number }} o `fan`＝沿著船舷攤開的方向 */
 function geyser(c, { t, x, z, H, r, n, lean = [0, 0], fan, color = SMOKE.water, a = 1 }) {
   if (H < 0.3) return; const tone = rgb(color), body = { t, y: c.floor - 0.4, lean, ...tone, level: c.level, long: 0.95 }, up = sqrt(2 * H / G), f = fan ?? [0, 0, 0], spread = () => (c.rnd() - 0.5) * 2;
-  c.tower({ ...body, x, z, H, root: r * 0.45, flare: 1.9, ragged: 1, a: 0.8 * a, seed: c.rnd() }); c.tower({ ...body, x, z, H: H * 0.6, root: r * 0.85, flare: 1.7, ragged: 1, a: 0.7 * a, seed: c.rnd() });
+  c.tower({ ...body, x, z, H, root: r * 0.45, flare: 1.9, ragged: 1, a: 0.62 * a, seed: c.rnd() }); c.tower({ ...body, x, z, H: H * 0.6, root: r * 0.85, flare: 1.7, ragged: 1, a: 0.7 * a, seed: c.rnd() });
   if (fan) for (const s of [-1, 1]) { const off = r * (0.9 + 0.5 * c.rnd()); c.tower({ ...body, t: t + 0.08, x: x + f[0] * off * s, z: z + f[2] * off * s, H: H * (0.42 + 0.25 * c.rnd()), root: r * 0.6, flare: 1.9, ragged: 1, a: 0.75 * a, seed: c.rnd() }); }
   for (let i = 0; i < n; i++) { // 從根到頂每一段都有；高的在中間，矮的在外面
     const k = (i + c.rnd()) / n, h = H * (0.1 + 0.95 * k), v = launch(h, 0.12), g = c.rnd() * TAU, out = (0.03 + 0.14 * (1 - k) + 0.09 * c.rnd() ** 2) * v, side = spread() * (fan ? 1.5 - k : 0.5) * r, x0 = x + f[0] * side + cos(g) * r * 0.45, z0 = z + f[2] * side + sin(g) * r * 0.45, go = { vx: cos(g) * out + lean[0] * v, vy: v, vz: sin(g) * out + lean[1] * v };
@@ -41,9 +42,11 @@ export const HIT = {
   // 爆炸的第一瞬間：偏一邊的亮心、幾團大小不一的光、往外刺的火舌。不是一顆圓球；每一團的邊都很軟
   flare: { run: 'once', make(c, a, t) {
     const { p } = c.src(t), R = c.z.ballM * (a.size ?? 1), sec = a.dur ?? 0.08, calm = c.calmFlash(R * 2), color = a.color === 'white' ? LIGHT.white : LIGHT.flash, power = (a.power ?? 1) * calm, d0 = c.dir, off = (/** @type {readonly number[]} */ d, /** @type {number} */ l) => [p[0] + d[0] * l, p[1] + d[1] * l, p[2] + d[2] * l];
-    c.add(glow(c, t, off(unit(cone(c.rnd, d0, 0.7)), R * 0.5), R * 2.6, sec * 1.5, color, 0.1 * power, 1.4), 'own'); c.add(glow(c, t, off(d0, R * 0.2), R * 0.5, sec * 1.3, LIGHT.white, 5 * power), 'own'); if (calm < 1) return;
-    for (let i = 0, n = c.near ? 7 : 2; i < n; i++) { const d = cone(c.rnd, d0, 1.25), l = R * (0.3 + 0.75 * c.rnd()); c.add(glow(c, t + 0.15 * sec * c.rnd(), off(d, l), R * (0.3 + 0.5 * c.rnd() ** 2), sec * (0.7 + 0.7 * c.rnd()), color, 1.3 * power), 'own'); }
-    for (let i = 0, n = c.near ? a.n ?? 14 : 4; i < n; i++) { const d = cone(c.rnd, d0, 1.15), l = R * (0.9 + 1.7 * c.rnd() ** 1.5), life = sec * (0.9 + 0.8 * c.rnd()), sp = l * 0.6 / life; c.add(birth({ kind: KIND.flame, t, life, x: p[0], y: p[1], z: p[2], vx: d[0] * sp, vy: d[1] * sp, vz: d[2] * sp, wx: d[0] * sp * 0.4, wy: d[1] * sp * 0.4, wz: d[2] * sp * 0.4, k: 6, len: l * 0.42 / sp, s0: R * 0.1, s1: R * (0.14 + 0.12 * c.rnd()), r: 1, gr: 1, b: 1, a: 0.95, in: 0.05, fade: 0.8, heat: 1.9, cool: sec * 2, seed: c.rnd() }), 'own'); }
+    c.add(glow(c, t, off(unit(cone(c.rnd, d0, 0.7)), R * 0.5), R * 2.6, sec * 1.5, color, 0.1 * power, 1.4), 'own'); if (calm < 1) { c.add(glow(c, t, off(d0, R * 0.2), R * 0.5, sec * 1.3, LIGHT.white, 5 * power), 'own'); return; }
+    // 亮心是幾顆錯開的小團，遠看外緣才是缺角的，不是一顆圓球
+    for (let i = 0; i < 4; i++) c.add(glow(c, t + 0.1 * sec * i, off(cone(c.rnd, d0, 1), R * (0.1 + 0.42 * c.rnd())), R * (0.16 + 0.2 * c.rnd()), sec * (0.9 + 0.5 * c.rnd()), LIGHT.white, 3 * power), 'own');
+    for (let i = 0, n = c.near ? 7 : 2; i < n; i++) { const d = cone(c.rnd, d0, 1.25), l = R * (0.3 + 0.75 * c.rnd()); c.add(glow(c, t + 0.15 * sec * c.rnd(), off(d, l), R * (0.22 + 0.3 * c.rnd() ** 2), sec * (0.7 + 0.7 * c.rnd()), color, 1.1 * power), 'own'); }
+    for (let i = 0, n = c.near ? a.n ?? 20 : 7; i < n; i++) { const d = cone(c.rnd, d0, 1.15), l = R * (0.9 + 1.7 * c.rnd() ** 1.5), life = sec * (0.9 + 0.8 * c.rnd()), sp = l * 0.6 / life; c.add(birth({ kind: KIND.flame, t, life, x: p[0], y: p[1], z: p[2], vx: d[0] * sp, vy: d[1] * sp, vz: d[2] * sp, wx: d[0] * sp * 0.4, wy: d[1] * sp * 0.4, wz: d[2] * sp * 0.4, k: 6, len: l * 0.42 / sp, s0: R * 0.1, s1: R * (0.17 + 0.16 * c.rnd()), r: 1, gr: 1, b: 1, a: 0.95, in: 0.05, fade: 0.8, heat: 1.9, cool: sec * 2, seed: c.rnd() }), 'own'); }
   } },
   // 火球：和 ball 同一顆，只是外圈的光換成幾團偏開的，看不出圓邊
   fireball: { run: 'once', make(c, a, t) {
@@ -68,13 +71,14 @@ export const HIT = {
   blowout: { run: 'once', make(c, a, t) {
     const R = c.z.ballM * (a.size ?? 1), v = c.src(t).v, sec = a.dur ?? 0.45, fuel = max(a.fuel ?? 0, c.z.fuel), list = mouths(c, t, a.along === 'sides'), K = 6, seq = c.roll(fuel > 0.5 ? 'fuel' : 'he'), dirt = fuel > 0.5 ? SMOKE.oil : SMOKE.he;
     list.forEach((m, q) => {
-      const big = m.main ? 1 : 0.55 + 0.25 * c.rnd(), L = R * (a.up ?? 2.2) * big, wait = t + (m.main ? 0 : 0.03 + 0.05 * c.rnd()), n = count(c, (a.n ?? 26) * big, 4);
+      const big = m.main ? 1 : 0.55 + 0.25 * c.rnd(), L = R * (a.up ?? 2.2) * big, wait = t + (m.main ? 0 : 0.03 + 0.05 * c.rnd()), n = count(c, (a.n ?? 26) * (m.main ? 1 : 0.85), 4);
       for (let i = 0; i < n; i++) { // 先衝出去的飛得遠；根部到最後還連著開口
         const late = (i / n) ** 1.4, u = max(0.08, (1 - 0.55 * late) * (0.25 + 0.8 * c.rnd())), d = cone(c.rnd, m.d, 0.09 + 0.13 * u), s = L * u * K, w = m.w + R * 0.26 * u;
         puff(c, { t: wait + sec * late, life: (0.7 + 2.6 * c.rnd()) * (0.6 + 0.7 * u) + 0.4, x: m.p[0], y: m.p[1], z: m.p[2], vx: v[0] + d[0] * s, vy: v[1] + d[1] * s, vz: v[2] + d[2] * s, k: K, rise: R * (0.5 + 1.3 * c.rnd()) * (0.3 + u), q: 0.55, s0: max(m.w * 0.7, w * 0.45), s1: w * (1.7 + 1.1 * c.rnd()) * (big + 0.15), spin: (c.rnd() - 0.5) * 2.4, ...rgb(dirt, 0.8 + 0.6 * c.rnd()), a: 0.9, in: 0.012, fade: 1.1, heat: (1.75 - 0.45 * u) * (0.85 + 0.3 * c.rnd()), cool: (0.22 + 0.3 * c.rnd() + 0.35 * fuel) * (1.2 - 0.4 * u) });
       }
       for (let i = 0, k = c.near ? 7 : 2; i < k; i++) { const late = sec * 1.1 * i / k; tongue(c, { t: wait + late, life: 0.16 + 0.16 * c.rnd(), x: m.p[0], y: m.p[1], z: m.p[2], stick: 0, floor: -1e6, heat: 1.55 + 0.3 * c.rnd() }, cone(c.rnd, m.d, 0.1), L * (0.75 - 0.35 * i / k) * (0.7 + 0.5 * c.rnd()), max(m.w * 0.8, R * 0.13), v); }
-      if (seq) for (let i = 0, k = m.main && c.near ? 2 : 1; i < k; i++) { const u = 0.45 + 0.35 * i, s = L * u * K; roll(c, fuel > 0.5 ? 'fuel' : 'he', seq, c.z.ballSec * (0.65 + 0.25 * c.rnd()), R * (0.42 + 0.14 * i) * big, { t: wait + 0.02 + 0.03 * i, x: m.p[0], y: m.p[1], z: m.p[2], vx: v[0] + m.d[0] * s, vy: v[1] + m.d[1] * s, vz: v[2] + m.d[2] * s, k: K, rise: R * 0.5, q: 0.7, ...rgb(dirt) }); }
+      // 貼圖序列的火球：大小不一、左右錯開、順著噴的方向拉長（和殉爆的火柱同一個做法），才是一條火舌，不是一節一節
+      if (seq) for (let i = 0, k = c.near ? (m.main ? 5 : 4) : 2; i < k; i++) { const u = 0.1 + (m.main ? 0.5 : 0.42) * (i + 0.6 * c.rnd()) / k, s = L * u * K, e = i * 2.4 + c.rnd(), o = R * 0.16 * K * c.rnd(), size = R * (0.26 + 0.2 * u + 0.16 * c.rnd()) * big; roll(c, fuel > 0.5 ? 'fuel' : 'he', seq, c.z.ballSec * (0.5 + 0.4 * c.rnd()), size, { t: wait + 0.13 + 0.05 * i, x: m.p[0], y: m.p[1], z: m.p[2], vx: v[0] + m.d[0] * s + cos(e) * o, vy: v[1] + m.d[1] * s, vz: v[2] + m.d[2] * s + sin(e) * o, k: K, len: m.main ? 0.16 : 0.24, rise: R * 0.5, q: 0.7, heat: 0.85 + 0.2 * c.rnd(), ...rgb(dirt) }); }
       c.add(glow(c, wait, [m.p[0] + m.d[0] * L * 0.25, m.p[1] + m.d[1] * L * 0.25, m.p[2] + m.d[2] * L * 0.25], L * 0.55, sec * 1.3, LIGHT.fire, 0.1 * c.calm, 1.8));
       if (c.near) for (let i = 0; i < (m.main ? 16 : 7); i++) { const d = cone(c.rnd, m.d, 0.35), s = R * (3 + 5 * c.rnd()); c.add(birth({ kind: KIND.spark, t: wait + 0.08 * c.rnd(), life: 0.4 + 0.9 * c.rnd(), x: m.p[0], y: m.p[1], z: m.p[2], vx: v[0] + d[0] * s, vy: v[1] + d[1] * s, vz: v[2] + d[2] * s, k: 1.2, g: G, s0: max(0.05, R * 0.012), s1: 0.03, ...rgb(LIGHT.fire), a: 1, in: 0, fade: 0.6, heat: 5, cool: 0.8, len: 0.05, floor: c.floor, seed: c.rnd() })); }
       if (q && c.near) for (let i = 0; i < 4; i++) { const d = cone(c.rnd, m.d, 0.5), s = R * (1 + 1.4 * c.rnd()); c.toss({ t: wait, p: m.p, v: d.map((x, j) => v[j] + x * s), shape: SHAPE.plate, size: R * (0.03 + 0.05 * c.rnd()), rgb: [0.06, 0.06, 0.065], heat: 0.8, cool: 0.8, rest: 4 }); }
@@ -122,15 +126,36 @@ export const HIT = {
   } },
   // 打穿出去：前面一個小洞、另一邊噴出一把碎片與灰，看得出是兩個洞
   exit: { run: 'once', make(c, a, t) {
-    const { p, v } = c.src(t), h = heading(c), far = c.across(t), S = max(0.25, c.z.S), at = far ? far.p : p.map((q, i) => q + h[i] * (a.wide ?? 1.5)), late = far ? min(0.12, far.half * 2 / 400) : 0.004, m = count(c, a.n ?? 20, 4), R = 0.35 * S + 0.25;
+    const { p, v } = c.src(t), h = heading(c), far = c.across(t), S = max(0.25, c.z.S), at = far ? far.p : p.map((q, i) => q + h[i] * (a.wide ?? 1.5)), late = far ? min(0.12, far.half * 2 / 400) : 0.004, m = count(c, a.n ?? 20, 4), R = 0.5 * S + 0.3;
     for (let i = 0; i < m; i++) { const d = cone(c.rnd, h, 0.32), s = 18 + 42 * c.rnd(); c.add(birth({ kind: KIND.spark, t: t + late, life: 0.2 + 0.4 * c.rnd(), x: at[0], y: at[1], z: at[2], vx: v[0] + d[0] * s, vy: v[1] + d[1] * s, vz: v[2] + d[2] * s, k: 1.5, g: G, s0: 0.05 + 0.015 * S, s1: 0.02, ...rgb(LIGHT.fire), a: 1, in: 0, fade: 0.6, heat: 5, cool: 0.4, len: 0.04, floor: c.floor, seed: c.rnd() })); }
     for (let i = 0, k = c.near ? 14 : 4; i < k; i++) { const d = cone(c.rnd, h, 0.45), s = 10 + 26 * c.rnd(); c.toss({ t: t + late, p: at, v: d.map((q, j) => v[j] + q * s), shape: SHAPE.plate, size: min(0.7, 0.08 + 0.09 * S) * (0.4 + 0.9 * c.rnd()), rgb: [0.07, 0.07, 0.075], heat: i % 3 ? 0 : 0.6, cool: 0.6, rest: 4 }); }
-    for (const [q, d, k] of /** @type {[readonly number[], readonly number[], number][]} */ ([[at, h, 1], [p, c.dir, 0.55]])) for (let i = 0, n = count(c, 7 * k, 2); i < n; i++) { const e = cone(c.rnd, d, 0.3), s = R * (4 + 9 * c.rnd()) * k; puff(c, { kind: i % 2 ? KIND.mist : KIND.puff, t: t + (q === at ? late : 0), life: (a.dur ?? 1.6) * (0.6 + 0.8 * c.rnd()), x: q[0], y: q[1], z: q[2], vx: v[0] + e[0] * s, vy: v[1] + e[1] * s, vz: v[2] + e[2] * s, k: 3, rise: R * 0.6, s0: R * 0.35 * k, s1: R * (1.2 + 0.9 * c.rnd()) * k, ...rgb(SMOKE.grey, 0.9 + 0.4 * c.rnd()), a: 0.55, in: 0.02, fade: 1.5 }); }
+    for (const [q, d, k] of /** @type {[readonly number[], readonly number[], number][]} */ ([[at, h, 1], [p, c.dir, 0.7]])) for (let i = 0, n = count(c, 14 * k, 3); i < n; i++) { const e = cone(c.rnd, d, 0.3), s = R * (4 + 9 * c.rnd()) * k; puff(c, { kind: i % 2 ? KIND.mist : KIND.puff, t: t + (q === at ? late : 0), life: (a.dur ?? 1.6) * (0.6 + 0.8 * c.rnd()), x: q[0], y: q[1], z: q[2], vx: v[0] + e[0] * s, vy: v[1] + e[1] * s, vz: v[2] + e[2] * s, k: 3, rise: R * 0.6, s0: R * 0.35 * k, s1: R * (1.2 + 0.9 * c.rnd()) * k, ...rgb(SMOKE.grey, 0.9 + 0.4 * c.rnd()), a: 0.55, in: 0.02, fade: 1.5 }); }
   } },
   // 子彈、機砲彈打在水面：一根又細又高、頂端散成霧的白水絲
   spurt: { run: 'once', make(c, a, t) {
-    const { p } = c.src(t), H = max(0.6, c.z.plumeM) * (a.size ?? 1), r = max(0.1, c.z.rootM) * (a.size ?? 1), n = count(c, a.n ?? 16, 5), lean = heading(c), tilt = 0.12, color = rgb(c.q.mat === 'mud' ? SMOKE.mud : SMOKE.water);
-    for (let i = 0; i < n; i++) { const k = (i + c.rnd()) / n, v = launch(H * (0.12 + 0.9 * k), 0.15), g = c.rnd() * TAU, out = (0.02 + 0.1 * (1 - k)) * v, soft = i % 2 === 0, o = { t: t + 0.06 * c.rnd() * (1 - k), life: 2 * v / G + 0.1, k: 0.15, g: G, x: p[0] + cos(g) * r * 0.2, y: c.floor + 0.03, z: p[2] + sin(g) * r * 0.2, vx: cos(g) * out + lean[0] * v * tilt, vy: v, vz: sin(g) * out + lean[2] * v * tilt, in: 0.03, fade: 1, ...color }; if (soft) puff(c, { ...o, kind: KIND.mist, life: o.life * 1.1, s0: r * 0.35, s1: r * (0.9 + 0.7 * c.rnd()), a: 0.6 }, 'water'); else water(c, { ...o, wx: 0, wz: 0, s0: r * 0.1, s1: r * (0.2 + 0.15 * c.rnd()), a: 0.85, len: 0.06 }); }
+    const { p } = c.src(t), H = max(0.6, c.z.plumeM) * (a.size ?? 1), r = max(0.1, c.z.rootM) * (a.size ?? 1), n = count(c, a.n ?? 24, 6), lean = heading(c), tilt = 0.12, color = rgb(c.q.mat === 'mud' ? SMOKE.mud : SMOKE.water);
+    for (let i = 0; i < n; i++) { const k = (i + c.rnd()) / n, v = launch(H * (0.12 + 0.9 * k), 0.15), g = c.rnd() * TAU, out = (0.02 + 0.1 * (1 - k)) * v, soft = i % 3 > 0, o = { t: t + 0.06 * c.rnd() * (1 - k), life: 2 * v / G + 0.1, k: 0.15, g: G, x: p[0] + cos(g) * r * 0.2, y: c.floor + 0.03, z: p[2] + sin(g) * r * 0.2, vx: cos(g) * out + lean[0] * v * tilt, vy: v, vz: sin(g) * out + lean[2] * v * tilt, in: 0.03, fade: 1, ...color }; if (soft) puff(c, { ...o, kind: KIND.mist, life: o.life * 1.1, s0: r * 0.4, s1: r * (1.1 + 0.8 * c.rnd()), a: 0.8, len: 0.05 }, 'water'); else water(c, { ...o, wx: 0, wz: 0, s0: r * 0.16, s1: r * (0.3 + 0.2 * c.rnd()), a: 0.9, len: 0.11 }); }
     for (let i = 0, m = count(c, 6, 2); i < m; i++) { const g = (i + c.rnd()) / m * TAU, v = launch(r * (0.8 + 0.8 * c.rnd())); water(c, { t, life: 2 * v / G + 0.1, x: p[0] + cos(g) * r * 0.3, y: c.floor, z: p[2] + sin(g) * r * 0.3, vx: cos(g) * v * 0.55, vy: v, vz: sin(g) * v * 0.55, s0: r * 0.12, s1: r * 0.4, a: 0.7, in: 0.04, fade: 1, len: 0.04, ...color }); }
+  } },
+  // 打過的水面：一大片碎泡沫，中間是混著煤灰與油的髒水。留在原地幾十秒，回頭還找得到
+  scum: { run: 'once', make(c, a, t) {
+    if (!c.wet) return; const { p } = c.src(t), R = max(2, c.z.rootM * 3.4) * (a.size ?? 1), dur = a.dur ?? 60, d = hypot(c.dir[0], c.dir[2]) > 0.3 ? unit([c.dir[0], 0, c.dir[2]]) : [0, 0, 0], f = along(c), at = (/** @type {number} */ out, /** @type {number} */ side) => ({ x: p[0] + d[0] * out + f[0] * side, z: p[2] + d[2] * out + f[2] * side, y: c.floor });
+    for (let i = 0; i < 3; i++) c.mark(mark({ kind: MARK.oil, t: t + 0.5 * i, dur, ...at(R * (0.9 + 0.5 * c.rnd()), R * 1.1 * (i - 1)), r0: R * 0.5, r1: R * (1.3 + 0.6 * c.rnd()), r: 0.105, gr: 0.092, b: 0.062, a: (a.power ?? 0.5) * (0.7 + 0.3 * c.rnd()), in: 0.05, fade: 0.8, wet: 1, seed: c.rnd(), level: 2 }));
+    for (let i = 0, n = c.near ? 11 : 4; i < n; i++) { const r = R * (0.3 + 0.55 * c.rnd()); c.mark(mark({ kind: MARK.foam, t: t + 1.2 * c.rnd(), dur: dur * (0.55 + 0.45 * c.rnd()), ...at(R * (0.3 + 1.1 * c.rnd()), R * 2.6 * (c.rnd() - 0.5)), r0: r * 0.7, r1: r * 1.7, ...rgb(SMOKE.water), a: 0.62, in: 0.04, fade: 0.9, wet: 1, seed: c.rnd(), level: 2 })); }
+  } },
+  // 船側被炸開的口：水線上冒一陣汽與煙，跟著船走，越來越少
+  breath: { run: 'flow', rate: 10, make(c, a, t, age, i) {
+    const dur = a.dur ?? 40, old = min(1, age / dur), { p, v } = c.src(t), R = max(c.z.ballM, c.z.rootM * 2) * (a.size ?? 1), y = max(p[1], c.floor + 0.8), dark = i % 5 > 1, g = c.rnd() - 0.5, f = along(c), d = [c.dir[0], 0.8, c.dir[2]];
+    puff(c, { ...(i % 3 ? {} : { kind: KIND.mist }), t: t + (c.every ?? 0) * c.rnd(), life: 5 + 4 * c.rnd(), x: p[0] + c.dir[0] * 0.5 + f[0] * g * R * 0.9, y, z: p[2] + c.dir[2] * 0.5 + f[2] * g * R * 0.9, vx: v[0] * 0.7 + d[0] * 2.5, vy: d[1] * 3, vz: v[2] * 0.7 + d[2] * 2.5, k: 0.8, rise: R * (2.2 + 1.8 * c.rnd()), q: 0.25, s0: R * 0.2, s1: R * (0.75 + 0.55 * c.rnd()), spin: (c.rnd() - 0.5) * 0.5, ...rgb(dark ? SMOKE.he : SMOKE.steam, dark ? 1.1 : 0.7), a: (dark ? 0.8 : 0.55) * (1 - old) ** 0.7, in: 0.1, fade: 1.3 });
+  } },
+  // 沉下去之後漂在水上的：木板、箱子、救生筏一件一件從水裡冒上來，隨浪晃；每一堆旁邊一片碎泡與油光
+  flotsam: { run: 'once', make(c, a, t) {
+    const long = max(c.q.sizeM ?? 0, c.z.ballM * 2, 4), R = long * 0.42 * (a.size ?? 1), n = min(count(c, a.n ?? 34, 5), 12 + round(long * 0.4)), { p } = c.src(t), dur = a.dur ?? 300, spots = Array.from({ length: 4 }, () => { const g = c.rnd() * TAU, r = R * (0.2 + 0.7 * c.rnd()); return [cos(g) * r, sin(g) * r * 0.7]; });
+    for (let i = 0; i < n; i++) { // 多半聚成幾堆，少數散在外面
+      const s = i % 5 ? spots[i % 4] : [(c.rnd() - 0.5) * 2 * R, (c.rnd() - 0.5) * 2 * R], g = c.rnd() * TAU, r = R * 0.32 * c.rnd(), x = p[0] + s[0] + cos(g) * r, z = p[2] + s[1] + sin(g) * r, late = 18 * c.rnd() ** 2, raft = i % 9 === 4 && long > 25, box = i % 4 === 1, up = 0.6 + 1.6 * c.rnd(), size = raft ? 1.7 + 0.8 * c.rnd() : box ? 0.45 + 0.6 * c.rnd() : (0.7 + 1.5 * c.rnd() ** 2) * min(1.4, 0.6 + long / 120);
+      c.toss({ t: t + late, p: [x, c.floor + 0.1, z], v: [(c.rnd() - 0.5) * 0.8, up + 1, (c.rnd() - 0.5) * 0.8], shape: raft || box ? SHAPE.crate : SHAPE.wood, size, rgb: (raft ? [0.34, 0.33, 0.29] : box ? CHIP.crate : CHIP.wood).map(q => q * (raft ? 1 : 0.55 + 0.7 * c.rnd())), rest: dur * (0.7 + 0.3 * c.rnd()), bob: true, room: 1 });
+      if (i % 3 === 0 && c.near) water(c, { t: t + late, life: 0.7, x, y: c.floor + 0.05, z, vx: 0, vy: up * 1.6, vz: 0, s0: size * 0.3, s1: size * 0.9, a: 0.6, in: 0.05, fade: 1, len: 0.05, ...rgb(SMOKE.water) });
+    }
+    spots.forEach((s, i) => { const r = R * (0.22 + 0.16 * c.rnd()), x = p[0] + s[0], z = p[2] + s[1]; c.mark(mark({ kind: MARK.oil, t: t + 2 * i, dur, x, y: c.floor, z, r0: r * 0.5, r1: r * 1.7, r: 0.06, gr: 0.055, b: 0.045, a: 0.55, in: 0.04, fade: 0.7, wet: 1, seed: c.rnd(), level: 1 })); c.mark(mark({ kind: MARK.foam, t: t + 2 * i, dur: 50 + 30 * c.rnd(), x: x + r * 0.4, y: c.floor, z, r0: r * 0.5, r1: r * 1.2, ...rgb(SMOKE.water), a: 0.5, in: 0.05, fade: 1, wet: 1, seed: c.rnd(), level: 1 })); });
   } },
 };
