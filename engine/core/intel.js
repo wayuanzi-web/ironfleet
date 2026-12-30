@@ -1,5 +1,7 @@
 // 一方的共同情報怎麼讀：最近的敵人、命令說的是哪一筆、交給電腦與武器的樣子。電腦那一側要知道別人在哪、是誰，全部走這裡，拿到的東西裡沒有真的單位。
 import { flat } from './geom.js';
+/** 情報的位置最多照速度往前推幾步：雷達幾秒才更新一次，推一下才瞄得準；跟丟的不會一直推下去 */
+const LEAD = 120;
 /** @typedef {import('./roster.js').Unit} Unit */
 /** @typedef {import('./roster.js').Squad} Squad */
 /**
@@ -41,15 +43,17 @@ export function openIntel({ S, R, spec, always }) {
   /** 交給這一隊的清單。`by-sensor` 時自己這一隊的另外放：位置準、一定認得，編號是單位編號的負數 @param {Squad} q @returns {any[]} */
   function list(q) {
     const l = S.intel[q.side]?.list ?? []; if (always) return l; const k = lists[q.index] ??= { step: -1, list: [] }; if (k.step === S.step) return k.list; k.step = S.step; k.list = l.filter((/** @type {any} */ c) => unitOf(q, c)?.group !== q.index);
-    for (const i of q.members) { const u = R.by(i); if (R.here(u)) k.list.push({ id: -i, type: u.unit, level: 'confirmed', iff: 'friend', pos: [...u.body.pos], vel: [...u.body.vel], errM: 0, ageSec: 0, bearingOnly: false, by: ['eye'], count: 1 }); }
+    for (const i of q.members) { const u = R.by(i); if (R.here(u)) k.list.push({ id: -i, type: u.unit, level: 'confirmed', iff: 'friend', pos: [...u.body.pos], vel: [...u.body.vel], errM: 0, ageSec: 0, bearingOnly: false, by: ['eye'], count: 1, step: S.step }); }
     return k.list;
   }
   /** 這個單位在這一方的情報裡是哪一筆 @param {string} side @param {number} uid */
   const about = (side, uid) => { const I = S.intel[side]; if (I) for (const c of I.list) if (I.who[c.id]?.uid === uid) return c; return null; };
   /** 情報的這一個編號還在不在 @param {string} side @param {number} id */
   const byId = (side, id) => { const I = S.intel[side]; if (I) for (const c of I.list) if (c.id === id) return c; return null; };
-  /** 交給武器的樣子 @param {any} c @returns {Mark} */
-  const markOf = c => ({ id: c.id, type: c.type ?? '', cls: spec[c.type]?.class ?? c.type ?? '', errM: c.errM ?? 0, bearingOnly: !!c.bearingOnly, from: 'intel', body: { pos: [...c.pos], vel: [...c.vel] } });
+  /** 這一筆現在大概在哪，只用情報寫的位置與速度 @param {any} c @param {number[]} out */
+  const ahead = (c, out) => { const t = Math.min(LEAD, Math.max(0, S.step - (c.step ?? S.step))) / 60; for (let i = 0; i < 3; i++) out[i] = c.pos[i] + c.vel[i] * t; return out; };
+  /** 交給武器的樣子：位置從情報寫的那一步推到現在。情報本身不改 @param {any} c @returns {Mark} */
+  const markOf = c => ({ id: c.id, type: c.type ?? '', cls: spec[c.type]?.class ?? c.type ?? '', errM: c.errM ?? 0, bearingOnly: !!c.bearingOnly, from: 'intel', body: { pos: ahead(c, [0, 0, 0]), vel: [...c.vel] } });
   return { iff, foe, eyed, spent, nearest, find, list, about, byId, markOf, like };
 }
 /** @typedef {ReturnType<typeof openIntel>} IntelView */

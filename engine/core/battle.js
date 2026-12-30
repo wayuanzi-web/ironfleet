@@ -8,6 +8,8 @@ import { openWorld, closeWorld, add, setArea, dropArea, drift } from './world-st
 import { why as whyOrder, give, drive, spot } from './commands.js';
 import { magazine, stamp, around, heavy, lender, INFLIGHT } from './shots.js';
 import { shaped, dueNow, mend } from './damage.js';
+import { openParry, toughness } from './parry.js';
+import { barrel, blankBarrel, times, mates } from './guns.js';
 import { stir, calm, HEAR_M } from './alert.js';
 import { openIntel } from './intel.js';
 import { beginHold, openHold } from './hold.js';
@@ -124,7 +126,7 @@ export function openSim(parts, setup, rules, saved, host) {
     blast: a => boom(a), ask: () => {}, emit: (k, d) => emit(k, d),
   });
   // 這幾個在步進裡重複用，不每步新建
-  const edges = /** @type {{ a: string, v?: any, up?: true }[]} */ ([]), touches = /** @type {import('./shots.js').Touch[]} */ ([]), ray = { hit: false, t: 1, prop: -1 }, orders = S.squads.map(q => ({ id: q.id, index: 0, of: q.members.length, alert: q.alert, goal: { ...q.goal }, more: q.more })), always = setup.rules.friendlyId !== 'by-sensor', I = openIntel({ S, R, spec, always });
+  const edges = /** @type {{ a: string, v?: any, up?: true }[]} */ ([]), touches = /** @type {import('./shots.js').Touch[]} */ ([]), ray = { hit: false, t: 1, prop: -1 }, orders = S.squads.map(q => ({ id: q.id, index: 0, of: q.members.length, alert: q.alert, goal: { ...q.goal }, more: q.more, mates: /** @type {import('./guns.js').Mate[]} */ ([]) })), always = setup.rules.friendlyId !== 'by-sensor', I = openIntel({ S, R, spec, always });
   const none = Object.freeze({ move: null, aim: Object.freeze([]), fire: Object.freeze([]) }), urgent = { on: false };
   if (!saved) for (const g of S.squads) { const to = g.more?.aboard; if (!to) continue; const q = R.squad(to); if (!q) throw Error(`${g.id}：aboard 寫的 ${to} 這一場沒有`); const over = H.board(q, g); if (!over.length) continue; if (q.members.every(i => R.by(i).left === null && !DOWN.has(R.by(i).body.life))) throw Error(`${g.id}：${to} 載不下 ${g.unit}，多了 ${over.length} 個`); over.forEach(i => aloft(R.by(i), g)); }
   if (!saved) { for (const u of S.units) { const g = setup.groups.find(x => x.id === u.name); if ((!g || g.enter === 'start') && u.body.life !== 'gone' && !H.aboard(u.id)) queue(u); } for (const a of Wd.areas ?? []) setArea(S.world, a, 0, L.slots.world.areas); admit(true); center(); }
@@ -152,7 +154,7 @@ export function openSim(parts, setup, rules, saved, host) {
       const have = c?.ammo ?? (typeof initial.ammo === 'object' ? { ...ammo, ...initial.ammo } : ammo), k = typeof initial.ammo === 'number' && !c?.ammo ? initial.ammo : 1;
       u.body.ammo = Object.fromEntries(Object.entries(ammo).map(([w, n]) => [w, k === 1 ? have[w] ?? n : Math.floor((have[w] ?? n) * k)]).map(([w, n]) => [w, capAmmo < 1 ? Math.min(n, Math.floor(ammo[w] * capAmmo)) : n]));
       const start = i < (bad.destroyed ?? 0) ? 'destroyed' : i < (bad.destroyed ?? 0) + (bad.suppressed ?? 0) ? 'suppressed' : null;
-      u.mind = act[id - 1].create({ spec: sp, at, hdg, speed: initial.speedFrac === undefined ? speed : Math.min(speed, initial.speedFrac * vmax(u)), initial: { ...initial, ...(from ? { exit: from.exit } : {}), ...(start ? { all: start } : {}), ...(c?.fuel === undefined ? {} : { fuel: c.fuel }) }, carried: c, tables, rng: u.dice, step: S.step });
+      u.mind = act[id - 1].create({ spec: sp, at, hdg, speed: initial.speedFrac === undefined ? speed : Math.min(speed, initial.speedFrac * vmax(u)), initial: { ...initial, ...(from ? { exit: from.exit } : {}), ...(start ? { all: start } : {}), ...(c?.fuel === undefined ? {} : { fuel: c.fuel }) }, carried: c, tables, rng: u.dice, step: S.step, id });
       act[id - 1].pose(u.mind, u.body); u.body.prevPos = [...u.body.pos]; u.body.prevRot = [...u.body.rot];
       if (c?.life) u.body.life = /** @type {any} */ (c.life); if (c?.rest !== undefined) u.body.rest = c.rest; if (c?.cause) u.body.cause = c.cause; if (c?.left === 'withdrawn') u.left = 'withdrawn';
       u.histAlt.fill(u.body.pos[1]); u.histHdg.fill(u.body.hdg); u.histDive.fill(0); u.plan = null; u.ctl = null; u.cool = {}; u.body.news.length = 0;
@@ -329,7 +331,7 @@ export function openSim(parts, setup, rules, saved, host) {
   /** @param {Unit} u */
   function drivePilot(u) {
     const n = S.step, B = act[u.id - 1], q = S.squads[u.group], think = /** @type {any} */ (RATES.think)[u.cls], on = S.me.seated && u.id === S.me.unit;
-    if (u.plan === null || (n + u.index) % think === 0) { const o = /** @type {any} */ (orders[u.group]); Object.assign(o.goal, q.goal); delete o.goal.target; o.index = q.members.indexOf(u.id); o.alert = q.alert; u.plan = B.think(u.mind, /** @type {any} */ (o), I.list(q), world, skill(u.side), u.ai, n); }
+    if (u.plan === null || (n + u.index) % think === 0) { const o = /** @type {any} */ (orders[u.group]); Object.assign(o.goal, q.goal); delete o.goal.target; o.index = q.members.indexOf(u.id); o.alert = q.alert; mates(o.mates, q.members, R); u.plan = B.think(u.mind, /** @type {any} */ (o), I.list(q), world, skill(u.side), u.ai, n); }
     let c = /** @type {any} */ (B.control(u.mind, u.plan, world)); if (on) c = mixed(u, c);
     if (B.guard) { const hand = c.hand; c = B.guard(u.mind, c, world, (n + u.index) % /** @type {any} */ (RATES.guard)[slotOf(u.cls)] === 0); if (hand !== undefined) c.hand = hand; }
     u.ctl = c; const subs = on && u.cls === 'air' ? RATES.sub : 1; if (u.cls !== 'squad' || (n + u.index) % RATES.squadMove === 0) for (let i = 0; i < subs; i++) B.step(u.mind, c, world, i, subs);
@@ -342,15 +344,16 @@ export function openSim(parts, setup, rules, saved, host) {
     if (!c.fire?.length || truce() || (me && (stopped() || (S.me.fast && !on)))) return;
     const salvo = S.ids.salvo; let used = false;
     for (const f of c.fire) {
-      const w = spec['#' + f.weapon], W = w && parts.weapons[w.class]; if (!W || !(u.body.ammo[f.weapon] > 0) || (u.cool[f.weapon] ?? 0) > S.step || !u.body.power && w.needsPower) continue;
+      const w = spec['#' + f.weapon], W = w && parts.weapons[w.class]; if (!W || !(u.body.ammo[f.weapon] > 0) || (!f.gun && (u.cool[f.weapon] ?? 0) > S.step) || !u.body.power && w.needsPower) continue;
       const hand = on && !!c.hand && !f.auto;                                   // 玩家親手扣的；自動分工射的不算
       // 電腦只認情報的編號：不在情報裡的、還不能打的都不開；拿到的是情報估計的位置。`to` 是真的單位，只給核心記帳用
       const q = S.squads[u.group], c1 = hand ? null : f.contact ? I.list(q).find(k => k.id === f.contact) ?? null : null; if (!hand && (f.contact || f.target) && !(c1 && sure(q, c1))) continue;
       const to = hand ? R.by(f.target ?? S.me.target?.unit ?? 0) ?? null : c1 ? R.by(S.intel[u.side].who[c1.id].uid) : null, mark = c1 ? I.markOf(c1) : to ? handMark(u, to) : null;
+      const g = crew(u).gun = barrel(f.gun, u.body, muzzle), each = g ? Math.min(g.rounds, u.body.ammo[f.weapon]) : 1;
       if (W.canFire?.(w, crew(u), mark, world) || mag.why(w.class, on) || (!hand && STRAIGHT.has(w.class) && friendAhead(u, mark))) continue;
-      const count = Math.min(f.count ?? 1, u.body.ammo[f.weapon], mag.why(w.class, on) ? 0 : 64), part = f.part ?? (hand ? S.me.target?.zone : null) ?? ''; let made = 0;
+      const count = Math.min(f.count ?? 1, Math.ceil(u.body.ammo[f.weapon] / each), mag.why(w.class, on) ? 0 : 64), part = f.part ?? (hand ? S.me.target?.zone : null) ?? ''; let made = 0;
       for (let i = 0; i < count && !mag.why(w.class, on); i++) {
-        const s = mag.take(S.ids.shot++, w.class, on); s.weapon = f.weapon; s.by = u.id; s.side = u.side; s.credit = u.id; s.hand = hand; s.target = to?.id ?? 0; s.part = part; s.store = ''; s.born = S.step; s.dies = 3600;
+        const s = mag.take(S.ids.shot++, w.class, on); s.weapon = f.weapon; s.by = u.id; s.side = u.side; s.credit = u.id; s.hand = hand; s.target = to?.id ?? 0; s.part = part; s.store = ''; s.born = S.step; s.dies = 3600; s.hp = toughness(w); s.rounds = each;
         s.mark = mark && guide(w) ? { ...mark, body: { pos: [...mark.body.pos], vel: [...mark.body.vel] } } : null; s.prey = s.mark ? /** @type {any} */ (S.intel[u.side].who[s.mark.id])?.shot ?? 0 : 0; W.spawn(w, crew(u), mark, c.aim ?? [], u.dice, lent.lend(s)); lent.back(s); s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2]; s.dies = S.step + Math.round(s.dies);
         stamp(s, u, to); s.rel.step = S.step; s.rel.pass = S.pass.n; s.rel.salvo = salvo; s.rel.clean = f.clean ?? true; s.rel.aim = f.aim ?? 'eye';
         const x = s.ext; x.speed = u.body.speed; x.afloat = u.cls !== 'sub' || u.body.pos[1] > -3; x.pincer = false; if (roles.length) x.of = roles.map(n => gap(u, n)); if (to && heavy(w.class)) pinch(s);
@@ -358,20 +361,20 @@ export function openSim(parts, setup, rules, saved, host) {
         made++; used = true;
       }
       if (!made) continue; u.shotAt = S.step;
-      const inf = me && setup.rampage && setup.rampage.refillSec[f.weapon] === 0; if (!inf) { u.body.ammo[f.weapon] -= made; if (me && u.body.ammo[f.weapon] <= 0 && setup.rampage?.refillSec[f.weapon] !== undefined) S.me.refill[f.weapon] = S.step + Math.round(setup.rampage.refillSec[f.weapon] * SEC); }
-      u.cool[f.weapon] = S.step + Math.max(1, Math.round((w.reloadSec ?? (w.rpm ? 60 / w.rpm : 1)) * SEC * (R.hostile(u.side) ? setup.difficulty.enemy.fireGap : 1)));
+      const inf = me && setup.rampage && setup.rampage.refillSec[f.weapon] === 0; if (!inf) { u.body.ammo[f.weapon] = Math.max(0, u.body.ammo[f.weapon] - made * each); if (me && u.body.ammo[f.weapon] <= 0 && setup.rampage?.refillSec[f.weapon] !== undefined) S.me.refill[f.weapon] = S.step + Math.round(setup.rampage.refillSec[f.weapon] * SEC); }
+      if (!g) u.cool[f.weapon] = S.step + Math.max(1, Math.round((w.reloadSec ?? (w.rpm ? 60 / w.rpm : 1)) * SEC * (R.hostile(u.side) ? setup.difficulty.enemy.fireGap : 1)));
       emit('fire', { calMm: w.calMm ?? 0, count: made, muzzle: /** @type {any} */ (f).muzzle ?? '' }, { who: u.id, ...(to ? { target: to.id } : {}), weapon: f.weapon, class: heavy(w.class) ? 'score' : 'show', ...(hand ? { hand: true } : {}) }, on);
       J.feed(rec('shot', to, { by: u.id, credit: u.id, mine: on, hand, weapon: f.weapon, cls: w.class }));
       if (R.hostile(u.side)) contact(); if (u.press) u.press.drawn = !!to && to.name === R.playerGroup;
-      q.fired += made;
+      q.fired += made * each;
     }
     if (used) S.ids.salvo++;
   }
   /** 電腦開火前：要以為它是敵人才打；不知道是哪一邊、或還看不出是什麼的不打，除非正衝著我方來、20 秒內就到 @param {import('./roster.js').Squad} q @param {any} c */
   function sure(q, c) { const i = I.iff(q, c); return (i === 'enemy' && c.level !== 'unknown') || ((i === 'enemy' || i === 'unknown') && (c.threat?.etaSec ?? Infinity) <= RUSH_SEC); }
-  const lent = lender(), crews = /** @type {import('./parts.js').Crew[]} */ ([]);
+  const lent = lender(), crews = /** @type {import('./parts.js').Crew[]} */ ([]), muzzle = blankBarrel();
   /** 給武器看的「誰射的」：是誰、在哪、什麼姿態；被誰打過、在打誰不給 @param {Unit} u */
-  const crew = u => (crews[u.id] ??= { id: u.id, unit: u.unit, cls: u.cls, side: u.side, index: u.index, body: u.body });
+  const crew = u => (crews[u.id] ??= { id: u.id, unit: u.unit, cls: u.cls, side: u.side, index: u.index, body: u.body, gun: null });
   /** 玩家親手瞄的：肉眼正看得到就照看到的位置（畫面上就在那裡）；看不到、只有雷達聲納的光點就照情報的估計；情報裡沒有就沒有 @param {Unit} u @param {Unit} to @returns {import('./intel.js').Mark | null} */
   function handMark(u, to) { const c = I.about(u.side, to.id); if (!c) return null; const m = I.markOf(c); if (I.eyed(u.side, c)) { m.from = 'sight'; m.errM = 0; m.bearingOnly = false; for (let i = 0; i < 3; i++) { m.body.pos[i] = to.body.pos[i]; m.body.vel[i] = to.body.vel[i]; } } return m; }
   /** 飛出去以後靠什麼追；空字串＝不會追。飛彈沒寫的當作雷達 @param {any} w @returns {string} */
@@ -435,6 +438,7 @@ export function openSim(parts, setup, rules, saved, host) {
       const w = spec['#' + s.weapon]; s.prev[0] = s.pos[0]; s.prev[1] = s.pos[1]; s.prev[2] = s.pos[2];
       parts.weapons[s.cls].step(w, lent.lend(s), track(s, w), world); lent.back(s); s.run += dist(s.prev, s.pos); const t = mag.touch(s, S.units, world, near, ray, bodyOf); if (t) { touches.push(t); s.on = false; } else if (n >= s.dies) { touches.push({ shot: s, unit: 0, tau: 1, local: [0, 0, 0], normal: [0, 1, 0], at: [...s.pos], into: 'time' }); s.on = false; }
     }
+    parry.find(touches, n);
     if (grazed.length) { if (grazed.length > 1) grazed.sort((a, b) => before(a.s, b.s)); for (const { s, u } of grazed) { J.feed(rec('near', u, from(s))); press(u, s); } grazed.length = 0; }
     if (n % 30 === 0) chase();
     if (!touches.length) return; touches.sort((a, b) => a.tau - b.tau || before(a.shot, b.shot)); for (const t of touches) land(t);
@@ -447,11 +451,20 @@ export function openSim(parts, setup, rules, saved, host) {
       const l = fish.filter(s => flat(s.pos, u.body.pos) < TORPEDO.fromM && passBy(s, u) < TORPEDO.passM); if (l.length > 1) l.sort((a, b) => passIn(b, u) - passIn(a, u) || b.pos[0] - a.pos[0] || b.pos[2] - a.pos[2] || before(a, b)); for (const s of l) press(u, s);
     }
   }
+  /** 打飛著的彈：被打掉的不傷人，算打它的人的 */
+  const parry = openParry({ live: () => S.live, hostile: (a, b) => R.relation(a, b) === 'enemy', down(m, s, tau, at) {
+    const w = spec['#' + m.weapon], impact = { at: [...at], vel: [...m.vel], normal: [0, 1, 0], chargeKg: w.chargeKg ?? 0, weapon: m.cls, result: 'burst', medium: 'air', mat: 'none', depthM: 0, radiusM: 0, massKg: w.massKg ?? 0 }, hand = (/** @type {Shot} */ x) => x.hand ? { hand: true } : {};
+    emit('intercepted', { shot: m.id }, { who: s.by, by: s.by, credit: s.credit, weapon: s.weapon, cause: s.cls, tau, ...hand(s) }, s.mine);
+    emit('miss', { distM: Number.isFinite(m.near) ? m.near : -1, why: 'intercepted' }, { who: m.by, by: m.by, weapon: m.weapon, shot: m.id, credit: m.credit, cause: m.cls, tau, ...hand(m), release: { ...m.rel }, ...(m.target ? { target: m.target } : {}), class: m.mine ? 'score' : 'show', impact }, m.mine);
+    J.feed(rec('miss', m.target ? R.by(m.target) : null, { ...from(m), missM: m.near, at: [...at] }));
+  } });
   /** @param {import('./shots.js').Touch} t */
   function land(t) {
+    if (t.shot.hp !== null) { if (t.shot.hp <= 0) return; t.shot.hp = null; }         // 這一步更早就被打掉的不算；已經炸了的不能再被打掉
     const s = t.shot, w = spec['#' + s.weapon], u = t.unit ? R.by(t.unit) : null, r = lent.lend(s), d = parts.weapons[s.cls].onHit(w, r, { ...t, shot: r }, u, R.by(s.by).dice);
     const v = Math.hypot(...s.vel) || 1, dir = s.vel.map(x => x / v), normal = u ? turn(u.body.rot, t.normal[0], t.normal[1], t.normal[2], [0, 0, 0]) : t.normal;
-    const dmg = { step: S.step, tau: t.tau, target: t.unit, at: t.at, dir, normal, local: t.local, localDir: u ? unturn(u.body.rot, dir[0], dir[1], dir[2], [0, 0, 0]) : dir, localNormal: t.normal, kind: 'blast', power: 0, radiusM: 0, penMm: null, holeM2: 0, igniteP: 0, chargeKg: w.chargeKg ?? 0, massKg: w.massKg ?? 0, fuelKg: 0, by: s.by, side: s.side, weapon: s.weapon, shot: s.id, cause: s.cls, credit: s.credit, ...(s.hand ? { hand: true } : {}), release: { ...s.rel }, ...d };
+    const dmg = { step: S.step, tau: t.tau, target: t.unit, at: t.at, dir, normal, local: t.local, localDir: u ? unturn(u.body.rot, dir[0], dir[1], dir[2], [0, 0, 0]) : dir, localNormal: t.normal, kind: 'blast', power: 0, radiusM: 0, penMm: null, holeM2: 0, igniteP: 0, chargeKg: w.chargeKg ?? 0, massKg: w.massKg ?? 0, fuelKg: 0, by: s.by, side: s.side, weapon: s.weapon, shot: s.id, cause: s.cls, credit: s.credit, ...(s.hand ? { hand: true } : {}), release: { ...s.rel }, ...d }; times(dmg, s.rounds);
+    if (t.prey || dmg.radiusM > 0) { if (d.dud) { if (t.prey) return; } else if (dmg.radiusM > 0) parry.burst(s, t.at, t.tau, dmg.power, dmg.radiusM); else parry.hit(t, dmg.power); } if (t.prey && !(dmg.radiusM > 0)) return;
     const deep = t.at[1] < -0.5, medium = u ? (deep ? 'under' : 'skin') : t.into === 'sea' ? 'surface' : t.into === 'ground' ? 'ground' : deep ? 'under' : 'air', mat = u ? 'steel' : t.into === 'sea' || deep ? 'water' : t.into === 'ground' ? 'soil' : 'none';
     const ids2 = { who: s.by, by: s.by, weapon: s.weapon, shot: s.id, credit: s.credit, cause: dmg.cause, tau: t.tau, ...(s.hand ? { hand: true } : {}), release: dmg.release };
     const impact = (/** @type {string} */ result, /** @type {any} */ m = medium) => ({ at: t.at, vel: [...s.vel], normal, chargeKg: result === 'dud' ? 0 : dmg.chargeKg, weapon: s.cls === 'store' ? 'bomb' : s.cls, result, medium: m, mat, depthM: Math.max(0, -t.at[1]), radiusM: dmg.radiusM, massKg: dmg.massKg });

@@ -40,6 +40,29 @@ const save = battle.save(), again = core.restoreBattle(save, rules);   // 讀不
 - 開始等結果（按了離開、贏了補完戰果、打到這一段自己的收場）就換電腦開：發 `seat-out`，不開火，不能再坐回去；收場鍵還按得到：沒按過離開的先按一次是離開，再按 `tmp.result` 是現在結算。等的時候飛出戰場算離場，不算玩家沒了。
 - 自動駕駛：`act("auto", "level")` 照值設定，再送一次還是開著；`off` 關掉；玩家碰操縱就關。`route`、`helm` 由核心換成電腦照分隊的命令開；其他的核心把名字交給 `fromActions` 的 `auto`，操縱由行為模組算。`guns`、`aa`、`formation` 是分工，也用 `act("auto", …)` 交給電腦。
 
+## 一個單位好幾十座砲、打飛著的彈
+**逐座開砲**（`guns.js`）：開火那一筆多寫 `gun: { id, at, errRad, rounds }`。`at` 是砲口在自己座標的位置（右、上、後），`errRad` 是這座砲的瞄準誤差（難度由行為模組算進去），武器的 `canFire`、`spawn` 從 `from.gun` 拿到同一份，`at` 已經換成世界座標。
+- 有寫 `gun` 的，多久射一次由行為模組自己逐座數；沒寫的照舊，整個單位每種武器共用一個冷卻，`from.gun` 是 `null`。
+- `rounds`＝一枚代表幾發，沒寫是 1。武器檔的傷害一律寫一發的。
+
+| 算什麼 | 一枚代表 8 發時算幾 |
+|---|---|
+| 彈數（`body.ammo`、剩幾發）、命令的 `rounds`（打幾發） | 8 |
+| 傷害 `power`、破口 `holeM2` | 乘 8；著火是 8 發各一次機會 |
+| 命中數、射幾枚、命中率、連殺、`fire` 與 `hit` 事件 | 1 |
+
+彈只剩 5 發時那一枚就代表 5 發。玩家親手打的一律 1，所以玩家的命中率、連殺和「發」是同一個數。
+
+**打飛著的彈**（`parry.js`）：武器檔 `fuzeSpec.hp` 有寫的打得掉，`gun`、`flak` 打得到它。
+- 要先看得到：`fuzeSpec.signature` 有寫，感測才會替它開一筆情報（`type` 是 `missile`、`torpedo`…），開火寫那一筆的 `contact`，和打單位走同一條路，敵我一樣。
+- 直接打中：子彈離它 1.5 公尺以內，扣 `power`。在空中炸開（`radiusM` 大於 0）：半徑內照距離遞減扣。不擲骰子。
+- 打掉了：發 `intercepted`（誰打的），再發那一枚自己的 `miss`，`why` 是 `intercepted`。它不傷人、不波及。子彈打中飛彈不發 `hit`，不算命中數。
+- 同一步先後照時刻：先撞到船就算打中。
+
+**情報的位置是第幾步的**：`Contact.step`。看得到的每 15 步才更新，交給武器前照 `vel` 推到現在，最多推 2 秒；情報本身不改。
+
+**自己這一隊在哪**：`think` 的分隊多一格 `mates`，還能動的每一個 `{ index, pos, hdg, speed, half }`（`half`＝半長），只有同一分隊的。`create` 多給 `id`（自己的單位編號），用來對 `threat.target`。
+
 ## 開場資料裡，核心自己多認的幾格
 | 格 | 意思 |
 |---|---|
@@ -95,6 +118,7 @@ route.nextStep(run, campaign);                               // nextStep、judge
 | `index.js`、`battle.js` | 入口；一步的十二個順序 |
 | `clock.js` | 真實時間 → 幾步、倍率合併、算不完怎麼辦 |
 | `roster.js`、`commands.js`、`shots.js` | 名冊與陣營、命令、彈的池子與命中配對 |
+| `guns.js`、`parry.js` | 逐座開砲、一枚代表幾發、自己這一隊在哪；打飛著的彈 |
 | `damage.js`、`credit.js`、`hold.js`、`alert.js` | 一筆傷害分到哪幾區；`by`、`credit`、`cause` 怎麼定；搭載；警戒 |
 | `conditions.js`、`timeline.js` | 45 種條件（還有 11 種在 `NOT_YET`，寫明等哪一件）、時間表的 14 種動作 |
 | `end.js`、`route.js`、`carry.js` | 什麼時候收、怎麼判；走一條鏈（只有一段的）；帶到下一段 |
@@ -107,3 +131,4 @@ route.nextStep(run, campaign);                               // nextStep、judge
 
 ## 量到的
 滿名額（84 個假單位）每步約 0.1 毫秒，全部開打約 0.2 到 0.3，上限 4；配置每步不到 4 KB。雲端量的，假單位很輕，真的行為接上後要重量：`node --expose-gc --max-semi-space-size=256 engine/core/test/cost.mjs`。
+防空全開打（12 艘各 40 座砲、每座每秒 0.55 枚，16 枚飛彈一直在天上，天上約一千枚彈）：每步平均約 0.85 毫秒、最慢的百分之一 1.65，其中打飛彈的那一塊約 0.2（雲端量的）；`node engine/core/test/parry-cost.mjs`。

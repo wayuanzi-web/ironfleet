@@ -8,8 +8,8 @@ import { ACTS } from './timeline.js';
 /** @typedef {import('../public.d.ts').DamageResult} DamageResult */
 /** @typedef {import('./roster.js').Unit} Unit */
 /** @typedef {import('./shots.js').Shot} Shot */
-/** 操縱量。`fire` 多一格 `contact`＝情報的編號：電腦只能用它，寫 `target` 的不會開火；`target` 只給玩家親手的。`jettison`＝提早丟掉的武器 @typedef {{ move: any, aim: readonly any[], fire: readonly { weapon: string, target?: number | null, contact?: number, part?: string | null, count?: number, clean?: boolean, aim?: 'eye' | 'radar' }[], jettison?: string }} Ctl */
-/** 電腦看得到的分隊：命令換好的目的地與目標（情報編號 `contact`），沒有真實位置，也沒有單位編號 @typedef {{ id: string, index: number, of: number, alert: string, goal: import('./roster.js').Squad['goal'], more: any }} Orders */
+/** 操縱量。`fire` 多一格 `contact`＝情報的編號：電腦只能用它，寫 `target` 的不會開火；`target` 只給玩家親手的。`gun`＝哪一座砲射的（`guns.js`）；有寫的，多久射一次由行為模組自己數。`jettison`＝提早丟掉的武器 @typedef {{ move: any, aim: readonly any[], fire: readonly { weapon: string, target?: number | null, contact?: number, part?: string | null, count?: number, clean?: boolean, aim?: 'eye' | 'radar', muzzle?: string, gun?: import('./guns.js').Gun }[], jettison?: string }} Ctl */
+/** 電腦看得到的分隊：命令換好的目的地與目標（情報編號 `contact`），沒有真實位置，也沒有單位編號。`mates`＝自己這一隊還能動的在哪、往哪走 @typedef {{ id: string, index: number, of: number, alert: string, goal: import('./roster.js').Squad['goal'], more: any, mates: readonly import('./guns.js').Mate[] }} Orders */
 /**
  * 行為模組自己算出來、核心比對不出來的事：推進 `body.news`，核心當步發成同名的事件，`by`、`credit`、`cause` 由核心補（誘爆算點火的人）。
  * `zone`＝從哪一區來的；`at`、`chargeKg`、`massKg`、`medium` 給有畫面的那幾種（`blast` `crash` `collapse`）；`hurt`＝這一炸波及別人（`blast` 用），自己那一份自己扣。
@@ -19,7 +19,7 @@ import { ACTS } from './timeline.js';
 /**
  * 一種動法的行為。沒有內部狀態：全部在 `create` 給的那一包純資料裡。`body`＝單位給大家看的那一份，只在 `pose` 裡填
  * @typedef {object} Behavior
- * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[], step: number }) => any} create 一次配齊全部欄位；`step`＝現在第幾步，交給 `openZones()`
+ * @property {(d: { spec: any, at: readonly number[], hdg: number, speed: number, initial: any, carried: import('./carry.js').Carried | null, tables: any, rng: number[], step: number, id: number }) => any} create 一次配齊全部欄位；`id`＝自己的單位編號，拿來對情報的 `threat.target`；`step`＝現在第幾步，交給 `openZones()`
  * @property {(s: any, squad: Orders, intel: readonly any[], world: World, skill: import('../public.d.ts').AiSkill, rng: number[], step: number) => any} think
  * @property {(s: any, plan: any, world: World) => Ctl} control
  * @property {(s: any, actions: { held: Record<string, any>, edges: readonly { a: string, v?: any, up?: true }[], target: any, auto: string }, assists: readonly string[], world: World) => Ctl} [fromActions] 沒有座位的不用交。`auto`＝現在開著哪一種駕駛（`level`、`turn`、`waypoint`…，沒開是空字串），操縱由它算；`route`、`helm` 由核心換成電腦照命令開的，不用管
@@ -35,7 +35,7 @@ import { ACTS } from './timeline.js';
  */
 /** 武器拿到的目標：情報裡的位置、速度與看得出來的類別，不是真的單位（電腦射的是情報估計的，玩家親手的肉眼看得到時才準） @typedef {import('./intel.js').Mark} Mark */
 /** 武器拿到的彈：怎麼飛要用的那幾格；射誰、多遠、什麼角度、離誰多近留在核心 @typedef {import('./shots.js').Round} Round */
-/** 武器看得到的「誰射的」 @typedef {Pick<Unit, 'id' | 'unit' | 'cls' | 'side' | 'index' | 'body'>} Crew */
+/** 武器看得到的「誰射的」 @typedef {Pick<Unit, 'id' | 'unit' | 'cls' | 'side' | 'index' | 'body'> & { gun: import('./guns.js').Barrel | null }} Crew `gun`＝哪一座砲，`at` 是世界座標；沒寫的是 null，照單位的中心 */
 /** 一種武器 @typedef {object} Weapon
  * @property {(spec: any, from: Crew, to: Mark | null, world: World) => string} [canFire] `""`＝可以
  * @property {(spec: any, from: Crew, to: Mark | null, aim: any, rng: number[], shot: Round) => void} spawn 填 `pos` `vel` 與還能飛幾步 `dies`（步數）

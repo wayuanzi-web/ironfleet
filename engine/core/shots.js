@@ -16,19 +16,19 @@ const blank = () => ({
   rel: { step: 0, rangeM: 0, aboveM: 0, aspectDeg: 0, pass: 0, salvo: 0, clean: true, aim: /** @type {'eye' | 'radar'} */ ('eye'), altM: 0, diveDeg: 0 },
   /** 投射那一刻其他的事，只給條件的篩選看 */ ext: { of: /** @type {number[]} */ ([]), pincer: false, speed: 0, afloat: false },
   /** 武器模組自己的狀態（導引頭） */ seek: /** @type {any} */ (null), /** 會追的彈以為目標在哪；不會追的是 null */ mark: /** @type {import('./intel.js').Mark | null} */ (null),
-  /** 追的是哪一枚飛著的彈；追單位的是 0，看 `target` */ prey: 0, /** 跟丟了：自己的導引頭看不到、情報也過期了。之後不會再認出原來那一個 */ lost: false,
+  /** 追的是哪一枚飛著的彈；追單位的是 0，看 `target` */ prey: 0, /** 還剩幾點耐久，打不掉的是 null（`parry.js`） */ hp: /** @type {number | null} */ (null), /** 這一枚代表幾發 */ rounds: 1, /** 跟丟了：自己的導引頭看不到、情報也過期了。之後不會再認出原來那一個 */ lost: false,
 });
 /** @typedef {ReturnType<typeof blank>} Shot */
 /** 武器拿到的那一枚：怎麼飛要用的。射誰、從哪個角度射、離誰多近、是不是玩家打的都只留在核心，不給武器看。`pos` `vel` `dies` `seek` `on` 可以改 @typedef {Pick<Shot, 'id' | 'weapon' | 'cls' | 'by' | 'side' | 'part' | 'store' | 'born' | 'run' | 'pos' | 'prev' | 'vel' | 'dies' | 'seek' | 'on'>} Round */
 /** 借給武器的那一份，只有一個、每次重填。`lend` 拿給武器之前叫，`back` 武器改完之後叫 */
 export function lender() {
-  const r = /** @type {Round} */ ({}), KEYS = /** @type {const} */ (['id', 'weapon', 'cls', 'by', 'side', 'part', 'store', 'born', 'run', 'pos', 'prev', 'vel', 'dies', 'seek', 'on']);
+  const r = /** @type {Round} */ ({ id: 0, weapon: '', cls: '', by: 0, side: '', part: '', store: '', born: 0, run: 0, pos: [], prev: [], vel: [], dies: 0, seek: null, on: false });
   return {
-    /** @param {Shot} s */ lend(s) { for (const k of KEYS) /** @type {any} */ (r)[k] = s[k]; return r; },
+    /** @param {Shot} s */ lend(s) { r.id = s.id; r.weapon = s.weapon; r.cls = s.cls; r.by = s.by; r.side = s.side; r.part = s.part; r.store = s.store; r.born = s.born; r.run = s.run; r.pos = s.pos; r.prev = s.prev; r.vel = s.vel; r.dies = s.dies; r.seek = s.seek; r.on = s.on; return r; },
     /** @param {Shot} s */ back(s) { s.pos = r.pos; s.vel = r.vel; s.dies = r.dies; s.seek = r.seek; s.on = r.on; },
   };
 }
-/** 這一步碰到的一筆 @typedef {{ shot: Shot, unit: number, tau: number, local: number[], normal: number[], at: number[], into: 'unit' | 'sea' | 'ground' | 'time' }} Touch */
+/** 這一步碰到的一筆；`into: 'shot'`＝打中飛著的彈，`prey` 是那一枚的編號 @typedef {{ shot: Shot, unit: number, tau: number, local: number[], normal: number[], at: number[], into: 'unit' | 'sea' | 'ground' | 'time' | 'shot', prey?: number }} Touch */
 
 /** @param {{ live: Shot[] }} S @param {Record<string, number>} max @param {import('../public.d.ts').SlotCounts['inflight']} inflight */
 export function magazine(S, max, inflight) {
@@ -48,7 +48,7 @@ export function magazine(S, max, inflight) {
     },
     /** 拿一枚空的，填好編號 @param {number} id @param {string} cls @param {boolean} my @returns {Shot} */
     take(id, cls, my) {
-      const s = free.pop() ?? blank(); s.id = id; s.cls = cls; s.mine = my; s.near = Infinity; s.run = 0; s.passed.length = 0; s.seek = null; s.mark = null; s.prey = 0; s.lost = false; s.on = true; s.pos.fill(0); s.prev.fill(0); s.vel.fill(0);
+      const s = free.pop() ?? blank(); s.id = id; s.cls = cls; s.mine = my; s.near = Infinity; s.run = 0; s.passed.length = 0; s.seek = null; s.mark = null; s.prey = 0; s.hp = null; s.rounds = 1; s.lost = false; s.on = true; s.pos.fill(0); s.prev.fill(0); s.vel.fill(0);
       n[POOL[cls]] = (n[POOL[cls]] ?? 0) + 1; if (my && INFLIGHT[cls]) mine[INFLIGHT[cls]] = (mine[INFLIGHT[cls]] ?? 0) + 1;
       S.live.push(s); return s;
     },
@@ -68,7 +68,7 @@ export function magazine(S, max, inflight) {
       let best = /** @type {Touch | null} */ (null); const step = dist(s.pos, s.prev);
       for (const u of units) {
         if (!u.entered || u.left !== null || u.id === s.by || u.body.rest === 'settled') continue;
-        const b = u.body, r = b.reach + step + 50 + dist(b.pos, b.prevPos), dx = s.pos[0] - b.pos[0], dz = s.pos[2] - b.pos[2]; if (dx > r || dx < -r || dz > r || dz < -r) continue;
+        const b = u.body, r = b.reach + step + 50 + Math.abs(b.pos[0] - b.prevPos[0]) + Math.abs(b.pos[1] - b.prevPos[1]) + Math.abs(b.pos[2] - b.prevPos[2]), dx = s.pos[0] - b.pos[0], dz = s.pos[2] - b.pos[2]; if (dx > r || dx < -r || dz > r || dz < -r) continue;
         const dy = s.pos[1] - b.pos[1]; if (dx * dx + dy * dy + dz * dz > r * r) continue;
         const g = toHull(s.pos, b); if (g < s.near) s.near = g; if (g < 50 && u.side !== s.side && !s.passed.includes(u.id)) { s.passed.push(u.id); near(s, u); }
         if (!sweep(s.prev, s.pos, b, out)) continue; const zones = body?.(u); if (zones && !solid(s, b, zones)) continue;
