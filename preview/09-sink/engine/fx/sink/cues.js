@@ -14,7 +14,7 @@ export function script(rec, S) {
   const boom = (/** @type {number} */ t, /** @type {string} */ id, /** @type {number} */ tons, /** @type {boolean} */ fresh) => {
     const m = sink.magazines.find((/** @type {any} */ x) => x.id === id), z = m ? (m.z0 + m.z1) / 2 : 0, body = Math.max(0, holder(rec, t, z)), p = where(rec, body, t, [0, S.topM * .6, z]), deep = p[1] < -8, gas = m?.kind === 'gas', kg = Math.max(2000, Math.min(400000, (tons || (m?.tons ?? 90) / 3) * 1000));
     if (fresh) { add(t, gas ? 'blast.hangar' : 'blast.magazine', p, { chargeKg: gas ? Math.min(5000, kg * .2) : kg, medium: deep ? 'under' : 'skin', depthM: deep ? -p[1] : 0 }); if (gas) for (let i = 0; i < 4; i++) on(t + .4 + i * .6, 'blast.fuel', [(R() - .5) * S.beamM * .7, S.topM, z + (R() - .5) * S.lengthM * .2], { fuelKg: 900 * k + 200 }, 0); }
-    if (!deep) for (let i = 0; i < 3; i++) on(t + .5 + i * .4, 'fire.ship', [(R() - .5) * S.beamM * .6, S.topM * .9, z + (i - 1) * S.lengthM * .06], { sizeM: (10 + R() * 8) * k + 2, fire: 1 }, 45);
+    if (!deep) for (let i = 0; i < 3; i++) on(t + .5 + i * .4, 'fire.ship', [(R() - .5) * S.beamM * .6, S.topM * .9, z + (i - 1) * S.lengthM * .06], { sizeM: (10 + R() * 8) * k + 2, fire: gas ? 1 : .65 }, 45);
   };
   for (const id of rec.before?.boom ?? []) boom(0, id, 0, true);
   for (const e of rec.ev) {
