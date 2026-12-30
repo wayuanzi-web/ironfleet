@@ -20,7 +20,7 @@ export function makeSink(doc, src, { ref, flags, hash } = {}) {
   const tris = skin(doc, SKIN, flags); const box = bbox(tris); const [z0, z1] = [cm(box.lo[2]), cm(box.hi[2])]; const L = z1 - z0; const eps = 0.02 * L;
   for (const c of src.compartments) if (c.z0 < z0 - eps || c.z1 > z1 + eps) throw new Error(`${ref} 的艙 ${c.id}（${c.z0}～${c.z1}）超出船身 ${z0}～${z1}`);
   for (const c of src.cuts) if (c <= z0 || c >= z1) throw new Error(`${ref} 的切面 ${c} 不在船身裡`); if (src.cuts.length < 3) throw new Error(`${ref} 可切斷的位置至少 3 個`);
-  const line = src.sections ? null : lineOf(doc, flags, ref); const levels = src.levels || autoLevels(box.lo[1], topOf(box, line)); const must = [...src.cuts, ...src.compartments.flatMap((c) => [c.z0, c.z1])]; let stations = src.sections;
+  const line = src.sections ? null : lineOf(doc, flags, ref); const levels = src.levels || autoLevels(box.lo[1], topOf(box, line), src.sections); const must = [...src.cuts, ...src.compartments.flatMap((c) => [c.z0, c.z1])]; let stations = src.sections;
   if (!stations) stations = sections(tris, src.sectionsAt || stationsAt(z0, z1, must), levels, line).map((s) => ({ ...s, flat: 0, n: 2 }));
   const wide = Math.max(...stations.map((s) => s.wl)); const draft = src.draftM ?? cm(-Math.min(...stations.map((s) => s.keelY))); const byId = new Map(src.compartments.map((c) => [c.id, c]));
   const vol = (c) => c.volM3 ?? cm(boxVolume(stations, levels, c));
@@ -34,8 +34,8 @@ export function makeSink(doc, src, { ref, flags, hash } = {}) {
     deckMap: deckMap(skin(doc, TOP, flags), src.deckCellM || deckCell(L)) };
 }
 const deckCell = (L) => [0.5, 1, 1.5, 2, 3].find((c) => L / c <= 130) || 3;
-// 水線上大約每 1 公尺一格（最多 10 格）：太疏的話，乾舷低的船少算浮力
-const autoLevels = (k, d) => { const n = Math.min(10, Math.max(3, Math.ceil(d))); return [k, k * 0.85, k * 0.6, k * 0.35, k * 0.15, 0, ...Array.from({ length: n }, (_, i) => (d * (i + 1)) / n)].map(cm).filter((v, i, a) => i === 0 || v > a[i - 1]); };
+// 水線上大約每 1 公尺一格（最多 10 格）：太疏的話，乾舷低的船少算浮力。自己填站位的（given）物理用不到這幾格，照舊
+const autoLevels = (k, d, given) => { const n = Math.min(10, Math.max(3, Math.ceil(d))); const up = given ? [d * 0.35, d * 0.7, d] : Array.from({ length: n }, (_, i) => (d * (i + 1)) / n); return [k, k * 0.85, k * 0.6, k * 0.35, k * 0.15, 0, ...up].map(cm).filter((v, i, a) => i === 0 || v > a[i - 1]); };
 const autoSegments = (z0, z1, cuts) => { const e = [z0, ...cuts, z1]; return e.slice(1).map((z, i) => ({ id: String.fromCharCode(65 + i), z0: e[i], z1: z })); };
 // 艙的容積：站位半寬在前後、上下積分。左右艙各算一半
 function boxVolume(st, levels, c) {
