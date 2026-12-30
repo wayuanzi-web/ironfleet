@@ -36,6 +36,13 @@ function lost(n, far) {
   const L = lumpsOf(n).map((l) => ({ l, tris: l.tris.map(([k, t]) => at(P, (base[k] + t) * 9)) })).map((x) => ({ ...x, area: x.tris.reduce((s, t) => s + size(t), 0) })); const all = L.reduce((s, x) => s + x.area, 0);
   return L.filter((x) => x.area > all * BIG && x.tris.reduce((s, t) => s + (near([0, 1, 2].map((k) => (t[0][k] + t[1][k] + t[2][k]) / 3)) ? 0 : size(t)), 0) > x.area / 2).map(({ l }) => Object.fromEntries(['x', 'y', 'z'].map((a, k) => [a, [l.lo[k], l.hi[k]]])));
 }
+// 小塊但是伸在最外面的（浮筒尾端的水舵），面積不到百分之三、上面不管，減掉以後整件會短一截。回傳每一塊的方塊，和哪幾層少了它
+const span = (T) => { const lo = [Infinity, Infinity, Infinity]; const hi = lo.map((v) => -v); for (let i = 0; i < T.length; i++) { lo[i % 3] = Math.min(lo[i % 3], T[i]); hi[i % 3] = Math.max(hi[i % 3], T[i]); } return { lo, hi }; };
+function short(n, fars) {
+  const all = span(triangles(n)); const most = Math.max(0.05, Math.min(0.12, Math.max(...all.hi.map((v, k) => v - all.lo[k])) * 0.05)); const F = fars.map((f) => span(triangles(f)));
+  return lumpsOf(n).map((l) => ({ pick: Object.fromEntries(['x', 'y', 'z'].map((a, k) => [a, [l.lo[k], l.hi[k]]])), layers: F.flatMap((f, i) => (l.lo.some((v, k) => f.lo[k] - v > most || l.hi[k] - f.hi[k] > most) ? [i] : [])) })).filter((x) => x.layers.length);
+}
+
 /** 遠看也要能動、能掉的：起落架與艙門、螺旋槳，加上 drops 圈出來會整塊掉的（副油箱、浮筒） */
 export const apart = (root, drops) => [...root.listChildren().filter((n) => moves(n) && /^(gear|door|prop)/.test(n.getName())).map((n) => n.getName()), ...Object.entries(drops).filter(([, x]) => x.pick).map(([id]) => `drop_${id}`)];
 /**
@@ -51,10 +58,15 @@ export async function distant(d, root, { lods, piece, of, keep }, more = () => [
   const parts = []; for (const id of of) {
     const n = inside.get(id); if (!n) throw new Error(`遠距層要單獨動的零件 ${id}，平常版沒有`); if (n.getParentNode() !== src) throw new Error(`遠距層的零件 ${id} 掛在 ${n.getParentNode().getName()} 底下，這裡只會做直接掛在機身上的`);
     const tris = count(n); const want = lods.map((t, i) => Math.round(Math.min(tris, Math.max(LEAST[i], (tris * t) / all)))); src.removeChild(n); const x = { ...n.getExtras() }; const turns = moves(n); const at = turns ? n.getTranslation() : [0, 0, 0]; const cut = d.createNode(`cut-${id}`).addChild(n); scene.addChild(cut); n.setExtras({}); await remake(d, want, { root: `cut-${id}`, one: true });
-    const gone = lost(n, find(d, 'LOD1')); if (gone.length) { // 不見的大塊
-      const main = lods.map((_, i) => find(d, `LOD${i + 1}`).setName(`far-main-${i + 1}`)); takeOff(d, `cut-${id}`, { gone: { pick: gone } }); const g = find(d, 'drop_gone'); const m = g.getWorldMatrix(); g.getParentNode().removeChild(g); const own = d.createNode(`cut-gone-${id}`).addChild(g.setMatrix(m)); scene.addChild(own); const part = count(g); await remake(d, want.map((t) => Math.max(24, Math.round((t * part) / tris))), { root: `cut-gone-${id}`, one: true });
-      for (const [i, a] of main.entries()) { const f = find(d, `LOD${i + 1}`); for (const p of f.getMesh().listPrimitives()) a.getMesh().addPrimitive(p); scene.removeChild(f); wipe(f); a.setName(`LOD${i + 1}`); } wipe(own);
+    const main = lods.map((_, i) => find(d, `LOD${i + 1}`)); const gone = lost(n, main[0]); const back = gone.length ? [{ pick: gone, layers: lods.map((_, i) => i) }] : [];
+    const tips = gone.length ? [] : short(n, main); if (tips.length) back.push({ pick: tips.map((x) => x.pick), layers: [...new Set(tips.flatMap((x) => x.layers))] });
+    main.forEach((m, i) => m.setName(`far-main-${i + 1}`));
+    n.setName(`own-${id}`); // takeOff 不看 drop_ 開頭的
+    for (const { pick, layers } of back) { // 不見的塊另外減一次，併回少了它的那幾層
+      takeOff(d, `cut-${id}`, { gone: { pick } }); const g = find(d, 'drop_gone'); const m = g.getWorldMatrix(); g.getParentNode().removeChild(g); const own = d.createNode(`cut-gone-${id}`).addChild(g.setMatrix(m)); scene.addChild(own); const part = count(g); await remake(d, want.map((t) => Math.max(24, Math.round((t * part) / tris))), { root: `cut-gone-${id}`, one: true });
+      for (const [i, a] of main.entries()) { const f = find(d, `LOD${i + 1}`); if (layers.includes(i)) for (const p of f.getMesh().listPrimitives()) a.getMesh().addPrimitive(p); scene.removeChild(f); wipe(f); } wipe(own);
     }
+    main.forEach((m, i) => m.setName(`LOD${i + 1}`));
     parts.push({ id, at, extras: { of: id, ...(turns && Object.fromEntries(AXIS.filter((k) => x[k] !== undefined).map((k) => [k, x[k]]))) }, far: lods.map((_, i) => { const f = find(d, `LOD${i + 1}`); scene.removeChild(f); return f.setName(`far-${id}-${i + 1}`); }) }); wipe(cut);
   }
   // 切開的塊
