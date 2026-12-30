@@ -49,7 +49,7 @@ export function openHold(H, x) {
   function board(q, g) {
     const over = /** @type {number[]} */ ([]);
     for (const i of g.members) {
-      const v = R.by(i); if (v.entered || v.wait || v.left !== null || v.body.life === 'gone' || where.has(i)) continue;
+      const v = R.by(i); if (v.entered || v.wait || v.pool || v.left !== null || v.body.life === 'gone' || where.has(i)) continue;
       const u = q.members.map(R.by).find(m => m.left === null && m.body.life !== 'gone' && m.body.life !== 'dying' && room(m, v.unit) >= 0); if (!u) { over.push(i); continue; }
       let h = of.get(u.id); if (!h) { h = { by: u.id, bays: carries(u).map(() => ({ items: [], next: 0 })), lost: false, hangar: u.body.hangar ?? '', shut: -1, fine: -1 }; H.list.push(h); of.set(u.id, h); }
       put(h, room(u, v.unit), i, 'stowed'); v.at = [...u.at];

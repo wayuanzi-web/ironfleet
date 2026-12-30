@@ -73,7 +73,7 @@ export const highs = (role, mode) => /** @type {any} */ ([['highlight', role?.hi
 /** 用到還沒做的，一樣一行；空的才開得了場 @param {any} setup @param {Parts} parts @param {any} role @param {any} mode @returns {string[]} */
 export function notYet(setup, parts, role, mode) {
   const out = /** @type {string[]} */ ([]), units = setup.tables.units ?? {};
-  if (setup.lanes?.length) out.push('來襲走廊 lanes（CAP-11）'); if (setup.scale?.length) out.push('無雙的進場表 scale（CAP-95）');
+  if (setup.lanes?.length) out.push('來襲走廊 lanes（CAP-11）'); for (const e of setup.scale) for (const x of e.queue ?? []) if (!units[x.unit]) out.push('兵器表沒有 ' + x.unit); else if (!behaviorOf(parts, units[x.unit])) out.push(`${x.unit}：沒有 ${units[x.unit].move?.[0]?.kind ?? units[x.unit].class} 這種行為`);
   for (const g of setup.groups) { if (g.presence === 'backdrop' || g.more?.promote) out.push(`${g.id}：背景單位（CAP-17）`); }
   for (const id of new Set([...setup.groups, ...setup.roles.filter((/** @type {any} */ r) => !r.shareWith)].map(g => g.unit))) { const s = units[id]; if (!s) out.push('兵器表沒有 ' + id); else if (!behaviorOf(parts, s)) out.push(`${id}：沒有 ${s.move?.[0]?.kind ?? s.class} 這種行為`); }
   for (const [id, w] of Object.entries(setup.tables.weapons ?? {})) if (/** @type {any} */ (w).class !== 'store' && !parts.weapons[/** @type {any} */ (w).class]) out.push(`${id}：沒有 ${/** @type {any} */ (w).class} 這種武器`);

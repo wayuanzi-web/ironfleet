@@ -10,13 +10,13 @@ export const SLOTS = /** @type {readonly Slot[]} */ (['ship', 'air', 'vehicle', 
 export const slotOf = cls => cls === 'sub' ? 'ship' : /** @type {Slot} */ (cls);
 const TEN_SEC = 20;
 
-/** @param {{ id: number, index: number, group: number, name: string, side: string, unit: string, spec: any, at: number[], hdg: number, speed: number, presence: string, seed: number, same: string, initial?: any }} d */
+/** @param {{ id: number, index: number, group: number, name: string, side: string, unit: string, spec: any, at: number[], hdg: number, speed: number, presence: string, seed: number, same: string, nth: number, extra?: boolean, initial?: any }} d */
 function makeUnit(d) {
   const size = d.spec.size ?? { lo: [-5, -5, -5], hi: [5, 5, 5] };
   return {
     id: d.id, index: d.index, group: d.group, name: d.name, side: d.side, unit: d.unit, cls: /** @type {string} */ (d.spec.class), presence: d.presence,
     /** 開場擺哪裡；還沒進場的先記著 */ at: d.at, hdg0: d.hdg, speed0: d.speed,
-    /** 進場了沒；`wait`＝排隊等名額 */ entered: false, wait: false, since: 0, /** 進過場沒有：收回船上以後還是真 */ came: false,
+    /** 進場了沒；`wait`＝排隊等名額 */ entered: false, wait: false, /** 等分批補進（`waves.js`）；`extra`＝無雙多出來的；`nth`＝隊形裡第幾個；`idle`＝打停很久，留在原地讓出名額 */ pool: false, extra: !!d.extra, nth: d.nth, idle: false, stopAt: -1, since: 0, /** 進過場沒有：收回船上以後還是真 */ came: false,
     left: /** @type {import('../public.d.ts').Left} */ (null), outWhy: '',
     /** 行為模組填的，核心、世界、快照只讀這一份 */
     body: {
@@ -95,7 +95,7 @@ export function roster(setup, S) {
       const l = [...out].sort((a, b) => a - b); cache.set(key, l); return l;
     },
     /** 每一類現在佔了幾個。佈景物不佔；開始沉、開始墜、摧毀的那一刻就讓出來 */
-    used() { const n = { ship: 0, air: 0, vehicle: 0, fixed: 0, squad: 0 }; for (const u of S.units) if (u.presence === 'full' && r.able(u)) n[slotOf(u.cls)]++; return n; },
+    used() { const n = { ship: 0, air: 0, vehicle: 0, fixed: 0, squad: 0 }; for (const u of S.units) if (u.presence === 'full' && !u.idle && r.able(u)) n[slotOf(u.cls)]++; return n; },
   };
   return r;
 }
@@ -104,20 +104,47 @@ export function roster(setup, S) {
 /** 角色坐的是哪一隊：共用的（`shareWith`）找被共用的那一個；不是角色回 null @param {any[]} roles @param {string} id @returns {string | null} */
 export function roleUnit(roles, id) { const r = roles.find(x => x.id === id); return r ? r.shareWith ? roleUnit(roles, r.shareWith) : r.id : null; }
 
-/** 開場建好全部單位（含還沒進場的），編號從 1 開始，照名單先後 @param {BattleSetup} setup @param {any} units 兵器表 @returns {{ units: Unit[], squads: Squad[] }} */
+/**
+ * 一筆進場表裡輪到哪一隊：照各分隊原來的比例輪流，前面剛好是原來那幾個，後面是多出來的
+ * @param {{ groups: string[], total: number, queue?: { unit: string }[] }} e @param {(id: string) => { count: number, unit: string }} of 那一隊原來幾個、哪一型 @returns {{ group: string, unit: string, extra: boolean }[]}
+ */
+export function lineUp(e, of) {
+  const list = e.groups.map(id => ({ id, ...of(id), given: 0 })), sum = list.reduce((n, g) => n + g.count, 0), out = []; let q = 0;
+  for (let i = 0; i < e.total && sum > 0; i++) {
+    let g = list[0], lag = -Infinity; for (const x of list) { const d = x.count * (i + 1) / sum - x.given; if (d > lag + 1e-9) { lag = d; g = x; } }
+    const extra = g.given >= g.count, next = extra ? e.queue?.[q++]?.unit : undefined, to = next ? list.find(x => x.unit === next) ?? g : g;
+    g.given++; out.push({ group: to.id, unit: next ?? g.unit, extra });
+  }
+  return out;
+}
+
+/** 開場建好全部單位（含還沒進場的），編號從 1 開始，照名單先後 @param {BattleSetup} setup @param {any} units 兵器表 @returns {{ units: Unit[], squads: Squad[], pools: number[][] }} `pools`＝無雙的進場表每一筆照先後要進來的 */
 export function enlist(setup, units) {
-  const S = { units: /** @type {Unit[]} */ ([]), squads: /** @type {Squad[]} */ ([]) };
+  const S = { units: /** @type {Unit[]} */ ([]), squads: /** @type {Squad[]} */ ([]), pools: /** @type {number[][]} */ ([]) }, now = setup.run.path.length - 1;
+  const lines = /** @type {any[]} */ (setup.scale).map(e => lineUp(e, id => setup.groups.find(g => g.id === id) ?? { count: 0, unit: '' })), kept = (/** @type {any} */ g) => { const l = lines.find((_, i) => /** @type {any} */ (setup.scale[i]).groups.includes(g.id)); return l ? l.filter(x => !x.extra && x.group === g.id).length : g.count; };
   const roles = /** @type {any[]} */ (setup.roles).filter(r => !r.shareWith && (r.ifNotChosen !== 'absent' || r.id === roleUnit(/** @type {any[]} */ (setup.roles), setup.player?.role ?? '')));
   const all = [...setup.groups, ...roles.map(r => ({ id: r.id, side: r.side, unit: r.unit, count: 1, at: r.start.at, hdg: r.start.hdg ?? 0, speed: r.start.speed ?? 0, order: r.order ?? null, standing: r.order ?? null, presence: 'full', enter: 'start', alert: 'alert', more: { initial: r.initial ?? {}, ...r.more } }))];
   for (const g of all) {
     const spec = units[g.unit], more = /** @type {any} */ (g.more ?? {}); if (!spec) throw Error('兵器表沒有 ' + g.unit);
     if (S.squads.some(q => q.id === g.id)) throw Error('兩隊同名：' + g.id);
-    const now = setup.run.path.length - 1, q = makeSquad({ id: g.id, index: S.squads.length, side: g.side, unit: g.unit, standing: structuredClone(g.standing), order: structuredClone(g.order), alert: g.alert, more: structuredClone(more) });
+    const q = makeSquad({ id: g.id, index: S.squads.length, side: g.side, unit: g.unit, standing: structuredClone(g.standing), order: structuredClone(g.order), alert: g.alert, more: structuredClone(more) });
     S.squads.push(q);
-    for (let i = 0; i < g.count; i++) {
-      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: more.hdgs?.[i] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed, same: more.carried?.[i]?.same ?? `${now}:${S.units.length + 1}`, initial: more.initial });
+    for (let i = 0, n = kept(g); i < n; i++) {
+      const u = makeUnit({ id: S.units.length + 1, index: S.units.length, group: q.index, name: g.id, side: g.side, unit: g.unit, spec, at: place(g, i), hdg: more.hdgs?.[i] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed, same: more.carried?.[i]?.same ?? `${now}:${S.units.length + 1}`, initial: more.initial, nth: i });
       S.units.push(u); q.members.push(u.id);
     }
+  }
+  // 無雙多出來的排在全部的後面：沒開無雙時的編號才不會變
+  for (const l of lines) {
+    const next = /** @type {Record<string, number>} */ ({}), pool = /** @type {number[]} */ ([]);
+    for (const x of l) {
+      const g = /** @type {any} */ (setup.groups.find(y => y.id === x.group)), q = /** @type {Squad} */ (S.squads.find(y => y.id === x.group));
+      if (!x.extra) { const u = S.units[q.members[next[x.group] = (next[x.group] ?? -1) + 1] - 1]; if (!g.more?.aboard) { u.pool = true; pool.push(u.id); } continue; }
+      const spec = units[x.unit]; if (!spec) throw Error('兵器表沒有 ' + x.unit); const i = q.members.length, id = S.units.length + 1;
+      const u = makeUnit({ id, index: id - 1, group: q.index, name: g.id, side: g.side, unit: x.unit, spec, at: place(g, i % (Array.isArray(g.at[0]) ? g.at.length : Infinity)), hdg: g.more?.hdgs?.[i % g.more.hdgs.length] ?? g.hdg, speed: g.speed, presence: g.presence, seed: setup.seed, same: `${now}:${id}`, initial: g.more?.initial, nth: i, extra: true });
+      u.pool = true; S.units.push(u); q.members.push(id); pool.push(id);
+    }
+    S.pools.push(pool);
   }
   return S;
 }
