@@ -127,8 +127,19 @@ export function enlist(setup, units) {
 /** 第幾個擺哪裡：有給一串位置就照它；只給一個的，照隊形的間隔往旁邊（橫隊）或往後（縱隊）排 @param {any} g @param {number} i */
 function place(g, i) {
   if (Array.isArray(g.at[0])) { const p = g.at[i]; if (!p) throw Error(`${g.id} 有 ${g.count} 個，位置只有 ${g.at.length} 個`); return [...p]; }
-  const [right, back] = station(g.more?.formation, i), s = Math.sin(g.hdg), c = Math.cos(g.hdg);
+  const [right, back] = station(g.more?.formation, i, g.count), s = Math.sin(g.hdg), c = Math.cos(g.hdg);
   return [g.at[0] + c * right - s * back, g.at[1], g.at[2] + s * right + c * back];
 }
-/** 隊形裡第幾個位置（從 0 算），離第 0 個往右、往後各幾公尺。開場擺位置、`follow` 的 `slot` 用同一份；環形、V 字那些等 CAP-20，現在都當橫隊 @param {any} f @param {number} i @returns {[number, number]} */
-export const station = (f, i) => { const m = (f?.spacingM ?? 60) * i; return f?.type === 'column' ? [0, m] : [m, 0]; };
+const DIAG = Math.SQRT1_2;
+/** 七種隊形：第 i 個（從 0 算）離參考點往右、往後幾公尺，間隔是 m，共 n 個 @type {Record<string, (m: number, i: number, n: number, f: any) => [number, number]>} */
+const SHAPES = {
+  column: (m, i) => [0, m * i],
+  line: (m, i) => [m * i, 0],
+  /** 一個接一個在前一個的右後方 45 度 */ echelon: (m, i) => [m * i * DIAG, m * i * DIAG],
+  /** 帶頭的在尖端，單數在右後、雙數在左後 */ vee: (m, i) => { const r = Math.ceil(i / 2) * m * DIAG; return [i % 2 ? r : -r, r]; },
+  /** 幾條縱隊並排，先排滿第一橫列；`cols` 沒寫照數量開平方 */ convoy: (m, i, n, f) => { const c = Math.max(1, f?.cols ?? Math.ceil(Math.sqrt(n))); return [i % c * m, Math.floor(i / c) * m]; },
+  /** 一個接一個在後面，每個再往右挪半個間隔：前後看得到彼此 */ stair: (m, i) => [m * i * 0.5, m * i * Math.sqrt(0.75)],
+  /** 參考點是圓心，`m` 是半徑，第 0 個在正前方，順時針平均分。只有一個、又沒寫圍著誰的就在圓心；比圓上多的排在後面 */ ring: (m, i, n, f) => i >= n ? [0, m * (i - n + 2)] : n < 2 && !f?.around ? [0, 0] : [m * Math.sin(2 * Math.PI * i / n), -m * Math.cos(2 * Math.PI * i / n)],
+};
+/** 隊形裡第幾個位置（從 0 算，共 `n` 個），離參考點往右、往後各幾公尺。參考點：圓陣是圓心，其他是第 0 個。開場擺位置、`follow` 的 `slot`、行為模組保持隊形都用這一份；沒寫種類的當橫隊 @param {any} f @param {number} i @param {number} [n] @returns {[number, number]} */
+export const station = (f, i, n = i + 1) => { const [r, b] = (SHAPES[f?.type] ?? SHAPES.line)(f?.spacingM ?? 60, i, n, f); return [r + 0, b + 0]; };

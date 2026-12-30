@@ -12,7 +12,7 @@ import { stir, calm, HEAR_M } from './alert.js';
 import { openIntel } from './intel.js';
 import { beginHold, openHold } from './hold.js';
 import { mark, again, zoneBlame, lifeBlame, newsBlame, tagOf, press as pressed, pressTag, passBy, passIn, pushed, wound, BURN } from './credit.js';
-import { judge, out as outOf, isMount, PASS } from './conditions.js';
+import { judge, out as outOf, isMount, PASS, deckShut, hasDeck } from './conditions.js';
 import { timeline, beginTime } from './timeline.js';
 import { begin, tick, settleOne, closes, reached, holds, timeUp, canRetry, canFast, leaves, lostAs } from './end.js';
 import { across, spans, taskLeaves } from './across.js';
@@ -103,7 +103,7 @@ export function openSim(parts, setup, rules, saved, host) {
   for (const e of setup.events) J.event(/** @type {any} */ (e).id);
   for (const s of goal?.stars ?? []) for (const l of leaves(s)) if (l.win?.after && (!goal.whole || J.knows(l.win.after))) J.need(l.win.after);
   for (const c of asked) J.add(c); const A = across({ setup, J, R, picked: () => S.time.chose }); J.done();
-  const H = openHold(S.hold, { R, spec, world: Wd, slots: setup.slots, step: () => S.step, order: c => order(c), say: (q, state, w) => told(q, state, w), truce: () => truce(), deckOut: u => outOf(u, ['flightdeck'], spec), deckDead: u => { const dead = (/** @type {string[]} */ kinds) => { const l = (spec[u.unit].zones ?? []).filter((/** @type {any} */ z) => kinds.includes(z.kind)).map((/** @type {any} */ z) => /** @type {any} */ (u.body.zones[z.zone])); return l.length > 0 && l.every((/** @type {any} */ z) => z?.state === 'destroyed' && !(z.until > 0)); }; return dead(['flightdeck']) || (!u.body.power && dead(['engine', 'power'])); }, manned: u => u.id === S.me.unit && (S.me.seated || S.me.left),
+  const H = openHold(S.hold, { R, spec, world: Wd, slots: setup.slots, step: () => S.step, order: c => order(c), say: (q, state, w) => told(q, state, w), truce: () => truce(), deckOut: u => deckShut(u, spec), deckDead: u => { const dead = (/** @type {string[]} */ kinds) => { const l = (spec[u.unit].zones ?? []).filter((/** @type {any} */ z) => kinds.includes(z.kind)).map((/** @type {any} */ z) => /** @type {any} */ (u.body.zones[z.zone])); return l.length > 0 && l.every((/** @type {any} */ z) => z?.state === 'destroyed' && !(z.until > 0)); }; return dead(['flightdeck']) || (!u.body.power && dead(['engine', 'power'])); }, manned: u => u.id === S.me.unit && (S.me.seated || S.me.left),
     release(u, d) { const q = S.squads[u.group]; born(u, q.members.indexOf(u.id), q, d); u.entered = u.came = true; u.since = S.step; emit('spawn', { from: d.by }, { who: u.id }); },
     stow(u) { keep(u); u.entered = false; emit('leave', { why: 'aboard' }, { who: u.id, ...pressTag(u, S.step) }); fled(u); const q = S.squads[u.group]; if (q.order?.do === 'withdraw' && !q.members.some(i => R.able(R.by(i)) && R.by(i).entered)) { q.order = null; told(q, 'done', 'aboard'); } },
     sink(u, by) { const l = { ...lifeBlame(by, S.step), how: 'lost-with-carrier' }; u.last = u.doom = l; u.body.life = u.was.life = 'gone'; u.body.cause = l.how; emit('life', { life: 'gone', rest: null }, tagOf(u, l)); swept(u, l); },
@@ -150,7 +150,9 @@ export function openSim(parts, setup, rules, saved, host) {
       if (!more.ammo) { const l = sp.loadouts?.[more.loadout ?? 'default'], stores = Array.isArray(l) ? l : l?.stores ?? []; for (const s of stores) ammo[s.store] = (ammo[s.store] ?? 0) + s.count; for (const m of sp.mounts ?? []) { const w = m.weapon ?? m.part; ammo[w] = (ammo[w] ?? 0) + (m.rounds ?? Infinity); } }
       u.carried = { ...ammo };
       const have = c?.ammo ?? (typeof initial.ammo === 'object' ? { ...ammo, ...initial.ammo } : ammo), k = typeof initial.ammo === 'number' && !c?.ammo ? initial.ammo : 1;
-      u.body.ammo = Object.fromEntries(Object.entries(ammo).map(([w, n]) => [w, k === 1 ? have[w] ?? n : Math.floor((have[w] ?? n) * k)]).map(([w, n]) => [w, capAmmo < 1 ? Math.min(n, Math.floor(ammo[w] * capAmmo)) : n]));
+      // 用不完的（無限大）乘 0 是 0：這一段打不出去，帶到下一段還是 0
+      const part = (/** @type {number} */ n, /** @type {number} */ f) => f > 0 ? Math.floor(n * f) : 0;
+      u.body.ammo = Object.fromEntries(Object.entries(ammo).map(([w, n]) => [w, k === 1 ? have[w] ?? n : part(have[w] ?? n, k)]).map(([w, n]) => [w, capAmmo < 1 ? Math.min(n, part(ammo[w], capAmmo)) : n]));
       const start = i < (bad.destroyed ?? 0) ? 'destroyed' : i < (bad.destroyed ?? 0) + (bad.suppressed ?? 0) ? 'suppressed' : null;
       u.mind = act[id - 1].create({ spec: sp, at, hdg, speed: initial.speedFrac === undefined ? speed : Math.min(speed, initial.speedFrac * vmax(u)), initial: { ...initial, ...(from ? { exit: from.exit } : {}), ...(start ? { all: start } : {}), ...(c?.fuel === undefined ? {} : { fuel: c.fuel }) }, carried: c, tables, rng: u.dice, step: S.step });
       act[id - 1].pose(u.mind, u.body); u.body.prevPos = [...u.body.pos]; u.body.prevRot = [...u.body.rot];
@@ -158,7 +160,7 @@ export function openSim(parts, setup, rules, saved, host) {
       u.histAlt.fill(u.body.pos[1]); u.histHdg.fill(u.body.hdg); u.histDive.fill(0); u.plan = null; u.ctl = null; u.cool = {}; u.body.news.length = 0;
       u.was.life = u.body.life; u.was.rest = u.body.rest; u.was.sink = u.body.sinkClass; u.was.also = u.body.also.length; for (const z in u.body.zones) { u.was.zones[z] = u.body.zones[z].state; u.was.fires[z] = u.body.zones[z].fire; }
       u.cleared = DOWN.has(u.body.life);                                          // 再放出來的又是一個要對付的
-      if (c && !u.kept) { u.deckOut = outOf(u, ['flightdeck'], spec); u.cleared ||= u.left !== null || beaten(u); }   // 帶過來就已經這樣的，前面的段算過了
+      if (c && !u.kept) { u.deckOut = noFly(u); u.cleared ||= u.left !== null || beaten(u); }   // 帶過來就已經這樣的，前面的段算過了
   }
 
   // ════════ ② 進場 ════════
@@ -555,14 +557,16 @@ export function openSim(parts, setup, rules, saved, host) {
       if (b.rest && b.rest !== rest && b.rest !== 'drifting') { if (slotOf(u.cls) === 'ship') { const old = S.world.wrecks.findIndex((/** @type {any} */ w) => w.unit === u.id); if (old >= 0) S.world.wrecks.splice(old, 1); /* 先擱淺再沉的，只留最後那一筆 */ add(S.world, 'wrecks', { unit: u.id, type: u.unit, name: u.name, at: [...b.pos], rot: [...b.rot], hdg: b.hdg, box: { lo: [...b.box.lo], hi: [...b.box.hi] }, rest: b.rest }, L.slots.world.wrecks); } }
     }
     if (w.sink !== b.sinkClass || w.also !== b.also.length) { w.sink = b.sinkClass; w.also = b.also.length; if (b.sinkClass) { const l = lifeBlame(u, n); emit('sink-verdict', { sinkClass: b.sinkClass, also: [...b.also] }, tagOf(u, l)); J.feed(rec('verdict', u, { ...l, step: n })); urgent.on = true; } }
+    if (!u.deckOut && noFly(u)) { const who = { ...lifeBlame(u, n), step: n }; u.deckOut = true; u.deckBy ??= who; J.feed(rec('deck', u, who)); urgent.on = true; }
     if (!u.cleared && !DOWN.has(b.life)) {
       const who = { ...lifeBlame(u, n), step: n };
-      if (!u.deckOut && outOf(u, ['flightdeck'], spec)) { u.deckOut = true; u.deckBy ??= who; J.feed(rec('deck', u, who)); urgent.on = true; }
       if (beaten(u)) clear(u, who);
     }
   }
+  /** 有飛行甲板、現在放不出飛機：甲板全壞、停電、歪太多、正在沉或沉了 @param {Unit} u */
+  function noFly(u) { return hasDeck(u, spec) && (DOWN.has(u.body.life) || deckShut(u, spec)); }
   /** 還浮著可是打不了了：船沒動力又沒砲（沒甲板），步兵剩不到三成 @param {Unit} u */
-  function beaten(u) { return u.cls === 'squad' ? u.body.hull < 0.3 : slotOf(u.cls) === 'ship' && (!u.body.power || outOf(u, ['engine', 'power'], spec)) && (u.deckOut || outOf(u, ['turret', 'gun'], spec) || !(spec[u.unit].zones ?? []).some((/** @type {any} */ z) => ['turret', 'gun', 'flightdeck'].includes(z.kind))); }
+  function beaten(u) { return u.cls === 'squad' ? u.body.hull < 0.3 : slotOf(u.cls) === 'ship' && (!u.body.power || outOf(u, ['engine', 'power'], spec)) && (outOf(u, ['flightdeck'], spec) || outOf(u, ['turret', 'gun'], spec) || !(spec[u.unit].zones ?? []).some((/** @type {any} */ z) => ['turret', 'gun', 'flightdeck'].includes(z.kind))); }
   /** @param {Unit} u @param {string} z */
   function kindOf(u, z) { return (spec[u.unit].zones ?? []).find((/** @type {any} */ x) => x.zone === z)?.kind ?? ''; }
   /** 清掉：全遊戲只有這裡算 @param {Unit} u @param {any} who */
