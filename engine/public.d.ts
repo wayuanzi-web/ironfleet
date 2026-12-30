@@ -409,7 +409,8 @@ export interface EventData {
   // —— 有畫面的
   /** 砲口位置＝那個單位的 `muzzle` 節點；連發的合併成一筆，`count` 是這一筆幾發 */
   fire: { readonly calMm: number; readonly count: number; readonly muzzle: string };
-  hit: { readonly zone?: ZoneId; readonly damage: number };
+  /** `meant`＝近炸傷到的不是原本要打的那一個時，原本要打的是誰 */
+  hit: { readonly zone?: ZoneId; readonly damage: number; readonly meant?: UnitId };
   blast: { readonly source: "shot" | "timeline" | "cookoff" };
   miss: { readonly distM: number; readonly why: MissWhy };
   /** `from`＝火從哪一個單位燒過來；自己被打著的是 null */
