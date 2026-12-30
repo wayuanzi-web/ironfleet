@@ -32,6 +32,8 @@ export async function openApp(o) {
     last = run; const c = /** @type {Pack} */ (now).campaign, s = lastSeg(run), v = view(c, settle(c, { scene: run.scene, role: s?.role ?? undefined, arms: run.arms, rampage: run.rampage, level: run.difficulty }, () => null), { records: [], unit: () => null, has });
     return { title: v.title, brief: v.brief, goal: v.brief.find((x) => x.endsWith('.goal')), ...(v.tag && { tag: v.tag }) };
   }
+  /** 直接開打，不經過首頁 @param {import('./run.js').Pick} pick @param {Partial<import('./run.js').Crew> | null} [crew] */
+  async function play(pick, crew = null) { now = await pack(pick.campaign); front.show(false); shell.load(now.campaign, now.content); await shell.start(pick, crew); }
   const front = openFront({
     root: o.root, panels: shell.panels, save, list: o.list, picture: o.picture, credits: o.credits, task: o.task, note: (w, e) => { shell.notes.push(`${w}：${e}`); o.note?.(w, e); },
     open: async (id) => (await pack(id)).campaign,
@@ -39,7 +41,7 @@ export async function openApp(o) {
       const first = at && at.campaign.chains.find((/** @type {any} */ x) => x.id === view(at.campaign, at.sel, { records: [], unit: () => null, has }).chain)?.steps.find((/** @type {any} */ x) => x.seg);
       const seat = first && seatOf(at.campaign, first.seg, at.sel.role, at.sel.arms); shell.settings(seat ? assistsOf(expandSeat(o.pads.files, seat).assists ?? [], at.sel.level, save.settings().assist) : []);
     },
-    async go({ pick, crew }) { now = await pack(pick.campaign); front.show(false); shell.load(now.campaign, now.content); await shell.start(pick, crew); },
+    go: ({ pick, crew }) => play(pick, crew),
   });
 
   /** 有沒有打到一半的；清單上沒有的、新版接不上的、已經走完的都不算 @returns {Promise<Pack | null>} */
@@ -53,12 +55,12 @@ export async function openApp(o) {
       const p = await unfinished(); if (!p) { front.waiting(null); return; }
       const { run } = await /** @type {any} */ (save).latest(), c = p.campaign;
       const item = items.find((x) => x.campaign === c.id && x.scene === run.scene); front.waiting({ ...(item && { item }), title: `${c.text ?? String(c.id).split('.').at(-1)}.title`, note: { text: 'ui.as-is', args: { s: playText(shell.panels.kit, { arms: run.arms, rampage: run.rampage, level: run.difficulty, ...(c.fictional && { fictional: true }) }) } }, async go() {
-        now = p; front.show(false); shell.load(c, p.content); const why = await shell.resume(); if (why) { shell.notes.push(`resume：${why}`); await home(); }
+        now = p; front.show(false); shell.load(c, p.content); const got = await shell.resume(); if (got.at === 'none') { shell.notes.push(`resume：${got.why}`); await home(); }
       } });
     } catch (e) { shell.notes.push(`resume：${e}`); front.waiting(null); }
   }
   async function home() { front.home(); front.show(true); await waiting(); }
   await waiting(); if (o.at) front.to(o.at);
-  return { shell, front, save, pack, /** 回首頁，順便看有沒有打到一半的 */ home, close() { front.close(); shell.close(); } };
+  return { shell, front, save, pack, play, /** 回首頁，順便看有沒有打到一半的 */ home, close() { front.close(); shell.close(); } };
 }
 /** @typedef {Awaited<ReturnType<typeof openApp>>} App */

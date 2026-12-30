@@ -20,7 +20,7 @@ test('切到背景會存，接著打回到同一刻', async () => {
     s.flow.keep(); await new Promise((r) => setTimeout(r, 300)); const was = s.flow.battle.snapshot(), step = was.step, pos = [...was.units.get(was.player.unit).pos];
     await s.flow.quit(); const why = await s.resume(), now = s.flow.battle?.snapshot(); return { why, step, pos, to: now?.step, at: now && [...now.units.get(now.player.unit).pos], state: s.flow.state };
   });
-  assert.equal(got.why, ''); assert.equal(got.state, 'fight'); assert.equal(got.to, got.step); assert.deepEqual(got.at, got.pos);
+  assert.deepEqual(got.why, { at: 'here', why: '' }); assert.equal(got.state, 'fight'); assert.equal(got.to, got.step); assert.deepEqual(got.at, got.pos);
 });
 
 test('連換 10 段：網格、貼圖、聲音、監聽回到起點', async () => {

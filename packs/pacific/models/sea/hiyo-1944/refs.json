@@ -3,9 +3,9 @@
   "id": "hiyo-1944",
   "name": "飛鷹",
   "year": "1944-06",
-  "checked": "2026-12-29",
-  "method": "用內建的網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書或原圖；沒有打開任何圖檔，沒有量比例",
-  "source": null,
+  "checked": "2026-12-30",
+  "method": "尺寸用網頁搜尋與讀取查的，讀到的是頁面摘錄，不是原書；2026-12-30 用瀏覽器打開公開的照片與識別圖量位置與高度，只看只量、沒有存檔。照片量前後位置誤差約 2 到 4 公尺，高度約 1 公尺",
+  "source": {"author": "本專案（用航母樣板、公開的尺寸數字與照片上量到的位置做的）", "license": "自己做的"},
   "sources": {
     "enC": {"title": "英文維基：飛鷹型", "url": "https://en.wikipedia.org/wiki/Hiyō-class_aircraft_carrier", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
     "enH": {"title": "英文維基：飛鷹", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Hiyō", "kind": "二手整理", "license": "文字為 CC BY-SA；這裡只取數字與事實，不抄文句"},
@@ -28,6 +28,14 @@
     {"item": "升降機", "value": "2 座，14.0×14.0，圓角方形", "unit": "公尺", "src": ["navy", "enC"], "conf": "兩源一致"},
     {"item": "機庫", "value": "上下兩層，各約 153×15×5", "unit": "公尺", "src": ["enC", "enH"], "conf": "兩源一致"},
     {"item": "艦橋與煙囪", "value": "右舷，煙囪和艦橋一體，向外傾 26 度", "unit": "", "src": ["enC"], "conf": "單源"},
+    {"item": "深さ（龍骨到飛行甲板）", "value": 21.79, "unit": "公尺", "src": ["jaH"], "conf": "單源；吃水 8.15 時飛行甲板高 13.64"},
+    {"item": "公試排水量（要領書）", "value": 27500, "unit": "噸", "src": ["jaH"], "conf": "單源；沉沒資料用這個，樣板的船形在吃水 8.15 算出約 27,650 噸"},
+    {"item": "軸、螺旋槳", "value": "2 軸，直徑 5.5", "unit": "公尺", "src": ["enC"], "conf": "單源"},
+    {"item": "防護", "value": "機艙舷側 20＋25、彈藥庫 25、航空燃料庫 25", "unit": "公釐 DS 鋼", "src": ["jaH"], "conf": "單源"},
+    {"item": "攔截設備", "value": "制動索 9 條、滑走制止裝置 2 組", "unit": "", "src": ["jaH"], "conf": "單源；前後位置是推估"},
+    {"item": "小艇", "value": "12 公尺內火艇 2、12 公尺內火ランチ 2、8 公尺內火ランチ 1、9 公尺カッター 2、6 公尺通船 1、13 公尺特型運貨船 2", "unit": "", "src": ["jaH"], "conf": "單源；放在哪裡只知道艉甲板"},
+    {"item": "升降機前後位置", "value": "中心在船中央前 30.9、後 46.4", "unit": "公尺", "src": ["識別圖 NH 111726 與本艦照片"], "conf": "兩張圖一致，誤差約 2"},
+    {"item": "艦橋頂、煙囪頂", "value": "飛行甲板上約 10.7、18.5", "unit": "公尺", "src": ["本艦 1942 年側面照"], "conf": "照片是艤裝中、比較輕（吃水約 6.9），高度照長度的比例尺算"},
     {"item": "高角砲", "value": "12.7 公分連裝 6 座", "unit": "", "src": ["navy", "nishi", "enC", "jaH"], "conf": "多源一致"}
   ],
   "yearDiff": [
@@ -39,17 +47,20 @@
     {"state": "隼鷹差分 junyo-1944", "what": "長寬相同；鍋爐不同；1944-06 以後又加機砲與噴進砲 6 座，菲律賓海那天還沒有", "src": ["enC", "navy", "jaH"], "conf": "多源一致"}
   ],
   "images": [
-    {"title": "NH 111726：飛鷹、隼鷹型（圖）", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111726.html", "by": "美國海軍歷史與遺產司令部", "year": "1939–1945", "license": "版權欄寫 Naval History and Heritage Command；館方總說明寫館藏照片多為公有領域", "use": "側面與俯視配置", "conf": "只看過目錄頁，圖沒打開", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "6152×4990 TIFF", "warn": "頁面把艦名寫成舊的誤讀 HAYATAKA、HITAKA"},
-    {"title": "USMC 150351：隼鷹艦橋與外傾煙囪", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/c100000/c150351c.htm", "by": "美國海軍陸戰隊", "year": "1945 秋", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "艦橋、煙囪外形；是隼鷹戰後狀態", "conf": "只看過目錄頁，圖沒打開"},
-    {"title": "USMC 136997、136998：隼鷹飛行甲板與前後升降機", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國海軍陸戰隊", "year": "1945-09-26", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "升降機位置、甲板細節", "conf": "只看過目錄頁，圖沒打開"},
-    {"title": "SC 218541 至 218543：隼鷹飛行甲板", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國陸軍通信兵團", "year": "1945-10-19", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "甲板與艦橋的近景", "conf": "只看過目錄頁，圖沒打開"},
-    {"title": "80-G-701429：隼鷹停泊佐世保", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國海軍", "year": "1945 秋", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "側面全景，解高度比例", "conf": "只看過目錄頁，圖沒打開"},
+    {"title": "NH 111726：飛鷹、隼鷹型（圖）", "url": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-111000/NH-111726.html", "by": "美國海軍歷史與遺產司令部", "year": "1939–1945", "license": "版權欄寫 Naval History and Heritage Command；館方總說明寫館藏照片多為公有領域", "use": "側面與俯視配置", "conf": "打開看過並量過：升降機、砲座、艦島的前後位置", "licenseUrl": "https://history.navy.mil/our-collections/photography.html", "size": "6152×4990 TIFF", "warn": "頁面把艦名寫成舊的誤讀 HAYATAKA、HITAKA"},
+    {"title": "USMC 150351：隼鷹艦橋與外傾煙囪", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/c100000/c150351c.htm", "by": "美國海軍陸戰隊", "year": "1945 秋", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "艦橋、煙囪外形；是隼鷹戰後狀態", "conf": "打開看過"},
+    {"title": "USMC 136997、136998：隼鷹飛行甲板與前後升降機", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國海軍陸戰隊", "year": "1945-09-26", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "升降機位置、甲板細節", "conf": "打開看過"},
+    {"title": "SC 218541 至 218543：隼鷹飛行甲板", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國陸軍通信兵團", "year": "1945-10-19", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "甲板與艦橋的近景", "conf": "打開看過"},
+    {"title": "80-G-701429：隼鷹停泊佐世保", "url": "https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/japan/japsh-j/junyo.htm", "by": "美國海軍", "year": "1945 秋", "license": "頁面寫官方美國海軍（或陸戰隊、陸軍）照片，沒另寫授權；推估為美國政府作品、公有領域", "use": "側面全景，解高度比例", "conf": "打開看過"},
+    {"title": "飛鷹艤裝中的右舷側面照（維基共享資源 HIpMlpvXQAAoX1m.jpg）", "url": "https://commons.wikimedia.org/wiki/File:HIpMlpvXQAAoX1m.jpg", "by": "查不到", "year": "1942", "license": "頁面標示公有領域", "use": "側影、艦島與煙囪、升降機以外的前後位置", "conf": "打開看過並量過", "size": "2709×1329"},
+    {"title": "隼鷹 1944 年傾斜試驗（維基共享資源 GyO6dcxaYAA8mfw.jpg）", "url": "https://commons.wikimedia.org/wiki/File:GyO6dcxaYAA8mfw.jpg", "by": "查不到", "year": "1944", "license": "頁面標示公有領域", "use": "艦首、砲座突出台、艦島外側", "conf": "打開看過", "size": "4096×2704"},
+    {"title": "隼鷹艦橋與煙囪近照（維基共享資源 GskUJneasAArr_C.jpg）", "url": "https://commons.wikimedia.org/wiki/File:GskUJneasAArr_C.jpg", "by": "查不到", "year": "查不到", "license": "頁面標示公有領域", "use": "艦橋各層、煙囪", "conf": "打開看過"},
     {"title": "飛鷹", "url": "https://Www.Wikipedia.org/wiki/File:Japanese_aircraft_carrier_Hiyo.jpg", "by": "頁面讀不到", "year": "頁面讀不到", "license": "查不到（只看到搜尋結果的標題）", "use": "飛鷹本艦", "conf": "只有標題"}
   ],
   "license": "可以看著核對並標出處：美軍拍的隼鷹照片（推估公有領域）、NH 111726。飛鷹本艦的照片授權查不到。圖一律不存檔、不散布。",
   "decide": [
     {"what": "長、寬", "pick": "全長 219.32、水線 215.3、水線寬 26.7、飛行甲板 210.3×27.3", "why": "三個來源相同；手冊的 220 是四捨五入，差 0.7 公尺"},
-    {"what": "高度", "pick": "量隼鷹 1945 側面照（80-G-701429）的比例", "why": "飛鷹沒有可用的側面圖"},
+    {"what": "高度", "pick": "飛行甲板照深さ 21.79 減吃水 8.15；艦橋、煙囪量飛鷹 1942 年側面照", "why": "找到飛鷹本艦的公有領域側面照；桅高照同型艦的照片估"},
     {"what": "艦橋與煙囪", "pick": "先照隼鷹的照片做，差異標待查證", "why": "兩艘同型，但造船廠不同"},
     {"what": "機砲", "pick": "三聯裝 16、單裝 12，共 60 管", "why": "三個來源相加都對得上"},
     {"what": "13 號電探", "pick": "先不裝", "why": "只有一處說飛鷹有"}
@@ -60,13 +71,18 @@
     "第二座 21 號電探：1942 年底（英文維基飛鷹頁）對 1943-02 至 03（行動紀錄）。不影響 1944-06。",
     "爆炸的原因：行動紀錄說日方當時認為是潛艦魚雷，作者認為是油氣引爆。"
   ],
-  "deviations": [],
+  "deviations": [
+    "煙囪前後位置取中間：1942 年側面照和識別圖 NH 111726 差 2 到 4 公尺，模型比照片偏前約 2 公尺（主控同意）",
+    "上層機庫是真的空間，下層機庫還是船身裡面的實心：升降機平常只降到上層機庫地板，行程 5 公尺；真船降到下層",
+    "艙壁位置、分區耐久、單裝機砲與探照燈的位置、標線與攔截索的前後位置、左舷方位盤的位置都是推估",
+    "飛行甲板的識別文字沒查到，不畫；1944 年有沒有塗綠色迷彩沒查到，先用灰色",
+    "艉甲板小艇用現有的 11 公尺與 9 公尺代替 12 公尺，6 公尺通船與特型運貨船沒做",
+    "左舷後升降機旁的起重機沒做"
+  ],
   "todo": [
-    "飛行甲板離水高度、艦橋高、桅高",
-    "升降機離艦首的距離",
+    "桅高（只有同型艦照片可以估）",
     "飛鷹和隼鷹艦橋、煙囪的差別",
     "1944-06 甲板的識別文字與著艦標線",
-    "軸數",
     "單裝 12 挺哪些是固定的",
     "隔艙壁位置（先標推定）"
   ],
