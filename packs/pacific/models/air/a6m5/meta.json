@@ -24,7 +24,7 @@
     "日之丸與機號 601-102 畫在貼圖裡（flags.bakedMarks）"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.31",
+  "libVersion": "0.1.32",
   "tris": {"LOD0": 63773, "LOD1": 11988, "LOD2": 4470, "LOD3": 2360},
   "draws": {"LOD0": 46, "LOD1": 7, "LOD2": 7, "LOD3": 1},
   "nodes": 91,
