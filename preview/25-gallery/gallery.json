@@ -1039,38 +1039,38 @@
     {
       "ref": "pacific.a6m2",
       "name": "零戰二一型 A6M2",
-      "level": 4,
+      "level": 5,
       "targetLevel": 5,
       "year": "1941-12 至 1942",
       "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-30 用螺旋槳機樣板做出來（tools/models/patches/a6m2.mjs），沒有經典版的外形；同日照三視圖改機首與翼尖"},
       "users": ["兵器 pacific.a6m2"],
-      "key": "55668fc8bda57df99631",
+      "key": "2cde3625e57c0204b76a",
       "index": {
         "id": "a6m2",
-        "key": "55668fc8bda57df99631",
+        "key": "2cde3625e57c0204b76a",
         "layers": {
-          "far": {"file": "ebc333a4cd3da373b97b.glb", "bytes": 768164, "tris": 18730},
-          "near": {"file": "bd05a5742264f8ff93a8.glb", "bytes": 1735712, "tris": 63265},
+          "far": {"file": "f7d9fae58cb3790eeefa.glb", "bytes": 796248, "tris": 18848},
+          "near": {"file": "d97c0450ea370adf48f2.glb", "bytes": 1843344, "tris": 68003},
           "close": [],
           "wreck": null,
           "seat": {}
         },
         "tex": {
           "half": {
-            "a6m2-paint": {"file": "0680bec58150c9205c8e.webp", "bytes": 53896},
-            "a6m2-normal": {"file": "022a750995c0a9196c56.webp", "bytes": 18854},
-            "swatch-paint-0": {"file": "a718319046d22ba06e47.webp", "bytes": 116},
+            "a6m2-paint": {"file": "a42ebdb269ad41b333b8.webp", "bytes": 54192},
+            "a6m2-normal": {"file": "2fcb181fe57400d33d72.webp", "bytes": 19004},
             "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
+            "swatch-paint-0": {"file": "a718319046d22ba06e47.webp", "bytes": 116},
             "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
-            "swatch-paint-3": {"file": "396f9feb1b361c032688.webp", "bytes": 402}
+            "swatch-paint-3": {"file": "c4c49d1af2837e4d688a.webp", "bytes": 410}
           },
           "full": {
-            "a6m2-paint": {"file": "90901f2a5798dfeac2b2.webp", "bytes": 240418},
-            "a6m2-normal": {"file": "bb67df36c38f86f9c058.webp", "bytes": 129220},
-            "swatch-paint-0": {"file": "a718319046d22ba06e47.webp", "bytes": 116},
+            "a6m2-paint": {"file": "e113acf0c8676c81b4cd.webp", "bytes": 240944},
+            "a6m2-normal": {"file": "3982d6d803c5353e2e24.webp", "bytes": 130124},
             "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
+            "swatch-paint-0": {"file": "a718319046d22ba06e47.webp", "bytes": 116},
             "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
-            "swatch-paint-3": {"file": "396f9feb1b361c032688.webp", "bytes": 402}
+            "swatch-paint-3": {"file": "c4c49d1af2837e4d688a.webp", "bytes": 410}
           }
         }
       },
@@ -1078,8 +1078,8 @@
       "uv0": 1,
       "size": {"x": 12, "y": 3.47, "z": 9.06},
       "center": [0,0.025000000000000022,0.9899999999999998],
-      "tris": {"LOD0": 63265, "LOD1": 11993, "LOD2": 4376, "LOD3": 2361},
-      "bytes": {"far": 768164, "near": 1735712, "close": 0, "texHalf": 73398, "texFull": 370286},
+      "tris": {"LOD0": 68003, "LOD1": 11964, "LOD2": 4498, "LOD3": 2386},
+      "bytes": {"far": 796248, "near": 1843344, "close": 0, "texHalf": 73852, "texFull": 371724},
       "hull": {
         "zones": [
           {
@@ -1355,8 +1355,8 @@
         "muzzles": {
           "wingL": {"at": [-2.3,-0.15,-1.74], "dir": [0,0,-1]},
           "wingR": {"at": [2.3,-0.15,-1.74], "dir": [0,0,-1]},
-          "noseL": {"at": [-0.24,0.52,-2.36], "dir": [0,0,-1]},
-          "noseR": {"at": [0.24,0.52,-2.36], "dir": [0,0,-1]}
+          "noseL": {"at": [-0.23,0.55,-2.06], "dir": [0,0,-1]},
+          "noseR": {"at": [0.23,0.55,-2.06], "dir": [0,0,-1]}
         },
         "mounts": [],
         "stations": {"belly": {"at": [0,-0.6,-0.85], "dir": [0,0,-1], "kinds": ["store"], "maxKg": 250}},
@@ -1392,8 +1392,8 @@
           "aileron_r": {"zone": "wingtipR", "nodes": ["ailR"], "at": [3.8,0,0], "lo": [2.14,-0.21,-0.41], "hi": [5.45,0.21,0.41], "when": 0.7},
           "elevator_l": {"zone": "stabL", "nodes": ["elevL"], "at": [-1.17,0.16,4.4], "lo": [-2.15,0.12,4.18], "hi": [-0.19,0.2,4.62], "when": 0.7},
           "elevator_r": {"zone": "stabR", "nodes": ["elevR"], "at": [1.17,0.16,4.4], "lo": [0.19,0.12,4.18], "hi": [2.15,0.2,4.62], "when": 0.7},
-          "fold_l": {"zone": "wingtipL", "nodes": ["foldL"], "at": [-5.74,0.23,-0.84], "lo": [-6,0.16,-1.45], "hi": [-5.49,0.29,-0.24], "when": 1},
-          "fold_r": {"zone": "wingtipR", "nodes": ["foldR"], "at": [5.74,0.23,-0.84], "lo": [5.49,0.16,-1.45], "hi": [6,0.29,-0.24], "when": 1},
+          "fold_l": {"zone": "wingtipL", "nodes": ["foldL"], "at": [-5.73,0.23,-0.84], "lo": [-6,0.16,-1.45], "hi": [-5.46,0.29,-0.24], "when": 1},
+          "fold_r": {"zone": "wingtipR", "nodes": ["foldR"], "at": [5.73,0.23,-0.84], "lo": [5.46,0.16,-1.45], "hi": [6,0.29,-0.24], "when": 1},
           "rudder": {"zone": "fin", "nodes": ["rudR"], "at": [0,1.08,4.87], "lo": [-0.05,0.39,4.45], "hi": [0.05,1.76,5.29], "when": 1},
           "hook": {"zone": "rear", "nodes": ["hook"], "at": [0,-0.28,4.05], "lo": [-0.04,-0.35,3.65], "hi": [0.04,-0.21,4.46], "when": 0.7},
           "tailwheel": {"zone": "rear", "nodes": ["gearT"], "at": [0,-0.29,4.9], "lo": [-0.05,-0.5,4.7], "hi": [0.05,-0.09,5.1], "when": 1}
@@ -1413,13 +1413,13 @@
         "classic": {"file": "assets/a6m5.glb", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": ["兵器 pacific.a6m5"],
-      "key": "dc8ad55b2ae99b5b79b6",
+      "key": "f71c6639376b1f876cb4",
       "index": {
         "id": "a6m5",
-        "key": "dc8ad55b2ae99b5b79b6",
+        "key": "f71c6639376b1f876cb4",
         "layers": {
-          "far": {"file": "3a78199f3f66b024b5d5.glb", "bytes": 768976, "tris": 18803},
-          "near": {"file": "2673d6259cfe82777943.glb", "bytes": 1746360, "tris": 62269},
+          "far": {"file": "8d92d02a110148f41037.glb", "bytes": 768976, "tris": 18803},
+          "near": {"file": "5c7c2c634d2fe0efee5f.glb", "bytes": 1746360, "tris": 62269},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -1429,19 +1429,19 @@
             "a6m5-skin": {"file": "a01eba09aaddf2159b5f.webp", "bytes": 38306},
             "a6m5-paint": {"file": "45a6ab01d69025a6a827.webp", "bytes": 59176},
             "a6m5-normal": {"file": "bca98b4ecca79d6ec47d.webp", "bytes": 17404},
-            "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
-            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
             "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
-            "swatch-paint-3": {"file": "8bb849363b5dfacd3e64.webp", "bytes": 472}
+            "swatch-paint-3": {"file": "8bb849363b5dfacd3e64.webp", "bytes": 472},
+            "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
+            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46}
           },
           "full": {
             "a6m5-skin": {"file": "03e0582a21683f253165.webp", "bytes": 123920},
             "a6m5-paint": {"file": "f56bd8d195a6ba397cc7.webp", "bytes": 270020},
             "a6m5-normal": {"file": "61431fa04f96304a15f1.webp", "bytes": 118796},
-            "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
-            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
             "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
-            "swatch-paint-3": {"file": "8bb849363b5dfacd3e64.webp", "bytes": 472}
+            "swatch-paint-3": {"file": "8bb849363b5dfacd3e64.webp", "bytes": 472},
+            "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
+            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46}
           }
         }
       },
@@ -1777,13 +1777,13 @@
       "year": "1941–1945",
       "source": {"author": "怒海雄鷹計畫", "license": "本專案自製", "changes": "2026-12-29 照查到的尺寸整架重做（tools/models/patches/e13a.mjs），沒有用經典版的外形"},
       "users": ["兵器 pacific.e13a"],
-      "key": "e632a29306003acadfb0",
+      "key": "e607c6c1ed2b96d3b931",
       "index": {
         "id": "e13a",
-        "key": "e632a29306003acadfb0",
+        "key": "e607c6c1ed2b96d3b931",
         "layers": {
-          "far": {"file": "7e39cac43e4e3e694e08.glb", "bytes": 757592, "tris": 18627},
-          "near": {"file": "508e9af10589954f657e.glb", "bytes": 1630376, "tris": 63977},
+          "far": {"file": "1ddce545cabd1d6a9b1d.glb", "bytes": 757592, "tris": 18627},
+          "near": {"file": "edeb96e9ed4b40fc7ac1.glb", "bytes": 1630376, "tris": 63977},
           "close": [],
           "wreck": null,
           "seat": {}
@@ -1793,16 +1793,16 @@
             "e13a-paint": {"file": "5a2327aec97fcd39e1ef.webp", "bytes": 56900},
             "e13a-normal": {"file": "1ac83146bc206435e53e.webp", "bytes": 14062},
             "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
-            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
             "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
+            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
             "swatch-paint-3": {"file": "6df99727f2cbdf8f970d.webp", "bytes": 476}
           },
           "full": {
             "e13a-paint": {"file": "9dc3dabb1dfceb371623.webp", "bytes": 288150},
             "e13a-normal": {"file": "52788a02e331408c0f51.webp", "bytes": 91144},
             "swatch-paint-0": {"file": "b74df575fec7e9bd20ea.webp", "bytes": 122},
-            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
             "swatch-metal-1": {"file": "973675568bce87d5394e.webp", "bytes": 84},
+            "swatch-canvas-2": {"file": "509f1b47bd249f44658a.webp", "bytes": 46},
             "swatch-paint-3": {"file": "6df99727f2cbdf8f970d.webp", "bytes": 476}
           }
         }
