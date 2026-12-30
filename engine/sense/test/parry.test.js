@@ -6,6 +6,7 @@ import { BEHAVIORS, WEAPONS } from '../../core/test/fakes.js';
 import { of } from '../../core/test/lab.js';
 import { meet, TOUCH_M } from '../../core/parry.js';
 import { times } from '../../core/guns.js';
+import { openIntel } from '../../core/intel.js';
 
 const T = setup().tables, STILL = { kind: 'static', params: { maxSpeed: 1, accel: 0, turnRate: 0 } };
 const GUNS = 12, ROUNDS = 8;
@@ -54,8 +55,21 @@ test('存下再還原，接著打的結果一樣：飛彈的耐久、一枚幾�
 test('自己這一隊在哪：只有同一隊、還能動的；知道自己是幾號', () => {
   const { seen } = raid({ sec: 3 }); assert.ok(seen.length > 10); for (const x of seen) { assert.deepEqual(x.mates.map(m => m.index), [0, 1]); assert.ok([1, 2].includes(x.id)); for (const m of x.mates) assert.deepEqual(Object.keys(m).sort(), ['half', 'hdg', 'index', 'pos', 'speed']); }
 });
-test('情報寫著是第幾步的位置；跟丟以後最多推 2 秒，情報本身不改', () => {
+test('情報每一筆都寫著是第幾步的位置', () => {
   const { seen } = raid({ hp: null, sec: 12 }); let n = 0, last = null;
   for (const x of seen) for (const c of x.list) { assert.ok(Number.isInteger(c.step)); if (c.type !== 'missile') continue; n++; if (last && last.step !== c.step) assert.equal((c.step - last.step) % 15, 0); last = c; } assert.ok(n > 5);
 });
 test('一枚代表好幾發：扣的、破口照發數乘，著火是每一發各一次機會', () => { const d = { power: 3, holeM2: 0.1, igniteP: 0.1 }; times(d, 1); assert.deepEqual(d, { power: 3, holeM2: 0.1, igniteP: 0.1 }); times(d, 8); assert.equal(d.power, 24); assert.ok(Math.abs(d.igniteP - (1 - 0.9 ** 8)) < 1e-12); });
+
+/** 交給武器的那一份：第 `step` 步時，情報寫著第 0 步的位置 */
+const markAt = (step, c) => openIntel({ S: { step, intel: {}, squads: [] }, R: {}, spec: {}, always: true }).markOf({ id: 1, type: '', errM: 9, bearingOnly: false, pos: [0, 50, 0], vel: [100, 0, -20], step: 0, ...c });
+test('瞄準的位置照情報的速度推到現在，最多 2 秒；只有方位的一公尺都不推；情報那一份不動', () => {
+  const c = { pos: [0, 50, 0], vel: [100, 0, -20] }; assert.deepEqual(markAt(60, c).body.pos, [100, 50, -20]); assert.deepEqual(markAt(120, c).body.pos, [200, 50, -40]); assert.deepEqual(markAt(3600, c).body.pos, [200, 50, -40]); assert.deepEqual(c.pos, [0, 50, 0]);
+  const m = markAt(60, { bearingOnly: true }); assert.deepEqual([m.body.pos, m.bearingOnly], [[0, 50, 0], true]);
+});
+test('跟丟以後：情報的位置與它寫的那一步一起往前走，瞄準的最多再推 2 秒，不會跟著真的位置轉', () => {
+  const it = group('it', 'red', 'track', [0, 0, -5000], { ...quiet, speed: 12, hdg: Math.PI / 2 }), R = radar({ updateSec: 3, errM: 0, errRad: 0 }), b = open({ groups: [group('me', 'blue', 'post', [0, 0, 0], quiet), it], units: { post: { ...UNITS.post, sensors: [R] } }, events: [{ id: 'smoke', when: { t: 20 }, do: { area: { id: 's', kind: 'smoke', at: [0, 0, -2500], radiusM: 2000, topM: 4000, blocks: ['eye', 'radar'] } } }] });
+  run(b, 19); const at = () => b.intel('blue').find(c => c.unit === 2); let last = structuredClone(at()), lost = 0; assert.ok(last);
+  for (let i = 0; i < 40; i++) { b.step(15); const c = at(); if (!c) break; if (c.ageSec > 0) { lost++; const t = (c.step - last.step) / 60; for (const k of [0, 2]) assert.ok(Math.abs(c.pos[k] - last.pos[k] - last.vel[k] * t) < 0.01, `第 ${i} 輪`); assert.ok(b.clock.step - c.step <= 180 + 15); } last = structuredClone(c); }
+  assert.ok(lost > 10, String(lost));
+});

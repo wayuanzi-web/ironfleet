@@ -50,8 +50,8 @@ export function openIntel({ S, R, spec, always }) {
   const about = (side, uid) => { const I = S.intel[side]; if (I) for (const c of I.list) if (I.who[c.id]?.uid === uid) return c; return null; };
   /** 情報的這一個編號還在不在 @param {string} side @param {number} id */
   const byId = (side, id) => { const I = S.intel[side]; if (I) for (const c of I.list) if (c.id === id) return c; return null; };
-  /** 這一筆現在大概在哪，只用情報寫的位置與速度 @param {any} c @param {number[]} out */
-  const ahead = (c, out) => { const t = Math.min(LEAD, Math.max(0, S.step - (c.step ?? S.step))) / 60; for (let i = 0; i < 3; i++) out[i] = c.pos[i] + c.vel[i] * t; return out; };
+  /** 這一筆現在大概在哪，只用情報寫的位置與速度；只有方位的距離是猜的，不推 @param {any} c @param {number[]} out */
+  const ahead = (c, out) => { const t = c.bearingOnly ? 0 : Math.min(LEAD, Math.max(0, S.step - (c.step ?? S.step))) / 60; for (let i = 0; i < 3; i++) out[i] = c.pos[i] + c.vel[i] * t; return out; };
   /** 交給武器的樣子：位置從情報寫的那一步推到現在。情報本身不改 @param {any} c @returns {Mark} */
   const markOf = c => ({ id: c.id, type: c.type ?? '', cls: spec[c.type]?.class ?? c.type ?? '', errM: c.errM ?? 0, bearingOnly: !!c.bearingOnly, from: 'intel', body: { pos: ahead(c, [0, 0, 0]), vel: [...c.vel] } });
   return { iff, foe, eyed, spent, nearest, find, list, about, byId, markOf, like };
