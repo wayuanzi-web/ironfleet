@@ -7,11 +7,12 @@ import { terrainKind } from '../world/load.js';
 import { RECIPES } from '../fx/index.js';
 import { expandSeat } from '../padkit/seat.js';
 import { openPanels } from '../padkit/panels/index.js';
+import { assistsOf, seatOf } from './assist.js';
 import { CLOSING } from './cues.js';
 import { makeFlow } from './flow.js';
 import { guardRules } from './guard.js';
 import { entryOf, keyOf, resultOf } from './result.js';
-import { lastSeg, openRun } from './run.js';
+import { aided, lastSeg, open, openRun } from './run.js';
 import { makeStage } from './stage.js';
 export { makeFlow } from './flow.js';
 export { guardParts, guardRules } from './guard.js';
@@ -29,25 +30,26 @@ const CORE = { chainState: core.chainState, carryIn: core.carryIn, applyCarry: c
 /**
  * 頁面交進來的。內容（戰役包、座位檔、字、特效表、模型清單）先讀好，外殼不自己抓檔
  * @typedef {{
- *   root: HTMLElement, canvas: HTMLCanvasElement, campaign: any, engine: string, content: string, save: import('../public.d.ts').SaveStore, limits?: any,
+ *   root: HTMLElement, canvas: HTMLCanvasElement, campaign?: any, engine: string, content?: string, save: import('../public.d.ts').SaveStore, limits?: any,
  *   pads: { data: import('../padkit/index.js').PadData, files: Record<string, import('../public.d.ts').SeatFile> }, fx: import('./stage.js').FxData,
  *   models: { row: import('../base/draw/models.js').Catalog['row'], asset: (file: string) => string, lib?: (id: string) => any }, terrain?: (id: string, file: string) => string,
  *   behaviors: Record<string, import('../core/parts.js').Behavior>, weapons: Record<string, import('../core/parts.js').Weapon>, sense: import('../core/parts.js').Sense,
  *   seats: Readonly<Record<string, import('../public.d.ts').SeatModule>>, modes?: Readonly<Record<string, import('../public.d.ts').ModeViewModule>>, rules?: Readonly<Record<string, import('../public.d.ts').ModeRules>>,
  *   route?: import('./flow.js').Route, crew?: import('./flow.js').FlowOptions['crew'],
- *   home?: () => void, swap?: () => void, title?: (run: ChainRun) => { title: Line, brief?: readonly Line[], tag?: Line }, ready?: () => void, note?: (where: string, detail: unknown) => void, draft?: boolean
+ *   home?: () => void, swap?: () => void, changed?: () => void, title?: (run: ChainRun) => { title: Line, brief?: readonly Line[], goal?: Line | undefined, tag?: Line }, ready?: () => void, note?: (where: string, detail: unknown) => void, draft?: boolean
  * }} ShellOptions
- *   `campaign`＝`openCampaign()` 給的那一包；`content`＝這一包的雜湊，存檔配不配得上看它；`terrain`＝場景的檔在哪；`route`＝好幾段的鏈才要給，`makeRoute()` 做的；`home`／`swap`＝結算頁「回時間線」「換武器再打」；`draft`＝出錯直接停，測試與草稿用
+ *   `campaign`＝`openCampaign()` 給的那一包，可以晚一點用 `shell.load()` 交；`content`＝這一包的雜湊，存檔配不配得上看它；`terrain`＝場景的檔在哪；`route`＝好幾段的鏈才要給，`makeRoute()` 做的；`home`／`swap`＝結算頁「回時間線」「換武器再打」；`changed`＝玩家改了設定；`draft`＝出錯直接停，測試與草稿用
  */
 
 /** @param {ShellOptions} o */
 export function openShell(o) {
-  const limits = o.limits ?? core.limits, { save, campaign, pads, root } = o, settings = () => save.settings(), lang = pads.data.lang, notes = /** @type {string[]} */ ([]);
+  const limits = o.limits ?? core.limits, { save, pads, root } = o, settings = () => save.settings(), lang = pads.data.lang, notes = /** @type {string[]} */ ([]);
   const say = (/** @type {any} */ d) => /** @type {string} */ (d?.message ? [d.message, d.id ?? '', d.cause?.message ?? ''].filter(Boolean).join(' ') : typeof d === 'string' ? d : JSON.stringify(d) ?? '');
   const note = (/** @type {string} */ where, /** @type {unknown} */ d) => { notes.push(`${where}：${say(d)}`); if (notes.length > 200) notes.shift(); o.note?.(where, d); };
   const panels = openPanels({ root, data: pads.data, settings, onMiss: (w) => note('text', w) }), kit = panels.kit, text = (/** @type {string} */ id, /** @type {any} */ args) => kit.say(id, args);
-  const raw = (/** @type {'hull' | 'sink'} */ kind, /** @type {string} */ id) => campaign.files[PATHS[kind](id) ?? ''] ?? null, sizeOf = (/** @type {string} */ id) => { const s = raw('hull', id)?.size; return s && s.hi.map((/** @type {number} */ v, /** @type {number} */ i) => v - s.lo[i]); };
-  const weights = campaign.files[PATHS.score()] ?? { win: 1000, star: 500 };
+  const raw = (/** @type {'hull' | 'sink'} */ kind, /** @type {string} */ id) => campaign?.files[PATHS[kind](id) ?? ''] ?? null, sizeOf = (/** @type {string} */ id) => { const s = raw('hull', id)?.size; return s && s.hi.map((/** @type {number} */ v, /** @type {number} */ i) => v - s.lo[i]); };
+  let campaign = o.campaign ?? null, content = o.content ?? '', chosen = /** @type {Partial<import('./run.js').Crew> | null} */ (null);
+  const weights = () => campaign.files[PATHS.score()] ?? { win: 1000, star: 500 };
   /** 停著的原因：暫停頁、倒數、離開畫面。清空了才走 @type {Set<string>} */ const held = new Set();
   let stage = /** @type {ReturnType<typeof makeStage> | null} */ (null), stopCount = /** @type {(() => void) | null} */ (null), page = /** @type {{ close(): void } | null} */ (null), tick = 0, last = 0, closed = false, before = /** @type {import('../public.d.ts').RecordEntry | null} */ (null), saved = true;
 
@@ -57,7 +59,7 @@ export function openShell(o) {
     canvas: o.canvas, limits, tier: V.quality, saver: settings().data.saver, volume: settings().volume, look, sounds: RECIPES, calm, note,
     catalog: { row: o.models.row, size: sizeOf, points: (id) => { const p = raw('hull', id)?.points; return p && Object.fromEntries(Object.entries(p).map(([k, v]) => [k, /** @type {any} */ (v).at])); } }, asset: o.models.asset,
     ...(o.terrain && { kinds: (/** @type {any} */ p) => ({ terrain: terrainKind({ ...p, url: o.terrain }) }) }),
-    life: { hold: () => { hold('life', true); return () => hold('life', false); }, save: () => { flow.keep(); }, say: (s) => { if (s === 'away' || s === 'wait') { pause(); base.life.resume(); } else if (s === 'dead') flow.keep(); } },
+    life: { hold: () => { hold('life', true); return () => hold('life', false); }, save: () => { void flow.keep(); }, say: (s) => { if (s === 'away' || s === 'wait') { pause(); base.life.resume(); } else if (s === 'dead') void flow.keep(); } },
     tag: () => (/** @type {any} */ (flow.place))?.pad?.prompt({ text: 'ui.tag.memory', priority: 5 }),
   });
   stage = makeStage({
@@ -93,31 +95,39 @@ export function openShell(o) {
     stopCount?.(); stopCount = null; hold('page', true); const about = o.title?.(run);
     const seg = lastSeg(run), task = /** @type {any} */ (/** @type {any} */ (flow.place)?.setup.goal)?.text, many = run.path.filter((s) => s.kind === 'seg').length > 1, close = (/** @type {() => void} */ f) => () => { page = null; f(); };
     page = panels.pause({
-      play: playOf(run), ...(task && lang[task] ? { goal: task } : about?.brief && { goal: about.brief[0], notes: about.brief.slice(1) }), resume: close(go), restart: close(() => flow.again()), ...(many && seg && { redo: close(() => flow.redo()) }), settings: openSettings,
-      end: close(() => { flow.leave(); hold('page', false); }), ...(o.home && { home: close(leaveAll) }), report: () => panels.report(report()),
+      play: playOf(run), ...(task && lang[task] ? { goal: task } : about?.brief && { goal: about.goal ?? about.brief[0], notes: about.brief.filter((l) => l !== (about.goal ?? about.brief?.[0])) }), resume: close(go), restart: close(() => flow.again()), ...(many && seg && { redo: close(() => flow.redo()) }), settings: () => openSettings(),
+      end: close(() => { flow.leave(); hold('page', false); }), ...(o.home && { home: close(() => leaveAll()) }), report: () => panels.report(report()),
     });
   }
-  function openSettings() {
-    const setup = /** @type {any} */ (flow.place)?.setup, pad = /** @type {any} */ (flow.place)?.pad;
-    panels.settings({ get: settings, change, assists: (lastSeg(/** @type {ChainRun} */ (flow.run))?.assists ?? []).map((id) => ({ id, on: true })), haptic: !!pad?.haptic.supported, ...(pad && setup && { tiltAsk: () => pad.tilt.ask() }) });
+  /** 這一段的座位有哪些輔助、開著沒 @param {string} seg @param {string | null} role @param {ChainRun} run */
+  const aids = (seg, role, run) => { const seat = seatOf(campaign, seg, role, run.arms); return assistsOf((seat && expandSeat(pads.files, seat).assists) || [], run.difficulty, settings().assist); };
+  const helped = (/** @type {{ id: string, on: boolean }[]} */ list) => list.filter((a) => a.on).map((a) => a.id);
+  /** 設定頁；`assists`＝還沒開打時由戰役頁給 @param {readonly { id: string, on: boolean }[]} [assists] */
+  function openSettings(assists) {
+    const run = flow.run, seg = run && lastSeg(run), setup = /** @type {any} */ (flow.place)?.setup, pad = /** @type {any} */ (flow.place)?.pad;
+    panels.settings({ get: settings, change, assists: seg ? aids(seg.seg, seg.role, run) : assists ?? [], haptic: !!pad?.haptic.supported, ...(pad && setup && { tiltAsk: () => pad.tilt.ask() }) });
   }
   /** 改設定：存起來，現在這一場馬上照新的 @param {any} patch */
-  function change(patch) { saved = true; save.setSettings(patch); base.sound.volume(settings().volume); /** @type {any} */ (flow.place)?.restyle(); return saved; }
-  const report = () => [`${o.engine} ${o.content}`, JSON.stringify({ state: flow.state, run: flow.run, base: base.stat }), ...notes.slice(-30)].join('\n');
-  /** 離開這一場，回首頁 */
-  function leaveAll() { shutPage(); void flow.quit({ forget: true }).then(() => { stage?.close(); held.clear(); leaveBar.close(); o.home?.(); }); }
+  function change(patch) { saved = true; save.setSettings(patch); base.sound.volume(settings().volume); /** @type {any} */ (flow.place)?.restyle(); o.changed?.(); return saved; }
+  const report = () => [`${o.engine} ${content}`, JSON.stringify({ state: flow.state, run: flow.run, base: base.stat }), ...notes.slice(-30)].join('\n');
+  /** 離開這一場。打到一半的留著，首頁給「接著打」；`forget`＝打完了，不留 @param {{ forget?: boolean, to?: (() => void) | undefined }} [x] */
+  function leaveAll({ forget = false, to = o.home } = {}) { shutPage(); void flow.quit({ forget }).then(() => { stage?.close(); held.clear(); leaveBar.close(); base.sound.quiet(false); to?.(); }); }
 
   // —— 走一條鏈 ——
   const flow = makeFlow({
-    campaign, route: o.route, draft: o.draft, note, save, stage, feel: () => settings().control.turnFeel,
+    get campaign() { return campaign; }, route: o.route, draft: o.draft, note, save, stage, feel: () => settings().control.turnFeel,
     build: (run) => { const s = buildSetup(run, campaign, CORE); for (const x of /** @type {any} */ (s).skipped ?? []) note('setup', x); return s; },
-    crew: o.crew ?? (() => ({ seed: (Math.random() * 2 ** 31) | 0, slots: core.openSlots(limits.guard.stepMs, limits) })),
+    crew: o.crew ?? ((next, run) => {
+      const was = lastSeg(run), want = chosen ?? was, role = want?.role && next.roles.includes(want.role) ? want.role : next.roles[0] ?? null;
+      return { seed: (Math.random() * 2 ** 31) | 0, slots: core.openSlots(limits.guard.stepMs, limits), role, loadout: want?.role === role ? want?.loadout ?? null : null, assists: helped(aids(next.seg, role, run)) };
+    }),
+    fresh: (run) => { const s = open(run); return s ? aided(run, helped(aids(s.seg, s.role, run))) : run; },
     battle(setup, place, from) {
-      const made = core.makeCore({ behaviors: o.behaviors, weapons: o.weapons, sense: o.sense, world: /** @type {any} */ (place).kit, engine: o.engine, content: o.content, limits, marks: false, now: () => performance.now() });
+      const made = core.makeCore({ behaviors: o.behaviors, weapons: o.weapons, sense: o.sense, world: /** @type {any} */ (place).kit, engine: o.engine, content, limits, marks: false, now: () => performance.now() });
       const rules = guardRules(o.rules?.[setup.play] ?? PLAIN, { draft: o.draft, note }); return from ? made.restoreBattle(from, rules) : made.createBattle(setup, rules);
     },
     autoOf: (setup) => { const p = setup.player, s = p && expandSeat(pads.files, `${p.seat}/${p.preset}`); return s?.auto ?? []; },
-    record(chain, run) { before = save.records().find((r) => r.key === keyOf(run)) ?? null; saved = true; save.addRecord(entryOf(chain, run, { weights, engine: o.engine, fictional: !!campaign.fictional, at: new Date().toISOString() })); },
+    record(chain, run) { before = save.records().find((r) => r.key === keyOf(run)) ?? null; saved = true; save.addRecord(entryOf(chain, run, { weights: weights(), engine: o.engine, fictional: !!campaign.fictional, at: new Date().toISOString() })); },
     ui: {
       loading(run) {
         shutPage(); leaveBar.close(); const t = o.title?.(run) ?? { title: `${lead(campaign)}.title` };
@@ -126,12 +136,16 @@ export function openShell(o) {
       },
       failed: () => new Promise((done) => { again = done; asking?.set({ fail: 'load.fail' }); }),
       ready() { go(); o.ready?.(); },
-      choose: (next, run) => new Promise((done) => { hold('page', true); panels.ask({ title: `choice.${next.choice}.title`, options: next.options.map((id, i) => ({ id, text: `choice.${next.choice}.${id}`, best: i === 0 })), pick: (id) => { hold('page', false); done(id); } }); void run; }),
+      /** 題目、選項、預設、倒數幾秒都照戰役檔；出擊前不倒數 */
+      choose: (next, run) => new Promise((done) => {
+        const q = campaign.choices.find((/** @type {any} */ x) => x.id === next.choice), sec = q.seconds === undefined ? (run.path.length ? 20 : 0) : q.seconds ?? 0; shutPage(); hold('page', true);
+        const goal = o.title?.(run).goal; page = panels.ask({ title: q.title, ...(goal && { text: goal }), ...(sec && { sec }), pick: (id) => { page = null; hold('page', false); done(id); }, options: next.options.map((id) => { const x = q.options.find((/** @type {any} */ y) => y.id === id); return { id, text: x.text, ...(x.cost && { note: x.cost }), best: id === q.default }; }) });
+      }),
       lost: () => new Promise((done) => { panels.lost({ redo: () => done('redo'), go: () => done('go') }); }),
       result(chain, run) {
         leaveBar.close(); const many = run.path.filter((s) => s.kind === 'seg').length > 1;
-        const card = panels.result(resultOf(chain, run, { text: lead(campaign), weights, has: (id) => id in lang, best: before, saved, fictional: !!campaign.fictional }), {
-          again: () => { page = null; flow.again(); }, swap: () => { page = null; (o.swap ?? (() => flow.again()))(); }, home: () => { page = null; leaveAll(); }, ...(many && chain.outcome !== 'win' && { redo: () => { page = null; flow.redo(); } }), report: () => panels.report(report()),
+        const card = panels.result(resultOf(chain, run, { text: lead(campaign), weights: weights(), has: (id) => id in lang, best: before, saved, fictional: !!campaign.fictional }), {
+          again: () => { page = null; flow.again(); }, swap: () => { page = null; if (o.swap) leaveAll({ forget: true, to: o.swap }); else flow.again(); }, home: () => { page = null; leaveAll({ forget: true }); }, ...(many && chain.outcome !== 'win' && { redo: () => { page = null; flow.redo(); } }), report: () => panels.report(report()),
         }); page = card;
       },
       broken() { shutPage(); hold('page', true); page = panels.ask({ title: 'ask.broken', text: 'ask.broken.text', options: [{ id: 'redo', text: 'lost.redo', best: true }, { id: 'home', text: 'ui.home' }], pick: (id) => { page = null; if (id === 'redo') flow.redo(); else leaveAll(); } }); },
@@ -148,13 +162,15 @@ export function openShell(o) {
   const loop = (/** @type {number} */ t) => { if (closed) return; tick = requestAnimationFrame(loop); const dt = last ? (t - last) / 1000 : 0; last = t; frame(dt); };
 
   const shell = {
-    base, flow, panels, stage, text, notes, frame, pause, go, report,
-    /** 開始一條鏈 @param {import('./run.js').Pick} pick */
-    start(pick) { return flow.begin(openRun(pick)); },
+    base, flow, panels, stage, text, notes, frame, pause, go, report, settings: openSettings,
+    /** 換一包內容：首頁選了另一場時叫，不能正在打 @param {any} next `openCampaign()` 給的 @param {string} hash 這一包內容的雜湊 */
+    load(next, hash) { if (flow.run) throw new Error('還在打，不能換內容'); campaign = next; content = hash; },
+    /** 開始一條鏈 @param {import('./run.js').Pick} pick @param {Partial<import('./run.js').Crew> | null} [crew] 選好的角色與掛載；沒給用這一段的第一個角色與戰役檔的掛載 */
+    start(pick, crew = null) { chosen = crew; return flow.begin(openRun(pick)); },
     /** 接著打：回傳空字串＝接上了，不然是原因 */
     async resume() {
       const got = await /** @type {any} */ (save).latest(), fit = got.run && fitRun(got.run, campaign), run = fit?.run ?? null; if (!run) return got.why || fit?.why || 'none';
-      for (const x of fit.dropped ?? []) note('run', x); await flow.begin(run, got.save); return '';
+      for (const x of fit.dropped ?? []) note('run', x); chosen = null; await flow.begin(run, got.save); return '';
     },
     /** 存檔說「存不進去」的時候叫（`openSave({ onFail })`）：設定頁、結算頁會寫 */ unsaved() { saved = false; },
     /** 開始自己每一格走 */ run() { if (!tick) { last = 0; tick = requestAnimationFrame(loop); } },

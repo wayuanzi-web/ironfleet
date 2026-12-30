@@ -42,6 +42,9 @@ export function fill(run, result) {
   return { ...run, path: [...run.path.slice(0, -1), { ...s, result }] };
 }
 
+/** 還沒打完的那一段換一組輔助 @param {ChainRun} run @param {readonly string[]} assists @returns {ChainRun} */
+export function aided(run, assists) { const s = open(run); return s ? { ...run, path: [...run.path.slice(0, -1), { ...s, assists: [...assists] }] } : run; }
+
 /** 這一場玩過、重來過的次數加起來 @param {ChainRun} run */
 export const restarts = (run) => run.path.reduce((n, s) => n + (s.kind === 'seg' ? s.restarts : 0), 0);
 /** 同一份結果只記一次戰績：認得出是哪一份 @param {ChainRun} run */

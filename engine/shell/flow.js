@@ -27,10 +27,10 @@ const FRAME = 0.1;
 const ALONE = /** @type {Route} */ ({ nextStep, outlook, redo, settleChain });
 
 /**
- * @typedef {{ campaign: import('../public.d.ts').Json, build: (run: ChainRun) => BattleSetup, crew: (next: Extract<NextStep, { kind: 'seg' }>, run: ChainRun) => import('./run.js').Crew,
+ * @typedef {{ readonly campaign: any, build: (run: ChainRun) => BattleSetup, crew: (next: Extract<NextStep, { kind: 'seg' }>, run: ChainRun) => import('./run.js').Crew,
  *   stage: { open(setup: BattleSetup, o: { run: ChainRun, progress: (n: number) => void, broken: (where: string, error: unknown) => void }): Promise<Place> }, battle: (setup: BattleSetup, place: Place, save: SaveState | null) => BattlePort | string,
- *   route?: Route, feel?: () => 'arcade' | 'real', autoOf?: (setup: BattleSetup) => readonly string[], save?: Pick<import('../public.d.ts').SaveStore, 'putRun' | 'putBattle' | 'clearBattle'>, record?: (chain: ChainResult, run: ChainRun) => void, ui?: Ui, note?: (where: string, error: unknown) => void, draft?: boolean }} FlowOptions
- *   `build`＝`buildSetup()` 包好；`crew`＝這一段誰去、帶什麼；`battle`＝開一場或從存檔接（回傳字串＝接不上的原因）；`autoOf`＝座位檔的 `auto`；`record`＝記戰績，同一份結果只叫一次；`draft`＝出錯直接停
+ *   route?: Route, feel?: () => 'arcade' | 'real', autoOf?: (setup: BattleSetup) => readonly string[], fresh?: (run: ChainRun) => ChainRun, save?: Pick<import('../public.d.ts').SaveStore, 'putRun' | 'putBattle' | 'clearBattle'>, record?: (chain: ChainResult, run: ChainRun) => void, ui?: Ui, note?: (where: string, error: unknown) => void, draft?: boolean }} FlowOptions
+ *   `build`＝`buildSetup()` 包好；`crew`＝這一段誰去、帶什麼；`battle`＝開一場或從存檔接（回傳字串＝接不上的原因）；`autoOf`＝座位檔的 `auto`；`record`＝記戰績，同一份結果只叫一次；`fresh`＝重來這一段以前，把打到一半改過的設定（輔助）寫進紀錄；`draft`＝出錯直接停
  */
 /** @param {FlowOptions} o */
 export function makeFlow(o) {
@@ -58,6 +58,8 @@ export function makeFlow(o) {
     if (state === 'broken') return;
     note(where, error); state = 'broken'; ui.broken?.(where, error);
   }
+  /** 沒有人選的時候用戰役檔寫的預設；那一個現在選不到就用第一個 @param {Extract<NextStep, { kind: 'choice' }>} next */
+  const preset = (next) => { const d = o.campaign.choices?.find((/** @type {any} */ q) => q.id === next.choice)?.default; return next.options.includes(d) ? d : next.options[0]; };
   /** 問下一步，走到要打的那一段或走完 @param {number} my */
   async function walk(my) {
     while (run) {
@@ -65,7 +67,7 @@ export function makeFlow(o) {
       if (next.kind === 'end') return finish();
       if (next.kind === 'transit') throw new Error(`航程還不會走（CAP-08）：${next.transit}`);
       if (next.kind === 'choice') {
-        const picked = ui.choose ? await ui.choose(next, run) : next.options[0];
+        const picked = ui.choose && next.options.length > 1 ? await ui.choose(next, run) : preset(next);
         if (my !== turn) return;
         run = choose(run, next, picked); await keep(); if (my !== turn) return; continue;
       }
@@ -148,19 +150,19 @@ export function makeFlow(o) {
       const r = state === 'fight' && !p.stop && !p.busy ? b.result() : null; if (r) void guard(over(r));
     },
     /** 暫停：時鐘歸零，順便存一份 @param {boolean} on */
-    pause(on) { rate('pause', on ? 0 : null); if (on) flow.keep(); },
+    pause(on) { rate('pause', on ? 0 : null); if (on) void flow.keep(); },
     /** 打到一半存一份：暫停、切到背景時叫。兩格輪流寫 */
-    keep() { if (battle && state === 'fight') { slot ^= 1; void o.save?.putBattle(slot ? 'auto-a' : 'auto-b', battle.save()); } },
+    async keep() { if (battle && state === 'fight') { slot ^= 1; await o.save?.putBattle(slot ? 'auto-a' : 'auto-b', battle.save()); } },
     /** 返航、結算、結束這一場：同一件事。再按一次＝現在結算。回傳不能按的原因 @returns {string} */
     leave() { if (!battle || state !== 'fight') return 'ended'; const why = battle.act('tmp.result'); if (!why) left = true; return why; },
     /** 等結果的時候快轉 @param {boolean} on */ fast(on) { rate('seat', on ? 8 : null); },
     /** 不帶畫面算到這一段收場 */ skip() { if (state === 'fight') skipping = true; },
     /** 重來這一段（或走過的某一段）：後面的步清掉 @param {string} [step] */
-    redo(step) { const s = step ?? (run && lastSeg(run)?.step); if (!run || !s) return; const my = ++turn; chain = null; run = route.redo(run, s); void guard(keep().then(() => my === turn ? play(my, null) : undefined)); },
+    redo(step) { const s = step ?? (run && lastSeg(run)?.step); if (!run || !s) return; const my = ++turn; chain = null; run = route.redo(run, s); run = o.fresh?.(run) ?? run; void guard(keep().then(() => my === turn ? play(my, null) : undefined)); },
     /** 整場重來：同樣的選擇，從頭走 */
     again() { if (!run) return; const { campaign, scene, chain: id, arms, rampage, difficulty, challenges, variants, pickedOrder } = run; void guard(flow.begin(openRun({ campaign, scene, chain: id, arms, rampage, difficulty, challenges, variants, order: pickedOrder }))); },
     /** 收掉：`forget`＝連打到一半的也清（離開結算頁、放棄） @param {{ forget?: boolean }} [x] */
-    async quit({ forget = false } = {}) { turn++; if (!forget) flow.keep(); shut(); run = null; chain = null; state = 'idle'; if (forget) await o.save?.clearBattle(); },
+    async quit({ forget = false } = {}) { turn++; const kept = forget ? null : flow.keep(); shut(); run = null; chain = null; state = 'idle'; await kept; if (forget) await o.save?.clearBattle(); },
   };
   return flow;
 }

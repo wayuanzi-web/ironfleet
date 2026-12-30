@@ -21,7 +21,7 @@ export function ammoOf(run) {
 /** 分數第一版：贏了給底分，每顆星加分，3 倍再乘。快打完的加分、連殺、近身的加分要等那幾樣做好 @param {ChainResult} chain @param {ChainRun} run @param {Weights} w */
 export const scoreOf = (chain, run, w) => Math.round(((chain.outcome === 'win' ? w.win : 0) + chain.total * w.star) * (run.rampage === 3 ? w.x3 ?? 1 : 1));
 /** 戰績的鍵：場次、角色、難度、兵器、無雙幾倍各記各的 @param {ChainRun} run */
-export const keyOf = (run) => [run.campaign, run.scene, lastSeg(run)?.role ?? '-', run.difficulty, run.arms, run.rampage].join('|');
+export const keyOf = (run) => [run.campaign, run.scene, lastSeg(run)?.role ?? '-', run.arms, `r${run.rampage}`, run.difficulty].join('/');
 
 /** @param {ChainResult} chain @param {ChainRun} run @param {{ weights: Weights, engine: string, fictional?: boolean, at?: string }} o @returns {RecordEntry} */
 export const entryOf = (chain, run, { weights, engine, fictional = false, at = '' }) => ({

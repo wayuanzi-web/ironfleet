@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RUN_SCHEMA } from '../../engine/schema/index.js';
-import { openRun, SCHEMA } from '../../engine/shell/run.js';
+import { aided, openRun, SCHEMA } from '../../engine/shell/run.js';
 import { PICK } from './content.js';
 import { play, rig, settle } from './rig.mjs';
 const count = (log, what) => log.filter((x) => x === what).length, start = async (r) => { await r.flow.begin(openRun(PICK)); await settle(); return r; };
@@ -66,4 +66,19 @@ test('模擬丟例外：停下來、講是哪裡、選重來就從這一段開�
 test('演出要停就停、還要演就等，演完才結算', async () => {
   const place = { stop: false, busy: true }, r = await start(rig({ place })), live = r.flow.place; live.busy = true; await play(r.flow, 90); assert.equal(r.flow.state, 'fight'); assert.ok(r.flow.battle.result());
   live.busy = false; live.stop = true; r.flow.frame(1 / 60); await settle(); assert.equal(r.flow.state, 'fight'); live.stop = false; r.flow.frame(1 / 60); await settle(); assert.equal(r.flow.state, 'result');
+});
+
+// —— 出擊前的選擇 ——
+const WAYS = { ...PICK, scene: 'b', chain: 'ways' };
+test('出擊前三個選項得到三種開場，選了什麼記在紀錄裡', async () => {
+  const at = {}; for (const id of ['low', 'high', 'side']) { const asked = [], r = rig({ ui: { choose: async (next) => { asked.push(next); return id; } } }); await r.flow.begin(openRun(WAYS)); await settle(); assert.deepEqual(asked.map((x) => [x.choice, x.options]), [['way', ['low', 'high', 'side']]]); assert.equal(r.flow.run.path[0].picked, id); const s = r.flow.battle.snapshot(), u = s.units.get(s.player.unit); at[id] = [...u.pos].map((v) => Math.round(v / 100)); }
+  assert.equal(new Set(Object.values(at).map(String)).size, 3, JSON.stringify(at)); assert.ok(at.high[1] > 40 && at.low[1] < 5);
+});
+test('沒有人選就用戰役檔的預設，不是第一個；給了不存在的也不會壞', async () => {
+  const r = rig(); r.campaign.choices[0].default = 'side'; await r.flow.begin(openRun(WAYS)); await settle(); assert.equal(r.flow.run.path[0].picked, 'side'); r.campaign.choices[0].default = 'low';
+  const b = rig({ ui: { choose: async () => 'nope' } }); await b.flow.begin(openRun(WAYS)); await settle(); assert.equal(b.flow.state, 'fight');
+});
+test('重來這一段以前，把改過的輔助寫進紀錄；整場重來會再問一次', async () => {
+  let n = 0; const r = rig({ fresh: (run) => aided(run, ['deck.assist']), ui: { choose: async () => (n++, 'high') } }); await r.flow.begin(openRun(WAYS)); await settle(); assert.deepEqual(r.flow.run.path[1].assists, []);
+  r.flow.redo(); await settle(); await settle(); assert.deepEqual(r.flow.run.path[1].assists, ['deck.assist']); assert.equal(n, 1); r.flow.again(); await settle(); await settle(); assert.equal(n, 2); assert.equal(r.flow.state, 'fight');
 });

@@ -14,7 +14,15 @@ shell.run();                                                          // 自己�
 await shell.start({ campaign: '包.場', scene, chain, arms });          // 開一條鏈
 await shell.resume();                                                 // 接著打；空字串＝接上了，不然是原因
 ```
-會跑的完整例子：`test/shell/demo/main.js`。每一樣要交什麼寫在 `index.js` 的 `ShellOptions`。
+每一樣要交什麼寫在 `index.js` 的 `ShellOptions`。只打一場、不要首頁時用這一支。
+
+整頁（首頁 → 戰役頁 → 出擊 → 結算 → 回來）用 `app.js`，會跑的完整例子是 `test/shell/demo/main.js`：
+```js
+import { openApp } from '../engine/shell/app.js';
+const app = await openApp({ root, canvas, engine, pads, fx, models, behaviors, weapons, sense, seats, list, open: async (id) => ({ campaign, content }), at: 網址指定的那一場 });
+app.shell.run();
+```
+`list`＝公開清單，`open(id)`＝讀一場進來（只有點進去才讀）。存檔由它自己開；打到一半離開的，首頁第一張大卡變成「接著打」。
 
 - 頁面先把內容讀好再交進來；外殼只在開一段時抓模型、場景與沉沒檔。
 - `engine` 從 `engine/VERSION` 拿，由打包寫進頁面；`content` 是這一包內容的雜湊。兩個都會進存檔，配不上就不接。
@@ -35,6 +43,23 @@ await shell.resume();                                                 // 接著�
 | `looks.js` | 看的鍵：換視角、看後面、看目標 | 不會 |
 | `cues.js` | 事件變成提示 | 不會 |
 | `result.js` | 結算頁的內容、分數、成績 | 不會 |
+| `assist.js` | 輔助一開始開不開（照難度），玩家改過的優先 | 不會 |
+| `app.js` | 把首頁和外殼接成一整頁 | 會 |
+| `front/index.js`、`front/style.js` | 首頁、戰役頁、掛載面板 | 會 |
+| `front/pick.js` | 現在選了什麼、還能選什麼、每一格寫什麼 | 不會 |
+
+## 戰役頁的字從哪來
+戰役檔與語言檔寫了就出現，沒寫的那一行不出，不會印代號。`T`＝戰役檔的 `text`：
+
+| 寫什麼 | 找的順序 |
+|---|---|
+| 你是誰、要做什麼、小心什麼（`who`、`goal`、`care`） | `T.鏈.角色.who` → `T.鏈.who` → `T.who` |
+| 角色、場次的名字 | `T.role.角色` → `ui.role.角色`；`T.scene.場次` |
+| 三顆星 | `T.star.段.…` → `T.star.鏈.…` → `T.star.…`，和結算頁同一套 |
+| 小卡 | `card.場`：第一句放首頁，其他放戰役頁左下 |
+| 掛載的名字 | 兵器表那一組的 `text`，沒寫就是「推薦第一組」 |
+
+出擊前的那一題，標題、選項、代價、預設、倒數幾秒全部照戰役檔的 `choices`；步驟放在第一段前面就是出擊前問。`task` 給了才有「任務設定」那一顆（劇本、天氣、時間），在圖的下面。
 
 ## 一定要守的
 - 核心一律 `marks: false`；存檔只在暫停、過段、切到背景。每 10 秒算一次雜湊會讓畫面頓。
@@ -44,7 +69,7 @@ await shell.resume();                                                 // 接著�
 
 ## 測
 ```text
-node --test test/shell/*.test.mjs                一段走到底、存檔接回、失敗表、瀏覽器連換 10 段（約 40 秒）
+node --test test/shell/*.test.mjs                一段走到底、存檔接回、失敗表、首頁一整圈、瀏覽器連換 10 段（約 1 分鐘）
 node test/shell/step.mjs 船 我方機 敵機            模擬每一步花多久
 node test/shell/demo/build.mjs                   打包試玩頁
 ```
