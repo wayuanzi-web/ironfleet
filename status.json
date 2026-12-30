@@ -1,9 +1,9 @@
 {
  "preview": {
-  "result": "failure",
-  "version": "2026-12-30 14:11 a4a17c0",
-  "at": "2026-12-30 06:36",
-  "note": "沒推成，網站留舊版"
+  "result": "success",
+  "version": "2026-12-30 14:15 1118a20",
+  "at": "2026-12-30 07:02",
+  "note": "要求重建 HTTP 201；604 秒後網站看得到新版本"
  },
  "main": {
   "result": "success",
