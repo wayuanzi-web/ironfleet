@@ -158,6 +158,6 @@
   "uv1": "4129408dea4c",
   "fingerprint": "a7fd1657a9a7",
   "groundY": 0,
-  "sinkCheck": null,
+  "sinkCheck": {"sinkHash": "0566050f3225d9ae", "runs": []},
   "sceneCheck": null
 }

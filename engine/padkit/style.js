@@ -26,7 +26,7 @@ export function css(type, { blind = false, calm = false } = {}) {
   const font = type.stack.map((f) => (/^[\w-]+$/.test(f) ? f : `"${f}"`)).join(',');
   const out = `text-shadow:0 0 2px ${c.edge},0 1px 2px ${c.edge},0 0 3px ${c.edge}`;
   return `
-.pk{position:absolute;inset:0;overflow:hidden;color:${c.ink};font:14px/1.4 ${font};-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:none;touch-action:none}
+.pk{position:absolute;inset:0;isolation:isolate;overflow:hidden;color:${c.ink};font:14px/1.4 ${font};-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:none;touch-action:none}
 .pk *{box-sizing:border-box}.pk canvas{position:absolute;left:0;top:0;pointer-events:none}
 .pk-in{position:absolute;inset:0;touch-action:none}
 .pk-safe{position:absolute;visibility:hidden;pointer-events:none;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);top:0;bottom:env(safe-area-inset-bottom,0px)}
@@ -44,6 +44,7 @@ export function css(type, { blind = false, calm = false } = {}) {
 .pk-k.load::before{opacity:1}
 .pk-k .grip{position:absolute;top:9px;opacity:.75}
 .pk-st{position:absolute;border-radius:50%;pointer-events:none;border:2px solid rgba(214,200,150,.42);background:radial-gradient(circle,rgba(20,24,20,.1) 40%,rgba(20,24,20,.34))}
+/* 搖桿墊在抬頭顯示底下，不蓋住目標框；放手就淡到幾乎看不見 */.pk-st,.pk-kn.low{z-index:-1}.pk-st.rest,.pk-kn.rest{opacity:.14;transition:opacity .25s}
 .pk-kn{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 40% 35%,rgba(239,230,200,.72),rgba(150,140,100,.5));border:1px solid rgba(255,240,200,.7);will-change:transform}
 .pk-hm{position:absolute;pointer-events:none;border:1.5px solid ${c.line};border-radius:36px;background:linear-gradient(90deg,rgba(16,20,18,.62),rgba(40,46,40,.3) 50%,rgba(16,20,18,.62))}
 .pk-hm::before{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:2px;margin-left:-1px;background:${c.line}}
