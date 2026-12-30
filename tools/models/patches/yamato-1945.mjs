@@ -50,9 +50,10 @@ function add(n, mat, quads, paint) { // 加到某一種材質的那一片；pain
 const boxes = (n, mat, list, paint) => add(n, mat, list.flatMap(boxQuads), paint);
 const STEEL = [0.12, 0.13, 0.135]; const RED = [0.16, 0.03, 0.025]; // 船底的紅漆
 
-// 彈射台車：水上機停在右舷彈射器上，原檔的浮筒懸在軌道上方。台車用兩根橫梁托住兩個浮筒（外形是推估）
-const TROLLEY = [[[9.86, 10.66, 113.85], [1.3, 0.2, 2.6]], ...[113.0, 114.6].flatMap((z) => [[[9.85, 10.83, z], [4.2, 0.16, 0.22]], [[8.15, 10.92, z], [0.5, 0.1, 0.46]], [[11.55, 10.92, z], [0.5, 0.1, 0.46]]])];
-const CHOCKS = [113.0, 114.6].flatMap((z) => [7.78, 8.52, 11.18, 11.92].map((x) => [[x, 11.03, z], [0.07, 0.3, 0.3]])); // 近看才有：夾住浮筒的擋塊
+// 彈射台車：零式水偵（detail/3.json 的 plane）擱在右舷彈射器上，兩根橫梁托住兩個浮筒。浮筒底是翹的，後面那根高 15 公分才碰得到（外形是推估）
+const REST = [[114.9, 0], [112.95, 0.15]]; const FLOATS = [8.2, 11.5]; // 橫梁的前後位置、加高多少；兩個浮筒的左右位置
+const TROLLEY = [[[9.86, 10.66, 113.95], [1.3, 0.2, 2.7]], [[9.86, 10.84, 112.95], [1.3, 0.18, 0.22]], ...REST.flatMap(([z, up]) => [[[9.85, 10.83 + up, z], [4.2, 0.16, 0.22]], ...FLOATS.map((x) => [[x, 10.92 + up, z], [0.5, 0.1, 0.46]])])];
+const CHOCKS = REST.flatMap(([z, up]) => FLOATS.flatMap((x) => [-0.37, 0.37].map((a) => [[x + a, 11.03 + up, z], [0.07, 0.3, 0.3]]))); // 近看才有：夾住浮筒的擋塊
 const DOORS = [['T1_m', [0, 8.47, -41.08], [0, 0, -0.15]], ['T2_m', [0, 11.42, -18.48], [0, 0, -0.15]], ['T3_m', [0, 10.52, 54.28], [0, 0, 0.15]]]; // 主砲塔背面的門，貼回後牆
 // 高角砲（座標是原型自己的）：座椅的支臂、手輪的軸與輪輻接到砲架側板；近景有罩的那一種，砲尾接到砲管
 const both = (l) => l.flatMap(([c, z]) => [[c, z], [[-c[0], c[1], c[2]], z]]);
@@ -63,7 +64,6 @@ const BREECH = both([[[0.55, 1.75, -0.65], [0.24, 0.24, 2.7]]]);
 const SHAFT = [1, -1].flatMap((x) => [[[x * 10.8, -7.6, 96], [x * 10.8, -7.6, 107.6], 0.34], [[x * 10.8, -7.6, 105.6], [x * 10.8, -3.6, 105.6], 0.2], [[x * 10.8, -7.6, 105.6], [x * 7.6, -5.4, 105.6], 0.2]]);
 const around = (c, r) => [c.map((v, i) => v - r[i]), c.map((v, i) => v + r[i])];
 const doors = (d) => { for (const [n, c, by] of DOORS) shift(find(d, n), around(c, [0.7, 1, 0.12]), 2, by); shift(find(d, 'S2_m'), around([0, 14.88, 43.38], [0.45, 0.65, 0.12]), 2, [0, 0, 0.13]); };
-const prop = (d, count) => shift(find(d, 'planes'), [[8.4, 12.3, 117.05], [11, 14.8, 117.6]], count, [0, 0, -0.22]); // 螺旋槳貼回機鼻
 
 // 每座小砲屬於哪一區：那一區壞了，那座砲就不能打。照砲座站的位置分；塔樓上的跟艦橋，貼著副砲塔的跟副砲塔。
 const SIDE = (a, b) => ({ odd: a, even: b }); // 經典版的編號：單數在右舷、雙數在左舷，中線上的另外寫
@@ -86,7 +86,7 @@ export default async function (d, { find }) {
   L0.setExtras({ ...L0.getExtras(), mounts: mountsOf(L0.getExtras()).map(({ loose, ...q }) => ({ ...q, zone: zoneOfMount(q.id) })) });
   for (const [n, [part, zone, magazine]] of Object.entries(TURRETS)) { const t = find(d, n); t.setExtras({ ...t.getExtras(), part, zone, ...(magazine && { magazine }) }); }
   const sup = find(d, 'super');
-  doors(d); shift(find(d, 'S1_m'), around([0, 15.49, -7.08], [0.45, 0.65, 0.12]), 2, [0, 0, -0.08]); prop(d, 4);
+  doors(d); shift(find(d, 'S1_m'), around([0, 15.49, -7.08], [0.45, 0.65, 0.12]), 2, [0, 0, -0.08]);
   boxes(sup, 'vc', TROLLEY, STEEL); add(sup, 'vc', SHAFT.flatMap((q) => rodQuads(...q)), RED);
   shift(sup, around([0, 26.33, 18.12], [1.6, 0.85, 0.9]), 3, [0, 0, 0.36]); // 煙囪前面的汽笛平台，靠回煙囪
   shift(sup, around([0, 25.3, 40], [5.5, 0.65, 0.7]), 5, [0, -0.22, 0]); // 後艦橋的測距儀，坐回塔頂
@@ -186,7 +186,7 @@ function rigging(d, find) {
 export function close(d, { find }) {
   const hull = find(d, 'hull'); rigging(d, find); wells(find(d, 'fine'), 36);
   for (const x of [1, -1]) drop(hull, around([x * 5.07, 9.5, 63.25], [1.9, 1, 4.1]), 9); // 三號砲塔底下的通風筒與艙蓋：平常藏在砲塔裡，留著會浮在砲塔井上
-  doors(d); shift(find(d, 'S1_m'), around([0, 15.49, -7.08], [0.45, 0.65, 0.12]), 2, [0, 0, -0.08]); prop(d, 4);
+  doors(d); shift(find(d, 'S1_m'), around([0, 15.49, -7.08], [0.45, 0.65, 0.12]), 2, [0, 0, -0.08]);
   boxes(hull, 'vc', [...TROLLEY, ...CHOCKS], STEEL); add(hull, 'vc', SHAFT.flatMap((q) => rodQuads(...q)), RED);
   boxes(find(d, 'part_ha127o'), 'vc', WHEEL, STEEL); boxes(find(d, 'part_ha127'), 'vc', BREECH, STEEL);
   // 砲塔側面飄在半空的鉚釘（每顆 3 個三角形），拿掉；留下的都貼在牆上

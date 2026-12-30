@@ -38,12 +38,15 @@ export function turretNode(doc, L0, t, p, close) {
   (p.guns || []).forEach((g, i) => { if (g.fixed) { node(`muzzle_${t.id}_${i}`, T).setTranslation(g.at.map((x, k) => x + g.muzzle[k])).setExtras({ dir: [0, 0, -1] }); return; } const G = node(`${t.id}g${i}`, T); G.setTranslation(g.at).setExtras({ pivot: g.at, axis: [1, 0, 0], ...limit(p.guns[i].pitch, [-0.1, 0.8, 0.1]) }); node(`${t.id}g${i}_m`, G, mesh.guns[i]); const z = node(`muzzle_${t.id}_${i}`, G); z.setTranslation(g.muzzle).setExtras({ dir: [0, 0, -1] }); });
   return T;
 }
+const baseOf = (repo, m) => [...linear(repo.paint(m.base, m.pack).srgb.map((x) => x / 255)), 1];
+// 匯入的模型放了零件庫的零件：材質檔自己指定底色（base）的，照漆色表上色。沒有這一步，水上機會變成船的灰色
+export function tintBase(doc, repo) { for (const x of doc.getRoot().listMaterials()) { const m = repo?.materials?.get(x.getExtras().lib); if (m?.base && !x.getBaseColorTexture()) x.setBaseColorFactor(baseOf(repo, m)); } }
 async function assemble(repo, e, P, details, { level, root = 'LOD0', box = null, farDetails = [], known = details }) {
   const doc = new Document(); doc.createBuffer(); const scene = doc.createScene('scene'); doc.getRoot().setDefaultScene(scene);
   const L0 = doc.createNode(root); scene.addChild(L0); const tpl = e.spec.template || P.type; const mod = await import(`./templates/${tpl}.mjs`).catch((x) => { throw new Error(`${e.ref} 的樣板 ${tpl} 載不進來：${x.message}`); });
   const body = mod.body(P, { level }); // { 節點名: 湯清單 }
   if (P.dims.deckColor) material(doc, 'deck', P.dims.deckLib || 'wood-deck').setBaseColorFactor([...linear(repo.paint(P.dims.deckColor, e.pack).srgb.map((x) => x / 255)), 1]); // 甲板的底色：漆色表的代號
-  const tinted = [...repo.materials.values()].filter((m) => m.base).map((m) => material(doc, m.kind, m.id).setBaseColorFactor([...linear(repo.paint(m.base, m.pack).srgb.map((x) => x / 255)), 1])); // 材質自己指定底色（漆色表的代號）
+  const tinted = [...repo.materials.values()].filter((m) => m.base).map((m) => material(doc, m.kind, m.id).setBaseColorFactor(baseOf(repo, m))); // 材質自己指定底色（漆色表的代號）
   const node = (name, parent, soups) => { const n = doc.createNode(name); if (soups?.some((s) => s.p.length)) n.setMesh(meshOf(doc, name, soups)); parent.addChild(n); return n; };
   for (const [name, soups] of Object.entries(body)) node(name, L0, soups);
   const far = Object.entries(body).filter(([n]) => n !== 'fine').flatMap(([, l]) => l).map((s) => ({ ...s })); const push = (soups, at, yaw) => soups.forEach((s) => far.push(moved(s, at, yaw))); const deck = deckOf(P); const close = root === 'CLOSE';
