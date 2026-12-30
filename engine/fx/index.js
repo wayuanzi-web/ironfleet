@@ -3,7 +3,7 @@ import { GRAIN, RING_NAMES, makeGlare, makeKnob, ringOf } from './director/ratio
 import { gather, merge, onUnit, standing } from './director/gather.js';
 import { familyOf, find, look } from './director/pick.js';
 import { PARTS } from './director/parts.js';
-import { measure, shakeOf } from './director/size.js';
+import { measure } from './director/size.js';
 import { makeDecals } from './draw/decals.js';
 import { TRIS, makeGpu } from './draw/gpu.js';
 import { makePool } from './draw/pool.js';
@@ -12,7 +12,9 @@ import { SOLID_TRIS, makeLight, makeSolidGpu } from './draw/solidgpu.js';
 import { makeSolids, toss } from './draw/solids.js';
 import { makeSea } from './sea/index.js';
 import { makeNoise } from '../base/look/noise.js';
-import { heavy, loops, recipeOf } from './audio/recipes.js';
+import { makeEars, makeWarm } from './audio/ears.js';
+import { fuse } from './audio/layers.js';
+import { loops, recipeOf } from './audio/recipes.js';
 import { blend, hash, stream } from './rand.js';
 export { RECIPES } from './audio/recipes.js';
 /** @typedef {import('./director/types.js').Cue} Cue */
@@ -23,8 +25,8 @@ export { RECIPES } from './audio/recipes.js';
 /** @typedef {import('./director/types.js').Scale} Scale */
 /** @typedef {import('./director/parts.js').Ctx} Ctx */
 /** @typedef {import('../public.d.ts').FxHost} FxHost */
-/** 一格最多開幾個新的；一個效果最多接著叫幾層；一直響的最多幾個 */
-const NEW = 64, DEEP = 2, LOOPS = 6;
+/** 一格最多開幾個新的；一個效果最多接著叫幾層 */
+const NEW = 64, DEEP = 2;
 /** 爆在多深的水裡，水面上就看不到火；到不了水面的零件 */
 const SUNK = new Set(['feather', 'patch', 'deep']), DRY = new Set(['flash', 'ball', 'puff', 'spark', 'chip', 'bits', 'wave', 'embers', 'lit', 'steam', 'pillar', 'column']), sunk = (/** @type {boolean} */ wet, /** @type {{ depthM?: number }} */ q, /** @type {{ band: string }} */ z) => wet && (q.depthM ?? 0) > 0 && SUNK.has(z.band);
 
@@ -33,12 +35,12 @@ const SUNK = new Set(['feather', 'patch', 'deep']), DRY = new Set(['flash', 'bal
  *   scene: any, table: Readonly<Record<string, Spec>>, defaults: any, scale: Scale, fog: any,
  *   unit?: (id: string) => any, hull?: (id: string) => any, weapon?: (id: string) => any,
  *   surface?: (x: number, z: number) => number, ground?: (x: number, z: number) => number, wind?: (x: number, y: number, z: number, out: { x: number, y: number, z: number }) => void,
- *   shared?: any, gl?: any, light?: any, lamps?: readonly any[], sound?: any, shake?: (size: number, inSec: number, sec: number) => void, buzz?: (strong: number) => void, calm?: () => { flash?: boolean, shake?: boolean },
- *   tier?: { detail: number, particles: number, tris: number }, world?: () => ({ fires?: any, slicks?: any, wrecks?: any } | null), ledger?: import('../public.d.ts').MemoryLedger, note?: (what: string, why: string) => void, stepSec?: number, noise?: any,
+ *   shared?: any, gl?: any, light?: any, lamps?: readonly any[], sound?: any, shake?: (size: number, inSec: number, sec: number) => void, buzz?: (ms: number) => void, calm?: () => { flash?: boolean, shake?: boolean, buzz?: boolean }, marks?: () => boolean,
+ *   tier?: { detail: number, particles: number, tris: number, voices?: number }, world?: () => ({ fires?: any, slicks?: any, wrecks?: any } | null), ledger?: import('../public.d.ts').MemoryLedger, note?: (what: string, why: string) => void, stepSec?: number, noise?: any,
  *   sheet?: (file: string) => Promise<ArrayBuffer> }} FxOptions
- * `table`＝全部的效果檔；`unit`／`hull`／`weapon`＝查那一型的資料檔；`surface`／`ground`＝海面、地面多高；`calm`＝設定裡「閃光少一點」「晃動少一點」（晃動少＝沒有熱浪）；`world`＝持續的火、油、船骸（快照自己帶了 `world` 就用快照的）；`gl`＝底座的 `base.view.renderer`，給了才有互動海面，沒給的水面全部用貼花；`sheet`＝火球貼圖序列的檔名換內容，和 `gl` 兩樣都有才用，沒有就全用團塊
+ * `table`＝全部的效果檔；`unit`／`hull`／`weapon`＝查那一型的資料檔；`surface`／`ground`＝海面、地面多高；`calm`＝設定裡「閃光少一點」「晃動少一點」（晃動少＝沒有熱浪，鏡頭那一成由底座降）與「手機震動」開著嗎（沒寫＝開）；`buzz`＝手機震幾毫秒；`marks`＝這一場要不要命中提示音（沒寫＝要）；`world`＝持續的火、油、船骸（快照自己帶了 `world` 就用快照的）；`gl`＝底座的 `base.view.renderer`，給了才有互動海面，沒給的水面全部用貼花；`sheet`＝火球貼圖序列的檔名換內容，和 `gl` 兩樣都有才用，沒有就全用團塊
  */
-/** @param {FxOptions} o @returns {FxHost & { clear(): void, light(l: any): void, sea(s: any): void, dispose(): void, detail(t: { detail: number }): void, readonly stat: any, readonly water: import('./sea/index.js').Sea | null }} */
+/** @param {FxOptions} o @returns {FxHost & { clear(): void, warm(): number, light(l: any): void, sea(s: any): void, dispose(): void, detail(t: { detail: number }): void, readonly stat: any, readonly water: import('./sea/index.js').Sea | null }} */
 export function makeFx(o) {
   const { table, defaults: D, scale: K } = o, stepSec = o.stepSec ?? 1 / 60, tier = o.tier ?? { detail: 4, particles: 4000, tris: 155000 }, note = o.note ?? (() => {});
   const none = () => undefined, surface = o.surface ?? (() => 0), ground = o.ground ?? (() => -1e4), W = { x: 0, y: 0, z: 0 }, said = new Set();
@@ -50,6 +52,7 @@ export function makeFx(o) {
   const cells = tier.tris >= 150000 ? [256, 256] : tier.tris >= 40000 ? [256, 122] : tier.tris >= 20000 ? [192, 86] : null, sea = o.gl && o.shared && cells ? makeSea({ scene: o.scene, gl: o.gl, shared: o.shared, noise: { value: noise }, sim: cells[0], mesh: cells[1], k: K.sea, ledger: o.ledger }) : null;
   const gpu = makeGpu({ sheets, scene: o.scene, fog: o.fog, shared: o.shared, pool, marks: decals.rows, ledger: o.ledger, noise }); if (o.shared) gpu.sea(o.shared); if (o.light) { gpu.light(o.light); sun.set(o.light); }
   const knob = makeKnob(), glare = makeGlare(K.flash); let detail = tier.detail;
+  const ears = makeEars({ sound: o.sound, shake: o.shake, buzz: o.buzz, scale: K, voices: tier.voices ?? 32, buzzOn: () => o.calm?.().buzz !== false, marks: o.marks ?? (() => true) }), warm = makeWarm(o.sound);
 
   /**
    * 正在演的一個
@@ -59,9 +62,11 @@ export function makeFx(o) {
   let now = -Infinity, step = -1, eye = [0, 0, 0], fwd = [0, 0, -1], tanHalf = 0.5, real = 0, wide = 16 / 9, /** @type {any} */ snap = null, alpha = 1, born = 0;
   /** @type {{ p: readonly number[], color: readonly number[], power: number, radiusM: number, sizeM?: number, far: number }[]} */ let lamps = [];
   /** @type {Cue[]} */ const waiting = [];
-  const veil = { white: 0, fog: 0, lens: 0, wide: 1 }, /** @type {{ id: string, t: number, at: readonly number[] }[]} */ heard = [];
+  const veil = { white: 0, fog: 0, lens: 0, wide: 1 };
   const dist = (/** @type {readonly number[]} */ p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]), calmOn = () => !!o.calm?.().flash;
 
+  /** 照亮周圍幾秒：開了「閃光少一點」時一樣亮，但慢慢亮、慢慢暗，所以至少 0.8 秒 @param {Spec} s */
+  const lit = s => (s.lightSec ? Math.max(s.lightSec, calmOn() ? 0.8 : 0) : 0);
   /** 那一刻從哪裡噴：釘在單位或彈上的，照它現在的位置往回推 @param {Live} L @param {number} t */
   function source(L, t) {
     const u = L.unit !== null ? snap?.units.get(L.unit) : null, s = L.shot !== null ? snap?.shots.get(L.shot) : null, back = t - now;
@@ -96,33 +101,31 @@ export function makeFx(o) {
     let dir = wet && q.medium !== 'skin' && q.medium !== 'inside' && !hold && spec.family === 'blast' ? [0, 1, 0] : nrm; if (q.medium === 'ground' && spec.family !== 'muzzle') dir = [nrm[0] * 0.5, 0.5 + nrm[1] * 0.5, nrm[2] * 0.5]; const l = Math.hypot(dir[0], dir[1], dir[2]) || 1; dir = dir.map(v => v / l);
     // 爆在夠深的水裡：火、煙、震波、飛出來的碎片都到不了水面，只剩水的零件
     const parts = sunk(wet, q, z) ? all.filter(p => !DRY.has(p.p)) : all;
-    const unit = c.unit !== undefined && (c.local || hold || spec.family === 'muzzle') ? c.unit : null, u = unit !== null ? snap?.units.get(unit) : null, long = Math.max(0, ...parts.map(p => (p.t ?? 0) + (PARTS[p.p]?.run === 'once' ? 0 : p.dur ?? 0)), spec.lightSec && !hold ? spec.lightSec : 0);
+    const unit = c.unit !== undefined && (c.local || hold || spec.family === 'muzzle') ? c.unit : null, u = unit !== null ? snap?.units.get(unit) : null, long = Math.max(0, ...parts.map(p => (p.t ?? 0) + (PARTS[p.p]?.run === 'once' ? 0 : p.dur ?? 0)), !hold ? lit(spec) : 0);
     // 移動中的：打在船上的跟著船走；空中的跟著彈走一小段；其他釘在原地
     const vel = u ? [...u.vel] : spec.family === 'break' && q.medium === 'air' && q.vel ? [...q.vel] : [0, 0, 0], local = c.local ?? (u ? unlocal(u, c.at) : null);
     const L = /** @type {Live} */ ({ spec, z, q, parts, t0: c.t, end: hold ? c.t + sec : c.t + long, stop: c.t + (hold ? sec : long), at: [...c.at], local, unit, shot: c.shot ?? null, vel, dir, seed: blend(c.seed, hash(spec.id)), ring: 0, hand: !!c.hand, wet, floor, slope: q.medium === 'ground' ? nrm : [0, 1, 0], fed: new Map(), gone: 0, voice: null, deep, key: c.key ?? null, hold, seen: { p: [...c.at], v: vel } });
     L.ring = ringOf(dist(c.at), z.L, detail, L.hand || deep === 0 && spec.priority === 3 && z.L >= 300, K.rings, knob.now().reach);
     parts.forEach((p, i) => { const k = PARTS[p.p]; if (!k) { note('效果', `${spec.id} 有不認得的零件 ${p.p}`); return; } if (k.run === 'once') k.make(context(L, stream(blend(L.seed, i + 1))), p, c.t + (p.t ?? 0), 0, i); else L.fed.set(p, c.back ? -c.back : 0); });
-    say(L); jolt(L); if (deep < DEEP) for (const id of then) start({ ...c, id, key: null, sec: undefined, seed: blend(L.seed, 77) }, deep + 1);
+    say(L); if (deep < DEEP) for (const id of then) start({ ...c, id, key: null, sec: undefined, seed: blend(L.seed, 77) }, deep + 1);
     if (L.end > c.t) live.push(L); return L;
   }
   /** 世界 → 單位自己的座標 @param {any} u @param {readonly number[]} at */
   const unlocal = (u, at) => onUnit({ pos: [0, 0, 0], rot: [-u.rot[0], -u.rot[1], -u.rot[2], u.rot[3]] }, [at[0] - u.pos[0], at[1] - u.pos[1], at[2] - u.pos[2]]);
 
-  /** 聲音：照音速晚到由底座算；同一處同一瞬間的只出一聲 @param {Live} L */
+  /** 出聲與震動：先排隊，照音速走到鏡頭才出來。自己坐的那一台被打中立刻晃 @param {Live} L */
   function say(L) {
-    if (!o.sound || !L.spec.sound) return; const id = recipeOf(L.spec.sound, L.z.S); if (!id || loops(id)) return;
-    while (heard.length && heard[0].t < now - 1) heard.shift(); if (heard.filter(h => h.id === id && Math.abs(h.t - L.t0) < 0.1 && Math.hypot(h.at[0] - L.at[0], h.at[1] - L.at[1], h.at[2] - L.at[2]) < 250).length >= 2) return; heard.push({ id, t: L.t0, at: L.at });
-    o.sound.play(id, { at: L.at, gain: L.deep ? 0.6 : 1, pitch: 0.93 + (L.seed % 97) / 97 * 0.14, priority: L.hand ? 3 : L.spec.priority }, { t: L.t0, blast: heavy(id) });
+    const { spec, q, z } = L, id = spec.sound ? recipeOf(spec.sound, z.S) : '', me = snap?.player?.unit ?? null, mine = me !== null ? snap?.units.get(me) : null, felt = !!spec.shake && L.deep < 2;
+    const own = !!mine && (L.unit === me || q.medium !== 'air' && Math.hypot(mine.pos[0] - L.at[0], mine.pos[1] - L.at[1], mine.pos[2] - L.at[2]) < 4), sea = q.medium === 'surface' || q.medium === 'under', sunk = q.medium === 'under' || q.medium === 'surface' && (q.depthM ?? 0) > 0.5;
+    const w = { t: L.t0, at: L.at, own: false, hand: L.hand, prio: spec.priority, gain: L.deep ? 0.6 : 1, pitch: 0.93 + (L.seed % 97) / 97 * 0.14, noise: null, ballM: 0 };
+    // 爆炸自己有「屑」那一層，跟著演的碎片不再出聲
+    if (id && !loops(id) && !(L.deep && spec.sound === 'crackle')) ears.add({ ...w, noise: { name: spec.sound ?? '', S: z.S, wet: sea || sunk, sunk, air: q.medium === 'air', mat: q.mat, plumeM: z.plumeM, waitSec: z.waitSec, periodSec: z.periodSec } });
+    if (felt) ears.add({ ...w, own, ballM: z.ballM });
   }
-  /** 震動跟著震波到；自己坐的那一台被打中就立刻 @param {Live} L */
-  function jolt(L) {
-    if (!L.spec.shake || L.deep > 1) return; const me = snap?.player?.unit ?? null, own = me !== null && (L.unit === me || L.q.medium !== 'air' && snap?.units.get(me) && Math.hypot(...[0, 1, 2].map(i => snap.units.get(me).pos[i] - L.at[i])) < 4), d = own ? 0 : dist(L.at), size = shakeOf(d, L.z.ballM, K); if (size < 0.03) return;
-    o.shake?.(size, own ? 0 : Math.max(0, d / K.soundMps - Math.max(0, now - L.t0)), 0.5); if (own || size > 0.6) o.buzz?.(size);
-  }
-  /** 一直響的：只留最近的幾個 */
+  /** 一直響的：火越大越響；快爆的嘶聲跟著倒數走 */
   function hum() {
-    if (!o.sound) return; const want = live.filter(L => L.hold && L.spec.sound && loops(recipeOf(L.spec.sound, L.z.S)) && now >= L.t0 && now < L.stop).map(L => ({ L, d: dist(L.seen.p) })).filter(x => x.d < 1500).sort((a, b) => a.d - b.d).slice(0, LOOPS), on = new Set(want.map(x => x.L));
-    for (const L of live) if (L.voice && !on.has(L)) { L.voice.stop(0.4); L.voice = null; } for (const { L } of want) if (!L.voice) L.voice = o.sound.play(recipeOf(L.spec.sound ?? '', L.z.S), { at: L.unit === null ? L.at : undefined, follow: L.unit ?? undefined, loop: true, priority: 1 }, { t: now });
+    const list = []; for (const L of live) { const id = L.hold && L.spec.sound && now >= L.t0 && now < L.stop ? recipeOf(L.spec.sound, L.z.S) : ''; if (id && loops(id)) list.push({ id, d: dist(L.seen.p), at: L.at, unit: L.unit ?? undefined, holder: L, ...(L.spec.id === D.events['cookoff-start']?.[0] ? fuse(L.stop - now) : { gain: L.q.fire === undefined ? 1 : 0.35 + 0.65 * L.q.fire, pitch: 1 }) }); }
+    ears.hum(list, live);
   }
   /** 往前走到現在：一直冒的補上這一格該出生的，撐著的重畫 @param {Live} L */
   function run(L) {
@@ -138,11 +141,11 @@ export function makeFx(o) {
       // 太久沒畫（切到背景、跳過一段）：看不到的那一截不補
       if (now - from - last > 60) last = now - from - 60; let n = 0; for (; from + last <= Math.min(now, to) && n < 400; n++, last += 1 / rate) { const t = from + last; k.make({ ...context(L, stream(blend(L.seed, Math.round(last * 1000) * 31 + i))), gap, every: 1 / rate }, p, t, last, n); } L.fed.set(p, last);
     });
-    const sec = L.spec.lightSec ?? 0; if (!sec || now < L.t0 || sunk(L.wet, L.q, L.z)) return; const age = now - L.t0;
-    if (!L.hold && age < sec) { const soft = calmOn() ? Math.min(1, age / 0.3) : 1, k = (1 - age / sec) ** 1.5 * soft; lamps.push({ p: [here[0], here[1] + L.z.ballM * 0.4, here[2]], color: [1, 0.62, 0.3], power: 60 * Math.max(L.z.ballM, 0.5) ** 2 * k, radiusM: Math.min(3000, 60 * L.z.S), sizeM: L.z.ballM * 1.2, far: dist(here) / (L.hand ? 4 : 1) }); }
+    const sec = lit(L.spec); if (!sec || now < L.t0 || sunk(L.wet, L.q, L.z)) return; const age = now - L.t0;
+    if (!L.hold && age < sec) { const k = calmOn() ? Math.min(1, age / 0.3, (sec - age) / 0.4) : (1 - age / sec) ** 1.5; lamps.push({ p: [here[0], here[1] + L.z.ballM * 0.4, here[2]], color: [1, 0.62, 0.3], power: 60 * Math.max(L.z.ballM, 0.5) ** 2 * k, radiusM: Math.min(3000, 60 * L.z.S), sizeM: L.z.ballM * 1.2, far: dist(here) / (L.hand ? 4 : 1) }); }
     else if (L.hold && L.spec.family === 'fire' && (L.q.fire ?? 0.7) > 0.35) { const k = calmOn() ? 0.85 : 0.75 + 0.25 * Math.sin(now * 13 + L.seed % 7) * Math.sin(now * 7.7), r = L.q.sizeM ?? L.z.ballM * 2; lamps.push({ p: [here[0], here[1] + r, here[2]], color: [1, 0.5, 0.18], power: 26 * r * r * k * (L.q.fire ?? 0.7), radiusM: Math.min(1500, r * 40), sizeM: r * 0.8, far: dist(here) }); }
   }
-  function clear() { for (const L of live) L.voice?.stop(0.1); live = []; kept.clear(); shots.clear(); heard.length = 0; pool.clear(); decals.clear(); solids.clear(); sea?.clear(); lamps = []; glare.clear(); now = -Infinity; step = -1; for (const l of o.lamps ?? []) l.intensity = 0; gpu.frame(0, 0, 0, eye, { white: 0, fog: 0, lens: 0, wide }, [], false); solidGpu.frame({ chips: 0, towers: 0, shells: 0 }, eye); }
+  function clear() { for (const L of live) L.voice?.stop(0.1); live = []; kept.clear(); shots.clear(); ears.clear(); pool.clear(); decals.clear(); solids.clear(); sea?.clear(); lamps = []; glare.clear(); now = -Infinity; step = -1; for (const l of o.lamps ?? []) l.intensity = 0; gpu.frame(0, 0, 0, eye, { white: 0, fog: 0, lens: 0, wide }, [], false); solidGpu.frame({ chips: 0, towers: 0, shells: 0 }, eye); }
 
   /** 這一格收到的開演：等鏡頭定了才開，遠近才算得對。近的先開；同一座幾秒內回報兩次的大爆炸只演一次 */
   function open() {
@@ -162,13 +165,13 @@ export function makeFx(o) {
 
   return {
     onEvents(evs, s) {
-      snap = s; waiting.push(...gather(evs, s, book, id => shots.get(id))); if (now === -Infinity) now = s.t - stepSec; pool.at(now);
+      snap = s; ears.mark(/** @type {any[]} */ (evs).filter(e => e.kind === 'hit' && e.hand && e.impact).map(e => e.impact.result)); waiting.push(...gather(evs, s, book, id => shots.get(id))); if (now === -Infinity) now = s.t - stepSec; pool.at(now);
       for (const e of /** @type {any[]} */ (evs)) if (e.kind === 'cookoff-cancel') for (const L of live) if (L.unit === e.target || L.unit === e.who) if (L.spec.id === D.events['cookoff-start'][0]) { L.stop = L.end = Math.min(L.stop, now); }
     },
     frame(f, cam) {
       const s = f.snap, t = s.t - (1 - f.alpha) * stepSec; if (t < now - 0.5) clear(); snap = s; alpha = f.alpha; now = t; real += f.dt; eye = [cam.pos[0], cam.pos[1], cam.pos[2]]; fwd = onUnit({ pos: [0, 0, 0], rot: /** @type {any} */ (cam.rot) }, [0, 0, -1]); tanHalf = Math.tan(cam.fovDeg * Math.PI / 360); const cv = typeof innerWidth === 'number' ? innerWidth / Math.max(1, innerHeight) : 16 / 9; wide = cv;
       pool.at(now); open(); if (s.step !== step) { settle(s); step = s.step; shots.clear(); for (const x of s.shots.values()) shots.set(x.id, [...x.pos]); }
-      lamps = []; veil.white = veil.fog = veil.lens = 0; veil.wide = wide; for (const L of live) run(L); live = live.filter(L => { const on = now < L.end || (L.key !== null && kept.get(L.key) === L); if (!on && L.voice) { L.voice.stop(0.4); L.voice = null; } return on; }); hum();
+      lamps = []; veil.white = veil.fog = veil.lens = 0; veil.wide = wide; for (const L of live) run(L); live = live.filter(L => { const on = now < L.end || (L.key !== null && kept.get(L.key) === L); if (!on && L.voice) { L.voice.stop(0.4); L.voice = null; } return on; }); hum(); ears.frame({ now, dt: f.dt, ear: eye, water: cam.medium === 'water', rate: s.rate ?? 1 });
       for (const m of sea?.frame(now) ?? []) decals.add(m); solidGpu.frame(solids.draw(now, eye), eye);
       veil.white = Math.max(veil.white, glare.level(real)); const n = pool.draw(now, eye, fwd), m = decals.draw(now, eye);
       // 會動的光：名額固定，只搬位置與強度
@@ -180,10 +183,11 @@ export function makeFx(o) {
       return { stop() { if (L) { L.stop = Math.min(L.stop, now); L.end = L.stop; } } };
     },
     knob, get cost() { const c = solids.stat; return { particles: pool.stat.live, tris: pool.stat.live * TRIS.bit + decals.stat.live * TRIS.mark + c.chips * SOLID_TRIS.chip + c.towers * SOLID_TRIS.tower + c.shells * SOLID_TRIS.shell + (sea?.tris ?? 0), draws: gpu.draws + solidGpu.draws + (sea?.draws ?? 0) }; },
+    /** 載入頁叫到回 0 為止：先把聲音算好，一次一份，第一次爆炸才不會卡 */ warm,
     /** 換一段、還原存檔：全部收掉，下一格照狀態重新長出來 */ clear() { waiting.length = 0; clear(); },
     /** @param {any} l `world.light` */ light(l) { gpu.light(l); sun.set(l); }, /** @param {any} s `world.shared` */ sea: s => gpu.sea(s),
     /** 換畫質檔的細節（片數名額要重開才會變） @param {{ detail: number }} t */ detail(t) { detail = t.detail; },
-    get stat() { return { live: live.length, born, bits: pool.stat, marks: decals.stat, flashes: glare.stat, solids: solids.stat, sea: sea?.win ?? null, sent: gpu.sent, rolls: [...(sheets?.ready ?? [])], loading: !!sheets?.busy, haze: gpu.heat.live, bytes: gpu.bytes + solids.bytes + (sea?.bytes ?? 0), rings: live.map(L => RING_NAMES[L.ring]), white: veil.white }; },
+    get stat() { return { live: live.length, born, bits: pool.stat, marks: decals.stat, flashes: glare.stat, solids: solids.stat, sea: sea?.win ?? null, sent: gpu.sent, rolls: [...(sheets?.ready ?? [])], loading: !!sheets?.busy, haze: gpu.heat.live, bytes: gpu.bytes + solids.bytes + (sea?.bytes ?? 0), rings: live.map(L => RING_NAMES[L.ring]), white: veil.white, ears: ears.stat }; },
     /** 互動海面本身：測試讀數字用，沒有就是 null */ get water() { return sea; },
     dispose() { clear(); gpu.dispose(); solidGpu.dispose(); sea?.dispose(); if (!o.noise) noise.dispose(); },
   };
