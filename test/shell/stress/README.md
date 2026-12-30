@@ -9,7 +9,7 @@
 | `pilot.js` | 自動飛：在場子上空來回，鍵一直按著 |
 | `report.js` | 要跑哪幾格、數字怎麼算、怎麼寫成字（純函式） |
 | `page.js`、`index.html` | 頁面。每一格開一份真的外殼，量完整套關掉 |
-| `blocks.mjs` | 還沒做的模型：照手冊7 預算表的三角形數做方塊 |
+| `blocks.js` | 還沒做的模型：照手冊7 預算表的三角形數，在頁面裡現做方塊，不放進公開的檔 |
 | `pack.mjs`、`build.mjs` | 打包；`open.mjs` 給瀏覽器測試開 |
 | `sim.mjs` | 不開瀏覽器跑：`node test/shell/stress/sim.mjs all 60` |
 

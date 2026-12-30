@@ -7,6 +7,7 @@ import { makeVault } from '../../../engine/save/db.js';
 import { loadAll } from '../../padkit/page.js';
 import { air } from '../seat-air.js';
 import { BEHAVIORS, SENSE, WEAPONS } from './arms.js';
+import { blocks } from './blocks.js';
 import { CAMPAIGN, FILES, pickOf, reader, SCENES, WORDS } from './field.js';
 import { LOW, makePilot } from './pilot.js';
 import { COLUMNS, jobs, keyOf, middle, nameOf, pace, textOf } from './report.js';
@@ -16,6 +17,8 @@ const BASE = new URL('../../../', import.meta.url), get = async (/** @type {stri
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id)), wait = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 const [pads, fx, model, about, ...list] = await Promise.all([loadAll(String(BASE)), json('fx-table.json'), json('model.json'), json('about.json'), ...FILES.map(json)]);
 Object.assign(pads.data.lang, WORDS);
+const box = blocks(), own = new Map([...box.files].map(([f, b]) => [f, URL.createObjectURL(new Blob([b], { type: 'model/gltf-binary' }))])); // 方塊現做，用頁面自己的位址給底座抓
+const rowOf = (/** @type {string} */ id) => box.rows[id] ?? model.rows[id] ?? { ...box.rows[box.small], id };
 const campaign = openCampaign(reader(Object.fromEntries(FILES.map((f, i) => [f, list[i]]))), CAMPAIGN), NAMES = Object.fromEntries(SCENES.map((s) => [s.id, s.name]));
 
 // —— 結果留在這支手機上 ——
@@ -50,7 +53,7 @@ async function one(j, say) {
   save.setSettings({ view: { quality: j.tier } }); await save.clearBattle();
   const s = shell = openShell({
     root: $('r'), canvas: /** @type {HTMLCanvasElement} */ ($('c')), campaign, engine: about.engine, content: about.content, save, pads, limits: limitsOf(j), fx: { ...fx, sheet: (f) => get(`packs/common/fx/tex/${f}`).then((r) => r.arrayBuffer()) },
-    models: { row: (id) => (plain ? { ...model.rows[model.small], id } : model.rows[id]), asset: (f) => new URL((model.own.includes(f) ? model.blocks : model.assets) + f, BASE).href }, terrain: (id, f) => new URL(`packs/pacific/terrain/${id}/${f}`, BASE).href,
+    models: { row: (id) => (plain ? { ...box.rows[box.small], id } : rowOf(id)), asset: (f) => own.get(f) ?? new URL(model.assets + f, BASE).href }, terrain: (id, f) => new URL(`packs/pacific/terrain/${id}/${f}`, BASE).href,
     behaviors: /** @type {any} */ (BEHAVIORS), weapons: /** @type {any} */ (WEAPONS), sense: SENSE, seats: { air }, title: () => ({ title: 'stress.title', brief: ['stress.brief'], goal: 'stress.goal' }), home: () => {}, note: (w, d) => { if (/broken|sim|fx|stage/.test(w)) bad.push(`${w} ${/** @type {any} */ (d)?.message ?? d}`); },
   });
   try {

@@ -2,5 +2,5 @@
 import { dist, keysNow } from '../demo/dist.mjs';
 import { FILES, TERRAIN } from './field.js';
 import { files } from './pack.mjs';
-const keys = keysNow(), { made, blocks, none } = await files(process.argv[2] ?? '../../assets/', (name) => keys[name]);
-dist({ take: [...FILES, ...TERRAIN.flatMap((t) => ['height.bin', 'ground.png'].map((f) => `packs/pacific/terrain/${t}/${f}`)), ...['arms.js', 'content.js', 'seat-air.js', ...['arms.js', 'field.js', 'page.js', 'pilot.js', 'report.js'].map((f) => `stress/${f}`)].map((f) => `test/shell/${f}`)], page: 'test/shell/stress/index.html', made: { ...made, ...Object.fromEntries([...blocks].map(([f, b]) => [`blocks/${f}`, b])) }, none });
+const keys = keysNow(), { made, none } = files(process.argv[2] ?? '../../assets/', (name) => keys[name]);
+dist({ take: [...FILES, ...TERRAIN.flatMap((t) => ['height.bin', 'ground.png'].map((f) => `packs/pacific/terrain/${t}/${f}`)), ...['arms.js', 'content.js', 'seat-air.js', ...['arms.js', 'blocks.js', 'field.js', 'page.js', 'pilot.js', 'report.js'].map((f) => `stress/${f}`)].map((f) => `test/shell/${f}`)], page: 'test/shell/stress/index.html', made, none });
