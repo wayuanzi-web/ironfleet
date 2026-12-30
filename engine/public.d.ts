@@ -47,6 +47,8 @@ export interface AiSkill {
   readonly attackers: { readonly air: number; readonly ship: number; readonly fixed: number; readonly vehicle: number }; readonly arriveGapSec: number;
   readonly intelErr: number;
   readonly decoy: { readonly vsPlayer: number; readonly byEnemy: number };
+  /** 核心給電腦駕駛的：現在咬玩家的已經滿了、或前一群才剛到，還沒輪到自己。可以靠近、繞，對玩家開火會被核心擋下；打別人不受影響。戰役檔不寫這一格 */
+  readonly hold?: boolean;
 }
 /** `level` 只抄進紀錄與戰績，核心不拿來判斷；友軍固定用普通 */
 export interface Difficulty { readonly level: DifficultyLevel; readonly enemy: AiSkill; readonly ally: AiSkill }

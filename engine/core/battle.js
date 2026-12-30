@@ -11,6 +11,7 @@ import { makeGrid } from './grid.js';
 import { magazine, stamp, around, heavy, INFLIGHT } from './shots.js';
 import { shaped, dueNow, mend } from './damage.js';
 import { beginHold, openHold } from './hold.js';
+import { beginCrowd, openCrowd } from './crowd.js';
 import { beginWaves, openWaves } from './waves.js';
 import { mark, again, zoneBlame, lifeBlame, newsBlame, tagOf, press as pressed, pressTag, passBy, passIn, pushed, wound, BURN } from './credit.js';
 import { judge, out as outOf, isMount, PASS } from './conditions.js';
@@ -60,7 +61,7 @@ function fresh(setup, parts) {
     me: { unit: mine, seated: false, seat: '', preset: '', assists: /** @type {string[]} */ ([]), feel: 'arcade', since: 0, held: /** @type {Record<string, any>} */ ({}), auto: /** @type {Record<string, boolean>} */ ({}), /** 駕駛方式：`auto:level` 的 `level`；沒開是空的 */ pilot: '', hold: /** @type {Record<string, number>} */ ({}),
       target: /** @type {{ unit: number, zone?: string } | null} */ (null), key: /** @type {'leave' | 'now' | 'retry' | null} */ (null), left: false, fast: false, lost: -1, kind: /** @type {'end' | 'ai-takeover' | 'trip' | null} */ (null), needs: true, /** 當場換一架：換過幾次、第幾步回來（沒在等是 -1）、回來坐哪裡 */ fell: 0, back: -1, again: /** @type {{ seat: string, preset: string, assists: string[], feel: string, auto: Record<string, boolean> } | null} */ (null), refill: /** @type {Record<string, number>} */ ({}) },
     pass: { n: 1, on: false, shot: /** @type {number[]} */ ([]), hits: 0 }, dry: false, combo: { n: 0, at: -1, best: 0 }, high: /** @type {Record<string, number>} */ ({ highlight: 0, second: 0 }),
-    bounds: { at: [0, 0, 0], level: 0, since: -1 }, key: /** @type {number[]} */ ([]), mode: /** @type {any} */ (null),
+    crowd: beginCrowd(), bounds: { at: [0, 0, 0], level: 0, since: -1 }, key: /** @type {number[]} */ ([]), mode: /** @type {any} */ (null),
   };
 }
 /** 玩家坐的是哪一隊 @param {BattleSetup} setup */
@@ -106,6 +107,7 @@ export function openSim(parts, setup, rules, saved, host) {
     grounded: (u, by) => grounded(u, by),
     away(u, by) { u.left = 'withdrawn'; u.outWhy = by.outWhy; emit('leave', { why: /** @type {any} */ (by.outWhy) }, { who: u.id }); fled(u, by.press && { ...by.press, hand: false }); },
     hangar(u, v) { u.body.hangar = /** @type {any} */ (v); act[u.id - 1].set?.(u.mind, 'hangar', v, S.step); } });
+  /** 同時咬玩家的上限 */ const crowd = openCrowd(S.crowd, { R, skill: setup.difficulty.enemy, step: () => S.step }), HOLD = { ...setup.difficulty.enemy, hold: true };
   const waves = openWaves(S.waves, { setup, R, step: () => S.step, world, beaten: u => beaten(u), grounded: (u, by) => grounded(u, by), deckOut: u => outOf(u, ['flightdeck'], spec), deckDead, vmax: u => vmax(u), say: (e, state, sec) => emit('wave', { group: e.id, state, sec }),
     release(u, d, batch) { const q = S.squads[u.group]; if (d) born(u, q.members.indexOf(u.id), q, { pos: d.at, hdg: d.hdg, speed: d.speed }); land1(u, !d); if (S.step) emit('spawn', { batch }, { who: u.id }); } });
   /** 整條鏈的任務連前面的段一起看；其他的只看這一段 */
@@ -331,7 +333,7 @@ export function openSim(parts, setup, rules, saved, host) {
   /** @param {Unit} u */
   function drivePilot(u) {
     const n = S.step, B = act[u.id - 1], q = S.squads[u.group], think = /** @type {any} */ (RATES.think)[u.cls], on = S.me.seated && u.id === S.me.unit;
-    if (u.plan === null || (n + u.index) % think === 0) { const o = orders[u.group]; o.index = u.nth; o.alert = q.alert; intelOf.list = S.intel[u.side].list; u.plan = B.think(u.mind, /** @type {any} */ (o), intelOf.list, world, skill(u.side), u.ai, n); }
+    if (u.plan === null || (n + u.index) % think === 0) { const o = orders[u.group]; o.index = u.nth; o.alert = q.alert; intelOf.list = S.intel[u.side].list; u.plan = B.think(u.mind, /** @type {any} */ (o), intelOf.list, world, R.hostile(u.side) && crowd.waits(u) ? HOLD : skill(u.side), u.ai, n); }
     let c = /** @type {any} */ (B.control(u.mind, u.plan, world)); if (on) c = mixed(u, c);
     if (B.guard) { const hand = c.hand; c = B.guard(u.mind, c, world, (n + u.index) % /** @type {any} */ (RATES.guard)[slotOf(u.cls)] === 0); if (hand !== undefined) c.hand = hand; }
     u.ctl = c; const subs = on && u.cls === 'air' ? RATES.sub : 1; if (u.cls !== 'squad' || (n + u.index) % RATES.squadMove === 0) for (let i = 0; i < subs; i++) B.step(u.mind, c, world, i, subs);
@@ -347,7 +349,7 @@ export function openSim(parts, setup, rules, saved, host) {
       const w = gunsOf(u.id, f.weapon), up = me ? G?.of(f.weapon) ?? null : null, W = w && parts.weapons[w.class]; if (!W || !(u.body.ammo[f.weapon] > 0) || (u.cool[f.weapon] ?? 0) > S.step || !u.body.power && w.needsPower) continue;
       const hand = on && !!c.hand && !f.auto;                                   // 玩家親手扣的；自動分工射的不算
       const uid = f.contact ? S.intel[u.side].who[f.contact]?.uid : f.target ?? (hand ? S.me.target?.unit : 0), to = uid ? R.by(uid) ?? null : null;
-      if (W.canFire?.(w, u, to, world) || mag.why(w.class, on) || (!hand && STRAIGHT.has(w.class) && friendAhead(u, to))) continue;
+      if (W.canFire?.(w, u, to, world) || mag.why(w.class, on) || (!hand && STRAIGHT.has(w.class) && friendAhead(u, to)) || (to && to.id === S.me.unit && R.hostile(u.side) && !crowd.ask(u))) continue;
       const count = Math.min(f.count ?? 1, u.body.ammo[f.weapon], mag.why(w.class, on) ? 0 : 64), part = f.part ?? S.me.target?.zone ?? '', all = up ? shotsOf(w.class, count, up) : count; let made = 0;
       for (let i = 0; i < all && !mag.why(w.class, on); i++) {
         const s = mag.take(S.ids.shot++, w.class, on); s.weapon = f.weapon; s.by = u.id; s.side = u.side; s.credit = u.id; s.hand = hand; s.target = to?.id ?? 0; s.part = part; s.store = ''; s.born = S.step; s.dies = 3600; s.up = !!up;
@@ -577,7 +579,7 @@ export function openSim(parts, setup, rules, saved, host) {
   function comeBack() {
     const me = S.me, u = mine(), a = me.again; me.back = -1; me.again = null; if (!u || stopped()) return; const q = S.squads[u.group];
     for (const s of S.live) if (s.target === u.id) s.target = 0; for (const d of sides) { const I = S.intel[d]; for (let i = I.list.length - 1; i >= 0; i--) if (I.who[I.list[i].id]?.uid === u.id) I.list.splice(i, 1); }
-    renew(u, spec[u.unit]); born(u, q.members.indexOf(u.id), q, { pos: [...u.at], hdg: u.hdg0, speed: u.speed0, anew: true }); u.since = S.step; me.refill = {}; S.dry = false; S.bounds.level = 0; S.bounds.since = -1; S.pass.on = false; S.pass.shot.length = 0; S.pass.hits = 0; q.order = structuredClone(q.standing);
+    renew(u, spec[u.unit]); born(u, q.members.indexOf(u.id), q, { pos: [...u.at], hdg: u.hdg0, speed: u.speed0, anew: true }); u.since = S.step; me.refill = {}; crowd.clear(); S.dry = false; S.bounds.level = 0; S.bounds.since = -1; S.pass.on = false; S.pass.shot.length = 0; S.pass.hits = 0; q.order = structuredClone(q.standing);
     emit('spawn', {}, { who: u.id }); if (a) { take(u, a.seat, a.preset, a.assists, a.feel); Object.assign(me.auto, a.auto); }
   }
 

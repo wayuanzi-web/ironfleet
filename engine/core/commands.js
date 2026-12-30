@@ -52,7 +52,7 @@ export function spot(x, world) {
  * 每次電腦思考前叫：看命令走到哪、把目的地寫進 `q.goal`。
  * @param {Squad} q
  * @param {{ R: import('./roster.js').Roster, step: number, world: any, center: number[], seen: (side: string, id: number) => ArrayLike<number> | null, course: (side: string, id: number) => number, nearest: (side: string, from: ArrayLike<number>) => number,
- *   launch?: (q: Squad, c: any) => string, unload?: (q: Squad, c: any) => 'busy' | 'done' | 'no-hold', home?: (u: Unit) => Unit | null, near?: (q: Squad, u: Unit, p: { at: number[], r: number }) => boolean, loading?: (q: Squad) => boolean,
+ *   launch?: (q: Squad, c: any) => string, unload?: (q: Squad, c: any) => 'busy' | 'done' | 'no-hold', home?: (u: Unit) => Unit | null, near?: (q: Squad, u: Unit, p: { at: number[], r: number }) => boolean, loading?: (q: Squad) => boolean, soon?: (id: number) => boolean,
  *   say: (q: Squad, state: 'active' | 'done' | 'late' | 'failed', why: string) => void, vmax: (u: Unit) => number }} x `seen`＝這一方情報裡那個單位在哪，看不到是 null；`course`＝情報裡它往哪走，看不出來是 NaN；`nearest`＝最近的敵人編號，沒有是 0；`launch`、`unload`、`home`、`near`、`loading`＝搭載（`hold.js`）；`loading`＝這一隊還有人正在放出來，帶頭的先到也不算整隊到了
  */
 export function drive(q, x) {
