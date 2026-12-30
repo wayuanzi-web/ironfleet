@@ -29,7 +29,7 @@
   "draws": {"LOD0": 46, "LOD1": 24, "LOD2": 24, "LOD3": 7},
   "nodes": 91,
   "textures": {"count": 7, "halfMB": 32, "fullMB": 128},
-  "bytes": {"far": 1058880, "near": 2330208, "close": 0, "texHalf": 115792, "texFull": 513642},
+  "bytes": {"far": 1057336, "near": 2321648, "close": 0, "texHalf": 115792, "texFull": 513642},
   "size": {"x": 11, "y": 3.47, "z": 9.12},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {
@@ -101,7 +101,7 @@
     "canopy": {"kind": "joint", "at": [0,0.53,-0.05], "parent": null, "axis": [0,0.0499,0.9988], "slide": true, "min": 0, "max": 0.6, "lenM": 0.74, "size": [0.74,0.51,0.74]}
   },
   "uv1": "707bdabd6710",
-  "fingerprint": "fe509b5ce6d3",
+  "fingerprint": "fa753f7a273d",
   "groundY": 1.71,
   "sinkCheck": null,
   "sceneCheck": null

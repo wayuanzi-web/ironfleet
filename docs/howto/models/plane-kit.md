@@ -55,6 +55,12 @@
 
 折翼的飛機切五塊，不能再寫 `cuts.outer`：折線以外已經是單獨的關節。七塊是給多引擎機的。
 
+### 斷面
+斷開以後才看得到的切口由 `plane/breaks.mjs` 照 `cuts`、`cowl`、`engine` 自己算，不用另外填：翼根、後機身兩側、機首後面的引擎附件與引擎架、防火牆。`breaks`（翼樑 `spars`、減重孔 `holes`、管線 `pipes` 的 z）不寫就照弦長排。
+- 近看用細版，遠層的塊用粗版（`sections(…, true)`）。加東西時兩版都要看圖，粗版不能超過細版的兩成（測試會擋）。
+- 斷面不能伸過折線，也不能落進會掉的零件的 `pick` 方塊：整塊都在方塊裡的話，建模會停下來說「被斷開的切面切過」。水偵的浮筒方塊因此從 y −0.4 收到 −0.5，挑到的東西沒有變。
+- 撕邊、燒痕、斷管在 `plane/tears.mjs`，和 F/A-18E 共用。
+
 ### 塗裝
 - `top`、`bottom`、`cowl` 寫漆色名（`plane/materials.mjs` 的 `INK`），要別的顏色在 `ink` 加，例如 `ink: { blue: [53, 59, 63] }`。輪艙與輪蓋內面預設和內側同色，要別的寫 `ink.well`。**顏色只從 `packs/pacific/liveries/palette.json` 拿。**
 - `edge` 上下兩色的分界 `[z, y]`；`mark.kind`：`disc` 紅圓（`rim` 白邊）、`star` 藍圓白星（`core` 中間紅心）。位置與大小寫在 `wing.mark`、`fus.mark`。

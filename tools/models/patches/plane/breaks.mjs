@@ -21,12 +21,14 @@ const hole = (Q, at, n, r) => Q.put('black', lathe(at, n, [[0.004, r], [0.005, 0
 function wellAt(P, x) { const g = P.gear; if (g.kind !== 'in') return null; const [wx, wz] = g.well; const R = g.tyre + 0.035; const z = []; if (Math.abs(x - wx) < R) { const h = Math.sqrt(R * R - (x - wx) ** 2); z.push(wz - h, wz + h); } if (x > wx && x < g.x + 0.12) z.push(g.z - 0.1, g.z + 0.09); return z.length ? [Math.min(...z), Math.max(...z)] : null; }
 /** 翼的斷面。dir＝+1 是靠機身的那一塊（斷口朝外）、−1 是外面那一塊 */
 function rib(P, W, { x, spars, holes, pipes }, dir, lite) {
-  const Q = new Bag(); const d = dice(Math.round(x * 1000) + (dir > 0 ? 5 : 1)); const out = [dir, 0, 0]; const K = lite ? 0.72 : 0.92; const { fold, flap } = P.wing; const room = dir < 0 && fold && fold.x > x ? fold.x - x - 0.03 : 1; const deep = Math.min(room, dir > 0 ? 0.3 : 0.34);
+  const Q = new Bag(); const d = dice(Math.round(x * 1000) + (dir > 0 ? 5 : 1)); const out = [dir, 0, 0]; const K = lite ? 0.72 : 0.92; const { fold, flap } = P.wing; const room = dir < 0 && fold && fold.x > x ? fold.x - x - 0.03 : 1; const deep = Math.min(room, 0.24);
   // 襟翼是單獨的關節：整片往下開的，斷面只到鉸鏈；分裂式的只有下表面少一截
   const cut = flap && x > flap.at[0] && x < flap.at[1]; const hinge = cut ? W.frac(x, W.te(x) - mix(...flap.depth, (x - flap.at[0]) / (flap.at[1] - flap.at[0]))) : 1; const end = cut && flap.kind !== 'split' ? hinge - 0.012 : 0.985;
   const at = (q, f, h) => { const s = x - dir * q; const [u, l] = [W.point(s, f, true), W.point(s, f, false)]; return [s, mix(l[1], u[1], (h + 1) / 2), mix(l[2], u[2], (h + 1) / 2)]; }; const F = range(lite ? 0.03 : 0.004, end, lite ? 10 : 34); const f = (z) => W.frac(x, z);
   burnt(Q, (q) => [...F.map((c) => at(q, c, K)), ...F.slice().reverse().map((c) => at(q, c, -K)), at(q, F[0], K)], deep, { flip: dir > 0, lite });
-  for (let i = 0; i + 1 < F.length; i++) { const q = [at(deep, F[i + 1], -K), at(deep, F[i], -K), at(deep, F[i], K), at(deep, F[i + 1], K)]; Q.quad('zinc', ...(dir > 0 ? q : q.reverse())); } if (!lite) for (const [z, r] of holes) hole(Q, at(deep, f(z), 0), out, r);
+  const wall = (q, G, k, m) => { for (let i = 0; i + 1 < G.length; i++) { const w = [at(q, G[i + 1], -k), at(q, G[i], -k), at(q, G[i], k), at(q, G[i + 1], k)]; Q.quad(m, ...(dir > 0 ? w : w.reverse())); } }; wall(deep, F, K, 'zinc');
+  if (end < 0.98) wall(0.03, range(hinge + 0.015, 0.985, lite ? 3 : 10), 0.75, 'char'); // 整片往下開的襟翼：斷口露出它自己的翼肋
+  if (!lite) for (const [z, r] of holes) hole(Q, at(deep, f(z), 0), out, r);
   // 翼樑：腹板斷口參差，上下的樑帽粗一點、伸得更長
   for (const z of spars) { const c = f(z); const n = lite ? 3 : 7; const over = 0.04 + 0.1 * d(); const T = range(0, 1, n).map((_, i) => over * (i % 2 ? 0.35 + 0.65 * d() : 0.25 * d())); burnt(Q, (q) => range(-K, K, n).map((h, i) => { const p = at(q, c, h); return [p[0] + dir * T[i] * Math.max(0, 1 - q / 0.13), p[1], p[2]]; }), deep, { twoSided: true, lite });
     for (const h of lite ? [] : [K - 0.08, 0.08 - K]) { const far = over * (0.8 + 0.8 * d()); const lift = (d() - 0.5) * 0.35 * far; for (const [a, b] of [[deep, 0.13], [0.13, 0.05], [0.05, 0]]) Q.put(tint((a + b) / 2), cap(at(a, c, h), at(b, c, h))); const e = at(0, c, h); Q.put('char', cap(e, [e[0] + dir * far, e[1] + lift, e[2]])); } }
@@ -97,7 +99,7 @@ function accessory(P, lite) {
   const bolts = 14; for (let i = 0; i < bolts; i++) { const a = (i * TAU) / bolts; Q.put('bare', lathe([Math.cos(a) * 0.222 * k, Math.sin(a) * 0.222 * k, rear[2] + 0.028], out, [[0, 0.008], [0.012, 0.008], [0.013, 0.001]], 6)); }
   Q.tube('char', [T([0, 0.17, -2.0]), T([0, 0.23, -1.985]), T([0, 0.3, -2.03]), T([0, 0.35, -2.12])], 0.05 * k, { seg: 14 }); // 化油器彎管
   for (const m of mags) for (let i = 0; i < 4; i++) { const a = Math.atan2(m[1], m[0]) + (i - 1.5) * 0.4; Q.tube('black', [add(m, [0, 0, -0.03]), add(m, [Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.012]), at(0.3, a, -2.12), at(0.36, a, -2.3)], 0.006, { seg: 5 }); } // 點火線
-  for (const [i, p] of [start, gen, mags[0], mags[1], [0.085 * k, -0.15 * k, rear[2] + 0.14], [0.06 * k, -0.17 * k, rear[2] + 0.13], at(0.3, 0.3, -2.2), at(0.3, 2.9, -2.2), at(0.32, -0.6, -2.2)].entries()) cable(Q, p, out, 0.07 + 0.16 * d(), [0.005, 0.009, 0.013][i % 3], d, ['black', 'bare', 'steel', 'black'][i % 4]);
+  for (const [i, p] of [start, gen, mags[0], mags[1], [0.085 * k, -0.15 * k, rear[2] + 0.14], [0.06 * k, -0.17 * k, rear[2] + 0.13], at(0.3, 0.3, -2.2), at(0.3, 2.9, -2.2), at(0.32, -0.6, -2.2)].entries()) cable(Q, [p[0], p[1], Math.min(p[2], rear[2] + 0.1)], out, 0.05 + 0.065 * d(), [0.005, 0.009, 0.013][i % 3], d, ['black', 'bare', 'steel', 'black'][i % 4]);
   for (let i = 0; i < 9; i++) { const a = i * 0.7 + d() * 0.4; const [p, q] = [at(0.27, a, -2.12), at(0.5, a + 0.12, -2.3)]; Q.tube(i % 3 ? 'steel' : 'bare', [p, at(0.36, a + 0.03, -2.1 - 0.06 * d()), q], 0.008, { seg: 5 }); } return Q; // 進油、回油的細管
 }
 

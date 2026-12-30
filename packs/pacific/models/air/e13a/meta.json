@@ -22,7 +22,7 @@
   "draws": {"LOD0": 37, "LOD1": 13, "LOD2": 12, "LOD3": 4},
   "nodes": 78,
   "textures": {"count": 6, "halfMB": 21.3, "fullMB": 85.4},
-  "bytes": {"far": 904356, "near": 2193464, "close": 0, "texHalf": 71822, "texFull": 380154},
+  "bytes": {"far": 903344, "near": 2187960, "close": 0, "texHalf": 71822, "texFull": 380154},
   "size": {"x": 14.5, "y": 4.71, "z": 11.3},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {
@@ -83,7 +83,7 @@
     "muzzle_rear": {"kind": "muzzle", "at": [0,0.84,3.34], "parent": "rearGun", "lenM": 1.09}
   },
   "uv1": "b1317e99e3df",
-  "fingerprint": "105a0057b600",
+  "fingerprint": "afa40abc19e8",
   "groundY": 2.9,
   "sinkCheck": null,
   "sceneCheck": null
