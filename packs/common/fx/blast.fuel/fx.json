@@ -6,7 +6,7 @@
  "targetLevel": 5,
  "reads": ["fuelKg", "chargeKg", "medium", "vel"],
  "priority": 2,
- "cost": {"near": {"particles": 406, "draws": 0, "tris": 1035}, "mid": {"particles": 61, "draws": 0, "tris": 502}, "far": {"particles": 25, "draws": 0, "tris": 451}, "outline": {"particles": 21, "draws": 0, "tris": 451}},
+ "cost": {"near": {"particles": 385, "draws": 0, "tris": 989}, "mid": {"particles": 58, "draws": 0, "tris": 502}, "far": {"particles": 23, "draws": 0, "tris": 451}, "outline": {"particles": 19, "draws": 0, "tris": 451}},
  "lightSec": 1.5,
  "sound": "blast",
  "shake": true,
@@ -34,6 +34,5 @@
   {"p": "fuelball", "n": 26, "fuel": 1},
   {"p": "rain", "n": 16},
   {"p": "chip", "n": 22, "fuel": 0.6},
-  {"p": "puff", "t": 0.5, "dur": 15, "n": 14, "color": "oil", "fuel": 1},
   {"p": "heat", "t": 0.2, "dur": 2.5, "size": 1.3}]
 }

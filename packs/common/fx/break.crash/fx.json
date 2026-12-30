@@ -6,7 +6,7 @@
  "targetLevel": 5,
  "reads": ["chargeKg", "medium", "mat", "vel", "normal", "massKg", "fuelKg"],
  "priority": 3,
- "cost": {"near": {"particles": 1040, "draws": 0, "tris": 16087}, "mid": {"particles": 324, "draws": 0, "tris": 11954}, "far": {"particles": 78, "draws": 0, "tris": 8860}, "outline": {"particles": 61, "draws": 0, "tris": 9212}},
+ "cost": {"near": {"particles": 1041, "draws": 0, "tris": 16080}, "mid": {"particles": 310, "draws": 0, "tris": 11931}, "far": {"particles": 72, "draws": 0, "tris": 8855}, "outline": {"particles": 64, "draws": 0, "tris": 9207}},
  "lightSec": 1.5,
  "sound": "blast",
  "shake": true,
