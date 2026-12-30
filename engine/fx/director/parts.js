@@ -4,6 +4,7 @@ import { KIND, birth } from '../draw/pool.js';
 import { AIR } from '../parts/air.js';
 import { FIRE } from '../parts/fire.js';
 import { GRAND } from '../parts/grand.js';
+import { HIT } from '../parts/hit.js';
 import { G, TAU, any3, cone, cos, count, glow, max, min, puff, rgb, round, sin, sqrt } from '../parts/kit.js';
 import { LIGHTS } from '../parts/light.js';
 import { SMOKES } from '../parts/smoke.js';
@@ -19,13 +20,14 @@ import { LIGHT, smoke } from './colors.js';
  * @typedef {{ z: Size, q: Dose, rnd: () => number, src: (t: number) => { p: number[], v: number[] }, dir: readonly number[], right: readonly number[], wet: boolean, floor: number, slope: readonly number[], wind: readonly number[], many: number, fat: number, gap?: number, every?: number, calm: number, near: boolean, roll: (kind: string) => import('../draw/sheets.js').Roll | null, ball: 'he' | 'fuel' | 'powder' | null, level: number,
  *   add(b: Birth, room?: import('../draw/pool.js').Room): void, mark(m: any): void, quick(b: Birth): void, quickMark(m: any): void, lamp(l: { p: readonly number[], color: readonly number[], power: number, radiusM: number, sizeM?: number }): void, glare(power: number, sec: number): void, haze(h: import('../draw/heat.js').Haze): void, veil(kind: 'fog' | 'lens' | 'white', amount: number): void, calmFlash(sizeM: number): number, child(id: string, at: readonly number[], t: number, o: { chargeKg?: number, sizeM?: number, how?: string }): void, until: number, hot: number,
  *   k: import('../sea/steps.js').SeaK, ground(x: number, z: number): number, sea(o: Partial<import('../sea/steps.js').Push> & { R: number, join?: boolean }): boolean, tower(o: import('../draw/solids.js').Tower): void, shell(o: import('../draw/solids.js').Shell): void, toss(o: { t: number, p: readonly number[], v: readonly number[], wind?: readonly number[], drag?: number, shape: number, size: number, rgb: readonly number[], heat?: number, cool?: number, rest: number, room?: number }): import('../draw/solids.js').Chip,
- *   wreck(o: { t: number, p: readonly number[], v: readonly number[], lenM: number, fire?: number }): import('../draw/wrecks.js').Wreck | null }} Ctx
- * `sea`＝推互動海面，沒收下回 false（`join`＝那裡已經開著才推，不為它另外開一塊）；`tower`、`shell`、`toss`＝水柱柱身、震波、丟一塊碎片；`ground`＝那裡的地面或水面多高；`wreck`＝一架在空中散成 5 塊或 7 塊，同一架已經散過就回 null
+ *   wreck(o: { t: number, p: readonly number[], v: readonly number[], lenM: number, fire?: number }): import('../draw/wrecks.js').Wreck | null,
+ *   vents(t: number): { p: number[], d: number[], w: number }[], across(t: number): import('./types.js').Across | null }} Ctx
+ * `sea`＝推互動海面，沒收下回 false（`join`＝那裡已經開著才推，不為它另外開一塊）；`tower`、`shell`、`toss`＝水柱柱身、震波、丟一塊碎片；`ground`＝那裡的地面或水面多高；`wreck`＝一架在空中散成 5 塊或 7 塊，同一架已經散過就回 null；`vents`＝打中的那艘附近張開的口、`across`＝另一舷在哪（不是打在船上就沒有）
  */
 /** @typedef {{ run: 'once' | 'flow' | 'hold', rate?: number, trail?: boolean, make(c: Ctx, part: Part, t: number, age: number, i: number): void }} Kind */
 /** @type {Readonly<Record<string, Kind>>} */
 export const PARTS = {
-  ...FIRE, ...GRAND, ...SMOKES, ...LIGHTS, ...WATER, ...SOLID, ...AIR, // 一類一個檔；下面只剩叫別的效果的、撐著的
+  ...FIRE, ...GRAND, ...SMOKES, ...LIGHTS, ...WATER, ...SOLID, ...AIR, ...HIT, // 一類一個檔；下面只剩叫別的效果的、撐著的
   // ── 接著叫別的效果：一群一起爆、待發彈藥劈啪、傳到下一座
   volley: { run: 'once', make(c, a, t) {
     const n = count(c, a.n ?? 8, 3), { p } = c.src(t), w = a.wide ?? 100; for (let i = 0; i < n; i++) { const d = any3(c.rnd), r = w * (0.3 + 0.7 * c.rnd()); c.child(a.kind ?? 'blast.flak', [p[0] + d[0] * r, max(c.floor, p[1] + d[1] * r * 0.35), p[2] + d[2] * r], t + (a.dur ?? 1) * c.rnd(), a.kind === 'fire.flash' ? { sizeM: 3 } : { chargeKg: c.q.chargeKg }); }

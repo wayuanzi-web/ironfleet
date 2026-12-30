@@ -1,6 +1,6 @@
 // 爆炸與特效的入口：收模擬的事件與快照，決定演哪個、多大、多細，交給一批粒子與一批貼花畫出來。只讀，不寫回模擬。
 import { GRAIN, RING_NAMES, makeGlare, makeKnob, ringOf } from './director/ration.js';
-import { fallen, gather, merge, onUnit, standing } from './director/gather.js';
+import { fallen, gather, merge, offUnit, onUnit, standing } from './director/gather.js';
 import { familyOf, find, look } from './director/pick.js';
 import { PARTS } from './director/parts.js';
 import { measure } from './director/size.js';
@@ -78,6 +78,8 @@ export function makeFx(o) {
     else return { p: [L.at[0] + L.vel[0] * (t - L.t0), L.at[1] + L.vel[1] * (t - L.t0), L.at[2] + L.vel[2] * (t - L.t0)], v: L.vel };
     const { p, v } = L.seen; return { p: [p[0] + v[0] * back, p[1] + v[1] * back, p[2] + v[2] * back], v };
   }
+  /** 打中的那艘；船身上的一點那一刻在世界的哪裡 */
+  const shipOf = (/** @type {Live} */ L) => L.unit !== null && L.local ? snap?.units.get(L.unit) ?? null : null, riding = (/** @type {Live} */ L, /** @type {any} */ u, /** @type {readonly number[]} */ p, /** @type {number} */ t) => { const s = source(L, t).p, o = onUnit(u, L.local ?? [0, 0, 0], true), q = onUnit(u, p, true); return [s[0] + q[0] - o[0], s[1] + q[1] - o[1], s[2] + q[2] - o[2]]; };
   const rightOf = (/** @type {Live} */ L) => { const u = L.unit !== null ? snap?.units.get(L.unit) : null; return u ? onUnit(u, [1, 0, 0], true) : [1, 0, 0]; };
   /** @param {Live} L @param {() => number} rnd @returns {Ctx} */
   function context(L, rnd) {
@@ -93,6 +95,8 @@ export function makeFx(o) {
         const pose = () => { const u = own === null ? null : snap?.units.get(own); return u && u.life !== 'gone' ? { p: [0, 1, 2].map(i => u.prevPos ? u.prevPos[i] + (u.pos[i] - u.prevPos[i]) * alpha : u.pos[i]), q: u.rot } : null; };
         const w = { ...shatter({ ...x, up: L.q.normal, spanM: L.q.spanM, pieces: L.q.pieces, jet: L.q.jet, wind: this.wind, wet: L.wet, level, rnd, floor: this.ground, follow: own === null ? null : pose }), who }; return wrecks.add(w) ? w : null;
       },
+      vents(t) { const u = shipOf(L); return u ? (L.q.vents ?? []).map(v => ({ p: riding(L, u, v.at, t), d: onUnit(u, v.dir, true), w: v.sizeM })) : []; },
+      across(t) { const u = shipOf(L), h = L.q.hull; if (!u || !h) return null; const y = Math.max(1.2, h.y - 2.6), side = (/** @type {number} */ s) => ({ p: riding(L, u, [s * h.half, y, h.z], t), d: onUnit(u, [s, 0, 0], true) }); return { p: riding(L, u, [h.x < 0 ? h.half : -h.half, L.local?.[1] ?? y, h.z], t), half: h.half, f: onUnit(u, [0, 0, 1], true), sides: [side(-1), side(1)] }; },
       quick: b => pool.quick(b), quickMark: m => decals.quick(m), lamp: l => { lamps.push({ ...l, far: dist(l.p) }); }, glare: (p, sec) => { if (glare.ask(real)) glare.push(real, p * calm, sec); },
       haze: h => gpu.heat.quick(h),
       veil: (kind, v) => { veil[kind] = Math.max(veil[kind], Math.min(1, v)); },
@@ -113,15 +117,13 @@ export function makeFx(o) {
     const parts = sunk(wet, q, z) ? all.filter(p => !DRY.has(p.p)) : all;
     const unit = c.unit !== undefined && (c.local || hold || spec.family === 'muzzle') ? c.unit : null, u = unit !== null ? snap?.units.get(unit) : null, long = Math.max(0, ...parts.map(p => (p.t ?? 0) + (PARTS[p.p]?.run === 'once' ? 0 : p.dur ?? 0)), !hold ? lit(lightSec) : 0);
     // 移動中的：打在船上的跟著船走；空中的跟著彈走一小段；其他釘在原地
-    const vel = u ? [...u.vel] : spec.family === 'break' && q.medium === 'air' && q.vel ? [...q.vel] : [0, 0, 0], local = c.local ?? (u ? unlocal(u, c.at) : null);
+    const vel = u ? [...u.vel] : spec.family === 'break' && q.medium === 'air' && q.vel ? [...q.vel] : [0, 0, 0], local = c.local ?? (u ? offUnit(u, c.at) : null);
     const L = /** @type {Live} */ ({ spec, z, q, parts, light: lightSec, t0: c.t, end: hold ? c.t + sec : c.t + long, stop: c.t + (hold ? sec : long), due: c.t + (hold ? sec : long), cut: null, zone: c.zone ?? null, at: [...c.at], local, unit, shot: c.shot ?? null, vel, dir, seed: blend(c.seed, hash(spec.id)), ring: 0, hand: !!c.hand, wet, floor, slope: q.medium === 'ground' ? nrm : [0, 1, 0], fed: new Map(), gone: 0, voice: null, deep, key: c.key ?? null, hold, seen: { p: [...c.at], v: vel } });
     L.ring = ringOf(dist(c.at), z.L, detail, L.hand || deep === 0 && spec.priority === 3 && z.L >= 300, K.rings, knob.now().reach);
     parts.forEach((p, i) => { const k = PARTS[p.p]; if (!k) { note('效果', `${spec.id} 有不認得的零件 ${p.p}`); return; } if (k.run === 'once') k.make(context(L, stream(blend(L.seed, i + 1))), p, c.t + (p.t ?? 0), 0, i); else L.fed.set(p, c.back ? -c.back : 0); });
     say(L); if (deep < DEEP) for (const id of then) start({ ...c, id, key: null, sec: undefined, seed: blend(L.seed, 77) }, deep + 1);
     if (L.end > c.t) live.push(L); return L;
   }
-  /** 世界 → 單位自己的座標 @param {any} u @param {readonly number[]} at */
-  const unlocal = (u, at) => onUnit({ pos: [0, 0, 0], rot: [-u.rot[0], -u.rot[1], -u.rot[2], u.rot[3]] }, [at[0] - u.pos[0], at[1] - u.pos[1], at[2] - u.pos[2]]);
 
   /** 出聲與震動：先排隊，照音速走到鏡頭才出來。自己坐的那一台被打中立刻晃 @param {Live} L */
   function say(L) {

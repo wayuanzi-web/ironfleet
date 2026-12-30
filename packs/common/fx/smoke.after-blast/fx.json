@@ -7,9 +7,13 @@
  "flags": {"proxy": true},
  "reads": ["chargeKg", "medium"],
  "priority": 1,
- "cost": {"near": {"particles": 15, "draws": 0, "tris": 30}, "mid": {"particles": 7, "draws": 0, "tris": 14}, "far": {"particles": 4, "draws": 0, "tris": 7}, "outline": {"particles": 4, "draws": 0, "tris": 7}},
+ "cost": {"near": {"particles": 114, "draws": 0, "tris": 228}, "mid": {"particles": 53, "draws": 0, "tris": 106}, "far": {"particles": 22, "draws": 0, "tris": 44}, "outline": {"particles": 17, "draws": 0, "tris": 33}},
  "lenS": 18,
  "drive": {"by": "chargeKg", "def": 121, "min": 0.05, "max": 2000},
+ "looks": {
+  "inside": {"when": {"medium": ["inside"]}, "parts": [
+   {"p": "smolder", "t": 0.35, "dur": 25, "rate": 14, "along": "vents", "fuel": 0.9}]}
+ },
  "parts": [
-  {"p": "puff", "t": 0.4, "dur": 12, "n": 9, "color": "he", "size": 1.1}]
+  {"p": "smolder", "t": 0.5, "dur": 12, "fuel": 0.5}]
 }
