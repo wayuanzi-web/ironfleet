@@ -5,11 +5,11 @@
 // 模型：沿船長切成幾十條剖面算浮力（任意姿態裁切）＋剛體（附加質量、阻尼）＋箱形艙進水（孔口流、自由液面、被困空氣）＋船體梁彎矩（漸進斷裂與鉸鏈）＋彈藥庫。
 // 狀態全在 S（一包純資料）；這裡檔案層級以外的變數只有船型與一步之內用完就丟的暫存，所以同一型好幾艘可以共用。
 
-/** 沒寫的旋鈕用這些。`sweep`＝沉到海底幾秒後拿掉船體，0＝留著（只有錄演出時才用） */
+/** 沒寫的旋鈕用這些。`sweep`＝沉到海底幾秒後拿掉船體，0＝留著（只有錄演出時才用）；`airSec`＝殘段多久漏光封住的空氣，0＝不漏（經典版），遊戲用的數字在 data.js */
 export const KNOBS = Object.freeze({
   tc: 60, tcW: .35, tcV: .6, ua: 0, uaGM: 5, uaRoll: 0, bab: 0, babR: .2, te: 0, kappa: 3.5, damp: 1, rollZ: .06, Tf: 16, rA: .62, cSplit: .22, tear: 24, hinge: .04,
   cf: 1, cfRate: 15, cfMax: null, pBurst: 2, magTilt: 120, tiltMag: 1, magDelay: 2, fire: 1, heatMax: 5400, turDrop: 135, lock3: 0, tMax: 260, endHold: 8, leak: .0005, upA: .3, upk: 1, cutk: 1, kseg: 3, tdmg: .86,
-  boilOut: .5, implode: 45, tearTrim: 0, bhFail: 18, rollQ: 12, pitchQ: 4, torpA: 9, torpY: -4.5, inner: .2, seed: 1, v0: 0, sweep: 0, still: 0 });
+  boilOut: .5, implode: 45, tearTrim: 0, bhFail: 18, rollQ: 12, pitchQ: 4, torpA: 9, torpY: -4.5, inner: .2, seed: 1, v0: 0, sweep: 0, still: 0, airSec: 0 });
 
 /** 一種船的物理。`D`＝toPhys() 的輸出，沒有預設船型；`hz`＝每秒幾小步 @param {any} D @param {{ hz?: number }} [opt] */
 export function makePhysics(D,{hz=20}={}){
@@ -98,7 +98,7 @@ function Hole(o){this.c=o.c|0;this.x=+o.x;this.y=+o.y;this.z=+o.z;this.A=+o.A;th
 // ---------- 狀態 ----------
 function segsOf(z0,z1){var o=[];for(var k=0;k<SEGS.length;k++)if(Math.min(z1,SEGS[k][2])-Math.max(z0,SEGS[k][1])>.5)o.push(SEGS[k][0]);return o}
 function mkBody(S,name,kind){var b={id:S.nb++,name:name,kind:kind,segs:[],i0:0,i1:0,z0:0,z1:0,m:0,gc:[0,0,0],I:[1,1,1],X:[0,0,0],q:[0,0,0,1],V:[0,0,0],W:[0,0,0],R:[1,0,0,0,1,0,0,0,1],
-  alive:1,t0:S.t,t1:-1,sub:0,Vd:0,Vf:0,dVdt:0,mw:0,f:{capsize:0,vertical:0,dem:0,dep:0,sub:0,bridge:0,funnel:0,imp:-9,bottom:0,spl:0,lights:0},fr:[0,0,0],tq:[0,0,0],cut0:0,cut1:0,p0:null,r:0,vol:0,bt:0,ie:0};S.B.push(b);return b}
+  alive:1,t0:S.t,t1:-1,sub:0,Vd:0,Vf:0,dVdt:0,mw:0,f:{capsize:0,vertical:0,dem:0,dep:0,sub:0,bridge:0,funnel:0,imp:-9,bottom:0,spl:0,lights:0},fr:[0,0,0],tq:[0,0,0],cut0:0,cut1:0,p0:null,r:0,vol:0,bt:0,ie:0,lw:0,la:-1};S.B.push(b);return b}
 function props(S,b){var M=MD,i,m=0,mz=0,my=0,Ix=0,Iy=0,Iz=0,k;for(i=b.i0;i<b.i1;i++){m+=M.W[i];mz+=M.W[i]*M.Z[i]}my=m*M.ym;
   for(k=0;k<TUR.length;k++){var T=S.tur[k];if(T.b===b.id){m+=TUR[k][4];mz+=TUR[k][4]*TUR[k][3];my+=TUR[k][4]*TUR[k][2]}}
   var gz=mz/m,gy=my/m;for(i=b.i0;i<b.i1;i++){var w=M.W[i],dz=M.Z[i]-gz,dy=M.ym-gy;Ix+=w*(dz*dz+M.KP[i]+dy*dy);Iy+=w*(dz*dz+M.KY[i]);Iz+=w*(M.KR[i]+dy*dy)}
@@ -198,30 +198,28 @@ function hydro(S,b,SF,dtn){var M=MD,o=S.o,R=b.R,X=b.X,g=b.gc,ra=R[3],rb=R[4],rc=
 function forces(S,b){var o=S.o,R=b.R,g=b.gc,i,k;b.fr[1]-=b.m*G;
   // 艙內水重（形心由 level() 給）；縱傾誇張旋鈕：放大水重的縱向力臂
   var mw=0,te=o.te||0;for(k=0;k<S.C.length;k++){var c=S.C[k];if(c.b!==b.id||c.Vw<=1e-6)continue;var m=RHO*c.Vw*G,lx=c.cw[0]-g[0],ly=c.cw[1]-g[1],lz=(c.cw[2]-g[2])*(1+te);mw+=RHO*c.Vw;
-    var rx=R[0]*lx+R[1]*ly+R[2]*lz,rz=R[6]*lx+R[7]*ly+R[8]*lz;b.fr[1]-=m;b.tq[0]+=rz*m;b.tq[2]-=rx*m}b.mw=mw;
+    var rx=R[0]*lx+R[1]*ly+R[2]*lz,rz=R[6]*lx+R[7]*ly+R[8]*lz;b.fr[1]-=m;b.tq[0]+=rz*m;b.tq[2]-=rx*m}if(b.lw>0){b.fr[1]-=b.lw*G;mw+=b.lw}b.mw=mw;
   // 橫搖阻尼（線性，ζ）＋扶正旋鈕
   var wz=b.W[0]*R[2]+b.W[1]*R[5]+b.W[2]*R[8],Iz=b.I[2]*1.25,om=2*Math.PI/TRL,cr=2*o.rollZ*Iz*om*Math.min(1,Math.max(.15,b.sub*1.9))*o.damp,tr=-cr*wz;
   if(o.ua>0&&b.kind!=='turret'){var ph=Math.atan2(-R[3],R[4]),cp=Math.sqrt(Math.max(0,1-R[5]*R[5])),Kr=b.m*G*o.uaGM;tr+=o.ua*cp*(Kr*Math.sin(ph-(o.uaRoll||0)*D2R)-2*.8*Math.sqrt(Kr*Iz)*wz)}
   var sfq=Math.min(1,b.sub*1.9);tr-=o.rollQ*Iz*Math.abs(wz)*wz*sfq;
   b.tq[0]+=R[2]*tr;b.tq[1]+=R[5]*tr;b.tq[2]+=R[8]*tr;var wx=b.W[0]*R[0]+b.W[1]*R[3]+b.W[2]*R[6],tp=-o.pitchQ*b.I[0]*1.9*Math.abs(wx)*wx*sfq;b.tq[0]+=R[0]*tp;b.tq[1]+=R[3]*tp;b.tq[2]+=R[6]*tp;
   // 外力脈衝（龍骨下爆炸的衝擊波與氣泡脈動）
-  for(k=0;k<S.kick.length;k++){var K=S.kick[k];if(K[0]!==b.id||S.t<K[5]||S.t>K[5]+K[6])continue;var F=K[4]/K[6];wpt(b,K[1],K[2],K[3],WP);var px=WP[0]-b.X[0],pz=WP[2]-b.X[2];b.fr[1]+=F;b.tq[0]-=pz*F;b.tq[2]+=px*F}
-  // 海底
-  if(S.sea!=null)touch(S,b)}
+  for(k=0;k<S.kick.length;k++){var K=S.kick[k];if(K[0]!==b.id||S.t<K[5]||S.t>K[5]+K[6])continue;var F=K[4]/K[6];wpt(b,K[1],K[2],K[3],WP);var px=WP[0]-b.X[0],pz=WP[2]-b.X[2];b.fr[1]+=F;b.tq[0]-=pz*F;b.tq[2]+=px*F}}
 // 海底：沿船長七處，龍骨與甲板兩舷各一點，撐得住整船加艙裡的水；船首、舯、船尾之間的水深用內插
 var LIE=[-.86,-.6,-.3,0,.3,.6,.86],NLIE=LIE.length*2;
-function touch(S,b){if(S.o.sweep)return deepFloor(S,b);var sea=S.sea,flat=typeof sea==='number',k,j;
+function touch(S,b,dt){if(S.o.sweep)return deepFloor(S,b);var sea=S.sea,flat=typeof sea==='number',k,j;
   if(b.X[1]>ZE-(flat?sea:Math.min(sea[0],sea[1],sea[2])))return;var on=0,m=(b.m+b.mw)/NLIE,zm=(b.z0+b.z1)/2,zh=(b.z1-b.z0)/2;
   for(k=0;k<LIE.length;k++){var z=zm+zh*LIE[k],i=tStrip(z)*NV,u=z/ZE,floor=-(flat?sea:u<0?sea[1]+(sea[0]-sea[1])*Math.min(1,-u):sea[1]+(sea[2]-sea[1])*Math.min(1,u));
     for(j=0;j<4;j++){var top=j>1,sd=j&1?1:-1;wpt(b,sd*(top?MD.PX[i+NY-1]:MD.PX[i+1]),top?MD.PY[i+NY-1]:MD.PY[i],z,WP);var pen=floor-WP[1];if(pen<=0)continue;on=1;
       var x=WP[0]-b.X[0],y=WP[1]-b.X[1],w=WP[2]-b.X[2],vy=b.V[1]+b.W[2]*x-b.W[0]*w,vx=b.V[0]+b.W[1]*w-b.W[2]*y,vz=b.V[2]+b.W[0]*y-b.W[1]*x,Fy=Math.max(0,m*(20*pen-8*vy)),Fx=-m*2*vx,Fz=-m*2*vz;
       b.fr[0]+=Fx;b.fr[1]+=Fy;b.fr[2]+=Fz;b.tq[0]+=y*Fz-w*Fy;b.tq[1]+=w*Fx-x*Fz;b.tq[2]+=x*Fy-y*Fx}}
-  if(on){if(!b.f.bottom){b.f.bottom=1;ev(S,'bottom',b,b.X,{v:+(-b.V[1]).toFixed(2)})}b.bt+=DT}else b.bt=0}
+  if(on){if(!b.f.bottom){b.f.bottom=1;ev(S,'bottom',b,b.X,{v:+(-b.V[1]).toFixed(2)})}b.bt+=dt}else b.bt=0}
 // 錄演出用的深海底（經典版的寫法：平的、只看八個角，沉到底過一會兒就把船體拿掉）
 function deepFloor(S,b){var SEA=-S.sea,R=b.R,lo=0;if(b.X[1]<SEA+60){for(var k=0;k<8;k++){var zz=k&1?b.z1-2:b.z0+2,ii=tStrip(zz),yy=k&2?MD.YD[ii]:MD.YK[ii],xx=(k&4?1:-1)*MD.RM[ii];wpt(b,xx,yy,zz,WP);var pen=SEA-WP[1];if(pen>0){lo=1;var rx2=WP[0]-b.X[0],ry2=WP[1]-b.X[1],rz2=WP[2]-b.X[2],vy2=b.V[1]+b.W[2]*rx2-b.W[0]*rz2,vx2=b.V[0]+b.W[1]*rz2-b.W[2]*ry2,vz2=b.V[2]+b.W[0]*ry2-b.W[1]*rx2,
       Fy=b.m*(1.2*pen)-b.m*.35*Math.min(0,vy2)*1.5,Fx=-b.m*.12*vx2,Fz=-b.m*.12*vz2;b.fr[0]+=Fx;b.fr[1]+=Fy;b.fr[2]+=Fz;b.tq[0]+=ry2*Fz-rz2*Fy;b.tq[1]+=rz2*Fx-rx2*Fz;b.tq[2]+=rx2*Fy-ry2*Fx}}
     if(lo){if(!b.f.bottom){b.f.bottom=1;ev(S,'bottom',b,b.X,{v:+(-b.V[1]).toFixed(2)})}b.bt+=DT}}}
-function integ(S,b){var o=S.o,R=b.R,sub=b.sub,m=b.m+b.mw,fr=b.fr,tq=b.tq,ax,ay,az;
+function integ(S,b,DT){var o=S.o,R=b.R,sub=b.sub,m=b.m+b.mw,fr=b.fr,tq=b.tq,ax,ay,az;
   // 線加速度：船軸方向的附加質量
   sub=Math.min(1,sub*1.9);var f0=R[0]*fr[0]+R[3]*fr[1]+R[6]*fr[2],f1=R[1]*fr[0]+R[4]*fr[1]+R[7]*fr[2],f2=R[2]*fr[0]+R[5]*fr[1]+R[8]*fr[2],a0=f0/(m+b.m*.6*sub),a1=f1/(m+b.m*.9*sub),a2=f2/(m+b.m*.05*sub);
   ax=R[0]*a0+R[1]*a1+R[2]*a2;ay=R[3]*a0+R[4]*a1+R[5]*a2;az=R[6]*a0+R[7]*a1+R[8]*a2;
@@ -238,7 +236,8 @@ function integ(S,b){var o=S.o,R=b.R,sub=b.sub,m=b.m+b.mw,fr=b.fr,tq=b.tq,ax,ay,a
 // 砲塔（脫落後）：球形近似
 function turStep(S,b){var X=b.X,V=b.V,r=b.r,h=X[1]-waterH(S,X[0],X[2]),s=h>r?0:h<-r?1:(r-h)/(2*r),Fb=RHO*b.vol*s*G,sp=Math.sqrt(V[0]*V[0]+V[1]*V[1]+V[2]*V[2]),cd=.5*RHO*(s>0?1:.0015)*Math.PI*r*r*sp;
   if(!b.f.spl&&h<r*.5&&V[1]<-2){b.f.spl=1;ev(S,'splash',b,X,{r:+(r*3+Math.min(40,-V[1])).toFixed(1),v:+(-V[1]).toFixed(1),m:b.m,id:b.name});ring(S,X[0],X[2],.8,40)}
-  V[0]+=(-cd*V[0])/b.m*DT;V[1]+=(Fb/b.m-G-cd*V[1]/b.m)*DT;V[2]+=(-cd*V[2])/b.m*DT;if(S.sea!=null&&X[1]<r-(typeof S.sea==='number'?S.sea:S.sea[1])){V[1]=Math.max(V[1],0);V[0]*=.9;V[2]*=.9;if(!b.f.bottom){b.f.bottom=1;ev(S,'bottom',b,X,{v:0})}b.bt+=DT}
+  if(cd*DT/b.m>.5){var im=1/(1+cd*DT/b.m);V[0]*=im;V[1]=(V[1]+(Fb/b.m-G)*DT)*im;V[2]*=im}   // 很輕的砲塔高速入水：阻力改用下一步的速度算，才不會反彈
+  else{V[0]+=(-cd*V[0])/b.m*DT;V[1]+=(Fb/b.m-G-cd*V[1]/b.m)*DT;V[2]+=(-cd*V[2])/b.m*DT}if(S.sea!=null&&X[1]<r-(typeof S.sea==='number'?S.sea:S.sea[1])){V[1]=Math.max(V[1],0);V[0]*=.9;V[2]*=.9;if(!b.f.bottom){b.f.bottom=1;ev(S,'bottom',b,X,{v:0})}b.bt+=DT}
   X[0]+=V[0]*DT;X[1]+=V[1]*DT;X[2]+=V[2]*DT;var W=b.W,k=s>0?.4:.02;W[0]*=1-k*DT;W[1]*=1-k*DT;W[2]*=1-k*DT;
   var q=b.q,qx=q[0],qy=q[1],qz=q[2],qw=q[3],hh=.5*DT;q[0]+=hh*(qw*W[0]+W[1]*qz-W[2]*qy);q[1]+=hh*(qw*W[1]+W[2]*qx-W[0]*qz);q[2]+=hh*(qw*W[2]+W[0]*qy-W[1]*qx);q[3]-=hh*(W[0]*qx+W[1]*qy+W[2]*qz);
   var n=Math.sqrt(q[0]*q[0]+q[1]*q[1]+q[2]*q[2]+q[3]*q[3]);q[0]/=n;q[1]/=n;q[2]/=n;q[3]/=n;rot(b);b.sub=s;b.Vd=b.vol*s}
@@ -257,25 +256,39 @@ function joint(S,J){var a=S.B[J.a],b=S.B[J.b],o=S.o;wpt(a,J.p[0],J.p[1],J.p[2],J
   var Ir=Math.min(a.I[0],b.I[0])*1.5,Ka=Ir*4*4,Ca=2*.8*Ir*4,kh=Ka*o.hinge*Math.pow(Math.max(0,1-J.c),2),ch=Ca*.15;
   var T0=kh*th0+ch*o0,T1=Ka*th1+Ca*o1,T2=!(BIG&&BIG.stiffRoll)?Math.min(a.I[2],b.I[2])*(20*th2+7*o2):Ka*th2+Ca*o2,W0=R[0]*T0+R[1]*T1+R[2]*T2,W1=R[3]*T0+R[4]*T1+R[5]*T2,W2=R[6]*T0+R[7]*T1+R[8]*T2;
   a.tq[0]+=W0;a.tq[1]+=W1;a.tq[2]+=W2;b.tq[0]-=W0;b.tq[1]-=W1;b.tq[2]-=W2}
+// 鉸鏈和海底的彈簧很硬：步子太大會越甩越大，鉸鏈最後變成 NaN，坐底的一直抖、停不下來。先算這一步有多硬，太硬就把「鉸鏈＋海底＋剛體」切成幾小份走；浮力與水重一步之內不變，不重算。夠穩的步子切 1 份，和原來逐位元相同
+var STIFF=1.5,OW=[0,0,0];
+function stiff(S,J,o3){var a=S.B[J.a],b=S.B[J.b],g=0,n,j;for(n=0;n<2;n++){var B=n?b:a,R=B.R,s=Math.min(1,B.sub*1.9),I=[B.I[0]*(1+.9*s)+B.mw*600,B.I[1]*(1+.9*s)+B.mw*600,B.I[2]*(1+.25*s)+B.mw*30],m=B.m+B.mw,M3=[m+B.m*.6*s,m+B.m*.9*s,m+B.m*.05*s];
+    wpt(B,J.p[0],J.p[1],J.p[2],OW);var x=OW[0]-B.X[0],y=OW[1]-B.X[1],z=OW[2]-B.X[2],T=[[0,z,-y],[-z,0,x],[y,-x,0]];   // 世界 x、y、z 三個方向各推一下，錨點動多少
+    for(j=0;j<3;j++){var t=T[j];if(o3)t[1]=0;for(var k=0;k<3;k++){var tb=R[k]*t[0]+R[k+3]*t[1]+R[k+6]*t[2];g+=tb*tb/I[k];if(!o3||j===1)g+=R[k+3*j]*R[k+3*j]/M3[k]}}}
+  return 1.6*a.m*b.m/(a.m+b.m)*g}
+/** 這一步要切幾份。海底附近每份不超過 1/20 秒 */
+function parts(S){var g=0,n=1,k;for(k=0;k<S.J.length;k++)g=Math.max(g,stiff(S,S.J[k],S.o.lock3));if(g>0)n=Math.ceil(DT*(8*g+12.5*g*DT)/STIFF);
+  if(S.sea!=null&&DT>.0501&&!S.o.sweep){var top=typeof S.sea==='number'?S.sea:Math.min(S.sea[0],S.sea[1],S.sea[2]);for(k=0;k<S.B.length;k++){var b=S.B[k];if(b.alive===1&&b.kind!=='turret'&&b.X[1]<=ZE-top)n=Math.max(n,Math.ceil(DT*20-1e-6))}}return Math.max(1,n)}
+var HOLD=[];
+function swing(S,n){var k,b,i,j,h=DT/n;for(k=0;k<S.B.length;k++){b=S.B[k];if(b.alive!==1||b.kind==='turret')continue;HOLD[k]=[b.fr[0],b.fr[1],b.fr[2],b.tq[0],b.tq[1],b.tq[2]]}
+  for(j=0;j<n;j++){for(k=0;k<S.B.length;k++){b=S.B[k];if(b.alive!==1||b.kind==='turret')continue;for(i=0;i<3;i++){b.fr[i]=HOLD[k][i];b.tq[i]=HOLD[k][i+3]}if(S.sea!=null)touch(S,b,h)}
+    for(k=0;k<S.J.length;k++)joint(S,S.J[k]);for(k=0;k<S.B.length;k++){b=S.B[k];if(b.alive===1&&b.kind!=='turret')integ(S,b,h)}}}
 // ---------- 進水（每 2 步）----------
 function water(S,dt2){var o=S.o,tc=S.tce,k,c,b,C=S.C,i;
-  for(k=0;k<C.length;k++){c=C[k];b=S.B[c.b];if(!b.alive)continue;var R=b.R,u0=R[3],u1=R[4],u2=R[5],L=Math.max(c.x1-c.x0,c.z1-c.z0),tau=.8+.04*L,a=Math.min(1,dt2/tau),us=c.us;
+  for(k=0;k<C.length;k++){c=C[k];b=S.B[c.b];if(b.alive!==1)continue;var R=b.R,u0=R[3],u1=R[4],u2=R[5],L=Math.max(c.x1-c.x0,c.z1-c.z0),tau=.8+.04*L,a=Math.min(1,dt2/tau),us=c.us;
     us[0]+=(u0-us[0])*a;us[1]+=(u1-us[1])*a;us[2]+=(u2-us[2])*a;var n=Math.sqrt(us[0]*us[0]+us[1]*us[1]+us[2]*us[2]);us[0]/=n;us[1]/=n;us[2]/=n;level(c);c.qo=0;c.op=0}
   if(o.still)return;
   // 破口：海水↔艙
-  for(k=0;k<S.H.length;k++){var h=S.H[k];c=C[h.c];b=S.B[c.b];if(!b.alive)continue;wpt(b,h.x,h.y,h.z,WP);var eo=(S.rings.length?waterH(S,WP[0],WP[2]):0)-WP[1],ei=eIn(c,h.x,h.y,h.z),Po=Math.max(0,eo),full=c.Vw>=c.cap*.995,Pi=full&&c.op?Po:Math.max(0,ei)+c.pa,Q=0;if(eo>0&&h.A>.5)c.op=1;
+  for(k=0;k<S.H.length;k++){var h=S.H[k];c=C[h.c];b=S.B[c.b];if(b.alive!==1)continue;wpt(b,h.x,h.y,h.z,WP);var eo=(S.rings.length?waterH(S,WP[0],WP[2]):0)-WP[1],ei=eIn(c,h.x,h.y,h.z),Po=Math.max(0,eo),full=c.Vw>=c.cap*.995,Pi=full&&c.op?Po:Math.max(0,ei)+c.pa,Q=0;if(eo>0&&h.A>.5)c.op=1;
     if(ei<0&&c.sealed&&(eo<0||h.A>=2)){c.sealed=0;if(c.pa>.3)jet(S,c,b,h,eo)}
     if(Po>Pi&&eo>0&&c.Vw<c.cap)Q=.62*h.A*Math.sqrt(2*G*(Po-Pi));else if(Pi>Po&&ei>0&&c.Vw>0)Q=-.62*h.A*Math.sqrt(2*G*(Pi-Po));
     var dV=Q*dt2*tc;if(dV>0)dV=Math.min(dV,c.cap-c.Vw);else dV=Math.max(dV,-c.Vw);c.Vw+=dV;h.q=Q;if(Q<0)c.qo-=Q;
     if(Q<-4&&eo<0&&S.t-c.dr>5){c.dr=S.t;ev(S,'drain',b,WP,{rate:+(-Q).toFixed(1),comp:c.id,lp:[h.x,h.y,h.z]})}}
   // 艙↔艙（隔艙壁滲漏、破裂）
-  for(k=0;k<S.L.length;k++){var l=S.L[k],A_=C[l.a],B_=C[l.b];if(A_.b!==B_.b&&!l.x)continue;if(A_.Vw<=0&&B_.Vw<=0&&!A_.op&&!B_.op&&A_.pa<=0&&B_.pa<=0)continue;var p=l.p,ea=eIn(A_,p[0],p[1],p[2]),eb=eIn(B_,p[0],p[1],p[2]),fa=A_.op&&A_.Vw>=A_.cap*.995,fb=B_.op&&B_.Vw>=B_.cap*.995,sh=0;
+  for(k=0;k<S.L.length;k++){var l=S.L[k],A_=C[l.a],B_=C[l.b];if(A_.b!==B_.b&&!l.x||S.B[A_.b].alive===2)continue;if(A_.Vw<=0&&B_.Vw<=0&&!A_.op&&!B_.op&&A_.pa<=0&&B_.pa<=0)continue;var p=l.p,ea=eIn(A_,p[0],p[1],p[2]),eb=eIn(B_,p[0],p[1],p[2]),fa=A_.op&&A_.Vw>=A_.cap*.995,fb=B_.op&&B_.Vw>=B_.cap*.995,sh=0;
     if(fa||fb){wpt(S.B[A_.b],p[0],p[1],p[2],WP);sh=Math.max(0,-WP[1])}if(fa)ea=Math.max(ea,.01);if(fb)eb=Math.max(eb,.01);
     var Pa=fa?sh:Math.max(0,ea)+A_.pa,Pb=fb?sh:Math.max(0,eb)+B_.pa,dP=Pa-Pb;
     if(Math.abs(dP)>l.pf&&!l.f){l.f=1;l.A=Math.max(l.A,2.5);b=S.B[A_.b];wpt(b,p[0],p[1],p[2],WP);ev(S,'bulkhead',b,WP,{a:A_.id,b:B_.id,z:+p[2].toFixed(1)})}
     var src=dP>0?A_:B_,dst=dP>0?B_:A_,es=dP>0?ea:eb;if(es<=0||dst.Vw>=dst.cap||src.Vw<=0)continue;var q=.62*l.A*Math.sqrt(2*G*Math.abs(dP)),dv=Math.min(q*dt2*tc,src.Vw,dst.cap-dst.Vw);if(src.op&&src.Vw>=src.cap*.995){dst.Vw+=dv;if(dst.Vw>=dst.cap*.995)dst.op=1}else{src.Vw-=dv;dst.Vw+=dv}}
+  if(o.airSec>0)bleed(S,dt2);
   // 深水內爆：完全沒入的剛體，未滿的艙在 o.implode m 以下破裂（氣泡湧出）
-  for(k=0;k<C.length;k++){c=C[k];if(c.imp||c.Vw>=c.cap*.98)continue;b=S.B[c.b];if(!b.alive||b.sub<.99)continue;var cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2,cz=(c.z0+c.z1)/2;wpt(b,cx,cy,cz,WP);if(-WP[1]>o.implode){c.imp=1;c.sealed=0;addHole(S,k,cx,cy,cz,3,'imp');ev(S,'airJet',b,WP,{rate:+((c.cap-c.Vw)/2).toFixed(0),comp:c.id,dur:2,under:1,imp:1,lp:[cx,cy,cz]})}}
+  for(k=0;k<C.length;k++){c=C[k];if(c.imp||c.Vw>=c.cap*.98)continue;b=S.B[c.b];if(b.alive!==1||b.sub<.99)continue;var cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2,cz=(c.z0+c.z1)/2;wpt(b,cx,cy,cz,WP);if(-WP[1]>o.implode){c.imp=1;c.sealed=0;addHole(S,k,cx,cy,cz,3,'imp');ev(S,'airJet',b,WP,{rate:+((c.cap-c.Vw)/2).toFixed(0),comp:c.id,dur:2,under:1,imp:1,lp:[cx,cy,cz]})}}
   // 被困空氣
   for(k=0;k<C.length;k++){c=C[k];if(!c.sealed){c.pa=0;c.Va0=c.cap-c.Vw;continue}var Va=Math.max(c.cap-c.Vw,c.cap*.02);c.pa=Math.max(0,10.33*(c.Va0/Va-1));
     if(c.pa>o.pBurst){b=S.B[c.b];c.sealed=0;wpt(b,(c.x0+c.x1)/2,c.y1,(c.z0+c.z1)/2,WP);ev(S,'airJet',b,WP,{rate:+(Va/3).toFixed(0),comp:c.id,dur:3,lp:[(c.x0+c.x1)/2,c.y1,(c.z0+c.z1)/2]});c.pa=0}}
@@ -285,6 +298,11 @@ function water(S,dt2){var o=S.o,tc=S.tce,k,c,b,C=S.C,i;
     if(S.cfOn&&Math.abs(ls)<60){var hs=ls>0?-1:1,eff=Math.abs(ls)>16?.25:1,want=(S.t<S.burn?.5:1)*o.cfRate*eff*Math.max(.15,Math.min(1,(Math.abs(ls)-1)/6))*dt2*tc;if(o.cfMax!=null)want=Math.min(want,o.cfMax-S.cfV);
       for(var pass=0;pass<(D.cfp||3)&&want>0;pass++){var best=-1,bf=2;for(k=0;k<C.length;k++){c=C[k];if(c.side!==hs||c.b!==mb.id)continue;if(pass===0?c.kind!=='void':pass===1?(c.kind!=='boil'&&c.kind!=='eng'||c.zn[1]!=='O'||Math.abs(ls)<8):(c.kind!=='boil'&&c.kind!=='eng'&&c.kind!=='end'||Math.abs(ls)<10))continue;if(c.holed)continue;var fr=c.Vw/c.cap;if(fr<.98&&fr<bf){bf=fr;best=k}}
         if(best>=0){c=C[best];var dv2=Math.min(want,c.cap-c.Vw);c.Vw+=dv2;want-=dv2;S.cfV+=dv2}}}}}
+// 漏氣：從 la 那一刻開始（斷開的殘段＝斷的時候；整艘沒斷的由 index.js 決定，−1＝不漏）。剛開始幾乎不漏，越漏越快，1.5 倍 airSec 秒灌滿。艙裡的水面比海面低才進水；沒畫成艙的空隙（lw）也慢慢灌，灌到整段沒入水中、每秒下沉 1 公尺為止，所以一定沉得下去
+function bleed(S,dt2){var k,c,b;for(k=0;k<S.C.length;k++){c=S.C[k];b=S.B[c.b];if(b.alive!==1||b.la<0||c.Vw>=c.cap)continue;var cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2,cz=(c.z0+c.z1)/2,R=b.R;wpt(b,cx,cy,cz,WP);
+    if(WP[1]>(Math.abs(R[3])*(c.x1-c.x0)+Math.abs(R[4])*(c.y1-c.y0)+Math.abs(R[5])*(c.z1-c.z0))/2||WP[1]+eIn(c,cx,cy,cz)>=0)continue;
+    var dv=Math.min(c.cap-c.Vw,c.cap*dt2*Math.min(1,(S.t-b.la)/S.o.airSec)/S.o.airSec);c.Vw+=dv;c.Va0=Math.max(0,c.Va0-dv)}
+  for(k=0;k<S.B.length;k++){b=S.B[k];if(b.alive===1&&b.la>=0&&b.bt<=0&&(b.sub<.995||b.V[1]>-1))b.lw+=.25*RHO*b.Vf*dt2*Math.min(1,(S.t-b.la)/S.o.airSec)/S.o.airSec}}
 function jet(S,c,b,h,eo){var Va=c.cap-c.Vw;wpt(b,h.x,h.y,h.z,WP);ev(S,'airJet',b,WP,{rate:+(Va/2).toFixed(0),comp:c.id,dur:2,under:eo>0?1:0,lp:[h.x,h.y,h.z]})}
 function mainBody(S){var best=null;for(var k=0;k<S.B.length;k++){var b=S.B[k];if(b.alive&&b.kind!=='turret'&&(!best||b.m>best.m))best=b}return best}
 // ---------- 船體梁：彎矩、起裂、分段、撕離 ----------
@@ -303,7 +321,7 @@ var SFA=null,RAT=[];
 function trimOf(b){return Math.asin(Math.max(-1,Math.min(1,b.R[5])))*R2D}
 function rollOf(b){return Math.atan2(-b.R[3],b.R[4])*R2D}
 function crack(S,dt2){var o=S.o,M=MD,k;if(S.crCool>0)S.crCool-=dt2;
-  if(!S.cr){if(S.crCool>0)return;for(k=0;k<S.B.length;k++){var b=S.B[k];if(!b.alive||b.kind==='turret'||b.i1-b.i0<8)continue;var r=bend(S,b,RAT),tr=Math.abs(trimOf(b)),bias=o.bab>0&&tr>=o.bab&&r>=o.babR&&!(!(BIG&&BIG.stiffRoll)&&S.B.length>1);
+  if(!S.cr){if(S.crCool>0)return;for(k=0;k<S.B.length;k++){var b=S.B[k];if(b.alive!==1||b.kind==='turret'||b.i1-b.i0<8)continue;var r=bend(S,b,RAT),tr=Math.abs(trimOf(b)),bias=o.bab>0&&tr>=o.bab&&r>=o.babR&&!(!(BIG&&BIG.stiffRoll)&&S.B.length>1);
       if(r>=1||bias){var e=RAT.be;for(var j=b.i0+2;j<=b.i1-2;j++)if(M.preset[j]!=null&&Math.abs(M.E[j]-M.E[RAT.be])<=SNAP&&(e===RAT.be||Math.abs(M.E[j]-M.E[RAT.be])<Math.abs(M.E[e]-M.E[RAT.be])))e=j;
         S.cr={b:b.id,e:e,z:M.E[e],c:0,st:'grow',low:0,t0:S.t,free:M.preset[e]==null?1:0,bias:bias?1:0};wpt(b,0,M.YK[tStrip(M.E[e])],M.E[e],WP);ev(S,'crackStart',b,WP,{z:M.E[e],ratio:+r.toFixed(2),trim:+tr.toFixed(1)});return}}return}
   var cr=S.cr,b2=S.B[cr.b];
@@ -328,7 +346,7 @@ function split(S,b,e,free){var M=MD,z=M.E[e],k,a=mkBody(S,'','seg'),c=mkBody(S,'
   for(k=0;k<S.F.length;k++)if(S.F[k].b===b.id)S.F[k].b=S.F[k].z<z?a.id:c.id;
   for(k=0;k<S.kick.length;k++)if(S.kick[k][0]===b.id)S.kick[k][0]=S.kick[k][3]<z?a.id:c.id;
   var nb=[a,c];for(k=0;k<2;k++){var B=nb[k];props(S,B);B.q=b.q.slice();rot(B);var dx=B.gc[0]-b.gc[0],dy=B.gc[1]-b.gc[1],dz=B.gc[2]-b.gc[2],R=b.R,ox=R[0]*dx+R[1]*dy+R[2]*dz,oy=R[3]*dx+R[4]*dy+R[5]*dz,oz=R[6]*dx+R[7]*dy+R[8]*dz;
-    B.X=[b.X[0]+ox,b.X[1]+oy,b.X[2]+oz];B.V=[b.V[0]+b.W[1]*oz-b.W[2]*oy,b.V[1]+b.W[2]*ox-b.W[0]*oz,b.V[2]+b.W[0]*oy-b.W[1]*ox];B.W=b.W.slice();B.Vd=b.Vd*(B.Vf/b.Vf);B.f.capsize=b.f.capsize;B.f.lights=b.f.lights}
+    B.X=[b.X[0]+ox,b.X[1]+oy,b.X[2]+oz];B.V=[b.V[0]+b.W[1]*oz-b.W[2]*oy,b.V[1]+b.W[2]*ox-b.W[0]*oz,b.V[2]+b.W[0]*oy-b.W[1]*ox];B.W=b.W.slice();B.Vd=b.Vd*(B.Vf/b.Vf);B.la=S.t;B.f.capsize=b.f.capsize;B.f.lights=b.f.lights}
   b.alive=0;b.t1=S.t;for(k=0;k<S.J.length;k++){var J=S.J[k];if(J.a===b.id)J.a=(J.p[2]<z?a:c).id;if(J.b===b.id)J.b=(J.p[2]<z?a:c).id}return nb}
 // ---------- 砲塔脫落 ----------
 function turOff(S,k,vk,spin){var T=S.tur[k];if(!T.on)return;var b=S.B[T.b];T.on=0;var t=mkBody(S,TUR[k][0],'turret');T.b=-1;
@@ -369,7 +387,7 @@ function gasBoom(S,mi,b,zc){var M=MD,k,R=34;for(k=0;k<S.L.length;k++){var l=S.L[
   for(k=0;k<=M.NS;k++){var d=Math.abs(M.E[k]-zc);if(d<18)S.dmg[k]*=1-.62*(1-d/18)}
   S.kick.push([b.id,0,4,zc,-.5e5,S.t,.2],[b.id,0,4,zc,.3e5,S.t+.4,.3])}
 function mags(S,dt2){var o=S.o,k,tc=S.tce;
-  for(k=0;k<S.MG.length;k++){var G2=S.MG[k];if(G2.st)continue;var c=S.C[G2.c],b=c?S.B[c.b]:null;if(!b||!b.alive)continue;var wet=c.Vw/c.cap;
+  for(k=0;k<S.MG.length;k++){var G2=S.MG[k];if(G2.st)continue;var c=S.C[G2.c],b=c?S.B[c.b]:null;if(!b||b.alive!==1)continue;var wet=c.Vw/c.cap;
     if(G2.tT>=0&&S.t>=G2.tT){if(wet<.9)magBoom(S,k,G2.cause||'tilt');else{ev(S,'cancel',b,null,{id:G2.id});G2.tT=-1;G2.cause=''}continue}
     // 火災加熱（艙浸水過半就安全）
     var heat=0;for(var f=0;f<S.F.length;f++){var F=S.F[f];if(F.b!==b.id||S.tf>F.tf)continue;var dz=F.z<MAGS[k][1]?MAGS[k][1]-F.z:F.z>MAGS[k][2]?F.z-MAGS[k][2]:0;if(dz<15)heat+=F.s/(1+dz/6)}
@@ -381,7 +399,7 @@ function mags(S,dt2){var o=S.o,k,tc=S.tce;
 // ---------- 事件偵測 ----------
 var ZS=SM||Math.min(1,ZE/125),PB=D.bridge,PF=D.funnel,DK=SM?[-40,-20,0,20,42]:[-90,-40,0,40,90].map(function(z){return z*ZS}),TDO=[0,5,9,3,12];
 function detect(S){var M=MD,k,i,o=S.o;
-  for(k=0;k<S.B.length;k++){var b=S.B[k];if(!b.alive)continue;var f=b.f;
+  for(k=0;k<S.B.length;k++){var b=S.B[k];if(b.alive!==1)continue;var f=b.f;
     if(b.kind==='turret'){if(o.sweep&&b.bt>o.sweep-2){b.alive=0;b.t1=S.t}continue}
     var rl=rollOf(b),tr=trimOf(b);
     var tl=Math.acos(Math.max(-1,Math.min(1,b.R[4])))*R2D;if(!f.capsize&&tl>90&&Math.abs(tr)<60){f.capsize=1;ev(S,'capsize',b,b.X,{roll:+rl.toFixed(1)})}
@@ -406,17 +424,17 @@ function stepS(S,SF){var o=S.o,k,b;if(!SFA)SFA=new Float64Array(MD.NS);
   var tc=o.tc/(1+x*x+y*y);if(S.cr||S.J.length)tc=1;S.tce=tc<1?1:tc;S.t+=DT;S.tf+=DT*S.tce;S.n++;
   while(S.sched.length){var h=S.sched[0],due=h[0]==='t'?S.t>=h[1]:S.tf>=h[1];if(!due)break;S.sched.shift();hit(S,h[2],h[3],h[4],h[5],h[6])}
   for(var i=0;i<MD.NS;i++)SFA[i]=-1;
-  for(k=0;k<S.B.length;k++){b=S.B[k];if(!b.alive||b.kind==='turret')continue;hydro(S,b,SF,DT);for(i=b.i0;i<b.i1;i++)SFA[i]=SF[i*8+6];forces(S,b)}
+  for(k=0;k<S.B.length;k++){b=S.B[k];if(b.alive!==1||b.kind==='turret')continue;hydro(S,b,SF,DT);for(i=b.i0;i<b.i1;i++)SFA[i]=SF[i*8+6];forces(S,b)}
   for(i=0;i<MD.NS;i++)if(SFA[i]<0){SF[i*8]=NaN;SF[i*8+6]=0;SF[i*8+7]=0;SFA[i]=0}
-  for(k=0;k<S.J.length;k++)joint(S,S.J[k]);
-  for(k=0;k<S.B.length;k++){b=S.B[k];if(!b.alive)continue;if(b.kind==='turret')turStep(S,b);else integ(S,b)}
+  var cut=parts(S);if(cut>1)swing(S,cut);else{if(S.sea!=null)for(k=0;k<S.B.length;k++){b=S.B[k];if(b.alive===1&&b.kind!=='turret')touch(S,b,DT)}for(k=0;k<S.J.length;k++)joint(S,S.J[k])}
+  for(k=0;k<S.B.length;k++){b=S.B[k];if(b.alive!==1)continue;if(b.kind==='turret')turStep(S,b);else if(cut===1)integ(S,b,DT)}
   if(S.n%EVERY_WATER===0)water(S,EVERY_WATER*DT);if(S.n%EVERY_SLOW===0){mags(S,EVERY_SLOW*DT);crack(S,EVERY_SLOW*DT);detect(S)}
   for(k=S.kick.length-1;k>=0;k--)if(S.t>S.kick[k][5]+S.kick[k][6]+1)S.kick.splice(k,1);
   while(S.rings.length&&S.t-S.rings[0][2]>30)S.rings.shift()}
 // ---------- 對外 ----------
 // 存檔讀回來的狀態補回固定的形狀，每一格都在（熱迴圈才快）
 function revive(J){var S=structuredClone(J),k,q;for(k=0;k<S.C.length;k++)S.C[k]=new Comp(S.C[k]);for(k=0;k<S.L.length;k++)S.L[k]=new Link(S.L[k]);for(k=0;k<S.H.length;k++)S.H[k]=new Hole(S.H[k]);
-  for(k=0;k<S.B.length;k++){var B0=S.B[k],Bn=mkBody({nb:0,B:[],t:0},B0.name,B0.kind);for(q in Bn)if(q!=='f')Bn[q]=B0[q];for(q in Bn.f)Bn.f[q]=B0.f[q];S.B[k]=Bn;rot(Bn)}return S}
+  for(k=0;k<S.B.length;k++){var B0=S.B[k],Bn=mkBody({nb:0,B:[],t:0},B0.name,B0.kind);for(q in Bn)if(q!=='f'&&B0[q]!==undefined)Bn[q]=B0[q];for(q in Bn.f)Bn.f[q]=B0.f[q];S.B[k]=Bn;rot(Bn)}return S}
 function floodT(S){var t=0;for(var k=0;k<S.C.length;k++)t+=S.C[k].Vw;return t*RHO}
 function sideT(S,sd){var t=0;for(var k=0;k<S.C.length;k++){var c=S.C[k];if(c.side===sd)t+=c.Vw}return t*RHO}
 // 甲板入水了沒：中線七處，兩端再看兩舷

@@ -18,7 +18,7 @@
     "油艙隔成四段三排、泵室與機艙的艙壁位置全部推估"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.30",
+  "libVersion": "0.1.32",
   "tris": {"LOD0": 58844, "LOD0-own": 56116, "LOD1": 9999, "LOD2": 1899},
   "draws": {"LOD0": 89, "LOD1": 8, "LOD2": 1},
   "nodes": 132,

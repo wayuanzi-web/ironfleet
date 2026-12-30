@@ -1,4 +1,9 @@
 {
  "pack._fake": "假內容包",
- "pack.chapter.one": "第一章"
+ "pack.chapter.one": "第一章",
+ "line.card.first": "第一天。\n兩邊都到了島上。",
+ "line.card.second": "第二天。\n天亮以後起飛。",
+ "line.card.detour": "同一天。\n海上還有一場。",
+ "line.card.end": "仗打完了。",
+ "line.card.after": "如果沒有打完。"
 }

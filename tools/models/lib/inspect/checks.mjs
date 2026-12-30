@@ -132,10 +132,18 @@ function linked(near, far, cls, hit) {
 function spinning(near, far, cls, hit) {
   const read = (doc, root) => {
     const bad = (id, why) => hit({ check: 'blur', node: id, n: 1, bad: true, text: `${root.getName()} 的轉盤 ${id}：${why}` }); const all = [...nodes(doc, [root])]; const called = (n) => n.getExtras().of ?? n.getName(); const inside = (n, top) => { for (let q = n; q; q = q.getParentNode()) if (q === top) return true; return false; }; const got = new Map();
+    const over = (n, is) => { const o = []; for (let q = n.getParentNode(); q; q = q.getParentNode()) if (is(q)) o.push(q); return o; };
+    // 同一個檔裡同名的節點會被載入器改名，引擎就認不出來
+    const twice = (name) => [...nodes(doc)].filter((x) => x.name === name).length > 1;
     for (const { node, name } of all) {
       if (!spun(node)) continue; const b = node.getExtras().blur; const id = b?.of; if (typeof id !== 'string') { bad(name, '沒有寫 of，不知道要看哪一根軸'); continue; } if (got.has(id)) bad(id, '同一層有兩片指到它'); got.set(id, b);
       if (!L.PLANES.includes(cls)) bad(id, '船和車的遠距層、沉沒版還不會跳過轉盤，先只有飛機可以寫'); if (![b.from, b.full].every(Number.isFinite) || b.from < 0 || b.from >= b.full) bad(id, `from 要小於 full，而且不能是負的，現在是 ${b.from} 和 ${b.full}`);
       const to = all.find((x) => x.node !== node && moves(x.node) && called(x.node) === id)?.node; if (!to) { bad(id, 'of 指不到會動的零件'); continue; } if (to.getExtras().slide) bad(id, 'of 指到的零件是滑動的，不會轉'); if (inside(node, to)) bad(id, '掛在會轉的軸底下，會跟著轉；要掛在外面');
+      else if (over(node, moves).length !== over(to, moves).length || over(node, moves).some((q, i) => q !== over(to, moves)[i])) bad(id, '和它看的那根軸，不是掛在同一個會動的零件底下，會各走各的');
+      const { min, max, slide } = to.getExtras(); if (!slide && max - min < 4 * Math.PI) bad(id, `of 指到的零件只能來回擺（${min} 到 ${max}），不會一直轉`);
+      if (node.getExtras().piece || over(node, (q) => q.getExtras().piece).length) bad(id, '在切好的塊裡，平常不會畫'); if (over(node, spun).length) bad(id, '掛在另一片轉盤底下');
+      if (twice(name)) bad(id, `這個檔裡不只一個節點叫 ${name}，載入時會被改名；每一層取不同的名字`);
+      const gone = b.hide === undefined ? null : all.find((x) => x.node !== to && called(x.node) === b.hide && inside(x.node, to))?.node; if (gone && !gone.getExtras().of && twice(gone.getName())) bad(id, `hide 指到的 ${b.hide}，這個檔裡不只一個，載入時會被改名，槳葉就讓不開；每一層取不同的名字`);
       if (b.hide !== undefined && !all.some((x) => x.node !== to && called(x.node) === b.hide && inside(x.node, to))) bad(id, `hide 指到的 ${b.hide}，不在這根軸底下`); if (!triangles(node).length) bad(id, '裡面沒有東西可以畫');
     } return got;
   };

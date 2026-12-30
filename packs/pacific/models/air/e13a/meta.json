@@ -19,12 +19,12 @@
     "座艙、儀表、後座機槍借螺旋槳機樣板的，不是這一型的配置；中間的圖板、方位儀、無線電是示意"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.30",
-  "tris": {"LOD0": 68132, "LOD1": 14596, "LOD2": 5913, "LOD3": 3564},
-  "draws": {"LOD0": 41, "LOD1": 17, "LOD2": 16, "LOD3": 5},
-  "nodes": 80,
+  "libVersion": "0.1.32",
+  "tris": {"LOD0": 67012, "LOD1": 13812, "LOD2": 5353, "LOD3": 3052},
+  "draws": {"LOD0": 39, "LOD1": 13, "LOD2": 12, "LOD3": 4},
+  "nodes": 78,
   "textures": {"count": 6, "halfMB": 21.3, "fullMB": 85.4},
-  "bytes": {"far": 960852, "near": 2226956, "close": 0, "texHalf": 71254, "texFull": 362276},
+  "bytes": {"far": 910908, "near": 2202144, "close": 0, "texHalf": 71254, "texFull": 362276},
   "size": {"x": 14.5, "y": 4.69, "z": 11.3},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {

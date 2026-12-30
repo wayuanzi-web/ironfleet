@@ -59,3 +59,16 @@ test('沒寫 blur：讀出來、內插、畫的都和以前一樣，不多一格
   const l = await craft({ blur: null }); assert.equal(l.spins, null); assert.ok(l.pieces.every(p => !('spin' in p))); assert.deepEqual(drawn(l, { [KEY]: 280 }), [1, 1, 1, 1]);
   const p = makePoses(), q = makePoses(); for (const s of [1, 2, 3]) { p.update(snap(s, { prop: s * 4 }), 0.3, STEP, () => null); q.update(snap(s, { prop: s * 4 }), 0.3, STEP); } assert.deepEqual(p.units.get(1).parts, q.units.get(1).parts); assert.deepEqual(Object.keys(q.units.get(1).parts), ['prop']);
 });
+test('螺旋槳掉了，轉盤也不畫：軸、槳葉、或它們掛著的那一層掉了都算；近層遠層一樣，別的零件掉了不影響', async () => {
+  for (const far of [false, true]) {
+    const l = await craft({ far }), at = (off, v = 280) => { const h = makeHerd({ layer: 0, twin: () => new MeshStandardMaterial() }); h.begin(); h.put(l, new Matrix4(), { [KEY]: v }, 1, undefined, undefined, new Set(off)); h.end(); const tag = l.pieces.map(p => p.geometry.attributes.position), out = l.pieces.map(() => 0); for (const m of h.root.children) if (m.count) out[tag.indexOf(m.geometry.attributes.position)] = 1; return out; };
+    assert.deepEqual(at([]), [1, 1, 0, 1]); assert.deepEqual(at(['prop']), [1, 0, 0, 0], `遠層 ${far}：軸掉了`); assert.deepEqual(at(['prop'], 40), [1, 0, 0, 0], '換到一半也一樣'); assert.deepEqual(at(['propBlade']), [1, 1, 0, 0], '只掉槳葉'); assert.deepEqual(at(['gearL']), [1, 1, 0, 1]);
+  }
+  // 軸掛在會掉的發動機底下，轉盤掛在外面
+  const d = new Document(), b = d.createBuffer(), mat = d.createMaterial('paint'), mesh = () => d.createMesh().addPrimitive(d.createPrimitive().setAttribute('POSITION', d.createAccessor().setType('VEC3').setArray(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0])).setBuffer(b)).setMaterial(mat)), root = d.createNode('LOD0'); d.createScene().addChild(root);
+  root.addChild(d.createNode('drop_eng').addChild(d.createNode('prop').setExtras({ axis: [0, 0, -1], min: -1e6, max: 1e6 }).setMesh(mesh()))).addChild(d.createNode('propDisc').setExtras({ blur: { of: 'prop', from: 20, full: 60 } }).setMesh(mesh())); const q = await new NodeIO().writeBinary(d), l = (await makeReader({ take: async () => null })(q.buffer.slice(q.byteOffset, q.byteOffset + q.byteLength), {}))[0];
+  assert.deepEqual(l.pieces.find(p => p.spin.disc).names.filter(n => ['drop_eng', 'prop'].includes(n)).sort(), ['drop_eng', 'prop']);
+});
+test('慢動作裡暫停：留在暫停以前的樣子', () => {
+  const p = makePoses(), w = 280 * STEP; for (const s of [1, 2, 3]) p.update(snap(s, { prop: s * w }, 0.1), 1, STEP, SPINS); near(p.units.get(1).parts[KEY], 28, 1e-6); p.update(snap(3, { prop: 3 * w }, 0), 1, STEP, SPINS); near(p.units.get(1).parts[KEY], 28, 1e-6);
+});
