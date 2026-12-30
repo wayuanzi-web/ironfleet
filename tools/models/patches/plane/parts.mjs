@@ -46,16 +46,29 @@ export function engine(P, M, A) {
   const ring = range(0, 2 * PI, 28).map((a) => [Math.cos(a) * 0.272, Math.sin(a) * 0.272, -2.815]); add1(M.bare, tube(ring, 0.011, 6, { caps: false }), 50);
 }
 
+// 槳葉自己一個節點：轉快了只有它讓開，槳帽照畫
 export function prop(P, M, A) {
-  const { uv } = P; const [, , zc] = P.prop.at; const R = P.prop.r; const parts = []; const add1 = (at, rows, n, c) => smooth(lathe(at, [0, 0, 1], rows, n), c);
+  const { uv } = P; const [, , zc] = P.prop.at; const R = P.prop.r; const parts = []; const blades = []; const add1 = (at, rows, n, c) => smooth(lathe(at, [0, 0, 1], rows, n), c);
   if (P.spinner) { const [zb, rb] = P.spinner.at(-1); parts.push([M.spin, add1([0, 0, 0], P.spinner.map(([z, r]) => [z, Math.max(r, 0.0002)]), 32, 42)], [M.bare, face(circle([0, 0, zb], [1, 0, 0], [0, 1, 0], rb, 32), [0, 0, 1])], [M.bare, add1([0, 0, zb], [[0, 0.07], [0.04, 0.07], [0.04, 0.0001]], 14, 30)]); } else parts.push([M.bare, add1([0, 0, zc], [[-0.2, 0.0002], [-0.198, 0.04], [-0.17, 0.052], [-0.1, 0.06], [-0.075, 0.095], [0.06, 0.1], [0.1, 0.075], [0.2, 0.07], [0.2, 0.0001]], 18, 35)]); // 沒有槳帽的露出槳轂
   // 三葉恆速槳：[離軸心幾公尺, 弦長, 厚度比, 對旋轉面的角度]
   const T = P.prop.blade; const cs = [0, 0.02, 0.08, 0.2, 0.4, 0.65, 0.88, 1]; const yt = (c, t) => (t > 0.8 ? 0.5 * t * Math.sqrt(Math.max(0, 1 - (2 * c - 1) ** 2)) : 5 * t * (0.2969 * Math.sqrt(c) - 0.126 * c - 0.3516 * c * c + 0.2843 * c ** 3 - 0.1015 * c ** 4));
   for (let b = 0; b < P.prop.blades; b++) { const a = PI / 2 + (b * 2 * PI) / P.prop.blades; const d = [Math.cos(a), Math.sin(a), 0]; const go = [Math.sin(a), -Math.cos(a), 0]; // go＝轉動方向（從後面看順時針）
     const V = ([r, ch, t, deg], c, up) => { const w = (deg * PI) / 180; const f = [go[0] * Math.cos(w), go[1] * Math.cos(w), -Math.sin(w)]; const n = cross(d, f); const s = n[2] < 0 ? 1 : -1; const x = (0.36 - c) * ch; const h = (up ? 1 : -0.45) * yt(c, t) * ch * s; const k = t > 0.8 ? (up ? 1 : -1) * yt(c, t) * ch * s : h; const p = add(add(add([0, 0, zc], d, r), f, t > 0.8 ? (0.5 - c) * ch : x), n, k); return [...p, ...uv(up ? 'blade' : 'bladeB', r, x)]; };
-    const sheet = (up) => { let g = grid(T.map((q) => cs.map((c) => V(q, c, up)))); const t0 = g[Math.floor(g.length / 2)]; const nn = cross(sub(t0[1], t0[0]), sub(t0[2], t0[0])); if ((nn[2] < 0) !== up) g = g.map(([p, q, r]) => [p, r, q]); return g; }; parts.push([M.blade, smooth([...sheet(true), ...sheet(false), ...face(cs.map((c) => V(T.at(-1), c, true)).concat(cs.slice(1, -1).reverse().map((c) => V(T.at(-1), c, false))), d)], 42)]);
-    parts.push([M.bare, smooth(lathe(add([0, 0, zc], d, 0.12), d, [...(P.spinner ? [] : [[-0.035, 0.062]]), [0, 0.062], [0.075, 0.062], [0.085, 0.056], [0.12, 0.052]], 14), 30)]); }
+    const sheet = (up) => { let g = grid(T.map((q) => cs.map((c) => V(q, c, up)))); const t0 = g[Math.floor(g.length / 2)]; const nn = cross(sub(t0[1], t0[0]), sub(t0[2], t0[0])); if ((nn[2] < 0) !== up) g = g.map(([p, q, r]) => [p, r, q]); return g; }; blades.push([M.blade, smooth([...sheet(true), ...sheet(false), ...face(cs.map((c) => V(T.at(-1), c, true)).concat(cs.slice(1, -1).reverse().map((c) => V(T.at(-1), c, false))), d)], 42)]);
+    blades.push([M.bare, smooth(lathe(add([0, 0, zc], d, 0.12), d, [...(P.spinner ? [] : [[-0.035, 0.062]]), [0, 0.062], [0.075, 0.062], [0.085, 0.056], [0.12, 0.052]], 14), 30)]); }
   A.joint('prop', { mid: { at: P.prop.at, axis: [0, 0, -1], min: -1000000, max: 1000000, rate: 120 }, parts: M1(...parts) });
+  for (const [m, t] of blades) A.node('propBlade_m', {}, 'prop').put(m, t);
+  for (const t of blurDisc(P)) A.node('propDisc_m', { blur: { ...SPIN, hide: 'propBlade_m' } }).put(M.disc, t);
+}
+/** 每秒幾弧度開始換、換完（規則在 docs/howto/models/format.md「轉快了換成轉盤」）。三片約 63 以上就看不出方向，葉片越多越早 */
+const SPIN = { of: 'prop', from: 20, full: 60 };
+// 轉盤：半透明的薄片疊起來，根部葉片寬所以疊得多、看起來濃，葉尖淡。每一片前後都有面，略帶錐度，正側面看還有一點厚度
+// far＝第幾個遠距層（0＝平常版）：越遠邊數越少；最遠一層整根軸都讓開，所以槳帽也畫在這裡，疊幾層蓋住後面
+export function blurDisc(P, far = 0) {
+  const [, , zc] = P.prop.at; const R = P.prop.r; const n = [40, 28, 20, 14][far]; const r0 = P.spinner ? P.spinner.at(-1)[1] * 0.96 : 0.09; const out = [];
+  for (const [r1, z0, z1] of [[1, -0.055, -0.012], [1, 0.055, 0.012], [0.94, 0.02, 0.004], [0.84, -0.035, -0.01], [0.7, 0.04, 0.01], [0.54, -0.02, -0.004], [0.38, 0.03, 0.01]].slice(0, far === 3 ? 4 : 7)) { const t = lathe([0, 0, zc], [0, 0, 1], [[z0, r0], [z1, R * r1]], n); out.push(smooth(t, 60), smooth(t.map(([a, b, c]) => [a, c, b]), 60)); }
+  if (far === 3) { const cap = P.spinner ? lathe([0, 0, 0], [0, 0, 1], [0, 0.4, 1].map((q) => P.spinner[Math.round(q * (P.spinner.length - 1))]).map(([z, r]) => [z, Math.max(r, 0.0002)]), 6) : lathe([0, 0, zc], [0, 0, 1], [[-0.2, 0.0002], [-0.19, 0.06], [0.1, 0.09]], 6); for (let i = 0; i < 12; i++) out.push(smooth(cap, 60)); }
+  return out;
 }
 
 export function stubs(P, M, A, F) {

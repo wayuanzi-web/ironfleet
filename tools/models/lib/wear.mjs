@@ -40,7 +40,7 @@ export function takeOff(doc, rootName, drops = extra(find(doc, rootName), 'drops
   return log;
 }
 // 船身的三角形，不算會掉的細節零件：它們平常在擺放表裡，本來就不算進船形、甲板高度圖、整體大小與塗裝座標的外框，搬到 drop_ 底下以後也一樣不算
-export function bodyTris(root) { const loose = new Set(Object.entries(extra(root, 'drops') || {}).filter(([, x]) => x.items?.length).map(([id, x]) => (x.pick ? `${dropNode(id)}_b` : dropNode(id)))); return triangles(root, { skip: (n) => loose.has(n.getName()) }); }
+export function bodyTris(root) { const loose = new Set(Object.entries(extra(root, 'drops') || {}).filter(([, x]) => x.items?.length).map(([id, x]) => (x.pick ? `${dropNode(id)}_b` : dropNode(id)))); return triangles(root, { skip: (n) => loose.has(n.getName()) || n.getExtras().blur !== undefined }); }
 // 這一件是哪些節點、哪幾座小砲
 export const dropParts = (id, x) => ({ nodes: [...(x.nodes || []), ...(x.pick || x.items ? [dropNode(id)] : [])], mounts: x.mounts || [] });
 // 會畫出來的三角形，帶著「跟哪個轉軸走」。小砲另外擺，不算

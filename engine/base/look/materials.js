@@ -28,6 +28,7 @@ export const FROM = {
   visor: { metal: .6, rough: .08, env: 1, coat: [1, 0], color: [.05, .05, .06], opacity: 1 },
   glassW: { metal: 0, rough: .05, env: 1.5, color: [.03, .038, .043], opacity: .3, clear: true },
   glassLamp: { glow: [1, .86, .62], glowNight: 1.9 },
+  propDisc: { metal: 0, rough: .8, env: .25 },
   formation: { rough: .4, color: [.55, .8, .5], glow: [.175, .375, .15], glowNight: 2.8 },
   navR: { glow: [1.6, .12, .08], glowNight: 1.6 }, navG: { glow: [.12, 1.4, .35], glowNight: 1.6 }, navW: { glow: [1.4, 1.4, 1.3], glowNight: 1.6 },
   canvasB: { rough: .9, env: .32 },
