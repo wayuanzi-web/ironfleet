@@ -160,240 +160,60 @@
         "scene": "10甲",
         "arms": "breakthrough",
         "rampage": 0,
-        "before": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2",
-          "sec": 176.5,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 4.6},
-            {"way": "left", "class": "break", "sec": 9.1},
-            {"way": "right", "class": "break", "sec": 9.1},
-            {"way": "bow", "class": "break", "sec": 8.4},
-            {"way": "stern", "class": "break", "sec": 8.5},
-            {"way": "even", "class": "break", "sec": 4.8},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
-          ]
-        },
-        "after": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1",
-          "sec": 247.8,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 12.9},
-            {"way": "left", "class": "break", "sec": 16.2},
-            {"way": "right", "class": "break", "sec": 16.2},
-            {"way": "bow", "class": "break", "sec": 4.6},
-            {"way": "stern", "class": "break", "sec": 19.3},
-            {"way": "even", "class": "break", "sec": 2.6},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
-            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44}
-          ]
-        },
-        "same": false
+        "before": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2", "sec": 176.5, "tuned": true},
+        "after": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1", "sec": 247.8, "tuned": true},
+        "same": false,
+        "changed": ["bombs-EO1：沒有這一組 → cookoff-EO1 44 秒"]
       },
       {
         "campaign": "pacific.yamato-1945",
         "scene": "10甲",
         "arms": "breakthrough",
         "rampage": 2,
-        "before": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2",
-          "sec": 176.5,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 4.6},
-            {"way": "left", "class": "break", "sec": 9.1},
-            {"way": "right", "class": "break", "sec": 9.1},
-            {"way": "bow", "class": "break", "sec": 8.4},
-            {"way": "stern", "class": "break", "sec": 8.5},
-            {"way": "even", "class": "break", "sec": 4.8},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
-          ]
-        },
-        "after": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1",
-          "sec": 247.8,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 12.9},
-            {"way": "left", "class": "break", "sec": 16.2},
-            {"way": "right", "class": "break", "sec": 16.2},
-            {"way": "bow", "class": "break", "sec": 4.6},
-            {"way": "stern", "class": "break", "sec": 19.3},
-            {"way": "even", "class": "break", "sec": 2.6},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
-            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44}
-          ]
-        },
-        "same": false
+        "before": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2", "sec": 176.5, "tuned": true},
+        "after": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1", "sec": 247.8, "tuned": true},
+        "same": false,
+        "changed": ["bombs-EO1：沒有這一組 → cookoff-EO1 44 秒"]
       },
       {
         "campaign": "pacific.yamato-1945",
         "scene": "10甲",
         "arms": "breakthrough",
         "rampage": 3,
-        "before": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2",
-          "sec": 176.5,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 4.6},
-            {"way": "left", "class": "break", "sec": 9.1},
-            {"way": "right", "class": "break", "sec": 9.1},
-            {"way": "bow", "class": "break", "sec": 8.4},
-            {"way": "stern", "class": "break", "sec": 8.5},
-            {"way": "even", "class": "break", "sec": 4.8},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
-          ]
-        },
-        "after": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1",
-          "sec": 247.8,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 12.9},
-            {"way": "left", "class": "break", "sec": 16.2},
-            {"way": "right", "class": "break", "sec": 16.2},
-            {"way": "bow", "class": "break", "sec": 4.6},
-            {"way": "stern", "class": "break", "sec": 19.3},
-            {"way": "even", "class": "break", "sec": 2.6},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
-            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44}
-          ]
-        },
-        "same": false
+        "before": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2", "sec": 176.5, "tuned": true},
+        "after": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1", "sec": 247.8, "tuned": true},
+        "same": false,
+        "changed": ["bombs-EO1：沒有這一組 → cookoff-EO1 44 秒"]
       },
       {
         "campaign": "pacific.yamato-1945",
         "scene": "10甲",
         "arms": "historic",
         "rampage": 0,
-        "before": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2",
-          "sec": 176.5,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 4.6},
-            {"way": "left", "class": "break", "sec": 9.1},
-            {"way": "right", "class": "break", "sec": 9.1},
-            {"way": "bow", "class": "break", "sec": 8.4},
-            {"way": "stern", "class": "break", "sec": 8.5},
-            {"way": "even", "class": "break", "sec": 4.8},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
-          ]
-        },
-        "after": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1",
-          "sec": 247.8,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 12.9},
-            {"way": "left", "class": "break", "sec": 16.2},
-            {"way": "right", "class": "break", "sec": 16.2},
-            {"way": "bow", "class": "break", "sec": 4.6},
-            {"way": "stern", "class": "break", "sec": 19.3},
-            {"way": "even", "class": "break", "sec": 2.6},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
-            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44}
-          ]
-        },
-        "same": false
+        "before": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2", "sec": 176.5, "tuned": true},
+        "after": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1", "sec": 247.8, "tuned": true},
+        "same": false,
+        "changed": ["bombs-EO1：沒有這一組 → cookoff-EO1 44 秒"]
       },
       {
         "campaign": "pacific.yamato-1945",
         "scene": "10甲",
         "arms": "historic",
         "rampage": 2,
-        "before": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2",
-          "sec": 176.5,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 4.6},
-            {"way": "left", "class": "break", "sec": 9.1},
-            {"way": "right", "class": "break", "sec": 9.1},
-            {"way": "bow", "class": "break", "sec": 8.4},
-            {"way": "stern", "class": "break", "sec": 8.5},
-            {"way": "even", "class": "break", "sec": 4.8},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
-          ]
-        },
-        "after": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1",
-          "sec": 247.8,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 12.9},
-            {"way": "left", "class": "break", "sec": 16.2},
-            {"way": "right", "class": "break", "sec": 16.2},
-            {"way": "bow", "class": "break", "sec": 4.6},
-            {"way": "stern", "class": "break", "sec": 19.3},
-            {"way": "even", "class": "break", "sec": 2.6},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
-            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44}
-          ]
-        },
-        "same": false
+        "before": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2", "sec": 176.5, "tuned": true},
+        "after": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1", "sec": 247.8, "tuned": true},
+        "same": false,
+        "changed": ["bombs-EO1：沒有這一組 → cookoff-EO1 44 秒"]
       },
       {
         "campaign": "pacific.yamato-1945",
         "scene": "10甲",
         "arms": "historic",
         "rampage": 3,
-        "before": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2",
-          "sec": 176.5,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 4.6},
-            {"way": "left", "class": "break", "sec": 9.1},
-            {"way": "right", "class": "break", "sec": 9.1},
-            {"way": "bow", "class": "break", "sec": 8.4},
-            {"way": "stern", "class": "break", "sec": 8.5},
-            {"way": "even", "class": "break", "sec": 4.8},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44}
-          ]
-        },
-        "after": {
-          "class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1",
-          "sec": 247.8,
-          "tuned": false,
-          "ways": [
-            {"way": "two", "class": "break", "sec": 12.9},
-            {"way": "left", "class": "break", "sec": 16.2},
-            {"way": "right", "class": "break", "sec": 16.2},
-            {"way": "bow", "class": "break", "sec": 4.6},
-            {"way": "stern", "class": "break", "sec": 19.3},
-            {"way": "even", "class": "break", "sec": 2.6},
-            {"way": "bombs-M1", "class": "cookoff-M1", "sec": 44},
-            {"way": "bombs-BO2", "class": "cookoff-BO2", "sec": 44},
-            {"way": "bombs-M2", "class": "cookoff-M2", "sec": 44},
-            {"way": "bombs-EO1", "class": "cookoff-EO1", "sec": 44}
-          ]
-        },
-        "same": false
+        "before": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2", "sec": 176.5, "tuned": true},
+        "after": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1", "sec": 247.8, "tuned": true},
+        "same": false,
+        "changed": ["bombs-EO1：沒有這一組 → cookoff-EO1 44 秒"]
       }
     ]
   },

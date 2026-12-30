@@ -130,6 +130,20 @@
   "uv1": "ae1f4cde1859",
   "fingerprint": "c7e6a73c2a44",
   "groundY": 0,
-  "sinkCheck": null,
+  "sinkCheck": {
+    "sinkHash": "d37257720534b541",
+    "runs": [
+      {
+        "campaign": "—",
+        "scene": "—",
+        "arms": "—",
+        "rampage": 0,
+        "before": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2", "sec": 176.5, "tuned": false},
+        "after": {"class": "break/break/break/break/break/break/cookoff-M1/cookoff-BO2/cookoff-M2/cookoff-EO1", "sec": 248.9, "tuned": false},
+        "same": false,
+        "changed": ["bombs-EO1：沒有這一組 → cookoff-EO1 44 秒"]
+      }
+    ]
+  },
   "sceneCheck": null
 }
