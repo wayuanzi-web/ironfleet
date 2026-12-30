@@ -19,5 +19,5 @@ export default async function (d, { find }) {
   await flags(d, ['ensign', 'vadm']); // 這時是機動部隊本隊的旗艦，桅頂多一面中將旗
 }
 // 近景：和翔鶴同一套細節，多出來的噴進砲與單裝砲台也換成圓的
-export function close(d) { bare(d); detail(d, (K) => { bridge(sides(d, K)); extras(d, K); return K; }, true); }
-// 共用檔 c63dc8a91d98
+export function close(d) { bare(d); detail(d, (K, fit) => { bridge(sides(d, K, fit), fit); extras(d, K); return K; }, true); }
+// 共用檔 ba712c6e12fa
