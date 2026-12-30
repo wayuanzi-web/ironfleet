@@ -1,16 +1,22 @@
 {
-  "id": "kagero-1945",
-  "schema": 1,
-  "level": 3,
-  "targetLevel": 4,
-  "origin": "classic",
-  "template": null,
-  "parts": [],
-  "materials": [],
-  "flags": {
-    "bakedMounts": true,
-    "noHull": true,
-    "vertexPaint": true,
-    "bakedParts": true
-  }
+ "id": "kagero-1945",
+ "schema": 1,
+ "level": 4,
+ "targetLevel": 4,
+ "origin": "own",
+ "template": "warship",
+ "parts": [
+  "jp-127mm-twin-dd-c",
+  "jp-25mm-single-open",
+  "jp-25mm-triple-open",
+  "jp-25mm-twin",
+  "jp-61cm-quad-tubes",
+  "jp-cutter-7m",
+  "jp-depth-rack",
+  "jp-depth-rails",
+  "jp-depth-thrower",
+  "jp-launch-7m",
+  "jp-radar-22"
+ ],
+ "materials": ["steel-hull", "linoleum", "metal-bare", "glass", "paint-matte", "canvas", "rubber"]
 }
