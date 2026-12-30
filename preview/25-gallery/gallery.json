@@ -736,7 +736,7 @@
     {
       "ref": "common.ord-modern",
       "name": "現代航空彈藥",
-      "level": 2,
+      "level": 4,
       "targetLevel": 4,
       "year": "現代",
       "source": {
@@ -746,30 +746,28 @@
         "classic": {"file": "index.html", "commit": "3c6898f7f90b3d157f15098b6219c9a53b3dcd20"}
       },
       "users": [],
-      "key": "5eeb687113c256c9ee98",
+      "key": "3618ae1cf2012fd7b661",
       "index": {
         "id": "ord-modern",
-        "key": "5eeb687113c256c9ee98",
-        "layers": {"far": null, "near": {"file": "88b7e43324133c5d2d7d.glb", "bytes": 216636, "tris": 5820}, "close": [], "wreck": null, "seat": {}},
+        "key": "3618ae1cf2012fd7b661",
+        "layers": {
+          "far": {"file": "6660f91cb968121fa4ae.glb", "bytes": 371992, "tris": 18578},
+          "near": {"file": "6d418ae5a4ee0cddcd18.glb", "bytes": 1083676, "tris": 32908},
+          "close": [],
+          "wreck": null,
+          "seat": {}
+        },
         "tex": {
-          "half": {
-            "tex": {"file": "ab32a5fd578142f1c5bf.webp", "bytes": 2000},
-            "texx": {"file": "696541f982bf96635f62.webp", "bytes": 11708},
-            "swatch-paint-0": {"file": "b2a914df54c1a16ce7d7.webp", "bytes": 40}
-          },
-          "full": {
-            "tex": {"file": "7541c9002688e8cbae57.webp", "bytes": 4154},
-            "texx": {"file": "66e738e2df9247ab7dbc.webp", "bytes": 31556},
-            "swatch-paint-0": {"file": "b2a914df54c1a16ce7d7.webp", "bytes": 40}
-          }
+          "half": {"ord-modern-paint": {"file": "1eb8dde69797321e4cd2.webp", "bytes": 64904}},
+          "full": {"ord-modern-paint": {"file": "498c43df6fff7b07fa07.webp", "bytes": 244012}}
         }
       },
       "flags": {},
       "uv0": 1,
-      "size": {"x": 4.37, "y": 0.64, "z": 3.84},
-      "center": [0,0.32,0],
-      "tris": {"LOD0": 5820},
-      "bytes": {"near": 216636, "close": 0, "texHalf": 13748, "texFull": 35750}
+      "size": {"x": 8.1, "y": 0.83, "z": 12.65},
+      "center": [0,0.415,0],
+      "tris": {"LOD0": 32908, "LOD1": 11790, "LOD2": 6788},
+      "bytes": {"far": 371992, "near": 1083676, "close": 0, "texHalf": 64904, "texFull": 244012}
     },
     {
       "ref": "common.crew-sea",
