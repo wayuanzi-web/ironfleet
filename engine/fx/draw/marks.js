@@ -45,7 +45,7 @@ void main() {
   else { // 光斑：一圈散開的亮，加上海面往鏡頭這邊拉長、被浪打碎的倒影（火有高度，倒影從火的腳下開始）。大白天看不太出來
     float a = r * vWide * 2.6, pool = pow(max(0.0, 1.0 / (1.0 + a * a) - 0.13) * 1.15, 1.4), L = length(vTo), day = 1.0 / (1.0 + 2.2 * dot(sun, vec3(0.333))); float glint = 0.0;
     if (vKind.z > 0.5) { vec2 at = vTo.xz * 0.045; vec2 chop = vec2(texture2D(tNoise, at + uPh.xy * 0.02).g, texture2D(tNoise, at.yx * 1.3 - uPh.zw * 0.02).g) - 0.5; vec3 ray = normalize(vRay); vec2 side = normalize(vec2(-ray.z, ray.x) + 1e-5); float lat = dot(vTo.xz, side), wide = vTo.y * 0.28; vec2 to = vTo.xz - side * clamp(lat, -wide, wide); float fit = clamp(length(vTo.xz) * -ray.y / max(length(ray.xz), 0.02), 0.0, vTo.y * 2.0); vec3 H = normalize(normalize(vec3(to.x, fit, to.y)) - ray); vec2 s = H.xz / max(H.y, 0.05) + chop * 0.42; float down = dot(vTo.xz, normalize(ray.xz + 1e-5)); glint = exp(-dot(s, s) / 0.03) * 1.15 / (0.35 + L / (vInner * 6.0 + 4.0)) * smoothstep(0.02, 0.55, abs(down) * -ray.y / max(length(ray.xz), 0.02) / vTo.y); }
-    vCover *= (pool * mix(0.13, 0.5 + 0.4 * n, step(vKind.z, 0.5)) + glint * (0.25 + 0.75 * pool)) * smoothstep(1.0, 0.75, r) * day; c = vRgb.rgb * 2.1; vAdd = 1.0; }
+    vCover *= (pool * mix(0.13, 0.5 + 0.4 * n, step(vKind.z, 0.5)) + glint * (0.25 + 0.75 * pool)) * smoothstep(1.0, 0.75, r) * day; float most = 0.018 + 0.34 * day * day; vCover = most * (1.0 - exp(-vCover / most)); c = vRgb.rgb * vec3(2.1, 1.85, 1.3); vAdd = 1.0; }
   if (vCover < 0.003) discard; float mist = fogAmount(vRay); if (vAdd > 0.5) vCover *= 1.0 - mist; else c = mix(c, uFogColor, mist);
   gl_FragColor = vAdd > 0.5 ? vec4(show(c * vCover), 0.0) : vec4(show(c) * vCover, vCover);
 }` }), mesh = new Mesh(g, material);
