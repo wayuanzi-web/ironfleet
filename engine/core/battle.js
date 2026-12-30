@@ -117,7 +117,7 @@ export function openSim(parts, setup, rules, saved, host) {
   const edges = /** @type {{ a: string, v?: any, up?: true }[]} */ ([]), touches = /** @type {import('./shots.js').Touch[]} */ ([]), ray = { hit: false, t: 1, prop: -1 }, orders = S.squads.map(q => ({ id: q.id, index: 0, of: q.members.length, alert: q.alert, goal: q.goal, more: q.more }));
   const none = Object.freeze({ move: null, aim: Object.freeze([]), fire: Object.freeze([]) }), urgent = { on: false };
   const intelOf = { list: /** @type {any[]} */ ([]) };
-  if (!saved) for (const g of S.squads) { const to = g.more?.aboard; if (!to) continue; const q = R.squad(to); if (!q) throw Error(`${g.id}：aboard 寫的 ${to} 這一場沒有`); const over = H.board(q, g); if (!over.length) continue; if (q.members.every(i => R.by(i).left === null && !DOWN.has(R.by(i).body.life))) throw Error(`${g.id}：${to} 載不下 ${g.unit}，多了 ${over.length} 個`); over.forEach(i => aloft(R.by(i), g)); }
+  if (!saved) for (const g of S.squads) { const to = g.more?.aboard; if (!to) continue; const q = R.squad(to); if (!q) throw Error(`${g.id}：aboard 寫的 ${to} 這一場沒有`); const over = H.board(q, g); if (!over.length) continue; if (q.members.length && q.members.every(i => R.by(i).left === null && !DOWN.has(R.by(i).body.life))) throw Error(`${g.id}：${to} 載不下 ${g.unit}，多了 ${over.length} 個`); over.forEach(i => aloft(R.by(i), g)); }
   if (!saved) { for (const u of S.units) { const g = setup.groups.find(x => x.id === u.name); if ((!g || g.enter === 'start') && u.body.life !== 'gone' && !H.aboard(u.id)) queue(u); } for (const a of Wd.areas ?? []) setArea(S.world, a, 0, L.slots.world.areas); admit(true); center(); }
 
   // ════════ 小工具 ════════
@@ -178,7 +178,7 @@ export function openSim(parts, setup, rules, saved, host) {
 
   // ════════ 命令 ════════
   /** @param {import('./roster.js').Squad} q @param {string} state @param {string} why */
-  function told(q, state, why) { emit('order-state', { state, why }, { who: q.members[0] }); }
+  function told(q, state, why) { if (q.members.length) emit('order-state', { state, why }, { who: q.members[0] }); }
   /** @param {any} c */
   function order(c) {
     const w = whyOrder(c, R);
@@ -195,9 +195,10 @@ export function openSim(parts, setup, rules, saved, host) {
   const driving = { R, step: 0, world: Wd, center: S.bounds.at, seen: seenAt, course, nearest, say: told, vmax, launch: H.launch, unload: H.unload, home: H.home, near: H.near, loading: H.loading };
   /** @param {import('./roster.js').Squad} q */
   function steerSquad(q) {
+    if (!q.members.length) return;                                               // 前段換算出 0 個的：名單上有這一隊，沒有人要帶
     driving.step = S.step; drive(q, driving); const g = q.goal; g.contact = 0;
     if (g.target) { const I = S.intel[q.side]; for (const c of I.list) if (I.who[c.id]?.uid === g.target) { g.contact = c.id; break; } }
-    const c = q.order ?? q.standing; if (c?.speedFrac !== undefined && c.speed === undefined && q.members.length) g.speed = c.speedFrac * driving.vmax(R.by(q.members[0]));
+    const c = q.order ?? q.standing; if (c?.speedFrac !== undefined && c.speed === undefined) g.speed = c.speedFrac * driving.vmax(R.by(q.members[0]));
     // 出了邊界的電腦自己回頭；要離場的照走
     if (!g.away && R.by(q.members[0]).warned >= 2) { g.x = S.bounds.at[0]; g.z = S.bounds.at[2]; }
   }

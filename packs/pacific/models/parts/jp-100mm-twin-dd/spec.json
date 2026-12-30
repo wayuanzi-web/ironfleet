@@ -1,0 +1,7 @@
+{
+ "id": "jp-100mm-twin-dd",
+ "schema": 1,
+ "level": 5,
+ "origin": "own",
+ "materials": ["glass","metal-bare","paint-matte","steel-hull"]
+}

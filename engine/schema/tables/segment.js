@@ -10,7 +10,7 @@ export default {
     world: [o('世界'), MUST, '—', 'CAP-96'],
     areas: [list(o('遮蔽區')), MAY, '`[]`', 'CAP-38'],
     groups: [list(o('分隊')), MUST, '—', 'CAP-20'],
-    sets: [map(list(code, 1), '集合名'), MAY, '`{}`', 'CAP-05', '幾個分隊合起來叫一個名字'],
+    sets: [map(list(code, 1), '集合名'), MAY, '`{}`', 'CAP-05', '幾個分隊合起來叫一個名字。只在自己那一段有效：整條鏈問的條件點名它，而它在兩段是不同的隊，要寫 `segment`'],
     lanes: [list(o('走廊')), MAY, '`[]`', 'CAP-11'],
     events: [list(o('事件')), MAY, '`[]`', 'CAP-10'],
     roles: [map(o('角色'), '角色'), MUST, '—', ''],

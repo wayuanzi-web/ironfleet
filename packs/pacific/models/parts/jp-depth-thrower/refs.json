@@ -1,0 +1,10 @@
+{
+ "source": {"author":"本專案（照公開的尺寸數字做的）","license":"自己做的"},
+ "checked": "2026-12-30",
+ "year": "1941",
+ "refs": [
+  {"title":"秋月型識別圖（側面加俯視），只看、只量","url":"https://www.historyofwar.org/Pictures/pictures_akizuki_class_destroyer_plans4.html","license":"頁面沒寫；推估為美國政府作品"},
+  {"title":"冬月 1944-05-23 右前方，只看、只量","url":"https://commons.wikimedia.org/wiki/File:Fuyuzuki.jpg","license":"維基共享資源頁面標示公有領域"}
+ ],
+ "dims": [{"item":"外形","value":"座 1.5 × 1.1、高約 1.6","unit":"公尺","conf":"推估","note":"識別圖只看得到艦尾有兩處，細部看不出來"}]
+}

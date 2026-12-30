@@ -36,9 +36,9 @@ test('旗：瑞鶴 1942-05 是少將旗、1944-06 是中將旗；翔鶴 1942-05 
   assert.match(src('zuikaku-1942-05'), /radm/); assert.match(src('zuikaku-1944-06'), /vadm/); assert.doesNotMatch(src('shokaku-1942-05'), /radm|vadm/);
 });
 test('kagero-1942：主砲三座都會轉、各兩根砲口，第三座面向艦尾；機砲只有兩座雙聯裝', () => {
-  const h = hull('kagero-1942'); assert.deepEqual(Object.keys(h.joints).sort(), ['T1', 'T2', 'T3']);
-  for (const t of ['T1', 'T2', 'T3']) assert.equal(Object.values(h.muzzles).filter((m) => m.joint === t).length, 2, t);
+  const h = hull('kagero-1942'); assert.deepEqual(Object.keys(h.joints).filter((k) => /^T\d+$/.test(k)).sort(), ['T1', 'T2', 'T3']);
+  for (const t of ['T1', 'T2', 'T3']) assert.equal(Object.values(h.muzzles).filter((m) => m.joint === t || new RegExp(`^${t}g\\d$`).test(m.joint)).length, 2, t);
   assert.ok(h.joints.T3.at[1] > h.joints.T2.at[1] + 2, '第三座要高過後面那一座'); assert.ok(h.muzzles.T3_0.dir[2] > 0.99);
-  assert.equal(h.mounts.length, 2); for (const m of h.mounts) assert.equal(m.muzzles.length, 2, m.id);
+  const aa = h.mounts.filter((m) => !/^TT?\d+$/.test(m.id)); assert.deepEqual(aa.map((m) => m.id).sort(), ['aa3', 'aa4']); for (const m of aa) assert.equal(m.muzzles.length, 2, m.id);
 });
 test('kagero-1942：T1、T2 的接點和母檔一樣', () => { const a = hull('kagero-1942').joints; const b = hull('kagero-1945').joints; for (const k of ['T1', 'T2']) assert.deepEqual(a[k], b[k]); });

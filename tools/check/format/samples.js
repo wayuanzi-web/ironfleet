@@ -28,11 +28,11 @@ function broken(root, of, patch) {
   }
   return j;
 }
-/** 整套按鍵資料：動作、格子、鍵名、座位、版面。over＝改過的座位檔 */
+/** 整套按鍵資料：動作、格子、鍵名、座位、版面。over＝改過的座位檔。座位包自己的 package.json 不是座位檔，其他的 .json 都當座位檔查 */
 function pad(root, over = {}) {
   const dir = (d) => fs.readdirSync(path.join(root, d)).sort();
   const seats = {};
-  for (const d of dir('seats')) for (const f of dir(`seats/${d}`)) if (f.endsWith('.json')) seats[`${d}/${f.slice(0, -5)}`] = over[`seats/${d}/${f}`] ?? json(root, `seats/${d}/${f}`);
+  for (const d of dir('seats')) for (const f of dir(`seats/${d}`)) if (f.endsWith('.json') && f !== 'package.json') seats[`${d}/${f.slice(0, -5)}`] = over[`seats/${d}/${f}`] ?? json(root, `seats/${d}/${f}`);
   const { cells, deckMaySwap } = json(root, 'engine/schema/pad/cells.json');
   const { labels, subs } = json(root, 'engine/schema/pad/labels.json');
   return {

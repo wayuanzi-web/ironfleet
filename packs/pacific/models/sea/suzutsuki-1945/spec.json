@@ -1,0 +1,10 @@
+{
+ "id": "suzutsuki-1945",
+ "schema": 1,
+ "level": 4,
+ "targetLevel": 4,
+ "origin": "own",
+ "template": "warship",
+ "parts": ["jp-100mm-twin-dd", "jp-25mm-single-open", "jp-25mm-triple", "jp-61cm-quad-tubes", "jp-cutter-7m", "jp-depth-rack", "jp-depth-rails", "jp-depth-thrower", "jp-launch-7m", "jp-radar-22"],
+ "materials": ["steel-hull", "linoleum", "metal-bare", "glass", "paint-matte", "canvas", "rubber"]
+}

@@ -1,10 +1,11 @@
 // 把戰役檔組成「開一場要的資料」（BattleSetup）：補丁、接點、兵器、無雙都在這裡換完，核心只看到數字、座標與代號。
-// 只有一段的鏈才組得出來；好幾段的規則還沒定（0-5e），丟例外，不猜。
+// 好幾段的鏈：這一段的任務、要一起數的、前面帶過來的，都由核心的 makeRoute() 算（零件在 route.js），這裡只放進去。有航程的還不會接（CAP-08）。
 import { stepId } from './expand.js';
-import { goalOf, rampageOf, boostOf } from './goal.js';
+import { goalOf, orderOf, placed, rampageOf, boostOf } from './goal.js';
 import { placer } from './place.js';
-import { ready, readyPart, readySome, condition } from './ready.js';
-import { fitStores, openRun, skippedLine, unitOf } from './run.js';
+import { ready, readyPart, readySome } from './ready.js';
+import { bring, loadoutOf } from './carry.js';
+import { openRun, skippedLine, unitOf } from './run.js';
 import { gapOf, hiddenBy, sceneOf } from './settle.js';
 import { byArms, clone, isObj } from './shape.js';
 import { MOVES } from './tables/index.js';
@@ -22,6 +23,8 @@ const SKILL = {
 const SPACING = { ship: 600, sub: 600, air: 60, vehicle: 30, fixed: 30, squad: 30 };
 /** 只給檢查工具與畫面看的，不進核心 */
 const NOT_SIM = ['variants', 'sources', 'assumed', 'look', 'breaches', 'drops', 'generated', 'from'];
+/** 好幾段的鏈才要的，核心 makeRoute() 做出來的 */
+const ROUTE = ['taskOf', 'watchList', 'holdsBefore', 'playedSec'];
 const without = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 
 /** 月亮亮幾成：從一次新月（2000-01-06 18 時）起算 */
@@ -37,7 +40,8 @@ export function moonOf(date, time) {
 
 /**
  * 組出最後一步的 BattleSetup。campaign＝openCampaign() 給的那一包；最後一筆要是還沒有結果的 seg。
- * core＝核心的純函式：chainState 一定要；有 carry 的段還要 carryIn、applyCarry、howMany（settle 由 carryIn 用）。缺東西丟例外；
+ * core＝核心的純函式：chainState 一定要；有 carry 的段還要 carryIn、applyCarry、howMany（settle 由 carryIn 用）；
+ * 好幾段的鏈還要 makeRoute(routeParts()) 那一包（taskOf、watchList、holdsBefore、playedSec，chainState 也用它的）。缺東西丟例外；
  * 變化、選項這些補丁疊壞了不丟，退到組得起來為止，退了什麼在 skipped。
  */
 export function buildSetup(run, campaign, core) {
@@ -55,15 +59,21 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
   const now = run.path.at(-1);
   if (now?.kind !== 'seg' || now.result) throw new Error('整場紀錄的最後一步要是還沒打的那一段');
   const ch = byId(file.chains, run.chain);
-  if (ch.steps.filter((s) => s.seg).length !== 1 || !ch.steps.at(-1).seg || ch.steps.some((s) => s.transit)) throw new Error(`好幾段、有航程的鏈還不會接（0-5e 的規則還沒搬進來）：${run.chain}`);
+  if (ch.steps.some((s) => s.transit)) throw new Error(`有航程的鏈還不會接（CAP-08，規則在 0-5e）：${run.chain}`);
   const step = ch.steps.find((s) => stepId(s) === now.step);
+  if (step?.seg !== now.seg) throw new Error(`路線 ${run.chain} 沒有這一步 ${now.step}`);
+  // 只有一段、打完就結束的，任務就是這個角色的；其他的要問路線
+  const long = ch.steps.filter((s) => s.seg).length > 1 || !ch.steps.at(-1).seg;
+  const lack = long ? ROUTE.filter((k) => !core[k]) : [];
+  if (lack.length) throw new Error(`${run.chain} 有好幾段（規則在 0-5e），core 要放核心 makeRoute(routeParts()) 做出來的那一包，少了 ${lack.join('、')}`);
   const raw = byId(file.segments, now.seg);
 
   // 位置
   const place = known(raw, lib);
   const S = readyPart('段', raw, place);
   const arms = (v) => (byArms(v) ? v[run.arms] : v);
-  const carry = raw.carry?.length ? carried(run, file, core) : null;
+  const was = bring(run, file, campaign, core, lib);
+  const { carry } = was;
 
   // 用到的兵器與武器
   const tables = { units: {}, weapons: {}, hulls: {}, sinks: {}, terrain: {}, mode: {}, ground: {}, sinkKinds: null };
@@ -114,7 +124,7 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
     const u = unit(q.unit);
     const lane = q.at === undefined ? inLane.get(q.id) : null;
     const { formation = {} } = q;
-    const count = isObj(g.count) ? core.howMany(g.count, carry?.numbers ?? {}) : q.count;
+    const count = was.count(g.id);
     const at = lane ? laneAt(raw, S, lane)[0] : q.at;
     if (!at) throw new Error(`分隊 ${q.id} 沒有位置`);
     const out = {
@@ -164,11 +174,8 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
   const mine = me ? [...new Set([...(hung?.stores ?? []).map((s) => s.store), ...ride.mounts.map((m) => m.weapon ?? m.part)])].map((id) => ({ id, class: tables.weapons[id].class })) : [];
 
   // 任務
-  const { goal, order } = goalOf(run, file);
-  const task = {
-    win: condition(goal.win, place), lose: goal.lose && condition(goal.lose, place), stars: goal.stars.map((s) => condition(s, place)),
-    partial: goal.partial.map((p) => ({ when: condition(p.when, place), stars: p.stars, text: p.text, hold: p.hold })), hold: goal.hold,
-  };
+  const order = orderOf(run, file);
+  const task = long ? core.taskOf(run, campaign) : placed(goalOf(run, file), place);
   // 玩法零件與共用表
   const play = (me && raw.roles[me.id].play) ?? raw.play;
   const mode = lib.get('mode', play);
@@ -177,7 +184,7 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
   if (lib.get('sink-kinds')) tables.sinkKinds = ready('sink-kinds', lib.get('sink-kinds'));
   const land = lib.terrain(raw.world.terrain);
   if (land) tables.terrain[raw.world.terrain] = without(ready('terrain', land), NOT_SIM);
-  const scale = run.rampage ? entries(run, raw, S, groups) : [];
+  const scale = run.rampage ? entries(run, raw, S, groups, was.grown) : [];
   for (const x of scale) for (const q of x.queue) unit(q.unit);
   const asked = new Set(S.events.flatMap((e) => list(e.do)).map((a) => a.choice).filter(Boolean));
 
@@ -203,11 +210,11 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
     sets: { ...S.sets, ...Object.fromEntries(scale.filter((x) => !groups.some((g) => g.id === x.id)).map((x) => [x.id, x.groups])) },
     lanes: S.lanes.map((l) => ({ id: l.id, path: laneAt(raw, S, l), waves: l.waves })), events: S.events,
     choices: choices.map((c) => readyPart('選擇', c, place)),
-    scale, rampage: rampageOf(run, file, mine), boost: me ? boostOf(run, file, raw, me.id, mine) : null,
+    scale, rampage: rampageOf(run, file, mine, long ? core.playedSec({ ...run, path: run.path.slice(0, -1) }) : 0), boost: me ? boostOf(run, file, raw, me.id, mine) : null,
     roles, player: me ? { role: me.id, seat: me.seat, preset: me.preset } : null,
     goal: task, bar: (me && arms(S.roles[me.id].bar)) ?? null, endWhen: S.endWhen,
     pickedOrder: order ? without(readyPart('指定打法', order, place), ['patch', 'first', 'inTurn']) : null,
-    watch: [], chainState: core.chainState(run, campaign),
+    watch: long ? core.watchList(run, campaign) : [], chainState: core.chainState(run, campaign),
     ...(skipped.length && { skipped }),
   });
 }
@@ -238,32 +245,6 @@ function startOf(raw, q, groups, place, cruise) {
     speed: q.speed ?? (q.from === 'air' || q.from === 'sea' ? cruise() : ship?.speed ?? 0),
   };
 }
-/**
- * 玩家與電腦開的角色帶哪一套。加量、自己配的，在兵器表多寫一套（名字＋"+plus"、"custom"），核心照名字拿。
- * 自己配的有掛不上的：拿掉，場照開，missing 說是哪幾樣；一樣都不剩就用預設。
- */
-function loadoutOf(u, run, file, role, chosen, lib, id) {
-  const own = file.arms[run.arms];
-  const names = Object.keys(u.loadouts);
-  const listed = (own.loadouts ?? own.recommend)?.[role]?.[0];
-  const pick = typeof chosen === 'string' ? { name: chosen } : chosen ?? {};
-  const { stores, dropped } = pick.stores ? fitStores(pick.stores, id, lib) : { stores: [], dropped: [] };
-  const missing = dropped.length ? { missing: dropped } : {};
-  let name = pick.name ?? listed ?? (run.arms === 'breakthrough' ? names.find((n) => u.loadouts[n].recommended) : undefined) ?? 'default';
-  if (stores.length) { name = names.includes('custom') ? 'custom+own' : 'custom'; u.loadouts[name] = { stores }; }
-  if (!names.length && !stores.length) return { loadout: 'default', ...missing };
-  if (!Object.hasOwn(u.loadouts, name)) throw new Error(`沒有掛載 ${name}，有的是 ${names.join('、')}`);
-  const l = u.loadouts[name];
-  const more = run.arms === 'breakthrough' ? pick.ammo ?? own.ammoDefault ?? 'plus' : 'standard';
-  if (more !== 'plus') return { loadout: name, ...missing };
-  const k = lib.get('ammo')?.plus ?? 2;
-  u.loadouts[`${name}+plus`] = { ...l, stores: l.plus ?? l.stores.map((s) => ({ ...s, count: Math.ceil(s.count * k) })) };
-  return { loadout: `${name}+plus`, ...missing };
-}
-function carried(run, file, core) {
-  if (!core.carryIn || !core.applyCarry || !core.howMany) throw new Error('這一段有 carry，要核心的 carryIn、applyCarry、howMany');
-  return core.carryIn(run, file, { settle: core.settle });
-}
 /** 沒走過前段、用 ifSkipped 的：那幾格是檔案的寫法，要換 */
 const unwalked = (c) => (c?.skipped ? { ...c, initial: readySome('開場狀態', c.initial ?? {}) } : c);
 const raws = (T, run, group, k) => ({ ...T[run.arms]?.[group]?.[k], ...(run.rampage && run.arms === 'breakthrough' ? T.rampage?.[group]?.[k] : {}) });
@@ -278,8 +259,8 @@ function difficultyOf(run, file, raw, slots) {
   }
   return { level: run.difficulty, enemy, ally: clone(SKILL.normal) };
 }
-/** 無雙的進場表：總數乘好，沒寫的格子補好；史實無雙蓋掉寫得不一樣的 */
-function entries(run, raw, S, groups) {
+/** 無雙的進場表：總數乘好，沒寫的格子補好；史實無雙蓋掉寫得不一樣的。grown＝前段已經乘過的，照帶進來的幾個算，不再乘 */
+function entries(run, raw, S, groups, grown) {
   const own = run.arms === 'historic' ? S.rampage?.byArms?.historic?.scale ?? {} : {};
   return (S.rampage?.scale ?? []).map((x) => {
     const names = list(x.group).flatMap((g) => S.sets[g] ?? [g]);
@@ -289,6 +270,15 @@ function entries(run, raw, S, groups) {
     const out = { ...rest, ...Object.fromEntries(Object.entries(own[id] ?? {}).filter(([k]) => k in wrote)), id, groups: names };
     out.base = x.base ?? groups.filter((g) => names.includes(g.id)).reduce((n, g) => n + g.count, 0);
     out.total = out.base * run.rampage;
+    const kept = names.filter((n) => grown[n]);
+    if (kept.length) {
+      const fresh = groups.filter((g) => names.includes(g.id) && !grown[g.id]).reduce((n, g) => n + g.count * run.rampage, 0);
+      out.total = kept.reduce((n, id) => n + grown[id].total, fresh);
+      out.base = out.total / run.rampage;
+      // 核心照這一筆的隊、比例、先後排出第幾個是誰：和前段排得一樣，帶進來的才對得上
+      const before = grown[kept[0]];
+      if (before.with.length === names.length && before.with.every((n) => names.includes(n))) Object.assign(out, { groups: before.with, queue: before.queue });
+    }
     out.nextAt ??= Math.floor(out.liveMax / 3);
     // 進場點沒寫的，照那一群第一隊的
     const like = groups.find((g) => names.includes(g.id));
