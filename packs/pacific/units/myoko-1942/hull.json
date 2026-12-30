@@ -1,7 +1,7 @@
 {
   "id": "pacific.myoko-1942",
   "schema": 1,
-  "from": {"zonesSrc": "d80e02e05de28394", "params": "626b43601a58cc79", "zoneList": "39669f8ad8121bbf"},
+  "from": {"zonesSrc": "d80e02e05de28394", "params": "64447a51d6cf6e78", "zoneList": "39669f8ad8121bbf"},
   "generated": "自動產生，不要手改；來源是 zones.src.json 與模型",
   "size": {"lo": [-10.37,-6.32,-101.96], "hi": [10.37,36.5,101.88]},
   "zones": [
