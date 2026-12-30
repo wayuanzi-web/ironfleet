@@ -26,7 +26,7 @@ function makeUnit(d) {
       zones: /** @type {Record<string, { state: import('../public.d.ts').ZoneState, hp: number, hpFrac: number, fire: number }>} */ ({}),
       /** 機體、船體剩幾成 */ hull: 1, fuel: 1, flood: /** @type {any} */ (null), ammo: /** @type {Record<string, number>} */ ({}), hangar: d.spec.hangar ?? null,
       sinkClass: /** @type {string | null} */ (null), also: /** @type {string[]} */ ([]), power: true,
-      parts: /** @type {Record<string, number>} */ ({}), aux: /** @type {Record<string, number>} */ ({}), sink: /** @type {any} */ (null),
+      parts: /** @type {Record<string, number>} */ ({}), aux: /** @type {Record<string, number>} */ ({}), /** 進入沉沒中那一步交一次，格子看 `SinkView` */ sink: /** @type {import('../public.d.ts').SinkView | null} */ (null),
     },
     /** 行為模組自己的狀態、想法、操縱量 */ mind: /** @type {any} */ (null), plan: /** @type {any} */ (null), ctl: /** @type {any} */ (null), fine: false,
     ai: stream(d.seed, 'ai' + d.id), dice: stream(d.seed, 'weapon' + d.id),
