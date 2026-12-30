@@ -1,0 +1,15 @@
+{
+ "source": {"author":"本專案（照公開的尺寸數字做的）","license":"自己做的"},
+ "checked": "2026-12-30",
+ "year": "1942",
+ "refs": [{"title":"NavWeaps：20 cm/50 3rd Year Type No. 2","url":"https://www.navweaps.com/Weapons/WNJAP_8-50_3ns.php","license":"查不到（頁面沒有授權說明）；只取數字"}],
+ "dims": [
+  {"item":"砲身全長","value":10.31,"unit":"公尺","conf":"單源"},
+  {"item":"兩砲中心距","value":1.9,"unit":"公尺","conf":"單源"},
+  {"item":"旋轉部重","value":"166–175","unit":"公噸","conf":"單源"},
+  {"item":"俯仰、轉速","value":"−5 到 40 度；俯仰每秒 6 度、旋轉每秒 4 度","unit":"","conf":"單源"},
+  {"item":"砲室寬、長、高","value":"6.0、8.7、2.6","unit":"公尺","conf":"推估","note":"沒有查到數字，也沒有看過圖；照兩砲中心距與座圈直徑（同頁另一型 5.0–5.7 公尺）估的"},
+  {"item":"砲口離旋轉中心","value":9.6,"unit":"公尺","conf":"推估"},
+  {"item":"砲塔上的測距儀","value":6,"unit":"公尺","conf":"單源","note":"同一頁說改良 D 型這一類帶 6 公尺測距儀；哪幾座真的有裝沒查到，先每座都做"}
+ ]
+}

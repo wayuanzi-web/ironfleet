@@ -24,6 +24,6 @@ export function battleResult(sim) {
     for (const i of q.members) { const u = R.by(i), dead = u.body.life === 'dying' || u.body.life === 'gone'; if (u.came) c.entered++; if (u.left === 'withdrawn') c.left++; else if (!dead) c.remain++; else { if (u.cls === 'ship' || u.cls === 'sub') c.sunk++; else c.down++; const l = u.doom ?? u.last; if (l?.mine) c.byPlayer++; else if (l?.credit && !R.hostile(R.by(l.credit).side)) c.byAlly++; } }
   }
   const o = base?.onPlayerLost, lives = o?.do === 'next-unit' ? (/** @type {any} */ (sim.ctx.setup.chainState)?.livesLeft ?? o.lives) : null, main = S.end.wonAt !== null ? 'win' : got.outcome;
-  return { outcome: got.outcome, step: S.done.set, ended: got.ended, chain: onward(sim.goal, got.ended, got.outcome), because: { text: got.text || line(main, got.ended), args: { sec: Math.round(S.done.set / 60) } }, stars: got.stars, partialStars: got.partialStars, starCap: S.end.cap,
+  return { outcome: got.outcome, step: S.done.set, waited: S.end.dueAt ? S.done.set - Math.round(S.end.dueAt * 60) : 0, ended: got.ended, chain: onward(sim.goal, got.ended, got.outcome), because: { text: got.text || line(main, got.ended), args: { sec: Math.round(S.done.set / 60) } }, stars: got.stars, partialStars: got.partialStars, starCap: S.end.cap,
     units: S.units.map(unitResult), worldState: sim.closeWorld(), counts, tally: got.tally, chose: { ...S.time.chose }, livesLeft: lives === null || lives === undefined ? null : Math.max(0, lives - (S.me.lost >= 0 ? 1 : 0)), mode: got.mode ?? null, key: S.key.slice(-20) };
 }

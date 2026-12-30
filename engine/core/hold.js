@@ -33,6 +33,7 @@ export const beginHold = () => ({ /** 每一艘一筆 */ list: /** @type {{ by: 
  * @param {HoldState} H 要存的那一塊
  * @param {object} x 核心給的
  * @param {import('./roster.js').Roster} x.R @param {Record<string, any>} x.spec @param {any} x.world 這一段的地點 @param {any} x.slots 分類名額 @param {() => number} x.step
+ * @param {() => boolean} x.truce 中間段停手、在等東西落地：不可以再放新的出來
  * @param {(u: Unit, at: { pos: number[], hdg: number, speed: number, exit: string, by: number }) => void} x.release 把它放在那裡、進場 @param {(u: Unit) => void} x.stow 收起來、離開戰場 @param {(u: Unit, by: Unit) => void} x.sink 還在上面，跟著一起沒了 @param {(u: Unit, by: Unit) => void} x.grounded 停飛了，放不出來 @param {(u: Unit) => boolean} x.deckDead 飛行甲板全毀、或動力全毀停了電，都修不好 @param {(u: Unit, by: Unit) => void} x.away 還在上面，跟著一起離場
  * @param {(u: Unit) => boolean} x.manned 玩家正坐在上面：不自動收 @param {(u: Unit) => boolean} x.deckOut 飛行甲板不能用 @param {(u: Unit, v: string) => void} x.hangar @param {(c: any) => void} x.order @param {(q: Squad, state: string, why: string) => void} x.say
  */
@@ -100,7 +101,7 @@ export function openHold(H, x) {
         busy++;
       } else if (it.state === 'out') { const v = R.by(it.unit); if (v.left !== null || v.body.life === 'gone') { it.state = 'lost'; where.delete(it.unit); } else if (R.able(v)) back(v, n); }   // 正在墜、正在沉的不收
     }
-    if (busy >= (c.parallel ?? 1) || (jam && blocking(c)) || n < b.next || !open(u, c)) return;
+    if (busy >= (c.parallel ?? 1) || (jam && blocking(c)) || n < b.next || !open(u, c) || x.truce()) return;   // 停手等落地的時候不放新的，留在上面排隊
     const l = b.items.filter(i => i.state === 'queued'); if (!l.length) return; const it = c.order === 'lifo' ? l[l.length - 1] : l[0], v = R.by(it.unit), slot = slotOf(v.cls);
     if (v.presence === 'full' && R.used()[slot] >= x.slots[slot]) return;                // 名額滿了，留在上面排隊
     it.state = 'leaving'; it.moved = n; b.next = n + Math.round(c.intervalSec * SEC); x.release(v, door(u, c, v));

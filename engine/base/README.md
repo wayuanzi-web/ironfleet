@@ -59,6 +59,7 @@ base.paint(f);                               // 畫、放聲音、背景下載�
 - 別的東西也想在記憶體不夠時讓位：`base.pressure('left-scene-near', need => 放掉幾位元組)`，代號用上限檔 `guard.memory.order` 的。
 - 新的一種要下載的東西：`openBase({ kinds: { terrain: (id, signal) => ({ value, free, solo: true }) } })`，再用 `scope.take('terrain', id)`。要用底座的下載與記帳，`kinds` 給函式：`({ get, ledger }) => ({ … })`。
 - 新聲音：給 `sounds: { 代號: 配方 }`，種類見 `sound/synth.js` 開頭。
+- 要比底座更悶：`base.sound.play(代號, { at }, { cut: 赫茲 })`，和底座照距離算的取比較低的那一個；沒交就照底座的。
 
 ## 測試
 `node --test test/base/*.test.*`。`browser.test.mjs` 會開一個瀏覽器，用軟體畫圖，所以它的速度不代表手機。

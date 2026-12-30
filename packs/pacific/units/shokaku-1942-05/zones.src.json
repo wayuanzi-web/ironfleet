@@ -1,0 +1,136 @@
+{
+ "schema": 1,
+ "zones": [
+  {
+   "zone": "bow",
+   "kind": "hull",
+   "hp": 250,
+   "effects": [
+    "speed"
+   ],
+   "fire": 0.3,
+   "armorMm": 45,
+   "recoverSec": 0
+  },
+  {
+   "zone": "mid",
+   "kind": "hull",
+   "hp": 450,
+   "effects": [
+    "power"
+   ],
+   "fire": 0.3,
+   "armorMm": 165,
+   "recoverSec": 0
+  },
+  {
+   "zone": "stern",
+   "kind": "hull",
+   "hp": 250,
+   "effects": [
+    "rudder"
+   ],
+   "fire": 0.3,
+   "armorMm": 45,
+   "recoverSec": 0
+  },
+  {
+   "zone": "magazine-1",
+   "kind": "magazine",
+   "hp": 150,
+   "effects": [],
+   "fire": 1,
+   "armorMm": 165
+  },
+  {
+   "zone": "magazine-2",
+   "kind": "magazine",
+   "hp": 150,
+   "effects": [],
+   "fire": 1,
+   "armorMm": 165
+  },
+  {
+   "zone": "fuel-1",
+   "kind": "fuel",
+   "hp": 100,
+   "effects": [],
+   "fire": 1
+  },
+  {
+   "zone": "fuel-2",
+   "kind": "fuel",
+   "hp": 100,
+   "effects": [],
+   "fire": 1
+  },
+  {
+   "zone": "hangar",
+   "kind": "hangar",
+   "hp": 200,
+   "effects": [
+    "flightdeck"
+   ],
+   "fire": 0.8,
+   "recoverSec": 0
+  },
+  {
+   "zone": "flightdeck",
+   "kind": "flightdeck",
+   "hp": 150,
+   "effects": [
+    "flightdeck"
+   ],
+   "fire": 0.3,
+   "recoverSec": 60,
+   "suppress": 50
+  },
+  {
+   "zone": "bridge",
+   "kind": "bridge",
+   "hp": 100,
+   "effects": [
+    "firecontrol"
+   ],
+   "fire": 0.5,
+   "recoverSec": 20,
+   "suppress": 40
+  },
+  {
+   "zone": "funnel",
+   "kind": "funnel",
+   "hp": 80,
+   "effects": [
+    {
+     "speed": 0.8
+    }
+   ],
+   "fire": 0.2,
+   "recoverSec": 0
+  },
+  {
+   "zone": "rudder",
+   "kind": "rudder",
+   "hp": 80,
+   "effects": [
+    "rudder"
+   ],
+   "fire": 0,
+   "recoverSec": 0
+  }
+ ],
+ "estimated": [
+  "全部"
+ ],
+ "aimCells": {
+  "bow": [
+   -53
+  ],
+  "mid": [
+   17
+  ],
+  "stern": [
+   54
+  ]
+ }
+}

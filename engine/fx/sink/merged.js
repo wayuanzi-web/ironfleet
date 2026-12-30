@@ -25,20 +25,21 @@ export async function readMerged(buf, model, of, parts) {
   const coat = (/** @type {any} */ m) => { const own = coats.get(keyOf(m)) ?? byName.get(m.name); if (!own) throw Error(`一般模型沒有材質「${m.name}」`); return own; };
   g.scene.updateMatrixWorld(true); const movers = near.movers, now = poseMovers(movers, parts, []), rest = poseMovers(movers, {}, []), at = new Map(movers.map((m, i) => [m.name, i]));
   /** 節點 → 最近的、會動的上一層 @param {any} n */ const mover = n => { for (; n && n !== root; n = n.parent) { const i = at.get(n.name); if (i !== undefined) return i; } return -1; };
+  /** 自己和上面每一層的名字：會掉的零件用這個挑 @param {any} n */ const chain = n => { const l = /** @type {string[]} */ ([]); for (; n && n !== root; n = n.parent) if (n.name) l.push(n.name); return l; };
   const T = new Matrix4(), V = new Vector3(), geos = new Set(), pieces = /** @type {Bit[]} */ ([]); let radius = near.radius, tris = 0;
   const still = (/** @type {number} */ i, /** @type {Matrix4} */ world) => (i < 0 ? world.clone() : new Matrix4().copy(rest[i]).invert().premultiply(now[i]).multiply(world));
   root.traverse((/** @type {any} */ o) => {
     if (!o.isMesh || o.userData.piece) return; const material = coat(o.material), I = o.geometry.index; geos.add(o.geometry); tris += (I ? I.count : o.geometry.attributes.position.count) / 3;
-    if (!o.isSkinnedMesh) { const i = mover(o); pieces.push(i < 0 ? { geometry: o.geometry, material, mover: -1, local: still(-1, o.matrixWorld), spots: null } : bake(o, material, [i], () => still(i, o.matrixWorld), () => 0)); return; }
-    const bones = o.skeleton.bones, mats = bones.map((/** @type {any} */ b, /** @type {number} */ k) => still(mover(b), b.matrixWorld).multiply(o.skeleton.boneInverses[k]).multiply(o.bindMatrix)), J = o.geometry.attributes.skinIndex; pieces.push(bake(o, material, bones.map(mover), k => mats[k], v => J.getX(v)));
+    if (!o.isSkinnedMesh) { const i = mover(o); pieces.push(i < 0 ? { geometry: o.geometry, material, mover: -1, local: still(-1, o.matrixWorld), spots: null, names: chain(o) } : bake(o, material, [i], [chain(o)], () => still(i, o.matrixWorld), () => 0)); return; }
+    const bones = o.skeleton.bones, mats = bones.map((/** @type {any} */ b, /** @type {number} */ k) => still(mover(b), b.matrixWorld).multiply(o.skeleton.boneInverses[k]).multiply(o.bindMatrix)), J = o.geometry.attributes.skinIndex; pieces.push(bake(o, material, bones.map(mover), bones.map(chain), k => mats[k], v => J.getX(v)));
   });
-  /** 烤成不動的 @param {any} o @param {any} material @param {number[]} owner 每根骨頭 → 會動的零件 @param {(k: number) => Matrix4} mat @param {(v: number) => number} bone @returns {Bit} */
-  function bake(o, material, owner, mat, bone) {
+  /** 烤成不動的 @param {any} o @param {any} material @param {number[]} owner 每根骨頭 → 會動的零件 @param {string[][]} called 每根骨頭 → 名字 @param {(k: number) => Matrix4} mat @param {(v: number) => number} bone @returns {Bit} */
+  function bake(o, material, owner, called, mat, bone) {
     const A = o.geometry.attributes, n = A.position.count, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), out = new BufferGeometry(); let was = -1; const N = T;
     for (let v = 0; v < n; v++) { const k = bone(v), m = mat(k); V.fromBufferAttribute(A.position, v).applyMatrix4(m).toArray(pos, v * 3); if (A.normal) { if (k !== was) { N.extractRotation(m); was = k; } V.fromBufferAttribute(A.normal, v).applyMatrix4(N).toArray(nor, v * 3); } }
     for (const name in A) if (!/^(position|normal|skin|tangent)/.test(name)) out.setAttribute(name, A[name]); out.setAttribute('position', new BufferAttribute(pos, 3)); out.setAttribute('normal', new BufferAttribute(nor, 3)); out.computeBoundingSphere(); geos.add(out);
     const I = o.geometry.index, count = I ? I.count : n, by = new Map(); for (let t = 0; t < count; t += 3) { const a = I ? I.getX(t) : t, k = bone(a); let l = by.get(k); if (!l) by.set(k, l = []); l.push(a, I ? I.getX(t + 1) : t + 1, I ? I.getX(t + 2) : t + 2); }
-    const chunks = [...by].map(([k, l]) => { const names = []; let top = -1; for (let i = owner[k]; i >= 0; i = movers[i].up) { names.push(movers[i].name); top = i; } return { z: top < 0 ? null : movers[top].z, names, index: Uint32Array.from(l) }; });
+    const chunks = [...by].map(([k, l]) => { let top = -1; for (let i = owner[k]; i >= 0; i = movers[i].up) top = i; return { z: top < 0 ? null : movers[top].z, names: called[k], index: Uint32Array.from(l) }; });
     out.setIndex(new BufferAttribute(join(chunks), 1)); return { geometry: out, material, mover: -1, local: new Matrix4(), spots: null, chunks };
   }
   // 小砲與細節零件照擺放表擺；天線是載進來以後才長的，沿用一般模型的那一片
