@@ -19,12 +19,12 @@
     "座艙、儀表、後座機槍借螺旋槳機樣板的，不是這一型的配置；中間的圖板、方位儀、無線電是示意"
   ],
   "practices": {"no": null, "ids": []},
-  "libVersion": "0.1.33",
-  "tris": {"LOD0": 67012, "LOD1": 11877, "LOD2": 4493, "LOD3": 2387},
-  "draws": {"LOD0": 39, "LOD1": 6, "LOD2": 5, "LOD3": 1},
+  "libVersion": "0.1.32",
+  "tris": {"LOD0": 67012, "LOD1": 13812, "LOD2": 5353, "LOD3": 3052},
+  "draws": {"LOD0": 39, "LOD1": 13, "LOD2": 12, "LOD3": 4},
   "nodes": 78,
-  "textures": {"count": 6, "halfMB": 21.3, "fullMB": 85.3},
-  "bytes": {"far": 768736, "near": 1659260, "close": 0, "texHalf": 71112, "texFull": 362134},
+  "textures": {"count": 6, "halfMB": 21.3, "fullMB": 85.4},
+  "bytes": {"far": 910908, "near": 2202144, "close": 0, "texHalf": 71254, "texFull": 362276},
   "size": {"x": 14.5, "y": 4.69, "z": 11.3},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {
@@ -85,7 +85,7 @@
     "muzzle_rear": {"kind": "muzzle", "at": [0,0.87,2.12], "parent": "rearGun", "lenM": 1.09}
   },
   "uv1": "349935a6fa3c",
-  "fingerprint": "1be44406a83d",
+  "fingerprint": "4e1a19bc1760",
   "groundY": 2.55,
   "sinkCheck": null,
   "sceneCheck": null
