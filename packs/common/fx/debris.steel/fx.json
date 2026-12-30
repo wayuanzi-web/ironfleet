@@ -11,6 +11,13 @@
  "sound": "crackle",
  "lenS": 18,
  "drive": {"by": "chargeKg", "def": 121, "min": 0.05, "max": 2000},
+ "looks": {
+  "drop": {"when": {"how": ["drop"]}, "parts": [
+   {"p": "spark", "n": 26, "dur": 0.5, "speed": 14, "life": 0.8},
+   {"p": "bits", "dur": 6, "n": 1, "size": 0.7, "speed": 3.5, "kind": "slab"},
+   {"p": "bits", "t": 0.1, "dur": 6, "n": 3, "size": 0.3, "speed": 7, "kind": "wreck"},
+   {"p": "puff", "t": 0.05, "dur": 3.5, "n": 4, "color": "oil", "size": 0.4, "up": 8, "power": 0.5}]}
+ },
  "parts": [
   {"p": "chip", "n": 26, "fuel": 0.5, "size": 1.3},
   {"p": "bits", "dur": 9, "n": 3, "size": 0.12, "speed": 26, "fuel": 0.6}]

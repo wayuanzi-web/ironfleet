@@ -7,7 +7,7 @@ import { G, any3, cone, count, glow, max, min, puff, rgb, sqrt } from './kit.js'
 /** @typedef {import('../director/parts.js').Ctx} Ctx */
 
 /** 一條火舌：往 `d` 竄，`tall` 多高、`wide` 多寬 @param {Ctx} c @param {any} o @param {readonly number[]} d @param {number} tall @param {number} wide @param {readonly number[]} v */
-function tongue(c, o, d, tall, wide, v) {
+export function tongue(c, o, d, tall, wide, v) {
   const sp = tall * 0.55 / o.life;
   c.add(birth({ kind: KIND.flame, vx: v[0] + d[0] * sp, vy: v[1] + d[1] * sp, vz: v[2] + d[2] * sp, wx: v[0] + d[0] * sp + c.wind[0] * 0.5, wy: v[1] + d[1] * sp, wz: v[2] + d[2] * sp + c.wind[2] * 0.5, k: 1.5, len: max(0.02, (tall * 0.5 - wide) / max(sp, 0.1)), s0: wide * c.fat, s1: wide * 0.8 * c.fat, r: 1, gr: 1, b: 1, a: 0.95, in: 0.18, fade: 0.8, heat: 1.05 + 0.25 * c.rnd(), cool: o.life * 2.5, seed: c.rnd(), ...o }));
 }
@@ -17,7 +17,7 @@ export const FIRE = {
   // 爆炸的第一瞬間：一個刺眼的亮心、一圈光暈，加上幾條不規則的亮刺，不是一個圓盤
   flash: { run: 'once', make(c, a, t) {
     const { p } = c.src(t), size = 2.6 * max(c.z.ballM / 2.2, 0.15) * (a.size ?? 1) * 1.6, sec = a.dur ?? 0.08, calm = c.calmFlash(size), color = a.color === 'white' ? LIGHT.white : LIGHT.flash;
-    c.add(glow(c, t, p, size * (calm < 1 ? 0.6 : 1.15), sec, color, (a.power ?? 5) * calm), 'own'); c.add(glow(c, t, p, size * 0.42, sec * 1.6, LIGHT.white, 11 * calm), 'own');
+    c.add(glow(c, t, p, size * (calm < 1 ? 0.6 : 1.4), sec, color, (a.power ?? 5) * calm), 'own'); c.add(glow(c, t, p, size * 0.42, sec * 1.6, LIGHT.white, 11 * calm), 'own');
     if (calm === 1) for (let i = 0, n = c.near ? 5 : 2; i < n; i++) { const d = cone(c.rnd, c.dir, 1.5), l = size * (0.25 + 0.35 * c.rnd()), s = l / max(sec, 0.04); c.add(birth({ kind: KIND.spark, t, life: sec * 1.2, x: p[0], y: p[1], z: p[2], vx: d[0] * s, vy: d[1] * s, vz: d[2] * s, k: 2, s0: size * 0.05, s1: size * 0.02, ...rgb(color), a: 0.7, in: 0, fade: 1, heat: 7, cool: 1, len: sec * 0.8, seed: c.rnd() }), 'own'); }
     if (a.wide && calm === 1) c.glare(a.wide, 0.25);
   } },
@@ -39,7 +39,8 @@ export const FIRE = {
   } },
   // 噴出去的火：從縫裡、火焰戰車、快燒的火舌
   jet: { run: 'flow', make(c, a, t) {
-    const { p, v } = c.src(t), far = (a.size ?? 1) * c.z.ballM * 3.2, life = 0.35 + 0.5 * c.rnd(), d = cone(c.rnd, c.dir, a.wide ?? 0.16), sp = far / 0.55, w = c.z.ballM * 0.3;
+    const { p, v } = c.src(t), far = (a.size ?? 1) * c.z.ballM * 3.2, life = 0.35 + 0.5 * c.rnd(), w = c.z.ballM * 0.3, k = c.rnd() < 0.5 ? -1 : 1, both = a.along === 'sides', d = cone(c.rnd, both ? [c.right[0] * k, 0.18, c.right[2] * k] : c.dir, a.wide ?? 0.16), sp = far / 0.55;
+    if (both) for (const j of [0, 2]) p[j] += d[j] * w * 2 + (c.rnd() - 0.5) * w; // 船的兩側一起噴
     puff(c, { t, life, x: p[0], y: p[1], z: p[2], vx: v[0] + d[0] * sp, vy: v[1] + d[1] * sp, vz: v[2] + d[2] * sp, k: 1.6, g: a.speed ?? 0, s0: w * 0.45, s1: w * (1.7 + 1.2 * c.rnd()), spin: (c.rnd() - 0.5) * 4, ...rgb(SMOKE.oil), a: 0.95, in: 0.02, fade: 1.1, heat: 1.7, cool: life * 0.7, grip: 0.3 });
     if (c.near) tongue(c, { t, life: 0.25 + 0.2 * c.rnd(), x: p[0], y: p[1], z: p[2], stick: 0, floor: -1e6 }, d, far * (0.35 + 0.3 * c.rnd()), w * 0.6, v);
   } },

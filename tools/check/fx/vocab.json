@@ -14,7 +14,7 @@
   "splash.lens", "splash.shell", "splash.sink", "splash.slam", "splash.surface", "trail.chaff", "trail.chain", "trail.flare",
   "trail.parachute", "trail.rocket", "trail.torpedo", "trail.tracer", "trail.wake", "trail.wingtip"],
  "parts": [
-  "flash", "ball", "column", "stem", "cap", "brew", "flame", "jet", "spark", "embers", "puff", "pillar", "ribbon", "lick", "steam", "dirt", "soil", "plume",
+  "flash", "ball", "column", "stem", "cap", "brew", "pops", "gulp", "flame", "jet", "spark", "embers", "puff", "pillar", "ribbon", "lick", "steam", "dirt", "soil", "plume",
   "crown", "surge", "boil", "sheet", "pour", "ring", "foam", "streakfoam", "slick", "scar", "wave", "chip", "bits", "float", "volley",
   "again", "run", "gusts", "head", "dart", "beam", "lit", "heat", "veil"],
  "sounds": [

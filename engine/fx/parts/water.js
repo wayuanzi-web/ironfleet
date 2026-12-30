@@ -66,8 +66,15 @@ export const WATER = {
   // 氣泡湧上來：一片白、鼓一點
   boil: { run: 'flow', make(c, a, t, _age, i) {
     const deep = c.z.band === 'deep' ? 0.4 : 1, r = max(c.z.rootM, (c.q.sizeM ?? 0) * 0.5, 0.3) * (a.size ?? 1) * deep, g = c.rnd() * TAU, d = r * sqrt(c.rnd()), { p } = c.src(t), s = sqrt(2 * G * r * 0.2) * (0.4 + 0.6 * c.rnd()) * deep, x = p[0] + cos(g) * d, z = p[2] + sin(g) * d;
-    water(c, { t, life: 2 * s / G + 0.35, x, y: c.floor - 0.1, z, vx: cos(g) * s * 0.25, vy: s, vz: sin(g) * s * 0.25, s0: r * 0.1, s1: r * 0.24, a: 0.7 * deep, in: 0.12, fade: 1, ...rgb(tint(c, a.color)) });
+    water(c, { t, life: 2 * s / G + 0.35, x, y: c.floor - 0.1, z, vx: cos(g) * s * 0.25, vy: s, vz: sin(g) * s * 0.25, s0: min(r * 0.1, 1.4), s1: min(r * 0.24, 4), a: 0.7 * deep, in: 0.12, fade: 1, ...rgb(tint(c, a.color)) });
     if (i % 4 === 0) c.sea({ t, x, z, R: r * 0.45, lift: r * 0.05, foam: 0.6 * deep, milk: 0.85 * deep, dur: 0.2, join: c.z.band === 'deep' });
+  } },
+  // 船面最後一塊入水：先往下吸成一個凹洞、水從四周蓋進來，再從底下湧上來一大片，之後斷斷續續冒泡
+  gulp: { run: 'flow', make(c, a, t, age, i) {
+    const R = max((c.q.sizeM ?? 20) * 0.5 * (a.size ?? 1), 2), r = min(R * 0.55, 34), dur = a.dur ?? 40, { p } = c.src(t), g = c.rnd() * TAU, suck = max(0, 1 - age / 6), well = age < 5 ? 0 : max(0, 1 - (age - 5) / (dur - 5)), foam = rgb(tint(c));
+    if (suck > 0) { const d = r * (0.75 + 0.5 * c.rnd()), v = 3 + 0.22 * r * c.rnd(); water(c, { t, life: 2 * v / G + 0.4, x: p[0] + cos(g) * d, y: c.floor, z: p[2] + sin(g) * d, vx: -cos(g) * v * 0.7, vy: v, vz: -sin(g) * v * 0.7, s0: 0.5, s1: 1.2 + 0.05 * r, a: 0.8, in: 0.05, fade: 0.9, len: 0.08, ...foam }); if (i % 10 === 0) c.sea({ t, x: p[0], z: p[2], R: r, lift: -0.09 * r * suck, foam: 0.55, milk: 0.8, dur: 0.4 }); }
+    // 斷續：一陣一陣，越來越疏
+    if (well > 0 && sin(t * 1.9) + sin(t * 0.83 + 2) > 1.1 - 2.2 * well) { const d = r * sqrt(c.rnd()) * 0.8, v = (2 + 0.16 * r * c.rnd()) * (0.4 + 0.6 * well), x = p[0] + cos(g) * d, z = p[2] + sin(g) * d; water(c, { t, life: 2 * v / G + 0.5, x, y: c.floor - 0.1, z, vx: cos(g) * v * 0.3, vy: v, vz: sin(g) * v * 0.3, s0: 0.5, s1: 1.4 + 0.06 * r, a: 0.75, in: 0.1, fade: 1, ...foam }); if (i % 6 === 0) c.sea({ t, x, z, R: max(1.5, r * 0.3), lift: 0.04 * r * well, foam: 0.6 * well + 0.15, milk: 0.9, dur: 0.25 }); }
   } },
   // 一整排水牆：船身打在水上、翻覆、斷開、艦艏上浪
   sheet: { run: 'once', make(c, a, t) {

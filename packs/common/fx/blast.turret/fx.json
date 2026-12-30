@@ -18,7 +18,8 @@
   {"p": "flash", "dur": 0.1, "size": 0.8},
   {"p": "ball", "dur": 0.8, "n": 14, "along": "dir", "fuel": 0.5, "wide": 0.6},
   {"p": "spark", "n": 60},
-  {"p": "chip", "n": 12, "fuel": 0.3},
+  {"p": "chip", "n": 16, "fuel": 0.3},
+  {"p": "bits", "t": 0.05, "dur": 8, "n": 3, "size": 0.45, "speed": 17, "kind": "wreck", "fuel": 0.5},
   {"p": "jet", "t": 0.2, "dur": 2, "rate": 24, "size": 0.7},
   {"p": "puff", "t": 0.4, "dur": 60, "n": 16, "color": "oil"},
   {"p": "lit", "dur": 1}]

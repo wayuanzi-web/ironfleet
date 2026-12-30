@@ -103,12 +103,16 @@ export function merge(cues, most) {
   return keep;
 }
 
+/** 這艘現在已經掉了哪幾件（`hull.json` 的 `drops`）：照那一區壞到幾成算 @param {any} hull @param {any} zones @returns {string[]} */
+export const fallen = (hull, zones) => Object.keys(hull?.drops ?? {}).filter(n => { const d = hull.drops[n], z = zones?.[d.zone]; return !!z && hurtOf(z) >= (d.when ?? 1) - 1e-6; });
+/** 壞到幾成 @param {{ hpFrac?: number, state?: string }} z */
+const hurtOf = z => z.state === 'destroyed' ? 1 : 1 - (z.hpFrac ?? 1);
 /**
  * 燒大了不只一個火點：先從那一區已經張開的破口冒出來，三級以上再沿著甲板多燒幾處，連成一片。位置固定，不用亂數
  * @param {any} hull @param {string} zone @param {number} fire @param {Point} first @param {{ hpFrac?: number, state?: string }} now @returns {[string, Point, number][]} [記號, 點, 火勢的幾成]
  */
 export function spread(hull, zone, fire, first, now) {
-  const lv = fireLevel(fire), out = /** @type {[string, Point, number][]} */ ([]); if (lv < 2) return out; const hurt = now.state === 'destroyed' ? 1 : 1 - (now.hpFrac ?? 1), size = first.sizeM ?? 6;
+  const lv = fireLevel(fire), out = /** @type {[string, Point, number][]} */ ([]); if (lv < 2) return out; const hurt = hurtOf(now), size = first.sizeM ?? 6;
   for (const n in hull?.breaches ?? {}) { const b = hull.breaches[n]; if (b.zone !== zone || hurt < (b.when ?? 0.7) || out.length >= (lv > 3 ? 2 : 1)) continue; const side = (b.dir?.[1] ?? 0) < 0.7; out.push([`:${n}`, { at: [b.at[0], b.at[1] + (side ? b.size[1] * 0.35 : 0), b.at[2]], dir: side ? [b.dir[0], 0.35, b.dir[2]] : [0, 1, 0], sizeM: Math.min(b.size[0], b.size[1]) * 0.6 }, 0.75]); }
   const z = (hull?.zones ?? []).find((/** @type {any} */ q) => q.zone === zone); if (z?.z0 === undefined || lv < 3) return out;
   const long = z.z1 - z.z0, more = Math.min(lv - 2, Math.floor(long / 14)); for (let i = 0; i < more; i++) { const at = Math.max(z.z0 + long * 0.08, Math.min(z.z1 - long * 0.08, first.at[2] + (i % 2 ? -1 : 1) * Math.min(long * 0.36, 26) * (1 + (i >> 1)))), y = deckAt(hull, at); if (y === null || y <= 0.5) continue; out.push([`:${i}`, { at: [first.at[0] * 0.4 + (i % 2 ? -1 : 1) * size * 0.35, y, at], dir: [0, 1, 0], sizeM: size * (0.85 - 0.12 * i) }, 1 - 0.14 * (i + 1)]); }
@@ -123,7 +127,7 @@ export function standing(snap, book, world) {
   const D = book.defaults, out = new Map();
   for (const u of snap.units.values()) {
     if (u.life === 'gone') continue; const kind = book.unit(u.unit), hull = book.hull(u.unit), zones = /** @type {any} */ (u.zones);
-    const add = (/** @type {string} */ zone, /** @type {string} */ id, /** @type {number | undefined} */ fire, /** @type {Point} */ p, /** @type {string} */ tag = '') => { out.set(`${u.id}:${zone}:${id}${tag}`, { id, unit: u.id, zone, local: p.at, dose: { sizeM: p.sizeM, fire, normal: p.dir ?? [0, 1, 0], medium: kind?.class === 'air' ? 'air' : 'skin', mat: 'steel' } }); };
+    const add = (/** @type {string} */ zone, /** @type {string} */ id, /** @type {number | undefined} */ fire, /** @type {Point} */ p, /** @type {string} */ tag = '') => { if (kind?.class === 'ship' && onUnit(u, p.at)[1] < -0.5) return; /* 沉到水下的不冒 */ out.set(`${u.id}:${zone}:${id}${tag}`, { id, unit: u.id, zone, local: p.at, dose: { sizeM: p.sizeM, fire, normal: p.dir ?? [0, 1, 0], medium: kind?.class === 'air' ? 'air' : 'skin', mat: 'steel', ...(tag ? { how: 'more' } : {}) } }); };
     const put = (/** @type {string} */ zone, /** @type {string} */ id, /** @type {number | undefined} */ fire) => { const p = pointOf(D, hull, zone, id); add(zone, id, fire, held(id) ? deckUp(hull, p) : p); if (kind?.class === 'ship' && id.startsWith('fire.') && fire) for (const [tag, q, k] of spread(hull, zone, fire, p, zones[zone])) add(zone, id, fire * k, q, tag); };
     for (const zone in zones) {
       const z = zones[zone], info = (hull?.zones ?? []).find((/** @type {any} */ x) => x.zone === zone) ?? null; if (z.state === 'ok' && !(z.fire > 0)) continue;

@@ -13,8 +13,10 @@
  "lenM": 120,
  "drive": {"by": "sizeM", "def": 30, "min": 5, "max": 60},
  "parts": [
-  {"p": "sheet", "n": 90, "dur": 4, "wide": 9, "up": 0.9},
-  {"p": "pour", "t": 1, "dur": 14, "rate": 26, "size": 1.4},
-  {"p": "foam", "t": 1, "dur": 45, "kind": "point", "size": 1.2},
-  {"p": "boil", "t": 3, "dur": 12, "rate": 16}]
+  {"p": "sheet", "n": 70, "dur": 2.4, "wide": 5, "up": 0.22},
+  {"p": "sheet", "t": 2, "n": 50, "dur": 3, "wide": 6, "up": 0.13},
+  {"p": "chip", "t": 0.3, "n": 18, "kind": "crate", "speed": 0.35, "size": 1.1},
+  {"p": "pour", "t": 1, "dur": 14, "rate": 34, "size": 0.7},
+  {"p": "foam", "t": 1, "dur": 45, "kind": "point", "size": 1.1, "power": 0.7},
+  {"p": "boil", "t": 3, "dur": 12, "rate": 20}]
 }
