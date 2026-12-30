@@ -7,6 +7,8 @@ import { ready, readyPart, readySome, condition } from './ready.js';
 import { fitStores, openRun, skippedLine, unitOf } from './run.js';
 import { gapOf, hiddenBy, sceneOf } from './settle.js';
 import { byArms, clone, isObj } from './shape.js';
+import { cruiseOf } from './checks/numbers.js';
+import { spotIn, stand } from './formation.js';
 import { MOVES } from './tables/index.js';
 
 const byId = (l, id) => l?.find((x) => x.id === id);
@@ -57,7 +59,10 @@ function assemble(run, campaign, core, { file, lib, skipped }) {
   const ch = byId(file.chains, run.chain);
   if (ch.steps.filter((s) => s.seg).length !== 1 || !ch.steps.at(-1).seg || ch.steps.some((s) => s.transit)) throw new Error(`好幾段、有航程的鏈還不會接（0-5e 的規則還沒搬進來）：${run.chain}`);
   const step = ch.steps.find((s) => stepId(s) === now.step);
-  const raw = byId(file.segments, now.seg);
+  const written = byId(file.segments, now.seg);
+  const land0 = written.world.terrain === 'open-sea' ? null : lib.anchors(written.world.terrain)?.anchors;
+  // 相對另一隊的先換成一般的位置，後面都不用知道有這種寫法
+  const raw = stand(written, spotIn({ ...land0, ...written.world.anchors }), (id) => cruiseOf(lib.unit(id)) ?? undefined);
 
   // 位置
   const place = known(raw, lib);

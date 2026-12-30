@@ -126,7 +126,12 @@ export const LOCAL = {
   穿串規則: { check: closeIn },
   指定打法: { check(v, p, c) {
     if (v.class === undefined && v.when === undefined) c.report.bad(p, 'class、when 至少寫一個');
-    for (const x of Array.isArray(v.patch) ? v.patch : []) if (!PLACE.test(x?.set ?? x?.add ?? x?.remove ?? '')) c.report.bad(at(p, 'patch'), `指定打法只准改環境與位置，不能改 ${x?.set ?? x?.add ?? x?.remove}`);
+    for (const x of Array.isArray(v.patch) ? v.patch : []) if (![PLACE, BOUND].some((re) => re.test(x?.set ?? x?.add ?? x?.remove ?? ''))) c.report.bad(at(p, 'patch'), `指定打法只准改環境、位置與目的地，不能改 ${x?.set ?? x?.add ?? x?.remove}`);
+  } },
+  進場點: { check(v, p, c) {
+    oneOf(['at', 'offset'], v, p, c);
+    if (v.turnDeg !== undefined && !v.offset) c.report.bad(at(p, 'turnDeg'), '沒寫 offset，航向寫 hdg');
+    if (v.hdg !== undefined && v.offset) c.report.bad(at(p, 'hdg'), '寫 offset 的跟著那一隊的航向，差幾度寫 turnDeg');
   } },
   倍增: { check(v, p, c) {
     if (Array.isArray(v.group)) need(['id'], 'group 是清單時 ', v, p, c);
@@ -187,4 +192,6 @@ export const LOCAL = {
   分區: { check(v, p, c) { need(({ box: ['size'], sphere: ['r'], capsule: ['r', 'to'], section: ['z0', 'z1'] })[v.shape] ?? [], `形狀 ${v.shape} `, v, p, c); } },
 };
 /** 只動環境與位置：指定打法、兩種兵器的差別（無雙走得到的段）共用 */
-export const PLACE = /^(env|areas)(\.|$)|^groups\.[^.]+\.(at|hdg|alt|formation)(\.|$)|^roles\.[^.]+\.start(\.(at|hdg|alt))?$|^world\.anchors\./;
+/** 指定打法另外准改的：開場往哪裡走 */
+export const BOUND = /^groups\.[^.]+\.order\.(at|aheadM)$/;
+export const PLACE = /^(env|areas)(\.|$)|^groups\.[^.]+\.(at|offset|hdg|alt|formation)(\.|$)|^roles\.[^.]+\.start(\.(at|hdg|alt))?$|^world\.anchors\./;

@@ -5,7 +5,7 @@ import { ordersOf } from './goal.js';
 import { makeLibrary } from './load.js';
 import { sceneOf, settle } from './settle.js';
 import { clone, isObj } from './shape.js';
-import { oneEach } from './variants.js';
+import { fitsPlay, notHere, oneEach } from './variants.js';
 
 export const RUN_SCHEMA = 1;
 const byId = (l, id) => l?.find((x) => x.id === id);
@@ -105,10 +105,13 @@ export function fitRun(saved, campaign) {
   const run = clone(saved);
   const keep = (l, all, what) => l.filter((id) => byId(all, id) || (dropped.push(`${what} ${id}`), false));
   run.variants = keep(run.variants, campaign.variants, '變化');
+  run.variants = run.variants.filter((id) => fitsPlay(byId(campaign.variants, id), run.arms, run.rampage) || (dropped.push(notHere(id)), false));
   const one = oneEach(run.variants, campaign.variants);
   run.variants = one.variants;
   dropped.push(...one.dropped);
   run.challenges = keep(run.challenges, campaign.challenges, '挑戰卡');
+  // 挑戰卡只有穿越能加（手冊5），而且要那一種無雙倍數准用
+  run.challenges = run.challenges.filter((id) => (run.arms === 'breakthrough' && (byId(campaign.challenges, id).rampage ?? [0, 2, 3]).includes(run.rampage)) || (dropped.push(`挑戰卡 ${id}，這種兵器或無雙倍數不能加`), false));
 
   // 走過的步
   const at = (s) => ch.steps.find((x) => stepId(x) === s.step);

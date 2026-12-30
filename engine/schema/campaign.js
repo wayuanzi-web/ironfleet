@@ -12,8 +12,9 @@ import { checkRampage, checkTimes } from './checks/rampage.js';
 import { checkRoutes } from './checks/routes.js';
 import { checkArrivals, noteSlots } from './checks/numbers.js';
 import { noteLasting } from './checks/lasting.js';
-import { checkClouds, checkPicked, checkUntouched, noteClouds } from './checks/weather.js';
-import { isPicked } from './variants.js';
+import { checkClouds, checkFoes, checkPicked, checkUntouched, noteClouds } from './checks/weather.js';
+import { checkBound, checkFleet } from './checks/fleet.js';
+import { fitsPlay, groupOf, isPicked } from './variants.js';
 import { checkChain, gapOf, hiddenBy, sceneOf, segmentFinder, settle } from './settle.js';
 
 /**
@@ -38,6 +39,8 @@ export function checkCampaign(file, look = {}) {
     checkGoals(file, report);
     checkRampage(file, report);
     for (const S of file.segments) checkSegment(file, S, report, outside);
+    bounds(file, report);
+    checkLimits(file, report);
     checkRoutes(file, report);
     checkLoadouts(file, report, outside);
     choiceOrders(file, c);
@@ -81,6 +84,23 @@ function choiceOrders(file, c) {
     });
   });
 }
+/** 指定打法改目的地的，每一個用得到它的段都看 */
+function bounds(file, report) {
+  const see = (S, G, p) => { for (const k of ['common', 'historic', 'breakthrough']) if (isObj(G?.[k])) checkBound(S, G[k].orders, `${p}.${k}.orders`, report); };
+  for (const S of file.segments) for (const [r, R] of Object.entries(S.roles)) if (isObj(R.goal)) see(S, R.goal, `segments.${S.id}.roles.${r}.goal`);
+  for (const ch of file.chains) if (isObj(ch.goal)) for (const S of segsOf(file, ch)) see(S, ch.goal, `chains.${ch.id}.goal`);
+}
+/** 變化限定了玩法：一種都用不到的擋；某種玩法整組都沒得抽的只列出 */
+function checkLimits(file, report) {
+  const plays = file.chains.flatMap((ch) => combosOf(ch, file.rampage?.choices));
+  const all = file.variants ?? [];
+  for (const v of all) if (!plays.some(([a, x]) => fitsPlay(v, a, x))) report.bad(`variants.${v.id}`, 'arms、rampage 寫的玩法，這一場一種都沒有，永遠抽不到');
+  for (const g of new Set(all.map(groupOf))) {
+    const mine = all.filter((v) => groupOf(v) === g);
+    const none = [...new Set(plays.filter(([a, x]) => !mine.some((v) => fitsPlay(v, a, x))).map(([a, x]) => `${a}${x ? ` ×${x}` : ''}`))];
+    if (none.length && none.length < new Set(plays.map(([a, x]) => `${a}${x}`)).size) report.info(`variants.${mine[0].id}`, `${g} 這一組在 ${none.join('、')} 一個都不抽，照檔案原文`);
+  }
+}
 /** 戰鬥中才問的選項，展開以後點名的隊、接點不在了：要改命令的那一隊不在、選項因此不出現，只提醒；去找的、放出來的不在就擋 */
 function lostInFight(file, D, ch, put, look) {
   for (const S of segsOf(file, ch)) for (const q of asked(S)) for (const o of byId(file.choices, q)?.options ?? []) {
@@ -111,12 +131,22 @@ const slotOf = (file, { pick }) => {
  * 要擋的：過關條件點了它的名、沒有前一個可以退的。組開場組到一半才發現的，tools/check/format/tryout.js 真的組一次去看。
  * 只配碰得到的：有一樣讓什麼不見了，或兩樣改到同一隊、同一件事。
  */
-function pairs(file, look) {
+function pairs(file, look, all) {
   const out = [];
-  for (const { label, pick } of mixesOf(file)) for (const y of settle(file, pick, { look }).skipped) {
-    const must = y.back || /\.goal\./.test(y.spot ?? '');
-    const say = must ? `${y.say}：${y.spot} 沒有它就不能玩，兩樣碰在一起時要各自寫好` : `${y.say}，開場會略過這一筆`;
-    if (!out.some((z) => z.path === y.path && z.say === say)) out.push({ level: must ? 'bad' : y.spot ? 'warn' : 'info', path: y.path, say, label });
+  const moved = JSON.stringify(file.segments).match(/"offset"|"aheadM"/);
+  for (const { label, pick } of mixesOf(file)) {
+    const { file: D, skipped } = settle(file, pick, { look });
+    // 兩樣疊起來以後，艦隊還站得開、走得到
+    if (moved) {
+      const r = makeReport();
+      for (const S of segsOf(D, byId(D.chains, pick.chain))) checkFleet(S, all, r);
+      for (const x of r.list) if (x.level === 'bad' && !out.some((z) => z.path === x.path && z.say === x.say)) out.push({ ...x, label });
+    }
+    for (const y of skipped) {
+      const must = y.back || /\.goal\./.test(y.spot ?? '');
+      const say = must ? `${y.say}：${y.spot} 沒有它就不能玩，兩樣碰在一起時要各自寫好` : `${y.say}，開場會略過這一筆`;
+      if (!out.some((z) => z.path === y.path && z.say === say)) out.push({ level: must ? 'bad' : y.spot ? 'warn' : 'info', path: y.path, say, label });
+    }
   }
   return out;
 }
@@ -143,7 +173,7 @@ const haves = (D, ch) => segsOf(D, ch).flatMap((S) => {
   const s = scopeOf(S);
   return [
     `場景 ${s.terrain}`, ...s.names, ...[...s.events].map((e) => `事件 ${e}`), ...Object.keys(S.world?.anchors ?? {}).map((a) => `@${a}`),
-    ...S.groups.map((g) => `${g.id} ${g.side} ${g.enter} ${g.at !== undefined}`), ...Object.entries(S.roles).map(([r, R]) => `${r} ${R.side}`),
+    ...S.groups.map((g) => `${g.id} ${g.side} ${g.enter} ${g.at !== undefined || g.offset !== undefined}`), ...Object.entries(S.roles).map(([r, R]) => `${r} ${R.side}`),
     ...Object.entries(S.sets ?? {}).flatMap(([k, l]) => l.map((n) => `${k} ${n}`)), ...(S.lanes ?? []).flatMap((l) => l.waves.map((w) => `走廊 ${w.group}`)),
   ].map((n) => `${S.id} ${n}`);
 });
@@ -179,15 +209,22 @@ function each(file, report, look, slots) {
       for (const S of segsOf(D, ch)) {
         c.object('段', S, `segments.${S.id}`);
         checkSegment(D, S, report, look);
+        checkFleet(S, look, report);
         const A = S.world?.terrain === 'open-sea' ? S.world.anchors : look.anchors?.(S.world?.terrain)?.anchors;
         checkArrivals(S, report, look, (name) => { const a = A?.[name.slice(1)]; return a?.line ?? (a?.at ? [a.at] : null); });
         if (plain) slots.push({ chain: ch.id, segment: S.id, arms: pick.arms, rampage: pick.rampage, ...noteSlots(D, S, pick.arms, pick.rampage, classOf, report) });
       }
       checkChain(D, ch, c);
       if (plain) noteClouds(D, ch, pick, look, (path, say) => put('warn', path, say));
-      for (const id of pick.variants) if (isPicked(byId(file.variants, id))) {
+      for (const id of pick.variants) {
+        const v = byId(file.variants, id);
+        // 只給一種兵器的：兩種兵器的敵人要一樣多
+        const alone = v.arms && new Set(v.arms).size === 1;
+        if (!isPicked(v) && !alone) continue;
         const { file: before } = expand(file, { ...pick, variants: pick.variants.filter((v) => v !== id) });
         const o = byId(before.chains, pick.chain);
+        if (alone) checkFoes(before, D, o, id, report);
+        if (!isPicked(v)) continue;
         checkUntouched(before, D, o, id, report);
         checkClouds(before, D, o, pick, id, look, report);
       }
@@ -200,7 +237,7 @@ function each(file, report, look, slots) {
     report.at = '';
   }
   // 展開就已經有錯的，兩兩疊起來也會錯，先不看
-  if (!report.count('bad')) for (const x of pairs(file, sceneOf(look))) lost.set(`${x.path} ${x.say}`, x);
+  if (!report.count('bad')) for (const x of pairs(file, sceneOf(look), look)) lost.set(`${x.path} ${x.say}`, x);
   for (const x of lost.values()) report[x.level](x.path, `展開 ${x.label}：${x.say}`);
   for (const x of covers.values()) report.info(x.path, `${x.by} 蓋掉 ${x.over}`);
 }

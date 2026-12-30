@@ -97,8 +97,9 @@ export default {
     unit: [unit, MUST, '—', ''],
     count: [or(int(1), o('數量換算')), MAY, '`1`', 'CAP-19', '換算可以得 0'],
     name: [text, MAY, '兵器的名稱', '', '這一艘的艦名'],
-    at: [poss, '不在走廊裡必', '走廊入口', 'CAP-96'],
-    hdg: [deg(), MAY, '接點的；沒有就 `0`', ''],
+    at: [poss, '不在走廊裡、沒寫 `offset` 必', '走廊入口', 'CAP-96'],
+    offset: [o('相對位置'), MAY, '—', '', '站在另一隊的哪裡，照它的航向轉；和 `at` 二選一'],
+    hdg: [deg(), MAY, '接點的；沒有就 `0`。寫 `offset` 的跟那一隊', ''],
     alt: [num(0), '飛機必', '`0`', ''],
     speed: [num(0), MAY, '兵器表的巡航', ''],
     formation: [o('隊形'), MAY, '`{"type":"line","spacingM":…}`', 'CAP-20'],
@@ -114,6 +115,11 @@ export default {
     decoy: [bool, MAY, '`false`', 'CAP-26'],
     livery: [code, MAY, '兵器表的', '', '同型不同國籍、部隊'],
     loadout: [code, MAY, '`"default"`', 'CAP-94', '電腦開的帶什麼'],
+  },
+  相對位置: {
+    of: [grp, MUST, '—', '', '相對哪一隊：只有一艘、自己寫 `at` 的'],
+    fwdM: [num(), MUST, '—', '', '在它前方幾公尺，負＝後方'],
+    rightM: [num(), MUST, '—', '', '在它右邊幾公尺，負＝左邊'],
   },
   數量換算: {
     by: [str, MUST, '—', 'CAP-03', '`carry[].as` 的名字'],

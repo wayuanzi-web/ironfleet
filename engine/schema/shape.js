@@ -311,6 +311,10 @@ export function makeChecker(report, look = {}) {
           report.bad(join(p, k), `命令 ${v.do} 沒有這個參數${owner.length ? `，它只能寫在 ${owner.join('、')}` : near(k, Object.keys(args))}`);
         }
       }
+      if (v.aheadM !== undefined && v.do === 'goto') {
+        if (v.at !== undefined) report.bad(join(p, 'aheadM'), 'at 和 aheadM 只能寫一個');
+        if (!/^segments\.[^.]+\.groups\.[^.]+\.order$/.test(p)) report.bad(join(p, 'aheadM'), '「照自己的航向往前走」只能寫在分隊開場的命令，這裡要寫 at');
+      }
       for (const k of d.must ?? []) if (v[k] === undefined) report.bad(join(p, k), `命令 ${v.do} 必填`);
       return undefined;
     },

@@ -12,7 +12,7 @@ export const COMMAND_ALL = {
 };
 /** must＝一定要寫的參數 */
 export const COMMANDS = {
-  goto: { args: { at: pos, hdg: deg(), speed: num(0), alt: num(0) } },
+  goto: { args: { at: pos, aheadM: num(1), hdg: deg(), speed: num(0), alt: num(0) } },
   'follow-route': { args: { route: path, loop: bool } },
   follow: { args: { target, slot: int(0) }, must: ['target'] },
   patrol: { args: { area, alt: num(0) } },

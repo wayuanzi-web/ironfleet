@@ -104,7 +104,7 @@
     }
    },
    "rampage": {
-    "scale": [{"group": "boats", "batch": 2, "liveMax": 6, "nextAt": 1, "maxWaitSec": 30, "from": [{"at": "@spawn_sea", "hdg": 0}]}],
+    "scale": [{"group": "boats", "batch": 2, "liveMax": 6, "nextAt": 1, "maxWaitSec": 30, "from": [{"at": "@spawn_sea", "hdg": 0}, {"offset": {"of": "main", "fwdM": -800, "rightM": 300}, "turnDeg": 20}]}],
     "attackersScale": 1.5,
     "byArms": {"historic": {"playerBoost": {"damage": 2}, "timeScale": 1.5}}
    }

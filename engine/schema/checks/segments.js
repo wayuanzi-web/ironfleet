@@ -4,6 +4,7 @@ import { rampageArms, combosOf } from '../expand.js';
 import { timed } from '../conds.js';
 import { FIXED } from '../shape.js';
 import { checkParts } from './parts.js';
+import { checkOffsets } from './fleet.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const split = (v) => (isObj(v) && (v.historic || v.breakthrough) ? Object.entries(v) : [[null, v]]);
@@ -61,7 +62,8 @@ export function checkSegment(file, S, report, look = {}) {
     const q = `${p}.groups.${g.id}`;
     if (!file.sides.some((s) => s.id === g.side)) report.bad(`${q}.side`, `沒有陣營 ${g.side}`);
     const lane = S.lanes?.some((l) => l.waves.some((w) => w.group === g.id));
-    if (g.at === undefined && !lane) report.bad(`${q}.at`, '不在走廊裡的一定要寫位置');
+    if (g.at === undefined && !g.offset && !lane) report.bad(`${q}.at`, '不在走廊裡的一定要寫位置');
+    if (g.offset && (g.at !== undefined || lane)) report.bad(`${q}.offset`, lane ? '從走廊進場的不能寫 offset' : 'at 和 offset 只能寫一個');
     const cls = look.unit?.(g.unit)?.class;
     if (cls === 'air' && g.alt === undefined && !lane && !g.decoy) report.bad(`${q}.alt`, '飛機要寫高度');
     if (g.enter === 'event' && !said.includes(`"${g.id}"`) && !Object.entries(S.sets ?? {}).some(([k, l]) => l.includes(g.id) && said.includes(`"${k}"`))) report.warn(q, 'enter 是 "event"，可是沒有人叫它進場');
@@ -72,6 +74,7 @@ export function checkSegment(file, S, report, look = {}) {
     for (const g of a.spawn ? members(S, a.spawn) : []) { const G = S.groups.find((x) => x.id === g); if (G && G.enter !== 'event') report.bad(`${p}.events.${e.id}.do`, `spawn 只能叫 enter 是 "event" 的分隊：${g}`); }
     if (a.choice && !file.choices?.some((x) => x.id === a.choice)) report.bad(`${p}.events.${e.id}.do`, `沒有選擇 ${a.choice}`);
   }
+  checkOffsets(S, p, report);
   targets(file, S, p, report);
   checkParts(file, S, report, look);
   // 角色
@@ -97,7 +100,7 @@ export function checkSegment(file, S, report, look = {}) {
   // 同一段的兩種兵器：無雙走得到時只准改環境與位置
   if (chains.some((c) => rampageArms(c).length)) for (const a of ['historic', 'breakthrough']) for (const [i, x] of (S.byArms?.[a] ?? []).entries()) {
     const t = x.set ?? x.add ?? x.remove;
-    if (!/^(env|areas)(\.|$)|^groups\.[^.]+\.(at|hdg|alt|formation)(\.|$)|^world\.anchors\./.test(t)) report.bad(`${p}.byArms.${a}.${i}`, `無雙走得到的段，兩種兵器只准差在環境與位置，不能改 ${t}`);
+    if (!/^(env|areas)(\.|$)|^groups\.[^.]+\.(at|offset|hdg|alt|formation)(\.|$)|^world\.anchors\./.test(t)) report.bad(`${p}.byArms.${a}.${i}`, `無雙走得到的段，兩種兵器只准差在環境與位置，不能改 ${t}`);
   }
   carry(file, S, p, report);
 }

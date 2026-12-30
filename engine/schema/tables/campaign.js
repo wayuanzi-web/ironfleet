@@ -151,6 +151,8 @@ export default {
     word: [text, '天氣、時間必', '—', 'CAP-99', '天氣短詞，給報紙內文用，八個字以內'],
     scoreMul: [num(0.5, 1.5), MAY, '`1`', 'CAP-99', '分數乘幾倍，由機器人量；只有 `player` 的才寫'],
     patch: [patch, MUST, '—', 'CAP-09', '路徑從整份檔算起'],
+    arms: [list(en('historic', 'breakthrough'), 1), MAY, '兩種', 'CAP-09', '只在這幾種兵器抽、給選'],
+    rampage: [list(en(0, 2, 3), 1), MAY, '`[0,2,3]`', 'CAP-09', '只在這幾種無雙倍數抽、給選；`0`＝沒開'],
   },
   挑戰卡: {
     id: [code, MUST, '—', 'CAP-14'],

@@ -4,6 +4,7 @@ import { PICKED } from '../variants.js';
 import { segsOf } from '../expand.js';
 import { goalOf, named, taskOf } from './goals.js';
 import { countOf } from './numbers.js';
+import { spotIn, stand } from '../formation.js';
 
 const byId = (l, id) => l?.find((x) => x.id === id);
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -44,6 +45,13 @@ function enemies(file, S) {
 const ending = (S) => [S.endWhen, S.ceaseFire, S.sets, S.carry, S.ifSkipped, S.fresh, (S.events ?? []).filter((e) => [e.do].flat().some((a) => a.end !== undefined)).map((e) => [e.when, e.do])];
 /** 玩家開什麼、帶什麼、打完怎麼辦 */
 const GEAR = ['seat', 'preset', 'unit', 'shareWith', 'initial', 'onDry', 'support'];
+/** 只給一種兵器的變化：敵人的數目、誰會進場都不可以變，不然兩種兵器的敵人不一樣多 */
+export function checkFoes(before, after, ch, id, report) {
+  for (const S0 of segsOf(before, ch)) {
+    const S = byId(after.segments, S0.id);
+    if (S && (!same(enemies(before, S0), enemies(after, S)) || !same(S0.rampage, S.rampage))) report.bad(`variants.${id}.arms`, `只給一種兵器的變化不可以動到敵人：segments.${S0.id}`);
+  }
+}
 /** 天氣、時間套上去前後比一次。before＝同一種玩法沒有這一格的 */
 export function checkUntouched(before, after, ch, id, report) {
   const p = `variants.${id}.patch`;
@@ -84,11 +92,12 @@ function clouds(file, S, ch, pick, look) {
   const roles = Object.entries(S.roles).filter(([, R]) => ['strike', 'bombing'].includes(R.play ?? S.play));
   if (!roles.length) return out;
   const at = spotter(S, look);
+  const { groups } = stand(S, spotIn((S.world.terrain === 'open-sea' ? S.world.anchors : look.anchors?.(S.world.terrain)?.anchors) ?? {}));
   // 這一種玩法要打贏的那幾隊；護著的、自己人不算
   const slot = pick.rampage ? 'rampage' : pick.arms;
   const foe = foeOf(file, S);
   const names = new Set(roles.flatMap(([r]) => named(taskOf(file, S, ch.goal ?? goalOf(S, r), slot, r)?.win)).flatMap((n) => S.sets?.[n] ?? [n]));
-  const targets = [...names].map((n) => byId(S.groups, n)).filter((g) => g && foe(g.side)).map((g) => at(g.at)).filter(Boolean);
+  const targets = [...names].map((n) => byId(groups, n)).filter((g) => g && foe(g.side)).map((g) => at(g.at)).filter(Boolean);
   const early = (e) => typeof e.when?.t === 'number' && e.when.t <= CLOUD.bySec;
   const holes = [...(S.areas ?? []), ...(S.events ?? []).filter(early).flatMap((e) => [e.do].flat()).map((a) => a.area).filter(Boolean)].filter((a) => a.kind === 'cloud-hole' && (a.radiusM ?? 0) >= CLOUD.holeRadiusM);
   // 有一個位置查不到（場景還沒做、跟著走廊進場）就只看有沒有洞
