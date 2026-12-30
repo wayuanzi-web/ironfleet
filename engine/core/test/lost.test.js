@@ -113,3 +113,15 @@ test('長得像的看夠幾個，就先去它該在的地方；看過了以後�
   const s = stage(A, ONE), like = n => { s.like[2] = { at: [5000, 0, n * 10], is: 10 + n, clear: true }; return s.go(1); }; for (let n = 1; n <= LOOK.alike; n++) assert.equal(like(n)[2], 2, `第 ${n} 個`); assert.equal(like(LOOK.alike + 1)[2], 0); assert.equal(like(1)[2], 2, '看過的那幾個照舊');
   s.q.hunt.been = true; for (let n = 1; n <= LOOK.keep + 3; n++) assert.equal(like(n)[2], 2); assert.equal(s.q.hunt.spots.length, LOOK.keep); assert.equal(s.q.hunt.spots[0].id, (10 + LOOK.keep + 3) * 10, '留最新的');
 });
+test('打任何敵人、誰都沒看到：先看戰場中心，再把開打前就知道的敵人開場的位置一個一個看過去，看完從頭再來；看到了就打', () => {
+  const s = stage({ do: 'attack', target: 'any' }), stop = (x, z) => { s.me.pos = [x, 0, z]; s.go(1); return s.go(LOOK.stay); }; assert.deepEqual(s.go(), [50, 60, 0]); assert.deepEqual(stop(50, 60), [0, -9000, 0]); s.known.add(3); assert.deepEqual(stop(0, -8900), [-3000, 0, 0], '以為沒了的跳過'); assert.deepEqual(stop(-3000, 0), [50, 60, 0]);
+  s.eye[4] = [-2000, 0, 0]; assert.deepEqual(s.go(1), [-2000, 0, 4]); delete s.eye[4]; assert.deepEqual(s.go(1), [50, 60, 0]); const post = stage({ do: 'attack', target: 'any' }, { unit: 'post' }); post.go(); assert.deepEqual(post.go(100), [50, 60, 0], '不能動的不算');
+  const o = stage({ do: 'attack', target: 'any' }); o.x.open = q => q.id === 'b'; o.go(); o.me.pos = [50, 0, 60]; o.go(1); assert.deepEqual(o.go(LOOK.stay), [7000, 0, 0], '別隊什麼時候進場，沒看到就不知道');
+  const n = stage({ ...A, ifTargetGone: 'nearest' }); n.eye[2] = [0, 0, -3000]; n.go(); delete n.eye[2]; n.eye[4] = [-3000, 0, 0]; n.known.add(2); n.go(1); delete n.eye[4]; assert.equal(n.q.order.target, 'any'); n.go(1); assert.equal(n.q.hunt.of, 'any', '換了目標，舊的時限一起清掉'); assert.equal(n.q.hunt.saw, false);
+});
+test('遠遠看過一輪都沒有：第二輪要開到旁邊看，不會停在中間一直換；再看到目標就重新算', () => {
+  for (const c of [A, { do: 'attack', target: 'any' }]) {
+    const s = stage(c, { foes: ['a', 'b'] }); s.x.views = () => true; const seen = []; for (let i = 0; i < 12; i++) { const k = s.go(LOOK.stay).slice(0, 2).join(); if (seen.at(-1) !== k) seen.push(k); } const last = seen.at(-1); assert.ok(seen.length >= 3, seen.join(' ')); assert.deepEqual(s.go(60).slice(0, 2).join(), last, '還在往那裡開'); assert.equal(s.q.hunt.close, true);
+    s.eye[2] = [100, 0, -3000]; s.x.other = () => 2; s.go(1); assert.equal(s.q.hunt.close, false);
+  }
+});

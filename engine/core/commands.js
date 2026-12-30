@@ -107,8 +107,8 @@ export function drive(q, x, deep = 0) {
   const nextUp = c => {
     const a = q.aside?.why === 'next' ? q.aside : null, base = a ? a.order ?? q.standing : c; if ((q.aside && !a) || (c.ifTargetGone !== 'next' && !a && usable(q.order))) return false;
     const tried = [...a?.tried ?? [], ...squadsOf(c.target)], to = nextSquad(base, tried); if (!to && !a) return false;
-    if (to) { if (a) a.tried = tried; else q.aside = { why: 'next', order: q.order, hunt: q.hunt, tried, ...progress() }; q.order = { ...base, to: q.id, target: to.id }; q.hunt = hunt(); resume(ZERO); return true; }
-    back(); if (usable(q.order)) rest(); else { q.hunt.been = false; q.hunt.brawl = -1; } return true;
+    if (to) { if (a) a.tried = tried; else q.aside = { why: 'next', order: q.order, hunt: q.hunt, tried, ...progress() }; q.order = { ...base, to: q.id, target: to.id }; const close = q.hunt.close; q.hunt = { ...hunt(), of: to.id, close }; resume(ZERO); return true; }
+    back(); if (usable(q.order)) rest(); else { q.hunt.been = false; q.hunt.brawl = -1; q.hunt.close = true; } return true;
   };
   // 放在一邊的命令：又看到目標，或以為它沒了，就接回來。正在打下一隊的，要說得準是原來那一個才接
   if (q.no.length) q.no = q.no.filter(n => { const c = x.still?.(q.side, n.id, []); return !!c && c.level <= n.level; });
@@ -139,8 +139,16 @@ export function drive(q, x, deep = 0) {
   const limit = d => Math.round(((stuck ? 0 : d / pace * LOOK.times) + LOOK.sec) * 60);
   /** 去看一個地方；`false`＝看過了，或去不了 @param {number} px @param {number} pz */
   const visit = (px, pz) => {
-    const h = q.hunt, d = flat(pos, [px, 0, pz]); if (stuck) return false; if (h.by < 0) h.by = x.step + limit(d); if (h.from < 0 && (d <= near || x.views?.(me, px, pz, LOOK.within))) h.from = x.step;
+    const h = q.hunt, d = flat(pos, [px, 0, pz]); if (stuck) return false; if (h.by < 0) h.by = x.step + limit(d); if (h.from < 0 && (d <= near || (!h.close && x.views?.(me, px, pz, LOOK.within)))) h.from = x.step;
     if (x.step >= h.by || (h.from >= 0 && x.step - h.from >= LOOK.stay * 60)) { h.by = h.from = -1; return false; } at(px, pz); return true;
+  };
+  /** 去哪一個開場的位置找：第一個還在的。只知道那一隊少了一個、說不出是哪一個的，照樣算 @param {readonly number[]} l 那一隊 @param {readonly number[]} live 還在的 */
+  const origin = (l, live) => R.by(l.find(i => live.includes(i) || x.vague?.(q.side, R.by(i))) ?? live[0]);
+  /** 打任何敵人、可是誰都沒看到：先去戰場中心，再把開打前就知道的敵人開場的位置一個一個看過去，看完從頭再來 */
+  const sweep = () => {
+    const h = q.hunt, foes = stuck ? [] : R.squads.filter(s => R.relation(q.side, s.side) === 'enemy' && (x.open ? x.open(s) : R.by(s.members[0]).entered) && s.members.some(i => hunted(R.by(i))));
+    for (let n = foes.length + 1; n--;) { const s = foes.find(s => s.index === h.turn), p = s ? origin(s.members, s.members.filter(i => hunted(R.by(i)))).at : x.center; if (visit(p[0], p[2])) return; h.turn = foes.find(s => s.index > h.turn)?.index ?? -1; if (h.turn < 0) h.close = true; }
+    at(x.center[0], x.center[2]);
   };
   /** 說不準是不是它的，過去看：看太久、又沒在打它的就不看了 @param {Look} k @param {ArrayLike<number>} p */
   const patient = (k, p) => {
@@ -149,7 +157,7 @@ export function drive(q, x, deep = 0) {
   };
   /** 看到了，記住在哪裡。說不準的另外記，不蓋掉說得準的 @param {{ p: ArrayLike<number>, k: Look }} s */
   const found = ({ p, k }) => {
-    const h = q.hunt; h.by = h.from = -1; if (!k.grade) { h.saw = true; h.been = false; h.brawl = -1; h.x = p[0]; h.z = p[2]; h.spots.length = h.alike.length = 0; return; }
+    const h = q.hunt; h.by = h.from = -1; if (!k.grade) { h.saw = true; h.been = h.close = false; h.brawl = -1; h.x = p[0]; h.z = p[2]; h.spots.length = h.alike.length = 0; return; }
     if (!h.been && !h.alike.includes(k.id)) h.alike.push(k.id);
     h.spots = [{ id: k.id, x: p[0], z: p[2], dead: false }, ...h.spots.filter(s => s.id !== k.id)].slice(0, LOOK.keep);
   };
@@ -166,7 +174,7 @@ export function drive(q, x, deep = 0) {
     if ((h.saw || h.been || h.spots.length || next) && other()) return;
     while (h.spots.length) { if (visit(h.spots[0].x, h.spots[0].z)) return; h.spots.shift(); }
     if (!h.been) {
-      if (!h.saw) { const l = R.squads[R.by(live[0]).group].members, u = R.by(l.find(i => live.includes(i) || x.vague?.(q.side, R.by(i))) ?? live[0]); h.x = u.at[0]; h.z = u.at[2]; }
+      if (!h.saw) { const u = origin(R.squads[R.by(live[0]).group].members, live); h.x = u.at[0]; h.z = u.at[2]; }
       const late = h.by >= 0 && x.step >= h.by; if (visit(h.x, h.z)) return;
       h.been = true; h.alike.length = 0; if ((late || stuck) && me.cls !== 'air' && flat(pos, [h.x, 0, h.z]) > near) { h.x = pos[0]; h.z = pos[2]; }                  // 到不了的留在現在這裡
       if (other()) return;
@@ -209,15 +217,15 @@ export function drive(q, x, deep = 0) {
       const all = c.target === 'any' ? null : R.ids(c.target), live = all?.filter(i => hunted(R.by(i)));
       if (live && !live.length) return gone();
       g.part = c.part ?? ''; let best = 0, p = /** @type {ArrayLike<number> | null} */ (null);
-      if (live) {
-        chase(); const s = choose(live); if (!s || s.k.grade === 2 || ((s.k.grade === 1 || stuck) && !patient(s.k, s.p))) return lost(live, true, s?.k.grade === 2 ? s : null); found(s); best = s.id; p = s.p;
+      chase(); if (live) {
+        const s = choose(live); if (!s || s.k.grade === 2 || ((s.k.grade === 1 || stuck) && !patient(s.k, s.p))) return lost(live, true, s?.k.grade === 2 ? s : null); found(s); best = s.id; p = s.p;
       } else {
         // 打任何敵人：先打認得出來的；看不出是誰的過去看，一個看一次
         best = x.other?.(q.side, pos) || x.nearest(q.side, pos); p = best ? x.seen(q.side, best) : null; const k = p && x.about?.(q.side, best); if (k && p && !k.clear && !stuck && !patient(k, p)) { best = 0; p = null; }
         if (!best && c.ifTargetGone === 'nearest' && !q.aside && usable(q.order)) { rest(); return again(); }
       }
-      g.target = best;
-      if (p) at(p[0], p[2], me.cls === 'air' ? c.releaseAltM ?? Math.max(pos[1], p[1]) : pos[1]); else at(x.center[0], x.center[2]);
+      g.target = best; if (p) { q.hunt.by = q.hunt.from = -1; q.hunt.close = false; }
+      if (p) at(p[0], p[2], me.cls === 'air' ? c.releaseAltM ?? Math.max(pos[1], p[1]) : pos[1]); else sweep();
       g.r = c.releaseM ?? 0; if (p) arrive(p); return;
     }
     case 'attack-area': {

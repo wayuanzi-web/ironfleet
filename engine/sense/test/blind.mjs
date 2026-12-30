@@ -6,11 +6,14 @@
 import { fileURLToPath } from 'node:url';
 import { open, eye, radar, UNITS, quiet, group, setup } from './kit.js';
 import { makeSense } from '../index.js';
+import { fromSave } from '../../core/save.js';
 import { BEHAVIORS } from '../../core/test/fakes.js';
 
 const SEC = 60, FAST = 60, GUN = { ...setup().tables.weapons.gun, maxM: 9000, rpm: 20, damage: { kind: 'blast', power: 0, radiusM: 0 } };
 /** 停著沒事最多幾秒：看滿一個地方 10 秒、一輪命令、再加起步 */
 export const IDLE = 45;
+/** 在幾公尺以內打轉都算停著：船停不下來，會繞圈子 */
+const ROUND = 600;
 /** 自己的亂數：同一號每次都一樣 @param {number} n */
 const dice = n => () => { n = (n + 0x6d2b79f5) | 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const keyOf = at => `${Math.round(at[0])},${Math.round(at[2])}`;
@@ -67,16 +70,20 @@ export function play(s, { stop, each } = {}) {
 /** 和原來那一場第一個不同的地方：是「看到的」就沒事（後面本來就該不一樣），是「做的」就是偷看 @param {any[]} base @param {any} x */
 export function peek(base, x) { let k = 0, bad = ''; play(x, { stop(log) { for (; k < log.length; k++) { const a = log[k], b = base[k]; if (a[1] === b?.[1]) continue; bad = a[0] === 'see' && b?.[0] === 'see' ? '' : `第 ${k} 筆：${(b ?? ['沒有']).join(' ').slice(0, 300)}　／　${a.join(' ').slice(0, 300)}`; return true; } return false; } }); return bad; }
 
-const alive = u => u && u.life !== 'dying' && u.life !== 'gone';
+
 /** 有沒有在打誰、在走。`fired`＝有沒有打過它一定會去打的那一個 @param {ReturnType<typeof story>} s */
 export function busy(s) {
-  const fight = s.order.do === 'attack', open = s.ships.filter(k => k.side === 'blue' && !k.dead && !k.late).map(k => k.id), names = [s.order.target].flat(), still = s.kind === 'fort'; let since = 0, from = [0, 0, 0], left = false;
+  const fight = s.order.do === 'attack', open = s.ships.filter(k => k.side === 'blue' && !k.dead && !k.late).map(k => k.id), still = s.kind === 'fort'; let since = 0, from = [0, 0, 0], left = false;
   return play({ ...s, sec: 700 }, { each(b, n, log) {
     if (n % 30 || !fight || s.standing || still || left) return; const snap = b.snapshot(), me = snap.units.get(1); if (!me) { left = true; return; }
     // 還在找、還可以打的：開打前就知道在場上的同類。命令已經做完的不算
     const doing = log.findLast(l => l[0] === 'do' && l[1].includes('"goal"')), goal = JSON.parse(doing[1])[1].goal; if (goal.kind !== 'attack' || goal.away) { since = n; from = [...me.pos]; return; }
-    const some = [...snap.units.values()].some(u => alive(u) && open.includes(u.group)), moved = Math.hypot(me.pos[0] - from[0], me.pos[2] - from[2]) > 150; if (goal.contact || moved || !some || (open.length < 2 && !names.includes('air'))) { since = n; from = [...me.pos]; return; }
-    if (n - since > IDLE * SEC) return `第 ${n / SEC} 秒：停著 ${(n - since) / SEC} 秒沒事做，外面還有 ${open.join()}　${JSON.stringify(goal)}`;
+    const moved = Math.hypot(me.pos[0] - from[0], me.pos[2] - from[2]) > ROUND; if (goal.contact || moved) { since = n; from = [...me.pos]; return; }
+    if (n - since <= IDLE * SEC) return;
+    // 停著：還有沒有別的可以去。同一類、開打前就知道在場上、它不知道已經沒了的才算；只剩目標那一隊，留在最後看到的地方是對的
+    const v = b.save(), S = fromSave(v, v).S, t = (S.squads[0].order ?? s.order).target, rest = S.squads.filter(q => open.includes(q.id) && ![t].flat().includes(q.id) && (t === 'any' || t !== 'air') && q.members.some(i => { const u = S.units[i - 1]; return !['gone', 'landed'].includes(u.known.red?.at); }));
+    if (!rest.length) { since = n; from = [...me.pos]; return; }
+    if (n - since > IDLE * SEC) return `第 ${n / SEC} 秒：停著 ${(n - since) / SEC} 秒沒事做，外面還有 ${rest.map(q => q.id).join()}　${JSON.stringify(goal)}`;
   } }).bad;
 }
 /** 目標活著、不動、沒有煙擋著：打人的那一隊最後要打到它。別的船都不會沉，所以不可以被絆住 @param {ReturnType<typeof story>} s */

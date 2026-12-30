@@ -5,7 +5,7 @@ import { open, run, eye, radar, UNITS, quiet, group, setup } from './kit.js';
 import { BEHAVIORS, SIT, setup as coreSetup } from '../../core/test/fakes.js';
 import { fromSave } from '../../core/save.js';
 import { of, unit, named } from '../../core/test/lab.js';
-import { many, peek, play, story } from './blind.mjs';
+import { busy, many, peek, play, story } from './blind.mjs';
 
 const T = setup().tables, ARM = { gun: { ...T.weapons.gun, maxM: 9000, rpm: 30, damage: { kind: 'blast', power: 0, radiusM: 0 } } }, ammo = { more: { ammo: { gun: 9000 } } };
 /** 第幾步沉由兵器表的 `sinkAt` 決定；`lamp`＝同一種，在右邊（x > 0）的才沉 */
@@ -95,3 +95,4 @@ test('亂數：同型的、中立的、光點、母艦、前一段沉的、晚�
 test('這支亂數對局抓得到偷看：把看不到的事告訴它，就說得出是哪一筆', () => {
   const s = { ...story(0), kind: 'ship', sensors: 'eye', drone: null, cv: null, ships: [{ id: 'a', side: 'blue', type: 'one', at: [[0, 0, -20000]], go: null, dead: false, late: 0 }], smokes: [], sinks: [{ key: '0,-20000', t: 0 }], order: { do: 'attack', target: 'a' }, standing: null, sec: 60 }, base = play(s).log; assert.equal(peek(base, { ...s, sinks: [{ key: '0,-20000', t: 10 }] }), ''); assert.match(peek(base, { ...s, order: { do: 'attack', target: 'a', speed: 7 } }), /第 \d+ 筆：do/);
 });
+test('亂數對局抓到過的發呆：打任何敵人又誰都沒看到、兩處遠遠看過就輪流換', () => { for (const n of [206, 278]) assert.equal(busy(story(n)), '', `第 ${n} 號`); });
