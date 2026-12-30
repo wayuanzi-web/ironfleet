@@ -1,0 +1,61 @@
+{
+ "id": "pacific.jp-76mm-t98",
+ "schema": 1,
+ "class": "flak",
+ "chargeKg": 0.31,
+ "massKg": 5.99,
+ "calMm": 76,
+ "speed": 910,
+ "reloadSec": 4.8,
+ "damage": {
+  "kind": "blast",
+  "power": 5,
+  "radiusM": 15,
+  "igniteP": 0.05
+ },
+ "floorM": 100,
+ "flight": {
+  "thrust": 0,
+  "lifeSec": 12
+ },
+ "release": {
+  "maxRangeM": 7000
+ },
+ "fuze": {
+  "kind": "time"
+ },
+ "dispersion": {
+  "rangeFrac": 0.03,
+  "deflFrac": 0.005
+ },
+ "sources": [
+  {
+   "field": "chargeKg",
+   "url": "https://www.navweaps.com/Weapons/WNJAP_3-60_t98.php"
+  },
+  {
+   "field": "massKg",
+   "url": "https://www.navweaps.com/Weapons/WNJAP_3-60_t98.php"
+  },
+  {
+   "field": "calMm",
+   "url": "https://www.navweaps.com/Weapons/WNJAP_3-60_t98.php"
+  },
+  {
+   "field": "speed",
+   "url": "https://www.navweaps.com/Weapons/WNJAP_3-60_t98.php"
+  },
+  {
+   "field": "reloadSec",
+   "url": "https://www.navweaps.com/Weapons/WNJAP_3-60_t98.php"
+  }
+ ],
+ "assumed": [
+  "damage",
+  "floorM",
+  "flight",
+  "release",
+  "fuze",
+  "dispersion"
+ ]
+}

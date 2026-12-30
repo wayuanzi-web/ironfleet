@@ -1,0 +1,53 @@
+{
+ "id": "pacific.jp-152mm-t41",
+ "schema": 1,
+ "class": "shell",
+ "chargeKg": 2.9,
+ "massKg": 45.36,
+ "calMm": 152,
+ "speed": 850,
+ "reloadSec": 11,
+ "damage": {
+  "kind": "blast",
+  "power": 36,
+  "radiusM": 8,
+  "igniteP": 0.3
+ },
+ "release": {
+  "maxRangeM": 21000
+ },
+ "dispersion": {
+  "rangeFrac": 0.007,
+  "deflFrac": 0.0015
+ },
+ "sources": [
+  {
+   "field": "chargeKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_6-50_t41.php"
+  },
+  {
+   "field": "massKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_6-50_t41.php"
+  },
+  {
+   "field": "calMm",
+   "url": "https://navweaps.com/Weapons/WNJAP_6-50_t41.php"
+  },
+  {
+   "field": "speed",
+   "url": "https://navweaps.com/Weapons/WNJAP_6-50_t41.php"
+  },
+  {
+   "field": "reloadSec",
+   "url": "https://navweaps.com/Weapons/WNJAP_6-50_t41.php"
+  },
+  {
+   "field": "release",
+   "url": "https://navweaps.com/Weapons/WNJAP_6-50_t41.php"
+  }
+ ],
+ "assumed": [
+  "damage",
+  "dispersion"
+ ]
+}

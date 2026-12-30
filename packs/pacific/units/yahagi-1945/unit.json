@@ -1,7 +1,144 @@
 {
  "id": "yahagi-1945",
- "class": "ship",
  "schema": 1,
+ "class": "ship",
+ "kind": "cruiser",
+ "move": [
+  {
+   "kind": "surface",
+   "params": {
+    "maxSpeed": 18,
+    "accel": 0.1,
+    "turnRate": 2.6,
+    "rudderSec": 7,
+    "turnLoss": 0.3
+   }
+  }
+ ],
+ "engines": [
+  {
+   "id": "e1",
+   "power": 1,
+   "zone": "engine"
+  }
+ ],
+ "draft": 5.6,
+ "tons": 8534,
+ "nerve": {
+  "dodgeTorpedo": true
+ },
+ "signature": {
+  "eye": 0.8,
+  "radar": 0.7
+ },
+ "sensors": [
+  {
+   "kind": "eye",
+   "rangeM": 18000,
+   "errM": 80,
+   "errDeg": 0.2
+  },
+  {
+   "kind": "radar",
+   "rangeM": 50000,
+   "errM": 600,
+   "errDeg": 4,
+   "minAltM": 300
+  }
+ ],
+ "mounts": [
+  {
+   "part": "pacific.jp-15cm-twin",
+   "weapon": "pacific.jp-152mm-t41",
+   "zone": "turret-1",
+   "tubes": 2,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-15cm-twin",
+   "weapon": "pacific.jp-152mm-t41",
+   "zone": "turret-2",
+   "tubes": 2,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-15cm-twin",
+   "weapon": "pacific.jp-152mm-t41",
+   "zone": "turret-3",
+   "tubes": 2,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-76mm-twin",
+   "weapon": "pacific.jp-76mm-t98",
+   "zone": "ha-port",
+   "tubes": 2,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-76mm-twin",
+   "weapon": "pacific.jp-76mm-t98",
+   "zone": "ha-starboard",
+   "tubes": 2,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-25mm-triple-s",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-front",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.jp-25mm-single-open",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-front",
+   "tubes": 1
+  },
+  {
+   "part": "pacific.jp-25mm-triple-s",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-mid",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.jp-25mm-triple-s",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-aft",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.jp-25mm-single-open",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-aft",
+   "tubes": 1
+  }
+ ],
  "model": "yahagi-1945",
+ "sound": "engine-ship",
+ "sources": [
+  {
+   "field": "move.params.maxSpeed",
+   "url": "https://en.wikipedia.org/wiki/Agano-class_cruiser"
+  },
+  {
+   "field": "tons",
+   "url": "https://en.wikipedia.org/wiki/Agano-class_cruiser"
+  },
+  {
+   "field": "draft",
+   "url": "https://en.wikipedia.org/wiki/Agano-class_cruiser"
+  }
+ ],
+ "assumed": [
+  "move.params.accel",
+  "move.params.turnRate",
+  "move.params.rudderSec",
+  "move.params.turnLoss",
+  "engines",
+  "nerve",
+  "signature",
+  "sensors",
+  "mounts"
+ ],
  "seats": []
 }

@@ -34,11 +34,11 @@ export function makeShip({ flood = makeFlood(), ahead: AHEAD_STEPS = AHEAD } = {
   /** 同一種兵器只算一次不會變的那一份 @type {WeakMap<object, Known & Body>} */ const known = new WeakMap();
   /** @param {any} spec @param {any} tables @returns {Known & Body} */
   function learn(spec, tables) {
-    let K = known.get(spec); if (K) return K; const units = tables.units ?? {}, halves = /** @type {Record<string, number>} */ ({}), air = new Set(['air']);
+    let K = known.get(spec); if (K) return K; const units = tables.units ?? {}, key = Object.keys(units).find(id => units[id] === spec) ?? spec.id /* 表上的代號帶包名，兵器表自己的不帶 */, halves = /** @type {Record<string, number>} */ ({}), air = new Set(['air']);
     for (const id in units) { const u = units[id]; if (u.class === 'ship' || u.class === 'sub') halves[id] = ((u.size?.hi[2] ?? 60) - (u.size?.lo[2] ?? -60)) / 2; if (u.class === 'air') air.add(id); }
     let gunM = 0; for (const w of spec.weapons ?? []) gunM = Math.max(gunM, w.range ?? 0);
-    const guns = battery(spec, tables); for (const m of guns) for (const k of m.kinds) if (k.sea) gunM = Math.max(gunM, k.far);
-    const sink = tables.sinks?.[spec.id] ?? plainSink(spec), zones = spec.zones ?? [];
+    const guns = battery(spec, tables, tables.hulls?.[key]); for (const m of guns) for (const k of m.kinds) if (k.sea) gunM = Math.max(gunM, k.far);
+    const sink = tables.sinks?.[key] ?? plainSink(spec), zones = spec.zones ?? [];
     halves.ship = 100; K = { weak: weak(zones), rooms: rooms(sink, zones), rule: ruleOf(tables.sinkKinds, sink.classify), deckY: sink.stations[sink.stations.length >> 1].deckY, arms: tables.weapons ?? {}, torpM2: sink.knobs?.torpA ?? KNOBS.torpA, guns, reach: Math.max(0, ...guns.flatMap(m => m.kinds.map(k => k.far))), organs: organs(zones), move: spec.move[0].params, halfOf: t => halves[t] ?? 0, air: t => air.has(t), gunM: gunM || 8000, dodges: spec.nerve?.dodgeTorpedo === true, draft: spec.draft ?? 5, sink, half: ((spec.size?.hi[2] ?? 60) - (spec.size?.lo[2] ?? -60)) / 2 };
     known.set(spec, K); return K;
   }
@@ -59,7 +59,7 @@ export function makeShip({ flood = makeFlood(), ahead: AHEAD_STEPS = AHEAD } = {
       const K = learn(spec, tables), F = flood.create(K.sink, more?.sink ?? undefined, { initial, from: carried?.flood ?? undefined }), jam = /** @type {Record<string, number>} */ ({ 'jam-left': -1, 'jam-right': 1, 'jam-mid': 0 })[initial.rudder] ?? null;
       const s = { K, spec, id, half: K.half, pos: [...at], vel: [0, 0, 0], hdg, speed, rudder: jam ?? 0, yaw: 0, push: initial.speedFrac ?? 1, push0: initial.speedFrac ?? 1, dead: false, wetOut: false, jammed: false, t: step, guns: openGuns(K.guns, step, id), aimErr: 1, gap: 1, blur: 1, on: initial.power !== 'off', power: initial.power !== 'off', jam, stuck: false, back: 0, pull: 0,
         life: carried?.life ?? 'ok', rest: carried?.rest ?? null, heel: 0, trim: 0, wet: 0, fuel: initial.fuel ?? 1, zones: openZones(spec.zones ?? [], initial, carried, step), flood: F, light: 0,
-        hangar: initial.hangar ?? carried?.hangar ?? spec.hangar ?? 'empty', parked: initial.parked ?? 0, blaze: {}, beat: 0, gut: 0, left: 1, burnt: false, chained: false,
+        tough: more?.hpScale ?? 1, hangar: initial.hangar ?? carried?.hangar ?? spec.hangar ?? 'empty', parked: initial.parked ?? 0, blaze: {}, beat: 0, gut: 0, left: 1, burnt: false, chained: false,
         hits: /** @type {{ side: number, z: number }[]} */ (structuredClone(carried?.flood?.hits ?? [])), lastHit: step, look: 0, calm: false, sunkM: 0, maxHeel: 0, boom: null, boomBy: '', broke: false, turned: '', dips: 0, scene: null, run: null, sink: null, sinkClass: carried?.sinkClass ?? null, also: [...(carried?.also ?? [])], cause: '', why: null, scars: carried?.flood ?? null,
         keep: openKeep(hdg, step), idle: { hdg, speed }, tail: { x: 0, z: 0, vx: 0, vz: 0, at: -1 }, comb: { hdg, id: 0, until: -1, side: 1 }, dodge: { dh: 0, slow: 1 }, turnOff: /** @type {{ hdg: number, slow: number } | null} */ (null), news: /** @type {any[]} */ ([]) };
       settle(s); return s;
@@ -82,7 +82,7 @@ export function makeShip({ flood = makeFlood(), ahead: AHEAD_STEPS = AHEAD } = {
     float(s, _steps, world) {
       if (s.life === 'gone') return; s.beat++; if (s.beat % FIRES === 0) burn(flood, s); if (!s.flood.S) return; sinkStep(s, world); if (s.beat % SCARS === 0) s.scars = { ...flood.wounds(s.flood), hits: s.hits.map((/** @type {any} */ h) => ({ ...h })) };
     },
-    hurt: (s, d) => take(flood, s, d),
+    hurt: (s, d) => take(flood, s, s.tough === 1 ? d : { ...d, power: d.power / s.tough }),
     pose(s, b) {
       for (let i = 0; i < 3; i++) { b.pos[i] = s.pos[i]; b.vel[i] = s.vel[i]; } quat(s.hdg, s.trim, s.heel, b.rot); b.hdg = s.hdg; b.speed = Math.abs(s.speed); b.heel = s.heel; b.life = s.life; b.rest = s.rest; b.zones = s.zones; b.fuel = s.fuel; b.power = s.power; b.aux.rudder = s.rudder;
       b.hull = s.left; b.cause = s.cause; b.why = s.why; b.flood = s.scars; if (b.sinkClass !== s.sinkClass) { b.sinkClass = s.sinkClass; b.also = [...s.also]; } if (s.sink) { b.sink = s.sink; s.sink = null; }

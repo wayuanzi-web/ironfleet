@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { fight, armed, drones, group, HULLS, ARMED, TARGET } from './aa.mjs';
 import { watch, units, wrap, RAD } from './sea.mjs';
 import { SPECS } from '../../engine/core/test/fakes.js';
-const run = (b, sec) => { const ev = []; for (let i = 0; i < sec; i++) { b.step(60); ev.push(...b.drain()); } return ev; }, fires = (ev, w) => ev.filter(e => e.kind === 'fire' && (!w || e.weapon === w)), Y = 'yamato-1945', still = { speed: 0 };
+const run = (b, sec) => { const ev = []; for (let i = 0; i < sec; i++) { b.step(60); ev.push(...b.drain()); } return ev; }, fires = (ev, w) => ev.filter(e => e.kind === 'fire' && (!w || e.weapon === w)), Y = 'pacific.yamato-1945', still = { speed: 0 };
 const zoneOf = id => HULLS[Y].mounts.find(m => m.id === id || m.muzzles?.[0] === id).zone;
 
 test('沒有玩家也自己開火；一座砲只打射界裡的', () => {
   const b = fight([armed('y', Y, 1, undefined, null, still), drones('t', 1, [1500, 500, 0], { r: 1500, v: 0 })]), f = fires(run(b, 25)); assert.ok(f.length > 100, String(f.length));
-  const side = id => HULLS[Y].mounts.find(m => m.id === id || m.muzzles?.[0] === id).at[0]; assert.ok(!f.some(e => e.weapon === 'mg-25' && side(e.data.muzzle) < -12), '目標在右舷，最左邊的機砲不該響');
+  const side = id => HULLS[Y].mounts.find(m => m.id === id || m.muzzles?.[0] === id).at[0]; assert.ok(!f.some(e => e.weapon === 'pacific.jp-25mm-t96' && side(e.data.muzzle) < -12), '目標在右舷，最左邊的機砲不該響');
 });
 test('兩架時火力會分配；一架玩家加八架隊友，玩家最近也分不到四分之一以上', () => {
   const b = fight([armed('y', Y, 1, undefined, null, still), drones('t', 2, [1200, 500, 0], { r: 1200, v: 150 })]), n = {}; for (const e of fires(run(b, 40))) n[e.target] = (n[e.target] ?? 0) + 1; const v = Object.values(n); assert.equal(v.length, 2); assert.ok(Math.min(...v) / (v[0] + v[1]) > 0.3, v.join(' '));
@@ -18,7 +18,7 @@ test('兩架時火力會分配；一架玩家加八架隊友，玩家最近也�
 });
 test('高角砲打不到太低的；三式彈與高角砲都會響；彈數與難度只動間隔與誤差', () => {
   const shoot = (alt, r, skill) => fires(run(fight([armed('y', Y, 1, undefined, null, still), drones('t', 1, [r, alt, 0], { r, v: 120 })], skill ? { difficulty: { level: 'x', enemy: skill, ally: skill } } : {}), 60));
-  assert.equal(shoot(100, 2000).filter(e => e.weapon !== 'mg-25').length, 0); const high = shoot(1500, 5000); assert.ok(high.some(e => e.weapon === 'ha-127') && high.some(e => e.weapon === 'san-46')); assert.ok(!high.some(e => e.weapon === 'mg-25'), '機砲打不到五公里');
+  assert.equal(shoot(100, 2000).filter(e => e.weapon !== 'pacific.jp-25mm-t96').length, 0); const high = shoot(1500, 5000); assert.ok(high.some(e => e.weapon === 'pacific.jp-127mm-t89') && high.some(e => e.weapon === 'pacific.jp-46cm-t3')); assert.ok(!high.some(e => e.weapon === 'pacific.jp-25mm-t96'), '機砲打不到五公里');
   const S = { reactSec: 1.2, aimErr: 1, fireGap: 1, attackers: { air: 2, ship: 3, fixed: 5, vehicle: 2 }, arriveGapSec: 6, intelErr: 1, decoy: { vsPlayer: 0.3, byEnemy: 0.2 } }, a = shoot(500, 1500, { ...S, fireGap: 1.3 }).length, h = shoot(500, 1500, { ...S, fireGap: 0.85 }).length; assert.ok(h / a > 1.3 && h / a < 1.8, `${a} ${h}`);
 });
 test('看不到的不打：情報裡沒有它，砲不響', () => {

@@ -1,7 +1,241 @@
 {
  "id": "yamato-1945",
- "class": "ship",
  "schema": 1,
+ "class": "ship",
+ "kind": "battleship",
+ "move": [
+  {
+   "kind": "surface",
+   "params": {
+    "maxSpeed": 13.9,
+    "accel": 0.05,
+    "turnRate": 2.5,
+    "rudderSec": 10,
+    "turnLoss": 0.3
+   }
+  }
+ ],
+ "engines": [
+  {
+   "id": "e1",
+   "power": 1,
+   "zone": "engine"
+  }
+ ],
+ "draft": 10.4,
+ "tons": 69100,
+ "nerve": {
+  "dodgeTorpedo": true
+ },
+ "signature": {
+  "eye": 1,
+  "radar": 1
+ },
+ "sensors": [
+  {
+   "kind": "eye",
+   "rangeM": 20000,
+   "errM": 60,
+   "errDeg": 0.15
+  },
+  {
+   "kind": "radar",
+   "rangeM": 50000,
+   "errM": 600,
+   "errDeg": 4,
+   "minAltM": 300
+  }
+ ],
+ "mounts": [
+  {
+   "part": "pacific.jp-46cm-triple",
+   "weapon": "pacific.jp-46cm-t3",
+   "zone": "turret-1",
+   "tubes": 3,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-46cm-triple",
+   "weapon": "pacific.jp-46cm-ap",
+   "zone": "turret-1",
+   "tubes": 3,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-46cm-triple",
+   "weapon": "pacific.jp-46cm-t3",
+   "zone": "turret-2",
+   "tubes": 3,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-46cm-triple",
+   "weapon": "pacific.jp-46cm-ap",
+   "zone": "turret-2",
+   "tubes": 3,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-46cm-triple",
+   "weapon": "pacific.jp-46cm-t3",
+   "zone": "turret-3",
+   "tubes": 3,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-46cm-triple",
+   "weapon": "pacific.jp-46cm-ap",
+   "zone": "turret-3",
+   "tubes": 3,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-155mm-triple",
+   "weapon": "pacific.jp-155mm-3ns",
+   "zone": "secondary-1",
+   "tubes": 3,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.jp-155mm-triple",
+   "weapon": "pacific.jp-155mm-3ns",
+   "zone": "secondary-2",
+   "tubes": 3,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.ha127",
+   "weapon": "pacific.jp-127mm-t89",
+   "zone": "ha-port",
+   "tubes": 2,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.ha127o",
+   "weapon": "pacific.jp-127mm-t89",
+   "zone": "ha-port",
+   "tubes": 2,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.ha127",
+   "weapon": "pacific.jp-127mm-t89",
+   "zone": "ha-starboard",
+   "tubes": 2,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.ha127o",
+   "weapon": "pacific.jp-127mm-t89",
+   "zone": "ha-starboard",
+   "tubes": 2,
+   "bundle": 1
+  },
+  {
+   "part": "pacific.aa25",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-port",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-starboard",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-bow",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-stern",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "bridge",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "secondary-2",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25s",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-port",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25s",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-starboard",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25s",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "ha-port",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25s",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "ha-starboard",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25s",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "aa-stern",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25t",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "ha-port",
+   "tubes": 3
+  },
+  {
+   "part": "pacific.aa25t",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "ha-starboard",
+   "tubes": 3
+  }
+ ],
  "model": "yamato-1945",
+ "sound": "engine-ship",
+ "sources": [
+  {
+   "field": "move.params.maxSpeed",
+   "url": "https://en.wikipedia.org/wiki/Yamato-class_battleship"
+  },
+  {
+   "field": "move.params.turnRate",
+   "url": "https://dic.academic.ru/dic.nsf/enwiki/134599"
+  },
+  {
+   "field": "draft",
+   "url": "https://en.wikipedia.org/wiki/Yamato-class_battleship"
+  }
+ ],
+ "assumed": [
+  "move.params.accel",
+  "move.params.rudderSec",
+  "move.params.turnLoss",
+  "engines",
+  "tons",
+  "nerve",
+  "signature",
+  "sensors",
+  "mounts"
+ ],
  "seats": []
 }

@@ -1,0 +1,61 @@
+{
+ "id": "pacific.jp-127mm-t89",
+ "schema": 1,
+ "class": "flak",
+ "chargeKg": 1.88,
+ "massKg": 23.45,
+ "calMm": 127,
+ "speed": 720,
+ "reloadSec": 7.5,
+ "damage": {
+  "kind": "blast",
+  "power": 10,
+  "radiusM": 25,
+  "igniteP": 0.1
+ },
+ "floorM": 150,
+ "flight": {
+  "thrust": 0,
+  "lifeSec": 15
+ },
+ "release": {
+  "maxRangeM": 9000
+ },
+ "fuze": {
+  "kind": "time"
+ },
+ "dispersion": {
+  "rangeFrac": 0.03,
+  "deflFrac": 0.005
+ },
+ "sources": [
+  {
+   "field": "chargeKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_5-40_t89.php"
+  },
+  {
+   "field": "massKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_5-40_t89.php"
+  },
+  {
+   "field": "calMm",
+   "url": "https://navweaps.com/Weapons/WNJAP_5-40_t89.php"
+  },
+  {
+   "field": "speed",
+   "url": "https://navweaps.com/Weapons/WNJAP_5-40_t89.php"
+  },
+  {
+   "field": "reloadSec",
+   "url": "https://navweaps.com/Weapons/WNJAP_5-40_t89.php"
+  }
+ ],
+ "assumed": [
+  "damage",
+  "floorM",
+  "flight",
+  "release",
+  "fuze",
+  "dispersion"
+ ]
+}

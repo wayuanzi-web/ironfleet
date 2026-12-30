@@ -1,0 +1,60 @@
+{
+ "id": "pacific.jp-25mm-t96",
+ "schema": 1,
+ "class": "gun",
+ "chargeKg": 0.01,
+ "massKg": 0.25,
+ "calMm": 25,
+ "speed": 900,
+ "rpm": 110,
+ "damage": {
+  "kind": "pierce",
+  "power": 0.4
+ },
+ "dragK": 0.0004,
+ "flight": {
+  "thrust": 0,
+  "lifeSec": 4
+ },
+ "release": {
+  "maxRangeM": 2500
+ },
+ "lowAlt": {
+  "belowM": 35,
+  "factor": 0.4
+ },
+ "dispersion": {
+  "rangeFrac": 0.01,
+  "deflFrac": 0.01
+ },
+ "sources": [
+  {
+   "field": "chargeKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_25mm-60_mg.htm"
+  },
+  {
+   "field": "massKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_25mm-60_mg.htm"
+  },
+  {
+   "field": "calMm",
+   "url": "https://navweaps.com/Weapons/WNJAP_25mm-60_mg.htm"
+  },
+  {
+   "field": "speed",
+   "url": "https://navweaps.com/Weapons/WNJAP_25mm-60_mg.htm"
+  },
+  {
+   "field": "rpm",
+   "url": "https://navweaps.com/Weapons/WNJAP_25mm-60_mg.htm"
+  }
+ ],
+ "assumed": [
+  "damage",
+  "dragK",
+  "flight",
+  "release",
+  "lowAlt",
+  "dispersion"
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "id": "pacific.jp-46cm-t3",
+ "schema": 1,
+ "class": "flak",
+ "chargeKg": 40,
+ "massKg": 1360,
+ "calMm": 460,
+ "speed": 805,
+ "reloadSec": 55,
+ "damage": {
+  "kind": "blast",
+  "power": 14,
+  "radiusM": 80,
+  "igniteP": 0.3
+ },
+ "floorM": 300,
+ "flight": {
+  "thrust": 0,
+  "lifeSec": 30
+ },
+ "release": {
+  "minRangeM": 3000,
+  "maxRangeM": 16000
+ },
+ "fuze": {
+  "kind": "time"
+ },
+ "dispersion": {
+  "rangeFrac": 0.03,
+  "deflFrac": 0.004
+ },
+ "sources": [
+  {
+   "field": "massKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+  },
+  {
+   "field": "calMm",
+   "url": "https://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+  },
+  {
+   "field": "speed",
+   "url": "https://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+  }
+ ],
+ "assumed": [
+  "chargeKg",
+  "reloadSec",
+  "damage",
+  "floorM",
+  "flight",
+  "release",
+  "fuze",
+  "dispersion"
+ ]
+}

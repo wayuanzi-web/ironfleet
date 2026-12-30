@@ -1,0 +1,52 @@
+{
+ "id": "pacific.jp-46cm-ap",
+ "schema": 1,
+ "class": "shell",
+ "chargeKg": 23.9,
+ "massKg": 1460,
+ "calMm": 460,
+ "speed": 780,
+ "reloadSec": 40,
+ "damage": {
+  "kind": "pierce",
+  "power": 160,
+  "igniteP": 0.4
+ },
+ "release": {
+  "maxRangeM": 42110
+ },
+ "dispersion": {
+  "rangeFrac": 0.006,
+  "deflFrac": 0.0015
+ },
+ "sources": [
+  {
+   "field": "chargeKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+  },
+  {
+   "field": "massKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+  },
+  {
+   "field": "calMm",
+   "url": "https://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+  },
+  {
+   "field": "speed",
+   "url": "https://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+  },
+  {
+   "field": "reloadSec",
+   "url": "https://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+  },
+  {
+   "field": "release",
+   "url": "https://navweaps.com/Weapons/WNJAP_18-45_t94.php"
+  }
+ ],
+ "assumed": [
+  "damage",
+  "dispersion"
+ ]
+}

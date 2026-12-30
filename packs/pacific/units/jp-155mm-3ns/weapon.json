@@ -1,0 +1,52 @@
+{
+ "id": "pacific.jp-155mm-3ns",
+ "schema": 1,
+ "class": "shell",
+ "chargeKg": 1.15,
+ "massKg": 55.87,
+ "calMm": 155,
+ "speed": 920,
+ "reloadSec": 12,
+ "damage": {
+  "kind": "pierce",
+  "power": 40,
+  "igniteP": 0.2
+ },
+ "release": {
+  "maxRangeM": 27400
+ },
+ "dispersion": {
+  "rangeFrac": 0.007,
+  "deflFrac": 0.0015
+ },
+ "sources": [
+  {
+   "field": "chargeKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_61-60_3ns.php"
+  },
+  {
+   "field": "massKg",
+   "url": "https://navweaps.com/Weapons/WNJAP_61-60_3ns.php"
+  },
+  {
+   "field": "calMm",
+   "url": "https://navweaps.com/Weapons/WNJAP_61-60_3ns.php"
+  },
+  {
+   "field": "speed",
+   "url": "https://navweaps.com/Weapons/WNJAP_61-60_3ns.php"
+  },
+  {
+   "field": "reloadSec",
+   "url": "https://navweaps.com/Weapons/WNJAP_61-60_3ns.php"
+  },
+  {
+   "field": "release",
+   "url": "https://navweaps.com/Weapons/WNJAP_61-60_3ns.php"
+  }
+ ],
+ "assumed": [
+  "damage",
+  "dispersion"
+ ]
+}

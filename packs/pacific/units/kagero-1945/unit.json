@@ -1,7 +1,85 @@
 {
  "id": "kagero-1945",
- "class": "ship",
  "schema": 1,
+ "class": "ship",
+ "kind": "destroyer",
+ "move": [
+  {
+   "kind": "surface",
+   "params": {
+    "maxSpeed": 18,
+    "accel": 0.15,
+    "turnRate": 3.3,
+    "rudderSec": 5,
+    "turnLoss": 0.3
+   }
+  }
+ ],
+ "engines": [
+  {
+   "id": "e1",
+   "power": 1,
+   "zone": "engine"
+  }
+ ],
+ "draft": 3.8,
+ "tons": 2530,
+ "nerve": {
+  "dodgeTorpedo": true
+ },
+ "signature": {
+  "eye": 0.6,
+  "radar": 0.5
+ },
+ "sensors": [
+  {
+   "kind": "eye",
+   "rangeM": 16000,
+   "errM": 100,
+   "errDeg": 0.25
+  },
+  {
+   "kind": "radar",
+   "rangeM": 50000,
+   "errM": 600,
+   "errDeg": 4,
+   "minAltM": 300
+  }
+ ],
+ "mounts": [
+  {
+   "part": "pacific.aa25",
+   "weapon": "pacific.jp-25mm-t96",
+   "zone": "bridge",
+   "tubes": 3
+  }
+ ],
  "model": "kagero-1945",
+ "sound": "engine-ship",
+ "sources": [
+  {
+   "field": "move.params.maxSpeed",
+   "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Hamakaze_(1940)"
+  },
+  {
+   "field": "tons",
+   "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Hamakaze_(1940)"
+  },
+  {
+   "field": "draft",
+   "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Hamakaze_(1940)"
+  }
+ ],
+ "assumed": [
+  "move.params.accel",
+  "move.params.turnRate",
+  "move.params.rudderSec",
+  "move.params.turnLoss",
+  "engines",
+  "nerve",
+  "signature",
+  "sensors",
+  "mounts"
+ ],
  "seats": []
 }

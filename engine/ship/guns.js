@@ -18,7 +18,7 @@ export const BLIND = 1.6;
 /** 砲座瞄得多偏（弧度），難度、射控、低空另外乘；彈自己的散開寫在武器檔〔預設值〕 */
 const AIM = /** @type {Record<string, number>} */ ({ gun: 0.036, flak: 0.018, shell: 0.005 });
 /** 直直飛過來、不會閃的彈比較好瞄：誤差乘幾倍。校正到機砲全活時每秒攔下約 3%〔預設值〕 */
-const STRAIGHT = 0.54;
+const STRAIGHT = 0.63;
 /** 打得到天上的、打得到水面的武器 */
 const SKY = ['gun', 'flak'], SEA = ['shell', 'gun'];
 
@@ -27,16 +27,16 @@ const SKY = ['gun', 'flak'], SEA = ['shell', 'gun'];
 
 /** @param {any} w @param {any} m 兵器表的那一座 @param {string} id @returns {Kind} */
 function kindOf(w, m, id) {
-  const n = m.bundle ?? 8, auto = w.rpm > 0 && !(m.reloadSec > 0), far = w.release?.maxRangeM ?? w.maxM ?? (w.flight?.lifeSec ?? 4) * (w.speed ?? 800) * 0.8;
-  return { weapon: id, sky: SKY.includes(w.class), sea: SEA.includes(w.class), far, floor: w.floorM ?? 0, low: w.lowAlt ?? null, every: Math.max(1, Math.round((auto ? 60 * n / (w.rpm * (m.tubes ?? 1)) : m.reloadSec ?? w.reloadSec ?? 5) * 60)), n, err: AIM[w.class] ?? 0.03, big: w.class !== 'gun' };
+  const auto = w.rpm > 0 && !(m.reloadSec > 0), n = auto ? m.bundle ?? 8 : 1 /* 單發的一管一管輪流，不合併 */, far = w.release?.maxRangeM ?? w.maxM ?? (w.flight?.lifeSec ?? 4) * (w.speed ?? 800) * 0.8;
+  return { weapon: id, sky: SKY.includes(w.class), sea: SEA.includes(w.class), far, floor: w.floorM ?? 0, low: w.lowAlt ?? null, every: Math.max(1, Math.round((auto ? 60 * n / (w.rpm * (m.tubes ?? 1)) : (m.reloadSec ?? w.reloadSec ?? 5) / (m.tubes ?? 1)) * 60)), n, err: AIM[w.class] ?? 0.03, big: w.class !== 'gun' };
 }
 /**
  * 把兵器表的砲座（哪一種零件、哪一區用什麼武器）對到船體檔的每一座（在哪、朝哪、射界）。同一種零件寫兩筆＝同一座砲有兩種彈，共用裝填。
  * 船體檔沒寫分區的，用兵器表那一筆的分區。沒有船體檔的回空的
- * @param {any} spec @param {any} tables @returns {Mount[]}
+ * @param {any} spec @param {any} tables @param {any} [hull] 船體檔 @returns {Mount[]}
  */
-export function battery(spec, tables) {
-  const hull = tables.hulls?.[spec.id] ?? spec.hull, short = (/** @type {string} */ id) => id.slice(id.indexOf('.') + 1), zones = /** @type {ZoneSpec[]} */ (spec.zones ?? []), out = /** @type {Mount[]} */ ([]);
+export function battery(spec, tables, hull) {
+  const short = (/** @type {string} */ id) => id.slice(id.indexOf('.') + 1), zones = /** @type {ZoneSpec[]} */ (spec.zones ?? []), out = /** @type {Mount[]} */ ([]);
   for (const h of hull?.mounts ?? []) {
     const all = (spec.mounts ?? []).filter((/** @type {any} */ m) => short(m.part) === short(h.part)), own = all.filter((/** @type {any} */ m) => m.zone === h.zone), rows = own.length ? own : all.filter(() => h.zone === null || h.zone === undefined); if (!rows.length) continue;
     const kinds = rows.map((/** @type {any} */ m) => { const id = m.weapon ?? m.part, w = tables.weapons?.[id]; return w ? kindOf(w, m, id) : null; }).filter(Boolean); if (!kinds.length) continue;
