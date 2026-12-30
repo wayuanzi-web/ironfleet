@@ -5,7 +5,7 @@ import { clamp } from './num.js';
 
 /** @typedef {{ x0: number, n0: number, x1: number, n1: number, step: number, nx: number, ny: number, scale: number, base: number, v: Int16Array }} Block */
 /** @typedef {{ i: number, id: string, x: number, z: number, lo: number, hi: number, hw: number, hd: number, s: number, c: number, r: number, tag: string | null, mat: string }} Prop `s` `c`＝朝向的 sin、cos；`hw` `hd`＝半寬、半深 */
-/** @typedef {{ info: any, height: ArrayBuffer, png?: ArrayBuffer | Uint8Array | null, ground?: Uint8Array | null, anchors?: any }} Files 場景的四個檔：`terrain.json`、`height.bin`、`ground.png` 原檔、`anchors.json`。`ground`＝已經解好的每一格號碼，有給就不看 `png` */
+/** @typedef {{ info: any, height: ArrayBuffer, png?: ArrayBuffer | Uint8Array | null, ground?: Uint8Array | null, anchors?: any }} Files 場景的四個檔：`terrain.json`、`height.bin`、`ground.png` 原檔、`anchors.json`（可省：組開場給的 `setup.world.anchors` 已經含場景的接點，兩邊都有就用那一份）。`ground`＝已經解好的每一格號碼，有給就不看 `png` */
 
 const COARSE = 128, CELL = 128, NEVER = -1e4;
 /** 炸掉的建物剩幾成高 */
@@ -164,15 +164,20 @@ export function liveGround(g, live, deep) {
   };
 }
 
-/** 具名的範圍：戰場自己寫的優先，再找場景接點、再找標籤區 @param {Ground | null} g @param {any} own `setup.world.anchors` */
+/** 場景檔原文的［東, 北］→ [東, 上, 南] */
+const turn = (/** @type {number[]} */ [e, n]) => [e, 0, -n];
+/**
+ * 具名的範圍：這一場的接點優先，再找場景檔的接點、標籤區
+ * @param {Ground | null} g 場景檔是原文，在這裡換一次 @param {any} own `setup.world.anchors`：組開場換好的 [東, 上, 南]，照用，不再翻
+ */
 export function makePlaces(g, own) {
-  const all = new Map(); for (const z of g?.zones ?? []) all.set(z.id, { poly: z.poly });
-  for (const [k, v] of Object.entries(g?.anchors ?? {})) all.set(k, v); for (const [k, v] of Object.entries(own ?? {})) all.set(k, v);
+  const all = new Map(); for (const z of g?.zones ?? []) all.set(z.id, { poly: z.poly.map(turn) });
+  for (const [k, v] of Object.entries(g?.anchors ?? {})) all.set(k, { ...v, ...(v.at && { at: turn(v.at) }), ...(v.line && { line: v.line.map(turn) }), ...(v.poly && { poly: v.poly.map(turn) }) }); for (const [k, v] of Object.entries(own ?? {})) all.set(k, v);
   return (/** @type {string} */ name, /** @type {number} */ x, /** @type {number} */ z) => {
-    const a = all.get(name[0] === '@' ? name.slice(1) : name); if (!a) return false; const n = -z;
-    if (a.at) return Math.hypot(x - a.at[0], n - a.at[1]) <= (a.r ?? 0);
-    if (a.poly) { let c = false; const p = a.poly; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > n !== p[j][1] > n && x < (p[j][0] - p[i][0]) * (n - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; }
-    if (a.line) { const w = (a.w ?? 0) / 2; for (let i = 1; i < a.line.length; i++) { const [ax, an] = a.line[i - 1], [bx, bn] = a.line[i], dx = bx - ax, dn = bn - an, t = clamp(((x - ax) * dx + (n - an) * dn) / (dx * dx + dn * dn || 1), 0, 1); if (Math.hypot(x - ax - dx * t, n - an - dn * t) <= w) return true; } }
+    const a = all.get(name[0] === '@' ? name.slice(1) : name); if (!a) return false;
+    if (a.at) return Math.hypot(x - a.at[0], z - a.at[2]) <= (a.r ?? 0);
+    if (a.poly) { let c = false; const p = a.poly; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][2] > z !== p[j][2] > z && x < (p[j][0] - p[i][0]) * (z - p[i][2]) / (p[j][2] - p[i][2]) + p[i][0]) c = !c; return c; }
+    if (a.line) { const w = (a.w ?? 0) / 2; for (let i = 1; i < a.line.length; i++) { const [ax, , az] = a.line[i - 1], [bx, , bz] = a.line[i], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - ax - dx * t, z - az - dz * t) <= w) return true; } }
     return false;
   };
 }

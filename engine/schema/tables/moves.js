@@ -37,6 +37,8 @@ export default {
     gearDrag: ['係數', 0, 1, MAY, '0.025'],
     flapDrag: ['係數', 0, 1, MAY, '0.045'],
     brakeDrag: ['係數', 0, 1, MAY, '0.12'],
+    alphaMaxDeg: ['度', 5, 60, MAY, '28.07', '最大攻角。0.49 弧度'],
+    flapLift: ['係數', 0, 3, MAY, '0.75', '放襟翼多出來的升力係數'],
     maxG: ['G', 1.2, 15, MUST, '—'],
     minG: ['G', -8, 0, MAY, '-3'],
     rollRate: [TURN, 10, 450, MUST, '—', '最多滾多快'],

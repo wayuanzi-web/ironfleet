@@ -47,7 +47,7 @@ export function makeKeys(cx) {
     const { boxes, slots } = cx.input.now;
     keys = []; tmp = null; stick = null; helm = null; slider = null;
     for (const s of slots) if (s.how === 'press' && boxes[s.spot] && !['STICK', 'HELM'].includes(s.spot)) keys.push(keyEl(s.spot, s.cell, s.bind, boxes[s.spot]));
-    if (boxes.STICK) { const ring = make('pk-st'); put(ring, boxes.STICK); stick = { ring, knob: make('pk-kn'), was: '' }; }
+    if (boxes.STICK) { const ring = make('pk-st rest'); put(ring, boxes.STICK); stick = { ring, knob: make('pk-kn low rest'), was: '' }; }
     if (boxes.HELM) { const ring = make('pk-hm'); put(ring, boxes.HELM); helm = { ring, knob: make('pk-kn'), was: '' }; }
     if (boxes.SLIDER) {
       const el = make('pk-sl'); put(el, boxes.SLIDER);
@@ -103,8 +103,8 @@ export function makeKeys(cx) {
         const f = n.fingers.find((x) => x.kind === 'stick'), box = n.boxes.STICK, { w } = box;
         const [x, y] = f ? [f.cx, f.cy] : [box.x + w / 2, box.y + w / 2], push = f ? f.push : w / 2;
         const [dx, dy] = f ? [f.x - f.cx, f.y - f.cy] : [0, 0], k = Math.min(1, push / (Math.hypot(dx, dy) || 1));
-        const sig = `${x},${y},${dx * k},${dy * k}`;
-        if (sig !== stick.was) { stick.was = sig; stick.ring.style.transform = `translate(${x - box.x - w / 2}px,${y - box.y - w / 2}px)`; stick.knob.style.transform = `translate(${x + dx * k}px,${y + dy * k}px)`; }
+        const sig = `${!f},${x},${y},${dx * k},${dy * k}`;
+        if (sig !== stick.was) { stick.was = sig; for (const e of [stick.ring, stick.knob]) e.classList.toggle('rest', !f); stick.ring.style.transform = `translate(${x - box.x - w / 2}px,${y - box.y - w / 2}px)`; stick.knob.style.transform = `translate(${x + dx * k}px,${y + dy * k}px)`; }
       }
       if (helm) {
         const b = n.boxes.HELM, v = n.steer?.as === 'helm' ? n.steer.x / 127 : 0, sig = String(v);
