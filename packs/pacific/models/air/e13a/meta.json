@@ -18,11 +18,11 @@
   ],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.30",
-  "tris": {"LOD0": 63977, "LOD1": 13650, "LOD2": 5277, "LOD3": 3034},
+  "tris": {"LOD0": 66025, "LOD1": 13594, "LOD2": 5217, "LOD3": 3029},
   "draws": {"LOD0": 37, "LOD1": 13, "LOD2": 12, "LOD3": 4},
   "nodes": 78,
   "textures": {"count": 6, "halfMB": 21.3, "fullMB": 85.4},
-  "bytes": {"far": 844488, "near": 1630376, "close": 0, "texHalf": 71806, "texFull": 380138},
+  "bytes": {"far": 904356, "near": 2193464, "close": 0, "texHalf": 71822, "texFull": 380154},
   "size": {"x": 14.5, "y": 4.71, "z": 11.3},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {
@@ -83,7 +83,7 @@
     "muzzle_rear": {"kind": "muzzle", "at": [0,0.84,3.34], "parent": "rearGun", "lenM": 1.09}
   },
   "uv1": "b1317e99e3df",
-  "fingerprint": "5507af18b4ca",
+  "fingerprint": "105a0057b600",
   "groundY": 2.9,
   "sinkCheck": null,
   "sceneCheck": null

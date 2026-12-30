@@ -26,11 +26,11 @@
   ],
   "practices": {"no": null, "ids": []},
   "libVersion": "0.1.30",
-  "tris": {"LOD0": 68003, "LOD1": 11964, "LOD2": 4498, "LOD3": 2386},
-  "draws": {"LOD0": 52, "LOD1": 7, "LOD2": 7, "LOD3": 1},
+  "tris": {"LOD0": 68643, "LOD1": 14633, "LOD2": 5957, "LOD3": 3809},
+  "draws": {"LOD0": 52, "LOD1": 24, "LOD2": 24, "LOD3": 7},
   "nodes": 95,
   "textures": {"count": 6, "halfMB": 21.3, "fullMB": 85.3},
-  "bytes": {"far": 796248, "near": 1843344, "close": 0, "texHalf": 73852, "texFull": 371724},
+  "bytes": {"far": 1068592, "near": 2412756, "close": 0, "texHalf": 73972, "texFull": 371844},
   "size": {"x": 12, "y": 3.47, "z": 9.06},
   "materials": ["canvas", "glass", "metal", "paint", "rubber"],
   "joints": {
@@ -104,7 +104,7 @@
     "canopy": {"kind": "joint", "at": [0,0.53,-0.05], "parent": null, "axis": [0,0.0499,0.9988], "slide": true, "min": 0, "max": 0.6, "lenM": 0.74, "size": [0.74,0.51,0.74]}
   },
   "uv1": "5bd5da1d994f",
-  "fingerprint": "6bc8c70423f4",
+  "fingerprint": "34597da7f155",
   "groundY": 1.71,
   "sinkCheck": null,
   "sceneCheck": null

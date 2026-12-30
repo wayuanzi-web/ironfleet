@@ -105,11 +105,11 @@ export const KINDS = {
     if (typeof v === 'string') { if (v[0] === '@') c.anchor(v, p); else c.want(t, v, p); } else c.check(SPOTS, v, p);
   },
   anchor(t, v, p, c) { if (typeof v !== 'string' || v[0] !== '@') c.want(t, v, p); else c.anchor(v, p, t.p); },
-  grp(t, v, p, c) { c.who(v, p); },
+  grp(t, v, p, c) { c.who(v, p, t.solid); },
   grps(t, v, p, c) {
-    if (!Array.isArray(v)) return c.who(v, p);
+    if (!Array.isArray(v)) return c.who(v, p, t.solid);
     if (!v.length) c.want(t, v, p);
-    v.forEach((x, i) => c.who(x, join(p, i)));
+    v.forEach((x, i) => c.who(x, join(p, i), t.solid));
     return undefined;
   },
   after(t, v, p, c) {
@@ -209,8 +209,10 @@ export function makeChecker(report, look = {}) {
       if (there === false) report.full(p, `${MISSING[kind] ?? '找不到'}：${id}`);
       else if (typeof there === 'string') report.full(p, `${there}：${id}`);
     },
-    who(v, p) {
+    /** solid＝命令的對象：不收接點 */
+    who(v, p, solid) {
       if (typeof v !== 'string' || !v) return c.want(T.grp, v, p);
+      if (v[0] === '@' && solid) return report.bad(p, `命令的對象只收分隊、角色、集合，不收接點 ${v}：打一塊地用 attack-area 的 area 或 at，守一個地方用 patrol 的 area 或 hold 的 at，去一個地方用 goto 的 at`);
       if (v[0] === '@') return c.anchor(v, p);
       if (c.scope && !c.scope.names.has(v)) report.miss(p, `這一段沒有叫 ${JSON.stringify(v)} 的分隊、角色或集合${near(v, c.scope.names)}`, v);
       return undefined;
