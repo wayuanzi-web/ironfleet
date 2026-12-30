@@ -10,7 +10,8 @@ import { PLAN } from './plan.mjs';
 const GREEN = { mat: 'paint', lib: 'paint-jp-air-green' }; const GRAY = { mat: 'paint', lib: 'paint-jp-air-gray' }; const RED = { mat: 'paint', lib: 'paint-jp-red' }; const METAL = { mat: 'metal', lib: 'metal-bare' }; const GLASS = { mat: 'glass', lib: 'glass' };
 const r = (v) => (Array.isArray(v) ? v.map(r) : Math.round(v * 1000) / 1000);
 
-export function deck(P) {
+// folded：外翼折起來的那一種（零件 jp-e13a-folded，由 patches/ship/parts.mjs 叫）。折線、角度、翼剖面都從 plan.mjs 讀
+export function deck(P, { folded = false } = {}) {
   const up = -(P.gear.axle[1] - P.gear.tyre); const out = []; const Y = (y) => r(y + up);
   // 水平一層：half(z, y) 是半寬；[z0, z1] 是那個高度有東西的範圍。上下兩個外形點數一樣才接得起來
   const reach = (half, zs, y) => { const on = zs.filter((z) => half(z, y) > 0.004); return on.length ? [on[0], on.at(-1)] : null; };
@@ -28,9 +29,18 @@ export function deck(P) {
   layers(dome(0), cz, [0.64, 0.88, 1.04, 1.115], 7, GLASS); for (const z of [C.arch, C.slide, ...C.aft.map((q) => q.at.at(-1))]) { const arc = range(-Math.PI / 2, Math.PI / 2, 6).map((a) => [Math.sin(a) * (H(z) + 0.008), S(z) + Math.cos(a) * (T(z) - S(z) + 0.008), z]); for (let i = 0; i + 1 < arc.length; i++) tube(arc[i], arc[i + 1], 0.018, GREEN, 4, undefined, 0); }
   // 主翼、平尾：展向 × 弦向的小塊，頂面每一角照翼剖面，底面取那一塊最低的地方
   const slab = (W, ss, cs, look) => { for (const k of [1, -1]) for (let i = 0; i + 1 < ss.length; i++) for (let j = 0; j + 1 < cs.length; j++) { const q = [[ss[i], cs[j]], [ss[i + 1], cs[j]], [ss[i + 1], cs[j + 1]], [ss[i], cs[j + 1]]]; const top = q.map(([s, c]) => W.point(s, c, true)); const y0 = Math.min(...q.map(([s, c]) => W.point(s, c, false)[1])); out.push({ shape: 'prism', y0: Y(y0), pts: r(top.map((p) => [p[0] * k, p[2]])), tops: r(top.map((p) => Math.max(p[1], y0 + 0.004) + up)), ...look }); } };
-  const W = wing(P); const w = P.wing; slab(W, [0.3, 2.4, w.fold.x, 4.3, 5.1, 5.8, 6.4, 6.85, 7.12, w.span - 0.01], [0, 0.08, 0.4, 1], GREEN); const B = stab(P); slab(B, [0, 1.2, 1.9, 2.35, P.stab.span - 0.01], [0, 0.3, 1], GREEN);
+  // 折起來的外翼：每一站的翼剖面繞折線轉上去，一層一層疊；原本朝下的那一面轉到外側，日之丸貼在那一面
+  function upright(W, ss) {
+    const f = P.wing.fold; const pin = W.point(f.x, 0.35, true)[1]; const [c, s] = [Math.cos(f.max), Math.sin(f.max)]; const turn = ([x, y, z], k) => [k * (f.x + (x - f.x) * c - (y - pin) * s), pin + (x - f.x) * s + (y - pin) * c, z];
+    const stack = (sts, ring, look) => { for (const k of [1, -1]) { const at = sts.map((q) => ring(q).map((p) => turn(p, k))); const ys = at.map((l) => l.reduce((a, p) => a + p[1], 0) / l.length); for (let i = 0; i + 1 < at.length; i++) out.push({ shape: 'prism', y0: Y(ys[i]), y1: Y(ys[i + 1]), pts: r(at[i].map((p) => [p[0], p[2]])), top: r(at[i + 1].map((p) => [p[0], p[2]])), ...look }); } };
+    const cs = [0, 0.08, 0.4, 1]; stack(ss, (q) => [...cs.map((t) => W.point(q, t, true)), ...cs.slice(1, -1).reverse().map((t) => W.point(q, t, false))], GREEN);
+    { const [z0, z1] = [0.12, 0.62].map((t) => W.point(f.x, t, true)[2]); for (const k of [1, -1]) tube([k * f.x, pin, z0], [k * f.x, pin, z1], 0.07, METAL, 8); } // 折線的鉸鏈
+    const { at: [z0, s0], r: R } = P.livery.wing.mark; const low = (x, z, d) => { const p = W.point(x, W.frac(x, z), false); return [p[0], p[1] + d, z]; }; stack(range(-1, 1, 8).map((t) => s0 + R * Math.sin((t * Math.PI) / 2)), (x) => { const h = Math.max(0.01, Math.sqrt(Math.max(0, R * R - (x - s0) ** 2))); const zs2 = [-1, -0.33, 0.33, 1].map((t) => z0 + t * h); return [...zs2.map((z) => low(x, z, -0.014)), ...zs2.slice().reverse().map((z) => low(x, z, 0.02))]; }, RED);
+  }
+  const W = wing(P); const w = P.wing; const OUT = [w.fold.x, 4.3, 5.1, 5.8, 6.4, 6.85, 7.12, w.span - 0.01]; slab(W, [0.3, 2.4, ...(folded ? [w.fold.x] : OUT)], [0, 0.08, 0.4, 1], GREEN);
+  if (folded) upright(W, OUT); const B = stab(P); slab(B, [0, 1.2, 1.9, 2.35, P.stab.span - 0.01], [0, 0.3, 1], GREEN);
   // 日之丸：順著翼面切成幾條貼上去，整片平的會被翼面的弧度吃掉
-  { const { at: [z0, s0], r: R } = P.livery.wing.mark; const zs2 = range(-1, 1, 6).map((t) => R * Math.sin((t * Math.PI) / 2)); const top = (x, z) => W.point(x, W.frac(x, z), true)[1]; for (const k of [-1, 1]) for (let i = 0; i + 1 < zs2.length; i++) { const row = (d) => { const h = Math.max(0.01, Math.sqrt(Math.max(0, R * R - d * d))); return [-1, -0.33, 0.33, 1].map((t) => [s0 + t * h, z0 + d]); }; const q = [...row(zs2[i]), ...row(zs2[i + 1]).reverse()]; out.push({ shape: 'prism', y0: Y(Math.min(...q.map(([x, z]) => top(x, z))) - 0.02), pts: r(q.map(([x, z]) => [x * k, z])), tops: r(q.map(([x, z]) => top(x, z) + 0.012 + up)), ...RED }); } }
+  if (!folded) { const { at: [z0, s0], r: R } = P.livery.wing.mark; const zs2 = range(-1, 1, 6).map((t) => R * Math.sin((t * Math.PI) / 2)); const top = (x, z) => W.point(x, W.frac(x, z), true)[1]; for (const k of [-1, 1]) for (let i = 0; i + 1 < zs2.length; i++) { const row = (d) => { const h = Math.max(0.01, Math.sqrt(Math.max(0, R * R - d * d))); return [-1, -0.33, 0.33, 1].map((t) => [s0 + t * h, z0 + d]); }; const q = [...row(zs2[i]), ...row(zs2[i + 1]).reverse()]; out.push({ shape: 'prism', y0: Y(Math.min(...q.map(([x, z]) => top(x, z))) - 0.02), pts: r(q.map(([x, z]) => [x * k, z])), tops: r(q.map(([x, z]) => top(x, z) + 0.012 + up)), ...RED }); } }
   // 垂尾：一層一層的翼剖面
   { const V = fin(P); const f = P.fin; const ring = (y) => { const cs = [0, 0.15, 0.5, 1]; return [...cs.map((c) => V.point(y, c, true)), ...cs.slice(1, -1).reverse().map((c) => V.point(y, c, false))].map((p) => [p[0], p[2]]); }; const ys = [f.le[0][0], 0.9, 1.3, 1.65, 1.92, f.top - 0.02]; for (let i = 0; i + 1 < ys.length; i++) out.push({ shape: 'prism', y0: Y(ys[i]), y1: Y(ys[i + 1]), pts: r(ring(ys[i])), top: r(ring(ys[i + 1])), ...GREEN }); }
   // 浮筒與支柱

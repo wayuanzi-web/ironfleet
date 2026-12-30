@@ -17,8 +17,8 @@
 11.30 為什麼從浮筒頭算：照這個比例，圖上的全高、翼展、槳徑和查到的數字都對得上；照槳帽尖算，翼展會變 15.4 公尺。
 
 ## 一份參數，兩個地方用
-- 尺寸全在 `tools/models/patches/e13a/plan.mjs`。會飛的那一架和軍艦甲板上停的零件 `jp-e13a` 都從它算。
-- 改了 `plan.mjs`：先跑 `node tools/models/patches/e13a/deck.mjs`（重寫零件的 `params.json`），再跑 `npm run models -- write e13a yahagi-1945`。外框變了還要重做空白原檔（`plane/seed.mjs`，用法在 howto/models/plane-kit.md）。忘了跑，`tools/check/models/e13a.test.mjs` 會紅。
+- 尺寸全在 `tools/models/patches/e13a/plan.mjs`。會飛的那一架和軍艦甲板上停的零件 `jp-e13a` 都從它算；妙高甲板上折翼的 `jp-e13a-folded` 也是（`deck(PLAN, { folded: true })`，折線、角度、翼面都照參數）。
+- 改了 `plan.mjs`：先跑 `node tools/models/patches/e13a/deck.mjs` 和 `node tools/models/patches/ship/make.mjs`（重寫兩個零件的 `params.json`），再跑 `npm run models -- write e13a yahagi-1945 myoko-1942`。外框變了還要重做空白原檔（`plane/seed.mjs`，用法在 howto/models/plane-kit.md）。忘了跑，`tools/check/models/e13a.test.mjs` 會紅。
 - `packs/pacific/models/parts/jp-e13a/params.json` 是產生的，不要手改。
 
 | 檔 | 做什麼 |
@@ -49,6 +49,7 @@
 
 ## 沒做到、要別人補
 - 大和甲板上那幾架由大和那條線換（主控 12-30 定），做法在 [HANDOFF-21.md](HANDOFF-21.md) 最後一節。
+- 妙高甲板上的滑車在左右各 1.9 公尺，浮筒中心現在是 1.65，還壓在滑車上但偏內側；22 下次改妙高時把滑車移到 1.65 比較正。
 - 甲板零件的翼下緣有小階梯：等 25 做「沿長度變斷面」的零件形狀再消掉（已記待辦）。
 - 矢矧的 `checks.json` 裡「懸空 jp-e*a」那一條放行，換了新零件以後用不到，22 可以拿掉。
 - 手機流暢度、第一人稱手感沒有在遊戲裡驗。

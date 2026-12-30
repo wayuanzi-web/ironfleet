@@ -805,7 +805,7 @@
     "turret4": {"zone": "magazine-3", "nodes": ["T4"], "at": [0,9.66,51.17], "lo": [-3.33,7.9,43.91], "hi": [3.33,11.42,58.42], "when": 1},
     "cat_s": {"zone": "catapult", "nodes": ["cat1"], "at": [7.2,9.94,28.6], "lo": [5.27,8.34,18.85], "hi": [9.13,11.54,38.35], "when": 1},
     "cat_p": {"zone": "catapult", "nodes": ["cat2"], "at": [-7.2,9.94,28.6], "lo": [-9.13,8.34,18.85], "hi": [-5.27,11.54,38.35], "when": 1},
-    "plane": {"zone": "catapult", "nodes": ["drop_plane"], "at": [0,11.96,38.19], "lo": [-2.79,8.59,32.55], "hi": [2.79,15.33,43.83], "when": 0.7, "floats": true},
+    "plane": {"zone": "catapult", "nodes": ["drop_plane"], "at": [0,11.63,37.94], "lo": [-3.72,8.59,32.33], "hi": [3.72,14.66,43.54], "when": 0.7, "floats": true},
     "launch_s": {"zone": "mid", "nodes": ["drop_launch_s"], "at": [6.1,9.8,-13.32], "lo": [4.93,8.3,-17.9], "hi": [7.27,11.3,-8.74], "when": 0.7, "floats": true},
     "launch_p": {"zone": "mid", "nodes": ["drop_launch_p"], "at": [-6.1,9.8,-13.32], "lo": [-7.27,8.3,-17.9], "hi": [-4.93,11.3,-8.74], "when": 0.7, "floats": true},
     "ha1s": {"zone": "ha-starboard", "mounts": ["ha1s"], "at": [9.18,10.05,-4.5], "lo": [4.3,8.45,-7.1], "hi": [14.06,11.65,-1.9], "when": 1},
