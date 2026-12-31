@@ -819,11 +819,11 @@ export interface PartApi {
   text(id: TextId, args?: TextArgs): string;
   /** 排進提示佇列，照優先序顯示。同一句還在畫面上就不重複 */
   prompt(p: Prompt): void;
-  /** 做一個操控零件。種類與參數照手冊6「共用零件」。【失敗】不認得的種類、參數不合：丟例外（程式錯） */
+  /** 做一個操控零件。種類與參數照手冊6「共用零件」。【何時】`create()` 起隨時都可以；開打以前先藏著。【失敗】不認得的種類、參數不合：丟例外（程式錯） */
   widget(kind: WidgetKind, params: Json): Widget;
   /** 【失敗】還沒載到、載不到、聲道滿：不響、不擋、記一筆 */
   sound(id: string, o?: SoundOpts): void;
-  /** 請求時間倍率。座位包算 `"seat"`，範圍再夾到座位檔的 `timeScale`；玩法零件算 `"mode"`。回傳的函式＝收回；dispose 時自動收回 */
+  /** 請求時間倍率。座位包算 `"seat"`，範圍再夾到座位檔的 `timeScale`；玩法零件算 `"mode"`。回傳的函式＝收回；dispose 時自動收回。【何時】`start()` 以後；開打以前時鐘還沒有，叫了不算 */
   requestRate(want: number, forSec?: number): () => void;
   /** 世界座標 → 螢幕；在背後回傳 null */
   project(p: Vec3): readonly [x: number, y: number] | null;
@@ -848,7 +848,11 @@ export interface Seat extends ViewPart {
   /** 【何時】`V1`、goto 或回本位時。【失敗】丟例外：留在原來的畫面 */
   viewChanged?(view: ViewId): void;
 }
+/** 玩家現在想看哪裡。拖畫面的偏角（弧度，右、上為正；放手回 0），加上按著或開著的「看」的鍵。外殼管，座位的 `camera()` 照它算 */
+export interface SeatLook { readonly yaw: number; readonly pitch: number; readonly held: boolean; readonly key: "target" | "fore" | "port" | "aft" | "starboard" | null }
 export interface SeatApi extends PartApi {
+  /** 【何時】`camera()`、`frame()` 裡讀；每一格可能不同 */
+  readonly look: SeatLook;
   readonly view: ViewId;
   /** 【何時】`start` 之後。【失敗】座位檔沒有這個畫面、單位沒有那樣裝備：不換、記一筆 */
   goto(view: ViewId): void;
@@ -865,7 +869,7 @@ export interface CameraIntent {
   /** 掛在哪：單位的節點、彈、或世界的一點 */
   readonly on: { readonly unit: UnitId; readonly node?: string } | { readonly shot: ShotId } | { readonly at: Vec3 };
   readonly offset: Vec3;
-  /** 看哪裡：方向（弧度）或世界的一點 */
+  /** 看哪裡：方向（弧度）或世界的一點。`yaw`、`pitch` 是**相對掛的東西**：`up: "world"` 只跟航向，`up: "body"` 連翻滾一起跟；`on: { at }` 沒有方向，就是相對世界。順時針（往右）、往上為正 */
   readonly look: { readonly yaw: number; readonly pitch: number } | { readonly at: Vec3 };
   /** 地平線跟世界還是跟機身 */
   readonly up: "world" | "body";
@@ -1002,7 +1006,7 @@ export interface SaveStore {
   records(): readonly RecordEntry[];
   /** 【何時】整條鏈打完一次。比原來那一格差就不蓋。【失敗】存不進去：這次開著的仍有效、提示一句 */
   addRecord(r: RecordEntry): void;
-  /** 進度：學過哪些動作、每一場上次選了什麼、圖鑑 */
+  /** 進度：學過哪些動作、每一場上次選了什麼、圖鑑、最後記過戰績的是哪一份結果 */
   progress(): Json;
   /** 【失敗】同 `setSettings` */
   setProgress(patch: Json): void;

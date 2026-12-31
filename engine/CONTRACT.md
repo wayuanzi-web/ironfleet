@@ -73,7 +73,7 @@ export const seat = {
 ## 3. 生命週期與出錯
 | 順序 | 叫什麼 | 什麼時候 |
 |---|---|---|
-| 1 | `ViewPart.load()` | 載入頁；拒絕就給「重試」，不會叫 `start` |
+| 1 | `ViewPart.load()` | 載入頁；拒絕就給「重試」，不會叫 `start`。`create()` 起就能用 `PartApi.widget`，開打以前先藏著 |
 | 2 | `ViewPart.start(snap)` | 第一格之前；還原存檔也叫 |
 | 3 | `ViewPart.onEvent(ev)`，再 `ViewPart.frame(f)` | 每一格；事件照發生順序 |
 | 4 | `ViewPart.end(result)` | 收到 `end` 事件之後一次；中途離開不叫 |
@@ -86,10 +86,12 @@ export const seat = {
 | `rules.js` | 直接停，印出第幾步 | 這一段不再叫它；結算少那一張圖，輸贏與星星不受影響 |
 | `view.js` | 直接停 | 連續 3 格出錯就關掉它的畫面，繼續打 |
 | 座位包、模擬 | 直接停 | 暫停、存檔、給「重來這一段」 |
+| `buildSetup()`、`createBattle()`、坐進去 | 直接停 | 留在載入頁，給「重試」「回時間線」 |
+| 場面自己（鏡頭、海天、畫） | 直接停 | 連續 3 格出錯就停下來，給「重來這一段」 |
 
 ## 4. 外殼怎麼開一場
 1. 整場紀錄 `ChainRun` 加一筆 `result: null` 的這一段，存起來。
-2. `buildSetup()` 組出 `BattleSetup`；`createBattle(setup, rules)` 拿到 `BattlePort`。這兩支 `createBattle()`、`restoreBattle()` 由 `engine/core/index.js` 的 `makeCore` 收下零件後給：行為、武器、感測、世界由外殼（`engine/shell/`）交進去，核心自己不引用它們。`engine/shell/` 怎麼收成公開入口、引擎版本從哪拿，由 1-9 寫。
+2. `buildSetup()` 組出 `BattleSetup`；`createBattle(setup, rules)` 拿到 `BattlePort`。這兩支 `createBattle()`、`restoreBattle()` 由 `engine/core/index.js` 的 `makeCore` 收下零件後給：行為、武器、感測、世界由外殼（`engine/shell/`）交進去，核心自己不引用它們。頁面只叫 `engine/shell/index.js` 的入口，不直接碰 `makeCore`；用法在 `engine/shell/README.md`。引擎版本是 `engine/VERSION` 那一行，由打包寫進頁面，外殼與存檔各交一次，兩邊要同一個字串。
 3. 每一格：`BattlePort.advance(realSec)` → `BattlePort.snapshot()` → `BattlePort.drain()` → 零件的 `onEvent`、`frame` → 畫。
 4. 收到 `end` 事件：`BattlePort.result()` 填回整場紀錄 → 先叫 `outlook()`，回 `lost` 就出「已經不可能贏」那張卡 → `nextStep()` 問下一步；回 `end` 就叫 `settleChain()`。**先問下一步，再收舊零件**（`end` → `dispose`）：下一步是選擇時，畫面停在最後一格。照 `docs/plans/09-shell-look.md`「換段」那一節。
 5. 按「重來」：`redo()` 給新的整場紀錄，存起來，從第 2 步再走。
