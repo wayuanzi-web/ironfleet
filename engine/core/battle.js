@@ -11,6 +11,7 @@ import { shaped, dueNow, mend } from './damage.js';
 import { beginHold, openHold } from './hold.js';
 import { mark, again, zoneBlame, lifeBlame, newsBlame, tagOf, press as pressed, pressTag, passBy, passIn, pushed, wound, BURN } from './credit.js';
 import { judge, out as outOf, isMount, PASS } from './conditions.js';
+import { badSpawn, spawnAt } from './spawn.js';
 import { timeline, beginTime } from './timeline.js';
 import { begin, tick, settleOne, closes, reached, holds, timeUp, canRetry, canFast, leaves, lostAs } from './end.js';
 import { across, spans, taskLeaves } from './across.js';
@@ -72,6 +73,7 @@ export function openSim(parts, setup, rules, saved, host) {
   const role = /** @type {any} */ (setup.roles.find((/** @type {any} */ r) => r.id === setup.player?.role)) ?? null, base = role?.shareWith ? { .../** @type {any} */ (setup.roles.find((/** @type {any} */ r) => r.id === R.playerGroup)), ...role } : role;
   const lacks = notYet(setup, parts, base, mode);
   if (!saved) for (const q of S.squads) for (const c of [q.standing, q.order]) if (c && whyOrder({ ...c, to: q.id }, R) === 'order-no-target') lacks.push(`${q.id}：命令 ${c.do} 指到這一場沒有的隊`);
+  if (!saved) for (const g of setup.groups) { const why = badSpawn(g, setup.groups, R); if (why) lacks.push(`${g.id}：${why}`); }
   if (lacks.length) throw Error('這一場用到還沒做的：' + lacks.join('；'));
   const spec = /** @type {Record<string, any>} */ ({ ...tables.units }); for (const [k, w] of Object.entries(tables.weapons ?? {})) spec['#' + k] = w;
   const act = S.units.map(u => behaviorOf(parts, spec[u.unit])), world = parts.world.create({ setup, live: S.world, env: S.env, step: () => S.step }), Wd = /** @type {any} */ (setup.world) ?? {};
@@ -109,7 +111,7 @@ export function openSim(parts, setup, rules, saved, host) {
 
   const T = timeline(/** @type {any[]} */ (setup.events), /** @type {any[]} */ (setup.choices), S.time, {
     seen: when, fired: J.fired, env: S.env, enter: g => enter(g), order: c => order(c), area: a => setArea(S.world, a, S.step, L.slots.world.areas), areaOff: id => dropArea(S.world, id),
-    set: (g, what, v) => { for (const i of R.ids(g)) { const u = R.by(i); u.script = S.step; act[i - 1].set?.(u.mind, what, v, u.entered ? S.step : 0); act[i - 1].pose(u.mind, u.body); if (u.kept) keep(u); } },
+    set: (g, what, v) => { for (const i of R.ids(g)) { const u = R.by(i); u.script = S.step; if (u.from && !u.came) u.late.push([what, v]); act[i - 1].set?.(u.mind, what, v, u.entered ? S.step : 0); act[i - 1].pose(u.mind, u.body); if (u.kept) keep(u); } },
     report: a => { emit('report', { text: a.report, args: a.args ?? {}, priority: a.priority ?? 'report' }, a.about ? { target: R.ids(a.about)[0] } : {}); if (a.alert) contact(); },
     blast: a => boom(a), ask: () => {}, emit: (k, d) => emit(k, d),
   });
@@ -132,7 +134,7 @@ export function openSim(parts, setup, rules, saved, host) {
   function enlistMinds() {
     for (const q of S.squads) q.members.forEach((id, i) => born(S.units[id - 1], i, q));
   }
-  /** 配齊一個單位：開場每個一次；從船上放出來的，放出來那一刻在那裡再配一次（分區帶著上次回來的樣子，彈和油補滿） @param {Unit} u @param {number} i 這一隊的第幾個 @param {import('./roster.js').Squad} q @param {{ pos: number[], hdg: number, speed: number, exit: string }} [from] */
+  /** 配齊一個單位：開場每個一次；從船上放出來的，放出來那一刻在那裡再配一次（分區帶著上次回來的樣子，彈和油補滿） @param {Unit} u @param {number} i 這一隊的第幾個 @param {import('./roster.js').Squad} q @param {{ pos: number[], hdg: number, speed: number, exit?: string }} [from] */
   function born(u, i, q, from) {
       const id = u.id, sp = spec[u.unit], more = q.more ?? {}, c = u.kept ?? more.carried?.[i] ?? null, cap = c?.cap ?? {}, own = more.initial ?? {}, bad = own.members ?? {};
       // 帶入時 `worst` 壓的，和這一段自己的開場狀態取比較糟的
@@ -143,7 +145,7 @@ export function openSim(parts, setup, rules, saved, host) {
       const have = c?.ammo ?? (typeof initial.ammo === 'object' ? { ...ammo, ...initial.ammo } : ammo), k = typeof initial.ammo === 'number' && !c?.ammo ? initial.ammo : 1;
       u.body.ammo = Object.fromEntries(Object.entries(ammo).map(([w, n]) => [w, k === 1 ? have[w] ?? n : Math.floor((have[w] ?? n) * k)]).map(([w, n]) => [w, capAmmo < 1 ? Math.min(n, Math.floor(ammo[w] * capAmmo)) : n]));
       const start = i < (bad.destroyed ?? 0) ? 'destroyed' : i < (bad.destroyed ?? 0) + (bad.suppressed ?? 0) ? 'suppressed' : null;
-      u.mind = act[id - 1].create({ spec: sp, at, hdg, speed: initial.speedFrac === undefined ? speed : Math.min(speed, initial.speedFrac * vmax(u)), initial: { ...initial, ...(from ? { exit: from.exit } : {}), ...(start ? { all: start } : {}), ...(c?.fuel === undefined ? {} : { fuel: c.fuel }) }, carried: c, tables, rng: u.dice, step: S.step });
+      u.mind = act[id - 1].create({ spec: sp, at, hdg, speed: initial.speedFrac === undefined ? speed : Math.min(speed, initial.speedFrac * vmax(u)), initial: { ...initial, ...(from?.exit ? { exit: from.exit } : {}), ...(start ? { all: start } : {}), ...(c?.fuel === undefined ? {} : { fuel: c.fuel }) }, carried: c, tables, rng: u.dice, step: S.step });
       act[id - 1].pose(u.mind, u.body); u.body.prevPos = [...u.body.pos]; u.body.prevRot = [...u.body.rot];
       if (c?.life) u.body.life = /** @type {any} */ (c.life); if (c?.rest !== undefined) u.body.rest = c.rest; if (c?.cause) u.body.cause = c.cause; if (c?.left === 'withdrawn') u.left = 'withdrawn';
       u.histAlt.fill(u.body.pos[1]); u.histHdg.fill(u.body.hdg); u.histDive.fill(0); u.plan = null; u.ctl = null; u.cool = {}; u.body.news.length = 0;
@@ -162,6 +164,11 @@ export function openSim(parts, setup, rules, saved, host) {
   function enter(g) { for (const i of R.ids(g)) queue(R.by(i)); }
   /** @param {Unit} u */
   function queue(u) { if (H.aboard(u.id)) return H.go(u); if (!u.entered && u.left === null && u.body.life !== 'gone' && !u.wait) { u.wait = true; S.wait.push(u.id); } }
+  /** 進場那一刻才定位置的：在那裡重新配齊，進場以前時間表改過的再改一次。`at` 不動：那是開場就知道的地方，電腦還沒看到它時往那裡找，換成真的位置就變成偷看 @param {Unit} u */
+  function settleIn(u) {
+    const q = S.squads[u.group]; born(u, q.members.indexOf(u.id), q, spawnAt(/** @type {import('../public.d.ts').SpawnPoint} */ (u.from), u, q, R, world, S.step));
+    const a = act[u.id - 1]; for (const [what, v] of u.late) a.set?.(u.mind, what, v, S.step); if (u.late.length) a.pose(u.mind, u.body); u.late.length = 0;
+  }
   /** 有名額的進場；同一類滿了就在外面等，空出來的下一步才進 @param {boolean} [first] */
   function admit(first) {
     if (!S.wait.length) return;
@@ -171,7 +178,10 @@ export function openSim(parts, setup, rules, saved, host) {
     for (const i of S.wait) {
       const u = R.by(i), slot = slotOf(u.cls);
       if (u.presence === 'full' && n[slot] >= max[slot] && i !== S.me.unit) { S.wait[k++] = i; const q = S.squads[u.group]; if (!S.told['wait ' + q.id]) { S.told['wait ' + q.id] = true; emit('wave', { group: q.id, state: 'standby', sec: 0 }); } continue; }
-      if (u.presence === 'full') n[slot]++; u.wait = false; u.entered = u.came = true; u.since = S.step; /** 讀檔後 `body` 和行為模組各有一份分區，先接回同一份再加時間 */ act[i - 1].pose(u.mind, u.body); for (const z in u.body.zones) { const s = /** @type {any} */ (u.body.zones[z]); if (s.until > 0) s.until += S.step; } if (!first) emit('spawn', {}, { who: i });
+      if (u.presence === 'full') n[slot]++; u.wait = false; if (u.from) settleIn(u); u.entered = u.came = true; u.since = S.step;
+      /** 讀檔後 `body` 和行為模組各有一份分區，先接回同一份再加時間；進場點的那種在 `settleIn()` 裡重放，已經用現在的時間 */
+      if (!u.from) { act[i - 1].pose(u.mind, u.body); for (const z in u.body.zones) { const s = /** @type {any} */ (u.body.zones[z]); if (s.until > 0) s.until += S.step; } }
+      if (!first) emit('spawn', {}, { who: i });
     }
     S.wait.length = k;
   }
