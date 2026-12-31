@@ -10,7 +10,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function table(caps) {
   const bad = [];
   for (const [id, c] of Object.entries(caps)) {
-    if (!/^CAP-\d\d$/.test(id) || !c.name || !c.by) bad.push(`引擎能力：caps.json 的 ${id} 缺名稱或哪一件完成`);
+    if (!/^CAP-\d{2,3}$/.test(id) || !c.name || !c.by) bad.push(`引擎能力：caps.json 的 ${id} 缺名稱或哪一件完成`);
     if (!['必做', '留欄位', '之後'].includes(c.when)) bad.push(`引擎能力：${id} 的 when 寫錯`);
     if (!['todo', 'part', 'done'].includes(c.state)) bad.push(`引擎能力：${id} 的 state 要是 todo、part、done`);
     if (c.when === '留欄位' && !c.fields?.length) bad.push(`引擎能力：${id} 沒寫是哪幾個欄位`);
@@ -23,19 +23,37 @@ function used(data, kind, caps) {
   const rules = Object.entries(caps).flatMap(([id, c]) => (c.fields || []).filter(([k]) => k === kind).map(([, key, off]) => [id, key.split('.'), off]));
   const on = (v, off) => {
     if (typeof off === 'string' && off.startsWith('=')) return v === off.slice(1);
-    if (off === '>1') return Array.isArray(v) && v.length > 1;
+    // ">N"：清單比 N 個多，數字比 N 大
+    const more = typeof off === 'string' && /^>(\d+)$/.exec(off);
+    if (more) return (Array.isArray(v) ? v.length : typeof v === 'number' ? v : 0) > Number(more[1]);
     return !(v === null || v === undefined || same(v, off) || (Array.isArray(v) && !v.length));
   };
-  const go = (v, trail) => {
-    if (Array.isArray(v)) { for (const x of v) go(x, trail); return; }
+  // 補丁的路徑夾著代號（segments.a.areas.rain-1.kind），格名之間准隔一個
+  const ends = (t, key, loose) => {
+    let n = t.length - 1;
+    for (let i = key.length - 1; i >= 0; i--, n--) {
+      if (t[n] === key[i]) continue;
+      if (!loose || i === key.length - 1 || t[--n] !== key[i]) return false;
+    }
+    return true;
+  };
+  const see = (x, t, loose) => { for (const [id, key, off] of rules) if (ends(t, key, loose) && on(x, off)) hit.set(`${id} ${key.join('.')}`, [id, key.join('.')]); };
+  const go = (v, trail, loose) => {
+    if (Array.isArray(v)) { for (const x of v) go(x, trail, loose); return; }
     if (!v || typeof v !== 'object') return;
+    // 補丁 {set, to}、{add, item}：寫進去的那個值，照它要去的那一格看
+    for (const [at, value] of [['set', 'to'], ['add', 'item']]) if (typeof v[at] === 'string' && value in v) {
+      const t = v[at].split('.');
+      see(at === 'add' ? [v[value]] : v[value], t, true);
+      go(v[value], t, true);
+    }
     for (const [k, x] of Object.entries(v)) {
       const t = [...trail, k];
-      for (const [id, key, off] of rules) if (key.every((p, i) => t[t.length - key.length + i] === p) && on(x, off)) hit.set(`${id} ${key.join('.')}`, [id, key.join('.')]);
-      go(x, t);
+      see(x, t, loose);
+      go(x, t, loose);
     }
   };
-  go(data, []);
+  go(data, [], false);
   return [...hit.values()];
 }
 const ready = (c, field) => c.state === 'done' || (c.state === 'part' && (c.ready || []).includes(field));

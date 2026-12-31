@@ -17,6 +17,8 @@ export default {
     fordM: [num(0), '車必', '`0`', 'CAP-40'],
     fuel: [or(o('油'), nul), MAY, '`null`＝不算油', 'CAP-83'],
     ai: [o('電腦駕駛'), MAY, '`{"push":0}`', 'CAP-14', '電腦開的時候怎麼開；和 `assist`（玩家坐著時才作用）分開'],
+    sway: [or(o('搖擺'), nul), MAY, '`null`＝不搖', 'CAP-100', '船：跟著浪搖多大'],
+    seaAim: [or(list(num(1, 5), 1, 9), nul), MAY, '`null`＝不影響', 'CAP-100', '船：主砲散布乘幾倍，第一個是海況 0；沒寫到的海況照最後一個。0–3 一定是 1；防空砲只算一半'],
     nerve: [o('膽量'), MAY, '`{}`', 'CAP-25'],
     signature: [o('可被發現'), MAY, '全部 `1`，`light` `0`', 'CAP-36'],
     emits: [list(o('發光')), MAY, '`[]`', 'CAP-30'],
@@ -80,6 +82,10 @@ export default {
   },
   電腦駕駛: {
     push: [num(0, 1), MAY, '`0`', 'CAP-14', '急轉加成填多少；和玩家的同一份力學。0＝照真實，1＝全加'],
+  },
+  搖擺: {
+    maxDeg: [list(deg(0, 45), 1, 9), MUST, '—', 'CAP-100', '橫浪時最大搖幾度，第一個是海況 0；沒寫到的海況照最後一個'],
+    periodSec: [num(2, 40), MUST, '—', 'CAP-100', '搖一次幾秒'],
   },
   膽量: {
     jettisonAt: [or(num(0, 1), nul), MAY, '`null`', 'CAP-25'],

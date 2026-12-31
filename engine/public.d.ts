@@ -279,7 +279,7 @@ export interface Snapshot {
    *  中間段沒有「現在結算」：離開以後，或被擊落而還有命（`trip`）的，兩顆都是 `leaving`，跑到這一段自己的收場才開始等，在那以前這一格是 null。只有一種例外：這之後才出現「看結算」（`end-ask`），`tmp.result` 變回空字串，按了就是到了這一段的收場，馬上停手 */
   readonly closing: { readonly why: SegEnd; readonly since: Step } | null;
   /** 會動的遮蔽區：雲洞、雨、煙。`at` 是漂到現在的位置 */
-  readonly areas: readonly { readonly id: string; readonly kind: "rain" | "cloud-hole" | "smoke" | "dust"; readonly at: Vec3; readonly radiusM: number; readonly topM: number }[];
+  readonly areas: readonly { readonly id: string; readonly kind: "rain" | "cloud-hole" | "smoke" | "dust" | "ring"; readonly at: Vec3; readonly radiusM: number; readonly topM: number; /** 只有 `ring`（一圈雲牆）有：中間放晴的半徑 */ readonly innerM?: number }[];
   /** 這一刻的環境：海況、雲、能見度、風…，格子和 `BattleSetup.env` 一樣，但時間表會在途中改它，所以畫面（天、海、雲）讀這一份，不讀開場那一份。核心一定會給；不是核心給的假快照可以不寫，沒寫就照開場的 */
   readonly env?: Json;
   /** 會變的世界的版本號；變了畫面才重讀 `world`。只在同一場裡比：開了新的一場、讀了存檔，一律重讀 */
@@ -572,6 +572,8 @@ export declare function transit(input: Json): Json;
 export declare function settle(ship: Json, sec: number, counterFlood: "finish" | "none"): Json;
 /** 【schema/】一場戰役連同它指到的兵器、武器、場景、規則，收成一包：戰役檔多一格 `files`（路徑 → 內容）。`read`＝路徑 → 內容，沒有這個檔回 `undefined`；`others`＝還要找哪幾個包。`weapons`＝穿越自己配掛載時選得到的武器代號，由外殼給；沒給就只有這一場指到的。清單裡不存在的略過，不丟例外。【何時】打包內容時做一次，開打時只讀這一包。【失敗】沒有這一場：丟例外 */
 export declare function openCampaign(read: (path: string) => Json | undefined, id: string, others?: readonly string[], weapons?: readonly string[]): Json;
+/** 【schema/】這一局用哪幾個變化，`variants` 直接寫進 `ChainRun.variants`。同一組（`set`）只會有一個：玩家選了那一組就不抽；沒選的，`first` 剛好是第幾次玩的固定用它，其餘照 `weight` 抽。`chosen`＝玩家選的代號（天氣、時間那兩排），沒選就是空的；`times`＝這一場第幾次玩，第一次是 1；`roll`＝每叫一次給一個 0 以上、不到 1 的數，由外殼用這一局的種子算，不用系統亂數；同一個種子，結果相同。【何時】作戰簡報顯示以前，一局一次；重播、讀檔照紀錄，不再叫。【失敗】玩家選的這一場沒有、不是給玩家選的、同一組選了兩個：不丟例外，那一組當成沒選（選兩個的用前面那個），原因寫在 `dropped`，一樣一句 */
+export declare function drawVariants(campaign: Json, options: { readonly chosen?: readonly RefId[]; readonly times?: number; readonly roll: () => number }): { readonly variants: readonly RefId[]; readonly dropped: readonly string[] };
 /** 【schema/】組出最後一步的 `BattleSetup`。帶入照 `carry` 指的段，找最近走過的那一步。`core` 是核心的純函式，由外殼傳進去：`settle` 只跑段間的浮沉（`between.floodSec`）；段有寫 `carry` 的才要 `carryIn`、`applyCarry`、`howMany`；有好幾段、或打完那一段還有步驟的鏈，還要核心 `makeRoute(routeParts())` 做出來的那一包：`taskOf`、`watchList`、`holdsBefore`、`playedSec`，`chainState` 也用它的（整包攤開放進來就好），少了丟例外、說少哪幾支。`carryIn` 收到的 `campaign` 是套好補丁的戰役檔，沒有 `files`；要回傳 `{ groups, world, numbers }`：分隊或角色 → 帶進來的（沒走過前段的 `skipped` 是真，這一個是真假值，和 `BattleSetup.skipped` 那一串字同名不同事；`initial` 是檔案的寫法，這裡會換成弧度再交給 `applyCarry`）、`WorldState` 的幾格、`count` 的 `as` → 數字。自己配的掛載有掛不上的（武器不在包裡、沒有那個掛點、掛點不收這一種），不丟例外：拿掉，寫在 `roles[].more.missing`，一樣一句。`campaign` 是 `openCampaign` 給的那一包，不是單獨的戰役檔。【何時】最後一筆是 `seg`、`result` 是 null。【失敗】內容缺東西：丟例外，外殼照「失敗表」回載入頁 */
 export declare function buildSetup(run: ChainRun, campaign: Json, core: { readonly judge: typeof judge; readonly chainState: typeof chainState; readonly settle: typeof settle; readonly carryIn?: (run: ChainRun, campaign: Json, core: { readonly settle?: typeof settle; readonly holds?: (when: Json) => boolean; readonly full?: (unit: RefId, ammo: Readonly<Record<RefId, number>>) => number }) => Json; readonly applyCarry?: <G extends { readonly id: string; more: any }>(group: G, carried: any) => G; readonly howMany?: (count: Json, numbers: Readonly<Record<string, number>>) => number; readonly taskOf?: (run: ChainRun, campaign: Json) => Json; readonly watchList?: (run: ChainRun, campaign: Json) => readonly Json[]; readonly holdsBefore?: (run: ChainRun, campaign: Json) => (when: Json) => boolean; readonly playedSec?: (run: ChainRun) => number }): BattleSetup;
 /** 【schema/】把存著的整場紀錄升到這一版，再和這一版內容對一次。【何時】每次從存檔讀出來。`campaign`＝`openCampaign` 給的那一包。`dropped`＝丟掉、換掉了什麼（變化、挑戰卡、題目、選項、走過的步、掛載、武器），一樣一句。選項不在了、新版多問了一題：用新版的預設；掛載、題目不在了：改成 null。`run` 不是 null 的，`buildSetup` 就組得出來；好幾段、有航程的鏈例外，現在還不會接。【失敗】紀錄壞掉、升不上來，或場次、場景、鏈、最後一步、它的段或角色已經不在：`run` 是 null，回到該場開頭 */
@@ -989,6 +991,8 @@ export interface RecordEntry {
   readonly key: string; readonly arms: Arms; readonly rampage: RampageLevel; readonly stars: 0 | 1 | 2 | 3; readonly score: number;
   readonly ammo: null | "standard" | "plus" | "infinite"; readonly assists: readonly string[]; readonly challenges: readonly string[]; readonly fictional: boolean; readonly engine: string;
   readonly comboMax?: number; readonly at: string;
+  /** 這個最高分用了哪些變化（`ChainRun.variants`），給天氣、時間的小圖示。以前存的沒有這一格 */
+  readonly variants?: readonly RefId[];
 }
 /** 自動存檔兩格輪流寫，加這一段開頭一格。整場紀錄另外一格，不在這裡 */
 export type BattleSlot = "auto-a" | "auto-b" | "seg-start";

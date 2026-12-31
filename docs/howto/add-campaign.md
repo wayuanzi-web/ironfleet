@@ -32,6 +32,34 @@
 
 三套星：`goal.historic`、`goal.breakthrough`、`goal.rampage` 各三顆。點名彈種、枚數只准在 `goal.historic`。
 
+## 開戰前給玩家選的天氣與時間
+寫在 `variants`，`set` 用 `"weather"` 或 `"time"`。同一組只會有一個：玩家選了就不抽。
+```json
+{"id": "as-is", "set": "weather", "text": "example.weather.as-is", "brief": "example.weather.as-is.brief", "word": "example.weather.as-is.word", "patch": []},
+{"id": "clear", "set": "weather", "by": "player", "scoreMul": 0.9, "text": "…", "brief": "…", "word": "…", "patch": [{"set": "segments.strike.env.cloud", "to": null}]}
+```
+- 第一筆是「照這一場」：不寫 `by`，什麼都不改就 `"patch": []`。可以放兩三筆，由種子抽；第一次玩要固定的寫 `"first": 1`。
+- 給玩家選的（`"by": "player"`）天氣最多 2 格、時間最多 3 格。
+- 每一格三句字：`text` 短名 4 個字、`word` 短詞 8 個字、`brief` 簡報 24 個字以內。
+- **只有這些格可以改，其他一律擋**（表在 `engine/schema/checks/untouched.js` 的 `KEEP`）：
+
+| 可以改 | 怎麼寫 |
+|---|---|
+| 環境 | `env` 的 `time` `clock` `moon` `sea` `visibilityKm` `cloud` `wind`，一格一格寫 |
+| 雨、煙、雲洞、雲牆 | `areas`：用 `add` 多放一塊，或改、拿掉有名字的那一塊 |
+| 途中變天、探照燈、報告 | `events`：`add` 一件，或改原有的；`do` 只能是 `env` `area` `area-off` `light` `report` `fx` |
+| 潮位、多一個接點 | `world.tideM`、`world.anchors.<新名字>`（純海面）。原有的接點不可以改 |
+| 敵我的位置 | 分隊的 `at` `hdg` `alt` `alert` `livery` `name`；走廊的 `path` `altM`；角色的 `start.alt` `livery`。不可以放到戰場外面，也不可以比那一型飛得到的還高 |
+| 換一型 | 分隊的 `unit`，同一類的才可以。輸贏只算「有幾個」的可以換；點名是哪一型、算噸數、看分區、載什麼、要放飛機的不可以 |
+
+- 不可以整隊、整張清單（`groups` `events` `lanes` `areas`）、整份 `env` 換掉，就算內容一樣：會洗掉抽籤、選項加上去的。
+- 敵人什麼時候來、放什麼、聽什麼命令、多快、排什麼隊形，都不可以改。要敵船躲進雨裡，把雨放在它的路上。
+- 輸贏或別的事件從某場天氣起算的（`after`），那場天氣的時刻不可以改，內容可以。
+- 天氣、時間一律最後套（在抽籤、選項、題目後面），寫在 `variants` 的哪裡都一樣。只有難度與挑戰卡在它後面。
+- `scoreMul` 照機器人量的填：比較難 1.15、差不多 1、比較簡單 0.9。
+- 雲最厚 900 公尺、雲底最少 500 公尺；雲量八成以上，主要目標 3 公里內放一個半徑 750 公尺以上的 `cloud-hole`。原本的雲不合只提醒，天氣換上去的會擋。
+- 整套要等 1-wx3（CAP-99）做完才能整合；在那以前草稿只提醒。
+
 ## 好幾段
 - 中間那段沒有自己的 `goal`，就要寫 `endWhen`，而且要有一個時間保底。
 - 後面的段還有同名的隊伍：要接著打寫 `carry`，要全新的寫進 `fresh`，不寫會擋。

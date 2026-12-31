@@ -3,6 +3,7 @@ export { makeLibrary, PATHS, splitId, withVariant, applyOverrides, checkOverride
 export { upgrade } from './migrate.js';
 export { VERSIONS } from './migrate/index.js';
 export { expand, picksOf, pickOf, combosOf, stepId } from './expand.js';
+export { drawVariants } from './variants.js';
 export { ready } from './ready.js';
 export { openCampaign } from './bundle.js';
 export { buildSetup } from './setup.js';
@@ -11,7 +12,7 @@ export { lineOf, startLine, markLine, fitLine, linePlay, linePassed, lineStatus 
 export { fitRun, lastResort, RUN_SCHEMA } from './run.js';
 export { checkCampaign, mixesOf } from './campaign.js';
 export { checkFile, unsourced } from './checks/files.js';
-export { makeText, fakeLang, starIds, parse, checkLang, checkPair, checkUsed, unused } from './lang.js';
+export { makeText, fakeLang, widthOf, starIds, parse, checkLang, checkPair, checkUsed, unused } from './lang.js';
 export { applyOne, look } from './patch.js';
 export { makeReport, lines, blocks } from './report.js';
 export { OBJECTS, FORMATS, CONDITIONS, COMMANDS, ACTIONS, MOVES, MUST, defaultOf } from './tables/index.js';

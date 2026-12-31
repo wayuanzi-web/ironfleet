@@ -110,6 +110,15 @@
    }
   }
  ],
+ "variants": [
+  {"id": "plain", "set": "weather", "text": "full-fields.weather.plain", "brief": "full-fields.weather.plain.brief", "word": "full-fields.weather.plain.word", "patch": []},
+  {"id": "storm", "set": "weather", "by": "player", "text": "full-fields.weather.storm", "brief": "full-fields.weather.storm.brief", "word": "full-fields.weather.storm.word", "scoreMul": 1.15, "patch": [
+   {"set": "segments.all.env.sea", "to": 7},
+   {"add": "segments.all.areas", "item": {"id": "wall", "kind": "ring", "at": "@area_top", "radiusM": 9000, "innerM": 5000, "topM": 6000}}
+  ]},
+  {"id": "late", "set": "time", "text": "full-fields.time.late", "brief": "full-fields.time.late.brief", "word": "full-fields.time.late.word", "patch": []},
+  {"id": "moon", "set": "time", "by": "player", "text": "full-fields.time.moon", "brief": "full-fields.time.moon.brief", "word": "full-fields.time.moon.word", "scoreMul": 1.15, "patch": [{"set": "segments.all.env.time", "to": "21:10"}]}
+ ],
  "substitutes": [],
  "gameAdded": [],
  "scaleNote": [{"kind": "none", "text": "fields.scale.none"}],

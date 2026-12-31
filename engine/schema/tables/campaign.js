@@ -143,10 +143,13 @@ export default {
   變化: {
     id: [code, MUST, '—', 'CAP-09'],
     by: [en('seed', 'player'), MAY, '`"seed"`', 'CAP-09'],
-    set: [code, MAY, '自己一組', 'CAP-09', '同組只抽一個'],
+    set: [code, MAY, '自己一組', 'CAP-09', '同組只會有一個，玩家選了就不抽；`weather`、`time` 留給開戰前選的天氣與時間（CAP-99）'],
     weight: [num(0), MAY, '`1`', 'CAP-09'],
     first: [int(1), MAY, '—', '', '第幾次玩固定用這一個'],
-    text: [text, '`player` 必', '—', 'CAP-09'],
+    text: [text, '`player` 必', '—', 'CAP-09', '短名；天氣、時間四個字以內'],
+    brief: [text, '天氣、時間必', '—', 'CAP-99', '作戰簡報那一句，24 個字以內'],
+    word: [text, '天氣、時間必', '—', 'CAP-99', '天氣短詞，給報紙內文用，八個字以內'],
+    scoreMul: [num(0.5, 1.5), MAY, '`1`', 'CAP-99', '分數乘幾倍，由機器人量；只有 `player` 的才寫'],
     patch: [patch, MUST, '—', 'CAP-09', '路徑從整份檔算起'],
   },
   挑戰卡: {

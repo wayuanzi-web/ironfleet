@@ -43,6 +43,19 @@ const variants = (name, fixed) => (v, p, c) => {
 };
 const POWERED = ['fixed-wing', 'surface', 'sub', 'tracked', 'wheeled'];
 const GUNS = ['gun', 'shell', 'flak'];
+/** 浪：只有船寫；海況越高不會搖得越小、打得越準，海況 3 以下準度不受影響 */
+const CALM = 3;
+function waves(v, p, c) {
+  for (const [k, l] of [['sway', v.sway?.maxDeg], ['seaAim', v.seaAim]]) {
+    if (v[k] == null) continue;
+    const q = k === 'sway' ? at(p, 'sway.maxDeg') : at(p, k);
+    if (v.class !== 'ship') c.report.bad(at(p, k), `只有船（class: "ship"）才寫，這是 ${v.class}`);
+    if (!Array.isArray(l) || l.some((x) => typeof x !== 'number')) continue;
+    const i = l.findIndex((x, n) => n && x < l[n - 1]);
+    if (i > 0) c.report.bad(q, `海況 ${i} 比海況 ${i - 1} 小：${l[i - 1]} → ${l[i]}；要一路變大或不變`);
+    if (k === 'seaAim' && l.slice(0, CALM + 1).some((x) => x !== 1)) c.report.bad(q, `海況 0–${CALM} 不影響準度，前 ${CALM + 1} 個要寫 1`);
+  }
+}
 
 export const LOCAL = {
   世界: { own: ['anchors'], check(v, p, c) {
@@ -73,6 +86,11 @@ export const LOCAL = {
   } },
   航程: { check(v, p, c) { if (v.wind !== false) need(['hdg'], '算風（wind 沒寫 false）', v, p, c); } },
   變化: { check(v, p, c) { if (v.by === 'player') need(['text'], '給玩家選的', v, p, c); } },
+  遮蔽區: { check(v, p, c) {
+    if (v.kind !== 'ring') { if (v.innerM !== undefined) c.report.bad(at(p, 'innerM'), '只有 ring 才有中間放晴的半徑'); return; }
+    need(['radiusM', 'innerM'], '環形的 ', v, p, c);
+    if (v.innerM >= v.radiusM) c.report.bad(at(p, 'innerM'), `要小於 radiusM（${v.radiusM}），現在是 ${v.innerM}`);
+  } },
   節點網路: { check(v, p, c) {
     const ids = new Set((Array.isArray(v.nodes) ? v.nodes : []).map((x) => x?.id));
     for (const l of Array.isArray(v.links) ? v.links : []) for (const x of Array.isArray(l) ? l : []) if (!ids.has(x)) c.report.bad(at(p, 'links'), `沒有節點 ${x}`);
@@ -154,6 +172,7 @@ export const LOCAL = {
     if (kinds.some((k) => POWERED.includes(k)) && !v.engines?.length) c.report.bad(at(p, 'engines'), '有動力的必填，至少一具');
     if (kinds.some((k) => k === 'tracked' || k === 'wheeled')) { if (!v.traction) c.report.bad(at(p, 'traction'), '履帶、輪式必填'); need(['fordM'], '車輛 ', v, p, c); }
     if (v.class === 'ship' || v.class === 'sub') { need(['draft'], '船 ', v, p, c); if (v.tons == null) c.report.bad(at(p, 'tons'), '船必填'); }
+    waves(v, p, c);
     if (isObj(v.loadouts) && Object.keys(v.loadouts).length && !v.loadouts.default) c.report.bad(at(p, 'loadouts.default'), '有掛載就要有 default');
     variants('兵器表', ['id', 'class', 'schema'])(v, p, c);
   } },

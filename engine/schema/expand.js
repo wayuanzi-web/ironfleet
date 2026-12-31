@@ -1,7 +1,8 @@
 // 展開：把一種玩法（哪條鏈、哪種兵器、無雙幾倍、哪些變化…）的補丁照順序套上去，得到真正要打的那一份。
-// 順序：兵器 → 無雙 → 史實無雙 → 變化 → 出擊前與段間選的 → 這次的題目 → 難度 → 挑戰卡。後面蓋前面。
+// 順序：兵器 → 無雙 → 史實無雙 → 變化 → 出擊前與段間選的 → 這次的題目 → 開戰前選的天氣與時間 → 難度 → 挑戰卡。後面蓋前面。
 import { clone } from './shape.js';
 import { applyLayers, pathOf } from './patch.js';
+import { hardest, isPicked } from './variants.js';
 
 const byId = (l, id) => (Array.isArray(l) ? l.find((x) => x?.id === id) : undefined);
 export const stepId = (s) => s.id ?? s.seg ?? s.choices ?? s.transit;
@@ -41,7 +42,9 @@ export function layersOf(file, pick) {
     add(`${name}.rampage.patch`, S.rampage?.patch, base, true);
     if (pick.arms === 'historic') add(`${name}.rampage.byArms.historic.patch`, S.rampage?.byArms?.historic?.patch, base, true);
   }
-  for (const v of pick.variants) add(`variants.${v}.patch`, byId(file.variants, v)?.patch);
+  // 開戰前選的天氣、時間留到抽籤的都套完：玩家選了什麼雲就是什麼雲，和寫在檔案的哪裡無關
+  const [sky, drawn] = [true, false].map((is) => pick.variants.filter((v) => isPicked(byId(file.variants, v) ?? {}) === is));
+  for (const v of drawn) add(`variants.${v}.patch`, byId(file.variants, v)?.patch);
   const asked = pick.choices.map(([q, o]) => [q, o, ch.steps.findIndex((s) => (s.choices ?? byId(file.transits, s.transit)?.options) === q)]).sort((x, y) => x[2] - y[2]);
   for (const [q, o, i] of asked) {
     // 改命令的換成一般的補丁，先後才對：後面的難度、挑戰卡照樣蓋得過它
@@ -52,6 +55,7 @@ export function layersOf(file, pick) {
     if (ch.goal) for (const S of segs) add(`chains.${ch.id}.goal.${pick.arms}.orders.${pick.order}.patch`, byId(ch.goal[pick.arms]?.orders, pick.order)?.patch, `segments.${S.id}.`);
     else for (const S of segs) for (const [r, R] of Object.entries(S.roles)) add(`segments.${S.id}.roles.${r}.goal.${pick.arms}.orders.${pick.order}.patch`, byId(R.goal?.[pick.arms]?.orders, pick.order)?.patch, `segments.${S.id}.`);
   }
+  for (const v of sky) add(`variants.${v}.patch`, byId(file.variants, v)?.patch);
   add(`byDifficulty.${pick.difficulty}.patch`, file.byDifficulty?.[pick.difficulty]?.patch);
   for (const c of pick.challenges) add(`challenges.${c}.patch`, byId(file.challenges, c)?.patch);
   return out;
@@ -68,14 +72,17 @@ export function expand(file, pick, drop) {
 }
 /**
  * 檢查要展開的每一種：每條鏈 × 每種組合，什麼都不加一次，再一次加一樣（變化、挑戰卡、選項、題目、難度）。
- * 全部互相搭配會多到跑不完，兩樣疊在一起的不查：後面的蓋前面的（covers 只列出單一層以上改同一格的）。
+ * 全部互相搭配會多到跑不完，兩樣疊在一起的只查最難的天氣加最難的時間：後面的蓋前面的（covers 只列出單一層以上改同一格的）。
  */
 export function picksOf(file) {
   const out = [];
+  const worst = hardest(file.variants);
   for (const ch of file.chains) for (const [arms, x] of combosOf(ch, file.rampage?.choices)) {
     const one = (label, more) => out.push({ label: `${ch.id}・${arms}${x ? ` ×${x}` : ''}${label ? `・${label}` : ''}`, plain: !label, pick: pickOf(ch.id, arms, x, more) });
     one('', {});
     for (const v of file.variants ?? []) one(v.id, { variants: [v.id] });
+    // 天氣與時間各取最難的一格，疊起來再查一次；其餘的不互乘
+    if (worst) { one(worst.join('＋'), { variants: worst }); out.at(-1).pair = true; }
     if (arms === 'breakthrough') for (const c of file.challenges ?? []) if ((c.rampage ?? [0, 2, 3]).includes(x)) one(c.id, { challenges: [c.id] });
     for (const s of ch.steps) {
       const q = s.choices ?? byId(file.transits, s.transit)?.options;

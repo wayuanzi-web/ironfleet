@@ -5,6 +5,7 @@ import { ordersOf } from './goal.js';
 import { makeLibrary } from './load.js';
 import { sceneOf, settle } from './settle.js';
 import { clone, isObj } from './shape.js';
+import { oneEach } from './variants.js';
 
 export const RUN_SCHEMA = 1;
 const byId = (l, id) => l?.find((x) => x.id === id);
@@ -105,6 +106,9 @@ export function fitRun(saved, campaign) {
   const run = clone(saved);
   const keep = (l, all, what) => l.filter((id) => byId(all, id) || (dropped.push(`${what} ${id}`), false));
   run.variants = keep(run.variants, campaign.variants, '變化');
+  const one = oneEach(run.variants, campaign.variants);
+  run.variants = one.variants;
+  dropped.push(...one.dropped);
   run.challenges = keep(run.challenges, campaign.challenges, '挑戰卡');
 
   // 走過的步

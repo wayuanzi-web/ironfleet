@@ -7,6 +7,8 @@
  "engines": [{"id": "e1", "power": 1, "zone": "engine"}],
  "draft": 9,
  "tons": 30000,
+ "sway": {"maxDeg": [0, 0, 0, 0, 1, 3, 5], "periodSec": 15},
+ "seaAim": [1, 1, 1, 1, 1.1, 1.2, 1.3],
  "sensors": [{"kind": "eye", "rangeM": 18000}],
  "mounts": [
   {"part": "_fake.odd-shell", "zone": "turret-1"},
@@ -22,7 +24,7 @@
  "model": "odd-iron",
  "sound": "engine-ship",
  "sources": [],
- "assumed": ["move", "engines", "draft", "tons", "sensors", "mounts", "variants", "asw", "battery", "carries", "guideChannels", "fireControl"],
+ "assumed": ["move", "engines", "draft", "tons", "sway", "seaAim", "sensors", "mounts", "variants", "asw", "battery", "carries", "guideChannels", "fireControl"],
  "guideChannels": 2,
  "fireControl": {"radar": 0.5, "targets": 2}
 }

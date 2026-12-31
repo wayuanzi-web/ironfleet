@@ -8,5 +8,17 @@
  "full-fields.star.breakthrough.3": "Not shot down",
  "full-fields.star.rampage.1": "Mission complete",
  "full-fields.star.rampage.2": "Done in 5 min",
- "full-fields.star.rampage.3": "Not shot down"
+ "full-fields.star.rampage.3": "Not shot down",
+ "full-fields.weather.plain": "Calm",
+ "full-fields.weather.plain.brief": "A calm sea under a clear sky",
+ "full-fields.weather.plain.word": "light wind",
+ "full-fields.weather.storm": "Storm",
+ "full-fields.weather.storm.brief": "A wall of cloud all around, high seas inside",
+ "full-fields.weather.storm.word": "storm",
+ "full-fields.time.late": "Dusk",
+ "full-fields.time.late.brief": "The sun is about to set",
+ "full-fields.time.late.word": "dusk",
+ "full-fields.time.moon": "Moon",
+ "full-fields.time.moon.brief": "The moon stands in the southeast",
+ "full-fields.time.moon.word": "moonlight"
 }
